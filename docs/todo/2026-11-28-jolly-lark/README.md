@@ -8,4 +8,6 @@ priority: now
 
 **Read as:** the opening shot plays whenever day 1 begins in the candidate, the first try included; the player's own guess at the cause is a saved run on day 1 being resumed, which is checked and not assumed.
 
+**Proposed, not asked for:** the band `now` is the default for a note from playing (**playtest-feedback**), not the player's word.
+
 **Items.** `first-try.md`.

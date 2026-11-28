@@ -8,4 +8,6 @@ priority: now
 
 **Read as:** the turn-back bubble never shows while she is on the correct path; it shows only once she is really going the wrong way, toward a barrier that leaves her no way on.
 
+**Proposed, not asked for:** the band `now` is the default for a note from playing (**playtest-feedback**), not the player's word.
+
 **Items.** `only-when-wrong.md`.
