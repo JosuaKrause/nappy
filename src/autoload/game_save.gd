@@ -83,7 +83,7 @@ const NODE_NAME := "GameSave"
 
 const _DEFAULT_PATH := "user://save.json"
 
-## A release candidate's own save (`player_path()`).
+## The release candidate's own save, the build of `main` at the site's `/rc/` (`player_path()`).
 const _CANDIDATE_PATH := "user://save-rc.json"
 
 ## What one save moment came to — a write's or a deletion's, as `write()` and `clear()` return it.
@@ -206,15 +206,17 @@ func _init(file_path: String) -> void:
 func _path() -> String:
 	return _file_path
 
-## The player's own save for the build `version` names (`BuildInfo.exported_version()`, which `main`
-## hands here, so a developer's checkout on a candidate's tag keeps the release's): `_DEFAULT_PATH`,
-## or `_CANDIDATE_PATH` for a release candidate (`BuildInfo.names_a_release_candidate()`). A candidate is served beside the release on the same
-## site, where `user://` is one IndexedDB for both pages, so a file of its own keeps a try of a new
-## feature from overwriting the day a player reached on the release, and keeps a save a newer build
-## wrote from ever reaching the release's resume. A person who tries a candidate starts it from day
-## 1 rather than from their release day.
-static func player_path(version: String) -> String:
-	return _CANDIDATE_PATH if BuildInfo.names_a_release_candidate(version) else _DEFAULT_PATH
+## The player's own save for the build `channel` names (`BuildInfo.exported_channel()`, which `main`
+## hands here, so a developer's checkout keeps the release's whatever `git` describes):
+## `_DEFAULT_PATH`, or `_CANDIDATE_PATH` for the release candidate, the build of `main` at the site's
+## `/rc/` (`BuildInfo.is_the_release_candidate()`). The candidate is served beside the release on
+## the same site, where `user://` is one IndexedDB for both pages, so a file of its own keeps a try
+## of a new feature from overwriting the day a player reached on the release, and keeps a save a
+## newer build wrote from ever reaching the release's resume. A person who tries the candidate
+## starts it from day 1 rather than from their release day, and every later build of `main`
+## resumes the last one's day.
+static func player_path(channel: String) -> String:
+	return _CANDIDATE_PATH if BuildInfo.is_the_release_candidate(channel) else _DEFAULT_PATH
 
 ## The run's configuration, handed in by `main` at boot (`configure()`), or `null` before then,
 ## which `_uses_save()` answers with no save at all: nothing reads or writes the player's save

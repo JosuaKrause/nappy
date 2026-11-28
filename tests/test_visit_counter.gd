@@ -94,28 +94,28 @@ func run(t: TestRunner) -> void:
 	_test_a_release_candidates_page_counts_nothing(t)
 
 ## The gate's truth table: `may_ever_send()` is the four inputs that never change (on the web, a
-## release build, `?debug=1` unasked, a version that names no release candidate); the fifth,
+## release build, `?debug=1` unasked, a channel that is not the release candidate's); the fifth,
 ## `window.goatcounter.count` being present, is `send()`'s `present`, which counts at once when
 ## true and queues when false. All five are required; missing any one of them sends nothing.
 func _test_should_send_truth_table(t: TestRunner) -> void:
 	var scripts: Array[String] = []
 	var outbox := GoatCounterOutbox.new(func(script: String) -> void: scripts.append(script))
-	t.check(GoatCounterOutbox.may_ever_send(true, false, false, "v0.30.0"),
+	t.check(GoatCounterOutbox.may_ever_send(true, false, false, BuildInfo.RELEASE_CHANNEL),
 		"web, a release build and no ?debug=1 may send")
 	outbox.send("probe", true)
 	t.check(scripts.size() == 1, "and with goatcounter present it counts (%s)" % [scripts])
-	t.check(not GoatCounterOutbox.may_ever_send(false, false, false, "v0.30.0"),
+	t.check(not GoatCounterOutbox.may_ever_send(false, false, false, BuildInfo.RELEASE_CHANNEL),
 		"off the web, nothing is sent no matter what else is true")
-	t.check(not GoatCounterOutbox.may_ever_send(true, true, false, "v0.30.0"),
+	t.check(not GoatCounterOutbox.may_ever_send(true, true, false, BuildInfo.RELEASE_CHANNEL),
 		"a debug build sends nothing, on the web or off it")
-	t.check(not GoatCounterOutbox.may_ever_send(true, false, true, "v0.30.0"),
+	t.check(not GoatCounterOutbox.may_ever_send(true, false, true, BuildInfo.RELEASE_CHANNEL),
 		"?debug=1 (RunConfig.asks_for_the_readout()) sends nothing even on a release web build")
-	t.check(not GoatCounterOutbox.may_ever_send(true, false, false, "v0.31.0-rc.1"),
+	t.check(not GoatCounterOutbox.may_ever_send(true, false, false, BuildInfo.RELEASE_CANDIDATE_CHANNEL),
 		"a release candidate's build sends nothing even as a release web build without ?debug=1")
 	scripts.clear()
 	outbox.send("early", false)
 	t.check(scripts.is_empty(), "a missing or blocked window.goatcounter sends nothing")
-	t.check(not GoatCounterOutbox.may_ever_send(false, true, true, "v0.31.0-rc.1"),
+	t.check(not GoatCounterOutbox.may_ever_send(false, true, true, BuildInfo.RELEASE_CANDIDATE_CHANNEL),
 		"every reason to refuse at once still refuses")
 	# The real counter's own gate over all sixteen inputs, handed each platform and page query:
 	# counted only when the three fixed inputs allow it and the page has goatcounter.
@@ -131,7 +131,7 @@ func _test_should_send_truth_table(t: TestRunner) -> void:
 		counter.configure(RunConfig.parse(PackedStringArray(),
 				"?debug=1" if debug_requested else "", false), run)
 		counter.send_through(page.outbox(), GoatCounterPlatform.new(web, debug_build,
-				func() -> bool: return present, RecordingPage.RELEASE_VERSION))
+				func() -> bool: return present, RecordingPage.RELEASE_CHANNEL))
 		var bus: EVENT_BUS_SCRIPT = EVENT_BUS_SCRIPT.new()
 		counter.listen(bus)
 		bus.controls_chosen.emit(true, false)
@@ -326,7 +326,7 @@ func _test_listening_touches_no_gameplay_state(t: TestRunner) -> void:
 	counter.send_through(
 			GoatCounterOutbox.new(func(script: String) -> void: scripts.append(script)),
 			GoatCounterPlatform.new(false, false, func() -> bool: return false,
-					RecordingPage.RELEASE_VERSION))
+					RecordingPage.RELEASE_CHANNEL))
 	counter.listen(bus)
 	counter.listen_to_the_flow(flow)
 	flow.day_started.emit(RecordingCounter.spec_of(1))
@@ -638,7 +638,7 @@ func _test_send_event_never_queues_when_it_may_never_send(t: TestRunner) -> void
 	counter.configure(RunConfig.parse(PackedStringArray(), "", false), run)
 	counter.send_through(outbox,
 			GoatCounterPlatform.new(false, false, func() -> bool: return false,
-					RecordingPage.RELEASE_VERSION))
+					RecordingPage.RELEASE_CHANNEL))
 	counter.listen(bus)
 	var flow := RunFlow.new()
 	counter.listen_to_the_flow(flow)
@@ -654,9 +654,9 @@ func _test_send_event_never_queues_when_it_may_never_send(t: TestRunner) -> void
 	t.check(scripts.size() == 1 and scripts[0].contains("\"path\":\"probe\""),
 		"off the web, an event is refused outright rather than queued forever unsent (%s)"
 		% [scripts])
-	t.check(not GoatCounterOutbox.may_ever_send(true, true, false, "v0.30.0")
-			and not GoatCounterOutbox.may_ever_send(true, false, true, "v0.30.0")
-			and GoatCounterOutbox.may_ever_send(true, false, false, "v0.30.0"),
+	t.check(not GoatCounterOutbox.may_ever_send(true, true, false, BuildInfo.RELEASE_CHANNEL)
+			and not GoatCounterOutbox.may_ever_send(true, false, true, BuildInfo.RELEASE_CHANNEL)
+			and GoatCounterOutbox.may_ever_send(true, false, false, BuildInfo.RELEASE_CHANNEL),
 		"a debug build and ?debug=1 are refused for good, a release web page is not")
 	bus.free()
 	counter.free()
@@ -1143,25 +1143,25 @@ func _test_an_escape_section_is_counted_as_a_day_of_its_own(t: TestRunner) -> vo
 	_done(counter)
 
 
-## **A release candidate counts nothing**, the gate's second refusal beside its export leaving
-## `count.js` off the page: a candidate's build served where the counter has loaded, on the web,
-## as a release build with no `?debug=1`, still sends nothing, where the same page on a release's
-## version counts.
+## **The release candidate counts nothing**, the gate's second refusal beside its export leaving
+## `count.js` off the page: the build of `main` exported for `/rc/`, served where the counter has
+## loaded, on the web, as a release build with no `?debug=1`, still sends nothing, where the same
+## page on the release's channel counts.
 func _test_a_release_candidates_page_counts_nothing(t: TestRunner) -> void:
-	for version: String in ["v0.30.0", "v0.31.0-rc.1"]:
+	for channel: String in [BuildInfo.RELEASE_CHANNEL, BuildInfo.RELEASE_CANDIDATE_CHANNEL]:
 		var page := RecordingPage.new()
 		var counter := VisitCounter.new()
 		var run := RunState.new()
 		run.start_run(1)
 		counter.configure(RunConfig.parse(PackedStringArray(), "", false), run)
 		counter.send_through(page.outbox(),
-				GoatCounterPlatform.new(true, false, func() -> bool: return true, version))
+				GoatCounterPlatform.new(true, false, func() -> bool: return true, channel))
 		var bus: EVENT_BUS_SCRIPT = EVENT_BUS_SCRIPT.new()
 		counter.listen(bus)
 		bus.controls_chosen.emit(true, false)
-		var candidate := BuildInfo.names_a_release_candidate(version)
+		var candidate := BuildInfo.is_the_release_candidate(channel)
 		t.check(page.names().is_empty() == candidate,
-			"a page on %s %s (%s)" % [version, "counts nothing" if candidate else "counts",
+			"a page on the %s channel %s (%s)" % [channel, "counts nothing" if candidate else "counts",
 					page.names()])
 		bus.free()
 		counter.free()

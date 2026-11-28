@@ -1,41 +1,33 @@
 extends RefCounted
-## `BuildInfo`: which version strings name a release candidate. The reading is the one the page
+## `BuildInfo`: which channel names the release candidate. The reading is the one the page
 ## counter's gate (`GoatCounterOutbox.may_ever_send()`, `tests/test_visit_counter.gd`) and the
 ## save's file name (`GameSave.player_path()`, `tests/test_save.gd`) both rest on, so it is held
-## here once, on the version strings a build can actually carry: a candidate's baked tag, a
-## release's, a working tree's `git describe` and an export's placeholder names.
+## here once, on the channels a build can actually carry: the one `tools/export-web.sh` bakes for
+## the build of `main` at `/rc/`, the release's, and what a placeholder or a missing setting reads.
 
 
 func run(t: TestRunner) -> void:
-	_test_a_candidates_baked_tag_names_a_candidate(t)
-	_test_nothing_else_a_build_can_carry_names_one(t)
+	_test_the_channel_the_export_bakes_for_rc_names_the_candidate(t)
+	_test_nothing_else_a_build_can_carry_names_it(t)
 	_test_a_working_tree_is_no_candidate_whatever_git_describes(t)
 
-func _test_a_candidates_baked_tag_names_a_candidate(t: TestRunner) -> void:
-	for version: String in ["v0.30.0-rc.1", "v0.31.0-rc.12", "v1.0.0-rc.3"]:
-		t.check(BuildInfo.names_a_release_candidate(version),
-			"%s, the tag a candidate's export bakes, names a release candidate" % version)
+## `rc` is the literal `tools/export-web.sh` writes into `application/config/channel` for
+## `CHANNEL=rc`, the deploy's build of `main`; the two files have to agree on it, or `/rc/` would
+## count and read the root's save.
+func _test_the_channel_the_export_bakes_for_rc_names_the_candidate(t: TestRunner) -> void:
+	t.check(BuildInfo.is_the_release_candidate("rc"),
+		"rc, the channel the export bakes for the build of main at /rc/, is the release candidate")
 
-func _test_nothing_else_a_build_can_carry_names_one(t: TestRunner) -> void:
-	for version: String in [
-		"v0.29.3",
-		"v0.31.0-rc.1-3-gab12cd3",
-		"v0.31.0-rc.1-dirty",
-		"v0.29.3-49-gab12cd3-dirty",
-		"ab12cd3",
-		"dev",
-		"ci-0123456789abcdef",
-		"unknown",
-		"",
-	]:
-		t.check(not BuildInfo.names_a_release_candidate(version),
-			"%s names no release candidate: a release, a working tree or a placeholder" % version)
+func _test_nothing_else_a_build_can_carry_names_it(t: TestRunner) -> void:
+	for channel: String in ["release", "", "unknown", "RC", "main", "v0.31.0-rc.1"]:
+		t.check(not BuildInfo.is_the_release_candidate(channel),
+			"%s is not the release candidate: a release, a placeholder or a version" % channel)
 
-## **A developer's checkout is never a candidate, even sitting exactly on a candidate's tag**, where
-## `git describe` says `vX.Y.Z-rc.N`: the save and the counter ask `exported_version()`, which is
-## the version an export baked and, on a working tree like this run's, the placeholder
-## `project.godot` carries, so the player's own save stays the release's.
+## **A developer's checkout is never the candidate**, whatever `git` describes: the save and the
+## counter ask `exported_channel()`, which is the channel an export baked and, on a working tree
+## like this run's, the placeholder `project.godot` carries, so the player's own save stays the
+## release's.
 func _test_a_working_tree_is_no_candidate_whatever_git_describes(t: TestRunner) -> void:
-	t.check(not BuildInfo.names_a_release_candidate(BuildInfo.exported_version()),
-		"a working tree's exported version (%s) names no candidate, whatever git describes (%s)"
-		% [BuildInfo.exported_version(), BuildInfo.version_text()])
+	t.check(not BuildInfo.is_the_release_candidate(BuildInfo.exported_channel()),
+		"a working tree's exported channel (%s) is not the candidate, whatever git describes (%s)"
+		% [BuildInfo.exported_channel(), BuildInfo.version_text()])
