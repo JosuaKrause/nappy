@@ -1,0 +1,11 @@
+# jolly-lark — The opening shot plays on a resumed day 1, behind its brief · 2026-11-28
+
+**The words.** The player: "the game doesn't start as discussed. we said the camera would go to the park and then show the way back to home. (interestingly that worked correctly the second time I tried)", then "could be that the first try was an old saved run that was still on day 1 so it wouldn't show the intro sequence" (speckled-elk #1811).
+
+**The cause found.** The opening shot (grassy-beaver, day 1's camera on the park, then the way home) was asked only from the title's press, and only when nothing was resumed. Engaging a day writes a save marked under way, so every boot after day 1 had begun resumed day 1 through its brief and started on her, with no shot; a run that ended cleared the save, and the next start played the shot. That matches the player's guess. It is reproduced headless; the player's first try itself left no log, so it is the likely cause and not a proven one.
+
+**Ruled out.** A fresh start plays the shot, and nothing in a first boot's loading, focus or the title skips it. The release at the root and the candidate at `/rc/` share one IndexedDB on one origin but not one save: `GameSave.player_path()` reads `save-rc.json` for a build that names a candidate and `save.json` for a release, so the root's save is never resumed at `/rc/`. An earlier candidate's day-1 save is resumed by a later one.
+
+**Built.** `Main._begin_the_day()` plays the shot on a tutorial day and otherwise engages the day; it is asked from the title's press and from the resume brief's continue, so a resumed day 1 plays the shot behind its brief. The shot re-pauses the tree as it begins, since the brief's dismissal unpauses it, and the clock and the save wait for its end as on a fresh start. `docs/MECHANICS.md`, "The opening shot", says so. The test is in `tests/test_save_wiring.gd`, for a save between days and one under way.
+
+**Picks, each open to the player's overturn.** A resumed day 1 whose save was under way plays the shot after the lost-day brief, not before it. A retry of day 1 after a loss, and a checkpoint carried on, still start on her (grassy-beaver's pick, kept). The entry's proposal, the shot on any start of day 1 before she has taken a step, a resumed one included, is what was built.
