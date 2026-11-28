@@ -909,7 +909,7 @@ populated.
 
 ### The opening shot
 
-A day 1's first attempt does not start on her. When the title is dismissed the view cuts to the
+A day 1's first attempt does not start on her. When the title is dismissed (or, for a resumed day 1, when its brief is continued) the view cuts to the
 tutorial park, rests there, follows the tutorial route back at one pace to her door and hands the
 view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre, the junctions the route passes back to the one it leaves the doorstep's street
@@ -917,9 +917,11 @@ at, and the doorstep, is `OpeningShot.line_for()`). A tap or a key skips it. It 
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
 
-- **It plays on a day that walks the tutorial, from a title's start with nothing resumed**: day 1's
-  first attempt. A retry, a checkpoint carried on and a resumed run start on her as before; so does
-  a city with no tutorial route.
+- **It plays on a day that walks the tutorial, from a title's start**: day 1's first attempt, and a
+  resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
+  is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
+  A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
+  tutorial route.
 - **The length** is `REST_SECONDS` (1 s on the park) and `TRAVEL_SECONDS` (5 s along the whole route,
   whatever its length), constants on the class. The camera is a plain `Camera2D` of its own, at her
   zoom, turn and limits, freed at the end, which hands the view back to hers.
