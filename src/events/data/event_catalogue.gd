@@ -211,8 +211,8 @@ func _init(chargers: ChargerTiming) -> void:
 
 ## **The run's catalogue for `timing`**: `held` when it is built from that timing already, a new
 ## one otherwise. `main.configure()` asks it, so that a recipe's boot, which configures a second
-## time at the same timing, keeps the catalogue the first built and validated, and every reader of
-## a row is handed the one catalogue.
+## time at the same timing, keeps the catalogue the first built and validated, and every reader
+## of a row is handed the one catalogue.
 static func of_run(held: EventCatalogue, timing: ChargerTiming) -> EventCatalogue:
 	if held != null and held.charger_timing().same_as(timing):
 		return held

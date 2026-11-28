@@ -2229,10 +2229,9 @@ func row_id() -> String:
 
 ## **The row it leaves, handed over once, as it goes off**: on the first ask with its
 ## telegraph over, null on every other ask and for a row that leaves nothing. The escape's
-## explosion
-## leaves its crater the moment it bangs, so the crater stands where nothing of it could be seen
-## (`EventStreaming.retire_finished()` asks every tick). An instance streamed back in after it had
-## gone off already left it (`_restore_the_moment()`).
+## explosion leaves its crater the moment it bangs, so the crater stands where nothing of it could
+## be seen (`EventStreaming.retire_finished()` asks every tick). An instance streamed back in after
+## it had gone off already left it (`_restore_the_moment()`).
 func take_what_it_leaves() -> EventDef:
 	if _left_what_it_leaves or _def.left_behind() == null or is_telegraphing():
 		return null

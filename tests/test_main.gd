@@ -120,7 +120,9 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 		nearer_the_asked = nearer_the_asked \
 				and absf(live - built.notice_within()) < absf(live - shipped.notice_within())
 	t.check(moved > 0, "the day has a charger the timing moves (%d)" % moved)
-	t.check(nearer_the_asked, "each reads as the row built at the run's timing (--chargers 1.5 1.2)")
+	t.check(
+			nearer_the_asked,
+			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
 ## **`main` hands the baby her world at every place it puts her in one** (`Baby.set_world()`): the
