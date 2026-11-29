@@ -39,7 +39,8 @@ const DaySummaryScript := preload("res://src/ui/day_summary.gd")
 const STROLLER_SCENE: PackedScene = preload("res://scenes/player/stroller.tscn")
 
 const SEED := 4242
-## A seed whose own city holds no tutorial route (`tests/probes/fluffy_plover_no_route.gd`).
+## A seed whose own city once held no tutorial route (`tests/probes/fluffy_plover_no_route.gd`): the
+## shot has to start on it all the same.
 const NO_ROUTE_SEED := 166299
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_main_scratch.json"
@@ -463,7 +464,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_title_choice_survives_the_handover_to_the_escape(t)
 	await _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t)
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
-	await _test_a_run_on_a_seed_whose_city_has_no_route_is_drawn_again_and_opens_on_the_shot(t)
+	await _test_a_run_on_a_seed_that_once_had_no_route_opens_on_the_shot(t)
 	await _test_a_session_on_one_booted_game(t)
 	_test_the_unclamped_view_at_every_corner_is_painted(t)
 	_test_the_overview_is_landscape_to_every_edge(t)
@@ -1064,12 +1065,11 @@ func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: Te
 		booted.free_all()
 		seat.end()
 
-## **A run on a seed whose own city has no tutorial route plays another city, and day 1 opens on
-## its opening shot.** The suite's city source is the cache of the generator's cities, and the run's
-## city is drawn through it as the game draws it (`main._the_run_city()`), so this boots the game's
-## own path on seed 166299, a city `TutorialRoute.for_city()` finds no route on. The run's facts
-## name the city it plays, which is another seed's.
-func _test_a_run_on_a_seed_whose_city_has_no_route_is_drawn_again_and_opens_on_the_shot(
+## **A run on a seed whose city the search once found no route on plays that seed's own city, and day 1
+## opens on its opening shot.** The suite's city source is the cache of the generator's cities, and the
+## run's city is drawn through it as the game draws it (`main._the_run_city()`), so this boots the
+## game's own path on seed 166299. The run's facts name the city it plays, the seed's own.
+func _test_a_run_on_a_seed_that_once_had_no_route_opens_on_the_shot(
 		t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(NO_ROUTE_SEED)], null,
@@ -1079,9 +1079,9 @@ func _test_a_run_on_a_seed_whose_city_has_no_route_is_drawn_again_and_opens_on_t
 	var shot_runs := false
 	for found: Node in main.find_children("*", "OpeningShot", false, false):
 		shot_runs = (found as OpeningShot).is_running()
-	t.check(shot_runs, "the title's press starts the opening shot on a seed whose own city has none")
-	t.check(seat.run.facts().city_seed() > NO_ROUTE_SEED,
-			"the run's facts name a city drawn from a later seed (%d)" % seat.run.facts().city_seed())
+	t.check(shot_runs, "the title's press starts the opening shot on a seed that once had no route")
+	t.check(seat.run.facts().city_seed() == NO_ROUTE_SEED,
+			"the run's facts name the seed's own city (%d)" % seat.run.facts().city_seed())
 	Boot.skip_the_opening_shot(main)
 	booted.free_all()
 	seat.end()

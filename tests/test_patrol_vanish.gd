@@ -9,7 +9,7 @@ extends RefCounted
 ## (`tests/physics_ticks.gd`), at `SPEED` times real time.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
-const SEED := 4242
+const SEED := 4244
 const STEP := 1.0 / 60.0
 ## The game-time speed the long stretches run at (`PhysicsTicks.pass_ticks()`'s `scale`): each tick
 ## then covers `SPEED` times `STEP`, and every stretch is counted in the seconds it covers.

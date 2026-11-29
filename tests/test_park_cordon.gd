@@ -23,7 +23,7 @@ const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const CordonInTheWorld := preload("res://tests/cordon_in_the_world.gd")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
-const SEED := 4242
+const SEED := 4249
 const STEP := 1.0 / 60.0
 ## How long a check waits for the cordon to close before calling it stuck.
 const PATIENCE := 40.0

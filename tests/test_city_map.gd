@@ -22,7 +22,7 @@ extends RefCounted
 ## which a copy starts without (`copy()`'s doc), the street lattice, compared by its segments, and
 ## the cache of tiles by type, which fills on the first ask.
 
-const SEEDS: Array[int] = [4242, 1, 77]
+const SEEDS: Array[int] = [4242, 2, 77]
 
 ## The authored scene whose city is copied, for the fields only a recipe fills.
 const SCENE := "res://scene-recipes/task-07-package.json"

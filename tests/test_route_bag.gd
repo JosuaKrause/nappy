@@ -21,7 +21,7 @@ extends RefCounted
 ## which says how they were read): the scheduler's dawn is not this suite's subject.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
-const SEED := 4242
+const SEED := 4243
 ## The run's seed under the mark tests: which ground a route marble finds depends on it, and these
 ## checks hold on seed 2.
 const RUN_SEED := 2
