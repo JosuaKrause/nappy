@@ -101,13 +101,12 @@ func _set_off(plan: EventPlan, here: Vector2, walked_in: bool) -> void:
 	warning.when_withdrawn(func() -> void: _warned.erase(plan))
 
 ## **How far the view can come toward a place while `row`'s badge is up alone**, in px, for a thing
-## that comes all at once (`EventDef.comes_all_at_once()`): her running the whole of it, and the
-## camera's lead ahead of her (`Stroller.CAMERA_LOOK_AHEAD`) swinging from one side of her to the
-## other as she turns. Zero for anything else.
+## that comes all at once (`EventDef.comes_all_at_once()`): `PendingWarning.reach_during_the_badge()`.
+## Zero for anything else.
 static func _reach_during_the_badge(row: EventDef) -> float:
 	if not row.comes_all_at_once():
 		return 0.0
-	return Tuning.RUN_SPEED * row.warned_for() + Stroller.CAMERA_LOOK_AHEAD * 2.0
+	return PendingWarning.reach_during_the_badge(row)
 
 ## Whether all of what `row` puts on the screen standing at `at`
 ## (`EventFootprints.footprint_of()`, what it leaves there included), grown by `margin` px, is out
