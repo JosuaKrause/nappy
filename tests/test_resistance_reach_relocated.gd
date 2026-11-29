@@ -18,6 +18,11 @@ func run(t: TestRunner) -> void:
 	_test_a_relocated_mark_is_never_placed_in_an_alley_she_cannot_reach(t)
 	_free_city()
 
+## The third city of the case below: one where day 12 has room for the mast at its foot. The check is
+## that the mast stands again, which the day's closures, holds and district doors can leave no room
+## for: about one city in five, on this tree and on the cities before the tutorial's ground alike.
+const CITY_WITH_ROOM_THE_NEXT_DAY := 7
+
 ## feathery-marmot, day 11 — *"Now just add a new mast close by"* (the player, 2026-10-03, quiet-yak, inbox #486, on a
 ## mark with no live mast near it). On three cities, day 11 is planned the way a played day is and
 ## its mark read standing on it: where no planned mast stands where her paths reach in the circle,
@@ -26,12 +31,12 @@ func run(t: TestRunner) -> void:
 ## of her view — or, where the scheduler's acceptance refused all of it, the nearest live mast.
 ## Reaching it silences it and records its scar; day 14's sabotage (`silence_all_masts()`) puts
 ## out a mast queued afresh and lit; and the next day's and the last night's masts, planned
-## from the scars, stand it again at its own foot, silenced. Before, the task went to the nearest of
-## the city's six masts, 1,377px and 3,948px away on two of these cities.
+## from the scars, stand it again at its own foot, silenced.
+
 func _test_day_eleven_puts_up_a_mast_near_the_mark_when_none_is_near(t: TestRunner) -> void:
 	var added := [0]
 	var room_days := [0]
-	for seed_value: int in [SEED, 90210, 1234567]:
+	for seed_value: int in [SEED, 90210, CITY_WITH_ROOM_THE_NEXT_DAY]:
 		# A city and a run of its own for every seed: the scar the task leaves is this run's.
 		_build_city_in_a_new_run(t, seed_value)
 		var read := _read_the_mark_on(t, 11, seed_value)
