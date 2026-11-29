@@ -1,12 +1,12 @@
 class_name UseZebraWatcher
 extends HintWatcher
 ## **Use the zebra crossing**: when she steps onto the carriageway away from a crossing, the bubble
-## points at the nearest one (minty-dolphin #834, #867). Armed again once she is off the road.
+## shows the crosswalk, when one is within reach of her (`NearestCrossing`; minty-dolphin #834,
+## #867). Armed again once she is off the road.
 
 var _map: CityMap
 var _crossings: NearestCrossing
 var _armed := true
-var _way := Vector2.ZERO
 
 func _init(map: CityMap, crossings: NearestCrossing) -> void:
 	_map = map
@@ -28,12 +28,7 @@ func asks(frame: HintFrame) -> bool:
 		return false
 	if not _armed:
 		return false
-	_way = _crossings.toward(tile)
-	return _way != Vector2.ZERO
-
-## Overrides HintWatcher.direction.
-func direction(_frame: HintFrame) -> Vector2:
-	return _way
+	return _crossings.is_near(tile)
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:

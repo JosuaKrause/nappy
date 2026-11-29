@@ -207,6 +207,22 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   counted without it. Drawn from the seed's hash rather than the generator's stream, so no other
   draw moves. A city with no park is refused. See "Block purposes".
 
+**A fresh run's day 1 has a tutorial route, within a cap of draws.** A few seeds in a hundred
+generate a city on which `TutorialRoute.for_city()` finds no route its seals can close (a city that
+is valid in every guarantee above and cannot hold the route). `TutorialCities.drawn()` draws the
+run's city from the run's seed and, where it holds none, again from the seed after the city's own,
+up to `TutorialCities.MAX_DRAWS` times; the route it found is handed on with the city and searched
+for no more. A route is the guarantee, not every lesson standing (a lesson can still miss for
+other reasons), and a city none of the draws holds a route on is kept with a warning.
+`tests/test_tutorial_cities.gd` holds it on the seeds that drew such a city, and the cap on a
+source that never yields a route. The route is checked before the city is accepted, never repaired
+after.
+
+**The city a run plays is named in its save** (`RunFacts.city_seed()`), since a redrawn city's
+seed is not the run's, and the facts beside the snapshot (the fenced park, the alley tiles) are
+blocks and tiles of that city. A run is built on the city its facts name, and a save that names
+none (written before the city could be redrawn) on its own seed's first city, the one it played.
+
 **Each day adds its own, planned with the day rather than checked of the city.** At least two calm
 areas stay reachable through the day's closures ("The invariant"), and some calm stays reachable
 through the day's events, since every body the day places is judged by the rules that keep its

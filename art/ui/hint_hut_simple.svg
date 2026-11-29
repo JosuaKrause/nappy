@@ -1,7 +1,7 @@
 <!-- Walk through the hut, just the hut: the checkpoint's guard hut as hut_south.svg draws
      it, door to the front, in its own colours. No arrow through it.
      A thought-bubble icon: 24x20, centre anchor (12,10), drawn into the bubble's icon box
-     (thought_bubble.svg). The simple set beside the first one, kept for comparison. -->
+     (thought_bubble.svg). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20" shape-rendering="geometricPrecision" stroke="#221f28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round">
   <g transform="translate(12 10) scale(0.42) translate(-28 -30)" stroke-width="2.1">
     <rect x="8" y="15" width="40" height="36" fill="#a9987d"/>

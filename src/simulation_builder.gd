@@ -202,16 +202,17 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 ## replaces a lower one: the barrier she is against must stay up its full length. Back to the
 ## route is next because it is the one the player asked to show every time (gentle-owl #1253) and
 ## the others are about a street it tells her to leave; the zebra after it because it is the one
-## about a car. The two about the route
-## are handed today's tutorial route at each walk's start (`HintWatch.begin_walk()`) and apply only
-## on a walk that has one.
+## about a car. The two about the route are handed today's tutorial route at each walk's start
+## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
+## handed the view, to know when the park comes into sight.
 func _hint_watchers(map: CityMap, events: EventManager, sources: Array[ExcitementSources]) \
 		-> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events),
 			BackToRouteWatcher.new(map), UseZebraWatcher.new(map, crossings),
 			CrossStreetWatcher.new(map, events, crossings), WalkWideWatcher.new(sources),
-			WayToParkWatcher.new(map), ChalkMarkWatcher.new(events.visible_view(), _the_mark),
+			WayToParkWatcher.new(map, events.visible_view()),
+			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
 			WalkThroughHutWatcher.new(events)]
 	return watchers
 

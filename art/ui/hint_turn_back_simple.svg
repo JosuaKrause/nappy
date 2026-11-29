@@ -2,7 +2,7 @@
      barrier_across.svg draws them, white rails with amber stripes, each panel on one post at its
      middle. No U-turn arrow.
      A thought-bubble icon: 24x20, centre anchor (12,10), drawn into the bubble's icon box
-     (thought_bubble.svg). The simple set beside the first one, kept for comparison. -->
+     (thought_bubble.svg). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20" shape-rendering="geometricPrecision" stroke="#221f28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round">
   <defs>
     <clipPath id="hint-turn-back-simple-rails">

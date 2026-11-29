@@ -1,29 +1,26 @@
 class_name ThoughtBubble
 extends Node2D
-## **The bubble over her head holding one hint's picture, no words** (`HintWatch` decides what it
-## shows, and owns it). A child of her while the watch has her, in the column the exclamation mark
-## stands in; the mark wins the column and the bubble waits (`HintWatch`). The frame, the icon and
-## the arrow are baked pictures of the `ui` atlas page (`docs/GRAPHICS.md`): the frame is a
-## paper-white cloud, unlike the danger vocabulary in shape and colour, so it never reads as danger
-## (**cues**). The arrow is drawn pointing east and turned toward the way to go, which is layout.
-## Every picture is laid through the drawer it is handed (`SceneryDrawer`), so a test hands one
-## that records what it is told to lay.
+## **The bubble over her head holding one hint's picture, no words and no arrow** (`HintWatch`
+## decides what it shows, and owns it). A child of her while the watch has her, in the column the
+## exclamation mark stands in; the mark wins the column and the bubble waits (`HintWatch`). The
+## frame and the icon are baked pictures of the `ui` atlas page (`docs/GRAPHICS.md`): the frame
+## is a paper-white cloud, unlike the danger vocabulary in shape and colour, so it never reads as
+## danger (**cues**). The icon stands at the middle of the cloud's paper and the bubble points at
+## nothing: the thing it names is in the street, not drawn over her head. Every picture is laid
+## through the drawer it is handed (`SceneryDrawer`), so a test hands one that records what it is
+## told to lay.
 
 const FRAME := &"ui/thought_bubble"
-const ARROW := &"ui/hint_arrow"
 const ATLAS := &"ui"
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
-## The frame is 56x46 with its anchor at (28, 46); these are the icon box's centres in it, relative
-## to the anchor: alone, and beside the arrow when the hint points.
-const ICON_ALONE := Vector2(0.0, -28.5)
-const ICON_BESIDE_ARROW := Vector2(-7.0, -28.5)
-const ARROW_CENTRE := Vector2(13.0, -28.5)
+## The frame is 56x46 with its anchor at (28, 46); this is the icon box's centre in it, relative to
+## the anchor.
+const ICON_CENTRE := Vector2(0.0, -28.5)
 
 var _atlas: AtlasLibrary = null
 var _drawer: SceneryDrawer = null
 var _kind := HintKind.Kind.WAY_TO_PARK
-var _direction := Vector2.ZERO
 var _up := false
 
 ## Hands the bubble the baked pages it draws from, before it enters the tree.
@@ -45,13 +42,12 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	_atlas.release(ATLAS)
 
-## Puts `kind` up, its arrow turned toward `direction` (a unit vector, zero for none).
-func put_up(kind: HintKind.Kind, direction: Vector2) -> void:
-	if _up and kind == _kind and direction == _direction:
+## Puts `kind` up.
+func put_up(kind: HintKind.Kind) -> void:
+	if _up and kind == _kind:
 		return
 	_up = true
 	_kind = kind
-	_direction = direction
 	queue_redraw()
 
 ## Takes the bubble down.
@@ -68,12 +64,6 @@ func _draw() -> void:
 	var frame_size := frame.get_size()
 	_drawer.draw(self, frame, Rect2(foot - Vector2(frame_size.x * 0.5, frame_size.y), frame_size),
 			Rect2())
-	var points := HintKind.points(_kind) and _direction != Vector2.ZERO
 	var icon := _atlas.region(HintKind.region_of(_kind))
-	var at := foot + (ICON_BESIDE_ARROW if points else ICON_ALONE)
+	var at := foot + ICON_CENTRE
 	_drawer.draw(self, icon, Rect2(at - icon.get_size() * 0.5, icon.get_size()), Rect2())
-	if points:
-		var arrow := _atlas.region(ARROW)
-		draw_set_transform(foot + ARROW_CENTRE, _direction.angle())
-		_drawer.draw(self, arrow, Rect2(-arrow.get_size() * 0.5, arrow.get_size()), Rect2())
-		draw_set_transform(Vector2.ZERO)
