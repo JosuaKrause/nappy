@@ -980,9 +980,7 @@ seconds, in words that say the download was handed over and not that it finished
 cannot observe. On the desktop it is written to the folder `main` hands the recorder (the game hands `user://frame-records/`) on every scene exit, the same file each
 time across a restart, since the path is kept on the `Sitting` that outlives the reload, and the
 path is printed. `--frame-record --after N` with `--walk` or `--press` is a timed
-rig that quits without a screenshot, the same way `--frame-trace --after N` is, headless or not, and
-only when `N` seconds have passed: windowed, set `N` to the walk's own length plus about a second
-(`.claude/skills/verify/references/windowed-capture.md`), and never raise the window to uncover it.
+rig that quits without a screenshot, the same way `--frame-trace --after N` is, headless or not.
 
 The file is JSON: `columns`, `rows` (oldest first), `environment` (build, seed, ground mode, the
 scenery budget, display budget, clock step, renderer, **the pixels the page draws** and the
