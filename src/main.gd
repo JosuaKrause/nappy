@@ -203,9 +203,8 @@ const FRAME_RECORDS_DIR := "user://frame-records"
 var _frame_records_dir := FRAME_RECORDS_DIR
 
 ## Where the maps this boot's cities are built on come from (`use_city_maps()`): asked with the
-## run's seed, it returns a map of its own. Null, the game's, draws the city from the generator
-## until day 1 has a tutorial route (`TutorialCities`); a suite hands another source.
-var _city_maps := Callable()
+## run's seed, it returns a map of its own. The generator, unless a suite hands another.
+var _city_maps: Callable = CityGenerator.generate
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -333,12 +332,12 @@ func use_frame_records_dir(dir: String) -> void:
 	_frame_records_dir = dir
 
 ## Hands this boot where the maps its cities are built on come from, in place of the generator
-## (`TutorialCities.drawn()` over `CityGenerator.generate`): `source.call(run_seed)` returns a `CityMap` this boot owns from then
+## (`CityGenerator.generate`): `source.call(seed)` returns a `CityMap` this boot owns from then
 ## on, asked once for each city it builds (the day's and the escape's), since each is repainted and
 ## closed on its own. A suite hands a cache of generated cities (`tests/city_map_cache.gd`), so a
-## boot does not generate the city its seed already generated in the same process. An authored
-## scene's own map still wins (`_city_map()`). Set before the boot runs; a boot never handed one
-## draws a city with a tutorial route.
+## boot does not generate the city its seed already generated in the same process. The run's
+## city is drawn through whichever source is set (`_the_run_city()`), the cache included. An authored
+## scene's own map still wins. Set before the boot runs.
 func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
@@ -869,10 +868,10 @@ func _make_player() -> Stroller:
 ## reads. `dark_from_the_start` is the escape's city (`DaySpec.is_dark_from_the_start()`).
 func _build_the_city(dark_from_the_start := false) -> void:
 	_city = _new_city()
-	var map := _city_map()
-	# Day 1's tutorial route, worked out once for the run's city and handed down in the city.
-	_city.use_tutorial_route(TutorialRoute.for_city(_rows, map))
-	_city.build(_rows, map)
+	var drawn := _the_run_city()
+	# Day 1's tutorial route, worked out once with the run's city and handed down in the city.
+	_city.use_tutorial_route(drawn.route())
+	_city.build(_rows, drawn.map())
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),
 			_city.streets(), _city.traffic_signals(), _city.buildings(), _run, dark_from_the_start)
 
@@ -923,18 +922,38 @@ func _new_city() -> City:
 	_pauses_with_the_game(city)
 	return city
 
-## The map the city is built on: an authored scene's own (`RunFlow.authored_map()`), or the run's
-## seed's from this boot's map source (`use_city_maps()`), which draws it unless a suite handed
-## another.
-func _city_map() -> CityMap:
+## **The city the run plays, with its tutorial route**, worked out once. An authored scene's own
+## map (`RunFlow.authored_map()`) is kept as it is. A run that has played a city
+## (`RunFacts.city_seed()`, which its save carries) is built on that city again, and a run resumed
+## from a save that names none, written before the city could be redrawn, on its seed's own city:
+## the facts a save carries beside its snapshot (the fenced park, the alley tiles) are the played
+## city's. A fresh run is drawn from its seed until the city holds a tutorial route
+## (`TutorialCities.drawn()`). Every city comes from this boot's map source (`use_city_maps()`),
+## and the city built is recorded in the run's facts.
+func _the_run_city() -> TutorialCities:
 	var authored := _flow.authored_map()
 	if authored:
-		return authored
-	var run_seed := _run.header().run_seed()
-	if _city_maps.is_null():
-		return TutorialCities.drawn(run_seed, _rows, CityGenerator.generate)
-	var generated: CityMap = _city_maps.call(run_seed)
-	return generated
+		return TutorialCities.kept(authored, _tutorial_route_of)
+	var played := _facts.city_seed()
+	var drawn: TutorialCities = null
+	if played > 0:
+		drawn = TutorialCities.kept(_city_maps.call(played), _tutorial_route_of)
+	elif not _resume.is_empty():
+		drawn = TutorialCities.kept(_city_maps.call(_run.header().run_seed()), _tutorial_route_of)
+	else:
+		drawn = TutorialCities.drawn(_run.header().run_seed(), _city_maps, _tutorial_route_of,
+				_warn)
+	_facts.set_city_seed(drawn.map().city_seed())
+	return drawn
+
+## The tutorial route `TutorialRoute.for_city()` finds on `map`, or null: the judge
+## `TutorialCities` is handed.
+func _tutorial_route_of(map: CityMap) -> TutorialRoute:
+	return TutorialRoute.for_city(_rows, map)
+
+## The line `TutorialCities` is handed to report with.
+func _warn(line: String) -> void:
+	push_warning(line)
 
 ## **The world `spec` is walked in, standing** (`DayWorldSource.stand()`, which `Worlds` answers
 ## through this): built the first time a section asks for it, and the world already standing on

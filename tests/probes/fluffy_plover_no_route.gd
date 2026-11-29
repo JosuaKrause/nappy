@@ -5,10 +5,10 @@ extends RefCounted
 ##     tools/test.sh probes/fluffy_plover_no_route.gd     (prints NO_ROUTE lines and a total)
 ##
 ## For each seed the city is `CityGenerator.generate()`'s, as a run starting on that seed gets it,
-## and the route `TutorialRoute.for_city()`'s. For a city with none, per length of route (six
-## lesson streets, then seven), it prints how many candidate streets each rule refused over the
-## whole search, how deep the search got, how many whole paths it found and which whole-path rule
-## refused each.
+## and the route `TutorialRoute.for_city()`'s. For a city with none, per length of route
+## (`TutorialRoute.LESSON_STREETS` lesson streets, then one more), it prints how many candidate
+## streets each rule refused over the whole search, how deep the search got, how many whole paths
+## it found and which whole-path rule refused each.
 
 const FIRST_SEED := 1
 const LAST_SEED := 400
