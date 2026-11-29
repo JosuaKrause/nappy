@@ -1,0 +1,17 @@
+rig-030416-seed4242-v0.30.0-rc.11-21-g0f9b0fc31
+nappy rig log  2026-11-29T03:04:16  version v0.30.0-rc.11-21-g0f9b0fc31
+day 1  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cross    stepped into the road at (80,86), mid-block
+   0.0  path     onto the corridor at (84,88), after 0.0s off it
+   0.0  cross    stepped into the road at (86,88), at a zebra
+   0.0  cue      thought bubble: use_zebra (show 2)
+   0.0  cross    stepped into the road at (93,87), mid-block
+   0.0  path     off the corridor at (98,87), after 0.0s on it
+   0.0  cue      thought bubble: use_zebra (show 3)
+   0.0  cue      thought bubble: back_to_route (show 1)
+   0.0  closure  saw the roadworks on h(8,6) from (112,87)
+   0.0  cue      thought bubble: turn_back (show 1)
+   0.0  still    quit-when-still, 2.0s held | (117,87) | near: cafe_tables 168px

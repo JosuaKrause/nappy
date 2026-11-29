@@ -31,7 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t, atlas)
 	_test_the_crosswalk_is_four_tiles_two_by_two(t, atlas)
 	_test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t, atlas)
-	_test_the_chalk_mark_stands_on_the_alleys_floor(t, atlas)
+	_test_the_chalk_mark_stands_alone_in_the_outlines_ink(t, atlas)
 	_test_a_hint_with_neither_answers_null(t, atlas)
 	for group in GROUPS:
 		atlas.release(group)
@@ -40,7 +40,6 @@ func _pictures(atlas: AtlasLibrary, lay_the_street := true) -> HintPictures:
 	var ground := _Ground.new()
 	if lay_the_street:
 		ground.lay(GroundTiles.CROSSING_V)
-		ground.lay(GroundTiles.ALLEY)
 	return HintPictures.new(atlas, ground)
 
 func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atlas: AtlasLibrary) -> void:
@@ -112,16 +111,23 @@ func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner
 	t.check(is_equal_approx(sign_rect.end.y, picture.size().y) and sign_rect.position.y >= 0.0,
 			"its foot two pixels below the panels', as the street stands it, inside the picture")
 
-func _test_the_chalk_mark_stands_on_the_alleys_floor(t: TestRunner, atlas: AtlasLibrary) -> void:
+## **The chalk mark is the mark's own picture alone**, no ground tile under it, laid in the outline's
+## near-black through the layer tint, twice over, and the picture is the mark's drawing with a pixel of
+## margin, so the bubble fits the drawing and not its empty border.
+func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var ground := _Ground.new()
-	var floor_tile := ground.lay(GroundTiles.ALLEY)
 	var picture := HintPictures.new(atlas, ground).of(HintKind.Kind.CHALK_MARK, NO_SUBJECT)
-	t.check(picture != null and picture.layer_count() == 2 and picture.texture(0) == floor_tile
-			and picture.texture(1) == atlas.region(ContactPoint.MARK),
-			"the alley's floor, then the mark the game draws on it")
-	t.check(picture.size() == floor_tile.get_size(), "one alley tile")
-	t.check(_pictures(atlas, false).of(HintKind.Kind.CHALK_MARK, NO_SUBJECT) == null,
-			"with no alley floor in the set there is no picture")
+	var mark := atlas.region(ContactPoint.MARK)
+	t.check(picture != null and picture.layer_count() == HintPictures.CHALK_PASSES
+			and picture.layer_count() > 1, "the chalk mark with no street under it, laid more than once")
+	var margin := HintPictures.CHALK_MARGIN
+	for i in picture.layer_count():
+		t.check(picture.texture(i) == mark and picture.tint(i) == Palette.OUTLINE,
+				"layer %d is the mark the game draws, in the outline's colour" % i)
+		t.check(picture.rect(i) == Rect2(Vector2(-margin, -margin), mark.get_size()),
+				"and lies over the whole region, so the picture cuts its empty border (%s)" % [picture.rect(i)])
+	t.check(picture.size() == mark.get_size() - Vector2(margin, margin) * 2.0,
+			"the picture is the mark's drawing and a margin (%s)" % [picture.size()])
 
 func _test_a_hint_with_neither_answers_null(t: TestRunner, atlas: AtlasLibrary) -> void:
 	for kind: HintKind.Kind in [HintKind.Kind.WALK_WIDE, HintKind.Kind.WALK_THROUGH_HUT]:
