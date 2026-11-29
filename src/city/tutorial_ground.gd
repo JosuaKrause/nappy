@@ -11,21 +11,22 @@ extends RefCounted
 ## (`marks()`). Barriers placed at dawn are not kept off: seals, closures, the region wall and the
 ## catalogue's rows stand on a marked street as on any (inbox #1838 in merry-wombat, first addition).
 ##
-## **The layout** is three lesson streets straight on along the doorstep's corridor, away from the main
-## road, one bend, and two more to the north or the south, the park inside the elbow on the last
+## **The layout** is one lesson street along the doorstep's corridor, away from the main road, one
+## bend at its far end, and four more to the north or the south, the park inside the elbow on the last
 ## street's home side; the seed's hash picks north or south, so four shapes exist, mirror images of
 ## each other. The step out of the door onto the doorstep's street is not counted as the bend: the
 ## doorstep's street runs along the home's own block, which no row may stand on. The park is one
-## block, three blocks from the home, the nearest calm ground may be.
+## block, three blocks from the home when the run goes north and four when it goes south, the nearest
+## calm ground may be.
 ##
 ## *Proposed, not asked for:* the split, the park's side, the park's size and the eleven plain blocks;
 ## the player asked for a park that can always be the tutorial's, a route of one bend and its streets
 ## marked (inbox #1838 in merry-wombat).
 
-## Lesson streets straight on along the doorstep's corridor.
-const FIRST_RUN_STREETS := 3
+## Lesson streets along the doorstep's corridor before the bend.
+const FIRST_RUN_STREETS := 1
 ## Lesson streets after the bend, the last running along the park.
-const SECOND_RUN_STREETS := 2
+const SECOND_RUN_STREETS := 4
 
 ## The junctions the route passes, from the one it leaves the doorstep's street at to the far end of
 ## the last lesson street: one more than there are lesson streets.

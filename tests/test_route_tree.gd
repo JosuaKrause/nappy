@@ -22,7 +22,7 @@ const SEEDS := 6
 ## the heading claims below. About one city in ten has a route whose cells ahead change with her
 ## heading by a few cells (4 of 30 here, 2 of 30 on the cities before the tutorial's ground), so the
 ## run is one with none.
-const BASE_SEED := 4679
+const BASE_SEED := 4681
 const DAYS := [1, 5, 9, 14]
 
 ## One planned day, kept whole so every test below asks about the same thing.

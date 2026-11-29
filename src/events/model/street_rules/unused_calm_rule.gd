@@ -9,6 +9,10 @@ var _leave_alone: Array[Rect2]
 func _init(leave_alone: Array[Rect2]) -> void:
 	_leave_alone = leave_alone
 
+## Overrides StreetRule.reads_the_plans.
+func reads_the_plans() -> bool:
+	return false
+
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], _around: Array[EventPlan]) -> bool:

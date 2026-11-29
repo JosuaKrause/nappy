@@ -6,7 +6,8 @@ extends RefCounted
 ## location's weight is its own ground's alone, a row's weight on a kind of ground left to the bag.
 ## And a costly wall is weighed where the judge has no corridor (the escape's walk has none, so no
 ## gap between its strands to weigh). And tiles a caller brings (`offer_on()`, a beat her walk
-## lays) are asked in the order handed.
+## lays) are asked in the order handed. And a row every tile of a location refuses by the ground
+## alone is not asked there again, whatever plans it is judged among.
 ##
 ## Run with stand-ins for what it is handed: the fit (`_Fit`, whose tiles a check sets and which
 ## records each build and its bound), the day's rules (`_Rules`, the room of each tile set by
@@ -21,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_a_locations_weight_is_its_grounds_alone(t)
 	_test_a_costly_wall_is_weighed_with_no_corridor(t)
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
+	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
 
 const ROOMY := INF
 const CRAMPED := 100.0
@@ -50,6 +52,9 @@ class _Fit extends LocationFit:
 class _Rules extends StreetInvalidation:
 	## Tile -> its room, `-INF` for one a rule refuses.
 	var rooms := {}
+	## The tiles whose refusal is the ground's alone, which no plan judged among changes.
+	var by_the_ground_alone := {}
+	var _last_tile := Vector2i.ZERO
 
 	func _init() -> void:
 		super(null, null, [] as Array[Rect2], PackedVector2Array(), null)
@@ -57,7 +62,12 @@ class _Rules extends StreetInvalidation:
 	## Overrides StreetInvalidation.room.
 	func room(_candidate: EventPlan, _role: GameEnums.BlockerRole, tile: Vector2i,
 			_placed: Array[EventPlan], _around: Array[EventPlan]) -> float:
+		_last_tile = tile
 		return float(rooms[tile])
+
+	## Overrides StreetInvalidation.last_refusal_reads_no_plan.
+	func last_refusal_reads_no_plan() -> bool:
+		return by_the_ground_alone.has(_last_tile)
 
 class _Map extends CityMap:
 	## Overrides CityMap.street_kind_at.
@@ -199,3 +209,40 @@ func _test_tiles_brought_are_asked_in_the_order_handed(t: TestRunner) -> void:
 			"tiles every rule refuses answer nothing")
 	t.check(_judge(fit, rules, false).offer_on(cafe, _location(), [] as Array[Vector2i], NONE) == null,
 			"and no tiles answer nothing")
+
+## **A row every tile of a location refuses by the ground alone is asked there once**: the refusal
+## (the calm ground, the doors) is the same among any plans, so a second ask builds no candidate and
+## answers null. A row refused there by a plan, or by the ground on one tile and a plan on another,
+## is asked again, since other plans can leave it room; another location and another row are asked
+## as ever; and a tile the rules allow answers however the ones before it were refused.
+func _test_a_row_only_the_ground_refuses_is_not_asked_again(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var stall := Shipped.rows().by_id("market_stall")
+	var first := Vector2i(20, 14)
+	var second := Vector2i(21, 14)
+	var rules := _Rules.new()
+	rules.rooms = {first: -INF, second: -INF}
+	rules.by_the_ground_alone = {first: true, second: true}
+	var fit := _Fit.new()
+	fit.offered = [first, second] as Array[Vector2i]
+	var judge := _judge(fit, rules, false)
+	var location := _location()
+	t.check(judge.offer(cafe, location, NONE) == null and fit.built.size() == 2,
+			"a row the ground alone refuses on every tile of a location answers nothing")
+	var beside: Array[EventPlan] = [EventPlan.new(stall, Vector2(3000, 3000))]
+	t.check(judge.offer(cafe, location, beside) == null and fit.built.size() == 2,
+			"and asked there again, among other plans, builds no candidate (%d built)" % fit.built.size())
+	t.check(judge.offer(cafe, _section(), NONE) == null and fit.built.size() == 4,
+			"another location of the day is asked as ever")
+	t.check(judge.offer(stall, location, NONE) == null and fit.built.size() == 6,
+			"and so is another row at the same location")
+	rules.by_the_ground_alone = {first: true}
+	var by_a_plan := _judge(fit, rules, false)
+	t.check(by_a_plan.offer(cafe, location, NONE) == null and fit.built.size() == 8
+			and by_a_plan.offer(cafe, location, beside) == null and fit.built.size() == 10,
+			"a row a plan refuses on one tile is asked again, since another plan may leave it room")
+	rules.rooms[second] = ROOMY
+	rules.by_the_ground_alone = {first: true}
+	var open := _judge(fit, rules, false).offer(cafe, location, NONE)
+	t.check(open != null and _tile_of(open) == second,
+			"a tile the rules allow answers, however the ones before it were refused")

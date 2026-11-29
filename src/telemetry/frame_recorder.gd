@@ -462,6 +462,8 @@ static func _bucket_notes() -> Dictionary:
 		"resistance": "the resistance's day: ResistanceDirector.start_day() (the dawn's first "
 			+ "contact), tick() and the touch of a mark (_on_contact_completed(), which places the "
 			+ "task it unlocks)",
+		"unit_draw": "the day's units drawn as she comes near them: EventsAhead.draw_what_comes_near(), "
+			+ "which the events' tick runs; its time is not in events",
 		"physics_tail": "after the last physics callback of a step until the next callback: the "
 			+ "deferred calls the callbacks queued, the _draw() callbacks they queued, and the "
 			+ "physics server's step",

@@ -124,9 +124,15 @@ func draw(unit: PlacementUnit, bag: ViewBag, among: Array[EventPlan]) -> Array[E
 		var trial := _lay_out(laid, drawn, def, unit, open, among, scales)
 		trials[id] = trial
 		return not trial.is_empty()
+	# A row's weight is the same at every marble of the unit (what it reads, `open` and the
+	# locations' scales, is fixed for the draw), so each is worked out once.
+	var weights := {}
 	var weight := func(id: String) -> float:
-		var def: EventDef = _rows.get(id)
-		return _weight(def, unit, open, scales) if def else 0.0
+		if not weights.has(id):
+			var def: EventDef = _rows.get(id)
+			weights[id] = _weight(def, unit, open, scales) if def else 0.0
+		var kept: float = weights[id]
+		return kept
 	var made := 0
 	while room.is_open():
 		var marble := bag.draw(accepts, weight)

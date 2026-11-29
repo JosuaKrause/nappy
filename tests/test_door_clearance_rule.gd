@@ -17,3 +17,4 @@ func run(t: TestRunner) -> void:
 	t.check(rule.allows(far, Vector2i.ZERO, PLACED, PLACED), "one past the gap is allowed")
 	t.check(DoorClearanceRule.new(PackedVector2Array()).allows(near, Vector2i.ZERO, PLACED, PLACED),
 			"and on a day with no doors the same cafe is allowed")
+	t.check(not rule.reads_the_plans(), "the rule is about the ground alone and reads no plan")

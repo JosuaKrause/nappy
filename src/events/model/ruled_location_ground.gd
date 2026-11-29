@@ -55,6 +55,16 @@ var _ground: RowGround
 var _roomiest := true
 var _keeps_routes_on_the_run := false
 var _piles := {}
+## Row -> the locations it stands nowhere in whatever else is placed: every tile it fits there was
+## refused by the ground alone (`StreetInvalidation.last_refusal_reads_no_plan()`), which no plan
+## judged among changes, so `offer()` answers null for the pair without building a candidate. Exact
+## because the ground-only rules read only what the day's rules were built over (the calm rects as
+## `CalmAreas.unused_ground()` answered at the dawn, the doors, the corridor and the map after the
+## dawn's closures), and the stream a pair is built on is its own (`_stream_of()`), so skipping the
+## ask moves no other draw.
+var _nowhere := {}
+## Whether the last `_first_valid()` answered null with every candidate refused by the ground alone.
+var _ground_alone_refused := false
 
 ## `ground` is the walk's ground (`RowGround`), the one `fit` is made over. The settings:
 ## `roomiest`, where no tile has room all round, take the roomiest a rule leaves valid (else the
@@ -78,6 +88,9 @@ func _init(day: int, base: int, map: CityMap, standing: Array[EventPlan], corrid
 
 ## Overrides LocationGround.offer.
 func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
+	var nowhere: Dictionary = _nowhere.get(def, {})
+	if nowhere.has(location):
+		return null
 	var fits := _fit.tiles(def, location)
 	if fits.is_empty():
 		return null
@@ -89,7 +102,11 @@ func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventP
 		fits[j] = kept
 	if def.is_drawn_to_sack_piles():
 		fits = _beside_a_pile_first(fits)
-	return _first_valid(def, location, fits, among, rng)
+	var offered := _first_valid(def, location, fits, among, rng)
+	if offered == null and _ground_alone_refused:
+		nowhere[location] = true
+		_nowhere[def] = nowhere
+	return offered
 
 ## Overrides LocationGround.offer_on.
 func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
@@ -119,12 +136,15 @@ func _first_valid(def: EventDef, location: Location, fits: Array[Vector2i],
 	var run := location.run() if _keeps_routes_on_the_run else Rect2i()
 	var best: EventPlan = null
 	var best_room := -INF
+	_ground_alone_refused = true
 	for tile in fits:
 		var candidate := _fit.build(def, tile, rng, run)
 		if not candidate:
 			continue
 		var room := _rules.room(candidate, role, tile, among, reach_context)
 		if room == -INF:
+			if not _rules.last_refusal_reads_no_plan():
+				_ground_alone_refused = false
 			continue
 		if room == INF or not _roomiest:
 			return candidate

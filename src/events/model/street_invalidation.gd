@@ -21,6 +21,9 @@ var _corridor: Corridor
 var _rules: Array[StreetRule] = []
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
 var _refusals := {}
+## Whether the candidate `room()` last refused was refused by something that reads no plan
+## (`last_refusal_reads_no_plan()`).
+var _last_refusal_reads_no_plan := false
 
 ## The rules for a walk on `map` routed by `corridor` (null for a walk with no route tree, which
 ## asks none of the route rules): `leave_alone` the calm ground she
@@ -65,21 +68,33 @@ func reads_among(around: Array[EventPlan]) -> void:
 func room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2i,
 		placed: Array[EventPlan], around: Array[EventPlan]) -> float:
 	candidate.give_role(role)
+	_last_refusal_reads_no_plan = false
 	if _a_pacing_beat_walls_a_sidewalk(candidate, _map):
 		candidate.give_role(GameEnums.BlockerRole.WALL)
 		if _corridor and _corridor.carries_a_route(tile):
+			_last_refusal_reads_no_plan = true
 			return -INF
 	for rule in _rules:
 		if not rule.allows(candidate, tile, placed, around):
+			_last_refusal_reads_no_plan = not rule.reads_the_plans()
 			var script: Script = rule.get_script()
 			var name := String(script.get_global_name())
 			_refusals[name] = int(_refusals.get(name, 0)) + 1
 			return -INF
 	return room_around(candidate, placed)
 
+## **Whether the candidate `room()` refused last was refused without a plan read**: by the ground
+## alone (a pacing beat that walls a route's sidewalk, the calm ground, the doors), so it is refused
+## among any plans, and a caller asking the same candidate again among others can leave it out.
+## Meaningful only straight after a `room()` that answered `-INF`.
+func last_refusal_reads_no_plan() -> bool:
+	return _last_refusal_reads_no_plan
+
 ## **How many times each rule has refused a candidate**, by the rule's class name, counted since
 ## the rules were made: the first rule to refuse a candidate counts it, and a candidate asked again
-## counts again. A measurement of what each rule costs a day's draw, which no placement carries.
+## counts again (a row the ground alone refuses everywhere is not asked again,
+## `RuledLocationGround.offer()`). A measurement of what each rule costs a day's draw, which no
+## placement carries.
 func refusals() -> Dictionary:
 	return _refusals
 
