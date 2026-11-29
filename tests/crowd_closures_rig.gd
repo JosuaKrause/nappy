@@ -18,11 +18,16 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
-const SEED := 4242
+const SEED := 4244
 ## The city the pocket scenario stands in: its first plain crossroads has cars standing in it when
 ## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
 ## matter of the city, and about half the cities (4242's among them) have none there.
 const POCKET_CITY_SEED := 8
+## The city the contended-turns scenario stands in: a seal at one junction forces turns that end in
+## front of the camera, which a city only does when its sealed junction has traffic through it. A
+## seed holds each of this rig's cases by the city it lays (4244's has none of these turns on screen),
+## so the case is read again whenever the generator changes what a city is.
+const CONTENDED_TURNS_CITY_SEED := 4249
 const STEP := 1.0 / 60.0
 ## The rig of `test_crowd_bodies.gd`: agents placed on the street through `Crowd.add_recipe_actor()`.
 const RIG := preload("res://tests/test_crowd_bodies.gd")
@@ -59,8 +64,11 @@ func run_scenarios(t: TestRunner, indices: Array[int]) -> void:
 	var all := scenarios()
 	for index in indices:
 		var scenario := all[index]
-		var city_seed := POCKET_CITY_SEED if scenario == _test_a_pocket_empties_once_it_is_out_of_view \
-				else SEED
+		var city_seed := SEED
+		if scenario == _test_a_pocket_empties_once_it_is_out_of_view:
+			city_seed = POCKET_CITY_SEED
+		elif scenario == _test_no_car_in_sight_ever_moves_further_than_it_drove:
+			city_seed = CONTENDED_TURNS_CITY_SEED
 		var run := RunCity.started_run(SEED)
 		_city = RunCity.new_city(CITY_SCENE)
 		t.add_child(_city)

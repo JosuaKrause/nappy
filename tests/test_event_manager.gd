@@ -24,6 +24,10 @@ extends RefCounted
 
 const Rig := preload("res://tests/event_manager_rig.gd")
 const STEP := 1.0 / 60.0
+## The city of the two cases that walk her arterial's sidewalk and park an engine at its kerbs: each
+## holds only in a city whose arterial and kerbs are as it needs, so the seed is read again whenever
+## the generator changes what a city is.
+const ARTERIAL_CITY_SEED := 4244
 
 var _stage: Rig.Stage
 
@@ -952,7 +956,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	var def := Shipped.rows().by_id("cyclist")
 	t.check(def.warned_for() <= Tuning.WARNING_ALONE_MAX,
 			"his badge is up alone for %.2fs, at most %.2fs" % [def.warned_for(), Tuning.WARNING_ALONE_MAX])
-	var map := Rig.MapCache.of(Rig.SEED)
+	var map := Rig.MapCache.of(ARTERIAL_CITY_SEED)
 	# Her own kerb-side sidewalk beside the arterial, walking north from a point where the place just
 	# out of sight ahead of her is on a sidewalk too rather than in the carriageway of a cross street.
 	var her := CrowdLanes.arterial_pavement(map)
@@ -1132,7 +1136,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 ## what shows it can fail; the lattice leaves every calm area its routes past most single closed
 ## streets, so the count of routes lost is reported for it rather than required.
 func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
-	var map := Rig.MapCache.of(Rig.SEED)
+	var map := Rig.MapCache.of(ARTERIAL_CITY_SEED)
 	var kerbs := _kerbs(map)
 	t.check(kerbs.size() >= 20, "enough kerbs were tried (%d)" % kerbs.size())
 	var truck := Shipped.rows().by_id("fire_truck").ground_shape()

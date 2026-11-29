@@ -17,7 +17,7 @@ extends RefCounted
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
 const ContactTouches := preload("res://tests/contact_touches.gd")
-const SEED := 2
+const SEED := 3
 const DAY := 8
 
 func run(t: TestRunner) -> void:

@@ -193,12 +193,13 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 ## A cul-de-sac wall (`CityGenerator._wall_off_one_end()`, a 2-tile lot) can stand directly north
 ## of the power station. Over the station's yard no roof stands to extend, so the wall keeps its
 ## facade and the station draws no roof there; over its hall the wall is covered and the hall's roof
-## is drawn as many rows taller as the wall is high. Seeds 85 (a wall over the yard) and 6
-## (a wall over the hall) are cities that have each.
+## is drawn as many rows taller as the wall is high. Seeds 47 (a wall over the yard) and 26
+## (a wall over the hall) are cities that have each; a seed holds the case only by the city it lays,
+## so each is read again whenever the generator changes what a city is.
 func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: TestRunner) -> void:
 	var over_yard := 0
 	var over_hall := 0
-	for seed_value: int in [6, 85]:
+	for seed_value: int in [26, 47]:
 		var map := CityGenerator.generate(seed_value)
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
