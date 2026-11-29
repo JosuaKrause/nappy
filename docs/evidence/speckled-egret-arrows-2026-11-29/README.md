@@ -10,9 +10,10 @@ same way), each row ending with the picture at its own 14x14 size. **It is a ren
 
 ## The bubbles in play
 
-**Claim.** The turn-back bubble carries the hooked blue arrow pointing the way back (`WayBack`): away from a seal along the
-street it shuts, to the junction box, and from a junction box (a road closure's barrier stands against one) along the street
-she last walked that the day has not shut, only when she walks into the barrier along its street (head-on); the
+**Claim.** The turn-back bubble goes up at every press and carries the hooked blue arrow pointing the way back (`WayBack`) where
+one is true: away from a seal along the street it shuts, to the junction box, and from a junction box (a road closure's barrier
+stands against one) along the street she last walked that the day has not shut, only when she walks into the barrier along its
+street (head-on); where none is true it stands with the barrier's picture alone. The
 back-to-the-route bubble carries the straight blue arrow pointing along the straight walk back to the route. Both arrows are
 read from the street, not from the way she faces.
 
@@ -24,14 +25,13 @@ Godot was running, no window raised, each ended by `--quit-when-still 2`. The wi
 the crowd and the timing differ, so each walk's cue lines are the windowed run's own (`run-log-excerpt.txt`). The kept
 frames are cropped to 800x520 around her and re-saved as 256-colour PNGs (`PIL` fast octree, no dither), which is
 not the game's output; the debug readout at the right edge is the rig's.
-**What these do not show:** a press from the side, or the graze of a long body's end (no bubble goes up in either), and the
-arrow from a box that was entered by a cross arm, are held by the suites (`tests/test_way_back.gd`,
+**What these do not show:** a press from the side, or the graze of a long body's end (the bubble goes up with no arrow in
+either), and the arrow from a box that was entered by a cross arm, are held by the suites (`tests/test_way_back.gd`,
 `tests/test_hint_watchers.gd`) and the probe, not captured; the horizontal frame is a press from the south sidewalk into
 scaffolding on a street running across the screen, and the walk's last step (back west) did not come inside that burst, so the
-arrow after a turn is shown on the vertical street only. A skim of the same seal on the vertical street's sidewalk shows no
-bubble (that walk's cue lines hold no `turn_back`). **A road closure reached only through a street soft-sealed on both
-sidewalks raises no bubble** (seed 4242's roadworks on h(8,6), reached by the doorstep street's h(7,6)): a headless walk of the
-route logs no `turn_back`, so it is not captured; the probe counts these (the boxes with no way back known).
+arrow after a turn is shown on the vertical street only. A skim of the same seal on the vertical street's
+sidewalk, and every other press with no true direction (the fenced park's ground, a box with every other street shut), are held by the
+probe's table, not captured; the one capture of a bubble with no arrow is `turn_back_closure/`.
 
 **Source.** Branch `feature-speckled-egret-arrows`. The first three folders were captured on the code of 5292b474d (the
 working tree whose content that commit holds, version string `g8a6556061-dirty`); `turn_back_closure_after_seal/` on commit
@@ -39,10 +39,20 @@ cefbd581f (version string `gcefbd581f`, a clean tree), first run headless (`--fr
 `blocked` lines, none) and then windowed with `tools/shot.sh`, no window raised, no other windowed Godot running (`ps`
 checked), `--quit-when-still 2`. Windowed, `--invincible`, 1280x720.
 
+`turn_back_closure/` was captured on commit 4f457f299 (version string `v0.30.0-rc.11-36-g4f457f299`, a clean tree), first run headless
+(`--frame-record --after 22 --no-focus-pause`, read for `blocked` lines: none, and the `turn_back` cue) and then windowed with `tools/shot.sh`, no window
+raised, no other windowed Godot running (`ps` checked), `--quit-when-still 2`. The other turn-back folders' arrows are read by the head-on press and
+the piece, which that commit leaves as they were; it changes only the presses that have no arrow.
+
 **Folders.** Each holds the frames named, its `burst.json` (the whole burst's frame times) and `run-log-excerpt.txt`:
 the `start`, `cue`, `path`, `cross`, `closure` and `still` lines of the run log, whose first line is the run's version line.
 
 - `turn_back/`: day 1, east along the south sidewalk of the doorstep street into the scaffolding that seals it, a street running across the screen: the hooked arrow points left, back the way she came, her pressed against the scaffolding (frame 16). `tools/shot.sh out.png 20 --seed 4242 --invincible --walk 1.8@160@10@90@1.5@270@ --press snapshot_burst 9.0 --quit-when-still 2`.
+- `turn_back_closure/`: seed 4242, day 1, east along the doorstep street to the roadworks on h(8,6), whose barrier panels and closed sign are the
+  bubble's picture: she presses it from the junction box she came into from the west. The doorstep street's h(7,6) is shut (a skip and scaffolding pair
+  soft-seals both its sidewalks), so no street she walked and the day has not shut is an arm of the box: the bubble goes up with the barrier's picture and
+  no arrow (frame 4), and she turns and walks back west with it still standing, since a bubble with no arrow has nothing to stop being true (frame 19).
+  `tools/shot.sh out.png 22 --seed 4242 --invincible --walk 1.2@160@14@90@5@270@ --press snapshot_burst 14.4 --quit-when-still 2`.
 - `turn_back_closure_after_seal/`: seed 16, day 1, the roadworks on v(4,6), the street running south from the junction box (4,6) where the
   doorstep street crosses it, whose fence stands against that box. She walks west along the doorstep street (the open street she last walks),
   turns north into the side street the skip and the scaffolding seal and presses the skip (the first `turn_back` cue, which the
