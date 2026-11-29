@@ -195,6 +195,11 @@ func _test_a_sign_stands_beside_the_picture_at_its_own_size(t: TestRunner, bubbl
 			"the sign stands at the paper's middle height")
 	t.check(_paper().encloses(laid) and _paper().encloses(seen),
 			"the picture and the sign are inside the paper")
+	for region: StringName in [HintSign.QUESTION, HintSign.NOISE]:
+		var baked := atlas.region(region)
+		t.check(baked != null and baked.get_size().x <= ThoughtBubble.SIGN_SEAT
+				and baked.get_size().y <= ThoughtBubble.PAPER.y,
+				"%s is a baked picture that fits the sign's seat at its own size" % region)
 	var question := HintSign.new(HintSign.QUESTION)
 	await _show(t, bubble, recorder, picture, question)
 	t.check(recorder.laid()[2] == atlas.region(HintSign.QUESTION) and recorder.rects()[2].size

@@ -21,7 +21,7 @@ each frame):
 crosswalk's own stripes, the scaffolding, skip or stall she is against, the pigeons or the car or
 walker the amber caret is over (a crowd body is in the colour the street draws it in), the chalk mark
 alone in ink beside its "?" (the item speckled-egret has the signs), the hut. No arrow stands beside
-any of them but the signs of that item. The pictures are the ones the
+any of them; the only signs are that item's "?" and sound lines. The pictures are the ones the
 street draws, scaled into the cloud, so a thing drawn large in the street (the fallen tree, the burst
 main, the crash) shows its middle only.
 

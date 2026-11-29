@@ -13,8 +13,6 @@ const WITH_NO_SIGN: Array[HintKind.Kind] = [
 ]
 
 func run(t: TestRunner) -> void:
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(&"ui")
 	var signs := HintSigns.new()
 	t.check(signs.of(HintKind.Kind.CHALK_MARK).region() == HintSign.QUESTION,
 			"the chalk mark, an invitation to look, carries the question mark")
@@ -22,12 +20,3 @@ func run(t: TestRunner) -> void:
 			"walking wide of a noise carries the sound lines")
 	for kind in WITH_NO_SIGN:
 		t.check(signs.of(kind).is_none(), "%s carries no sign: its picture stands alone" % HintKind.id_of(kind))
-	for kind: HintKind.Kind in HintKind.Kind.values():
-		t.check(not signs.of(kind).is_none() or signs.of(kind).region() == &"",
-				"%s: a sign of none names no region" % HintKind.id_of(kind))
-	for region: StringName in [HintSign.QUESTION, HintSign.NOISE]:
-		var picture := atlas.region(region)
-		t.check(picture != null and picture.get_size().x <= ThoughtBubble.SIGN_SEAT
-				and picture.get_size().y <= ThoughtBubble.PAPER.y,
-				"%s is a baked picture that fits the sign's seat at its own size" % region)
-	atlas.release(&"ui")

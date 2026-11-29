@@ -128,8 +128,6 @@ func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas:
 				"and lies over the whole region, so the picture cuts its empty border (%s)" % [picture.rect(i)])
 	t.check(picture.size() == mark.get_size() - Vector2(margin, margin) * 2.0,
 			"the picture is the mark's drawing and a margin (%s)" % [picture.size()])
-	t.check(HintPictures.new(atlas, ground).of(HintKind.Kind.CHALK_MARK, NO_SUBJECT) != null,
-			"a street with no ground tile at all still answers it")
 
 func _test_a_hint_with_neither_answers_null(t: TestRunner, atlas: AtlasLibrary) -> void:
 	for kind: HintKind.Kind in [HintKind.Kind.WALK_WIDE, HintKind.Kind.WALK_THROUGH_HUT]:

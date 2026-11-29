@@ -262,6 +262,13 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 ## Proposed, not asked for
 
+- **What a thought bubble never holds, and that it is one cloud with at most one sign**: no "!", no
+  caret, no ring, no frame or tint per purpose. The player asked that bubbles of different purposes
+  be told apart and named the "?" and the arrows (inbox #1830 in jolly-llama); every rule in "The
+  thought bubble is a cloud, a picture and at most one sign" is the design's proposal (P1 and P2),
+  built and open to the player's overturn in play. The alternatives are a frame or a tint per
+  purpose, and a "!" beside a warning's picture.
+
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the
   explosion is the one row that does. The player asked for the explosion's warning sign
