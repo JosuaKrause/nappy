@@ -86,20 +86,22 @@ left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 `DayPlanner` does: closures, holds, seals, every seal and wall body on the obstruction table). Every press is asked of this build's
 watcher with the real `WayBack` and, beside it, of `main`'s watcher, whose file's code the probe runs as a class (`_MainWatcher`, the
 doc comments left out): for each case, the presses, those `main` asks on, those this build asks on with an arrow and without one, those
-it does not ask on, and those `main` asks on that this build does not (asserted nought for every case):
+it does not ask on, and those `main` asks on that this build does not (asserted nought for every case), and those whose bubble would end on the tick it goes up (asserted nought for every case; one case slides her 10 px along the body during the press):
 
-| case | presses | `main` asks | arrow | no arrow | none | `main` asks, this does not |
-|---|---|---|---|---|---|---|
-| day-1 mouth: a seal body near the route, met from the route's side | 514 | 514 | 503 | 11 | 0 | 0 |
-| box: the stand, no street walked before it | 3930 | 3930 | 0 | 3930 | 0 | 0 |
-| box: in by an open street | 5955 | 5955 | 5955 | 0 | 0 | 0 |
-| box: in by an open street, into a shut one and out again | 3930 | 3930 | 3930 | 0 | 0 | 0 |
-| box: out of a shut street, nothing open walked | 4686 | 4686 | 0 | 4686 | 0 | 0 |
-| box: every other street off the box is shut (the stands and the walks out of a shut street at the 819 of the 3930 stands) | 2790 | 2790 | 0 | 2790 | 0 | 0 |
-| seal or wall end: head-on, an open stretch to the box | 44598 | 44598 | 44598 | 0 | 0 | 0 |
-| seal or wall end: another barrier stands between it and the box | 564 | 564 | 0 | 564 | 0 | 0 |
-| seal or wall end: the stop is within 28 px of the body's middle | 872 | 872 | 0 | 872 | 0 | 0 |
-| park fence: a press against the fenced park's ground (46 cities, days 8 and 12) | 1240 | 1240 | 0 | 1240 | 0 | 0 |
+| case | presses | `main` asks | arrow | no arrow | none | `main` asks, this does not | ends on the tick it goes up |
+|---|---|---|---|---|---|---|---|
+| day-1 mouth: a seal body near the route, met from the route's side | 514 | 514 | 503 | 11 | 0 | 0 | 0 |
+| box: the stand, no street walked before it | 3930 | 3930 | 0 | 3930 | 0 | 0 | 0 |
+| box: in by an open street | 5955 | 5955 | 5955 | 0 | 0 | 0 | 0 |
+| box: in by an open street, into a shut one and out again | 3930 | 3930 | 3930 | 0 | 0 | 0 | 0 |
+| box: out of a shut street, nothing open walked | 4686 | 4686 | 0 | 4686 | 0 | 0 | 0 |
+| seal or wall end: head-on, an open stretch to the box | 44598 | 44598 | 44598 | 0 | 0 | 0 | 0 |
+| seal or wall end: head-on, then slid 10 px along the body during the press | 44598 | 44598 | 44598 | 0 | 0 | 0 | 0 |
+| seal or wall end: another barrier stands between it and the box | 564 | 564 | 0 | 564 | 0 | 0 | 0 |
+| box: every other street off the box is shut (the 819 stands, alone and with each walk out of a shut street) | 2790 | 2790 | 0 | 2790 | 0 | 0 | 0 |
+| seal or wall end: the stop is within 28 px of the body's middle | 872 | 872 | 0 | 872 | 0 | 0 | 0 |
+| park fence: a press against the fenced park's ground | 1240 | 1240 | 0 | 1240 | 0 | 0 | 0 |
+| **all** | 113677 | 113677 | 99584 | 14093 | 0 | 0 | 0 |
 
 **Arrows along a shut street, 0; arrows that cannot be followed, 0; arrows where no direction is true, 0**, each asserted, the shut streets
 read from what the day's planners returned and never from `WayBack`. An arrow is followed by walking her body straight that way over the day's
