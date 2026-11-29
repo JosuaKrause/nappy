@@ -149,7 +149,7 @@ succession, since CI's cycle is too slow for that, and the proof that it works i
 which are more reliable than a local machine's; a builder reads them from the shard logs of the
 pull request's run (`gh run view <run id> --log`), where the runner prints one
 `-- test_<suite>.gd  N ms` line per suite. A measurement of the game (a probe of the dawn's
-time, the crowd tick, a frame profile) is outside the rule and is measured as its brief says.
+time, the crowd tick, a frame profile) is outside the rule and is measured as its brief says, with the machine's load read beside it (`references/windowed-capture.md`, "A measurement is read with the machine's load").
 
 **Proposed:** a check of how fast something ran asserts its bound only where `CI=true` (GitHub
 Actions sets it) and prints the time as an information line otherwise (see "Proposed, not asked
