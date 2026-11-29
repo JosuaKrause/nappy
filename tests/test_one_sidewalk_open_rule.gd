@@ -19,6 +19,8 @@ extends RefCounted
 ##   walls.
 ## - **And the streets kept beside them** (day 1's walk left open on day 2): a street off the
 ##   routes handed in as kept refuses a second body across from the first.
+## - **A plan read once is read again once it has moved**: a stall refused across from another is
+##   allowed once the other stands far from the street (`EventPlan.stand_where()`).
 ## - **A body is read where it stands**: a leaf blower drawn on the south sidewalk's outer row
 ##   stands on the middle of its band, takes both rows, and is refused across from a stall.
 
@@ -46,6 +48,22 @@ func run(t: TestRunner) -> void:
 	_test_only_her_routes_streets_are_asked(t)
 	_test_a_kept_street_keeps_a_sidewalk(t)
 	_test_a_body_is_read_where_it_stands(t)
+	_test_a_plan_read_once_is_read_again_once_it_moves(t)
+
+## The rule keeps what it read of each plan standing round a candidate, so a plan moved after it was
+## read (a beat her walk takes a place for, `EventPlan.stand_where()`) is read again where it now
+## stands: the stall on the north sidewalk shuts the street with the one across from it while it
+## stands there, and leaves it once it stands far off.
+func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
+	var rule := _rule()
+	var north := _standing("market_stall", NORTH_SIDE)
+	var first: Array[EventPlan] = [north]
+	var across := Vector2i(51, SOUTH_ROW)
+	t.check(not rule.allows(_standing("market_stall", across), across, first, first),
+			"with the stall on the north sidewalk a second across from it is refused")
+	north.stand_where(_standing("market_stall", Vector2i(10, 10)))
+	t.check(rule.allows(_standing("market_stall", across), across, first, first),
+			"once that stall stands far from the street the second one stands")
 
 ## `id` standing at the middle of `tile`.
 func _standing(id: String, tile: Vector2i) -> EventPlan:
