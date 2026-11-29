@@ -463,7 +463,7 @@ func _test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t: TestRunner)
 	var watcher := _day_one_turn_back(map, events)
 	t.check(not watcher.asks(_frame_over(her, Vector2.UP, 5.0)),
 			"a van beside her line, with open ground ahead of her: nothing")
-	t.check(watcher.asks(_frame_over(her + Vector2(35.0, -28.0), Vector2.UP, 5.0)),
+	t.check(watcher.asks(_frame_over(her + Vector2(35.0, -17.0), Vector2.UP, 5.0)),
 			"the same van, in front of her and pressed against: it asks")
 	events.free()
 
