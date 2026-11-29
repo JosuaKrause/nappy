@@ -218,6 +218,17 @@ other reasons), and a city none of the draws holds a route on is kept with a war
 source that never yields a route. The route is checked before the city is accepted, never repaired
 after.
 
+**Day 1's tutorial park is one that stays calm all run where a city can hold one.** Of the routes
+`TutorialRoute.for_city()` can take, it prefers one whose park stays calm at every step of its arc
+(`TutorialRoute.stays_calm_all_run()`, `BlockPlan.stays_calm()`), so that the junction signs
+(`ParkSigns`) stand: a sign toward a park the run may requisition would turn false the day it does.
+The order is a park that stays calm first, then six streets before seven, then a park or a calm
+zone before a square or a courtyard; a city none of whose routes has such a park keeps the nearest
+one and stands no sign. The swing park (day 12's task park) is a park its arc takes, so it is the
+tutorial park only where no other route holds. `tests/probes/calm_park_signs.gd` counts the signs
+with and without the preference; `tests/test_tutorial_route.gd` holds the preference and the
+fallback on generated cities.
+
 **The city a run plays is named in its save** (`RunFacts.city_seed()`), since a redrawn city's
 seed is not the run's, and the facts beside the snapshot (the fenced park, the alley tiles) are
 blocks and tiles of that city. A run is built on the city its facts name, and a save that names
@@ -2300,7 +2311,8 @@ by `City._spawn_park_signs()` at `build()`): no body, no field, no part in the m
   the tutorial route, so none does.
 - **No sign at all in a run whose tutorial park does not stay calm** (`BlockPlan.stays_calm()`): a
   park its arc may requisition would turn the sign false on the day it is; a spent or fenced park
-  is still a park, and leaves it true. A city handed no tutorial route, an authored scene's, and
+  is still a park, and leaves it true. The tutorial route prefers a park that stays calm, so this
+  is a city none of whose routes holds one. A city handed no tutorial route, an authored scene's, and
   the escape's stretch stand none.
 
 Each sign stands on the outer corner of its junction box's sidewalk, against the block's corner,
@@ -2314,7 +2326,8 @@ way the sign points, so its printed arrow is the direction, one picture per way
 *Proposed, not asked for:* the count and the places (one sign, a second only on the condition
 above), and no sign in a run whose tutorial park may be requisitioned, are the design's picks for
 what "sparingly" leaves to the builder, open to the player's overturn.
-`tests/probes/grassy_beaver_park_signs.gd` counts how many runs stand none, one or two.
+`tests/probes/grassy_beaver_park_signs.gd` counts how many runs stand none, one or two, and
+`tests/probes/calm_park_signs.gd` how many the preference for a calm park adds.
 
 ## The edge of the world
 

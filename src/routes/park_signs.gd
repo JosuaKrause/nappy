@@ -50,8 +50,8 @@ var _signs: Array[Sign] = []
 ## The run's signs on `map` for `route`; none for a null route or a stretch of the city.
 static func for_route(map: CityMap, route: TutorialRoute) -> ParkSigns:
 	var found := ParkSigns.new()
-	if route == null or map.has_stretch() or not map.has_plan_for(route.park_block()) \
-			or not map.plan_of(route.park_block()).stays_calm():
+	if route == null or map.has_stretch() \
+			or not TutorialRoute.stays_calm_all_run(map, route.park_block()):
 		return found
 	var turn := route.turning_junction()
 	var doorstep := route.doorstep_street()

@@ -32,6 +32,13 @@ extends RefCounted
 ## have (`CityMap.has_street()`), which no seal or wall closes, and from
 ## whose first block a second calm area stays reachable. A through-alley with a mouth on a lesson
 ## street or a side street's mouth half refuses nothing: the seals wall that mouth.
+##
+## **Of the routes that keep every rule, the one whose park stays calm all run is preferred**
+## (`stays_calm_all_run()`): the junction signs (`ParkSigns`) stand only beside such a park, since a
+## sign toward a park the run may requisition would turn false the day it does (curly-moose #819).
+## The order is a park that stays calm first, then six streets before seven, then a park or a calm
+## zone before a square or a courtyard; where no route has a park that stays calm, the order is the
+## same without that first step, so a city is never left without a route for it.
 
 ## The doorstep's street: the first block, which the route starts in and nothing seals.
 var _home: StreetNetwork.Segment
@@ -58,6 +65,12 @@ func _init(map: CityMap, home: StreetNetwork.Segment, streets: Array[StreetNetwo
 	_park_rect = park_rect
 
 # ---------------------------------------------------------------- questions ---
+
+## Whether the block `block`, a calm area's anchor, stays calm ground at every step of its arc, so
+## that a thing standing for it all run (a junction sign) stays true; false for a block the map holds
+## no plan for. The one question the route's choice and the signs both ask.
+static func stays_calm_all_run(map: CityMap, block: Vector2i) -> bool:
+	return map.has_plan_for(block) and map.plan_of(block).stays_calm()
 
 ## The block that anchors the tutorial park, as `CityMap.calm_blocks_now()` names it.
 func park_block() -> Vector2i:
@@ -492,10 +505,11 @@ const LESSON_STREETS := 5
 ## `rows` is the run's catalogue, whose seal rows decide where a side street's mouth is walled.
 static func for_city(rows: EventCatalogue, map: CityMap) -> TutorialRoute:
 	var chooser := _Chooser.new(rows, map)
-	for length: int in [LESSON_STREETS, LESSON_STREETS + 1]:
-		var found := chooser.choose(length)
-		if found:
-			return found
+	for calm_only: bool in [true, false]:
+		for length: int in [LESSON_STREETS, LESSON_STREETS + 1]:
+			var found := chooser.choose(length, calm_only)
+			if found:
+				return found
 	return null
 
 ## The search `for_city()` runs, with what it has learned about each street and junction kept so
@@ -528,8 +542,9 @@ class _Chooser extends RefCounted:
 			_home_keys[segment.key()] = true
 
 	## The first route of `length` lesson streets that keeps every rule, a park or a zone before a
-	## square or a courtyard, in the street network's own order; null where none does.
-	func choose(length: int) -> TutorialRoute:
+	## square or a courtyard, in the street network's own order; null where none does. With
+	## `calm_only`, only a route whose park stays calm all run (`stays_calm_all_run()`).
+	func choose(length: int, calm_only: bool) -> TutorialRoute:
 		if not _home:
 			return null
 		_paths = []
@@ -540,7 +555,7 @@ class _Chooser extends RefCounted:
 			_extend(first, streets, junctions, seen, length)
 		for parks_first: bool in [true, false]:
 			for path: Array in _paths:
-				var found := _accepted(path, parks_first)
+				var found := _accepted(path, parks_first, calm_only)
 				if found:
 					return found
 		return null
@@ -687,7 +702,7 @@ class _Chooser extends RefCounted:
 		return {"areas": areas, "open": open}
 
 	## The route a path stands for when it keeps the rules a whole path keeps, or null.
-	func _accepted(path: Array, parks_first: bool) -> TutorialRoute:
+	func _accepted(path: Array, parks_first: bool, calm_only: bool) -> TutorialRoute:
 		var streets: Array[StreetNetwork.Segment] = []
 		streets.assign(path[0])
 		var junctions: Array[Vector2i] = []
@@ -695,6 +710,8 @@ class _Chooser extends RefCounted:
 		var areas: Dictionary = _street_facts(streets[streets.size() - 1])["areas"]
 		var park: int = areas.keys()[0]
 		if _is_a_park(_areas[park]) != parks_first:
+			return null
+		if calm_only and not TutorialRoute.stays_calm_all_run(_map, _areas[park].block):
 			return null
 		var far := _box_border(junctions[junctions.size() - 1])
 		var at_far: Dictionary = far["areas"]

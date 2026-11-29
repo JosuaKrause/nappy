@@ -1,8 +1,18 @@
 extends RefCounted
 ## `TutorialRoute`'s questions about a route laid by hand on a map of nothing but streets
 ## (`StreetMap`): which side streets open onto it past its first block, which ground the day's
-## other branches may not use, and on a longer one the lessons' streets and the line she walks. How `for_city()` chooses a route on a generated city, and what the
-## seals make of it, is `tests/test_seals.gd`'s, on day 1's whole plan.
+## other branches may not use, and on a longer one the lessons' streets and the line she walks. What the
+## seals make of a chosen route is `tests/test_seals.gd`'s, on day 1's whole plan.
+##
+## **The last case builds generated cities, for a stated reason**: that `for_city()` prefers a park
+## that stays calm all run, and falls back to the nearest where none can hold the route, is a
+## guarantee about the cities the generator makes, and the seeds it names are ones a measurement
+## over seeds 1 to 30 found each way (`tests/probes/calm_park_signs.gd`).
+
+## Seeds whose nearest park may be requisitioned and a park that stays calm all run holds a route.
+const PREFERRED_SEEDS: Array[int] = [6, 10, 14]
+## Seeds whose city holds no route with a park that stays calm all run: the nearest park is kept.
+const FALLBACK_SEEDS: Array[int] = [2, 5]
 
 ## The route: the doorstep's street runs west from junction (2, 2), the first lesson street south
 ## to (2, 3), the second east to (3, 3); the park is the block south-east of the far junction.
@@ -27,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_the_line_crosses_lesson_fours_street_and_keeps_the_park_side(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_six_lesson_streets_leaves_its_first_empty(t, map)
+	_test_a_park_that_stays_calm_all_run_is_preferred(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
 	for segment in map.street_network().at_junction(junction):
@@ -249,3 +260,18 @@ func _test_a_route_of_six_lesson_streets_leaves_its_first_empty(t: TestRunner,
 	var route := _lesson_route(map, true)
 	t.check(route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) == route.lesson_streets()[1],
 			"the stall stands on the second lesson street of six")
+
+## **A park that stays calm all run is preferred**: where the nearest park may be requisitioned and
+## one that stays calm holds a route, the city's route takes the one that stays calm; where none
+## does, the city still has a route, on the nearest park.
+func _test_a_park_that_stays_calm_all_run_is_preferred(t: TestRunner) -> void:
+	for seed_value in PREFERRED_SEEDS:
+		var map := CityGenerator.generate(seed_value)
+		var route := TutorialRoute.for_city(Shipped.rows(), map)
+		t.check(route != null and TutorialRoute.stays_calm_all_run(map, route.park_block()),
+				"seed %d: the route's park stays calm all run" % seed_value)
+	for seed_value in FALLBACK_SEEDS:
+		var map := CityGenerator.generate(seed_value)
+		var route := TutorialRoute.for_city(Shipped.rows(), map)
+		t.check(route != null and not TutorialRoute.stays_calm_all_run(map, route.park_block()),
+				"seed %d: no route has a park that stays calm, so the nearest park is kept" % seed_value)
