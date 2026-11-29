@@ -50,9 +50,15 @@ const UNDER_WAY_TICKS := 10
 ## guard following her): it did not walk, so it is not under way and has no velocity for a walker
 ## to give way to or a car to project ahead.
 const PLACEMENT_STEP := 32.0
-## A margin for the rectangle test in `walker_is_near()` that covers the reach of every keeper's
-## body: the column's trucks are the widest, 26px round their centres.
+## A margin for the rectangle test in `edge_ahead()` and `room_ahead()` that covers the reach of every
+## keeper's body: the column's trucks are the widest, 26px round their centres.
 const _WIDEST_REACH := 64.0
+## **How far a walker notices a keeper from** (`Tuning.CROWD_YIELD_DISTANCE`): the distance beyond which
+## a figure is too far to make way for, and, since no body reaches that far, to touch on a step.
+const NOTICE_REACH := Tuning.CROWD_YIELD_DISTANCE
+## The side of a cell of the walkers' grid: twice the notice reach, so a keeper's notice square
+## covers at most two cells across.
+const _CELL := 2.0 * NOTICE_REACH
 
 var _moves: ProposedMoves
 ## Every move this pass has seen that could be a keeper, by move, so its pose and stillness carry
@@ -62,10 +68,12 @@ var _seen := {}
 var _for_walkers: Array[Keeper] = []
 ## This tick's keepers a crowd car gives way to, in the order their moves joined the list.
 var _for_cars: Array[Keeper] = []
-## The rectangle round the centre of every keeper a walker gives way to this tick, so a walker far
-## from all of them asks nothing more (`walker_is_near()`): most of the crowd on most ticks, since
-## the figures stand round her and the crowd's box is wider than that.
-var _walker_bounds := Rect2()
+## The walkers' keepers by the cell of the grid they may be noticed from (`walker_keepers_near()`),
+## each cell's list in the order the keepers joined: built by `gather()`, so a walker asks the one
+## cell it stands in and never every keeper there is.
+var _walker_cells := {}
+## What a walker standing where no keeper can be noticed from is answered.
+var _no_keepers: Array[Keeper] = []
 ## The same rectangle round every keeper a crowd car gives way to (`edge_ahead()`, `room_ahead()`).
 var _car_bounds := Rect2()
 
@@ -78,6 +86,7 @@ func _init(moves: ProposedMoves) -> void:
 func gather() -> void:
 	_for_walkers.clear()
 	_for_cars.clear()
+	_walker_cells.clear()
 	var still_here := {}
 	for move in _moves.keeping_their_course():
 		if move.body_radius() <= 0.0:
@@ -89,32 +98,68 @@ func gather() -> void:
 		keeper.look()
 		still_here[move] = keeper
 		if keeper.ticks_still <= UNDER_WAY_TICKS or keeper.stood_round:
-			_walker_bounds = _grown(_walker_bounds, _for_walkers.is_empty(), keeper.at)
 			_for_walkers.append(keeper)
+			_file_in_the_grid(keeper)
 		if keeper.ticks_still != NEVER_MOVED:
 			_car_bounds = _grown(_car_bounds, _for_cars.is_empty(), keeper.at)
 			_for_cars.append(keeper)
 	_seen = still_here
 
+## Puts `keeper` on the list of every cell its notice square (`NOTICE_REACH` each way from its centre)
+## touches, after the keepers that joined before it.
+func _file_in_the_grid(keeper: Keeper) -> void:
+	var low := _cell_of(keeper.at - Vector2(NOTICE_REACH, NOTICE_REACH))
+	var high := _cell_of(keeper.at + Vector2(NOTICE_REACH, NOTICE_REACH))
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y + 1):
+			var cell := Vector2i(x, y)
+			if not _walker_cells.has(cell):
+				var made: Array[Keeper] = []
+				_walker_cells[cell] = made
+			var filed: Array[Keeper] = _walker_cells[cell]
+			filed.append(keeper)
+
+static func _cell_of(at: Vector2) -> Vector2i:
+	return Vector2i(floori(at.x / _CELL), floori(at.y / _CELL))
+
 ## `bounds` grown to hold `at`, or a rectangle at `at` alone when `first`.
 static func _grown(bounds: Rect2, first: bool, at: Vector2) -> Rect2:
 	return Rect2(at, Vector2.ZERO) if first else bounds.expand(at)
 
-## Whether a walker at `at` is within `reach` of the rectangle round every keeper a walker gives way
-## to this tick: false for one that no keeper can concern within that reach, which then asks
-## nothing more.
-func walker_is_near(at: Vector2, reach: float) -> bool:
-	return not _for_walkers.is_empty() and _walker_bounds.grow(reach).has_point(at)
+## **Every keeper a walker standing at `at` may notice, and more**: the keepers this tick that a walker
+## gives way to and that lie within `NOTICE_REACH` of `at`, with the others of the same cell, in the
+## order their moves joined the list. The walker keeps the exact test (its squared distance to each
+## against `NOTICE_REACH`); what this saves is that most walkers, on most ticks, are asked nothing
+## and the rest look at a handful of keepers rather than all of them. Read, never written.
+func walker_keepers_near(at: Vector2) -> Array[Keeper]:
+	var near: Array[Keeper] = _walker_cells.get(_cell_of(at), _no_keepers)
+	return near
 
-## Whether there is anybody a crowd car gives way to this tick: false on most ticks of most days,
-## and then a car asks nothing more.
+## Whether any keeper at all stands on this tick's lists, for a body that gives way: false only where
+## no figure stands at all (the crowd probes and the rigs without figures; in the game about 44
+## stand on every tick of day 1), and then the body's own step skips the strategy's call.
+func has_any() -> bool:
+	return not (_for_walkers.is_empty() and _for_cars.is_empty())
+
+## Whether there is anybody a crowd car gives way to this tick: the moved figures only, about three a
+## tick on day 1, and false where none has moved (a car then asks nothing more).
 func has_keepers_for_cars() -> bool:
 	return not _for_cars.is_empty()
 
-## This tick's keepers a walker gives way to, for a walker that looks at each in turn (making way
-## for one). Read, never written.
-func walker_keepers() -> Array[Keeper]:
-	return _for_walkers
+## **Whether a walker's proposed step (`move.steps_to()`) would overlap the body of one of `among`**:
+## the first thing `clear_of_the_keepers()` finds, since it moves a step only for a keeper whose body
+## the step is inside, and so is the whole of its answer for a step that overlaps none. `among` is
+## what `walker_keepers_near()` answered for the walker's own position, which holds every keeper
+## whose body a step from there can overlap: a step is a few pixels and a body at most
+## `_WIDEST_REACH` round, against a notice reach of `NOTICE_REACH`.
+func touches_one_of(among: Array[Keeper], move: MoveProposal) -> bool:
+	var at := move.steps_to()
+	for keeper in among:
+		var reach := move.body_radius() + keeper.radius
+		var offset := at - keeper.at
+		if offset.length_squared() < reach * reach:
+			return true
+	return false
 
 ## **Where a walker's proposed step (`move.steps_to()`) stands clear of every keeper's body it
 ## gives way to**: moved straight out from each keeper it would overlap to where the two bodies
