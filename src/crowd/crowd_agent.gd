@@ -207,6 +207,10 @@ var _atlas: AtlasLibrary
 func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
+## The pictures this agent is shown small as (`AgentLook.silhouette()`), back to front.
+func silhouette() -> Array[StringName]:
+	return _look.silhouette()
+
 ## The picture region `name` of the atlas this agent's look draws from.
 func picture_region(name: StringName) -> AtlasTexture:
 	return _atlas.region(name)

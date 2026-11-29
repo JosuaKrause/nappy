@@ -207,7 +207,7 @@ While the vehicle covers ground, `EventLook.current_bob()` is `WheelBob.lift()` 
 the shadow back down by it, so only the body moves. The wheels go over the body, except the end
 views of the 34×50 fire engine, vans, army truck and lorry (`WHEELS_BEHIND_THE_BODY`), whose tyres
 along both flanks were always under the body's edge — at rest every split view is the same picture
-it was before the split. The screen-edge badge draws `EventPictures.icon_wheels_for()` over
+it was before the split. The screen-edge badge draws `EventPictures.silhouette_of()`'s wheels over
 `icon_for()`'s side body in the same rectangle. The parked delivery and ice-cream vans never move
 and keep their tyres in their one picture.
 
@@ -328,7 +328,7 @@ arm direction; ordinary movement suffixes describe the body's facing.
 | Owning design | Prepared assets, dimensions and registration |
 |---|---|
 | dotted-lemur, three cues on one screen (the alley's own tile picture) | `art/tiles/alley_draft.svg` is a 32×32 paving alternative for comparison; the live alley tile is the runtime alley. |
-| grassy-beaver, a day one that teaches (the thought bubbles over her) | Drawn by `ThoughtBubble` over her: the frame and one icon, no arrow. `art/ui/thought_bubble.svg` (56×46, bottom-centre anchor (28, 46), the lower trailing dot's foot) is the bubble's frame, a paper-white cloud in the vocabulary's near-black outline; its icon box is centred on (28, 17.5). Every icon is 24×20 with a centre anchor, `hint_<name>_simple.svg`, the hint's thing as the game draws it: `hint_park_simple.svg` (a park tree: the way to the park and back to the tutorial route), `hint_crosswalk_simple.svg` (a crosswalk: use the crosswalk and cross the street), `hint_turn_back_simple.svg` (a closure barrier: turn back), `hint_noise_simple.svg` (a loudspeaker: walk wide of the noise), `hint_chalk_simple.svg` (the chalk mark on the alley's floor) and `hint_hut_simple.svg` (the checkpoint hut: walk through it). `HintKind.region_of()` names each hint's region. All six are on the `ui` atlas page. |
+| grassy-beaver, a day one that teaches (the thought bubbles over her) | Drawn by `ThoughtBubble` over her: the frame and one picture, no arrow. `art/ui/thought_bubble.svg` (56×46, bottom-centre anchor (28, 46), the lower trailing dot's foot) is the bubble's frame, a paper-white cloud in the vocabulary's near-black outline, and the only art the bubble owns; its paper, the box a picture is fitted in, is 34×20 centred on (28, 18). The picture is the thing as the street draws it, taken from where the street takes it (`HintPictures`): the park tree (`props/tree_a`, the way to the park and back to the route), the crosswalk tile of the street's own tile set laid two by two (use the crosswalk and cross the street), the closure's barrier panels with its closed sign (`closures/barrier_across`, `closures/sign_closed`; turn back at a road closure), the silhouette the screen-edge badge draws for the body she is against, the thing under the amber caret or the door in sight (`EventPictures.silhouette_of()`; turn back at a seal, walk wide, walk through the hut) and the chalk mark over an alley tile (`props/chalk_mark`). It is scaled by one factor for every layer, never above 1, into the paper; a picture too wide for a scale of 0.4 is cut to its middle. |
 
 ### Unbound, with nothing to bind them
 

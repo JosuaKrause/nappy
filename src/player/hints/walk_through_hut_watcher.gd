@@ -9,6 +9,8 @@ extends HintWatcher
 var _events: EventManager
 ## The instance ids of the doors' bodies met this walk.
 var _met := {}
+## The pictures of the door the bubble is about.
+var _subject: Array[StringName] = []
 
 func _init(events: EventManager) -> void:
 	_events = events
@@ -20,11 +22,19 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_met.clear()
+	_subject = []
+
+## The door in sight she has not met, as it is shown small.
+##
+## Overrides HintWatcher.subject.
+func subject() -> Array[StringName]:
+	return _subject
 
 ## Overrides HintWatcher.asks.
 func asks(_frame: HintFrame) -> bool:
 	for door in _events.doors_in_sight():
-		if not _met.has(door.get_instance_id()):
+		if not _met.has(door.get_instance_id()) and not door.silhouette().is_empty():
+			_subject = door.silhouette()
 			return true
 	return false
 

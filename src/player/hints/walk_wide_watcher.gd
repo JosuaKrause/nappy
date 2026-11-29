@@ -16,6 +16,8 @@ const AMBER := 1
 
 var _sets: Array[ExcitementSources] = []
 var _armed := true
+## The pictures of the marked source she is walking toward.
+var _subject: Array[StringName] = []
 
 func _init(sets: Array[ExcitementSources]) -> void:
 	_sets = sets
@@ -27,6 +29,13 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
+	_subject = []
+
+## The thing under the amber caret, as it is shown small.
+##
+## Overrides HintWatcher.subject.
+func subject() -> Array[StringName]:
+	return _subject
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
@@ -50,6 +59,7 @@ func _a_marked_source_ahead(frame: HintFrame) -> bool:
 			continue
 		if to_it.normalized().dot(frame.heading()) < AHEAD_COSINE:
 			continue
-		if entry.caret_strength() == AMBER:
+		if entry.caret_strength() == AMBER and not entry.silhouette().is_empty():
+			_subject = entry.silhouette()
 			return true
 	return false

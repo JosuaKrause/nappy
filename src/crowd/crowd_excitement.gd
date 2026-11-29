@@ -140,6 +140,12 @@ func take_kind(kind: CrowdAgent.Kind) -> void:
 	_reach_scale = Field.scale(Field.eccentricity(
 			Tuning.CAR_SPEED.y if _car else Tuning.PEDESTRIAN_SPEED.y))
 
+## The pictures its body is shown small as (`CrowdAgent.silhouette()`).
+##
+## Overrides ExcitementSource.silhouette.
+func silhouette() -> Array[StringName]:
+	return _agent.silhouette()
+
 ## The body's own simulation clock.
 ##
 ## Overrides ExcitementSource.clock.

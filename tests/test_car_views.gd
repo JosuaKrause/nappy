@@ -18,6 +18,7 @@ var _rig: ViewRig
 func run(t: TestRunner) -> void:
 	_rig = ViewRig.new()
 	_test_body_and_trim_can_never_disagree(t)
+	_test_the_silhouette_is_the_held_sectors_paint_trim_and_wheels(t)
 	_test_cardinal_headings_select_the_expected_view(t)
 	_test_a_turn_sweeps_through_the_diagonal_views(t)
 	_test_a_stopped_car_keeps_its_view(t)
@@ -70,6 +71,24 @@ func _test_body_and_trim_can_never_disagree(t: TestRunner) -> void:
 	for sector in range(8):
 		t.check(body_views.has(CarLook.VIEW_BY_SECTOR[sector]),
 				"sector %d names a view the tables actually carry" % sector)
+
+## **The silhouette is what `draw_body()` lays for the sector held**: the paint, the trim over it and
+## the wheels over both, and asking advances nothing.
+func _test_the_silhouette_is_the_held_sectors_paint_trim_and_wheels(t: TestRunner) -> void:
+	var agent := _car(t)
+	if agent == null:
+		return
+	var look := ViewRig.car_look(agent)
+	for sector in range(8):
+		look.view = sector
+		var view_name: String = CarLook.VIEW_BY_SECTOR[sector]
+		var wanted: Array[StringName] = [AgentLook.region_of(CarLook.BODY_BY_VIEW[view_name]),
+				AgentLook.region_of(CarLook.TRIM_BY_VIEW[view_name]),
+				AgentLook.region_of(CarLook.WHEELS_BY_VIEW[view_name])]
+		t.check(look.silhouette() == wanted and look.view == sector,
+				"sector %d is shown small as its paint, trim and wheels, and asking does not move the view"
+				% sector)
+	agent.free()
 
 ## The four cardinal/side sectors a car reaches without ever being on an arc: a car placed on a lane
 ## running each way (`CrowdAgent.setup()`), with no turn committed.

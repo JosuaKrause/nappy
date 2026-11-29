@@ -61,6 +61,13 @@ var _outranked := false
 func body() -> Node2D:
 	return _body
 
+## **The pictures this source is shown small as**, back to front: region names of the baked pages,
+## data the world layer can answer without drawing (the thought bubble that names the thing under a
+## caret lays them, `HintPictures`). Empty for a source with no picture of its own, which is what a
+## base source is.
+func silhouette() -> Array[StringName]:
+	return []
+
 ## How this source's rim is drawn, handed in by the body that owns the picture (`SourceRim`), or null
 ## for a source nobody draws.
 func rim() -> SourceRim:

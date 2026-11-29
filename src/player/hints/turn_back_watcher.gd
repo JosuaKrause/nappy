@@ -50,6 +50,8 @@ var _events: EventManager
 var _route: TutorialRoute = null
 var _armed := true
 var _pressed := 0.0
+## The pictures of the body she is against, empty for a closure or for none.
+var _subject: Array[StringName] = []
 
 func _init(map: CityMap, events: EventManager) -> void:
 	_map = map
@@ -64,6 +66,14 @@ func begin_walk(route: TutorialRoute) -> void:
 	_route = route
 	_armed = true
 	_pressed = 0.0
+	_subject = []
+
+## The body she is against, as its row's silhouette: empty at a road closure, whose barrier is the
+## fixed picture (`HintPictures`).
+##
+## Overrides HintWatcher.subject.
+func subject() -> Array[StringName]:
+	return _subject
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
@@ -90,6 +100,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var at := frame.position()
 	var ahead := _rect_ahead(at, step)
 	if _closed_under(ahead):
+		_subject = []
 		return true
 	var along := Vector2(step)
 	for body in _events.bodies_on(ahead):
@@ -98,6 +109,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 		if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 				or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
 				Stroller.PRAM_BODY_RADIUS):
+			_subject = body.silhouette()
 			return true
 	return false
 
@@ -146,8 +158,17 @@ func _barred_along_the_look_ahead(frame: HintFrame) -> bool:
 		var body := _map.is_obstructed(ahead)
 		if _map.is_walkable(ahead) and not _map.is_closed(ahead) and not sealed_soft and not body:
 			continue
-		return _map.is_closed(ahead) or sealed_soft or (body and _map.is_barred_at(ahead))
+		var closes := _map.is_closed(ahead) or sealed_soft or (body and _map.is_barred_at(ahead))
+		if closes:
+			_subject = _silhouette_standing_on(ahead)
+		return closes
 	return false
+
+## The silhouette of the first body standing on `tile`, empty for a closure or for none.
+func _silhouette_standing_on(tile: Vector2i) -> Array[StringName]:
+	for body in _events.bodies_on(_map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
+		return body.silhouette()
+	return []
 
 ## The tile step along `heading`'s larger axis, or zero for no heading.
 static func _step_along(heading: Vector2) -> Vector2i:

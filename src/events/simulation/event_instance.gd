@@ -2236,6 +2236,14 @@ class Figure:
 func row() -> EventDef:
 	return _def
 
+## **The pictures this event is shown small as**, back to front: its row's silhouette
+## (`EventPictures.silhouette_of()`), the one the screen-edge badge draws too, so the thought
+## bubble that names this thing shows what the badge shows. Empty for an instance with no row.
+func silhouette() -> Array[StringName]:
+	if _def == null:
+		return []
+	return EventPictures.silhouette_of(_def.picture())
+
 ## The id of the row this is a live one of (`EventDef.id()`), which the run log's chase
 ## lines and the poster walls name it by. `logged_name()` is the name a log line calls the
 ## thing she met.

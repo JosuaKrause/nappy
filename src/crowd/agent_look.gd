@@ -71,6 +71,12 @@ func entry_clearance(_vertical: bool) -> float:
 func palette() -> Array:
 	return []
 
+## The baked regions of the picture drawn now, back to front and untinted: the layers `draw_body()`
+## lays for the sector held (`view`), which asking does not advance. Empty for a look that draws
+## nothing.
+func silhouette() -> Array[StringName]:
+	return []
+
 ## Draws the body onto `canvas`. `EntityHalo` calls it once per ring offset to trace the
 ## silhouette, and the ordinary frame once at the agent itself.
 func draw_body(_canvas: CanvasItem) -> void:

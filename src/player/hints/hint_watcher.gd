@@ -12,6 +12,13 @@ extends RefCounted
 func kind() -> HintKind.Kind:
 	return HintKind.Kind.WAY_TO_PARK
 
+## **The very thing this hint is about, now**, as the pictures it is shown small as
+## (`EventInstance.silhouette()`, `ExcitementSource.silhouette()`), back to front: the barrier she is
+## against, the thing under the amber caret, the door in sight. Read the tick the hint applies; empty where the hint has
+## no such thing, and its picture is then the one it always has (`HintPictures`).
+func subject() -> Array[StringName]:
+	return []
+
 ## Whether the hint shows every time its moment comes, rather than a few times (`HintLedger`).
 func every_time() -> bool:
 	return false

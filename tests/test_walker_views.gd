@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_selector_idle_threshold_retains(t)
 	_test_walker_headings_select_the_expected_view(t)
 	_test_body_and_trim_can_never_disagree(t)
+	_test_the_silhouette_is_the_held_sectors_coat_and_trim(t)
 	_test_a_stopped_walker_keeps_its_view(t)
 	_test_a_fresh_heading_clears_the_previous_hold_in_one_step(t)
 	_test_advancing_the_gait_tracks_distance_not_time(t)
@@ -161,6 +162,22 @@ func _test_body_and_trim_can_never_disagree(t: TestRunner) -> void:
 ## `LaneMover.velocity()` while it has already arrived at its lane centre, which is exactly the "at rest"
 ## the look reads as no heading at all. A walker is told to wait the way the player's
 ## bump tells it (`CrowdAgent.step_aside()` along its own line of travel, away from where it is going).
+## **The silhouette is what `draw_body()` lays for the sector held**: the coat, then the trim over it,
+## and asking it advances nothing.
+func _test_the_silhouette_is_the_held_sectors_coat_and_trim(t: TestRunner) -> void:
+	for sector in range(8):
+		var agent := _walker_facing(t, sector)
+		if agent == null:
+			continue
+		var look := ViewRig.walker_look(agent)
+		look.view = sector
+		var view_name: String = WalkerLook.VIEW_BY_SECTOR[sector]
+		var wanted: Array[StringName] = [AgentLook.region_of(WalkerLook.BODY_BY_VIEW[view_name]),
+				AgentLook.region_of(WalkerLook.TRIM_BY_VIEW[view_name])]
+		t.check(look.silhouette() == wanted and look.view == sector,
+				"sector %d is shown small as its coat and trim, and asking does not move the view" % sector)
+		agent.free()
+
 func _test_a_stopped_walker_keeps_its_view(t: TestRunner) -> void:
 	var agent := _walker(t, Vector2.RIGHT)
 	if agent == null:

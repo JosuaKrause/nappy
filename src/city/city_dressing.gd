@@ -74,6 +74,11 @@ func furnish_a_roof(_lot: Rect2i, _fixtures: Array) -> Array[String]:
 func start_the_signals(_into_the_cycle: float, _dark: bool) -> void:
 	pass
 
+## The pictures of the ground's tiles as the street draws them (`HintPictures`), none in this base:
+## a world with no ground behind it answers null for every tile.
+func ground_pictures() -> GroundTilePictures:
+	return GroundTilePictures.new()
+
 ## The buildings the city stands, none in this base.
 func buildings() -> Array[Building]:
 	return []
