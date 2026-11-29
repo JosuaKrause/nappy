@@ -473,16 +473,15 @@ func _park_side(segment: StreetNetwork.Segment) -> int:
 
 ## **Day 1's tutorial route as the generator laid it** (`CityMap.tutorial_ground()`): the doorstep's
 ## street, the five lesson streets and the park its ground names. Null on a map generated without a
-## tutorial ground, and where the ground does not stand on the map (a street gone, no park, a first
-## junction that is not an end of the doorstep's street).
+## tutorial ground, and where the ground does not stand on the map (a street gone, no park). The
+## generator lays the ground from the home block its home notch is carved in, so the first junction
+## is always an end of the doorstep's street.
 static func on(map: CityMap) -> TutorialRoute:
 	var ground := map.tutorial_ground()
 	var home := ClosurePlanner.home_street(map)
 	if not ground or not home:
 		return null
 	var junctions := ground.junctions()
-	if junctions[0] != home.a and junctions[0] != home.b:
-		return null
 	var streets: Array[StreetNetwork.Segment] = []
 	for key in ground.lesson_street_keys():
 		var segment := map.street_network().by_key(key)

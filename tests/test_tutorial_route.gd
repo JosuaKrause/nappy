@@ -289,7 +289,8 @@ func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
 					"%s: the doorstep's street meets the first junction" % label)
 
 ## A full street map with the ground of one shape laid on it (`CityMap.lay_tutorial()`, the
-## generator's seam), the home on the middle block and the ground's park planned as calm.
+## generator's seam), the home on the middle block, and a park in the corner block the city lists before the ground's park,
+## so that reading the ground's park among the calm areas can fail.
 func _laid_map(east: bool, south: bool) -> CityMap:
 	var map := StreetMap.full()
 	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
@@ -298,7 +299,8 @@ func _laid_map(east: bool, south: bool) -> CityMap:
 	map.lay_home(Rect2i(lot.position.x + lot.size.x / 2 - 1, lot.end.y - 2, 2, 2))
 	var ground := TutorialGround.new(east, south, home)
 	map.lay_tutorial(ground)
-	map.plan_block(ground.park_block(), BlockPlan.of(GameEnums.BlockPurpose.PARK))
+	for block: Vector2i in [Vector2i.ZERO, ground.park_block()]:
+		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.recompute_calm(state)
