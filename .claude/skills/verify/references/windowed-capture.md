@@ -13,7 +13,8 @@ defences against a run that never ends (`tools/decisions.sh M195`): it never tak
 the first place (`DisplayServer.WINDOW_FLAG_NO_FOCUS`), its main loop runs at full speed while
 covered or unfocused rather than throttling to about once a second the way an ordinary window's
 does on macOS (`--disable-vsync`, both scripts' own launch; running is not drawing, see "A hidden
-window is not drawn" below), and it always closes — the game's own wall-clock timer, backstopped
+window is not drawn" below), and it always closes — the game's own wall-clock timer (a rig's
+`--after` plus 15 seconds; "A windowed measuring walk" below), backstopped
 by `tools/shot.sh`'s (and a rig-flagged `tools/run.sh`'s) outside kill. None of that makes a
 windowed run *free*, only bounded: it is still slower than a headless check by however long Godot
 takes to boot a window and draw a frame, and a run left to its outside kill still costs the whole
@@ -21,6 +22,57 @@ of that wait before it says so.
 
 **Several rigs may run at once**, windowed or headless, from different worktrees: each is its own
 Godot process with its own window, and parallel agents capture side by side.
+
+## A windowed measuring walk is run headless first
+
+**A measuring walk (`--frame-record` or `--frame-trace` with `--walk`) is run headless first with the
+same flags, and its run log is read for `blocked ... without moving` lines before any window opens.**
+A walk script is blind: a step that presses into a curb, a wall or a body holds her still while the
+script's clock runs on, and a window opened on it shows a stopped mother for the rest of the run.
+A walk that wedges is fixed (another step, another seed, another spawn) before it is measured; the
+position and time of a wedge are the same headless and windowed.
+
+**`--quit-when-still [seconds]` is the guard that ends a wedged run.** `StillWatch` arms the first
+time she moves more than 4px from where she started, which a walk does in its first second, and
+ends the run, frame record written, once she has then stayed put for the given seconds. So a
+measuring walk carries `--quit-when-still 2` beside its `--after`, and a walk that wedges ends at
+its first wedge instead of running out the clock. It is not a substitute for reading the log: it
+stops at a wedge, it does not say the walk is a good one. It also ends a script at any `p` stand of
+that many seconds or more, and it does not fire while she is detained, held at a checkpoint, or a
+main-road red light is on screen (`StillWatch._held()` restarts the count every such frame), so a
+wedge in sight of a red light ends the run only after the light changes. `run.sh` refuses a `--walk` with no
+carrier, so the flag always sits beside `--after` or `--screenshot`.
+
+**`--after N` is the backstop: the walk's own length plus about a second.** Without a screenshot
+nothing else ends a measuring run on its walk's account, so every second of `N` beyond the time the
+walk keeps her moving is a window open with nothing happening in it. The walk's length is the sum of
+its steps' durations (`p` steps count; README.md's "Dev flags" gives the syntax), and `N` is never a
+number copied from another brief. A lowercase step walks at `Tuning.WALK_SPEED` and an uppercase one
+runs at `Tuning.RUN_SPEED`, so a step's distance is not the same per second, and a wedge shortens the
+time she moves. A bare `--walk east` has no length: it holds the direction for the whole run, so it
+carries `--after` and `--quit-when-still` and nothing but them ends it. `--after` is
+`AutoScreenshot`'s own clock, started once the rig is in the tree after boot. The game's wall-clock
+timer (`RigLock`, `RunConfig.rig_quit_seconds()`) is `--after` plus 15 seconds
+(`RIG_QUIT_MARGIN_SECONDS`), and it is the backstop to that, itself backstopped by the outside kill.
+
+**A window is never raised to be seen or to be drawn.** Nothing a run needs takes the player's
+focus: not `osascript`, not `open -a`, not anything else that activates the app. A rig's window
+opens with `DisplayServer.WINDOW_FLAG_NO_FOCUS` on purpose, and raising it takes the focus from
+whatever the player is doing. What a covered window costs a measurement depends on the recorder:
+
+- A **frame trace** records no frames at all while the window is covered, since its post-draw
+  callback never fires (docs/TELEMETRY.md, "A trace needs its window drawn"); it needs its window in
+  view for the whole interval, so it is measured where the window is in view, which is the
+  orchestrator's to arrange, and `summary.intervals` is read first.
+- A **frame record** still fills the buckets of the work the covered window runs
+  (`physics_rest_usec`, `process_rest_usec`, `scenery_usec`, `crowd_usec`, `influence_usec`,
+  `events_usec`, `cues_usec`), but a frame that is never drawn (headless, or a covered window
+  whose draw step is skipped) gets no draw callbacks, so its `render_usec` and `wait_usec` are 0
+  and its `draw_usec` holds everything after the last `_process()`: the game's own `_draw()` calls
+  and the idle until the next frame together. Neither is a draw cost, a row with `drawn` 0 is a
+  frame that was not drawn, and `frame_usec` is shorter by the renderer's work, so the percentiles
+  of a covered record and an uncovered one are not comparable. Read the other buckets for the
+  simulation's cost and report that the draw cost needs a window in view, rather than lifting it.
 
 ## A hidden window is not drawn
 
