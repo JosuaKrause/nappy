@@ -33,7 +33,7 @@ extends HintWatcher
 ## she stands along the body says only which half of it she touched; and where `WayBack` answers none
 ## (a barrier on no street, the fenced park's ground, a box she came into out of a shut street, a box
 ## whose other streets are all shut) no direction is true. In each of those the bubble stands with the
-## barrier's picture and no arrow. The arrow, or its absence, is fixed on the first tick of the press.
+## barrier's picture and no arrow. The arrow, or its absence, is decided on the tick the bubble goes up.
 ## The watcher hands `WayBack` her tile on every tick and keeps no memory of where she has been.
 ##
 ## The arrow is read from the world, never from the way she faces, so it stays when she turns round.
@@ -72,7 +72,7 @@ var _subject: Array[StringName] = []
 var _barrier_tile := NO_TILE
 var _barrier_at := Vector2.ZERO
 var _her := Vector2.ZERO
-## The way back as of the first tick of her press.
+## The way back as of the tick the bubble went up.
 var _way_at_press := Vector2i.ZERO
 
 func _init(map: CityMap, events: EventManager, way: WayBack) -> void:
@@ -125,10 +125,11 @@ func asks(frame: HintFrame) -> bool:
 		_pressed = 0.0
 		_armed = true
 		return false
-	if _pressed == 0.0:
-		_way_at_press = _way_back_head_on(_step_along(frame.heading()))
 	_pressed += frame.delta()
-	return _armed and _pressed >= PRESS_SECONDS
+	if not _armed or _pressed < PRESS_SECONDS:
+		return false
+	_way_at_press = _way_back_head_on(_step_along(frame.heading()))
+	return true
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:

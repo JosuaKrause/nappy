@@ -243,6 +243,7 @@ func run(t: TestRunner) -> void:
 	_test_back_to_the_route_asks_after_a_moment_off_it(t)
 	_test_back_to_the_route_asks_only_with_a_straight_way_back(t)
 	_test_turn_back_points_the_way_back_answers(t)
+	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
 	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
@@ -853,6 +854,26 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	t.check(grazed and grazing.direction() == Vector2i.ZERO,
 			"walking up the street beside a long body, her circle touching its side 13 px short of its middle, the bubble asks with no arrow")
 	long_body.free_all()
+	mouth.free_all()
+
+## **A press whose answer changes while it is held is judged where it ends**: she stops head-on with a way back, slides
+## along the body, and when the press completes the answer is another; the bubble that goes up is not over on the tick it
+## goes up (it would be a flash that spends a show). Its arrow is the answer of that tick.
+func _test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var way := _southbound()
+	var watcher := _day_one_turn_back(mouth.map, mouth.events, way)
+	var body: Vector2 = mouth.bodies[0]
+	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
+			+ Stroller.PRAM_BODY_RADIUS)
+	watcher.asks(_frame_over(stopped, Vector2.DOWN, 0.2))
+	way.back = Vector2i.DOWN
+	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN, 0.2)), "the press completes after the answer changed: it asks")
+	t.check(not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
+			"and its bubble is not over on the tick it goes up")
+	t.check(watcher.direction() == Vector2i.DOWN, "its arrow is the answer of the tick it went up")
+	way.back = Vector2i.UP
+	t.check(watcher.is_over(_frame_over(stopped, Vector2.DOWN)), "a later change still ends it")
 	mouth.free_all()
 
 ## **A barrier on no street raises the bubble with no arrow**: the fenced park's closed ground has no street to be head-on

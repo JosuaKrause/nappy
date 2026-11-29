@@ -37,7 +37,7 @@ left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
   - **Anywhere else**, zero: the box she walked back into from a seal, the arm she walked out along from a closure, a
     box she came into out of a shut street, a seal two rows up an arm.
   `TurnBackWatcher` keeps the press, its arming and the head-on test, hands `WayBack` her tile on every tick and
-  keeps no memory of where she has been. Its arrow is fixed on the first tick of the press: the piece's answer for the
+  keeps no memory of where she has been. Its arrow is decided on the tick the bubble goes up (a press that slides along a body in its 0.4 s is judged where it ends): the piece's answer for the
   barrier, when the press is head-on, and none otherwise. A bubble with an arrow comes down when the piece's answer for
   the barrier changes or goes; **where no direction is true the bubble goes up with the barrier's picture and no arrow
   and stands its time**, as `main`'s does: a press from the side of a body (across the street into a seal's body on its
@@ -68,7 +68,7 @@ left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 - **P5:** turn back's direction from the street and her side of the barrier, not the opposite of her heading; the bubble's
   early end. **Added by the build, not in the design:** the head-on press (above), its 28 px floor along the street
   (`TurnBackWatcher.HEAD_ON_PIXELS`, which also keeps the arrow from flipping with every pixel when she is level with the
-  barrier) and the way back locked at the first tick of the press, so that the bubble ends if she gets round to the barrier's
+  barrier) and the way back locked on the tick the bubble goes up, so that the bubble ends if she gets round to the barrier's
   other side. The alternative to the head-on rule is a side read from the street (the barred stretch's open end) so that a
   press from a body's side still gives an arrow along the street; the build gives the bubble with no arrow there rather
   than a wrong arrow.

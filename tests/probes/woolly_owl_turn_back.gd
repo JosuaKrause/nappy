@@ -232,12 +232,15 @@ class _Tally:
 	var without_arrow := 0
 	var none := 0
 	var lost := 0
+	var ends_at_once := 0
 
 	func record(twin: _Twin) -> void:
 		presses += 1
 		if twin.main_asked:
 			main_asks += 1
 		if twin.here_asked:
+			if twin.here.is_over(HintFrame.new(Vector2.ZERO, Vector2.ZERO, 0.0)):
+				ends_at_once += 1
 			if twin.here.direction() != Vector2i.ZERO:
 				with_arrow += 1
 			else:
@@ -742,10 +745,18 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 					print("TURN_BACK_UNEXPECTED_ARROW %s tile %s came_from %s stop %s arrow %s" % [plan.row_id(), tile, came_from, stop, arrow])
 				continue
 			_tally("seal or wall end: head-on, an open stretch to the box").record(twin)
+			var slid := _Twin.new(map, day.events, null)
+			var aside := Vector2(came_from.y, came_from.x) * 10.0
+			slid.feed(HintFrame.new(stop + Vector2(came_from) * 96.0, -Vector2(came_from), 0.0))
+			slid.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
+			slid.feed(HintFrame.new(stop + aside, -Vector2(came_from), 0.25))
+			slid.feed(HintFrame.new(stop + aside, -Vector2(came_from), 0.25))
+			_tally("seal or wall end: head-on, then slid 10 px along the body during the press").record(slid)
 			counts.seal_open += 1
 			if not twin.here_asked:
 				continue
 			counts.seal_asks += 1
+			twin.here.shown()
 			if arrow == came_from:
 				counts.seal_arrow += 1
 			if not _walks_to_the_box(day, stop, arrow):
@@ -849,20 +860,22 @@ func _count_the_park_fence() -> void:
 ## without one, those it does not ask on, and those `main` asks on that this build does not (asserted nought).
 func _print_the_table(t: TestRunner) -> void:
 	var all := _Tally.new()
-	print("TURN_BACK_TABLE | case | presses | main asks | arrow | no arrow | none | main asks, this does not")
+	print("TURN_BACK_TABLE | case | presses | main asks | arrow | no arrow | none | main asks, this does not | ends on the tick it goes up")
 	for case: String in _tallies.keys():
 		var tally := _tallies[case] as _Tally
-		print("TURN_BACK_TABLE | %s | %d | %d | %d | %d | %d | %d" % [case, tally.presses, tally.main_asks,
-				tally.with_arrow, tally.without_arrow, tally.none, tally.lost])
+		print("TURN_BACK_TABLE | %s | %d | %d | %d | %d | %d | %d | %d" % [case, tally.presses, tally.main_asks,
+				tally.with_arrow, tally.without_arrow, tally.none, tally.lost, tally.ends_at_once])
 		all.presses += tally.presses
 		all.main_asks += tally.main_asks
 		all.with_arrow += tally.with_arrow
 		all.without_arrow += tally.without_arrow
 		all.none += tally.none
 		all.lost += tally.lost
+		all.ends_at_once += tally.ends_at_once
+		t.check(tally.ends_at_once == 0, "no bubble ends on the tick it goes up: %s (%d)" % [case, tally.ends_at_once])
 		t.check(tally.lost == 0, "every press `main` asks on asks here: %s (%d lost)" % [case, tally.lost])
-	print("TURN_BACK_TABLE | all | %d | %d | %d | %d | %d | %d" % [all.presses, all.main_asks, all.with_arrow,
-			all.without_arrow, all.none, all.lost])
+	print("TURN_BACK_TABLE | all | %d | %d | %d | %d | %d | %d | %d" % [all.presses, all.main_asks, all.with_arrow,
+			all.without_arrow, all.none, all.lost, all.ends_at_once])
 
 ## Whether `tile` is in both corridors: a junction box.
 func _in_a_box(map: CityMap, tile: Vector2i) -> bool:
