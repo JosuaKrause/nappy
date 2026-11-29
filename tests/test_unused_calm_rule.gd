@@ -19,3 +19,4 @@ func run(t: TestRunner) -> void:
 			"one standing clear of it, its field short of the calm, is allowed")
 	t.check(UnusedCalmRule.new([] as Array[Rect2]).allows(inside, Vector2i.ZERO, PLACED, PLACED),
 			"and with no calm ground to keep, the same cafe is allowed")
+	t.check(not rule.reads_the_plans(), "the rule is about the ground alone and reads no plan")
