@@ -134,12 +134,14 @@ const MOVING_VAN_VERTICAL := "events/moving_van_vertical"
 const BURNT_OUT_CAR := "events/burnt_out_car"
 const BURNT_OUT_CAR_VERTICAL := "events/burnt_out_car_vertical"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
-## Directional siblings for the three whole-street scenes. Vehicles and upright props are authored
+const WORKS_FENCE := "events/works_fence"
+## Directional siblings for the four whole-street scenes. Vehicles and upright props are authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
 const CAR_ACCIDENT_VERTICAL := "events/car_accident_vertical"
 const CAR_ACCIDENT_VERTICAL_SHADOW := "events/car_accident_vertical_shadow"
 const BURST_MAIN_VERTICAL := "events/burst_water_main_vertical"
+const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
 ## The crash's and the burst main's second frames, one per street axis: the same canvas and every
 ## pixel of the scene but the moving part — the crash's smoke one puff further up, the main's
 ## fountain surging and splashing on the rims. `wide_scene_texture()` picks them off
@@ -931,6 +933,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.MOVING_VAN: return MOVING_VAN
 		EventDef.Look.BURNT_OUT_CAR: return BURNT_OUT_CAR
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
+		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.CHECKPOINT_HUT: return HUT_SOUTH
 		EventDef.Look.CHECKPOINT_GATE: return BOOM_GATE_NS_LOWERED
 		EventDef.Look.CHECKPOINT_POST: return GUARD_STANDING
@@ -972,7 +975,8 @@ static func icon_wheels_for(look: EventDef.Look) -> String:
 	var wheels_by_view: Dictionary = WHEELS_BY_LOOK.get(look, {})
 	return str(wheels_by_view.get("side", ""))
 
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`) draws,
+## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
+## `WORKS_FENCE`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
@@ -988,8 +992,8 @@ static func icon_wheels_for(look: EventDef.Look) -> String:
 ## slices (`SpreadLook._build_the_slices()`), and `SpreadLook._update_scenery()` alternates their
 ## frame off its own `EventLook.idle_is_stepping()` call; `EventLook.draw_body()` only picks `frame_b`
 ## here when it draws the whole scene itself, which happens on the halo's own canvas (`canvas !=
-## self`) or with no slices standing. The fallen tree has nothing that moves and answers its one
-## picture either way.
+## self`) or with no slices standing. The fallen tree and the works fence have nothing that moves
+## and answer their one picture either way.
 static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := false) -> String:
 	match look:
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE_VERTICAL if vertical else FALLEN_TREE
@@ -1001,6 +1005,7 @@ static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := f
 			if frame_b:
 				return BURST_MAIN_VERTICAL_B if vertical else BURST_MAIN_B
 			return BURST_MAIN_VERTICAL if vertical else BURST_MAIN
+		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
 
 ## A crash scene has several separate contacts with the ground, so it carries a matching shadow
@@ -1221,6 +1226,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					BURST_MAIN_VERTICAL_B])
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
+		EventDef.Look.WORKS_FENCE:
+			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.SCAFFOLDING:
 			_collect(sources, [SCAFFOLDING])
 		EventDef.Look.SKIP:

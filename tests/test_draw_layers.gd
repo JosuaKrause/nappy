@@ -279,7 +279,7 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	for id: String in ["cafe_tables", "protest", "firefight", "fallen_tree", "car_accident",
-			"burst_water_main"]:
+			"burst_water_main", "works_fence"]:
 		for vertical: bool in [false, true]:
 			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
 			var world := WorldContext.new()
@@ -307,7 +307,7 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 			if id == "protest" and slices.size() > 2:
 				t.check(slices[0].global_position.y < slices[slices.size() - 1].global_position.y,
 						"%s: the back rank stands up the screen of the front rank" % what)
-			if id in ["fallen_tree", "car_accident", "burst_water_main"]:
+			if id in ["fallen_tree", "car_accident", "burst_water_main", "works_fence"]:
 				var covered := 0.0
 				var bands := 0
 				for slice in slices:

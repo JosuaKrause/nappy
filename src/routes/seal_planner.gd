@@ -31,8 +31,8 @@ extends RefCounted
 ## so no single barrier is the city's signature. `barricade_seal` uses the catalogue's own
 ## furniture; `construction_pair`, `cafe_pair`, `market_pair` and `delivery_pair` provide the
 ## supporting soft-furniture variants. `fallen_tree_seal`, `car_accident_seal`,
-## `skip_scaffolding_pair`, `burst_main_seal`, `moving_van_pair`, `burnt_out_car_seal` and
-## `collapsed_frontage_seal` are dedicated seal drawings, each backed by its own `SCRIPTED`,
+## `skip_scaffolding_pair`, `burst_main_seal`, `works_fence_seal`, `moving_van_pair`,
+## `burnt_out_car_seal` and `collapsed_frontage_seal` are dedicated seal drawings, each backed by its own `SCRIPTED`,
 ## `scripted_day = 0`, `intensity = 0.0` row in `EventCatalogue` — see the class doc there, "seal
 ## pictures". `homeless_yeller` is excluded because it carries no `obstructs_within()`, so it
 ## obstructs nothing and a pavement with only that on it is not sealed, soft or otherwise.
@@ -216,6 +216,9 @@ static func _build_candidates() -> Array[Candidate]:
 		_candidate("car_accident_seal", Strength.HARD, ["car_accident"], 2),
 		_candidate("skip_scaffolding_pair", Strength.SOFT, ["skip", "scaffolding"]),
 		_candidate("burst_main_seal", Strength.HARD, ["burst_water_main"]),
+		# Act I's second picture solid all across, so a pedestrian street has two on days 1 to 3
+		# (`_closes_a_precinct()`), and offered on any street as the burst main is.
+		_candidate("works_fence_seal", Strength.HARD, ["works_fence"]),
 		_candidate("moving_van_pair", Strength.SOFT, ["moving_van", "moving_van"]),
 		_candidate("burnt_out_car_seal", Strength.HARD, ["burnt_out_car"]),
 		_candidate("collapsed_frontage_seal", Strength.HARD, ["collapsed_frontage"]),
