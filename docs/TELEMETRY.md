@@ -41,11 +41,12 @@ The server sees the browser's user agent and derives a country from the address,
 does. GoatCounter sets no cookie and stores nothing on the device, which is why the page shows no
 consent banner, and a visitor is never followed across days or sites. **A page carrying
 `?debug=1` loads none of it**, so neither its visit nor anything played on it is counted
-(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does a release candidate**, the
-build of a `vX.Y.Z-rc.N` tag served at `/rc/` beside the release
-(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` takes the
-`count.js` script off a candidate's page, so not even its visit is counted, and the game's own gate
-refuses its events as well (below), so a candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
+(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does the release candidate**, the
+build of `main` served at `/rc/` beside the release at the root
+(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` exports it with
+`CHANNEL=rc`, which takes the `count.js` script off its page, so not even its visit is counted, and
+bakes the channel into the build, so the game's own gate refuses its events as well (below) and the
+candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
 private network addresses, `file:`, a page inside a frame, a prerendered page and a browser that
 has opted out through GoatCounter's own `#toggle-goatcounter` (`skipgc` in its local storage), and
 flags a browser driven by WebDriver as a bot, which GoatCounter does not count, so
@@ -54,9 +55,12 @@ it: it switches off the run log, and the counter writes none.
 
 `tools/goatcounter.sh` reads the site back with its read-only API key in `GOATCOUNTER_TOKEN`: the
 events as a funnel, and the page visit among every path under `--raw`. `--by-release` splits the
-funnel (or `--encounters`) into one window per release, from the release tags' dates in git (a
-candidate's tag opens no window, since a candidate counts nothing), a day with several releases
-being one mixed window. Its `--site` option and the
+funnel (or `--encounters`) into one window per release the site's root served, from when it went
+out there: each commit on `main`'s first-parent history that changed the release
+`tools/root-release.txt` names opens a window for that release, since a tag no longer moves the
+root, and before that file existed each release tag's date did (one of the `vX.Y.Z-rc.N` candidate
+tags cut before `/rc/` served `main` opens no window, since a candidate counts nothing, and `/rc/`
+itself counts nothing). A day with several releases is one mixed window. Its `--site` option and the
 old site's key read that site's history.
 
 **The game counts how far a run gets, as anonymous GoatCounter events.**
@@ -321,10 +325,10 @@ flow's `day_started` alone.
 things holds: the build is running on the web (the engine's `OS.get_name() == "Web"`, given
 through `GoatCounterPlatform.is_on_the_web()`), it is not a debug build
 (`GoatCounterPlatform.is_a_debug_build()`, in the game the engine's `OS.is_debug_build()`), its
-version names no release candidate (`GoatCounterPlatform.build_version()`, in the game
-`BuildInfo.exported_version()`, the version the export baked, read by
-`BuildInfo.names_a_release_candidate()`: exactly
-`vX.Y.Z-rc.N`, the tag a candidate's export bakes), the page was not asked for `?debug=1`
+channel is not the release candidate's (`GoatCounterPlatform.build_channel()`, in the game
+`BuildInfo.exported_channel()`, the channel the export baked, read by
+`BuildInfo.is_the_release_candidate()`: exactly
+`rc`, which the deploy's export of `main` for `/rc/` bakes), the page was not asked for `?debug=1`
 (`RunConfig.asks_for_the_readout()`, from the run's configuration `main` hands the counter at
 boot — nothing is sent before then), and `window.goatcounter.count` actually exists as a callable —
 `count.js` can fail to load or be blocked by the visitor's own browser, and `?debug=1` already
