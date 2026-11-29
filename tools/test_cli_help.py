@@ -75,6 +75,7 @@ ENTRY_POINTS = (
     "field_to_method.py",
     "compare-placement-rows.py",
     "dead_code.py",
+    "machine-quiet.py",
 )
 
 SOUND_FILES = (
@@ -102,6 +103,7 @@ class CliHelpTests(unittest.TestCase):
             "lib_movie_evidence.sh",
             "lib_disk_headroom.sh",
             "lib_import_restore.sh",
+            "lib_quiet_machine.sh",
         ):
             shutil.copy2(TOOLS / name, root / "tools" / name)
         shutil.copy2(TOOLS / "trailer" / "shots.json", root / "tools" / "trailer" / "shots.json")

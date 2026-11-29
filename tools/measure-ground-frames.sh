@@ -131,6 +131,10 @@ capture() {
         # Other work on the machine shows in the load average even when it is not an engine.
         printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$run_order" "$attempt" "${names[$index]}" "$trial" \
             "$warmup" "$revision" "$(uptime | sed 's/.*load averages*: //')" >> "$output/order.tsv"
+        # The same reading every measuring entry point takes (tools/machine-quiet.py): load, memory
+        # pressure and the busiest processes, kept beside the capture; it warns and never blocks.
+        (cd "$root" && uv run --quiet python tools/machine-quiet.py \
+            --record "$output/$label.attempt$attempt.machine.json") >&2 || true
         echo "Capture $label attempt $attempt (warmup=$warmup)"
         rm -f "$output/competition.tmp"
         GROUND_MATCH_OUTPUT="$output/$label.json" GROUND_MATCH_STRATEGY="${names[$index]}" \
