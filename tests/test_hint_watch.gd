@@ -3,7 +3,8 @@ extends RefCounted
 ## higher one replacing a lower one, and not while the exclamation mark is over her; a walk's start
 ## takes the bubble down and re-arms every watcher. The picture the bubble is told is the one the
 ## pictures answer for the winner's kind and subject, and a hint with no picture to show is neither
-## shown nor counted. Watchers and pictures are fakes that answer on cue and the bubble is a fake
+## shown nor counted; the sign it is told is the one the signs answer for the winner's kind. Watchers,
+## pictures and signs are fakes that answer on cue and the bubble is a fake
 ## that records what it is told; frames pass for real (the watch ticks in physics).
 ##
 ## **She is the real stroller scene**, for a stated reason: the watch reads her own position,
@@ -101,16 +102,35 @@ class _Pictures extends HintPictures:
 			return null
 		return picture_of(kind)
 
+## The signs of the hints: one sign of its own per kind, the same every time.
+class _Signs extends HintSigns:
+	var _made := {}
+
+	## The sign the kind is answered, the same one every time.
+	func sign_of(kind: HintKind.Kind) -> HintSign:
+		if not _made.has(kind):
+			_made[kind] = HintSign.new(&"ui/hint_sign_noise")
+		var made: HintSign = _made[kind]
+		return made
+
+	## Overrides HintSigns.of.
+	func of(kind: HintKind.Kind) -> HintSign:
+		return sign_of(kind)
+
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
 	var _shown_now := false
 	var _told: Array[HintPicture] = []
+	var _told_signs: Array[HintSign] = []
 
 	func is_shown_now() -> bool:
 		return _shown_now
 
 	func told() -> Array[HintPicture]:
 		return _told
+
+	func told_signs() -> Array[HintSign]:
+		return _told_signs
 
 	## Overrides ThoughtBubble._enter_tree.
 	func _enter_tree() -> void:
@@ -121,9 +141,10 @@ class _Bubble extends ThoughtBubble:
 		pass
 
 	## Overrides ThoughtBubble.put_up.
-	func put_up(picture: HintPicture) -> void:
+	func put_up(picture: HintPicture, beside: HintSign) -> void:
 		if not _shown_now or _told.back() != picture:
 			_told.append(picture)
+			_told_signs.append(beside)
 		_shown_now = true
 
 	## Overrides ThoughtBubble.take_down.
@@ -144,8 +165,10 @@ func run(t: TestRunner) -> void:
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
 	await _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t)
 	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
+	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
 
 var _pictures := _Pictures.new()
+var _signs := _Signs.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
 		show_seconds := HintWatch.SHOW_SECONDS) -> HintWatch:
@@ -153,7 +176,7 @@ func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], b
 	watch.name = "HintWatch"
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
-	watch.setup(HintLedger.new(), watchers, _pictures, bubble, show_seconds)
+	watch.setup(HintLedger.new(), watchers, _pictures, _signs, bubble, show_seconds)
 	t.add_child(watch)
 	return watch
 
@@ -331,4 +354,21 @@ func _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t: TestRunner) ->
 	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.WAY_TO_PARK)]
 	t.check(bubble.told() == up and lines.size() == 1 and "way_to_park" in lines[0],
 			"a hint with nothing to show leaves the bubble to the one below it, and is not counted (%s)" % [lines])
+	_finish(her, watch)
+
+func _test_the_bubble_is_told_the_winners_sign_with_its_picture(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var higher := _Cue.new(HintKind.Kind.CHALK_MARK, false)
+	var lower := _Cue.new(HintKind.Kind.WALK_THROUGH_HUT)
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	higher.start()
+	await _frames(t, 3)
+	var in_turn: Array[HintSign] = [_signs.sign_of(HintKind.Kind.WALK_THROUGH_HUT),
+			_signs.sign_of(HintKind.Kind.CHALK_MARK)]
+	t.check(bubble.told_signs() == in_turn,
+			"the bubble is told each winner's own sign with its picture (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)

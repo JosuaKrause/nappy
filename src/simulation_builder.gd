@@ -171,7 +171,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	bubble.draw_through(SceneryDrawer.new())
 	var sources: Array[ExcitementSources] = [events.excitement_sources(), crowd.sources()]
 	hints.setup(run.hints(), _hint_watchers(map, events, sources),
-			HintPictures.new(_atlas, world.ground_pictures()), bubble)
+			HintPictures.new(_atlas, world.ground_pictures()), HintSigns.new(), bubble)
 	simulation.add_child(hints)
 
 	simulation.hold_the_events(events)

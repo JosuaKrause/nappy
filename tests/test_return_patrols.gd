@@ -19,6 +19,11 @@ const RETURN_DAY := 13
 ## One `due()` call's slice of a walk, as `EventsAhead.place_what_is_owed_ahead()` asks it every
 ## physics tick (the director only counts seconds handed in, so this is a simulated walk).
 const STEP := 0.1
+## How far short of the map's ends the forced-interval walk turns round: a cyclist sited near an
+## end waits for room (`EventDirector` refuses him where his place under his badge would be off the
+## map), which is no fixed interval. Past the badge's reach, the view's half height and the furthest
+## a place is moved down her line.
+const FAR_FROM_AN_END := 1200.0
 
 func run(t: TestRunner) -> void:
 	_test_no_double_batch_in_a_day(t)
@@ -68,7 +73,8 @@ func _the_return_days_director(map: CityMap, seed_value: int) -> EventDirector:
 	director.start_day(RETURN_DAY, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	return director
 
-## Her walking along the arterial's sidewalk, back and forth between the map's ends at
+## Her walking along the arterial's sidewalk, back and forth between the map's ends (or short of
+## them by `turns_short_by`) at
 ## `Tuning.WALK_SPEED`, and the seconds she has walked: what the director is asked every tick.
 class Walk:
 	extends RefCounted
@@ -78,6 +84,8 @@ class Walk:
 	var clock := 0.0
 	## Whether she is walking on the spot: the director is told her speed but her place stays put.
 	var on_the_spot := false
+	## How far short of the map's ends she turns round, in px.
+	var turns_short_by := 0.0
 	var _y_max: float
 
 	func _init(the_director: EventDirector, map: CityMap, start: Vector2 = Vector2.INF) -> void:
@@ -96,9 +104,9 @@ class Walk:
 		if on_the_spot:
 			return due
 		at += velocity * delta
-		if at.y < 0.0 or at.y > _y_max:
+		if at.y < turns_short_by or at.y > _y_max - turns_short_by:
 			velocity.y = -velocity.y
-			at.y = clampf(at.y, 0.0, _y_max)
+			at.y = clampf(at.y, turns_short_by, _y_max - turns_short_by)
 		return due
 
 	## Walks `seconds` more and answers `[clock, def, path]` for each event handed out.
@@ -136,6 +144,7 @@ func _test_forced_queue_is_untouched(t: TestRunner) -> void:
 	var director := _director(map, "cyclist")
 	t.check(director.owed() == 1, "the forced day owes the one forced row (%d)" % director.owed())
 	var walk := Walk.new(director, map)
+	walk.turns_short_by = FAR_FROM_AN_END
 	var before := walk.hand_outs(40.0)
 	director.owe_the_return(RETURN_DAY, 0) # act IV, which would otherwise owe three
 	t.check(director.owed() == 1,

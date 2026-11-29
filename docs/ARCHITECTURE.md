@@ -76,8 +76,10 @@ src/
 	  hint_kind.gd          the eight hints and their ids
 	  hint_picture.gd       what a bubble shows: layers back to front, each a texture and its rect
 	  hint_pictures.gd      which in-game picture each hint shows, taken from where the street takes it
-	  thought_bubble.gd     the bubble over her head, fitting a picture into its paper through the
-	                        scenery drawer
+	  hint_signs.gd         which sign each hint carries beside its picture (a question mark, sound lines,
+	                        or none); hint_sign.gd is the value, a region of the ui page
+	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
+	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
 	  walk_wide_watcher.gd, way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the eight watchers, in the order they win in

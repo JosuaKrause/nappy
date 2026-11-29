@@ -1694,8 +1694,8 @@ closures, off the same tree, and counted apart from the day's events: a seal is 
 where she may walk, not a piece of the catalogue's variety.
 
 **Two strengths, both obstacles from the existing catalogue rather than a new mechanism.** A
-**hard** seal (the barricade, the fallen tree, the burst water main, the car accident and the later
-acts' wreckage) stands as many bodies as its width needs across the street's whole width,
+**hard** seal (the barricade, the fallen tree, the burst water main, the works fence, the car accident
+and the later acts' wreckage) stands as many bodies as its width needs across the street's whole width,
 sidewalk to sidewalk, so nothing gets past, the outer two flush with the street's edges so none
 reaches over the buildings either side (`SealPlanner.positions_across()`). A **soft** seal takes both pavements (`construction`,
 `cafe_tables`, `market_stall` or `delivery_van`, one on each side) and leaves the carriageway open:
@@ -1705,7 +1705,7 @@ job is to stand in the way costs route and nothing else** — `construction`, `d
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
 stands at the tables or the stall. Every day from day 1 has pictures of both strengths: the soft
 pairs, and the hard seals whose rows are scripted for act I (the fallen tree, on a street with
-trees of its own, and the burst water main), each picture offered from the first day its rows are
+trees of its own, the burst water main, and the works fence on a pedestrian street only), each picture offered from the first day its rows are
 (`EventDef.own_first_day()`). The car accident is an act-I row too and seals no street before
 day 2, its picture's own first day (`SealPlanner.Candidate`), so day 1 stays light
 (minty-dolphin #834). A picture added to the candidate list costs nothing here but a longer list.
@@ -1714,8 +1714,8 @@ day 2, its picture's own first day (`SealPlanner.Candidate`), so day 1 stays lig
 there** (tiny-lark #931). A precinct is paved wall to wall and no car drives it, so a soft pair's
 open middle lanes would cost nothing to walk, and walkers would walk through them. A precinct is
 offered only the hard seals solid all across their shape (`SealPlanner._closes_a_precinct()`):
-the burst water main from day 1, the burnt-out car and the collapsed frontage from day 4 and the
-barricade from day 12, so on days 1 to 3 every seal on a precinct is the burst water main. The
+the burst water main and the works fence from day 1, the burnt-out car and the collapsed frontage
+from day 4 and the barricade from day 12, so a precinct has two pictures on days 1 to 3. The
 fallen tree never reaches one, since no precinct is planted (`StreetTrees` plants ordinary streets
 only). The car accident is left out as well, since it is solid only at its two cars and its
 pavements are walkable; that is the reading of the player's answer, open to their overturn. A hard seal holds

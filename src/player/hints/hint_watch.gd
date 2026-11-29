@@ -20,14 +20,17 @@ const SHOW_SECONDS := 4.0
 
 var _ledger: HintLedger
 var _pictures: HintPictures
+var _signs: HintSigns
 var _watchers: Array[HintWatcher] = []
 var _trace := RunTrace.new()
 var _player: Stroller = null
 var _bubble: ThoughtBubble = null
 var _showing: HintWatcher = null
-## The picture the winner of this tick has, and the one the bubble stands with now.
+## The picture and the sign the winner of this tick has, and the ones the bubble stands with now.
 var _winning_picture: HintPicture = null
+var _winning_sign: HintSign = null
 var _shown_picture: HintPicture = null
+var _shown_sign: HintSign = null
 var _show_seconds := SHOW_SECONDS
 var _left := 0.0
 
@@ -36,13 +39,14 @@ func equip(trace: RunTrace) -> void:
 	_trace = trace
 
 ## Hands the watch the ledger it counts in, the watchers it asks, highest priority first, the
-## pictures their hints show (`HintPictures`), the bubble it draws in, and how long a bubble stays
-## up.
+## pictures their hints show (`HintPictures`), the signs they carry beside them (`HintSigns`), the
+## bubble it draws in, and how long a bubble stays up.
 func setup(ledger: HintLedger, watchers: Array[HintWatcher], pictures: HintPictures,
-		bubble: ThoughtBubble, show_seconds := SHOW_SECONDS) -> void:
+		signs: HintSigns, bubble: ThoughtBubble, show_seconds := SHOW_SECONDS) -> void:
 	_ledger = ledger
 	_watchers = watchers
 	_pictures = pictures
+	_signs = signs
 	_bubble = bubble
 	_show_seconds = show_seconds
 
@@ -89,13 +93,15 @@ func _physics_process(delta: float) -> void:
 		_put_up(winner)
 
 ## The first watcher whose hint applies this tick, has shows left and has a picture to show, or
-## null; its picture is held as `_winning_picture`. A hint with no picture to show (the ground it
-## shows is not there) is neither shown nor counted, and leaves the bubble to the hints below it.
+## null; its picture and its sign are held as `_winning_picture` and `_winning_sign`. A hint with no
+## picture to show (the ground it shows is not there) is neither shown nor counted, and leaves the
+## bubble to the hints below it.
 ## Every watcher is asked each tick, so a watcher that tracks the moment (the time she has been off
 ## the route) keeps its own count.
 func _asked_in_order(frame: HintFrame) -> HintWatcher:
 	var winner: HintWatcher = null
 	_winning_picture = null
+	_winning_sign = null
 	for watcher in _watchers:
 		var applies := watcher.asks(frame)
 		if applies and winner == null and _has_shows_left(watcher):
@@ -103,6 +109,7 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 			if picture != null:
 				winner = watcher
 				_winning_picture = picture
+				_winning_sign = _signs.of(watcher.kind())
 	return winner
 
 func _rank(watcher: HintWatcher) -> int:
@@ -119,7 +126,8 @@ func _put_up(watcher: HintWatcher) -> void:
 	_showing = watcher
 	_left = _show_seconds
 	_shown_picture = _winning_picture
-	_bubble.put_up(_shown_picture)
+	_shown_sign = _winning_sign
+	_bubble.put_up(_shown_picture, _shown_sign)
 	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
 
 func _keep_showing(delta: float) -> void:
@@ -127,10 +135,11 @@ func _keep_showing(delta: float) -> void:
 	if _left <= 0.0:
 		_take_down()
 		return
-	_bubble.put_up(_shown_picture)
+	_bubble.put_up(_shown_picture, _shown_sign)
 
 func _take_down() -> void:
 	_showing = null
 	_shown_picture = null
+	_shown_sign = null
 	if is_instance_valid(_bubble):
 		_bubble.take_down()

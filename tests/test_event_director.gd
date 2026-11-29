@@ -85,6 +85,8 @@ func run(t: TestRunner) -> void:
 		_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
 	_test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(t)
+	_test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(t)
+	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
 	_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
@@ -287,7 +289,7 @@ func _test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(
 		return
 	var wanted := (plain[1] as PackedVector2Array)[0]
 	var def := plain[0] as EventDef
-	var reach := Tuning.RUN_SPEED * def.warned_for() + TILE
+	var reach := PendingWarning.reach_during_the_badge(def)
 	var back := float(EventDirector.SETS_OFF_BACK * TILE)
 	for margin: float in [-TILE * 0.25, TILE * 0.5]:
 		var way := _StartsAboveWayOn.new(wanted.y + reach + margin - back)
@@ -297,6 +299,135 @@ func _test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(
 				+ "less the tiles it may set off further up, the convoy is %s")
 				% [absf(margin), "further" if margin > 0.0 else "nearer",
 				"sited" if margin > 0.0 else "refused"])
+
+## **A cyclist is sited only where a route holds wherever she may stand while his badge is up**
+## (`EventDirector._has_a_route_while_its_badge_is_up()`): his badge is up alone for `warned_for()`
+## and he is created just out of sight of where she is then, a place that moves with her, so a start
+## whose place would be off the map's edge, or where she turned into the crossing street and there is
+## no sidewalk down her line, would take the badge down with nothing behind it (minty-dolphin #852).
+## Walking north on the street of `_crossroads()` toward its end and its crossing street, from every
+## tile of it: where he is sited, every walkable tile whose centre lies within four fifths of the
+## badge's reach of her has a place and a route (the oracle is the arrival's own calls over a square
+## of tiles, not the guard's flood); the sweep has tiles where he is sited, and tiles where he is
+## refused although he would have a route from her own spot, which only the sideways flood refuses.
+func _test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(
+		t: TestRunner) -> void:
+	var map := _crossroads()
+	var navigator := Navigator.new(map)
+	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var sited := 0
+	var refused_from_beside := 0
+	var without_a_route := 0
+	for row in range(2, LENGTH - 2):
+		var her := _turned(Vector2i(HER.x, row), true)
+		var due := _due_at(_director(map, "cyclist", _no_plans()), her)
+		if due.size() < 2:
+			var place := PendingWarning.down_her_line(map, Shipped.rows().by_id("cyclist"), her,
+					Vector2.UP)
+			if place != Vector2.INF:
+				refused_from_beside += 1
+			continue
+		sited += 1
+		var def := due[0] as EventDef
+		var near := int(ceil(PendingWarning.reach_during_the_badge(def) / TILE))
+		for dy in range(-near, near + 1):
+			for dx in range(-near, near + 1):
+				var tile := map.world_to_tile(her) + Vector2i(dx, dy)
+				var later := map.tile_to_world(tile)
+				if not map.in_bounds(tile) or not map.passable(tile, she_walks) \
+						or later.distance_to(her) > PendingWarning.reach_during_the_badge(def) * 0.8:
+					continue
+				var spot := PendingWarning.down_her_line(map, def, later, Vector2.UP)
+				var path := PackedVector2Array()
+				if spot != Vector2.INF:
+					path = navigator.trim(PendingWarning.route_down_her_line(map, spot, later,
+							Vector2.UP), EventInstance.mover_for(def))
+				if path.size() < 2:
+					without_a_route += 1
+	t.check(sited > 0 and refused_from_beside > 0,
+			"the streets have tiles where the cyclist is sited (%d) and where he is refused for a place "
+			% sited + "she could walk to, not her own (%d)" % refused_from_beside)
+	t.check(without_a_route == 0,
+			"wherever he is sited, a route holds for every tile she may walk to under his badge (%d without)"
+			% without_a_route)
+
+## **A cyclist is not sited where turning into a side street under his badge leaves no place down her
+## line** (`EventDirector._has_a_route_while_its_badge_is_up()`): her street runs east, and a side
+## street leaves it to the south between buildings. Down the side street the ground east of her is
+## building further than the place search reaches sideways (`PendingWarning.LATERAL_TILES`), so a
+## badge raised while she walks along her street comes down with nothing behind it if she turns
+## into the side street under it. Walking east on her south sidewalk past the side street, from every
+## tile: where he is sited, every walkable tile within nine tenths of the badge's reach of her has a
+## place and a route (the arrival's own calls over a square of tiles, not the guard's selection);
+## and the street has tiles where he is refused although a place stands for her own spot, which only
+## the ground off her line can cause.
+func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(
+		t: TestRunner) -> void:
+	var map := _side_street()
+	var navigator := Navigator.new(map)
+	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var cyclist := Shipped.rows().by_id("cyclist")
+	var sited := 0
+	var refused_beside := 0
+	var without_a_route := 0
+	for column in range(6, LENGTH - 24):
+		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var director := _director(map, "cyclist", _no_plans())
+		var due := director.due(10.0, her, Vector2.RIGHT * Tuning.WALK_SPEED)
+		if due.size() < 2:
+			if PendingWarning.down_her_line(map, cyclist, her, Vector2.RIGHT) != Vector2.INF:
+				refused_beside += 1
+			continue
+		sited += 1
+		var def := due[0] as EventDef
+		var reach := PendingWarning.reach_during_the_badge(def) * 0.9
+		var near := int(ceil(reach / TILE))
+		for dy in range(-near, near + 1):
+			for dx in range(-near, near + 1):
+				var tile := map.world_to_tile(her) + Vector2i(dx, dy)
+				var later := map.tile_to_world(tile)
+				if not map.in_bounds(tile) or not map.passable(tile, she_walks) \
+						or later.distance_to(her) > reach:
+					continue
+				var spot := PendingWarning.down_her_line(map, def, later, Vector2.RIGHT)
+				var path := PackedVector2Array()
+				if spot != Vector2.INF:
+					path = navigator.trim(PendingWarning.route_down_her_line(map, spot, later,
+							Vector2.RIGHT), EventInstance.mover_for(def))
+				if path.size() < 2:
+					without_a_route += 1
+	t.check(sited > 0 and refused_beside > 0,
+			"he is sited on her street (%d) and refused beside the side street though her own spot "
+			% sited + "has a place (%d)" % refused_beside)
+	t.check(without_a_route == 0,
+			"wherever he is sited, a route holds for every tile she may walk to, the side street's "
+			+ "included (%d without)" % without_a_route)
+
+## Her street running east on a square map, and a side street of the same width leaving it to the
+## south at `SIDE_STREET_COLUMN`, buildings elsewhere.
+static func _side_street() -> CityMap:
+	var map := CityMap.new(Vector2i(LENGTH, LENGTH))
+	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+	for along_x: bool in [true, false]:
+		var start := 0 if along_x else SIDE_STREET_COLUMN
+		var bands: Array[Array] = [
+			[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
+			[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH,
+					GameEnums.TileType.ROAD],
+			[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH,
+					GameEnums.TileType.SIDEWALK]]
+		for band in bands:
+			var offset: int = band[0]
+			var across: int = band[1]
+			var kind: GameEnums.TileType = band[2]
+			map.fill_rect(Rect2i(0, offset, LENGTH, across) if along_x
+					else Rect2i(start + offset, 0, across, LENGTH), kind)
+	return map
+
+## Her tile row on `_side_street()`: the south sidewalk's outer row.
+const SIDE_STREET_ROW := Tuning.STREET_WIDTH - 1
+## The side street's first column.
+const SIDE_STREET_COLUMN := 30
 
 ## **The convoy's leg past her crosses the box behind her from short of it** where the point level
 ## with her lies in that box or past it (`EventDirector.leg_in_the_lane()`): she may have walked back
@@ -493,7 +624,7 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 	var def := plain[0] as EventDef
 	var path := plain[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var reach := Tuning.RUN_SPEED * def.warned_for() + TILE
+	var reach := PendingWarning.reach_during_the_badge(def)
 	for margin: float in [-TILE * 0.25, TILE * 0.5]:
 		var way := _OffTheCrossingWayOn.new()
 		way.turns = true

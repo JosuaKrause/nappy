@@ -71,6 +71,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | moving_van           |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -15.7 |
 | burnt_out_car        |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -15.7 |
 | collapsed_frontage   |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -15.7 |
+| works_fence          |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -15.7 |
 | neighbor             |  friction |       0.0 |              — |           — |         20.0 |         40.0 |            — |            — |      46.0 |              -5.2 |
 | robber_giving_chase  |      wall |      16.0 |              — |           — |         26.0 |        200.0 |            — |            — |     130.0 |              23.3 |
 | van_guard_giving_chase |      wall |      18.0 |              — |           — |         28.0 |        120.0 |            — |            — |     130.0 |              19.3 |
@@ -133,6 +134,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | moving_van           |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burnt_out_car        |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | collapsed_frontage   |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| works_fence          |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | neighbor             |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | robber_giving_chase  |      10.0 |      10.0 |       9.7 |       8.7 |       7.1 |       1.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | van_guard_giving_chase |      12.0 |      12.0 |      11.0 |       7.3 |       1.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -195,6 +197,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | moving_van           |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burnt_out_car        |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | collapsed_frontage   |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| works_fence          |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | neighbor             |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | robber_giving_chase  |       2.8 |       2.8 |       2.6 |       2.1 |       1.2 |      -1.7 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | van_guard_giving_chase |       3.9 |       3.9 |       3.3 |       1.3 |      -2.2 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -257,6 +260,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | moving_van           |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
 | burnt_out_car        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
 | collapsed_frontage   |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
+| works_fence          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
 | neighbor             |      -3.5 |      -3.0 |       0.0 |       0.0 |       0.0 |
 | robber_giving_chase  |         — |         — |         — |         — |         — |
 | van_guard_giving_chase |         — |         — |         — |         — |         — |
@@ -319,6 +323,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | moving_van           |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
 | burnt_out_car        |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
 | collapsed_frontage   |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
+| works_fence          |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |
 | neighbor             |      -3.5 |      -3.0 |       0.0 |       0.0 |       0.0 |
 | robber_giving_chase  |         — |         — |         — |         — |         — |
 | van_guard_giving_chase |         — |         — |         — |         — |         — |

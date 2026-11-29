@@ -5,7 +5,7 @@ extends RefCounted
 ## its likeness (speckled-elk #1811: "the graphics don't look like the in-game counterparts so that's
 ## very confusing"). A baked region of the atlas pages (a tree, the closure's barrier and sign, the
 ## chalk mark, an event's silhouette), or a ground tile of the street's own tile set
-## (`GroundTilePictures`: the crosswalk, the alley's floor).
+## (`GroundTilePictures`: the crosswalk).
 ##
 ## **A subject wins**: the very thing a hint is about, handed as its silhouette (region names, back
 ## to front, laid over one canvas the way the badge lays a body and its wheels), when the watcher
@@ -20,6 +20,11 @@ extends RefCounted
 const CLOSURE_PANELS := 3
 ## How far below the middle panel's foot the closure's sign stands, as `ClosureMarker` stands it.
 const SIGN_DROP := 2.0
+## How much of the chalk mark's region is left out on each side: its drawing stands four pixels in
+## from the edge, so this keeps its outer curve and a pixel of margin.
+const CHALK_MARGIN := 3.0
+## How many times the chalk mark is laid, one over the other.
+const CHALK_PASSES := 2
 ## The crosswalk's tiles, two by two: a street's crosswalk is two tiles long and two wide, which
 ## gives four bars.
 const CROSSWALK_TILES := 2
@@ -93,14 +98,17 @@ func _closure() -> HintPicture:
 	return picture.with_layer(sign_picture, Rect2(
 			Vector2(middle, foot + SIGN_DROP - sign_picture.get_size().y), sign_picture.get_size()))
 
-## The chalk mark on the alley's floor, where the game draws it: the mark's own picture over an
-## alley tile, since chalk is off-white and cannot be seen on the bubble's paper alone.
+## The chalk mark alone, the picture the game lays on the alley's floor, in the outline's near-black:
+## chalk is off-white and cannot be seen on the bubble's paper, so the layer tint (a multiply) turns
+## it to ink, laid twice because one pass at the chalk's own opacity is faint at the bubble's size.
+## The picture is the mark's drawing and a pixel of margin, `CHALK_MARGIN` inside the region's own
+## edge, so it is fitted by the drawing and not by its empty border.
 func _chalk_mark() -> HintPicture:
-	var floor_tile := _ground.tile(GroundTiles.ALLEY)
 	var mark := _atlas.region(ContactPoint.MARK)
-	if floor_tile == null or mark == null:
+	if mark == null:
 		return null
-	var picture := HintPicture.new(floor_tile.get_size())
-	picture.with_layer(floor_tile, Rect2(Vector2.ZERO, floor_tile.get_size()))
-	return picture.with_layer(mark, Rect2((floor_tile.get_size() - mark.get_size()) * 0.5,
-			mark.get_size()))
+	var margin := Vector2.ONE * CHALK_MARGIN
+	var picture := HintPicture.new(mark.get_size() - margin * 2.0)
+	for i in CHALK_PASSES:
+		picture.with_layer(mark, Rect2(-margin, mark.get_size()), Palette.OUTLINE)
+	return picture

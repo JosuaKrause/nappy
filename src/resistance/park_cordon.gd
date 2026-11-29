@@ -462,7 +462,8 @@ func _outside(point: Vector2, outward: Vector2i) -> Vector2:
 ## **Which stretch the last gap is**, checked before it is accepted. A candidate is a stretch that
 ## needs tape, with the stretch before it when that one continues it on the same side, since the
 ## two tapers finish on those two together. It qualifies when the ground outside every stretch of
-## it reaches home with the park's own ground blocked under the day's obstruction (`_blocked`) and
+## it reaches home with the park's own ground blocked under the day's obstruction (`_blocked`),
+## the tile the way out walks out across included (`_crossing_reaches()`), and
 ## the point outside it stands clear of every body and field (`_clear_of_the_day()`); of those the
 ## nearest `her` (the park's middle with no player) wins. When none qualifies, the candidate that
 ## reaches home is preferred to the one that only stands clear, and the run log says what was given
@@ -475,7 +476,7 @@ func _choose_the_gap(her: Vector2) -> int:
 	for k in _stretches.size():
 		if not _stretches[k].needed:
 			continue
-		var reaches := true
+		var reaches := _crossing_reaches(_gap_point(k), _stretches[k].outward, ground)
 		var clear := true
 		for stretch in _gap_of(k):
 			reaches = reaches and _outside_reaches(stretch, ground)
@@ -530,6 +531,20 @@ func _ground_outside() -> PackedInt32Array:
 	for tile in _map.rect_tiles(_rect):
 		blocked[tile] = true
 	return _map.walk_field(_map.home_tile_rect().position, blocked)
+
+## The edge tile the way out crosses the line on at `point`, a gap's point: the one it stands in.
+func _crossing_tile(point: Vector2) -> Vector2i:
+	var edge := _map.world_to_tile(point)
+	edge.x = clampi(edge.x, _rect.position.x, _rect.end.x - 1)
+	edge.y = clampi(edge.y, _rect.position.y, _rect.end.y - 1)
+	return edge
+
+## Whether the tile beyond the edge tile the way out crosses at `point` reaches home. A gap is two
+## stretches wide, and some tile outside it may reach home (`_outside_reaches()`) while the one the
+## way walks out across is under the day's obstruction.
+func _crossing_reaches(point: Vector2, outward: Vector2i, ground: PackedInt32Array) -> bool:
+	var out := _crossing_tile(point) + outward
+	return _map.in_bounds(out) and _map.reaches(ground, out)
 
 ## Whether the ground outside a stretch — the tile beyond each of its edge tiles — reaches home.
 func _outside_reaches(stretch: Stretch, ground: PackedInt32Array) -> bool:
@@ -847,10 +862,7 @@ func _way_out_through_the_gap(her: Vector2) -> PackedVector2Array:
 	var outward := Vector2(gap[0].outward)
 	var points := PackedVector2Array([last_gap - outward * GAP_INSIDE,
 			last_gap + outward * OFFICER_OUTSIDE])
-	var edge := _map.world_to_tile(last_gap)
-	edge.x = clampi(edge.x, _rect.position.x, _rect.end.x - 1)
-	edge.y = clampi(edge.y, _rect.position.y, _rect.end.y - 1)
-	points.append_array(_route_away(edge + gap[0].outward, her))
+	points.append_array(_route_away(_crossing_tile(last_gap) + gap[0].outward, her))
 	return points
 
 ## Tile centres from `start` to the nearest tile out of her sight, as `_way_out_through_the_gap()`
