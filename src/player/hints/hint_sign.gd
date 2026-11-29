@@ -10,7 +10,8 @@ extends RefCounted
 ## from the way she faces. The two arrows are drawn at rest pointing one way each (`ARROW` right,
 ## `TURN` left), and `quarter_turns()` says how far the bubble turns the picture to point the way
 ## the sign says. An arrow that points left stands to the left of the picture, any other sign to
-## the right (`sits_left()`).
+## the right (`sits_left()`). **A move is laid on the picture**, not beside it: one slim arrow drawn
+## pointing right and turned like the others, at the picture's middle (`is_on_picture()`).
 
 ## A question mark in the cloud's near-black: an invitation to go and look.
 const QUESTION := &"ui/hint_sign_question"
@@ -18,6 +19,8 @@ const QUESTION := &"ui/hint_sign_question"
 const NOISE := &"ui/hint_sign_noise"
 ## A straight blue arrow, drawn pointing right: the way to walk.
 const ARROW := &"ui/hint_sign_arrow"
+## A slim blue arrow, drawn pointing right, laid on the crosswalk from her sidewalk to the far one.
+const MOVE := &"ui/hint_sign_move"
 ## A hooked blue arrow, drawn with its head pointing left and its hook on the right: the way back
 ## along a street that is shut.
 const TURN := &"ui/hint_sign_turn"
@@ -46,9 +49,13 @@ func region() -> StringName:
 func quarter_turns() -> int:
 	if _direction == Vector2i.ZERO:
 		return 0
-	var at_rest := Vector2i.RIGHT if _region == ARROW else Vector2i.LEFT
+	var at_rest := Vector2i.LEFT if _region == TURN else Vector2i.RIGHT
 	return posmod(_CLOCKWISE.find(_direction) - _CLOCKWISE.find(at_rest), 4)
 
-## Whether the sign stands to the left of the picture: an arrow that points left.
+## Whether the sign stands to the left of the picture: an arrow beside it that points left.
 func sits_left() -> bool:
-	return _direction == Vector2i.LEFT
+	return _region != MOVE and _direction == Vector2i.LEFT
+
+## Whether the sign is laid on the picture, at its middle, and not in a seat beside it.
+func is_on_picture() -> bool:
+	return _region == MOVE

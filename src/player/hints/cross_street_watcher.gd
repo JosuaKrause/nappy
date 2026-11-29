@@ -4,6 +4,15 @@ extends HintWatcher
 ## crossing lies within reach of her (`NearestCrossing`, the gate the zebra bubble has); the bubble
 ## shows the crosswalk (curly-moose #819, "a hint to cross the street").
 ##
+## **It carries a slim blue arrow drawn on the crosswalk, from her sidewalk to the far one** (inbox #1830
+## in jolly-llama: "an arrow on top of the street spelling out the move exactly", the player's first
+## option; the other is a symbol for switching sides). The direction is read from the world: the
+## step from her sidewalk toward the carriageway (opposite `CityMap.pavement_inward()`), one of the
+## four screen directions on each of the four sidewalks a street can give her, never her heading.
+## It is read every tick, and the bubble comes down (`is_over()`) when it is no longer the one it went
+## up with: on the far sidewalk it points back, round a corner onto another street it points
+## another way, and off the sidewalk there is none.
+##
 ## *Proposed, not asked for*, open to the player's overturn: **the crossing gate**, which shows the
 ## crosswalk only where one is near enough to be the answer. Its cost: a sidewalk closed with no
 ## crossing within ten tiles shows no hint at all, though crossing the street is still the lesson
@@ -23,6 +32,8 @@ var _map: CityMap
 var _events: EventManager
 var _crossings: NearestCrossing
 var _armed := true
+var _direction := Vector2i.ZERO
+var _shown_direction := Vector2i.ZERO
 
 func _init(map: CityMap, events: EventManager, crossings: NearestCrossing) -> void:
 	_map = map
@@ -37,8 +48,21 @@ func kind() -> HintKind.Kind:
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
 
+## The way across the street as of the last tick this watcher was asked; zero for none.
+##
+## Overrides HintWatcher.direction.
+func direction() -> Vector2i:
+	return _direction
+
+## Whether the way across is no longer the one the bubble went up with.
+##
+## Overrides HintWatcher.is_over.
+func is_over(_frame: HintFrame) -> bool:
+	return _direction != _shown_direction
+
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
+	_direction = -_map.pavement_inward(_map.world_to_tile(frame.position()))
 	var applies := _closed_ahead_and_open_across(frame) \
 			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
@@ -48,6 +72,7 @@ func asks(frame: HintFrame) -> bool:
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false
+	_shown_direction = _direction
 
 func _closed_ahead_and_open_across(frame: HintFrame) -> bool:
 	var tile := _map.world_to_tile(frame.position())

@@ -7,7 +7,6 @@ extends RefCounted
 
 const WITH_NO_SIGN: Array[HintKind.Kind] = [
 	HintKind.Kind.USE_ZEBRA,
-	HintKind.Kind.CROSS_STREET,
 	HintKind.Kind.WAY_TO_PARK,
 	HintKind.Kind.WALK_THROUGH_HUT,
 ]
@@ -31,7 +30,14 @@ func _test_an_arrow_is_the_direction_it_is_handed(t: TestRunner, signs: HintSign
 	var route := signs.of(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT)
 	t.check(route.region() == HintSign.ARROW and route.quarter_turns() == 0 and not route.sits_left(),
 			"back to the route carries the straight arrow, pointing right when its watcher found right")
-	t.check(signs.of(HintKind.Kind.TURN_BACK).is_none() and signs.of(HintKind.Kind.BACK_TO_ROUTE).is_none(),
+	var cross := signs.of(HintKind.Kind.CROSS_STREET, Vector2i.DOWN)
+	t.check(cross.region() == HintSign.MOVE and cross.is_on_picture() and cross.quarter_turns() == 1
+			and not signs.of(HintKind.Kind.CROSS_STREET, Vector2i.LEFT).sits_left(),
+			"cross the street carries the slim arrow laid on the crosswalk, pointing the way across")
+	t.check(not route.is_on_picture() and not back.is_on_picture(),
+			"the other arrows stand beside their pictures")
+	t.check(signs.of(HintKind.Kind.TURN_BACK).is_none() and signs.of(HintKind.Kind.BACK_TO_ROUTE).is_none()
+			and signs.of(HintKind.Kind.CROSS_STREET).is_none(),
 			"with no direction there is no arrow: an arrow is true or it is not there")
 
 ## The straight arrow is drawn pointing right and the hooked one pointing left, and each is laid in the
@@ -52,3 +58,8 @@ func _test_an_arrow_is_turned_to_point_its_direction(t: TestRunner) -> void:
 			and not HintSign.new(HintSign.QUESTION).sits_left(),
 			"an arrow that points left stands left of the picture, any other sign to its right")
 	t.check(HintSign.new(HintSign.QUESTION).quarter_turns() == 0, "a sign that points nowhere is never turned")
+	var move: Array[int] = []
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+		move.append(HintSign.new(HintSign.MOVE, direction).quarter_turns())
+	t.check(move == ([0, 1, 2, 3] as Array[int]),
+			"the slim arrow, drawn pointing right, is turned like the straight one (%s)" % [move])

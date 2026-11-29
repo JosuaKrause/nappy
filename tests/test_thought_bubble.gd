@@ -66,6 +66,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_sign_stands_beside_the_picture_at_its_own_size(t, bubble, recorder, atlas)
 	await _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t, bubble, recorder)
 	await _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t, bubble, recorder, atlas)
+	await _test_a_move_is_laid_on_the_picture_at_its_middle(t, bubble, recorder, atlas)
+	await _test_a_layer_shows_the_part_of_its_texture_it_is_given(t, bubble, recorder)
 	await _test_the_same_picture_and_sign_again_lays_nothing(t, bubble, recorder)
 	await _test_a_bubble_taken_down_lays_nothing(t, bubble, recorder)
 	bubble.free()
@@ -258,6 +260,50 @@ func _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t: TestR
 	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.ARROW, Vector2i.LEFT))
 	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().x < recorder.rects()[1].get_center().x,
 			"a straight arrow pointing left is turned a half turn and stands to the left")
+
+## **A move is laid on the picture, not beside it**: the picture is fitted as it is alone, and the sign
+## is laid at its own size, turned as told, at the picture's middle.
+func _test_a_move_is_laid_on_the_picture_at_its_middle(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder, atlas: AtlasLibrary) -> void:
+	var street := _texture(Vector2(96.0, 80.0))
+	var picture := HintPicture.new(Vector2(96.0, 80.0)).with_layer(street, Rect2(Vector2.ZERO,
+			Vector2(96.0, 80.0)))
+	var move := atlas.region(HintSign.MOVE)
+	await _show(t, bubble, recorder, picture)
+	var alone := recorder.rects()[1]
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.RIGHT))
+	t.check(recorder.laid()[2] == move and recorder.turns() == ([0, 0, 0] as Array[int]),
+			"the slim arrow pointing right, as it is drawn, is laid unturned (%s)" % [recorder.turns()])
+	t.check(recorder.rects()[1] == alone, "the picture is the size it is alone: the sign takes no seat")
+	t.check(recorder.rects()[2].size == move.get_size()
+			and recorder.rects()[2].get_center().distance_to(alone.get_center()) <= 0.5,
+			"the sign is at its own size, at the picture's middle (%s on %s)" % [recorder.rects()[2], alone])
+	t.check(alone.encloses(recorder.rects()[2]), "inside the picture")
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.DOWN))
+	t.check(recorder.turns()[2] == 1 and recorder.rects()[2].size == Vector2(move.get_size().y, move.get_size().x)
+			and _paper().encloses(recorder.rects()[2]),
+			"pointing down it is turned a quarter turn and fills its rectangle turned (%s)" % [recorder.rects()[2]])
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.LEFT))
+	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().distance_to(alone.get_center()) <= 0.5,
+			"pointing left it is turned a half turn and still lies at the middle, not to the left")
+
+## A layer's part of its texture is the source rectangle the drawer is given, cut again where the
+## picture is cut to its middle.
+func _test_a_layer_shows_the_part_of_its_texture_it_is_given(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder) -> void:
+	var tile := _texture(Vector2(32.0, 32.0))
+	var picture := HintPicture.new(Vector2(32.0, 16.0)).with_layer(tile, Rect2(Vector2.ZERO,
+			Vector2(32.0, 16.0)), Color.WHITE, Rect2(0.0, 16.0, 32.0, 16.0))
+	await _show(t, bubble, recorder, picture)
+	t.check(recorder.sources()[1] == Rect2(0.0, 16.0, 32.0, 16.0),
+			"a layer with a part lays that part of its texture (%s)" % [recorder.sources()[1]])
+	var wide := HintPicture.new(Vector2(160.0, 16.0)).with_layer(tile, Rect2(Vector2.ZERO,
+			Vector2(160.0, 16.0)), Color.WHITE, Rect2(0.0, 16.0, 32.0, 16.0))
+	await _show(t, bubble, recorder, wide)
+	var source := recorder.sources()[1]
+	t.check(source.position.y == 16.0 and source.size.y == 16.0 and source.size.x < 32.0
+			and source.position.x > 0.0 and is_equal_approx(source.get_center().x, 16.0),
+			"a picture cut to its middle cuts the part, not the whole texture (%s)" % [source])
 
 func _test_the_same_picture_and_sign_again_lays_nothing(t: TestRunner, bubble: ThoughtBubble,
 		recorder: _Recorder) -> void:
