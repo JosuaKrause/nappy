@@ -344,6 +344,21 @@ if [[ "$ew_status" -eq 0 ]] || [[ -f "$GODOT_MARKER" ]] || ! grep -q "CHANNEL" <
 else
     echo "ok   export-web.sh refuses an unknown CHANNEL"
 fi
+# The channel names export-web.sh accepts, defaults to and strips count.js for are BuildInfo's own
+# (src/build_info.gd), so the game reads the channel the export baked: a drift would put /rc/ on
+# the counter and on the root's save, and nothing else fails before the deploy.
+checks=$(( checks + 1 ))
+bi_rc="$(sed -n 's/^const RELEASE_CANDIDATE_CHANNEL := "\(.*\)"$/\1/p' src/build_info.gd)"
+bi_release="$(sed -n 's/^const RELEASE_CHANNEL := "\(.*\)"$/\1/p' src/build_info.gd)"
+if [[ -z "$bi_rc" || -z "$bi_release" ]] \
+        || ! grep -qxF "    $bi_release|$bi_rc) ;;" tools/export-web.sh \
+        || ! grep -qF "CHANNEL=\"\${CHANNEL:-$bi_release}\"" tools/export-web.sh \
+        || ! grep -qF "if channel == \"$bi_rc\":" tools/export-web.sh; then
+    echo "FAIL export-web.sh's channels are not BuildInfo's ('$bi_release', '$bi_rc')" >&2
+    failures=$(( failures + 1 ))
+else
+    echo "ok   export-web.sh's channels are BuildInfo's ('$bi_release', '$bi_rc')"
+fi
 assert_exit "serve-web.sh --bogus"    nonzero ./tools/serve-web.sh --bogus
 assert_exit "sound-lab.sh --bogus"    nonzero ./tools/sound-lab.sh --bogus
 assert_exit "sound-lab.sh --pass (there is one pass; the flag is gone)" nonzero ./tools/sound-lab.sh --pass pass-4

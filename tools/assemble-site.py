@@ -24,9 +24,13 @@ at the root is a build of a commit older than either:
 
 The social card the root page's `og:image` names is copied beside it (`export_presets.cfg`).
 
-**A build of main that failed never holds the root back.** The deploy hands in what its build of
-main came to (`--main-build`); anything but a success lays the root's release out alone, `rc/`
-forwarding to the root, and the notice printed says so (the deploy puts it in the job's summary).
+**A build of main that failed never holds the root back, and never takes a working `/rc/` down for
+nothing.** The deploy hands in what its build of main came to (`--main-build`) and whether the push
+moved the root (`--root-moved`, `tools/release-tags.py site`'s `root_moved=`). On a push that moved
+the root, anything but a success lays the root's release out alone, `rc/` forwarding to the root,
+and the notice printed says so (the deploy puts it in the job's summary). On any other push the root
+is the one already live, so the assembly refuses, nothing new is published, and the live site,
+its `/rc/` the last build of main that worked, stays as it was.
 """
 
 from __future__ import annotations
@@ -85,11 +89,16 @@ def add_root_forward(page: Path) -> None:
     page.write_text(html, encoding="utf-8")
 
 
-def main_to_lay_out(main: Path | None, build: str) -> tuple[Path | None, str | None]:
+def main_to_lay_out(main: Path | None, build: str, root_moved: bool) -> tuple[Path | None, str | None]:
     """The export of main to lay out under `rc/` and a notice for the deploy's summary, given what
-    the build of main came to (the module's docstring says why a failed one is left out)."""
+    the build of main came to and whether the push moved the root (the module's docstring says why)."""
     if main is None or build == "success":
         return main, None
+    if not root_moved:
+        raise AssembleError(
+            f"the build of main came to '{build}' and the root did not move, so nothing new is published"
+            " and the live site stays as it was"
+        )
     return None, (
         f"The build of main came to '{build}', so the root's release is published alone: {MAIN_DIR}/"
         " forwards to the root until main builds."
@@ -129,7 +138,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
             "  tools/assemble-site.py --release build/release --main build/main \\\n"
             "      --social-card art/social-card.png --out build/site\n"
             "  tools/assemble-site.py --release build/release --main build/main \\\n"
-            "      --main-build failure --social-card art/social-card.png --out build/site\n"
+            "      --main-build failure --root-moved --social-card art/social-card.png --out build/site\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -145,13 +154,19 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         default="success",
         help="what the build of main came to (default: success); anything else lays out no build of main",
     )
+    parser.add_argument(
+        "--root-moved",
+        action="store_true",
+        help="this push changed the root's release; a failed build of main then publishes the root alone"
+        " rather than refusing",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     try:
-        main_export, notice = main_to_lay_out(args.main, args.main_build)
+        main_export, notice = main_to_lay_out(args.main, args.main_build, args.root_moved)
         assemble(args.release, main_export, args.social_card, args.out)
     except AssembleError as error:
         print(f"refusing: {error}", file=sys.stderr)

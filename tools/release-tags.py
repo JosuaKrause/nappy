@@ -11,10 +11,12 @@ A release is `vX.Y.Z`; `tools/lib_release_tags.py` holds the grammar, which also
 `tools/release.sh` reads `latest`, `next` and `root`, and `.github/workflows/deploy.yml` reads
 `site`. Every answer is read from the local git repository and `tools/root-release.txt` alone.
 
-**`site` prints three lines**: `release=` the release `tools/root-release.txt` names, for the root;
+**`site` prints four lines**: `release=` the release `tools/root-release.txt` names, for the root;
 `release_commit=` the full hash of the commit its tag points at, which the deploy exports and keys
-its cached export by; and `main=` the name of the build of HEAD (or `--main COMMIT`) for `/rc/`,
-`git describe`'s form against the newest release reachable from it, never a candidate. **`root` and
+its cached export by; `main=` the name of the build of HEAD (or `--main COMMIT`) for `/rc/`,
+`git describe`'s form against the newest release reachable from it, never a candidate; and
+`root_moved=` `true` when that commit names another release than its first parent did (or its
+parent had no such file), which is when a failed build of main still publishes the root alone. **`root` and
 `site` refuse rather than print an empty or unknown release**: a file that names no release, or a
 release whose tag does not exist here, would have a deploy build the wrong tree for the root.
 
@@ -58,7 +60,8 @@ def answer(args: argparse.Namespace, cwd: Path) -> str:
     release = root_release(cwd)
     commit = tags.tag_commit(cwd, release)
     main = tags.describe_past_release(cwd, args.main)
-    return f"release={release}\nrelease_commit={commit}\nmain={main}\n"
+    moved = tags.root_release_at(cwd, f"{args.main}^1") != release
+    return f"release={release}\nrelease_commit={commit}\nmain={main}\nroot_moved={'true' if moved else 'false'}\n"
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -85,7 +88,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     questions.add_parser("root", help="print the release the site's root serves, from tools/root-release.txt")
     st = questions.add_parser(
         "site",
-        help="print release=, release_commit= and main=: what a deploy serves at / and /rc/",
+        help="print release=, release_commit=, main= and root_moved=: what a deploy serves at / and /rc/",
     )
     st.add_argument(
         "--main", default="HEAD", metavar="COMMIT", help="the commit of main the deploy builds for /rc/ (default: HEAD)"

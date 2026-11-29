@@ -55,10 +55,12 @@ it: it switches off the run log, and the counter writes none.
 
 `tools/goatcounter.sh` reads the site back with its read-only API key in `GOATCOUNTER_TOKEN`: the
 events as a funnel, and the page visit among every path under `--raw`. `--by-release` splits the
-funnel (or `--encounters`) into one window per release, from the release tags' dates in git (one of the
-`vX.Y.Z-rc.N` candidate tags cut before `/rc/` served `main` opens no window, since a candidate
-counts nothing), a day with several releases
-being one mixed window. Its `--site` option and the
+funnel (or `--encounters`) into one window per release the site's root served, from when it went
+out there: each commit on `main`'s first-parent history that changed the release
+`tools/root-release.txt` names opens a window for that release, since a tag no longer moves the
+root, and before that file existed each release tag's date did (one of the `vX.Y.Z-rc.N` candidate
+tags cut before `/rc/` served `main` opens no window, since a candidate counts nothing, and `/rc/`
+itself counts nothing). A day with several releases is one mixed window. Its `--site` option and the
 old site's key read that site's history.
 
 **The game counts how far a run gets, as anonymous GoatCounter events.**

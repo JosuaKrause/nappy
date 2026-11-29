@@ -39,10 +39,20 @@ root could point at v0.29.2 without removing v0.29.3, with removing that tag as 
 - **The root's export is cached** (the filer's proposal): `build-release` restores
   `site-release-<tag>-<commit>` and exports and browser-checks the release only on a miss, so an
   unchanged root is built once rather than at every push.
-- **A failed build of `main` never holds the root back**: `assemble` runs whenever the root's
-  release is ready and lays it out alone, `rc/` forwarding to the root, when `build-main` did not
-  succeed, said in the job's summary (`tools/assemble-site.py --main-build`). A red `test` on the
-  pushed commit publishes nothing, and the live site stays as it was.
+- **A failed build of `main` never holds the root back, and never takes a working `/rc/` down for
+  nothing**: `assemble` runs whenever the root's release is ready. When `build-main` did not
+  succeed on a push that moved the root (`tools/release-tags.py site`'s `root_moved=`, the pushed
+  commit's release against its first parent's), it lays the root out alone, `rc/` forwarding to it,
+  said in the job's summary; on any other push it refuses (`tools/assemble-site.py --main-build`,
+  `--root-moved`), so nothing is published and the last build of `main` that worked stays at `/rc/`.
+  The first build had it forward on every failure; the review of the pull request pointed out that
+  the root is nearly always the one already live, so that took a working `/rc/` down for nothing.
+  A red `test` on the pushed commit publishes nothing, and the live site stays as it was.
+- **GoatCounter's windows follow the root.** `tools/goatcounter.py --by-release` cut its windows at
+  release tags' dates, which stopped being when the root changed. It now opens one at each
+  first-parent commit of `main` that changed the release `tools/root-release.txt` names
+  (`read_root_moves()`), and keeps the tags' dates for the time before the file existed
+  (`read_root_releases()`), so the counts the player kept v0.29.2 for read under v0.29.2.
 - **What went.** `tools/release.sh rc`; `tools/release-tags.py next --rc`, `kind`, `site --pushed`
   and `site --as-if`; `lib_release_tags.next_candidate()`, `published_candidate()` and the
   ancestor question; `assemble-site.py --pushed` and its refusal on a candidate's deploy;
@@ -58,6 +68,19 @@ added. Its recipe pins older action versions (`actions/cache@v4`, `actions/setup
 `astral-sh/setup-uv@v6`); whether they still run on today's runners is known only from the first
 deploy, which publishes nothing if that build fails.
 
+**The root's own save, read by an older build.** Visitors who played v0.29.3 at the root have a
+`user://save.json` that v0.29.3 wrote, which v0.29.2 opens once it is at the root. Both trees carry
+`GameSave.FORMAT_VERSION := 1`. The `"state"` v0.29.3 writes holds exactly v0.29.2's 23
+`GameState._SAVE_FIELDS`, which is all v0.29.2's `snapshot_is_complete()` asks for. The scars, the
+settled days, the posters, the pelican bag and the city's stages are written in the shapes v0.29.2
+reads, by code the refactor moved without changing (`_scars_as_data()`, the `settled_in` rows,
+`PosterState._as_data()`, `PelicanState.to_data()`). v0.29.3's one new rider,
+`last_day_seconds`, is a key v0.29.2 never asks for. A probe run in a v0.29.3 checkout wrote the
+file of a run two days in, and a probe in a v0.29.2 checkout resumed it: the seed, day 2, 4 nerves,
+and a day under way, which costs a nerve as any resume of one does. Not checked: whether a seed
+builds the same city in both trees, which decides whether a resumed scar or settled block lands
+where v0.29.3 left it. That is the same question every forward release met with this format.
+
 **What it replaces.** From lilac-alpaca: release candidates as `vX.Y.Z-rc.N` tags cut by
 `tools/release.sh rc`, which candidate a deploy serves (the newest above the release, a minor
 release removing every one cut before it), a candidate's deploy publishing nothing when its own
@@ -72,8 +95,6 @@ failed candidate build never holds the root back, and the candidate's save of it
 
 - **Moving the root counts as publishing** and waits for the player's go-ahead, as a release does
   (the builder's proposal): `tools/root-release.txt` changes what every visitor plays.
-- **A failed build of `main` takes `/rc/` to a forward to the root** rather than leaving the last
-  good `main` online, which Pages cannot keep between deploys without rebuilding it.
 - **`main`'s version is `git describe`'s form against the newest release**, shown on its title
   screen, rather than a name such as `main-<hash>`; the plainer alternative names the branch.
 - **The channel is a string with two values**, `release` and `rc`, rather than a yes-or-no
@@ -82,7 +103,8 @@ failed candidate build never holds the root back, and the candidate's save of it
 **Rejected.** The channel folded into the version (`main-…` or an rc-shaped name), which would have
 kept the game reading a marker out of a name meant for people; a `workflow_run` trigger on CI's
 completion, where the existing wait on the commit's `test` already serves; publishing nothing on a
-failed build of `main`, which would hold back a root the same push moved; rebuilding the root at
+failed build of `main` on every push, which would hold back a root the same push moved (kept only
+for a push that did not move it); a forward on every failure, which took a working `/rc/` down; rebuilding the root at
 every push, the plainer alternative to the cache.
 
 **Verified.** `tools/test_release_tags.py` (the grammar, the file's reader, `root` and `site` on a

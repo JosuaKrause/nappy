@@ -839,6 +839,57 @@ def read_release_tags(root: Path | None = None) -> list[tuple[str, datetime]]:
     return tags
 
 
+def read_root_moves(root: Path | None = None) -> list[tuple[str, datetime]]:
+    """Each time the release the site's root serves changed, oldest first: every first-parent commit
+    of HEAD that changed the release `tools/root-release.txt` names (read with
+    `lib_release_tags.read_root_release()`, so a comment-only edit opens nothing), with that release
+    and the commit's date, the moment it reached `main` and its deploy began. Empty before the file
+    existed."""
+    cwd = root or _repo_root()
+    path = lib_release_tags.ROOT_RELEASE_FILE.as_posix()
+    try:
+        done = subprocess.run(
+            ["git", "log", "--first-parent", "--reverse", "--format=%H %cI", "HEAD", "--", path],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise GoatCounterError(f"--by-release could not read {path}'s history from git: {exc}") from exc
+    moves: list[tuple[str, datetime]] = []
+    for line in done.stdout.splitlines():
+        commit, _, stamp = line.partition(" ")
+        shown = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=cwd, capture_output=True, text=True)
+        if shown.returncode != 0:
+            continue
+        try:
+            release = lib_release_tags.read_root_release(shown.stdout)
+        except lib_release_tags.TagError as exc:
+            raise GoatCounterError(f"--by-release: {path} at {commit[:9]}: {exc}") from exc
+        if not moves or moves[-1][0] != release:
+            moves.append((release, datetime.fromisoformat(stamp)))
+    return moves
+
+
+def read_root_releases(root: Path | None = None) -> list[tuple[str, datetime]]:
+    """What the site's root served, as `(release, from when)` pairs for `release_windows()`. A tag
+    moved the root while the deploy served the newest release, so before `tools/root-release.txt`
+    existed each release tag's date opens its window (`read_release_tags()`); from the file's first
+    commit on, a tag moves nothing and the root changes only where the file's release does
+    (`read_root_moves()`)."""
+    moves = read_root_moves(root)
+    if not moves:
+        return read_release_tags(root)
+    first = moves[0][1]
+    try:
+        tags = read_release_tags(root)
+    except GoatCounterError:
+        tags = []
+    before = [(name, moment) for name, moment in tags if moment < first]
+    return before + moves
+
+
 def release_windows(tags: list[tuple[str, datetime]], start: datetime, end: datetime) -> list[ReleaseWindow]:
     """`[start, end)` cut at the days releases went out. A tag's day is its date in UTC, the zone
     every range here is read in; a window runs from a release day's midnight to the next release
@@ -1203,8 +1254,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--by-release",
         action="store_true",
         help=(
-            "group the funnel (or, with --encounters, the encounters) into one window per release, "
-            "from the v* tags' dates in git; a day with several releases is one mixed window"
+            "group the funnel (or, with --encounters, the encounters) into one window per release the "
+            "site's root served: where tools/root-release.txt's release changed on main, and before that "
+            "file existed the v* tags' dates; a day with several releases is one mixed window"
         ),
     )
     mode.add_argument(
@@ -1244,7 +1296,7 @@ def resolve_range(args: argparse.Namespace) -> tuple[datetime, datetime]:
 
 def run_by_release(args: argparse.Namespace, site: str, token: str, start: datetime, end: datetime) -> int:
     try:
-        windows = release_windows(read_release_tags(), start, end)
+        windows = release_windows(read_root_releases(), start, end)
         hit_lists = fetch_windows(make_fetcher(site, token), windows)
     except GoatCounterError as exc:
         print(f"goatcounter: {exc}", file=sys.stderr)

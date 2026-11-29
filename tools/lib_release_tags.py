@@ -119,6 +119,15 @@ def tag_commit(cwd: Path, name: str) -> str:
     return commit
 
 
+def root_release_at(cwd: Path, commit: str) -> str | None:
+    """The release `tools/root-release.txt` names at `commit`, or None where the commit has no such
+    file (or there is no such commit)."""
+    shown = run_git(["show", f"{commit}:{ROOT_RELEASE_FILE.as_posix()}"], cwd=cwd)
+    if shown.returncode != 0:
+        return None
+    return read_root_release(shown.stdout)
+
+
 def describe_past_release(cwd: Path, commit: str) -> str:
     """`commit` named as `git describe` names it against the newest release tag reachable from it,
     never a candidate (`v0.29.3-215-gab12cd3`, or the bare tag on a released commit), and as its

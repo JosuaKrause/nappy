@@ -136,19 +136,34 @@ class CommandLineTests(unittest.TestCase):
         self.commit_and_tag("v0.30.0-rc.1")
         self.commit("on main")
         self.pin("v0.29.2\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pin the root")
         head = self.git("rev-parse", "--short=7", "HEAD").strip()
         answered = self.cli("site")
         self.assertEqual(
             answered.stdout,
-            f"release=v0.29.2\nrelease_commit={pinned}\nmain=v0.29.3-2-g{head}\n",
-            "main is named past the newest release, never past a candidate",
+            f"release=v0.29.2\nrelease_commit={pinned}\nmain=v0.29.3-3-g{head}\nroot_moved=true\n",
+            "main is named past the newest release, never past a candidate; the file is new, so the root moved",
         )
+
+    def test_site_says_the_root_did_not_move_when_the_parent_named_the_same_release(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        self.commit_and_tag("v0.29.3")
+        self.pin("v0.29.2\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pin the root")
+        self.commit("a later push to main")
+        self.assertTrue(self.cli("site").stdout.endswith("root_moved=false\n"))
+        self.pin("# moved\nv0.29.3\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "move the root")
+        self.assertTrue(self.cli("site").stdout.endswith("root_moved=true\n"))
 
     def test_site_names_main_by_its_tag_when_main_is_a_release(self) -> None:
         self.commit_and_tag("v0.29.2")
         self.commit_and_tag("v0.29.3")
         self.pin("v0.29.2\n")
-        self.assertTrue(self.cli("site").stdout.endswith("main=v0.29.3\n"))
+        self.assertIn("main=v0.29.3\n", self.cli("site").stdout)
 
     def test_root_and_site_refuse_a_pin_whose_tag_does_not_exist_or_a_missing_file(self) -> None:
         self.commit_and_tag("v0.29.2")

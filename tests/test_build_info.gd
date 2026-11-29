@@ -11,9 +11,9 @@ func run(t: TestRunner) -> void:
 	_test_nothing_else_a_build_can_carry_names_it(t)
 	_test_a_working_tree_is_no_candidate_whatever_git_describes(t)
 
-## `rc` is the literal `tools/export-web.sh` writes into `application/config/channel` for
-## `CHANNEL=rc`, the deploy's build of `main`; the two files have to agree on it, or `/rc/` would
-## count and read the root's save.
+## `rc`, the channel the deploy's export of `main` bakes, is the release candidate. That
+## `tools/export-web.sh` accepts and bakes exactly `BuildInfo`'s two channel names is held by
+## `tools/test_cli_help.sh`, which reads both files.
 func _test_the_channel_the_export_bakes_for_rc_names_the_candidate(t: TestRunner) -> void:
 	t.check(BuildInfo.is_the_release_candidate("rc"),
 		"rc, the channel the export bakes for the build of main at /rc/, is the release candidate")

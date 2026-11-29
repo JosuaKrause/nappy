@@ -12,8 +12,9 @@
 # (`tools/export-web.sh`): its page carries no `count.js`, and the game reads the channel to count
 # nothing and to keep a save of its own. **The root's export is cached** by its tag and commit, so
 # an unchanged root is exported once, not at every push. **A build of main that fails never holds
-# the root back**: the root is published alone, `/rc/` forwarding to it, and the `assemble` job's
-# summary says so.
+# the root back**: on a push that moved the root, the root is published alone, `/rc/` forwarding to
+# it, and the `assemble` job's summary says so; on any other push nothing new is published, so the
+# live site, its `/rc/` the last build of main that worked, stays as it was.
 #
 # **A release tag (`vX.Y.Z`, `tools/release.sh`) publishes its GitHub Release and nothing else**: it
 # does not move the root, which serves what `tools/root-release.txt` names until a pull request
@@ -92,8 +93,9 @@ jobs:
           done
 
   # Which release the root serves, the commit its tag points at, and the name of the build of main
-  # (`tools/release-tags.py site`). Full history and every tag, since main's name is `git
-  # describe`'s against the newest release reachable from it.
+  # (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
+  # tag, since main's name is `git describe`'s against the newest release reachable from it and the
+  # move is asked of the pushed commit's first parent.
   #
   # **The step fails rather than hand on an empty or unknown release name.** An empty `ref` would
   # check out main itself for the root, with no `CHANNEL=rc`. So the step runs under `pipefail`,
@@ -109,6 +111,7 @@ jobs:
       release: ${{ steps.site.outputs.release }}
       release_commit: ${{ steps.site.outputs.release_commit }}
       main: ${{ steps.site.outputs.main }}
+      root_moved: ${{ steps.site.outputs.root_moved }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -130,7 +133,7 @@ jobs:
           uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" > "$answer"
           cat "$answer"
           for line in 'release=v[0-9]+\.[0-9]+\.[0-9]+' 'release_commit=[0-9a-f]{40}' \
-              'main=[A-Za-z0-9._-]+'; do
+              'main=[A-Za-z0-9._-]+' 'root_moved=(true|false)'; do
             if ! grep -Eqx "$line" "$answer"; then
               echo "refusing: the plan's answer has no line matching $line" >&2
               exit 1
@@ -265,8 +268,10 @@ jobs:
 
   # One Pages artifact: the root's release at the root, the build of main under rc/ or a page
   # there that forwards to the root (tools/assemble-site.py, whose dry run
-  # tools/test_assemble_site.py is). It runs whenever the release built, and the script lays out
-  # the root alone when main's build did not succeed (`--main-build`), said in this job's summary.
+  # tools/test_assemble_site.py is). It runs whenever the release built. When main's build did not
+  # succeed (`--main-build`), the script lays out the root alone on a push that moved the root
+  # (`--root-moved`), said in this job's summary, and otherwise refuses, so `deploy` is skipped and
+  # the live `/rc/` stays.
   #
   # og:image/twitter:image in export_presets.cfg's html/head_include point at social-card.png
   # beside index.html, and the assembly is what puts it there — art/social-card.png, a copy of the
@@ -276,7 +281,7 @@ jobs:
   # copied at all because art/ carries a .gdignore: the export never sees it, so the card is not in
   # the .pck and could not be served out of one anyway.
   assemble:
-    needs: [build-release, build-main]
+    needs: [plan, build-release, build-main]
     if: ${{ !cancelled() && needs.build-release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -311,11 +316,15 @@ jobs:
         shell: bash
         env:
           MAIN_BUILD: ${{ needs.build-main.result }}
+          ROOT_MOVED: ${{ needs.plan.outputs.root_moved }}
         run: |
           set -euo pipefail
-          uv run --quiet python tools/assemble-site.py --release build/release --main build/main \
-            --main-build "$MAIN_BUILD" --social-card art/social-card.png --out build/site \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          args=(--release build/release --main build/main --main-build "$MAIN_BUILD"
+            --social-card art/social-card.png --out build/site)
+          if [[ "$ROOT_MOVED" == true ]]; then
+            args+=(--root-moved)
+          fi
+          uv run --quiet python tools/assemble-site.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@v5

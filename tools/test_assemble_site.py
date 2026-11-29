@@ -99,15 +99,16 @@ class AssembleSiteTests(unittest.TestCase):
         with self.assertRaises(site.AssembleError):
             site.assemble(release, None, self.card, self.root / "site")
 
-    def test_a_build_of_main_that_did_not_succeed_publishes_the_root_alone_and_says_so(self) -> None:
+    def test_a_failed_build_of_main_on_a_push_that_moved_the_root_publishes_the_root_alone(self) -> None:
         """The deploy hands in main's directory whether or not it built; a failed build has none to
-        download, so the root's release is laid out with rc/ forwarding to the root."""
+        download, so on a push that moved the root, its release is laid out with rc/ forwarding."""
         for build in ("failure", "cancelled", "skipped"):
             out = self.root / f"site-{build}"
             result = self.run_tool(
                 "--release", str(self.export(f"v0.29.2-{build}")),
                 "--main", str(self.root / "never-downloaded"),
                 "--main-build", build,
+                "--root-moved",
                 "--social-card", str(self.card),
                 "--out", str(out),
             )  # fmt: skip
@@ -116,10 +117,26 @@ class AssembleSiteTests(unittest.TestCase):
             self.assertIn("query.delete('rc')", (out / "rc" / "index.html").read_text(), "rc/ forwards to the root")
             self.assertIn("published alone", result.stdout, "the notice the deploy's summary carries")
 
-    def test_a_build_of_main_that_built_is_laid_out(self) -> None:
+    def test_a_failed_build_of_main_on_a_push_that_left_the_root_publishes_nothing(self) -> None:
+        """The root is the one already live, so the working /rc/ stays rather than a forward."""
+        out = self.root / "site"
+        for build in ("failure", "cancelled", "skipped"):
+            result = self.run_tool(
+                "--release", str(self.export(f"v0.29.2-{build}")),
+                "--main", str(self.root / "never-downloaded"),
+                "--main-build", build,
+                "--social-card", str(self.card),
+                "--out", str(out),
+            )  # fmt: skip
+            self.assertEqual(result.returncode, 1, build)
+            self.assertIn("nothing new is published", result.stderr, build)
+            self.assertFalse(out.exists(), f"{build}: nothing is laid out to upload")
+
+    def test_a_build_of_main_that_built_is_laid_out_whether_or_not_the_root_moved(self) -> None:
         main = self.root / "main"
-        self.assertEqual(site.main_to_lay_out(main, "success"), (main, None))
-        self.assertEqual(site.main_to_lay_out(None, "success"), (None, None), "none was handed in")
+        for moved in (True, False):
+            self.assertEqual(site.main_to_lay_out(main, "success", moved), (main, None))
+            self.assertEqual(site.main_to_lay_out(None, "success", moved), (None, None), "none was handed in")
 
     def test_a_refusal_exits_non_zero_with_its_reason(self) -> None:
         result = self.run_tool(
