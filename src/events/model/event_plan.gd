@@ -14,6 +14,10 @@ var _path := PackedVector2Array()
 ## into a yard has to have its back to the yard, and only the placement knows which side of the
 ## street the yard is on.
 var _facing := Vector2.RIGHT
+## Counts the changes to what a reading of this plan's place on the line asks of it (where it
+## stands, its route, whether it is a door's or a mast's), so a reading kept of it is known to be
+## current (`line_version()`).
+var _line_version := 0
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -156,6 +160,7 @@ func is_door() -> bool:
 ## `_add_alley_door_bodies()` as they make each one, and by nothing else.
 func stand_as_a_door() -> void:
 	_is_door = true
+	_line_version += 1
 
 ## **Whether this body is the region wall's own**: the hard seal `RegionPlanner` stands across a
 ## wall street or an alley mouth. Structure the boundary is made of, so day 13's task never takes
@@ -230,6 +235,7 @@ func walks() -> PackedVector2Array:
 ## **Stands the plan where `sited` was judged**: takes its place, its route, its facing and its
 ## role. What her walk's siting tells a beat once a location takes it.
 func stand_where(sited: EventPlan) -> void:
+	_line_version += 1
 	_position = sited._position
 	_path = sited._path
 	_facing = sited._facing
@@ -238,6 +244,7 @@ func stand_where(sited: EventPlan) -> void:
 ## Records where a plan that comes where she stands last came (`come_where_she_stands()`): the
 ## explosion outside's charge, which `EventStreaming` brings back on her spot each time.
 func came_at(at: Vector2) -> void:
+	_line_version += 1
 	_position = at
 
 ## Turns the plan to face `direction`: a crew faces the wall it pastes, the plan builder backs a
@@ -375,6 +382,12 @@ func gap_to(other: EventPlan) -> float:
 	for point in other._ends():
 		gap = minf(gap, distance_from(point))
 	return gap
+
+## **A number that changes whenever what a reading of this plan's place on the line asks of it
+## changes** (where it stands, its route, whether it is a door's or a mast's): a reading kept of
+## the plan (`RouteLineRule`) is current while the number is the one it was made at.
+func line_version() -> int:
+	return _line_version
 
 ## Whether a row is one the **zero-cost line** has to get past — the reading PLAYTEST-71 settled,
 ## stated once here and read by every rule in this section.
@@ -614,6 +627,7 @@ func telegraphs_for() -> float:
 ## arrow and the blackout find a mast by. A scene recipe's runtime calls it for each mast it stands.
 func stand_as_a_mast(id: String) -> void:
 	_mast_id = id
+	_line_version += 1
 
 ## The id of the mast this is the plan of (`stand_as_a_mast()`), `""` for every other plan.
 func mast_id() -> String:

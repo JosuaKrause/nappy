@@ -34,6 +34,11 @@ var _corridor: Corridor
 ## worked out when the rule is first asked and kept for its life.
 var _pieces: Array[_Piece] = []
 var _pieces_are_known := false
+## What this rule has read of each plan it was asked among (`_reaches()`), by plan: which pieces the
+## plan counts against the line at, so a plan is read once a piece however many candidates are
+## judged among it. A reading is made again once the plan has changed (`EventPlan.line_version()`).
+var _readings := {}
+const _MOST_READINGS := 4096
 
 ## **One route street meeting a box**, as the ground the flood takes of it: the open tiles of the
 ## sidewalk or sidewalks she walks along it, the open tiles of the other one, and each one's far
@@ -57,6 +62,15 @@ class _Piece extends RefCounted:
 	var mouths: Array[_Mouth] = []
 	var world := Rect2()
 
+## **What this rule has read of one plan**: for each piece asked, whether the plan counts against
+## the line and reaches it, as of the plan's version.
+class _Reading extends RefCounted:
+	var version := 0
+	var reaches := {}
+
+	func _init(of_version: int) -> void:
+		version = of_version
+
 ## One off-street opening a route runs through next to a piece: an alley's mouth, a park cut.
 class _Mouth extends RefCounted:
 	var tiles: Array[Vector2i] = []
@@ -71,10 +85,12 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 	if not _corridor or not candidate.counts_against_the_line():
 		return true
 	var reach := candidate.line_reach()
-	for piece in _route_pieces():
+	var pieces := _route_pieces()
+	for index in pieces.size():
+		var piece := pieces[index]
 		if not candidate.reach_touches(piece.world, reach):
 			continue
-		if not _her_line_survives(piece, candidate, around):
+		if not _her_line_survives(piece, index, candidate, around):
 			return false
 	return true
 
@@ -102,12 +118,11 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## sidewalk stands in a unit touching his, so the two are always judged together. A man on another
 ## street leaning on a far sidewalk a third unit could close is refused for closing the seam,
 ## whatever stands across.
-func _her_line_survives(piece: _Piece, candidate: EventPlan, around: Array[EventPlan]) -> bool:
+func _her_line_survives(piece: _Piece, index: int, candidate: EventPlan,
+		around: Array[EventPlan]) -> bool:
 	var standing: Array[EventPlan] = [candidate]
 	for plan in around:
-		if plan == candidate or not plan.counts_against_the_line():
-			continue
-		if plan.reach_touches(piece.world, plan.line_reach()):
+		if plan != candidate and _reaches(plan, index, piece):
 			standing.append(plan)
 
 	var ground: Array[Vector2i] = piece.box.duplicate()
@@ -154,6 +169,25 @@ func _her_line_survives(piece: _Piece, candidate: EventPlan, around: Array[Event
 		if joins_every_end:
 			return true
 	return false
+
+## **Whether `plan` counts against the line and reaches `piece`** (the piece at `index` of
+## `_route_pieces()`), read once a plan and piece: `around` is every plan the day stands, hundreds,
+## and a unit's draw asks the rule of every tile of every row it tries, so reading each plan again
+## for each is most of what a draw costs.
+func _reaches(plan: EventPlan, index: int, piece: _Piece) -> bool:
+	var reading: _Reading = _readings.get(plan)
+	if reading == null or reading.version != plan.line_version():
+		# The plans a draw tries and drops pass through here too, so the readings are kept only
+		# while they stay few.
+		if _readings.size() >= _MOST_READINGS:
+			_readings.clear()
+		reading = _Reading.new(plan.line_version())
+		_readings[plan] = reading
+	if not reading.reaches.has(index):
+		reading.reaches[index] = plan.counts_against_the_line() \
+				and plan.reach_touches(piece.world, plan.line_reach())
+	var reaches: bool = reading.reaches[index]
+	return reaches
 
 ## The free tiles joined to `start` four ways over `free`, `start` among them: one piece of the
 ## free ground.
