@@ -902,8 +902,8 @@ func _test_the_neighbor_leaves_for_work_until_the_raid(t: TestRunner) -> void:
 		director.free()
 
 ## A city whose street stands no body at its first junction on day 5, so the neighbor's way runs on
-## past the stream radius (about half the cities end the way there, 13 tiles out, at day 5's
-## first body on that street; the rest run on).
+## past the stream radius (most cities end the way short of it, 13 tiles out, at day 5's first
+## body on that street; about a third run on).
 const CITY_WHERE_THE_WAY_RUNS_ON := 5
 
 ## **The units along the morning neighbor's way have drawn before it is measured**
