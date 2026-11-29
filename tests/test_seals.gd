@@ -76,6 +76,7 @@ func run(t: TestRunner) -> void:
 	_test_day_two_leaves_day_ones_walk_open(t)
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
+	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -597,7 +598,8 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 					"hard seal %s's bodies %d and %d touch with no gap" % [candidate.id, i, i + 1])
 	t.check(checked >= 5, "and every hard candidate was checked, M64's four included (%d)" % checked)
 
-## `fallen_tree`, `car_accident`, `burst_water_main` and `collapsed_frontage` are authored at
+## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` are
+## authored at
 ## `obstructs_within()` 96 — exactly half the 192px street — so `positions_across` places exactly one
 ## body spanning it edge to edge, rather than repeating the scene several times across the street.
 ## See each row's own class doc in `event_catalogue.gd`.
@@ -606,7 +608,8 @@ func _test_whole_scene_hard_seals_place_a_single_body(t: TestRunner) -> void:
 	var segment := _first_real_segment(map)
 	if not segment:
 		return
-	for id: String in ["fallen_tree", "car_accident", "burst_water_main", "collapsed_frontage"]:
+	for id: String in ["fallen_tree", "car_accident", "burst_water_main", "works_fence",
+			"collapsed_frontage"]:
 		var def := Shipped.rows().by_id(id)
 		t.check(def != null, "'%s' is a real catalogue row" % id)
 		if not def:
@@ -1553,3 +1556,26 @@ func _her_line_past(map: CityMap, segment: StreetNetwork.Segment, along: int,
 			return across
 		across += 2.0
 	return -1.0
+
+## **A pedestrian street is offered more than one picture on every day**, so that off the path what
+## varies is the picture and no single barrier is the city's signature (`docs/DECISIONS.md`, "Eight
+## seal pictures"), on the streets where only a seal solid all across may stand
+## (`SealPlanner._closes_a_precinct()`). Asked of the offer `plan_day()` draws a street's picture
+## from, on a precinct (a street with no trees: `StreetTrees` plants ordinary streets only), on
+## every day of the run; and a picture made for pedestrian streets
+## (`Candidate.pedestrian_streets_only`) is offered on no other street.
+func _test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t: TestRunner) -> void:
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var offered: Array[String] = []
+		for candidate in SealPlanner.candidates():
+			if SealPlanner.offers(Shipped.rows(), candidate, day, false, true):
+				offered.append(candidate.id)
+		t.check(offered.size() >= 2,
+				"day %d: a pedestrian street is offered more than one picture (%s)"
+				% [day, ", ".join(offered)])
+		for has_trees: bool in [false, true]:
+			for candidate in SealPlanner.candidates():
+				if candidate.pedestrian_streets_only:
+					t.check(not SealPlanner.offers(Shipped.rows(), candidate, day, has_trees, false),
+							"day %d: %s, made for pedestrian streets, seals no other street"
+							% [day, candidate.id])

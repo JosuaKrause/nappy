@@ -468,6 +468,7 @@ func _build() -> Array[EventDef]:
 		_moving_van(),
 		_burnt_out_car(),
 		_collapsed_frontage(),
+		_works_fence(),
 
 		# The story's own figure — never rolled by the ordinary scheduler, placed only by the
 		# resistance (`ResistanceHappenings`, `ResistanceDirector`). See "the neighbor" below.
@@ -2571,6 +2572,24 @@ func _burst_water_main() -> EventDef:
 	# The crater is sunk into the road, not standing above it, so the body and the barriers keep
 	# their ordinary geometry and only the shadow patch is refused (its look casts none).
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
+	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
+	row.field(FieldSpec.of(0.0, 40.0, 120.0))
+	row.warning(WarningSpec.lasting(0.9))
+	return row.build()
+
+## A hard seal, act I: a municipal works fence closing the street wall to wall while the paving
+## behind it is relaid, mesh panels on concrete feet with a no-entry sign. With the burst main, one
+## of the two pictures a pedestrian street is offered on days 1 to 3
+## (`SealPlanner._closes_a_precinct()`): a closed street with a municipal reason, solid all
+## across, so nothing gets past it on a street with no carriageway to leave open. Single-copy
+## geometry, as `fallen_tree`: `works_fence.svg` and its pre-rotated sibling are one scene
+## spanning the street, and nothing in it moves.
+func _works_fence() -> EventDef:
+	var row := EventDraft.new("works_fence")
+	row.scripted_on(0, 1)
+	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
+	# picture, as under the burst main.
+	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
 	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
