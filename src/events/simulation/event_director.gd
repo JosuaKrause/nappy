@@ -1433,7 +1433,35 @@ func _toward_her(at: Vector2, heading: Vector2, def: EventDef,
 			EventInstance.mover_for(def))
 	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
 		return PackedVector2Array()
+	if def.warns_before_it_exists() and not _has_a_route_while_its_badge_is_up(def, at, site_heading):
+		return PackedVector2Array()
 	return path
+
+## **Whether a row warned of first, sent down her line, still has a route to be created on once its
+## badge has been up**, wherever along her line she is then: its badge is up alone for
+## `warned_for()` and the thing is created just out of sight of where she is then
+## (`EventsAhead._warn_down_her_line()`), a place that has moved down her line with her, by up to
+## `Tuning.RUN_SPEED` times `warned_for()` and a tile for the camera's own lead, either way. Near the
+## map's edge that place can have gone off the map by then and no route is left, which takes the badge
+## down with nothing behind it: "a badge shouldn't disappear before the entity is visible"
+## (minty-dolphin #852). Asked every half tile of her shift, so a row is refused at siting, before
+## any badge goes up, and never withdrawn once it is up. Only a route gone from the map is asked:
+## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn
+## here (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down.
+func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: Vector2) -> bool:
+	var reach := Tuning.RUN_SPEED * def.warned_for() + Tuning.TILE_SIZE
+	var shift := -reach
+	while shift <= reach:
+		var her := at + direction * shift
+		var place := PendingWarning.down_her_line(_map, def, her, direction)
+		if place == Vector2.INF:
+			return false
+		var path := _navigator.trim(PendingWarning.route_down_her_line(_map, place, her, direction),
+				EventInstance.mover_for(def))
+		if path.size() < 2:
+			return false
+		shift += Tuning.TILE_SIZE * 0.5
+	return true
 
 ## **How old a row the director sends ahead of her down her line is as it is created** (the dog
 ## walker, `EventDef.is_sent_ahead()`; `EventsAhead._send_down_her_line()`): its telegraph spent, at

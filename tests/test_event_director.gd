@@ -85,6 +85,7 @@ func run(t: TestRunner) -> void:
 		_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
 	_test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(t)
+	_test_a_cyclist_is_sited_only_where_his_place_down_her_line_holds_while_his_badge_is_up(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
 	_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
@@ -297,6 +298,48 @@ func _test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(
 				+ "less the tiles it may set off further up, the convoy is %s")
 				% [absf(margin), "further" if margin > 0.0 else "nearer",
 				"sited" if margin > 0.0 else "refused"])
+
+## **A cyclist is sited only where his place down her line holds while his badge is up**
+## (`EventDirector._has_a_route_while_its_badge_is_up()`): his badge is up alone for `warned_for()`
+## and he is created just out of sight of where she is then, a place that has moved down her line
+## with her, so a start near the map's edge that a second of her walking on would carry off the map
+## would take the badge down with nothing behind it (minty-dolphin #852). Walking north toward the
+## street's end, from every tile of it: where he is sited, a route to be created on exists for her
+## walked on by as far as she runs in the badge's time, a tile more, and back by as much; and the
+## street has tiles where he is sited and tiles where he is refused, so the sweep asks something.
+func _test_a_cyclist_is_sited_only_where_his_place_down_her_line_holds_while_his_badge_is_up(
+		t: TestRunner) -> void:
+	var map := _street()
+	var navigator := Navigator.new(map)
+	var sited := 0
+	var refused := 0
+	var without_a_route := 0
+	for row in range(2, HER.y + 1):
+		var her := _turned(Vector2i(HER.x, row), true)
+		var due := _due_at(_director(map, "cyclist", _no_plans()), her)
+		if due.size() < 2:
+			refused += 1
+			continue
+		sited += 1
+		var def := due[0] as EventDef
+		var reach := Tuning.RUN_SPEED * def.warned_for() + TILE
+		var shift := -reach
+		while shift <= reach:
+			var later := her + Vector2.UP * shift
+			var place := PendingWarning.down_her_line(map, def, later, Vector2.UP)
+			var path := PackedVector2Array()
+			if place != Vector2.INF:
+				path = navigator.trim(PendingWarning.route_down_her_line(map, place, later,
+						Vector2.UP), EventInstance.mover_for(def))
+			if path.size() < 2:
+				without_a_route += 1
+			shift += TILE * 0.5
+	t.check(sited > 0 and refused > 0,
+			"the street has tiles where the cyclist is sited (%d) and tiles where he is refused (%d)"
+			% [sited, refused])
+	t.check(without_a_route == 0,
+			"wherever he is sited, a route to be created on holds for her walked on or back (%d without)"
+			% without_a_route)
 
 ## **The convoy's leg past her crosses the box behind her from short of it** where the point level
 ## with her lies in that box or past it (`EventDirector.leg_in_the_lane()`): she may have walked back

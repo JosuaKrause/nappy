@@ -743,7 +743,11 @@ from that frame, pointing at the place the thing will come from.
   moves.
 - **Where its ground has no place for it when the second is up, the warning is withdrawn**: the badge
   goes down, nothing comes, and the run log says so. A fire engine withdrawn this way is summoned
-  again while the fire is in sight.
+  again while the fire is in sight. **A cyclist the director sends is not given a badge that would be
+  withdrawn at the map's edge**: he is sited only where a route down her line to be created on holds
+  for her walked on or back by as far as she runs in the badge's time and a tile more
+  (`EventDirector._has_a_route_while_its_badge_is_up()`), so near an edge he waits for room, as a
+  sent row with none does, before any badge goes up (minty-dolphin #852).
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
   to the size of the field or the speed.")*; the fairness contract holds the whole warning, from the
