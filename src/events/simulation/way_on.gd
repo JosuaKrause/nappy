@@ -37,6 +37,9 @@ const LEAST_TILES := 2
 const TURN_RADIUS := Tuning.TILE_SIZE * 0.5
 ## How many straight pieces a quarter turn is driven as.
 const TURN_PIECES := 3
+## The kinds of tile `_line_of_tiles_is()` asks about.
+const DRIVES_OVER := 0
+const STOOD_ON := 1
 ## How finely `_drives_clear()` asks the ground along a leg, in px.
 const ASKED_EVERY := Tuning.TILE_SIZE * 0.5
 ## **How far along its street a car takes to cross into the other lane, and back again**, in px,
@@ -51,12 +54,49 @@ var _roads: ThroughRoads
 ## `(leg: PackedVector2Array, row: EventDef) -> bool`: whether the day lets the row take the leg
 ## (`EventDirector.clear_to_go_on()`), or invalid for none to ask.
 var _may_take := Callable()
+## **What a sweep has been asked so far** (`begin_a_sweep()`): the legs `_down_the_road()` gave, by
+## what they depend on. Empty outside a sweep.
+var _asked := {}
+var _sweeping := false
+## What a sweep has found of single tiles: whether a car may drive one (`_drives_over()`) and
+## whether the row may stand on one (`_stands_on()`), by tile and the layers it is stopped by.
+var _driven_over := {}
+var _stood_on := {}
+## The stretch of each line of tiles a sweep has found whole (`_line_of_tiles_is()`), by the kind of
+## tile, the line's axis and its index and the layers the row is stopped by: the first and last tile
+## index.
+var _found_whole := {}
+## Whether `Navigator.trim()` kept the stretch of a path from a turn on whole, by row and stretch
+## (`_is_kept_whole_in_a_sweep()`).
+var _kept_whole := {}
 
 ## Handed the map, the navigator its rows move by, and the walk's through roads.
 func _init(map: CityMap, navigator: Navigator, roads: ThroughRoads) -> void:
 	_map = map
 	_navigator = navigator
 	_roads = roads
+
+## **Opens a sweep**: a run of asks made while nothing the answers depend on changes (the map, the
+## day's plans, what stands on the ground), in which the same leg asked again is answered from
+## what was worked out the first time (`_down_the_road()`). The director's sweep of where her walk
+## may take her (`EventDirector._holds_while_its_badge_is_up()`) asks the leg from the end of one
+## leg's way out of a box over and over, from every place she may stand.
+func begin_a_sweep() -> void:
+	_sweeping = true
+	_asked.clear()
+	_driven_over.clear()
+	_stood_on.clear()
+	_found_whole.clear()
+	_kept_whole.clear()
+
+## Closes the sweep, forgetting what it was asked: the world moves on after it.
+func end_a_sweep() -> void:
+	_sweeping = false
+	_asked.clear()
+	_driven_over.clear()
+	_stood_on.clear()
+	_found_whole.clear()
+	_kept_whole.clear()
 
 ## Hands in what answers for the day's placed plans and doors (`EventDirector.clear_to_go_on()`).
 func use_the_days_rule(may_take: Callable) -> void:
@@ -109,17 +149,135 @@ func driven(row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
 func _drives_clear(row: EventDef, path: PackedVector2Array) -> bool:
 	if path.size() < 2:
 		return false
+	var asked := Vector2i(-1000000, -1000000)
 	for i in range(1, path.size()):
 		var piece := path[i] - path[i - 1]
+		if piece.x == 0.0 or piece.y == 0.0:
+			# A piece along an axis asks, every half tile, each tile from its first to its last.
+			var along_x := piece.y == 0.0
+			var from := _map.world_to_tile(path[i - 1])
+			# The last ask is the piece's own sum, which can land a hair short of the point.
+			var to := _map.world_to_tile(path[i - 1] + piece)
+			var low := mini(from.x, to.x) if along_x else mini(from.y, to.y)
+			var high := maxi(from.x, to.x) if along_x else maxi(from.y, to.y)
+			if not _line_of_tiles_is(DRIVES_OVER, along_x, from.y if along_x else from.x,
+					low, high, null):
+				return false
+			continue
 		var asks := maxi(1, ceili(piece.length() / ASKED_EVERY))
 		for k in asks + 1:
 			var tile := _map.world_to_tile(path[i - 1] + piece * (float(k) / float(asks)))
-			if not _map.in_bounds(tile) or not _map.is_carriageway(tile) \
-					or not _map.is_driveable_at(true, tile):
+			if tile == asked:
+				continue
+			asked = tile
+			if not _drives_over(tile):
 				return false
-	var kept := _navigator.trim(path, EventInstance.mover_for(row))
+	var mv := EventInstance.mover_for(row)
+	if _sweeping:
+		return _is_kept_whole_in_a_sweep(row, path, mv)
+	return _is_kept_whole(path, mv)
+
+func _is_kept_whole(path: PackedVector2Array, mv: Mover) -> bool:
+	var kept := _navigator.trim(path, mv)
 	return kept.size() == path.size() \
 			and kept[kept.size() - 1].is_equal_approx(path[path.size() - 1])
+
+## **Whether `Navigator.trim()` keeps `path` whole**, in a sweep. Its legs along an axis over ground
+## the row may stand on are plainly open and need no asking (`_plainly_open()`). The rest of the path
+## from the first leg off an axis (a turn's pieces and what follows) is asked of `trim()` itself, and
+## answered once for the sweep: trim answers it as it would that stretch on its own, since each leg
+## it keeps starts where the one before ended, and that point is ground the row may stand on.
+func _is_kept_whole_in_a_sweep(row: EventDef, path: PackedVector2Array, mv: Mover) -> bool:
+	var turn := 0
+	while turn < path.size() - 1 and (path[turn + 1].x == path[turn].x \
+			or path[turn + 1].y == path[turn].y):
+		turn += 1
+	var tile := _map.world_to_tile(path[turn])
+	if turn > 0:
+		if not _plainly_open(path.slice(0, turn + 1), mv):
+			return _is_kept_whole(path, mv)
+	elif not _map.in_bounds(tile) or not _stands_on(tile, mv):
+		return _is_kept_whole(path, mv)
+	if turn == path.size() - 1:
+		return true
+	var key := [row, path.slice(turn)]
+	if not _kept_whole.has(key):
+		_kept_whole[key] = _is_kept_whole(path.slice(turn), mv)
+	return _kept_whole[key]
+
+## Whether a car may drive over `tile`: it is on the map, carriageway (`CityMap.is_carriageway()`) and
+## no precinct's paving (`CityMap.is_driveable_at()`). Asked once a tile in a sweep.
+func _drives_over(tile: Vector2i) -> bool:
+	if _sweeping and _driven_over.has(tile):
+		return _driven_over[tile]
+	var drives := _map.in_bounds(tile) and _map.is_carriageway(tile) \
+			and _map.is_driveable_at(true, tile)
+	if _sweeping:
+		_driven_over[tile] = drives
+	return drives
+
+## Whether `mover` may stand on `tile`, a tile of the map (`CityMap.passable()`), which depends on
+## the layers it is stopped by. Asked once a tile for each in a sweep.
+func _stands_on(tile: Vector2i, mover: Mover) -> bool:
+	var key := Vector3i(tile.x, tile.y, mover.layers_blocked())
+	if _sweeping and _stood_on.has(key):
+		return _stood_on[key]
+	var stands := _map.passable(tile, mover)
+	if _sweeping:
+		_stood_on[key] = stands
+	return stands
+
+## **Whether a straight stretch of `path` is plainly open**: each of its legs runs along an axis over
+## tiles of the map `mover` may stand on, a tile past each end besides, so `Navigator.trim()` keeps
+## the leg whole whatever it asks beyond that (its swept step is open where every tile it crosses
+## may be stood on, and it reaches less than a tile past the leg's end). A leg off an axis is not
+## plainly open: a turn is asked of `trim()` itself.
+func _plainly_open(path: PackedVector2Array, mover: Mover) -> bool:
+	for i in range(1, path.size()):
+		var piece := path[i] - path[i - 1]
+		if piece.x != 0.0 and piece.y != 0.0:
+			return false
+		var along_x := piece.y == 0.0
+		var from := _map.world_to_tile(path[i - 1])
+		var to := _map.world_to_tile(path[i])
+		var low := mini(from.x, to.x) if along_x else mini(from.y, to.y)
+		var high := maxi(from.x, to.x) if along_x else maxi(from.y, to.y)
+		if not _line_of_tiles_is(STOOD_ON, along_x, from.y if along_x else from.x,
+				low - 1, high + 1, mover):
+			return false
+	return true
+
+## **Whether every tile of a line of tiles, from index `low` to `high` along `line`** (a row where
+## `along_x`, else a column), is one `kind` of tile: one a car may drive over (`DRIVES_OVER`,
+## `_drives_over()`) or one `mover` may stand on (`STOOD_ON`, `_stands_on()`, on the map). A sweep
+## keeps the stretch of each line it has found whole, for the layers `mover` is stopped by, and asks
+## only the tiles beyond it.
+func _line_of_tiles_is(kind: int, along_x: bool, line: int, low: int, high: int,
+		mover: Mover) -> bool:
+	var key := Vector4i(kind, 1 if along_x else 0, line, mover.layers_blocked() if mover else 0)
+	var known: Vector2i = _found_whole.get(key, Vector2i(1, 0)) if _sweeping else Vector2i(1, 0)
+	var asked := Vector2i(low, high)
+	if known.x <= known.y and low <= known.y + 1 and high >= known.x - 1:
+		for k in range(low, mini(high, known.x - 1) + 1):
+			if not _tile_is(kind, along_x, line, k, mover):
+				return false
+		for k in range(maxi(low, known.y + 1), high + 1):
+			if not _tile_is(kind, along_x, line, k, mover):
+				return false
+		asked = Vector2i(mini(low, known.x), maxi(high, known.y))
+	else:
+		for k in range(low, high + 1):
+			if not _tile_is(kind, along_x, line, k, mover):
+				return false
+	if _sweeping:
+		_found_whole[key] = asked
+	return true
+
+func _tile_is(kind: int, along_x: bool, line: int, index: int, mover: Mover) -> bool:
+	var tile := Vector2i(index, line) if along_x else Vector2i(line, index)
+	if kind == DRIVES_OVER:
+		return _drives_over(tile)
+	return _map.in_bounds(tile) and _stands_on(tile, mover)
 
 ## The leg of a row of the road: from `at` to where it leaves the next junction box it comes to,
 ## straight through it or round the corner in it, or only by `only` where that is given
@@ -163,6 +321,10 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 	outs.append_array(turns)
 	if only != Vector2i.ZERO:
 		outs = [only]
+	# Her place decides only which turn is taken first, so a sweep's asks share an answer by `outs`.
+	var key := [row, at, way, looks_on, outs, may_take.is_valid()]
+	if _sweeping and _asked.has(key):
+		return _asked[key]
 	var dead_end := PackedVector2Array()
 	for out in outs:
 		if not _roads.goes_on(box, out):
@@ -172,10 +334,16 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 			continue
 		if not looks_on or not _down_the_road(row, leg[leg.size() - 1], Vector2(out), her,
 				may_take, Vector2i.ZERO, false).is_empty():
-			return leg
+			return _remembered(key, leg)
 		if dead_end.is_empty():
 			dead_end = leg
-	return dead_end
+	return _remembered(key, dead_end)
+
+## `leg`, kept for the sweep in hand under `key` where there is one.
+func _remembered(key: Array, leg: PackedVector2Array) -> PackedVector2Array:
+	if _sweeping:
+		_asked[key] = leg
+	return leg
 
 ## **`path` with each straight stretch of it taken round what stands in its lane**: a stretch is the
 ## points that run on along one axis, and where one or more tiles of its lane stop `row`, it leaves
@@ -245,7 +413,7 @@ func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Arra
 	var runs: Array[Vector2] = []
 	for k in tiles + 1:
 		var here := first + step * k
-		if not _map.in_bounds(here) or _map.passable(here, mover):
+		if not _map.in_bounds(here) or _stands_on(here, mover):
 			continue
 		var middle := (_map.tile_to_world(here) - from).dot(way)
 		if not runs.is_empty() and middle - tile * 0.5 - runs[runs.size() - 1].y < 2.0 * SWERVE:

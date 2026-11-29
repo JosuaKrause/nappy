@@ -406,6 +406,12 @@ where it has a next leg from its end (`WayOn.next_leg()`). Of a junction box's w
 the first whose own next leg can be driven too, so a body across the street past the box, put down
 after the walk's through roads were worked out (the escape's seals stand only as they stream in),
 turns it at that box rather than sending it up to the body.
+**The convoy's hold asks this of every place she may stand while its badge is up, and asks it as one
+sweep** (`WayOn.begin_a_sweep()`): what a leg asked of the same ground and the same way out of a box
+finds is worked out once (a way out's next leg, a tile or a stretch of a lane found whole, the
+stretch of a turn the navigator keeps), and the placed plans a route could be near are chosen once for
+the ground the sweep's routes lie in (`NearbyPlans`), so a siting costs a few milliseconds where
+asking every spot cold cost several frames, with the same answers.
 Otherwise the row has no room and waits. The return's patrols are the same sent copy and are sited
 the same way.
 

@@ -28,6 +28,8 @@ func run(t: TestRunner) -> void:
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
 	_test_a_row_on_foot_walks_straight_on(t)
+	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
+	_test_a_sweep_keeps_one_row_from_another(t)
 
 ## The three by three lattice, its streets laid with no main road and no precinct.
 static func _lattice() -> CityMap:
@@ -291,3 +293,147 @@ func _test_a_row_on_foot_walks_straight_on(t: TestRunner) -> void:
 	var short := way_on.next_leg(_walker, at, Vector2.DOWN, Vector2.INF)
 	t.check(short.size() == 2 and short[1].y < 12.0 * TILE and short[1].y - at.y >= 2.0 * TILE,
 			"a body on its way stops it short: %s" % short)
+
+## **A sweep (`begin_a_sweep()`) gives every answer the ask alone gives**, asked twice so the second is
+## what the sweep remembered. On the lattice clear, with a body in a lane, a body across both lanes
+## in the box's far half, a closed street (straight on has no through road, so the turn she is on
+## the side of matters), and a park where a street was, along the middle street's lanes and the
+## cross street's, both ways, each point asked with her on either side of the next box's centre,
+## with a day's rule that refuses the legs ending in the next box's far edge, and from the last
+## point of each answer on (what a leg's own look-ahead asked a moment before): `next_leg()`,
+## `leg_to_leave_by()` (which asks no rule) and the stretches a car drives. Each field of the sweep's
+## keys is one of these asks' to hold: her side (the turn order), whether the day is asked, whether
+## it is the look-ahead.
+func _test_a_sweep_answers_every_ask_as_the_ask_alone(t: TestRunner) -> void:
+	var convoy := Shipped.rows().by_id("military_convoy").as_sent_ahead()
+	var south := _lane(1, Vector2i.DOWN)
+	var north := _lane(1, Vector2i.UP)
+	var maps: Array[CityMap] = []
+	for scene in 6:
+		var map := _lattice()
+		match scene:
+			1:
+				map.obstruct_tiles(1, [Vector2i(int(south / TILE), 18)] as Array[Vector2i])
+			2:
+				map.obstruct_tiles(1, [Vector2i(int(south / TILE), 23),
+						Vector2i(int(north / TILE), 23)] as Array[Vector2i])
+				map.obstruct_tiles(2, [Vector2i(23, int(_lane(1, Vector2i.RIGHT) / TILE)),
+						Vector2i(23, int(_lane(1, Vector2i.LEFT) / TILE))] as Array[Vector2i])
+			3:
+				_close(map, Vector2i(1, 1), Vector2i.DOWN)
+			4:
+				map.fill_rect(Rect2i(Vector2i(int(south / TILE), 14), Vector2i.ONE),
+						GameEnums.TileType.PARK)
+		maps.append(map)
+	var refuses := func(leg: PackedVector2Array, _row: EventDef) -> bool:
+		var end := leg[leg.size() - 1]
+		return not (absf(end.y - 20.0 * TILE) < 1.0 or absf(end.x - 20.0 * TILE) < 1.0)
+	var counts := {"asked": 0, "empty": 0, "differing": 0}
+	for scene in maps.size():
+		var map := maps[scene]
+		var alone := _way_on(map)
+		var swept := _way_on(map)
+		if scene == 5:
+			_seal_past_the_next_boxes_exits(map)
+		alone.use_the_days_rule(refuses)
+		swept.use_the_days_rule(refuses)
+		swept.begin_a_sweep()
+		for row: EventDef in [_patrol, convoy]:
+			for heading: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+				var vertical := heading.y != 0.0
+				var lane := _lane(1, Vector2i(int(heading.x), int(heading.y)))
+				for half in range(5, 60):
+					var along := float(half) * 0.5 * TILE
+					var at := Vector2(lane, along) if vertical else Vector2(along, lane)
+					for side: float in [-6.0, 26.0]:
+						var her := Vector2(side * TILE, along) if vertical \
+								else Vector2(along, side * TILE)
+						for again in 2:
+							_ask_both(counts, alone, swept, row, at, heading, her)
+					var stretch := PackedVector2Array([at, at + heading * 6.0 * TILE])
+					counts["asked"] += 1
+					if alone.driven(row, stretch) != swept.driven(row, stretch):
+						counts["differing"] += 1
+		swept.end_a_sweep()
+	t.check(counts["differing"] == 0, "a sweep's answers are the ask alone's (%d of %d differ)"
+			% [counts["differing"], counts["asked"]])
+	t.check(counts["empty"] > 0 and counts["empty"] < counts["asked"],
+			"and the asks have both answers to differ on (%d of %d empty)"
+			% [counts["empty"], counts["asked"]])
+
+## Bodies across both lanes of the way up out of the corner box on each middle street, at its far
+## edge, put down after the walk's through roads were worked out as the escape's seals are. A leg
+## through the middle box drives, and so does the leg out of the next box by the turn first taken
+## with her on one side, but that one has no way on: the first leg that drives from a point is not the
+## first that goes on, which is what the look-ahead `_down_the_road()` asks one leg further for.
+func _seal_past_the_next_boxes_exits(map: CityMap) -> void:
+	var edge := int(floorf(JunctionBoxes.exit(2, false) / TILE))
+	var tiles: Array[Vector2i] = []
+	for toward: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
+		tiles.append(Vector2i(int(_lane(0, toward) / TILE), edge))
+	for toward: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		tiles.append(Vector2i(edge, int(_lane(0, toward) / TILE)))
+	map.obstruct_tiles(3, tiles)
+
+## The legs of `next_leg()` and `leg_to_leave_by()` from `at` and, from the last point of each answer,
+## on; each asked of `alone` and of `swept`, the differing ones counted in `counts`.
+func _ask_both(counts: Dictionary, alone: WayOn, swept: WayOn, row: EventDef, at: Vector2,
+		heading: Vector2, her: Vector2) -> void:
+	var first := alone.next_leg(row, at, heading, her)
+	var pairs: Array[Array] = [
+		[first, swept.next_leg(row, at, heading, her)],
+		[alone.leg_to_leave_by(row, at, heading, her), swept.leg_to_leave_by(row, at, heading, her)]]
+	var answers: Array[PackedVector2Array] = [first, alone.leg_to_leave_by(row, at, heading, her)]
+	for leg in answers:
+		if leg.size() < 2:
+			continue
+		var end := leg[leg.size() - 1]
+		var going := (end - leg[leg.size() - 2]).normalized()
+		pairs.append([alone.next_leg(row, end, going, her), swept.next_leg(row, end, going, her)])
+	for pair: Array in pairs:
+		counts["asked"] += 1
+		if (pair[0] as PackedVector2Array).is_empty():
+			counts["empty"] += 1
+		if pair[0] != pair[1]:
+			counts["differing"] += 1
+
+## **A sweep keeps one row's answers from another's** (`driven()`, asked by a car and by a man on
+## foot over the same turning path): a soft seal on a carriageway tile stops the man and not the car.
+## One seal is on the straight stretch before the turn, one on the arc and what follows; a car's
+## answer is not the man's, whichever is asked first in the sweep.
+func _test_a_sweep_keeps_one_row_from_another(t: TestRunner) -> void:
+	var at := Vector2(_lane(1, Vector2i.DOWN), 9.5 * TILE)
+	var her := Vector2(25.0, 9.0) * TILE
+	var turning := _way_on(_lattice()).leg_out_by(_patrol, at, Vector2.DOWN, Vector2.RIGHT, her)
+	t.check(turning.size() > 3, "a turning path to drive: %s" % turning)
+	var differing := 0
+	var asked := 0
+	var man_stopped := 0
+	# One seal across both lanes before the turn (so the man cannot swerve round it by the other lane,
+	# and drives the straight stretch the car found whole), one on the arc.
+	var before: Array[Vector2] = [turning[0] + Vector2.DOWN * 3.0 * TILE,
+			turning[0] + Vector2.DOWN * 3.0 * TILE + Vector2.RIGHT * (_lane(1, Vector2i.UP) - _lane(1, Vector2i.DOWN))]
+	var seals: Array[Array] = [before, [turning[turning.size() - 2]]]
+	for sealed: Array in seals:
+		for car_first: bool in [true, false]:
+			var map := _lattice()
+			for point: Vector2 in sealed:
+				map.seal_soft_tile(map.world_to_tile(point))
+			var alone := _way_on(map)
+			var swept := _way_on(map)
+			swept.begin_a_sweep()
+			var order: Array[EventDef] = [_patrol, _walker]
+			if not car_first:
+				order.reverse()
+			for row in order:
+				for again in 2:
+					asked += 1
+					var by_itself := alone.driven(row, turning)
+					if row == _walker and by_itself.is_empty():
+						man_stopped += 1
+					if by_itself != swept.driven(row, turning):
+						differing += 1
+			swept.end_a_sweep()
+	t.check(differing == 0, "a car's answer is not a man's in a sweep (%d of %d differ)"
+			% [differing, asked])
+	t.check(man_stopped > 0, "and a seal stops the man (%d times)" % man_stopped)

@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_where_its_body_stands(t)
 	_test_a_plan_stands_where_a_candidate_was_judged(t)
 	_test_a_plan_turns_to_face(t)
+	_test_the_box_round_what_it_measures_from(t)
 
 ## A body of the row `id` as the region planner stands it, at `at`.
 func _sealed(id: String, at := Vector2(320, 320)) -> EventPlan:
@@ -287,3 +288,15 @@ func _test_a_plan_turns_to_face(t: TestRunner) -> void:
 	t.check(plan.faces() == Vector2.UP, "a crew turned to face the wall it pastes faces it")
 	plan.face(Vector2.LEFT)
 	t.check(plan.faces() == Vector2.LEFT, "and turns again where it is told to")
+
+## `bounds()` is the box round the place a stationary plan stands and round the points of a route,
+## which every distance it measures from (`distance_from()`, `gap_to()`) lies in.
+func _test_the_box_round_what_it_measures_from(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("military_convoy")
+	var still := EventPlan.new(def, Vector2(320, 480))
+	t.check(still.bounds() == Rect2(still.body_at(), Vector2.ZERO),
+			"a plan standing still is boxed at the place it stands")
+	var route := PackedVector2Array([Vector2(100, 400), Vector2(100, 160), Vector2(260, 160)])
+	var going := EventPlan.new(def, route[0], route)
+	t.check(going.bounds() == Rect2(Vector2(100, 160), Vector2(160, 240)),
+			"a plan on a route is boxed round its points: %s" % going.bounds())

@@ -361,6 +361,8 @@ src/
 	  way_on.gd             the next leg of a sent row's route, worked out as it goes: a car from
 	                        junction box to junction box by the walk's through roads, a walker
 	                        straight on; made once a walk and handed to the director
+	  nearby_plans.gd       the placed plans a run of questions about routes in one stretch of ground
+	                        has to ask of, chosen once for the stretch (the director's convoy sweep)
 	  junction_boxes.gd     where the junction boxes lie along a street: the lattice's arithmetic,
 	                        asked by the director's convoy and by the way a sent car goes on
 	  event_footprints.gd   where a row's pictures and body stand, off the pictures themselves: the
