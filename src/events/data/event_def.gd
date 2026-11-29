@@ -1845,6 +1845,16 @@ func silent_beyond() -> float:
 ## location and judged as any other before it is handed to her walk with no position
 ## (`MarbleDraw.draw()`).
 func has_a_line_to_avoid() -> bool:
+	if _line_to_avoid == -1:
+		_line_to_avoid = 1 if _has_a_line_to_avoid() else 0
+	return _line_to_avoid == 1
+
+## Whether the row has a line to avoid, `-1` until asked, then `1` or `0`: asked of every row
+## standing near a junction by every candidate a unit's draw tries there (`RouteLineRule`), and
+## worked out from settings that never change once the row is built.
+var _line_to_avoid := -1
+
+func _has_a_line_to_avoid() -> bool:
 	if _role == EventDef.Role.SCENERY or _pursuit != null:
 		return false
 	if is_a_set_piece_on_her_way():
@@ -1884,9 +1894,16 @@ func reaches_the_far_lane() -> bool:
 ## between bodies and the closed form below reads it far too wide; `pigeon_flock` is `Role.SCENERY`
 ## and `EventPlan.counts_against_the_line()` is done with it before this is asked.
 func line_reach() -> float:
-	if ends_the_day():
-		return maxf(heard_within(), obstructs_within())
-	return maxf(reach_above(Tuning.EXCITEMENT_DECAY_WALKING), obstructs_within())
+	if _line_reach < 0.0:
+		if ends_the_day():
+			_line_reach = maxf(heard_within(), obstructs_within())
+		else:
+			_line_reach = maxf(reach_above(Tuning.EXCITEMENT_DECAY_WALKING), obstructs_within())
+	return _line_reach
+
+## `line_reach()`, `-1` until asked: worked out from settings that never change once the row is
+## built, and asked of every row near a junction by every candidate a unit's draw tries there.
+var _line_reach := -1.0
 
 ## How far from the centre a row still emits more than `rate`, over both parts of its field
 ## (`FieldSpec.reach_above()`): the field itself, and the core where it has one.
