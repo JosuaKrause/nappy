@@ -15,12 +15,12 @@ extends RefCounted
 ##
 ## **Off, it costs one `is_on()` call per timed entry point**, and nothing is allocated.
 
-## What the physics steps did that no named system claims: her own movement and the physics
-## server's step, and any `_draw()` a physics callback queued, since the engine flushes those at
-## the end of the step.
+## What the physics callbacks did that no named system claims: her own movement, the hint watchers,
+## the walk's tick in `main`, the poster crews. The engine's flush and the server's step after the
+## last callback are `PHYSICS_TAIL`'s.
 const PHYSICS_REST := 0
-## What the process step did that no named system claims: `main`, the HUD, the day clock, the
-## resistance, scenery animation, the debug readout itself.
+## What the process step did that no named system claims: `main`, the HUD, the day clock,
+## scenery animation, the debug readout itself.
 const PROCESS_REST := 1
 ## `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations
 ## included, and what its jobs left to the engine's deferred flush — a new region's tile map

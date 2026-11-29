@@ -465,7 +465,7 @@ static func _bucket_notes() -> Dictionary:
 		"physics_tail": "after the last physics callback of a step until the next callback: the "
 			+ "deferred calls the callbacks queued, the _draw() callbacks they queued, and the "
 			+ "physics server's step",
-		"process_rest": "process work no named system claims: main, HUD, day clock, resistance, "
+		"process_rest": "process work no named system claims: main, HUD, day clock, "
 			+ "scenery animation, the debug readout",
 		"scenery": "SceneryResidency.update(): the scenery queue under its 2ms budget, guard "
 			+ "preparations included, and the tile map work and first draws its jobs left to the "

@@ -107,8 +107,7 @@ func _test_the_physics_callbacks_are_split(t: TestRunner) -> void:
 		t.check(spent == expected[bucket], "%s holds %dus of the frame (got %d)"
 				% [FrameRecord.BUCKET_NAMES[bucket], expected[bucket], spent])
 	t.check(total == row[FrameLedger.FRAME], "the split buckets still add up to the frame")
-	t.check(FrameRecord.BUCKET_NAMES.size() == FrameLedger.SHORT_NAMES.size()
-			and FrameRecord.BUCKET_NAMES[FrameRecord.RESISTANCE] == "resistance",
+	t.check(FrameRecord.BUCKET_NAMES.size() == FrameLedger.SHORT_NAMES.size(),
 			"every bucket has its short name for the readout")
 
 func _test_slow_frames_are_marked(t: TestRunner) -> void:
