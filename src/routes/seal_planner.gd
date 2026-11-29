@@ -23,9 +23,10 @@ extends RefCounted
 ##
 ## **The candidates are data, and the placement is generic over them.** *(2026-09-03: "code should
 ## be that updating the list of candidates is enough and no other code changes need to happen to go
-## to 8 seal pictures".)* A `Candidate` names what to place, whether it seals hard or soft, and
-## nothing about *where* — `plan_day` works out every site from the street lattice and the day's
-## tree, the same way for any def a candidate names.
+## to 8 seal pictures".)* A `Candidate` names what to place, whether it seals hard or soft, the
+## first day it may, and at most whether it is made for pedestrian streets only, and nothing else
+## about *where* — `plan_day` works out every site from the street lattice and the day's tree, the
+## same way for any def a candidate names.
 ##
 ## **The list carries nine distinct seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures", and
 ## the works fence beside them),
@@ -186,6 +187,10 @@ class Candidate extends RefCounted:
 	## (`EventDef.own_first_day()`): a scripted row's first day is its act's, so a picture that
 	## waits past it says so here rather than in the row (`_eligible()`).
 	var first_day := 1
+	## Whether the picture seals only a pedestrian street (`offers()`): a picture made for the
+	## streets where only a seal solid all across may stand, so every other street's draw is left
+	## as it was without it.
+	var pedestrian_streets_only := false
 
 ## The table's pictures. Built fresh by every call, so no caller holds another's table.
 static func candidates() -> Array[Candidate]:
@@ -218,20 +223,21 @@ static func _build_candidates() -> Array[Candidate]:
 		_candidate("skip_scaffolding_pair", Strength.SOFT, ["skip", "scaffolding"]),
 		_candidate("burst_main_seal", Strength.HARD, ["burst_water_main"]),
 		# Act I's second picture solid all across, so a pedestrian street has two on days 1 to 3
-		# (`_closes_a_precinct()`), and offered on any street as the burst main is.
-		_candidate("works_fence_seal", Strength.HARD, ["works_fence"]),
+		# (`_closes_a_precinct()`); offered there only, so every other street's draw is unchanged.
+		_candidate("works_fence_seal", Strength.HARD, ["works_fence"], 1, true),
 		_candidate("moving_van_pair", Strength.SOFT, ["moving_van", "moving_van"]),
 		_candidate("burnt_out_car_seal", Strength.HARD, ["burnt_out_car"]),
 		_candidate("collapsed_frontage_seal", Strength.HARD, ["collapsed_frontage"]),
 	]
 
 static func _candidate(id: String, strength: int, def_ids: Array[String],
-		first_day: int = 1) -> Candidate:
+		first_day: int = 1, pedestrian_streets_only := false) -> Candidate:
 	var found := Candidate.new()
 	found.id = id
 	found.strength = strength
 	found.def_ids = def_ids
 	found.first_day = first_day
+	found.pedestrian_streets_only = pedestrian_streets_only
 	return found
 
 # ------------------------------------------------------------------- planning ---
@@ -637,15 +643,18 @@ static func _pick_candidate(rows: EventCatalogue, pictures: Array[Candidate], da
 
 ## Whether `candidate` may seal a street on `day`: every row it names is available by then
 ## (`EventDef.own_first_day()`), a fallen tree only on a street with trees of its own
-## (`street_has_trees`, `FALLEN_TREE_SEAL_ID`), and on a pedestrian street
+## (`street_has_trees`, `FALLEN_TREE_SEAL_ID`), on a pedestrian street
 ## (`on_a_precinct`, `TutorialRoute.is_a_precinct()`) only a picture that closes it
-## (`_closes_a_precinct()`). What `plan_day()` draws a street's picture from, and what a scene
+## (`_closes_a_precinct()`), and a picture made for pedestrian streets
+## (`Candidate.pedestrian_streets_only`) on no other street. What `plan_day()` draws a street's picture from, and what a scene
 ## recipe's authored seal is held to (`SceneRecipeRuntime`).
 static func offers(rows: EventCatalogue, candidate: Candidate, day: int,
 		street_has_trees: bool, on_a_precinct: bool) -> bool:
 	if candidate.id == FALLEN_TREE_SEAL_ID and not street_has_trees:
 		return false
 	if on_a_precinct and not _closes_a_precinct(rows, candidate):
+		return false
+	if candidate.pedestrian_streets_only and not on_a_precinct:
 		return false
 	return _eligible(rows, candidate, day)
 
