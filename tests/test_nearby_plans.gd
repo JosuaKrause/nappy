@@ -19,8 +19,21 @@ func run(t: TestRunner) -> void:
 	var matched := 0
 	var missed := 0
 	var fewer := 0
+	var routes: Array[PackedVector2Array] = []
 	for i in ROUTES:
-		var path := _route(rng)
+		routes.append(_route(rng))
+	var close := 0
+	for plan in plans:
+		# A route that starts nearer a plan than the sent row's spacing and farther than the plan's
+		# own field reaches: only the spacing makes the plan matter to it.
+		if plan.field_reach() >= EventScheduler.EVENT_SPACING_ANY - 2.0:
+			continue
+		for k in 6:
+			var start := plan.body_at() + Vector2.from_angle(rng.randf() * TAU) \
+					* rng.randf_range(plan.field_reach() + 1.0, EventScheduler.EVENT_SPACING_ANY - 1.0)
+			routes.append(PackedVector2Array([start, start + Vector2(rng.randf_range(-300.0, 300.0), 0.0)]))
+			close += 1
+	for path in routes:
 		# A new one for each route asks it cold; the one that is kept is widened by every route it is
 		# asked, the stretch the director's sweep lies in growing leg by leg.
 		var alone := NearbyPlans.new(plans, EventScheduler.EVENT_SPACING_ANY)
@@ -38,6 +51,7 @@ func run(t: TestRunner) -> void:
 				fewer += 1
 			kept += 1
 	t.check(missed == 0, "every plan a route is refused for is one of the plans near it (%d missed)" % missed)
+	t.check(close > 10, "with routes that start nearer a plan than the spacing and farther than its field (%d)" % close)
 	t.check(matched > 20, "and the routes were near plans to be refused for (%d)" % matched)
 	t.check(fewer > kept / 2, "while most are asked of fewer plans than the day holds (%d of %d)"
 			% [fewer, kept])
