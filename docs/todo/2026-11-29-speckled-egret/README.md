@@ -1,0 +1,15 @@
+priority: now
+
+# speckled-egret — Thought bubbles: one sign per purpose, and arrows only where they point a walkable way · filed 2026-11-29
+
+**The ask** (inbox #1830 in 2026-11-29-jolly-llama): "the crosswalk and crossing the street read badly, too. also, the chalk mark should probably not have the street under it either. in some situations arrows could help over a clean design but not everywhere. also, for example, chalk mark with "?" could encourage to check it out. different bubbles serve different purposes so it's important to distinguish them. and the barrier / wrong way bubble should have a reversing arrow *in the direction* the player should return to. other places the arrows would be okay if they actually give a sensible direction. for crossing the street we could do an arrow *on top of* the street spelling out the move exactly. or a symbolic way to indicate switching the side".
+
+**Read as:** the arrows come back where they give a real direction and only there: the turn-back bubble carries a reversing arrow pointing the way she goes back; cross the street may carry an arrow drawn on top of the street that spells out the move, or a symbol for switching sides; a bubble with no sensible direction stays clean. The crosswalk and cross-the-street pictures are redone; the chalk mark loses the street under it and may carry a "?" that invites her to look; each bubble's purpose is told apart in how it is drawn. This refines the removal of the arrows (speckled-elk #1811), which removed arrows that pointed nowhere sensible.
+
+**It builds on** pull request #1828 (cozy-finch, thought bubbles with no arrows, drawn like the things in the game), open when this entry is filed: it merges first, with its review's mechanical fixes, and every item below starts from what it leaves. Its Review-tab item is replaced by the one this entry's last item writes.
+
+**The design** is Fable's, `.claude/briefs/designs/cozy-finch-bubbles-two.md`, a file local to the orchestrator's checkout and not in the repository. The three items state its three pull requests in this entry's own words; where an item and the design differ, the item is what the queue says.
+
+**Proposed, not asked for:** the band `now` (the default for a note from playing, **playtest-feedback**). The player's words ask for the "?", the turn-back arrow pointing the way back, an arrow on the street or a symbol for crossing, and bubbles told apart; every other pick in the items is the design's proposal, built under the build-first rule (inbox #1831) and judged by the player in play, each with its alternative named in the item: one cloud for every bubble with a sign beside or on the picture; no "!" and no caret in any bubble; blue arrows, an ink "?", amber sound lines; the frame ten pixels wider; the arrow's direction read from the street and not from her heading; arrows only along the four screen directions; the order the hints win in unchanged.
+
+**Items.** `a-sign-for-each-purpose.md`, `arrows-that-point-a-way-she-can-walk.md`, `crosswalk-between-its-curbs.md`, built in that order, one after another, since all three change the hint watch, the bubble and their suites.
