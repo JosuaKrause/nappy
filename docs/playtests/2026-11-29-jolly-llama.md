@@ -2,7 +2,7 @@
 
 2026-11-29.
 
-Two notes captured into the inbox by the orchestrating session. #1830 is the player's second note on the thought bubbles, said on reading the review of the first pass (pull request #1828). #1834 is a note about the board's open questions, said under the build-first rule of inbox #1831 (a question whose pick can be built is built on the pick and judged in play, rather than asked first; that note is not yet in a playtest file).
+Two notes captured into the inbox by the orchestrating session. #1830 is the player's second note on the thought bubbles, said on reading the review of the first pass (pull request #1828). #1834 is a note about the board's open questions, said under the build-first rule of inbox #1831 (inbox #1831 in dotted-raven: a question whose pick can be built is built on the pick and judged in play, rather than asked first).
 
 ## #1830
 
