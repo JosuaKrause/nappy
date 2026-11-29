@@ -590,7 +590,8 @@ func leaves_the_tutorial_walk_open() -> bool:
 ## **Whether the kerbs of the day's routes are drawn tinted** (`City.tint_the_route()`): every day
 ## but the one that walks the tutorial, whose player finds the park by what stands in the streets
 ## and not by following the yellow *(inbox #1841 in merry-wombat: day 1 teaches finding a park
-## with what exists every day)*. True for the escape's sections.
+## with what exists every day)*. True for the escape's sections, whose walk
+## `DayDirector` tints only where this is true.
 func tints_the_route() -> bool:
 	return _tints_the_route
 

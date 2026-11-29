@@ -1,6 +1,6 @@
 # grassy-beaver — The lessons on day 1's route: five choices open to overturn · 2026-11-26
 
-Play day 1 from the doorstep to the tutorial park and back the way the park signs point, and watch
+Play day 1 from the doorstep to the tutorial park and back along the street she came by, and watch
 what stands on the way. Five choices the build made are not the player's words and wait on this run
 (the record grassy-beaver-golden-puffin has the reasons and the counts).
 
