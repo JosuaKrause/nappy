@@ -170,6 +170,8 @@ func _test_a_placement_is_not_a_walk(t: TestRunner) -> void:
 	pass_over.gather()
 	t.check(pass_over.walker_keepers().is_empty() and not pass_over.has_keepers_for_cars(),
 			"a 400px placement is no walk: no walker and no car gives way to the person put there")
+	t.check(not pass_over.has_any(),
+			"with nobody to give way to, a body's own step has nothing to ask the pass")
 	var walker := _a_figure(map, at, false)
 	pass_over.gather()
 	walker.place(at + Vector2(PLACEMENT_WALK, 0.0))
@@ -179,6 +181,7 @@ func _test_a_placement_is_not_a_walk(t: TestRunner) -> void:
 		if keeper.move == walker:
 			kept.append(keeper)
 	t.check(kept.size() == 1, "a step under the placement limit puts the figure among the keepers")
+	t.check(pass_over.has_any(), "with a figure to give way to, a body's step asks the pass")
 	if kept.size() == 1:
 		t.check(kept[0].step == Vector2(PLACEMENT_WALK, 0.0) and kept[0].ticks_still == 0,
 				"a step under the placement limit is still a walk")

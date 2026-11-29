@@ -106,6 +106,12 @@ static func _grown(bounds: Rect2, first: bool, at: Vector2) -> Rect2:
 func walker_is_near(at: Vector2, reach: float) -> bool:
 	return not _for_walkers.is_empty() and _walker_bounds.grow(reach).has_point(at)
 
+## Whether any keeper at all stands on this tick's lists, for a body that gives way: false on most
+## ticks of most days, and then it asks nothing more of this pass, so its own step skips the
+## strategy's call.
+func has_any() -> bool:
+	return not (_for_walkers.is_empty() and _for_cars.is_empty())
+
 ## Whether there is anybody a crowd car gives way to this tick: false on most ticks of most days,
 ## and then a car asks nothing more.
 func has_keepers_for_cars() -> bool:
