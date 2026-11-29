@@ -88,7 +88,7 @@ func run(t: TestRunner) -> void:
 	var total_mouths_asking := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.for_city(Shipped.rows(), map)
+		var tutorial := TutorialRoute.on(map)
 		if tutorial == null:
 			print("TURN_BACK seed %d: no tutorial route" % seed_value)
 			continue

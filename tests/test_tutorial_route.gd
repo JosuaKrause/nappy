@@ -1,8 +1,14 @@
 extends RefCounted
 ## `TutorialRoute`'s questions about a route laid by hand on a map of nothing but streets
 ## (`StreetMap`): which side streets open onto it past its first block, which ground the day's
-## other branches may not use, and on a longer one the lessons' streets and the line she walks. How `for_city()` chooses a route on a generated city, and what the
-## seals make of it, is `tests/test_seals.gd`'s, on day 1's whole plan.
+## other branches may not use, and on a longer one the lessons' streets and the line she walks.
+## What the seals make of a route is `tests/test_seals.gd`'s, on day 1's whole plan.
+##
+## **The one case that builds generated cities** is the route read off the ground the generator laid
+## (`TutorialRoute.on()`): the ground is laid by the generator alone, so only a generated city holds
+## one for the route to be read from. Every other case is a hand-laid route on a map of streets.
+
+const MapCache := preload("res://tests/city_map_cache.gd")
 
 ## The route: the doorstep's street runs west from junction (2, 2), the first lesson street south
 ## to (2, 3), the second east to (3, 3); the park is the block south-east of the far junction.
@@ -27,6 +33,8 @@ func run(t: TestRunner) -> void:
 	_test_the_line_crosses_lesson_fours_street_and_keeps_the_park_side(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_six_lesson_streets_leaves_its_first_empty(t, map)
+	_test_the_route_is_read_from_the_laid_ground(t)
+	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
 	for segment in map.street_network().at_junction(junction):
@@ -249,3 +257,50 @@ func _test_a_route_of_six_lesson_streets_leaves_its_first_empty(t: TestRunner,
 	var route := _lesson_route(map, true)
 	t.check(route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) == route.lesson_streets()[1],
 			"the stall stands on the second lesson street of six")
+
+
+# ----------------------------------------------------------------- the laid one ---
+
+## **The route is the one the generator laid**: `on()` reads the ground's junctions, its five lesson
+## streets and its park off the city, with the doorstep's street leading to the first junction, and
+## a second calm area stays reachable from the first block with the route's ground taken out.
+func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
+	for seed_value: int in [4242, 77, 1301, 166299]:
+		var map := MapCache.of(seed_value)
+		var ground := map.tutorial_ground()
+		var route := TutorialRoute.on(map)
+		t.check(route != null, "seed %d: the generated city has a tutorial route" % seed_value)
+		if route == null:
+			continue
+		var keys: Array[Vector3i] = []
+		for segment in route.lesson_streets():
+			keys.append(segment.key())
+		t.check(route.junctions() == ground.junctions() and keys == ground.lesson_street_keys()
+				and keys.size() == 5,
+				"seed %d: the route is the ground's five lesson streets between its six junctions"
+				% seed_value)
+		var settled: Array[Vector2i] = [ground.park_block()]
+		t.check(route.park_block() == ground.park_block() and route.has_its_park_among(settled),
+				"seed %d: the route ends in the ground's park" % seed_value)
+		var doorstep := route.doorstep_street()
+		t.check(route.turning_junction() in [doorstep.a, doorstep.b],
+				"seed %d: the doorstep's street meets the first junction" % seed_value)
+		t.check(route.lesson_street(TutorialRoute.Lesson.TIMING_THE_YELLER) != null
+				and route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) != null,
+				"seed %d: every lesson has a street" % seed_value)
+		t.check(route.reaches_a_second_area(),
+				"seed %d: a second calm area stays reachable with the route's ground taken out"
+				% seed_value)
+
+## **A map with no ground has no route, nor has one where the ground does not stand**: a city
+## generated without a tutorial's ground (a scene recipe's), and one with a lesson street gone (a
+## stretch of the city, the escape's cut).
+func _test_a_map_without_the_ground_or_its_streets_has_no_route(t: TestRunner) -> void:
+	var bare := MapCache.of(4242)
+	bare.lay_tutorial(null)
+	t.check(TutorialRoute.on(bare) == null, "a map with no tutorial ground has no route")
+	var cut := MapCache.of(4242)
+	var keys := cut.tutorial_ground().lesson_street_keys()
+	t.check(TutorialRoute.on(cut) != null, "the copy it is cut from has its route")
+	cut.mark_street_absent(keys[2])
+	t.check(TutorialRoute.on(cut) == null, "a map with a lesson street gone has no route")

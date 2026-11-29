@@ -20,7 +20,7 @@ extends RefCounted
 ## **Why it builds generated cities and combines modules.** Its subject is a guarantee about the
 ## day's composition, which no one module holds alone: a seal stands off the tree `RouteTree` grew,
 ## beside the closures `ClosurePlanner` chose, and the day-1 cases add the route
-## `TutorialRoute.for_city()` chose, which decides where the tree grows and which side streets get
+## `TutorialRoute.on()` read off the laid ground, which decides where the tree grows and which side streets get
 ## a seal. Whether nothing leaves that route past its first block is a question about all four
 ## together on the ground a real city has (absent streets, their leftover pavement, alleys, street
 ## trees), the cases where it has been found to fail, so the cases plan the day as the dawn does
@@ -121,7 +121,7 @@ func _tutorial_for(map: CityMap, day: int) -> TutorialRoute:
 	if not DaySpec.for_day(day).walks_the_tutorial():
 		return null
 	if not _tutorial_cache.has(map.city_seed()):
-		_tutorial_cache[map.city_seed()] = TutorialRoute.for_city(Shipped.rows(), map)
+		_tutorial_cache[map.city_seed()] = TutorialRoute.on(map)
 	return _tutorial_cache[map.city_seed()]
 
 func _tree_for(map: CityMap, day: int) -> RouteTree:
@@ -1093,26 +1093,20 @@ func _test_day_one_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
 			var junction := segment.a if at_a else segment.b
 			var box := map.tile_rect_to_world(Rect2i(junction * CityMap.period(),
 					Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)))
-			if TutorialRoute.is_a_precinct(map, segment):
-				var burst := 0
-				for plan in bodies:
-					burst += 1 if plan.row_id() == "burst_water_main" else 0
-				t.check(burst > 0,
-						"seed %d: the precinct side street %s carries the burst main at its mouth"
-						% [map.city_seed(), segment.key()])
-			else:
-				t.check(bodies.size() == 2,
-						"seed %d: side street %s carries a whole soft pair at its mouth (%d bodies)"
-						% [map.city_seed(), segment.key(), bodies.size()])
+			t.check(not TutorialRoute.is_a_precinct(map, segment),
+					"seed %d: side street %s of the laid route is not a precinct" % [map.city_seed(),
+					segment.key()])
+			t.check(bodies.size() == 2,
+					"seed %d: side street %s carries a whole soft pair at its mouth (%d bodies)"
+					% [map.city_seed(), segment.key(), bodies.size()])
 			for plan in bodies:
 				t.check(plan.row_id() != "delivery_van",
 						"seed %d: no side street of the route is sealed with the delivery van (%s)"
 						% [map.city_seed(), segment.key()])
-				if not TutorialRoute.is_a_precinct(map, segment):
-					t.check(plan.line_reach() <= SealPlanner.TUTORIAL_MOUTH_MOST_REACH,
-							"seed %d: the %s at %s's mouth reaches %.0fpx across her line, no more "
-							% [map.city_seed(), plan.row_id(), segment.key(), plan.line_reach()]
-							+ "than a lane, so it cannot refuse a lesson's tiles")
+				t.check(plan.line_reach() <= SealPlanner.TUTORIAL_MOUTH_MOST_REACH,
+						"seed %d: the %s at %s's mouth reaches %.0fpx across her line, no more "
+						% [map.city_seed(), plan.row_id(), segment.key(), plan.line_reach()]
+						+ "than a lane, so it cannot refuse a lesson's tiles")
 				var at := plan.body_at()
 				var nearest := Vector2(clampf(at.x, box.position.x, box.end.x),
 						clampf(at.y, box.position.y, box.end.y))
@@ -1162,7 +1156,7 @@ static func _guarantee_seeds() -> Array[int]:
 ## every carriageway tile between two junction boxes (a carriageway is crossed only in a junction
 ## box, PLAYTEST-69). With the doorstep's street and its two junction boxes taken out, a flood from
 ## the lesson streets reaches nothing but the lesson streets and their junction boxes, each side
-## street's stub short of its mouth seal (`SealPlanner.tutorial_mouth_stub()`), the pavement of a
+## street's half nearest the route (its stub short of the mouth seal, `TutorialRoute.kept_ground()`), the pavement of a
 ## street the city does not have, and the tutorial park, where it stops. And from the first
 ## block, on the same graph, a calm area besides the tutorial park is reachable.
 ##
@@ -1288,12 +1282,9 @@ func _allowed_on_day_one(map: CityMap, tutorial: TutorialRoute, park: Rect2i) ->
 	var allowed := _route_ground(map, tutorial)
 	for tile in map.rect_tiles(park):
 		allowed[tile] = true
-	var trees := StreetTrees.footprint_tiles(map)
-	for mouth in tutorial.side_street_mouths():
-		var segment: StreetNetwork.Segment = mouth[0]
-		for tile in map.rect_tiles(SealPlanner.tutorial_mouth_stub(Shipped.rows(),
-				map, segment, bool(mouth[1]), trees)):
-			allowed[tile] = true
+	# The route's kept ground holds each side street's half nearest the route, where the seal stands.
+	for tile: Vector2i in tutorial.kept_ground():
+		allowed[tile] = true
 	for segment in map.street_network().segments():
 		if not map.has_street(segment.key()):
 			for tile in map.rect_tiles(segment.tile_rect()):

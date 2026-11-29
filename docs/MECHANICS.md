@@ -921,7 +921,7 @@ class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
   is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
   A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
-  tutorial route.
+  tutorial route, an authored scene's (every generated city has one).
 - **The length** is `REST_SECONDS` (1 s on the park) and `TRAVEL_SECONDS` (5 s along the whole route,
   whatever its length), constants on the class. The camera is a plain `Camera2D` of its own, at her
   zoom, turn and limits, freed at the end, which hands the view back to hers.

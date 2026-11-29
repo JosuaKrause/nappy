@@ -1,7 +1,7 @@
 extends RefCounted
 ## `ParkSigns`: where the run's park signs stand and which way each points, on a map of nothing but
 ## streets (`StreetMap`) with a tutorial route laid by hand, the home block recorded and the calm
-## blocks planned, so each case is the one interaction it names. How `TutorialRoute.for_city()`
+## blocks planned, so each case is the one interaction it names. How `TutorialRoute.on()`
 ## chooses a route on a generated city is `tests/test_seals.gd`'s; how a sign is drawn is
 ## `tests/test_park_sign.gd`'s.
 

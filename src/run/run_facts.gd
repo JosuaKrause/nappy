@@ -32,11 +32,6 @@ var _fenced_park_act := 0
 ## the ending screen shows beside the run's total, kept with the run so a saved ending opened again
 ## shows it too. `-1.0` until a day has ended, and for a save that never wrote it.
 var _last_day_seconds := -1.0
-## The seed of the city this run plays (`CityMap.city_seed()`), `0` until the run has built one and for
-## a save from a build that never wrote it. The city a run is drawn on can be another seed's than the
-## run's (`TutorialCities`), and the facts beside it (the fenced park, the alley tiles) are blocks and
-## tiles of that city, so a resumed run is built on the city it played, never on a fresh draw.
-var _city_seed := 0
 
 ## Which section of the escape the run is in, a `DaySpec.Section` as an `int` (`_escape_section`).
 func escape_section() -> int:
@@ -63,14 +58,6 @@ func fenced_park_act() -> int:
 func last_day_seconds() -> float:
 	return _last_day_seconds
 
-## The seed of the city this run plays, `0` for none recorded (`_city_seed`).
-func city_seed() -> int:
-	return _city_seed
-
-## Records the city the run plays: `main` as it builds the run's city.
-func set_city_seed(seed_value: int) -> void:
-	_city_seed = seed_value
-
 ## Records the day that just ended: `main._on_day_finished()` is the one caller.
 func set_last_day_seconds(seconds: float) -> void:
 	_last_day_seconds = seconds
@@ -86,7 +73,6 @@ func reset() -> void:
 	_fenced_park = Vector2i(-1, -1)
 	_fenced_park_act = 0
 	_last_day_seconds = -1.0
-	_city_seed = 0
 
 ## Records a tile a pickup's mark stood at when its step completed, ignoring one already recorded.
 ## `ResistanceDirector._on_contact_completed()` is the one caller.
@@ -110,7 +96,6 @@ func to_data() -> Dictionary:
 		"fenced_park": {"x": _fenced_park.x, "y": _fenced_park.y},
 		"fenced_park_act": _fenced_park_act,
 		"last_day_seconds": _last_day_seconds,
-		"city_seed": _city_seed,
 	}
 
 ## Overrides RunSubState.restore.
@@ -127,4 +112,3 @@ func restore(data: Dictionary) -> void:
 		_fenced_park = Vector2i(-1, -1)
 	_fenced_park_act = int(data.get("fenced_park_act", 0))
 	_last_day_seconds = float(data.get("last_day_seconds", -1.0))
-	_city_seed = int(data.get("city_seed", 0))

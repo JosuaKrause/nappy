@@ -1,6 +1,6 @@
 extends RefCounted
 ## Measurement probe for grassy-beaver's day two (the dead end met early, and day 1's walk left
-## open): on each city, day 1's tutorial route (`TutorialRoute.for_city()`), then day 2 planned
+## open): on each city, day 1's tutorial route (`TutorialRoute.on()`), then day 2 planned
 ## the way its dawn plans it after she settled in the tutorial park (the park handed to
 ## `CityMap.set_spent_calm()` and the map repainted, the tree grown with no tutorial route, the
 ## closures, the holds and the seals planned with the walk handed in as `City` and `DayPlanner`
@@ -78,7 +78,7 @@ func run(t: TestRunner) -> void:
 
 func _measure(seed_value: int, spec: DaySpec) -> void:
 	var map := CityGenerator.generate(seed_value)
-	var route := TutorialRoute.for_city(Shipped.rows(), map)
+	var route := TutorialRoute.on(map)
 	if route == null:
 		_no_route += 1
 		return
