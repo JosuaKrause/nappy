@@ -172,13 +172,15 @@ the main road is rolled and held by the map (`CityMap.tutorial_ground()`); a rec
 from exact pins, lays none. **Day 1 walks the laid route**, which `TutorialRoute.on()` reads off the
 map: nothing searches a city for one, and no city is drawn again for want of one.
 
-- **The route** is three lesson streets straight on along the doorstep's corridor, away from the
-  main road, one bend, and two more north or south as the seed's hash picks, six junctions in all.
-  The step out of the door onto the doorstep's street is not counted as the bend. The first run
+- **The route** is one lesson street along the doorstep's corridor, away from the main road, one
+  bend at its far end, and four more north or south as the seed's hash picks, six junctions in all.
+  The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
+  street from her door and the long run after it teaches the lessons in turn. The first run
   leaves east when the main road is on corridor 3, 4 or 5 and west when it is on 6, 7 or 8, so no
   lesson street runs along the main road. Four shapes exist, mirror images of each other.
 - **The park** is one block, a `PARK` with a playground, inside the elbow on the last street's home
-  side, three blocks from the home, the nearest calm ground may be. It is an ordinary calm area
+  side, three blocks from the home when the run goes north and four when it goes south, the
+  nearest calm ground may be. It is an ordinary calm area
   after day 1: it counts as one of the city's five to seven (so a city rolls one calm block fewer
   elsewhere), it may be requisitioned from act III, and it may be day 12's swing park. It is calm on
   day 1 because every block starts at the first step of its arc.
