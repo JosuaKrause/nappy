@@ -16,7 +16,7 @@ extends RefCounted
 ## while she is within `KEEP` of it, so she stays beside a patrol (slower than her walk) or a dog
 ## walker for as long as it goes on, and behind a convoy until it outruns her.
 ##
-## **Where she starts**, on two cities with the day's own closures laid (`ClosurePlanner.plan_day()`):
+## **Where she starts**, on the cities below with the day's own closures laid (`ClosurePlanner.plan_day()`):
 ## - **plain**: `PLAIN_EACH_AXIS` sidewalk tiles beside a carriageway on streets running north-south
 ##   and as many on streets running east-west, all three rows, all three walks;
 ## - **before a dead end**: on every street where the street on past a junction box runs into a paved
@@ -49,10 +49,11 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 ## The cities: the one the third review of the sent rows measured the patrol crossing a paved box
-## on, and a second.
-const SEEDS: Array[int] = [4242, 90210]
+## on, a second, and a third where a patrol is seen leaving for over
+## `EventDeparture.LEAVING_GIVES_UP` toward a field (a rare case, so that city is searched for).
+const SEEDS: Array[int] = [4242, 90210, 63]
 ## The run's seed for each city, for the run the events belong to.
-const RUN_SEEDS: Array[int] = [2, 5]
+const RUN_SEEDS: Array[int] = [2, 5, 2]
 ## The day the rows are owed on and the closures are planned for: one the convoy comes on.
 const DAY := 13
 ## The engine's clock for the walk, sped up and put back after it.

@@ -901,6 +901,11 @@ func _test_the_neighbor_leaves_for_work_until_the_raid(t: TestRunner) -> void:
 				"day %d: no neighbor leaves for work" % day)
 		director.free()
 
+## A city whose street stands no body at its first junction on day 5, so the neighbor's way runs on
+## past the stream radius (most cities end the way short of it, 13 tiles out, at day 5's first
+## body on that street; about a third run on).
+const CITY_WHERE_THE_WAY_RUNS_ON := 5
+
 ## **The units along the morning neighbor's way have drawn before it is measured**
 ## (`ResistanceHappenings._send_the_neighbor_to_work()`): the way runs along her street past the
 ## ground drawn round her door, so it is measured against what the units along it stand there. Day
@@ -908,7 +913,7 @@ func _test_the_neighbor_leaves_for_work_until_the_raid(t: TestRunner) -> void:
 ## `Tuning.EVENT_DRAW_AHEAD` of the way, asked every `WayConfirmation.STEP` tiles of it, the way
 ## runs on beyond the stream radius of her door, and the rest of the day has not drawn.
 func _test_the_morning_neighbors_way_is_over_drawn_ground(t: TestRunner) -> void:
-	_build_city_in_a_new_run(t)
+	_build_city_in_a_new_run(t, CITY_WHERE_THE_WAY_RUNS_ON)
 	var day := 5
 	var door := _city.map().doorstep_world_position()
 	var state := CityState.new()

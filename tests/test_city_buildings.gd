@@ -25,7 +25,7 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 ## The seed of the run the city is handed (`RunCity.started_run()`).
 const RUN_SEED := 2
 ## A spread of cities, built in full.
-const SWEEP_SEEDS := 5
+const SWEEP_SEEDS := 10
 const BASE_SEED := 61_400
 ## The seed of the city the burning building's fronts are asked of.
 const FIRE_SEED := 4242
@@ -78,14 +78,15 @@ func _collision_shape_of(building: Building) -> Shape2D:
 ## is the interior in row-major order, the order the shuffle has always permuted, so an extension
 ## elsewhere in the city moves no other roof's furniture. Every unextended roof of the sweep
 ## stands its units only on its interior, and two roofs of seed 61400 are pinned to the layout
-## `main` rolls for them (cell, then the unit's picture), which a pool built in any other order
-## breaks.
+## the roof's rolls give them (cell, then the unit's picture; the first is the layout `main` rolled
+## before the tutorial's ground was laid, the second recorded from the city laid round it), which a
+## pool built in any other order breaks.
 func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: TestRunner) -> void:
 	var main_layouts := {
 		Vector2i(6, 6): [[Vector2i(5, 2), Building.WATER_TANK], [Vector2i(2, 2), Building.SERVICE_BULKHEAD],
 				[Vector2i(2, 1), Building.SERVICE_BULKHEAD]],
-		Vector2i(34, 6): [[Vector2i(2, 2), Building.WATER_TANK], [Vector2i(1, 2), Building.EXHAUST_FAN],
-				[Vector2i(4, 1), Building.WATER_TANK], [Vector2i(6, 1), Building.EXHAUST_FAN]],
+		Vector2i(20, 6): [[Vector2i(6, 4), Building.EXHAUST_FAN], [Vector2i(4, 4), Building.VENT_HOUSING],
+				[Vector2i(3, 4), Building.EXHAUST_FAN], [Vector2i(6, 2), Building.EXHAUST_FAN]],
 	}
 	var pinned := 0
 	var ordered := 0
@@ -192,12 +193,12 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 ## A cul-de-sac wall (`CityGenerator._wall_off_one_end()`, a 2-tile lot) can stand directly north
 ## of the power station. Over the station's yard no roof stands to extend, so the wall keeps its
 ## facade and the station draws no roof there; over its hall the wall is covered and the hall's roof
-## is drawn as many rows taller as the wall is high. Seeds 823576 (a wall over the yard) and 966118
+## is drawn as many rows taller as the wall is high. Seeds 85 (a wall over the yard) and 6
 ## (a wall over the hall) are cities that have each.
 func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: TestRunner) -> void:
 	var over_yard := 0
 	var over_hall := 0
-	for seed_value: int in [823576, 966118]:
+	for seed_value: int in [6, 85]:
 		var map := CityGenerator.generate(seed_value)
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)

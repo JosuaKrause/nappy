@@ -58,6 +58,8 @@ func run(t: TestRunner) -> void:
 	_test_a_precincts_end_is_a_t_junction(t)
 	_test_bollards_stand_where_the_paving_begins(t)
 	_test_an_alley_is_exactly_one_cell_wide(t)
+	_test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t)
+	_test_the_second_opinion_sees_a_tutorial_street_gone(t)
 
 # ------------------------------------------------------------------- pieces ---
 
@@ -900,6 +902,76 @@ func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 					"seed %d: alley %s leaves two tiles of building either side (offset %d)"
 					% [_seed(i), alley, offset])
 	t.check(rolled > 0, "some block's layout holds an alley (%d found)" % rolled)
+
+## **The tutorial's ground is laid in every generated city, and nothing lasting stands on it**
+## (inbox #1838 in merry-wombat): the park is a one-block park with a playground, the blocks round the route are plain
+## single-block residential, no marked street is built over by a dead end, a big building, the power
+## station or an apartment complex, and no precinct's paving touches a marked street or a junction box
+## of the route. Barriers placed at dawn are not asked: nothing here is a day.
+##
+## Guarded against vacuity by counting what the placement had to refuse: the precinct stretches whose
+## paving lies within a street's width of the kept ground, and the hard-blocked streets that meet a
+## marked street at a junction, since a sweep whose cities rolled none beside the ground would pass
+## by having nothing to refuse.
+func _test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t: TestRunner) -> void:
+	var blockers_beside := 0
+	var precincts_beside := 0
+	for i in 24:
+		var map := _map(i)
+		var ground := map.tutorial_ground()
+		t.check(ground != null, "seed %d: the city has a tutorial ground" % _seed(i))
+		if ground == null:
+			continue
+		var park := ground.park_block()
+		var layout := map.layout_of(park)
+		t.check(map.starting_purpose(park) == GameEnums.BlockPurpose.PARK
+				and map.lot_blocks(park) == Rect2i(park, Vector2i.ONE)
+				and layout != null and layout.has_playground(),
+				"seed %d: the tutorial park %s is a one-block park with a playground" % [_seed(i), park])
+		for block in ground.plain_blocks():
+			t.check(map.starting_purpose(block) == GameEnums.BlockPurpose.RESIDENTIAL
+					and map.lot_blocks(block) == Rect2i(block, Vector2i.ONE),
+					"seed %d: the block %s beside the route is plain residential" % [_seed(i), block])
+		for key in ground.marked_streets():
+			t.check(map.has_street(key) and not map.is_hard_blocker(key),
+					"seed %d: the marked street %s is a street and is built over by nothing" % [_seed(i), key])
+		var marked_junctions := {}
+		for key in ground.marked_streets():
+			var marked := map.street_network().by_key(key)
+			marked_junctions[marked.a] = true
+			marked_junctions[marked.b] = true
+		for segment in map.street_network().segments():
+			if map.is_hard_blocker(segment.key()) \
+					and (marked_junctions.has(segment.a) or marked_junctions.has(segment.b)):
+				blockers_beside += 1
+		for span in map.precinct_stretches():
+			var vertical := span.x == 1
+			var lo := span.z * CityMap.period() + Tuning.STREET_WIDTH
+			var hi := (span.w + 1) * CityMap.period()
+			var band := span.y * CityMap.period()
+			var paving := Rect2i(Vector2i(band, lo), Vector2i(Tuning.STREET_WIDTH, hi - lo)) \
+					if vertical \
+					else Rect2i(Vector2i(lo, band), Vector2i(hi - lo, Tuning.STREET_WIDTH))
+			for kept in ground.paving_kept_off():
+				t.check(not kept.intersects(paving),
+						"seed %d: precinct %s paves nothing the tutorial keeps (%s)" % [_seed(i), span, kept])
+				if kept.grow(Tuning.STREET_WIDTH).intersects(paving):
+					precincts_beside += 1
+	t.check(blockers_beside > 0 and precincts_beside > 0,
+			("the sweep met hard-blocked streets (%d) and precinct paving (%d) beside the ground " +
+			"to keep off it") % [blockers_beside, precincts_beside])
+
+## **The second opinion asks the city that came out** and not the placement that made it, so a
+## marked street taken out of the lattice after the fact is a problem it names.
+func _test_the_second_opinion_sees_a_tutorial_street_gone(t: TestRunner) -> void:
+	var map := CityGenerator.generate(_seed(0))
+	var whole := CityGenerator.validation_problems(map)
+	t.check(whole.is_empty(), "the city as generated holds every guarantee: %s" % [whole])
+	var key := map.tutorial_ground().marked_streets()[0]
+	map.mark_street_absent(key)
+	var problems := CityGenerator.validation_problems(map)
+	t.check(problems.any(func(problem: String) -> bool: return problem.contains("tutorial")),
+			"a marked street taken out of the lattice is named a tutorial problem: %s" % [problems])
 
 ## The blocks a rect of blocks covers, row by row.
 func _blocks_in(blocks: Rect2i) -> Array[Vector2i]:

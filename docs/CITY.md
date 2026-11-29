@@ -139,8 +139,11 @@ Tile types:
 ## Generation algorithm
 
 1. **Seed** a `RandomNumberGenerator` with `run_seed`.
-2. **Lay the street grid** — a regular lattice of blocks and streets.
-3. **Assign districts** — each block gets a district tag that biases its contents:
+2. **Lay the street grid** — a regular lattice of blocks and streets, the main road first, then
+   **the tutorial's ground** (below), then the two precincts, the inland one refusing any span whose
+   paving touches the tutorial's streets.
+3. **Assign districts** — the home's block and the tutorial's blocks are claimed first (below);
+   each other block gets a district tag that biases its contents:
    - `RESIDENTIAL` (most common) — plain buildings
    - `PARK` — the whole block becomes a calm zone with trees and paths
    - `COMMERCIAL` — buildings + a `SQUARE` carved out of the block
@@ -159,6 +162,45 @@ Tile types:
    notch is carved, so it is never slid to clear an alley the roll no longer creates. See "The
    home" below.
 7. **Validate** — see below. On failure, retry with `seed + 1`, up to 64 attempts.
+
+### The tutorial's ground
+
+**Day 1's park and route are laid before anything else of the city that lasts**, so every later
+placement refuses their ground (`TutorialGround`, inbox #1838 in merry-wombat). The ground is a pure
+function of the main road's corridor, the city's seed and the home's block, worked out once after
+the main road is rolled and held by the map (`CityMap.tutorial_ground()`); a recipe city, made
+from exact pins, lays none. **Day 1 still walks the route `TutorialRoute.for_city()` searches for,
+which is usually another route than the laid one**: the search takes the first route its order
+accepts, while the laid route, which `TutorialRoute.on()` reads, is the one the city is built round
+and the search's own rules accept.
+
+- **The route** is three lesson streets straight on along the doorstep's corridor, away from the
+  main road, one bend, and two more north or south as the seed's hash picks, six junctions in all.
+  The step out of the door onto the doorstep's street is not counted as the bend. The first run
+  leaves east when the main road is on corridor 3, 4 or 5 and west when it is on 6, 7 or 8, so no
+  lesson street runs along the main road. Four shapes exist, mirror images of each other.
+- **The park** is one block, a `PARK` with a playground, inside the elbow on the last street's home
+  side, three blocks from the home, the nearest calm ground may be. It is an ordinary calm area
+  after day 1: it counts as one of the city's five to seven (so a city rolls one calm block fewer
+  elsewhere), it may be requisitioned from act III, and it may be day 12's swing park. It is calm on
+  day 1 because every block starts at the first step of its arc.
+- **Eleven blocks are claimed plain residential**, as the home's block is: both sides of every lesson
+  street, the block outside the bend and the two blocks past the far end. A claimed block cannot be
+  taken by a calm zone or the apartment complex, cannot be rolled calm, is handed no built kind and
+  gets no courtyard, so no square's corner, courtyard archway or open ground opens onto the route.
+  A plain block may still roll a through-alley, whose mouth the day-1 seals wall.
+- **Sixteen streets are marked**: the five lesson streets and the eleven side streets that meet the
+  route at a junction past the first. No lasting hard barrier is placed on a marked street: a dead
+  end is never made of one, a big building or the power station never covers one (each has a claimed
+  block beside it), the inland precinct's paving never touches one or a junction box of the route
+  (a rolled span that does is refused and the roll tries again), and the apartment complex and the
+  calm zones never absorb one. **Barriers placed at dawn are not kept off** (inbox #1838 in merry-wombat): seals, the
+  day's closures, the region wall, the masts and every catalogue row stand there as anywhere.
+
+The ground's second opinion is `CityGenerator.validation_problems()`: every marked street is a
+standing, ordinary street, every claimed block is a single plain residential block, the park is a
+one-block park with a playground, and a second calm area is reached from the doorstep's street with
+the route's ground taken out. A city that fails is refused and `generate()` rolls the next seed.
 
 ### Carving is rect subtraction
 
@@ -191,7 +233,10 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   ring of blocks, and clear of the two block columns beside the spine. See "Where calm ground may
   go".
 - At least **5 calm areas**, no two adjacent (so the calm is spread out). An area is one
-  block or one multi-block zone; see below.
+  block or one multi-block zone; see below. The tutorial park is one of them.
+- **The tutorial's ground holds** ("The tutorial's ground" above): the route's streets stand, the
+  blocks round them are plain, the park is a one-block park with a playground, and a second calm area
+  is reached from the doorstep with the route's ground out.
 - At least `MIN_CALM_ZONES` (1) of them is a **zone**, and at least one zone is the **2×2
   square** — the shape the lap argument is stated over.
 - The home is in the **middle block**, and is at least `MIN_HOME_TO_PARK_TILES` (30) *walking*
@@ -207,9 +252,11 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   counted without it. Drawn from the seed's hash rather than the generator's stream, so no other
   draw moves. A city with no park is refused. See "Block purposes".
 
-**A fresh run's day 1 has a tutorial route, within a cap of draws.** A few seeds in a hundred
-generate a city on which `TutorialRoute.for_city()` finds no route its seals can close (a city that
-is valid in every guarantee above and cannot hold the route). `TutorialCities.drawn()` draws the
+**A fresh run's day 1 has a tutorial route, within a cap of draws.** The ground the city is laid
+round holds a route on every generated city (`TutorialRoute.on()`), and `TutorialRoute.for_city()`,
+the search that did not place it, still finds a route its seals can close on every seed measured; a
+city on which it finds none (a city valid in every guarantee above that cannot hold the searched
+route) is redrawn as follows. `TutorialCities.drawn()` draws the
 run's city from the run's seed and, where it holds none, again from the seed after the city's own,
 up to `TutorialCities.MAX_DRAWS` times; the route it found is handed on with the city and searched
 for no more. A route is the guarantee, not every lesson standing (a lesson can still miss for
@@ -446,6 +493,10 @@ rather than three that drift apart — `CityGenerator._calm_may_sit_here`. Three
   next to main road rule is not that important, you can remove it if it loses too much freedom"* —
   so if the field ever gets too tight, this comes out before `MIN_CALM_BLOCKS` or the
   non-adjacency rule are touched.
+
+The tutorial's park is placed before the field is used (the 12 blocks of "The tutorial's ground" are
+claimed first), and a city's other calm is rolled from what is left, the spread rule's ring round
+the park included.
 
 The eligible field, on the 11×11 lattice, for a single calm area:
 
@@ -826,7 +877,7 @@ unreachable. Candidates therefore exclude the tree rather than the reachability 
 rejecting them afterwards — and day 1's calm is all the calm there will ever be, because an arc
 only ever takes calm ground away.
 
-Four kinds of street may not be a dead end, and the last is the one that only shows on the ground:
+Five kinds of street may not be a dead end, and the last two are the ones that only show on the ground:
 
 - **The street outside the front door.** The oldest exemption in the project.
 - **The main road.** There is one of it and a spine with a hole in it is not a spine.
@@ -836,6 +887,8 @@ Four kinds of street may not be a dead end, and the last is the one that only sh
   park down one side is a street you walk into and step sideways out of, whatever the graph says.
   It is the absorbed-corridor rule read backwards: calm ground beside a dead end makes the dead end
   a doorway.
+- **A marked street of the tutorial's ground** (`TutorialGround.marks()`): the route's lesson streets
+  and the side streets meeting it, on which no lasting hard barrier stands.
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
@@ -843,9 +896,10 @@ blocks and the street between them, built as a single mass twenty-two tiles long
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
-solid for the whole run: a repaint finds nothing to paint back. It obeys the same four exclusions
-plus three of its own — interior blocks only, since the edge of the world is a ring of frontages
-rather than somewhere to put a wall; single-block lots only, since a four-block zone is already
+solid for the whole run: a repaint finds nothing to paint back. It obeys the same exclusions,
+and refuses every block the tutorial's ground claims, which keeps every marked street clear since
+each has a claimed block beside it, plus three of its own — interior blocks only, since the edge of
+the world is a ring of frontages rather than somewhere to put a wall; single-block lots only, since a four-block zone is already
 a lot; and never on a precinct's own paving, checked over the whole mass — both block interiors and
 the street between them — rather than only the street being removed.
 

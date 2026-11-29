@@ -210,6 +210,11 @@ var _boundary_wall_at_a := {}
 ## road the main road is that there is nowhere else it could be.
 var _main_road := -1
 
+## Where day 1's tutorial stands, laid before anything else of the city is placed: the route's
+## junctions, the park, the blocks kept plain and the marked streets. Null for a map generated
+## without one, such as an authored scene's recipe city. See `TutorialGround`.
+var _tutorial_ground: TutorialGround
+
 ## The precincts, as stretches rather than corridors: `(axis, corridor, first block, last block)`
 ## with axis 1 for north-south. Three blocks long and two of them, so a precinct is a place you
 ## can be told how to find rather than a kind of street. See `CityGenerator._place_precincts`.
@@ -503,6 +508,10 @@ func street_network() -> StreetNetwork:
 func main_road_corridor() -> int:
 	return _main_road
 
+## Where day 1's tutorial stands, or null on a map generated without one (`_tutorial_ground`).
+func tutorial_ground() -> TutorialGround:
+	return _tutorial_ground
+
 ## The seed this city was generated from (`_seed_used`), which every placement keyed on the city
 ## rather than on the day hashes in.
 func city_seed() -> int:
@@ -778,6 +787,10 @@ func record_home_block(block: Vector2i) -> void:
 func lay_main_road(corridor: int) -> void:
 	_main_road = corridor
 
+## Records where day 1's tutorial stands (`_tutorial_ground`).
+func lay_tutorial(ground: TutorialGround) -> void:
+	_tutorial_ground = ground
+
 ## Records the tile rect of her own front-door notch (`_home_rect`).
 func lay_home(rect: Rect2i) -> void:
 	_home_rect = rect
@@ -1005,7 +1018,8 @@ func _init(map_size: Vector2i = map_tiles()) -> void:
 ## world's `build()` hands itself over), its movers' moves start empty, and its navigator is its own,
 ## made on the first ask. Its street lattice is its own too, built by the constructor, since the
 ## lattice is the same on every city (`StreetNetwork`). An authored scene's closures are shared,
-## since a `RoadClosure` is set once, at construction, and nothing writes it after. The cache of tiles
+## since a `RoadClosure` is set once, at construction, and nothing writes it after, and so is the
+## tutorial's ground (`TutorialGround`), worked out once at generation. The cache of tiles
 ## by type starts empty and fills on the first ask, as on any map.
 ##
 ## What the cities a test process generates are handed out as (`tests/city_map_cache.gd`): one
@@ -1044,6 +1058,7 @@ func copy() -> CityMap:
 	twin._region_has_calm = _region_has_calm.duplicate()
 	twin._boundary_wall_at_a = _boundary_wall_at_a.duplicate()
 	twin._main_road = _main_road
+	twin._tutorial_ground = _tutorial_ground
 	twin._precinct_spans = _precinct_spans.duplicate()
 	twin._building_rects = _building_rects.duplicate()
 	twin._calm_blocks = _calm_blocks.duplicate()

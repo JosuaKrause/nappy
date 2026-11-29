@@ -13,7 +13,7 @@ extends RefCounted
 ## the same city `CityGenerator.generate()` builds for the seed.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
-const SEED := 4242
+const SEED := 4243
 ## The act IV day the walking checks play.
 const RETURN_DAY := 13
 ## One `due()` call's slice of a walk, as `EventsAhead.place_what_is_owed_ahead()` asks it every

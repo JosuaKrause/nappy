@@ -75,8 +75,9 @@ func _written_for(run: RunState, day_under_way: bool) -> Dictionary:
 		written[0] = JSON.parse_string(FileAccess.get_file_as_string(_SCRATCH_PATH)))
 	return written[0]
 
-## Everything the file holds but the build that wrote it, `last_day_seconds`, `city_seed` and
-## `hints`, keys the fixture's older format lacks (the header loads a save without
+## Everything the file holds but the build that wrote it, the `format_version` (the fixture holds
+## the number its save had then), `last_day_seconds`, `city_seed` and `hints`, keys the fixture's
+## older format lacks (the header loads a save without
 ## `last_day_seconds` as none and the facts one without `city_seed` as none, which `test_save.gd`
 ## holds, and the hint ledger loads a save without `hints` as none shown, which
 ## `test_hint_ledger.gd` holds), so the comparison is narrowed to the keys the fixture holds.
@@ -86,7 +87,16 @@ func _without_build(file: Dictionary) -> Dictionary:
 	_erase_key(kept, "hints")
 	_erase_key(kept, "last_day_seconds")
 	_erase_key(kept, "city_seed")
+	_erase_key(kept, "format_version")
 	return kept
+
+## The fixture's save as a build of today reads it: the shape is the one the fixture holds, at the
+## format number the build writes, since a save of an older number is dropped by design
+## (`tests/test_save.gd`) and what this suite holds is that the fixture's shape still loads.
+func _in_the_current_format(written: Dictionary) -> Dictionary:
+	var current := written.duplicate(true)
+	current["format_version"] = GameSave.FORMAT_VERSION
+	return current
 
 ## `key` erased from `data` and every dictionary inside it.
 func _erase_key(data: Dictionary, key: String) -> void:
@@ -103,7 +113,7 @@ func _test_the_scenario_writes_what_main_wrote(t: TestRunner, fixture: Dictionar
 			"the scenario's save is the file main wrote, key for key (%s)"
 			% _first_difference(_without_build(written), _without_build(fixture["written"])))
 	t.check(int(written["format_version"]) == GameSave.FORMAT_VERSION,
-			"and the format version is the one the fixture was written in")
+			"and the format version is the one this build writes")
 
 func _test_a_loss_gives_back_what_main_gave_back(t: TestRunner, fixture: Dictionary) -> void:
 	var run := _fresh(1)
@@ -117,7 +127,7 @@ func _test_a_loss_gives_back_what_main_gave_back(t: TestRunner, fixture: Diction
 func _test_a_save_written_by_main_loads_and_resumes(t: TestRunner, fixture: Dictionary) -> void:
 	var run := _fresh(5)
 	var file := FileAccess.open(_SCRATCH_PATH, FileAccess.WRITE)
-	file.store_string(JSON.stringify(fixture["written"]))
+	file.store_string(JSON.stringify(_in_the_current_format(fixture["written"])))
 	file.close()
 	var resume := _resumed_from_the_scratch_file(run)
 	t.check(resume.get("day_under_way", false) == true, "main's save resumes, a day under way")
@@ -128,7 +138,7 @@ func _test_a_save_written_by_main_loads_and_resumes(t: TestRunner, fixture: Dict
 func _test_a_lost_day_from_a_loaded_save_gives_back_what_main_gave_back(t: TestRunner, fixture: Dictionary) -> void:
 	var run := _fresh(5)
 	var file := FileAccess.open(_SCRATCH_PATH, FileAccess.WRITE)
-	file.store_string(JSON.stringify(fixture["written"]))
+	file.store_string(JSON.stringify(_in_the_current_format(fixture["written"])))
 	file.close()
 	_resumed_from_the_scratch_file(run)
 	SCENARIO.lose_a_day(run)

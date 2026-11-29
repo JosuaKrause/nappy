@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_the_day_spoils_every_shut_area_but_the_fenced_one(t)
 	_test_with_every_area_used_one_stays_clean(t)
 	_test_a_used_courtyard_keeps_what_was_put_in_it(t)
+	_test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t)
 	_test_shutting_is_refused_rather_than_breaking_a_guarantee(t)
 	_test_the_swing_park_is_never_shut_or_fenced_on_its_day(t)
 	_test_shutting_is_deterministic_and_forgotten_by_the_next_repaint(t)
@@ -528,16 +529,14 @@ func _a_body_stands_inside(map: CityMap, events: DayEvents, calm: CalmAreas, blo
 			return true
 	return false
 
-## **A used area keeps what the spoil pass put in it.** A row handed to her walk
-## (`EventDef.is_handed_to_her_walk()`) stands where her walk sites it, so a spoiler of that kind
-## would leave the area it spoiled empty; the spoil pass offers none
-## (`DawnSpoilers._things_to_put_in_a_park()`). The city is the one where that happened: seed
-## 61823 on day 14, with the four-tile courtyard at block (3, 2) used yesterday, whose one spoiler
-## was the sidewalk `poster_crew`.
+## **A used area keeps what the spoil pass put in it.** The city is seed 61028 on day 14, with the
+## four-tile courtyard at block (6, 2) used yesterday: something stands inside it at the end of
+## the day's plan. (That the pass never offers a row her walk sites is the case after the catalogue
+## below.)
 func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
-	var map := CityGenerator.generate(61823)
+	var map := CityGenerator.generate(61028)
 	var day := 14
-	var block := Vector2i(3, 2)
+	var block := Vector2i(6, 2)
 	var used: Array[Vector2i] = [block]
 	# Repainted with the area handed over and nothing fenced before, the run as it stood that day.
 	var state := CityState.new()
@@ -558,6 +557,58 @@ func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
 			.scars(no_scars).on(tree).plan()
 	t.check(_a_body_stands_inside(map, events, calm, block),
 			"something stands inside the used courtyard at the end of the plan")
+	map.close_streets([])
+
+## A catalogue whose recurring rows on a day are the ones handed to her walk (the sidewalk poster
+## crew) and no others, so that a park's spoil pass has nothing to offer but a row her walk sites.
+class OnlyWhatHerWalkSites extends EventCatalogue:
+	func _init() -> void:
+		super(EventCatalogue.shipped_charger_timing())
+
+	## Overrides EventCatalogue.of_kind.
+	func of_kind(kind: GameEnums.EventKind, day: int, heat: int = 0) -> Array[EventDef]:
+		var found := super(kind, day, heat)
+		if kind != GameEnums.EventKind.RECURRING:
+			return found
+		var sited_by_her_walk: Array[EventDef] = []
+		for def in found:
+			if def.is_handed_to_her_walk():
+				sited_by_her_walk.append(def)
+		return sited_by_her_walk
+
+## **A row her walk sites is never a park's spoiler** (`DawnSpoilers._things_to_put_in_a_park()`):
+## such a row stands where her walk puts it, so a used park it was meant to spoil would stand
+## empty, against PLAYTEST-140 8 (a used park is shut by the events placed in it). The dawn's spoil
+## pass runs on the used courtyard of seed 61028 on day 14 over a catalogue whose only recurring row
+## is the poster crew, so the refusal is the one thing between the crew and the lot: with it, the
+## pass stands nothing in the lot, and without it the crew would stand in it.
+func _test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t: TestRunner) -> void:
+	var map := CityGenerator.generate(61028)
+	var day := 14
+	var block := Vector2i(6, 2)
+	var used: Array[Vector2i] = [block]
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), day)
+	map.set_spent_calm(used)
+	map.repaint(state)
+	var tree := RouteTree.for_day(map, day, null)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("events:%d:%d" % [map.city_seed(), day])
+	var calm := CalmAreas.of(map, used)
+	var rows := OnlyWhatHerWalkSites.new()
+	t.check(not rows.of_kind(GameEnums.EventKind.RECURRING, day).is_empty(),
+			"a recurring row is handed to her walk on day %d, so there is one to refuse" % day)
+	var no_one_shots: Array[String] = []
+	var no_scars: Array[Dictionary] = []
+	var dawn := GameDawn.of(DaySpec.for_day(day), rng, map).calm(calm).spent(no_one_shots) \
+			.scars(no_scars).on(tree).catalogue(rows).context()
+	DawnSpoilers.new().run(dawn)
+	var lot := map.tile_rect_to_world(calm.rect_of(block))
+	var spoilers := 0
+	for plan in dawn.events().placements():
+		spoilers += 1 if plan.spoils(lot) else 0
+	t.check(spoilers == 0, ("nothing stands in the used courtyard when only a row her walk sites is " +
+			"on offer (%d do)") % spoilers)
 	map.close_streets([])
 
 ## **With every calm area she could settle in used this act, one is still clean**: the day she has

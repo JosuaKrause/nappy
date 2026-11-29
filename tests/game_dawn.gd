@@ -35,6 +35,7 @@ var _tutorial: TutorialRoute = null
 ## Whether `undrawn()` was said: the dawn left as the game leaves it, no unit drawn.
 var _undrawn := false
 var _rows: Array[EventDef] = []
+var _catalogue: EventCatalogue = null
 
 ## A dawn whose catalogue answers with some rows replaced: what the game's own rows are, but for the
 ## ones the test hands in, each taking the place of the catalogue's row of its id
@@ -43,9 +44,9 @@ var _rows: Array[EventDef] = []
 class _Dawn extends DawnContext:
 	var _handed: Array[EventDef] = []
 
-	func _init(spec: DaySpec, seed_value: int, map: CityMap, walk: RouteSource, calm: CalmAreas,
-			builder: PlanBuilder, ground_of: Callable, handed: Array[EventDef]) -> void:
-		super(Shipped.rows(), spec, seed_value, map, walk, calm, builder, ground_of)
+	func _init(rows: EventCatalogue, spec: DaySpec, seed_value: int, map: CityMap, walk: RouteSource,
+			calm: CalmAreas, builder: PlanBuilder, ground_of: Callable, handed: Array[EventDef]) -> void:
+		super(rows, spec, seed_value, map, walk, calm, builder, ground_of)
 		_handed = handed
 
 	## Overrides DawnContext.catalogue_rows.
@@ -122,6 +123,12 @@ func with_row(row: EventDef) -> GameDawn:
 	_rows.append(row)
 	return self
 
+## The catalogue the dawn reads every row from, where a test hands it one that offers other rows
+## than the game's own (a subclass of `EventCatalogue` answering `of_kind()` as the case needs).
+func catalogue(rows: EventCatalogue) -> GameDawn:
+	_catalogue = rows
+	return self
+
 ## The row the roadblock phase stands beside the day's routes.
 func roadblock(row: EventDef) -> GameDawn:
 	_roadblock = row
@@ -141,7 +148,7 @@ func tutorial(route: TutorialRoute) -> GameDawn:
 ## The dawn's context as the game's planner makes it, not yet planned: for a probe that runs
 ## one pass of the dawn.
 func context() -> DawnContext:
-	var dawn := _Dawn.new(_spec, _rng.seed, _map,
+	var dawn := _Dawn.new(_catalogue if _catalogue else Shipped.rows(), _spec, _rng.seed, _map,
 			# A dawn handed no walk and no tutorial route grows the ordinary tree, deliberately
 			# (test_seals holds the tutorial's); one handed a route grows day 1's with it.
 			_walk if _walk else RouteTree.for_day(_map, _spec.day_number(), _tutorial),

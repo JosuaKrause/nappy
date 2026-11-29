@@ -2217,8 +2217,8 @@ like reopening a save.
 
 **A save a newer build cannot read is dropped for a fresh title screen, never half-loaded.**
 `GameSave.FORMAT_VERSION` is what a build compares — an ordinary release never bumps it, so a
-newer build still finds an older one's save, and only a change to the shape a save carries drops
-one. The build that wrote a save is recorded alongside it for a person to read, never compared
+newer build still finds an older one's save, and only a change to the shape a save carries, or to
+the city a seed generates (a save names the blocks, tiles and arcs of its seed's city), drops one. The build that wrote a save is recorded alongside it for a person to read, never compared
 against; releasing a newer build must not by itself throw an old save away.
 
 **The held restart clears the save.** Both the pause screen and the day summary offer it, and

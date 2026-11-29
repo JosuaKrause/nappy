@@ -399,9 +399,9 @@ func _test_both_exits_are_reachable_past_every_standing_lethal_reach(t: TestRunn
 ## street), packs the walk with parked vans; a placement that kept a sidewalk open past each van's
 ## 22px body but not past its 54px reach could cut the walk to one exit. So with the rule
 ## (`WalkGround.held_by()`), both exits are reached from the door past every body and every reach,
-## and this is what fails if the walk is not kept open (`WalkOpenRule` answering yes leaves seed
-## 39's tunnel unreached).
-const VAN_STREET_SEEDS := [1, 8, 39]
+## and this is what fails if the walk is not kept open (`WalkOpenRule` answering yes leaves a tunnel
+## or a bridge unreached on each of these seeds, with a van and a roadblock a street).
+const VAN_STREET_SEEDS := [1, 7, 8, 39]
 
 func _test_a_street_of_vans_leaves_a_walk_past_every_reach(t: TestRunner) -> void:
 	_vans_leave_a_walk_past_every_reach(t, "D", {"abduction": 1}, "a van a street")
