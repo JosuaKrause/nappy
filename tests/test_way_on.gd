@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
 	_test_a_row_on_foot_walks_straight_on(t)
+	_test_a_sweep_answers_every_ask_as_the_ask_alone(t)
 
 ## The three by three lattice, its streets laid with no main road and no precinct.
 static func _lattice() -> CityMap:
@@ -291,3 +292,59 @@ func _test_a_row_on_foot_walks_straight_on(t: TestRunner) -> void:
 	var short := way_on.next_leg(_walker, at, Vector2.DOWN, Vector2.INF)
 	t.check(short.size() == 2 and short[1].y < 12.0 * TILE and short[1].y - at.y >= 2.0 * TILE,
 			"a body on its way stops it short: %s" % short)
+
+## **A sweep (`begin_a_sweep()`) gives every answer the ask alone gives**, asked twice so the second is
+## what the sweep remembered: the legs a row of the road takes on from points along the middle
+## street's lanes and the cross street's, the whole street's length, in both directions, and the
+## stretches a car drives, on the lattice clear and with a body in a lane, a body across both lanes
+## in the box's far half, a closed street, and a park where a street was. The sweep keeps what it has
+## found of single tiles and whole stretches of ground, and a body or a park is what each could get
+## wrong.
+func _test_a_sweep_answers_every_ask_as_the_ask_alone(t: TestRunner) -> void:
+	var convoy := Shipped.rows().by_id("military_convoy").as_sent_ahead()
+	var south := _lane(1, Vector2i.DOWN)
+	var north := _lane(1, Vector2i.UP)
+	var maps: Array[CityMap] = []
+	for scene in 5:
+		var map := _lattice()
+		match scene:
+			1:
+				map.obstruct_tiles(1, [Vector2i(int(south / TILE), 18)] as Array[Vector2i])
+			2:
+				map.obstruct_tiles(1, [Vector2i(int(south / TILE), 23),
+						Vector2i(int(north / TILE), 23)] as Array[Vector2i])
+			3:
+				_close(map, Vector2i(1, 1), Vector2i.DOWN)
+			4:
+				map.fill_rect(Rect2i(Vector2i(int(south / TILE), 14), Vector2i.ONE),
+						GameEnums.TileType.PARK)
+		maps.append(map)
+	var asked := 0
+	var left := 0
+	var differing := 0
+	for map in maps:
+		var alone := _way_on(map)
+		var swept := _way_on(map)
+		swept.begin_a_sweep()
+		for row: EventDef in [_patrol, convoy]:
+			for heading: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+				var vertical := heading.y != 0.0
+				var lane := _lane(1, Vector2i(int(heading.x), int(heading.y)))
+				for half in range(5, 60):
+					var along := float(half) * 0.5 * TILE
+					var at := Vector2(lane, along) if vertical else Vector2(along, lane)
+					var her := Vector2(along, 12.0 * TILE) if vertical else Vector2(12.0 * TILE, along)
+					var stretch := PackedVector2Array([at, at + heading * 6.0 * TILE])
+					for again in 2:
+						var by_itself := alone.next_leg(row, at, heading, her)
+						var in_the_sweep := swept.next_leg(row, at, heading, her)
+						var drive_alone := alone.driven(row, stretch)
+						var drive_swept := swept.driven(row, stretch)
+						asked += 2
+						left += (1 if by_itself.is_empty() else 0) + (1 if drive_alone.is_empty() else 0)
+						if by_itself != in_the_sweep or drive_alone != drive_swept:
+							differing += 1
+		swept.end_a_sweep()
+	t.check(differing == 0, "a sweep's answers are the ask alone's (%d of %d differ)" % [differing, asked])
+	t.check(left > 0 and left < asked, "and the asks have both answers to differ on (%d of %d empty)"
+			% [left, asked])

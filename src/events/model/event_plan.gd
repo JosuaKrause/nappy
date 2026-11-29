@@ -340,6 +340,17 @@ func catch_shuts_within() -> float:
 func _ends() -> PackedVector2Array:
 	return _path if _path.size() >= 2 else PackedVector2Array([body_at()])
 
+## **The box round everything `distance_from()` and `gap_to()` measure from**: its route's points, or
+## the one place it stands. A plan whose box is at least a reach from a box is at least that far from
+## everything inside it, which a caller asking many routes of the same ground uses to ask only the
+## plans that could matter (`NearbyPlans`).
+func bounds() -> Rect2:
+	var ends := _ends()
+	var box := Rect2(ends[0], Vector2.ZERO)
+	for point in ends:
+		box = box.expand(point)
+	return box
+
 ## Distance from a point to the nearest part of this event — the point it stands at, or the
 ## nearest point of the route it will travel. A fire engine two streets away that is going
 ## to come down *this* one has to be in the world before it sets off, or its whole telegraph

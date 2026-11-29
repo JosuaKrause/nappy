@@ -170,6 +170,8 @@ var _return_pacing := false
 ## adds to as she walks): what a row the director sends ahead of her is kept clear of
 ## (`_clear_of_the_plans()`).
 var _plans: Array[EventPlan] = []
+## What the sweep in hand asks of the day's plans (`_begin_a_sweep()`), null outside one.
+var _nearby: NearbyPlans = null
 ## Where today's region-door bodies stand — a hut, a boom or an alley post. Read off the day's own
 ## plan in `start_day()` below, so the director needs no second channel to the region plan, and
 ## used by `due()` to refuse a siting whose path would run through a door's own clear ground. Empty
@@ -1233,7 +1235,9 @@ func _sited(next: EventDef, at: Vector2, heading: Vector2, view: VisibleView) ->
 	var crouch := 0.0
 	var crossing_point: Variant = null
 	if next.is_warned_in_its_lane():
+		_begin_a_sweep()
 		path = _in_the_lane_beside_her(at, heading, next, view)
+		_end_the_sweep()
 	elif next.comes_toward_her():
 		path = _toward_her_on_the_road(at, heading, next, view) \
 				if next.keeps_to_the_carriageway() \
@@ -1495,15 +1499,40 @@ func age_it_is_sent_at(def: EventDef) -> float:
 ## `EventPlan.gap_to()` against the field's reach), the rule every dawn placement keeps
 ## (`StreetInvalidation.room_around()`). A spent or unplaced plan is not asked.
 func _clear_of_the_plans(path: PackedVector2Array, def: EventDef) -> bool:
-	var sent := EventPlan.new(def, path[0], path)
-	for plan in _plans:
-		if plan.is_spent() or not plan.is_placed():
-			continue
+	var sent: EventPlan = null
+	for plan in _live_plans_near(path):
+		if sent == null:
+			sent = EventPlan.new(def, path[0], path)
 		if plan.distance_from(path[0]) < EventScheduler.EVENT_SPACING_ANY:
 			return false
 		if plan.keeps_its_field_clear() and sent.gap_to(plan) < plan.field_reach():
 			return false
 	return true
+
+## **The day's plans a route is asked of**: the placed ones not yet spent, the plan of the sweep in
+## hand where there is one (`_begin_a_sweep()`) and worked out from the day's plans where not.
+func _live_plans_near(path: PackedVector2Array) -> Array[EventPlan]:
+	if _nearby == null:
+		return _placed_and_unspent()
+	return _nearby.near(path)
+
+func _placed_and_unspent() -> Array[EventPlan]:
+	var live: Array[EventPlan] = []
+	for plan in _plans:
+		if plan.is_placed() and not plan.is_spent():
+			live.append(plan)
+	return live
+
+## **Opens a sweep of asks** made while nothing they depend on changes: the day's plans asked of
+## are worked out once (`_live_plans_near()`), and so is each leg the way on gives
+## (`WayOn.begin_a_sweep()`). Closed by `_end_the_sweep()`.
+func _begin_a_sweep() -> void:
+	_nearby = NearbyPlans.new(_placed_and_unspent(), EventScheduler.EVENT_SPACING_ANY)
+	way_on().begin_a_sweep()
+
+func _end_the_sweep() -> void:
+	_nearby = null
+	way_on().end_a_sweep()
 
 ## **Whether a route may be sent at her**: it stays out of the clear ground around today's region
 ## doors, and, for a row sent ahead of her (`EventDef.is_sent_ahead()`), keeps the room every
@@ -1524,10 +1553,10 @@ func clear_to_send(path: PackedVector2Array, def: EventDef) -> bool:
 func clear_to_go_on(path: PackedVector2Array, def: EventDef) -> bool:
 	if not DoorClearanceRule.clear_of_the_doors(path[0], path, _doors, def.field_reach()):
 		return false
-	var going_on := EventPlan.new(def, path[0], path)
-	for plan in _plans:
-		if plan.is_spent() or not plan.is_placed():
-			continue
+	var going_on: EventPlan = null
+	for plan in _live_plans_near(path):
+		if going_on == null:
+			going_on = EventPlan.new(def, path[0], path)
 		if plan.keeps_its_field_clear() and going_on.gap_to(plan) < plan.field_reach():
 			return false
 	return true
