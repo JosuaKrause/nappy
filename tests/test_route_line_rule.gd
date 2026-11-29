@@ -61,6 +61,7 @@ func run(t: TestRunner) -> void:
 	_test_a_beat_on_another_street_over_the_seam_is_refused(t)
 	_test_a_beat_on_her_own_street_is_passed_on_its_far_sidewalk(t)
 	_test_a_box_split_in_two_is_refused(t)
+	_test_a_plan_read_once_is_read_again_once_it_moves(t)
 	_test_three_route_streets_stay_joined(t)
 	_test_a_box_no_street_uses_keeps_a_free_tile(t)
 	_test_the_box_keeps_its_way_into_a_mouth(t)
@@ -137,6 +138,22 @@ func _test_a_box_split_in_two_is_refused(t: TestRunner) -> void:
 	t.check(not rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
 			"two barricades across the box, its two route streets' sides free and unjoined, are refused")
 	t.check(rule.allows(bottom, Vector2i(44, 46), NONE, NONE), "one alone stands")
+
+## The rule keeps what it read of each plan standing round a candidate, so a plan moved after it was
+## read (a beat her walk takes a place for, `EventPlan.stand_where()`) is read again where it now
+## stands: the top barricade closes the box with the bottom one while it is at the box, and leaves
+## it once it stands far from it.
+func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
+	var rule := _rule([WEST, EAST] as Array[Vector3i],
+			[WEST_SOUTH_SIDE, EAST_SOUTH_SIDE] as Array[Rect2i])
+	var top := _standing("barricade", Vector2i(44, 43))
+	var bottom := _standing("barricade", Vector2i(44, 46))
+	var with_top: Array[EventPlan] = [top]
+	t.check(not rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
+			"with the top barricade at the box the bottom one is refused")
+	top.stand_where(_standing("barricade", Vector2i(10, 10)))
+	t.check(rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
+			"once the top barricade stands far from the box the bottom one stands")
 
 func _test_three_route_streets_stay_joined(t: TestRunner) -> void:
 	var rule := _rule([WEST, EAST, SOUTH] as Array[Vector3i],
