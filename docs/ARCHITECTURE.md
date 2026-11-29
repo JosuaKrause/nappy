@@ -81,6 +81,8 @@ src/
 	                        region of the ui page and the direction it points
 	  straight_walk.gd      the shortest straight walk over ground she may walk to a place, the one way
 	                        back to the route's arrow points
+	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
+	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,

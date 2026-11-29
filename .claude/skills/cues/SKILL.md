@@ -209,7 +209,8 @@ walks to the route equally short, the straight arrow takes the one more against 
 being true comes down at once (`HintWatcher.direction()` and `is_over()`). The hooked arrow asks only
 for a head-on press against its barrier, since from the side no side of the barrier is the one she came
 by; pressed from a junction box (every road closure's barrier stands against one) it points back along
-the arm she came into the box by, remembered from where she has been. Blue is the only colour an arrow takes, and no other sign is blue.
+the street she last walked that the day has not shut (`WayBack`), and none where no such street is an
+arm of the box. Blue is the only colour an arrow takes, and no other sign is blue.
 
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
