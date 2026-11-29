@@ -1420,9 +1420,8 @@ func _agents_in_front_of(focus: Vector2) -> int:
 ##
 ## `CrowdField.corridor_range` clamps to the city and the population does not clamp with it, so a
 ## box that is half wall put the same two hundred people on half the streets: measured before the
-## fix, the corridor against the west wall showed 67 walkers on 54% of a screen of city — the same
-## count as mid-map in half the ground — and read as 1.6x an ordinary middle corridor, beating the
-## main road on two seeds of five.
+## fix, the corridor against the west wall showed as many walkers as mid-map on about half the
+## ground, and read as 1.6x an ordinary middle corridor, beating the main road on two seeds of five.
 ##
 ## Two checks, because the mechanism and the thing the player feels are different statements and
 ## either could hold while the other fails. The first is the rule itself and is free. The second
@@ -1430,14 +1429,18 @@ func _agents_in_front_of(focus: Vector2) -> int:
 ## `WALL_STREET_CROWDS` crowds and of each plain street in one. The count is walkers-on-screen
 ## averaged over frames, and the crowd drifts, so one street's count moves by a seventh from one draw
 ## of the crowd to the next, the same in a city of any layout; a single count of the wall street
-## read 68 to 88 over five draws in one city, and the factor of 1.5 the check allows is a wall
+## moved by about a fifth over five draws in one city, and the factor of 1.5 the check allows is a wall
 ## street's own busyness plus that noise. A box that is half wall read 1.6 times an ordinary street
 ## and fails — measured, not guessed. It is still not enough to pin a value, and pinning a value is
 ## not what it is for.
 ##
 ## The yardstick is the mean of up to `PLAIN_STREETS_MEASURED` plain streets (`_plain_pavements_mid_map()`),
-## never one fixed corridor: a fixed one sits beside a calm zone in some cities, with fewer streets
-## in its screen and so fewer walkers, and would then call a wall street dense that is not.
+## never one fixed corridor, and the counts are walkers per hundred street tiles of the screen
+## (`_density_around()`), which is what keeps a street beside a calm zone fair: its screen holds
+## fewer streets and fewer walkers, and the same number per street tile. The picking skips no
+## street for a calm zone. It skips the main road's neighbors and any corridor with a precinct on
+## it, but not a street whose screen a horizontal precinct crosses, whose busier pavement can raise
+## that city's yardstick and loosen the check there.
 func _test_the_crowd_does_not_bunch_against_the_wall(t: TestRunner) -> void:
 	var field := CrowdField.new(_city.map())
 	var extent := _city.map().world_size()
@@ -1454,9 +1457,9 @@ func _test_the_crowd_does_not_bunch_against_the_wall(t: TestRunner) -> void:
 			"the box holds the same city at the wall as in the middle (worst %.0f%% out)"
 			% [worst * 100.0])
 
-	# Two ordinary corridors at the same height, one against the west wall and a plain one in the
-	# middle of the map: not the main road, whose pavement is the busiest in the city, and not one
-	# that has a calm zone or a precinct beside it, which has fewer streets for the same crowd.
+	# The wall street against plain ones at the same height: not the main road, whose pavement is the
+	# busiest in the city, and not a corridor with a precinct on it. Counting per street tile is what
+	# makes a calm zone in a screen fair.
 	var plain := _plain_pavements_mid_map()
 	t.check(not plain.is_empty(), "the city has a plain street to measure the wall street against")
 	var open := 0.0
@@ -1466,14 +1469,15 @@ func _test_the_crowd_does_not_bunch_against_the_wall(t: TestRunner) -> void:
 	for crowd_day in WALL_STREET_CROWDS:
 		walled += _density_around(_pavement_beside(0), crowd_day + 1) / float(WALL_STREET_CROWDS)
 	t.check(walled < open * 1.5,
-			"and a street beside the wall is not denser than one mid-map (%.0f vs %.0f walkers "
-			% [walled, open] + "per screen of city)")
+			"and a street beside the wall is not denser than a plain one mid-map (%.1f vs %.1f "
+			% [walled, open] + "walkers per hundred street tiles of the screen)")
 
 ## The pavements of the plain streets that are the fair yardstick for the wall street: the ordinary
 ## corridors away from the wall and the main road, with no precinct on them (a precinct's pavement is
 ## the busiest in the city, the main road's busier still), `PLAIN_STREETS_MEASURED` of them spread
 ## across the middle of the map. Not one fixed corridor: whichever it is, a city can put a calm zone
-## or a precinct beside it.
+## or a precinct beside it; the per-street-tile count handles the zone, and a horizontal precinct
+## across a screen is not skipped (see the case's doc).
 func _plain_pavements_mid_map() -> Array[Vector2]:
 	var map := _city.map()
 	var plain: Array[int] = []
