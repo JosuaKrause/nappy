@@ -1,0 +1,14 @@
+rig-100201-seed4242-v0.30.0-rc.11-31-g50558cb00-dirty
+13:day 3  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
+16:   0.0  roll     one-shot burning_building: owed to her walk, sited when her heading is clear
+21:   0.0  start    doorstep (80,84), facing 180°
+22:   0.0  cue      thought bubble: cross_street (show 1)
+23:   0.0  shot     burst started: asked for an animation burst at (80,84) | exc 0, sleep 0 | playing | asked/burst-4962647-001
+27:   0.0  cross    stepped into the road at (86,84), at a zebra
+31:   0.0  shot     burst complete: 35 frames | duration
+32:   0.0  cue      thought bubble: cross_street (show 2)
+39:   0.0  cue      edge badge: charging_dog_tutorial at 375px, closing 130px/s
+44:   0.0  cue      edge badge gone: charging_dog_tutorial after 0.0s, now 356px away
+48:   0.0  cross    stepped into the road at (100,84), at a zebra
+50:   0.0  cue      the mark over her head: soon for 0.0s (0.7s of it on the road) | a car, and she is in the road
+62:   0.0  cross    stepped into the road at (114,84), at a signalled crossing
