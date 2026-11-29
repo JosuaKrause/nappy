@@ -14,9 +14,16 @@ extends Node
 ## day is taught again and nothing of yesterday's route is asked about today. **The bubble is the
 ## watch's**, handed to it (`setup()`), stood over her while the watch has her and freed with the
 ## watch.
+##
+## **A show she barely saw is not counted**: a bubble its watcher takes down (`is_over()`) before it
+## has stood `COUNTED_AFTER_SECONDS` gives its show back to the ledger, so a bubble that flashes
+## (she turns at once from a barrier a step from the junction it opens from) leaves the lesson its
+## three shows.
 
 ## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
+## How long, in seconds, a bubble its watcher takes down early must have stood to count as a show.
+const COUNTED_AFTER_SECONDS := 1.0
 
 var _ledger: HintLedger
 var _pictures: HintPictures
@@ -31,7 +38,10 @@ var _winning_picture: HintPicture = null
 var _winning_sign: HintSign = null
 var _shown_picture: HintPicture = null
 var _shown_sign: HintSign = null
+## The direction the showing watcher's arrow points, as the sign the bubble stands with was made.
+var _shown_direction := Vector2i.ZERO
 var _show_seconds := SHOW_SECONDS
+var _counted_after := COUNTED_AFTER_SECONDS
 var _left := 0.0
 
 ## Hands the watch the run's trace its shows are said in.
@@ -40,15 +50,18 @@ func equip(trace: RunTrace) -> void:
 
 ## Hands the watch the ledger it counts in, the watchers it asks, highest priority first, the
 ## pictures their hints show (`HintPictures`), the signs they carry beside them (`HintSigns`), the
-## bubble it draws in, and how long a bubble stays up.
+## bubble it draws in, how long a bubble stays up, and how long one its watcher takes down early
+## must have stood to count as a show.
 func setup(ledger: HintLedger, watchers: Array[HintWatcher], pictures: HintPictures,
-		signs: HintSigns, bubble: ThoughtBubble, show_seconds := SHOW_SECONDS) -> void:
+		signs: HintSigns, bubble: ThoughtBubble, show_seconds := SHOW_SECONDS,
+		counted_after := COUNTED_AFTER_SECONDS) -> void:
 	_ledger = ledger
 	_watchers = watchers
 	_pictures = pictures
 	_signs = signs
 	_bubble = bubble
 	_show_seconds = show_seconds
+	_counted_after = counted_after
 
 ## Starts a walk: every watcher armed afresh with the walk's tutorial route (null for none), and
 ## the bubble down. The day director calls it at each walk's start, a retry included.
@@ -87,7 +100,7 @@ func _physics_process(delta: float) -> void:
 		_bubble.take_down()
 		return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing)):
-		_keep_showing(delta)
+		_keep_showing(frame)
 		return
 	if winner != null:
 		_put_up(winner)
@@ -109,7 +122,7 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 			if picture != null:
 				winner = watcher
 				_winning_picture = picture
-				_winning_sign = _signs.of(watcher.kind())
+				_winning_sign = _signs.of(watcher.kind(), watcher.direction())
 	return winner
 
 func _rank(watcher: HintWatcher) -> int:
@@ -127,19 +140,41 @@ func _put_up(watcher: HintWatcher) -> void:
 	_left = _show_seconds
 	_shown_picture = _winning_picture
 	_shown_sign = _winning_sign
+	_shown_direction = watcher.direction()
 	_bubble.put_up(_shown_picture, _shown_sign)
 	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
 
-func _keep_showing(delta: float) -> void:
-	_left -= delta
+## Stands the bubble on: down when its time is out or its watcher says its moment is over (the arrow
+## it carries is no longer true), otherwise with the sign made again when the arrow's direction
+## has changed, the same picture.
+func _keep_showing(frame: HintFrame) -> void:
+	_left -= frame.delta()
 	if _left <= 0.0:
 		_take_down()
 		return
+	if _showing.is_over(frame):
+		_end_early()
+		return
+	var direction := _showing.direction()
+	if direction != _shown_direction:
+		_shown_direction = direction
+		_shown_sign = _signs.of(_showing.kind(), direction)
 	_bubble.put_up(_shown_picture, _shown_sign)
+
+## Takes down a bubble whose watcher says its moment is over; one that has not stood
+## `_counted_after` seconds gives its show back.
+func _end_early() -> void:
+	var stood := _show_seconds - _left
+	if stood < _counted_after:
+		var id := HintKind.id_of(_showing.kind())
+		_ledger.refund_show(id)
+		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [id, stood])
+	_take_down()
 
 func _take_down() -> void:
 	_showing = null
 	_shown_picture = null
 	_shown_sign = null
+	_shown_direction = Vector2i.ZERO
 	if is_instance_valid(_bubble):
 		_bubble.take_down()

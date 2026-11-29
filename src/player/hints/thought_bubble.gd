@@ -19,8 +19,10 @@ extends Node2D
 ## than wide is only made smaller.
 ##
 ## **A sign is laid at its own size, never scaled**, in a seat `SIGN_SEAT` wide a `SIGN_GAP` to the
-## right of the picture, the pair centred on the paper; the pair is at most as wide as the paper
-## (28 + 2 + 14 = 44), so a sign is the same in every bubble. The bubble is filtered linearly: the
+## right of the picture (to the left for an arrow that points left, `HintSign.sits_left()`), the pair
+## centred on the paper; the pair is at most as wide as the paper (28 + 2 + 14 = 44), so a sign is
+## the same in every bubble. An arrow is turned in quarter turns to point the way it says, through
+## the drawer (`HintSign.quarter_turns()`), and fills its seat turned as it fills it at rest. The bubble is filtered linearly: the
 ## pages are baked at their own scale and a picture shown small drops rows under the project's
 ## nearest filter.
 
@@ -111,12 +113,18 @@ func _draw_picture_and_sign(centre: Vector2) -> void:
 		return
 	var width := _laid_width(PICTURE_BESIDE)
 	var left := centre.x - (width + SIGN_GAP + SIGN_SEAT) * 0.5
-	_draw_picture(Vector2(left + width * 0.5, centre.y), PICTURE_BESIDE)
-	var texture := _atlas.region(_sign.region())
-	var size := texture.get_size()
+	var picture_left := left
 	var seat_middle := left + width + SIGN_GAP + SIGN_SEAT * 0.5
+	if _sign.sits_left():
+		picture_left = left + SIGN_SEAT + SIGN_GAP
+		seat_middle = left + SIGN_SEAT * 0.5
+	_draw_picture(Vector2(picture_left + width * 0.5, centre.y), PICTURE_BESIDE)
+	var texture := _atlas.region(_sign.region())
+	var turns := _sign.quarter_turns()
+	var size := texture.get_size() if turns % 2 == 0 \
+			else Vector2(texture.get_size().y, texture.get_size().x)
 	_drawer.draw(self, texture, Rect2((Vector2(seat_middle, centre.y) - size * 0.5).round(), size),
-			Rect2())
+			Rect2(), Color.WHITE, turns)
 
 ## The scale a picture of `size` is laid at in `box`: never above 1, aspect kept, a width under
 ## `LEAST_SCALE` cut instead of shrunk.

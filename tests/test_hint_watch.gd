@@ -3,7 +3,9 @@ extends RefCounted
 ## higher one replacing a lower one, and not while the exclamation mark is over her; a walk's start
 ## takes the bubble down and re-arms every watcher. The picture the bubble is told is the one the
 ## pictures answer for the winner's kind and subject, and a hint with no picture to show is neither
-## shown nor counted; the sign it is told is the one the signs answer for the winner's kind. Watchers,
+## shown nor counted; the sign it is told is the one the signs answer for the winner's kind and the
+## direction its arrow points, made again when that direction changes; a bubble whose watcher says
+## its moment is over comes down at once. Watchers,
 ## pictures and signs are fakes that answer on cue and the bubble is a fake
 ## that records what it is told; frames pass for real (the watch ticks in physics).
 ##
@@ -20,6 +22,8 @@ class _Cue extends HintWatcher:
 	var _walks: Array[TutorialRoute] = []
 	var _subject: Array[StringName] = []
 	var _tints: Array[Color] = []
+	var _direction := Vector2i.ZERO
+	var _over := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -31,6 +35,14 @@ class _Cue extends HintWatcher:
 
 	func stop() -> void:
 		_applies = false
+
+	## Points the hint's arrow `direction`.
+	func point(direction: Vector2i) -> void:
+		_direction = direction
+
+	## Says the hint's moment is over, or is not.
+	func end(over := true) -> void:
+		_over = over
 
 	func walks() -> Array[TutorialRoute]:
 		return _walks
@@ -55,6 +67,14 @@ class _Cue extends HintWatcher:
 	## Overrides HintWatcher.subject.
 	func subject() -> Array[StringName]:
 		return _subject
+
+	## Overrides HintWatcher.direction.
+	func direction() -> Vector2i:
+		return _direction
+
+	## Overrides HintWatcher.is_over.
+	func is_over(_frame: HintFrame) -> bool:
+		return _over
 
 	## Overrides HintWatcher.begin_walk.
 	func begin_walk(route: TutorialRoute) -> void:
@@ -102,20 +122,21 @@ class _Pictures extends HintPictures:
 			return null
 		return picture_of(kind)
 
-## The signs of the hints: one sign of its own per kind, the same every time.
+## The signs of the hints: one sign of its own per kind and direction, the same every time.
 class _Signs extends HintSigns:
 	var _made := {}
 
-	## The sign the kind is answered, the same one every time.
-	func sign_of(kind: HintKind.Kind) -> HintSign:
-		if not _made.has(kind):
-			_made[kind] = HintSign.new(&"ui/hint_sign_noise")
-		var made: HintSign = _made[kind]
+	## The sign the kind and direction are answered, the same one every time.
+	func sign_of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
+		var key := [kind, direction]
+		if not _made.has(key):
+			_made[key] = HintSign.new(&"ui/hint_sign_noise", direction)
+		var made: HintSign = _made[key]
 		return made
 
 	## Overrides HintSigns.of.
-	func of(kind: HintKind.Kind) -> HintSign:
-		return sign_of(kind)
+	func of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
+		return sign_of(kind, direction)
 
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
@@ -142,7 +163,7 @@ class _Bubble extends ThoughtBubble:
 
 	## Overrides ThoughtBubble.put_up.
 	func put_up(picture: HintPicture, beside: HintSign) -> void:
-		if not _shown_now or _told.back() != picture:
+		if not _shown_now or _told.back() != picture or _told_signs.back() != beside:
 			_told.append(picture)
 			_told_signs.append(beside)
 		_shown_now = true
@@ -166,17 +187,20 @@ func run(t: TestRunner) -> void:
 	await _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t)
 	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
+	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
+	await _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t)
+	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
-		show_seconds := HintWatch.SHOW_SECONDS) -> HintWatch:
+		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS) -> HintWatch:
 	var watch := HintWatch.new()
 	watch.name = "HintWatch"
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
-	watch.setup(HintLedger.new(), watchers, _pictures, _signs, bubble, show_seconds)
+	watch.setup(HintLedger.new(), watchers, _pictures, _signs, bubble, show_seconds, counted_after)
 	t.add_child(watch)
 	return watch
 
@@ -371,4 +395,84 @@ func _test_the_bubble_is_told_the_winners_sign_with_its_picture(t: TestRunner) -
 			_signs.sign_of(HintKind.Kind.CHALK_MARK)]
 	t.check(bubble.told_signs() == in_turn,
 			"the bubble is told each winner's own sign with its picture (%d told)" % bubble.told_signs().size())
+	_finish(her, watch)
+
+func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
+	cue.point(Vector2i.LEFT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	var pointing_left: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT)]
+	t.check(bubble.told_signs() == pointing_left,
+			"the bubble is told the sign made for the direction the watcher points (%d told)" % bubble.told_signs().size())
+	cue.stop()
+	cue.point(Vector2i.UP)
+	await _frames(t, 3)
+	var then_up: Array[HintSign] = [_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.LEFT),
+			_signs.sign_of(HintKind.Kind.TURN_BACK, Vector2i.UP)]
+	t.check(bubble.told_signs() == then_up and lines.size() == 1,
+			"a direction that changes while it is up makes the sign again, the same show (%d told)" % bubble.told_signs().size())
+	_finish(her, watch)
+
+## **A bubble taken down before she could see it leaves the lesson its show**; one that stood for
+## `counted_after` seconds first is counted, and the lesson's few shows run out.
+func _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t: TestRunner) -> void:
+	var times := Tuning.HINT_SHOWS_PER_LESSON + 2
+	var flashed: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
+	var watch := _watch(t, [cue] as Array[HintWatcher], flashed, bubble, 4.0, 10.0)
+	var her := _her(t)
+	watch.use_player(her)
+	for i in times:
+		cue.end(false)
+		cue.start()
+		await _frames(t, 2)
+		cue.end()
+		await _frames(t, 2)
+		cue.stop()
+		await _frames(t, 2)
+	var given_back := flashed.filter(func(line: String) -> bool: return line.contains("given back"))
+	t.check(given_back.size() >= times and not flashed.any(func(line: String) -> bool: return line.contains("(show 2)")),
+			"a bubble that comes down as soon as it is up gives its show back, so each goes up as the first (%s)"
+			% [flashed])
+	_finish(her, watch)
+	var stood: Array[String] = []
+	var kept_bubble := _Bubble.new()
+	var kept_cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
+	var kept := _watch(t, [kept_cue] as Array[HintWatcher], stood, kept_bubble, 4.0, 0.03)
+	var kept_her := _her(t)
+	kept.use_player(kept_her)
+	for i in times:
+		kept_cue.end(false)
+		kept_cue.start()
+		await _frames(t, 8)
+		kept_cue.end()
+		await _frames(t, 2)
+		kept_cue.stop()
+		await _frames(t, 2)
+	t.check(stood.filter(func(line: String) -> bool: return line.contains("(show")).size()
+			== Tuning.HINT_SHOWS_PER_LESSON and not stood.any(func(line: String) -> bool: return line.contains("given back")),
+			"one that stood its while is a show, and the lesson's few run out (%s)" % [stood])
+	_finish(kept_her, kept)
+
+func _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, true, true)
+	cue.point(Vector2i.RIGHT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "the bubble is up for its show of %s seconds" % HintWatch.SHOW_SECONDS)
+	cue.stop()
+	cue.end()
+	await _frames(t, 2)
+	t.check(not bubble.is_shown_now(),
+			"a watcher saying its moment is over takes the bubble down at once, long before its time")
 	_finish(her, watch)

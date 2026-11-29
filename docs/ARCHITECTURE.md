@@ -77,7 +77,12 @@ src/
 	  hint_picture.gd       what a bubble shows: layers back to front, each a texture and its rect
 	  hint_pictures.gd      which in-game picture each hint shows, taken from where the street takes it
 	  hint_signs.gd         which sign each hint carries beside its picture (a question mark, sound lines,
-	                        or none); hint_sign.gd is the value, a region of the ui page
+	                        an arrow turned to a screen direction, or none); hint_sign.gd is the value, a
+	                        region of the ui page and the direction it points
+	  straight_walk.gd      the shortest straight walk over ground she may walk to a place, the one way
+	                        back to the route's arrow points
+	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
+	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,

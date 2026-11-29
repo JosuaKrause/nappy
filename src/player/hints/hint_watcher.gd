@@ -33,6 +33,19 @@ func every_time() -> bool:
 func begin_walk(_route: TutorialRoute) -> void:
 	pass
 
+## **The screen direction this hint's arrow points**: one of up, down, left or right, a way she can
+## walk from where she stands, read from the world and never from the way she faces; zero where the
+## hint has no arrow, or no direction is true now. Read the tick the hint applies and every tick
+## its bubble is up (`HintWatch`). A watcher whose hint is its arrow does not ask while this is zero.
+func direction() -> Vector2i:
+	return Vector2i.ZERO
+
+## Whether this hint's moment has passed, so that its bubble comes down before its time is out:
+## the arrow it carries has stopped being true. Asked each tick only of the watcher whose bubble is
+## up (`HintWatch`).
+func is_over(_frame: HintFrame) -> bool:
+	return false
+
 ## Whether the hint applies this tick. Overrides pass the frame's own answer.
 func asks(_frame: HintFrame) -> bool:
 	return false
