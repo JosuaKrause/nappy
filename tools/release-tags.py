@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Answer questions about this repository's version tags, through one grammar.
+"""Answer questions about this repository's version tags and what the site serves, through one grammar.
 
-    tools/release-tags.py latest                  # the newest release tag
-    tools/release-tags.py next minor              # the release `tools/release.sh minor` cuts
-    tools/release-tags.py next minor --rc         # the candidate `tools/release.sh rc minor` cuts
-    tools/release-tags.py kind v0.31.0-rc.2       # release, candidate, or none
-    tools/release-tags.py site                    # what a deploy publishes, for $GITHUB_OUTPUT
-    tools/release-tags.py site --pushed v0.31.0-rc.2         # ... and what the pushed tag is
-    tools/release-tags.py site --as-if v0.31.0-rc.2@HEAD     # ... were that tag cut on HEAD
+    tools/release-tags.py latest          # the newest release tag
+    tools/release-tags.py next minor      # the release `tools/release.sh minor` cuts
+    tools/release-tags.py root            # the release the site's root serves (tools/root-release.txt)
+    tools/release-tags.py site            # what a deploy publishes, for $GITHUB_OUTPUT
 
-A release is `vX.Y.Z` and a release candidate (RC) `vX.Y.Z-rc.N`; `tools/lib_release_tags.py`
-holds the grammar and the rules, and its docstring says which candidate a deploy publishes.
-`tools/release.sh` reads `latest`, `next` and `site --as-if` (it refuses a candidate `/rc/` would
-never serve), `tools/export-web.sh` reads `kind`, and `.github/workflows/deploy.yml` reads
-`site --pushed`. Every answer is read from the local git repository alone.
+A release is `vX.Y.Z`; `tools/lib_release_tags.py` holds the grammar, which also reads the
+`vX.Y.Z-rc.N` candidate tags cut before `/rc/` served `main`, so none is taken for a release.
+`tools/release.sh` reads `latest`, `next` and `root`, and `.github/workflows/deploy.yml` reads
+`site`. Every answer is read from the local git repository and `tools/root-release.txt` alone.
 
-**`kind` answers `none` for a name that is no version tag** (`dev`, a check's name), with exit 0,
-so a caller tells "not a candidate" from a failure to ask by the exit code alone. **`site` refuses
-rather than print an empty release**: a deploy that read an empty name would build the wrong tree
-for the root.
+**`site` prints four lines**: `release=` the release `tools/root-release.txt` names, for the root;
+`release_commit=` the full hash of the commit its tag points at, which the deploy exports and keys
+its cached export by; `main=` the name of the build of HEAD (or `--main COMMIT`) for `/rc/`,
+`git describe`'s form against the newest release reachable from it, never a candidate; and
+`root_moved=` `true` when that commit names another release than its first parent did (or its
+parent had no such file), which is when a failed build of main still publishes the root alone. **`root` and
+`site` refuse rather than print an empty or unknown release**: a file that names no release, or a
+release whose tag does not exist here, would have a deploy build the wrong tree for the root.
 
 Run through the locked environment: `uv run python tools/release-tags.py <question>`.
 """
@@ -36,80 +36,63 @@ import lib_release_tags as tags
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def root_release(cwd: Path) -> str:
+    """The release the root serves, checked to be a release tag that exists in `cwd`."""
+    path = cwd / tags.ROOT_RELEASE_FILE
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:
+        raise tags.TagError(f"cannot read {tags.ROOT_RELEASE_FILE}: {error}") from error
+    release = tags.read_root_release(text)
+    tags.tag_commit(cwd, release)
+    return release
+
+
 def answer(args: argparse.Namespace, cwd: Path) -> str:
     """The text a question prints, newline-terminated, or "" for none."""
     if args.question == "latest":
         latest = tags.latest_release(tags.tag_names(cwd))
         return f"{tags.release_name(latest)}\n" if latest else ""
     if args.question == "next":
-        names = tags.tag_names(cwd)
-        if args.rc:
-            return f"{tags.candidate_name(tags.next_candidate(names, args.part))}\n"
-        return f"{tags.release_name(tags.next_release(names, args.part))}\n"
-    if args.question == "kind":
-        return f"{tags.kind(args.tag) or 'none'}\n"
-    return site(args, cwd)
-
-
-def site(args: argparse.Namespace, cwd: Path) -> str:
-    """`release=`, `candidate=` and, with `--pushed`, `pushed=`: what a deploy publishes."""
-    names = tags.tag_names(cwd)
-    pinned: dict[str, str] = {}
-    if args.as_if is not None:
-        name, _, commit = args.as_if.partition("@")
-        if not name or not commit:
-            raise tags.TagError(f"--as-if takes TAG@COMMIT, not {args.as_if!r}")
-        if tags.kind(name) is None:
-            raise tags.TagError(f"--as-if {name!r} is neither a vX.Y.Z release nor a vX.Y.Z-rc.N candidate")
-        if name in names:
-            raise tags.TagError(f"--as-if {name!r} already exists")
-        names.append(name)
-        pinned[name] = commit
-    latest = tags.latest_release(names)
-    if latest is None:
-        raise tags.TagError("there is no vX.Y.Z release tag to publish at the root")
-    candidate = tags.published_candidate(names, tags.git_is_ancestor(cwd, pinned))
-    text = f"release={tags.release_name(latest)}\ncandidate={candidate or ''}\n"
-    if args.pushed is not None:
-        pushed = tags.kind(args.pushed)
-        if pushed is None:
-            raise tags.TagError(f"the pushed {args.pushed!r} is neither a vX.Y.Z release nor a vX.Y.Z-rc.N candidate")
-        text += f"pushed={pushed}\n"
-    return text
+        return f"{tags.release_name(tags.next_release(tags.tag_names(cwd), args.part))}\n"
+    if args.question == "root":
+        return f"{root_release(cwd)}\n"
+    release = root_release(cwd)
+    commit = tags.tag_commit(cwd, release)
+    main = tags.describe_past_release(cwd, args.main)
+    moved = tags.root_release_at(cwd, f"{args.main}^1") != release
+    return f"release={release}\nrelease_commit={commit}\nmain={main}\nroot_moved={'true' if moved else 'false'}\n"
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="tools/release-tags.py",
         description=(
-            "Answers questions about the version tags: a release is vX.Y.Z, a release candidate"
-            " vX.Y.Z-rc.N. Read from the local git repository alone."
+            "Answers questions about the version tags (a release is vX.Y.Z) and what the site"
+            " serves: the release tools/root-release.txt names at the root, the build of main at"
+            " /rc/. Read from the local git repository alone."
         ),
         epilog=(
             "  tools/release-tags.py latest\n"
-            "  tools/release-tags.py next minor --rc\n"
-            "  tools/release-tags.py kind v0.31.0-rc.2\n"
-            "  tools/release-tags.py site --pushed v0.31.0-rc.2\n"
-            "  tools/release-tags.py site --as-if v0.31.0-rc.2@HEAD\n"
+            "  tools/release-tags.py next minor\n"
+            "  tools/release-tags.py root\n"
+            "  tools/release-tags.py site --main HEAD\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("-C", dest="repo", metavar="DIR", help="the git repository to read (default: this one)")
     questions = parser.add_subparsers(dest="question", required=True, metavar="QUESTION")
     questions.add_parser("latest", help="print the newest release tag, or nothing when there is none")
-    nxt = questions.add_parser("next", help="print the next release tag, or with --rc the next candidate")
+    nxt = questions.add_parser("next", help="print the next release tag")
     nxt.add_argument("part", choices=tags.PARTS, help="the part of the latest release to bump")
-    nxt.add_argument("--rc", action="store_true", help="the next candidate for that release instead")
-    knd = questions.add_parser("kind", help="print release, candidate, or none for any other name")
-    knd.add_argument("tag", help="the tag name to classify")
+    questions.add_parser("root", help="print the release the site's root serves, from tools/root-release.txt")
     st = questions.add_parser(
         "site",
-        help="print release=<tag> and candidate=<tag or nothing>: what a deploy serves at / and /rc/",
+        help="print release=, release_commit=, main= and root_moved=: what a deploy serves at / and /rc/",
     )
     st.add_argument(
-        "--pushed", metavar="TAG", help="also print pushed=release|candidate for TAG; refuse any other name"
+        "--main", default="HEAD", metavar="COMMIT", help="the commit of main the deploy builds for /rc/ (default: HEAD)"
     )
-    st.add_argument("--as-if", metavar="TAG@COMMIT", help="answer as if TAG, not yet cut, pointed at COMMIT")
     return parser.parse_args(argv)
 
 

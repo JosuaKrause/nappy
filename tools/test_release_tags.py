@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Tests for tools/lib_release_tags.py and tools/release-tags.py.
 
-The grammar and the arithmetic are pure functions of a list of tag names, checked on lists; which
-candidate a deploy publishes also asks the history whether one tag's commit is an ancestor of
-another's, checked with a stand-in answer and then once on a throwaway git repository in $TMPDIR,
-through the command line `tools/release.sh`, `tools/export-web.sh` and `.github/workflows/deploy.yml`
-read.
+The grammar, the arithmetic and the reading of `tools/root-release.txt` are pure functions,
+checked on strings and lists; what a deploy publishes also asks git for a tag's commit and a
+`git describe` of the build of `main`, checked on a throwaway git repository in $TMPDIR, through
+the command line `tools/release.sh` and `.github/workflows/deploy.yml` read.
 """
 
 from __future__ import annotations
@@ -26,10 +25,6 @@ TOOLS = Path(__file__).resolve().parent
 DATE = "2026-01-01T12:00:00+0000"
 
 
-def never_an_ancestor(first: str, second: str) -> bool:
-    return False
-
-
 class GrammarTests(unittest.TestCase):
     def test_a_release_is_three_numbers_and_nothing_else(self) -> None:
         self.assertEqual(tags.parse_release("v0.29.3"), (0, 29, 3))
@@ -42,15 +37,6 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(tags.parse_candidate("v0.30.0-rc.12"), ((0, 30, 0), 12))
         for name in ("v0.30.0", "v0.30.0-rc", "v0.30.0-rc.1-3-gabc1234", "v0.30.0-rc.1-dirty", "v0.30-rc.1"):
             self.assertIsNone(tags.parse_candidate(name), name)
-
-    def test_kind_names_each_and_refuses_the_rest(self) -> None:
-        self.assertEqual(tags.kind("v0.30.0"), "release")
-        self.assertEqual(tags.kind("v0.30.0-rc.2"), "candidate")
-        self.assertIsNone(tags.kind("ci-abc"))
-
-    def test_names_round_trip(self) -> None:
-        self.assertEqual(tags.release_name((0, 30, 1)), "v0.30.1")
-        self.assertEqual(tags.candidate_name(((0, 31, 0), 3)), "v0.31.0-rc.3")
 
 
 class ArithmeticTests(unittest.TestCase):
@@ -66,55 +52,28 @@ class ArithmeticTests(unittest.TestCase):
         self.assertEqual(tags.next_release(self.NAMES, "major"), (1, 0, 0))
         self.assertEqual(tags.next_release([], "minor"), (0, 1, 0))
 
-    def test_the_next_candidate_counts_on_from_the_last_one_for_its_target(self) -> None:
-        self.assertEqual(tags.next_candidate(self.NAMES, "minor"), ((0, 11, 0), 3))
-        self.assertEqual(tags.next_candidate(self.NAMES, "patch"), ((0, 10, 2), 2))
-        self.assertEqual(tags.next_candidate(self.NAMES, "major"), ((1, 0, 0), 1))
-
     def test_a_part_that_is_not_one_refuses(self) -> None:
         with self.assertRaises(tags.TagError):
             tags.bump((0, 1, 0), "micro")
 
 
-class PublishedCandidateTests(unittest.TestCase):
-    def test_the_newest_candidate_above_the_release_is_published(self) -> None:
-        names = ["v0.10.0", "v0.11.0-rc.1", "v0.11.0-rc.2"]
-        self.assertEqual(tags.published_candidate(names, never_an_ancestor), "v0.11.0-rc.2")
+class RootReleaseFileTests(unittest.TestCase):
+    def test_the_one_line_that_is_no_comment_is_the_release(self) -> None:
+        self.assertEqual(tags.read_root_release("# the root\n\n  v0.29.2  \n# after\n"), "v0.29.2")
 
-    def test_a_patch_release_below_the_target_leaves_the_candidate(self) -> None:
-        names = ["v0.10.0", "v0.11.0-rc.1", "v0.10.1"]
-        self.assertEqual(tags.published_candidate(names, never_an_ancestor), "v0.11.0-rc.1")
+    def test_a_file_naming_no_release_or_several_refuses(self) -> None:
+        for text in ("", "# only a comment\n", "v0.29.2\nv0.29.3\n"):
+            with self.assertRaises(tags.TagError, msg=repr(text)):
+                tags.read_root_release(text)
 
-    def test_a_patch_release_that_reaches_the_target_removes_the_candidate(self) -> None:
-        names = ["v0.10.0", "v0.10.1-rc.1", "v0.10.1"]
-        self.assertIsNone(tags.published_candidate(names, never_an_ancestor))
-
-    def test_a_minor_release_removes_a_candidate_cut_before_it_whatever_its_target(self) -> None:
-        names = ["v0.10.0", "v1.0.0-rc.1", "v0.11.0"]
-
-        def cut_before(first: str, second: str) -> bool:
-            return (first, second) == ("v1.0.0-rc.1", "v0.11.0")
-
-        self.assertIsNone(tags.published_candidate(names, cut_before))
-
-    def test_a_candidate_cut_after_the_minor_release_is_published(self) -> None:
-        names = ["v0.10.0", "v0.11.0", "v0.12.0-rc.1"]
-        self.assertEqual(tags.published_candidate(names, never_an_ancestor), "v0.12.0-rc.1")
-
-    def test_a_newer_candidate_still_published_wins_over_one_the_minor_release_removed(self) -> None:
-        names = ["v0.10.0", "v1.0.0-rc.1", "v0.11.0", "v0.12.0-rc.1"]
-
-        def cut_before(first: str, second: str) -> bool:
-            return first == "v1.0.0-rc.1"
-
-        self.assertEqual(tags.published_candidate(names, cut_before), "v0.12.0-rc.1")
-
-    def test_no_candidate_at_all_publishes_none(self) -> None:
-        self.assertIsNone(tags.published_candidate(["v0.10.0", "v0.10.1"], never_an_ancestor))
+    def test_a_candidate_or_any_other_name_refuses(self) -> None:
+        for text in ("v0.30.0-rc.11\n", "main\n", "0.29.2\n"):
+            with self.assertRaises(tags.TagError, msg=repr(text)):
+                tags.read_root_release(text)
 
 
 class CommandLineTests(unittest.TestCase):
-    """The command line on a real history, where the ancestor question is git's."""
+    """The command line on a real history, where the tags' commits and the describe are git's."""
 
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -137,11 +96,18 @@ class CommandLineTests(unittest.TestCase):
             raise AssertionError(f"git {' '.join(args)}: {result.stderr}")
         return result.stdout
 
-    def commit_and_tag(self, name: str) -> None:
+    def commit(self, name: str) -> None:
         (self.repo / "f.txt").write_text(f"{name}\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", name)
+
+    def commit_and_tag(self, name: str) -> None:
+        self.commit(name)
         self.git("tag", "-a", name, "-m", name)
+
+    def pin(self, text: str) -> None:
+        (self.repo / "tools").mkdir(exist_ok=True)
+        (self.repo / tags.ROOT_RELEASE_FILE).write_text(text)
 
     def cli(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -155,72 +121,64 @@ class CommandLineTests(unittest.TestCase):
             self.commit_and_tag(name)
         self.assertEqual(self.cli("latest").stdout, "v0.29.3\n")
         self.assertEqual(self.cli("next", "patch").stdout, "v0.29.4\n")
-        self.assertEqual(self.cli("next", "minor", "--rc").stdout, "v0.30.0-rc.2\n")
+        self.assertEqual(self.cli("next", "minor").stdout, "v0.30.0\n")
 
-    def test_kind_answers_none_for_a_name_that_is_neither_and_exits_zero(self) -> None:
-        """`tools/export-web.sh` refuses on a non-zero exit, so "no tag at all" must not be one."""
-        self.assertEqual(self.cli("kind", "v0.30.0-rc.1").stdout, "candidate\n")
-        self.assertEqual(self.cli("kind", "v0.30.0").stdout, "release\n")
-        for name in ("dev", "ci-abc", "template-check"):
-            answered = self.cli("kind", name)
-            self.assertEqual((answered.returncode, answered.stdout), (0, "none\n"), name)
-
-    def test_site_names_what_the_pushed_tag_is_and_refuses_one_that_is_neither(self) -> None:
-        for name in ("v0.10.0", "v0.11.0-rc.1"):
+    def test_the_root_is_the_pinned_release_not_the_newest_one(self) -> None:
+        for name in ("v0.29.2", "v0.29.3"):
             self.commit_and_tag(name)
-        self.assertEqual(
-            self.cli("site", "--pushed", "v0.11.0-rc.1").stdout,
-            "release=v0.10.0\ncandidate=v0.11.0-rc.1\npushed=candidate\n",
-        )
-        self.assertTrue(self.cli("site", "--pushed", "v0.10.0").stdout.endswith("pushed=release\n"))
-        refused = self.cli("site", "--pushed", "main")
-        self.assertEqual((refused.returncode, refused.stdout), (1, ""), "nothing for $GITHUB_OUTPUT")
+        self.pin("# the root\nv0.29.2\n")
+        self.assertEqual(self.cli("root").stdout, "v0.29.2\n")
 
-    def test_site_as_if_a_lower_candidate_were_cut_still_serves_the_higher_one(self) -> None:
-        """What `tools/release.sh rc patch` asks before it tags: a patch candidate cut while a minor
-        candidate is out would never be served, so the script refuses it."""
-        for name in ("v0.10.0", "v0.11.0-rc.1"):
-            self.commit_and_tag(name)
-        (self.repo / "f.txt").write_text("next\n")
-        self.git("commit", "-q", "-am", "next")
-        head = self.git("rev-parse", "HEAD").strip()
+    def test_site_names_the_pinned_release_its_commit_and_main_past_the_newest_release(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        pinned = self.git("rev-parse", "HEAD").strip()
+        self.commit_and_tag("v0.29.3")
+        self.commit_and_tag("v0.30.0-rc.1")
+        self.commit("on main")
+        self.pin("v0.29.2\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pin the root")
+        head = self.git("rev-parse", "--short=7", "HEAD").strip()
+        answered = self.cli("site")
         self.assertEqual(
-            self.cli("site", "--as-if", f"v0.10.1-rc.1@{head}").stdout, "release=v0.10.0\ncandidate=v0.11.0-rc.1\n"
-        )
-        self.assertEqual(
-            self.cli("site", "--as-if", f"v0.11.0-rc.2@{head}").stdout, "release=v0.10.0\ncandidate=v0.11.0-rc.2\n"
+            answered.stdout,
+            f"release=v0.29.2\nrelease_commit={pinned}\nmain=v0.29.3-3-g{head}\nroot_moved=true\n",
+            "main is named past the newest release, never past a candidate; the file is new, so the root moved",
         )
 
-    def test_site_as_if_asks_the_history_with_the_commit_it_was_given(self) -> None:
-        """The minor release's rule on a candidate not yet cut: one on the release's own commit or
-        before it is not served, one after it is."""
-        self.commit_and_tag("v0.10.0")
-        before = self.git("rev-parse", "HEAD").strip()
-        self.commit_and_tag("v0.11.0")
-        self.assertEqual(self.cli("site", "--as-if", f"v1.0.0-rc.1@{before}").stdout, "release=v0.11.0\ncandidate=\n")
-        (self.repo / "f.txt").write_text("after\n")
-        self.git("commit", "-q", "-am", "after")
-        self.assertEqual(
-            self.cli("site", "--as-if", "v1.0.0-rc.1@HEAD").stdout, "release=v0.11.0\ncandidate=v1.0.0-rc.1\n"
-        )
+    def test_site_says_the_root_did_not_move_when_the_parent_named_the_same_release(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        self.commit_and_tag("v0.29.3")
+        self.pin("v0.29.2\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pin the root")
+        self.commit("a later push to main")
+        self.assertTrue(self.cli("site").stdout.endswith("root_moved=false\n"))
+        self.pin("# moved\nv0.29.3\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "move the root")
+        self.assertTrue(self.cli("site").stdout.endswith("root_moved=true\n"))
 
-    def test_site_as_if_refuses_a_malformed_or_existing_tag(self) -> None:
-        self.commit_and_tag("v0.10.0")
-        for value in ("v0.10.1-rc.1", "@HEAD", "main@HEAD", "v0.10.0@HEAD"):
-            self.assertEqual(self.cli("site", "--as-if", value).returncode, 1, value)
+    def test_site_names_main_by_its_tag_when_main_is_a_release(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        self.commit_and_tag("v0.29.3")
+        self.pin("v0.29.2\n")
+        self.assertIn("main=v0.29.3\n", self.cli("site").stdout)
 
-    def test_site_asks_the_history_whether_a_minor_release_came_after_the_candidate(self) -> None:
-        for name in ("v0.10.0", "v1.0.0-rc.1", "v0.11.0"):
-            self.commit_and_tag(name)
-        self.assertEqual(self.cli("site").stdout, "release=v0.11.0\ncandidate=\n")
-        self.commit_and_tag("v0.12.0-rc.1")
-        self.assertEqual(self.cli("site").stdout, "release=v0.11.0\ncandidate=v0.12.0-rc.1\n")
-        self.commit_and_tag("v0.11.1")
-        self.assertEqual(self.cli("site").stdout, "release=v0.11.1\ncandidate=v0.12.0-rc.1\n")
+    def test_root_and_site_refuse_a_pin_whose_tag_does_not_exist_or_a_missing_file(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        for question in ("root", "site"):
+            refused = self.cli(question)
+            self.assertEqual((refused.returncode, refused.stdout), (1, ""), f"{question} with no file")
+        self.pin("v0.29.9\n")
+        for question in ("root", "site"):
+            refused = self.cli(question)
+            self.assertEqual((refused.returncode, refused.stdout), (1, ""), f"{question} on a missing tag")
 
-    def test_site_refuses_a_history_with_no_release_rather_than_print_an_empty_one(self) -> None:
-        self.commit_and_tag("v0.1.0-rc.1")
-        refused = self.cli("site")
+    def test_site_refuses_a_main_that_is_no_commit(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        self.pin("v0.29.2\n")
+        refused = self.cli("site", "--main", "no-such-commit")
         self.assertEqual((refused.returncode, refused.stdout), (1, ""))
 
 
