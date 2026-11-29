@@ -152,6 +152,14 @@ func entry_clearance(vertical: bool) -> float:
 func palette() -> Array:
 	return Palette.CAR_PAINT
 
+## The paint, the trim and the wheels of the sector held.
+##
+## Overrides AgentLook.silhouette.
+func silhouette() -> Array[StringName]:
+	var view_name: String = VIEW_BY_SECTOR[view]
+	return [region_of(BODY_BY_VIEW[view_name]), region_of(TRIM_BY_VIEW[view_name]),
+			region_of(WHEELS_BY_VIEW[view_name])]
+
 ## Where a car's body texture is anchored for `Sprites.draw_standing`, which always bottom-centres a
 ## texture at the point it is given. Every one of the five views is a standing elevation whose
 ## bottom row is the car's **nearest ground contact**, so one registration rule holds for the whole

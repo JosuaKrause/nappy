@@ -18,9 +18,11 @@ extends RefCounted
 
 ## Lays `texture` on `canvas` into `rect`, in `canvas`'s own space. `source`, when it has an area,
 ## is the part of the texture drawn into `rect`, in the texture's own pixels; an empty rect draws the
-## whole texture.
-func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2) -> void:
+## whole texture. `tint` multiplies the texture's colours (white leaves them), for a picture the
+## street draws in a colour of its own (a crowd body's coat or paint).
+func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
+		tint := Color.WHITE) -> void:
 	if source.has_area():
-		canvas.draw_texture_rect_region(texture, rect, source)
+		canvas.draw_texture_rect_region(texture, rect, source, tint)
 	else:
-		canvas.draw_texture_rect(texture, rect, false)
+		canvas.draw_texture_rect(texture, rect, false, tint)

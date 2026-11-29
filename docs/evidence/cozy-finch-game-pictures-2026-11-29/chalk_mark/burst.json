@@ -1,0 +1,110 @@
+{
+	"context": "asked for an animation burst at (80,85) | exc 0, sleep 0 | playing",
+	"duration_seconds": 2.09225,
+	"frames": [
+		{
+			"elapsed_seconds": 0.035043,
+			"file": "frame-0001.png"
+		},
+		{
+			"elapsed_seconds": 0.130362,
+			"file": "frame-0002.png"
+		},
+		{
+			"elapsed_seconds": 0.208608,
+			"file": "frame-0003.png"
+		},
+		{
+			"elapsed_seconds": 0.297782,
+			"file": "frame-0004.png"
+		},
+		{
+			"elapsed_seconds": 0.371633,
+			"file": "frame-0005.png"
+		},
+		{
+			"elapsed_seconds": 0.631855,
+			"file": "frame-0006.png"
+		},
+		{
+			"elapsed_seconds": 0.74574,
+			"file": "frame-0007.png"
+		},
+		{
+			"elapsed_seconds": 0.814962,
+			"file": "frame-0008.png"
+		},
+		{
+			"elapsed_seconds": 0.950626,
+			"file": "frame-0009.png"
+		},
+		{
+			"elapsed_seconds": 1.026714,
+			"file": "frame-0010.png"
+		},
+		{
+			"elapsed_seconds": 1.091262,
+			"file": "frame-0011.png"
+		},
+		{
+			"elapsed_seconds": 1.165413,
+			"file": "frame-0012.png"
+		},
+		{
+			"elapsed_seconds": 1.233303,
+			"file": "frame-0013.png"
+		},
+		{
+			"elapsed_seconds": 1.295735,
+			"file": "frame-0014.png"
+		},
+		{
+			"elapsed_seconds": 1.352979,
+			"file": "frame-0015.png"
+		},
+		{
+			"elapsed_seconds": 1.416105,
+			"file": "frame-0016.png"
+		},
+		{
+			"elapsed_seconds": 1.478671,
+			"file": "frame-0017.png"
+		},
+		{
+			"elapsed_seconds": 1.541261,
+			"file": "frame-0018.png"
+		},
+		{
+			"elapsed_seconds": 1.602978,
+			"file": "frame-0019.png"
+		},
+		{
+			"elapsed_seconds": 1.664617,
+			"file": "frame-0020.png"
+		},
+		{
+			"elapsed_seconds": 1.727642,
+			"file": "frame-0021.png"
+		},
+		{
+			"elapsed_seconds": 1.784744,
+			"file": "frame-0022.png"
+		},
+		{
+			"elapsed_seconds": 1.845604,
+			"file": "frame-0023.png"
+		},
+		{
+			"elapsed_seconds": 1.921606,
+			"file": "frame-0024.png"
+		},
+		{
+			"elapsed_seconds": 2.045649,
+			"file": "frame-0025.png"
+		}
+	],
+	"reason": "",
+	"schema_version": 1,
+	"status": "active",
+	"target_fps": 12
+}

@@ -22,10 +22,12 @@ extends HintWatcher
 ## hold her, is no barrier, and does not hide one behind it: every body on the stretch is asked.
 ## A region wall across an alley is no street segment and answers nothing (`is_barred_at()`).
 ##
-## **On any other day, while `ON_EVERY_DAY` is false, the look-ahead stays as it was**: the first
-## tile within `LOOK_AHEAD_TILES` tiles along her heading she cannot walk freely, if that is a
-## closure's, a soft seal's sidewalk or a body on a barred street. Armed again once nothing bars
-## her way ahead, in both.
+## **On any other day, while `ON_EVERY_DAY` is false, the look-ahead keeps its four tiles but asks
+## only what the press asks**: the first tile within `LOOK_AHEAD_TILES` tiles along her heading she
+## cannot walk freely, if that is a closure's or a live body that closes its street (a hard seal or
+## region wall, or a soft seal whose far sidewalk is soft-sealed too). A soft seal thinned to one body,
+## whose far sidewalk is open, asks nothing: that is the cross-the-street bubble's case, as on day 1.
+## Armed again once nothing bars her way ahead, in both.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: the press (a poster's tear's own
 ## numbers, so pushing against a thing means one thing in the game), and the rule on days past 1
@@ -50,6 +52,8 @@ var _events: EventManager
 var _route: TutorialRoute = null
 var _armed := true
 var _pressed := 0.0
+## The pictures of the body she is against, empty for a closure or for none.
+var _subject: Array[StringName] = []
 
 func _init(map: CityMap, events: EventManager) -> void:
 	_map = map
@@ -64,6 +68,15 @@ func begin_walk(route: TutorialRoute) -> void:
 	_route = route
 	_armed = true
 	_pressed = 0.0
+	_subject = []
+
+## The body she is against (on day 1) or the one ahead that closes its street (on the days that keep
+## the look-ahead), as its row's silhouette: empty at a road closure, whose barrier is the fixed picture
+## (`HintPictures`), and never a body that closes nothing.
+##
+## Overrides HintWatcher.subject.
+func subject() -> Array[StringName]:
+	return _subject
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
@@ -90,6 +103,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var at := frame.position()
 	var ahead := _rect_ahead(at, step)
 	if _closed_under(ahead):
+		_subject = []
 		return true
 	var along := Vector2(step)
 	for body in _events.bodies_on(ahead):
@@ -98,6 +112,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 		if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 				or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
 				Stroller.PRAM_BODY_RADIUS):
+			_subject = body.silhouette()
 			return true
 	return false
 
@@ -133,7 +148,8 @@ func _closes_its_street(tile: Vector2i) -> bool:
 	return soft.has(far)
 
 ## The look-ahead: the first tile along her heading she cannot walk freely, within
-## `LOOK_AHEAD_TILES`, is a closure's, a soft seal's, or a body's on a barred street.
+## `LOOK_AHEAD_TILES`, is a closure's or a live body's that closes its street (`_closes_its_street()`);
+## a soft-sealed tile with no such body, a thinned pair's included, asks nothing.
 func _barred_along_the_look_ahead(frame: HintFrame) -> bool:
 	var step := _step_along(frame.heading())
 	if step == Vector2i.ZERO:
@@ -146,8 +162,24 @@ func _barred_along_the_look_ahead(frame: HintFrame) -> bool:
 		var body := _map.is_obstructed(ahead)
 		if _map.is_walkable(ahead) and not _map.is_closed(ahead) and not sealed_soft and not body:
 			continue
-		return _map.is_closed(ahead) or sealed_soft or (body and _map.is_barred_at(ahead))
+		if _map.is_closed(ahead):
+			_subject = []
+			return true
+		var closing := _body_closing_its_street_on(ahead)
+		if closing == null:
+			return false
+		_subject = closing.silhouette()
+		return true
 	return false
+
+## The live body on `tile` that closes its street (`_closes_its_street()`, the test the press makes),
+## or null: a body that closes nothing is not what she turns back from, and a soft-sealed tile with
+## no body standing on it is no barrier to show.
+func _body_closing_its_street_on(tile: Vector2i) -> EventInstance:
+	for body in _events.bodies_on(_map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
+		if _closes_its_street(_map.world_to_tile(body.body_position())):
+			return body
+	return null
 
 ## The tile step along `heading`'s larger axis, or zero for no heading.
 static func _step_along(heading: Vector2) -> Vector2i:
