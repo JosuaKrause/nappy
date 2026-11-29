@@ -396,6 +396,12 @@ func _later_day_turn_back(map: CityMap, events: EventManager) -> TurnBackWatcher
 	watcher.begin_walk(null)
 	return watcher
 
+## She comes along the street west of the hand-drawn lattice's first junction box (x 0 to 5 on row 3)
+## and into the box, the way the game puts her against a closure's barrier on the box's far mouth.
+func _come_into_the_box_from_the_west(watcher: TurnBackWatcher) -> void:
+	watcher.asks(_frame_at(Vector2i(-1, 3), 0.0))
+	watcher.asks(_frame_at(Vector2i(0, 3), 0.0))
+
 func _frame_over(at: Vector2, heading: Vector2, seconds := 0.2) -> HintFrame:
 	return HintFrame.new(at, heading, seconds)
 
@@ -405,19 +411,20 @@ func _frame_over(at: Vector2, heading: Vector2, seconds := 0.2) -> HintFrame:
 func _test_turn_back_waits_until_she_has_pressed_into_a_closure(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
-	map.close(Vector2i(10, 3))
+	map.close(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var watcher := _day_one_turn_back(map, events)
-	t.check(not watcher.asks(_frame_at(Vector2i(6, 3), 5.0)), "a closure four tiles off asks nothing, however long she waits")
-	t.check(not watcher.asks(_frame_at(Vector2i(8, 3), 5.0)), "nor two tiles off")
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 0.2)), "against it, the first moment asks nothing")
-	t.check(watcher.asks(_frame_at(Vector2i(9, 3), 0.2)), "pressed for the press time, it asks")
+	_come_into_the_box_from_the_west(watcher)
+	t.check(not watcher.asks(_frame_at(Vector2i(2, 3), 5.0)), "a closure four tiles off asks nothing, however long she waits")
+	t.check(not watcher.asks(_frame_at(Vector2i(4, 3), 5.0)), "nor two tiles off")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "against it, the first moment asks nothing")
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "pressed from the box for the press time, it asks")
 	t.check(watcher.subject().is_empty(), "a closure is no body: its barrier is the fixed picture")
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 0.2, Vector2.LEFT)), "walking away from it, nothing")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT)), "walking away from it, nothing")
 	watcher.shown()
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 5.0)), "once shown it waits for the way to open")
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 5.0, Vector2.LEFT)), "turned away, it is armed again")
-	t.check(watcher.asks(_frame_at(Vector2i(9, 3), 5.0)), "and asks at the closure once more")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "once shown it waits for the way to open")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0, Vector2.LEFT)), "turned away, it is armed again")
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "and asks at the closure once more")
 	events.free()
 
 ## **On a later day the press names what closes the street, and only that**: the body that
@@ -440,11 +447,12 @@ func _test_a_later_day_press_names_the_body_that_closes_its_street(t: TestRunner
 	mouth.free_all()
 	var closure_map := _Ground.new()
 	_street_row(closure_map, 3, 0, 20)
-	closure_map.close(Vector2i(10, 3))
+	closure_map.close(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var at_a_closure := _later_day_turn_back(closure_map, events)
-	at_a_closure.asks(_frame_at(Vector2i(9, 3), 0.2))
-	t.check(at_a_closure.asks(_frame_at(Vector2i(9, 3), 0.2)) and at_a_closure.subject().is_empty(),
+	_come_into_the_box_from_the_west(at_a_closure)
+	at_a_closure.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(at_a_closure.asks(_frame_at(Vector2i(5, 3), 0.2)) and at_a_closure.subject().is_empty(),
 			"a closure she is pressed against names no body: its barrier is the fixed picture")
 	events.free()
 	var empty := _SealedMouth.new(true, false)
@@ -625,18 +633,19 @@ func _test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t: TestRunner)
 func _test_turn_back_waits_for_the_press_on_a_later_day(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
-	map.close(Vector2i(10, 3))
+	map.close(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var watcher := _later_day_turn_back(map, events)
-	t.check(not watcher.asks(_frame_at(Vector2i(6, 3), 5.0)), "a closure far off asks nothing, however long she waits")
-	t.check(not watcher.asks(_frame_at(Vector2i(7, 3), 5.0)), "nor a few tiles along her heading")
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 0.2)), "against it, the first moment asks nothing")
-	t.check(watcher.asks(_frame_at(Vector2i(9, 3), 0.2)), "pressed for the press time, it asks")
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 0.2, Vector2.LEFT)), "walking away from it, nothing")
+	_come_into_the_box_from_the_west(watcher)
+	t.check(not watcher.asks(_frame_at(Vector2i(0, 3), 5.0)), "a closure far off asks nothing, however long she waits")
+	t.check(not watcher.asks(_frame_at(Vector2i(3, 3), 5.0)), "nor a few tiles along her heading")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "against it, the first moment asks nothing")
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "pressed for the press time, it asks")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT)), "walking away from it, nothing")
 	watcher.shown()
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 5.0)), "once shown it waits for the way to open")
-	t.check(not watcher.asks(_frame_at(Vector2i(9, 3), 5.0, Vector2.LEFT)), "turned away, it is armed again")
-	t.check(watcher.asks(_frame_at(Vector2i(9, 3), 5.0)), "and asks at the closure once more")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "once shown it waits for the way to open")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0, Vector2.LEFT)), "turned away, it is armed again")
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "and asks at the closure once more")
 	events.free()
 
 ## **A later day's ground holds no tile that asks without a press**: every tile of the junction and
@@ -801,8 +810,9 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 ## the side she stands on, along the street's axis (down a street running up the screen, either way
 ## along one running across it), unchanged when she turns, over once her tile is off the street or
 ## she is on the barrier's other side. A press from the side of a body (across the street into it,
-## off its middle or level with it) and a press from inside a junction box ask nothing: neither has a
-## side of the barrier she came by.
+## off its middle or level with it) asks nothing: it has no side of the barrier she came by. A closure's
+## barrier stands against the junction box, so it is pressed from the box and points back along the arm
+## she came into the box by.
 func _test_turn_back_points_back_along_the_barred_street(t: TestRunner) -> void:
 	var mouth := _SealedMouth.new()
 	var watcher := _day_one_turn_back(mouth.map, mouth.events)
@@ -850,39 +860,55 @@ func _test_turn_back_points_back_along_the_barred_street(t: TestRunner) -> void:
 	var map := _Ground.new()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	_street_row(map, 3, 0, 20)
-	map.close(Vector2i(10, 3))
-	var from_the_east := _day_one_turn_back(map, events)
-	from_the_east.asks(_frame_at(Vector2i(11, 3), 0.2, Vector2.LEFT))
-	t.check(from_the_east.asks(_frame_at(Vector2i(11, 3), 0.2, Vector2.LEFT))
-			and from_the_east.direction() == Vector2i.RIGHT,
-			"pressed into a closure on a street running across the screen from the east, back is right")
-	var from_the_west := _day_one_turn_back(map, events)
-	from_the_west.asks(_frame_at(Vector2i(9, 3), 0.2))
-	t.check(from_the_west.asks(_frame_at(Vector2i(9, 3), 0.2)) and from_the_west.direction() == Vector2i.LEFT,
-			"and from the west, left")
-	from_the_west.shown()
-	from_the_west.asks(_frame_at(Vector2i(8, 3), 0.2, Vector2.LEFT))
-	t.check(not from_the_west.is_over(_frame_at(Vector2i(8, 3), 0.2, Vector2.LEFT)),
-			"walking back along the street, the arrow stays")
-	from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT))
-	t.check(from_the_west.is_over(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT)),
-			"and is over as she walks into the junction box")
-	from_the_west.asks(_frame_at(Vector2i(9, 3), 0.2))
-	t.check(from_the_west.asks(_frame_at(Vector2i(9, 3), 0.2)) and not from_the_west.is_over(_frame_at(Vector2i(9, 3), 0.2)),
-			"pressed again after walking back through the box, it asks and stands: nothing of the first press is left over")
-	var from_the_box := _day_one_turn_back(map, events)
 	map.close(Vector2i(6, 3))
-	from_the_box.asks(_frame_at(Vector2i(5, 3), 0.2))
-	t.check(not from_the_box.asks(_frame_at(Vector2i(5, 3), 5.0)),
-			"pressed from inside the junction box, whose other arm lies across it, nothing asks")
+	map.close(Vector2i(13, 3))
+	# A closure's barrier stands on the street's first tile row, against the junction box, so she
+	# presses it from the box: the arrow points back along the arm she came into the box by.
+	var from_the_west := _day_one_turn_back(map, events)
+	_come_into_the_box_from_the_west(from_the_west)
+	from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2)) and from_the_west.direction() == Vector2i.LEFT,
+			"pressed into a closure from the junction box she came into from the west, back is left")
+	from_the_west.shown()
+	from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT))
+	t.check(from_the_west.direction() == Vector2i.LEFT and not from_the_west.is_over(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT)),
+			"turned round, the arrow is unchanged: it comes from where she has been, not from her heading")
+	from_the_west.asks(_frame_at(Vector2i(0, 3), 0.2, Vector2.LEFT))
+	t.check(not from_the_west.is_over(_frame_at(Vector2i(0, 3), 0.2, Vector2.LEFT)),
+			"and stands as she walks back across the box")
+	from_the_west.asks(_frame_at(Vector2i(-1, 3), 0.2, Vector2.LEFT))
+	t.check(not from_the_west.is_over(_frame_at(Vector2i(-1, 3), 0.2, Vector2.LEFT)),
+			"and out along the arm she came by")
+	from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2)) and not from_the_west.is_over(_frame_at(Vector2i(5, 3), 0.2)),
+			"pressed again after walking back, it asks and stands: nothing of the first press is left over")
+	var from_the_east := _day_one_turn_back(map, events)
+	from_the_east.asks(_frame_at(Vector2i(20, 3), 0.0, Vector2.LEFT))
+	from_the_east.asks(_frame_at(Vector2i(19, 3), 0.0, Vector2.LEFT))
+	from_the_east.asks(_frame_at(Vector2i(14, 3), 0.2, Vector2.LEFT))
+	t.check(from_the_east.asks(_frame_at(Vector2i(14, 3), 0.2, Vector2.LEFT)) and from_the_east.direction() == Vector2i.RIGHT,
+			"and from the box she came into from the east, right")
 	for column in range(0, 21):
 		map.lay(Vector2i(3, column), GameEnums.TileType.SIDEWALK)
-	map.close(Vector2i(3, 9))
 	var from_the_south := _day_one_turn_back(map, events)
-	from_the_south.asks(_frame_at(Vector2i(3, 10), 0.2, Vector2.UP))
-	t.check(from_the_south.asks(_frame_at(Vector2i(3, 10), 0.2, Vector2.UP))
-			and from_the_south.direction() == Vector2i.DOWN,
-			"on a street running up the screen, pressed from the south, back is down")
+	from_the_south.asks(_frame_at(Vector2i(3, 6), 0.0, Vector2.UP))
+	from_the_south.asks(_frame_at(Vector2i(3, 5), 0.0, Vector2.UP))
+	from_the_south.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(from_the_south.asks(_frame_at(Vector2i(5, 3), 0.2)) and from_the_south.direction() == Vector2i.DOWN,
+			"came into the box up its south arm and turned east into the closure, back is down the south arm, the way she came")
+	from_the_south.asks(_frame_at(Vector2i(3, 6), 0.2, Vector2.DOWN))
+	t.check(from_the_south.is_over(_frame_at(Vector2i(3, 6), 0.2, Vector2.DOWN)),
+			"and the arrow is over once she is out along that arm, which is not the barred street")
+	var never_on_a_street := _day_one_turn_back(map, events)
+	never_on_a_street.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(not never_on_a_street.asks(_frame_at(Vector2i(5, 3), 5.0)) and never_on_a_street.direction() == Vector2i.ZERO,
+			"in a box she did not come into from a street (no arm is known), nothing asks")
+	map.close(Vector2i(3, 9))
+	var along_the_street := _day_one_turn_back(map, events)
+	along_the_street.asks(_frame_at(Vector2i(3, 10), 0.2, Vector2.UP))
+	t.check(along_the_street.asks(_frame_at(Vector2i(3, 10), 0.2, Vector2.UP))
+			and along_the_street.direction() == Vector2i.DOWN,
+			"on a street running up the screen, pressed from the south on the street itself, back is down")
 	var in_a_box := _day_one_turn_back(map, events)
 	map.close(Vector2i(3, 3))
 	in_a_box.asks(_frame_at(Vector2i(2, 3), 0.2))

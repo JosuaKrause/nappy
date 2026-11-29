@@ -18,17 +18,26 @@ with its head left, both 14x14) and laid in clockwise quarter turns (`SceneryDra
 turn, the recording drawer records it, so a test holds the direction); an arrow that points left stands
 left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 
-- **Turn back** carries the hooked arrow pointing away from the barrier along the street it shuts, and asks only
-  for a head-on press: her tile is on the barred street itself and she walks along it into the barrier. The
-  watcher keeps the barrier's tile and place beside the subject it already keeps; the street's axis is
-  `CityMap.corridor_offsets()` of the barrier's tile (a tile in one corridor only), and the side is the sign of
-  her place less the barrier's along it, which a head-on press makes the side she came by. The bubble comes down
-  when her tile is off the barred street, or she got to the barrier's other side from the one she first pressed
-  on. A press from the side of a body (across the street into a seal's body on its sidewalk, off its middle or
-  level with it) asks nothing: where she stands along a body says only which half of it she touched, and the arrow
-  would point past the barrier into the shut stretch. A barrier in a junction box, or one pressed from inside the
-  box (a closure at the box's edge), asks nothing either: the barred street's other arm lies across the junction,
-  and which arm she came in by is not known, so any arrow there would point across the junction at nothing.
+- **Turn back** carries the hooked arrow pointing back, and asks only for a head-on press: she walks along the
+  barrier's street toward it and stands `TurnBackWatcher.HEAD_ON_PIXELS` (28 px) or more from its middle along
+  that street (a head-on stop is 36 px or more). The street's axis is `CityMap.corridor_offsets()` of the barrier's
+  tile (a tile in one corridor only). Two places she presses from:
+  - **On the barred street**, a seal a tile or two into a street: the side is the sign of her place less the
+    barrier's along the axis, which a head-on press makes the side she came by, and the arrow points down the street
+    she came by. The bubble comes down when she has got to the barrier's other side, or walks into the box (where
+    the way she came by is now toward the barrier).
+  - **In the junction box the street opens from**: every road closure's barriers and every region wall stand on the
+    street's first tile row, against the box (`StreetNetwork.Segment.mouth_rect()`), so a closure is always pressed
+    from the box. The arrow points back along the arm she came into the box by: the watcher keeps the last street
+    tile she stood on before the box (`_remember_the_arm()`), so it is read from where she has been and never
+    from her heading, and it is a way she can walk back out, which the street's other arm, across the junction,
+    is not. It stands as she turns and walks back across the box and out along that arm when it is the barred
+    street's own; it comes down when she walks out along a cross arm. A box she was never on a street before
+    (no arm is known) asks nothing.
+  A press from the side of a body (across the street into a seal's body on its sidewalk, off its middle or level
+  with it, or a graze of a long body's end) asks nothing: where she stands along a body says only which half of it
+  she touched, and the arrow would point past the barrier into the shut stretch. A barrier that itself lies in a
+  junction box, or in no street, answers no direction.
 - **Back to the route** carries the straight arrow along `StraightWalk` (new, `src/player/hints/`): the
   shortest straight walk of at most five tiles over open ground that is no carriageway off the crosswalk's
   stripes to the route's ground, a tie going to the way more against her heading. The bubble asks
@@ -38,10 +47,13 @@ left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 
 **Picks, each open to the player's overturn** (the build-first rule, inbox #1831 in dotted-raven):
 - **P5:** turn back's direction from the street and her side of the barrier, not the opposite of her heading;
-  the bubble's early end. **Added by the build, not in the design:** the head-on press (above), a level deadband
-  (`TurnBackWatcher.LEVEL_PIXELS`, 12 px) and the side locked at the first tick of the press. The deadband keeps the
-  arrow from flipping with every pixel when she is level with the barrier; the lock ends the bubble if she gets
-  round to the barrier's other side. The alternative to the head-on rule is a side read from the street (the
+  the bubble's early end. **Added by the build, not in the design:** the head-on press (above), its 28 px
+  floor along the street (`TurnBackWatcher.HEAD_ON_PIXELS`, which also keeps the arrow from flipping with every
+  pixel when she is level with the barrier) and the side locked at the first tick of the press, so that the bubble
+  ends if she gets round to the barrier's other side. **A press from the box points back along the arm she came
+  into the box by** (the reviewer's pick, the build's choice): the alternatives are the barrier with no arrow at a
+  closure (the player asked for the reversing arrow, inbox #1830 in jolly-llama) and no bubble at a closure at all,
+  which would drop the turn-around where both sidewalks are blocked (curly-moose #819) and needs the player's say. The alternative to the head-on rule is a side read from the street (the
   barred stretch's open end) so that a press from a body's side still gives an arrow along the street; the build
   gives no bubble there rather than a wrong one.
 - **A show counted only for a bubble she saw** (`HintWatch.COUNTED_AFTER_SECONDS`, 1 s): a bubble its watcher takes
@@ -64,7 +76,11 @@ from the side, so no side of the barrier can be read from her position, and a wr
 The probe prints each with the street's axis and the axis she was walked in along; none of the 514 stands in a
 junction box. Whether a player ever presses a seal's body that way is not known; the bubble then does not go up.
 Nothing else in the probe moved (no route tile asks, nothing asks before the stop). The shortest walk back from a
-stop to the street's end is 0.07 s: a stop right at the box's edge.
+stop to the street's end is 0.07 s: a stop right at the box's edge. **Road closures**, planned by
+`ClosurePlanner.plan_day()` on the same 23 cities for days 1, 4, 8 and 12: the real watcher walked in along the
+street through the box and stood 20 px short of each sidewalk barrier from the box asks at all 1484 stands, and each
+points back along the arm she came by (196, 368, 552 and 368 per day; with the head-on rule alone and no arm, none
+asked).
 
 **Captures** (`docs/evidence/speckled-egret-arrows-2026-11-29/README.md`): see its README for what each frame shows.
 

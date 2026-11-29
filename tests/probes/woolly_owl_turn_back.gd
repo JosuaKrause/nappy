@@ -38,7 +38,15 @@ extends RefCounted
 ##   for a body in a box). It also prints, for the mouths that ask, how long she walks from the stop
 ##   back along the street before her tile is off it (`WALK_SPEED`), the shortest time the bubble
 ##   can stand if she turns at once and its time is not out: the number the early end is judged by.
+## - **closures**: for days `CLOSURE_DAYS`, each road closure's barriers (`ClosurePlanner.plan_day()`,
+##   `CityMap.close_streets()`), which stand on a street's first tile row against the junction box.
+##   Her real watcher is walked in along the street through the box (a tile of the arm, then the box)
+##   and stood 20 px short of each sidewalk barrier from the box, facing it, for two ticks; the count
+##   is how many stands ask and how many of those point back along the arm she came in by
+##   (`TURN_BACK_CLOSURES`, with a line for each stand that stays quiet).
 
+## The days whose road closures the closure count plans.
+const CLOSURE_DAYS: Array[int] = [1, 4, 8, 12]
 const SEEDS: Array[int] = [67, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 		20, 24757, 71717]
 ## How far ahead, in tiles, the bubble used to look.
@@ -240,7 +248,72 @@ func run(t: TestRunner) -> void:
 			+ "shortest walk back off the barred street %.2f s")
 			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
 			total_early, total_spare, total_toward, total_quiet_side, total_quiet_box, shortest_stand])
+	_count_the_closures(SEEDS)
 	t.check(true, "woolly_owl_turn_back probe ran")
+
+## Walks the real watcher into the junction box against every sidewalk barrier of each day's road
+## closures on `seeds`, and prints how many stand asks and how many of those point back along the arm.
+func _count_the_closures(seeds: Array[int]) -> void:
+	var total_stands := 0
+	var total_asking := 0
+	var total_back := 0
+	for day in CLOSURE_DAYS:
+		var stands := 0
+		var asking := 0
+		var back := 0
+		for seed_value in seeds:
+			var map := CityGenerator.generate(seed_value)
+			var state := CityState.new()
+			state.begin_day(map.plans_by_block(), day)
+			map.repaint(state)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
+			var closures := ClosurePlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), rng,
+					RouteTree.for_day(map, day, null))
+			map.close_streets(closures)
+			var events := _PlannedBodies.new(Shipped.rows(), EventSurroundings.new())
+			var size := map.size_in_tiles()
+			for x in size.x:
+				for y in size.y:
+					var barrier := Vector2i(x, y)
+					var axis := _street_axis(map, barrier)
+					if axis == Vector2i.ZERO or not map.is_closed(barrier) or map.tile_type_at_world(
+							map.tile_to_world(barrier)) != GameEnums.TileType.SIDEWALK:
+						continue
+					for step: Vector2i in [axis, -axis]:
+						var box := barrier - step
+						if not _in_a_box(map, box) or map.is_closed(box):
+							continue
+						stands += 1
+						var arm_tile := box - step * Tuning.STREET_WIDTH
+						var watcher := TurnBackWatcher.new(map, events)
+						watcher.begin_walk(null)
+						var heading := Vector2(step)
+						watcher.asks(HintFrame.new(map.tile_to_world(arm_tile), heading, 0.0))
+						watcher.asks(HintFrame.new(map.tile_to_world(box - step * (Tuning.STREET_WIDTH - 1)),
+								heading, 0.0))
+						var stand := map.tile_to_world(barrier) - Vector2(step) * (Tuning.TILE_SIZE * 0.5 + 20.0)
+						watcher.asks(HintFrame.new(stand, heading, 0.25))
+						if watcher.asks(HintFrame.new(stand, heading, 0.25)):
+							asking += 1
+							if watcher.direction() == -step:
+								back += 1
+						else:
+							print("TURN_BACK_CLOSURE_QUIET seed %d day %d barrier %s from the box at %s facing %s" % [
+									seed_value, day, barrier, box, step])
+			events.free()
+		print("TURN_BACK_CLOSURES day %d: %d sidewalk stands from the box, %d ask, %d point back along the arm"
+				% [day, stands, asking, back])
+		total_stands += stands
+		total_asking += asking
+		total_back += back
+	print("TURN_BACK_CLOSURES all: %d stands from the box, %d ask, %d point back along the arm"
+			% [total_stands, total_asking, total_back])
+
+## Whether `tile` is in both corridors: a junction box.
+func _in_a_box(map: CityMap, tile: Vector2i) -> bool:
+	var offsets := map.corridor_offsets(tile)
+	return offsets.x >= 0 and offsets.y >= 0
 
 ## The way the street whose corridor holds `tile` alone runs on the screen, as a unit step (right or
 ## down), or zero for a tile in a junction box or no street.
