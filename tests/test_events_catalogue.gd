@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_every_other_row_is_one_body(t)
 	_test_no_two_rows_draw_the_same_picture(t)
 	_test_every_look_carries_its_own_silhouette(t)
+	_test_the_silhouette_is_the_badges_body_and_wheels(t)
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 
@@ -821,6 +822,20 @@ func _test_every_look_carries_its_own_silhouette(t: TestRunner) -> void:
 				"'%s' draws %s, which nothing else draws (else '%s')"
 				% [def.id(), icon.get_file(), seen.get(icon, "")])
 		seen[icon] = def.id()
+
+## **The silhouette is the badge's body and, for a vehicle that rolls, its wheels over it**: the one
+## answer the screen-edge badge and the thought bubble both draw from, so a thing shows as the same
+## picture in both.
+func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
+	for def in CatalogueRows.every():
+		if def.picture() == EventDef.Look.NONE:
+			continue
+		var names := EventPictures.silhouette_of(def.picture())
+		var rolls := EventPictures.WHEELS_BY_LOOK.has(def.picture())
+		t.check(not names.is_empty() and names[0] == StringName(EventPictures.icon_for(def.picture())),
+				"'%s' is shown small as its badge's body" % def.id())
+		t.check(names.size() == (2 if rolls else 1),
+				"'%s' has its wheels over it exactly where it rolls" % def.id())
 
 ## **A row drawn on a building stands nothing on the sidewalk**: no body and no shadow where the
 ## row is sited, since its picture is on the building behind it. `docs/EVENTS.md`, "Solid things

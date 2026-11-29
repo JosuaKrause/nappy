@@ -1,8 +1,10 @@
 extends RefCounted
 ## `HintWatch`: asks the watchers it is handed and puts the winner up, counted, one at a time, a
 ## higher one replacing a lower one, and not while the exclamation mark is over her; a walk's start
-## takes the bubble down and re-arms every watcher. Watchers are fakes that answer on cue and the
-## bubble is a fake that records what it is told; frames pass for real (the watch ticks in physics).
+## takes the bubble down and re-arms every watcher. The picture the bubble is told is the one the
+## pictures answer for the winner's kind and subject, and a hint with no picture to show is neither
+## shown nor counted. Watchers and pictures are fakes that answer on cue and the bubble is a fake
+## that records what it is told; frames pass for real (the watch ticks in physics).
 ##
 ## **She is the real stroller scene**, for a stated reason: the watch reads her own position,
 ## facing and alert (`facing_direction()`, `alert_level()`), and the mark over her is raised the
@@ -15,6 +17,8 @@ class _Cue extends HintWatcher:
 	var _applies := true
 	var _every_time := false
 	var _walks: Array[TutorialRoute] = []
+	var _subject: Array[StringName] = []
+	var _tints: Array[Color] = []
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -38,6 +42,19 @@ class _Cue extends HintWatcher:
 	func every_time() -> bool:
 		return _every_time
 
+	## Names the thing the hint is about, as the pictures are asked, and the colours it is drawn in.
+	func about(names: Array[StringName], tints: Array[Color] = []) -> void:
+		_subject = names
+		_tints = tints
+
+	## Overrides HintWatcher.subject_tints.
+	func subject_tints() -> Array[Color]:
+		return _tints
+
+	## Overrides HintWatcher.subject.
+	func subject() -> Array[StringName]:
+		return _subject
+
 	## Overrides HintWatcher.begin_walk.
 	func begin_walk(route: TutorialRoute) -> void:
 		_walks.append(route)
@@ -46,15 +63,53 @@ class _Cue extends HintWatcher:
 	func asks(_frame: HintFrame) -> bool:
 		return _applies
 
+## The pictures of the hints: one picture of its own per kind, none for a kind the suite takes away,
+## and what each kind was asked with.
+class _Pictures extends HintPictures:
+	var _made := {}
+	var _without: Array[HintKind.Kind] = []
+	var _asked: Array[Array] = []
+	var _asked_tints: Array[Array] = []
+
+	func _init() -> void:
+		super(null, null)
+
+	## Takes the kind's picture away.
+	func take_away(kind: HintKind.Kind) -> void:
+		_without.append(kind)
+
+	## The picture the kind is answered, the same one every time.
+	func picture_of(kind: HintKind.Kind) -> HintPicture:
+		if not _made.has(kind):
+			_made[kind] = HintPicture.new(Vector2.ONE)
+		var picture: HintPicture = _made[kind]
+		return picture
+
+	## The subjects the pictures were asked with, in order.
+	func subjects_asked() -> Array[Array]:
+		return _asked
+
+	## The colours the pictures were asked with, in order.
+	func tints_asked() -> Array[Array]:
+		return _asked_tints
+
+	## Overrides HintPictures.of.
+	func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = []) -> HintPicture:
+		_asked.append(subject)
+		_asked_tints.append(tints)
+		if _without.has(kind):
+			return null
+		return picture_of(kind)
+
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
 	var _shown_now := false
-	var _told: Array[HintKind.Kind] = []
+	var _told: Array[HintPicture] = []
 
 	func is_shown_now() -> bool:
 		return _shown_now
 
-	func kinds() -> Array[HintKind.Kind]:
+	func told() -> Array[HintPicture]:
 		return _told
 
 	## Overrides ThoughtBubble._enter_tree.
@@ -66,9 +121,9 @@ class _Bubble extends ThoughtBubble:
 		pass
 
 	## Overrides ThoughtBubble.put_up.
-	func put_up(kind: HintKind.Kind) -> void:
-		if not _shown_now or _told.back() != kind:
-			_told.append(kind)
+	func put_up(picture: HintPicture) -> void:
+		if not _shown_now or _told.back() != picture:
+			_told.append(picture)
 		_shown_now = true
 
 	## Overrides ThoughtBubble.take_down.
@@ -87,6 +142,10 @@ func run(t: TestRunner) -> void:
 	await _test_the_exclamation_mark_wins_the_column(t)
 	await _test_a_walk_starts_afresh(t)
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
+	await _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t)
+	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
+
+var _pictures := _Pictures.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
 		show_seconds := HintWatch.SHOW_SECONDS) -> HintWatch:
@@ -94,7 +153,7 @@ func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], b
 	watch.name = "HintWatch"
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
-	watch.setup(HintLedger.new(), watchers, bubble, show_seconds)
+	watch.setup(HintLedger.new(), watchers, _pictures, bubble, show_seconds)
 	t.add_child(watch)
 	return watch
 
@@ -124,8 +183,8 @@ func _test_the_first_watcher_to_apply_wins_and_is_counted_once(t: TestRunner) ->
 	await _frames(t, 5)
 	t.check(lines.size() == 1 and "use_zebra" in lines[0],
 			"one bubble, the higher watcher's, said once in the run log (%s)" % [lines])
-	var zebra: Array[HintKind.Kind] = [HintKind.Kind.USE_ZEBRA]
-	t.check(bubble.is_shown_now() and bubble.kinds() == zebra, "and it is the one up")
+	var zebra: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA)]
+	t.check(bubble.is_shown_now() and bubble.told() == zebra, "and its picture is the one up")
 	_finish(her, watch)
 
 func _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t: TestRunner) -> void:
@@ -139,8 +198,9 @@ func _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t: TestRunner) -
 	await _frames(t, 3)
 	higher.start()
 	await _frames(t, 3)
-	var in_turn: Array[HintKind.Kind] = [HintKind.Kind.USE_ZEBRA, HintKind.Kind.BACK_TO_ROUTE]
-	t.check(bubble.kinds() == in_turn and lines.size() == 2,
+	var in_turn: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA),
+			_pictures.picture_of(HintKind.Kind.BACK_TO_ROUTE)]
+	t.check(bubble.told() == in_turn and lines.size() == 2,
 			"the higher hint, coming to apply while the lower is up, takes the bubble (%s)" % [lines])
 	_finish(her, watch)
 
@@ -239,3 +299,36 @@ func _test_the_bubble_is_the_watchs_and_stands_over_her_once(t: TestRunner) -> v
 	await t.get_tree().process_frame
 	t.check(not is_instance_valid(bubble), "and the bubble goes with the watch, not with her")
 	her.free()
+
+func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
+	var names: Array[StringName] = [&"events/skip"]
+	var coat: Array[Color] = [Color.CRIMSON]
+	cue.about(names, coat)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.TURN_BACK)]
+	t.check(bubble.told() == up, "the picture answered for the winner's kind is the one told")
+	t.check(_pictures.subjects_asked().has(names as Array),
+			"and the pictures were asked with the very thing the hint is about")
+	t.check(_pictures.tints_asked().has(coat as Array), "and the colours the street draws it in")
+	_finish(her, watch)
+
+func _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	_pictures.take_away(HintKind.Kind.WALK_WIDE)
+	var pictureless := _Cue.new(HintKind.Kind.WALK_WIDE)
+	var below := _Cue.new(HintKind.Kind.WAY_TO_PARK)
+	var watch := _watch(t, [pictureless, below] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 4)
+	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.WAY_TO_PARK)]
+	t.check(bubble.told() == up and lines.size() == 1 and "way_to_park" in lines[0],
+			"a hint with nothing to show leaves the bubble to the one below it, and is not counted (%s)" % [lines])
+	_finish(her, watch)

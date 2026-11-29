@@ -149,7 +149,13 @@ the `WALL` check), and the catalogue's one one-shot is not lethal. **A row a daw
 places whose plan keeps its field clear (`EventPlan.keeps_its_field_clear()`: it ends the day, is
 not a `WALL` and does not pursue) adds the walk**, in `tests/test_events_scheduler.gd`, which holds
 the planned days. That covers a lethal one-shot, a lethal scenery or ambient row, and a lethal plan
-built without `give_role()`, whose role stays `NONE`.
+built without `give_role()`, whose role stays `NONE`. **The cyclist the director sends is the one
+lethal row no placement judges, and what is already placed near his route is lived with**: what is drawn
+appears, and the only lever is not to draw something new where it is not allowed (inbox #1836 in crisp-hedgehog), so
+the director never refuses him for a placed plan and nothing drawn is refused, withdrawn or held back
+because of him. The city is a board of slots, each unknown until it is drawn and drawn once; a slot
+the dawn or a walk drawn whole before she set off decided is already filled, and only a slot still
+unknown draws while she walks, so no draw is made to wait for him or to keep out of his way.
 
 Two exemptions, both about a field with no fixed place to keep clear: a **wall** placement, which
 is off the day's routes by construction, and a **pursuer**, which follows her.

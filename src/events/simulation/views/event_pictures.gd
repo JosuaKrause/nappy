@@ -971,9 +971,20 @@ static func is_registered_on_its_middle(look: EventDef.Look) -> bool:
 ## picture. A vehicle that rolls on wheels of its own (`WHEELS_BY_LOOK`) has its side view split
 ## in two, and a badge showing the body alone would be a van with no wheels — so the badge draws
 ## this over the same rectangle, the same order the street draws it in.
-static func icon_wheels_for(look: EventDef.Look) -> String:
+static func _icon_wheels_for(look: EventDef.Look) -> String:
 	var wheels_by_view: Dictionary = WHEELS_BY_LOOK.get(look, {})
 	return str(wheels_by_view.get("side", ""))
+
+## **The pictures of `look`'s silhouette, back to front, as the badge lays them**: `icon_for()`'s
+## body, then the wheels of a vehicle that rolls over it, an empty one left out. Empty for a look with no
+## silhouette. The one answer the screen-edge badge (`DangerEdge`) and the thought bubble
+## (`HintPictures`) both draw from, so a thing shows as one picture wherever it is shown small.
+static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
+	var names: Array[StringName] = []
+	for name: String in [icon_for(look), _icon_wheels_for(look)]:
+		if not name.is_empty():
+			names.append(StringName(name))
+	return names
 
 ## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
 ## `WORKS_FENCE`) draws,

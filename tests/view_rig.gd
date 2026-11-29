@@ -9,6 +9,7 @@ extends RefCounted
 ## (`CrowdAgent.setup_at()`, the pinned-actor placement the authored scenes use).
 
 const MapCache := preload("res://tests/city_map_cache.gd")
+const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 const SEED := 4242
 ## How many placement rolls `place()` makes before it gives up on a heading.
 const ROLLS := 400
@@ -41,6 +42,24 @@ static func walker_look(agent: CrowdAgent) -> WalkerLook:
 ## A car's look over `agent`, for the same reason (`CarLook`).
 static func car_look(agent: CrowdAgent) -> CarLook:
 	return CarLook.new(agent)
+
+## **The picture names `look` lays when it draws `agent`'s body once**, in the order laid: `agent` is
+## handed a library that records every region it is asked for, and the body is drawn on a canvas in a
+## real draw pass (`draw_body()` draws through `Sprites`, which has no drawer to hand a recording
+## one). The suite's own `t` holds the canvas for the frame.
+static func regions_drawn(t: TestRunner, agent: CrowdAgent, look: AgentLook) -> Array[StringName]:
+	var recording := RecordingAtlas.new()
+	recording.acquire(Crowd.ATLAS_GROUP)
+	agent.use_atlas(recording)
+	var canvas := Node2D.new()
+	canvas.name = "BodyCanvas"
+	canvas.draw.connect(func() -> void: look.draw_body(canvas))
+	t.add_child(canvas)
+	await t.get_tree().process_frame
+	canvas.free()
+	var laid := recording.pictures_asked()
+	recording.release(Crowd.ATLAS_GROUP)
+	return laid
 
 ## A fresh agent of `kind` placed by `setup()`, as its rolled `seed_value` has it.
 func rolled(kind: CrowdAgent.Kind, seed_value: int) -> CrowdAgent:

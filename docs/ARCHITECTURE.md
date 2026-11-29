@@ -73,8 +73,11 @@ src/
 	                        a higher hint replaces a lower one that is up
 	  hint_watcher.gd       one hint's question: does it apply now
 	  hint_frame.gd         what a watcher is asked against, one tick: where she is, which way she faces
-	  hint_kind.gd          the eight hints, their ids and the picture each holds
-	  thought_bubble.gd     the bubble over her head holding one picture, drawn through the scenery drawer
+	  hint_kind.gd          the eight hints and their ids
+	  hint_picture.gd       what a bubble shows: layers back to front, each a texture and its rect
+	  hint_pictures.gd      which in-game picture each hint shows, taken from where the street takes it
+	  thought_bubble.gd     the bubble over her head, fitting a picture into its paper through the
+	                        scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
 	  walk_wide_watcher.gd, way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the eight watchers, in the order they win in
@@ -91,7 +94,8 @@ src/
 	city.gd               the scene: ground, buildings, props, boundary, queries (is_alley)
 	city_dressing.gd      what the day director asks of the city a walk starts in (dress it for
 	                      the day, the act and the light, the street trees, the kerb tint, the
-	                      scenery round her); the city extends it, a test hands a fake
+	                      scenery round her, the ground's tile pictures); the city extends it, a test
+	                      hands a fake
 	day_streets.gd        today's streets as dawn left them: the route tree, the region wall and
 	                      doors, the closures, the region a siting reads; the city writes it
 	city_fronts.gd        the building fronts the story changes (the burnt frontage, a block
@@ -108,6 +112,8 @@ src/
 	                      hands it in, and an event's drawer its own to the event's scenery
 	shadow_drawer.gd      what the buildings' shadows draw their shaded tiles through; the city hands it in
 	scenery_ground.gd     freeable ground chunks, prepared whole or across frames by mode
+	ground_tile_pictures.gd  a ground tile as the street's tile set draws it (the thought bubble's
+	                      crosswalk and alley floor), from the composed set's own sheet
 	scenery_residency.gd  camera view, preparation budget, and wider visual eviction boundary
 	scenery_residence.gd  one placement's standing with the residency: resident or not, the
 	                      ground it covers, and the switch; a building, the home door and
