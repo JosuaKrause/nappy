@@ -769,7 +769,7 @@ fi
 # unrelated prerequisite is stubbed; flag validation, process supervision and log checks stay real.
 recipe_project="$work_dir/recipe-project"
 mkdir -p "$recipe_project/tools" "$recipe_project/src/dev"
-cp tools/scene-recipes.sh tools/shot.sh tools/lib_dev_flags.sh tools/lib_disk_headroom.sh tools/lib_import_restore.sh "$recipe_project/tools/"
+cp tools/scene-recipes.sh tools/shot.sh tools/lib_dev_flags.sh tools/lib_disk_headroom.sh tools/lib_import_restore.sh tools/lib_quiet_machine.sh "$recipe_project/tools/"
 cp src/dev/dev_flags.gd "$recipe_project/src/dev/"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$recipe_project/tools/bake-atlases.sh"
 chmod +x "$recipe_project/tools/bake-atlases.sh"

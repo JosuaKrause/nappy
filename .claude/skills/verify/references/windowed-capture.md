@@ -74,6 +74,28 @@ whatever the player is doing. What a covered window costs a measurement depends 
   of a covered record and an uncovered one are not comparable. Read the other buckets for the
   simulation's cost and report that the draw cost needs a window in view, rather than lifting it.
 
+## A measurement is read with the machine's load
+
+**A frame time moves with what else the machine is doing**: the tick-frame mean of one measured
+walk moved about 4 ms with the load alone, so a run is read together with the state of the machine
+it ran on, and a run taken while the machine was busy is not compared with one taken quiet as like
+for like. `tools/machine-quiet.py` reads the 1-minute load per core, the memory pressure level and
+the busiest processes (Godot ones marked), prints a WARNING when either is high, and never blocks
+a measurement (the player was not sure it should; inbox #1829 in misty-bison). `tools/run.sh` and
+`tools/shot.sh` run it before and after every `--frame-record` or `--frame-trace` run and keep
+both readings beside the record as `<record>.machine-before.json` and `.machine-after.json`;
+`tools/measure-ground-frames.sh` keeps one beside each capture. A measurement that does not go
+through them (a probe whose time is the result) runs `tools/machine-quiet.py --record <file>`
+before and after by hand.
+
+- **Read the warning and the recorded load when comparing runs.** Two runs whose loads differ
+  (another agent's Godot run is the commonest cause, named in the reading) are not like for like;
+  take the comparison again, quiet, or compare ratios of buckets the load moves together, and say
+  so in the report.
+- **`--wait [--timeout S]` waits a bounded time for a quiet machine** and then carries on with the
+  warning; `QUIET_MACHINE_WAIT=S` asks `run.sh` and `shot.sh` for it, and `QUIET_MACHINE=off`
+  takes no reading. A quiet machine is no proof of a fair run, only a reading to hold it against.
+
 ## A hidden window is not drawn
 
 **A hidden window is not drawn, so a still or movie draws its own current frame.** On macOS the main loop skips its

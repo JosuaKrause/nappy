@@ -25,6 +25,8 @@ RESOLUTION="${RESOLUTION:-1280x720}"
 source "$PROJECT_DIR/tools/lib_dev_flags.sh"
 # shellcheck source=tools/lib_disk_headroom.sh
 source "$PROJECT_DIR/tools/lib_disk_headroom.sh"
+# shellcheck source=tools/lib_quiet_machine.sh
+source "$PROJECT_DIR/tools/lib_quiet_machine.sh"
 
 usage() {
     cat <<EOF
@@ -167,6 +169,11 @@ rm -f "$OUT"
 # a watcher can hand focus straight back the moment it happens; a no-op everywhere this cannot run
 # cleanly (see rig_focus_guard_available).
 FOCUS_NOTED="$(rig_focus_note)"
+# A frame-timing flag forwarded here (--frame-record, --frame-trace) reads the machine before and
+# after, warns when it is busy and carries on (tools/lib_quiet_machine.sh).
+if measuring_flag_present "$@"; then
+    quiet_machine_before "$PROJECT_DIR"
+fi
 # project.godot and docs/ARCHITECTURE.md have been found rewritten after tools that run Godot; this
 # reverts such a rewrite on exit and keeps a deliberate edit (tools/lib_import_restore.sh).
 # shellcheck source=tools/lib_import_restore.sh
@@ -187,6 +194,9 @@ if ! wait_or_kill "$GODOT_PID" "$KILL_AFTER"; then
     exit 1
 fi
 rig_focus_watch_stop "$FOCUS_WATCHER_PID"
+if measuring_flag_present "$@"; then
+    quiet_machine_after "$PROJECT_DIR"
+fi
 # A capture is checked, not assumed: Godot exiting 0 is not by itself proof the
 # picture exists (`--route` racing its own quit against `--after` is one way it would not, before
 # `reject_route_with_screenshot` above closed that specific combination off; a display fallen back

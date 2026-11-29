@@ -16,6 +16,8 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$PROJECT_DIR/tools/lib_dev_flags.sh"
 # shellcheck source=tools/lib_disk_headroom.sh
 source "$PROJECT_DIR/tools/lib_disk_headroom.sh"
+# shellcheck source=tools/lib_quiet_machine.sh
+source "$PROJECT_DIR/tools/lib_quiet_machine.sh"
 
 usage() {
     cat <<EOF
@@ -197,6 +199,11 @@ fi
 # unchanged: the same `exec` it always was, vsync on, no supervision, no limit.
 if rig_flag_present "$@"; then
     KILL_AFTER="$(rig_kill_after_seconds "$@")"
+    # A frame-timing run reads the machine's load and memory pressure first and again after, warns
+    # when either is high and carries on, and keeps both beside the record (lib_quiet_machine.sh).
+    if measuring_flag_present "$@"; then
+        quiet_machine_before "$PROJECT_DIR"
+    fi
     # M198: same as tools/shot.sh -- note whoever was frontmost before Godot's own launch below,
     # so a watcher can hand focus straight back the moment macOS makes Godot the active app; see
     # lib_dev_flags.sh's own doc comment above rig_focus_note for why launch-side alone cannot
@@ -215,6 +222,9 @@ if rig_flag_present "$@"; then
     fi
     rig_focus_watch_stop "$FOCUS_WATCHER_PID"
     wait "$GODOT_PID"
+    if measuring_flag_present "$@"; then
+        quiet_machine_after "$PROJECT_DIR"
+    fi
 else
     exec "$GODOT" --path "$PROJECT_DIR" -- "$@"
 fi
