@@ -37,7 +37,10 @@ time she moves more than 4px from where she started, which a walk does in its fi
 ends the run, frame record written, once she has then stayed put for the given seconds. So a
 measuring walk carries `--quit-when-still 2` beside its `--after`, and a walk that wedges ends at
 its first wedge instead of running out the clock. It is not a substitute for reading the log: it
-stops at a wedge, it does not say the walk is a good one. `run.sh` refuses a `--walk` with no
+stops at a wedge, it does not say the walk is a good one. It also ends a script at any `p` stand of
+that many seconds or more, and it does not fire while she is detained, held at a checkpoint, or a
+main-road red light is on screen (`StillWatch._held()` restarts the count every such frame), so a
+wedge in sight of a red light ends the run only after the light changes. `run.sh` refuses a `--walk` with no
 carrier, so the flag always sits beside `--after` or `--screenshot`.
 
 **`--after N` is the backstop: the walk's own length plus about a second.** Without a screenshot
@@ -63,10 +66,13 @@ whatever the player is doing. What a covered window costs a measurement depends 
   orchestrator's to arrange, and `summary.intervals` is read first.
 - A **frame record** still fills the buckets of the work the covered window runs
   (`physics_rest_usec`, `process_rest_usec`, `scenery_usec`, `crowd_usec`, `influence_usec`,
-  `events_usec`, `cues_usec`), but its `draw_usec` and `render_usec` have no draw to charge, and
-  `frame_usec` is shorter by that draw, so the percentiles of a covered record and an uncovered one
-  are not comparable. Read those buckets for the simulation's cost and report that the draw cost
-  needs a window in view, rather than lifting it.
+  `events_usec`, `cues_usec`), but a frame that is never drawn (headless, or a covered window
+  whose draw step is skipped) gets no draw callbacks, so its `render_usec` and `wait_usec` are 0
+  and its `draw_usec` holds everything after the last `_process()`: the game's own `_draw()` calls
+  and the idle until the next frame together. Neither is a draw cost, a row with `drawn` 0 is a
+  frame that was not drawn, and `frame_usec` is shorter by the renderer's work, so the percentiles
+  of a covered record and an uncovered one are not comparable. Read the other buckets for the
+  simulation's cost and report that the draw cost needs a window in view, rather than lifting it.
 
 ## A hidden window is not drawn
 
