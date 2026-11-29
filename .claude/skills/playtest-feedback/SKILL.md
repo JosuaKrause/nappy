@@ -12,6 +12,7 @@ description: How to handle playtest feedback and design decisions — write it d
 - **New work is filed as an entry of its own, never added to an existing entry**; `after:`, `upnext:` and the band set its place.
 - **A mechanism the player did not name is filed under "Proposed, not asked for:"**, and each sentence about their ask is a marked quote or a `Read as:`.
 - **Nothing the player asked for is dropped, narrowed, parked or reinterpreted before they are asked, on the board.**
+- **For now, a choice the player's words leave open is built on the orchestrator's pick and named open to their overturn, not asked first** (inbox #1831 in dotted-raven): they judge it by playing.
 - **A parked option comes back as a question, never as a plan.**
 - **A bug that does not reproduce here stays open.**
 - **Evidence a doc points at is copied into `docs/evidence/` in the same commit.**
@@ -215,6 +216,10 @@ pick.
 When a decision **is** overturned with agreement, the note says so in the player's words:
 `asked for X · overturned to Y on <date>, because Z`. A status line that cannot name who agreed is a
 silent overturn that has not been noticed yet.
+
+## A choice the words leave open is built, for now, not asked
+
+**For now, a design or a build whose choice the player's words do not settle is built on the orchestrator's pick, and the player judges it by playing** (inbox #1831 in dotted-raven). The brief, the pull request's description and the record name each such pick as open to their overturn and say which words were read for it, so the playtest can reverse it cheaply. It holds while the player asks for it. It does not reach the section above: a pick that would drop, narrow, park or reinterpret what they asked for is still asked first, and a choice whose undoing costs more than a playtest reaches (a release, a deletion of their content, a published or outward-facing change) goes to the board (**board**, "Build first, ask only where building cannot").
 
 ## A parked option comes back as a question, never as a plan
 
