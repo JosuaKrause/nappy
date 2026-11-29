@@ -179,8 +179,8 @@ map: nothing searches a city for one, and no city is drawn again for want of one
   leaves east when the main road is on corridor 3, 4 or 5 and west when it is on 6, 7 or 8, so no
   lesson street runs along the main road. Four shapes exist, mirror images of each other.
 - **The park** is one block, a `PARK` with a playground, inside the elbow on the last street's home
-  side, three blocks from the home when the run goes north and four when it goes south, the
-  nearest calm ground may be. It is an ordinary calm area
+  side, three blocks from the home when the run goes north, which is as near as calm ground may be,
+  and four when it goes south. It is an ordinary calm area
   after day 1: it counts as one of the city's five to seven (so a city rolls one calm block fewer
   elsewhere), it may be requisitioned from act III, and it may be day 12's swing park. It is calm on
   day 1 because every block starts at the first step of its arc.

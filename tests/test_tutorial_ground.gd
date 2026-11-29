@@ -1,10 +1,11 @@
 extends RefCounted
 ## The tutorial's ground (`TutorialGround`): a function of the main road's corridor, the city's seed
 ## and the home's block alone, so each case here hands it numbers and no map. What it holds is the
-## layout's own geometry: the route is one bend and five streets (one along her own street, then four), the park is one
-## block at the far end of the second run, three or four blocks out, and inside the elbow, the side the route leaves on is the one the main road is not on, the two
-## sides are mirror images, and what is claimed and marked is what the design's table says for one
-## worked case. What the generator does with the ground is `tests/test_generator.gd`'s.
+## layout's own geometry: the route is one bend and five streets (one along her own street, then
+## four), the park is one block at the far end of the second run, three blocks out going north and
+## four going south, and inside the elbow, the side the route leaves on is the one the main road is
+## not on, the two sides are mirror images, and what is claimed and marked is what the design's table
+## says for one worked case. What the generator does with the ground is `tests/test_generator.gd`'s.
 
 ## The home block of a city eleven blocks across.
 const HOME := Vector2i(5, 5)
@@ -13,7 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_the_design_table_for_the_eastern_southern_shape(t)
 	_test_the_route_is_five_streets_and_one_bend(t)
 	_test_the_route_leaves_on_the_side_the_main_road_is_not_on(t)
-	_test_the_park_is_one_block_three_or_four_out_inside_the_elbow(t)
+	_test_the_park_is_one_block_three_north_or_four_south_inside_the_elbow(t)
 	_test_every_street_meeting_the_route_has_claimed_ground_beside_it(t)
 	_test_the_western_shapes_mirror_the_eastern(t)
 	_test_the_seed_picks_the_bend_and_nothing_else(t)
@@ -85,14 +86,15 @@ func _test_the_route_leaves_on_the_side_the_main_road_is_not_on(t: TestRunner) -
 					and not (not east and junctions.any(func(j: Vector2i) -> bool: return j.x >= main_road)),
 					"main road %d: no junction of the route stands on or past the main road" % main_road)
 
-func _test_the_park_is_one_block_three_or_four_out_inside_the_elbow(t: TestRunner) -> void:
+func _test_the_park_is_one_block_three_north_or_four_south_inside_the_elbow(t: TestRunner) -> void:
 	for ground in _every_shape():
 		var park := ground.park_block()
 		var away := (park - HOME).abs()
 		# The second run starts on the doorstep's street's row: north it passes the home's own row, so
 		# the far end is three rows out, and south it is four.
-		t.check(away.x == 1 and (away.y == 3 or away.y == 4),
-				"the park %s is a column beside the home's and three or four rows out" % [park])
+		t.check(away.x == 1 and away.y == (3 if park.y < HOME.y else 4),
+				"the park %s is a column beside the home's and three rows out going north, four going south"
+				% [park])
 		var last := ground.lesson_street_keys()[ground.lesson_street_keys().size() - 1]
 		var beside: Array[Vector2i] = [Vector2i(last.x, last.y),
 				Vector2i(last.x - 1, last.y)]

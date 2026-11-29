@@ -42,8 +42,8 @@ const _SCRATCH_SAVE := "user://test_observers_scratch.json"
 ## (`SCENARIO_BREAK`).
 const BASELINE := "res://tests/fixtures/observed_run_log.txt"
 const SCENARIO_BREAK := "=== the escape"
-## A seed whose day 1 plans all three lessons on the laid route (4242, the seed before the ground was
-## laid one street then four, has no tile for the market stall).
+## A seed whose day 1 plans all three lessons on the laid route (4242's day 1 stands neither the
+## market stall nor the yeller).
 const SEED := 4243
 ## A `VisitCounter` handed the outbox of a recording page and the platform of a released web
 ## page, the same stand-in `tests/test_visit_counter.gd` uses, so the names its events are
