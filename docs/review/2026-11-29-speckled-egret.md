@@ -8,6 +8,8 @@ walk script, `--invincible` to wait as long as you like). The walks are the ones
 
 - The chalk mark with its "?" (day 6, the mark in the alley south of her): `tools/shot.sh out.png 13 --seed 4242 --day 6 --invincible --walk 0.4@180@8p --press snapshot_burst 0.2 --quit-when-still 2`
 - Walking wide of a noise, the sound lines beside the thing under the amber caret (day 3, west; the pigeons first): `tools/shot.sh out.png 14 --seed 4242 --day 3 --invincible --force construction 1 --walk 12@270@ --press snapshot_burst 0.3 --quit-when-still 2`
+- The turn-back bubble against a road closure, the hooked arrow back along the street (day 1, east along the doorstep street to the roadworks; then turn and walk back west, the arrow stays where it is on the screen): `tools/shot.sh out.png 20 --seed 4242 --invincible --walk 1.5@160@14@90@5@270@ --press snapshot_burst 14.6 --quit-when-still 2`
+- Back to the route with the straight arrow (day 1, east and then north up the first side street's sidewalk, off the route: the park tree and an arrow pointing back): `tools/shot.sh out.png 14 --seed 4242 --invincible --walk 1.5@160@6.15@90@4@0@ --press snapshot_burst 9.2 --quit-when-still 2`
 - A bubble with no sign in the wider frame (day 1, the park tree as play starts): `tools/shot.sh out.png 8 --seed 4242 --invincible --walk 4@90@ --press snapshot_burst 1 --quit-when-still 2`
 
 **Where to look.** The "?" beside the crossed circle in the ink of the cloud's outline: does it read as
@@ -17,11 +19,19 @@ amber of the caret over the thing in the street? And the other bubbles, whose pi
 size in a cloud ten pixels wider: do they sit well in it, or does the wider cloud cover too much of the
 street?
 
+The two arrows: does the hooked one beside the barrier read as *go back that way* the first time it is seen,
+and does it point the way she came, whichever way she faces and however she turns? Does the straight arrow
+beside the tree, when she steps off the route, point a way she can walk back? Day 2's dead end (west along the
+doorstep street) shows the turn-back bubble once she has pressed against the stall, since it waits for the press on
+every day, so its arrow is judged for its direction. A bubble that goes up for a moment and is gone (she skims a seal's
+body on a sidewalk) is a known case: say if it shows in play.
+
 **The question a run answers.** Does each bubble say what to do without words: *go and look* for the
-mark, *keep off* for the noise, and nothing beside the picture for the park tree?
+mark, *keep off* for the noise, *go back that way* for the barrier, *the route is that way* for the tree with
+its arrow, and nothing beside the picture for the park tree on its own?
 
 **Proposed, not asked for, each open to the player's overturn:** one cloud for every bubble, a sign
 beside the picture instead of a frame or a tint per purpose; the "?" and the sound lines as the only
-signs so far; no "!" and no caret inside a bubble; the frame ten pixels wider (66 by 46) so a wide
+signs and the two blue arrows so far (the way to the park carries none); no "!" and no caret inside a bubble; the frame ten pixels wider (66 by 46) so a wide
 barrier is not cut to 18 pixels beside a sign; the chalk mark in the ink of the outline, laid twice,
 where the alternative is chalk white with an ink edge; the sound lines in the amber of the caret.
