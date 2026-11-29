@@ -3027,7 +3027,13 @@ gives a lethal row placed on a tile the `WALL` role unless the row is a one-shot
 an ambient one (the last two keep the role `NONE`, as does a plan built without `give_role()`),
 a wall is exempt (below), and the catalogue's one one-shot, the burning building, is not lethal;
 the one lethal row in a day's plan outside a wall and pursuit is the cyclist, which the director
-sends at her and no dawn or unit places. A row a dawn phase or a unit places whose plan keeps its
+sends at her and no dawn or unit places. **What is already placed near his route is lived with**
+(inbox #1836 in crisp-hedgehog): what is drawn appears, and the only lever is not to draw something new where it is not
+allowed, so the director never refuses him for a placed plan, and nothing drawn is refused, withdrawn
+or held back because of him. The city is a board of slots, each unknown until it is drawn and drawn
+once (`UnitDraw`); a slot the dawn, the tutorial route's phase or a walk drawn whole before she sets
+off (`DaySpec.draws_before_she_sets_off()`) decided is already filled. Only a slot still
+unknown draws while she walks, so no draw is made to wait for him or to keep out of his way. A row a dawn phase or a unit places whose plan keeps its
 field clear (`EventPlan.keeps_its_field_clear()`: it ends the day, is not a wall and does not
 pursue) adds the walk, in `tests/test_events_scheduler.gd`, which holds the planned days.
 
