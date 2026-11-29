@@ -358,7 +358,7 @@ The editor's traps that have each cost a failed call:
 These rules above are the filer's proposals and readings, not the player's words, and hold until
 the player corrects them. The citation is the player's word each one extends:
 
-- **What "Build first, ask only where building cannot" adds to the player's note** (inbox #1831 in dotted-raven): the note says to build and playtest, for now, where possible; the three cases that still ask, the release, deletion and outward-facing examples, the Review tab naming what to play, and a builder's or reviewer's candidates built on the orchestrator's pick are the filer's reading, which the player agreed to when it was put to them (inbox #1831 in dotted-raven).
+- **What "Build first, ask only where building cannot" adds to the player's note** (inbox #1831 in dotted-raven): the note says to build and playtest, for now, where possible; the three cases that still ask, the release, deletion and outward-facing examples, the Review tab naming what to play, and a builder's or reviewer's candidates built on the orchestrator's pick are the filer's reading, which the player agreed to when it was put to them (inbox #1835 in dotted-raven).
 - **The pre-post check of a question** ("Before a question goes up"): the player's remark is that
   most board questions were there only because they were not checked first (inbox #1775 in
   tiny-newt); the search step, the four classes, the filter on agents' questions, the re-read at a
