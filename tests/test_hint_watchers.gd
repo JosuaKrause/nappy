@@ -268,7 +268,7 @@ func _test_turn_back_waits_until_she_has_pressed_into_a_closure(t: TestRunner) -
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
 	map.close(Vector2i(6, 3))
-	var events := _Events.new()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var watcher := TurnBackWatcher.new(map, events)
 	t.check(not watcher.asks(_frame_at(Vector2i(2, 3), 5.0)), "a closure four tiles off asks nothing, however long she waits")
 	t.check(not watcher.asks(_frame_at(Vector2i(4, 3), 5.0)), "nor two tiles off")
@@ -287,7 +287,7 @@ func _test_turn_back_waits_until_she_has_pressed_into_a_closure(t: TestRunner) -
 ## past the box with a body on each.
 class _SealedMouth:
 	var map := _Ground.new()
-	var events := _Events.new()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var origin := Vector2i(CityMap.period(), CityMap.period())
 	## Where each body stands (the centre of its tile) and how far round it it stops her.
 	var bodies: Array[Vector2] = []
@@ -389,7 +389,7 @@ func _test_turn_back_answers_to_a_closing_body_only(t: TestRunner) -> void:
 	thinned.free_all()
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
-	var events := _Events.new()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	events.stand_a_body(map.tile_to_world(Vector2i(5, 3)), 16.0)
 	events.stand_a_body(map.tile_to_world(Vector2i(15, 3)), 16.0)
 	map.bar(Vector2i(15, 3))
@@ -415,7 +415,7 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 				type = GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(x0 + offset, y), type)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
-	var events := _Events.new()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var crossings := NearestCrossing.new(map)
 	var her := Vector2i(x0, y0)
 	var south := Vector2.DOWN
@@ -428,7 +428,7 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT)), "nor across the street")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "once shown it waits for the moment to pass")
-	var both := _Events.new()
+	var both := _Events.new(Shipped.rows(), EventSurroundings.new())
 	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center())
 	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center())
 	t.check(not CrossStreetWatcher.new(map, both, crossings).asks(_frame_at(her, 0.1, south)),
@@ -453,7 +453,7 @@ func _test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t: TestRunner
 	t.check(watcher.asks(_frame_at(Vector2i.ZERO)), "a retried day asks again")
 
 func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
-	var events := _Events.new()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var hut := EventInstance.new()
 	var other := EventInstance.new()
 	var watcher := WalkThroughHutWatcher.new(events)

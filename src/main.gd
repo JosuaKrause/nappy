@@ -219,6 +219,9 @@ var _quit_override := Callable()
 ## on an instance rather than called as a `static`. The `--spawn`/`--overview`/`--meters` lookups
 ## against the live city need no instance and are called on `DevRig` itself.
 var _dev_rig := DevRig.new()
+## **The run's catalogue** (`EventCatalogue`), every row as this run plays its chargers: built
+## once by `configure()` and handed to everything that reads a row.
+var _rows: EventCatalogue = null
 ## `--route`'s own walker, `null` outside a debug build or with no `--route` given — see
 ## `src/dev/route_rig.gd`. Unlike `_dev_rig`, this owns a whole target queue that has to survive
 ## across a day's frames, so it is a child node rather than a bag of static lookups.
@@ -283,9 +286,10 @@ class Worlds extends DayWorldSource:
 ## recipe's boot hands it the same run with the recipe on top.
 func configure(run_config: RunConfig) -> void:
 	config = run_config
-	# Before anything is built from a catalogue row: every charger's warning and notice as this
-	# run plays them.
-	EventCatalogue.use_charger_timing(config.charger_timing())
+	# Before anything is built from a catalogue row: every row as this run plays its chargers,
+	# built once here and handed to every reader of a row. A second configure() at the same
+	# timing (a recipe's boot) keeps the catalogue the first one built.
+	_rows = EventCatalogue.of_run(_rows, config.charger_timing())
 	_escape_scene_requested = config.starts_in_the_escape()
 	_no_focus_pause = config.skips_the_focus_pause()
 	_touch_available = TouchInput.available(config)
@@ -495,8 +499,8 @@ func _ready() -> void:
 		_resistance.use_atlas(_sitting.atlas())
 		_resistance.use_bus(EventBus)
 		var events := _city_simulation.events()
-		_resistance.setup(_city.map(), _run, events, _city.streets(), _city.fronts(), _city,
-				_city.navigator(), events.spawn_siting())
+		_resistance.setup(_rows, _city.map(), _run, events, _city.streets(), _city.fronts(),
+				_city, _city.navigator(), events.spawn_siting())
 		_resistance.use_player(_player)
 		# The director's own question about her view — no camera of its own, so it asks the day's
 		# one view (`VisibleView`) rather than growing a second one: "has she seen this" for a
@@ -866,8 +870,8 @@ func _build_the_city(dark_from_the_start := false) -> void:
 	_city = _new_city()
 	var map := _city_map()
 	# Day 1's tutorial route, worked out once for the run's city and handed down in the city.
-	_city.use_tutorial_route(TutorialRoute.for_city(map))
-	_city.build(map)
+	_city.use_tutorial_route(TutorialRoute.for_city(_rows, map))
+	_city.build(_rows, map)
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),
 			_city.streets(), _city.traffic_signals(), _city.buildings(), _run, dark_from_the_start)
 
@@ -884,7 +888,7 @@ func _todays_mark() -> Vector2:
 func _simulation_builder() -> SimulationBuilder:
 	if _simulations:
 		return _simulations
-	_simulations = SimulationBuilder.new()
+	_simulations = SimulationBuilder.new(_rows)
 	_simulations.equip(_the_trace(), _sitting.atlas(), _sitting.kept_frame_timing())
 	_simulations.use_bus(EventBus)
 	# The thought bubble that hints at the chalk mark asks the resistance where today's mark is, and
@@ -1391,12 +1395,12 @@ func _open_the_title() -> void:
 ## `get_tree()`'s own return. Never false in the running game, where this only ever fires on a real
 ## `main` already in the tree.
 ##
-## **With no resume, this is also the moment she starts playing** — `_engage_the_day()` runs
-## immediately, except on day 1's first attempt, where the opening shot plays first
-## (`_play_the_opening_shot()`) and it is the shot's end that engages the day. **With a resume, it
-## is not**: `_show_the_resume_gate()` opens instead, and it is *that*
-## screen's own continue that reaches `_engage_the_day()`, through `_on_summary_continued()` with
-## the flow in `RunFlow.Mode.BRIEF`.
+## **With no resume, this is also the moment she starts playing** — `_begin_the_day()` runs
+## immediately: day 1 opens on the opening shot (`_play_the_opening_shot()`) and it is the shot's end
+## that engages the day. **With a resume, it is not**: `_show_the_resume_gate()` opens instead, and
+## it is *that* screen's own continue that reaches `_begin_the_day()`, through
+## `_on_summary_continued()` with the flow in `RunFlow.Mode.BRIEF`, so a resumed day 1 plays the
+## shot behind its brief.
 func _on_title_start(mode: ControlsMode.Mode, by_key := false,
 		side := ControlsMode.Side.LEFT) -> void:
 	var shot_route := _the_opening_shot_route()
@@ -1419,17 +1423,27 @@ func _on_title_start(mode: ControlsMode.Mode, by_key := false,
 	if not _resume.is_empty():
 		_show_the_resume_gate()
 		return
+	_begin_the_day()
+
+## Hands her the day the title or the resumed day's brief let through: day 1 opens on its opening
+## shot, whose end engages the day (`_on_opening_shot_finished()`), and any other day, or a city
+## with no tutorial route, engages at once. Asked after a gate: the title's press, or a brief's
+## continue (an escape section's, and its retry's, reach it too). Only day 1 walks the tutorial
+## (`DaySpec.walks_the_tutorial()`), so the shot is never a section's; a lost day 1 goes on through
+## `RunFlow.Step.NEXT_DAY`, which never asks, and a checkpoint's boot engages the day directly.
+func _begin_the_day() -> void:
+	var shot_route := _the_opening_shot_route()
 	if shot_route != null:
 		_play_the_opening_shot(shot_route)
-		return
-	_engage_the_day()
+	else:
+		_engage_the_day()
 
-## The tutorial route day 1's opening shot follows when pressing start on the title begins it, or
-## null when there is no shot: a resumed run, a day that does not walk the tutorial, a city with no
-## route. Only a title's start asks, and a title opens once per boot, so the shot is the first
-## attempt of day 1 of a run and never a retry.
+## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
+## not walk the tutorial, a city with no route. The title's press asks it before the choice of
+## controls is announced (the HUD holds the walking line for the shot), and it holds on a resumed
+## day 1 too, since a resumed day starts at her door at dawn as a fresh one does.
 func _the_opening_shot_route() -> TutorialRoute:
-	if not _resume.is_empty() or not _flow.spec().walks_the_tutorial():
+	if not _flow.spec().walks_the_tutorial():
 		return null
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
@@ -1440,9 +1454,15 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## cars at her door would still be in sight), so none is near her door when the view comes back
 ## (`Crowd.hold_new_cars()`; the car-free start's own hold then finds them parked). The walking
 ## line is said when it ends (`HUD.hold_the_walking_line()`).
-## **To take it out**, delete this function, its call in `_on_title_start()`, the two functions
-## after it, the focus-loss guard and the HUD's hold; nothing else leans on it.
+## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
+## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
+## `_on_opening_shot_finished()`, the focus-loss guard and the HUD's hold; nothing else leans on it.
+## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
+## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
+	# The day waits for the shot's end: the title leaves the tree paused, and a resumed day's brief
+	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
+	get_tree().paused = true
 	var line := OpeningShot.line_for(route, _city.map().doorstep_world_position())
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
@@ -1518,10 +1538,11 @@ func _resume_gate_note() -> String:
 ## player: the moment she is actually playing it, which is also the moment the save has to say so,
 ## immediately rather than leaving the next write to whichever of the day's own two other moments
 ## (a resumed run's own dawn write in `_ready()`, or the day's own end) happens to come next.
-## Called from `_on_title_start()` directly (no resume) and from `_on_summary_continued()` on a
-## brief (`RunFlow.Mode.BRIEF`, the day brief's continue, a section's brief included) — the two, and
-## the only two, places a gate she has not yet dismissed stands between a built day and the day she
-## is actually walking.
+## Called from `_begin_the_day()`, which the title's press (no resume) and the continue of a brief
+## (`RunFlow.Mode.BRIEF`, the day brief's, a section's included) reach, and from
+## `_on_opening_shot_finished()`, the way in when day 1's shot stood in front of the day; the
+## checkpoint's boot calls it directly. Those are the places a gate she has not yet dismissed stands
+## between a built day and the day she is actually walking.
 ##
 ## **A section of the escape is said by name every time it is engaged**, a first entry, a retry and
 ## a resumed entry alike — the line its brief carries where "Day N" stands (`DaySpec.title()`), said
@@ -2022,14 +2043,15 @@ func _spawn_start(target: String) -> Vector2:
 ## configures the flow with it (`RunFlow.author()`), which every place an authored scene differs
 ## then asks. False, with the game quitting, when the recipe does not load.
 func _author_the_scene() -> bool:
-	var result := SceneRecipeRuntime.load_recipe(config.recipe_path(), config.dev_flag_words())
+	var result := SceneRecipeRuntime.load_recipe(_rows, config.recipe_path(),
+			config.dev_flag_words())
 	var errors: Array = result["errors"]
 	if not errors.is_empty():
 		_scene_failed(errors)
 		return false
 	configure(config.with_recipe(result["data"]))
 	var scene := SceneRecipeRuntime.new()
-	scene.configure(result, config, _run, _end_with)
+	scene.configure(_rows, result, config, _run, _end_with)
 	scene.use_trace(_the_trace())
 	add_child(scene)
 	_flow.author(scene)
@@ -2248,7 +2270,7 @@ func _on_summary_continued(raised_in: int) -> void:
 			# page read from disk in a walked frame is the stutter the window exists to refuse.
 			_sitting.atlas().close_loading_window()
 			_summary.dismiss()
-			_engage_the_day()
+			_begin_the_day()
 		RunFlow.Step.CARRY_TO_CHECKPOINT:
 			_summary.dismiss()
 			_carry_the_run_into_the_next_boot()

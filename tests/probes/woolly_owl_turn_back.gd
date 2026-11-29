@@ -63,7 +63,7 @@ func run(t: TestRunner) -> void:
 	var total_mouths_asking := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.for_city(map)
+		var tutorial := TutorialRoute.for_city(Shipped.rows(), map)
 		if tutorial == null:
 			print("TURN_BACK seed %d: no tutorial route" % seed_value)
 			continue
@@ -73,9 +73,9 @@ func run(t: TestRunner) -> void:
 		var spec := DaySpec.for_day(1)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("seals:%d:%d" % [map.city_seed(), 1])
-		var plans := SealPlanner.plan_day(map, spec, RouteTree.for_day(map, 1, tutorial), rng,
+		var plans := SealPlanner.plan_day(Shipped.rows(), map, spec, RouteTree.for_day(map, 1, tutorial), rng,
 				{}, null, tutorial)
-		var events := _PlannedBodies.new()
+		var events := _PlannedBodies.new(Shipped.rows(), EventSurroundings.new())
 		for plan in plans:
 			events.stand(BodyStance.of_plan(map, plan).center(), plan.solid_reach())
 		var watcher := TurnBackWatcher.new(map, events)

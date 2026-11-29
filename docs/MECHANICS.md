@@ -909,17 +909,19 @@ populated.
 
 ### The opening shot
 
-A day 1's first attempt does not start on her. When the title is dismissed the view cuts to the
-tutorial park, rests there, follows the tutorial route back at one pace to her door and hands the
-view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
+A day 1's first attempt does not start on her. When the title is dismissed (or, for a resumed day
+1, when its brief is continued) the view cuts to the tutorial park, rests there, follows the
+tutorial route back at one pace to her door and hands the view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre, the junctions the route passes back to the one it leaves the doorstep's street
 at, and the doorstep, is `OpeningShot.line_for()`). A tap or a key skips it. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
 
-- **It plays on a day that walks the tutorial, from a title's start with nothing resumed**: day 1's
-  first attempt. A retry, a checkpoint carried on and a resumed run start on her as before; so does
-  a city with no tutorial route.
+- **It plays on a day that walks the tutorial, from a title's start**: day 1's first attempt, and a
+  resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
+  is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
+  A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
+  tutorial route.
 - **The length** is `REST_SECONDS` (1 s on the park) and `TRAVEL_SECONDS` (5 s along the whole route,
   whatever its length), constants on the class. The camera is a plain `Camera2D` of its own, at her
   zoom, turn and limits, freed at the end, which hands the view back to hers.
@@ -2139,7 +2141,8 @@ called right after `main._start()` (its `DayDirector`) builds the retry, before 
 the day brief, is ever shown — **and written `day_under_way: true` the instant she actually starts
 playing a day**: continuing from the title on a fresh run, from the day brief a resumed one opens
 on, or from the previous day's own end-of-day message straight into the next day, which has no gate
-at all between the two. Opening a save whose day was under way costs a nerve and gives the day
+at all between the two. **On day 1 that is the end of the opening shot**, which stands between the
+title (or the resumed day's brief) and her first step, a fresh start's and a resumed one's alike. Opening a save whose day was under way costs a nerve and gives the day
 back, and *"either it saves with one less nerve and a cleared "during active game" flag. or you
 defer saving to the actual day start"* is why that charge is written at once, with no day under
 way: a kill at any instant then finds exactly what is on screen, never a free retry of a day that
@@ -2149,7 +2152,7 @@ false`, which is all a rewrite would record, and the next write is the `true` on
 started. **A fresh run writes nothing at boot at all** — merely opening the game to look at the
 title is not playing it, and there is no earlier charge on disk to protect — so the first write a
 fresh run or a held restart's next run ever makes is the `true` one, the instant its own title is
-actually dismissed; a save never appears just from looking at the title screen. When the charge
+actually dismissed (on day 1, when the opening shot ends); a save never appears just from looking at the title screen. When the charge
 ends the run the save is deleted and nothing is written. The end of a day writes the same
 `false` that a charged opening does, at the moment the day ends rather than at a dawn nothing
 stands behind: as its end-of-day message comes up on a won day or a day run out by its clock, and
