@@ -18,6 +18,8 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
 - **Audio is never the only channel**: the game plays identically with the sound off.
+- **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret and
+  no ring**: the signs are the bubble's own row of the vocabulary.
 
 Three reference files beside this one are read whole before the first edit in their area:
 `references/halo-and-projection.md` before touching `ExcitementHalo`, `EntityHalo` or what a caret
@@ -188,6 +190,30 @@ second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the
 first just said. `stand_down(source)` is the smallest thing that is not a setter.
 
+## The thought bubble is a cloud, a picture and at most one sign
+
+The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
+`docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
+shape and colour, holding the picture of the thing as the street draws it and at most one **sign**
+beside it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
+#1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
+sound lines say *this is noise, keep off*, and a how-to (the crosswalk, the hut) has nothing beside
+its picture. `HintSigns` is the one place that says which hint carries which sign.
+
+**A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
+one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
+wins it, so a second one inside a cloud would be a second exclamation that means something else.
+No caret inside it: a caret is a claim about a moment, raised and lowered each frame by its own
+entity's projection, and a copy in a bubble that stands for seconds claims a moment that has passed.
+No ring. And no frame or tint per purpose: one cloud is what makes every bubble a hint and never a
+warning, and a tinted cloud borrows a meaning colour has in this vocabulary (amber for cost, red for
+the day ending).
+
+**The signs are the row's own symbols, each an image file under `art/ui/` laid at its own size
+beside the picture, never drawn in code.** The sound lines are the "Sound lines" row's three open
+arcs in its two colours, drawn for a small seat, so a bubble about a noise says what the mast's
+pulse says. A new sign is a new symbol: it joins the bubble's row and is a design decision.
+
 ## Audio is never the only channel
 
 Every cue that will eventually be audio must **also** exist visually, and the visual must be
@@ -235,6 +261,13 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **What a thought bubble never holds, and that it is one cloud with at most one sign**: no "!", no
+  caret, no ring, no frame or tint per purpose. The player asked that bubbles of different purposes
+  be told apart and named the "?" and the arrows (inbox #1830 in jolly-llama); every rule in "The
+  thought bubble is a cloud, a picture and at most one sign" is the design's proposal (P1 and P2),
+  built and open to the player's overturn in play. The alternatives are a frame or a tint per
+  purpose, and a "!" beside a warning's picture.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

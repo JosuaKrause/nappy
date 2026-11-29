@@ -1,0 +1,8 @@
+<!-- The thought bubble's sign for an invitation: a question mark in the cloud's own near-black
+     outline colour, "what is this, go and look". It stands beside the picture it asks about and
+     never on it. Natural size 10x16, laid at its own size, never scaled. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="16" viewBox="0 0 10 16" shape-rendering="geometricPrecision">
+  <path d="M2.3 4.6 C2.3 2.4 3.6 1.5 5 1.5 C6.6 1.5 7.8 2.6 7.8 4.3 C7.8 6.4 5 7.1 5 9.8"
+        fill="none" stroke="#221f28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="5" cy="13.7" r="1.4" fill="#221f28"/>
+</svg>

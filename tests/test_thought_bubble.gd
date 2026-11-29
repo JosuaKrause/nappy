@@ -1,11 +1,13 @@
 extends RefCounted
-## `ThoughtBubble`: the frame, then every layer of the picture it is handed, laid through a drawer
-## that records what it is told (`SceneryDrawer`, the seam the game hands it through), and nothing
-## once it is down. A picture is fitted into the cloud's paper by one scale for all its layers, never
-## above 1, and a picture too wide for the least scale is cut to its middle (the source rectangle
-## the drawer is given). The pictures are plain textures of the sizes the cases name: which in-game
-## picture each hint shows is `HintPictures`'s suite; the frame is the baked `ui` page's
-## (`AtlasLibrary`).
+## `ThoughtBubble`: the frame, then every layer of the picture it is handed and the sign beside it, laid
+## through a drawer that records what it is told (`SceneryDrawer`, the seam the game hands it
+## through), and nothing once it is down. A picture alone is fitted into the middle of the cloud's paper
+## and a picture with a sign beside it into a narrower box, by one scale for all its layers, never above
+## 1; a picture too wide for the least scale is cut to its middle (the source rectangle the drawer is
+## given). A sign is laid at its own size in a seat beside the picture, the pair centred on the paper.
+## The pictures are plain textures of the sizes the cases name: which in-game picture and sign each
+## hint shows is `HintPictures`' and `HintSigns`' suites; the frame and the signs are the baked `ui`
+## page's (`AtlasLibrary`).
 
 ## A drawer that records the textures it is told to lay, the rects it lays them in and the part of
 ## each it lays.
@@ -54,6 +56,10 @@ func run(t: TestRunner) -> void:
 	await _test_one_scale_for_every_layer_never_above_one(t, bubble, recorder)
 	await _test_a_picture_too_wide_is_cut_to_its_middle(t, bubble, recorder)
 	await _test_a_layer_is_laid_in_its_tint(t, bubble, recorder)
+	await _test_a_picture_alone_stands_in_the_middle_of_the_paper(t, bubble, recorder)
+	await _test_a_sign_stands_beside_the_picture_at_its_own_size(t, bubble, recorder, atlas)
+	await _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t, bubble, recorder)
+	await _test_the_same_picture_and_sign_again_lays_nothing(t, bubble, recorder)
 	await _test_a_bubble_taken_down_lays_nothing(t, bubble, recorder)
 	bubble.free()
 
@@ -62,14 +68,18 @@ func _texture(size: Vector2) -> Texture2D:
 	texture.size = size
 	return texture
 
-## The paper box in the bubble's own coordinates, a hair wider for the arithmetic of a fit.
-func _paper() -> Rect2:
+## A box of the paper's middle in the bubble's own coordinates, a hair wider for the arithmetic of a fit.
+func _box(size: Vector2) -> Rect2:
 	var centre := Vector2(0.0, -ThoughtBubble.FOOT_HEIGHT) + ThoughtBubble.PAPER_CENTRE
-	return Rect2(centre - ThoughtBubble.PAPER * 0.5, ThoughtBubble.PAPER).grow(0.001)
+	return Rect2(centre - size * 0.5, size).grow(0.001)
 
-func _show(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder, picture: HintPicture) -> void:
+func _paper() -> Rect2:
+	return _box(ThoughtBubble.PAPER)
+
+func _show(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder, picture: HintPicture,
+		beside := HintSign.new()) -> void:
 	recorder.forget()
-	bubble.put_up(picture)
+	bubble.put_up(picture, beside)
 	await t.get_tree().process_frame
 
 func _test_the_frame_comes_first_then_every_layer_inside_the_paper(t: TestRunner,
@@ -117,11 +127,11 @@ func _test_a_picture_too_wide_is_cut_to_its_middle(t: TestRunner, bubble: Though
 	var scene := _texture(Vector2(200.0, 50.0))
 	await _show(t, bubble, recorder, HintPicture.new(Vector2(200.0, 50.0)).with_layer(scene,
 			Rect2(Vector2.ZERO, Vector2(200.0, 50.0))))
-	var kept_width := ThoughtBubble.PAPER.x / ThoughtBubble.LEAST_SCALE
+	var kept_width := ThoughtBubble.PICTURE_ALONE.x / ThoughtBubble.LEAST_SCALE
 	t.check(recorder.sources()[1] == Rect2((200.0 - kept_width) * 0.5, 0.0, kept_width, 50.0),
 			"a 200x50 scene lays its middle (%s)" % [recorder.sources()[1]])
 	t.check(recorder.rects()[1].size.is_equal_approx(Vector2(kept_width, 50.0) * ThoughtBubble.LEAST_SCALE)
-			and _paper().encloses(recorder.rects()[1]),
+			and _box(ThoughtBubble.PICTURE_ALONE).encloses(recorder.rects()[1]),
 			"at the least scale, inside the paper (%s)" % [recorder.rects()[1]])
 	# A layer wholly outside the cut is not laid.
 	var wide := HintPicture.new(Vector2(200.0, 50.0))
@@ -142,6 +152,87 @@ func _test_a_layer_is_laid_in_its_tint(t: TestRunner, bubble: ThoughtBubble, rec
 	var wanted: Array[Color] = [Color.WHITE, Color.CRIMSON, Color.WHITE]
 	t.check(recorder.tints() == wanted, "the frame and the trim in white, the coat in its own colour (%s)"
 			% [recorder.tints()])
+
+## **A picture alone is fitted in the paper's middle 34x20**, centred, so the pictures of a bubble with
+## no sign keep their size when the paper is wider.
+func _test_a_picture_alone_stands_in_the_middle_of_the_paper(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder) -> void:
+	var scene := _texture(Vector2(80.0, 20.0))
+	await _show(t, bubble, recorder, HintPicture.new(Vector2(80.0, 20.0)).with_layer(scene,
+			Rect2(Vector2.ZERO, Vector2(80.0, 20.0))))
+	var laid := recorder.rects()[1]
+	t.check(_box(ThoughtBubble.PICTURE_ALONE).encloses(laid) and is_equal_approx(laid.size.x, 34.0),
+			"an 80x20 picture is laid 34 wide, in the middle of the paper (%s)" % [laid])
+	t.check(laid.get_center().is_equal_approx(_paper().get_center()), "centred on the paper")
+	t.check(recorder.laid().size() == 2, "and nothing else is laid: the frame and the picture")
+
+## **A sign is laid at its own size beside the picture**: the picture inside the narrower box, the sign
+## in a seat two pixels from it, the pair centred on the paper and every part inside it.
+func _test_a_sign_stands_beside_the_picture_at_its_own_size(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder, atlas: AtlasLibrary) -> void:
+	var skip := _texture(Vector2(44.0, 28.0))
+	var picture := HintPicture.new(Vector2(44.0, 28.0)).with_layer(skip, Rect2(Vector2.ZERO,
+			Vector2(44.0, 28.0)))
+	var sound := HintSign.new(HintSign.NOISE)
+	await _show(t, bubble, recorder, picture, sound)
+	var wanted: Array[Texture2D] = [atlas.region(ThoughtBubble.FRAME), skip, atlas.region(HintSign.NOISE)]
+	t.check(recorder.laid() == wanted, "the frame, the picture, then the sign (%s)" % [recorder.laid()])
+	var laid := recorder.rects()[1]
+	var seen := recorder.rects()[2]
+	t.check(laid.size.x <= ThoughtBubble.PICTURE_BESIDE.x + 0.001 and is_equal_approx(laid.size.x, 28.0)
+			and laid.size.y <= ThoughtBubble.PICTURE_BESIDE.y,
+			"a 44-wide picture is fitted 28 wide in the box beside a sign (%s)" % [laid])
+	t.check(seen.size == atlas.region(HintSign.NOISE).get_size(),
+			"the sign is laid at its own size, never scaled (%s)" % [seen.size])
+	var seat_left := laid.end.x + ThoughtBubble.SIGN_GAP
+	t.check(absf(seen.get_center().x - (seat_left + ThoughtBubble.SIGN_SEAT * 0.5)) <= 0.5,
+			"in a seat two pixels from the picture, the sign in the seat's middle (%s)" % [seen])
+	var pair := laid.merge(Rect2(Vector2(seat_left, laid.position.y),
+			Vector2(ThoughtBubble.SIGN_SEAT, laid.size.y)))
+	t.check(is_equal_approx(pair.get_center().x, _paper().get_center().x),
+			"the picture and its seat are centred on the paper as a pair (%s)" % [pair])
+	t.check(is_equal_approx(seen.get_center().y, _paper().get_center().y),
+			"the sign stands at the paper's middle height")
+	t.check(_paper().encloses(laid) and _paper().encloses(seen),
+			"the picture and the sign are inside the paper")
+	for region: StringName in [HintSign.QUESTION, HintSign.NOISE]:
+		var baked := atlas.region(region)
+		t.check(baked != null and baked.get_size().x <= ThoughtBubble.SIGN_SEAT
+				and baked.get_size().y <= ThoughtBubble.PAPER.y,
+				"%s is a baked picture that fits the sign's seat at its own size" % region)
+	var question := HintSign.new(HintSign.QUESTION)
+	await _show(t, bubble, recorder, picture, question)
+	t.check(recorder.laid()[2] == atlas.region(HintSign.QUESTION) and recorder.rects()[2].size
+			== atlas.region(HintSign.QUESTION).get_size(), "another sign is its own picture at its own size")
+	t.check(_paper().encloses(recorder.rects()[2]), "and inside the paper too")
+
+## **A picture too wide for the least scale is cut to its middle in the narrower box too**, and the
+## pair, at its widest, still lies inside the paper.
+func _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t: TestRunner,
+		bubble: ThoughtBubble, recorder: _Recorder) -> void:
+	var scene := _texture(Vector2(200.0, 50.0))
+	var picture := HintPicture.new(Vector2(200.0, 50.0)).with_layer(scene, Rect2(Vector2.ZERO,
+			Vector2(200.0, 50.0)))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.NOISE))
+	var kept_width := ThoughtBubble.PICTURE_BESIDE.x / ThoughtBubble.LEAST_SCALE
+	t.check(recorder.sources()[1] == Rect2((200.0 - kept_width) * 0.5, 0.0, kept_width, 50.0),
+			"a 200x50 scene lays its middle, 70 wide (%s)" % [recorder.sources()[1]])
+	t.check(_paper().encloses(recorder.rects()[1].merge(recorder.rects()[2])),
+			"and the pair is inside the paper (%s, %s)" % [recorder.rects()[1], recorder.rects()[2]])
+	t.check(recorder.rects()[2].position.x >= recorder.rects()[1].end.x + ThoughtBubble.SIGN_GAP - 0.5,
+			"with the sign clear of the picture")
+
+func _test_the_same_picture_and_sign_again_lays_nothing(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder) -> void:
+	var texture := _texture(Vector2(10.0, 10.0))
+	var picture := HintPicture.new(Vector2(10.0, 10.0)).with_layer(texture, Rect2(Vector2.ZERO,
+			Vector2(10.0, 10.0)))
+	var sound := HintSign.new(HintSign.NOISE)
+	await _show(t, bubble, recorder, picture, sound)
+	await _show(t, bubble, recorder, picture, sound)
+	t.check(recorder.laid().is_empty(), "the same picture and sign again lays nothing")
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.QUESTION))
+	t.check(recorder.laid().size() == 3, "a different sign over the same picture is laid again")
 
 func _test_a_bubble_taken_down_lays_nothing(t: TestRunner, bubble: ThoughtBubble,
 		recorder: _Recorder) -> void:

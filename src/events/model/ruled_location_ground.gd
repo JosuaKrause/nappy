@@ -115,6 +115,7 @@ func _first_valid(def: EventDef, location: Location, fits: Array[Vector2i],
 	var role := EventScheduler.role_for(def, _day)
 	var reach_context := among.duplicate()
 	reach_context.append_array(_standing)
+	_rules.reads_among(reach_context)
 	var run := location.run() if _keeps_routes_on_the_run else Rect2i()
 	var best: EventPlan = null
 	var best_room := -INF

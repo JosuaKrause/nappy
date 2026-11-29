@@ -10,6 +10,13 @@ extends RefCounted
 ## The four steps to a tile's neighbours, which the rules that walk ground tile by tile share.
 const NEIGHBOUR_STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
 
+## **Told the list the asks that follow are made among** (`around`, as `allows()` is handed it), so a
+## rule that reads every plan of it can read them once a list rather than once a candidate. The
+## caller keeps the list, and the places of the plans it holds, as they are until it announces
+## another; a rule handed any other list reads that one where it stands. Nothing here by default.
+func reads_among(_around: Array[EventPlan]) -> void:
+	pass
+
 ## Whether `candidate`, built at `tile`, may stand: `placed` is what the walk has placed so far, and
 ## `around` that with what stands for the day besides (the seals, the region wall's own bodies),
 ## which a rule about reaching across ground asks as well. True here: a rule that refuses says so.
