@@ -3032,10 +3032,8 @@ sends at her and no dawn or unit places. **What is already placed near his route
 allowed, so the director never refuses him for a placed plan, and nothing drawn is refused, withdrawn
 or held back because of him. The city is a board of slots, each unknown until it is drawn and drawn
 once (`UnitDraw`); a slot the dawn, the tutorial route's phase or a walk drawn whole before she sets
-off (`DaySpec.draws_before_she_sets_off()`) decided is already filled. The one thing done for him is
-the order: the units round every route he could be created on while his badge is up draw before it
-goes up (`EventDirector._sited()`, handed `EventsAhead.draw_the_ground_round()`), so what he rides
-past is known when he is sent. A row a dawn phase or a unit places whose plan keeps its
+off (`DaySpec.draws_before_she_sets_off()`) decided is already filled. Only a slot still
+unknown draws while she walks, so no draw is made to wait for him or to keep out of his way. A row a dawn phase or a unit places whose plan keeps its
 field clear (`EventPlan.keeps_its_field_clear()`: it ends the day, is not a wall and does not
 pursue) adds the walk, in `tests/test_events_scheduler.gd`, which holds the planned days.
 

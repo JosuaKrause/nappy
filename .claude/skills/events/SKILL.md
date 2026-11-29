@@ -154,10 +154,8 @@ lethal row no placement judges, and what is already placed near his route is liv
 appears, and the only lever is not to draw something new where it is not allowed (inbox #1836 in crisp-hedgehog), so
 the director never refuses him for a placed plan and nothing drawn is refused, withdrawn or held back
 because of him. The city is a board of slots, each unknown until it is drawn and drawn once; a slot
-the dawn or a walk drawn whole before she set off decided is already filled. The one thing done for
-him is the order: the units round every route he could be created on draw before his badge goes up
-(`EventDirector._sited()`, handed `EventsAhead.draw_the_ground_round()`), so what he rides past is
-known when he is sent. A unit's draw is the same whatever her path.
+the dawn or a walk drawn whole before she set off decided is already filled, and only a slot still
+unknown draws while she walks, so no draw is made to wait for him or to keep out of his way.
 
 Two exemptions, both about a field with no fixed place to keep clear: a **wall** placement, which
 is off the day's routes by construction, and a **pursuer**, which follows her.

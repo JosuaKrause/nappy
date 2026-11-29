@@ -60,7 +60,6 @@ func use_sitings(maker: SitingMaker) -> void:
 func use_director(director: EventDirector, spawn_siting: SpawnSiting) -> void:
 	_director = director
 	_director.force(_forced_row, _forced_interval)
-	_director.use_ground_drawer(draw_the_ground_round)
 	_spawn_siting = spawn_siting
 
 ## Whether a director sites anything ahead of her in this world.
