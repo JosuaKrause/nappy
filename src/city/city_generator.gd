@@ -1801,10 +1801,11 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 	return problems
 
 ## Why the city's tutorial ground does not hold, or "" when it does (or when the map was generated
-## without one): every marked street is a real, ordinary street still standing; every claimed block
-## is a single plain residential block, with no calm ground or square in it; the park is a
-## single-block park with a playground; and a second calm area is reached from the doorstep's street
-## with the route's ground taken out. See `TutorialGround`.
+## without one): every marked street is a real street still standing and ordinary along the whole
+## of it; every junction box the route passes is unpaved on both its corridors; every claimed block
+## is a single plain residential block, with no calm ground or square in it; the park stands where
+## calm ground may go and is a single-block park with a playground; and a second calm area is
+## reached from the doorstep's street with the route's ground taken out. See `TutorialGround`.
 static func _tutorial_ground_problem(map: CityMap) -> String:
 	var ground := map.tutorial_ground()
 	if not ground:
@@ -1813,15 +1814,25 @@ static func _tutorial_ground_problem(map: CityMap) -> String:
 		var segment := map.street_network().by_key(key)
 		if not segment or not map.has_street(key):
 			return "the tutorial's street %s is not a street of the city" % [key]
-		var rect := segment.tile_rect()
-		if map.street_kind_at(not segment.horizontal, rect.position + rect.size / 2) \
-				!= GameEnums.StreetKind.ORDINARY:
-			return "the tutorial's street %s is not an ordinary street" % [key]
+		# The whole of the street, not its middle: a precinct's paving may reach in from one end.
+		for tile in map.rect_tiles(segment.tile_rect()):
+			if map.street_kind_at(not segment.horizontal, tile) != GameEnums.StreetKind.ORDINARY:
+				return "the tutorial's street %s is not an ordinary street at %s" % [key, tile]
+	# Every junction box the route passes, on both of the corridors that cross in it: paving on
+	# either one stands a row of posts across the carriageway.
+	for junction in ground.junctions():
+		var box := Rect2i(junction * CityMap.period(),
+				Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+		for tile in map.rect_tiles(box):
+			if not map.is_driveable_at(true, tile):
+				return "the tutorial's junction %s is paved at %s" % [junction, tile]
 	for block in ground.plain_blocks():
 		if map.lot_blocks(block) != Rect2i(block, Vector2i.ONE) \
 				or map.starting_purpose(block) != GameEnums.BlockPurpose.RESIDENTIAL:
 			return "the tutorial's block %s is not plain residential" % [block]
 	var park := ground.park_block()
+	if not _calm_may_sit_here(Rect2i(park, Vector2i.ONE), map.main_road_corridor()):
+		return "the tutorial's park %s stands where calm ground may not" % [park]
 	var layout := map.layout_of(park)
 	if map.lot_blocks(park) != Rect2i(park, Vector2i.ONE) \
 			or map.starting_purpose(park) != GameEnums.BlockPurpose.PARK \

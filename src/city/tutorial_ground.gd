@@ -114,9 +114,12 @@ func paving_kept_off() -> Array[Rect2i]:
 func _mark_the_streets() -> void:
 	for key in _lesson_keys:
 		_mark(key)
+	# The lattice is a function of `Tuning.CITY_BLOCKS` alone, so a network built here answers what
+	# meets a junction without a map.
+	var lattice := StreetNetwork.new()
 	for index in range(1, _junctions.size()):
-		for key in _arms_of(_junctions[index]):
-			_mark(key)
+		for segment in lattice.at_junction(_junctions[index]):
+			_mark(segment.key())
 
 func _mark(key: Vector3i) -> void:
 	if not _marked.has(key):
@@ -148,17 +151,3 @@ static func _key_between(one: Vector2i, other: Vector2i) -> Vector3i:
 	if one.y == other.y:
 		return Vector3i(mini(one.x, other.x), one.y, 0)
 	return Vector3i(one.x, mini(one.y, other.y), 1)
-
-## The keys of the streets of the lattice that meet at `junction`: three at an edge, two at a corner.
-## The lattice is a function of `Tuning.CITY_BLOCKS` alone, so no map is asked.
-static func _arms_of(junction: Vector2i) -> Array[Vector3i]:
-	var count := StreetNetwork.junction_count()
-	var found: Array[Vector3i] = []
-	for key: Vector3i in [Vector3i(junction.x, junction.y, 0), Vector3i(junction.x - 1, junction.y, 0),
-			Vector3i(junction.x, junction.y, 1), Vector3i(junction.x, junction.y - 1, 1)]:
-		var along_x := key.z == 0
-		var in_lattice := key.x >= 0 and key.y >= 0 \
-				and key.x < count.x - (1 if along_x else 0) and key.y < count.y - (0 if along_x else 1)
-		if in_lattice:
-			found.append(key)
-	return found

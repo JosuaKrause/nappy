@@ -166,10 +166,13 @@ Tile types:
 ### The tutorial's ground
 
 **Day 1's park and route are laid before anything else of the city that lasts**, so every later
-placement refuses their ground rather than the route being searched for afterwards
-(`TutorialGround`, inbox #1838 in merry-wombat). It is a pure function of the main road's corridor, the city's seed
-and the home's block, worked out once after the main road is rolled and held by the map
-(`CityMap.tutorial_ground()`); a recipe city, made from exact pins, lays none.
+placement refuses their ground (`TutorialGround`, inbox #1838 in merry-wombat). The ground is a pure
+function of the main road's corridor, the city's seed and the home's block, worked out once after
+the main road is rolled and held by the map (`CityMap.tutorial_ground()`); a recipe city, made
+from exact pins, lays none. **Day 1 still walks the route `TutorialRoute.for_city()` searches for,
+which is usually another route than the laid one**: the search takes the first route its order
+accepts, while the laid route, which `TutorialRoute.on()` reads, is the one the city is built round
+and the search's own rules accept.
 
 - **The route** is three lesson streets straight on along the doorstep's corridor, away from the
   main road, one bend, and two more north or south as the seed's hash picks, six junctions in all.
