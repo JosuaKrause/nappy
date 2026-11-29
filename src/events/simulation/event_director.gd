@@ -1438,29 +1438,44 @@ func _toward_her(at: Vector2, heading: Vector2, def: EventDef,
 	return path
 
 ## **Whether a row warned of first, sent down her line, still has a route to be created on once its
-## badge has been up**, wherever along her line she is then: its badge is up alone for
-## `warned_for()` and the thing is created just out of sight of where she is then
-## (`EventsAhead._warn_down_her_line()`), a place that has moved down her line with her, by up to
-## `Tuning.RUN_SPEED` times `warned_for()` and a tile for the camera's own lead, either way. Near the
-## map's edge that place can have gone off the map by then and no route is left, which takes the badge
-## down with nothing behind it: "a badge shouldn't disappear before the entity is visible"
-## (minty-dolphin #852). Asked every half tile of her shift, so a row is refused at siting, before
-## any badge goes up, and never withdrawn once it is up. Only a route gone from the map is asked:
-## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn
-## here (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down.
+## badge has been up**, wherever she may stand then: its badge is up alone for `warned_for()` and
+## the thing is created just out of sight of where she is then
+## (`EventsAhead._warn_down_her_line()`), a place that moves with her. She can be on any ground within
+## `PendingWarning.reach_during_the_badge()` of where she is now: along her line, where the map's edge
+## takes the place off the map, and across it, where she turns into a cross street and the place has
+## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
+## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
+## tiles wide holds some), are each asked for a place down her line and a trimmed route of two points,
+## what the arrival asks, so a row is refused at siting, before any badge goes up, where any of them
+## has none. A badge is never raised for a thing that cannot come: "a badge shouldn't disappear
+## before the entity is visible" (minty-dolphin #852). Ground within that distance but a building
+## away is asked too, which can refuse a cyclist he would not need to be. Only the ground is asked:
+## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn here
+## (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
+## are asked against the view round her, the camera not being where it will be.
 func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: Vector2) -> bool:
-	var reach := Tuning.RUN_SPEED * def.warned_for() + Tuning.TILE_SIZE
-	var shift := -reach
-	while shift <= reach:
-		var her := at + direction * shift
-		var place := PendingWarning.down_her_line(_map, def, her, direction)
-		if place == Vector2.INF:
+	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var reach := PendingWarning.reach_during_the_badge(def)
+	var spots: Array[Vector2] = [at]
+	var start := _map.world_to_tile(at)
+	var span := int(ceil(reach / Tuning.TILE_SIZE))
+	for dy in range(-span, span + 1):
+		for dx in range(-span, span + 1):
+			var tile := start + Vector2i(dx, dy)
+			if (dx + dy) % 2 != 0 or not _map.in_bounds(tile) or not _map.passable(tile, she_walks):
+				continue
+			var spot := _map.tile_to_world(tile)
+			if spot.distance_to(at) <= reach:
+				spots.append(spot)
+	var places := PendingWarning.down_her_line_from_each(_map, def, spots, direction)
+	var mover := EventInstance.mover_for(def)
+	for i in spots.size():
+		if places[i] == Vector2.INF:
 			return false
-		var path := _navigator.trim(PendingWarning.route_down_her_line(_map, place, her, direction),
-				EventInstance.mover_for(def))
+		var path := _navigator.trim(PendingWarning.route_down_her_line(_map, places[i], spots[i],
+				direction), mover)
 		if path.size() < 2:
 			return false
-		shift += Tuning.TILE_SIZE * 0.5
 	return true
 
 ## **How old a row the director sends ahead of her down her line is as it is created** (the dog
@@ -1685,7 +1700,7 @@ func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 ## **Whether a row warned of first in its lane could be created from wherever the camera is once its
 ## badge has been up**: the thing is created just out of sight of where the camera is then
 ## (`EventsAhead._warn_in_its_lane()`), its place level with her along its lane, and she may have
-## walked or run by up to `RUN_SPEED` times `warned_for()`, and a tile for the camera's own lead,
+## walked or run by up to `PendingWarning.reach_during_the_badge()`,
 ## along her street, `walking` (a unit), or, for a lane that crosses her street, along that lane
 ## too: across her own street, or up or down the crossing street from the box. Its place moves with
 ## her by as much of each shift as lies along its lane: all of a shift along her street in the lane
@@ -1696,7 +1711,7 @@ func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 ## disappear before the entity is visible" (minty-dolphin #852).
 func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 		going: Vector2, walking: Vector2) -> bool:
-	var reach := Tuning.RUN_SPEED * def.warned_for() + Tuning.TILE_SIZE
+	var reach := PendingWarning.reach_during_the_badge(def)
 	var ways: Array[Vector2] = [walking]
 	if is_zero_approx(walking.dot(going)):
 		ways.append(going)

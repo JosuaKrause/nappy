@@ -102,6 +102,16 @@ func tick(delta: float, her: Vector2) -> bool:
 ## cross street and the junction it makes.
 const FURTHER_TILES := Tuning.STREET_WIDTH * 2
 
+## **How far her view can come while `row`'s badge is up alone**, in px: her running the whole of its
+## `warned_for()` (`Tuning.RUN_SPEED`), and the camera's lead ahead of her
+## (`Stroller.CAMERA_LOOK_AHEAD`, 46px) swinging from one side of her to the other as she turns,
+## twice that. The place a thing is created at moves with the camera, so every check that asks
+## whether a place holds *once the badge has run* sweeps her positions to this far: the director's
+## sitings (`EventDirector`) and the set-off watch (`SetOffWatch`). A tile for the lead, or the
+## lead on one side only, undercounts the swing.
+static func reach_during_the_badge(row: EventDef) -> float:
+	return Tuning.RUN_SPEED * row.warned_for() + Stroller.CAMERA_LOOK_AHEAD * 2.0
+
 # ------------------------------------------------------------ down her line ---
 
 ## How far to either side of her line a place down it may be moved to reach its ground, in tiles —
@@ -123,9 +133,25 @@ const LATERAL_TILES := Tuning.STREET_WIDTH
 ## the timing rather than the city.
 static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
-	var siting := SpawnSiting.over(map, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
-			EventInstance.mover_for(row), her)
+	return _down_her_line(SpawnSiting.over(map, in_view), map, row, EventFootprints.footprint_of(row),
+			EventInstance.mover_for(row), her, direction)
+
+## `down_her_line()` for her standing at each of `spots` in turn, no camera's view given: the place
+## for each, `Vector2.INF` where there is none. What a check over many places asks, the row's
+## footprint and mover and the siting made once rather than at every spot.
+static func down_her_line_from_each(map: CityMap, row: EventDef, spots: Array[Vector2],
+		direction: Vector2) -> Array[Vector2]:
+	var siting := SpawnSiting.over(map, null)
+	var footprint := EventFootprints.footprint_of(row)
+	var mover := EventInstance.mover_for(row)
+	var places: Array[Vector2] = []
+	for her in spots:
+		places.append(_down_her_line(siting, map, row, footprint, mover, her, direction))
+	return places
+
+static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, footprint: Rect2,
+		mover: Mover, her: Vector2, direction: Vector2) -> Vector2:
+	var asked := siting.ask_in_sight(footprint, mover, her)
 	var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, her, direction)
 	if not map:
 		return ahead
