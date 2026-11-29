@@ -527,6 +527,10 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 			"the hut's body stands on the stretch it is on")
 	t.check(not events.has_a_body_on(Rect2(her + Vector2(600.0, 0.0), Vector2(64.0, 64.0))),
 			"and on no stretch far from it")
+	t.check(events.body_on(Rect2(at - Vector2(8.0, 8.0), Vector2(16.0, 16.0))) == hut,
+			"the body on the stretch is the hut itself")
+	t.check(events.body_on(Rect2(her + Vector2(600.0, 0.0), Vector2(64.0, 64.0))) == null,
+			"and no body stands on a stretch far from it")
 	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	var doors := events.doors_in_sight()
 	t.check(doors.size() == 1 and doors[0] == hut, "the hut in her view is a door she may walk through, "

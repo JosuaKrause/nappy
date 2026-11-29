@@ -1,0 +1,175 @@
+extends RefCounted
+## The turn-back bubble on day 1's generated cities (woolly-owl). Printed, not asserted; not a
+## suite, run by name:
+##
+##     tools/test.sh probes/woolly_owl_turn_back.gd     (prints TURN_BACK lines)
+##
+## For each seed, day 1 is planned as `tests/test_seals.gd` plans it (the tutorial route handed in,
+## `SealPlanner.plan_day()`), and a real `TurnBackWatcher` is asked over the day's seal bodies
+## (a stand-in event manager answers `body_on()` from the plans: the body at its stance's centre,
+## stopping her within `EventPlan.solid_reach()`). Two counts:
+##
+## - **route asks**: every tile middle of the route's ground (`TutorialRoute.runs_over()`), facing
+##   each of the four ways, a second long. It has to be nought: no tile of the route asks.
+## - **mouths**: every seal body (a body on a held street or a soft-sealed tile; a spoiler such as
+##   scaffolding is none) within `NEAR_TILES` tiles of the route, approached along its
+##   street from the route's side. Her centre is walked in from afar to where the body stops her
+##   (`WalkGround.Solid.stops_her_at()`); the probe prints how far that point is from the nearest
+##   route tile's middle and whether the watcher asks there (it has to, for every mouth), and
+##   how far the stopping point is from the body's centre, in px (`solid_reach()` of the row plus
+##   her body and the pram's).
+
+const SEEDS: Array[int] = [67, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+		20, 24757, 71717]
+## A seal body this close to a tile of the route, in tiles, is a mouth.
+const NEAR_TILES := 8
+## The step her centre is walked in at, in px.
+const STEP := 1.0
+
+## Events whose solid bodies are the seal plans' bodies.
+class _PlannedBodies extends EventManager:
+	var _bodies: Array[FakeEvent] = []
+
+	func stand(centre: Vector2, reach: float) -> void:
+		var body := FakeEvent.new()
+		body.body_at = centre
+		body.solid_extent = reach
+		_bodies.append(body)
+
+	## Overrides EventManager.body_on.
+	func body_on(stretch: Rect2) -> EventInstance:
+		for body in _bodies:
+			if stretch.grow(body.solid_reach()).has_point(body.body_position()):
+				return body
+		return null
+
+	## Overrides EventManager._notification.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE:
+			for body in _bodies:
+				body.free()
+
+func run(t: TestRunner) -> void:
+	var total_route := 0
+	var total_asked := 0
+	var total_mouths := 0
+	var total_mouths_asking := 0
+	for seed_value in SEEDS:
+		var map := CityGenerator.generate(seed_value)
+		var tutorial := TutorialRoute.for_city(map)
+		if tutorial == null:
+			print("TURN_BACK seed %d: no tutorial route" % seed_value)
+			continue
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), 1)
+		map.repaint(state)
+		var spec := DaySpec.for_day(1)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("seals:%d:%d" % [map.city_seed(), 1])
+		var plans := SealPlanner.plan_day(map, spec, RouteTree.for_day(map, 1, tutorial), rng,
+				{}, null, tutorial)
+		var events := _PlannedBodies.new()
+		for plan in plans:
+			events.stand(BodyStance.of_plan(map, plan).center(), plan.solid_reach())
+		var watcher := TurnBackWatcher.new(map, events)
+		watcher.begin_walk(tutorial)
+		var route_tiles := _route_tiles(map, tutorial)
+		var route_asks := 0
+		var frames := 0
+		for tile in route_tiles:
+			for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				frames += 1
+				var frame := HintFrame.new(map.tile_to_world(tile), heading, 1.0)
+				if watcher.asks(frame):
+					route_asks += 1
+					print("TURN_BACK seed %d ASKS on the route at %s facing %s" % [seed_value, tile, heading])
+		var ground := WalkGround.new(map, plans)
+		var mouths := 0
+		var others := 0
+		var asking := 0
+		var nearest_stop := INF
+		var reach_min := INF
+		var reach_max := 0.0
+		for plan in plans:
+			var centre := BodyStance.of_plan(map, plan).center()
+			var came_from := _route_side(map, route_tiles, centre)
+			if came_from == Vector2.ZERO:
+				continue
+			var body_tile := map.world_to_tile(centre)
+			if not map.is_barred_at(body_tile) and not map.soft_sealed_tiles().has(body_tile):
+				others += 1
+				continue
+			mouths += 1
+			var solids := ground.solids_of(plan)
+			var stop := _walk_in(centre, came_from, solids)
+			var stopped_by := stop.distance_to(centre)
+			reach_min = minf(reach_min, stopped_by)
+			reach_max = maxf(reach_max, stopped_by)
+			var from_route := INF
+			for tile in route_tiles:
+				from_route = minf(from_route, map.tile_to_world(tile).distance_to(stop))
+			nearest_stop = minf(nearest_stop, from_route)
+			var against := TurnBackWatcher.new(map, events)
+			against.begin_walk(tutorial)
+			if against.asks(HintFrame.new(stop, -came_from, 1.0)):
+				asking += 1
+			else:
+				print(("TURN_BACK_QUIET seed %d %s at %s, stop %s, came from %s; barred %s, soft %s, "
+						+ "far sidewalk soft %s (a pair thinned to one body leaves it open)") % [seed_value,
+						plan.row_id(), body_tile, stop, came_from, map.is_barred_at(body_tile),
+						map.soft_sealed_tiles().has(body_tile), map.soft_sealed_tiles().has(
+						body_tile - map.pavement_inward(body_tile) * (Tuning.STREET_WIDTH
+						- Tuning.SIDEWALK_WIDTH))])
+		print(("TURN_BACK seed %d: %d tile-way frames on the route, %d ask; %d seal bodies near it, "
+				+ "%d ask when stopped against (stop %.0f..%.0fpx from the body's centre, nearest "
+				+ "%.0fpx from a route tile's middle); %d other planned bodies near it are no seal")
+				% [seed_value, frames, route_asks, mouths, asking, reach_min, reach_max, nearest_stop,
+				others])
+		total_route += frames
+		total_asked += route_asks
+		total_mouths += mouths
+		total_mouths_asking += asking
+		events.free()
+	print("TURN_BACK all %d seeds: %d route frames, %d ask; %d mouth bodies, %d ask against them"
+			% [SEEDS.size(), total_route, total_asked, total_mouths, total_mouths_asking])
+	t.check(true, "woolly_owl_turn_back probe ran")
+
+## The tiles of the route's ground a body can stand on: every walkable tile `runs_over()` holds, in
+## the box of the tiles the route's junctions and streets span.
+func _route_tiles(map: CityMap, route: TutorialRoute) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	var size := map.size_in_tiles()
+	for x in size.x:
+		for y in size.y:
+			var tile := Vector2i(x, y)
+			if route.runs_over(tile) and map.is_walkable(tile):
+				found.append(tile)
+	return found
+
+## The unit vector from `centre` toward the nearest route tile within `NEAR_TILES`, axis-aligned
+## (the street's own line), or zero for a body no route tile is near.
+func _route_side(map: CityMap, route_tiles: Array[Vector2i], centre: Vector2) -> Vector2:
+	var tile := map.world_to_tile(centre)
+	var best := INF
+	var side := Vector2.ZERO
+	for route_tile in route_tiles:
+		var d := Vector2(route_tile - tile)
+		if maxi(absi(int(d.x)), absi(int(d.y))) > NEAR_TILES:
+			continue
+		if d.length() < best and d != Vector2.ZERO:
+			best = d.length()
+			side = Vector2(signf(d.x), 0.0) if absf(d.x) >= absf(d.y) else Vector2(0.0, signf(d.y))
+	return side
+
+## Where her centre comes to rest walking in from `came_from` (a unit vector from the body toward
+## where she starts) along the line through `centre`.
+func _walk_in(centre: Vector2, came_from: Vector2, solids: Array[WalkGround.Solid]) -> Vector2:
+	var at := centre + came_from * 12.0 * Tuning.TILE_SIZE
+	var last := at
+	while at.distance_to(centre) > 1.0:
+		for solid in solids:
+			if solid.stops_her_at(at):
+				return last
+		last = at
+		at -= came_from * STEP
+	return centre
