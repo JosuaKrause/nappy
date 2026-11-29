@@ -6,11 +6,17 @@ extends RefCounted
 ##
 ## For each seed, day 1 is planned as `tests/test_seals.gd` plans it (the tutorial route handed in,
 ## `SealPlanner.plan_day()`), and a real `TurnBackWatcher` is asked over the day's seal bodies
-## (a stand-in event manager answers `body_on()` from the plans: the body at its stance's centre,
-## stopping her within `EventPlan.solid_reach()`). Two counts:
+## (a stand-in event manager answers `bodies_on()` from the plans: the body at its stance's centre,
+## stopping her within `EventPlan.solid_reach()`, with the pieces `WalkGround` holds her off with).
+## The counts:
 ##
 ## - **route asks**: every tile middle of the route's ground (`TutorialRoute.runs_over()`), facing
 ##   each of the four ways, a second long. It has to be nought: no tile of the route asks.
+## - **asked early**: the watcher asked, with open ground ahead (as below), at positions on the way
+##   in to each seal body, from 14 px short of the stop out to twelve tiles; nought: the bubble
+##   stays off until she is against a barrier.
+## - **open ground**: positions on the route's ground 8 px apart, four headings, where the watcher
+##   asks while her circle could walk on more than `SPARE_PIXELS` px; nought as well.
 ## - **old rule**: the same frames asked of the look-ahead the bubble used to have (a closed or
 ##   soft-sealed tile within `OLD_LOOK_AHEAD_TILES` tiles along her heading), to show what the
 ##   complaint was: how many tile-way frames of the route it fired on. It sees soft seals and
@@ -29,25 +35,42 @@ const SEEDS: Array[int] = [67, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 const OLD_LOOK_AHEAD_TILES := 4
 ## A seal body this close to a tile of the route, in tiles, is a mouth.
 const NEAR_TILES := 8
+## How much open ground ahead of her, in px, an ask may leave: her circle's reach past where the
+## pram stops her, and a little more for the pram's own radius.
+## Where, in px short of the stop, the count of asks before it starts: past the 4 px the press
+## reaches and the pram's own radius.
+const REMAINING := 14.0
+const SPARE_PIXELS := 14.0
 ## The step her centre is walked in at, in px.
 const STEP := 1.0
 
+## A planned body as the watcher asks of a live one: where it stands, how far it stops her and
+## the solid pieces it holds her off with.
+class _PlannedBody extends FakeEvent:
+	var _pieces: Array[StandingPiece] = []
+
+	## Overrides EventInstance.standing_pieces.
+	func standing_pieces() -> Array[StandingPiece]:
+		return _pieces
+
 ## Events whose solid bodies are the seal plans' bodies.
 class _PlannedBodies extends EventManager:
-	var _bodies: Array[FakeEvent] = []
+	var _bodies: Array[_PlannedBody] = []
 
-	func stand(centre: Vector2, reach: float) -> void:
-		var body := FakeEvent.new()
+	func stand(centre: Vector2, reach: float, pieces: Array[StandingPiece]) -> void:
+		var body := _PlannedBody.new()
 		body.body_at = centre
 		body.solid_extent = reach
+		body._pieces = pieces
 		_bodies.append(body)
 
-	## Overrides EventManager.body_on.
-	func body_on(stretch: Rect2) -> EventInstance:
+	## Overrides EventManager.bodies_on.
+	func bodies_on(stretch: Rect2) -> Array[EventInstance]:
+		var found: Array[EventInstance] = []
 		for body in _bodies:
 			if stretch.grow(body.solid_reach()).has_point(body.body_position()):
-				return body
-		return null
+				found.append(body)
+		return found
 
 	## Overrides EventManager._notification.
 	func _notification(what: int) -> void:
@@ -58,6 +81,8 @@ class _PlannedBodies extends EventManager:
 func run(t: TestRunner) -> void:
 	var total_route := 0
 	var total_old := 0
+	var total_early := 0
+	var total_spare := 0
 	var total_asked := 0
 	var total_mouths := 0
 	var total_mouths_asking := 0
@@ -75,12 +100,19 @@ func run(t: TestRunner) -> void:
 		rng.seed = hash("seals:%d:%d" % [map.city_seed(), 1])
 		var plans := SealPlanner.plan_day(Shipped.rows(), map, spec, RouteTree.for_day(map, 1, tutorial), rng,
 				{}, null, tutorial)
+		var ground := WalkGround.new(map, plans)
+		var route_tiles := _route_tiles(map, tutorial)
 		var events := _PlannedBodies.new(Shipped.rows(), EventSurroundings.new())
 		for plan in plans:
-			events.stand(BodyStance.of_plan(map, plan).center(), plan.solid_reach())
+			var centre := BodyStance.of_plan(map, plan).center()
+			if _route_side(map, route_tiles, centre) == Vector2.ZERO:
+				continue
+			var pieces: Array[StandingPiece] = []
+			for solid in ground.solids_of(plan):
+				pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis))
+			events.stand(centre, plan.solid_reach(), pieces)
 		var watcher := TurnBackWatcher.new(map, events)
 		watcher.begin_walk(tutorial)
-		var route_tiles := _route_tiles(map, tutorial)
 		var route_asks := 0
 		var old_asks := 0
 		var frames := 0
@@ -93,7 +125,23 @@ func run(t: TestRunner) -> void:
 				if watcher.asks(frame):
 					route_asks += 1
 					print("TURN_BACK seed %d ASKS on the route at %s facing %s" % [seed_value, tile, heading])
-		var ground := WalkGround.new(map, plans)
+		var early := 0
+		var spare := 0
+		var sampled := 0
+		var all_solids: Array[WalkGround.Solid] = []
+		for plan in plans:
+			all_solids.append_array(ground.solids_of(plan))
+		for tile in route_tiles:
+			for dx in 4:
+				for dy in 4:
+					var at := Vector2(tile * Tuning.TILE_SIZE) + Vector2(dx, dy) * 8.0 + Vector2.ONE * 4.0
+					for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+						sampled += 1
+						var fresh := TurnBackWatcher.new(map, events)
+						fresh.begin_walk(tutorial)
+						if fresh.asks(HintFrame.new(at, heading, 1.0)) \
+								and _open_ground_ahead(at, heading, all_solids) > SPARE_PIXELS:
+							spare += 1
 		var mouths := 0
 		var others := 0
 		var asking := 0
@@ -119,6 +167,7 @@ func run(t: TestRunner) -> void:
 			for tile in route_tiles:
 				from_route = minf(from_route, map.tile_to_world(tile).distance_to(stop))
 			nearest_stop = minf(nearest_stop, from_route)
+			early += _asks_before_the_stop(map, events, tutorial, stop, came_from, all_solids)
 			var against := TurnBackWatcher.new(map, events)
 			against.begin_walk(tutorial)
 			if against.asks(HintFrame.new(stop, -came_from, 1.0)):
@@ -133,9 +182,13 @@ func run(t: TestRunner) -> void:
 		print(("TURN_BACK seed %d: %d tile-way frames on the route, %d ask; %d seal bodies near it, "
 				+ "%d ask when stopped against (stop %.0f..%.0fpx from the body's centre, nearest "
 				+ "%.0fpx from a route tile's middle); %d other planned bodies near it are no seal; "
-				+ "the old look-ahead would have asked on %d of the frames")
+				+ "the old look-ahead would have asked on %d of the frames; asked BEFORE the stop on %d "
+				+ "approach positions; of %d positions on the route's ground (8 px apart, four ways) %d "
+				+ "asked with more than %d px of open ground ahead")
 				% [seed_value, frames, route_asks, mouths, asking, reach_min, reach_max, nearest_stop,
-				others, old_asks])
+				others, old_asks, early, sampled, spare, int(SPARE_PIXELS)])
+		total_early += early
+		total_spare += spare
 		total_old += old_asks
 		total_route += frames
 		total_asked += route_asks
@@ -143,8 +196,9 @@ func run(t: TestRunner) -> void:
 		total_mouths_asking += asking
 		events.free()
 	print(("TURN_BACK all %d seeds: %d route frames, %d ask (the old look-ahead: %d); %d mouth "
-			+ "bodies, %d ask against them")
-			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking])
+			+ "bodies, %d ask against them; asked before the stop %d; asked with open ground ahead %d")
+			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
+			total_early, total_spare])
 	t.check(true, "woolly_owl_turn_back probe ran")
 
 ## Whether the look-ahead the bubble used to have asks from `tile` facing `heading`: a closed or
@@ -199,3 +253,32 @@ func _walk_in(centre: Vector2, came_from: Vector2, solids: Array[WalkGround.Soli
 		last = at
 		at -= came_from * STEP
 	return centre
+
+## How many positions on the way in, from `REMAINING` px before the stop out to twelve tiles away,
+## the watcher asks at (a fresh watcher, a second of press, facing the body) while her circle
+## could walk on more than `SPARE_PIXELS` px (another body on the way in may hold her sooner than
+## the one approached): the bubble has to stay off until she is against a barrier.
+func _asks_before_the_stop(map: CityMap, events: EventManager, route: TutorialRoute,
+		stop: Vector2, came_from: Vector2, solids: Array[WalkGround.Solid]) -> int:
+	var asked := 0
+	var distance := REMAINING
+	while distance < 12.0 * Tuning.TILE_SIZE:
+		var watcher := TurnBackWatcher.new(map, events)
+		watcher.begin_walk(route)
+		var at := stop + came_from * distance
+		if watcher.asks(HintFrame.new(at, -came_from, 1.0)) \
+				and _open_ground_ahead(at, -came_from, solids) > SPARE_PIXELS:
+			asked += 1
+		distance += 2.0
+	return asked
+
+## How far her centre can go from `at` along `heading` before a solid piece holds it off, up to
+## 64 px (her own circle only, as `WalkGround.Solid.stops_her_at()` asks).
+func _open_ground_ahead(at: Vector2, heading: Vector2, solids: Array[WalkGround.Solid]) -> float:
+	var distance := 0.0
+	while distance < 64.0:
+		for solid in solids:
+			if solid.stops_her_at(at + heading * distance):
+				return distance
+		distance += 1.0
+	return distance

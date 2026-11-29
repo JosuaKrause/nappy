@@ -502,18 +502,19 @@ signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 ## tells her to cross the street asks it of her sidewalk ahead and of the far one
 ## (`CrossStreetWatcher`).
 func has_a_body_on(stretch: Rect2) -> bool:
-	return body_on(stretch) != null
+	return not bodies_on(stretch).is_empty()
 
-## **The solid body that stands on `stretch`**, the first one `has_a_body_on()` would answer for,
-## or null: the thought bubble that tells her to turn back asks which body is in her way, to see
-## whether its street is closed (`TurnBackWatcher`).
-func body_on(stretch: Rect2) -> EventInstance:
+## **Every solid body that stands on `stretch`**: the live events `has_a_body_on()` answers for, in
+## the order the world holds them. The thought bubble that tells her to turn back asks them all, so
+## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
+func bodies_on(stretch: Rect2) -> Array[EventInstance]:
+	var found: Array[EventInstance] = []
 	for instance in world.instances():
 		if instance.is_gone() or not instance.is_solid():
 			continue
 		if stretch.grow(instance.solid_reach()).has_point(instance.body_position()):
-			return instance
-	return null
+			found.append(instance)
+	return found
 
 ## **The district doors' bodies she may walk through that she can see this frame**: a checkpoint
 ## hut or post, which takes her in and lets her out on its far side (`EventInstance.inspects_her()`),
