@@ -269,6 +269,15 @@ var _trace := RunTrace.new()
 func use_trace(sink: RunTrace) -> void:
 	_trace = sink
 
+## Where this charges its time to the frame record, handed in by `main` (`use_frame_timing()`);
+## the null sink until then.
+var _timing := FrameTiming.new()
+
+## Where the director charges its time to the frame record from now on (`_timing`): `main` hands
+## it the sitting's, which is the null sink without a record.
+func use_frame_timing(frame_timing: FrameTiming) -> void:
+	_timing = frame_timing
+
 ## The signals the resistance reports on (`EventBus`'s script), so the bus it is handed has a class.
 const _BUS := preload("res://src/autoload/event_bus.gd")
 ## The bus a contact on offer and a chalk mark noticed are said on, handed in by `use_bus()`; none,
@@ -395,6 +404,15 @@ func use_steps(steps: Array[ResistanceSteps.Step]) -> void:
 	_steps = steps
 
 func start_day(day: int, rng: RandomNumberGenerator, day_length: float) -> void:
+	if _timing.is_on():
+		var outer := _timing.enter(FrameTiming.RESISTANCE)
+		_start_the_day(day, rng, day_length)
+		_timing.leave(outer)
+	else:
+		_start_the_day(day, rng, day_length)
+
+## The day's start, timed under `FrameTiming.RESISTANCE`.
+func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> void:
 	_clear()
 	# The mark she read, if any, stands crossed through until the day ends (`_read_mark`) — here,
 	# and not in `_clear()`, which a task expiring mid-day also runs.
@@ -2931,6 +2949,15 @@ func _reach_obstruction() -> Dictionary:
 ## a drawn frame's length, so a lag spike slows the task's clocks with the game rather than running
 ## them on, and nothing here runs behind a pause, a screen or a load. `delta` is the tick's length.
 func tick(delta: float) -> void:
+	if _timing.is_on():
+		var outer := _timing.enter(FrameTiming.RESISTANCE)
+		_tick_the_day(delta)
+		_timing.leave(outer)
+	else:
+		_tick_the_day(delta)
+
+## The tick, timed under `FrameTiming.RESISTANCE`.
+func _tick_the_day(delta: float) -> void:
 	_happenings.tick(delta, _player_position(), _player_velocity())
 	if _taken_neighbor:
 		_take_the_neighbor_away()
@@ -3434,6 +3461,15 @@ func _expire(message: String) -> void:
 ## Records the step, and — for a mark — activates today's task right away, in the same
 ## `start_day()`'s RNG and guard state rather than waiting for tomorrow's dawn.
 func _on_contact_completed(step_index: int) -> void:
+	if _timing.is_on():
+		var outer := _timing.enter(FrameTiming.RESISTANCE)
+		_complete_the_contact(step_index)
+		_timing.leave(outer)
+	else:
+		_complete_the_contact(step_index)
+
+## The touch of a contact, timed under `FrameTiming.RESISTANCE`.
+func _complete_the_contact(step_index: int) -> void:
 	_trace.note("contact", "step %d completed" % step_index)
 	var step := ResistanceSteps.by_index(step_index, _steps)
 	_run.complete_resistance_step(step_index, step == null or step.grants_progress)

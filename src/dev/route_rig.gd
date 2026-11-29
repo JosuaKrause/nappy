@@ -214,6 +214,13 @@ var _trace := RunTrace.new()
 func use_trace(sink: RunTrace) -> void:
 	_trace = sink
 
+## Where this charges its time to the frame record, handed in by `main`; the null sink until then.
+var _timing := FrameTiming.new()
+
+## Where the rig charges its time to the frame record from now on (`_timing`).
+func use_frame_timing(frame_timing: FrameTiming) -> void:
+	_timing = frame_timing
+
 var _done := false
 
 func setup(map: CityMap, events: EventManager, spawn_start: Callable, player: Stroller, baby: Baby,
@@ -279,6 +286,15 @@ func _begin_resolving(word: String) -> void:
 	_release()
 
 func _physics_process(delta: float) -> void:
+	if _timing.is_on():
+		var outer := _timing.enter(FrameTiming.RIG)
+		_steer_the_walk(delta)
+		_timing.leave(outer)
+	else:
+		_steer_the_walk(delta)
+
+## The rig's tick, timed under `FrameTiming.RIG`.
+func _steer_the_walk(delta: float) -> void:
 	if _done or not _day or not _day.is_running():
 		return
 	_elapsed_seconds += delta

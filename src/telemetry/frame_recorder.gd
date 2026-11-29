@@ -47,6 +47,13 @@ class ProcessEnd extends Node:
 	func _process(_delta: float) -> void:
 		recorder.at_process_end()
 
+## The child whose physics callback runs after every other one.
+class PhysicsEnd extends Node:
+	var recorder: FrameRecorder
+
+	func _physics_process(_delta: float) -> void:
+		recorder.at_physics_end()
+
 var ledger: FrameLedger
 ## The record this recorder runs: the sitting's, handed in by `setup()`.
 var _record: FrameRecord
@@ -112,6 +119,12 @@ func setup(in_the_title: Callable, events: EventManager, crowd: Crowd,
 	end.process_mode = Node.PROCESS_MODE_ALWAYS
 	end.process_priority = PRIORITY_LAST
 	add_child(end)
+	var physics_end := PhysicsEnd.new()
+	physics_end.name = "PhysicsEnd"
+	physics_end.recorder = self
+	physics_end.process_mode = Node.PROCESS_MODE_ALWAYS
+	physics_end.process_physics_priority = PRIORITY_LAST
+	add_child(physics_end)
 	RenderingServer.frame_pre_draw.connect(_at_pre_draw)
 	RenderingServer.frame_post_draw.connect(_at_post_draw)
 	_viewport = get_viewport().get_viewport_rid()
@@ -121,6 +134,11 @@ func setup(in_the_title: Callable, events: EventManager, crowd: Crowd,
 
 func _physics_process(_delta: float) -> void:
 	ledger.physics_step(Time.get_ticks_usec())
+
+## The last physics callback of a step: the time from here to the next callback is the engine's own
+## (`physics_tail`).
+func at_physics_end() -> void:
+	ledger.physics_end(Time.get_ticks_usec())
 
 func _process(_delta: float) -> void:
 	ledger.process_start(Time.get_ticks_usec())
@@ -437,9 +455,17 @@ func _refresh_hz() -> float:
 ## What each bucket holds, written into the file so it reads without this source beside it.
 static func _bucket_notes() -> Dictionary:
 	return {
-		"physics_rest": "physics steps' work no named system claims: her movement, the physics "
-			+ "server's step, _draw() callbacks queued during physics",
-		"process_rest": "process work no named system claims: main, HUD, day clock, resistance, "
+		"physics_rest": "physics callbacks' work no named system claims: her movement and every "
+			+ "other physics callback that is not timed on its own",
+		"rig": "the dev route rig's own work (RouteRig._physics_process()): planning and steering "
+			+ "the walk of --route; zero in play",
+		"resistance": "the resistance's day: ResistanceDirector.start_day() (the dawn's first "
+			+ "contact), tick() and the touch of a mark (_on_contact_completed(), which places the "
+			+ "task it unlocks)",
+		"physics_tail": "after the last physics callback of a step until the next callback: the "
+			+ "deferred calls the callbacks queued, the _draw() callbacks they queued, and the "
+			+ "physics server's step",
+		"process_rest": "process work no named system claims: main, HUD, day clock, "
 			+ "scenery animation, the debug readout",
 		"scenery": "SceneryResidency.update(): the scenery queue under its 2ms budget, guard "
 			+ "preparations included, and the tile map work and first draws its jobs left to the "
