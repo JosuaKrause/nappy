@@ -203,8 +203,9 @@ const FRAME_RECORDS_DIR := "user://frame-records"
 var _frame_records_dir := FRAME_RECORDS_DIR
 
 ## Where the maps this boot's cities are built on come from (`use_city_maps()`): asked with the
-## run's seed, it returns a map of its own. The generator, unless a suite hands another.
-var _city_maps: Callable = CityGenerator.generate
+## run's seed, it returns a map of its own. Null, the game's, draws the city from the generator
+## until day 1 has a tutorial route (`TutorialCities`); a suite hands another source.
+var _city_maps := Callable()
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -332,12 +333,12 @@ func use_frame_records_dir(dir: String) -> void:
 	_frame_records_dir = dir
 
 ## Hands this boot where the maps its cities are built on come from, in place of the generator
-## (`CityGenerator.generate`): `source.call(run_seed)` returns a `CityMap` this boot owns from then
+## (`TutorialCities.drawn()` over `CityGenerator.generate`): `source.call(run_seed)` returns a `CityMap` this boot owns from then
 ## on, asked once for each city it builds (the day's and the escape's), since each is repainted and
 ## closed on its own. A suite hands a cache of generated cities (`tests/city_map_cache.gd`), so a
 ## boot does not generate the city its seed already generated in the same process. An authored
 ## scene's own map still wins (`_city_map()`). Set before the boot runs; a boot never handed one
-## generates.
+## draws a city with a tutorial route.
 func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
@@ -923,13 +924,16 @@ func _new_city() -> City:
 	return city
 
 ## The map the city is built on: an authored scene's own (`RunFlow.authored_map()`), or the run's
-## seed's from this boot's map source (`use_city_maps()`), which generates it unless a suite handed
+## seed's from this boot's map source (`use_city_maps()`), which draws it unless a suite handed
 ## another.
 func _city_map() -> CityMap:
 	var authored := _flow.authored_map()
 	if authored:
 		return authored
-	var generated: CityMap = _city_maps.call(_run.header().run_seed())
+	var run_seed := _run.header().run_seed()
+	if _city_maps.is_null():
+		return TutorialCities.drawn(run_seed, _rows, CityGenerator.generate)
+	var generated: CityMap = _city_maps.call(run_seed)
 	return generated
 
 ## **The world `spec` is walked in, standing** (`DayWorldSource.stand()`, which `Worlds` answers
