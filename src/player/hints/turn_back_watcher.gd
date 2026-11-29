@@ -110,11 +110,12 @@ func direction() -> Vector2i:
 	return _way.from(_barrier_tile)
 
 ## Whether its arrow has stopped being true: no way back, or not the way it was when the press began.
-## A bubble with no arrow is never over before its time.
+## A press that began with no arrow has none to lose (`direction()` stays zero), so its bubble is never
+## over before its time.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	return _way_at_press != Vector2i.ZERO and direction() != _way_at_press
+	return direction() != _way_at_press
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
