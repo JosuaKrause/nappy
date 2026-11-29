@@ -91,6 +91,7 @@ class _Pictures extends HintPictures:
 	var _without: Array[HintKind.Kind] = []
 	var _asked: Array[Array] = []
 	var _asked_tints: Array[Array] = []
+	var _asked_directions: Array[Vector2i] = []
 
 	func _init() -> void:
 		super(null, null)
@@ -114,10 +115,16 @@ class _Pictures extends HintPictures:
 	func tints_asked() -> Array[Array]:
 		return _asked_tints
 
+	## The directions the pictures were asked with, in order.
+	func directions_asked() -> Array[Vector2i]:
+		return _asked_directions
+
 	## Overrides HintPictures.of.
-	func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = []) -> HintPicture:
+	func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = [],
+			direction := Vector2i.ZERO) -> HintPicture:
 		_asked.append(subject)
 		_asked_tints.append(tints)
+		_asked_directions.append(direction)
 		if _without.has(kind):
 			return null
 		return picture_of(kind)
@@ -188,6 +195,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
 	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
+	await _test_the_pictures_are_asked_with_the_way_the_watcher_points(t)
 	await _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t)
 	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
 
@@ -363,6 +371,19 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	t.check(_pictures.subjects_asked().has(names as Array),
 			"and the pictures were asked with the very thing the hint is about")
 	t.check(_pictures.tints_asked().has(coat as Array), "and the colours the street draws it in")
+	_finish(her, watch)
+
+func _test_the_pictures_are_asked_with_the_way_the_watcher_points(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.CROSS_STREET)
+	cue.point(Vector2i.DOWN)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(_pictures.directions_asked().has(Vector2i.DOWN),
+			"the pictures are asked with the way the hint points, so a crosswalk is laid the way its street runs")
 	_finish(her, watch)
 
 func _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t: TestRunner) -> void:

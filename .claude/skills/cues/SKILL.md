@@ -195,11 +195,14 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
 shape and colour, holding the picture of the thing as the street draws it and at most one **sign**
-beside it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
+beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
 sound lines say *this is noise, keep off*, a hooked blue arrow says *this way is shut, go back that
 way* and a straight blue arrow says *the route is that way*, and a how-to (the crosswalk, the hut) has
-nothing beside its picture. `HintSigns` is the one place that says which hint carries which sign.
+nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
+**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Three blue arrows,
+then: the hooked and the straight one beside a picture, the slim one on it; using the crosswalk shows
+the same picture with no arrow. `HintSigns` is the one place that says which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
 where she stands, read from the world (the street and the side of the barrier she is on, or a
@@ -226,7 +229,7 @@ warning, and a tinted cloud borrows a meaning colour has in this vocabulary (amb
 the day ending).
 
 **The signs are the row's own symbols, each an image file under `art/ui/` laid at its own size
-beside the picture, never drawn in code.** The sound lines are the "Sound lines" row's three open
+beside the picture (the move arrow, on it, at the picture's middle), never drawn in code.** The sound lines are the "Sound lines" row's three open
 arcs in its two colours, drawn for a small seat, so a bubble about a noise says what the mast's
 pulse says. A new sign is a new symbol: it joins the bubble's row and is a design decision.
 
@@ -293,6 +296,13 @@ picture and layout runs, and the engine's own data before any drawing — is
   the design's picks, open to the player's overturn in play. The alternatives are the hooked arrow
   for the way back to the route, the tree alone where no arrow is true, and the opposite of her
   heading for the way back from a barrier.
+
+- **Cross the street carries an arrow laid on the crosswalk**: the player named two options for
+  crossing the street, an arrow on top of the street spelling out the move and a symbol for switching
+  sides (inbox #1830 in jolly-llama); the arrow is the first, built as the orchestrator's pick and open
+  to the player's overturn in play (inbox #1831 in dotted-raven), its direction read from the street
+  on each of the four sidewalks and kept true where she has not left the street (a junction's corner
+  square, the stripes). The alternative is the symbol for switching sides.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

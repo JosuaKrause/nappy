@@ -59,6 +59,9 @@ class _Route extends TutorialRoute:
 class _Body extends FakeEvent:
 	var _piece: StandingPiece
 	var _names: Array[StringName] = []
+	var _inspects := false
+	var _boom := false
+	var _barrier := false
 
 	func _init(at: Vector2, reach: float, shape: GroundShape, axis: Vector2,
 			names: Array[StringName]) -> void:
@@ -66,6 +69,30 @@ class _Body extends FakeEvent:
 		solid_extent = reach
 		_piece = StandingPiece.new(at, shape, axis)
 		_names = names
+
+	## Makes the body a checkpoint's hut or post she may walk through.
+	func be_a_hut() -> void:
+		_inspects = true
+
+	## Makes the body a checkpoint's boom.
+	func be_a_boom() -> void:
+		_boom = true
+
+	## Makes the body a roadblock: a piece of a street held, which no hut or boom is.
+	func be_a_roadblock() -> void:
+		_barrier = true
+
+	## Overrides EventInstance.counts_as_one_barrier.
+	func counts_as_one_barrier() -> bool:
+		return _barrier or _inspects or _boom
+
+	## Overrides EventInstance.inspects_her.
+	func inspects_her() -> bool:
+		return _inspects
+
+	## Overrides EventInstance.is_a_boom.
+	func is_a_boom() -> bool:
+		return _boom
 
 	## Overrides EventInstance.silhouette.
 	func silhouette() -> Array[StringName]:
@@ -155,6 +182,21 @@ class _Events extends EventManager:
 			names: Array[StringName] = SKIP) -> void:
 		var piece_shape := shape if shape != null else GroundShape.point(reach)
 		_bodies.append(_Body.new(at, reach, piece_shape, axis, names))
+
+	## Stands a checkpoint's hut or post at `at`, or its boom.
+	func stand_a_hut(at: Vector2, boom := false) -> void:
+		stand_a_body(at)
+		var door: _Body = _bodies.back()
+		if boom:
+			door.be_a_boom()
+		else:
+			door.be_a_hut()
+
+	## Stands a roadblock at `at`.
+	func stand_a_roadblock(at: Vector2) -> void:
+		stand_a_body(at)
+		var block: _Body = _bodies.back()
+		block.be_a_roadblock()
 
 	## Overrides EventManager._notification.
 	func _notification(what: int) -> void:
@@ -261,6 +303,10 @@ func run(t: TestRunner) -> void:
 	_test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t)
 	_test_a_press_names_the_body_that_closes_its_street(t)
 	_test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t)
+	_test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t)
+	_test_cross_the_street_does_not_answer_a_checkpoint_piece(t)
+	_test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t)
+	_test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_walk_wide_and_the_hut_ask_only_for_a_thing_with_a_picture(t)
@@ -691,6 +737,159 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 			"with no crossing within reach, there is nothing to cross by: nothing")
 	events.free()
 	both.free()
+
+## A corridor of the lattice laid as sidewalk, road and sidewalk across it, running up the screen
+## from `first` when `up` is true and across the screen otherwise.
+func _lay_a_street(map: _Ground, first: Vector2i, up: bool) -> void:
+	for along in range(0, 12):
+		for offset in range(Tuning.STREET_WIDTH):
+			var type := GameEnums.TileType.ROAD
+			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+				type = GameEnums.TileType.SIDEWALK
+			map.lay(first + (Vector2i(offset, along) if up else Vector2i(along, offset)), type)
+
+## **Cross the street points from her sidewalk to the far one, read from the street**: right from the
+## sidewalk on the left of a street that runs up the screen, left from the one on its right, down from
+## the one above a street that runs across the screen and up from the one below, from either tile of
+## the sidewalk band, and never from the way she faces. The bubble comes down (`is_over()`) once the
+## way across is no longer the one it went up with: on the far sidewalk, on the road, round a corner.
+func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var up := _Ground.new()
+	_lay_a_street(up, Vector2i(period, period + 6), true)
+	var across := _Ground.new()
+	_lay_a_street(across, Vector2i(period + 6, period), false)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var cases: Array = [
+		[up, Vector2i(period, period + 8), Vector2i.RIGHT],
+		[up, Vector2i(period + 1, period + 8), Vector2i.RIGHT],
+		[up, Vector2i(period + 4, period + 8), Vector2i.LEFT],
+		[up, Vector2i(period + 5, period + 8), Vector2i.LEFT],
+		[across, Vector2i(period + 8, period), Vector2i.DOWN],
+		[across, Vector2i(period + 8, period + 1), Vector2i.DOWN],
+		[across, Vector2i(period + 8, period + 4), Vector2i.UP],
+		[across, Vector2i(period + 8, period + 5), Vector2i.UP],
+	]
+	for entry: Array in cases:
+		var map: _Ground = entry[0]
+		var tile: Vector2i = entry[1]
+		var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
+		for heading: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT]:
+			watcher.asks(_frame_at(tile, 0.1, heading))
+			t.check(watcher.direction() == entry[2],
+					"from %s the way across is %s whichever way she faces (%s)" % [tile, entry[2], watcher.direction()])
+	var map: _Ground = up
+	var her := Vector2i(period, period + 8)
+	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
+	watcher.asks(_frame_at(her))
+	watcher.shown()
+	t.check(not watcher.is_over(_frame_at(her)), "on the sidewalk it went up on, the arrow is still true")
+	watcher.asks(_frame_at(her + Vector2i(1, 0)))
+	t.check(not watcher.is_over(_frame_at(her)), "and from the sidewalk's other tile")
+	# Every crosswalk begins on a corner square of a junction's box, a tile of both corridors that has no
+	# one way off the carriageway; the stripes and the road read none either. The arrow is still true there.
+	var corner := Vector2i(period, period + 2)
+	map.lay(corner, GameEnums.TileType.SIDEWALK)
+	watcher.asks(_frame_at(corner))
+	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(corner)),
+			"on the box's corner square, where the crosswalk begins, the arrow is still true: it stays up")
+	watcher.asks(_frame_at(her + Vector2i(2, 0)))
+	t.check(watcher.direction() == Vector2i.RIGHT and not watcher.is_over(_frame_at(her)),
+			"on the road or the stripes it stays up too")
+	watcher.asks(_frame_at(her + Vector2i(4, 0)))
+	t.check(watcher.direction() == Vector2i.LEFT and watcher.is_over(_frame_at(her)),
+			"on the far sidewalk the arrow would point back: it is over")
+	watcher.begin_walk(null)
+	watcher.asks(_frame_at(her))
+	watcher.shown()
+	_lay_a_street(map, Vector2i(period + 6, period), false)
+	watcher.asks(_frame_at(Vector2i(period + 8, period)))
+	t.check(watcher.direction() == Vector2i.DOWN and watcher.is_over(_frame_at(her)),
+			"on another street's sidewalk the arrow points another way: it is over")
+	events.free()
+
+## **A checkpoint's hut, post or boom closes no sidewalk for crossing**: the hut she may walk through is
+## answered by its own bubble, so cross the street asks nothing of one on her sidewalk, and still asks
+## of a body that closes beside it; a hut on the far sidewalk keeps that one from being open.
+func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	_lay_a_street(map, Vector2i(period, period + 6), true)
+	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(period, period + 8)
+	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
+	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center()
+	var south := Vector2.DOWN
+	for boom: bool in [false, true]:
+		var checkpoint := _Events.new(Shipped.rows(), EventSurroundings.new())
+		checkpoint.stand_a_hut(ahead, boom)
+		var watcher := CrossStreetWatcher.new(map, checkpoint, NearestCrossing.new(map))
+		t.check(not watcher.asks(_frame_at(her, 0.1, south)),
+				"a checkpoint's %s on her sidewalk ahead closes nothing: nothing" % ("boom" if boom else "hut"))
+		checkpoint.free()
+	var beside := _Events.new(Shipped.rows(), EventSurroundings.new())
+	beside.stand_a_hut(ahead)
+	beside.stand_a_body(ahead + Vector2(0.0, 32.0))
+	t.check(CrossStreetWatcher.new(map, beside, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
+			"a body that closes it beside the hut still asks")
+	var far := _Events.new(Shipped.rows(), EventSurroundings.new())
+	far.stand_a_body(ahead)
+	far.stand_a_hut(far_ahead)
+	t.check(not CrossStreetWatcher.new(map, far, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
+			"a hut on the far sidewalk keeps the far one from being open: nothing")
+	beside.free()
+	far.free()
+
+## **A roadblock closes her sidewalk, and with the far one open crossing is the true move**: a solid body
+## that is neither a checkpoint's hut, post nor boom on her sidewalk ahead raises cross the street with the
+## arrow across to the open side, and with the far sidewalk shut too it raises nothing.
+func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	_lay_a_street(map, Vector2i(period, period + 6), true)
+	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(period, period + 8)
+	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
+	var far_ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center()
+	var south := Vector2.DOWN
+	var open := _Events.new(Shipped.rows(), EventSurroundings.new())
+	open.stand_a_roadblock(ahead)
+	var watcher := CrossStreetWatcher.new(map, open, NearestCrossing.new(map))
+	t.check(watcher.asks(_frame_at(her, 0.1, south)) and watcher.direction() == Vector2i.RIGHT,
+			"a roadblock on her sidewalk, the far one open: it asks, the arrow across to the open side")
+	var shut := _Events.new(Shipped.rows(), EventSurroundings.new())
+	shut.stand_a_roadblock(ahead)
+	shut.stand_a_roadblock(far_ahead)
+	t.check(not CrossStreetWatcher.new(map, shut, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
+			"with both sidewalks shut it asks nothing: it never says to cross toward a blocked one")
+	open.free()
+	shut.free()
+
+## **The crosswalk is laid the way the street she stands on runs**, read from the street's corridor
+## and not from her heading: across a street that runs up the screen (right), across the screen (down),
+## and none where the road tile is in a junction's box or she is not on the road.
+func _test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var up := _Ground.new()
+	_lay_a_street(up, Vector2i(period, period + 6), true)
+	var across := _Ground.new()
+	_lay_a_street(across, Vector2i(period + 6, period), false)
+	var box := _Ground.new()
+	box.lay(Vector2i(period + 2, period + 2), GameEnums.TileType.ROAD)
+	var on_up := UseZebraWatcher.new(up, NearestCrossing.new(up))
+	for heading: Vector2 in [Vector2.UP, Vector2.LEFT]:
+		on_up.asks(_frame_at(Vector2i(period + 2, period + 8), 0.1, heading))
+		t.check(on_up.direction() == Vector2i.RIGHT,
+				"on the road of a street running up the screen it is laid for crossing left or right")
+	var on_across := UseZebraWatcher.new(across, NearestCrossing.new(across))
+	on_across.asks(_frame_at(Vector2i(period + 8, period + 2)))
+	t.check(on_across.direction() == Vector2i.DOWN,
+			"on the road of a street running across the screen, for crossing up or down")
+	var in_box := UseZebraWatcher.new(box, NearestCrossing.new(box))
+	in_box.asks(_frame_at(Vector2i(period + 2, period + 2)))
+	t.check(in_box.direction() == Vector2i.ZERO, "in a junction's box the street has no one way: none")
+	on_up.asks(_frame_at(Vector2i(period, period + 8)))
+	t.check(on_up.direction() == Vector2i.ZERO, "off the road there is none")
 
 func _test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t: TestRunner) -> void:
 	var view := _View.new()
