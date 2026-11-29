@@ -197,8 +197,16 @@ The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row o
 shape and colour, holding the picture of the thing as the street draws it and at most one **sign**
 beside it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines say *this is noise, keep off*, and a how-to (the crosswalk, the hut) has nothing beside
-its picture. `HintSigns` is the one place that says which hint carries which sign.
+sound lines say *this is noise, keep off*, a hooked blue arrow says *this way is shut, go back that
+way* and a straight blue arrow says *the route is that way*, and a how-to (the crosswalk, the hut) has
+nothing beside its picture. `HintSigns` is the one place that says which hint carries which sign.
+
+**An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
+where she stands, read from the world (the street and the side of the barrier she is on, or a
+straight walk to the route's ground) and never from the way she faces; with no true direction the
+bubble does not go up, and one whose arrow stops being true comes down at once
+(`HintWatcher.direction()` and `is_over()`). Blue is the only colour an arrow takes and only arrows
+are blue.
 
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
@@ -268,6 +276,15 @@ picture and layout runs, and the engine's own data before any drawing — is
   thought bubble is a cloud, a picture and at most one sign" is the design's proposal (P1 and P2),
   built and open to the player's overturn in play. The alternatives are a frame or a tint per
   purpose, and a "!" beside a warning's picture.
+
+- **Which bubbles carry an arrow, and the rule that makes one true**: the player asked for a
+  reversing arrow at a barrier pointing the way back and for other arrows only where they give a
+  sensible direction (inbox #1830 in jolly-llama). That the straight arrow goes on the way back to
+  the route, that the four screen directions are the only ones, that a direction is read from the
+  world and not from her heading, and that a bubble comes down when its arrow stops being true are
+  the design's picks, open to the player's overturn in play. The alternatives are the hooked arrow
+  for the way back to the route, the tree alone where no arrow is true, and the opposite of her
+  heading for the way back from a barrier.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

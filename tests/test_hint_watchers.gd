@@ -815,10 +815,28 @@ func _test_turn_back_points_back_along_the_barred_street(t: TestRunner) -> void:
 			"turned round, the arrow is unchanged and the bubble stands")
 	watcher.asks(_frame_over(stopped, Vector2.LEFT))
 	t.check(watcher.direction() == Vector2i.UP, "and turned across the street, unchanged still")
+	var past_it := body + Vector2.DOWN * 96.0
+	watcher.asks(_frame_over(past_it, Vector2.DOWN))
+	t.check(watcher.direction() == Vector2i.DOWN and watcher.is_over(_frame_over(past_it, Vector2.DOWN)),
+			"got round to the barrier's other side, back would point the way she goes: the moment is over")
+	watcher.asks(_frame_over(stopped, Vector2.DOWN))
 	var in_the_box := mouth.map.tile_to_world(mouth.origin + Vector2i(2, 3))
 	watcher.asks(_frame_over(in_the_box, Vector2.UP))
 	t.check(watcher.is_over(_frame_over(in_the_box, Vector2.UP)),
 			"in the junction box it opens from, the moment is over")
+	var beside := body + Vector2.RIGHT * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
+			+ Stroller.PRAM_BODY_RADIUS) + Vector2.DOWN * 3.0
+	var level := _day_one_turn_back(mouth.map, mouth.events)
+	level.asks(_frame_over(beside, Vector2.LEFT))
+	t.check(not level.asks(_frame_over(beside, Vector2.LEFT, 5.0)) and level.direction() == Vector2i.ZERO,
+			"pressed into the body from its side, level with its middle, there is no side to point away from: no arrow, no ask")
+	var sliding := _day_one_turn_back(mouth.map, mouth.events)
+	sliding.asks(_frame_over(beside, Vector2.LEFT, 0.1))
+	var stop_at := _SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
+	var along := body + Vector2.RIGHT * (stop_at - 6.0) + Vector2.DOWN * 14.0
+	sliding.asks(_frame_over(along, Vector2.LEFT, 0.1))
+	t.check(sliding.direction() == Vector2i.DOWN and not sliding.is_over(_frame_over(along, Vector2.LEFT)),
+			"pressed level first and a step to one side then, the side she came by is that one and the arrow stays")
 	mouth.free_all()
 	var map := _Ground.new()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
@@ -833,6 +851,11 @@ func _test_turn_back_points_back_along_the_barred_street(t: TestRunner) -> void:
 	from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2))
 	t.check(from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2)) and from_the_west.direction() == Vector2i.LEFT,
 			"and from the west, left")
+	t.check(not from_the_west.is_over(_frame_at(Vector2i(5, 3), 0.2)),
+			"pressed against it from inside the junction box she never left the street: the arrow stays")
+	from_the_west.asks(_frame_at(Vector2i(4, 3), 0.2))
+	t.check(not from_the_west.is_over(_frame_at(Vector2i(4, 3), 0.2)),
+			"and stays as she walks back through the box")
 	for column in range(0, 21):
 		map.lay(Vector2i(3, column), GameEnums.TileType.SIDEWALK)
 	map.close(Vector2i(3, 9))

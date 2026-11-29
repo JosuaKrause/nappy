@@ -25,9 +25,14 @@ extends RefCounted
 ##   scaffolding is none) within `NEAR_TILES` tiles of the route, approached along its
 ##   street from the route's side. Her centre is walked in from afar to where the body stops her
 ##   (`WalkGround.Solid.stops_her_at()`); the probe prints how far that point is from the nearest
-##   route tile's middle and whether the watcher asks there (it has to, for every mouth), and
+##   route tile's middle and whether the watcher asks there (it has to, for every mouth that is
+##   approached along its street; a body pressed from its side, level with its centre, gives the
+##   arrow no side to point to and the bubble does not ask), and
 ##   how far the stopping point is from the body's centre, in px (`solid_reach()` of the row plus
-##   her body and the pram's).
+##   her body and the pram's). It also prints how many of the mouths that ask answer a direction
+##   (the hooked arrow; a mouth in a junction box would answer none and its bubble would not go up)
+##   and how many of those directions point toward the route's side, the way she came (the street
+##   direction from the body to the nearest route tile).
 
 const SEEDS: Array[int] = [67, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 		20, 24757, 71717]
@@ -86,6 +91,8 @@ func run(t: TestRunner) -> void:
 	var total_asked := 0
 	var total_mouths := 0
 	var total_mouths_asking := 0
+	var total_directed := 0
+	var total_toward := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
 		var tutorial := TutorialRoute.for_city(Shipped.rows(), map)
@@ -145,6 +152,8 @@ func run(t: TestRunner) -> void:
 		var mouths := 0
 		var others := 0
 		var asking := 0
+		var directed := 0
+		var toward := 0
 		var nearest_stop := INF
 		var reach_min := INF
 		var reach_max := 0.0
@@ -172,6 +181,13 @@ func run(t: TestRunner) -> void:
 			against.begin_walk(tutorial)
 			if against.asks(HintFrame.new(stop, -came_from, 1.0)):
 				asking += 1
+				if against.direction() != Vector2i.ZERO:
+					directed += 1
+				if against.direction() == Vector2i(came_from):
+					toward += 1
+				else:
+					print("TURN_BACK_DIRECTION seed %d %s at %s: arrow %s, route side %s" % [seed_value,
+							plan.row_id(), body_tile, against.direction(), came_from])
 			else:
 				print(("TURN_BACK_QUIET seed %d %s at %s, stop %s, came from %s; barred %s, soft %s, "
 						+ "far sidewalk soft %s (a pair thinned to one body leaves it open)") % [seed_value,
@@ -194,11 +210,16 @@ func run(t: TestRunner) -> void:
 		total_asked += route_asks
 		total_mouths += mouths
 		total_mouths_asking += asking
+		total_directed += directed
+		total_toward += toward
+		print("TURN_BACK seed %d: of %d mouths asking, %d answer a direction and %d point toward the route's side"
+				% [seed_value, asking, directed, toward])
 		events.free()
 	print(("TURN_BACK all %d seeds: %d route frames, %d ask (the old look-ahead: %d); %d mouth "
-			+ "bodies, %d ask against them; asked before the stop %d; asked with open ground ahead %d")
+			+ "bodies, %d ask against them; asked before the stop %d; asked with open ground ahead %d; "
+			+ "of the mouths that ask, %d answer a direction and %d point toward the route's side")
 			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
-			total_early, total_spare])
+			total_early, total_spare, total_directed, total_toward])
 	t.check(true, "woolly_owl_turn_back probe ran")
 
 ## Whether the look-ahead the bubble used to have asks from `tile` facing `heading`: a closed or

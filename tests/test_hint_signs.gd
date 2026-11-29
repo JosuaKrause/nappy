@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 
 func _test_an_arrow_is_the_direction_it_is_handed(t: TestRunner, signs: HintSigns) -> void:
 	var back := signs.of(HintKind.Kind.TURN_BACK, Vector2i.UP)
-	t.check(back.region() == HintSign.TURN and back.quarter_turns() == 3,
+	t.check(back.region() == HintSign.TURN and back.quarter_turns() == 1,
 			"turn back carries the hooked arrow, turned to point up when its watcher found up")
 	var route := signs.of(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT)
 	t.check(route.region() == HintSign.ARROW and route.quarter_turns() == 0 and not route.sits_left(),
