@@ -38,12 +38,19 @@ extends RefCounted
 ##   for a body in a box). It also prints, for the mouths that ask, how long she walks from the stop
 ##   back along the street before her tile is off it (`WALK_SPEED`), the shortest time the bubble
 ##   can stand if she turns at once and its time is not out: the number the early end is judged by.
-## - **closures**: for days `CLOSURE_DAYS`, each road closure's barriers (`ClosurePlanner.plan_day()`,
-##   `CityMap.close_streets()`), which stand on a street's first tile row against the junction box.
-##   Her real watcher is walked in along the street through the box (a tile of the arm, then the box)
-##   and stood 20 px short of each sidewalk barrier from the box, facing it, for two ticks; the count
-##   is how many stands ask and how many of those point back along the arm she came in by
-##   (`TURN_BACK_CLOSURES`, with a line for each stand that stays quiet).
+## - **ways**: for days `WAYS_DAYS`, each city dawned the way `DayPlanner` does (closures planned and closed, the
+##   holds, the day's seals, every seal and wall body on the obstruction table), and the real watcher with the real
+##   `WayBack` walked over it. **Boxes**: every junction box with a barrier against it (a road closure's fence, a region
+##   wall's body on the first row of an arm), every stand at that barrier, every approach: in by each open arm (all ask, each
+##   arrow is that arm), in by each open arm then into each other shut arm and out again (all ask, each arrow is the open
+##   arm), begun in each shut arm with no open street walked (none asks). **Seals**: every seal and wall body that shuts
+##   its street, met head-on in its street from each end that has an open stretch to the box (all ask, each arrow points
+##   to the box she came from, and in that box the bubble is over); ends with another barrier before the box (none asks);
+##   ends that stop her within `HEAD_ON_PIXELS` of the body's middle (quiet, counted). **Over all of them**: arrows that
+##   point along a shut street and arrows that cannot be followed (her body walked straight that way over the day's solids
+##   is held off), both asserted nought, the shut streets read from what the planners returned, never from `WayBack`.
+## - **park fence**: for days `FENCE_DAYS`, presses against the fenced park's closed ground from open ground: the count
+##   `main`'s rule would ask on and the count this watcher asks on.
 
 ## The days the box and seal counts dawn.
 const WAYS_DAYS: Array[int] = [1, 4, 8, 12]
