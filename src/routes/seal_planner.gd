@@ -27,7 +27,8 @@ extends RefCounted
 ## nothing about *where* — `plan_day` works out every site from the street lattice and the day's
 ## tree, the same way for any def a candidate names.
 ##
-## **The list carries eight distinct seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures"),
+## **The list carries nine distinct seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures", and
+## the works fence beside them),
 ## so no single barrier is the city's signature. `barricade_seal` uses the catalogue's own
 ## furniture; `construction_pair`, `cafe_pair`, `market_pair` and `delivery_pair` provide the
 ## supporting soft-furniture variants. `fallen_tree_seal`, `car_accident_seal`,
@@ -801,7 +802,7 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 
 ## The public entry point to a **mouth** placement, for a caller outside the candidate list above.
 ## `RegionPlanner` uses this to build the region wall's own bodies from the `roadblock` row, which
-## is not one of this file's eight seal pictures — the wall is a fact about where a region's
+## is not one of this file's seal pictures — the wall is a fact about where a region's
 ## perimeter runs, not a candidate this pass ever rolls for itself.
 ##
 ## **One tile deep, at `at_a`'s end, not the segment's midpoint** — the region wall's own geometry,

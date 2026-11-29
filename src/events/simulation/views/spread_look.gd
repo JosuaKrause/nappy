@@ -436,7 +436,7 @@ static func _cap_sides(vertical: bool, behind: bool) -> Array[float]:
 ## A whole-scene picture is one body, including on an east-west street. Its vertical asset is
 ## fitted to the obstruction's diameter, so its standing point moves to the far end of the
 ## obstruction: `Sprites.draw_standing` anchors the bottom edge, while this scene must span both
-## sides of the ground point. Only the three wide scenes use this path; segmented looks keep the
+## sides of the ground point. Only the four wide scenes use this path; segmented looks keep the
 ## repeated standing anchors above unchanged.
 ##
 ## **On the screen it is cut into slices** along its run (`_wide_scene_band()`): slice `only` draws

@@ -40,7 +40,7 @@ func run(_t: TestRunner) -> void:
 				rows[plan.row_id()] = true
 				pictures[key] = entry
 			var band := "days 1-3" if day <= 3 else "days 4-14"
-			for key: String in pictures:
+			for key: Vector3i in pictures:
 				var entry: Dictionary = pictures[key]
 				var rows: Dictionary = entry["rows"]
 				var names: Array = rows.keys()

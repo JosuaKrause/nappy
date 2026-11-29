@@ -267,7 +267,7 @@ static func _slices_in(layer: Node) -> int:
 
 ## **Every long picture the item names is drawn in slices**, not only the spreads: the café, one
 ## slice a table and its sitter, the protest's rank and the firefight, one slice a figure, and the
-## three wide scenes, one a tile of their run.
+## four wide scenes, one a tile of their run.
 ## Each stands in a world in more than one slice, every slice ahead of its instance in the entity
 ## layer; a protest's back rank stands up the screen of its front rank; a wide scene's bands
 ## together cover its picture's run exactly, and end-on its slices rise toward the camera. The bands

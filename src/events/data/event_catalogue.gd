@@ -2578,8 +2578,8 @@ func _burst_water_main() -> EventDef:
 	return row.build()
 
 ## A hard seal, act I: a municipal works fence closing the street wall to wall while the paving
-## behind it is relaid, mesh panels on concrete feet with a no-entry sign. The second picture a
-## pedestrian street is offered on days 1 to 3, where the burst main was the only one
+## behind it is relaid, mesh panels on concrete feet with a no-entry sign. With the burst main, one
+## of the two pictures a pedestrian street is offered on days 1 to 3
 ## (`SealPlanner._closes_a_precinct()`): a closed street with a municipal reason, solid all
 ## across, so nothing gets past it on a street with no carriageway to leave open. Single-copy
 ## geometry, as `fallen_tree`: `works_fence.svg` and its pre-rotated sibling are one scene
