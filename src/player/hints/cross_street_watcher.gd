@@ -9,8 +9,8 @@ extends HintWatcher
 ## crossing within ten tiles shows no hint at all, though crossing the street is still the lesson
 ## there.
 ##
-## She is on a street's sidewalk walking along it; the stretch looked at is the width of her sidewalk for
-## `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether a body stands
+## She is on a street's sidewalk walking along it; the stretch looked at is the width of her
+## sidewalk for `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether a body stands
 ## on a stretch is the events' answer (`EventManager.has_a_body_on()`); whether the far stretch can
 ## be walked is the map's. Armed again once the moment is over.
 
