@@ -16,7 +16,7 @@ extends RefCounted
 ## what holds the raid back there is her distance from her door alone. The real door's picture once
 ## sealed is the city's (`tests/test_home_block.gd`).
 
-const SEED := 4245
+const SEED := 4248
 ## The seed of the suite's own run.
 const RUN_SEED := 2
 const STEP := 1.0 / 60.0

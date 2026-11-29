@@ -552,13 +552,18 @@ static func _follows_the_arrow(director: ResistanceDirector, guard: EventInstanc
 ## slices the walk to a roadblock is swept in on a test city.
 const ARROW_TURN_CHOICES := 24
 
+## The city of the case below: the guard parked at another roadblock walks round the buildings to her
+## inside the thirty seconds the case allows only where the two roadblocks are near enough by the
+## streets, so the seed is read again whenever the generator changes what a city is.
+const ROADBLOCK_CHASE_CITY_SEED := 4243
+
 ## **The done task sets the guard on her, wherever he stands.** With `parked`, she touches another
 ## live roadblock while the guard is held at the task's own by her view on him; without, he has
 ## already noticed her at the task's own before she touches it, and is warning her by sight in her
 ## view: the task's own second of warning replaces his.
 func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool) -> void:
-	var city := _build_city(t, SEED)
-	var director := _start_the_day(t, city, SEED)
+	var city := _build_city(t, ROADBLOCK_CHASE_CITY_SEED)
+	var director := _start_the_day(t, city, ROADBLOCK_CHASE_CITY_SEED)
 	var player := _rig_player(t, director, director.contact_position())
 	_view = Rect2()
 	var mark := director.current_step()

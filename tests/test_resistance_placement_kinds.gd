@@ -80,7 +80,7 @@ func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 ## farther than the streaming radius, kept there when she walks away, no second scar recorded, and
 ## the arrow and the contact on the door of the building behind it.
 func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void:
-	var run := _build_city_in_a_new_run(t)
+	var run := _build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)
 	var doorstep := _city.map().doorstep_world_position()
 	var scar_at := _city.map().tile_to_world(site)
 	GivenRun.scars(run, [{"id": "burnt_shell", "position": scar_at, "since_day": 3}])
@@ -125,6 +125,12 @@ func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void
 	await _check_a_touch_from_the_near_half_of_the_sidewalk(t, director)
 
 	director.free()
+
+## The city of the cases that ride day 8's burnt shell to the door of the building behind it: the arrow's
+## door and the door drawn on that building are one only where the front the scar lands on has an
+## entrance door the two read alike, so the seed is read again whenever the generator changes what a
+## city is.
+const BURNT_DOOR_CITY_SEED := 4243
 
 ## Day 8's red arrow ends on the burnt building's door, and the task's contact stands there too:
 ## *"or better to the door but the acceptance radius centered at the door should have a large
@@ -263,7 +269,7 @@ func _doors_drawn_on(t: TestRunner, buildings: Array) -> Dictionary:
 ## on, the scar is recorded there, and the building behind it is burnt at once — *"Take what's in
 ## the stroller to the burnt building"* never leads to bare sidewalk.
 func _test_the_burnt_shell_task_falls_back_with_no_recorded_scar(t: TestRunner) -> void:
-	var run := _build_city_in_a_new_run(t)
+	var run := _build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)
 	var burnt_before := 0
 	for building in _city.buildings():
 		if building.condition() == Building.Condition.BURNT:
@@ -904,7 +910,7 @@ func _test_the_neighbor_leaves_for_work_until_the_raid(t: TestRunner) -> void:
 ## A city whose street stands no body at its first junction on day 5, so the neighbor's way runs on
 ## past the stream radius (most cities end the way short of it, 13 tiles out, at day 5's first
 ## body on that street; about a third run on).
-const CITY_WHERE_THE_WAY_RUNS_ON := 5
+const CITY_WHERE_THE_WAY_RUNS_ON := 15
 
 ## **The units along the morning neighbor's way have drawn before it is measured**
 ## (`ResistanceHappenings._send_the_neighbor_to_work()`): the way runs along her street past the

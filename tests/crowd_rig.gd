@@ -32,6 +32,15 @@ const RIG := preload("res://tests/test_crowd_bodies.gd")
 ## restored after), so a few seconds of the crowd's own tick do not take a few seconds of the suite.
 const FAST_SCALE := 8.0
 
+## The city a case stands in where it is not `SEED`'s, in a city of its own built before its part's
+## city: each holds only in a city that has the property it measures (cars crowding a junction less
+## than one frame in twenty, a wall street not denser than the middle of the map), so the seed is read
+## again whenever the generator changes what a city is. The run is `SEED`'s still.
+const CASE_CITY_SEEDS := {
+	"_test_cars_do_not_enter_a_junction_they_cannot_leave": 4243,
+	"_test_the_crowd_does_not_bunch_against_the_wall": 4243,
+}
+
 var _city: City
 var _rig: RIG = RIG.new()
 ## How many car samples the last `_spine_traffic()` took.
@@ -96,13 +105,24 @@ const PARTS := {
 
 ## Runs one part of `PARTS` in a city of its own and frees it.
 func run_part(t: TestRunner, part: String) -> void:
+	for case_name: String in PARTS[part]:
+		if CASE_CITY_SEEDS.has(case_name):
+			var own: int = CASE_CITY_SEEDS[case_name]
+			_stand_in_a_city(t, own)
+			await Callable(self, case_name).call(t)
+			_city.free()
+	_stand_in_a_city(t, SEED)
+	for case_name: String in PARTS[part]:
+		if not CASE_CITY_SEEDS.has(case_name):
+			await Callable(self, case_name).call(t)
+	_city.free()
+
+## A fresh city of `city_seed`'s, in a run of `SEED`'s, as `_city`.
+func _stand_in_a_city(t: TestRunner, city_seed: int) -> void:
 	var run := RunCity.started_run(SEED)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
-	RunCity.build(_city, run, CityGenerator.generate(SEED))
-	for case_name: String in PARTS[part]:
-		await Callable(self, case_name).call(t)
-	_city.free()
+	RunCity.build(_city, run, CityGenerator.generate(city_seed))
 
 func _rng(day: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

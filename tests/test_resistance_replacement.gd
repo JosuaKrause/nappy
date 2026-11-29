@@ -150,6 +150,10 @@ func _test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t: TestRunne
 	player.free()
 	director.free()
 
+## The city of the day 10 region case below: its wall has a walled-off alley only in some cities, so
+## the seed is read again whenever the generator changes what a city is.
+const REGION_CITY_SEED := 3
+
 ## **The siting the director relocates by reads today's region off the city's streets**: the city
 ## hands its spawn siting the region its `DayStreets` derives (`City.streets()`), and the director
 ## is handed that siting, so a relocation keeps clear of the day's wall and doors. Read off what the
@@ -159,7 +163,7 @@ func _test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t: TestRunne
 ## (`LEGAL_GROUND`) only when it holds the alley. How the region is built and handed again is
 ## `tests/test_day_streets.gd`'s.
 func _test_the_siting_reads_the_days_region_off_the_streets(t: TestRunner) -> void:
-	_build_city_in_a_new_run(t)
+	_build_city_in_a_new_run(t, REGION_CITY_SEED)
 	var state := CityState.new()
 	state.begin_day(_city.map().plans_by_block(), 10)
 	_city.start_day(state, 10, RandomNumberGenerator.new())
