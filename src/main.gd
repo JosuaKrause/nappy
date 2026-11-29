@@ -1451,8 +1451,8 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## (`Crowd.hold_new_cars()`; the car-free start's own hold then finds them parked). The walking
 ## line is said when it ends (`HUD.hold_the_walking_line()`).
 ## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
-## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`, the
-## two functions after this one, the focus-loss guard and the HUD's hold; nothing else leans on it.
+## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
+## `_on_opening_shot_finished()`, the focus-loss guard and the HUD's hold; nothing else leans on it.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
