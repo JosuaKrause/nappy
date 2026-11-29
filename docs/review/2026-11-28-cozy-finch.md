@@ -20,7 +20,8 @@ each frame):
 **Where to look.** The picture in the bubble against the thing in the street: the painted tree, the
 crosswalk's own stripes, the scaffolding, skip or stall she is against, the pigeons or the car or
 walker the amber caret is over (a crowd body is in the colour the street draws it in), the chalk mark
-on the alley's paving, the hut. No arrow stands beside any of them. The pictures are the ones the
+alone in ink beside its "?" (the item speckled-egret has the signs), the hut. No arrow stands beside
+any of them but the signs of that item. The pictures are the ones the
 street draws, scaled into the cloud, so a thing drawn large in the street (the fallen tree, the burst
 main, the crash) shows its middle only.
 
@@ -35,7 +36,7 @@ barrier and shows the body that closes the street; day 2 is checked for the pict
 tree (it names where she is headed and cannot say "back"); that the crosswalk is the picture for both
 using the crosswalk and crossing the street; that turning back shows the barrier she is against,
 whatever it is, where the alternative is one picture for every dead end, the closure's barrier with
-its sign; that the bubble keeps today's size, where a frame half as large again would show every
+its sign; that the frame is 66 pixels wide and 46 high, where a frame half as large again would show every
 picture clearer and cover more of the street ahead of her; and that a picture too wide to fit is cut
-to its middle rather than shrunk to a smudge. The player's later note on the crosswalk, the chalk mark
-and arrows supersedes the crosswalk and chalk-mark pictures, in a later pull request.
+to its middle rather than shrunk to a smudge. The player's later note on the crosswalk and arrows
+supersedes the crosswalk picture, in a later pull request; the chalk mark's picture is the item speckled-egret's.
