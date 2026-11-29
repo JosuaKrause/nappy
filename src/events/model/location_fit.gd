@@ -45,6 +45,11 @@ func tiles(def: EventDef, location: Location) -> Array[Vector2i]:
 			fits.append(tile)
 	return fits
 
+## **Works out the row's own ground now**, the scan `tiles()` makes the first time it is asked for
+## the row and keeps for the day.
+func prepare(def: EventDef) -> void:
+	_own_ground(def)
+
 ## `def`'s candidate built at `tile`, its facing and path drawn on `rng`, or null where none fits;
 ## a route along the street stops inside `within` where it has area (`PlanBuilder.build()`).
 func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,

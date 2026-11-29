@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_a_taken_or_unavailable_location_is_never_offered_nor_a_tile_the_tree_does_not_carry(t)
 	_test_off_the_routes_it_waits_and_says_so(t)
 	_test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_empty(t)
+	_test_a_beat_waits_while_the_draw_of_a_unit_on_her_branch_is_under_way(t)
 	_test_the_location_a_beat_takes_holds_it_and_gives_it_back_on_a_move(t)
 	_test_a_placed_beat_keeps_its_location_until_another_takes_it(t)
 	_test_a_row_refused_in_a_look_is_not_judged_again_in_it(t)
@@ -292,6 +293,31 @@ func _test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_
 	t.check(all_drawn.siting.lay_ahead(third) and only.is_taken(),
 			"and with every unit on her way drawn, the ground a drawn unit left empty takes it")
 	all_drawn.siting.end_look()
+
+## **A beat waits while the draw of a unit on her branch is under way** (`Location.is_being_drawn()`),
+## laying nothing and asking the judge nothing, whichever other free location her branch holds, and
+## says so; once the unit has drawn, the beat is laid as it is for any drawn unit.
+func _test_a_beat_waits_while_the_draw_of_a_unit_on_her_branch_is_under_way(t: TestRunner) -> void:
+	var rig := _rig(24, 50)
+	var under_way := _location(50, ROW_Y)
+	var free := _location(70, ROW_Y)
+	rig.locations.table = [under_way, free] as Array[Location]
+	under_way.be_drawn(true)
+	var fire := _unplaced("burning_building")
+	rig.siting.begin_look(_her(), Vector2.RIGHT)
+	var laid := rig.siting.lay_ahead(fire)
+	rig.siting.end_look()
+	t.check(not laid and not free.is_taken() and not under_way.is_taken() and rig.judge.asks.is_empty(),
+			"a beat waits while a unit on her branch is being drawn, nowhere laid and the judge asked nothing")
+	t.check(rig.siting.waits().size() == 1 and int(rig.siting.waits().values()[0]) == 1,
+			"and says it waited, once (%s)" % [rig.siting.waits()])
+	under_way.be_drawn(false)
+	under_way.record(null)
+	rig.siting.begin_look(_her(), Vector2.RIGHT)
+	var then := rig.siting.lay_ahead(fire)
+	rig.siting.end_look()
+	t.check(then and (free.is_taken() or under_way.is_taken()),
+			"and once the unit has drawn the beat is laid on a location")
 
 ## The location a beat takes holds it (`Location.beat()`), and a beat moved elsewhere is given
 ## back by the old location and held by the new one.

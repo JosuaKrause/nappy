@@ -43,6 +43,8 @@ func run(t: TestRunner) -> void:
 	_test_one_marble_a_unit_an_empty_marble_leaves_it_empty(t)
 	_test_one_marble_a_unit_a_refused_row_gives_way_to_the_next(t)
 	_test_two_marbles_a_unit_stand_two_rows(t)
+	_test_a_draw_made_a_piece_at_a_time_draws_what_a_draw_draws(t)
+	_test_every_row_is_prepared_ahead_of_any_ask(t)
 
 const ON := PlacementView.View.ON_THE_ROUTE
 
@@ -64,6 +66,12 @@ class _Ground extends LocationGround:
 	var weights := {}
 	## `[row id, location, the plans judged among]` per ask, in the order asked.
 	var asked: Array = []
+	## The ids of the rows the draw had worked out ahead of any ask, in the order prepared.
+	var prepared: Array[String] = []
+
+	## Overrides LocationGround.prepare.
+	func prepare(def: EventDef) -> void:
+		prepared.append(def.id())
 
 	## Overrides LocationGround.offer.
 	func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
@@ -101,19 +109,29 @@ class _Bag extends ViewBag:
 		super({ViewBag.EMPTY: 1}, 0)
 		_marbles = marbles.duplicate()
 
-	## Overrides ViewBag.draw.
-	func draw(accepts: Callable, scale: Callable) -> String:
-		while not _marbles.is_empty():
-			var marble: String = _marbles.pop_front()
-			if marble == ViewBag.EMPTY:
-				said.append([marble, true])
-				return marble
+	## Overrides ViewBag.begin_draw.
+	func begin_draw() -> void:
+		pass
+
+	## Overrides ViewBag.next_to_ask.
+	##
+	## The next marble of the script, weighed as the real bag weighs one, null when the script has
+	## none left.
+	func next_to_ask(scale: Callable) -> Variant:
+		if _marbles.is_empty():
+			return null
+		var marble: String = _marbles.pop_front()
+		if marble != ViewBag.EMPTY:
 			weighed[marble] = float(scale.call(marble))
-			var yes: bool = accepts.call(marble)
-			said.append([marble, yes])
-			if yes:
-				return marble
-		return ViewBag.EMPTY
+		return marble
+
+	## Overrides ViewBag.take.
+	func take(marble: String) -> void:
+		said.append([marble, true])
+
+	## Overrides ViewBag.refuse.
+	func refuse(marble: String) -> void:
+		said.append([marble, false])
 
 ## A street laid out as `StreetLocations` lays one: three sections along it (3, 2 and 3 tiles),
 ## then each section's two sidewalk locations, the near side's first (so `locations()[3 + 2 * s]`
@@ -205,6 +223,57 @@ func _test_no_location_has_first_pick(t: TestRunner) -> void:
 	t.check(counts.size() == 6 and not counts.has(0) and not counts.has(1) and not counts.has(2)
 			and most <= 30, "the first row of 60 days stands on each of the six sidewalk locations, "
 			+ "none more than half the time (%s)" % [counts])
+
+## The three rows of the larger-row case drawn from `seed_value`'s street: its unit, its ground, the
+## locations that record the draw and the bag, a fresh set each time.
+static func _laid_out_case(seed_value: int) -> Array:
+	var street := _street(seed_value)
+	var ground := _Ground.new()
+	ground.weights = {"cafe_tables": {street.locations()[5]: 5.0}}
+	ground.refused = [["roadblock", street.locations()[0]], ["roadblock", street.locations()[2]]]
+	return [street, ground, _Locations.new(),
+			_Bag.new(["cafe_tables", "busker", "roadblock"] as Array[String])]
+
+## **A draw made one piece at a time places what a draw places**, and records nothing before it is
+## done: the same rows on the same locations, over several streets, each draw taking many steps
+## where the judge is asked of several locations (a piece is one judge's offer here, since the
+## stand-in judge has no pieces of its own).
+func _test_a_draw_made_a_piece_at_a_time_draws_what_a_draw_draws(t: TestRunner) -> void:
+	var same := true
+	var steps_taken := 0
+	var recorded_early := false
+	for seed_value in 8:
+		var whole := _laid_out_case(seed_value)
+		var whole_locations: _Locations = whole[2]
+		var all := _drawn(whole[0], whole[3], whole[1], whole_locations)
+		var piecewise := _laid_out_case(seed_value)
+		var piecewise_locations: _Locations = piecewise[2]
+		var ids: Array[String] = ["cafe_tables", "busker", "roadblock", "chatting_mother",
+				"poster_crew", "market_stall", "leaf_blower", "homeless_yeller"]
+		var unit: PlacementUnit = piecewise[0]
+		var job := MarbleDraw.new(piecewise_locations, _rows(ids), piecewise[1]).begin(unit,
+				piecewise[3], [] as Array[EventPlan])
+		var steps := 0
+		while not job.step(0):
+			steps += 1
+			recorded_early = recorded_early or not piecewise_locations.recorded.is_empty()
+		steps_taken += steps
+		var one: Array[String] = []
+		var other: Array[String] = []
+		for plan in all:
+			one.append(plan.row_id())
+		for plan in job.placed():
+			other.append(plan.row_id())
+		same = same and one == other
+		for index in unit.locations().size():
+			var here: EventPlan = whole_locations.recorded.get(
+					(whole[0] as PlacementUnit).locations()[index])
+			var there: EventPlan = piecewise_locations.recorded.get(unit.locations()[index])
+			same = same and (here == null) == (there == null) \
+					and (here == null or here.row_id() == there.row_id())
+	t.check(same, "a draw made a piece at a time places the rows a draw places, on the same locations")
+	t.check(steps_taken > 8 and not recorded_early,
+			"over several steps, recording nothing before it is done (%d steps)" % steps_taken)
 
 ## A cafe weighed five times over on section 1's near sidewalk, then a street musician, then a
 ## roadblock only section 1 takes: the cafe stood on section 1 while the street held two small
@@ -495,3 +564,13 @@ func _test_two_marbles_a_unit_stand_two_rows(t: TestRunner) -> void:
 			"two plans are answered from two draws of the bag (%d placed, %s)"
 			% [placed.size(), [bag.said]])
 	t.check(_none_open(street), "and every location of the unit is no longer open")
+
+## **Preparing a draw** asks the judge to work out every row the bag's marbles name, once each,
+## and asks it nothing else.
+func _test_every_row_is_prepared_ahead_of_any_ask(t: TestRunner) -> void:
+	var ground := _Ground.new()
+	var ids: Array[String] = ["cafe_tables", "busker", "roadblock"]
+	MarbleDraw.new(_Locations.new(), _rows(ids), ground).prepare()
+	t.check(ground.prepared == ids and ground.asked.is_empty(),
+			"each row is prepared once, in the order the rows are held, and no offer is asked (%s)"
+			% [ground.prepared])

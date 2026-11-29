@@ -306,8 +306,10 @@ src/
 	                        junction box, or a shared alley, park or square
 	  unit_bags.gd          the bag a unit draws from, answered by the walk: on a day, the fresh bag of
 	                        the fill `UnitFills` answers for the unit's view and kind of ground
-	  unit_draw.gd          the day's units drawn one at a time as she comes near them, each after
-	                        every touching unit of lower rank, from the bag the walk's bags answer
+	  unit_draw.gd          the day's units drawn one at a time as she comes near them (beyond the
+	                        stream radius over as many ticks as a unit's cost asks, `DrawJob`),
+	                        each after every touching unit of lower rank, from the bag the walk's
+	                        bags answer
 	                        for it (`UnitBags`: on a day, one fresh bag of the fill `UnitFills`
 	                        answers for its view and kind of ground), judged among the dawn's plans,
 	                        the touching units' draws and the beats her walk laid in the unit or a
@@ -330,7 +332,13 @@ src/
 	  marble_draw.gd        one unit's draw: a marble drawn before it is placed, the unit's rows laid
 	                        out again largest first as each is added, what the room left or the
 	                        layout cannot hold left out, at most one of a row in the unit
-	                        (the designer's proposal, not asked for)
+	                        (the designer's proposal, not asked for); made a piece at a time (a
+	                        bag's question, a candidate tile of the judge's offer) where a caller
+	                        spends a time budget, or whole
+	  draw_job.gd           a unit's draw made over several ticks, a step at a time under a time
+	                        budget: what `MarbleDraw.begin()` answers and `UnitDraw` schedules
+	  offer_job.gd          one offer of a row at a location made a piece at a time, what
+	                        `LocationGround.begin_offer()` answers
 	  location_ground.gd    what the dawn draw and her walk's siting ask of the day: a row's event at a
 	                        location if valid among the plans it is handed (on a tile of the draw's
 	                        choosing or a tile the siting brings), the location's own weight; the

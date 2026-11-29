@@ -47,6 +47,16 @@ extends RefCounted
 ## as the game plans it: its closures, holds, region wall and seals first, the seals and the wall's
 ## bodies handed in as standing.
 ##
+## **How a unit beyond the stream radius draws is the game's** (`UnitDraw.step_towards()` at
+## `EventsAhead.DRAW_BUDGET_USEC` a tick, the rows' ground worked out as the walk starts, `UnitDraw.prepare()`),
+## and what it measures besides: per day and seed `WF day seed rows hash`, every unit's name and the
+## rows it placed, each by its id and where it stands, as one hash: two trees that place the same rows
+## in the same units print the same line, so the placement is compared line for line; `WN reach day
+## seed median p99 worst`, one tick's step of a unit's draw beyond the stream radius, in microseconds,
+## and `WI` the same for a unit she had come within the stream radius of before it was drawn and
+## drew at once, the walk's first ask apart; `WN all` and `WI all` pool every day and seed. A run
+## of fewer cities takes `WALK_ROWS_SEEDS` in the environment.
+##
 ## **What drawing as she walks costs, at two reaches of the touching relation** (`REACHES`):
 ## the item's relation, which the game uses (none), and the widest lethal field a rule keeps clear
 ## (270px, the alley robbery's), at which two units whose ground lies within it of each other touch
@@ -92,7 +102,10 @@ extends RefCounted
 ## by itself; `WB all view ...` sums the days. The one-sidewalk rule (`OneSidewalkOpenRule`) keeps
 ## that count at none on the route.
 
-const SEEDS := 18
+## How many cities each day is walked in: `WALK_ROWS_SEEDS` in the environment, else 18.
+static func _seeds() -> int:
+	var asked := OS.get_environment("WALK_ROWS_SEEDS")
+	return int(asked) if asked.is_valid_int() and int(asked) > 0 else 18
 const BASE := 90210
 const STEP := 31
 const KINDS := ["sidewalk", "carriageway", "alley", "open", "junction", "other"]
@@ -115,9 +128,18 @@ class _Drawing extends RefCounted:
 	var longest_chain := 0
 	## One unit's draw, in microseconds, each.
 	var costs: Array[int] = []
+	## One tick's step of a unit's draw beyond the stream radius, in microseconds, each (`WN`), and
+	## what she walked in to find under way or undrawn and drew at once inside it, a unit's pull
+	## one draw at a time (`WI`).
+	var step_costs: Array[int] = []
+	var forced_costs: Array[int] = []
 	## Unit name -> the units drawn towards it while it was the nearest wanted one.
 	var _pull_of := {}
 	var _asked_at := Vector2i(-1, -1)
+	## The name of the unit whose draw is under way, and what its ticks have spent so far, in
+	## microseconds.
+	var _under_way_for := ""
+	var _spent_on_it := 0
 	## Every unit drawn so far.
 	var _drawn := 0
 	var _wanted := false
@@ -135,6 +157,8 @@ class _Drawing extends RefCounted:
 
 	func _init(the_draw: UnitDraw) -> void:
 		draw = the_draw
+		# The rows' ground is worked out as the walk starts (`EventsAhead.start_day()`).
+		draw.prepare()
 		longest_chain = _longest_chain(draw.units())
 		_units = draw.units().undrawn_within(Vector2.ZERO, INF)
 		for unit in _units:
@@ -190,6 +214,7 @@ class _Drawing extends RefCounted:
 		var placed: Array[EventPlan] = []
 		if tile == _asked_at and not _wanted:
 			return placed
+		var as_she_starts := _asked_at == Vector2i(-1, -1)
 		_asked_at = tile
 		var units := draw.units()
 		var inside := units.undrawn_within(at, Tuning.EVENT_STREAM_RADIUS)
@@ -197,20 +222,25 @@ class _Drawing extends RefCounted:
 			for unit in inside:
 				var pull := 0
 				while not unit.is_drawn():
+					var forced_from := Time.get_ticks_usec()
 					placed.append_array(_one_towards(unit))
+					if not as_she_starts:
+						forced_costs.append(Time.get_ticks_usec() - forced_from)
 					pull += 1
 				longest_pull = maxi(longest_pull, pull)
 		else:
 			var wanted := units.undrawn_within(at,
 					Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD)
-			if not wanted.is_empty():
-				var nearest := wanted[0]
-				placed.append_array(_one_towards(nearest))
-				var pull := int(_pull_of.get(nearest.name(), 0)) + 1
-				_pull_of[nearest.name()] = pull
-				if nearest.is_drawn():
+			if not wanted.is_empty() or draw.is_drawing():
+				var nearest: PlacementUnit = wanted[0] if not wanted.is_empty() else null
+				var drawn_before := _drawn
+				placed.append_array(_step_towards(nearest))
+				var pulled := _under_way_for if nearest == null else nearest.name()
+				var pull := int(_pull_of.get(pulled, 0)) + 1
+				_pull_of[pulled] = pull
+				if _drawn > drawn_before:
 					longest_pull = maxi(longest_pull, pull)
-		_wanted = not units.undrawn_within(at,
+		_wanted = draw.is_drawing() or not units.undrawn_within(at,
 				Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD).is_empty()
 		return placed
 
@@ -226,9 +256,28 @@ class _Drawing extends RefCounted:
 
 	func _one_towards(unit: PlacementUnit) -> Array[EventPlan]:
 		var started := Time.get_ticks_usec()
-		var placed := draw.draw_one_towards(unit)
+		var placed := draw.step_towards(unit, 1 << 40)
 		costs.append(Time.get_ticks_usec() - started)
 		_drawn += 1
+		return placed
+
+	## **One tick's work on the draw of a unit beyond the stream radius**, as
+	## `EventsAhead.draw_what_comes_near()` takes it (`EventsAhead.DRAW_BUDGET_USEC` a tick): a
+	## unit is counted drawn, and its cost recorded as the sum of its ticks', once it is done.
+	func _step_towards(unit: PlacementUnit) -> Array[EventPlan]:
+		var undrawn_before := draw.units().undrawn_within(Vector2.ZERO, INF).size()
+		if draw.is_drawing():
+			unit = null
+		elif unit != null:
+			_under_way_for = unit.name()
+		var started := Time.get_ticks_usec()
+		var placed := draw.step_towards(unit, EventsAhead.DRAW_BUDGET_USEC)
+		_spent_on_it += Time.get_ticks_usec() - started
+		step_costs.append(Time.get_ticks_usec() - started)
+		if draw.units().undrawn_within(Vector2.ZERO, INF).size() < undrawn_before:
+			costs.append(_spent_on_it)
+			_spent_on_it = 0
+			_drawn += 1
 		return placed
 
 	## The longest chain of touching units each ranked below the one before it, over the day's
@@ -351,6 +400,8 @@ func _walk_every_day(reach: float) -> void:
 	var all_pull := 0
 	var all_chain := 0
 	var all_costs: Array[int] = []
+	var all_steps: Array[int] = []
+	var all_forced: Array[int] = []
 	var all_sitings := 0
 	var all_in_undrawn := 0
 	var all_in_empty := 0
@@ -385,7 +436,7 @@ func _walk_every_day(reach: float) -> void:
 		# What each of the day's rules refused, and the streets by view: counted, both closed.
 		var refused := {}
 		var both_closed: Array[int] = [0, 0, 0, 0, 0, 0]
-		for i in SEEDS:
+		for i in _seeds():
 			var the_day := _Day.planned(day, i)
 			var planned_from := the_day.planned_at
 			var map := the_day.map
@@ -497,6 +548,7 @@ func _walk_every_day(reach: float) -> void:
 										capped_late_out += 1
 			drawing.join(drawing.the_rest())
 			if the_games:
+				print("WF %d %d %s" % [day, i, _fingerprint(drawing.draw.units())])
 				var counted_marbles := drawing.marbles()
 				for k in marbles.size():
 					marbles[k] += counted_marbles[k]
@@ -509,6 +561,10 @@ func _walk_every_day(reach: float) -> void:
 			print("WU %d %d %d %d %d %d %d" % [reach, day, i, drawing.on_the_walk, drawing.after,
 					drawing.longest_pull, drawing.longest_chain])
 			print("WQ %d %d %d %s" % [reach, day, i, _quantiles(drawing.costs)])
+			print("WN %d %d %d %s" % [reach, day, i, _quantiles(drawing.step_costs)])
+			print("WI %d %d %d %s" % [reach, day, i, _quantiles(drawing.forced_costs)])
+			all_steps.append_array(drawing.step_costs)
+			all_forced.append_array(drawing.forced_costs)
 			all_on_the_walk += drawing.on_the_walk
 			all_after += drawing.after
 			all_pull = maxi(all_pull, drawing.longest_pull)
@@ -542,7 +598,7 @@ func _walk_every_day(reach: float) -> void:
 			print("WT %d %d siting %s" % [day, i, _costs(siting_ticks)])
 		if not the_games:
 			continue
-		print("WD %d %d %d" % [day, SEEDS, placed])
+		print("WD %d %d %d" % [day, _seeds(), placed])
 		print("WC %d %d %d" % [day, cut_at_dawn, cut_after_walk])
 		print("WZ %d %d %d %d %d" % [day, marbles[0], marbles[1], marbles[2], marbles[3]])
 		for k in marbles.size():
@@ -573,6 +629,8 @@ func _walk_every_day(reach: float) -> void:
 			print("WH %d %s %d" % [day, key, handed[key]])
 	print("WU all %d %d %d %d %d" % [reach, all_on_the_walk, all_after, all_pull, all_chain])
 	print("WQ all %d %s" % [reach, _quantiles(all_costs)])
+	print("WN all %d %s" % [reach, _quantiles(all_steps)])
+	print("WI all %d %s" % [reach, _quantiles(all_forced)])
 	if the_games:
 		print("WC all %d %d" % [all_cut_at_dawn, all_cut_after_walk])
 		print("WZ all %d %d %d %d" % [all_marbles[0], all_marbles[1], all_marbles[2],
@@ -598,6 +656,22 @@ static func _holding(units: DayUnits, plan: EventPlan) -> PlacementUnit:
 ## later or not) or touching one; of the rest, the ones reached from those along touching units
 ## that differ (carried), since a unit is judged among the draws of the touching units drawn before
 ## it, so two touching units that differ do not excuse each other; and those that are none of these.
+## **What every unit of the day drew, as one hash and a count**: each unit's name and the rows it
+## placed, each by its id and where it stands, in the order the units are named; two walks that
+## place the same rows in the same units print the same line.
+static func _fingerprint(units: DayUnits) -> String:
+	var all := units.all()
+	all.sort_custom(func(a: PlacementUnit, b: PlacementUnit) -> bool: return a.name() < b.name())
+	var text := ""
+	var rows := 0
+	for unit in all:
+		text += "%s:" % unit.name()
+		for plan in unit.drawn():
+			text += "%s@%s;" % [plan.row_id(), plan.placed_at()]
+			rows += 1
+		text += "\n"
+	return "%d %d" % [rows, hash(text)]
+
 static func _drew_by_her_path(units: DayUnits, map: CityMap, day: int, i: int,
 		held_a_beat: Dictionary) -> Array[int]:
 	var whole := _Day.planned(day, i)

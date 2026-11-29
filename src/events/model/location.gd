@@ -40,6 +40,9 @@ var _beat: EventPlan = null
 var _kind := Kind.SECTION
 ## Whether a draw has filled it, with an event or with nothing (`record()`).
 var _drawn := false
+## Whether its unit's draw is under way over several ticks (`PlacementUnit.begin_drawing()`), so
+## its draw has been read already and no beat is laid on it until the draw is recorded.
+var _being_drawn := false
 ## The tiles of the whole thing it is a part of, for a location of no street (`part_of()`).
 var _whole := Rect2i()
 
@@ -168,6 +171,16 @@ func give_back(plan: EventPlan) -> void:
 ## Whether a draw has filled it yet, with an event or with nothing.
 func is_drawn() -> bool:
 	return _drawn
+
+## **Whether its unit's draw is under way over several ticks**: the draw has read what it is
+## judged among and the location's state, and records what it places when it is done, so a beat
+## laid here now would be overwritten or never read (`UnitDraw`, `WalkSiting`).
+func is_being_drawn() -> bool:
+	return _being_drawn
+
+## Says whether the unit's draw is under way (`PlacementUnit.begin_drawing()`, `record_draw()`).
+func be_drawn(under_way: bool) -> void:
+	_being_drawn = under_way
 
 ## Records what the draw put here: `plan`, or nothing for the empty event.
 func record(plan: EventPlan) -> void:

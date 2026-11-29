@@ -25,6 +25,11 @@ const EMPTY := ""
 var _fill := {}
 var _left := {}
 var _rng := RandomNumberGenerator.new()
+## The marbles the draw under way has asked and the bag's unit refused (`begin_draw()`).
+var _refused := {}
+## Which of the draw's two rounds is under way: the second begins once the first has weighed every
+## marble and found none accepted.
+var _round := 0
 
 ## A bag of `fill` (a marble -> how many of it one fill holds, `EMPTY` among them) on its own stream
 ## off `seed_value`.
@@ -33,31 +38,44 @@ func _init(fill: Dictionary, seed_value: int) -> void:
 	_left = fill.duplicate()
 	_rng.seed = seed_value
 
-## **Draws one marble** among those `accepts` (the marble) answers true for, each weighed by how many
-## of it are left and by `scale` (the marble, a weight; 1 for the empty event), takes it out, and
-## answers it. The empty event is always accepted. `accepts` is asked of a marble only once it comes
-## up, and once per marble at most: one it refuses is not considered again in this draw, which draws
-## exactly as weighing only the accepted ones from the start would. A bag with nothing it accepts
-## left is given a second fill beside what it still holds, so the marbles refused here stay for the
-## draws after it; `EMPTY` where even that holds nothing accepted.
-func draw(accepts: Callable, scale: Callable) -> String:
+## **Starts a draw**, which is made one marble asked at a time (`next_to_ask()`, then `take()` or
+## `refuse()` of what comes up, until one is taken): each marble weighed by how many of it are left
+## and by `scale` (the marble, a weight; 1 for the empty event), the empty event always accepted. A
+## marble is asked of its unit only once it comes up, and once per marble at most: one it refuses is
+## not considered again in the draw, which draws exactly as weighing only the accepted ones from
+## the start would. A bag with nothing it accepts left is given a second fill beside what it still
+## holds, so the marbles refused here stay for the draws after it; the empty event where even
+## that holds nothing accepted. A unit draws its marbles a piece at a time (`MarbleDraw`), so the
+## steps are the interface and a draw is no one call.
+func begin_draw() -> void:
 	if _total() <= 0:
 		_left = _fill.duplicate()
-	var refused := {}
-	for _round in 2:
-		while true:
-			var pick: Variant = _weighed(refused, scale)
-			if pick == null:
-				break
-			var marble: String = pick
-			if marble == EMPTY or accepts.call(marble):
-				_left[marble] = int(_left[marble]) - 1
-				return marble
-			refused[marble] = true
-		if _round == 0:
-			for marble: String in _fill:
-				_left[marble] = int(_left.get(marble, 0)) + int(_fill[marble])
-	return EMPTY
+	_refused = {}
+	_round = 0
+
+## **The next marble the draw under way weighs**, which its unit is asked whether it accepts
+## (`take()` where it does, `refuse()` where it does not); the empty event is always accepted. Null
+## where none is left to ask in either fill: the draw is over, with the empty event and nothing
+## taken. The second fill is added, once, when none is left to ask in the first.
+func next_to_ask(scale: Callable) -> Variant:
+	while true:
+		var pick: Variant = _weighed(_refused, scale)
+		if pick != null:
+			return pick
+		if _round > 0:
+			return null
+		_round = 1
+		for kind: String in _fill:
+			_left[kind] = int(_left.get(kind, 0)) + int(_fill[kind])
+	return null
+
+## Takes `marble` out of the bag: the draw under way is over with it.
+func take(marble: String) -> void:
+	_left[marble] = int(_left[marble]) - 1
+
+## Leaves `marble` in the bag, refused by its unit: it is not asked again in the draw under way.
+func refuse(marble: String) -> void:
+	_refused[marble] = true
 
 ## One marble left, weighed by its count and its scale, none refused, or null where none is.
 func _weighed(refused: Dictionary, scale: Callable) -> Variant:

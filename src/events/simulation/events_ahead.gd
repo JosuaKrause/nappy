@@ -84,6 +84,11 @@ func start_day(day: int, tree: RouteTree) -> void:
 	for plan in _walk.plans():
 		if plan.is_sited_from_her_walk() and not plan.is_placed():
 			_siting_for(day, plan)
+	# The units' rows have their ground worked out now, behind the day's start, rather than by the
+	# first unit to draw each one while she walks.
+	var drawing := _walk.unit_draw()
+	if drawing:
+		drawing.prepare()
 	# Day 1's tutorial route on the day whose spec walks it, which the director holds its bag on.
 	_director.use_tutorial_route(world.streets().tutorial_route() if world.streets() else null)
 	_director.start_day(day, _walk.plans(), world.run().calendar().day_rng(day, "ahead"),
@@ -351,6 +356,8 @@ func _where_the_sent_pursuer_starts(def: EventDef, her: Vector2, prefer: Vector2
 func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 	if offered.is_empty():
 		return null
+	# A draw under way is finished first: the mast is laid on ground as the draw leaves it.
+	_finish_the_draw_under_way()
 	var def := world.rows().heated(world.rows().mast(),
 			world.run().resistance().progress())
 	var siting := _siting
@@ -365,25 +372,35 @@ func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 
 # ---------------------------------------------------------- the units she comes near ---
 
+## The time one tick spends on a unit's draw beyond the stream radius, in microseconds: what a draw
+## that costs more is made over several ticks with (`UnitDraw.step_towards()`). The scenery queue
+## keeps to the same two milliseconds a tick.
+const DRAW_BUDGET_USEC := 2000
+
 ## The tile she stood on at the last ask of `draw_what_comes_near()`, or none since the walk began.
 var _asked_at := Vector2i(-1, -1)
-## Whether a unit was still wanted at the last ask.
+## Whether a unit was still wanted at the last ask, or a draw was still under way.
 var _still_wanted := false
 
 ## **Draws what her place asks for** (the day's units, `WalkEvents.unit_draw()`): every undrawn
 ## unit any part of which lies within the stream radius (`EventStreaming.stream_radius()`, handed in by the manager) of `at`
 ## at once, each with every unit it waits for, so no row of it is missing when the streaming looks
-## there; else one unit of the nearest wanted one's pull (`UnitDraw.draw_one_towards()`), a unit
-## being wanted once any part of it lies within `Tuning.EVENT_DRAW_AHEAD` beyond the stream radius.
+## there; else one unit of the nearest wanted one's pull, a unit being wanted once any part of it
+## lies within `Tuning.EVENT_DRAW_AHEAD` beyond the stream radius. **That one unit is drawn over as
+## many ticks as it takes at `DRAW_BUDGET_USEC` a tick** (`UnitDraw.step_towards()`), a unit that is
+## cheap in the tick it is begun in, and a unit she comes within the stream radius of while its draw
+## is under way is finished at once, so the draw is done before the streaming looks there.
 ## Asked again only on a tick she stands on another tile than at the last ask, or a unit was still
-## wanted then. A walk with no unit draw (the escape's, the building, a scene recipe's) draws
+## wanted or a draw was under way then. A walk with no unit draw (the escape's, the building, a scene recipe's) draws
 ## nothing.
 ##
-## Neither number changes what a day holds: every unit's draw is the same whatever order the units
-## are drawn in (`UnitDraw`); they set only when the work is paid. Most units draw in under a
+## Neither number nor the budget changes what a day holds: every unit's draw is the same whatever
+## order the units are drawn in (`UnitDraw`), and a draw made over several ticks read what it is
+## judged among when it began; they set only when the work is paid. Most units draw in under a
 ## millisecond and a few take tens of milliseconds or more (`tests/probes/walk_rows.gd` prints
-## the spread), so beyond the stream radius it is one a tick: a pull of dozens of units is spread
-## over as many ticks, and still drains far faster than she walks into it.
+## the spread), so beyond the stream radius it is one unit at a time, each in as many ticks as its
+## cost asks: a pull of dozens of units is spread over as many ticks, and still drains far faster
+## than she walks into it.
 ##
 ## **The band beyond the stream radius is where a beat her walk lays usually stands**: a beat takes
 ## a location of the nearest unit on her way that has not drawn (`WalkSiting`), which is past the
@@ -403,9 +420,10 @@ func draw_what_comes_near(at: Vector2, stream_radius: float) -> void:
 			_take_what_was_drawn(draw.draw(unit))
 	else:
 		var wanted := units.undrawn_within(at, stream_radius + Tuning.EVENT_DRAW_AHEAD)
-		if not wanted.is_empty():
-			_take_what_was_drawn(draw.draw_one_towards(wanted[0]))
-	_still_wanted = not units.undrawn_within(at,
+		if not wanted.is_empty() or draw.is_drawing():
+			var nearest: PlacementUnit = wanted[0] if not wanted.is_empty() else null
+			_take_what_was_drawn(draw.step_towards(nearest, DRAW_BUDGET_USEC))
+	_still_wanted = draw.is_drawing() or not units.undrawn_within(at,
 			stream_radius + Tuning.EVENT_DRAW_AHEAD).is_empty()
 
 ## **Draws now every undrawn unit any part of which lies within `reach` of `at`**, each after every
@@ -421,6 +439,14 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 	for unit in near:
 		_take_what_was_drawn(draw.draw(unit))
 	return not near.is_empty()
+
+## **Finishes the draw of a unit that is under way over several ticks** (`draw_what_comes_near()`)
+## and takes what it placed, for a siting that lays a row on ground as the draws leave it and
+## cannot wait a look (`queue_a_mast()`, `light_what_she_never_met()`). Nothing where none is.
+func _finish_the_draw_under_way() -> void:
+	var draw := _walk.unit_draw()
+	if draw:
+		_take_what_was_drawn(draw.finish_the_draw_under_way())
 
 ## **What a draw placed joins the walk**: a placed row through the streaming, its body recorded
 ## where it stands, as a row placed after dawn is (`EventStreaming.add()`); a row handed to her
@@ -756,6 +782,7 @@ func site_what_is_on_her_way(delta: float) -> void:
 func light_what_she_never_met(at: Vector2) -> bool:
 	if not _siting:
 		return false
+	_finish_the_draw_under_way()
 	for plan in _walk.plans():
 		# The fire is the set piece a run owes; a crew she never met simply was not met.
 		if not plan.is_a_set_piece_on_her_way() or plan.has_been_in_the_world() or plan.is_spent():

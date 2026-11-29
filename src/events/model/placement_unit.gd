@@ -122,8 +122,17 @@ func beats() -> Array[EventPlan]:
 			found.append(beat)
 	return found
 
+## **Says its draw is under way over several ticks** (`UnitDraw`): the draw has read the unit and
+## what it is judged among, so no beat is laid on its locations until `record_draw()`.
+func begin_drawing() -> void:
+	assert(not _drawn, "PlacementUnit.begin_drawing(): %s has drawn already" % _name)
+	for location in _locations:
+		location.be_drawn(true)
+
 ## Records what the unit's draw placed (`UnitDraw`), once.
 func record_draw(plans: Array[EventPlan]) -> void:
 	assert(not _drawn, "PlacementUnit.record_draw(): %s has drawn already" % _name)
 	_drawn = true
 	_placed = plans.duplicate()
+	for location in _locations:
+		location.be_drawn(false)

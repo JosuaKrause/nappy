@@ -690,9 +690,9 @@ const EVENT_STREAM_RADIUS := 900.0
 const EVENT_STREAM_HYSTERESIS := 260.0
 ## **How far beyond the stream radius a unit of the day's locations draws** (a street, a
 ## junction box, an alley, a park or a square; `UnitDraw`): one period of the lattice, 448px. A
-## unit is wanted once any part of it is within `EVENT_STREAM_RADIUS` plus this of her, and drawn a
-## unit a tick (`EventsAhead.draw_what_comes_near()`), so a draw is paid for well before the
-## streaming looks there. It is also how far round its place a placement made from her walk
+## unit is wanted once any part of it is within `EVENT_STREAM_RADIUS` plus this of her, and drawn one
+## unit at a time, a piece of it a tick (`EventsAhead.draw_what_comes_near()`), so a draw is paid for
+## well before the streaming looks there. It is also how far round its place a placement made from her walk
 ## draws the units first (`EventsAhead.draw_the_ground_round()`; round every eighth tile of the way
 ## from home too, for a place the resistance sends her to beyond the ground already drawn round
 ## her, `WayConfirmation`): wider than the widest reach a placement rule asks (a lethal field of

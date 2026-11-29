@@ -67,6 +67,7 @@ const DUSK_LOCATIONS := 24
 const _BROKE_A_RULE := "every location offered broke a placement rule"
 const _OFF_THE_ROUTES := "she is off the day's routes"
 const _NO_GROUND_ON_THE_BRANCH := "no free ground of its own on the branch ahead of her"
+const _A_DRAW_IS_UNDER_WAY := "the draw of a unit on the branch ahead of her is under way"
 const _NO_GROUND_JUST_AHEAD := "no free ground of its own on her path just ahead of her, out of her view"
 
 var _map: CityMap
@@ -281,6 +282,7 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 		_waited(_OFF_THE_ROUTES)
 		return undrawn
 	var ground_by_cell := _ground_by_cell(def)
+	var a_draw_is_under_way := false
 	for cell in _cells:
 		if ground_by_cell.has(cell):
 			for tile: Vector2i in (ground_by_cell[cell] as Array[Vector2i]):
@@ -289,6 +291,9 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 				if _map.tile_to_world(tile).distance_to(_at) < NOT_YET_REAL:
 					continue
 				var location := _locations.holding(tile, _map.tile_at(tile))
+				if location != null and location.is_being_drawn():
+					a_draw_is_under_way = true
+					continue
 				if not _is_free(location):
 					continue
 				var tier := undrawn if location.is_open() else drawn
@@ -303,6 +308,11 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 		if undrawn.size() >= LOCATIONS_A_LOOK:
 			break
 		undrawn[location] = drawn[location]
+	if a_draw_is_under_way:
+		# What a unit being drawn leaves free is not known until it is done, and a beat is laid on
+		# the ground as it stands once the unit has drawn, so the ask is made again a look later.
+		_waited(_A_DRAW_IS_UNDER_WAY)
+		return {}
 	if undrawn.is_empty():
 		_waited(_NO_GROUND_ON_THE_BRANCH)
 	return undrawn
@@ -408,9 +418,11 @@ func _cells_in_walking_order() -> Array[Vector2i]:
 
 # --------------------------------------------------------------------- laying ---
 
-## Whether `location` is free: it exists, a fixed part does not hold it and nothing stands on it.
+## Whether `location` is free: it exists, a fixed part does not hold it, nothing stands on it and
+## its unit's draw is not under way.
 func _is_free(location: Location) -> bool:
-	return location != null and location.is_available() and not location.is_taken()
+	return location != null and location.is_available() and not location.is_taken() \
+			and not location.is_being_drawn()
 
 ## Adds `tile` to the tiles of `location` in `grouped` (`location -> tiles`), after the locations
 ## and tiles already there.

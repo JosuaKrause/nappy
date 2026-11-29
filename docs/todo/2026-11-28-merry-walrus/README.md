@@ -21,4 +21,4 @@ priority: now
 - **The events' spikes are the unit draw and the largest game-side hitch.** The largest frames of the events' tick are 60 ms (day 8, seed 777), 48 ms (day 1, seed 4242), 30 ms (day 12, seed 777) and 13.6 ms (day 8, seed 12345); on v0.29.2 the same walks never take more than 4.1 ms in it. They are `EventsAhead.draw_what_comes_near()`, the day's units drawn as she comes near them, which has its own bucket, `unit_draw`; `name-the-events-spikes.md` holds what is left of it.
 - **Also unnamed:** `crowd` holds the catch-up ticks' 15 to 39 ms; one 170 ms frame on day 8, seed 12345 (`influence` 112 ms, `cues` 30 ms) came once on a busy machine and needs another walk before it is an item.
 
-**Items.** `find-and-fix.md`, `place-the-task-in-pieces.md`, `name-the-events-spikes.md`, `spread-a-units-draw-over-frames.md`, `measure-without-the-rig.md`.
+**Items.** `find-and-fix.md`, `place-the-task-in-pieces.md`, `name-the-events-spikes.md`, `measure-without-the-rig.md`.

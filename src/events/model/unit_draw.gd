@@ -39,6 +39,14 @@ extends RefCounted
 ## what a far unit drew changes nothing here; the marbles drawn from it and laid out in the unit
 ## (`MarbleDraw.draw()`), a marble drawn before it has a place.
 ##
+## **A unit's draw may be made over several ticks** (`step_towards()`, which `EventsAhead` takes
+## for a unit beyond the stream radius): the draw reads what it is judged among when it begins, and
+## places what drawing the unit then would have, so a beat laid meanwhile is not among it and is not
+## laid on the unit's locations (`PlacementUnit.begin_drawing()`, `WalkSiting` waits); any other way
+## of drawing the unit while its draw is under way finishes that draw instead of beginning another.
+## At most one draw is under way, and a draw starts only once every touching unit of lower rank has
+## drawn, as it does whole.
+##
 ## **A walk that is drawn whole before she sets off** (`DaySpec.draws_before_she_sets_off()`) draws
 ## every unit at once instead (`draw_in_their_order()`), in the order the day's units are in, each
 ## judged among the dawn's plans and everything drawn before it: the order is total and the same on
@@ -49,6 +57,9 @@ var _units: DayUnits
 var _drawing: MarbleDraw
 var _bags: UnitBags
 var _dawn: Array[EventPlan] = []
+## The draw under way over several ticks (`step_towards()`), and the unit it draws. At most one.
+var _job: DrawJob = null
+var _job_unit: PlacementUnit = null
 
 ## `units` the day's units; `drawing` draws one unit (`MarbleDraw`); `bags` what answers a
 ## unit's bag (`UnitBags`: on a day, `UnitFills`); `dawn` the plans the dawn placed, copied, a
@@ -82,19 +93,19 @@ func _next_towards(unit: PlacementUnit) -> PlacementUnit:
 
 ## **Draws one unit, the one `_next_towards(unit)` names**, and answers what it placed, in the
 ## order drawn, a row handed to her walk among them unplaced. Empty where `unit` is drawn.
-func draw_one_towards(unit: PlacementUnit) -> Array[EventPlan]:
+func _draw_one_towards(unit: PlacementUnit) -> Array[EventPlan]:
 	var next := _next_towards(unit)
 	if next == null:
 		var none: Array[EventPlan] = []
 		return none
 	return _draw_alone(next)
 
-## **Draws `unit` now**, after every unit it waits for: `draw_one_towards()` until `unit` is drawn.
+## **Draws `unit` now**, after every unit it waits for: `_draw_one_towards()` until `unit` is drawn.
 ## Answers everything placed, in the order drawn.
 func draw(unit: PlacementUnit) -> Array[EventPlan]:
 	var placed: Array[EventPlan] = []
 	while not unit.is_drawn():
-		placed.append_array(draw_one_towards(unit))
+		placed.append_array(_draw_one_towards(unit))
 	return placed
 
 ## The lowest-ranked undrawn unit touching `unit` that draws before it, or null where none does.
@@ -103,6 +114,55 @@ func _lowest_waited_for(unit: PlacementUnit) -> PlacementUnit:
 		if not other.is_drawn() and other.draws_before(unit):
 			return other
 	return null
+
+## **Has the rows' ground worked out now** (`MarbleDraw.prepare()`), at the walk's start rather than
+## in the draw of the first unit that asks for each row.
+func prepare() -> void:
+	_drawing.prepare()
+
+## **Takes a draw that is made over several ticks one step further**: starts the draw of the unit
+## `_next_towards(unit)` names where none is under way (at most one is, and `unit` is ignored while
+## it is, and may be null then), and works on it for at most `budget_usec` microseconds, at least
+## one question of the bag. Answers what the draw placed, in the order drawn, once it is done, and
+## nothing before: `is_drawing()` says which. **A draw read what it is judged among when it began**
+## (`_among_for()`), so what it places is what `_draw_one_towards()` placing the unit then would
+## have placed; the unit's locations take no beat meanwhile (`PlacementUnit.begin_drawing()`), and
+## every other way of drawing the unit finishes it first (`_draw_alone()`).
+func step_towards(unit: PlacementUnit, budget_usec: int) -> Array[EventPlan]:
+	if _job == null:
+		var next := _next_towards(unit) if unit != null else null
+		if next == null:
+			var none: Array[EventPlan] = []
+			return none
+		_job_unit = next
+		_job = _drawing.begin(next, _bags.bag_for(next), _among_for(next))
+		next.begin_drawing()
+	if not _job.step(budget_usec):
+		var under_way: Array[EventPlan] = []
+		return under_way
+	return _end_the_job()
+
+## Whether a draw is under way over several ticks (`step_towards()`).
+func is_drawing() -> bool:
+	return _job != null
+
+## **Finishes the draw under way at once** and answers what it placed, in the order drawn; empty
+## where none is.
+func finish_the_draw_under_way() -> Array[EventPlan]:
+	if _job == null:
+		var none: Array[EventPlan] = []
+		return none
+	_job.finish()
+	return _end_the_job()
+
+## Records what the finished job placed and lets go of it.
+func _end_the_job() -> Array[EventPlan]:
+	var placed := _job.placed()
+	var unit := _job_unit
+	_job = null
+	_job_unit = null
+	unit.record_draw(placed)
+	return placed
 
 ## **Draws every undrawn unit now, in the order the day's units are in** (`DayUnits.all()`), each
 ## judged among the dawn's plans and everything every unit before it in that order drew, a row
@@ -127,6 +187,14 @@ func draw_in_their_order() -> Array[EventPlan]:
 ## units drew, a row one of them handed to her walk passed over, which stands where her walk laid it
 ## as a beat of the unit it landed in.
 func _draw_alone(unit: PlacementUnit) -> Array[EventPlan]:
+	if _job != null and _job_unit == unit:
+		return finish_the_draw_under_way()
+	return _draw_among(unit, _among_for(unit))
+
+## **What `unit`'s draw is judged among, as the plans stand now**: the dawn's, the beats laid in it
+## and in every unit touching it, and what each touching unit drawn placed, a row handed to her
+## walk passed over. A new list, so the draw may keep it.
+func _among_for(unit: PlacementUnit) -> Array[EventPlan]:
 	var among: Array[EventPlan] = _dawn.duplicate()
 	among.append_array(unit.beats())
 	for other in _units.touching(unit):
@@ -136,7 +204,7 @@ func _draw_alone(unit: PlacementUnit) -> Array[EventPlan]:
 		for plan in other.drawn():
 			if not plan.is_handed_to_her_walk():
 				among.append(plan)
-	return _draw_among(unit, among)
+	return among
 
 ## Draws `unit` among `among`, from the bag the walk's bags answer for it, and records what it
 ## placed.

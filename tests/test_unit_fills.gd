@@ -94,7 +94,7 @@ static func _unit_of(ground: PlacementGround.Kind, view: PlacementView.View, x: 
 static func _first_marbles(bag: ViewBag, count: int) -> Array[String]:
 	var drawn: Array[String] = []
 	for _i in count:
-		drawn.append(bag.draw(func(_marble: String) -> bool: return true,
+		drawn.append(BagDraws.draw(bag, func(_marble: String) -> bool: return true,
 				func(_marble: String) -> float: return 1.0))
 	return drawn
 
@@ -141,7 +141,7 @@ func _test_a_unit_is_made_a_fresh_bag_of_its_fill(t: TestRunner) -> void:
 			var counts := {}
 			var bag := fills.bag_for(unit)
 			for _i in _total(whole):
-				var marble := bag.draw(func(_m: String) -> bool: return true,
+				var marble := BagDraws.draw(bag, func(_m: String) -> bool: return true,
 						func(_m: String) -> float: return 1.0)
 				counts[marble] = int(counts.get(marble, 0)) + 1
 			t.check(counts == whole, "a bag of %s holds exactly its view's and ground's fill"

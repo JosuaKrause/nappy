@@ -23,11 +23,11 @@ func _test_a_fill_is_drawn_whole_before_it_is_filled_again(t: TestRunner) -> voi
 	var bag := ViewBag.new({"cafe": 2, "yeller": 1, ViewBag.EMPTY: 3}, 7)
 	var counts := {}
 	for _i in 6:
-		var drawn := bag.draw(_yes, _one)
+		var drawn := BagDraws.draw(bag, _yes, _one)
 		counts[drawn] = int(counts.get(drawn, 0)) + 1
 	t.check(counts == {"cafe": 2, "yeller": 1, ViewBag.EMPTY: 3},
 			"six draws from a fill of six take each marble once (%s)" % counts)
-	var again := bag.draw(_yes, _one)
+	var again := BagDraws.draw(bag, _yes, _one)
 	t.check(again in ["cafe", "yeller", ViewBag.EMPTY], "and the seventh draws from a fresh fill")
 
 func _test_a_marble_not_accepted_is_never_drawn_and_stays(t: TestRunner) -> void:
@@ -35,20 +35,20 @@ func _test_a_marble_not_accepted_is_never_drawn_and_stays(t: TestRunner) -> void
 	var no_yeller := func(id: String) -> bool: return id != "yeller"
 	var drawn: Array[String] = []
 	for _i in 2:
-		drawn.append(bag.draw(no_yeller, _one))
+		drawn.append(BagDraws.draw(bag, no_yeller, _one))
 	t.check(not drawn.has("yeller") and drawn.has("cafe") and drawn.has(ViewBag.EMPTY),
 			"a location that does not accept the yeller never draws him (%s)" % [drawn])
 	var next: Array[String] = []
 	for _i in 3:
-		next.append(bag.draw(_yes, _one))
+		next.append(BagDraws.draw(bag, _yes, _one))
 	t.check(next == (["yeller", "yeller", "yeller"] as Array[String]),
 			"and his marbles stay in the bag for the next location that accepts him (%s)" % [next])
 
 func _test_the_empty_event_is_drawn_when_nothing_else_is_accepted(t: TestRunner) -> void:
 	var bag := ViewBag.new({"cafe": 4, ViewBag.EMPTY: 1}, 3)
 	var nothing := func(_id: String) -> bool: return false
-	t.check(bag.draw(nothing, _one) == ViewBag.EMPTY, "a location that accepts no row draws empty")
-	t.check(bag.draw(nothing, _one) == ViewBag.EMPTY,
+	t.check(BagDraws.draw(bag, nothing, _one) == ViewBag.EMPTY, "a location that accepts no row draws empty")
+	t.check(BagDraws.draw(bag, nothing, _one) == ViewBag.EMPTY,
 			"and once the bag's empty marbles are gone, a fresh fill still gives it empty")
 
 ## A location that accepts nothing, at a bag whose empty marbles are gone, is given a second fill
@@ -57,11 +57,11 @@ func _test_the_empty_event_is_drawn_when_nothing_else_is_accepted(t: TestRunner)
 func _test_a_second_fill_keeps_what_was_refused(t: TestRunner) -> void:
 	var bag := ViewBag.new({"cafe": 3, ViewBag.EMPTY: 1}, 5)
 	var nothing := func(_id: String) -> bool: return false
-	t.check(bag.draw(nothing, _one) == ViewBag.EMPTY and bag.draw(nothing, _one) == ViewBag.EMPTY,
+	t.check(BagDraws.draw(bag, nothing, _one) == ViewBag.EMPTY and BagDraws.draw(bag, nothing, _one) == ViewBag.EMPTY,
 			"a location that accepts nothing draws empty, the second from a second fill")
 	var drawn: Array[String] = []
 	for _i in 6:
-		drawn.append(bag.draw(_yes, _one))
+		drawn.append(BagDraws.draw(bag, _yes, _one))
 	t.check(drawn == (["cafe", "cafe", "cafe", "cafe", "cafe", "cafe"] as Array[String]),
 			"and the cafes it refused are still there beside the second fill's (%s)" % [drawn])
 
@@ -72,9 +72,9 @@ func _test_a_locations_weight_scales_a_marbles_share(t: TestRunner) -> void:
 	var weighed := 0
 	var nine := func(id: String) -> float: return 9.0 if id == "cafe" else 1.0
 	for seed_value in 400:
-		if ViewBag.new({"cafe": 1, ViewBag.EMPTY: 1}, seed_value).draw(_yes, _one) == "cafe":
+		if BagDraws.draw(ViewBag.new({"cafe": 1, ViewBag.EMPTY: 1}, seed_value), _yes, _one) == "cafe":
 			plain += 1
-		if ViewBag.new({"cafe": 1, ViewBag.EMPTY: 1}, seed_value).draw(_yes, nine) == "cafe":
+		if BagDraws.draw(ViewBag.new({"cafe": 1, ViewBag.EMPTY: 1}, seed_value), _yes, nine) == "cafe":
 			weighed += 1
 	t.check(plain > 150 and plain < 250, "drawn plainly, the cafe comes first about half the time (%d of 400)"
 			% plain)
@@ -86,6 +86,6 @@ func _test_the_same_seed_draws_the_same(t: TestRunner) -> void:
 	var a := ViewBag.new({"cafe": 2, "yeller": 2, ViewBag.EMPTY: 5}, 99)
 	var b := ViewBag.new({"cafe": 2, "yeller": 2, ViewBag.EMPTY: 5}, 99)
 	for _i in 9:
-		first.append(a.draw(_yes, _one))
-		second.append(b.draw(_yes, _one))
+		first.append(BagDraws.draw(a, _yes, _one))
+		second.append(BagDraws.draw(b, _yes, _one))
 	t.check(first == second, "the same fill on the same seed draws the same marbles")

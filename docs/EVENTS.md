@@ -1669,7 +1669,7 @@ Each item quotes the code on this branch.
    (`tests/probes/m129_zero_cost_line.gd`), the player's condition on it (inbox #1461 in silky-lemur): two rows
    in units at the two ends of one walked sidewalk, neither standing on that street, each reaching
    far into it from opposite sides, are not asked together whether it keeps a free line.
-   - A row comes up and is refused before the next is drawn: `ViewBag.draw()` asks a marble's row
+   - A row comes up and is refused before the next is drawn: `ViewBag.next_to_ask()` asks a marble's row
      only once it comes up. It draws exactly as weighing only the valid rows from the start would.
 2. **Not every row is placed by a unit's draw.** A beat her walk lays is offered the free
    locations on her way and stands on the first tile of the first that the day's rules
@@ -2603,7 +2603,7 @@ streets off her walk are the seals and stay placed. Any other row's marble
 stands on the location of the street that takes it, under every placement rule below, the rest
 of the street empty; an empty marble leaves the street with nothing. **A marble the street's
 rules refuse stays in the bag**, and the street draws again among the marbles left
-(`ViewBag.draw()`), so a danger one street cannot hold is met on a later one. The four rows are
+(`ViewBag.next_to_ask()`, `take()` and `refuse()`), so a danger one street cannot hold is met on a later one. The four rows are
 in the player's order of how many. The empty marbles are counted apart: with a refused marble
 staying in the bag, they are what leaves a street with nothing, and their count holds the share
 of streets that stand nothing where it stood when a refused marble was spent; the entry

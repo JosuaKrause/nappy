@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_a_costly_wall_is_weighed_with_no_corridor(t)
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
+	_test_an_offer_made_a_tile_at_a_time_answers_what_an_offer_answers(t)
 
 const ROOMY := INF
 const CRAMPED := 100.0
@@ -246,3 +247,41 @@ func _test_a_row_only_the_ground_refuses_is_not_asked_again(t: TestRunner) -> vo
 	var open := _judge(fit, rules, false).offer(cafe, location, NONE)
 	t.check(open != null and _tile_of(open) == second,
 			"a tile the rules allow answers, however the ones before it were refused")
+
+## **An offer made a piece at a time** (`begin_offer()`, one tile a piece) answers what `offer()`
+## answers, tries the same tiles in the same order, and asks the rules for each tile once: the
+## first allowed tile with roomiest off, the roomiest with it on, null where every tile is refused;
+## and another offer's pieces in between change nothing.
+func _test_an_offer_made_a_tile_at_a_time_answers_what_an_offer_answers(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var refused := Vector2i(20, 14)
+	var cramped := Vector2i(21, 14)
+	var crampeder := Vector2i(22, 14)
+	var rules := _Rules.new()
+	rules.rooms = {refused: -INF, cramped: CRAMPED, crampeder: CRAMPEDER}
+	var alike := true
+	var pieces := 0
+	for roomiest: bool in [false, true]:
+		var whole_fit := _Fit.new()
+		whole_fit.offered = [refused, cramped, crampeder] as Array[Vector2i]
+		var whole := _judge(whole_fit, rules, roomiest).offer(cafe, _location(), NONE)
+		var piece_fit := _Fit.new()
+		piece_fit.offered = [refused, cramped, crampeder] as Array[Vector2i]
+		var job := _judge(piece_fit, rules, roomiest).begin_offer(cafe, _location(), NONE)
+		while not job.advance():
+			pieces += 1
+		var found := job.plan()
+		alike = alike and (whole == null) == (found == null) \
+				and (found == null or _tile_of(found) == _tile_of(whole)) \
+				and piece_fit.built == whole_fit.built
+	t.check(alike and pieces >= 4,
+			"an offer made a piece at a time answers what offer() answers, the same tiles built in "
+			+ "the same order (%d pieces)" % pieces)
+	rules.rooms = {refused: -INF, cramped: -INF, crampeder: -INF}
+	var none_fit := _Fit.new()
+	none_fit.offered = [refused, cramped, crampeder] as Array[Vector2i]
+	var none_job := _judge(none_fit, rules, true).begin_offer(cafe, _location(), NONE)
+	while not none_job.advance():
+		pass
+	t.check(none_job.plan() == null and none_fit.built.size() == 3,
+			"and where every tile is refused it answers null after trying each")
