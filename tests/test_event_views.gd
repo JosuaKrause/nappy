@@ -166,6 +166,7 @@ func run(t: TestRunner) -> void:
 	_test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t)
 	_test_a_walking_event_keeps_its_stride_bob(t)
 	_test_a_vehicle_badge_draws_its_wheels(t)
+	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
 
 func _heading_for_sector(sector: int) -> Vector2:
 	return Vector2.from_angle(deg_to_rad(sector * 45.0))
@@ -1223,21 +1224,37 @@ func _test_a_walking_event_keeps_its_stride_bob(t: TestRunner) -> void:
 			"its stride lifts it further than a vehicle's body rises (%.3f)" % lowest)
 	instance.free()
 
-## **The badge is the thing's own picture, wheels included**: `icon_for()` of a vehicle that rolls
-## is its side body, and `icon_wheels_for()` is the side view's wheels the badge draws over it on
-## the same canvas; every other look answers nothing, so its badge is one picture as it was.
+## **The badge is the thing's own picture, wheels included**: the silhouette of a vehicle that rolls
+## is its side body, then the side view's wheels the badge draws over it on the same canvas; every
+## other look is one picture, as its badge was.
 func _test_a_vehicle_badge_draws_its_wheels(t: TestRunner) -> void:
 	for look: EventDef.Look in EventPictures.WHEELS_BY_LOOK.keys():
-		var wheels := EventPictures.icon_wheels_for(look)
-		var body := EventPictures.icon_for(look)
-		t.check(wheels == str((EventPictures.WHEELS_BY_LOOK[look] as Dictionary)["side"]),
-				"look %d's badge draws its side view's wheels (%s)" % [look, wheels])
-		t.check(AtlasTable.baked().native_size(StringName(wheels)) == AtlasTable.baked().native_size(
-				StringName(body)), "and they fit the badge's own rectangle for %s" % body)
-	t.check(EventPictures.icon_wheels_for(EventDef.Look.DELIVERY_VAN).is_empty(),
+		var names := EventPictures.silhouette_of(look)
+		var wheels := StringName(str((EventPictures.WHEELS_BY_LOOK[look] as Dictionary)["side"]))
+		t.check(names.size() == 2 and names[0] == StringName(EventPictures.icon_for(look))
+				and names[1] == wheels, "look %d's badge draws its side view's wheels (%s)" % [look, names])
+		t.check(AtlasTable.baked().native_size(wheels) == AtlasTable.baked().native_size(names[0]),
+				"and they fit the badge's own rectangle for %s" % names[0])
+	t.check(EventPictures.silhouette_of(EventDef.Look.DELIVERY_VAN).size() == 1,
 			"a parked van's badge is its one picture")
-	t.check(EventPictures.icon_wheels_for(EventDef.Look.DOG_WALKER).is_empty(),
+	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).size() == 1,
 			"and so is everything that does not roll")
+
+## **A live event is shown small as its row's silhouette**, the badge's body and, for a vehicle that
+## rolls, its wheels (`EventInstance.silhouette()`), the one picture the thought bubble that names
+## the thing shows too; an instance with no row is shown as nothing.
+func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> void:
+	for id: String in ["cat_dash", "reversing_lorry"]:
+		var def := Shipped.rows().by_id(id)
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO)
+		t.check(not instance.silhouette().is_empty()
+				and instance.silhouette() == EventPictures.silhouette_of(def.picture()),
+				"'%s' is shown small as its row's silhouette (%s)" % [id, instance.silhouette()])
+		instance.free()
+	var bare := EventInstance.new()
+	t.check(bare.silhouette().is_empty(), "an instance with no row is shown as nothing")
+	bare.free()
 
 ## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
 ## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet

@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_selector_idle_threshold_retains(t)
 	_test_walker_headings_select_the_expected_view(t)
 	_test_body_and_trim_can_never_disagree(t)
+	await _test_the_silhouette_is_what_draw_body_lays(t)
 	_test_a_stopped_walker_keeps_its_view(t)
 	_test_a_fresh_heading_clears_the_previous_hold_in_one_step(t)
 	_test_advancing_the_gait_tracks_distance_not_time(t)
@@ -156,6 +157,26 @@ func _test_body_and_trim_can_never_disagree(t: TestRunner) -> void:
 	for sector in range(8):
 		t.check(body_views.has(WalkerLook.VIEW_BY_SECTOR[sector]),
 				"sector %d names a view the tables actually carry" % sector)
+
+## **The silhouette is what `draw_body()` lays**: the coat, then the trim over it, for each of the eight
+## sectors (what is laid is read off the regions the drawing asks its library for, in a real draw
+## pass), asking the silhouette advances nothing, and the tints are the coat's colour on the coat and
+## white on the trim.
+func _test_the_silhouette_is_what_draw_body_lays(t: TestRunner) -> void:
+	for sector in range(8):
+		var agent := _walker_facing(t, sector)
+		if agent == null:
+			continue
+		var look := ViewRig.walker_look(agent)
+		var laid := await ViewRig.regions_drawn(t, agent, look)
+		var view := look.view
+		t.check(laid.size() == 2 and look.silhouette() == laid and look.view == view,
+				"sector %d: the silhouette is the coat and trim drawn (%s), and asking does not move the view"
+				% [sector, laid])
+		var tints := look.silhouette_tints()
+		t.check(tints.size() == 2 and tints[0] == agent.clothing_colour() and tints[1] == Color.WHITE,
+				"the coat in the walker's own colour, the trim in white")
+		agent.free()
 
 ## A give-way, a queue or a halt all reach the walker the same way: `WalkerStrategy._yield_factor()` zeroing
 ## `LaneMover.velocity()` while it has already arrived at its lane centre, which is exactly the "at rest"

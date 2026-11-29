@@ -1,7 +1,7 @@
 class_name HintKind
 extends RefCounted
-## **The thought-bubble hints and the picture each one holds** (`ThoughtBubble`). One enum, so a
-## watcher names its hint and the ledger counts it by the same id.
+## **The thought-bubble hints** (`ThoughtBubble`). One enum, so a watcher names its hint and the
+## ledger counts it by the same id. Which in-game picture each one holds is `HintPictures`'s.
 ##
 ## Two pairs of hints share a picture: leaving the route and the way to the park both show the park
 ## tree, the thing she is headed for, and use-the-crosswalk and cross-the-street both show the
@@ -37,18 +37,3 @@ static func id_of(kind: Kind) -> StringName:
 		Kind.WALK_THROUGH_HUT:
 			return &"walk_through_hut"
 	return &"way_to_park"
-
-## The baked region the hint's icon is drawn from (`art/ui/hint_<name>_simple.svg`).
-static func region_of(kind: Kind) -> StringName:
-	match kind:
-		Kind.USE_ZEBRA, Kind.CROSS_STREET:
-			return &"ui/hint_crosswalk_simple"
-		Kind.TURN_BACK:
-			return &"ui/hint_turn_back_simple"
-		Kind.WALK_WIDE:
-			return &"ui/hint_noise_simple"
-		Kind.CHALK_MARK:
-			return &"ui/hint_chalk_simple"
-		Kind.WALK_THROUGH_HUT:
-			return &"ui/hint_hut_simple"
-	return &"ui/hint_park_simple"

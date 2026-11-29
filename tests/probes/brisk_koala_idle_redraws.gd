@@ -52,9 +52,10 @@ class CountingSceneryDrawer extends SceneryDrawer:
 	var textures := 0
 
 	## Overrides SceneryDrawer.draw.
-	func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2) -> void:
+	func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
+			tint := Color.WHITE) -> void:
 		textures += 1
-		super(canvas, texture, rect, source)
+		super(canvas, texture, rect, source, tint)
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()

@@ -57,6 +57,12 @@ func _init(event: EventInstance) -> void:
 func clock() -> float:
 	return _event.clock()
 
+## The pictures its instance is shown small as (`EventInstance.silhouette()`).
+##
+## Overrides ExcitementSource.silhouette.
+func silhouette() -> Array[StringName]:
+	return _event.silhouette()
+
 ## Hands it its instance's row and where she is as its instance hears it (`EventInstance.setup()`),
 ## so the caret, the instance's behaviours and its look ask one object.
 func use_row_and_where_she_is(row: EventDef, where: WhereSheIs) -> void:

@@ -58,15 +58,36 @@ class _Route extends TutorialRoute:
 ## stops her and the one piece of ground shape it holds her off with.
 class _Body extends FakeEvent:
 	var _piece: StandingPiece
+	var _names: Array[StringName] = []
 
-	func _init(at: Vector2, reach: float, shape: GroundShape, axis: Vector2) -> void:
+	func _init(at: Vector2, reach: float, shape: GroundShape, axis: Vector2,
+			names: Array[StringName]) -> void:
 		body_at = at
 		solid_extent = reach
 		_piece = StandingPiece.new(at, shape, axis)
+		_names = names
+
+	## Overrides EventInstance.silhouette.
+	func silhouette() -> Array[StringName]:
+		return _names
 
 	## Overrides EventInstance.standing_pieces.
 	func standing_pieces() -> Array[StandingPiece]:
 		return [_piece] as Array[StandingPiece]
+
+## A door in sight, shown small as the names set on it.
+class _Door extends FakeEvent:
+	var _names: Array[StringName] = []
+
+	func _init(names: Array[StringName]) -> void:
+		_names = names
+
+	## Overrides EventInstance.silhouette.
+	func silhouette() -> Array[StringName]:
+		return _names
+
+## The names of a skip's silhouette: the picture of a body the suite stands.
+const SKIP: Array[StringName] = [&"events/skip"]
 
 ## Events whose solid bodies stand at the points set on them, and whose doors in sight are set.
 class _Events extends EventManager:
@@ -75,9 +96,10 @@ class _Events extends EventManager:
 
 	## Stands a solid body at `at`: a disc of `reach` radius, or the `shape` given (a long van), lying
 	## along `axis`, that stops her within `reach` of its centre.
-	func stand_a_body(at: Vector2, reach := 0.0, shape: GroundShape = null, axis := Vector2.RIGHT) -> void:
+	func stand_a_body(at: Vector2, reach := 0.0, shape: GroundShape = null, axis := Vector2.RIGHT,
+			names: Array[StringName] = SKIP) -> void:
 		var piece_shape := shape if shape != null else GroundShape.point(reach)
-		_bodies.append(_Body.new(at, reach, piece_shape, axis))
+		_bodies.append(_Body.new(at, reach, piece_shape, axis, names))
 
 	## Overrides EventManager._notification.
 	func _notification(what: int) -> void:
@@ -125,13 +147,27 @@ class _View extends VisibleView:
 				return true
 		return false
 
-## A source whose caret is the one set on it.
+## A source whose caret is the one set on it, shown small as the names set on it (a stall's, unless
+## told otherwise).
 class _Source extends ExcitementSource:
 	var _given := 0
+	var _names: Array[StringName] = [&"events/stall"]
+	var _colours: Array[Color] = []
 
-	func _init(body: Node2D, caret: int) -> void:
+	func _init(body: Node2D, caret: int, names: Array[StringName] = [&"events/stall"],
+			colours: Array[Color] = []) -> void:
 		super(body)
 		_given = caret
+		_names = names
+		_colours = colours
+
+	## Overrides ExcitementSource.silhouette_tints.
+	func silhouette_tints() -> Array[Color]:
+		return _colours
+
+	## Overrides ExcitementSource.silhouette.
+	func silhouette() -> Array[StringName]:
+		return _names
 
 	## Overrides ExcitementSource.caret_strength.
 	func caret_strength() -> int:
@@ -164,9 +200,12 @@ func run(t: TestRunner) -> void:
 	_test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t)
 	_test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t)
 	_test_turn_back_keeps_the_look_ahead_on_a_walk_with_no_route(t)
+	_test_the_look_ahead_names_the_body_that_closes_its_street(t)
 	_test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
+	_test_walk_wide_and_the_hut_ask_only_for_a_thing_with_a_picture(t)
+	_test_each_watcher_names_the_thing_it_is_about(t)
 
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
 	return HintFrame.new(Vector2(tile * Tuning.TILE_SIZE) + Vector2.ONE * 16.0, heading, seconds)
@@ -316,12 +355,45 @@ func _test_turn_back_waits_until_she_has_pressed_into_a_closure(t: TestRunner) -
 	t.check(not watcher.asks(_frame_at(Vector2i(4, 3), 5.0)), "nor two tiles off")
 	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "against it, the first moment asks nothing")
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "pressed for the press time, it asks")
+	t.check(watcher.subject().is_empty(), "a closure is no body: its barrier is the fixed picture")
 	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT)), "walking away from it, nothing")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "once shown it waits for the way to open")
 	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0, Vector2.LEFT)), "turned away, it is armed again")
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "and asks at the closure once more")
 	events.free()
+
+## **On a later day the look-ahead names what closes the street ahead, and only that**: the body that
+## closes its street (the one the press makes its test on), never a body beside it that closes
+## nothing; a closure, whose barrier is the fixed picture, names none; and a soft-sealed tile with no
+## live body on it is no barrier to show, so it asks nothing.
+func _test_the_look_ahead_names_the_body_that_closes_its_street(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var sealed: Vector2i = mouth.map.world_to_tile(mouth.bodies[0])
+	var before := Vector2i(sealed.x, sealed.y - 3)
+	var decoy: Array[StringName] = [&"events/stall"]
+	mouth.events.stand_a_body(mouth.map.tile_to_world(sealed + Vector2i.LEFT), 20.0, null, Vector2.RIGHT, decoy)
+	var watcher := TurnBackWatcher.new(mouth.map, mouth.events)
+	watcher.begin_walk(null)
+	t.check(watcher.asks(_frame_at(before, 0.1, Vector2.DOWN)) and watcher.subject() == SKIP,
+			"a sealed body ahead is named by its own silhouette, not the one beside it that closes nothing (%s)"
+			% [watcher.subject()])
+	mouth.free_all()
+	var closure_map := _Ground.new()
+	_street_row(closure_map, 3, 0, 20)
+	closure_map.close(Vector2i(6, 3))
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var at_a_closure := TurnBackWatcher.new(closure_map, events)
+	at_a_closure.begin_walk(null)
+	t.check(at_a_closure.asks(_frame_at(Vector2i(3, 3))) and at_a_closure.subject().is_empty(),
+			"a closure ahead names no body: its barrier is the fixed picture")
+	events.free()
+	var empty := _SealedMouth.new(true, false)
+	var no_body := TurnBackWatcher.new(empty.map, empty.events)
+	no_body.begin_walk(null)
+	t.check(not no_body.asks(_frame_at(before, 0.1, Vector2.DOWN)),
+			"a soft-sealed tile with no live body on it asks nothing")
+	empty.free_all()
 
 ## The lattice a hand-drawn lesson street stands on: a horizontal street of six tiles across (its
 ## sidewalks the two outer rows each side), a junction box at its east end of the box and a side
@@ -335,8 +407,10 @@ class _SealedMouth:
 	var bodies: Array[Vector2] = []
 	const BODY_REACH := 16.0
 	const SEAL_ROWS_PAST := 2
+	var _with_bodies := true
 
-	func _init(seal_both_sidewalks := true) -> void:
+	func _init(seal_both_sidewalks := true, with_bodies := true) -> void:
+		_with_bodies = with_bodies
 		var width := Tuning.STREET_WIDTH
 		for x in range(origin.x - 12, origin.x + width + 12):
 			for offset in width:
@@ -360,7 +434,8 @@ class _SealedMouth:
 		for i in Tuning.SIDEWALK_WIDTH:
 			map.seal_soft_tile(tile + Vector2i(i, 0))
 		var at := map.tile_to_world(tile)
-		events.stand_a_body(at, BODY_REACH)
+		if _with_bodies:
+			events.stand_a_body(at, BODY_REACH)
 		bodies.append(at)
 
 	func free_all() -> void:
@@ -556,8 +631,8 @@ func _test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t: TestRunner
 
 func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var hut := EventInstance.new()
-	var other := EventInstance.new()
+	var hut := _Door.new(SKIP)
+	var other := _Door.new(SKIP)
 	var watcher := WalkThroughHutWatcher.new(events)
 	watcher.begin_walk(null)
 	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "no door in sight, nothing")
@@ -573,3 +648,73 @@ func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	hut.free()
 	other.free()
 	events.free()
+
+## **A thing with no silhouette puts no bubble up**: the amber caret over a source that is shown as
+## nothing, and a door that is shown as nothing, ask nothing.
+func _test_walk_wide_and_the_hut_ask_only_for_a_thing_with_a_picture(t: TestRunner) -> void:
+	var ahead := Node2D.new()
+	ahead.position = Vector2(100.0, 0.0)
+	t.add_child(ahead)
+	var no_names: Array[StringName] = []
+	var bare := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, WalkWideWatcher.AMBER, no_names)]
+			as Array[ExcitementSource])] as Array[ExcitementSources])
+	t.check(not bare.asks(HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)),
+			"an amber caret over a thing with no picture asks nothing")
+	ahead.free()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var nameless := _Door.new(no_names)
+	events.show_doors([nameless] as Array[EventInstance])
+	var watcher := WalkThroughHutWatcher.new(events)
+	watcher.begin_walk(null)
+	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a door with no picture asks nothing")
+	nameless.free()
+	events.free()
+
+## **Each watcher that has a thing in front of her names it**, for the picture the bubble shows: the
+## body she is stopped against, the source under the amber caret, the door in sight. A hint without
+## one names nothing.
+func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var turn_back := _day_one_turn_back(mouth.map, mouth.events)
+	var body: Vector2 = mouth.bodies[0]
+	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
+			+ Stroller.PRAM_BODY_RADIUS)
+	turn_back.asks(_frame_over(stopped, Vector2.DOWN))
+	t.check(turn_back.asks(_frame_over(stopped, Vector2.DOWN)) and turn_back.subject() == SKIP,
+			"turn back names the body she is stopped against")
+	turn_back.begin_walk(null)
+	t.check(turn_back.subject().is_empty(), "and nothing once the walk begins afresh")
+	mouth.free_all()
+	var ahead := Node2D.new()
+	ahead.position = Vector2(100.0, 0.0)
+	t.add_child(ahead)
+	var noise: Array[StringName] = [&"events/leaf_blower"]
+	var wide := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, WalkWideWatcher.AMBER, noise)]
+			as Array[ExcitementSource])] as Array[ExcitementSources])
+	t.check(wide.asks(HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)) and wide.subject() == noise,
+			"walk wide names the source under the amber caret")
+	var coat: Array[Color] = [Color.CRIMSON, Color.WHITE]
+	var walker: Array[StringName] = [&"crowd/walker_front_body", &"crowd/walker_front_trim"]
+	var by_walker := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, WalkWideWatcher.AMBER, walker, coat)]
+			as Array[ExcitementSource])] as Array[ExcitementSources])
+	t.check(by_walker.asks(HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)) and by_walker.subject_tints() == coat,
+			"and the colours the street draws it in, a walker's coat among them")
+	by_walker.begin_walk(null)
+	t.check(by_walker.subject_tints().is_empty(), "none once the walk begins afresh")
+	ahead.free()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var hut: Array[StringName] = [&"events/hut_south"]
+	var door := _Door.new(hut)
+	events.show_doors([door] as Array[EventInstance])
+	var through := WalkThroughHutWatcher.new(events)
+	through.begin_walk(null)
+	t.check(through.asks(_frame_at(Vector2i.ZERO)) and through.subject() == hut,
+			"walk through the hut names the door in sight")
+	door.free()
+	events.free()
+	var park := WayToParkWatcher.new(_Ground.new(), _View.new())
+	var street_events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var cross := CrossStreetWatcher.new(_Ground.new(), street_events, NearestCrossing.new(_Ground.new()))
+	t.check(park.subject().is_empty() and cross.subject().is_empty(),
+			"a hint with no single thing in front of her names none")
+	street_events.free()
