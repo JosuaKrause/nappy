@@ -23,10 +23,10 @@ extends HintWatcher
 ## She is on a street's sidewalk walking along it; the stretch looked at is the width of her
 ## sidewalk for `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether
 ## a body that closes it stands on a stretch is the events' answer (`EventManager.bodies_on()`); **a body
-## that is a piece of a district door's barrier, a checkpoint's hut, gate or post or a roadblock
-## (`EventInstance.counts_as_one_barrier()`), closes her own sidewalk for nothing**: the hut she may walk
-## through has a bubble of its own and the others are not crossed round. The far sidewalk is open only
-## with no body at all on its stretch, a hut included;
+## that is a checkpoint's hut or post she may walk through (`EventInstance.inspects_her()`) or its boom
+## (`EventInstance.is_a_boom()`), closes her own sidewalk for nothing**: the hut has a bubble of its own.
+## A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk is
+## open only with no body at all on its stretch, a hut included;
 ## whether the far stretch can be walked is the map's. Armed again once the moment is over.
 
 ## How far ahead, in tiles, her sidewalk is looked along.
@@ -113,11 +113,11 @@ func _closed_ahead_and_open_across(frame: HintFrame) -> bool:
 				return false
 	return true
 
-## Whether a solid body that closes the stretch stands on it: not a piece of a district door's barrier
-## (the checkpoint's hut, gate and post, a roadblock), which are answered at the door and not by crossing.
+## Whether a solid body that closes the stretch stands on it: not a checkpoint's hut, post or boom,
+## which are answered at the door and not by crossing.
 func _is_closed_by_a_body(stretch: Rect2) -> bool:
 	for body in _events.bodies_on(stretch):
-		if not body.counts_as_one_barrier():
+		if not body.inspects_her() and not body.is_a_boom():
 			return true
 	return false
 
