@@ -64,9 +64,16 @@ const RIG := 11
 ## `ResistanceDirector._on_contact_completed()` (the touch of a mark, which places the task it
 ## unlocks).
 const RESISTANCE := 12
+## The day's units drawn as she comes near them: `EventsAhead.draw_what_comes_near()`, which
+## `EventManager.step_what_is_ahead()` runs once a tick. A unit's draw is the placement the dawn
+## used to make for the whole day, now made a unit at a time as she walks (`UnitDraw`), so a tick
+## that draws a big unit (a park, a long street) is a frame of tens of milliseconds. What the
+## director draws round a beat it sites (`WalkSiting`) stays in `EVENTS`.
+const UNIT_DRAW := 13
 
 const BUCKET_NAMES: Array[String] = ["physics_rest", "process_rest", "scenery", "crowd",
-	"influence", "events", "cues", "draw", "render", "wait", "physics_tail", "rig", "resistance"]
+	"influence", "events", "cues", "draw", "render", "wait", "physics_tail", "rig", "resistance",
+	"unit_draw"]
 
 ## The kinds of the game's own `_draw()` calls the record counts: the crowd's agents, the live
 ## events, the danger halos' rims (`EntityHalo`), scenery (buildings, their shadow chunks, decals,

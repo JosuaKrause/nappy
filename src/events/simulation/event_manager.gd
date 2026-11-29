@@ -633,7 +633,13 @@ func step_what_is_ahead(delta: float) -> void:
 	if not world.has_player():
 		return
 	_look_through_the_camera()
-	_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
+	var timing := world.surroundings().timing()
+	if timing.is_on():
+		var outer := timing.enter(FrameTiming.UNIT_DRAW)
+		_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
+		timing.leave(outer)
+	else:
+		_ahead.draw_what_comes_near(world.player().global_position, _streaming.stream_radius())
 	if not _recipe_plan and _ahead.has_director():
 		_ahead.site_what_is_on_her_way(delta)
 	_streaming.stream_around(world.player().global_position)

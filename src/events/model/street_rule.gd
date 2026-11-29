@@ -17,6 +17,13 @@ const NEIGHBOUR_STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2
 func reads_among(_around: Array[EventPlan]) -> void:
 	pass
 
+## **Whether `allows()` reads the plans it is handed**: false for a rule about the candidate and the
+## ground alone (the calm ground, the doors), whose refusal no plan placed beside it changes, so a
+## row it refuses at every tile of a location is refused there among any plans
+## (`StreetInvalidation.last_refusal_reads_no_plan()`). True by default.
+func reads_the_plans() -> bool:
+	return true
+
 ## Whether `candidate`, built at `tile`, may stand: `placed` is what the walk has placed so far, and
 ## `around` that with what stands for the day besides (the seals, the region wall's own bodies),
 ## which a rule about reaching across ground asks as well. True here: a rule that refuses says so.

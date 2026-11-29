@@ -32,6 +32,9 @@ func run(t: TestRunner) -> void:
 	t.check(rules.room(clear, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
 			"one no rule refuses, with nothing near, has all the room there is")
 	t.check(clear.role() == GameEnums.BlockerRole.FRICTION, "and keeps the role it was asked with")
+	rules.room(in_the_calm, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE)
+	t.check(rules.last_refusal_reads_no_plan(),
+			"a candidate the calm ground refuses is refused by the ground alone, among any plans")
 	var flock := Shipped.rows().by_id("pigeon_flock")
 	var placed: Array[EventPlan] = [EventPlan.new(flock, Vector2(5000, 5000))]
 	var beside := EventPlan.new(flock, Vector2(5000 + flock.notice_within(), 5000))
@@ -42,6 +45,15 @@ func run(t: TestRunner) -> void:
 			"a day lets two waiting rows notice her from the same ground")
 	t.check(escape.room(beside, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, placed, placed) == -INF,
 			"the escape's walk, one notice at a time, does not")
+	t.check(not escape.last_refusal_reads_no_plan(),
+			"a candidate refused for the notices of the plans it stands among is not refused by the ground alone")
+	var crowded: Array[EventPlan] = [EventPlan.new(cafe, clear.placed_at())]
+	t.check(day.room(clear, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, crowded, crowded) == -INF
+			and not day.last_refusal_reads_no_plan(),
+			"and one a plan beside it leaves no room is not either")
+	day.room(clear, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE)
+	t.check(not day.last_refusal_reads_no_plan(), "a candidate that is allowed leaves no refusal to read")
+	t.check(RouteLineRule.new(map, null).reads_the_plans(), "a rule that asks the plans says so")
 	_test_a_day_and_the_escape_compose_their_rules(t)
 
 ## A route along the west street's south sidewalk of junction (3, 3), across its box and down the

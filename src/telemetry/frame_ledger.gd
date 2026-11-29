@@ -70,7 +70,7 @@ const COUNTER_NAMES: Array[String] = ["physics_steps", "timer_calls", "scenery_u
 const OUTSIDE_CALLBACKS := "outside_callbacks"
 ## The readout's short names, so three costs fit the readout's width.
 const SHORT_NAMES: Array[String] = ["phys", "proc", "scenery", "crowd", "infl", "events", "cues",
-	"draw", "render", "wait", "tail", "rig", "resist"]
+	"draw", "render", "wait", "tail", "rig", "resist", "udraw"]
 
 ## A row: when the frame started, how long it ran, whether it was slow, then one column per
 ## bucket and one per counter.
@@ -78,7 +78,7 @@ const START := 0
 const FRAME := 1
 const SLOW := 2
 const FIRST_BUCKET := 3
-const FIRST_COUNTER := FIRST_BUCKET + 13
+const FIRST_COUNTER := FIRST_BUCKET + 14
 const WIDTH := FIRST_COUNTER + 29
 
 enum Phase { NONE, IN_FRAME, AFTER_PROCESS, AFTER_DRAW }
