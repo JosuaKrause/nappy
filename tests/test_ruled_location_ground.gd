@@ -214,7 +214,7 @@ func _test_tiles_brought_are_asked_in_the_order_handed(t: TestRunner) -> void:
 ## (the calm ground, the doors) is the same among any plans, so a second ask builds no candidate and
 ## answers null. A row refused there by a plan, or by the ground on one tile and a plan on another,
 ## is asked again, since other plans can leave it room; another location and another row are asked
-## as ever; and a tile the rules allow answers whatever was refused before.
+## as ever; and a tile the rules allow answers however the ones before it were refused.
 func _test_a_row_only_the_ground_refuses_is_not_asked_again(t: TestRunner) -> void:
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var stall := Shipped.rows().by_id("market_stall")
@@ -241,13 +241,7 @@ func _test_a_row_only_the_ground_refuses_is_not_asked_again(t: TestRunner) -> vo
 	t.check(by_a_plan.offer(cafe, location, NONE) == null and fit.built.size() == 8
 			and by_a_plan.offer(cafe, location, beside) == null and fit.built.size() == 10,
 			"a row a plan refuses on one tile is asked again, since another plan may leave it room")
-	rules.by_the_ground_alone = {first: true, second: true}
-	var kept := _judge(fit, rules, false)
-	kept.offer(cafe, location, NONE)
 	rules.rooms[second] = ROOMY
-	var built := fit.built.size()
-	t.check(kept.offer(cafe, location, NONE) == null and fit.built.size() == built,
-			"what the ground alone refused stays refused, whatever the rules would say now")
 	rules.by_the_ground_alone = {first: true}
 	var open := _judge(fit, rules, false).offer(cafe, location, NONE)
 	t.check(open != null and _tile_of(open) == second,

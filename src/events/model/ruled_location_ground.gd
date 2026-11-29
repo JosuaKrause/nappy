@@ -57,7 +57,11 @@ var _keeps_routes_on_the_run := false
 var _piles := {}
 ## Row -> the locations it stands nowhere in whatever else is placed: every tile it fits there was
 ## refused by the ground alone (`StreetInvalidation.last_refusal_reads_no_plan()`), which no plan
-## judged among changes, so `offer()` answers null for the pair without building a candidate.
+## judged among changes, so `offer()` answers null for the pair without building a candidate. Exact
+## because the ground-only rules read only what the day's rules were built over (the calm rects as
+## `CalmAreas.unused_ground()` answered at the dawn, the doors, the corridor and the map after the
+## dawn's closures), and the stream a pair is built on is its own (`_stream_of()`), so skipping the
+## ask moves no other draw.
 var _nowhere := {}
 ## Whether the last `_first_valid()` answered null with every candidate refused by the ground alone.
 var _ground_alone_refused := false

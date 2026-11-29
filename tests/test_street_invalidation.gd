@@ -93,3 +93,11 @@ func _test_a_day_and_the_escape_compose_their_rules(t: TestRunner) -> void:
 	t.check(day.room(blower, GameEnums.BlockerRole.WALL, Vector2i(51, 46), NONE, NONE) == -INF
 			and day.refusals().has("RouteLineRule"),
 			"a day refuses a leaf blower cutting her line at the box's seam, by the line rule")
+	# A man pacing a stretch of the walked sidewalk, his beat reaching no junction box and no side
+	# route, walls it: refused on ground a route runs along, whatever stands round him.
+	var pacer := EventPlan.new(Shipped.rows().by_id("homeless_yeller"),
+			map.tile_to_world(Vector2i(37, 47)), PackedVector2Array([
+			map.tile_to_world(Vector2i(35, 47)), map.tile_to_world(Vector2i(40, 47))]))
+	t.check(day.room(pacer, GameEnums.BlockerRole.FRICTION, Vector2i(37, 47), NONE, NONE) == -INF
+			and pacer.role() == GameEnums.BlockerRole.WALL and day.last_refusal_reads_no_plan(),
+			"a man pacing a walked sidewalk with no way out of his beat walls it and is refused by the ground alone")
