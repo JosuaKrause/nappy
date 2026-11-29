@@ -2587,7 +2587,9 @@ func _burst_water_main() -> EventDef:
 func _works_fence() -> EventDef:
 	var row := EventDraft.new("works_fence")
 	row.scripted_on(0, 1)
-	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE))
+	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
+	# picture, as under the burst main.
+	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
 	row.body(BodySpec.solid(GroundShape.band(96.0)).walked_round().parked().as_a_spread())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))

@@ -1,6 +1,6 @@
 extends RefCounted
 ## How often each seal picture stands, on pedestrian streets (precincts) and on every other street,
-## over days 1 to 3 and days 4 to 14. Printed, not asserted; not a suite, run by name:
+## on day 1, days 2 and 3, and days 4 to 14. Printed, not asserted; not a suite, run by name:
 ##
 ##     tools/test.sh probes/works_fence_seal_pictures.gd     (prints SEAL_PICTURES lines)
 ##
@@ -39,7 +39,7 @@ func run(_t: TestRunner) -> void:
 				var rows: Dictionary = entry["rows"]
 				rows[plan.row_id()] = true
 				pictures[key] = entry
-			var band := "days 1-3" if day <= 3 else "days 4-14"
+			var band := "day 1" if day == 1 else ("days 2-3" if day <= 3 else "days 4-14")
 			for key: Vector3i in pictures:
 				var entry: Dictionary = pictures[key]
 				var rows: Dictionary = entry["rows"]

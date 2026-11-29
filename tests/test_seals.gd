@@ -1561,18 +1561,19 @@ func _her_line_past(map: CityMap, segment: StreetNetwork.Segment, along: int,
 ## varies is the picture and no single barrier is the city's signature (`docs/DECISIONS.md`, "Eight
 ## seal pictures"), on the streets where only a seal solid all across may stand
 ## (`SealPlanner._closes_a_precinct()`). Asked of the offer `plan_day()` draws a street's picture
-## from, on a precinct with trees and without, on every day of the run; and a picture made for
-## pedestrian streets (`Candidate.pedestrian_streets_only`) is offered on no other street.
+## from, on a precinct (a street with no trees: `StreetTrees` plants ordinary streets only), on
+## every day of the run; and a picture made for pedestrian streets
+## (`Candidate.pedestrian_streets_only`) is offered on no other street.
 func _test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t: TestRunner) -> void:
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var offered: Array[String] = []
+		for candidate in SealPlanner.candidates():
+			if SealPlanner.offers(Shipped.rows(), candidate, day, false, true):
+				offered.append(candidate.id)
+		t.check(offered.size() >= 2,
+				"day %d: a pedestrian street is offered more than one picture (%s)"
+				% [day, ", ".join(offered)])
 		for has_trees: bool in [false, true]:
-			var offered: Array[String] = []
-			for candidate in SealPlanner.candidates():
-				if SealPlanner.offers(Shipped.rows(), candidate, day, has_trees, true):
-					offered.append(candidate.id)
-			t.check(offered.size() >= 2,
-					"day %d: a pedestrian street%s is offered more than one picture (%s)"
-					% [day, " with trees" if has_trees else "", ", ".join(offered)])
 			for candidate in SealPlanner.candidates():
 				if candidate.pedestrian_streets_only:
 					t.check(not SealPlanner.offers(Shipped.rows(), candidate, day, has_trees, false),

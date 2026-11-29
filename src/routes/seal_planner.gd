@@ -205,7 +205,7 @@ static func candidate_named(id: String) -> Candidate:
 
 ## The only place a new picture is added. See the class doc.
 ##
-## **Eight seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures"): reusable catalogue
+## **The seal pictures** (the design is the record `docs/DECISIONS.md` names "Eight seal pictures"): reusable catalogue
 ## furniture and dedicated seal drawings share this one candidate list. The placement stays
 ## generic because adding or replacing a picture changes only an entry here. `barricade_seal`
 ## supplies the named stacked-barricade picture without a duplicate candidate.
