@@ -1,17 +1,16 @@
 extends RefCounted
 ## Measurement probe for the tutorial-first city (the city is laid round day 1's tutorial), the half
 ## that reads the same on the generator before and after it: over seeds 1 to 400 and 166299 (or the
-## 144 seeds the tutorial-route probes use), how many cities have a route by the search
-## (`TutorialRoute.for_city()`), of how many streets, how many attempts `generate()` walks per city
-## and what refuses each attempt, the calm areas a city holds by kind, the hard-blocked streets and
+## 144 seeds of the city suites), how many attempts `generate()` walks per city and what refuses
+## each attempt, the calm areas a city holds by kind, the hard-blocked streets and
 ## big buildings, and the milliseconds a city takes.
 ##
 ## Not a suite: it prints rather than asserts. Run by name, on either tree:
 ##
 ##     tools/test.sh probes/tutorial_ground_cities.gd   (prints TG_CITIES lines)
 ##
-## `SWEEP_LONG` picks the sweep: true is seeds 1 to 400 and 166299, false the 144 of
-## `tests/probes/grassy_beaver_tutorial_routes.gd`.
+## `SWEEP_LONG` picks the sweep: true is seeds 1 to 400 and 166299, false the 144 of the city
+## suites.
 
 const SWEEP_LONG := true
 const EXTRA_SEEDS: Array[int] = [166299]
@@ -34,10 +33,8 @@ static func seeds() -> Array[int]:
 	return found
 
 func run(t: TestRunner) -> void:
-	var rows := Shipped.rows()
 	var digits := RegEx.create_from_string("-?[0-9]+")
-	var counts := {"cities": 0, "with a route": 0, "no route": 0, "six streets": 0,
-			"seven streets": 0, "walked on (attempts past the first)": 0, "no valid city": 0}
+	var counts := {"cities": 0, "walked on (attempts past the first)": 0, "no valid city": 0}
 	var reasons := {}
 	var calm := {"areas": 0, "open (park, forest, square)": 0, "courtyards": 0, "zones": 0,
 			"cities with the square": 0, "hard-blocked streets": 0, "big buildings": 0,
@@ -62,13 +59,6 @@ func run(t: TestRunner) -> void:
 		if not valid:
 			counts["no valid city"] += 1
 		_count_the_calm(map, calm)
-		var route := TutorialRoute.for_city(rows, map)
-		if route == null:
-			counts["no route"] += 1
-			print("TG_CITIES no route | seed %d" % seed_value)
-			continue
-		counts["with a route"] += 1
-		counts["six streets" if route.lesson_streets().size() == 5 else "seven streets"] += 1
 	print("TG_CITIES counts | %s" % [counts])
 	print("TG_CITIES calm and blockers over all cities | %s" % [calm])
 	print("TG_CITIES refusals by reason | %s" % [reasons])

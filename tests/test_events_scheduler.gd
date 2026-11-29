@@ -1231,14 +1231,14 @@ func _test_a_park_stays_reachable_every_day(t: TestRunner) -> void:
 				"day %d leaves a walkable route from home to a park" % day)
 
 ## **Day 1 on the tree the game grows it**: the dawn handed day 1's route tree grown along the
-## tutorial route (`TutorialRoute.for_city()`, which `main._build_the_city()` hands the city),
+## tutorial route (`TutorialRoute.on()`, which `main._build_the_city()` hands the city),
 ## holding what the real day 1 promises on it: nothing that can end the day, the tutorial park
 ## reachable from home past every body the day stands, and a second calm area too
 ## (`ClosurePlanner.MIN_CALM_AREAS_REACHABLE`), so the day is winnable with somewhere else to go.
 ## The seals are `tests/test_seals.gd`'s; this plans the dawn's events on the same tree.
 func _test_day_one_on_the_tutorial_tree(t: TestRunner) -> void:
 	var map := _map()
-	var tutorial := TutorialRoute.for_city(Shipped.rows(), map)
+	var tutorial := TutorialRoute.on(map)
 	t.check(tutorial != null, "the shared city has a tutorial route")
 	if not tutorial:
 		return

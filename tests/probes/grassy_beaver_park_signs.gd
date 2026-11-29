@@ -10,18 +10,30 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/grassy_beaver_park_signs.gd   (prints PARK_SIGNS lines)
 
-const Routes := preload("res://tests/probes/grassy_beaver_tutorial_routes.gd")
+## The city suites' seeds: `tests/test_route_tree.gd`, `tests/routes_closures_rig.gd` and
+## `tests/test_seals.gd`, each as its own sweep builds them.
+static func _seeds() -> Array[int]:
+	var found: Array[int] = []
+	for i in 6:
+		found.append(4400 + i * 31)
+	for i in 12:
+		found.append(5150 + i * 13)
+	for i in 6:
+		found.append(71717 + i * 91)
+	for i in range(1, 121):
+		found.append(i)
+	return found
 
 func run(t: TestRunner) -> void:
 	var counts := {"cities": 0, "no route": 0, "park not calm all run": 0, "no corner": 0,
 		"one sign": 0, "two signs": 0, "first turns": 0, "first straight on": 0}
-	for seed_value in Routes._seeds():
+	for seed_value in _seeds():
 		var map := CityGenerator.generate(seed_value)
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)
 		counts["cities"] += 1
-		var route := TutorialRoute.for_city(Shipped.rows(), map)
+		var route := TutorialRoute.on(map)
 		if route == null:
 			counts["no route"] += 1
 			continue

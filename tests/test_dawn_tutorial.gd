@@ -102,7 +102,7 @@ static func _planned_day_one(seed_value: int) -> Array:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.repaint(state)
-	var route := TutorialRoute.for_city(Shipped.rows(), map)
+	var route := TutorialRoute.on(map)
 	var spec := DaySpec.for_day(1)
 	map.clear_day_holds()
 	for segment in map.street_network().around_blocks(

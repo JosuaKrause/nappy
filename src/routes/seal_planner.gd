@@ -71,7 +71,8 @@ extends RefCounted
 ## each at its mouth on the route, never thinned (`_seal_a_mouth()`), and walls every through-alley
 ## mouth on a lesson street (`_seal_alley_mouths()`). Both stand between the route and ground the
 ## route's kept ground already cuts off from the first block, so the second calm area
-## `TutorialRoute.for_city()` checked before it accepted the route stays reachable.
+## the generator's second opinion asked of the laid route (`TutorialRoute.reaches_a_second_area()`)
+## stays reachable.
 ##
 ## **On the day after it, day 1's walk is left open** where she settled in the tutorial park
 ## (`DaySpec.leaves_the_tutorial_walk_open()`, `DayStreets.tutorial_walk_left_open()`, handed in
@@ -386,11 +387,6 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 
 # --------------------------------------------------------- the tutorial route ---
 
-## The candidate that seals a **precinct** side street's mouth on the tutorial route: a precinct is
-## paved frontage to frontage, so a soft pair's two sidewalk bodies would leave its middle walkable,
-## and the burst water main is a day-1 picture that closes the whole width.
-const TUTORIAL_PRECINCT_SEAL_ID := "burst_main_seal"
-
 ## The rows that teach one of day 1's lessons on the route (`DawnTutorial`): the market stall the
 ## noise she passes wide and the delivery van the sidewalk that makes her cross. Only the van's
 ## entry does work here: the stall's reach already passes `TUTORIAL_MOUTH_MOST_REACH`, and the entry
@@ -436,12 +432,10 @@ static func _mouths_of(tutorial: TutorialRoute) -> Dictionary:
 ## "doesn't have to be a full hard seal -- street can be open -- just both sidewalks need to be
 ## blocked -- no valid route goes off of the tutorial route past the first block")*:
 ##
-## - **a soft pair**, drawn from the day's soft pictures less those left out
-##   (`_is_left_out_of_a_mouth()`), on an ordinary side street. It is **never thinned**: a
-##   thinned pair would open the one way off the route the seal is there to close;
-## - **the burst water main** (`TUTORIAL_PRECINCT_SEAL_ID`) across a precinct side street, whose
-##   paved middle no sidewalk pair closes. A seal need not be a full hard seal, so where a soft
-##   one cannot close the street a hard one does.
+## **a soft pair**, drawn from the day's soft pictures less those left out
+## (`_is_left_out_of_a_mouth()`). It is **never thinned**: a thinned pair would open the one way off
+## the route the seal is there to close. No side street of the route is a precinct (the generator
+## keeps precinct paving off the marked streets, `TutorialGround`), so a pair always closes it.
 ##
 ## **At the mouth rather than mid-street**, so a step into a side street meets the seal at once
 ## rather than a dead end a few seconds later, which is day 2's lesson. It stands as near the
@@ -450,11 +444,9 @@ static func _mouths_of(tutorial: TutorialRoute) -> Dictionary:
 static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		at_a: bool, pictures: Array[Candidate], day: int, rng: RandomNumberGenerator,
 		trees: Dictionary) -> SitedSeal:
-	var precinct := TutorialRoute.is_a_precinct(map, segment)
 	var eligible: Array[Candidate] = []
 	for candidate in pictures:
-		if offers(rows, candidate, day, false, precinct) \
-				and _seals_a_tutorial_mouth(rows, candidate, precinct):
+		if offers(rows, candidate, day, false, false) and _seals_a_tutorial_mouth(rows, candidate):
 			eligible.append(candidate)
 	if eligible.is_empty():
 		return null
@@ -462,12 +454,9 @@ static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNet
 	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked), trees)
 	return SitedSeal.new(segment, picked, along, _place(rows, map, segment, picked, along))
 
-## Whether `candidate` may seal a side street's mouth on the tutorial route: the burst water main
-## across a precinct, a soft pair not left out (`_is_left_out_of_a_mouth()`) anywhere else.
-static func _seals_a_tutorial_mouth(rows: EventCatalogue, candidate: Candidate,
-		precinct: bool) -> bool:
-	if precinct:
-		return candidate.id == TUTORIAL_PRECINCT_SEAL_ID
+## Whether `candidate` may seal a side street's mouth on the tutorial route: a soft pair not left out
+## (`_is_left_out_of_a_mouth()`).
+static func _seals_a_tutorial_mouth(rows: EventCatalogue, candidate: Candidate) -> bool:
 	return candidate.strength == Strength.SOFT and not _is_left_out_of_a_mouth(rows, candidate)
 
 ## How far from a body's centre `candidate` keeps her centre: its widest row's
@@ -477,27 +466,6 @@ static func _reach_of(rows: EventCatalogue, candidate: Candidate) -> float:
 	for id in candidate.def_ids:
 		reach = maxf(reach, rows.by_id(id).obstructs_within())
 	return reach + Tuning.PLAYER_BODY_RADIUS
-
-## **The stub of a side street off the tutorial route**: the tiles of `segment` from its `at_a`
-## mouth up to, not including, the row the deepest seal that may stand there stands on, so the
-## ground she can step into from the route's junction box before the seal. `TutorialRoute.for_city()`
-## refuses a route whose stubs open onto open ground, which would be a way off past the seal.
-## `trees` is `StreetTrees.footprint_tiles()`, which a seal steps past.
-static func tutorial_mouth_stub(rows: EventCatalogue, map: CityMap,
-		segment: StreetNetwork.Segment, at_a: bool, trees: Dictionary) -> Rect2i:
-	var precinct := TutorialRoute.is_a_precinct(map, segment)
-	var reach := 0.0
-	for candidate in candidates():
-		if _seals_a_tutorial_mouth(rows, candidate, precinct):
-			reach = maxf(reach, _reach_of(rows, candidate))
-	var along := _mouth_along_tile(segment, at_a, reach, trees)
-	var mouth := segment.mouth_rect(at_a)
-	var depth := absi(along - (mouth.position.x if segment.horizontal else mouth.position.y))
-	if segment.horizontal:
-		return Rect2i(Vector2i(mouth.position.x if at_a else mouth.position.x - depth + 1,
-				mouth.position.y), Vector2i(depth, mouth.size.y))
-	return Rect2i(Vector2i(mouth.position.x, mouth.position.y if at_a
-			else mouth.position.y - depth + 1), Vector2i(mouth.size.x, depth))
 
 ## Where along `segment` a seal at its `at_a` mouth stands, for a body keeping her centre
 ## `reach` off its own: the first tile in from the junction box whose centre is `reach` or more

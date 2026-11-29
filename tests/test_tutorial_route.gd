@@ -1,8 +1,12 @@
 extends RefCounted
 ## `TutorialRoute`'s questions about a route laid by hand on a map of nothing but streets
 ## (`StreetMap`): which side streets open onto it past its first block, which ground the day's
-## other branches may not use, and on a longer one the lessons' streets and the line she walks. How `for_city()` chooses a route on a generated city, and what the
-## seals make of it, is `tests/test_seals.gd`'s, on day 1's whole plan.
+## other branches may not use, and on a longer one the lessons' streets and the line she walks.
+## What the seals make of a route is `tests/test_seals.gd`'s, on day 1's whole plan.
+##
+## **Every case is on a hand-laid map of streets**, the ground laid on a full street map by the
+## generator's own seam (`CityMap.lay_tutorial()`); the generator's second opinion of a generated
+## city's ground is `tests/test_generator.gd`'s.
 
 ## The route: the doorstep's street runs west from junction (2, 2), the first lesson street south
 ## to (2, 3), the second east to (3, 3); the park is the block south-east of the far junction.
@@ -27,6 +31,8 @@ func run(t: TestRunner) -> void:
 	_test_the_line_crosses_lesson_fours_street_and_keeps_the_park_side(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_six_lesson_streets_leaves_its_first_empty(t, map)
+	_test_the_route_is_read_from_the_laid_ground(t)
+	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
 	for segment in map.street_network().at_junction(junction):
@@ -249,3 +255,66 @@ func _test_a_route_of_six_lesson_streets_leaves_its_first_empty(t: TestRunner,
 	var route := _lesson_route(map, true)
 	t.check(route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) == route.lesson_streets()[1],
 			"the stall stands on the second lesson street of six")
+
+
+# ----------------------------------------------------------------- the laid one ---
+
+## **The route is the ground's**: `on()` reads the ground's junctions, its five lesson streets and
+## its park off a map the ground is laid on (`CityMap.lay_tutorial()`), with the doorstep's street
+## leading to the first junction, for each of the four shapes the ground takes. That a second calm
+## area stays reachable with the route's ground out is the generator's second opinion, held on
+## generated cities by `tests/test_generator.gd`.
+func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var ground := map.tutorial_ground()
+			var route := TutorialRoute.on(map)
+			t.check(route != null, "%s: the map has a tutorial route" % label)
+			if route == null:
+				continue
+			var keys: Array[Vector3i] = []
+			for segment in route.lesson_streets():
+				keys.append(segment.key())
+			t.check(route.junctions() == ground.junctions()
+					and keys == ground.lesson_street_keys() and keys.size() == 5,
+					"%s: the route is the ground's five lesson streets between its six junctions"
+					% label)
+			var settled: Array[Vector2i] = [ground.park_block()]
+			t.check(route.park_block() == ground.park_block() and route.has_its_park_among(settled),
+					"%s: the route ends in the ground's park" % label)
+			var doorstep := route.doorstep_street()
+			t.check(route.turning_junction() in [doorstep.a, doorstep.b],
+					"%s: the doorstep's street meets the first junction" % label)
+
+## A full street map with the ground of one shape laid on it (`CityMap.lay_tutorial()`, the
+## generator's seam), the home on the middle block, and a park in the corner block the city lists before the ground's park,
+## so that reading the ground's park among the calm areas can fail.
+func _laid_map(east: bool, south: bool) -> CityMap:
+	var map := StreetMap.full()
+	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
+	map.record_home_block(home)
+	var lot := CityMap.block_rect(home)
+	map.lay_home(Rect2i(lot.position.x + lot.size.x / 2 - 1, lot.end.y - 2, 2, 2))
+	var ground := TutorialGround.new(east, south, home)
+	map.lay_tutorial(ground)
+	for block: Vector2i in [Vector2i.ZERO, ground.park_block()]:
+		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), 1)
+	map.recompute_calm(state)
+	return map
+
+## **A map with no ground has no route, nor has one where the ground does not stand**: a map
+## laid without a tutorial's ground (a scene recipe's), and one with a lesson street gone (a
+## stretch of the city, the escape's cut).
+func _test_a_map_without_the_ground_or_its_streets_has_no_route(t: TestRunner) -> void:
+	var bare := _laid_map(true, true)
+	bare.lay_tutorial(null)
+	t.check(TutorialRoute.on(bare) == null, "a map with no tutorial ground has no route")
+	var cut := _laid_map(true, true)
+	var keys := cut.tutorial_ground().lesson_street_keys()
+	t.check(TutorialRoute.on(cut) != null, "the copy it is cut from has its route")
+	cut.mark_street_absent(keys[2])
+	t.check(TutorialRoute.on(cut) == null, "a map with a lesson street gone has no route")

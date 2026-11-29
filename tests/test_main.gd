@@ -39,9 +39,9 @@ const DaySummaryScript := preload("res://src/ui/day_summary.gd")
 const STROLLER_SCENE: PackedScene = preload("res://scenes/player/stroller.tscn")
 
 const SEED := 4242
-## A seed whose own city once held no tutorial route (`tests/probes/fluffy_plover_no_route.gd`): the
-## shot has to start on it all the same.
-const NO_ROUTE_SEED := 166299
+## A second seed besides `SEED`: day 1's opening shot starts on every seed's city, since every
+## generated city is laid round its tutorial route.
+const SECOND_SEED := 166299
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_main_scratch.json"
 ## The factor the still-watch check's wait runs at, in ticks of that many times real time.
@@ -464,7 +464,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_title_choice_survives_the_handover_to_the_escape(t)
 	await _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t)
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
-	await _test_a_run_on_a_seed_that_once_had_no_route_opens_on_the_shot(t)
+	await _test_a_run_on_another_seed_opens_on_the_shot(t)
 	await _test_a_session_on_one_booted_game(t)
 	_test_the_unclamped_view_at_every_corner_is_painted(t)
 	_test_the_overview_is_landscape_to_every_edge(t)
@@ -1039,9 +1039,7 @@ func _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t: TestRunne
 ## **A window that loses focus while day 1's opening shot runs gets its pause when the shot ends.**
 ## The shot takes any key as its skip, so no pause opens over it (`main._pause_on_focus_lost()`); the
 ## loss is remembered, and once play begins the pause is up and the tree stopped, as it is for any
-## day whose window is left. A window that kept its focus gets none. **Booted on the suite's seed**:
-## a run's own random seed is a city the tutorial route (`TutorialRoute.for_city()`) finds no route
-## on about one in thirty times, and a city with none has no opening shot to begin.
+## day whose window is left. A window that kept its focus gets none. Booted on the suite's seed.
 func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: TestRunner) -> void:
 	for lost_focus: bool in [true, false]:
 		var seat := Seat.new(t)
@@ -1065,23 +1063,22 @@ func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: Te
 		booted.free_all()
 		seat.end()
 
-## **A run on a seed whose city the search once found no route on plays that seed's own city, and day 1
-## opens on its opening shot.** The suite's city source is the cache of the generator's cities, and the
-## run's city is drawn through it as the game draws it (`main._the_run_city()`), so this boots the
-## game's own path on seed 166299. The run's facts name the city it plays, the seed's own.
-func _test_a_run_on_a_seed_that_once_had_no_route_opens_on_the_shot(
-		t: TestRunner) -> void:
+## **A run plays its seed's own city, and day 1 opens on its opening shot on any seed**, since every
+## generated city is laid round its tutorial route. The suite's city source is the cache of the
+## generator's cities, and the run's city is drawn through it as the game draws it
+## (`main._the_run_city()`), so this boots the game's own path on a second seed.
+func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 	var seat := Seat.new(t)
-	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(NO_ROUTE_SEED)], null,
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SECOND_SEED)], null,
 			false, MapCache.source())
 	var main := booted.main
 	await Boot.press_title(t, main, "Tap", true)
 	var shot_runs := false
 	for found: Node in main.find_children("*", "OpeningShot", false, false):
 		shot_runs = (found as OpeningShot).is_running()
-	t.check(shot_runs, "the title's press starts the opening shot on a seed that once had no route")
-	t.check(seat.run.facts().city_seed() == NO_ROUTE_SEED,
-			"the run's facts name the seed's own city (%d)" % seat.run.facts().city_seed())
+	t.check(shot_runs, "the title's press starts the opening shot on the second seed")
+	t.check(Boot.city(main).map().city_seed() == MapCache.of(SECOND_SEED).city_seed(),
+			"the run plays the seed's own city (%d)" % Boot.city(main).map().city_seed())
 	Boot.skip_the_opening_shot(main)
 	booted.free_all()
 	seat.end()

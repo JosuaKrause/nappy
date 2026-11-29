@@ -204,7 +204,6 @@ func _change_everything(run: RunState) -> void:
 	run.header().set_ending(GameEnums.Ending.NEUTRAL)
 	run.header().set_play_ticks(run.header().play_ticks() + 15000)
 	run.facts().set_last_day_seconds(run.facts().last_day_seconds() + 321.0)
-	run.facts().set_city_seed(run.facts().city_seed() + 7)
 	run.attempt_spend().consumed_one_shots().append("spent_after_the_checkpoint")
 	run.resistance().complete(99, false)
 	run.resistance().fail(98)

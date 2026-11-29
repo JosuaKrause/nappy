@@ -169,10 +169,8 @@ Tile types:
 placement refuses their ground (`TutorialGround`, inbox #1838 in merry-wombat). The ground is a pure
 function of the main road's corridor, the city's seed and the home's block, worked out once after
 the main road is rolled and held by the map (`CityMap.tutorial_ground()`); a recipe city, made
-from exact pins, lays none. **Day 1 still walks the route `TutorialRoute.for_city()` searches for,
-which is usually another route than the laid one**: the search takes the first route its order
-accepts, while the laid route, which `TutorialRoute.on()` reads, is the one the city is built round
-and the search's own rules accept.
+from exact pins, lays none. **Day 1 walks the laid route**, which `TutorialRoute.on()` reads off the
+map: nothing searches a city for one, and no city is drawn again for want of one.
 
 - **The route** is three lesson streets straight on along the doorstep's corridor, away from the
   main road, one bend, and two more north or south as the seed's hash picks, six junctions in all.
@@ -236,7 +234,12 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   block or one multi-block zone; see below. The tutorial park is one of them.
 - **The tutorial's ground holds** ("The tutorial's ground" above): the route's streets stand, the
   blocks round them are plain, the park is a one-block park with a playground, and a second calm area
-  is reached from the doorstep with the route's ground out.
+  is reached from the doorstep with the route's ground out. So **every generated city has day 1's
+  tutorial route** (`TutorialRoute.on()`), five lesson streets and a park, and the seals can close
+  it: no lesson street runs along or ends at the main road, none is a precinct, none borders the home
+  block or open ground other than the park, no side street's stub opens onto open ground, and no
+  junction box opens past the pavement left of a street the city does not have. A route is the
+  guarantee, not every lesson standing (a lesson can still miss for other reasons).
 - At least `MIN_CALM_ZONES` (1) of them is a **zone**, and at least one zone is the **2×2
   square** — the shape the lap argument is stated over.
 - The home is in the **middle block**, and is at least `MIN_HOME_TO_PARK_TILES` (30) *walking*
@@ -252,23 +255,9 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   counted without it. Drawn from the seed's hash rather than the generator's stream, so no other
   draw moves. A city with no park is refused. See "Block purposes".
 
-**A fresh run's day 1 has a tutorial route, within a cap of draws.** The ground the city is laid
-round holds a route on every generated city (`TutorialRoute.on()`), and `TutorialRoute.for_city()`,
-the search that did not place it, still finds a route its seals can close on every seed measured; a
-city on which it finds none (a city valid in every guarantee above that cannot hold the searched
-route) is redrawn as follows. `TutorialCities.drawn()` draws the
-run's city from the run's seed and, where it holds none, again from the seed after the city's own,
-up to `TutorialCities.MAX_DRAWS` times; the route it found is handed on with the city and searched
-for no more. A route is the guarantee, not every lesson standing (a lesson can still miss for
-other reasons), and a city none of the draws holds a route on is kept with a warning.
-`tests/test_tutorial_cities.gd` holds it on the seeds that drew such a city, and the cap on a
-source that never yields a route. The route is checked before the city is accepted, never repaired
-after.
-
-**The city a run plays is named in its save** (`RunFacts.city_seed()`), since a redrawn city's
-seed is not the run's, and the facts beside the snapshot (the fenced park, the alley tiles) are
-blocks and tiles of that city. A run is built on the city its facts name, and a save that names
-none (written before the city could be redrawn) on its own seed's first city, the one it played.
+**The city a run plays is a function of the run's seed alone**: `CityGenerator.generate()` walks to the
+next valid seed deterministically, so a run resumed from a save is built on the city it played, and
+the facts beside the snapshot (the fenced park, the alley tiles) are blocks and tiles of that city.
 
 **Each day adds its own, planned with the day rather than checked of the city.** At least two calm
 areas stay reachable through the day's closures ("The invariant"), and some calm stays reachable
@@ -1765,17 +1754,12 @@ tree has no other branch there ("How the corridor is built"), so every side stre
 past its first block is one this pass seals, and it seals each **at its mouth on the route** rather
 than mid-street, so a step into it meets the seal at once: a soft pair, never the delivery van,
 which blocks her sidewalk for the first crossing lesson, nor the market stall, the noise she passes
-wide, and never thinned; across a precinct side
-street, whose paved middle no sidewalk pair closes, the burst water main, since a seal need not be
-a soft one where a soft pair cannot close the street. The seal stands the first tile in from the
+wide, and never thinned. No side street of the route is a precinct (the generator keeps precinct
+paving off the marked streets), so a pair always closes it. The seal stands the first tile in from the
 junction box that keeps its bodies, and hers beside them, out of the box, past any street tree.
 Every through-alley mouth on a lesson street or a side street's mouth half is walled, with no
-roll. `TutorialRoute.for_city()` takes only a route these seals can close, checked before it is
-accepted: past the first junction no lesson street runs along or ends at the main road, none is a
-precinct, none borders the home block, or open ground other than the park on the last street, no
-open ground opens onto a side street's stub between the box and its seal, no junction box opens
-past the pavement left of a street the city does not have, which no seal stands on and no wall
-closes, and a second calm area stays reachable from the first block. `tests/test_seals.gd` holds
+roll. The laid route is one these seals can close ("Guarantees"), which the generator checked before it
+accepted the city, past the first junction and from the first block. `tests/test_seals.gd` holds
 the guarantee on the full walkable tile graph, the main road's sidewalks, the alleys and the open
 ground included, over the city suites' seeds, and takes each mouth seal away in turn to show the
 flood would see it missing.

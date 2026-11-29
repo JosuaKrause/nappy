@@ -1,9 +1,8 @@
 extends RefCounted
 ## Measurement probe for the tutorial-first city, the half that reads the laid ground
 ## (`TutorialGround`): over seeds 1 to 400 and 166299, how many cities' ground holds as the second
-## opinion asks it (`CityGenerator._tutorial_ground_problem()`), how often the route the old search
-## chooses (`TutorialRoute.for_city()`) is the laid one (`TutorialRoute.on()`) and where it is not,
-## the four shapes the seeds give, how often the inland precinct's rolled span is refused for
+## opinion asks it (`CityGenerator._tutorial_ground_problem()`), whether the route is found on each
+## (`TutorialRoute.on()`), the four shapes the seeds give, how often the inland precinct's rolled span is refused for
 ## touching the tutorial's ground and whether any city runs out of its 24 tries.
 ##
 ## Not a suite: it prints rather than asserts. Run by name:
@@ -16,9 +15,7 @@ extends RefCounted
 const Cities := preload("res://tests/probes/tutorial_ground_cities.gd")
 
 func run(t: TestRunner) -> void:
-	var rows := Shipped.rows()
 	var counts := {"cities": 0, "ground holds": 0, "laid route found": 0,
-			"searched route is the laid one": 0, "searched route differs": 0,
 			"east": 0, "west": 0, "south": 0, "north": 0, "inland precinct missing": 0,
 			"first precinct span refused": 0, "spans refused in all": 0, "most refused in one city": 0}
 	for seed_value in Cities.seeds():
@@ -38,18 +35,6 @@ func run(t: TestRunner) -> void:
 			print("TG_LAID no laid route | seed %d" % seed_value)
 			continue
 		counts["laid route found"] += 1
-		var searched := TutorialRoute.for_city(rows, map)
-		if searched != null and searched.junctions() == laid.junctions() \
-				and searched.park_block() == laid.park_block():
-			counts["searched route is the laid one"] += 1
-		else:
-			counts["searched route differs"] += 1
-			if int(counts["searched route differs"]) > 5:
-				continue
-			print("TG_LAID differs | seed %d | laid %s park %s | searched %s park %s" % [
-					seed_value, laid.junctions(), laid.park_block(),
-					searched.junctions() if searched else "none",
-					searched.park_block() if searched else "none"])
 	print("TG_LAID counts | %s" % [counts])
 	t.check(true, "a probe asserts nothing")
 

@@ -58,7 +58,7 @@ func run(t: TestRunner) -> void:
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)
-		var route := TutorialRoute.for_city(Shipped.rows(), map)
+		var route := TutorialRoute.on(map)
 		if not route:
 			missing.append("%d: no route" % seed_value)
 			continue
