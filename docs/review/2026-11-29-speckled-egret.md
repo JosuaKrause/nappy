@@ -1,6 +1,6 @@
 # speckled-egret — See each bubble's sign beside its picture in play · 2026-11-29
 
-**What to do.** Play the two bubbles that carry a sign and one that carries none, and look at the
+**What to do.** Play the bubbles that carry a sign and the ones that carry none, and look at the
 bubble over her head against the thing it is about. Each is one command on seed 4242 (`tools/shot.sh`
 takes a screenshot burst out of the same run; `tools/run.sh` plays it with the same dev flags and no
 walk script, `--invincible` to wait as long as you like). The walks are the ones the evidence under
@@ -12,6 +12,9 @@ walk script, `--invincible` to wait as long as you like). The walks are the ones
 - The turn-back bubble against seed 4242's day-1 roadworks, pressed from the junction box with no street walked that the day has not shut, the barrier's picture and no arrow: `tools/shot.sh out.png 22 --seed 4242 --invincible --walk 1.2@160@14@90@5@270@ --press snapshot_burst 14.4 --quit-when-still 2`
 - The turn-back bubble pressed head-on into a seal, the hooked arrow back along the street (day 1, east along the doorstep street's south sidewalk into the scaffolding that seals it, or north up the first side street's sidewalk into the skip, then turn and walk back: the arrow stays where it is on the screen): `tools/shot.sh out.png 20 --seed 4242 --invincible --walk 1.8@160@10@90@1.5@270@ --press snapshot_burst 9.0 --quit-when-still 2` and `tools/shot.sh out.png 16 --seed 4242 --invincible --walk 1.5@160@6.3@90@3@0@1.5@180@ --press snapshot_burst 9.5 --quit-when-still 2`
 - Back to the route with the straight arrow (day 1, east and then north up the first side street's sidewalk, off the route; the skip's turn-back bubble first, then the park tree and an arrow pointing back): `tools/shot.sh out.png 22 --seed 4242 --invincible --walk 1.5@160@6.15@90@4@0@ --press snapshot_burst 13.8 --quit-when-still 9`
+- Using the crosswalk, stepped into a road that runs across the screen (day 1, south from the doorstep into the carriageway away from the stripes): `tools/shot.sh out.png 9 --seed 4242 --invincible --walk 1@180@4@270@ --press snapshot_burst 0.5 --quit-when-still 2`
+- Using the crosswalk, stepped into a road that runs up the screen (day 1, east to the first side street, north up its sidewalk and east into the road; the bubble goes up on the last step, once she is standing still in the road): `tools/shot.sh out.png 22 --seed 4242 --invincible --walk 1.5@160@6.15@90@1.6@0@1.2@90@ --press snapshot_burst 11 --quit-when-still 3`
+- Crossing the street, along a sidewalk with a body closing it ahead and the far sidewalk open (the bubble needs a solid body on her sidewalk within four tiles ahead and a crosswalk within ten; day 3 east of the doorstep along the street that runs across the screen, and north up the first side street's west sidewalk for the street that runs up it: `tools/run.sh --seed 4242 --day 3 --invincible` to walk it yourself, a delivery van or a skip standing on her sidewalk ahead): the evidence's frames were taken with that requirement lifted in a scratch build, since this build's walks met no body on the sidewalk.
 - A bubble with no sign in the wider frame (day 1, the park tree as play starts): `tools/shot.sh out.png 8 --seed 4242 --invincible --walk 4@90@ --press snapshot_burst 1 --quit-when-still 2`
 
 **Where to look.** The "?" beside the crossed circle in the ink of the cloud's outline: does it read as
@@ -37,11 +40,16 @@ did before there were arrows: is the bubble alone enough there? The same holds a
 street, so there is no way back along one). And a bubble with an arrow that goes up as she stands against a seal a step
 from the junction goes down as she steps into the box, within a moment: is that too short to read?
 
+**The crosswalk bubbles.** Using the crosswalk and crossing the street show the street's own tiles as a crosswalk between its two curbs (a half curb tile on each side, a quarter of plain road past each end of the stripes), laid the way the street runs on the screen, so it matches the street in front of her. Crossing the street lays a slim blue arrow on the stripes, pointing from her sidewalk to the far one up, down, left or right as it lies on the screen; using the crosswalk has no arrow. Does the picture read as the crosswalk and the road it lies on, and not as a barcode or a gate, most of all where the street runs across the screen and the stripes are thin? Does the arrow say *cross to that side* the first time it is seen, and does it come down as she steps into the road or onto the far sidewalk? The bubble still answers any solid body on her sidewalk, a checkpoint hut among them, where the hut bubble's advice is the right one.
+
+**The pictures of the other bubbles** (each as the street draws it, no arrow beside any but the three that point): the way to the park (the tree goes up as play starts, `tools/shot.sh out.png 8 --seed 4242 --invincible --walk 4@90@ --press snapshot_burst 1 --quit-when-still 2`), turning back on day 2 at the market stall that shuts the street (`tools/shot.sh out.png 10 --seed 4242 --day 2 --invincible --walk 14@270@ --press snapshot_burst 3 --quit-when-still 2`, the bubble after the press against the stall and showing the stall, so a longer first number lets the run last until she is stopped), and the checkpoint hut she may walk through (`tools/shot.sh out.png 14 --seed 4242 --day 9 --invincible --walk 10@90@ --press snapshot_burst 3 --quit-when-still 2`). Does each picture read as that thing? A thing drawn large in the street (the fallen tree, the burst main, the crash) shows its middle only.
+
 **The question a run answers.** Does each bubble say what to do without words: *go and look* for the
 mark, *keep off* for the noise, *go back that way* for the barrier, *the route is that way* for the tree with
-its arrow, and nothing beside the picture for the park tree on its own?
+its arrow, *cross to that side* for the crosswalk with its arrow, and nothing beside the picture for the park
+tree on its own or the crosswalk with none?
 
-**Proposed, not asked for, each open to the player's overturn:** one cloud for every bubble, a sign
+**Proposed, not asked for, each open to the player's overturn:** the crosswalk between its curbs with a rim of road, and the arrow laid on it (the alternative the player named is a symbol for switching sides, not built as a fallback since the look sheet read), the picture's direction from the street and not from her heading; one cloud for every bubble, a sign
 beside the picture instead of a frame or a tint per purpose; the "?" and the sound lines as the only
 signs and the two blue arrows so far (the way to the park carries none); no "!" and no caret inside a bubble; the frame ten pixels wider (66 by 46) so a wide
 barrier is not cut to 18 pixels beside a sign; the chalk mark in the ink of the outline, laid twice,
