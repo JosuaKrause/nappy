@@ -17,10 +17,10 @@ reuses the same rule rather than leaving it undefined). The "previous" tag is fo
 this needs no assumption that tags were created in version order. The first tag ever -- nothing
 found by that search -- covers from the root of history.
 
-**A release candidate** (`vX.Y.Z-rc.N`, `tools/lib_release_tags.py`) takes the range of the release
-`vX.Y.Z` it is a candidate for: everything since the previous *release*, never since the previous
-candidate, so the notes of the release that follows its candidates are what they would have been
-without them. A candidate is never anybody's "previous" tag.
+**A release candidate's tag** (`vX.Y.Z-rc.N`, `tools/lib_release_tags.py`), one of those cut before
+`/rc/` served the build of `main`, is never anybody's "previous" tag, so the notes of a release
+cut after candidates are what they would have been without them; notes are printed for releases
+alone.
 
 **Content.** One bullet per commit on `main`'s first-parent history in the range, its subject line
 verbatim -- this repository's own convention (see .claude/skills/committing/SKILL.md, "The squash
@@ -82,14 +82,11 @@ def run_git(args: list[str], *, cwd: Path = ROOT) -> str:
 
 
 def parse_tag(tag: str) -> Version:
-    """The release `tag` is, or the release a candidate `tag` is for."""
+    """The release `tag` is; anything else, a candidate's tag included, is refused."""
     release = tags.parse_release(tag)
     if release is not None:
         return release
-    candidate = tags.parse_candidate(tag)
-    if candidate is not None:
-        return candidate[0]
-    raise ReleaseNotesError(f"{tag!r} is not a vMAJOR.MINOR.PATCH tag or a vMAJOR.MINOR.PATCH-rc.N candidate")
+    raise ReleaseNotesError(f"{tag!r} is not a vMAJOR.MINOR.PATCH release tag")
 
 
 def tag_str(version: Version) -> str:
@@ -223,7 +220,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "tag",
-        help="the vMAJOR.MINOR.PATCH tag, or vMAJOR.MINOR.PATCH-rc.N candidate, to print notes for",
+        help="the vMAJOR.MINOR.PATCH release tag to print notes for",
     )
     parser.add_argument(
         "--commit",

@@ -1,30 +1,25 @@
-"""The grammar of this repository's version tags, and what follows from a set of them.
+"""The grammar of this repository's version tags, and what the site's root serves.
 
 Two kinds of tag start with `v`:
 
-- **a release**, `vX.Y.Z`: what `tools/release.sh <part>` cuts and the site's root serves;
-- **a release candidate (RC)**, `vX.Y.Z-rc.N`: what `tools/release.sh rc <part>` cuts, the
-  release `vX.Y.Z` it is a candidate for (its *target*) with a counter, served at `/rc/`.
+- **a release**, `vX.Y.Z`: what `tools/release.sh <part>` cuts;
+- **a release candidate (RC)**, `vX.Y.Z-rc.N`: the tags cut for `/rc/` before `/rc/` served the
+  build of `main`. None is cut any more, but the ones already pushed stay, so every reader of tags
+  reads them through here and an RC is never taken for a release: the next release number
+  (`tools/release.sh`), the previous release a tag's notes start from (`tools/release-notes.py`)
+  and the windows `tools/goatcounter.py --by-release` cuts.
 
-Every reader of tags reads them through here, so an RC is never taken for a release: the next
-release number (`tools/release.sh`), the previous release a tag's notes start from
-(`tools/release-notes.py`), the windows `tools/goatcounter.py --by-release` cuts, and which
-release and which candidate a deploy publishes (`tools/release-tags.py site`).
-
-**Which candidate a deploy publishes.** The newest release is served at the root. The newest
-candidate is served at `/rc/` while its target is above that release, so a patch release removes a
-candidate only once it reaches the candidate's own number. **A minor or major release removes every
-candidate cut before it, whatever its target** (the player's rule: a minor release removes the
-RC): a candidate whose commit is the newest `.0` release's commit or an ancestor of it is not
-published. That is read from the history rather than from the tags' dates, so the answer is the
-same on every machine and on every re-run of a deploy.
+**What a deploy publishes** (`tools/release-tags.py site`): at the root, the release
+`tools/root-release.txt` names, which a pull request moves (the player's: the release from before
+the refactor for now, as the comparison to the candidate); at `/rc/`, the build of `main`, named
+by `git describe` against the newest release reachable from it, never against a candidate.
 """
 
 from __future__ import annotations
 
 import re
 import subprocess
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from pathlib import Path
 
 RELEASE_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
@@ -32,11 +27,11 @@ CANDIDATE_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)-rc\.(\d+)")
 
 PARTS = ("major", "minor", "patch")
 
+# The file naming the release the site's root serves, relative to the repository.
+ROOT_RELEASE_FILE = Path("tools") / "root-release.txt"
+
 Version = tuple[int, int, int]
 Candidate = tuple[Version, int]
-
-# Whether the first tag's commit is the second tag's commit or an ancestor of it.
-IsAncestor = Callable[[str, str], bool]
 
 
 class TagError(RuntimeError):
@@ -64,25 +59,8 @@ def release_name(version: Version) -> str:
     return f"v{version[0]}.{version[1]}.{version[2]}"
 
 
-def candidate_name(candidate: Candidate) -> str:
-    return f"{release_name(candidate[0])}-rc.{candidate[1]}"
-
-
-def kind(name: str) -> str | None:
-    """`release`, `candidate`, or None for a name that is neither (`dev`, a check's name)."""
-    if parse_release(name) is not None:
-        return "release"
-    if parse_candidate(name) is not None:
-        return "candidate"
-    return None
-
-
 def releases(names: Iterable[str]) -> list[Version]:
     return sorted(v for v in (parse_release(n) for n in names) if v is not None)
-
-
-def candidates(names: Iterable[str]) -> list[Candidate]:
-    return sorted(c for c in (parse_candidate(n) for n in names) if c is not None)
 
 
 def latest_release(names: Iterable[str]) -> Version | None:
@@ -105,29 +83,16 @@ def next_release(names: Iterable[str], part: str) -> Version:
     return bump(latest_release(names) or (0, 0, 0), part)
 
 
-def next_candidate(names: Iterable[str], part: str) -> Candidate:
-    """The next release `part` names, with a counter one above the last candidate for it."""
-    listed = list(names)
-    target = next_release(listed, part)
-    counters = [n for t, n in candidates(listed) if t == target]
-    return (target, max(counters, default=0) + 1)
-
-
-def published_candidate(names: Iterable[str], is_ancestor: IsAncestor) -> str | None:
-    """The candidate a deploy serves at `/rc/` beside the newest release, or None (the module's
-    docstring says which)."""
-    listed = list(names)
-    release = latest_release(listed)
-    dot_zero = [v for v in releases(listed) if v[2] == 0]
-    newest_dot_zero = release_name(dot_zero[-1]) if dot_zero else None
-    for candidate in reversed(candidates(listed)):
-        if release is not None and candidate[0] <= release:
-            continue
-        name = candidate_name(candidate)
-        if newest_dot_zero is not None and is_ancestor(name, newest_dot_zero):
-            continue
-        return name
-    return None
+def read_root_release(text: str) -> str:
+    """The release a `tools/root-release.txt` text names: its one line that is neither blank nor a
+    `#` comment, which must be a `vX.Y.Z` release (never a candidate)."""
+    lines = [line.strip() for line in text.splitlines()]
+    named = [line for line in lines if line and not line.startswith("#")]
+    if len(named) != 1:
+        raise TagError(f"{ROOT_RELEASE_FILE} names {len(named)} releases; it names exactly one")
+    if parse_release(named[0]) is None:
+        raise TagError(f"{ROOT_RELEASE_FILE} names {named[0]!r}, which is no vX.Y.Z release")
+    return named[0]
 
 
 # ------------------------------------------------------------------ git ---
@@ -145,20 +110,26 @@ def tag_names(cwd: Path) -> list[str]:
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
-def git_is_ancestor(cwd: Path, pinned: dict[str, str] | None = None) -> IsAncestor:
-    """`git merge-base --is-ancestor` on two tags' commits, which answers yes for one commit too.
+def tag_commit(cwd: Path, name: str) -> str:
+    """The full hash of the commit tag `name` points at, refusing a tag that does not exist."""
+    result = run_git(["rev-parse", "--verify", "--quiet", f"refs/tags/{name}^{{commit}}"], cwd=cwd)
+    commit = result.stdout.strip()
+    if result.returncode != 0 or not commit:
+        raise TagError(f"there is no tag {name!r} in this repository")
+    return commit
 
-    `pinned` names tags that do not exist yet with the commit each would point at, so a tag about
-    to be cut (`tools/release.sh rc`) can be asked about before it is made."""
-    commits = pinned or {}
 
-    def resolve(name: str) -> str:
-        return f"{commits.get(name, name)}^{{commit}}"
-
-    def answer(first: str, second: str) -> bool:
-        result = run_git(["merge-base", "--is-ancestor", resolve(first), resolve(second)], cwd=cwd)
-        if result.returncode not in (0, 1):
-            raise TagError(f"git merge-base --is-ancestor {first} {second} failed: {result.stderr.strip()}")
-        return result.returncode == 0
-
-    return answer
+def describe_past_release(cwd: Path, commit: str) -> str:
+    """`commit` named as `git describe` names it against the newest release tag reachable from it,
+    never a candidate (`v0.29.3-215-gab12cd3`, or the bare tag on a released commit), and as its
+    abbreviated hash where no release is reachable."""
+    result = run_git(
+        ["describe", "--tags", "--abbrev=7", "--match", "v[0-9]*", "--exclude", "*-rc.*", commit],
+        cwd=cwd,
+    )
+    if result.returncode == 0 and result.stdout.strip():
+        return result.stdout.strip()
+    short = run_git(["rev-parse", "--short=7", "--verify", f"{commit}^{{commit}}"], cwd=cwd)
+    if short.returncode != 0 or not short.stdout.strip():
+        raise TagError(f"{commit!r} is no commit in this repository")
+    return short.stdout.strip()

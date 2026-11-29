@@ -13,18 +13,20 @@
 # RELEASE_TAG=<tag> tools/export-web.sh   # names build/web/<tag>/, default "dev", and is the
 #                                         # version baked into the export
 #
-# A release candidate's tag (`vX.Y.Z-rc.N`, as `tools/release-tags.py kind` reads it) also takes
-# GoatCounter's `count.js` off the page, so not even the visit to a candidate is counted
-# (docs/TELEMETRY.md, "The page counts visits"); the game's own gate refuses its events as well.
-# That question is asked before any work, and an answer that cannot be had (no `uv`, a `uv run`
-# that fails, an answer that is no kind) is refused rather than read as "not a candidate", which
-# would put the counter on a candidate's page.
+# CHANNEL=rc tools/export-web.sh        # the release candidate: the build of main the deploy
+#                                         # serves at /rc/; default "release"
+#
+# CHANNEL is baked into the export as `application/config/channel`, which the game reads
+# (`BuildInfo.exported_channel()`): the release candidate keeps a save of its own and its own gate
+# refuses its events. CHANNEL=rc also takes GoatCounter's `count.js` off the page, so not even the
+# visit to the candidate is counted (docs/TELEMETRY.md, "The page counts visits"). Any other value
+# is refused before any work, since a misspelt "rc" read as the release would count.
 #
 # index.js, index.wasm and index.pck move into build/web/$RELEASE_TAG/ after the export, and
 # index.html is rewritten to name them there — see the export-versioning step below for why.
-# .github/workflows/deploy.yml sets RELEASE_TAG to the tag of the build it exports (the newest
-# release's for the root, the candidate's for /rc/, either of which may be other than the pushed
-# tag); a local export has none, so
+# .github/workflows/deploy.yml sets RELEASE_TAG to the name of the build it exports (the release
+# tools/root-release.txt names, for the root; `git describe`'s form for the build of main at /rc/,
+# with CHANNEL=rc); a local export has none, so
 # it falls back to "dev", which is also what tools/serve-web.sh gets since it calls this script
 # with no RELEASE_TAG of its own. The build stamp — the version and HEAD's hash, baked into the
 # export as project settings — is the step below the Godot check; without RELEASE_TAG the version
@@ -47,7 +49,8 @@ Release requires tools/build-web-template.sh first; debug uses the stock templat
   tools/export-web.sh
   tools/export-web.sh debug
   RELEASE_TAG=v1.2.3 tools/export-web.sh
-  RELEASE_TAG=v1.3.0-rc.1 tools/export-web.sh   # a release candidate: no count.js on the page
+  CHANNEL=rc RELEASE_TAG=v1.2.3-4-gab12cd3 tools/export-web.sh   # the release candidate at /rc/:
+                                                                 # its own save, no count.js
 EOF
 }
 
@@ -75,26 +78,15 @@ if [[ ! -x "$GODOT" ]]; then
     exit 127
 fi
 
-# Whether this export is a release candidate, asked of the one reader of tag names every tool
-# shares, before anything is built or written. `kind` answers `none` with exit 0 for a name that
-# is no version tag ("dev", a check's name), so a non-zero exit or any other answer is a failure
-# to ask, and is refused: guessing "no" would put the counter on a candidate's page.
+# Which channel the export is for, checked before anything is built or written.
 RELEASE_TAG_GIVEN="${RELEASE_TAG:-}"
 RELEASE_TAG="${RELEASE_TAG:-dev}"
-if ! command -v uv >/dev/null 2>&1; then
-    echo "FAILED: uv is not on PATH; it says whether $RELEASE_TAG is a release candidate" >&2
-    exit 1
-fi
-if ! TAG_KIND="$(uv run --project "$PROJECT_DIR" --quiet python "$PROJECT_DIR/tools/release-tags.py" \
-        kind "$RELEASE_TAG")"; then
-    echo "FAILED: could not ask tools/release-tags.py whether $RELEASE_TAG is a release candidate" >&2
-    exit 1
-fi
-case "$TAG_KIND" in
-    release|candidate|none) ;;
+CHANNEL="${CHANNEL:-release}"
+case "$CHANNEL" in
+    release|rc) ;;
     *)
-        echo "FAILED: tools/release-tags.py answered '$TAG_KIND' for $RELEASE_TAG, which is no kind" >&2
-        exit 1
+        echo "FAILED: CHANNEL is '$CHANNEL'; it is 'release' (the default) or 'rc'" >&2
+        exit 2
         ;;
 esac
 
@@ -113,12 +105,13 @@ fi
 source "$PROJECT_DIR/tools/lib_disk_headroom.sh"
 headroom_preflight tools/export-web.sh "$OUT_DIR" "" web-export || exit 1
 
-# What the export says it is. `application/config/version` and `application/config/source_commit`
-# are project settings the game reads at runtime — `BuildInfo.version_text()` and
-# `build_text()` — where an exported build has no repository to ask `git`, and Godot bakes the
-# project settings into the export, so the two are written into project.godot for the duration
-# of the export and the file is put back from a copy on every exit. The version is RELEASE_TAG
-# when the caller set one (deploy.yml passes the tag of the build it exports; its checkout is shallow, so
+# What the export says it is. `application/config/version`, `application/config/source_commit`
+# and `application/config/channel` are project settings the game reads at runtime —
+# `BuildInfo.version_text()`, `build_text()` and `exported_channel()` — where an exported build
+# has no repository to ask `git`, and Godot bakes the project settings into the export, so the
+# three are written into project.godot for the duration of the export and the file is put back
+# from a copy on every exit. The channel is CHANNEL's. The version is RELEASE_TAG
+# when the caller set one (deploy.yml passes the name of the build it exports; its checkout is shallow, so
 # `git describe` there would name no tag) and `git describe --tags --always` with a `-dirty` mark
 # otherwise, the shape `BuildInfo.source_version()` gives a working tree; the commit is HEAD's
 # abbreviated hash either way, since on a release describe collapses to the tag and a tag can be
@@ -135,7 +128,7 @@ else
         SOURCE_VERSION="$SOURCE_VERSION-dirty"
     fi
 fi
-for key in config/version config/source_commit; do
+for key in config/version config/source_commit config/channel; do
     if [[ "$(grep -c "^$key=" "$PROJECT_FILE")" != 1 ]]; then
         echo "FAILED: expected exactly one '$key=' line in project.godot" >&2
         exit 1
@@ -156,13 +149,15 @@ restore_project_file() {
 trap restore_project_file EXIT
 sed -e "s|^config/version=.*|config/version=\"$SOURCE_VERSION\"|" \
     -e "s|^config/source_commit=.*|config/source_commit=\"$SOURCE_COMMIT\"|" \
+    -e "s|^config/channel=.*|config/channel=\"$CHANNEL\"|" \
     "$PROJECT_FILE_BACKUP" > "$PROJECT_FILE"
 if ! grep -q "^config/version=\"$SOURCE_VERSION\"\$" "$PROJECT_FILE" \
-        || ! grep -q "^config/source_commit=\"$SOURCE_COMMIT\"\$" "$PROJECT_FILE"; then
+        || ! grep -q "^config/source_commit=\"$SOURCE_COMMIT\"\$" "$PROJECT_FILE" \
+        || ! grep -q "^config/channel=\"$CHANNEL\"\$" "$PROJECT_FILE"; then
     echo "FAILED: the build stamp was not written into project.godot" >&2
     exit 1
 fi
-echo "== build stamp: $SOURCE_VERSION ($SOURCE_COMMIT) =="
+echo "== build stamp: $SOURCE_VERSION ($SOURCE_COMMIT), channel $CHANNEL =="
 
 # The atlas pages, always in the default PNG mode: the release presentation is the bake's, so a
 # local `tools/bake-atlases.sh --svg` must not be able to reach a build. A mode mismatch counts
@@ -245,11 +240,11 @@ done
 # Every anchor below is asserted to occur exactly once before it is touched, so a future Godot
 # shell change that moves or renames one of these fails the export loudly rather than shipping a
 # page that quietly points at the wrong place.
-python3 - "$OUT_DIR/index.html" "$RELEASE_TAG" "$TAG_KIND" <<'PY'
+python3 - "$OUT_DIR/index.html" "$RELEASE_TAG" "$CHANNEL" <<'PY'
 import re
 import sys
 
-path, tag, kind = sys.argv[1], sys.argv[2], sys.argv[3]
+path, tag, channel = sys.argv[1], sys.argv[2], sys.argv[3]
 html = open(path, encoding="utf-8").read()
 
 
@@ -271,9 +266,9 @@ html = replace_once(html, '"index.wasm"', f'"{tag}/index.wasm"', 'fileSizes inde
 # rather than from head_include, since head_include's title is the one meant to survive.
 html = replace_once(html, '<title>Nappy</title>', '', 'Godot shell <title>Nappy</title>')
 
-# A release candidate counts nothing: html/head_include's GoatCounter script, the one element that
-# loads count.js, is taken off its page whole, and nothing naming GoatCounter may be left behind.
-if kind == "candidate":
+# The release candidate counts nothing: html/head_include's GoatCounter script, the one element
+# that loads count.js, is taken off its page whole, and nothing naming GoatCounter may be left behind.
+if channel == "rc":
     inside = r"(?:(?!</script>).)*"
     counter = re.compile(rf"<script>{inside}gc\.zgo\.at/count\.js{inside}</script>", re.S)
     found = counter.findall(html)
@@ -313,6 +308,6 @@ fi
 
 echo
 echo "OK: wrote $OUT_DIR ($RELEASE_TAG/index.js, $RELEASE_TAG/index.wasm, $RELEASE_TAG/index.pck)"
-if [[ "$TAG_KIND" == candidate ]]; then
-    echo "    a release candidate's page, with no count.js"
+if [[ "$CHANNEL" == rc ]]; then
+    echo "    the release candidate's page, with no count.js"
 fi

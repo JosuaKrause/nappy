@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
 # Cuts the next release: reads the latest version tag, bumps it by the given part, and pushes the
-# new tag -- which is what `.github/workflows/deploy.yml` now triggers on, so pushing the tag *is*
-# publishing the site. The point is in the instruction that asked for this: "that way we don't
+# new tag -- which `.github/workflows/deploy.yml` triggers on to publish the tag's GitHub Release
+# from its generated notes. The point is in the instruction that asked for this: "that way we don't
 # have to reason about what the next version is."
 #
 #   tools/release.sh major          # v1.2.3 -> v2.0.0, prints the plan and stops
 #   tools/release.sh minor          # v1.2.3 -> v1.3.0, prints the plan and stops
 #   tools/release.sh patch          # v1.2.3 -> v1.2.4, prints the plan and stops
 #   tools/release.sh patch push     # actually tags and pushes, once every refusal below passes
-#   tools/release.sh rc minor       # v1.2.3 -> v1.3.0-rc.1 (or rc.N+1), prints the plan and stops
-#   tools/release.sh rc minor push  # tags and pushes the release candidate
 #
-# **A release candidate (RC) is `vX.Y.Z-rc.N`**: the release the part names, with a counter one
-# above the last candidate for that number. The deploy serves it at `/rc/` beside the release,
-# counting nothing (`.claude/skills/committing/references/releasing.md`). The arithmetic and the
-# grammar of both kinds of tag are `tools/release-tags.py`'s (`tools/lib_release_tags.py`), the one
-# reader every tool shares, so the latest *release* is what a part bumps and a candidate is never
-# taken for one. A candidate the deploy would never serve, because a higher one is out, is refused.
+# **A tag is a release, not the site's root.** The root of the site serves the release
+# `tools/root-release.txt` names, so a new tag reaches the root only once a pull request moves that
+# file to it, and `/rc/` serves the build of `main` at every push to it, no tag needed
+# (`.claude/skills/committing/references/releasing.md`); the dry run says which release the root
+# serves. The arithmetic and the grammar of tags are `tools/release-tags.py`'s
+# (`tools/lib_release_tags.py`), the one reader every tool shares, so the latest *release* is what
+# a part bumps and an older `vX.Y.Z-rc.N` candidate tag is never taken for one.
 #
 # Semver, with `major` reserved for a change that breaks or fundamentally alters the game -- the
 # argument nobody reaches for casually.
@@ -52,36 +51,25 @@ source "$PROJECT_DIR/tools/lib_agent_role.sh"
 
 usage() {
     cat <<'EOF'
-usage: tools/release.sh [--help|-h] [rc] <major|minor|patch> [push]
+usage: tools/release.sh [--help|-h] <major|minor|patch> [push]
 
 Bumps the latest release tag (vX.Y.Z) by the given part and prints the plan, including the notes
-tools/release-notes.py would publish for it. With "rc" first it plans a release candidate
-instead: vX.Y.Z-rc.N, the release the part names with a counter one above the last candidate for
-it, which the deploy serves at /rc/ beside the release and which counts nothing. Add the literal
-word "push" to actually tag and push, once every refusal (dirty tree, wrong branch, main not
-level with origin/main, no gh or uv, a commit already released -- for a candidate, a commit
-already carrying any version tag, or a candidate /rc/ would never serve because a higher one is
-out -- checks not green) passes. The push form waits for the `test`
+tools/release-notes.py would publish for it and the release the site's root serves
+(tools/root-release.txt, which a pull request moves to the new tag once it is out). Add the
+literal word "push" to actually tag and push, once every refusal (dirty tree, wrong branch, main
+not level with origin/main, no gh or uv, a commit already released, checks not green) passes. The push form waits for the `test`
 check on main's commit -- CI's last job, so it registers only after the others finish -- and tags
 nothing until that check is read as green; a check that cannot be read is retried, not trusted.
 Ctrl-C while it waits is safe.
 
   tools/release.sh patch
   tools/release.sh patch push
-  tools/release.sh rc minor
-  tools/release.sh rc minor push
 EOF
 }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
 esac
-
-KIND=release
-if [[ "${1:-}" == rc ]]; then
-    KIND=candidate
-    shift
-fi
 
 if [[ $# -gt 2 ]]; then
     echo "unexpected extra argument(s): ${*:3}" >&2
@@ -160,7 +148,7 @@ CURRENT="${LATEST:-v0.0.0}"
 # without `-e`, a `git rev-parse` that fails leaves LATEST_SHA empty rather than stopping the
 # script, which would read as "not the same commit" and let a second release through -- so a
 # failure to resolve the tag is refused explicitly rather than left to fall through.
-if [[ "$KIND" == release && -n "$LATEST" ]]; then
+if [[ -n "$LATEST" ]]; then
     LATEST_SHA="$(git rev-parse "${LATEST}^{commit}" 2>/dev/null)"
     if [[ -z "$LATEST_SHA" ]]; then
         echo "refusing: could not resolve $LATEST to a commit" >&2
@@ -173,49 +161,22 @@ if [[ "$KIND" == release && -n "$LATEST" ]]; then
     fi
 fi
 
-# A candidate on a commit that already carries a version tag -- a release, or a candidate before
-# it -- would publish a build that is already out, so it is refused whichever one it is. A release
-# on a candidate's commit is the ordinary way a candidate becomes the release, and passes.
-if [[ "$KIND" == candidate ]]; then
-    ALREADY="$(git tag --points-at "$TARGET_SHA" -l 'v[0-9]*' | paste -sd' ' -)"
-    if [[ -n "$ALREADY" ]]; then
-        echo "refusing: $TARGET_SHA already carries $ALREADY" >&2
-        echo "a candidate there publishes nothing new -- push a new commit to main first" >&2
-        exit 1
-    fi
-fi
-
-if [[ "$KIND" == candidate ]]; then
-    NEXT="$("${TAGS[@]}" next "$PART" --rc)"
-    COMMAND="rc $PART"
-else
-    NEXT="$("${TAGS[@]}" next "$PART")"
-    COMMAND="$PART"
-fi
+NEXT="$("${TAGS[@]}" next "$PART")"
 if [[ -z "$NEXT" ]]; then
     echo "refusing: could not work out the next tag" >&2
     exit 1
 fi
 
-# A candidate /rc/ would never serve publishes nothing: the deploy serves the highest candidate
-# still out (tools/lib_release_tags.py), so `rc patch` cut while a minor or major candidate is out
-# would only rebuild that one. Asked of `site` as if NEXT were already on TARGET_SHA, so the answer
-# is the deploy's own, and refused in the dry run as well.
-if [[ "$KIND" == candidate ]]; then
-    if ! SITE="$("${TAGS[@]}" site --as-if "$NEXT@$TARGET_SHA")"; then
-        echo "refusing: could not work out which candidate /rc/ would serve" >&2
-        exit 1
-    fi
-    SERVED="$(sed -n 's/^candidate=//p' <<<"$SITE")"
-    if [[ "$SERVED" != "$NEXT" ]]; then
-        echo "refusing: /rc/ would go on serving ${SERVED:-no candidate}, never $NEXT" >&2
-        echo "a higher candidate is out; cut the candidate for its release, or a higher one, instead" >&2
-        exit 1
-    fi
+# Which release the site's root serves, read from tools/root-release.txt: a new tag is not on the
+# root until a pull request moves that file to it, so the plan says what the root plays.
+if ! ROOT_RELEASE="$("${TAGS[@]}" root)"; then
+    echo "refusing: could not read the release the site's root serves (tools/root-release.txt)" >&2
+    exit 1
 fi
 
 echo "current: $CURRENT"
-echo "next:    $NEXT  ($COMMAND)"
+echo "next:    $NEXT  ($PART)"
+echo "root:    $ROOT_RELEASE  (tools/root-release.txt; $NEXT reaches the root once a pull request names it there)"
 
 # `tools/release-notes.py` needs no tag to exist yet -- `--commit` gives it the commit NEXT would
 # point at, which is exactly TARGET_SHA -- so the dry run can preview the notes deploy.yml's own
@@ -310,7 +271,7 @@ if [[ $CONFIRMED -ne 1 ]]; then
         *) echo "the test check for the release target is not green yet ($CHECK_STATE); a real run would wait" >&2
            echo "for it, up to ${CHECK_WAIT_SECONDS}s, and tag nothing until it reads green." >&2 ;;
     esac
-    echo "dry run -- nothing tagged or pushed. Run 'tools/release.sh $COMMAND push' to publish $NEXT." >&2
+    echo "dry run -- nothing tagged or pushed. Run 'tools/release.sh $PART push' to publish $NEXT." >&2
     exit 0
 fi
 
@@ -361,8 +322,5 @@ if ! agent_run git push origin "$NEXT"; then
     echo "resolved, or drop it with 'git tag -d $NEXT'." >&2
     exit 1
 fi
-if [[ "$KIND" == candidate ]]; then
-    echo "pushed $NEXT -- deploy.yml will build it and publish it at /rc/, beside the release"
-else
-    echo "pushed $NEXT -- deploy.yml will build and publish it"
-fi
+echo "pushed $NEXT -- deploy.yml will publish its GitHub Release; the root serves $ROOT_RELEASE"
+echo "until a pull request names $NEXT in tools/root-release.txt"

@@ -817,8 +817,8 @@ class ReleaseWindow(NamedTuple):
 def read_release_tags(root: Path | None = None) -> list[tuple[str, datetime]]:
     """Every `v*` tag in the repository with its date: the tagger's date for an annotated tag, the
     commit's for a lightweight one (git's `creatordate`), as the moment it was made. A release
-    candidate (`vX.Y.Z-rc.N`, `tools/lib_release_tags.py`) is left out: it is served beside the
-    release and counts nothing, so it opens no window."""
+    candidate's tag (`vX.Y.Z-rc.N`, `tools/lib_release_tags.py`), one cut before `/rc/` served the
+    build of `main`, is left out: a candidate counts nothing, so it opens no window."""
     try:
         done = subprocess.run(
             ["git", "for-each-ref", "refs/tags/v*", "--format=%(refname:short) %(creatordate:iso-strict)"],
