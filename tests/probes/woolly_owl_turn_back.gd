@@ -11,6 +11,10 @@ extends RefCounted
 ##
 ## - **route asks**: every tile middle of the route's ground (`TutorialRoute.runs_over()`), facing
 ##   each of the four ways, a second long. It has to be nought: no tile of the route asks.
+## - **old rule**: the same frames asked of the look-ahead the bubble used to have (a closed or
+##   soft-sealed tile within `OLD_LOOK_AHEAD_TILES` tiles along her heading), to show what the
+##   complaint was: how many tile-way frames of the route it fired on. It sees soft seals and
+##   closures only (the planned bodies are not on the map's obstruction table here).
 ## - **mouths**: every seal body (a body on a held street or a soft-sealed tile; a spoiler such as
 ##   scaffolding is none) within `NEAR_TILES` tiles of the route, approached along its
 ##   street from the route's side. Her centre is walked in from afar to where the body stops her
@@ -21,6 +25,8 @@ extends RefCounted
 
 const SEEDS: Array[int] = [67, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 		20, 24757, 71717]
+## How far ahead, in tiles, the bubble used to look.
+const OLD_LOOK_AHEAD_TILES := 4
 ## A seal body this close to a tile of the route, in tiles, is a mouth.
 const NEAR_TILES := 8
 ## The step her centre is walked in at, in px.
@@ -51,6 +57,7 @@ class _PlannedBodies extends EventManager:
 
 func run(t: TestRunner) -> void:
 	var total_route := 0
+	var total_old := 0
 	var total_asked := 0
 	var total_mouths := 0
 	var total_mouths_asking := 0
@@ -75,10 +82,13 @@ func run(t: TestRunner) -> void:
 		watcher.begin_walk(tutorial)
 		var route_tiles := _route_tiles(map, tutorial)
 		var route_asks := 0
+		var old_asks := 0
 		var frames := 0
 		for tile in route_tiles:
 			for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 				frames += 1
+				if _old_rule_asks(map, tile, heading):
+					old_asks += 1
 				var frame := HintFrame.new(map.tile_to_world(tile), heading, 1.0)
 				if watcher.asks(frame):
 					route_asks += 1
@@ -122,17 +132,33 @@ func run(t: TestRunner) -> void:
 						- Tuning.SIDEWALK_WIDTH))])
 		print(("TURN_BACK seed %d: %d tile-way frames on the route, %d ask; %d seal bodies near it, "
 				+ "%d ask when stopped against (stop %.0f..%.0fpx from the body's centre, nearest "
-				+ "%.0fpx from a route tile's middle); %d other planned bodies near it are no seal")
+				+ "%.0fpx from a route tile's middle); %d other planned bodies near it are no seal; "
+				+ "the old look-ahead would have asked on %d of the frames")
 				% [seed_value, frames, route_asks, mouths, asking, reach_min, reach_max, nearest_stop,
-				others])
+				others, old_asks])
+		total_old += old_asks
 		total_route += frames
 		total_asked += route_asks
 		total_mouths += mouths
 		total_mouths_asking += asking
 		events.free()
-	print("TURN_BACK all %d seeds: %d route frames, %d ask; %d mouth bodies, %d ask against them"
-			% [SEEDS.size(), total_route, total_asked, total_mouths, total_mouths_asking])
+	print(("TURN_BACK all %d seeds: %d route frames, %d ask (the old look-ahead: %d); %d mouth "
+			+ "bodies, %d ask against them")
+			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking])
 	t.check(true, "woolly_owl_turn_back probe ran")
+
+## Whether the look-ahead the bubble used to have asks from `tile` facing `heading`: a closed or
+## soft-sealed tile within `OLD_LOOK_AHEAD_TILES` tiles along the larger axis of the heading.
+func _old_rule_asks(map: CityMap, tile: Vector2i, heading: Vector2) -> bool:
+	var step := Vector2i(int(signf(heading.x)), 0) if absf(heading.x) >= absf(heading.y) \
+			else Vector2i(0, int(signf(heading.y)))
+	for i in range(1, OLD_LOOK_AHEAD_TILES + 1):
+		var ahead := tile + step * i
+		if map.is_closed(ahead) or map.soft_sealed_tiles().has(ahead):
+			return true
+		if not map.is_walkable(ahead):
+			return false
+	return false
 
 ## The tiles of the route's ground a body can stand on: every walkable tile `runs_over()` holds, in
 ## the box of the tiles the route's junctions and streets span.
