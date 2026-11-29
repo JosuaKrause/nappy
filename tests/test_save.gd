@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_round_trip_preserves_every_field(t)
 	_test_play_time_is_saved_as_seconds_and_counted_in_ticks(t)
 	_test_the_last_days_seconds_are_saved_and_an_older_save_loads_as_none(t)
+	_test_the_city_a_run_plays_is_saved_and_an_older_save_loads_as_none(t)
 	_test_a_won_days_regained_nerve_survives_a_round_trip(t)
 	_test_missing_file_is_dropped(t)
 	_test_garbled_text_is_dropped(t)
@@ -317,6 +318,24 @@ func _test_the_last_days_seconds_are_saved_and_an_older_save_loads_as_none(t: Te
 	older.erase("last_day_seconds")
 	facts.restore(older)
 	t.check(facts.last_day_seconds() < 0.0, "and a save without them (an older one) loads as none")
+
+## The seed of the city a run plays rides beside the state (`RunFacts`): it loads back as written, a
+## new run holds none, and a save from before the city could be redrawn loads as none, which `main`
+## reads as the run's own seed's city.
+func _test_the_city_a_run_plays_is_saved_and_an_older_save_loads_as_none(t: TestRunner) -> void:
+	var facts := RunFacts.new()
+	t.check(facts.city_seed() == 0 and facts.to_data()["city_seed"] == 0,
+			"a run that has built no city holds none, and writes none")
+	facts.set_city_seed(166304)
+	var written := facts.to_data()
+	facts.reset()
+	t.check(facts.city_seed() == 0, "a new run starts with none")
+	facts.restore(written)
+	t.check(facts.city_seed() == 166304, "the city's seed loads back")
+	var older := written.duplicate()
+	older.erase("city_seed")
+	facts.restore(older)
+	t.check(facts.city_seed() == 0, "and a save without it (an older one) loads as none")
 
 ## Every field, mutated to a value its default could not be mistaken for, round-tripped through
 ## the actual file — `write()`/`try_resume()`, not the in-memory dictionaries, so a JSON

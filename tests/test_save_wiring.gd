@@ -48,6 +48,9 @@ const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 
 const _SCRATCH_PATH := "user://test_save_wiring_scratch.json"
 const _SEED := 4242
+## A seed whose own city (its seed plus two) holds no tutorial route
+## (`tests/probes/fluffy_plover_no_route.gd`).
+const NO_ROUTE_SEED := 166299
 
 ## The save under test, at a scratch path, handed to every boot.
 var _save := GameSave.new(_SCRATCH_PATH)
@@ -62,6 +65,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_save_outlives_a_reload_under_the_sitting(t)
 	await _test_a_game_closed_between_days_writes_nothing_at_opening(t)
 	await _test_resumed_boot_with_a_charged_nerve_writes_the_reduced_nerve_count(t)
+	await _test_a_resumed_run_is_built_on_the_city_it_played(t)
 	await _test_title_leads_to_the_day_brief_with_nothing_charged(t)
 	await _test_title_leads_to_the_day_brief_with_a_charged_nerve(t)
 	await _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(t)
@@ -451,6 +455,28 @@ func _test_resumed_boot_with_a_charged_nerve_writes_the_reduced_nerve_count(t: T
 	_shut(t, main)
 	home.free()
 	_save.clear()
+
+## **A resumed run is built on the city it played**, whichever seed that city was drawn from. Seed
+## 166299's own city (166301) holds no tutorial route, and a fresh run on it is drawn again onto
+## 166304 (`TutorialCities`). A save naming a city is built on it, and a save naming none, written
+## before the city could be redrawn, on the seed's own city: the facts it carries beside its snapshot
+## are that city's. The run's facts, after the boot, name the city the boot built.
+func _test_a_resumed_run_is_built_on_the_city_it_played(t: TestRunner) -> void:
+	for named: int in [166301, 166304, 0]:
+		_begin()
+		var run := RunState.new()
+		run.start_run(NO_ROUTE_SEED)
+		run.facts().set_city_seed(named)
+		_saved(run, false)
+		var played := RunState.new()
+		var home := Boot.home_playing(t, played)
+		var main := await _boot(t, _windowed(), Calls.new(), home)
+		var wanted := named if named > 0 else NO_ROUTE_SEED + 2
+		t.check(played.facts().city_seed() == wanted,
+				"a save naming %d builds city %d (built %d)" % [named, wanted, played.facts().city_seed()])
+		_shut(t, main)
+		home.free()
+		_save.clear()
 
 ## The title→day-brief path with nothing charged: the save was written at a day's own summary or at
 ## an earlier day brief (`day_under_way: false`), so pressing start on the title shows the day brief

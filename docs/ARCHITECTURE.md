@@ -141,6 +141,8 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
+	tutorial_cities.gd    the run's city drawn again from the next seed until it holds a
+	                      tutorial route, handed back with the route it found
 	tutorial_route.gd     day 1's tutorial route, worked out once from the city: its lesson
 	                      streets, the side streets and alley mouths off it, the ground it keeps
 	park_signs.gd         where the run's park signs stand and which way each points, worked out
