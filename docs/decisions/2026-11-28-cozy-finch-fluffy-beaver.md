@@ -38,11 +38,34 @@ their own scale and a picture shown small drops rows under the project's nearest
   crossing the street share the crosswalk.
 - A look is shown as its badge picture: a hut with its door to the front whichever way the hut in the
   street faces; a whole-street scene (the fallen tree, the crash, the burst main) as its horizontal
-  picture whichever way its street runs, cut to its middle; a crowd body as its untinted coat and trim
-  (or paint, trim and wheels), never mirrored, since the layers are plain textures.
+  picture whichever way its street runs, cut to its middle; a crowd body as its coat and trim (or
+  paint, trim and wheels) with the coat or paint in the colour the street draws that body in
+  (`AgentLook.silhouette_tints()`, carried by each layer of the `HintPicture` and laid by the bubble
+  through the drawer's tint), never mirrored, since the layers are plain textures.
+
+**The review's fixes.** The crosswalk's tile picture is clipped to its region (`filter_clip`, as every
+baked region is), so the linearly filtered bubble shows no seam between the four tiles. A crowd body's
+coat and paint are white in their art, so a bubble laid untinted showed a white ghost on the white
+paper; each layer now carries its tint. Turn back's look-ahead (every day after day 1, while
+`ON_EVERY_DAY` is false) names the body that closes its street, the test the press makes, never the
+first body on the tile, and names none at a closure; a soft-sealed tile with no such body asks nothing,
+instead of showing a barrier that is not there. The Review-tab item sends the player to day 1 for the
+timing (the bubble waits until she is against the barrier) and to day 2 for the picture only. The
+walker and car silhouette tests compare the silhouette with the regions `draw_body()` asks its library
+for in a draw pass. In the walk-wide capture the amber caret on screen is over a crowd car; the pigeons
+were the amber source when the bubble went up (events are asked before the crowd, and a bubble stays
+four seconds).
+
+**The player's later note** on the crosswalk (it reads badly), the chalk mark (the street should not
+be under it) and arrows where they give a real direction (turn back, cross the street) supersedes the
+crosswalk and chalk-mark pictures built here, and is a later pull request, not this one.
 
 **Left open.** Two looks read badly at bubble size: the pipe's steam (white on the bubble's paper) and
 the loudspeaker's mast (a thin pole); neither is redrawn here. Cross the street still answers any
 solid body on her sidewalk, a checkpoint hut among them, where the hut bubble's advice is the right
-one; the design's fix (pass over a body that `inspects_her()`) is not built. The evidence is under
+one; the design's fix (pass over a body that `inspects_her()`) is not built. No capture of a crowd body's bubble beside it in the street is kept: the windowed runs were
+stopped by the freeze on main (the run log's `fraction_remaining` error) before one was reached, and a
+walk-wide run puts the pigeons first on seed 4242's day 3 doorstep street. The suites hold the tint
+(`test_thought_bubble`, `test_hint_pictures`, `test_hint_watchers`, `test_walker_views`,
+`test_car_views`). The evidence is under
 `docs/evidence/cozy-finch-game-pictures-2026-11-29/`.

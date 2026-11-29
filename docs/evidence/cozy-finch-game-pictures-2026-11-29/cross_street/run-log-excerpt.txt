@@ -1,4 +1,4 @@
-# rig-002201-seed4242-v0.30.0-rc.11-16-gb3c1c2d6c
+rig-011840-seed4242-v0.30.0-rc.11-18-gbc93078ef
 day 3  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
    0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
    0.0  plan     closed: roadworks h(0,6)

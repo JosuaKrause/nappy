@@ -1,4 +1,4 @@
-# rig-002131-seed4242-v0.30.0-rc.11-16-gb3c1c2d6c
+rig-011820-seed4242-v0.30.0-rc.11-18-gbc93078ef
 day 1  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
    0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
    0.0  plan     day 1's tutorial: market_stall at (94,85)
@@ -14,4 +14,4 @@ day 1  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
    0.0  path     onto the corridor at (75,87), after 0.0s off it
    0.0  cue      thought bubble: back_to_route (show 1)
    0.0  path     off the corridor at (69,87), after 0.0s on it
-   0.0  still    quit-when-still, 2.0s held | (68,87) | near: market_stall 78px
+   0.0  still    quit-when-still, 2.0s held | (68,87) | near: market_stall 84px
