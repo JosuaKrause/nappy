@@ -5,7 +5,8 @@ its icon alone in the cloud, with no arrow beside it: the way to the park (the p
 tutorial route (the park tree again), the crosswalk when she stands on the carriageway (the
 crosswalk), turning back against a sealed street (the closure barrier), crossing the street when a
 body closes her sidewalk (the crosswalk again), a noise to walk wide of (the loudspeaker), the chalk
-mark coming into view (day 6) and a checkpoint hut she may walk through (day 9). Two frames of each
+mark coming into view (day 6) and a checkpoint hut she may walk through (day 9). A ninth folder
+shows the way to the park going up a second time, when the tutorial park comes into her view. Two frames of each
 burst and its `burst.json` are kept; the frames named below have the bubble up.
 
 **Limits.** These are a rig's walks under `--invincible`, so the run log's clock reads 0.0 and timing
@@ -39,7 +40,8 @@ branch's changes), windowed, seed 4242, `--invincible`, one run at a time, 1280x
 - `cross_street/` (day 3, west past the delivery van): `16 --seed 4242 --day 3 --invincible --force construction 1 --walk 12@270@ --press snapshot_burst 3 --quit-when-still 2`; frame 10 at 0.8 s, frame 30 at 2.5 s (36 frames, 3.0 s)
 - `walk_wide/` (day 3, west): `16 --seed 4242 --day 3 --invincible --force construction 1 --walk 12@270@ --press snapshot_burst 0.3 --quit-when-still 2`; frame 8 at 0.7 s, frame 24 at 2.0 s (34 frames, 2.9 s)
 - `chalk_mark/` (day 6, the mark in the alley south of her): `12 --seed 4242 --day 6 --invincible --walk 0.4@180@8p --press snapshot_burst 0.2 --quit-when-still 2`; frame 8 at 1.0 s, frame 22 at 2.0 s (23 frames, 2.1 s)
+- `way_to_park_park_in_view/` (day 1, the tutorial route from her door to the last junction before the park; the script was run headless first and she reached it without wedging): `40 --seed 4242 --invincible --walk 1.5@160@6.5@90@4.5@180@5@270@5@180@5@270@3p --press snapshot_burst 12 --press snapshot_burst 16 --press snapshot_burst 20 --press snapshot_burst 24 --quit-when-still 2`; the fourth burst is kept: frame 1 at the burst's start has the park in view and no bubble, frames 12 and 24 (1.0 s and 2.0 s) have the park tree bubble up. The run log's `way_to_park (show 2)` line comes after her step onto the route at (85,115), where the park comes into view; the earlier shows are the start and the crosswalk bubble three times. The first three bursts of that run (the crosswalk bubble on the way) are not kept. Source: 1e9c4c94a plus the comment and docstring fixes of the review, which change no behavior.
 - `walk_through_hut/` (day 9, east): `14 --seed 4242 --day 9 --invincible --walk 10@90@ --press snapshot_burst 3 --quit-when-still 2`; frame 1 at 0.0 s, frame 30 at 2.4 s (36 frames, 3.0 s)
 
 **Kept.** Two frames of each burst, each burst's `burst.json`, and the `day`, `cue`, `start`, `path`,
-`cross` and `still` lines of its run log (`run-log-excerpt.txt`). Thirty-two files, 4.5 MB.
+`cross` and `still` lines of its run log (`run-log-excerpt.txt`). Thirty-seven files, about 5 MB.

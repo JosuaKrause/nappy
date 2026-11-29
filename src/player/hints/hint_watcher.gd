@@ -1,8 +1,8 @@
 class_name HintWatcher
 extends RefCounted
-## **One hint's question**, asked every tick by `HintWatch`: does the hint apply now. A watcher keeps its own arming (a hint that applied and is still true does not ask
-## again), is handed only what its question needs, and knows no other watcher: the order they win in
-## is `HintWatch`'s list.
+## **One hint's question**, asked every tick by `HintWatch`: does the hint apply now. A watcher
+## keeps its own arming (a hint that applied and is still true does not ask again), is handed only
+## what its question needs, and knows no other watcher: the order they win in is `HintWatch`'s list.
 ##
 ## `asks()` never changes what the watcher is armed for: a hint that loses to another is neither
 ## shown nor counted and asks again next tick. `shown()` is called only for the hint that wins.
