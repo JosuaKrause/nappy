@@ -62,6 +62,7 @@ func run(t: TestRunner) -> void:
 	_test_no_tape_goes_up_through_the_pram(t)
 	_test_the_parks_people_are_walked_out_through_the_gap(t)
 	_test_a_person_walked_out_never_ends_in_her_view(t)
+	_test_the_way_out_never_crosses_ground_the_day_shut_beside_the_gap(t)
 	_test_someone_already_leaving_is_walked_out_through_the_gap(t)
 	_test_an_escort_sent_back_alone_is_let_out_before_the_gap_shuts(t)
 	_test_a_slow_person_leaving_alone_holds_the_gap_from_across_the_park(t)
@@ -879,6 +880,63 @@ func _test_a_person_walked_out_never_ends_in_her_view(t: TestRunner) -> void:
 		t.check(through_tape == 0, "and never steps across tape that is up (%d steps)"
 				% through_tape)
 		_end(fixture)
+
+## **The way out crosses the park's edge on ground the day has not shut.** A gap is two stretches
+## wide, so ground outside it can reach home on one tile while the tile the way walks out across is
+## shut (the day's seal, or its fence, standing on it): the person walked out meets the solid in the
+## gap, drops his way and stands in her view for good. Every other edge tile's outside is shut here,
+## so the nearest gap to her has a shut tile in front of it somewhere; the way that person is sent
+## down crosses no shut tile, and he is gone where she cannot see him.
+func _test_the_way_out_never_crosses_ground_the_day_shut_beside_the_gap(t: TestRunner) -> void:
+	var shut: Array[Vector2i] = []
+	var close := func() -> void:
+		var park := CityGenerator.swing_park(_city.map())
+		var walled: Array[Vector2i] = []
+		for entry: Array in CordonInTheWorld.edge_tiles_to_tape(_city.map(), park):
+			var edge: Vector2i = entry[0]
+			var out := edge + (entry[1] as Vector2i)
+			if (edge.x + edge.y) % 2 == 1 and not walled.has(out):
+				walled.append(out)
+		var closures: Array[RoadClosure] = _city.streets().closures().duplicate()
+		closures.append(FakeClosure.new(walled))
+		_city.map().close_streets(closures)
+		shut.assign(walled)
+	var person: Array = [null]
+	var fixture := _at_the_swing(t, func() -> void: person[0] = _busker_in_the_park(), false, close)
+	var happenings: ResistanceHappenings = fixture.happenings
+	var busker: EventInstance = person[0]
+	_clear_the_drawn_rows_round(busker)
+	var her := [fixture.swing]
+	var shows := _camera_on(her)
+	_tick(happenings, her[0], shows.is_valid())
+	var way := PackedVector2Array()
+	var clock := STEP
+	var through_shut := 0
+	var ended_in_view := false
+	var last := busker.global_position
+	while clock < PATIENCE * 2.0 and not busker.is_gone():
+		if way.is_empty() and busker.way_left().size() >= 2:
+			way = busker.way_left().duplicate()
+			var from := way[0]
+			for point in way:
+				var steps := maxi(1, ceili(from.distance_to(point) / (Tuning.TILE_SIZE * 0.25)))
+				for i in range(1, steps + 1):
+					if shut.has(_city.map().world_to_tile(from.lerp(point, float(i) / steps))):
+						through_shut += 1
+				from = point
+		RunCity.events(_city).world.where_she_is().tell(her[0])
+		busker.step(STEP)
+		_tick(happenings, her[0], shows.is_valid())
+		clock += STEP
+		if busker.is_gone():
+			ended_in_view = shows.call(busker.row(), last)
+		last = busker.global_position
+	t.check(not way.is_empty() and through_shut == 0,
+			"the way he is sent down crosses no ground the day shut (%d samples on it)" % through_shut)
+	t.check(busker.is_gone() and not ended_in_view,
+			"and he is gone where she cannot see him (%.1fs, %.0fpx from her)"
+			% [clock, last.distance_to(her[0])])
+	_end(fixture)
 
 ## **Someone already leaving on their own is walked out through the gap too**, rather than straight
 ## away from her through the tape: once when they set off before the swing is touched, and once
