@@ -146,6 +146,12 @@ func take_kind(kind: CrowdAgent.Kind) -> void:
 func silhouette() -> Array[StringName]:
 	return _agent.silhouette()
 
+## The colours its body is drawn in (`CrowdAgent.silhouette_tints()`).
+##
+## Overrides ExcitementSource.silhouette_tints.
+func silhouette_tints() -> Array[Color]:
+	return _agent.silhouette_tints()
+
 ## The body's own simulation clock.
 ##
 ## Overrides ExcitementSource.clock.

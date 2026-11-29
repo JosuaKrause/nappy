@@ -38,5 +38,8 @@ func tile(source_id: int) -> Texture2D:
 	var picture := AtlasTexture.new()
 	picture.atlas = source.texture
 	picture.region = Rect2(source.get_tile_texture_region(Vector2i.ZERO))
+	# So a neighbour tile's pixel on the sheet is never sampled across this tile's edge: the bubble
+	# filters linearly, and four of these laid side by side would show a seam (as `AtlasLibrary.region()`).
+	picture.filter_clip = true
 	_pictures[source_id] = picture
 	return picture

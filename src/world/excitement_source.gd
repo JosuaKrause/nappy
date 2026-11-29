@@ -68,6 +68,11 @@ func body() -> Node2D:
 func silhouette() -> Array[StringName]:
 	return []
 
+## The colour each of `silhouette()`'s pictures is drawn in in the street, back to front; empty for a
+## source whose pictures are drawn as they are (an event's), so each is laid in white.
+func silhouette_tints() -> Array[Color]:
+	return []
+
 ## How this source's rim is drawn, handed in by the body that owns the picture (`SourceRim`), or null
 ## for a source nobody draws.
 func rim() -> SourceRim:

@@ -77,6 +77,14 @@ func palette() -> Array:
 func silhouette() -> Array[StringName]:
 	return []
 
+## The colour each of `silhouette()`'s layers is drawn in: the body (its first layer) in the agent's
+## coat or paint, as `draw_body()` tints it, every layer above it untinted.
+func silhouette_tints() -> Array[Color]:
+	var tints: Array[Color] = []
+	for i in silhouette().size():
+		tints.append(_agent.clothing_colour() if i == 0 else Color.WHITE)
+	return tints
+
 ## Draws the body onto `canvas`. `EntityHalo` calls it once per ring offset to trace the
 ## silhouette, and the ordinary frame once at the agent itself.
 func draw_body(_canvas: CanvasItem) -> void:

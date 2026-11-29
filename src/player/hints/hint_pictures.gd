@@ -33,11 +33,12 @@ func _init(atlas: AtlasLibrary, ground: GroundTilePictures) -> void:
 	_atlas = atlas
 	_ground = ground
 
-## The picture hint `kind` shows, over `subject` where the watcher has one; null where neither
-## answers.
-func of(kind: HintKind.Kind, subject: Array[StringName]) -> HintPicture:
+## The picture hint `kind` shows, over `subject` where the watcher has one, each of its layers in the
+## colour `tints` gives it (the colour the street draws that body in; white where `tints` is short);
+## null where neither answers.
+func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = []) -> HintPicture:
 	if not subject.is_empty():
-		return _silhouette(subject)
+		return _silhouette(subject, tints)
 	match kind:
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
 			return _silhouette([TreePictures.region(0)] as Array[StringName])
@@ -50,16 +51,17 @@ func of(kind: HintKind.Kind, subject: Array[StringName]) -> HintPicture:
 	return null
 
 ## The regions `names` laid over one canvas the size of the first, back to front.
-func _silhouette(names: Array[StringName]) -> HintPicture:
+func _silhouette(names: Array[StringName], tints: Array[Color] = []) -> HintPicture:
 	var body := _atlas.region(names[0])
 	if body == null:
 		return null
 	var picture := HintPicture.new(body.get_size())
-	for name in names:
-		var layer := _atlas.region(name)
+	for i in names.size():
+		var layer := _atlas.region(names[i])
 		if layer == null:
 			return null
-		picture.with_layer(layer, Rect2(Vector2.ZERO, body.get_size()))
+		picture.with_layer(layer, Rect2(Vector2.ZERO, body.get_size()),
+				tints[i] if i < tints.size() else Color.WHITE)
 	return picture
 
 ## The crosswalk over a north-south street, bars upright: its ground tile four times, two by two.

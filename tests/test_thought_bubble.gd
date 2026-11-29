@@ -13,6 +13,7 @@ class _Recorder extends SceneryDrawer:
 	var _laid: Array[Texture2D] = []
 	var _rects: Array[Rect2] = []
 	var _sources: Array[Rect2] = []
+	var _tints: Array[Color] = []
 
 	func laid() -> Array[Texture2D]:
 		return _laid
@@ -23,13 +24,19 @@ class _Recorder extends SceneryDrawer:
 	func sources() -> Array[Rect2]:
 		return _sources
 
+	func tints() -> Array[Color]:
+		return _tints
+
 	func forget() -> void:
 		_laid.clear()
 		_rects.clear()
 		_sources.clear()
+		_tints.clear()
 
 	## Overrides SceneryDrawer.draw.
-	func draw(_canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2) -> void:
+	func draw(_canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
+			tint := Color.WHITE) -> void:
+		_tints.append(tint)
 		_laid.append(texture)
 		_rects.append(rect)
 		_sources.append(source)
@@ -46,6 +53,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_frame_comes_first_then_every_layer_inside_the_paper(t, bubble, recorder, frame)
 	await _test_one_scale_for_every_layer_never_above_one(t, bubble, recorder)
 	await _test_a_picture_too_wide_is_cut_to_its_middle(t, bubble, recorder)
+	await _test_a_layer_is_laid_in_its_tint(t, bubble, recorder)
 	await _test_a_bubble_taken_down_lays_nothing(t, bubble, recorder)
 	bubble.free()
 
@@ -121,6 +129,19 @@ func _test_a_picture_too_wide_is_cut_to_its_middle(t: TestRunner, bubble: Though
 	wide.with_layer(scene, Rect2(Vector2(0.0, 0.0), Vector2(20.0, 50.0)))
 	await _show(t, bubble, recorder, wide)
 	t.check(recorder.laid().size() == 2, "a layer outside the middle is not laid (%d)" % recorder.laid().size())
+
+## **A layer is laid in the colour its picture gives it**, the frame and an untinted layer in white: a
+## crowd body's coat is white in its art and the street draws it in the walker's own colour.
+func _test_a_layer_is_laid_in_its_tint(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder) -> void:
+	var coat := _texture(Vector2(18.0, 38.0))
+	var trim := _texture(Vector2(18.0, 38.0))
+	var picture := HintPicture.new(Vector2(18.0, 38.0))
+	picture.with_layer(coat, Rect2(Vector2.ZERO, Vector2(18.0, 38.0)), Color.CRIMSON)
+	picture.with_layer(trim, Rect2(Vector2.ZERO, Vector2(18.0, 38.0)))
+	await _show(t, bubble, recorder, picture)
+	var wanted: Array[Color] = [Color.WHITE, Color.CRIMSON, Color.WHITE]
+	t.check(recorder.tints() == wanted, "the frame and the trim in white, the coat in its own colour (%s)"
+			% [recorder.tints()])
 
 func _test_a_bubble_taken_down_lays_nothing(t: TestRunner, bubble: ThoughtBubble,
 		recorder: _Recorder) -> void:

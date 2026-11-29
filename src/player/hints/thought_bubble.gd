@@ -104,4 +104,4 @@ func _draw_picture(centre: Vector2) -> void:
 			var ratio := texture.get_size() / layer.size
 			source = Rect2((part.position - layer.position) * ratio, part.size * ratio)
 		_drawer.draw(self, texture, Rect2(centre + (part.position - shown.get_center()) * fit,
-				part.size * fit), source)
+				part.size * fit), source, _picture.tint(i))

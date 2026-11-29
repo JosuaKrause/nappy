@@ -68,8 +68,9 @@ func begin_walk(route: TutorialRoute) -> void:
 	_pressed = 0.0
 	_subject = []
 
-## The body she is against, as its row's silhouette: empty at a road closure, whose barrier is the
-## fixed picture (`HintPictures`).
+## The body she is against (on day 1) or the one ahead that closes its street (on the days that keep
+## the look-ahead), as its row's silhouette: empty at a road closure, whose barrier is the fixed picture
+## (`HintPictures`), and never a body that closes nothing.
 ##
 ## Overrides HintWatcher.subject.
 func subject() -> Array[StringName]:
@@ -158,17 +159,24 @@ func _barred_along_the_look_ahead(frame: HintFrame) -> bool:
 		var body := _map.is_obstructed(ahead)
 		if _map.is_walkable(ahead) and not _map.is_closed(ahead) and not sealed_soft and not body:
 			continue
-		var closes := _map.is_closed(ahead) or sealed_soft or (body and _map.is_barred_at(ahead))
-		if closes:
-			_subject = _silhouette_standing_on(ahead)
-		return closes
+		if _map.is_closed(ahead):
+			_subject = []
+			return true
+		var closing := _body_closing_its_street_on(ahead)
+		if closing == null:
+			return false
+		_subject = closing.silhouette()
+		return true
 	return false
 
-## The silhouette of the first body standing on `tile`, empty for a closure or for none.
-func _silhouette_standing_on(tile: Vector2i) -> Array[StringName]:
+## The live body on `tile` that closes its street (`_closes_its_street()`, the test the press makes),
+## or null: a body that closes nothing is not what she turns back from, and a soft-sealed tile with
+## no body standing on it is no barrier to show.
+func _body_closing_its_street_on(tile: Vector2i) -> EventInstance:
 	for body in _events.bodies_on(_map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
-		return body.silhouette()
-	return []
+		if _closes_its_street(_map.world_to_tile(body.body_position())):
+			return body
+	return null
 
 ## The tile step along `heading`'s larger axis, or zero for no heading.
 static func _step_along(heading: Vector2) -> Vector2i:

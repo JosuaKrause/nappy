@@ -257,5 +257,8 @@ func _test_a_source_is_shown_small_as_the_thing_that_owns_it(t: TestRunner) -> v
 			"a walker's source is its coat and trim")
 	t.check(car.mood().silhouette() == car.silhouette() and car.silhouette().size() == 3,
 			"a car's is its paint, trim and wheels")
+	t.check(walker.mood().silhouette_tints() == walker.silhouette_tints()
+			and walker.silhouette_tints()[0] == walker.clothing_colour(),
+			"a crowd body's source answers the colours the street draws it in: its coat or paint first")
 	walker.free()
 	car.free()

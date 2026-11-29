@@ -99,7 +99,7 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 	for watcher in _watchers:
 		var applies := watcher.asks(frame)
 		if applies and winner == null and _has_shows_left(watcher):
-			var picture := _pictures.of(watcher.kind(), watcher.subject())
+			var picture := _pictures.of(watcher.kind(), watcher.subject(), watcher.subject_tints())
 			if picture != null:
 				winner = watcher
 				_winning_picture = picture

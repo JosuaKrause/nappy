@@ -19,6 +19,11 @@ func kind() -> HintKind.Kind:
 func subject() -> Array[StringName]:
 	return []
 
+## The colour each of `subject()`'s pictures is drawn in in the street, back to front: a crowd
+## body's coat or paint on its first layer. Empty where every picture is drawn as it is.
+func subject_tints() -> Array[Color]:
+	return []
+
 ## Whether the hint shows every time its moment comes, rather than a few times (`HintLedger`).
 func every_time() -> bool:
 	return false

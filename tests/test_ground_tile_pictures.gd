@@ -42,6 +42,8 @@ func _test_a_tile_is_its_sources_first_tile(t: TestRunner) -> void:
 	t.check(region != null and region.atlas == source.texture
 			and region.region == Rect2(0.0, 0.0, TILE, TILE),
 			"a region of its source's sheet, the first tile")
+	t.check(region != null and region.filter_clip,
+			"clipped to its region, so a neighbour tile's pixel is not sampled across its edge")
 	t.check(pictures.tile(SOURCE) == picture, "asked again, it is the same picture")
 	ground.free()
 
