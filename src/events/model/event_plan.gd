@@ -385,7 +385,8 @@ func gap_to(other: EventPlan) -> float:
 
 ## **A number that changes whenever what a reading of this plan's place on the line asks of it
 ## changes** (where it stands, its route, whether it is a door's or a mast's): a reading kept of
-## the plan (`RouteLineRule`) is current while the number is the one it was made at.
+## the plan (`RouteLineRule`, `OneSidewalkOpenRule`) is current while the number is the one it was
+## made at.
 func line_version() -> int:
 	return _line_version
 

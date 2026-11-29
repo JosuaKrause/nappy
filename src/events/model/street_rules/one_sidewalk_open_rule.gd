@@ -61,6 +61,25 @@ var _map: CityMap
 var _corridor: Corridor
 ## The keys of the streets kept beside her routes' own (`kept`), as a set.
 var _kept := {}
+## What this rule has read of each plan it was asked among (`_body_of()`), by plan: whether it
+## blocks the way and where its body stands, so a plan is read once however many candidates and
+## streets are judged among it. A reading is made again once the plan has changed
+## (`EventPlan.line_version()`).
+var _bodies := {}
+const _MOST_BODIES := 4096
+
+## **What this rule has read of one plan**: whether it blocks the way (`EventPlan.obstructs()`),
+## the disc it blocks with and where its body stands (`BodyStance.of_plan()`'s centre), as of the
+## plan's version. The three follow from where the plan stands, its row and whether it is a
+## door's, which the version covers.
+class _Body extends RefCounted:
+	var version := 0
+	var blocks := false
+	var radius := 0.0
+	var at := Vector2.ZERO
+
+	func _init(of_version: int) -> void:
+		version = of_version
 
 ## The rule on `map` for the routes `corridor` runs (null for a walk with no route tree: no street
 ## is on a route then), and for `kept`, the streets off them that keep a sidewalk too: day 1's walk
@@ -116,18 +135,36 @@ func _closes_its_last_sidewalk(street: StreetNetwork.Segment, candidate: EventPl
 	var world := _map.tile_rect_to_world(rect)
 	var bodies: Array = []
 	for plan in around:
-		if plan == candidate or not plan.obstructs():
+		if plan == candidate:
 			continue
-		var radius := plan.blocking_radius()
-		var at := BodyStance.of_plan(_map, plan).center()
-		if world.grow(radius + Tuning.PLAYER_BODY_RADIUS).has_point(at):
-			bodies.append(Vector3(at.x, at.y, radius))
+		var body: _Body = _body_of(plan)
+		if body.blocks and world.grow(body.radius + Tuning.PLAYER_BODY_RADIUS).has_point(body.at):
+			bodies.append(Vector3(body.at.x, body.at.y, body.radius))
 	var bands := Corridor.sidewalk_bands(rect, street.horizontal)
 	if not _one_is_open(bands, street.horizontal, bodies):
 		return false
 	var stands := BodyStance.of_plan(_map, candidate).center()
 	bodies.append(Vector3(stands.x, stands.y, candidate.blocking_radius()))
 	return not _one_is_open(bands, street.horizontal, bodies)
+
+## **What `plan` blocks the way with and where**, read once a plan: `around` is every plan the day
+## stands, hundreds, each standing a body that costs a stance to place, and a draw asks the rule of
+## every tile of every row it tries, so reading each plan again for each is most of what the rule
+## costs.
+func _body_of(plan: EventPlan) -> _Body:
+	var body: _Body = _bodies.get(plan)
+	if body == null or body.version != plan.line_version():
+		# The plans a draw tries and drops pass through here too, so the readings are kept only
+		# while they stay few.
+		if _bodies.size() >= _MOST_BODIES:
+			_bodies.clear()
+		body = _Body.new(plan.line_version())
+		body.blocks = plan.obstructs()
+		if body.blocks:
+			body.radius = plan.blocking_radius()
+			body.at = BodyStance.of_plan(_map, plan).center()
+		_bodies[plan] = body
+	return body
 
 ## Whether one of `bands` can be walked junction to junction past `bodies`.
 func _one_is_open(bands: Array[Rect2i], horizontal: bool, bodies: Array) -> bool:
