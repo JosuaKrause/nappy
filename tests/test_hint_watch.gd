@@ -9,20 +9,17 @@ extends RefCounted
 ## way the game raises it, through `Stroller.warn()` and `stand_down()`. A fake would be a second
 ## copy of the stroller's alert levels for the watch to agree with.
 
-## A watcher that applies while `start()`ed, holding its bubble while it applies when `holds`,
-## and counts the walks it was handed.
+## A watcher that applies while `start()`ed and counts the walks it was handed.
 class _Cue extends HintWatcher:
 	var _kind := HintKind.Kind.WAY_TO_PARK
 	var _applies := true
 	var _every_time := false
-	var _holds := false
 	var _walks: Array[TutorialRoute] = []
 
-	func _init(the_kind: HintKind.Kind, applies := true, every := false, holds := false) -> void:
+	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
 		_applies = applies
 		_every_time = every
-		_holds = holds
 
 	func start() -> void:
 		_applies = true
@@ -49,14 +46,6 @@ class _Cue extends HintWatcher:
 	func asks(_frame: HintFrame) -> bool:
 		return _applies
 
-	## Overrides HintWatcher.holds_while_true.
-	func holds_while_true() -> bool:
-		return _holds
-
-	## Overrides HintWatcher.still_applies.
-	func still_applies(_frame: HintFrame) -> bool:
-		return _applies
-
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
 	var _shown_now := false
@@ -77,7 +66,7 @@ class _Bubble extends ThoughtBubble:
 		pass
 
 	## Overrides ThoughtBubble.put_up.
-	func put_up(kind: HintKind.Kind, _direction: Vector2) -> void:
+	func put_up(kind: HintKind.Kind) -> void:
 		if not _shown_now or _told.back() != kind:
 			_told.append(kind)
 		_shown_now = true
@@ -85,6 +74,9 @@ class _Bubble extends ThoughtBubble:
 	## Overrides ThoughtBubble.take_down.
 	func take_down() -> void:
 		_shown_now = false
+
+## A show short enough to run out within a few physics frames.
+const QUICK_SHOW_SECONDS := 0.03
 
 func run(t: TestRunner) -> void:
 	await _test_the_first_watcher_to_apply_wins_and_is_counted_once(t)
@@ -139,7 +131,7 @@ func _test_the_first_watcher_to_apply_wins_and_is_counted_once(t: TestRunner) ->
 func _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
-	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true, true)
+	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
 	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
 	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
@@ -157,26 +149,26 @@ func _shown_in_turn(t: TestRunner, cue: _Cue, times: int) -> void:
 		cue.start()
 		await _frames(t, 2)
 		cue.stop()
-		await _frames(t, 2)
+		await _frames(t, 5)
 
 func _test_an_every_time_hint_shows_past_the_lessons_limit(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
-	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true, true)
-	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble, QUICK_SHOW_SECONDS)
 	var her := _her(t)
 	watch.use_player(her)
 	var times := Tuning.HINT_SHOWS_PER_LESSON + 2
 	await _shown_in_turn(t, cue, times)
 	t.check(lines.size() == times, "every one of its %d moments is shown and said (%s)" % [times, lines])
-	t.check(not bubble.is_shown_now(), "a held bubble comes down once its moment is over")
+	t.check(not bubble.is_shown_now(), "and its bubble comes down once its show has run")
 	_finish(her, watch)
 
 func _test_a_lesson_hint_stops_at_its_limit(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
-	var cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false, true)
-	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble, QUICK_SHOW_SECONDS)
 	var her := _her(t)
 	watch.use_player(her)
 	await _shown_in_turn(t, cue, Tuning.HINT_SHOWS_PER_LESSON + 2)

@@ -15,7 +15,7 @@ extends Node
 ## watch's**, handed to it (`setup()`), stood over her while the watch has her and freed with the
 ## watch.
 
-## How long a bubble that does not hold stays up, in seconds.
+## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
 
 var _ledger: HintLedger
@@ -32,7 +32,7 @@ func equip(trace: RunTrace) -> void:
 	_trace = trace
 
 ## Hands the watch the ledger it counts in, the watchers it asks, highest priority first, the
-## bubble it draws in, and how long a bubble that does not hold stays up.
+## bubble it draws in, and how long a bubble stays up.
 func setup(ledger: HintLedger, watchers: Array[HintWatcher], bubble: ThoughtBubble,
 		show_seconds := SHOW_SECONDS) -> void:
 	_ledger = ledger
@@ -77,10 +77,10 @@ func _physics_process(delta: float) -> void:
 		_bubble.take_down()
 		return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing)):
-		_keep_showing(frame, delta)
+		_keep_showing(delta)
 		return
 	if winner != null:
-		_put_up(winner, frame)
+		_put_up(winner)
 
 ## The first watcher whose hint applies this tick and has shows left, or null. Every watcher is
 ## asked each tick, so a watcher that tracks the moment (the time she has been off the route) keeps
@@ -100,26 +100,21 @@ func _has_shows_left(watcher: HintWatcher) -> bool:
 	return watcher.every_time() or _ledger.has_shows_left(
 			HintKind.id_of(watcher.kind()), Tuning.HINT_SHOWS_PER_LESSON)
 
-func _put_up(watcher: HintWatcher, frame: HintFrame) -> void:
+func _put_up(watcher: HintWatcher) -> void:
 	var id := HintKind.id_of(watcher.kind())
 	var shows := _ledger.record_show(id)
 	watcher.shown()
 	_showing = watcher
 	_left = _show_seconds
-	_bubble.put_up(watcher.kind(), watcher.direction(frame))
+	_bubble.put_up(watcher.kind())
 	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
 
-func _keep_showing(frame: HintFrame, delta: float) -> void:
-	var done := false
-	if _showing.holds_while_true():
-		done = not _showing.still_applies(frame)
-	else:
-		_left -= delta
-		done = _left <= 0.0
-	if done:
+func _keep_showing(delta: float) -> void:
+	_left -= delta
+	if _left <= 0.0:
 		_take_down()
 		return
-	_bubble.put_up(_showing.kind(), _showing.direction(frame))
+	_bubble.put_up(_showing.kind())
 
 func _take_down() -> void:
 	_showing = null

@@ -3,11 +3,10 @@ extends RefCounted
 ## **The thought-bubble hints and the picture each one holds** (`ThoughtBubble`). One enum, so a
 ## watcher names its hint and the ledger counts it by the same id.
 ##
-## **Which set of pictures the game draws is one line**: `ICON_SET_SUFFIX`. The first set is a small
-## scene per hint (`""`), the simple set beside it is just each hint's thing (`"_simple"`); the
-## player keeps one (the board question bubble-set), so the choice is not made in the code.
-## *Proposed, not asked for:* the simple set, the one the player asked for ("keep both versions for
-## comparison", inbox #1771 in spry-wombat).
+## Two pairs of hints share a picture: leaving the route and the way to the park both show the park
+## tree, the thing she is headed for, and use-the-crosswalk and cross-the-street both show the
+## crosswalk, the thing that answers each. *Proposed, not asked for* (cozy-finch's design,
+## candidates C1 and C4), open to the player's overturn.
 
 enum Kind {
 	BACK_TO_ROUTE,
@@ -19,8 +18,6 @@ enum Kind {
 	CHALK_MARK,
 	WALK_THROUGH_HUT,
 }
-
-const ICON_SET_SUFFIX := "_simple"
 
 ## The hint's id, as the ledger counts it and the run log names it.
 static func id_of(kind: Kind) -> StringName:
@@ -41,29 +38,17 @@ static func id_of(kind: Kind) -> StringName:
 			return &"walk_through_hut"
 	return &"way_to_park"
 
-## The baked region the hint's icon is drawn from (`art/ui/hint_<name>[_simple].svg`).
+## The baked region the hint's icon is drawn from (`art/ui/hint_<name>_simple.svg`).
 static func region_of(kind: Kind) -> StringName:
-	var named := "park"
 	match kind:
-		Kind.BACK_TO_ROUTE:
-			named = "back_to_route"
-		Kind.USE_ZEBRA:
-			named = "crosswalk"
+		Kind.USE_ZEBRA, Kind.CROSS_STREET:
+			return &"ui/hint_crosswalk_simple"
 		Kind.TURN_BACK:
-			named = "turn_back"
-		Kind.CROSS_STREET:
-			named = "cross_street"
+			return &"ui/hint_turn_back_simple"
 		Kind.WALK_WIDE:
-			named = "noise"
+			return &"ui/hint_noise_simple"
 		Kind.CHALK_MARK:
-			named = "chalk"
+			return &"ui/hint_chalk_simple"
 		Kind.WALK_THROUGH_HUT:
-			named = "hut"
-	return StringName("ui/hint_%s%s" % [named, ICON_SET_SUFFIX])
-
-## Whether the bubble holds the pointing arrow beside the icon (`art/ui/hint_arrow.svg`): the way
-## to the park, back to the route, the zebra and crossing the street. The others carry their own
-## arrow in the first set, or point nowhere (`docs/GRAPHICS.md`).
-static func points(kind: Kind) -> bool:
-	return kind == Kind.WAY_TO_PARK or kind == Kind.BACK_TO_ROUTE or kind == Kind.USE_ZEBRA \
-			or kind == Kind.CROSS_STREET
+			return &"ui/hint_hut_simple"
+	return &"ui/hint_park_simple"
