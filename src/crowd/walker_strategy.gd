@@ -636,16 +636,15 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 ## Overrides LaneStrategy.give_way_on_the_step.
 func give_way_on_the_step(delta: float) -> void:
 	var separation := _map.course_keepers()
-	if not separation.walker_is_near(_move.stands_at(), Tuning.CROWD_YIELD_DISTANCE):
-		return
 	var move := _move
+	var candidates := separation.walker_keepers_near(move.stands_at())
 	var near := false
-	for keeper in separation.walker_keepers():
+	for keeper: SeparationPass.Keeper in candidates:
 		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:
 			continue
 		near = true
 		make_way_for(keeper.at, keeper.step / delta)
-	if not near:
+	if not near or not separation.touches_one_of(candidates, move):
 		return
 	var forward := _mover.heading()
 	var cleared := separation.clear_of_the_keepers(move, _side_to_step_to(forward, Vector2.ZERO))
@@ -698,7 +697,7 @@ func _side_to_step_to(forward: Vector2, away: Vector2) -> Vector2:
 ## The squared distance beyond which a figure is too far to make way for (`make_way_for()` reaches
 ## `Tuning.CROWD_YIELD_DISTANCE`) and, since no body reaches that far, to touch on this step: most
 ## figures for most walkers, which then ask nothing more of the pass.
-const _FIGURE_NOTICE_SQUARED := Tuning.CROWD_YIELD_DISTANCE * Tuning.CROWD_YIELD_DISTANCE
+const _FIGURE_NOTICE_SQUARED := SeparationPass.NOTICE_REACH * SeparationPass.NOTICE_REACH
 
 ## The stretch of cross-axis coordinate this walker's own pavement covers, as `(low, high)`.
 ##
