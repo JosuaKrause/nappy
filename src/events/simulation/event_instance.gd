@@ -485,6 +485,21 @@ static func mover_for(row: EventDef) -> Mover:
 func standing_pieces() -> Array[StandingPiece]:
 	return _body.standing_pieces(global_position, _heading)
 
+## **Whether a solid piece of its body holds off a disc** of `radius` centred at `centre`, as it
+## holds her off: the disc's centre is nearer the piece's spine than the piece's rounding plus
+## `radius` (`WalkGround.Solid.stops_her_at()` asks the same of a plan's pieces). The thought
+## bubble that tells her to turn back asks it of her own circle and the pram's.
+func holds_off(centre: Vector2, radius: float) -> bool:
+	for piece in standing_pieces():
+		var shape := piece.ground_shape()
+		var offset := centre - piece.center()
+		var axis := piece.axis().normalized()
+		var local := Vector2(offset.dot(axis), offset.dot(Vector2(-axis.y, axis.x)))
+		var rounding := 0.0 if shape.is_rect() else shape.rounding_radius()
+		if shape.distance_to_spine(local) < rounding + radius:
+			return true
+	return false
+
 ## **How this instance stands on its street** (`BodyStance`): derived once as it is set up and
 ## again when it is moved (`move_to()`), and handed to what asks: its body, its look, the
 ## spawner's record of where it stands (`EventSpawner.move_extra()`).
