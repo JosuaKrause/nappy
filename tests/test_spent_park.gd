@@ -531,13 +531,13 @@ func _a_body_stands_inside(map: CityMap, events: DayEvents, calm: CalmAreas, blo
 ## **A used area keeps what the spoil pass put in it.** A row handed to her walk
 ## (`EventDef.is_handed_to_her_walk()`) stands where her walk sites it, so a spoiler of that kind
 ## would leave the area it spoiled empty; the spoil pass offers none
-## (`DawnSpoilers._things_to_put_in_a_park()`). The city is the one where that happened: seed
-## 61823 on day 14, with the four-tile courtyard at block (3, 2) used yesterday, whose one spoiler
-## was the sidewalk `poster_crew`.
+## (`DawnSpoilers._things_to_put_in_a_park()`). The city is seed 61028 on day 14, with the
+## four-tile courtyard at block (6, 2) used yesterday and one spoiler standing in it; it asks both
+## that something stands inside and that nothing which spoils the lot is a row her walk sites.
 func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
-	var map := CityGenerator.generate(61823)
+	var map := CityGenerator.generate(61028)
 	var day := 14
-	var block := Vector2i(3, 2)
+	var block := Vector2i(6, 2)
 	var used: Array[Vector2i] = [block]
 	# Repainted with the area handed over and nothing fenced before, the run as it stood that day.
 	var state := CityState.new()
@@ -558,6 +558,11 @@ func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
 			.scars(no_scars).on(tree).plan()
 	t.check(_a_body_stands_inside(map, events, calm, block),
 			"something stands inside the used courtyard at the end of the plan")
+	var lot := map.tile_rect_to_world(calm.rect_of(block))
+	for plan in events.placements():
+		if plan.spoils(lot):
+			t.check(not Shipped.rows().by_id(plan.row_id()).is_handed_to_her_walk(),
+					"'%s', which spoils the used courtyard, is not a row her walk sites" % plan.row_id())
 	map.close_streets([])
 
 ## **With every calm area she could settle in used this act, one is still clean**: the day she has

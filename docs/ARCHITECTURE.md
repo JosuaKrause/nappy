@@ -82,6 +82,10 @@ src/
   city/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
+	tutorial_ground.gd    where day 1's tutorial stands, laid before anything else of the city that
+	                      lasts: the route's junctions, the park, the blocks kept plain and the
+	                      marked streets; the map holds it and the generator's later placements
+	                      refuse its ground
 	through_roads.gd      the stretches of carriageway a car can drive into and go on from without
 	                      turning round, worked out once a walk from the map as it stands
 	held_streets.gd       today's held street segments and why each is held (closure, wall, door, home
