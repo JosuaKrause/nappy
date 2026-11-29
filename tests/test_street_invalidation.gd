@@ -73,6 +73,9 @@ func _test_a_day_and_the_escape_compose_their_rules(t: TestRunner) -> void:
 			"a day refuses a stall across her route's street from a robbery, by the one-sidewalk rule")
 	t.check(escape.room(across, GameEnums.BlockerRole.WALL, Vector2i(37, 42), first, first) != -INF,
 			"a walk kept open by its own rule does not ask it")
+	day.reads_among(first)
+	t.check(day.room(across, GameEnums.BlockerRole.WALL, Vector2i(37, 42), first, first) == -INF,
+			"a day told the list it judges among refuses the same stall as before")
 	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"),
 			map.tile_to_world(Vector2i(51, 46)))
 	t.check(day.room(blower, GameEnums.BlockerRole.WALL, Vector2i(51, 46), NONE, NONE) == -INF

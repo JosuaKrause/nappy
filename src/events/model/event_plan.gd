@@ -318,6 +318,11 @@ func spoils(ground: Rect2) -> bool:
 ## (`catch_shuts_within()`). An abduction in progress is not something she walks through to
 ## reach the park behind it; a door is a crossing she walks through. What the day's reach
 ## (`DayReach`) stands as discs (`blocking_radius()`).
+##
+## **A new input here (another thing it reads of the plan or its row) bumps `line_version()`**
+## wherever that input changes: `OneSidewalkOpenRule` keeps what it reads of a plan by that number
+## (whether it blocks the way, its disc and its centre), and a reading kept of an input the number
+## does not cover goes stale.
 func obstructs() -> bool:
 	return is_placed() and not _is_door and blocking_radius() > 0.0
 
@@ -432,6 +437,9 @@ func line_version() -> int:
 ## The lethal-clearance rule's wall exemption is a different rule about a different thing and is
 ## untouched — `EventPlan.keeps_its_field_clear()` is about keeping other events out of a lethal field, not
 ## about whether a line exists past one.
+##
+## **A new input to this, `denies()` or `reach_touches()` bumps `line_version()`** wherever it changes:
+## `RouteLineRule` keeps what it reads through them of a plan by that number.
 func counts_against_the_line() -> bool:
 	return is_placed() and not _is_door and _mast_id == "" and not _def.is_a_mast() \
 			and _def.has_a_line_to_avoid()
