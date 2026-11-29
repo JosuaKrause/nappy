@@ -1,0 +1,5 @@
+# Place the task without a hitch in the tick that touches its mark
+
+The resistance's `_begin_step()` places a task's contact (`_place_contact()`, its `WayConfirmation` and the units it draws round her) in one physics callback: 65 ms on day 8 when she touches the mark, up to 107 ms for the first contact at the dawn, 37 ms on day 12 (the frame record's `resistance` bucket; this entry's README.md gives where the time goes). A tick frame that long is four frames dropped, once or twice a day, at the moment the player is looking at the mark she has just read.
+
+**Proposed, not asked for:** cut it without changing where anything is placed (the same placements, the same draws from the day's stream, verified by the run log of a route walk on both trees): what `_fronts_a_fire_catches_on()` computes over the whole city on every call is kept for the day, and `_pick_reachable()`'s ground question is asked once per candidate rather than per redraw. Whether the place is worked out ahead of the touch (the mark's own placement knows its task) or spread over ticks is a design choice for the filer.

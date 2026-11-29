@@ -70,7 +70,7 @@ const COUNTER_NAMES: Array[String] = ["physics_steps", "timer_calls", "scenery_u
 const OUTSIDE_CALLBACKS := "outside_callbacks"
 ## The readout's short names, so three costs fit the readout's width.
 const SHORT_NAMES: Array[String] = ["phys", "proc", "scenery", "crowd", "infl", "events", "cues",
-	"draw", "render", "wait"]
+	"draw", "render", "wait", "tail", "rig", "resist"]
 
 ## A row: when the frame started, how long it ran, whether it was slow, then one column per
 ## bucket and one per counter.
@@ -78,7 +78,7 @@ const START := 0
 const FRAME := 1
 const SLOW := 2
 const FIRST_BUCKET := 3
-const FIRST_COUNTER := FIRST_BUCKET + 10
+const FIRST_COUNTER := FIRST_BUCKET + 13
 const WIDTH := FIRST_COUNTER + 29
 
 enum Phase { NONE, IN_FRAME, AFTER_PROCESS, AFTER_DRAW }
@@ -183,6 +183,12 @@ func physics_step(now: int) -> void:
 		_begin_frame(now)
 	_counters[PHYSICS_STEPS] += 1
 	switch_to(FrameRecord.PHYSICS_REST, now)
+
+## The last physics callback of a step: what follows, until the next callback of any kind, is the
+## engine's own flush of what the callbacks queued and the physics server's step.
+func physics_end(now: int) -> void:
+	if _phase == Phase.IN_FRAME:
+		switch_to(FrameRecord.PHYSICS_TAIL, now)
 
 ## The first process callback. Begins a frame if no physics step did.
 func process_start(now: int) -> void:

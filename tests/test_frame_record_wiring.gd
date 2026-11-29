@@ -136,6 +136,10 @@ func _check_every_timed_system_records(t: TestRunner, main: Node, ledger: FrameL
 			"the baby charges her influence sweep to the sitting's record")
 	t.check(_summed(played, FrameLedger.FIRST_BUCKET + FrameTiming.EVENTS) > 0,
 			"the city's events charge their updates to it")
+	t.check(_summed(played, FrameLedger.FIRST_BUCKET + FrameTiming.RESISTANCE) > 0,
+			"the resistance's day charges its tick to it")
+	t.check(_summed(played, FrameLedger.FIRST_BUCKET + FrameTiming.PHYSICS_TAIL) > 0,
+			"the recorder's last physics callback charges what follows it to physics_tail")
 	t.check(_summed(played, FrameLedger.FIRST_COUNTER + FrameLedger.SCENERY_UPDATES) > 0
 			and _summed(played, FrameLedger.FIRST_BUCKET + FrameTiming.SCENERY) > 0,
 			"the city's scenery queue charges its updates to it and counts them")

@@ -23,6 +23,7 @@ const _SCRATCH_RECORDERS := "user://test_frame_record_scratch_recorders"
 
 func run(t: TestRunner) -> void:
 	_test_a_frame_adds_up(t)
+	_test_the_physics_callbacks_are_split(t)
 	_test_slow_frames_are_marked(t)
 	_test_frames_outside_play_are_timed_but_not_kept(t)
 	_test_a_headless_frame_draws_nothing(t)
@@ -82,6 +83,33 @@ func _test_a_frame_adds_up(t: TestRunner) -> void:
 			and row[counters + FrameLedger.DRAWN] == 1,
 			"the frame counts its physics steps, its timed entry points and its draw")
 	t.check(row[FrameLedger.SLOW] == 0, "a frame inside its budget is not slow")
+
+## A physics step is split where the recorder's last callback runs: what follows it until the next
+## callback is `physics_tail`, and a system timed inside the step is charged to itself alone.
+func _test_the_physics_callbacks_are_split(t: TestRunner) -> void:
+	var ledger := FrameLedger.new(8, 16667)
+	ledger.physics_end(500)
+	ledger.physics_step(1000)
+	ledger.keep_this_frame()
+	var outer := ledger.enter(FrameRecord.RIG, 1300)
+	ledger.switch_to(outer, 1800)
+	ledger.physics_end(2000)
+	ledger.process_start(2900)
+	ledger.process_end(3000)
+	ledger.physics_step(17000)
+	var row: PackedInt64Array = ledger.rows()[0]
+	var expected: Dictionary[int, int] = {FrameRecord.PHYSICS_REST: 500, FrameRecord.RIG: 500,
+		FrameRecord.PHYSICS_TAIL: 900, FrameRecord.PROCESS_REST: 100, FrameRecord.DRAW: 14000}
+	var total := 0
+	for bucket: int in expected:
+		var spent := row[FrameLedger.FIRST_BUCKET + bucket]
+		total += spent
+		t.check(spent == expected[bucket], "%s holds %dus of the frame (got %d)"
+				% [FrameRecord.BUCKET_NAMES[bucket], expected[bucket], spent])
+	t.check(total == row[FrameLedger.FRAME], "the split buckets still add up to the frame")
+	t.check(FrameRecord.BUCKET_NAMES.size() == FrameLedger.SHORT_NAMES.size()
+			and FrameRecord.BUCKET_NAMES[FrameRecord.RESISTANCE] == "resistance",
+			"every bucket has its short name for the readout")
 
 func _test_slow_frames_are_marked(t: TestRunner) -> void:
 	var ledger := FrameLedger.new(8, 16667)

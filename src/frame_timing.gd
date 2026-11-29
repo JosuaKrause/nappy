@@ -52,9 +52,21 @@ const RENDER := 8
 ## From the renderer's post-draw callback to the next frame's first callback: idle time until the
 ## next refresh, plus the engine's own input and window event processing. Not a cost.
 const WAIT := 9
+## What the engine does after the last physics callback of a step: the deferred calls those
+## callbacks queued (nodes added or freed, `call_deferred`), then the physics server's own step.
+const PHYSICS_TAIL := 10
+## The dev route rig's own work (`RouteRig._physics_process()`: planning and steering its walk of
+## `--route`). Zero in play; a measuring walk driven by it reads its cost here, apart from the
+## game's.
+const RIG := 11
+## The resistance's day: `ResistanceDirector.start_day()` (the dawn's placing of the first
+## contact), `ResistanceDirector.tick()` (the tick `main` gives it) and
+## `ResistanceDirector._on_contact_completed()` (the touch of a mark, which places the task it
+## unlocks).
+const RESISTANCE := 12
 
 const BUCKET_NAMES: Array[String] = ["physics_rest", "process_rest", "scenery", "crowd",
-	"influence", "events", "cues", "draw", "render", "wait"]
+	"influence", "events", "cues", "draw", "render", "wait", "physics_tail", "rig", "resistance"]
 
 ## The kinds of the game's own `_draw()` calls the record counts: the crowd's agents, the live
 ## events, the danger halos' rims (`EntityHalo`), scenery (buildings, their shadow chunks, decals,
