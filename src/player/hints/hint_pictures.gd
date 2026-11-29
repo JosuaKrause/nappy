@@ -89,7 +89,8 @@ func _silhouette(names: Array[StringName], tints: Array[Color] = []) -> HintPict
 ## and the stripes stand upright between a curb on the left and one on the right. Null where the
 ## street's set lacks one of the tiles.
 func _crosswalk(across_the_screen: bool) -> HintPicture:
-	var stripes := _ground.tile(GroundTiles.CROSSING_H if across_the_screen else GroundTiles.CROSSING_V)
+	var stripes := _ground.tile(
+			GroundTiles.CROSSING_H if across_the_screen else GroundTiles.CROSSING_V)
 	var road := _ground.tile(GroundTiles.ROAD)
 	var first_curb := _ground.tile(
 			GroundTiles.SIDEWALK_KERB_S if across_the_screen else GroundTiles.SIDEWALK_KERB_E)

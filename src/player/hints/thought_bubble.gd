@@ -21,9 +21,10 @@ extends Node2D
 ## **A sign is laid at its own size, never scaled**, in a seat `SIGN_SEAT` wide a `SIGN_GAP` to the
 ## right of the picture (to the left for an arrow that points left, `HintSign.sits_left()`), the pair
 ## centred on the paper; the pair is at most as wide as the paper (28 + 2 + 14 = 44), so a sign is
-## the same in every bubble. A move is laid on the picture at its middle instead (`HintSign.is_on_picture()`),
-## the picture fitted as it is alone. An arrow is turned in quarter turns to point the way it says, through
-## the drawer (`HintSign.quarter_turns()`), and fills its seat turned as it fills it at rest. The bubble is filtered linearly: the
+## the same in every bubble. A move is laid on the picture at its middle instead
+## (`HintSign.is_on_picture()`), the picture fitted as it is alone. An arrow is turned in quarter turns
+## to point the way it says, through the drawer (`HintSign.quarter_turns()`), and fills its seat turned
+## as it fills it at rest. The bubble is filtered linearly: the
 ## pages are baked at their own scale and a picture shown small drops rows under the project's
 ## nearest filter.
 
@@ -132,7 +133,8 @@ func _draw_sign(middle: Vector2) -> void:
 	var turns := _sign.quarter_turns()
 	var size := texture.get_size() if turns % 2 == 0 \
 			else Vector2(texture.get_size().y, texture.get_size().x)
-	_drawer.draw(self, texture, Rect2((middle - size * 0.5).round(), size), Rect2(), Color.WHITE, turns)
+	_drawer.draw(self, texture, Rect2((middle - size * 0.5).round(), size), Rect2(), Color.WHITE,
+			turns)
 
 ## The scale a picture of `size` is laid at in `box`: never above 1, aspect kept, a width under
 ## `LEAST_SCALE` cut instead of shrunk.
@@ -159,7 +161,8 @@ func _draw_picture(centre: Vector2, box: Vector2) -> void:
 		var texture := _picture.texture(i)
 		var source := _picture.part(i)
 		if part != layer:
-			var shown_of := source if source.has_area() else Rect2(Vector2.ZERO, texture.get_size())
+			var shown_of := source if source.has_area() \
+					else Rect2(Vector2.ZERO, texture.get_size())
 			var ratio := shown_of.size / layer.size
 			source = Rect2(shown_of.position + (part.position - layer.position) * ratio,
 					part.size * ratio)

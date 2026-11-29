@@ -1,12 +1,8 @@
-rig-100253-seed4242-v0.30.0-rc.11-31-g50558cb00-dirty
-13:day 3  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
-16:   0.0  roll     one-shot burning_building: owed to her walk, sited when her heading is clear
-21:   0.0  start    doorstep (80,84), facing 180°
-22:   0.0  cue      thought bubble: cross_street (show 1)
-24:   0.0  shot     burst started: asked for an animation burst at (82,84) | exc 0, sleep 0 | playing | asked/burst-5442033-001
-27:   0.0  cue      thought bubble: cross_street (show 2)
-29:   0.0  shot     burst complete: 36 frames | duration
-33:   0.0  cue      edge badge: charging_dog_tutorial at 214px, closing 130px/s
-36:   0.0  cue      edge badge gone: charging_dog_tutorial after 0.0s, now 188px away
-39:   0.0  cue      the mark over her head: soon for 0.0s (0.0s of it on the road) | charging_dog_tutorial 180px
-45:   0.0  still    quit-when-still, 2.0s held | (85,67) | near: charging_dog_tutorial 0px
+rig-104136-seed99-v0.30.0-rc.11-33-g2fefdb912-dirty
+13:day 2  act 1  run seed 99  city seed 99  length 210.0s  invincible
+20:   0.0  start    doorstep (80,84), facing 180°
+34:   0.0  cross    stepped into the road at (84,73), at a zebra
+36:   0.0  shot     burst started: asked for an animation burst at (84,72) | exc 0, sleep 2 | playing | asked/burst-10417661-001
+44:   0.0  cue      thought bubble: cross_street (show 1)
+47:   0.0  shot     burst complete: 36 frames | duration
+51:   0.0  cross    stepped into the road at (84,59), at a zebra

@@ -9,9 +9,11 @@ extends HintWatcher
 ## option; the other is a symbol for switching sides). The direction is read from the world: the
 ## step from her sidewalk toward the carriageway (opposite `CityMap.pavement_inward()`), one of the
 ## four screen directions on each of the four sidewalks a street can give her, never her heading.
-## It is read every tick, and the bubble comes down (`is_over()`) when it is no longer the one it went
-## up with: on the far sidewalk it points back, round a corner onto another street it points
-## another way, and off the sidewalk there is none.
+## It is read every tick on a sidewalk, and the bubble comes down (`is_over()`) when it is no longer
+## the one it went up with: on the far sidewalk it points back, and on another street's sidewalk it
+## points another way. **Where she has not left the street the arrow stays true**: a junction's corner
+## square (where every crosswalk begins, a tile of both corridors, which has no one way off the
+## carriageway), the stripes and the road read no direction, and the last one read is kept.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **the crossing gate**, which shows the
 ## crosswalk only where one is near enough to be the answer. Its cost: a sidewalk closed with no
@@ -20,8 +22,12 @@ extends HintWatcher
 ##
 ## She is on a street's sidewalk walking along it; the stretch looked at is the width of her
 ## sidewalk for `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether
-## a body stands on a stretch is the events' answer (`EventManager.has_a_body_on()`); whether the
-## far stretch can be walked is the map's. Armed again once the moment is over.
+## a body that closes it stands on a stretch is the events' answer (`EventManager.bodies_on()`); **a body
+## that is a piece of a district door's barrier, a checkpoint's hut, gate or post or a roadblock
+## (`EventInstance.counts_as_one_barrier()`), closes her own sidewalk for nothing**: the hut she may walk
+## through has a bubble of its own and the others are not crossed round. The far sidewalk is open only
+## with no body at all on its stretch, a hut included;
+## whether the far stretch can be walked is the map's. Armed again once the moment is over.
 
 ## How far ahead, in tiles, her sidewalk is looked along.
 const LOOK_AHEAD_TILES := 4
@@ -47,6 +53,8 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
+	_direction = Vector2i.ZERO
+	_shown_direction = Vector2i.ZERO
 
 ## The way across the street as of the last tick this watcher was asked; zero for none.
 ##
@@ -62,7 +70,9 @@ func is_over(_frame: HintFrame) -> bool:
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
-	_direction = -_map.pavement_inward(_map.world_to_tile(frame.position()))
+	var across := -_map.pavement_inward(_map.world_to_tile(frame.position()))
+	if across != Vector2i.ZERO:
+		_direction = across
 	var applies := _closed_ahead_and_open_across(frame) \
 			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
@@ -93,7 +103,7 @@ func _closed_ahead_and_open_across(frame: HintFrame) -> bool:
 	var ahead := int(signf(lined))
 	var her_stretch := _stretch(tile, along, across, ahead, hers)
 	var far_stretch := _stretch(tile, along, across, ahead, far)
-	if not _events.has_a_body_on(_map.tile_rect_to_world(her_stretch)):
+	if not _is_closed_by_a_body(_map.tile_rect_to_world(her_stretch)):
 		return false
 	if _events.has_a_body_on(_map.tile_rect_to_world(far_stretch)):
 		return false
@@ -102,6 +112,14 @@ func _closed_ahead_and_open_across(frame: HintFrame) -> bool:
 			if not _map.is_open(Vector2i(x, y)):
 				return false
 	return true
+
+## Whether a solid body that closes the stretch stands on it: not a piece of a district door's barrier
+## (the checkpoint's hut, gate and post, a roadblock), which are answered at the door and not by crossing.
+func _is_closed_by_a_body(stretch: Rect2) -> bool:
+	for body in _events.bodies_on(stretch):
+		if not body.counts_as_one_barrier():
+			return true
+	return false
 
 ## The tiles of one sidewalk band, `band` being its first coordinate across the street, for
 ## `LOOK_AHEAD_TILES` from the tile past `tile` along `along` in the direction `ahead` (1 or -1).

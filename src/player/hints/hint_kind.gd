@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## Two pairs of hints share a picture: leaving the route and the way to the park both show the park
 ## tree, the thing she is headed for, and use-the-crosswalk and cross-the-street both show the
-## crosswalk, the thing that answers each, and differ only by the arrow cross the street lays on it. *Proposed, not asked for* (cozy-finch's design,
+## crosswalk, the thing that answers each, and differ only by the arrow cross the street lays on it.
+## *Proposed, not asked for* (cozy-finch's design,
 ## candidates C1 and C4), open to the player's overturn.
 
 enum Kind {
