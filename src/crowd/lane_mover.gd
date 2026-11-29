@@ -801,9 +801,10 @@ func step(delta: float) -> void:
 	# keep their course (`LaneStrategy.give_way_on_the_step()`, the map's `SeparationPass`), held out
 	# of a tile its body may not stand on, and only then is it where it stands, so everything after —
 	# the look-ahead, the recycling, the kind's own end of the step — acts on the committed pose.
-	# **The strategy is asked only while some keeper stands** (`SeparationPass.has_any()`): on most
-	# ticks of most days none does, and the question is then a call and its early return for every
-	# agent on every tick.
+	# **The strategy is asked only while some keeper stands** (`SeparationPass.has_any()`). In the
+	# game one always does (about 44 stand on every tick of day 1), so the gate saves nothing there;
+	# it saves each agent's call into its strategy in a world with no figure at all, as in the crowd
+	# probes and the rigs.
 	var stood_on := WorldMap.tile_of(position)
 	_propose_the_step(delta)
 	if _map.course_keepers().has_any():

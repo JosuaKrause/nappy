@@ -135,14 +135,14 @@ func walker_keepers_near(at: Vector2) -> Array[Keeper]:
 	var near: Array[Keeper] = _walker_cells.get(_cell_of(at), _no_keepers)
 	return near
 
-## Whether any keeper at all stands on this tick's lists, for a body that gives way: false on most
-## ticks of most days, and then it asks nothing more of this pass, so its own step skips the
-## strategy's call.
+## Whether any keeper at all stands on this tick's lists, for a body that gives way: false only where
+## no figure stands at all (the crowd probes and the rigs without figures; in the game about 44
+## stand on every tick of day 1), and then the body's own step skips the strategy's call.
 func has_any() -> bool:
 	return not (_for_walkers.is_empty() and _for_cars.is_empty())
 
-## Whether there is anybody a crowd car gives way to this tick: false on most ticks of most days,
-## and then a car asks nothing more.
+## Whether there is anybody a crowd car gives way to this tick: the moved figures only, about three a
+## tick on day 1, and false where none has moved (a car then asks nothing more).
 func has_keepers_for_cars() -> bool:
 	return not _for_cars.is_empty()
 
