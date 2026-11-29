@@ -203,10 +203,12 @@ nothing beside its picture. `HintSigns` is the one place that says which hint ca
 
 **An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
 where she stands, read from the world (the street and the side of the barrier she is on, or a
-straight walk to the route's ground) and never from the way she faces; with no true direction the
-bubble does not go up, and one whose arrow stops being true comes down at once
-(`HintWatcher.direction()` and `is_over()`). Blue is the only colour an arrow takes and only arrows
-are blue.
+straight walk to the route's ground) and never from the way she faces, bar one tie: of two straight
+walks to the route equally short, the straight arrow takes the one more against her heading
+(`StraightWalk.toward()`). With no true direction the bubble does not go up, and one whose arrow stops
+being true comes down at once (`HintWatcher.direction()` and `is_over()`). The hooked arrow asks only
+for a head-on press against its barrier, since from the side or from inside a junction box no side of
+the barrier is the one she came by. Blue is the only colour an arrow takes, and no other sign is blue.
 
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and

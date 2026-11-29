@@ -189,17 +189,18 @@ func run(t: TestRunner) -> void:
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
 	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
 	await _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t)
+	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
-		show_seconds := HintWatch.SHOW_SECONDS) -> HintWatch:
+		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS) -> HintWatch:
 	var watch := HintWatch.new()
 	watch.name = "HintWatch"
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
-	watch.setup(HintLedger.new(), watchers, _pictures, _signs, bubble, show_seconds)
+	watch.setup(HintLedger.new(), watchers, _pictures, _signs, bubble, show_seconds, counted_after)
 	t.add_child(watch)
 	return watch
 
@@ -416,6 +417,48 @@ func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it
 	t.check(bubble.told_signs() == then_up and lines.size() == 1,
 			"a direction that changes while it is up makes the sign again, the same show (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)
+
+## **A bubble taken down before she could see it leaves the lesson its show**; one that stood for
+## `counted_after` seconds first is counted, and the lesson's few shows run out.
+func _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t: TestRunner) -> void:
+	var times := Tuning.HINT_SHOWS_PER_LESSON + 2
+	var flashed: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
+	var watch := _watch(t, [cue] as Array[HintWatcher], flashed, bubble, 4.0, 10.0)
+	var her := _her(t)
+	watch.use_player(her)
+	for i in times:
+		cue.end(false)
+		cue.start()
+		await _frames(t, 2)
+		cue.end()
+		await _frames(t, 2)
+		cue.stop()
+		await _frames(t, 2)
+	var given_back := flashed.filter(func(line: String) -> bool: return line.contains("given back"))
+	t.check(given_back.size() >= times and not flashed.any(func(line: String) -> bool: return line.contains("(show 2)")),
+			"a bubble that comes down as soon as it is up gives its show back, so each goes up as the first (%s)"
+			% [flashed])
+	_finish(her, watch)
+	var stood: Array[String] = []
+	var kept_bubble := _Bubble.new()
+	var kept_cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
+	var kept := _watch(t, [kept_cue] as Array[HintWatcher], stood, kept_bubble, 4.0, 0.03)
+	var kept_her := _her(t)
+	kept.use_player(kept_her)
+	for i in times:
+		kept_cue.end(false)
+		kept_cue.start()
+		await _frames(t, 8)
+		kept_cue.end()
+		await _frames(t, 2)
+		kept_cue.stop()
+		await _frames(t, 2)
+	t.check(stood.filter(func(line: String) -> bool: return line.contains("(show")).size()
+			== Tuning.HINT_SHOWS_PER_LESSON and not stood.any(func(line: String) -> bool: return line.contains("given back")),
+			"one that stood its while is a show, and the lesson's few run out (%s)" % [stood])
+	_finish(kept_her, kept)
 
 func _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t: TestRunner) -> void:
 	var lines: Array[String] = []

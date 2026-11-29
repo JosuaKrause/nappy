@@ -24,7 +24,9 @@ extends RefCounted
 ## `quarter_turns` turns the picture clockwise by that many quarter turns about the middle of
 ## `rect`, which is the rectangle the turned picture fills on the canvas (an odd turn lays the
 ## texture with its width and height swapped, into the same rectangle). Only the thought bubble's
-## arrows are turned, so that the four ways an arrow points are one picture.
+## arrows are turned, so that the four ways an arrow points are one picture. **A turned draw leaves the
+## canvas transform at identity**, not at whatever the caller had set (`draw_set_transform` replaces
+## it), so a caller with a transform of its own sets it again after a turned picture.
 func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
 		tint := Color.WHITE, quarter_turns := 0) -> void:
 	var turns := posmod(quarter_turns, 4)

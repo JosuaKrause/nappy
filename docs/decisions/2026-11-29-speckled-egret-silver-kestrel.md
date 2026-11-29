@@ -18,14 +18,17 @@ with its head left, both 14x14) and laid in clockwise quarter turns (`SceneryDra
 turn, the recording drawer records it, so a test holds the direction); an arrow that points left stands
 left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 
-- **Turn back** carries the hooked arrow pointing away from the barrier along the street it shuts. The
+- **Turn back** carries the hooked arrow pointing away from the barrier along the street it shuts, and asks only
+  for a head-on press: her tile is on the barred street itself and she walks along it into the barrier. The
   watcher keeps the barrier's tile and place beside the subject it already keeps; the street's axis is
-  `CityMap.corridor_offsets()` of the barrier's tile (a tile in one corridor only), and the side is the
-  sign of her place less the barrier's along it. The bubble comes down when she has left the barred street
-  after standing on it, or got to the barrier's other side from the one she first pressed on. A barrier in
-  a junction box (or on no street) answers no direction and the bubble does not ask; one she is pressed
-  against from inside a box, a closure at the box's edge, keeps its arrow for its time, since she never left
-  the street she is on.
+  `CityMap.corridor_offsets()` of the barrier's tile (a tile in one corridor only), and the side is the sign of
+  her place less the barrier's along it, which a head-on press makes the side she came by. The bubble comes down
+  when her tile is off the barred street, or she got to the barrier's other side from the one she first pressed
+  on. A press from the side of a body (across the street into a seal's body on its sidewalk, off its middle or
+  level with it) asks nothing: where she stands along a body says only which half of it she touched, and the arrow
+  would point past the barrier into the shut stretch. A barrier in a junction box, or one pressed from inside the
+  box (a closure at the box's edge), asks nothing either: the barred street's other arm lies across the junction,
+  and which arm she came in by is not known, so any arrow there would point across the junction at nothing.
 - **Back to the route** carries the straight arrow along `StraightWalk` (new, `src/player/hints/`): the
   shortest straight walk of at most five tiles over open ground that is no carriageway off the crosswalk's
   stripes to the route's ground, a tie going to the way more against her heading. The bubble asks
@@ -35,10 +38,17 @@ left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 
 **Picks, each open to the player's overturn** (the build-first rule, inbox #1831 in dotted-raven):
 - **P5:** turn back's direction from the street and her side of the barrier, not the opposite of her heading;
-  the bubble's early end. **Added by the build, not in the design:** a level deadband (`TurnBackWatcher.LEVEL_PIXELS`, 12 px)
-  and the side locked at the first tick of the press that had one. Without the first, a body pressed from its
-  side or slid along flips the arrow with every pixel; without the second, the bubble ended itself as she
-  slid past a soft seal's body on the sidewalk and was counted as a show for a flash.
+  the bubble's early end. **Added by the build, not in the design:** the head-on press (above), a level deadband
+  (`TurnBackWatcher.LEVEL_PIXELS`, 12 px) and the side locked at the first tick of the press. The deadband keeps the
+  arrow from flipping with every pixel when she is level with the barrier; the lock ends the bubble if she gets
+  round to the barrier's other side. The alternative to the head-on rule is a side read from the street (the
+  barred stretch's open end) so that a press from a body's side still gives an arrow along the street; the build
+  gives no bubble there rather than a wrong one.
+- **A show counted only for a bubble she saw** (`HintWatch.COUNTED_AFTER_SECONDS`, 1 s): a bubble its watcher takes
+  down early before it has stood that long gives its show back to the ledger (`HintLedger.refund_show()`) and the run
+  log says so. Pressed head-on at a seal a step from the junction it opens from, a player who turns at once leaves
+  the barred street within 0.07 s of walking, and the bubble would have spent one of the lesson's three shows on
+  that. The plainer alternative is every put-up counted.
 - **P8:** the straight arrow on back to the route, and no bubble with no straight walk (the alternatives: the
   hooked arrow; the tree alone). She can leave the route down a carriageway and see no route bubble, only
   the crosswalk's.
@@ -46,23 +56,20 @@ left of the picture, any other sign right of it (`HintSign`, `ThoughtBubble`).
 
 **Measured by the probe** (`tests/probes/woolly_owl_turn_back.gd`, day 1 on 23 generated cities): every seal body
 that is approached along its street and asks answers a direction, and it points toward the route's side:
-503 of the 514 mouth bodies ask against them (514 asked before this change), and the 503 all answer a
-direction and all point toward the route's side. **The 11 that no longer ask** are the probe's own side-on
-approaches (it walks in along the line from the nearest route tile, which for those mouths is across the
-street, so her stopping place is level with the body's middle and the arrow has no side to point away from).
-Whether a player ever presses a seal's body that way is not known; the bubble then does not go up.
-Nothing else in the probe moved (no route tile asks, nothing asks before the stop).
+503 of the 514 mouth bodies ask against them (514 asked before this change), and the 503 all point toward the
+route's side (a count that can fail: the probe compares each direction with the street direction from the body to
+the nearest route tile). **The 11 that do not ask** are the bodies on a vertical street's sidewalk 4 to 5 rows past
+the box (seed 10's moving van at (88, 94), for one), approached across the street from the route: the press is
+from the side, so no side of the barrier can be read from her position, and a wrong arrow would be worse than none.
+The probe prints each with the street's axis and the axis she was walked in along; none of the 514 stands in a
+junction box. Whether a player ever presses a seal's body that way is not known; the bubble then does not go up.
+Nothing else in the probe moved (no route tile asks, nothing asks before the stop). The shortest walk back from a
+stop to the street's end is 0.07 s: a stop right at the box's edge.
 
-**Captures** (`docs/evidence/speckled-egret-arrows-2026-11-29/README.md`): the hooked arrow against a road
-closure on a street running across the screen, unchanged after she turns; against a seal's skip on a street
-running up the screen, a flash (she skims it on the sidewalk); the park tree with the straight arrow back
-to the route. No walk on seed 4242 pressed a vertical-street seal head-on; the suites and the probe hold it.
+**Captures** (`docs/evidence/speckled-egret-arrows-2026-11-29/README.md`): see its README for what each frame shows.
 
 **Not built.** The way to the park's arrows (tutorial-first-city, inbox #1841); cross the street's arrow and the
 two crosswalk pictures are the entry's next item.
 
-**Left open.** A soft seal's body can be skimmed on a sidewalk (or the road beside it) and still press her
-(the press is her circle, or the pram's, moved a few pixels along her heading), so turn back's bubble goes up for
-a moment and ends at once with the arrow now level or past the barrier; it is counted as a show. Day 2's
-dead end shows the turn-back bubble once she has pressed against the stall (it waits for the press on every
-day): its arrow is judged for its direction.
+**Left open.** Day 2's dead end shows the turn-back bubble once she has pressed against the stall (it waits for the press
+on every day): its arrow is judged for its direction. A seal's body pressed from across the street shows no bubble.

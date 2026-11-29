@@ -27,22 +27,24 @@ extends HintWatcher
 ## Armed again once nothing presses her.
 ##
 ## **It carries a hooked arrow pointing back** along the barred street, away from the barrier
-## (inbox #1830 in jolly-llama). The direction is read from the street and from which side of the
-## barrier she stands on, never from the way she faces: the barrier's tile lies in one street's
-## corridor (`CityMap.corridor_offsets()`), which runs along one screen axis, and she stands on one
-## side of the barrier along that axis, so the arrow points from the barrier toward her side, down
-## the street she came by. (The opposite of her heading would point across the road when she presses
-## into a body from its side, and at the barrier once she turns.) A barrier in a junction box or on
-## no street answers no direction, and then the bubble does not ask; a bubble that is up comes down
-## the tick her tile is off the barred street after she was on it (`is_over()`): a seal that stands
-## a tile or two past a junction's box ends its bubble as she turns back into the box, where "back"
-## would point across the junction at nothing, while a barrier she is pressed against from inside
-## the box (a closure at the box's edge) keeps its arrow for its time, since she never left the street
-## she is on.
+## (inbox #1830 in jolly-llama), and asks only for a **head-on press**: she is on the barred street
+## itself, walking along it into the barrier. The barrier's tile lies in one street's corridor
+## (`CityMap.corridor_offsets()`), which runs along one screen axis; she stands on one side of the
+## barrier along that axis and walks toward it, so the arrow points from the barrier toward her
+## side, down the street she came by, never past the barrier into the shut stretch. Her side is read
+## from where she stands and not from the way she faces, so it stays when she turns round. A press
+## from the side (across the street into a body on its sidewalk, sliding along it, or grazing the end
+## of a long body as she passes) has no side to point away from, since where she stands along the body
+## says only which half of it she touched, and a press from inside a junction box has no true "back":
+## the street's other arm is across the junction, and the arm she came in by is not known. Neither
+## asks (a head-on press stands `HEAD_ON_PIXELS` or more from the barrier's middle along the street). A bubble that is up comes down
+## the tick her tile is off the barred street (`is_over()`): a seal that stands a tile or two past
+## a junction's box ends its bubble as she turns back into the box, where "back" would point across the
+## junction at nothing.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: the press (a poster's tear's own
-## numbers, so pushing against a thing means one thing in the game), its holding on every day, and
-## the direction's source and the bubble's early end.
+## numbers, so pushing against a thing means one thing in the game), its holding on every day, the
+## head-on rule, and the direction's source and the bubble's early end.
 
 ## How long, in seconds, a barrier must be pressed against, without a break, before the bubble asks.
 const PRESS_SECONDS := PosterWalls.PRESS_TO_TEAR
@@ -51,11 +53,12 @@ const PRESS_SECONDS := PosterWalls.PRESS_TO_TEAR
 const DEPTH := PosterWalls.PRESS_REACH
 ## How far, in pixels, past where she stands her circles are tried against a body.
 const SLACK := PosterWalls.PRESS_REACH - (Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS)
-## How far, in pixels, she must stand to one side of the barrier's middle along its street for that to be
-## her side of it: a body she is level with (pressed from its side, or sliding along it) has no side
-## to point away from, and the way back would flip with every pixel. Less than any head-on stop, which
-## is the body's reach plus her own radius and the pram's.
-const LEVEL_PIXELS := 12.0
+## How far, in pixels, along its street she must stand from the barrier's middle for the press to be
+## head-on and for that to be her side of it: a body stops her 36 px or more from its middle head-on
+## (a closed tile, 38), while a press that grazes the end of a long body, or slides along it, is
+## nearer, and the way back would be the half of the body she touched and flip with every pixel. Less
+## than any head-on stop.
+const HEAD_ON_PIXELS := 28.0
 ## A tile no barrier is ever on: none pressed against yet.
 const NO_TILE := Vector2i(-1000000, -1000000)
 
@@ -69,9 +72,7 @@ var _subject: Array[StringName] = []
 var _barrier_tile := NO_TILE
 var _barrier_at := Vector2.ZERO
 var _her := Vector2.ZERO
-## Whether she has stood on the street the barrier shuts since she was first pressed against it.
-var _seen_on_the_street := false
-## The way back as of the first tick of her press that had one: the side of the barrier she came by.
+## The way back as of the first tick of her press: the side of the barrier she came by.
 var _side_at_press := Vector2i.ZERO
 
 func _init(map: CityMap, events: EventManager) -> void:
@@ -88,7 +89,6 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_pressed = 0.0
 	_subject = []
 	_barrier_tile = NO_TILE
-	_seen_on_the_street = false
 	_side_at_press = Vector2i.ZERO
 
 ## The body she is against, as its row's silhouette: empty at a road closure, whose barrier is the fixed picture
@@ -100,7 +100,7 @@ func subject() -> Array[StringName]:
 
 ## The way back along the barred street, away from the barrier, on the side of it she stands on:
 ## left, right, up or down on the screen; zero where the barrier is in no street's corridor alone (a
-## junction box, an alley) or she stands level with it.
+## junction box, an alley) or she is nearer the barrier's middle than a head-on stop.
 ##
 ## Overrides HintWatcher.direction.
 func direction() -> Vector2i:
@@ -108,36 +108,30 @@ func direction() -> Vector2i:
 	if along == Vector2i.ZERO:
 		return Vector2i.ZERO
 	var apart := (_her - _barrier_at).x if along.x != 0 else (_her - _barrier_at).y
-	if absf(apart) < LEVEL_PIXELS:
+	if absf(apart) < HEAD_ON_PIXELS:
 		return Vector2i.ZERO
 	return along * int(signf(apart))
 
-## Whether she has left the street the barrier shuts after standing on it, has got to the barrier's
-## other side from the one she was pressed against it on (a soft seal she walks round, where "back"
-## would now point the way she is going), or no way back is true any more.
+## Whether she is off the street the barrier shuts, has got to the barrier's other side from the one
+## she was pressed against it on (a soft seal she walks round, where "back" would now point the way
+## she is going), or no way back is true any more.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(frame: HintFrame) -> bool:
-	return direction() == Vector2i.ZERO or direction() != _side_at_press or (_seen_on_the_street
-			and not _on_the_barred_street(_map.world_to_tile(frame.position())))
+	return direction() == Vector2i.ZERO or direction() != _side_at_press \
+			or not _on_the_barred_street(_map.world_to_tile(frame.position()))
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	_her = frame.position()
-	var pressed := _pressed_into_a_barrier(frame)
-	if _on_the_barred_street(_map.world_to_tile(_her)):
-		_seen_on_the_street = true
-	if pressed:
-		if _pressed == 0.0:
-			_side_at_press = Vector2i.ZERO
-		if _side_at_press == Vector2i.ZERO:
-			_side_at_press = direction()
-	if not pressed:
+	if not (_pressed_into_a_barrier(frame) and _head_on(_step_along(frame.heading()))):
 		_pressed = 0.0
 		_armed = true
 		return false
+	if _pressed == 0.0:
+		_side_at_press = direction()
 	_pressed += frame.delta()
-	return _armed and _pressed >= PRESS_SECONDS and direction() != Vector2i.ZERO
+	return _armed and _pressed >= PRESS_SECONDS
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
@@ -167,9 +161,14 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 			return true
 	return false
 
+## Whether the press into the barrier is head-on: she stands on the barred street, on the side of the
+## barrier `direction()` names, and walks toward it along the street.
+func _head_on(step: Vector2i) -> bool:
+	var back := direction()
+	return back != Vector2i.ZERO and step == -back \
+			and _on_the_barred_street(_map.world_to_tile(_her))
+
 func _stand_barrier(tile: Vector2i, at: Vector2) -> void:
-	if tile != _barrier_tile:
-		_seen_on_the_street = false
 	_barrier_tile = tile
 	_barrier_at = at
 

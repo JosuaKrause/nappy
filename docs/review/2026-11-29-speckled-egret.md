@@ -23,8 +23,11 @@ The two arrows: does the hooked one beside the barrier read as *go back that way
 and does it point the way she came, whichever way she faces and however she turns? Does the straight arrow
 beside the tree, when she steps off the route, point a way she can walk back? Day 2's dead end (west along the
 doorstep street) shows the turn-back bubble once she has pressed against the stall, since it waits for the press on
-every day, so its arrow is judged for its direction. A bubble that goes up for a moment and is gone (she skims a seal's
-body on a sidewalk) is a known case: say if it shows in play.
+every day, so its arrow is judged for its direction. The bubble asks only when she walks into the barrier along its
+street: pressed into a seal's body from across the street, level with it, or from inside a junction box, no bubble
+goes up (11 of the 514 seal bodies of the probe's 23 cities are only ever reached that way; a wrong arrow would be
+worse than none). Say if you miss it there. And a bubble that goes up as she stands against a seal a step from the
+junction goes down as she steps into it, within a moment: is that too short to read?
 
 **The question a run answers.** Does each bubble say what to do without words: *go and look* for the
 mark, *keep off* for the noise, *go back that way* for the barrier, *the route is that way* for the tree with

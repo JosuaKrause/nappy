@@ -29,10 +29,15 @@ extends RefCounted
 ##   approached along its street; a body pressed from its side, level with its centre, gives the
 ##   arrow no side to point to and the bubble does not ask), and
 ##   how far the stopping point is from the body's centre, in px (`solid_reach()` of the row plus
-##   her body and the pram's). It also prints how many of the mouths that ask answer a direction
-##   (the hooked arrow; a mouth in a junction box would answer none and its bubble would not go up)
-##   and how many of those directions point toward the route's side, the way she came (the street
-##   direction from the body to the nearest route tile).
+##   her body and the pram's). A mouth is asked only head-on: the bubble asks when she walks into the
+##   body along its street, and not from the side or from inside a junction box. The probe counts how
+##   many of the mouths that ask point toward the route's side, the way she came (the street
+##   direction from the body to the nearest route tile), which can fail, and says of each mouth that
+##   stays quiet why: the body's street axis (none in a junction box) against the axis she was
+##   walked in along (`TURN_BACK_QUIET`: "across the street" for a press from the side, "no street"
+##   for a body in a box). It also prints, for the mouths that ask, how long she walks from the stop
+##   back along the street before her tile is off it (`WALK_SPEED`), the shortest time the bubble
+##   can stand if she turns at once and its time is not out: the number the early end is judged by.
 
 const SEEDS: Array[int] = [67, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 		20, 24757, 71717]
@@ -91,8 +96,10 @@ func run(t: TestRunner) -> void:
 	var total_asked := 0
 	var total_mouths := 0
 	var total_mouths_asking := 0
-	var total_directed := 0
 	var total_toward := 0
+	var total_quiet_side := 0
+	var total_quiet_box := 0
+	var shortest_stand := INF
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
 		var tutorial := TutorialRoute.for_city(Shipped.rows(), map)
@@ -152,8 +159,9 @@ func run(t: TestRunner) -> void:
 		var mouths := 0
 		var others := 0
 		var asking := 0
-		var directed := 0
 		var toward := 0
+		var quiet_side := 0
+		var quiet_box := 0
 		var nearest_stop := INF
 		var reach_min := INF
 		var reach_max := 0.0
@@ -181,17 +189,27 @@ func run(t: TestRunner) -> void:
 			against.begin_walk(tutorial)
 			if against.asks(HintFrame.new(stop, -came_from, 1.0)):
 				asking += 1
-				if against.direction() != Vector2i.ZERO:
-					directed += 1
+				shortest_stand = minf(shortest_stand, _seconds_back_to_the_box(map, body_tile, stop,
+						came_from))
 				if against.direction() == Vector2i(came_from):
 					toward += 1
 				else:
 					print("TURN_BACK_DIRECTION seed %d %s at %s: arrow %s, route side %s" % [seed_value,
 							plan.row_id(), body_tile, against.direction(), came_from])
 			else:
-				print(("TURN_BACK_QUIET seed %d %s at %s, stop %s, came from %s; barred %s, soft %s, "
+				var street := _street_axis(map, body_tile)
+				var why := "no street (a junction box or an alley)"
+				if street == Vector2i.ZERO:
+					quiet_box += 1
+				elif street != Vector2i(absi(int(came_from.x)), absi(int(came_from.y))):
+					why = "across the street: the street runs %s, she was walked in along %s" % [street,
+							came_from]
+					quiet_side += 1
+				else:
+					why = "head-on, yet quiet (the far sidewalk is open, or she is off the barred street)"
+				print(("TURN_BACK_QUIET seed %d %s at %s, stop %s, came from %s, %s; barred %s, soft %s, "
 						+ "far sidewalk soft %s (a pair thinned to one body leaves it open)") % [seed_value,
-						plan.row_id(), body_tile, stop, came_from, map.is_barred_at(body_tile),
+						plan.row_id(), body_tile, stop, came_from, why, map.is_barred_at(body_tile),
 						map.soft_sealed_tiles().has(body_tile), map.soft_sealed_tiles().has(
 						body_tile - map.pavement_inward(body_tile) * (Tuning.STREET_WIDTH
 						- Tuning.SIDEWALK_WIDTH))])
@@ -210,17 +228,45 @@ func run(t: TestRunner) -> void:
 		total_asked += route_asks
 		total_mouths += mouths
 		total_mouths_asking += asking
-		total_directed += directed
 		total_toward += toward
-		print("TURN_BACK seed %d: of %d mouths asking, %d answer a direction and %d point toward the route's side"
-				% [seed_value, asking, directed, toward])
+		total_quiet_side += quiet_side
+		total_quiet_box += quiet_box
+		print("TURN_BACK seed %d: of %d mouths asking, %d point toward the route's side; %d quiet across the street, %d quiet in a box"
+				% [seed_value, asking, toward, quiet_side, quiet_box])
 		events.free()
 	print(("TURN_BACK all %d seeds: %d route frames, %d ask (the old look-ahead: %d); %d mouth "
 			+ "bodies, %d ask against them; asked before the stop %d; asked with open ground ahead %d; "
-			+ "of the mouths that ask, %d answer a direction and %d point toward the route's side")
+			+ "of the mouths that ask, %d point toward the route's side; quiet: %d across the street, %d in a box; "
+			+ "shortest walk back off the barred street %.2f s")
 			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
-			total_early, total_spare, total_directed, total_toward])
+			total_early, total_spare, total_toward, total_quiet_side, total_quiet_box, shortest_stand])
 	t.check(true, "woolly_owl_turn_back probe ran")
+
+## The way the street whose corridor holds `tile` alone runs on the screen, as a unit step (right or
+## down), or zero for a tile in a junction box or no street.
+func _street_axis(map: CityMap, tile: Vector2i) -> Vector2i:
+	var offsets := map.corridor_offsets(tile)
+	if offsets.x >= 0 and offsets.y < 0:
+		return Vector2i.DOWN
+	if offsets.y >= 0 and offsets.x < 0:
+		return Vector2i.RIGHT
+	return Vector2i.ZERO
+
+## How long, in seconds at `WALK_SPEED`, she walks from `stop` along `came_from` before her tile is
+## off the street the body at `body_tile` shuts.
+func _seconds_back_to_the_box(map: CityMap, body_tile: Vector2i, stop: Vector2, came_from: Vector2) -> float:
+	var axis := _street_axis(map, body_tile)
+	var barred := map.corridor_offsets(body_tile)
+	var walked := 0.0
+	while walked < 12.0 * Tuning.TILE_SIZE:
+		var tile := map.world_to_tile(stop + came_from * walked)
+		var here := map.corridor_offsets(tile)
+		var on_it := _street_axis(map, tile) == axis and ((axis.x != 0 and tile.y - here.y == body_tile.y - barred.y) \
+				or (axis.y != 0 and tile.x - here.x == body_tile.x - barred.x))
+		if not on_it:
+			return walked / Tuning.WALK_SPEED
+		walked += 1.0
+	return walked / Tuning.WALK_SPEED
 
 ## Whether the look-ahead the bubble used to have asks from `tile` facing `heading`: a closed or
 ## soft-sealed tile within `OLD_LOOK_AHEAD_TILES` tiles along the larger axis of the heading.
