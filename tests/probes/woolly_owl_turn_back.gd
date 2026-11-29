@@ -25,32 +25,33 @@ extends RefCounted
 ##   scaffolding is none) within `NEAR_TILES` tiles of the route, approached along its
 ##   street from the route's side. Her centre is walked in from afar to where the body stops her
 ##   (`WalkGround.Solid.stops_her_at()`); the probe prints how far that point is from the nearest
-##   route tile's middle and whether the watcher asks there (it has to, for every mouth that is
-##   approached along its street; a body pressed from its side, level with its centre, gives the
-##   arrow no side to point to and the bubble does not ask), and
-##   how far the stopping point is from the body's centre, in px (`solid_reach()` of the row plus
-##   her body and the pram's). A mouth is asked only head-on: the bubble asks when she walks into the
-##   body along its street, and not from the side or from inside a junction box. The probe counts how
-##   many of the mouths that ask point toward the route's side, the way she came (the street
-##   direction from the body to the nearest route tile), which can fail, and says of each mouth that
-##   stays quiet why: the body's street axis (none in a junction box) against the axis she was
-##   walked in along (`TURN_BACK_QUIET`: "across the street" for a press from the side, "no street"
-##   for a body in a box). It also prints, for the mouths that ask, how long she walks from the stop
+##   route tile's middle and whether the watcher asks there (it has to, for every mouth: the bubble goes up at every
+##   press, with an arrow where one is true), and how far the stopping point is from the body's centre, in px
+##   (`solid_reach()` of the row plus her body and the pram's). The probe counts how many of the mouths that ask
+##   point toward the route's side, the way she came (the street direction from the body to the nearest route
+##   tile), which can fail, and says of each mouth that asks with no arrow why: the body's street axis (none in a
+##   junction box) against the axis she was walked in along (`TURN_BACK_PLAIN`, with her distance from the
+##   body's middle). It also prints, for the mouths that ask with an arrow, how long she walks from the stop
 ##   back along the street before her tile is off it (`WALK_SPEED`), the shortest time the bubble
 ##   can stand if she turns at once and its time is not out: the number the early end is judged by.
 ## - **ways**: for days `WAYS_DAYS`, each city dawned the way `DayPlanner` does (closures planned and closed, the
 ##   holds, the day's seals, every seal and wall body on the obstruction table), and the real watcher with the real
-##   `WayBack` walked over it. **Boxes**: every junction box with a barrier against it (a road closure's fence, a region
-##   wall's body on the first row of an arm), every stand at that barrier, every approach: in by each open arm (all ask, each
-##   arrow is that arm), in by each open arm then into each other shut arm and out again (all ask, each arrow is the open
-##   arm), begun in each shut arm with no open street walked (none asks). **Seals**: every seal and wall body that shuts
-##   its street, met head-on in its street from each end that has an open stretch to the box (all ask, each arrow points
-##   to the box she came from, and in that box the bubble is over); ends with another barrier before the box (none asks);
-##   ends that stop her within `HEAD_ON_PIXELS` of the body's middle (quiet, counted). **Over all of them**: arrows that
-##   point along a shut street and arrows that cannot be followed (her body walked straight that way over the day's solids
-##   is held off), both asserted nought, the shut streets read from what the planners returned, never from `WayBack`.
-## - **park fence**: for days `FENCE_DAYS`, presses against the fenced park's closed ground from open ground: the count
-##   `main`'s rule would ask on and the count this watcher asks on.
+##   `WayBack` walked over it, **beside `main`'s watcher, its file's code run as it is** (`_MainWatcher`). **Boxes**:
+##   every junction box with a barrier against it (a road closure's fence, a region wall's body on the first row of
+##   an arm), every stand at that barrier, every approach: in by each open arm (each arrow is that arm), in by each
+##   open arm then into each other shut arm and out again (each arrow is the open arm), out of a shut arm with no
+##   open street walked, and the stand with no walk at all (the bubble with no arrow, none being true). **Seals**:
+##   every seal and wall body that shuts its street, met in its street from each end: head-on from an end with an
+##   open stretch to the box (each arrow points to the box she came from, and in that box the bubble is over),
+##   with another barrier before the box, and with a stop within `HEAD_ON_PIXELS` of the body's middle (the
+##   bubble with no arrow). **Over all of them**: arrows that point along a shut street, arrows that cannot be
+##   followed (her body walked straight that way over the day's solids reaches the next junction box without
+##   being held off) and arrows where none is true, each asserted nought, the shut streets read from what the
+##   planners returned, never from `WayBack`.
+## - **park fence**: for days `FENCE_DAYS`, presses against the fenced park's closed ground from open ground.
+## - **table**: for every case above, the presses, the ones `main`'s watcher asks on, the ones this watcher asks on
+##   with an arrow and without one, the ones it does not ask on, and the ones `main` asks on that this one does
+##   not, which is asserted nought for each case.
 
 ## The days the box and seal counts dawn.
 const WAYS_DAYS: Array[int] = [1, 4, 8, 12]
@@ -102,6 +103,161 @@ class _PlannedBodies extends EventManager:
 		if what == NOTIFICATION_PREDELETE:
 			for body in _bodies:
 				body.free()
+
+## **`main`'s turn-back watcher, its file's code as it stands on `main` and run as it is** (the doc comments
+## left out): the answer to "does a press that asked on `main` still ask", never a restatement of its rule.
+class _MainWatcher extends HintWatcher:
+	const PRESS_SECONDS := PosterWalls.PRESS_TO_TEAR
+	const DEPTH := PosterWalls.PRESS_REACH
+	const SLACK := PosterWalls.PRESS_REACH - (Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS)
+
+	var _map: CityMap
+	var _events: EventManager
+	var _armed := true
+	var _pressed := 0.0
+	var _subject: Array[StringName] = []
+
+	func _init(map: CityMap, events: EventManager) -> void:
+		_map = map
+		_events = events
+
+	## Overrides HintWatcher.kind.
+	func kind() -> HintKind.Kind:
+		return HintKind.Kind.TURN_BACK
+
+	## Overrides HintWatcher.begin_walk.
+	func begin_walk(_route: TutorialRoute) -> void:
+		_armed = true
+		_pressed = 0.0
+		_subject = []
+
+	## Overrides HintWatcher.subject.
+	func subject() -> Array[StringName]:
+		return _subject
+
+	## Overrides HintWatcher.asks.
+	func asks(frame: HintFrame) -> bool:
+		if not _pressed_into_a_barrier(frame):
+			_pressed = 0.0
+			_armed = true
+			return false
+		_pressed += frame.delta()
+		return _armed and _pressed >= PRESS_SECONDS
+
+	## Overrides HintWatcher.shown.
+	func shown() -> void:
+		_armed = false
+
+	func _pressed_into_a_barrier(frame: HintFrame) -> bool:
+		var step := _step_along(frame.heading())
+		if step == Vector2i.ZERO:
+			return false
+		var at := frame.position()
+		var ahead := _rect_ahead(at, step)
+		if _closed_under(ahead):
+			_subject = []
+			return true
+		var along := Vector2(step)
+		for body in _events.bodies_on(ahead):
+			if not _closes_its_street(_map.world_to_tile(body.body_position())):
+				continue
+			if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
+					or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
+					Stroller.PRAM_BODY_RADIUS):
+				_subject = body.silhouette()
+				return true
+		return false
+
+	static func _rect_ahead(at: Vector2, step: Vector2i) -> Rect2:
+		var half := Tuning.PLAYER_BODY_RADIUS
+		if step.x != 0:
+			var x := at.x if step.x > 0 else at.x - DEPTH
+			return Rect2(x, at.y - half, DEPTH, half * 2.0)
+		var y := at.y if step.y > 0 else at.y - DEPTH
+		return Rect2(at.x - half, y, half * 2.0, DEPTH)
+
+	func _closed_under(rect: Rect2) -> bool:
+		var first := _map.world_to_tile(rect.position)
+		var last := _map.world_to_tile(rect.end - Vector2.ONE * 0.01)
+		for x in range(first.x, last.x + 1):
+			for y in range(first.y, last.y + 1):
+				if _map.is_closed(Vector2i(x, y)):
+					return true
+		return false
+
+	func _closes_its_street(tile: Vector2i) -> bool:
+		if _map.is_barred_at(tile):
+			return true
+		var soft := _map.soft_sealed_tiles()
+		if not soft.has(tile):
+			return false
+		var inward := _map.pavement_inward(tile)
+		if inward == Vector2i.ZERO:
+			return false
+		var far := tile - inward * (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH)
+		return soft.has(far)
+
+	static func _step_along(heading: Vector2) -> Vector2i:
+		if heading.length() < 0.5:
+			return Vector2i.ZERO
+		if absf(heading.x) >= absf(heading.y):
+			return Vector2i(int(signf(heading.x)), 0)
+		return Vector2i(0, int(signf(heading.y)))
+
+## One press asked of this build's watcher and of `main`'s at once, fed the same frames.
+class _Twin:
+	var here: TurnBackWatcher
+	var main: _MainWatcher
+	var here_asked := false
+	var main_asked := false
+
+	func _init(map: CityMap, events: EventManager, route: TutorialRoute) -> void:
+		here = TurnBackWatcher.new(map, events, WayBack.new(map))
+		main = _MainWatcher.new(map, events)
+		here.begin_walk(route)
+		main.begin_walk(route)
+
+	## Hands both watchers the frame; true when this build's asks.
+	func feed(frame: HintFrame) -> bool:
+		main_asked = main.asks(frame)
+		here_asked = here.asks(frame)
+		return here_asked
+
+## What one case of presses came to: how many, how many `main`'s watcher asks on, how many this build asks
+## on with an arrow and without one, how many it does not ask on, and how many of those `main` asks on.
+class _Tally:
+	var presses := 0
+	var main_asks := 0
+	var with_arrow := 0
+	var without_arrow := 0
+	var none := 0
+	var lost := 0
+
+	func record(twin: _Twin) -> void:
+		presses += 1
+		if twin.main_asked:
+			main_asks += 1
+		if twin.here_asked:
+			if twin.here.direction() != Vector2i.ZERO:
+				with_arrow += 1
+			else:
+				without_arrow += 1
+		else:
+			none += 1
+			if twin.main_asked:
+				lost += 1
+
+## The tally of each case, in the order the cases were first met.
+var _tallies: Dictionary = {}
+
+func _tally(case: String) -> _Tally:
+	if not _tallies.has(case):
+		_tallies[case] = _Tally.new()
+	var found: _Tally = _tallies[case]
+	return found
+
+## The case of a stand at a box with no open street off it.
+const CASE_NO_OPEN_ARM := "box: every other street off the box is shut"
 
 func run(t: TestRunner) -> void:
 	var total_route := 0
@@ -202,18 +358,20 @@ func run(t: TestRunner) -> void:
 				from_route = minf(from_route, map.tile_to_world(tile).distance_to(stop))
 			nearest_stop = minf(nearest_stop, from_route)
 			early += _asks_before_the_stop(map, events, tutorial, stop, came_from, all_solids)
-			var against := TurnBackWatcher.new(map, events, WayBack.new(map))
-			against.begin_walk(tutorial)
-			if against.asks(HintFrame.new(stop, -came_from, 1.0)):
-				asking += 1
+			var against := _Twin.new(map, events, tutorial)
+			against.feed(HintFrame.new(stop, -came_from, 1.0))
+			_tally("day-1 mouth: a seal body near the route, met from the route's side").record(against)
+			if not against.here_asked:
+				print("TURN_BACK_LOST seed %d %s at %s, stop %s, came from %s, main asks: %s" % [seed_value,
+						plan.row_id(), body_tile, stop, came_from, against.main_asked])
+				continue
+			asking += 1
+			var arrow := against.here.direction()
+			if arrow == Vector2i(came_from):
+				toward += 1
 				shortest_stand = minf(shortest_stand, _seconds_back_to_the_box(map, body_tile, stop,
 						came_from))
-				if against.direction() == Vector2i(came_from):
-					toward += 1
-				else:
-					print("TURN_BACK_DIRECTION seed %d %s at %s: arrow %s, route side %s" % [seed_value,
-							plan.row_id(), body_tile, against.direction(), came_from])
-			else:
+			elif arrow == Vector2i.ZERO:
 				var street := _street_axis(map, body_tile)
 				var why := "no street (a junction box or an alley)"
 				if street == Vector2i.ZERO:
@@ -223,13 +381,13 @@ func run(t: TestRunner) -> void:
 							came_from]
 					quiet_side += 1
 				else:
-					why = "head-on, yet quiet (the far sidewalk is open, or she is off the barred street)"
-				print(("TURN_BACK_QUIET seed %d %s at %s, stop %s, came from %s, %s; barred %s, soft %s, "
-						+ "far sidewalk soft %s (a pair thinned to one body leaves it open)") % [seed_value,
-						plan.row_id(), body_tile, stop, came_from, why, map.is_barred_at(body_tile),
-						map.soft_sealed_tiles().has(body_tile), map.soft_sealed_tiles().has(
-						body_tile - map.pavement_inward(body_tile) * (Tuning.STREET_WIDTH
-						- Tuning.SIDEWALK_WIDTH))])
+					why = "head-on, yet no arrow (no way back, or she is off the barred street)"
+				print(("TURN_BACK_PLAIN seed %d %s at %s, stop %s, %.0f px from the body's middle, came from %s, "
+						+ "%s: the bubble asks with no arrow") % [seed_value, plan.row_id(), body_tile, stop,
+						stop.distance_to(centre), came_from, why])
+			else:
+				print("TURN_BACK_DIRECTION seed %d %s at %s: arrow %s, route side %s" % [seed_value,
+						plan.row_id(), body_tile, arrow, came_from])
 		print(("TURN_BACK seed %d: %d tile-way frames on the route, %d ask; %d seal bodies near it, "
 				+ "%d ask when stopped against (stop %.0f..%.0fpx from the body's centre, nearest "
 				+ "%.0fpx from a route tile's middle); %d other planned bodies near it are no seal; "
@@ -248,18 +406,19 @@ func run(t: TestRunner) -> void:
 		total_toward += toward
 		total_quiet_side += quiet_side
 		total_quiet_box += quiet_box
-		print("TURN_BACK seed %d: of %d mouths asking, %d point toward the route's side; %d quiet across the street, %d quiet in a box"
+		print("TURN_BACK seed %d: of %d mouths asking, %d point toward the route's side; %d ask with no arrow across the street, %d with no arrow in a box"
 				% [seed_value, asking, toward, quiet_side, quiet_box])
 		events.free()
 	print(("TURN_BACK all %d seeds: %d route frames, %d ask (the old look-ahead: %d); %d mouth "
 			+ "bodies, %d ask against them; asked before the stop %d; asked with open ground ahead %d; "
-			+ "of the mouths that ask, %d point toward the route's side; quiet: %d across the street, %d in a box; "
+			+ "of the mouths that ask, %d point toward the route's side; no arrow: %d across the street, %d in a box; "
 			+ "shortest walk back off the barred street %.2f s")
 			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
 			total_early, total_spare, total_toward, total_quiet_side, total_quiet_box, shortest_stand])
 	t.check(total_asked == 0, "no tile of the route asks (%d)" % total_asked)
 	_count_the_ways(t)
 	_count_the_park_fence()
+	_print_the_table(t)
 
 ## One city on one day as the dawn leaves it (`EventManager.start_day`, `DayPlanner._plan_a_day()`): the
 ## closures planned and closed, the holds (closures, the region's walls and doors, the home streets,
@@ -379,13 +538,12 @@ func _arm_exists(day: _Day, origin: Vector2i, step: Vector2i) -> bool:
 func _frame(map: CityMap, tile: Vector2i, heading: Vector2i, seconds := 0.0) -> HintFrame:
 	return HintFrame.new(map.tile_to_world(tile), Vector2(heading), seconds)
 
-## The day's counts, over the real watcher and the real piece: nothing is asserted but the two that
-## can fail, and the rest is printed.
+## The day's counts, over the real watcher, the real piece and `main`'s watcher run beside them: every case is
+## tallied (`_tally()`), and what is asserted is what can fail.
 func _count_the_ways(t: TestRunner) -> void:
-	var counts := {"stands": 0, "open_walks": 0, "open_asks": 0, "open_arrow": 0, "detours": 0,
-			"detour_asks": 0, "detour_arrow": 0, "begun_shut": 0, "begun_shut_asks": 0,
-			"seal_ends": 0, "seal_open": 0, "seal_asks": 0, "seal_arrow": 0, "seal_over": 0,
-			"seal_blocked": 0, "seal_grazed": 0, "seal_boxed": 0, "seal_blocked_asks": 0, "shut_arrows": 0, "unfollowable": 0,
+	var counts := {"stands": 0, "open_walks": 0, "open_arrow": 0, "detours": 0, "detour_arrow": 0,
+			"begun_shut": 0, "unexpected_arrows": 0, "seal_ends": 0, "seal_open": 0, "seal_asks": 0,
+			"seal_arrow": 0, "seal_over": 0, "seal_boxed": 0, "shut_arrows": 0, "unfollowable": 0,
 			"no_open_arm": 0}
 	for day_number in WAYS_DAYS:
 		for seed_value in SEEDS:
@@ -393,26 +551,18 @@ func _count_the_ways(t: TestRunner) -> void:
 			_the_boxes(day, counts)
 			_the_seals(day, counts)
 			day.events.free()
-	print("TURN_BACK_WAYS boxes with a barrier against them: %d stands; in by each open arm %d walks, %d ask, %d point along that arm; "
-			% [counts.stands, counts.open_walks, counts.open_asks, counts.open_arrow]
-			+ "into each other shut arm and out again %d walks, %d ask, %d point along the open arm; "
-			% [counts.detours, counts.detour_asks, counts.detour_arrow]
-			+ "begun in a shut arm with no open street walked %d, %d ask (stay quiet: %d); stands in a box with no open arm %d"
-			% [counts.begun_shut, counts.begun_shut_asks, counts.begun_shut - counts.begun_shut_asks, counts.no_open_arm])
-	print("TURN_BACK_WAYS shut bodies met in their street: %d ends, %d with an open stretch to the box, head-on; of those %d ask, %d point toward the box she came from, in that box the bubble is over on %d; blocked ends %d, %d of them ask; %d ends with an open stretch stop her within %d px of the body's middle (the press grazes a long body's end) and stay quiet; %d bodies stand on the first row of an arm, against the box (counted with the boxes)"
-			% [counts.seal_ends, counts.seal_open, counts.seal_asks, counts.seal_arrow, counts.seal_over,
-			counts.seal_blocked, counts.seal_blocked_asks, counts.seal_grazed, int(TurnBackWatcher.HEAD_ON_PIXELS), counts.seal_boxed])
-	print("TURN_BACK_WAYS arrows along a shut street: %d; arrows that cannot be followed: %d"
-			% [counts.shut_arrows, counts.unfollowable])
+	print("TURN_BACK_WAYS %d stands at a box's barrier (%d with no open street off the box); %d bodies stand on the first row of an arm, against the box (counted with the boxes); %d seal and wall ends met in their street"
+			% [counts.stands, counts.no_open_arm, counts.seal_boxed, counts.seal_ends])
+	print("TURN_BACK_WAYS arrows along a shut street: %d; arrows that cannot be followed to the next junction box: %d; arrows where none is true: %d"
+			% [counts.shut_arrows, counts.unfollowable, counts.unexpected_arrows])
 	t.check(counts.stands > 0 and counts.seal_ends > 0, "the probe met barriers to press (%d box stands, %d seal ends)" % [counts.stands, counts.seal_ends])
 	t.check(counts.shut_arrows == 0, "no arrow points along a shut street (%d)" % counts.shut_arrows)
-	t.check(counts.unfollowable == 0, "every arrow can be followed without being held off (%d)" % counts.unfollowable)
-	t.check(counts.begun_shut_asks == 0, "a walk begun in a shut street asks nothing from the box (%d)" % counts.begun_shut_asks)
-	t.check(counts.seal_blocked_asks == 0, "no bubble asks where another barrier stands between her and the box (%d)" % counts.seal_blocked_asks)
-	t.check(counts.open_asks == counts.open_walks and counts.open_arrow == counts.open_walks,
-			"every approach by an open arm asks and points along that arm (%d of %d, %d)" % [counts.open_asks, counts.open_walks, counts.open_arrow])
-	t.check(counts.detour_asks == counts.detours and counts.detour_arrow == counts.detours,
-			"every approach by an open arm through a shut one asks and points along the open arm (%d of %d, %d)" % [counts.detour_asks, counts.detours, counts.detour_arrow])
+	t.check(counts.unfollowable == 0, "every arrow can be followed to the next junction box without being held off (%d)" % counts.unfollowable)
+	t.check(counts.unexpected_arrows == 0, "no arrow stands where no direction is true: a walk begun in a shut street, a stand with no walk, a barrier with another between her and the box, a grazed body (%d)" % counts.unexpected_arrows)
+	t.check(counts.open_arrow == counts.open_walks,
+			"every approach by an open arm asks and points along that arm (%d of %d)" % [counts.open_arrow, counts.open_walks])
+	t.check(counts.detour_arrow == counts.detours,
+			"every approach by an open arm through a shut one asks and points along the open arm (%d of %d)" % [counts.detour_arrow, counts.detours])
 	t.check(counts.seal_asks == counts.seal_open and counts.seal_arrow == counts.seal_open and counts.seal_over == counts.seal_open,
 			"every shut body met head-on from an end with an open stretch asks, points to the box she came from and is over in it (%d, %d, %d of %d)" % [counts.seal_asks, counts.seal_arrow, counts.seal_over, counts.seal_open])
 
@@ -454,58 +604,81 @@ func _press_by_every_approach(day: _Day, counts: Dictionary, origin: Vector2i, p
 			shut.append(arm)
 		else:
 			open.append(arm)
-	if open.is_empty():
+	var no_open := open.is_empty()
+	if no_open:
 		counts.no_open_arm += 1
 	var middle := origin + Vector2i.ONE * (Tuning.STREET_WIDTH / 2)
+	var alone := _Twin.new(map, day.events, null)
+	_press(alone, counts, day, stand, pressed, Vector2i.ZERO, "box: the stand, no street walked before it", "")
+	if no_open:
+		var alone_shut := _Twin.new(map, day.events, null)
+		_press(alone_shut, counts, day, stand, pressed, Vector2i.ZERO, CASE_NO_OPEN_ARM, "")
 	for arm in open:
 		counts.open_walks += 1
-		var watcher := TurnBackWatcher.new(map, day.events, WayBack.new(map))
-		watcher.begin_walk(null)
-		watcher.asks(_frame(map, _arm_tile(origin, arm, 3, 2), -arm))
-		watcher.asks(_frame(map, middle, -arm))
-		_press(watcher, counts, day, stand, pressed, arm, "open_asks", "open_arrow")
+		var walk := _Twin.new(map, day.events, null)
+		walk.feed(_frame(map, _arm_tile(origin, arm, 3, 2), -arm))
+		walk.feed(_frame(map, middle, -arm))
+		_press(walk, counts, day, stand, pressed, arm, "box: in by an open street", "open_arrow")
 		for other in shut:
 			counts.detours += 1
-			var detour := TurnBackWatcher.new(map, day.events, WayBack.new(map))
-			detour.begin_walk(null)
-			detour.asks(_frame(map, _arm_tile(origin, arm, 3, 2), -arm))
-			detour.asks(_frame(map, middle, -other))
-			detour.asks(_frame(map, _arm_tile(origin, other, 2, 2), other))
-			detour.asks(_frame(map, middle, -other))
-			_press(detour, counts, day, stand, pressed, arm, "detour_asks", "detour_arrow")
+			var detour := _Twin.new(map, day.events, null)
+			detour.feed(_frame(map, _arm_tile(origin, arm, 3, 2), -arm))
+			detour.feed(_frame(map, middle, -other))
+			detour.feed(_frame(map, _arm_tile(origin, other, 2, 2), other))
+			detour.feed(_frame(map, middle, -other))
+			_press(detour, counts, day, stand, pressed, arm, "box: in by an open street, into a shut one and out again", "detour_arrow")
 	for other in shut:
 		counts.begun_shut += 1
-		var begun := TurnBackWatcher.new(map, day.events, WayBack.new(map))
-		begun.begin_walk(null)
-		begun.asks(_frame(map, _arm_tile(origin, other, 2, 2), other))
-		begun.asks(_frame(map, middle, -other))
-		begun.asks(HintFrame.new(stand, Vector2(pressed), 0.25))
-		if begun.asks(HintFrame.new(stand, Vector2(pressed), 0.25)):
-			counts.begun_shut_asks += 1
+		var begun := _Twin.new(map, day.events, null)
+		begun.feed(_frame(map, _arm_tile(origin, other, 2, 2), other))
+		begun.feed(_frame(map, middle, -other))
+		_press(begun, counts, day, stand, pressed, Vector2i.ZERO, "box: out of a shut street, nothing open walked", "")
+		if no_open:
+			var begun_shut := _Twin.new(map, day.events, null)
+			begun_shut.feed(_frame(map, _arm_tile(origin, other, 2, 2), other))
+			begun_shut.feed(_frame(map, middle, -other))
+			_press(begun_shut, counts, day, stand, pressed, Vector2i.ZERO, CASE_NO_OPEN_ARM, "")
 
-## Presses the stand twice and counts whether the second asks and whether the arrow is `arm`; then reads the
-## arrow against the probe's own shut arms and walks it.
-func _press(watcher: TurnBackWatcher, counts: Dictionary, day: _Day, stand: Vector2, pressed: Vector2i,
-		arm: Vector2i, asks_key: String, arrow_key: String) -> void:
-	watcher.asks(HintFrame.new(stand, Vector2(pressed), 0.25))
-	if not watcher.asks(HintFrame.new(stand, Vector2(pressed), 0.25)):
+## Presses the stand for two ticks and tallies the outcome under `case`; where an arrow stands, reads it
+## against the probe's own shut arms, walks it to the next junction box, and counts it in `arrow_key` when it
+## is `arm` (an `arm` of zero says no direction is true here, so any arrow is one too many).
+func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed: Vector2i,
+		arm: Vector2i, case: String, arrow_key: String) -> void:
+	twin.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
+	twin.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
+	_tally(case).record(twin)
+	var arrow := twin.here.direction() if twin.here_asked else Vector2i.ZERO
+	if arrow == Vector2i.ZERO:
 		return
-	counts[asks_key] += 1
-	var arrow := watcher.direction()
+	if arm == Vector2i.ZERO:
+		counts.unexpected_arrows += 1
+		return
 	if arrow == arm:
 		counts[arrow_key] += 1
 	var tile := day.map.world_to_tile(stand)
 	var origin := Vector2i(floori(float(tile.x) / CityMap.period()), floori(float(tile.y) / CityMap.period())) * CityMap.period()
 	if _arm_is_shut(day, origin, arrow):
 		counts.shut_arrows += 1
-	if not _walks_out_of_the_box(day, stand, arrow):
+	if not _walks_to_the_next_box(day, stand, arrow, origin):
 		counts.unfollowable += 1
 
-## Whether her body walked straight along `arrow` from `stand`, in a box, leaves the box onto the arm
-## without a solid piece or a closed tile holding her off.
-func _walks_out_of_the_box(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
+## Whether her body, from the box at `origin`, can walk straight along `arrow` on the line through `stand` or on the
+## line of any other lane of the box, out onto the arm and on to the next junction box without a solid piece or
+## a closed tile holding her off: a body standing on one sidewalk of an open arm leaves the other lanes to walk.
+func _walks_to_the_next_box(day: _Day, stand: Vector2, arrow: Vector2i, origin: Vector2i) -> bool:
+	if _walks_the_line(day, stand, arrow):
+		return true
+	for across in Tuning.STREET_WIDTH:
+		var lane := Vector2((origin + Vector2i.ONE * across) * Tuning.TILE_SIZE) + Vector2.ONE * (Tuning.TILE_SIZE * 0.5)
+		var start := Vector2(stand.x, lane.y) if arrow.x != 0 else Vector2(lane.x, stand.y)
+		if _walks_the_line(day, start, arrow):
+			return true
+	return false
+
+func _walks_the_line(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
 	var at := stand
-	for i in 12 * Tuning.TILE_SIZE:
+	var left := false
+	for i in 2 * CityMap.period() * Tuning.TILE_SIZE:
 		at += Vector2(arrow)
 		var tile := day.map.world_to_tile(at)
 		if day.map.is_closed(tile):
@@ -513,7 +686,9 @@ func _walks_out_of_the_box(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
 		for solid in day.solids:
 			if solid.stops_her_at(at):
 				return false
-		if not _in_a_box(day.map, tile) and i > 0:
+		if not _in_a_box(day.map, tile):
+			left = true
+		elif left:
 			return true
 	return false
 
@@ -554,34 +729,32 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 			var stop := _walk_in(centre, Vector2(came_from), solids)
 			var blocked := _barrier_before_the_box(day, tile, came_from, plan)
 			var apart := (stop - centre).dot(Vector2(came_from))
-			if not blocked and apart < TurnBackWatcher.HEAD_ON_PIXELS:
-				counts.seal_grazed += 1
+			var twin := _Twin.new(map, day.events, null)
+			twin.feed(HintFrame.new(stop + Vector2(came_from) * 96.0, -Vector2(came_from), 0.0))
+			twin.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
+			twin.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
+			var arrow := twin.here.direction() if twin.here_asked else Vector2i.ZERO
+			if blocked or apart < TurnBackWatcher.HEAD_ON_PIXELS:
+				_tally("seal or wall end: another barrier stands between it and the box" if blocked
+						else "seal or wall end: the stop is within %d px of the body's middle" % int(TurnBackWatcher.HEAD_ON_PIXELS)).record(twin)
+				if arrow != Vector2i.ZERO:
+					counts.unexpected_arrows += 1
+					print("TURN_BACK_UNEXPECTED_ARROW %s tile %s came_from %s stop %s arrow %s" % [plan.row_id(), tile, came_from, stop, arrow])
 				continue
-			var watcher := TurnBackWatcher.new(map, day.events, WayBack.new(map))
-			watcher.begin_walk(null)
-			watcher.asks(HintFrame.new(stop + Vector2(came_from) * 96.0, -Vector2(came_from), 0.0))
-			watcher.asks(HintFrame.new(stop, -Vector2(came_from), 0.25))
-			var asked := watcher.asks(HintFrame.new(stop, -Vector2(came_from), 0.25))
-			if blocked:
-				counts.seal_blocked += 1
-				if asked:
-					counts.seal_blocked_asks += 1
-					counts.shut_arrows += 1
-					print("TURN_BACK_BLOCKED_ASK %s tile %s came_from %s stop %s arrow %s" % [plan.row_id(), tile, came_from, stop, watcher.direction()])
-				continue
+			_tally("seal or wall end: head-on, an open stretch to the box").record(twin)
 			counts.seal_open += 1
-			if not asked:
+			if not twin.here_asked:
 				continue
 			counts.seal_asks += 1
-			if watcher.direction() == came_from:
+			if arrow == came_from:
 				counts.seal_arrow += 1
-			if not _walks_to_the_box(day, stop, watcher.direction()):
+			if not _walks_to_the_box(day, stop, arrow):
 				counts.unfollowable += 1
 			var box := tile
 			while _street_axis(map, box) != Vector2i.ZERO:
 				box += came_from
-			watcher.asks(HintFrame.new(map.tile_to_world(box), -Vector2(came_from), 0.0))
-			if watcher.is_over(HintFrame.new(map.tile_to_world(box), -Vector2(came_from), 0.0)):
+			twin.here.asks(HintFrame.new(map.tile_to_world(box), -Vector2(came_from), 0.0))
+			if twin.here.is_over(HintFrame.new(map.tile_to_world(box), -Vector2(came_from), 0.0)):
 				counts.seal_over += 1
 
 ## Whether the probe reads the body at `tile` as shutting its street: the street's segment shut, or the
@@ -634,19 +807,12 @@ func _street_is_shut_by_segment_only(day: _Day, tile: Vector2i) -> bool:
 ## The days the fenced park stands (act III on).
 const FENCE_DAYS: Array[int] = [8, 12]
 
-## **Presses against the fenced park's ground**: `CityMap.close_streets()` keeps the park's walkable
-## ground closed, and the watcher on `main` asks at any closed tile ahead of her; this one asks only
-## where the barrier shuts a street, and the park is on none. Every closed tile of block interior with an
-## open walkable tile beside it, pressed from there at the stand 20 px short of its face: the count of
-## stands, of those the watcher on `main` asks on (a closed tile under the rectangle `DEPTH` deep ahead
-## of her, `main`'s own rule), and of those this one asks on. Printed: the removal is the description's to
-## name.
+## **Presses against the fenced park's ground**: `CityMap.close_streets()` keeps the park's walkable ground
+## closed. Every closed tile of block interior with an open walkable tile beside it, pressed from there at the
+## stand 20 px short of its face, asked of this build's watcher and of `main`'s, tallied.
 func _count_the_park_fence() -> void:
 	var cities := 0
 	var fenced := 0
-	var presses := 0
-	var on_main := 0
-	var here := 0
 	for day_number in FENCE_DAYS:
 		for seed_value in SEEDS:
 			var map := CityGenerator.generate(seed_value)
@@ -671,18 +837,32 @@ func _count_the_park_fence() -> void:
 					var beside := tile - step
 					if map.is_closed(beside) or not map.is_walkable(beside):
 						continue
-					presses += 1
 					var stand := map.tile_to_world(tile) - Vector2(step) * (Tuning.TILE_SIZE * 0.5 + 20.0)
-					if map.is_closed(map.world_to_tile(stand + Vector2(step) * (TurnBackWatcher.DEPTH - 1.0))):
-						on_main += 1
-					var watcher := TurnBackWatcher.new(map, events, WayBack.new(map))
-					watcher.begin_walk(null)
-					watcher.asks(HintFrame.new(stand, Vector2(step), 0.25))
-					if watcher.asks(HintFrame.new(stand, Vector2(step), 0.25)):
-						here += 1
+					var twin := _Twin.new(map, events, null)
+					twin.feed(HintFrame.new(stand, Vector2(step), 0.25))
+					twin.feed(HintFrame.new(stand, Vector2(step), 0.25))
+					_tally("park fence: a press against the fenced park's ground").record(twin)
 			events.free()
-	print("TURN_BACK_PARK_FENCE %d cities on days %s, %d with a fenced park; %d presses against its ground from open ground: main's rule asks on %d, this one on %d"
-			% [cities, FENCE_DAYS, fenced, presses, on_main, here])
+	print("TURN_BACK_PARK_FENCE %d cities on days %s, %d with a fenced park" % [cities, FENCE_DAYS, fenced])
+
+## The table: for each case, the presses, those `main`'s watcher asks on, those this build asks on with an arrow and
+## without one, those it does not ask on, and those `main` asks on that this build does not (asserted nought).
+func _print_the_table(t: TestRunner) -> void:
+	var all := _Tally.new()
+	print("TURN_BACK_TABLE | case | presses | main asks | arrow | no arrow | none | main asks, this does not")
+	for case: String in _tallies.keys():
+		var tally := _tallies[case] as _Tally
+		print("TURN_BACK_TABLE | %s | %d | %d | %d | %d | %d | %d" % [case, tally.presses, tally.main_asks,
+				tally.with_arrow, tally.without_arrow, tally.none, tally.lost])
+		all.presses += tally.presses
+		all.main_asks += tally.main_asks
+		all.with_arrow += tally.with_arrow
+		all.without_arrow += tally.without_arrow
+		all.none += tally.none
+		all.lost += tally.lost
+		t.check(tally.lost == 0, "every press `main` asks on asks here: %s (%d lost)" % [case, tally.lost])
+	print("TURN_BACK_TABLE | all | %d | %d | %d | %d | %d | %d" % [all.presses, all.main_asks, all.with_arrow,
+			all.without_arrow, all.none, all.lost])
 
 ## Whether `tile` is in both corridors: a junction box.
 func _in_a_box(map: CityMap, tile: Vector2i) -> bool:

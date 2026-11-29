@@ -24,16 +24,17 @@ The two arrows: does the hooked one beside the barrier read as *go back that way
 and does it point a way she can walk, whichever way she faces and however she turns? Does the straight arrow
 beside the tree, when she steps off the route, point a way she can walk back? Day 2's dead end (west along the
 doorstep street) shows the turn-back bubble once she has pressed against the stall, since it waits for the press on
-every day, so its arrow is judged for its direction. The bubble asks only when she walks into the barrier along its
-street: pressed into a seal's body from across the street, level with it, no bubble goes up (11 of the 514 seal
-bodies of the probe's 23 cities are only ever reached that way; a wrong arrow would be worse than none). Say if you miss
-it there. A road closure's barrier stands against the junction box, so she presses it from the box, where the arrow
-points back along the street she last walked that the day has not shut: does it read as the way out? Where she has
-walked no such street (she came to the box through a street the day has soft-sealed on both sidewalks, as seed 4242's
-roadworks on day 1 are reached, or out of a shut street through an alley) no bubble goes up at the closure: is the
-closure alone enough there, or should the bubble say something? The same holds for the fenced park's ground: pressing
-it raises no bubble now (it is on no street, so there is no way back along one). And a bubble that goes up as she stands
-against a seal a step from the junction goes down as she steps into the box, within a moment: is that too short to read?
+every day, so its arrow is judged for its direction. The arrow goes only where one is true: pressed into a seal's body
+head-on, along its street, it points back along the street; pressed into a seal's body from across the street, level
+with it (11 of the 514 seal bodies of the probe's 23 cities are only ever reached that way), the bubble goes up with the
+barrier's picture and no arrow, since a wrong arrow would be worse than none. A road closure's barrier stands against the
+junction box, so she presses it from the box, where the arrow points back along the street she last walked that the day
+has not shut: does it read as the way out? Where she has walked no such street (she came to the box through a street the
+day has soft-sealed on both sidewalks, as seed 4242's roadworks on day 1 are reached, or out of a shut street through an
+alley, or every other street off the box is shut) the bubble goes up with the closure's picture and no arrow, as it
+did before there were arrows: is the bubble alone enough there? The same holds at the fenced park's ground (it is on no
+street, so there is no way back along one). And a bubble with an arrow that goes up as she stands against a seal a step
+from the junction goes down as she steps into the box, within a moment: is that too short to read?
 
 **The question a run answers.** Does each bubble say what to do without words: *go and look* for the
 mark, *keep off* for the noise, *go back that way* for the barrier, *the route is that way* for the tree with

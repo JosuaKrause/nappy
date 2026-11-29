@@ -243,6 +243,7 @@ func run(t: TestRunner) -> void:
 	_test_back_to_the_route_asks_after_a_moment_off_it(t)
 	_test_back_to_the_route_asks_only_with_a_straight_way_back(t)
 	_test_turn_back_points_the_way_back_answers(t)
+	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
@@ -810,8 +811,8 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var sealed: Vector2i = mouth.map.world_to_tile(body)
 	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
-	t.check(watcher.direction() == Vector2i.ZERO and watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
-			"before any press there is no arrow and no moment to stand")
+	t.check(watcher.direction() == Vector2i.ZERO and not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
+			"before any press there is no arrow and nothing to end")
 	watcher.asks(_frame_over(stopped, Vector2.DOWN))
 	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.direction() == Vector2i.UP,
 			"pressed head-on into a seal, the arrow is the way back's answer")
@@ -829,16 +830,19 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var none := _Way.new(Vector2i.DOWN, Vector2i.ZERO)
 	var no_way := _day_one_turn_back(mouth.map, mouth.events, none)
 	no_way.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(not no_way.asks(_frame_over(stopped, Vector2.DOWN, 5.0)),
-			"pressed head-on with no way back, nothing asks: an arrow is true or it is not there")
+	t.check(no_way.asks(_frame_over(stopped, Vector2.DOWN, 5.0)) and no_way.direction() == Vector2i.ZERO,
+			"pressed head-on with no way back, the bubble asks with no arrow: no direction is true")
+	none.back = Vector2i.UP
+	t.check(no_way.direction() == Vector2i.ZERO and not no_way.is_over(_frame_over(stopped, Vector2.DOWN)),
+			"a way that appears while that bubble stands gives it no arrow, and does not end it")
 	var stop_at := _SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS
-	for off_the_middle: float in [3.0, 14.0, -14.0, 30.0]:
-		var beside := body + Vector2.RIGHT * stop_at + Vector2.DOWN * off_the_middle
-		var side_on := _day_one_turn_back(mouth.map, mouth.events, _southbound())
-		var asked := false
-		for i in 30:
-			asked = side_on.asks(_frame_over(beside, Vector2.LEFT, 0.2)) or asked
-		t.check(not asked, "pressed into the body from its side, %.0f px along it from its middle, nothing asks" % off_the_middle)
+	var beside := body + Vector2.RIGHT * stop_at + Vector2.DOWN * 3.0
+	var side_on := _day_one_turn_back(mouth.map, mouth.events, _southbound())
+	var asked := false
+	for i in 30:
+		asked = side_on.asks(_frame_over(beside, Vector2.LEFT, 0.2)) or asked
+	t.check(asked and side_on.direction() == Vector2i.ZERO and not side_on.is_over(_frame_over(beside, Vector2.LEFT)),
+			"pressed into the body from its side, level with its middle, the bubble asks with no arrow")
 	var long_body := _SealedMouth.new(true, false)
 	var long_at: Vector2 = long_body.bodies[0]
 	long_body.events.stand_a_body(long_at, 40.0, GroundShape.segment(28.0, 12.0), Vector2.DOWN)
@@ -846,9 +850,25 @@ func _test_turn_back_points_the_way_back_answers(t: TestRunner) -> void:
 	var grazing := _day_one_turn_back(long_body.map, long_body.events, _southbound())
 	for i in 30:
 		grazed = grazing.asks(_frame_over(long_at + Vector2.RIGHT * 22.0 + Vector2.DOWN * 13.0, Vector2.UP, 0.2)) or grazed
-	t.check(not grazed, "walking up the street beside a long body, her circle touching its side 13 px short of its middle, nothing asks")
+	t.check(grazed and grazing.direction() == Vector2i.ZERO,
+			"walking up the street beside a long body, her circle touching its side 13 px short of its middle, the bubble asks with no arrow")
 	long_body.free_all()
 	mouth.free_all()
+
+## **A barrier on no street raises the bubble with no arrow**: the fenced park's closed ground has no street to be head-on
+## along, so there is no direction to be true, and the bubble stands its time rather than coming down.
+func _test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t: TestRunner) -> void:
+	var map := _Ground.new()
+	_street_row(map, 3, 0, 20)
+	map.close(Vector2i(6, 3))
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var way := _Way.new(Vector2i.ZERO, Vector2i.LEFT)
+	var watcher := _day_one_turn_back(map, events, way)
+	watcher.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)) and watcher.direction() == Vector2i.ZERO,
+			"pressed against a closed tile on no street, the bubble asks with no arrow")
+	t.check(not watcher.is_over(_frame_at(Vector2i(5, 3), 0.2)), "and stands its time")
+	events.free()
 
 ## **Her tile is handed to the way back on every tick, pressed or not, and a new walk is passed on.**
 func _test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t: TestRunner) -> void:

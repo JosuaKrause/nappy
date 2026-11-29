@@ -205,12 +205,16 @@ nothing beside its picture. `HintSigns` is the one place that says which hint ca
 where she stands, read from the world (the street and the side of the barrier she is on, or a
 straight walk to the route's ground) and never from the way she faces, bar one tie: of two straight
 walks to the route equally short, the straight arrow takes the one more against her heading
-(`StraightWalk.toward()`). With no true direction the bubble does not go up, and one whose arrow stops
-being true comes down at once (`HintWatcher.direction()` and `is_over()`). The hooked arrow asks only
-for a head-on press against its barrier, since from the side no side of the barrier is the one she came
-by; pressed from a junction box (every road closure's barrier stands against one) it points back along
-the street she last walked that the day has not shut (`WayBack`), and none where no such street is an
-arm of the box. Blue is the only colour an arrow takes, and no other sign is blue.
+(`StraightWalk.toward()`). A bubble whose whole message is its arrow (back to the route) does not go up
+with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
+goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
+bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
+blocked, curly-moose #819). A bubble whose arrow stops being true comes down at once
+(`HintWatcher.direction()` and `is_over()`); one with no arrow stands its time. The hooked arrow goes
+only on a head-on press against its barrier, since from the side no side of the barrier is the one she
+came by; pressed from a junction box (every road closure's barrier stands against one) it points back
+along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
+the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes, and no other sign is blue.
 
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and

@@ -1,0 +1,5 @@
+# Read the body across a street before the hold for the home block
+
+**crowd-traffic** governs the files. `LaneMover._segment_is_shut()` and `CrowdPockets._shut_the_held_segments()` ask `HeldStreets.has_a_body_across()` (a closure, a region wall or a hard seal holds the segment, whatever else holds it) before the hold for the home block or a region door excuses it, so a car turns away before a hard seal or a wall on a street round the home block and the pockets count that street as a wall. A segment held for the home block or a door alone stays open to the crowd, as it is.
+
+**Done when:** a suite holds each of the two places over a street held for the home block and for a hard seal, and for the home block and a region wall, with a car turned away at the junction before it and the pocket walled; and a street held for the home block alone is still crossable. The fairness contract of the carriageway (**crowd-traffic**) is read first, since a street the crowd now shuts is one a car no longer drives down on the days it did.

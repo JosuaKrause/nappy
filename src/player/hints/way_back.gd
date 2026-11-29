@@ -12,8 +12,9 @@ extends RefCounted
 ## junction)*. A **street** is the stretch between two junction boxes (the squares where two
 ## streets cross); it is **shut** when a road closure, a region wall, a hard seal or a soft seal on
 ## both sidewalks stands anywhere on it, so walking into it ends at a barrier. The piece holds one
-## fact, the last tile she stood on that is on a street the day has not shut, and tests it against
-## the world at the moment it answers, so it cannot go stale and cannot name a barrier.
+## fact, the last tile she stood on that is on a street the day has not shut. It is stored only then,
+## and what shuts a street is written at dawn and never during a walk, so the fact cannot go stale
+## and cannot name a barrier.
 ##
 ## `from()` has three answers and no other:
 ## - **on the barrier's own street**, the step along it from the barrier toward her, when nothing
@@ -21,7 +22,7 @@ extends RefCounted
 ##   more into its street);
 ## - **in the junction box the barrier stands against** (a road closure's fence and a region wall
 ##   stand on the street's first row), the step from the box along the open street she last walked,
-##   when that street is an arm of this box and is not shut now;
+##   when that street is an arm of this box;
 ## - **anywhere else**, none: the box she walked back into from a seal, the arm she walked out
 ##   along from a closure, a box she came into out of a shut street.
 
@@ -61,10 +62,7 @@ func from(barrier: Vector2i) -> Vector2i:
 	var box := _map.junction_box_at(_her)
 	if box == NO_BOX or _street == NO_TILE or not _stands_against(barrier, along, box):
 		return Vector2i.ZERO
-	var arm := _arm_from(_street, box)
-	if arm == Vector2i.ZERO or _street_is_shut(_street):
-		return Vector2i.ZERO
-	return arm
+	return _arm_from(_street, box)
 
 ## Whether a body standing on `tile` shuts its street to her: the segment is barred (a closure, a
 ## region wall, a hard seal), or the tile is soft-sealed and the far sidewalk of the same row is too.

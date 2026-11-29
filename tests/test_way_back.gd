@@ -271,7 +271,7 @@ func _test_which_bodies_shut_a_street(t: TestRunner) -> void:
 	t.check(way.shuts_its_street(_on(Vector2i.RIGHT, 3, 1)), "a body on a barred street shuts it")
 	t.check(way.shuts_its_street(_on(Vector2i.UP, 3, 0)), "a body of a soft pair shuts its street")
 	t.check(not way.shuts_its_street(_on(Vector2i.LEFT, 3, 0)), "a lone soft sidewalk body shuts nothing")
-	t.check(not way.shuts_its_street(_on(Vector2i.DOWN, 3, 0)), "nor does a body on a street held for the catalogue only")
+	t.check(not way.shuts_its_street(_on(Vector2i.DOWN, 3, 0)), "nor does a body on a plain street tile: nothing there is barred or sealed")
 
 ## **Which way a street runs**: down for one up the screen, right for one across it, none in a box, an
 ## alley or a block.

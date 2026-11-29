@@ -22,21 +22,25 @@ extends HintWatcher
 ## barrier, and does not hide one behind it: every body on the stretch is asked. Armed again once
 ## nothing presses her.
 ##
-## **It carries a hooked arrow pointing back** (inbox #1830 in jolly-llama), the way `WayBack` answers
-## for the barrier she is pressed against, and asks only for a **head-on press**: she walks along the
-## barrier's street toward it and stands `HEAD_ON_PIXELS` or more from its middle along that street (a
-## head-on stop is 36 px or more). A press from the side (across the street into a body on its
-## sidewalk, sliding along it, or grazing the end of a long body as she passes) has no side of the
-## barrier she came by, since where she stands along the body says only which half of it she touched:
-## it asks nothing. No way back (`WayBack` answers none: a barrier on no street, a box she came into
-## out of a shut street) asks nothing, since an arrow is true or it is not there. The watcher hands
-## `WayBack` her tile on every tick and keeps no memory of where she has been.
+## **The bubble goes up at every press, with a hooked arrow pointing back only where one is true**
+## (inbox #1830 in jolly-llama: a reversing arrow in the direction she should return to, other arrows
+## only where they give a sensible direction; curly-moose #819: turn around at a dead end or where both
+## sidewalks are blocked). The arrow is the way `WayBack` answers for the barrier she is pressed
+## against, and goes only on a **head-on press**: she walks along the barrier's street toward it and
+## stands `HEAD_ON_PIXELS` or more from its middle along that street (a head-on stop is 36 px or
+## more). A press from the side (across the street into a body on its sidewalk, sliding along it, or
+## grazing the end of a long body as she passes) has no side of the barrier she came by, since where
+## she stands along the body says only which half of it she touched; and where `WayBack` answers none
+## (a barrier on no street, the fenced park's ground, a box she came into out of a shut street, a box
+## whose other streets are all shut) no direction is true. In each of those the bubble stands with the
+## barrier's picture and no arrow. The arrow, or its absence, is fixed on the first tick of the press.
+## The watcher hands `WayBack` her tile on every tick and keeps no memory of where she has been.
 ##
 ## The arrow is read from the world, never from the way she faces, so it stays when she turns round.
-## A bubble that is up comes down when its arrow stops being true (`is_over()`): no way back, or not
-## the way it was when the press began, which is every case of her leaving the place the answer was
-## given for (a seal's bubble as she turns back into the box, a closure's as she walks out of the box
-## by any street).
+## A bubble that carries one comes down when its arrow stops being true (`is_over()`): no way back, or
+## not the way it was when the press began, which is every case of her leaving the place the answer
+## was given for (a seal's bubble as she turns back into the box, a closure's as she walks out of the
+## box by any street). A bubble with no arrow has nothing to stop being true and stands its time.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: the press (a poster's tear's own
 ## numbers, so pushing against a thing means one thing in the game), its holding on every day, the
@@ -97,31 +101,31 @@ func subject() -> Array[StringName]:
 	return _subject
 
 ## The way back, on the screen, for the barrier she was last pressed against (`WayBack.from()`); zero
-## for none.
+## for none, and for a press that had no true arrow when it began.
 ##
 ## Overrides HintWatcher.direction.
 func direction() -> Vector2i:
-	if _barrier_tile == NO_TILE:
+	if _barrier_tile == NO_TILE or _way_at_press == Vector2i.ZERO:
 		return Vector2i.ZERO
 	return _way.from(_barrier_tile)
 
 ## Whether its arrow has stopped being true: no way back, or not the way it was when the press began.
+## A bubble with no arrow is never over before its time.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	var back := direction()
-	return back == Vector2i.ZERO or back != _way_at_press
+	return _way_at_press != Vector2i.ZERO and direction() != _way_at_press
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	_her = frame.position()
 	_way.walked(_map.world_to_tile(_her))
-	if not (_pressed_into_a_barrier(frame) and _head_on(_step_along(frame.heading()))):
+	if not _pressed_into_a_barrier(frame):
 		_pressed = 0.0
 		_armed = true
 		return false
 	if _pressed == 0.0:
-		_way_at_press = direction()
+		_way_at_press = _way_back_head_on(_step_along(frame.heading()))
 	_pressed += frame.delta()
 	return _armed and _pressed >= PRESS_SECONDS
 
@@ -153,14 +157,17 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 			return true
 	return false
 
-## Whether the press into the barrier is head-on and has a way back: she walks toward the barrier
-## along its street, from `HEAD_ON_PIXELS` or more of it.
-func _head_on(step: Vector2i) -> bool:
+## The way back for the press into the barrier when the press is head-on: she walks toward the barrier
+## along its street, from `HEAD_ON_PIXELS` or more of it. Zero for a press that is not, and where
+## `WayBack` answers none.
+func _way_back_head_on(step: Vector2i) -> Vector2i:
 	var along := _way.runs_along(_barrier_tile)
-	if along == Vector2i.ZERO or direction() == Vector2i.ZERO:
-		return false
+	if along == Vector2i.ZERO:
+		return Vector2i.ZERO
 	var apart := (_her - _barrier_at).x if along.x != 0 else (_her - _barrier_at).y
-	return absf(apart) >= HEAD_ON_PIXELS and step == -along * int(signf(apart))
+	if absf(apart) < HEAD_ON_PIXELS or step != -along * int(signf(apart)):
+		return Vector2i.ZERO
+	return _way.from(_barrier_tile)
 
 func _stand_barrier(tile: Vector2i, at: Vector2) -> void:
 	_barrier_tile = tile
