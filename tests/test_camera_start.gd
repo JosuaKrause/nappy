@@ -27,6 +27,8 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const MainScript := preload("res://src/main.gd")
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_camera_start_scratch.json"
+## The seed of the boot that plays day 1's opening shot: a city with a tutorial route.
+const _SEED := 4242
 
 func run(t: TestRunner) -> void:
 	await _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t)
@@ -59,7 +61,9 @@ func _end_the_boot(boot: Array) -> void:
 ## frames PLAYTEST-76's own entry named as candidates: the first with the run started, and the
 ## first after the title's disc is pressed.
 func _test_a_boot_camera_stands_on_the_doorstep_before_she_exists(t: TestRunner) -> void:
-	var boot := _start_a_boot(t, Boot.config([]))
+	# Seeded: a run's random seed is a city with no tutorial route about one time in thirty, and
+	# a city with none has no opening shot to check below.
+	var boot := _start_a_boot(t, Boot.config(["--seed", str(_SEED)]))
 	var main: MainScript = boot[0]
 
 	# The suspended point. She is only built after the canvas warm-up returns, so no camera of
