@@ -199,8 +199,9 @@ func run(t: TestRunner) -> void:
 	_test_turn_back_answers_to_a_closing_body_only(t)
 	_test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t)
 	_test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t)
-	_test_turn_back_keeps_the_look_ahead_on_a_walk_with_no_route(t)
-	_test_the_look_ahead_names_the_body_that_closes_its_street(t)
+	_test_turn_back_waits_for_the_press_on_a_later_day(t)
+	_test_turn_back_is_silent_approaching_a_sealed_side_street_on_a_later_day(t)
+	_test_a_later_day_press_names_the_body_that_closes_its_street(t)
 	_test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
@@ -333,10 +334,16 @@ func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 	for x in range(from, to + 1):
 		map.lay(Vector2i(x, y), GameEnums.TileType.SIDEWALK)
 
-## A turn-back watcher on a day-1 walk (a walk with a tutorial route), where the press applies.
+## A turn-back watcher on a day-1 walk (a walk with a tutorial route).
 func _day_one_turn_back(map: CityMap, events: EventManager) -> TurnBackWatcher:
 	var watcher := TurnBackWatcher.new(map, events)
 	watcher.begin_walk(_Route.new(-1, Rect2i()))
+	return watcher
+
+## A turn-back watcher on a later day's walk (no tutorial route), where the press applies as well.
+func _later_day_turn_back(map: CityMap, events: EventManager) -> TurnBackWatcher:
+	var watcher := TurnBackWatcher.new(map, events)
+	watcher.begin_walk(null)
 	return watcher
 
 func _frame_over(at: Vector2, heading: Vector2, seconds := 0.2) -> HintFrame:
@@ -363,35 +370,37 @@ func _test_turn_back_waits_until_she_has_pressed_into_a_closure(t: TestRunner) -
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "and asks at the closure once more")
 	events.free()
 
-## **On a later day the look-ahead names what closes the street ahead, and only that**: the body that
-## closes its street (the one the press makes its test on), never a body beside it that closes
-## nothing; a closure, whose barrier is the fixed picture, names none; and a soft-sealed tile with no
-## live body on it is no barrier to show, so it asks nothing.
-func _test_the_look_ahead_names_the_body_that_closes_its_street(t: TestRunner) -> void:
+## **On a later day the press names what closes the street, and only that**: the body that
+## closes its street, never a body beside it that closes nothing; a closure, whose barrier is the
+## fixed picture, names none; and a soft-sealed tile with no live body on it is no barrier, so
+## pressing against it asks nothing.
+func _test_a_later_day_press_names_the_body_that_closes_its_street(t: TestRunner) -> void:
 	var mouth := _SealedMouth.new()
-	var sealed: Vector2i = mouth.map.world_to_tile(mouth.bodies[0])
-	var before := Vector2i(sealed.x, sealed.y - 3)
+	var body: Vector2 = mouth.bodies[0]
+	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
+			+ Stroller.PRAM_BODY_RADIUS)
+	var sealed: Vector2i = mouth.map.world_to_tile(body)
 	var decoy: Array[StringName] = [&"events/stall"]
 	mouth.events.stand_a_body(mouth.map.tile_to_world(sealed + Vector2i.LEFT), 20.0, null, Vector2.RIGHT, decoy)
-	var watcher := TurnBackWatcher.new(mouth.map, mouth.events)
-	watcher.begin_walk(null)
-	t.check(watcher.asks(_frame_at(before, 0.1, Vector2.DOWN)) and watcher.subject() == SKIP,
-			"a sealed body ahead is named by its own silhouette, not the one beside it that closes nothing (%s)"
+	var watcher := _later_day_turn_back(mouth.map, mouth.events)
+	watcher.asks(_frame_over(stopped, Vector2.DOWN))
+	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.subject() == SKIP,
+			"a sealed body she is pressed against is named by its own silhouette, not the one beside it that closes nothing (%s)"
 			% [watcher.subject()])
 	mouth.free_all()
 	var closure_map := _Ground.new()
 	_street_row(closure_map, 3, 0, 20)
 	closure_map.close(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var at_a_closure := TurnBackWatcher.new(closure_map, events)
-	at_a_closure.begin_walk(null)
-	t.check(at_a_closure.asks(_frame_at(Vector2i(3, 3))) and at_a_closure.subject().is_empty(),
-			"a closure ahead names no body: its barrier is the fixed picture")
+	var at_a_closure := _later_day_turn_back(closure_map, events)
+	at_a_closure.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(at_a_closure.asks(_frame_at(Vector2i(5, 3), 0.2)) and at_a_closure.subject().is_empty(),
+			"a closure she is pressed against names no body: its barrier is the fixed picture")
 	events.free()
 	var empty := _SealedMouth.new(true, false)
-	var no_body := TurnBackWatcher.new(empty.map, empty.events)
-	no_body.begin_walk(null)
-	t.check(not no_body.asks(_frame_at(before, 0.1, Vector2.DOWN)),
+	var no_body := _later_day_turn_back(empty.map, empty.events)
+	no_body.asks(_frame_over(stopped, Vector2.DOWN))
+	t.check(not no_body.asks(_frame_over(stopped, Vector2.DOWN, 5.0)),
 			"a soft-sealed tile with no live body on it asks nothing")
 	empty.free_all()
 
@@ -443,7 +452,7 @@ class _SealedMouth:
 
 ## **Walking the route past a sealed side street shows nothing**: every tile middle of the
 ## junction box and of the street's last four tiles before it, facing each of the four ways, for a
-## second, asks nothing. Today's look-ahead of four tiles fails this at the box's far side.
+## second, asks nothing.
 func _test_turn_back_is_silent_walking_the_route_past_a_sealed_side_street(t: TestRunner) -> void:
 	var mouth := _SealedMouth.new()
 	var watcher := _day_one_turn_back(mouth.map, mouth.events)
@@ -561,22 +570,40 @@ func _test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t: TestRunner)
 			"the same van, in front of her and pressed against: it asks")
 	events.free()
 
-## **Later days keep the look-ahead while the board question turn-back-later-days waits**: a walk
-## with no tutorial route asks four tiles along her heading, without a press
-## (`TurnBackWatcher.ON_EVERY_DAY` false).
-func _test_turn_back_keeps_the_look_ahead_on_a_walk_with_no_route(t: TestRunner) -> void:
+## **A later day waits for the press too**: a walk with no tutorial route asks neither four tiles
+## off nor right up to the barrier at the first moment, only once she has pressed against it.
+func _test_turn_back_waits_for_the_press_on_a_later_day(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
 	map.close(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var watcher := TurnBackWatcher.new(map, events)
-	watcher.begin_walk(null)
-	t.check(not watcher.asks(_frame_at(Vector2i(0, 3))), "a closure further than she looks asks nothing")
-	t.check(watcher.asks(_frame_at(Vector2i(3, 3))), "a closure a few tiles along her heading asks at once")
-	t.check(not watcher.asks(_frame_at(Vector2i(3, 3), 0.1, Vector2.LEFT)), "walking away from it, nothing")
+	var watcher := _later_day_turn_back(map, events)
+	t.check(not watcher.asks(_frame_at(Vector2i(0, 3), 5.0)), "a closure far off asks nothing, however long she waits")
+	t.check(not watcher.asks(_frame_at(Vector2i(3, 3), 5.0)), "nor a few tiles along her heading")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "against it, the first moment asks nothing")
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)), "pressed for the press time, it asks")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 0.2, Vector2.LEFT)), "walking away from it, nothing")
 	watcher.shown()
-	t.check(not watcher.asks(_frame_at(Vector2i(3, 3))), "once shown it waits for the way to open")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "once shown it waits for the way to open")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3), 5.0, Vector2.LEFT)), "turned away, it is armed again")
+	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 5.0)), "and asks at the closure once more")
 	events.free()
+
+## **A later day's ground holds no tile that asks without a press**: every tile of the junction and
+## of the side street short of the seal, facing the seal for a second, asks nothing.
+func _test_turn_back_is_silent_approaching_a_sealed_side_street_on_a_later_day(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var watcher := _later_day_turn_back(mouth.map, mouth.events)
+	var asked := 0
+	var frames := 0
+	for y in range(mouth.origin.y, mouth.origin.y + Tuning.STREET_WIDTH + _SealedMouth.SEAL_ROWS_PAST - 1):
+		for x in range(mouth.origin.x, mouth.origin.x + Tuning.STREET_WIDTH):
+			frames += 1
+			if watcher.asks(_frame_at(Vector2i(x, y), 1.0, Vector2.DOWN)):
+				asked += 1
+	t.check(frames > 20 and asked == 0,
+			"no tile short of the seal asks, facing it for a second (%d of %d)" % [asked, frames])
+	mouth.free_all()
 
 func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t: TestRunner) -> void:
 	var period := CityMap.period()

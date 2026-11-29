@@ -24,12 +24,10 @@ on the alley's paving, the hut. No arrow stands beside any of them. The pictures
 street draws, scaled into the cloud, so a thing drawn large in the street (the fallen tree, the burst
 main, the crash) shows its middle only.
 
-**The question a run answers.** Does each picture read as that thing with no arrow? And **on day 1 only**:
-does the turn-back bubble come only when she is against the barrier, never on the way along the route?
-Day 1 has the tutorial route, so the bubble waits for her to be pressed against the barrier for a
-moment. Later days keep the four-tile look-ahead (`TurnBackWatcher.ON_EVERY_DAY` is false until the
-board question turn-back-later-days is answered), so on day 2 the bubble comes four tiles before the
-barrier and shows the body that closes the street; day 2 is checked for the picture only.
+**The question a run answers.** Does each picture read as that thing with no arrow? And **on every day**:
+does the turn-back bubble come only when she is pressed against the barrier for a moment, never on
+the way along the route? Day 2's command above walks into the market stall that shuts the street (let the run last until she is stopped against it, which a longer first number does): the
+bubble comes after the press against the stall, not four tiles before it, and shows the stall.
 
 **Proposed, not asked for, each open to the player's overturn:** that leaving the route shows the park
 tree (it names where she is headed and cannot say "back"); that the crosswalk is the picture for both
