@@ -13,7 +13,8 @@ defences against a run that never ends (`tools/decisions.sh M195`): it never tak
 the first place (`DisplayServer.WINDOW_FLAG_NO_FOCUS`), its main loop runs at full speed while
 covered or unfocused rather than throttling to about once a second the way an ordinary window's
 does on macOS (`--disable-vsync`, both scripts' own launch; running is not drawing, see "A hidden
-window is not drawn" below), and it always closes — the game's own wall-clock timer, backstopped
+window is not drawn" below), and it always closes — the game's own wall-clock timer (for a measuring
+walk, its `--after`: see the next section), backstopped
 by `tools/shot.sh`'s (and a rig-flagged `tools/run.sh`'s) outside kill. None of that makes a
 windowed run *free*, only bounded: it is still slower than a headless check by however long Godot
 takes to boot a window and draw a frame, and a run left to its outside kill still costs the whole
@@ -21,6 +22,32 @@ of that wait before it says so.
 
 **Several rigs may run at once**, windowed or headless, from different worktrees: each is its own
 Godot process with its own window, and parallel agents capture side by side.
+
+## A windowed measuring run ends at `--after`, so `--after` is the walk's length
+
+**A windowed `--frame-record` or `--frame-trace` walk has no screenshot to end it: it ends when
+`--after N` seconds have passed, and not a moment sooner**, so every second of `N` beyond the
+walk is a window left open on the player's screen with nothing happening in it. Set `N` to the
+walk's own length plus about a second, never a fixed number copied from another brief (a `--after
+40` over a 20-second walk left the window open about 20 seconds after the walk ended). The walk's
+length is the sum of its steps' durations: `--walk 3e` is 3 seconds, `1s5e` is 6, `3s17e` is 20
+(`p` steps count, a step's distance is its duration times `Tuning.WALK_SPEED`, 92px/s; README.md's
+"Dev flags" gives the syntax). A walk of 3 seconds with `--after 4` closed its window
+about a second after the walk, the whole run taking about 10 seconds from launch, boot included.
+
+**`--quit-when-still` does not end a `--walk` run on its own**: `run.sh` refuses a `--walk` that has
+no rig to carry it, so the flag needs `--after` or `--screenshot` beside it anyway, and in the runs
+tried with `--after 40` and a walk it did not fire before `--after` did. Why it did not arm is not
+established, so a measuring run does not lean on it: bound the run with `--after` as above.
+
+**A window is never raised to be seen or to be drawn.** Nothing a run needs takes the player's
+focus: not `osascript`, not `open -a`, not anything else that activates the app. A rig's window
+opens with `DisplayServer.WINDOW_FLAG_NO_FOCUS` on purpose, and raising it takes the focus from
+whatever the player is doing. A covered window costs a measurement its draws and nothing else (see
+below: "A hidden window is not drawn"), so the frame times of a covered run have no `draw` and
+`render` cost, while the tick frames, which a covered window still runs, are complete. Measure
+the tick frames then, or report that the draw cost needs an uncovered window and ask the
+orchestrator for one, rather than lifting the window.
 
 ## A hidden window is not drawn
 
