@@ -109,6 +109,7 @@ enum Look {
 	MOVING_VAN, ## A lorry at the kerb with its ramp down.
 	BURNT_OUT_CAR, ## A car burnt to the shell, `BURNT_SHELL`'s charred palette at vehicle scale.
 	COLLAPSED_FRONTAGE, ## A frontage spilled into the street, brick and a fallen beam.
+	WORKS_FENCE,  ## Mesh fence panels wall to wall, a no-entry sign, the paving lifted behind.
 	# ---- the region door's own structure (see RegionPlanner) ----
 	CHECKPOINT_HUT,  ## The guard's hut at a region door, doorway facing the carriageway.
 	CHECKPOINT_GATE, ## The boom over the roadway between a door's two huts.

@@ -2,7 +2,7 @@
 
 The crosswalk and cross-the-street pictures read badly (inbox #1830 in 2026-11-29-jolly-llama): the cream stripes vanish into the white paper, and a square cut from the middle of a crosswalk has neither the road it lies on nor the two curbs it joins. For crossing the street the player's words give two options, an arrow drawn on top of the street spelling out the move, or a symbolic way to indicate switching the side.
 
-**What the item builds** (it builds on #1828 and on the two items before it):
+**What the item builds** (it builds on #1828, the signs the bubble carries and the arrows item before it):
 
 - **First, a look sheet** of both layouts below, with and without the arrow, beside the two-by-two of #1828, at the bubble's size, before any code. If a layout does not read, the fallback is built for it and the pull request says so with the sheet: the symbol for switching sides for cross the street, and the upright layout on every street for use the crosswalk.
 - **The crosswalk is drawn between its two curbs, laid the way the street runs on screen**: for a street running up the screen, a half curb tile, two crosswalk tiles and a half curb tile, over a quarter road tile at each end; for a street running across the screen, the same turned, with three crosswalk tiles so the stripes are wider than the arrow that lies on them. All of it is the street's own composed tiles, and a layer of a picture may be a part of its tile. A ground with no crosswalk tile answers no picture. Proposed: the layouts; the risk is that a stripe is under two pixels thick where the street runs across the screen.

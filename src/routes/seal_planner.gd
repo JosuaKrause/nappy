@@ -23,16 +23,18 @@ extends RefCounted
 ##
 ## **The candidates are data, and the placement is generic over them.** *(2026-09-03: "code should
 ## be that updating the list of candidates is enough and no other code changes need to happen to go
-## to 8 seal pictures".)* A `Candidate` names what to place, whether it seals hard or soft, and
-## nothing about *where* — `plan_day` works out every site from the street lattice and the day's
-## tree, the same way for any def a candidate names.
+## to 8 seal pictures".)* A `Candidate` names what to place, whether it seals hard or soft, the
+## first day it may, and at most whether it is made for pedestrian streets only, and nothing else
+## about *where* — `plan_day` works out every site from the street lattice and the day's tree, the
+## same way for any def a candidate names.
 ##
-## **The list carries eight distinct seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures"),
+## **The list carries nine distinct seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures", and
+## the works fence beside them),
 ## so no single barrier is the city's signature. `barricade_seal` uses the catalogue's own
 ## furniture; `construction_pair`, `cafe_pair`, `market_pair` and `delivery_pair` provide the
 ## supporting soft-furniture variants. `fallen_tree_seal`, `car_accident_seal`,
-## `skip_scaffolding_pair`, `burst_main_seal`, `moving_van_pair`, `burnt_out_car_seal` and
-## `collapsed_frontage_seal` are dedicated seal drawings, each backed by its own `SCRIPTED`,
+## `skip_scaffolding_pair`, `burst_main_seal`, `works_fence_seal`, `moving_van_pair`,
+## `burnt_out_car_seal` and `collapsed_frontage_seal` are dedicated seal drawings, each backed by its own `SCRIPTED`,
 ## `scripted_day = 0`, `intensity = 0.0` row in `EventCatalogue` — see the class doc there, "seal
 ## pictures". `homeless_yeller` is excluded because it carries no `obstructs_within()`, so it
 ## obstructs nothing and a pavement with only that on it is not sealed, soft or otherwise.
@@ -185,6 +187,10 @@ class Candidate extends RefCounted:
 	## (`EventDef.own_first_day()`): a scripted row's first day is its act's, so a picture that
 	## waits past it says so here rather than in the row (`_eligible()`).
 	var first_day := 1
+	## Whether the picture seals only a pedestrian street (`offers()`): a picture made for the
+	## streets where only a seal solid all across may stand, so every other street's draw is left
+	## as it was without it.
+	var pedestrian_streets_only := false
 
 ## The table's pictures. Built fresh by every call, so no caller holds another's table.
 static func candidates() -> Array[Candidate]:
@@ -199,7 +205,7 @@ static func candidate_named(id: String) -> Candidate:
 
 ## The only place a new picture is added. See the class doc.
 ##
-## **Eight seal pictures** (`docs/DECISIONS.md`, "Eight seal pictures"): reusable catalogue
+## **The seal pictures** (the design is the record `docs/DECISIONS.md` names "Eight seal pictures"): reusable catalogue
 ## furniture and dedicated seal drawings share this one candidate list. The placement stays
 ## generic because adding or replacing a picture changes only an entry here. `barricade_seal`
 ## supplies the named stacked-barricade picture without a duplicate candidate.
@@ -216,18 +222,22 @@ static func _build_candidates() -> Array[Candidate]:
 		_candidate("car_accident_seal", Strength.HARD, ["car_accident"], 2),
 		_candidate("skip_scaffolding_pair", Strength.SOFT, ["skip", "scaffolding"]),
 		_candidate("burst_main_seal", Strength.HARD, ["burst_water_main"]),
+		# Act I's second picture solid all across, so a pedestrian street has two on days 1 to 3
+		# (`_closes_a_precinct()`); offered there only, so every other street's draw is unchanged.
+		_candidate("works_fence_seal", Strength.HARD, ["works_fence"], 1, true),
 		_candidate("moving_van_pair", Strength.SOFT, ["moving_van", "moving_van"]),
 		_candidate("burnt_out_car_seal", Strength.HARD, ["burnt_out_car"]),
 		_candidate("collapsed_frontage_seal", Strength.HARD, ["collapsed_frontage"]),
 	]
 
 static func _candidate(id: String, strength: int, def_ids: Array[String],
-		first_day: int = 1) -> Candidate:
+		first_day: int = 1, pedestrian_streets_only := false) -> Candidate:
 	var found := Candidate.new()
 	found.id = id
 	found.strength = strength
 	found.def_ids = def_ids
 	found.first_day = first_day
+	found.pedestrian_streets_only = pedestrian_streets_only
 	return found
 
 # ------------------------------------------------------------------- planning ---
@@ -633,15 +643,18 @@ static func _pick_candidate(rows: EventCatalogue, pictures: Array[Candidate], da
 
 ## Whether `candidate` may seal a street on `day`: every row it names is available by then
 ## (`EventDef.own_first_day()`), a fallen tree only on a street with trees of its own
-## (`street_has_trees`, `FALLEN_TREE_SEAL_ID`), and on a pedestrian street
+## (`street_has_trees`, `FALLEN_TREE_SEAL_ID`), on a pedestrian street
 ## (`on_a_precinct`, `TutorialRoute.is_a_precinct()`) only a picture that closes it
-## (`_closes_a_precinct()`). What `plan_day()` draws a street's picture from, and what a scene
+## (`_closes_a_precinct()`), and a picture made for pedestrian streets
+## (`Candidate.pedestrian_streets_only`) on no other street. What `plan_day()` draws a street's picture from, and what a scene
 ## recipe's authored seal is held to (`SceneRecipeRuntime`).
 static func offers(rows: EventCatalogue, candidate: Candidate, day: int,
 		street_has_trees: bool, on_a_precinct: bool) -> bool:
 	if candidate.id == FALLEN_TREE_SEAL_ID and not street_has_trees:
 		return false
 	if on_a_precinct and not _closes_a_precinct(rows, candidate):
+		return false
+	if candidate.pedestrian_streets_only and not on_a_precinct:
 		return false
 	return _eligible(rows, candidate, day)
 
@@ -798,7 +811,7 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 
 ## The public entry point to a **mouth** placement, for a caller outside the candidate list above.
 ## `RegionPlanner` uses this to build the region wall's own bodies from the `roadblock` row, which
-## is not one of this file's eight seal pictures — the wall is a fact about where a region's
+## is not one of this file's seal pictures — the wall is a fact about where a region's
 ## perimeter runs, not a candidate this pass ever rolls for itself.
 ##
 ## **One tile deep, at `at_a`'s end, not the segment's midpoint** — the region wall's own geometry,

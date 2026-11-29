@@ -1,7 +1,8 @@
 class_name SpreadLook
 extends EventLook
 ## A row drawn as a run across its street — the roadworks, a stall, a barricade, a collapsed
-## frontage, scaffolding, and the three whole-street scenes (a fallen tree, a crash, a burst main) —
+## frontage, scaffolding, and the four whole-street scenes (a fallen tree, a crash, a burst main, a
+## works fence) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`) and the roadblock (`RoadblockLook`) are drawn in slices too.
 
@@ -14,8 +15,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_the_spread(canvas)
 		EventDef.Look.BARRICADE:
 			_draw_the_spread(canvas)
-		EventDef.Look.FALLEN_TREE:
-			_draw_wide_scene(EventPictures.wide_scene_texture(EventDef.Look.FALLEN_TREE,
+		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas)
 		EventDef.Look.CAR_ACCIDENT:
 			if canvas != event or _slices.is_empty():
@@ -268,7 +269,8 @@ func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
 ## a look drawn on the event's node alone.
 func _slice_plan() -> PackedVector2Array:
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN:
+		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN, \
+				EventDef.Look.WORKS_FENCE:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
 	var pictures := _spread_pictures()
@@ -383,7 +385,7 @@ func _move_the_slices(redraw := false) -> void:
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var origin := -_slice_feet[index]
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE:
+		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas, index,
 					origin)
@@ -434,7 +436,7 @@ static func _cap_sides(vertical: bool, behind: bool) -> Array[float]:
 ## A whole-scene picture is one body, including on an east-west street. Its vertical asset is
 ## fitted to the obstruction's diameter, so its standing point moves to the far end of the
 ## obstruction: `Sprites.draw_standing` anchors the bottom edge, while this scene must span both
-## sides of the ground point. Only the three wide scenes use this path; segmented looks keep the
+## sides of the ground point. Only the four wide scenes use this path; segmented looks keep the
 ## repeated standing anchors above unchanged.
 ##
 ## **On the screen it is cut into slices** along its run (`_wide_scene_band()`): slice `only` draws
