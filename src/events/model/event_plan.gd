@@ -318,6 +318,10 @@ func spoils(ground: Rect2) -> bool:
 ## (`catch_shuts_within()`). An abduction in progress is not something she walks through to
 ## reach the park behind it; a door is a crossing she walks through. What the day's reach
 ## (`DayReach`) stands as discs (`blocking_radius()`).
+##
+## **A new input here (another thing it reads of the plan or its row) bumps `line_version()`**
+## wherever that input changes: `OneSidewalkOpenRule` and `RouteLineRule` keep what they read of a
+## plan by that number, and a reading kept of an input the number does not cover goes stale.
 func obstructs() -> bool:
 	return is_placed() and not _is_door and blocking_radius() > 0.0
 
