@@ -119,6 +119,7 @@ FILES: dict[str, str] = {
     "src/city/pelican_state.gd": "model",
     "src/city/poster_state.gd": "model",
     "src/city/tile.gd": "model",
+    "src/city/tutorial_ground.gd": "model",
     "src/city/traffic_signals.gd": "model",
     "src/city/street_trees.gd": "model",
     "src/city/street_layout.gd": "model",

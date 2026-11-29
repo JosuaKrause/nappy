@@ -13,6 +13,7 @@ func _errors(result: Dictionary) -> Array[String]:
 
 func run(t: TestRunner) -> void:
 	_test_a_tree_moves_across_the_road_and_nothing_else(t)
+	_test_a_recipe_city_has_no_tutorial_ground(t)
 	_test_the_titles_capture_stays_in_its_park(t)
 	_test_a_stretch_is_built_as_its_recipe_lists_it(t)
 
@@ -34,6 +35,15 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 		invalid.city.tree_moves[0].to = target
 		t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(),
 				invalid)).is_empty(), "tree relocation refuses road or unrelated sidewalk")
+
+## A recipe city is made from exact pins, so it lays no tutorial ground: the city an authored scene
+## stands in is the one its recipe lists and nothing the generator's own first placement adds.
+func _test_a_recipe_city_has_no_tutorial_ground(t: TestRunner) -> void:
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
+	var map: CityMap = built.map
+	t.check(map != null and map.tutorial_ground() == null,
+			"a recipe city carries no tutorial ground")
 
 func _test_the_titles_capture_stays_in_its_park(t: TestRunner) -> void:
 	var title: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-title.json").data

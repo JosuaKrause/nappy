@@ -483,6 +483,75 @@ func _park_side(segment: StreetNetwork.Segment) -> int:
 			found = side
 	return found
 
+# ----------------------------------------------------------------- the laid one ---
+
+## **Day 1's tutorial route as the generator laid it** (`CityMap.tutorial_ground()`): the doorstep's
+## street, the five lesson streets and the park its ground names. Null on a map generated without a
+## tutorial ground, and where the ground does not stand on the map (a street gone, no park, a first
+## junction that is not an end of the doorstep's street).
+static func on(map: CityMap) -> TutorialRoute:
+	var ground := map.tutorial_ground()
+	var home := ClosurePlanner.home_street(map)
+	if not ground or not home:
+		return null
+	var junctions := ground.junctions()
+	if junctions[0] != home.a and junctions[0] != home.b:
+		return null
+	var streets: Array[StreetNetwork.Segment] = []
+	for key in ground.lesson_street_keys():
+		var segment := map.street_network().by_key(key)
+		if not segment or not map.has_street(key):
+			return null
+		streets.append(segment)
+	for area in ClosurePlanner.calm_areas(map):
+		if area.block == ground.park_block():
+			return TutorialRoute.new(map, home, streets, junctions, area.block, area.rect)
+	return null
+
+## Whether a calm area other than the park is reachable from the doorstep's street and its two
+## junction boxes with the route's kept ground out, the carriageway crossed only in a junction box
+## and the main road walked only across: the ground the day's other branches grow on.
+func reaches_a_second_area() -> bool:
+	var areas := ClosurePlanner.calm_areas(_map)
+	var area_of := {}
+	var park := -1
+	for index in areas.size():
+		if areas[index].block == _park_block:
+			park = index
+		for tile in _map.rect_tiles(areas[index].rect):
+			if Tile.is_calm(_map.tile_at(tile)):
+				area_of[tile] = index
+	var blocked := kept_ground()
+	var sources := _map.rect_tiles(_home.tile_rect())
+	for junction: Vector2i in [_home.a, _home.b]:
+		sources.append_array(_map.rect_tiles(TutorialRoute._box(junction)))
+	var seen := {}
+	var queue: Array[Vector2i] = []
+	for tile in sources:
+		if _map.is_walkable(tile) and not blocked.has(tile):
+			seen[tile] = true
+			queue.append(tile)
+	var main := _map.main_road_corridor()
+	var head := 0
+	while head < queue.size():
+		var tile := queue[head]
+		head += 1
+		if area_of.has(tile) and int(area_of[tile]) != park:
+			return true
+		for offset: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = tile + offset
+			if seen.has(next) or blocked.has(next) or not _map.in_bounds(next) \
+					or not _map.is_walkable(next):
+				continue
+			if CityMap.junction_at(next) == Vector2i(-1, -1):
+				if Tile.is_road(_map.tile_at(next)):
+					continue
+				if main >= 0 and _map.street_kind_at(true, next) == GameEnums.StreetKind.MAIN:
+					continue
+			seen[next] = true
+			queue.append(next)
+	return false
+
 # ------------------------------------------------------------------ choosing ---
 
 ## The lesson streets a route of six streets has, the doorstep's not counted.
@@ -707,7 +776,7 @@ class _Chooser extends RefCounted:
 				_areas[park].rect)
 		if not _mouths_keep(route, park, junctions.slice(junctions.size() - 2)):
 			return null
-		if not _second_area_reached(route, park):
+		if not route.reaches_a_second_area():
 			return null
 		return route
 
@@ -740,41 +809,6 @@ class _Chooser extends RefCounted:
 			if type == GameEnums.TileType.COURTYARD or type == GameEnums.TileType.QUIET_SQUARE:
 				return false
 		return true
-
-	## Whether a calm area other than the park is reachable from the doorstep's street and its two
-	## junction boxes with the route's kept ground out, the carriageway crossed only in a junction
-	## box and the main road walked only across: the ground the day's other branches grow on.
-	func _second_area_reached(route: TutorialRoute, park: int) -> bool:
-		var blocked := route.kept_ground()
-		var sources := _map.rect_tiles(_home.tile_rect())
-		for junction: Vector2i in [_home.a, _home.b]:
-			sources.append_array(_map.rect_tiles(TutorialRoute._box(junction)))
-		var seen := {}
-		var queue: Array[Vector2i] = []
-		for tile in sources:
-			if _map.is_walkable(tile) and not blocked.has(tile):
-				seen[tile] = true
-				queue.append(tile)
-		var main := _map.main_road_corridor()
-		var head := 0
-		while head < queue.size():
-			var tile := queue[head]
-			head += 1
-			if _area_of.has(tile) and int(_area_of[tile]) != park:
-				return true
-			for offset: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-				var next: Vector2i = tile + offset
-				if seen.has(next) or blocked.has(next) or not _map.in_bounds(next) \
-						or not _map.is_walkable(next):
-					continue
-				if CityMap.junction_at(next) == Vector2i(-1, -1):
-					if Tile.is_road(_map.tile_at(next)):
-						continue
-					if main >= 0 and _map.street_kind_at(true, next) == GameEnums.StreetKind.MAIN:
-						continue
-				seen[next] = true
-				queue.append(next)
-		return false
 
 ## Whether `segment` is a precinct, read at its middle: the question a lesson street is refused on
 ## and a side street sealed hard on (`SealPlanner`).

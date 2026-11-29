@@ -72,11 +72,13 @@ extends Node
 ## change begun last decides what it shows, and an answer to a change a symbol never began — one
 ## announced before a scene reload, to a symbol that did not survive it — settles nothing there.
 
-## Bumped only when the shape `RunStateRegistry.run_data()` writes changes — never for an ordinary
-## release. **This is the whole of what makes a save "the running build cannot read": a newer
-## build with the same format keeps finding an older build's save, and only a format change drops
-## one.** The build string below is recorded for a person to read, not for this comparison.
-const FORMAT_VERSION := 1
+## Bumped only when the shape `RunStateRegistry.run_data()` writes changes, or when the city a seed
+## generates changes (a save names the blocks, tiles and arcs of its seed's city, which a different
+## generator no longer builds) — never for an ordinary release. **This is the whole of what makes a
+## save "the running build cannot read": a newer build with the same format keeps finding an older
+## build's save, and only a format change drops one.** The build string below is recorded for a
+## person to read, not for this comparison.
+const FORMAT_VERSION := 2
 
 ## The name `main` gives it under the `Sitting`, and what the next boot looks for there.
 const NODE_NAME := "GameSave"
