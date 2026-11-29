@@ -219,7 +219,7 @@ silent overturn that has not been noticed yet.
 
 ## A choice the words leave open is built, for now, not asked
 
-**For now, a design or a build whose choice the player's words do not settle is built on the orchestrator's pick, and the player judges it by playing** (inbox #1831 in dotted-raven). The brief, the pull request's description and the record name each such pick as open to their overturn and say which words were read for it, so the playtest can reverse it cheaply. It holds while the player asks for it. It does not reach the section above: a pick that would drop, narrow, park or reinterpret what they asked for is still asked first, and a choice whose undoing costs more than a playtest reaches (a release, a deletion of their content, a published or outward-facing change) goes to the board (**board**, "Build first, ask only where building cannot").
+**For now, a design or a build whose choice the player's words do not settle is built on the orchestrator's pick, and the player judges it by playing** (inbox #1831 in dotted-raven). The brief, the pull request's description and the record name each such pick as open to their overturn and say which words were read for it, so the playtest can reverse it cheaply. It holds while the player asks for it. It does not reach the section above, and does not decide whether work nobody asked for is built: a pick that would drop, narrow, park or reinterpret what they asked for is still asked first, and a choice whose undoing is very costly (the class a blocking board question names, **board**) goes to the board (**board**, "Build first, ask only where building cannot").
 
 ## A parked option comes back as a question, never as a plan
 

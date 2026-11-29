@@ -12,7 +12,7 @@ description: The Nappy board, the shared Claude Doc where the player and the orc
 - **A quick note to the inbox can be written in the board's `## Quick notes` section**, which each recurring check captures into the inbox word for word and then clears (inbox #1626 in dappled-bison).
 - **Questions and answers live on the board, and new tasks are posted in the inbox**, which the recurring check covers along with the board (inbox #1623 in dappled-bison). A question, about a note or an issue the player opened included, goes on the board (inbox #1639 in gentle-penguin).
 - **A question the player's recorded words already answer is not asked**: the reading is built and stated. **Every question is searched against those words before it goes up, and re-read when its work merges** ("Before a question goes up").
-- **For now, a choice the player's words leave open is built on My pick and played, not asked** (inbox #1831 in dotted-raven): a question goes on the board only where a pick cannot be built or undoing it is costly beyond what a playtest reaches ("Build first, ask only where building cannot").
+- **For now, a choice the player's words leave open is built on My pick and played, not asked** (inbox #1831 in dotted-raven): a question goes on the board only where a pick cannot be built, undoing it is very costly, or it would overturn what they asked for ("Build first, ask only where building cannot").
 - **A question blocks only when changing course after the answer would be very costly**; everything else is built on My pick.
 - **A question that needs the player to run the game goes on the Review tab, never the Main tab**
   (inbox #1765 in gray-plover, inbox #1766 in gray-plover): comparing settings, playing a build, looking at a
@@ -166,12 +166,12 @@ nested exactly like this, the layout the player set on the board:
 
 ## Build first, ask only where building cannot
 
-**For now, the orchestrating session builds its pick where the player's words leave a choice open, and the player judges it by playing** (inbox #1831 in dotted-raven). It is more efficient for them than answering on the board first. The pick is named open to the player's overturn in the brief, the pull request's description and the record, and the Review tab says what to play. This holds while the player asks for it; when they say otherwise, the rest of this section is the whole rule.
+**For now, the orchestrating session builds its pick where the player's words leave a choice open, and the player judges it by playing** (inbox #1831 in dotted-raven). It is more efficient for them than answering on the board first. The pick is named open to the player's overturn in the brief, the pull request's description and the record, and the Review tab says what to play. This holds while the player asks for it; when they say otherwise, this section no longer applies and the rest of this skill is the rule. It covers the choices inside work the player asked for, and does not decide whether work nobody asked for is built: an entry waiting on whether the player wants a thing still waits.
 
 A question goes on the board only where:
 
-- **a pick cannot be built**: the choice has no buildable default, or two answers cannot both be tried;
-- **undoing the pick is costly beyond what a playtest reaches**: a release, a deletion of the player's own content, a published or outward-facing change;
+- **a pick cannot be built**: nothing can be built until an answer is taken, since the choice has no default that works;
+- **undoing the pick is very costly**: the class "A question blocks only when changing course after the answer would be very costly" names (a system to rebuild, a save to migrate, work several pull requests stand on; inbox #1194 in gentle-owl), and, as the filer's reading, a release, a deletion of the player's own content or a published or outward-facing change; such a question blocks as "Blocking, and no dialogs" says;
 - **the pick would drop, narrow, park or reinterpret something the player asked for** (**playtest-feedback**, "Never silently overturn a decision the player took"), which is no open choice but a decision that is theirs.
 
 A candidate a builder or a reviewer lists "for the player" is built on the orchestrator's pick under the same test, not posted.
@@ -358,6 +358,7 @@ The editor's traps that have each cost a failed call:
 These rules above are the filer's proposals and readings, not the player's words, and hold until
 the player corrects them. The citation is the player's word each one extends:
 
+- **What "Build first, ask only where building cannot" adds to the player's note** (inbox #1831 in dotted-raven): the note says to build and playtest, for now, where possible; the three cases that still ask, the release, deletion and outward-facing examples, the Review tab naming what to play, and a builder's or reviewer's candidates built on the orchestrator's pick are the filer's reading.
 - **The pre-post check of a question** ("Before a question goes up"): the player's remark is that
   most board questions were there only because they were not checked first (inbox #1775 in
   tiny-newt); the search step, the four classes, the filter on agents' questions, the re-read at a

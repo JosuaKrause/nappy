@@ -160,7 +160,7 @@ an agent can take it is not overhead on top of the work — it **is** the orches
 
 **A milestone with an open design question that blocks is not ready for one**: one where changing
 course after the answer would be very costly (**board**, "Blocking, and no dialogs"; inbox #1194 in gentle-owl).
-That question goes to the player first. For now, an open choice the player's words leave unsettled is not a question at all: the work goes
+That question goes to the player first, and so does any pick whose undoing is very costly (**board**, "Build first, ask only where building cannot"). For now, an open choice that does not block, and that the player's words leave unsettled, is not a question at all: the work goes
 to an agent at once, built on the orchestrator's pick, with the brief naming the pick as open to the
 player's overturn, and the player judges it by playing (inbox #1831 in dotted-raven; **board**, "Build
 first, ask only where building cannot"). Where the rule is not in force, an open question that does not block goes on the board and
