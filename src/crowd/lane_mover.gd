@@ -801,9 +801,14 @@ func step(delta: float) -> void:
 	# keep their course (`LaneStrategy.give_way_on_the_step()`, the map's `SeparationPass`), held out
 	# of a tile its body may not stand on, and only then is it where it stands, so everything after —
 	# the look-ahead, the recycling, the kind's own end of the step — acts on the committed pose.
-	var stood_on := _map.world_to_tile(position)
+	# **The strategy is asked only while some keeper stands** (`SeparationPass.has_any()`). In the
+	# game one always does (about 44 stand on every tick of day 1), so the gate saves nothing there;
+	# it saves each agent's call into its strategy in a world with no figure at all, as in the crowd
+	# probes and the rigs.
+	var stood_on := WorldMap.tile_of(position)
 	_propose_the_step(delta)
-	_strategy.give_way_on_the_step(delta)
+	if _map.course_keepers().has_any():
+		_strategy.give_way_on_the_step(delta)
 	_keep_out_of_a_body(stood_on)
 	position = _move.commit()
 	_strategy.after_the_step(delta)
@@ -841,8 +846,10 @@ func place_its_move() -> void:
 ## across toward its lane's centre and any detour at `STEER_SPEED`.
 func _propose_the_step(delta: float) -> void:
 	_move.propose(position)
-	var along := _along() + _strategy.paced(_speed) * _direction * delta
-	var cross := move_toward(_cross(), _lane_centre + _detour, STEER_SPEED * delta)
+	var along := (position.y if _vertical else position.x) \
+			+ _strategy.paced(_speed) * _direction * delta
+	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
+			STEER_SPEED * delta)
 	_move.step_to(Vector2(cross, along) if _vertical else Vector2(along, cross))
 
 ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,
@@ -863,7 +870,7 @@ func _propose_the_step(delta: float) -> void:
 ## along half is given up only when there is nowhere legal left at all, and an agent already
 ## standing somewhere it may not be is left alone, since there is nothing there to preserve.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
-	var now := _map.world_to_tile(_move.steps_to())
+	var now := WorldMap.tile_of(_move.steps_to())
 	if now == stood_on or _strategy.may_stand_on(now) or not _strategy.may_stand_on(stood_on):
 		return
 	_hold_inside_the_tile(stood_on, false)
@@ -1141,8 +1148,8 @@ func _lane_centre_here() -> float:
 ## **Where it is asked from is the kind's** (`LaneStrategy.scans_from_its_lane`): a car asks from its
 ## lane centre and a walker from its body.
 func _look_ahead() -> void:
-	var here := _map.world_to_tile(CarTurn.world(_vertical, _along(), _lane_centre)) \
-			if _scans_from_its_lane else _map.world_to_tile(position)
+	var here := WorldMap.tile_of(CarTurn.world(_vertical, _along(), _lane_centre)) \
+			if _scans_from_its_lane else WorldMap.tile_of(position)
 	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction:
 		return
 	_scan_at = here
@@ -1257,10 +1264,13 @@ func _has_left_the_field() -> bool:
 	# street she has passed, and they are travelling *along* those streets perfectly happily.
 	# Checking it after the along-axis test means never checking it, because an agent always has
 	# a direction and the along-axis test always answers.
-	var lateral: float = _field.centre_point().x if _vertical else _field.centre_point().y
+	var centre := _field.centre_point()
+	var half_extent := _field.half_extent()
+	var lateral: float = centre.x if _vertical else centre.y
 	# A street's width of tolerance, so a corridor half in view keeps the people on it rather
 	# than emptying the pavement the player is about to turn onto.
-	if absf(_cross() - lateral) > _field.half_extent() + Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
+	if absf((position.x if _vertical else position.y) - lateral) \
+			> half_extent + Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
 		return true
 
 	# Then along it: past the edge it is heading for, or further behind the edge it came in at
@@ -1275,8 +1285,8 @@ func _has_left_the_field() -> bool:
 
 	# `field.along_bounds(_vertical)` built inline from the world size already held: `field.map` is
 	# the map every agent is set up with (`Crowd` makes the one field and hands it to all of them).
-	var here: float = _field.centre_point().y if _vertical else _field.centre_point().x
-	var bounds := Vector2(maxf(0.0, here - _field.half_extent()), minf(limit, here + _field.half_extent()))
+	var here: float = centre.y if _vertical else centre.x
+	var bounds := Vector2(maxf(0.0, here - half_extent), minf(limit, here + half_extent))
 	if _direction > 0.0:
 		return at > bounds.y or at < bounds.x - ENTRY_SPREAD
 	return at < bounds.x or at > bounds.y + ENTRY_SPREAD

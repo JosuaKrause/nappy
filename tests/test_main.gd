@@ -1035,11 +1035,14 @@ func _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t: TestRunne
 ## **A window that loses focus while day 1's opening shot runs gets its pause when the shot ends.**
 ## The shot takes any key as its skip, so no pause opens over it (`main._pause_on_focus_lost()`); the
 ## loss is remembered, and once play begins the pause is up and the tree stopped, as it is for any
-## day whose window is left. A window that kept its focus gets none.
+## day whose window is left. A window that kept its focus gets none. **Booted on the suite's seed**:
+## a run's own random seed is a city the tutorial route (`TutorialRoute.for_city()`) finds no route
+## on about one in thirty times, and a city with none has no opening shot to begin.
 func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: TestRunner) -> void:
 	for lost_focus: bool in [true, false]:
 		var seat := Seat.new(t)
-		var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, [], null, false, MapCache.source())
+		var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+				MapCache.source())
 		var main := booted.main
 		var pause := _one(main, "PauseScreen") as PauseScreen
 		await Boot.press_title(t, main, "Tap", true)
