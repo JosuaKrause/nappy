@@ -10,9 +10,9 @@ extends HintWatcher
 ## there.
 ##
 ## She is on a street's sidewalk walking along it; the stretch looked at is the width of her
-## sidewalk for `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether a body stands
-## on a stretch is the events' answer (`EventManager.has_a_body_on()`); whether the far stretch can
-## be walked is the map's. Armed again once the moment is over.
+## sidewalk for `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether
+## a body stands on a stretch is the events' answer (`EventManager.has_a_body_on()`); whether the
+## far stretch can be walked is the map's. Armed again once the moment is over.
 
 ## How far ahead, in tiles, her sidewalk is looked along.
 const LOOK_AHEAD_TILES := 4

@@ -2,8 +2,8 @@ class_name NearestCrossing
 extends RefCounted
 ## **Whether a zebra crossing lies near a tile**, searched over the square of `SEARCH_TILES` around
 ## it: the one answer the two hints about a crossing share (`UseZebraWatcher`,
-## `CrossStreetWatcher`). The last answer is kept for its tile, so a bubble up while she stands still
-## searches once.
+## `CrossStreetWatcher`). The last answer is kept for its tile, so a bubble up while she stands
+## still searches once.
 
 ## How far, in tiles, a crossing is looked for.
 const SEARCH_TILES := 10
