@@ -26,8 +26,9 @@ The other three options stay open as above.
   of slabs and a heap of sand. The trench, ladder, spoil and cone of the roadworks closure and the
   striped trestle of the burst main and the construction barrier were kept out, so its silhouette is
   its own. `docs/GRAPHICS.md` binds both.
-- **`works_fence_seal`**, a hard candidate in `SealPlanner._build_candidates()`, the one line the
-  player's rule for seal pictures asks a new picture to cost (2026-09-03, the M64 record).
+- **`works_fence_seal`**, a hard candidate in `SealPlanner._build_candidates()` offered on pedestrian
+  streets only: a candidate setting, `Candidate.pedestrian_streets_only`, which `SealPlanner.offers()`
+  reads, so a street that is not a precinct draws as it did.
 - `docs/EVENTS.md` (the seal pictures' table and the spreads' list), `docs/CITY.md` ("Sealing the
   tree": what a precinct is offered) and `docs/COSTS.md` (the new row's line) say so.
 
@@ -41,12 +42,12 @@ street and picture:
 |---|---|---|
 | precincts, days 1 to 3 | 280 burst mains | 146 burst mains, 134 works fences |
 | precincts, days 4 to 14 | burst main 229, burnt-out car 251, collapsed frontage 248, barricade 52 | burst main 175, burnt-out car 192, collapsed frontage 212, barricade 33, works fence 168 |
-| other streets, days 1 to 3, hard of all sealed | 2426 of 10854 (22.4%) | 3338 of 10854 (30.8%) |
+| other streets, days 1 to 3, hard seals | 2426 | 2443 (no fence; the rest is the draw shifting) |
 
 `tests/probes/crisp_beaver_precinct_seals.gd` on the branch: 1060 seals on precincts, 0 soft, 0
 leaving a walker lane or a band for her open; the 302 works fences among them included. The outputs
-are in `docs/evidence/crisp-beaver-works-fence-2026-11-29/`, with the source renders and two stills
-on seed 67's day 1, the fence and the burst main across the same row of streets.
+are in `docs/evidence/crisp-beaver-works-fence-2026-11-29/`, with the source renders and a still of the burst
+main on seed 67's day 1.
 
 ## Tests
 
@@ -58,19 +59,23 @@ and `tests/test_shapes.gd`, the one-asset-per-axis check and the slice-drawing c
 `tests/test_draw_layers.gd`.
 
 **The run log baseline moved** (`tests/fixtures/observed_run_log.txt`, seed 4242): only the plan
-lines' counts, day 1 gaining `works_fence x21` and a fallen tree and losing soft pairs, day 2
-gaining `works_fence x19`, an ice-cream van and a leaf blower fewer, since a hard seal holds its
-street from the catalogue's draw. No lesson row of day 1's tutorial was lost and no other line
-moved. Re-recorded from this branch.
+lines' counts, since a precinct's draw now takes a picture from the day's seal stream and every street
+drawn after it draws differently; the day gains one works fence. No lesson row of day 1's tutorial was
+lost and no other line moved. Re-recorded from this branch.
+
+**Offered on every street first, and why that was dropped.** The first build offered the fence on
+any street, as the burst main is: on days 1 to 3 the streets off the path sealed hard rose from
+22.4% to 30.8%, the fence taking its share from the soft pairs. It also set off a latent defect in
+the day-12 park cordon on seed 4242 (`tests/test_park_cordon.gd`): the busker's way out ran through
+the tiles where she stands at the swing, he walked into her, his way was dropped and he stood in her
+view for good, with nothing of the fence within 300px of him. Offered on pedestrian streets only, as
+the brief's question asks, every other street draws as it did and the suite passes; the cordon's
+routing is filed as a queue entry of its own.
 
 ## Choices left open to the player's overturn
 
-- **The fence is offered on every street, as the burst main is, not only on precincts.** A picture
-  added to the candidate list is the whole change the player's rule asks (2026-09-03, the M64
-  record), and a works fence is a closed street with a municipal reason on any street. The cost is
-  measured above: on days 1 to 3 the share of streets off the path sealed hard rises from 22.4% to
-  30.8%, so a few more of them leave no carriageway to cross along. **The plainer alternative**: a
-  candidate setting that offers the picture only on a pedestrian street, which leaves every other
-  street's draw as it was, at the cost of a placement rule beside the candidate list.
-- **The art itself**: a mesh-panel works fence with repaving behind it, the brief's example, drawn
-  in the burst main's palette and outline; the round no-entry sign is text-free.
+- **The fence stands on pedestrian streets only**, the orchestrator's pick (inbox #1831 in
+  dotted-raven). The alternative, offering it on every street as a municipal closure, is measured
+  above.
+- **The art**: a mesh works fence with repaving behind it, the brief's example, drawn in the burst
+  main's palette and outline; the round no-entry sign is text-free.

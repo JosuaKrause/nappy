@@ -1654,7 +1654,7 @@ job is to stand in the way costs route and nothing else** — `construction`, `d
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
 stands at the tables or the stall. Every day from day 1 has pictures of both strengths: the soft
 pairs, and the hard seals whose rows are scripted for act I (the fallen tree, on a street with
-trees of its own, the burst water main and the works fence), each picture offered from the first day its rows are
+trees of its own, the burst water main, and the works fence on a pedestrian street only), each picture offered from the first day its rows are
 (`EventDef.own_first_day()`). The car accident is an act-I row too and seals no street before
 day 2, its picture's own first day (`SealPlanner.Candidate`), so day 1 stays light
 (minty-dolphin #834). A picture added to the candidate list costs nothing here but a longer list.
