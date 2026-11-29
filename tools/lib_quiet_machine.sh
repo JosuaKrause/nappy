@@ -9,9 +9,9 @@
 #   QUIET_MACHINE_WAIT=SECONDS  wait up to that long for a quiet machine first (default 0: none)
 #   QUIET_MACHINE=off           take no readings at all
 # The reading is printed to stderr, which is the run's log beside the line that names the record,
-# and written as <record>.machine-before.json and <record>.machine-after.json beside the newest
-# frame record or frame trace the run wrote (the game picks that file's name, so the sidecars are
-# named after it once it exists).
+# and written as <record>.machine-before.json and <record>.machine-after.json beside the record
+# the run itself printed the path of ("Frame record: <path>" / "Frame trace: <path>"), which the
+# caller tees into QUIET_MACHINE_GAME_LOG, so a sibling's record in the same folder is never taken.
 
 # True when the forwarded flags start a frame-timing measurement.
 measuring_flag_present() {
@@ -24,42 +24,48 @@ measuring_flag_present() {
     return 1
 }
 
-# The folders the game writes its frame records and traces to on the desktop.
-quiet_machine_record_dirs() {
-    local base="${QUIET_MACHINE_USERDATA:-$HOME/Library/Application Support/Godot/app_userdata/Nappy}"
-    printf '%s\n' "$base/frame-records" "$base/frame-traces"
-}
-
-# quiet_machine_before PROJECT_DIR: the reading before the run, kept in QUIET_MACHINE_DIR.
+# quiet_machine_before PROJECT_DIR: the reading before the run, kept in QUIET_MACHINE_DIR. Sets
+# QUIET_MACHINE_GAME_LOG, the file the caller tees the game's output into, which is where the run
+# itself names the record it wrote.
 quiet_machine_before() {
     [[ "${QUIET_MACHINE:-}" != off ]] || return 0
     local project="$1" wait_args=()
-    QUIET_MACHINE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/quiet-machine.XXXXXX")"
+    QUIET_MACHINE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/quiet-machine.XXXXXX")" || return 0
+    QUIET_MACHINE_GAME_LOG="$QUIET_MACHINE_DIR/game.log"
     [[ "${QUIET_MACHINE_WAIT:-0}" == 0 ]] || wait_args=(--wait --timeout "$QUIET_MACHINE_WAIT")
-    touch "$QUIET_MACHINE_DIR/start"
-    (cd "$project" && uv run --quiet python tools/machine-quiet.py "${wait_args[@]}" \
+    # ${arr[@]+...}: an empty array is an unbound variable under set -u in macOS's bash 3.2.
+    (cd "$project" && uv run --quiet python tools/machine-quiet.py ${wait_args[@]+"${wait_args[@]}"} \
         --record "$QUIET_MACHINE_DIR/before.json") >&2 || true
 }
 
-# quiet_machine_after PROJECT_DIR: the reading after the run, and both beside the record it wrote.
+# The path the game printed for the record or trace this run wrote ("Frame record: <path>" or
+# "Frame trace: <path>"), the last one in the log; empty when it printed none.
+quiet_machine_record_from_log() {
+    [[ -f "$1" ]] || return 0
+    sed -n -e 's/^Frame record: //p' -e 's/^Frame trace: //p' "$1" | tail -n 1 || true
+}
+
+# quiet_machine_after PROJECT_DIR: the reading after the run, and both beside the record this run
+# printed the path of. Never fails the run it follows.
 quiet_machine_after() {
     [[ "${QUIET_MACHINE:-}" != off && -n "${QUIET_MACHINE_DIR:-}" ]] || return 0
-    local project="$1" dir record="" candidate
+    local project="$1" record="" _
     echo "machine after the run:" >&2
     (cd "$project" && uv run --quiet python tools/machine-quiet.py \
         --record "$QUIET_MACHINE_DIR/after.json") >&2 || true
-    while IFS= read -r dir; do
-        [[ -d "$dir" ]] || continue
-        candidate="$(find "$dir" -maxdepth 1 -name '*.json' ! -name '*.machine-*' \
-            -newer "$QUIET_MACHINE_DIR/start" -print 2>/dev/null | head -1)"
-        [[ -z "$candidate" ]] || record="$candidate"
-    done < <(quiet_machine_record_dirs)
-    if [[ -n "$record" ]]; then
-        cp "$QUIET_MACHINE_DIR/before.json" "${record%.json}.machine-before.json"
-        cp "$QUIET_MACHINE_DIR/after.json" "${record%.json}.machine-after.json"
+    # The game's output reaches the log through tee, which may lag the game's exit by a moment.
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        record="$(quiet_machine_record_from_log "$QUIET_MACHINE_GAME_LOG")"
+        [[ -z "$record" ]] || break
+        sleep 0.2
+    done
+    if [[ -n "$record" && -d "$(dirname "$record")" ]] \
+        && cp "$QUIET_MACHINE_DIR/before.json" "${record%.json}.machine-before.json" 2>/dev/null \
+        && cp "$QUIET_MACHINE_DIR/after.json" "${record%.json}.machine-after.json" 2>/dev/null; then
         echo "machine readings kept beside ${record}: .machine-before.json and .machine-after.json" >&2
     else
-        echo "machine readings: no frame record or trace written by this run to keep them beside" >&2
+        echo "machine readings: this run printed no record or trace path to keep them beside (see above)" >&2
     fi
-    rm -rf "$QUIET_MACHINE_DIR"
+    rm -rf "$QUIET_MACHINE_DIR" || true
+    return 0
 }

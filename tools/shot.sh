@@ -185,8 +185,14 @@ import_restore_arm "$PROJECT_DIR"
 # between the launch and the watcher's start leaves the restore unrun.
 FOCUS_WATCHER_PID=""
 trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; import_restore_run' EXIT
-"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
-	-- --screenshot "$OUT" --after "$SECONDS_TO_WAIT" "$@" &
+# A measuring run's output goes through tee into a log, where the game names the record it wrote.
+if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
+	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
+		-- --screenshot "$OUT" --after "$SECONDS_TO_WAIT" "$@" > >(tee "$QUIET_MACHINE_GAME_LOG") &
+else
+	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
+		-- --screenshot "$OUT" --after "$SECONDS_TO_WAIT" "$@" &
+fi
 GODOT_PID=$!
 FOCUS_WATCHER_PID="$(rig_focus_watch_start "$GODOT_PID" "$FOCUS_NOTED")"
 if ! wait_or_kill "$GODOT_PID" "$KILL_AFTER"; then

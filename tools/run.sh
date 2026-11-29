@@ -209,7 +209,12 @@ if rig_flag_present "$@"; then
     # lib_dev_flags.sh's own doc comment above rig_focus_note for why launch-side alone cannot
     # stop the jump, and rig_focus_guard_available for where this is a no-op.
     FOCUS_NOTED="$(rig_focus_note)"
-    "$GODOT" --path "$PROJECT_DIR" --disable-vsync -- "$@" &
+    # A measuring run's output goes through tee into a log, where the game names the record it wrote.
+    if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
+        "$GODOT" --path "$PROJECT_DIR" --disable-vsync -- "$@" > >(tee "$QUIET_MACHINE_GAME_LOG") &
+    else
+        "$GODOT" --path "$PROJECT_DIR" --disable-vsync -- "$@" &
+    fi
     GODOT_PID=$!
     FOCUS_WATCHER_PID="$(rig_focus_watch_start "$GODOT_PID" "$FOCUS_NOTED")"
     # Dies with the rig on every exit path: stopped explicitly once Godot is done with, and this
