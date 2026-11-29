@@ -49,7 +49,10 @@ coat and paint are white in their art, so a bubble laid untinted showed a white 
 paper; each layer now carries its tint. Turn back's look-ahead (every day after day 1, while
 `ON_EVERY_DAY` is false) names the body that closes its street, the test the press makes, never the
 first body on the tile, and names none at a closure; a soft-sealed tile with no such body asks nothing,
-instead of showing a barrier that is not there. The Review-tab item sends the player to day 1 for the
+instead of showing a barrier that is not there. This narrows the later-day look-ahead on days 2 to 14, open to the player's overturn (the record woolly-owl kept
+those days as they were): a soft seal thinned to one body, whose far sidewalk is open, used to raise
+the turn-back bubble there and now raises nothing, day 1's rule, leaving it to the cross-the-street
+bubble. The Review-tab item sends the player to day 1 for the
 timing (the bubble waits until she is against the barrier) and to day 2 for the picture only. The
 walker and car silhouette tests compare the silhouette with the regions `draw_body()` asks its library
 for in a draw pass. In the walk-wide capture the amber caret on screen is over a crowd car; the pigeons

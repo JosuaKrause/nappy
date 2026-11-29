@@ -22,10 +22,12 @@ extends HintWatcher
 ## hold her, is no barrier, and does not hide one behind it: every body on the stretch is asked.
 ## A region wall across an alley is no street segment and answers nothing (`is_barred_at()`).
 ##
-## **On any other day, while `ON_EVERY_DAY` is false, the look-ahead stays as it was**: the first
-## tile within `LOOK_AHEAD_TILES` tiles along her heading she cannot walk freely, if that is a
-## closure's, a soft seal's sidewalk or a body on a barred street. Armed again once nothing bars
-## her way ahead, in both.
+## **On any other day, while `ON_EVERY_DAY` is false, the look-ahead keeps its four tiles but asks
+## only what the press asks**: the first tile within `LOOK_AHEAD_TILES` tiles along her heading she
+## cannot walk freely, if that is a closure's or a live body that closes its street (a hard seal or
+## region wall, or a soft seal whose far sidewalk is soft-sealed too). A soft seal thinned to one body,
+## whose far sidewalk is open, asks nothing: that is the cross-the-street bubble's case, as on day 1.
+## Armed again once nothing bars her way ahead, in both.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: the press (a poster's tear's own
 ## numbers, so pushing against a thing means one thing in the game), and the rule on days past 1
@@ -146,7 +148,8 @@ func _closes_its_street(tile: Vector2i) -> bool:
 	return soft.has(far)
 
 ## The look-ahead: the first tile along her heading she cannot walk freely, within
-## `LOOK_AHEAD_TILES`, is a closure's, a soft seal's, or a body's on a barred street.
+## `LOOK_AHEAD_TILES`, is a closure's or a live body's that closes its street (`_closes_its_street()`);
+## a soft-sealed tile with no such body, a thinned pair's included, asks nothing.
 func _barred_along_the_look_ahead(frame: HintFrame) -> bool:
 	var step := _step_along(frame.heading())
 	if step == Vector2i.ZERO:
