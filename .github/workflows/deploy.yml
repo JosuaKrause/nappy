@@ -55,8 +55,11 @@ jobs:
   # this job is that dependency: it asks the API for every check run named `test` on the pushed
   # commit, waits while one is still running, and fails the deploy unless all of them completed
   # well -- nothing is built or published without it, so a red main leaves the live site as it
-  # was. A commit can carry more than one such run (a push run and a pull-request run), and
-  # "none" is a failure too. The `version tags` ruleset requires the same check before a `v*` tag
+  # was. A commit can carry more than one such run (a push run and a pull-request run). **"None"
+  # depends on the push**: a push to `main` starts this workflow in the same second as `ci.yml`,
+  # before the `test` check exists, so there a commit with no `test` check yet is waited for like a
+  # pending one, within the same 1500 s cap (a commit that never gets one fails at the cap); on a
+  # tag, which can sit on a commit CI never saw, "none" fails at once. The `version tags` ruleset requires the same check before a `v*` tag
   # can be pushed at all, so on a tag this job is the workflow's own copy of that guarantee rather
   # than a substitute for it; `tools/release.sh` reads the same check before tagging as a courtesy
   # to the operator, and nothing here trusts that script.
@@ -82,10 +85,14 @@ jobs:
             case "$state" in
               success) exit 0 ;;
               pending) ;;
+              none) if [[ "$GITHUB_REF_TYPE" != branch ]]; then
+                  echo "refusing to deploy a commit whose test check is 'none'" >&2
+                  exit 1
+                fi ;;
               *) echo "refusing to deploy a commit whose test check is '${state}'" >&2; exit 1 ;;
             esac
             if (( waited >= 1500 )); then
-              echo "the test check was still pending after ${waited}s" >&2
+              echo "the test check was still '${state}' after ${waited}s" >&2
               exit 1
             fi
             sleep 30
