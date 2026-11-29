@@ -498,6 +498,7 @@ func _ready() -> void:
 		_resistance.use_trace(_the_trace())
 		_resistance.use_atlas(_sitting.atlas())
 		_resistance.use_bus(EventBus)
+		_resistance.use_frame_timing(_sitting.kept_frame_timing())
 		var events := _city_simulation.events()
 		_resistance.setup(_rows, _city.map(), _run, events, _city.streets(), _city.fronts(),
 				_city, _city.navigator(), events.spawn_siting())
@@ -1226,6 +1227,7 @@ func _add_the_route_rig(resistance: ResistanceDirector) -> void:
 	add_child(_route_rig)
 	_pauses_with_the_game(_route_rig)
 	_route_rig.use_trace(_the_trace())
+	_route_rig.use_frame_timing(_sitting.kept_frame_timing())
 	_route_rig.setup(_city.map(), _city_simulation.events(), _spawn_start, _player, _baby,
 			resistance, _day,
 			config.route_targets(), _run)
