@@ -75,6 +75,24 @@ class _Body extends FakeEvent:
 	func standing_pieces() -> Array[StandingPiece]:
 		return [_piece] as Array[StandingPiece]
 
+## A straight walk that answers the direction set on it, and keeps the tile, the place and the heading
+## it was last asked with.
+class _Walk extends StraightWalk:
+	var way := Vector2i.LEFT
+	var from_tile := Vector2i.ZERO
+	var place := Callable()
+	var facing := Vector2.ZERO
+
+	func _init() -> void:
+		super(null)
+
+	## Overrides StraightWalk.toward.
+	func toward(tile: Vector2i, reaches: Callable, heading: Vector2) -> Vector2i:
+		from_tile = tile
+		place = reaches
+		facing = heading
+		return way
+
 ## A door in sight, shown small as the names set on it.
 class _Door extends FakeEvent:
 	var _names: Array[StringName] = []
@@ -186,6 +204,8 @@ class _Sources extends ExcitementSources:
 
 func run(t: TestRunner) -> void:
 	_test_back_to_the_route_asks_after_a_moment_off_it(t)
+	_test_back_to_the_route_asks_only_with_a_straight_way_back(t)
+	_test_turn_back_points_back_along_the_barred_street(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
 	_test_no_route_no_bubble(t)
@@ -211,10 +231,40 @@ func run(t: TestRunner) -> void:
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
 	return HintFrame.new(Vector2(tile * Tuning.TILE_SIZE) + Vector2.ONE * 16.0, heading, seconds)
 
-func _back_to(route: TutorialRoute) -> BackToRouteWatcher:
-	var watcher := BackToRouteWatcher.new(_Ground.new())
+func _back_to(route: TutorialRoute, walk: StraightWalk = null) -> BackToRouteWatcher:
+	var watcher := BackToRouteWatcher.new(_Ground.new(), walk if walk != null else _Walk.new())
 	watcher.begin_walk(route)
 	return watcher
+
+## **Back to the route carries a straight arrow, true or none**: it asks only with a straight walk to
+## the route's ground, points the way the walk goes, is asked for her own tile, the route's ground and
+## her heading, and is over when she is back on the route or no straight walk remains.
+func _test_back_to_the_route_asks_only_with_a_straight_way_back(t: TestRunner) -> void:
+	var walk := _Walk.new()
+	var watcher := _back_to(_Route.new(10, Rect2i()), walk)
+	t.check(watcher.asks(_frame_at(Vector2i(13, 4), 1.0, Vector2.UP)), "off the route with a way back, it asks")
+	t.check(watcher.direction() == Vector2i.LEFT, "the arrow points the way the straight walk goes")
+	t.check(walk.from_tile == Vector2i(13, 4) and walk.facing == Vector2.UP,
+			"the walk is asked from her own tile, with the way she faces to break a tie")
+	t.check(walk.place.call(Vector2i(10, 9)) and not walk.place.call(Vector2i(11, 9)),
+			"and for the route's own ground")
+	t.check(not watcher.is_over(_frame_at(Vector2i(13, 4))), "while the way remains the bubble stays")
+	walk.way = Vector2i.UP
+	watcher.asks(_frame_at(Vector2i(13, 4)))
+	t.check(watcher.direction() == Vector2i.UP, "a way back that changes is followed, read each tick")
+	walk.way = Vector2i.ZERO
+	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 1.0)) and watcher.is_over(_frame_at(Vector2i(13, 4))),
+			"with no straight walk left she has turned a corner: no ask, and a bubble up comes down")
+	t.check(watcher.direction() == Vector2i.ZERO, "and there is no arrow")
+	walk.way = Vector2i.LEFT
+	t.check(watcher.is_over(_frame_at(Vector2i(10, 4))), "back on the route the moment is over")
+	watcher.asks(_frame_at(Vector2i(10, 4)))
+	t.check(watcher.direction() == Vector2i.ZERO, "and on the route it points nowhere")
+	var stuck := _Walk.new()
+	stuck.way = Vector2i.ZERO
+	var lost := _back_to(_Route.new(10, Rect2i()), stuck)
+	t.check(not lost.asks(_frame_at(Vector2i(13, 4), 5.0)),
+			"with no straight walk from the start, however long she is off the route, nothing asks")
 
 func _test_back_to_the_route_asks_after_a_moment_off_it(t: TestRunner) -> void:
 	var watcher := _back_to(_Route.new(10, Rect2i()))
@@ -521,14 +571,14 @@ func _test_turn_back_answers_to_a_closing_body_only(t: TestRunner) -> void:
 	_street_row(map, 3, 0, 20)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	events.stand_a_body(map.tile_to_world(Vector2i(5, 3)), 16.0)
-	events.stand_a_body(map.tile_to_world(Vector2i(15, 3)), 16.0)
-	map.bar(Vector2i(15, 3))
+	events.stand_a_body(map.tile_to_world(Vector2i(11, 3)), 16.0)
+	map.bar(Vector2i(11, 3))
 	var hard := _day_one_turn_back(map, events)
 	var at_the_cafe := map.tile_to_world(Vector2i(5, 3)) + Vector2.LEFT * (16.0 + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
 	t.check(not hard.asks(_frame_over(at_the_cafe, Vector2.RIGHT, 5.0)),
 			"pressed against a body on a street held for no body across it (a café, a door's hut): nothing")
-	var against := map.tile_to_world(Vector2i(15, 3)) + Vector2.LEFT * (16.0 + Tuning.PLAYER_BODY_RADIUS
+	var against := map.tile_to_world(Vector2i(11, 3)) + Vector2.LEFT * (16.0 + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
 	t.check(hard.asks(_frame_over(against, Vector2.RIGHT, 5.0)), "a hard seal's body on a barred street asks")
 	t.check(not _day_one_turn_back(map, events).asks(_frame_over(against, Vector2.UP, 5.0)),
@@ -541,10 +591,10 @@ func _test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t: TestRunner) 
 	var map := _Ground.new()
 	for y in range(2, 6):
 		_street_row(map, y, 0, 20)
-	map.bar(Vector2i(5, 4))
+	map.bar(Vector2i(9, 4))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var cafe := Vector2(5.0 * 32.0 + 16.0, 3.0 * 32.0 + 30.0)
-	var seal := Vector2(5.0 * 32.0 + 16.0, 4.0 * 32.0 + 2.0)
+	var cafe := Vector2(9.0 * 32.0 + 16.0, 3.0 * 32.0 + 30.0)
+	var seal := Vector2(9.0 * 32.0 + 16.0, 4.0 * 32.0 + 2.0)
 	events.stand_a_body(cafe, 16.0)
 	t.check(not _day_one_turn_back(map, events).asks(_frame_over(_stopped_west_of(cafe, 16.0), Vector2.RIGHT, 5.0)),
 			"pressed against a body that closes nothing: nothing")
@@ -559,7 +609,7 @@ func _test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t: TestRunner) 
 func _test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t: TestRunner) -> void:
 	var map := _Ground.new()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var her := Vector2(10.0 * 32.0 + 16.0, 10.0 * 32.0 + 16.0)
+	var her := Vector2(3.0 * 32.0 + 16.0, 9.0 * 32.0 + 16.0)
 	var van := her + Vector2(39.0, -51.0)
 	map.bar(map.world_to_tile(van))
 	events.stand_a_body(van, 40.0, GroundShape.segment(28.0, 12.0), Vector2.RIGHT)
@@ -745,3 +795,55 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	t.check(park.subject().is_empty() and cross.subject().is_empty(),
 			"a hint with no single thing in front of her names none")
 	street_events.free()
+
+## **Turn back points away from the barrier along the barred street**, read from the street and the
+## side of the barrier she stands on and never from her heading: down a street running up the
+## screen, along one running across it from either side, unchanged when she turns, over once her
+## tile is off the street, and none for a barrier in a junction box.
+func _test_turn_back_points_back_along_the_barred_street(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var watcher := _day_one_turn_back(mouth.map, mouth.events)
+	var body: Vector2 = mouth.bodies[0]
+	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
+			+ Stroller.PRAM_BODY_RADIUS)
+	watcher.asks(_frame_over(stopped, Vector2.DOWN))
+	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.direction() == Vector2i.UP,
+			"pressed into a seal on a street running up the screen from the north, back is up")
+	watcher.shown()
+	watcher.asks(_frame_over(stopped, Vector2.UP))
+	t.check(watcher.direction() == Vector2i.UP and not watcher.is_over(_frame_over(stopped, Vector2.UP)),
+			"turned round, the arrow is unchanged and the bubble stands")
+	watcher.asks(_frame_over(stopped, Vector2.LEFT))
+	t.check(watcher.direction() == Vector2i.UP, "and turned across the street, unchanged still")
+	var in_the_box := mouth.map.tile_to_world(mouth.origin + Vector2i(2, 3))
+	watcher.asks(_frame_over(in_the_box, Vector2.UP))
+	t.check(watcher.is_over(_frame_over(in_the_box, Vector2.UP)),
+			"in the junction box it opens from, the moment is over")
+	mouth.free_all()
+	var map := _Ground.new()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	_street_row(map, 3, 0, 20)
+	map.close(Vector2i(6, 3))
+	var from_the_east := _day_one_turn_back(map, events)
+	from_the_east.asks(_frame_at(Vector2i(7, 3), 0.2, Vector2.LEFT))
+	t.check(from_the_east.asks(_frame_at(Vector2i(7, 3), 0.2, Vector2.LEFT))
+			and from_the_east.direction() == Vector2i.RIGHT,
+			"pressed into a closure on a street running across the screen from the east, back is right")
+	var from_the_west := _day_one_turn_back(map, events)
+	from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2))
+	t.check(from_the_west.asks(_frame_at(Vector2i(5, 3), 0.2)) and from_the_west.direction() == Vector2i.LEFT,
+			"and from the west, left")
+	for column in range(0, 21):
+		map.lay(Vector2i(3, column), GameEnums.TileType.SIDEWALK)
+	map.close(Vector2i(3, 9))
+	var from_the_south := _day_one_turn_back(map, events)
+	from_the_south.asks(_frame_at(Vector2i(3, 10), 0.2, Vector2.UP))
+	t.check(from_the_south.asks(_frame_at(Vector2i(3, 10), 0.2, Vector2.UP))
+			and from_the_south.direction() == Vector2i.DOWN,
+			"on a street running up the screen, pressed from the south, back is down")
+	var in_a_box := _day_one_turn_back(map, events)
+	map.close(Vector2i(3, 3))
+	in_a_box.asks(_frame_at(Vector2i(2, 3), 0.2))
+	t.check(not in_a_box.asks(_frame_at(Vector2i(2, 3), 0.2)) and in_a_box.direction() == Vector2i.ZERO,
+			"a barrier in a junction box answers no direction, and the bubble does not ask")
+	events.free()

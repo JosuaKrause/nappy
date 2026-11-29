@@ -20,8 +20,23 @@ extends RefCounted
 ## is the part of the texture drawn into `rect`, in the texture's own pixels; an empty rect draws the
 ## whole texture. `tint` multiplies the texture's colours (white leaves them), for a picture the
 ## street draws in a colour of its own (a crowd body's coat or paint).
+##
+## `quarter_turns` turns the picture clockwise by that many quarter turns about the middle of
+## `rect`, which is the rectangle the turned picture fills on the canvas (an odd turn lays the
+## texture with its width and height swapped, into the same rectangle). Only the thought bubble's
+## arrows are turned, so that the four ways an arrow points are one picture.
 func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
-		tint := Color.WHITE) -> void:
+		tint := Color.WHITE, quarter_turns := 0) -> void:
+	var turns := posmod(quarter_turns, 4)
+	if turns == 0:
+		_lay(canvas, texture, rect, source, tint)
+		return
+	var size := rect.size if turns % 2 == 0 else Vector2(rect.size.y, rect.size.x)
+	canvas.draw_set_transform(rect.get_center(), turns * PI * 0.5, Vector2.ONE)
+	_lay(canvas, texture, Rect2(-size * 0.5, size), source, tint)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _lay(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2, tint: Color) -> void:
 	if source.has_area():
 		canvas.draw_texture_rect_region(texture, rect, source, tint)
 	else:

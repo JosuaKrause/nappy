@@ -210,7 +210,7 @@ func _hint_watchers(map: CityMap, events: EventManager, sources: Array[Excitemen
 		-> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events),
-			BackToRouteWatcher.new(map), UseZebraWatcher.new(map, crossings),
+			BackToRouteWatcher.new(map, StraightWalk.new(map)), UseZebraWatcher.new(map, crossings),
 			CrossStreetWatcher.new(map, events, crossings), WalkWideWatcher.new(sources),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),

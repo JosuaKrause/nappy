@@ -31,6 +31,8 @@ var _winning_picture: HintPicture = null
 var _winning_sign: HintSign = null
 var _shown_picture: HintPicture = null
 var _shown_sign: HintSign = null
+## The direction the showing watcher's arrow points, as the sign the bubble stands with was made.
+var _shown_direction := Vector2i.ZERO
 var _show_seconds := SHOW_SECONDS
 var _left := 0.0
 
@@ -87,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		_bubble.take_down()
 		return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing)):
-		_keep_showing(delta)
+		_keep_showing(frame)
 		return
 	if winner != null:
 		_put_up(winner)
@@ -109,7 +111,7 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 			if picture != null:
 				winner = watcher
 				_winning_picture = picture
-				_winning_sign = _signs.of(watcher.kind())
+				_winning_sign = _signs.of(watcher.kind(), watcher.direction())
 	return winner
 
 func _rank(watcher: HintWatcher) -> int:
@@ -127,19 +129,28 @@ func _put_up(watcher: HintWatcher) -> void:
 	_left = _show_seconds
 	_shown_picture = _winning_picture
 	_shown_sign = _winning_sign
+	_shown_direction = watcher.direction()
 	_bubble.put_up(_shown_picture, _shown_sign)
 	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
 
-func _keep_showing(delta: float) -> void:
-	_left -= delta
-	if _left <= 0.0:
+## Stands the bubble on: down when its time is out or its watcher says its moment is over (the arrow
+## it carries is no longer true), otherwise with the sign made again when the arrow's direction
+## has changed, the same picture.
+func _keep_showing(frame: HintFrame) -> void:
+	_left -= frame.delta()
+	if _left <= 0.0 or _showing.is_over(frame):
 		_take_down()
 		return
+	var direction := _showing.direction()
+	if direction != _shown_direction:
+		_shown_direction = direction
+		_shown_sign = _signs.of(_showing.kind(), direction)
 	_bubble.put_up(_shown_picture, _shown_sign)
 
 func _take_down() -> void:
 	_showing = null
 	_shown_picture = null
 	_shown_sign = null
+	_shown_direction = Vector2i.ZERO
 	if is_instance_valid(_bubble):
 		_bubble.take_down()

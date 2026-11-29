@@ -16,6 +16,10 @@ class _Recorder extends SceneryDrawer:
 	var _rects: Array[Rect2] = []
 	var _sources: Array[Rect2] = []
 	var _tints: Array[Color] = []
+	var _turns: Array[int] = []
+
+	func turns() -> Array[int]:
+		return _turns
 
 	func laid() -> Array[Texture2D]:
 		return _laid
@@ -34,10 +38,12 @@ class _Recorder extends SceneryDrawer:
 		_rects.clear()
 		_sources.clear()
 		_tints.clear()
+		_turns.clear()
 
 	## Overrides SceneryDrawer.draw.
 	func draw(_canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
-			tint := Color.WHITE) -> void:
+			tint := Color.WHITE, quarter_turns := 0) -> void:
+		_turns.append(quarter_turns)
 		_tints.append(tint)
 		_laid.append(texture)
 		_rects.append(rect)
@@ -59,6 +65,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_picture_alone_stands_in_the_middle_of_the_paper(t, bubble, recorder)
 	await _test_a_sign_stands_beside_the_picture_at_its_own_size(t, bubble, recorder, atlas)
 	await _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t, bubble, recorder)
+	await _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t, bubble, recorder, atlas)
 	await _test_the_same_picture_and_sign_again_lays_nothing(t, bubble, recorder)
 	await _test_a_bubble_taken_down_lays_nothing(t, bubble, recorder)
 	bubble.free()
@@ -195,7 +202,7 @@ func _test_a_sign_stands_beside_the_picture_at_its_own_size(t: TestRunner, bubbl
 			"the sign stands at the paper's middle height")
 	t.check(_paper().encloses(laid) and _paper().encloses(seen),
 			"the picture and the sign are inside the paper")
-	for region: StringName in [HintSign.QUESTION, HintSign.NOISE]:
+	for region: StringName in [HintSign.QUESTION, HintSign.NOISE, HintSign.ARROW, HintSign.TURN]:
 		var baked := atlas.region(region)
 		t.check(baked != null and baked.get_size().x <= ThoughtBubble.SIGN_SEAT
 				and baked.get_size().y <= ThoughtBubble.PAPER.y,
@@ -221,6 +228,36 @@ func _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t: TestRu
 			"and the pair is inside the paper (%s, %s)" % [recorder.rects()[1], recorder.rects()[2]])
 	t.check(recorder.rects()[2].position.x >= recorder.rects()[1].end.x + ThoughtBubble.SIGN_GAP - 0.5,
 			"with the sign clear of the picture")
+
+## **An arrow is one picture laid in quarter turns** (the drawer is told the turn), filling its seat
+## turned as it fills it at rest, and an arrow that points left stands to the left of the picture, any
+## other to its right, the pair centred on the paper either way.
+func _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t: TestRunner,
+		bubble: ThoughtBubble, recorder: _Recorder, atlas: AtlasLibrary) -> void:
+	var skip := _texture(Vector2(44.0, 28.0))
+	var picture := HintPicture.new(Vector2(44.0, 28.0)).with_layer(skip, Rect2(Vector2.ZERO,
+			Vector2(44.0, 28.0)))
+	var seat := atlas.region(HintSign.TURN).get_size()
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.TURN, Vector2i.LEFT))
+	t.check(recorder.laid()[2] == atlas.region(HintSign.TURN) and recorder.turns() == ([0, 0, 0] as Array[int]),
+			"a hooked arrow pointing left, as it is drawn, is laid unturned (%s)" % [recorder.turns()])
+	t.check(recorder.rects()[2].get_center().x < recorder.rects()[1].get_center().x
+			and recorder.rects()[2].end.x <= recorder.rects()[1].position.x - ThoughtBubble.SIGN_GAP + 0.5,
+			"and stands to the left of the picture, a gap clear of it (%s, %s)" % [recorder.rects()[2], recorder.rects()[1]])
+	var pair := recorder.rects()[1].merge(recorder.rects()[2])
+	t.check(_paper().encloses(pair) and absf(pair.get_center().x - _paper().get_center().x)
+			<= ThoughtBubble.SIGN_SEAT * 0.5, "the pair lies inside the paper, about its middle (%s)" % [pair])
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.TURN, Vector2i.RIGHT))
+	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().x > recorder.rects()[1].get_center().x,
+			"pointing right it is turned a half turn and stands to the right of the picture")
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.ARROW, Vector2i.UP))
+	t.check(recorder.turns()[2] == 3 and recorder.rects()[2].get_center().x > recorder.rects()[1].get_center().x,
+			"a straight arrow pointing up is turned three quarter turns and stands to the right")
+	t.check(recorder.rects()[2].size == Vector2(seat.y, seat.x) and _paper().encloses(recorder.rects()[2]),
+			"and fills its seat turned (%s), inside the paper" % [recorder.rects()[2]])
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.ARROW, Vector2i.LEFT))
+	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().x < recorder.rects()[1].get_center().x,
+			"a straight arrow pointing left is turned a half turn and stands to the left")
 
 func _test_the_same_picture_and_sign_again_lays_nothing(t: TestRunner, bubble: ThoughtBubble,
 		recorder: _Recorder) -> void:

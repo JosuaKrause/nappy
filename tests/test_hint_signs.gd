@@ -1,12 +1,12 @@
 extends RefCounted
 ## `HintSigns`: the one sign each hint carries beside its picture, the region of the `ui` page
-## `ThoughtBubble` lays. An invitation carries a question mark, a noise the sound lines, and a hint
-## that is a how-to or a direction asked about by its picture alone carries none.
+## `ThoughtBubble` lays. An invitation carries a question mark, a noise the sound lines, a way shut the
+## hooked arrow pointing back and a way back to the route the straight arrow, each only with the
+## direction its watcher found; a how-to, or a direction asked about by its picture alone, carries
+## none.
 
 const WITH_NO_SIGN: Array[HintKind.Kind] = [
-	HintKind.Kind.BACK_TO_ROUTE,
 	HintKind.Kind.USE_ZEBRA,
-	HintKind.Kind.TURN_BACK,
 	HintKind.Kind.CROSS_STREET,
 	HintKind.Kind.WAY_TO_PARK,
 	HintKind.Kind.WALK_THROUGH_HUT,
@@ -19,4 +19,36 @@ func run(t: TestRunner) -> void:
 	t.check(signs.of(HintKind.Kind.WALK_WIDE).region() == HintSign.NOISE,
 			"walking wide of a noise carries the sound lines")
 	for kind in WITH_NO_SIGN:
-		t.check(signs.of(kind).is_none(), "%s carries no sign: its picture stands alone" % HintKind.id_of(kind))
+		t.check(signs.of(kind, Vector2i.LEFT).is_none(),
+				"%s carries no sign, whatever direction it is handed: its picture stands alone" % HintKind.id_of(kind))
+	_test_an_arrow_is_the_direction_it_is_handed(t, signs)
+	_test_an_arrow_is_turned_to_point_its_direction(t)
+
+func _test_an_arrow_is_the_direction_it_is_handed(t: TestRunner, signs: HintSigns) -> void:
+	var back := signs.of(HintKind.Kind.TURN_BACK, Vector2i.UP)
+	t.check(back.region() == HintSign.TURN and back.quarter_turns() == 3,
+			"turn back carries the hooked arrow, turned to point up when its watcher found up")
+	var route := signs.of(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT)
+	t.check(route.region() == HintSign.ARROW and route.quarter_turns() == 0 and not route.sits_left(),
+			"back to the route carries the straight arrow, pointing right when its watcher found right")
+	t.check(signs.of(HintKind.Kind.TURN_BACK).is_none() and signs.of(HintKind.Kind.BACK_TO_ROUTE).is_none(),
+			"with no direction there is no arrow: an arrow is true or it is not there")
+
+## The straight arrow is drawn pointing right and the hooked one pointing left, and each is laid in the
+## clockwise quarter turns that bring it to the direction it points; only a left-pointing arrow
+## stands to the left of the picture.
+func _test_an_arrow_is_turned_to_point_its_direction(t: TestRunner) -> void:
+	var straight: Array[int] = []
+	var hooked: Array[int] = []
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+		straight.append(HintSign.new(HintSign.ARROW, direction).quarter_turns())
+		hooked.append(HintSign.new(HintSign.TURN, direction).quarter_turns())
+	t.check(straight == ([0, 1, 2, 3] as Array[int]),
+			"the straight arrow, drawn pointing right, is turned 0, 1, 2 and 3 quarter turns (%s)" % [straight])
+	t.check(hooked == ([2, 3, 0, 1] as Array[int]),
+			"the hooked arrow, drawn pointing left, is turned 2, 3, 0 and 1 (%s)" % [hooked])
+	t.check(HintSign.new(HintSign.ARROW, Vector2i.LEFT).sits_left()
+			and not HintSign.new(HintSign.TURN, Vector2i.UP).sits_left()
+			and not HintSign.new(HintSign.QUESTION).sits_left(),
+			"an arrow that points left stands left of the picture, any other sign to its right")
+	t.check(HintSign.new(HintSign.QUESTION).quarter_turns() == 0, "a sign that points nowhere is never turned")
