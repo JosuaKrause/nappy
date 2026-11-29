@@ -10,6 +10,7 @@ const C := Vector3i(5, 6, 0)
 func run(t: TestRunner) -> void:
 	_test_a_held_segment_is_held_for_the_reasons_it_was_given(t)
 	_test_only_a_door_or_a_home_street_is_crossable(t)
+	_test_a_body_stands_across_a_closure_a_wall_and_a_hard_seal(t)
 	_test_a_copy_and_a_clear_are_independent(t)
 
 func _test_a_held_segment_is_held_for_the_reasons_it_was_given(t: TestRunner) -> void:
@@ -33,6 +34,23 @@ func _test_only_a_door_or_a_home_street_is_crossable(t: TestRunner) -> void:
 	t.check(not held.is_crossable(C), "a closure is not")
 	held.hold(C, HeldStreets.Why.HOME)
 	t.check(held.is_crossable(C), "a segment that is also a home street is")
+
+## A closure, a wall and a hard seal have a body across the street, whatever else holds the segment;
+## a door and a home street do not.
+func _test_a_body_stands_across_a_closure_a_wall_and_a_hard_seal(t: TestRunner) -> void:
+	var held := HeldStreets.new()
+	held.hold(A, HeldStreets.Why.CLOSURE)
+	held.hold(B, HeldStreets.Why.WALL)
+	held.hold(B, HeldStreets.Why.HOME)
+	held.hold(C, HeldStreets.Why.SEAL)
+	t.check(held.has_a_body_across(A) and held.has_a_body_across(B) and held.has_a_body_across(C),
+			"a closure, a wall (on a home street too) and a hard seal have a body across them")
+	var door := Vector3i(7, 8, 0)
+	var home := Vector3i(9, 9, 0)
+	held.hold(door, HeldStreets.Why.DOOR)
+	held.hold(home, HeldStreets.Why.HOME)
+	t.check(not held.has_a_body_across(door) and not held.has_a_body_across(home)
+			and not held.has_a_body_across(Vector3i(0, 0, 0)), "a door, a home street and a street not held have none")
 
 func _test_a_copy_and_a_clear_are_independent(t: TestRunner) -> void:
 	var held := HeldStreets.new()

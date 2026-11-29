@@ -5,16 +5,32 @@ extends RefCounted
 ## sign is the verb: the picture says what, the sign says what about it (**cues**). A hint with no
 ## sign is a picture alone.
 ##
+## **An arrow is true or it is not there**: a hint that carries one is given the screen direction its
+## watcher found, and with no direction (zero) it carries none; the watchers of those hints do not
+## ask without one, so a bubble never stands with an arrow that points nowhere.
+##
 ## *Proposed, not asked for*, open to the player's overturn: the question mark beside the chalk mark
-## is the player's own example of an invitation; the sound lines beside the thing under the amber
-## caret and the rule that a how-to (the crosswalk, the hut) has nothing beside its picture are the
-## design's picks.
+## is the player's own example of an invitation, and the hooked arrow back from a barrier is the
+## player's own words; the straight arrow back to the route, the sound lines beside the thing under
+## the amber caret and the rule that a how-to (the crosswalk, the hut) has nothing beside its
+## picture are the design's picks. The way to the park carries no arrow (the park tree stays as it
+## is).
 
-## The sign hint `kind` carries; a sign of none for a hint that has none.
-func of(kind: HintKind.Kind) -> HintSign:
+## The sign hint `kind` carries, pointing `direction` where it is an arrow; a sign of none for a
+## hint that has none.
+func of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
 	match kind:
 		HintKind.Kind.CHALK_MARK:
 			return HintSign.new(HintSign.QUESTION)
 		HintKind.Kind.WALK_WIDE:
 			return HintSign.new(HintSign.NOISE)
+		HintKind.Kind.TURN_BACK:
+			return _arrow(HintSign.TURN, direction)
+		HintKind.Kind.BACK_TO_ROUTE:
+			return _arrow(HintSign.ARROW, direction)
 	return HintSign.new()
+
+func _arrow(region: StringName, direction: Vector2i) -> HintSign:
+	if direction == Vector2i.ZERO:
+		return HintSign.new()
+	return HintSign.new(region, direction)

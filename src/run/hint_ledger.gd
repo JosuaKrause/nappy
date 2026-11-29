@@ -33,6 +33,10 @@ func record_show(hint: StringName) -> int:
 	_shown[hint] = _shows_of(hint) + 1
 	return _shows_of(hint)
 
+## Gives back one show of `hint`, never below none: a bubble taken down before she could see it.
+func refund_show(hint: StringName) -> void:
+	_shown[hint] = maxi(_shows_of(hint) - 1, 0)
+
 ## Overrides RunSubState.reset.
 func reset() -> void:
 	_shown = {}

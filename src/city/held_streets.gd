@@ -44,6 +44,12 @@ func has(key: Vector3i) -> bool:
 func is_for(key: Vector3i, why: Why) -> bool:
 	return (int(_reasons.get(key, 0)) & int(why)) != 0
 
+## Whether a body stands across the held segment `key`: it is held for a closure, a region wall or a
+## hard seal, whatever else it is held for. A wall on a street bordering the home block is held for
+## the home block too, and its body still stands across the street.
+func has_a_body_across(key: Vector3i) -> bool:
+	return is_for(key, Why.CLOSURE) or is_for(key, Why.WALL) or is_for(key, Why.SEAL)
+
 ## Whether the crowd may cross the held segment `key` anyway: it is a region door or borders the
 ## home block, held so that no catalogue row lands on it and not because a body stands across it.
 ## Neither is a wall of a pocket, and a car does not turn away from one. Whether a walker turns back
