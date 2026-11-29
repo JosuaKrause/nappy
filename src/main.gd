@@ -163,6 +163,9 @@ var _loss_hold: LossHold
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
+## Day 1's tutorial route, read once off the run's city (`_build_the_city()`) and handed to the city;
+## null in a city with none. Where she is turned as day 1 starts (`_facing_as_the_day_starts()`).
+var _tutorial_route: TutorialRoute = null
 ## Whether the window lost focus while the opening shot ran, so the pause opens when it ends.
 var _focus_lost_in_the_shot := false
 var _title: TitleScreen
@@ -872,7 +875,8 @@ func _build_the_city(dark_from_the_start := false) -> void:
 	var map := _the_run_city()
 	# Day 1's tutorial route, read once from the ground the generator laid on the run's city and
 	# handed down in the city.
-	_city.use_tutorial_route(TutorialRoute.on(map))
+	_tutorial_route = TutorialRoute.on(map)
+	_city.use_tutorial_route(_tutorial_route)
 	_city.build(_rows, map)
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),
 			_city.streets(), _city.traffic_signals(), _city.buildings(), _run, dark_from_the_start)
@@ -1003,9 +1007,17 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 	# The city's parts, each on its own: a walk and an authored scene are handed the same world.
 	var world := DayWorld.in_the_city(_city, _city.map(), _city.streets(), _city_simulation.crowd(),
 			_city_simulation.poster_walls(), _city_simulation.events(), _player, _baby, start_at,
-			home_map, exits, Vector2.DOWN)
+			home_map, exits, _facing_as_the_day_starts(spec, start_at))
 	world.use_hints(_city_simulation.hints())
 	return world
+
+## **Which way she faces as the day starts** at `start_at`: south, out of her door, bar the day that
+## walks the tutorial, whose route she is turned along her street toward, since her facing leads the
+## camera (`TutorialRoute.facing_from()`).
+func _facing_as_the_day_starts(spec: DaySpec, start_at: Vector2) -> Vector2:
+	if spec.walks_the_tutorial() and _tutorial_route != null:
+		return _tutorial_route.facing_from(start_at)
+	return Vector2.DOWN
 
 ## The first world a boot stands is where the run log's session is handed what it watches every
 ## walk with besides the walk's world — the day's clock, the resistance (none in the escape) and the

@@ -10,4 +10,4 @@ priority: now
 
 **Proposed, not asked for:** the band `now` (the default for a note from playing, **playtest-feedback**). Every pick below the player's words is the design's proposal, built under the build-first rule (inbox #1831 in dotted-raven) and judged by the player in play: three streets along her own street, the bend, two more, the park inside the elbow; one block for the park, counted among the city's five to seven calm areas and open to requisition and to day 12's swing; eleven plain residential blocks round the route; the side streets marked as well as the lesson streets; the lasting park signs taken down; no arrow on the way-to-park bubble; no kerb tint on the day that walks the tutorial.
 
-**Items.** `the-streets-point-the-way.md`, which deletes accessors of the route that day 1 now reads off the laid ground; and `lay-the-ground-as-one-street-then-four.md`, which re-lays the ground as the shape that holds more lessons.
+**Items.** `lay-the-ground-as-one-street-then-four.md`, which re-lays the ground as the shape that holds more lessons.

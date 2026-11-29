@@ -38,7 +38,8 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	t.add_child(city)
 	RunCity.build(city, run, CityGenerator.generate(90210))
 
-	var day := 1
+	# Day 2, since the day that walks the tutorial draws no tint (`DaySpec.tints_the_route()`).
+	var day := 2
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), day)
 	var rng := RandomNumberGenerator.new()

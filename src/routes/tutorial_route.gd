@@ -66,14 +66,20 @@ func doorstep_street() -> StreetNetwork.Segment:
 func junctions() -> Array[Vector2i]:
 	return _junctions.duplicate()
 
-## The junction where the route leaves the doorstep's street.
-func turning_junction() -> Vector2i:
-	return _junctions[0]
+## **Which way she faces as day 1 starts**, put down at `doorstep`: along the doorstep's street
+## toward the junction where the route leaves it, as a step along the street's axis. The camera
+## leads where she faces, so the first frame shows the street the route takes rather than the front
+## of her own building.
+func facing_from(doorstep: Vector2) -> Vector2:
+	var junction := _map.tile_rect_to_world(_box(_junctions[0])).get_center()
+	if _home.horizontal:
+		return Vector2.RIGHT if junction.x > doorstep.x else Vector2.LEFT
+	return Vector2.DOWN if junction.y > doorstep.y else Vector2.UP
 
 ## The lesson streets, in the order she walks them, the first leaving the doorstep's street at
-## `turning_junction()`: the one the first park sign points down (`ParkSigns`), and the streets a
-## day that leaves day 1's walk open keeps unsealed and unclosed (`SealPlanner`, `ClosurePlanner`)
-## and keeps a sidewalk of (`OneSidewalkOpenRule`).
+## the junction the route leaves it by: the streets a day that leaves day 1's walk open keeps
+## unsealed and unclosed (`SealPlanner`, `ClosurePlanner`) and keeps a sidewalk of
+## (`OneSidewalkOpenRule`).
 func lesson_streets() -> Array[StreetNetwork.Segment]:
 	return _streets.duplicate()
 

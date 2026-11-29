@@ -315,6 +315,9 @@ var _walks_the_tutorial := false
 ## Whether the day leaves day 1's walk to the tutorial park open, set by `for_day()` and read
 ## through `leaves_the_tutorial_walk_open()`.
 var _leaves_the_tutorial_walk_open := false
+## Whether the kerbs of the day's routes are drawn tinted (`City.tint_the_route()`), set by
+## `for_day()` and read through `tints_the_route()`.
+var _tints_the_route := true
 
 ## One of the fourteen days, `day_length` seconds long.
 static func for_day(day: int, day_length := Tuning.DAY_LENGTH_SECONDS) -> DaySpec:
@@ -323,6 +326,7 @@ static func for_day(day: int, day_length := Tuning.DAY_LENGTH_SECONDS) -> DaySpe
 	spec._length = day_length
 	spec._walks_the_tutorial = day == 1
 	spec._leaves_the_tutorial_walk_open = day == 2
+	spec._tints_the_route = not spec._walks_the_tutorial
 	spec._region_wall_stands = day >= Tuning.REGION_WALL_FIRST_DAY
 	if spec.region_wall_stands():
 		spec.wall_row_share = GATEHOUSE_DAY_WALL_ROW_SHARE
@@ -582,6 +586,13 @@ func walks_the_tutorial() -> bool:
 ## every other day, the escape's sections and an authored scene.
 func leaves_the_tutorial_walk_open() -> bool:
 	return _leaves_the_tutorial_walk_open
+
+## **Whether the kerbs of the day's routes are drawn tinted** (`City.tint_the_route()`): every day
+## but the one that walks the tutorial, whose player finds the park by what stands in the streets
+## and not by following the yellow *(inbox #1841 in merry-wombat: day 1 teaches finding a park
+## with what exists every day)*. True for the escape's sections.
+func tints_the_route() -> bool:
+	return _tints_the_route
 
 ## Whether every street and through-alley off the walk is sealed, rather than a share of them
 ## (`_seals_every_street_off_the_walk`).
