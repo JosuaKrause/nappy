@@ -48,6 +48,14 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
 
+## **Tells every rule the list the asks that follow are made among** (`around` of `room()`), which the
+## caller keeps as it is, the places of the plans it holds included, until it announces another
+## (`StreetRule.reads_among()`): a run of candidates judged among one list, the tiles of one
+## location's offer, has each rule read the plans once instead of once a candidate.
+func reads_among(around: Array[EventPlan]) -> void:
+	for rule in _rules:
+		rule.reads_among(around)
+
 ## **The candidate's room, or `-INF` where a rule refuses it**, having given it its role: `role`,
 ## or a wall's where a pacing beat walls its sidewalk. What makes a man walking a beat passable is
 ## where the beat runs, not what he emits: one whose beat reaches no junction and no side route
