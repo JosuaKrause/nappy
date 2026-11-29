@@ -4,7 +4,7 @@
 
 **Limits.** One frame of one run, taken at 28 s of the rig's clock with the zoom at 0.6 so that the three arms read at once; the debug readout is on at the right (a dev flag turns it on) and `INVINCIBLE` shows. The route is the one `origin/main` lays (three streets straight on, the bend, two more), which the open pull request that re-lays the ground as one street, the bend, then four changes. A frame says nothing about whether a player reads the shut streets as shut: that is the review item's question. The crowd and the events are those of this run.
 
-**Revision.** `origin/main` at d06794e40 with this branch's working tree (the park signs, their pictures, the kerb tint and her facing changed), taken before the branch's commit.
+**Revision.** The capture was taken from this branch's working tree on `origin/main` at d06794e40, before the commit 33a00ffa5 that holds it; the `src/` and `assets/` of that commit are the tree that was run (the park signs and their pictures gone, the kerb tint and her facing changed), and nothing in them changed after the capture.
 
 **Command**, windowed, no window raised, run from this worktree:
 
