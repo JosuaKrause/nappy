@@ -39,6 +39,12 @@ var _pieces_are_known := false
 ## judged among it. A reading is made again once the plan has changed (`EventPlan.line_version()`).
 var _readings := {}
 const _MOST_READINGS := 4096
+## The list the plans a run of candidates is judged among was last announced as (`reads_among()`),
+## its size then, and what the rule has read of it by piece (`_standing_among()`), kept until the
+## next announcement.
+var _announced: Array[EventPlan] = []
+var _announced_size := -1
+var _standing_by_piece := {}
 
 ## **One route street meeting a box**, as the ground the flood takes of it: the open tiles of the
 ## sidewalk or sidewalks she walks along it, the open tiles of the other one, and each one's far
@@ -62,6 +68,14 @@ class _Piece extends RefCounted:
 	var mouths: Array[_Mouth] = []
 	var world := Rect2()
 
+## **What the plans a list holds stand for at one piece**: the ones that count against the line and
+## reach it, and, as the free-tile loop asks of each tile, whether any of them denies it. Kept for
+## a run of candidates judged among the list, so that the plans are read and the tiles asked of
+## them once, and a candidate adds only what it denies itself.
+class _Standing extends RefCounted:
+	var plans: Array[EventPlan] = []
+	var denied := {}
+
 ## **What this rule has read of one plan**: for each piece asked, whether the plan counts against
 ## the line and reaches it, as of the plan's version.
 class _Reading extends RefCounted:
@@ -79,6 +93,12 @@ func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
 
+## Overrides StreetRule.reads_among.
+func reads_among(around: Array[EventPlan]) -> void:
+	_announced = around
+	_announced_size = around.size()
+	_standing_by_piece = {}
+
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
@@ -90,9 +110,36 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 		var piece := pieces[index]
 		if not candidate.reach_touches(piece.world, reach):
 			continue
-		if not _her_line_survives(piece, index, candidate, around):
+		var others := _standing_among(around, index, piece, candidate)
+		if not _her_line_survives(piece, candidate, others):
 			return false
 	return true
+
+## **What the plans of `around` other than `candidate` stand for at `piece`** (the piece at
+## `index` of `_route_pieces()`). Read once a list where the list is the one announced and still
+## the size it was (`reads_among()`): a run of candidates is judged among one list, hundreds of
+## plans of which each cost a lookup, and reading them again for each is most of what a draw's line
+## rule costs. Any other list is read where it stands.
+func _standing_among(around: Array[EventPlan], index: int, piece: _Piece,
+		candidate: EventPlan) -> _Standing:
+	if not is_same(around, _announced) or around.size() != _announced_size:
+		return _read_standing(around, index, piece, candidate)
+	var kept: _Standing = _standing_by_piece.get(index)
+	if kept == null:
+		kept = _read_standing(around, index, piece, null)
+		_standing_by_piece[index] = kept
+	if kept.plans.has(candidate):
+		return _read_standing(around, index, piece, candidate)
+	return kept
+
+## The plans of `around`, `candidate` left out, that count against the line and reach `piece`.
+func _read_standing(around: Array[EventPlan], index: int, piece: _Piece,
+		candidate: EventPlan) -> _Standing:
+	var read := _Standing.new()
+	for plan in around:
+		if plan != candidate and _reaches(plan, index, piece):
+			read.plans.append(plan)
+	return read
 
 ## **Whether her line still runs through one piece**, with the candidate standing and everything
 ## round it standing too, checked before a row is accepted and never repaired after.
@@ -118,12 +165,9 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## sidewalk stands in a unit touching his, so the two are always judged together. A man on another
 ## street leaning on a far sidewalk a third unit could close is refused for closing the seam,
 ## whatever stands across.
-func _her_line_survives(piece: _Piece, index: int, candidate: EventPlan,
-		around: Array[EventPlan]) -> bool:
+func _her_line_survives(piece: _Piece, candidate: EventPlan, others: _Standing) -> bool:
 	var standing: Array[EventPlan] = [candidate]
-	for plan in around:
-		if plan != candidate and _reaches(plan, index, piece):
-			standing.append(plan)
+	standing.append_array(others.plans)
 
 	var ground: Array[Vector2i] = piece.box.duplicate()
 	var ends: Array[_Mouth] = []
@@ -141,14 +185,10 @@ func _her_line_survives(piece: _Piece, index: int, candidate: EventPlan,
 		ends.append(mouth)
 
 	var free := {}
+	var reach := candidate.line_reach()
 	for tile in ground:
 		var at := _map.tile_to_world(tile)
-		var taken := false
-		for plan in standing:
-			if plan.denies(at, plan.line_reach()):
-				taken = true
-				break
-		if not taken:
+		if not _denied_by(others, tile, at) and not candidate.denies(at, reach):
 			free[tile] = true
 	if ends.is_empty():
 		return piece.box.any(func(tile: Vector2i) -> bool: return free.has(tile))
@@ -188,6 +228,22 @@ func _reaches(plan: EventPlan, index: int, piece: _Piece) -> bool:
 				and plan.reach_touches(piece.world, plan.line_reach())
 	var reaches: bool = reading.reaches[index]
 	return reaches
+
+## Whether a plan of `others` denies the tile at `at` (`EventPlan.denies()` at the plan's own line
+## reach), asked of each tile once a reading.
+func _denied_by(others: _Standing, tile: Vector2i, at: Vector2) -> bool:
+	if others.plans.is_empty():
+		return false
+	if others.denied.has(tile):
+		var known: bool = others.denied[tile]
+		return known
+	var taken := false
+	for plan in others.plans:
+		if plan.denies(at, plan.line_reach()):
+			taken = true
+			break
+	others.denied[tile] = taken
+	return taken
 
 ## The free tiles joined to `start` four ways over `free`, `start` among them: one piece of the
 ## free ground.

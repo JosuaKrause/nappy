@@ -22,6 +22,10 @@ extends RefCounted
 ##   side and the east street's side free and unjoined: refused; the second alone stands.
 ## - **Three route streets** stay joined past a barricade at the top of the box, and a barricade on
 ##   the south street's corner cuts it: refused.
+## - **A list announced** (`reads_among()`) is read once for the candidates judged among it, and
+##   they are answered as unannounced: the barricades' box stays refused and allowed as it was, a
+##   candidate the list holds is judged among the others, and a list the rule was not told is read
+##   where it stands.
 ## - **A box no street uses** keeps a free tile: an ice cream van whose field covers it all is
 ##   refused, a leaf blower beside it stands.
 ## - **A mouth:** with the north street a park her route crosses from the box, café tables in the
@@ -62,6 +66,7 @@ func run(t: TestRunner) -> void:
 	_test_a_beat_on_her_own_street_is_passed_on_its_far_sidewalk(t)
 	_test_a_box_split_in_two_is_refused(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
+	_test_an_announced_list_answers_as_one_not_announced(t)
 	_test_three_route_streets_stay_joined(t)
 	_test_a_box_no_street_uses_keeps_a_free_tile(t)
 	_test_the_box_keeps_its_way_into_a_mouth(t)
@@ -154,6 +159,36 @@ func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
 	top.stand_where(_standing("barricade", Vector2i(10, 10)))
 	t.check(rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
 			"once the top barricade stands far from the box the bottom one stands")
+
+## A list the rule is told it judges among is read once a piece, and every candidate asked among it
+## is answered as when the rule was told nothing: the bottom barricade is refused beside the top one
+## and stands alone, the top one stands among a list that holds it, and the list the rule was not
+## told is read where it stands.
+func _test_an_announced_list_answers_as_one_not_announced(t: TestRunner) -> void:
+	var rule := _rule([WEST, EAST] as Array[Vector3i],
+			[WEST_SOUTH_SIDE, EAST_SOUTH_SIDE] as Array[Rect2i])
+	var top := _standing("barricade", Vector2i(44, 43))
+	var bottom := _standing("barricade", Vector2i(44, 46))
+	var blower := _standing("leaf_blower", Vector2i(51, 46))
+	var plain := _rule([WEST, EAST] as Array[Vector3i],
+			[WEST_SOUTH_SIDE, EAST_SOUTH_SIDE] as Array[Rect2i])
+	var with_top: Array[EventPlan] = [top]
+	rule.reads_among(with_top)
+	t.check(not rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
+			"among the announced list the bottom barricade is refused beside the top one")
+	t.check(not rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
+			"and asked again")
+	t.check(rule.allows(blower, Vector2i(51, 46), with_top, with_top)
+			== plain.allows(blower, Vector2i(51, 46), with_top, with_top),
+			"a candidate elsewhere is answered as by a rule told nothing")
+	t.check(rule.allows(top, Vector2i(44, 43), with_top, with_top),
+			"the top barricade, which the list holds, is judged among the others and stands")
+	t.check(rule.allows(bottom, Vector2i(44, 46), NONE, NONE),
+			"a list the rule was not told is read where it stands: the bottom one alone stands")
+	var with_blower: Array[EventPlan] = [blower]
+	t.check(rule.allows(bottom, Vector2i(44, 46), with_blower, with_blower)
+			== plain.allows(bottom, Vector2i(44, 46), with_blower, with_blower),
+			"and so is another list of the same size")
 
 func _test_three_route_streets_stay_joined(t: TestRunner) -> void:
 	var rule := _rule([WEST, EAST, SOUTH] as Array[Vector3i],
