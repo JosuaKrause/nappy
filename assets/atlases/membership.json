@@ -936,6 +936,8 @@
         "art/props/baby_fuss.svg",
         "art/props/baby_zzz.svg",
         "art/ui/continue.svg",
+        "art/ui/hint_sign_noise.svg",
+        "art/ui/hint_sign_question.svg",
         "art/ui/joystick.svg",
         "art/ui/pause.svg",
         "art/ui/restart.svg",
