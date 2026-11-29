@@ -57,6 +57,10 @@ const _ALLOWED_LITERALS := {
 		"%s via %d calm, %d cells%s": "the planner's summary line, written to the run log",
 		"%d open streets, %d placements": "the planner's summary line, written to the run log",
 	},
+	"res://src/routes/tutorial_cities.gd": {
+		"TutorialCities: no city from seed %d holds a tutorial route in %d draws":
+				"the warning main hands the redraw, printed as an engine warning",
+	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",
 		"crying - day lost": "the debug HUD's state line",
