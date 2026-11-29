@@ -1156,8 +1156,8 @@ static func _guarantee_seeds() -> Array[int]:
 ## every carriageway tile between two junction boxes (a carriageway is crossed only in a junction
 ## box, PLAYTEST-69). With the doorstep's street and its two junction boxes taken out, a flood from
 ## the lesson streets reaches nothing but the lesson streets and their junction boxes, each side
-## street's half nearest the route (its stub short of the mouth seal, `TutorialRoute.kept_ground()`), the pavement of a
-## street the city does not have, and the tutorial park, where it stops. And from the first
+## street's half nearest the route (the seal's ground and the tiles between it and the route,
+## `TutorialRoute.kept_ground()`), the pavement of a street the city does not have, and the tutorial park, where it stops. And from the first
 ## block, on the same graph, a calm area besides the tutorial park is reachable.
 ##
 ## **Each mouth seal is then taken away in turn**, its bodies and its soft-sealed tiles with any

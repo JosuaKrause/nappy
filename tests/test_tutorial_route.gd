@@ -4,11 +4,9 @@ extends RefCounted
 ## other branches may not use, and on a longer one the lessons' streets and the line she walks.
 ## What the seals make of a route is `tests/test_seals.gd`'s, on day 1's whole plan.
 ##
-## **The one case that builds generated cities** is the route read off the ground the generator laid
-## (`TutorialRoute.on()`): the ground is laid by the generator alone, so only a generated city holds
-## one for the route to be read from. Every other case is a hand-laid route on a map of streets.
-
-const MapCache := preload("res://tests/city_map_cache.gd")
+## **Every case is on a hand-laid map of streets**, the ground laid on a full street map by the
+## generator's own seam (`CityMap.lay_tutorial()`); the generator's second opinion of a generated
+## city's ground is `tests/test_generator.gd`'s.
 
 ## The route: the doorstep's street runs west from junction (2, 2), the first lesson street south
 ## to (2, 3), the second east to (3, 3); the park is the block south-east of the far junction.
@@ -261,45 +259,59 @@ func _test_a_route_of_six_lesson_streets_leaves_its_first_empty(t: TestRunner,
 
 # ----------------------------------------------------------------- the laid one ---
 
-## **The route is the one the generator laid**: `on()` reads the ground's junctions, its five lesson
-## streets and its park off the city, with the doorstep's street leading to the first junction, and
-## a second calm area stays reachable from the first block with the route's ground taken out.
+## **The route is the ground's**: `on()` reads the ground's junctions, its five lesson streets and
+## its park off a map the ground is laid on (`CityMap.lay_tutorial()`), with the doorstep's street
+## leading to the first junction, for each of the four shapes the ground takes. That a second calm
+## area stays reachable with the route's ground out is the generator's second opinion, held on
+## generated cities by `tests/test_generator.gd`.
 func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
-	for seed_value: int in [4242, 77, 1301, 166299]:
-		var map := MapCache.of(seed_value)
-		var ground := map.tutorial_ground()
-		var route := TutorialRoute.on(map)
-		t.check(route != null, "seed %d: the generated city has a tutorial route" % seed_value)
-		if route == null:
-			continue
-		var keys: Array[Vector3i] = []
-		for segment in route.lesson_streets():
-			keys.append(segment.key())
-		t.check(route.junctions() == ground.junctions() and keys == ground.lesson_street_keys()
-				and keys.size() == 5,
-				"seed %d: the route is the ground's five lesson streets between its six junctions"
-				% seed_value)
-		var settled: Array[Vector2i] = [ground.park_block()]
-		t.check(route.park_block() == ground.park_block() and route.has_its_park_among(settled),
-				"seed %d: the route ends in the ground's park" % seed_value)
-		var doorstep := route.doorstep_street()
-		t.check(route.turning_junction() in [doorstep.a, doorstep.b],
-				"seed %d: the doorstep's street meets the first junction" % seed_value)
-		t.check(route.lesson_street(TutorialRoute.Lesson.TIMING_THE_YELLER) != null
-				and route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) != null,
-				"seed %d: every lesson has a street" % seed_value)
-		t.check(route.reaches_a_second_area(),
-				"seed %d: a second calm area stays reachable with the route's ground taken out"
-				% seed_value)
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var ground := map.tutorial_ground()
+			var route := TutorialRoute.on(map)
+			t.check(route != null, "%s: the map has a tutorial route" % label)
+			if route == null:
+				continue
+			var keys: Array[Vector3i] = []
+			for segment in route.lesson_streets():
+				keys.append(segment.key())
+			t.check(route.junctions() == ground.junctions()
+					and keys == ground.lesson_street_keys() and keys.size() == 5,
+					"%s: the route is the ground's five lesson streets between its six junctions"
+					% label)
+			var settled: Array[Vector2i] = [ground.park_block()]
+			t.check(route.park_block() == ground.park_block() and route.has_its_park_among(settled),
+					"%s: the route ends in the ground's park" % label)
+			var doorstep := route.doorstep_street()
+			t.check(route.turning_junction() in [doorstep.a, doorstep.b],
+					"%s: the doorstep's street meets the first junction" % label)
 
-## **A map with no ground has no route, nor has one where the ground does not stand**: a city
-## generated without a tutorial's ground (a scene recipe's), and one with a lesson street gone (a
+## A full street map with the ground of one shape laid on it (`CityMap.lay_tutorial()`, the
+## generator's seam), the home on the middle block and the ground's park planned as calm.
+func _laid_map(east: bool, south: bool) -> CityMap:
+	var map := StreetMap.full()
+	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
+	map.record_home_block(home)
+	var lot := CityMap.block_rect(home)
+	map.lay_home(Rect2i(lot.position.x + lot.size.x / 2 - 1, lot.end.y - 2, 2, 2))
+	var ground := TutorialGround.new(east, south, home)
+	map.lay_tutorial(ground)
+	map.plan_block(ground.park_block(), BlockPlan.of(GameEnums.BlockPurpose.PARK))
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), 1)
+	map.recompute_calm(state)
+	return map
+
+## **A map with no ground has no route, nor has one where the ground does not stand**: a map
+## laid without a tutorial's ground (a scene recipe's), and one with a lesson street gone (a
 ## stretch of the city, the escape's cut).
 func _test_a_map_without_the_ground_or_its_streets_has_no_route(t: TestRunner) -> void:
-	var bare := MapCache.of(4242)
+	var bare := _laid_map(true, true)
 	bare.lay_tutorial(null)
 	t.check(TutorialRoute.on(bare) == null, "a map with no tutorial ground has no route")
-	var cut := MapCache.of(4242)
+	var cut := _laid_map(true, true)
 	var keys := cut.tutorial_ground().lesson_street_keys()
 	t.check(TutorialRoute.on(cut) != null, "the copy it is cut from has its route")
 	cut.mark_street_absent(keys[2])
