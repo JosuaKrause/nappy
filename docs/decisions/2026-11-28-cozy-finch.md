@@ -1,0 +1,14 @@
+# cozy-finch — The thought bubbles lose their arrows, and each hint is shown at its moment · 2026-11-28
+
+**The words.** "the thought bubbles are not intuitive and show the wrong arrows (besides, I said to remove the arrows) also the graphics don't look like the in-game counterparts so that's very confusing" (speckled-elk #1811). The arrow beside each bubble's picture had been kept on a reading of spry-wombat #1772, which these words correct. Fable's design (`.claude/briefs/designs/cozy-finch-woolly-owl.md`, local to the orchestrator's checkout) split the answer in three: the turn-back bubble's timing (woolly-owl, its own record), the arrows and each hint's moment (this pull request, its section 9.2), and the pictures drawn from the street's own source (9.3, still open in the entry).
+
+**Built** (#1822). A bubble is its frame and one icon at the middle of the cloud: the arrow, the eight first-set icons, the two simple icons no hint draws any more, and everything that aimed an arrow (`HintKind.points()`, `HintWatcher.direction()`, `NearestCrossing`'s bearing, `RouteWaypoints` and its suite) are deleted. Each hint's moment, the design's section 5: the way to the park shows at the start and when the tutorial park first comes into view, no longer at every junction; back to the route is a timed bubble each time she leaves (0.6 s off the route, then its show length, armed again once she is back), no longer held while she is off; cross the street shows only with a crosswalk within ten tiles, the gate the crosswalk bubble has. The turn-back watcher keeps its rank first and stays on day 1 only. Captures of all eight bubbles in play, and of the way-to-park bubble's second show with the park in view, are under `docs/evidence/cozy-finch-no-arrows-2026-11-28/`.
+
+**Picks, each open to the player's overturn.**
+- **C1:** leaving the route shows the park tree, not an arrow, a pointer outside the bubble, or no picture: it names where she is headed and cannot say "back". The board question leave-route-bubble is open on it.
+- **C2:** the way to the park at the start and when the park comes into view, read from "it only shows a few times for each new lesson" (curly-moose #819).
+- **C4:** use the crosswalk and cross the street share one picture, the crosswalk.
+- **Back to the route** stands its show length rather than holding while she is off: the player allowed her to ignore it (gentle-owl #1253).
+- **The ten-tile gate on cross the street.** Its cost: a sidewalk closed with no crossing within ten tiles shows no hint, though crossing is still the lesson there.
+
+**Left open.** The icons are still the simple set's flat drawings (the park tree is a green disc on a post), not the street's own pictures; that is 9.3, in the entry. Cross the street still answers any solid body on her sidewalk, a checkpoint hut among them, where the hut bubble's advice is the right one; the design's fix (pass over a body that `inspects_her()`) is not built.
