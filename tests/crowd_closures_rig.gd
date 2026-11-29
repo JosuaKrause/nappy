@@ -19,6 +19,10 @@ extends RefCounted
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4242
+## The city the pocket scenario stands in: its first plain crossroads has cars standing in it when
+## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
+## matter of the city, and about half the cities (4242's among them) have none there.
+const POCKET_CITY_SEED := 8
 const STEP := 1.0 / 60.0
 ## The rig of `test_crowd_bodies.gd`: agents placed on the street through `Crowd.add_recipe_actor()`.
 const RIG := preload("res://tests/test_crowd_bodies.gd")
@@ -55,10 +59,12 @@ func run_scenarios(t: TestRunner, indices: Array[int]) -> void:
 	var all := scenarios()
 	for index in indices:
 		var scenario := all[index]
+		var city_seed := POCKET_CITY_SEED if scenario == _test_a_pocket_empties_once_it_is_out_of_view \
+				else SEED
 		var run := RunCity.started_run(SEED)
 		_city = RunCity.new_city(CITY_SCENE)
 		t.add_child(_city)
-		RunCity.build(_city, run, MapCache.of(SEED))
+		RunCity.build(_city, run, MapCache.of(city_seed))
 		scenario.call(t)
 		_city.free()
 

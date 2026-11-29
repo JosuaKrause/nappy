@@ -148,6 +148,11 @@ func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
 	director.free()
 	_free_city()
 
+## A city whose nearest live mast to day 11's mark stands past the ground drawn round it (about a
+## quarter of the cities have one nearer, in the ring between the circle and that ground, and the
+## check below is about the other cases).
+const CITY_WHERE_THE_NEAREST_MAST_IS_FAR := 7
+
 ## **The nearest live mast that stands in for day 11's task is one she can be sent to**
 ## (`ResistanceDirector._nearest_confirmed_mast()`, `WayConfirmation`). Day 11's mark is read with
 ## the view that wide (`WIDE_VIEW_HALF`), so no ground where her paths reach the circle round her
@@ -157,9 +162,9 @@ func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
 ## `Tuning.EVENT_DRAW_AHEAD` of it and a way from home over ground that has drawn
 ## (`_the_way_has_drawn()`), so no unit drawn later can stand a body on it or shut the way.
 func _test_the_nearest_live_mast_that_stands_in_is_confirmed(t: TestRunner) -> void:
-	_build_city_in_a_new_run(t, SEED)
+	_build_city_in_a_new_run(t, CITY_WHERE_THE_NEAREST_MAST_IS_FAR)
 	var lines: Array[String] = []
-	var read := _read_the_mark_on(t, 11, SEED, lines, WIDE_VIEW_HALF)
+	var read := _read_the_mark_on(t, 11, CITY_WHERE_THE_NEAREST_MAST_IS_FAR, lines, WIDE_VIEW_HALF)
 	var director: ResistanceDirector = read[0]
 	var mark: Vector2 = read[1]
 	var player: Stroller = read[2]
