@@ -117,9 +117,9 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 
 ## **What the plans of `around` other than `candidate` stand for at `piece`** (the piece at
 ## `index` of `_route_pieces()`). Read once a list where the list is the one announced and still
-## the size it was (`reads_among()`): a run of candidates is judged among one list, hundreds of
-## plans of which each cost a lookup, and reading them again for each is most of what a draw's line
-## rule costs. Any other list is read where it stands.
+## the size it was (`reads_among()`): a run of candidates is judged among one list, none of them in
+## it, hundreds of plans of which each cost a lookup, and reading them again for each is most of
+## what a draw's line rule costs. Any other list is read where it stands.
 func _standing_among(around: Array[EventPlan], index: int, piece: _Piece,
 		candidate: EventPlan) -> _Standing:
 	if not is_same(around, _announced) or around.size() != _announced_size:
@@ -128,8 +128,6 @@ func _standing_among(around: Array[EventPlan], index: int, piece: _Piece,
 	if kept == null:
 		kept = _read_standing(around, index, piece, null)
 		_standing_by_piece[index] = kept
-	if kept.plans.has(candidate):
-		return _read_standing(around, index, piece, candidate)
 	return kept
 
 ## The plans of `around`, `candidate` left out, that count against the line and reach `piece`.

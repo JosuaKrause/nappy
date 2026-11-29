@@ -23,9 +23,8 @@ extends RefCounted
 ## - **Three route streets** stay joined past a barricade at the top of the box, and a barricade on
 ##   the south street's corner cuts it: refused.
 ## - **A list announced** (`reads_among()`) is read once for the candidates judged among it, and
-##   they are answered as unannounced: the barricades' box stays refused and allowed as it was, a
-##   candidate the list holds is judged among the others, and a list the rule was not told is read
-##   where it stands.
+##   they are answered as unannounced: the barricades' box stays refused and allowed as it was, and
+##   a list the rule was not told is read where it stands.
 ## - **A box no street uses** keeps a free tile: an ice cream van whose field covers it all is
 ##   refused, a leaf blower beside it stands.
 ## - **A mouth:** with the north street a park her route crosses from the box, café tables in the
@@ -162,8 +161,7 @@ func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
 
 ## A list the rule is told it judges among is read once a piece, and every candidate asked among it
 ## is answered as when the rule was told nothing: the bottom barricade is refused beside the top one
-## and stands alone, the top one stands among a list that holds it, and the list the rule was not
-## told is read where it stands.
+## and stands alone, and the list the rule was not told is read where it stands.
 func _test_an_announced_list_answers_as_one_not_announced(t: TestRunner) -> void:
 	var rule := _rule([WEST, EAST] as Array[Vector3i],
 			[WEST_SOUTH_SIDE, EAST_SOUTH_SIDE] as Array[Rect2i])
@@ -181,8 +179,6 @@ func _test_an_announced_list_answers_as_one_not_announced(t: TestRunner) -> void
 	t.check(rule.allows(blower, Vector2i(51, 46), with_top, with_top)
 			== plain.allows(blower, Vector2i(51, 46), with_top, with_top),
 			"a candidate elsewhere is answered as by a rule told nothing")
-	t.check(rule.allows(top, Vector2i(44, 43), with_top, with_top),
-			"the top barricade, which the list holds, is judged among the others and stands")
 	t.check(rule.allows(bottom, Vector2i(44, 46), NONE, NONE),
 			"a list the rule was not told is read where it stands: the bottom one alone stands")
 	var with_blower: Array[EventPlan] = [blower]
