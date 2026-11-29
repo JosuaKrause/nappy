@@ -46,9 +46,10 @@ from before the page counted everything on the game's site. Default range is the
 instead of plain text. --encounters prints, in place of the funnel, each event type's encounters
 seen, how many of those influenced her, influenced / seen (blank when nothing was seen) and the
 influences from encounters she never saw, overall and per day. --raw prints every path and its count for the range, unfiltered by
---prefix -- events and the page visit alike. --by-release groups the funnel, or with --encounters the encounters, into one window per release:
-the v* tags' dates from git (a tag's own date, its UTC day) open a window that runs to the next
-release's day, and a day with several releases is one mixed window naming them all; the days before
+--prefix -- events and the page visit alike. --by-release groups the funnel, or with --encounters the encounters, into one window per release
+the site's root served: each first-parent commit on main that changed the release
+tools/root-release.txt names opens a window (its UTC day), and before that file existed each v* tag's
+date did, each window running to the next one's day, and a day with several releases is one mixed window naming them all; the days before
 the first release form a window of their own. It cannot combine with --raw or --check. --report prints
 one page on where players struggle: the visitors, runs, controls, mode, endings, escape and checkpoints; a per-day
 table of attempts, wins, win rate, losses (crying / hard fail / timeout); every cause of each day's losses, biggest first; and the cause totals.

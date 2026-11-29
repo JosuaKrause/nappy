@@ -331,39 +331,40 @@ assert_exit "check.sh --bogus"        nonzero ./tools/check.sh --bogus
 assert_exit "lint.sh --bogus-flag"    nonzero ./tools/lint.sh --bogus-flag
 assert_exit "pycheck.sh --bogus"      nonzero ./tools/pycheck.sh --bogus
 assert_exit "export-web.sh --bogus"   nonzero ./tools/export-web.sh --bogus
-# export-web.sh asks tools/release-tags.py whether RELEASE_TAG names a release candidate before
-# any work, and refuses rather than guess "no" when it cannot ask: a stand-in uv that fails, and
-# one that answers a word that is no kind. Neither may reach Godot.
-ew_bin="$work_dir/export-web-uv"
-mkdir -p "$ew_bin"
-for ew_case in fails garbage; do
-    if [[ "$ew_case" == fails ]]; then
-        printf '#!/usr/bin/env bash\necho "uv: cannot fetch Python" >&2\nexit 2\n' > "$ew_bin/uv"
-    else
-        printf '#!/usr/bin/env bash\necho maybe\n' > "$ew_bin/uv"
-    fi
-    chmod +x "$ew_bin/uv"
-    checks=$(( checks + 1 ))
-    rm -f "$GODOT_MARKER"
-    ew_out="$(PATH="$ew_bin:$PATH" RELEASE_TAG=v1.3.0-rc.1 ./tools/export-web.sh debug 2>&1)"
-    ew_status=$?
-    if [[ "$ew_status" -eq 0 ]] || [[ -f "$GODOT_MARKER" ]] || ! grep -q "release candidate\|no kind" <<<"$ew_out"; then
-        echo "FAIL export-web.sh refuses when uv $ew_case (exit $ew_status)" >&2
-        printf '%s\n' "$ew_out" | sed 's/^/    /' >&2
-        failures=$(( failures + 1 ))
-    else
-        echo "ok   export-web.sh refuses when uv $ew_case"
-    fi
-done
+# export-web.sh refuses a CHANNEL that is neither "release" nor "rc" before any work: a misspelt
+# "rc" read as the release would put the counter on the candidate's page. It may not reach Godot.
+checks=$(( checks + 1 ))
+rm -f "$GODOT_MARKER"
+ew_out="$(CHANNEL=candidate ./tools/export-web.sh debug 2>&1)"
+ew_status=$?
+if [[ "$ew_status" -eq 0 ]] || [[ -f "$GODOT_MARKER" ]] || ! grep -q "CHANNEL" <<<"$ew_out"; then
+    echo "FAIL export-web.sh refuses an unknown CHANNEL (exit $ew_status)" >&2
+    printf '%s\n' "$ew_out" | sed 's/^/    /' >&2
+    failures=$(( failures + 1 ))
+else
+    echo "ok   export-web.sh refuses an unknown CHANNEL"
+fi
+# The channel names export-web.sh accepts, defaults to and strips count.js for are BuildInfo's own
+# (src/build_info.gd), so the game reads the channel the export baked: a drift would put /rc/ on
+# the counter and on the root's save, and nothing else fails before the deploy.
+checks=$(( checks + 1 ))
+bi_rc="$(sed -n 's/^const RELEASE_CANDIDATE_CHANNEL := "\(.*\)"$/\1/p' src/build_info.gd)"
+bi_release="$(sed -n 's/^const RELEASE_CHANNEL := "\(.*\)"$/\1/p' src/build_info.gd)"
+if [[ -z "$bi_rc" || -z "$bi_release" ]] \
+        || ! grep -qxF "    $bi_release|$bi_rc) ;;" tools/export-web.sh \
+        || ! grep -qF "CHANNEL=\"\${CHANNEL:-$bi_release}\"" tools/export-web.sh \
+        || ! grep -qF "if channel == \"$bi_rc\":" tools/export-web.sh; then
+    echo "FAIL export-web.sh's channels are not BuildInfo's ('$bi_release', '$bi_rc')" >&2
+    failures=$(( failures + 1 ))
+else
+    echo "ok   export-web.sh's channels are BuildInfo's ('$bi_release', '$bi_rc')"
+fi
 assert_exit "serve-web.sh --bogus"    nonzero ./tools/serve-web.sh --bogus
 assert_exit "sound-lab.sh --bogus"    nonzero ./tools/sound-lab.sh --bogus
 assert_exit "sound-lab.sh --pass (there is one pass; the flag is gone)" nonzero ./tools/sound-lab.sh --pass pass-4
 assert_exit "sound-lab.sh (bad port)" nonzero ./tools/sound-lab.sh notaport
 assert_exit "release.sh --bogus"      nonzero ./tools/release.sh --bogus
-assert_exit "release.sh rc (missing part)" nonzero ./tools/release.sh rc
-assert_exit "release.sh rc bogus part" nonzero ./tools/release.sh rc micro
-assert_exit "release.sh rc stray word" nonzero ./tools/release.sh rc minor push extra
-assert_exit "release.sh rc rc (twice)" nonzero ./tools/release.sh rc rc minor
+assert_exit "release.sh rc minor (no candidate tag is cut)" nonzero ./tools/release.sh rc minor
 assert_exit "run.sh --bogus"          nonzero ./tools/run.sh --bogus
 assert_exit "shot.sh --bogus"         nonzero ./tools/shot.sh "$work_dir/shot-out.png" 1 --bogus
 assert_exit "trailer.sh --bogus"      nonzero ./tools/trailer.sh --bogus
