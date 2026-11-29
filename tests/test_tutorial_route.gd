@@ -160,7 +160,7 @@ static func _side(segment: StreetNetwork.Segment, band: Rect2i) -> int:
 ## end, and changing the answer leaves the route's own chain alone.
 func _test_the_junctions_are_a_copy_of_the_chain(t: TestRunner, route: TutorialRoute) -> void:
 	var junctions := route.junctions()
-	t.check(junctions == [FIRST, TURN, FAR] and junctions[0] == route.turning_junction(),
+	t.check(junctions == [FIRST, TURN, FAR],
 			"the junctions run from the turn off the doorstep's street to the far end (%s)" % [junctions])
 	junctions.clear()
 	t.check(route.junctions().size() == 3, "the junctions answered are a copy")
@@ -285,8 +285,11 @@ func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
 			t.check(route.park_block() == ground.park_block() and route.has_its_park_among(settled),
 					"%s: the route ends in the ground's park" % label)
 			var doorstep := route.doorstep_street()
-			t.check(route.turning_junction() in [doorstep.a, doorstep.b],
+			t.check(route.junctions()[0] in [doorstep.a, doorstep.b],
 					"%s: the doorstep's street meets the first junction" % label)
+			t.check(route.facing_from(map.doorstep_world_position())
+					== (Vector2.RIGHT if east else Vector2.LEFT),
+					"%s: from her doorstep she faces along her street toward the route" % label)
 
 ## A full street map with the ground of one shape laid on it (`CityMap.lay_tutorial()`, the
 ## generator's seam), the home on the middle block, and a park in the corner block the city lists before the ground's park,

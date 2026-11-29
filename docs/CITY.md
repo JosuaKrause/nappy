@@ -778,7 +778,8 @@ a shut street is the street with nobody on it, and that is legible from a block 
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
   (`StreetNetwork.segment_containing`). In the escape it marks the streets the two chains run
   through. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
-  marks (`RouteSource.marks_the_kerb_at()`). The trial's question is whether a hint this quiet can stay
+  marks (`RouteSource.marks_the_kerb_at()`). **It is not drawn on the day that walks the tutorial**
+  ("The streets point the way on day 1"): the city is handed no route to tint that day. The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
   legibility" is named a paragraph above as not existing.
 - **The main road as a soft block** — the one thing in the design that would divide the city into
@@ -2318,43 +2319,30 @@ A collision stays possible because the commit rule is deliberate, and when it ha
 other body. It is not a catalogue row: an event nobody meets in a run is a silhouette and a
 fairness contract spent on decoration.
 
-## Park signs at junctions
+## The streets point the way on day 1
 
-**A few park signs stand at junctions, placed where what they say stays true on every day of the
-run**: a sign says where a park is, never whether it is open today, so it never becomes a
-permanent marker pointing somewhere wrong, which is why the player asked for them used sparingly
-(curly-moose #819). A sign adds to the closures that point somewhere ("Diversions — the design"),
-never replaces them. It is city furniture fixed for the run like a signal head (`ParkSign`, drawn
-by `City._spawn_park_signs()` at `build()`): no body, no field, no part in the meter.
+**Nothing that stands only on day 1 tells her where the park is** (inbox #1840 in
+merry-wombat, inbox #1841 in merry-wombat): day 1 teaches finding a park with what is there every day, and the city laid round the
+tutorial's ground ("The tutorial's ground") does the pointing. No sign stands at a junction, and the
+kerb tint is not drawn on the day that walks the tutorial (`DaySpec.tints_the_route()`, read where
+`City._close_streets()` hands the day's tree to the ground; from day 2 it is drawn as above).
 
-`ParkSigns` works the placement out once from the city and day 1's tutorial route
-(`TutorialRoute`, "How the corridor is built"), so the signs and the tutorial never disagree:
+- **From her door** the opening shot shows the way once, from the park back to the doorstep
+  ("The opening shot", `docs/MECHANICS.md`), and she is put down facing along her street toward the
+  route (`TutorialRoute.facing_from()`, read by `main` as it stands the day's world), since her
+  facing leads the camera.
+- **From play's start** the way-to-park bubble shows the park tree alone, again when the park comes
+  into view (`docs/EVENTS.md`, the thought bubble). In the first block she may go another way, and
+  the back-to-the-route bubble offers the way back.
+- **From the second junction on, every side street is shut at its mouth** by what stands on both its
+  sidewalks, in sight of the junction box ("Sealing the tree", day 1), so a step into a mouth meets its
+  seal within a tile or two and the turn-back bubble names it. At the route's bend one street is open
+  past the one she came by, so she reads that the only street open is the way: the reading every later
+  day asks of her.
 
-- **One sign at the junction where the tutorial route leaves the doorstep's street**, pointing down
-  the lesson street the route takes there, toward the tutorial park: where a new player stands
-  first, since landmarks at junctions are what cut navigation errors.
-- **One at the doorstep street's other end, pointing back along it**, only where the tutorial park
-  is the nearest calm area from that junction, no other as near, and a shortest way to it runs back
-  past the first sign, counted in streets over the ones the city has with every day's closures
-  aside. A sign pointing to the nearest calm area on its own terms could point a day-1 player off
-  the tutorial route, so none does.
-- **No sign at all in a run whose tutorial park does not stay calm** (`BlockPlan.stays_calm()`): a
-  park its arc may requisition would turn the sign false on the day it is; a spent or fenced park
-  is still a park, and leaves it true. A city handed no tutorial route, an authored scene's, and
-  the escape's stretch stand none.
-
-Each sign stands on the outer corner of its junction box's sidewalk, against the block's corner,
-off the carriageway and the kerb she crosses at: at the first junction the corner between the arm
-she arrives along and the one the sign points down, or for a sign pointing straight on, the home
-block's side of the arm ahead; at the other end the home block's side of the doorstep's street. A
-corner a calm zone took the sidewalk of gives way to the next. The plate faces the camera whichever
-way the sign points, so its printed arrow is the direction, one picture per way
-(`docs/GRAPHICS.md`).
-
-*Proposed, not asked for:* the count and the places (one sign, a second only on the condition
-above), and no sign in a run whose tutorial park may be requisitioned, are the design's picks for
-what "sparingly" leaves to the builder, open to the player's overturn.
-`tests/probes/grassy_beaver_park_signs.gd` counts how many runs stand none, one or two.
+`tests/probes/golden_sparrow_streets_point.gd` measures the last two on the city suites' seeds: that
+every side street past the first block carries its seal, wholly in the view the camera shows from the
+junction box once she faces the street, and that at the bend exactly one arm past the one she came by is open.
 
 ## The edge of the world
 
