@@ -14,6 +14,7 @@ config/name="Nappy"
 config/description="A mother, a stroller, and a city that will not stay quiet."
 config/version="v0.0.0"
 config/source_commit="unknown"
+config/channel="release"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"

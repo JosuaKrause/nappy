@@ -60,7 +60,7 @@ func _city(t: TestRunner, builder: SimulationBuilder = null, bus: _BUS = null,
 	var streets := DayStreets.new()
 	var signals := TrafficSignals.new(map)
 	if builder == null:
-		builder = SimulationBuilder.new()
+		builder = SimulationBuilder.new(Shipped.rows())
 		builder.use_bus(bus)
 	var simulation := builder.in_the_city(world, map, Navigator.new(map), streets, signals, buildings,
 			run, dark_from_the_start)
@@ -121,20 +121,21 @@ static func _her(t: TestRunner, at: Vector2) -> Stroller:
 
 # ----------------------------------------------------------- what stands ---
 
-## **A city's simulation stands under the city as one node, its four parts its children in the
-## order they tick** (posters, events, crowd, blackout), and answers each part but the blackout,
-## which nothing reads back; its events site what they send at her.
+## **A city's simulation stands under the city as one node, its five parts its children in the
+## order they tick** (posters, events, crowd, blackout, the thought-bubble watch), and answers each
+## part but the blackout, which nothing reads back; its events site what they send at her.
 func _test_a_city_stands_its_four_parts_in_its_tree(t: TestRunner) -> void:
 	var made := _city(t)
 	var simulation := _simulation(made)
 	t.check(simulation.get_parent() == made["world"] and simulation.name == WorldSimulation.NODE_NAME,
 			"a city's simulation stands under the city, under its own name")
-	var in_order: Array[String] = ["Posters", "Events", "Crowd", "Blackout"]
+	var in_order: Array[String] = ["Posters", "Events", "Crowd", "Blackout", "Hints"]
 	t.check(_children_of(simulation) == in_order and simulation.get_child(3) is Blackout,
-			"its four parts are its children, in the order they tick (%s)" % [_children_of(simulation)])
+			"its five parts are its children, in the order they tick (%s)" % [_children_of(simulation)])
 	t.check(simulation.poster_walls() == simulation.get_child(0)
 			and simulation.events() == simulation.get_child(1)
-			and simulation.crowd() == simulation.get_child(2),
+			and simulation.crowd() == simulation.get_child(2)
+			and simulation.hints() == simulation.get_child(4),
 			"and it answers the walls, the events and the crowd it stood")
 	t.check(simulation.events().spawn_siting() != null,
 			"a city's events site what is sent at her")
@@ -150,7 +151,8 @@ func _test_the_building_stands_its_events_alone(t: TestRunner) -> void:
 	var run := RunState.new()
 	run.start_run(RUN_SEED)
 	var navigator := Navigator.new(map)
-	var simulation := SimulationBuilder.new().in_the_building(world, map, navigator, run)
+	var simulation := SimulationBuilder.new(Shipped.rows()).in_the_building(world,
+			map, navigator, run)
 	var events_alone: Array[String] = ["Events"]
 	t.check(simulation.get_parent() == world and _children_of(simulation) == events_alone
 			and simulation.events() == simulation.get_child(0),
@@ -160,14 +162,15 @@ func _test_the_building_stands_its_events_alone(t: TestRunner) -> void:
 	t.check(simulation.events().world.navigator() == navigator,
 			"and its events move by the navigator the builder was handed")
 	var far_off := Vector2(1.0e5, 1.0e5)
-	var far_plan := EventPlan.new(EventCatalogue.by_id("loose_dog"), far_off)
+	var far_plan := EventPlan.new(Shipped.rows().by_id("loose_dog"), far_off)
 	simulation.events().start_recipe([far_plan] as Array[EventPlan], DaySpec.for_day(1), 1,
 			Vector2.ZERO)
 	t.check(simulation.events().event_of(far_plan) != null,
 			"its events stream the whole plan, since the building is walked through doors")
 	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Tuning.BLOCK_SIZE)
 	var at := map.tile_to_world(Vector2i(stretch.x * CityMap.period() + 1, stretch.y + 2))
-	var yeller := simulation.events().spawn_extra(EventCatalogue.by_id("homeless_yeller"), at)
+	var yeller := simulation.events().spawn_extra(Shipped.rows()
+			.by_id("homeless_yeller"), at)
 	var answered := false
 	for pair: Array in world.excitement_sources_at(at):
 		answered = answered or pair[0] == yeller.source()
@@ -197,7 +200,8 @@ func _test_the_world_answers_her_from_the_events_then_the_crowd(t: TestRunner) -
 	var at := walker.global_position
 	var events := simulation.events()
 	events.start_recipe([] as Array[EventPlan], DaySpec.for_day(1), 1, at)
-	var yeller := events.spawn_extra(EventCatalogue.by_id("homeless_yeller"), at + Vector2(8.0, 0.0))
+	var yeller := events.spawn_extra(Shipped.rows().by_id("homeless_yeller"),
+			at + Vector2(8.0, 0.0))
 	var order: Array[String] = []
 	for pair: Array in (made["world"] as CityDressing).excitement_sources_at(at):
 		if pair[0] == yeller.source():
@@ -230,14 +234,15 @@ func _test_a_dark_city_says_so_on_the_bus_it_was_handed(t: TestRunner) -> void:
 ## the building's events telling nobody.
 func _test_both_worlds_events_report_on_the_bus_it_was_handed(t: TestRunner) -> void:
 	var bus := RecordingBus.new()
-	var builder := SimulationBuilder.new()
+	var builder := SimulationBuilder.new(Shipped.rows())
 	builder.use_bus(bus)
 	var made := _city(t, builder)
 	var map: CityMap = made["map"]
 	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Tuning.BLOCK_SIZE)
 	var at := map.tile_to_world(Vector2i(stretch.x * CityMap.period() + 1, stretch.y + 2))
 	var before := bus.times("event_telegraphed")
-	_simulation(made).events().spawn_extra(EventCatalogue.by_id("homeless_yeller"), at)
+	_simulation(made).events().spawn_extra(Shipped.rows().by_id("homeless_yeller"),
+			at)
 	t.check(bus.times("event_telegraphed") == before + 1,
 			"a row put in a city's simulation says it is telegraphing on the builder's bus (%d)"
 			% (bus.times("event_telegraphed") - before))
@@ -249,7 +254,7 @@ func _test_both_worlds_events_report_on_the_bus_it_was_handed(t: TestRunner) -> 
 	run.start_run(RUN_SEED)
 	var building := builder.in_the_building(world, building_map, Navigator.new(building_map), run)
 	before = bus.times("event_telegraphed")
-	building.events().spawn_extra(EventCatalogue.by_id("homeless_yeller"), at)
+	building.events().spawn_extra(Shipped.rows().by_id("homeless_yeller"), at)
 	t.check(bus.times("event_telegraphed") == before + 1,
 			"and so does one put in the building's (%d)" % (bus.times("event_telegraphed") - before))
 	world.free()
@@ -273,7 +278,7 @@ func _test_the_dressed_day_pastes_the_walls(t: TestRunner) -> void:
 ## asked.
 func _test_each_setting_reaches_its_part(t: TestRunner) -> void:
 	var pictures := CrowdPictureCount.new()
-	var plain := SimulationBuilder.new()
+	var plain := SimulationBuilder.new(Shipped.rows())
 	plain.equip(RunTrace.new(), pictures, FrameTiming.new())
 	var ordinary := _city(t, plain)
 	var events := _simulation(ordinary).events()
@@ -295,7 +300,7 @@ func _test_each_setting_reaches_its_part(t: TestRunner) -> void:
 			+ "(%d agents, %d moved, %d pictures)"
 			% [walking["agents"], walking["moved"], pictures.asked])
 	_free(ordinary)
-	var builder := SimulationBuilder.new()
+	var builder := SimulationBuilder.new(Shipped.rows())
 	builder.leave_out(true, true, true)
 	builder.make_every_cyclist_a_pelican()
 	var drawn := DrawnView.new()
@@ -324,7 +329,7 @@ func _test_each_setting_reaches_its_part(t: TestRunner) -> void:
 	_free(made)
 	var watched := WatchedView.new()
 	var timed := WatchedTiming.new()
-	var screened := SimulationBuilder.new()
+	var screened := SimulationBuilder.new(Shipped.rows())
 	screened.use_the_crowds_screen(watched, timed)
 	made = _city(t, screened)
 	await _the_crowd_runs(t, made)
@@ -400,7 +405,7 @@ func _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t: TestRunne
 	var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
 	building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
 	var bus := RecordingBus.new()
-	var builder := SimulationBuilder.new()
+	var builder := SimulationBuilder.new(Shipped.rows())
 	builder.use_bus(bus)
 	builder.force_the_blackout()
 	var buildings: Array[Building] = [building]

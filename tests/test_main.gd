@@ -39,6 +39,8 @@ const DaySummaryScript := preload("res://src/ui/day_summary.gd")
 const STROLLER_SCENE: PackedScene = preload("res://scenes/player/stroller.tscn")
 
 const SEED := 4242
+## A seed whose own city holds no tutorial route (`tests/probes/fluffy_plover_no_route.gd`).
+const NO_ROUTE_SEED := 166299
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_main_scratch.json"
 ## The factor the still-watch check's wait runs at, in ticks of that many times real time.
@@ -100,6 +102,30 @@ func _test_a_boot_gives_the_day_its_configured_length(t: TestRunner) -> void:
 			"a boot with --day-length 77 starts a day 77s long (%s)" % [spec.seconds_on_the_clock() if spec else "no spec"])
 	booted.free_all()
 	home.free()
+
+## **`main` hands the events the catalogue built at the run's own charger timing**, not the
+## shipped one: a `--chargers` run plays every charger's warning as asked.
+func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner) -> void:
+	var calls := Calls.new()
+	var main := await _boot(t, ["--chargers", "1.5", "1.2", "--day", "8"], calls)
+	var asked := EventCatalogue.new(ChargerTiming.of(1.5, 1.2))
+	var moved := 0
+	var nearer_the_asked := true
+	for node: Node in _all(main, "EventInstance"):
+		var instance := node as EventInstance
+		var shipped := Shipped.rows().by_id(instance.row_id())
+		var built := asked.by_id(instance.row_id())
+		if shipped == null or built == null or built.notice_within() == shipped.notice_within():
+			continue
+		moved += 1
+		var live := instance.row().notice_within()
+		nearer_the_asked = nearer_the_asked \
+				and absf(live - built.notice_within()) < absf(live - shipped.notice_within())
+	t.check(moved > 0, "the day has a charger the timing moves (%d)" % moved)
+	t.check(
+			nearer_the_asked,
+			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
+	_shut(t, main)
 
 ## **`main` hands the baby her world at every place it puts her in one** (`Baby.set_world()`): the
 ## escape builds the building first and the city when she walks out of the service door, with the
@@ -414,6 +440,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_boot_builds_its_city_on_the_map_it_is_handed(t)
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
+	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
 	await _test_main_connects_her_release_to_the_controls(t)
@@ -436,6 +463,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_title_choice_survives_the_handover_to_the_escape(t)
 	await _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t)
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
+	await _test_a_run_on_a_seed_whose_city_has_no_route_is_drawn_again_and_opens_on_the_shot(t)
 	await _test_a_session_on_one_booted_game(t)
 	_test_the_unclamped_view_at_every_corner_is_painted(t)
 	_test_the_overview_is_landscape_to_every_edge(t)
@@ -1010,11 +1038,14 @@ func _test_a_sittings_own_run_crosses_the_reload_into_the_next_boot(t: TestRunne
 ## **A window that loses focus while day 1's opening shot runs gets its pause when the shot ends.**
 ## The shot takes any key as its skip, so no pause opens over it (`main._pause_on_focus_lost()`); the
 ## loss is remembered, and once play begins the pause is up and the tree stopped, as it is for any
-## day whose window is left. A window that kept its focus gets none.
+## day whose window is left. A window that kept its focus gets none. **Booted on the suite's seed**:
+## a run's own random seed is a city the tutorial route (`TutorialRoute.for_city()`) finds no route
+## on about one in thirty times, and a city with none has no opening shot to begin.
 func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: TestRunner) -> void:
 	for lost_focus: bool in [true, false]:
 		var seat := Seat.new(t)
-		var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, [], null, false, MapCache.source())
+		var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+				MapCache.source())
 		var main := booted.main
 		var pause := _one(main, "PauseScreen") as PauseScreen
 		await Boot.press_title(t, main, "Tap", true)
@@ -1032,6 +1063,28 @@ func _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t: Te
 				% ["up" if lost_focus else "not up", lost_focus])
 		booted.free_all()
 		seat.end()
+
+## **A run on a seed whose own city has no tutorial route plays another city, and day 1 opens on
+## its opening shot.** The suite's city source is the cache of the generator's cities, and the run's
+## city is drawn through it as the game draws it (`main._the_run_city()`), so this boots the game's
+## own path on seed 166299, a city `TutorialRoute.for_city()` finds no route on. The run's facts
+## name the city it plays, which is another seed's.
+func _test_a_run_on_a_seed_whose_city_has_no_route_is_drawn_again_and_opens_on_the_shot(
+		t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(NO_ROUTE_SEED)], null,
+			false, MapCache.source())
+	var main := booted.main
+	await Boot.press_title(t, main, "Tap", true)
+	var shot_runs := false
+	for found: Node in main.find_children("*", "OpeningShot", false, false):
+		shot_runs = (found as OpeningShot).is_running()
+	t.check(shot_runs, "the title's press starts the opening shot on a seed whose own city has none")
+	t.check(seat.run.facts().city_seed() > NO_ROUTE_SEED,
+			"the run's facts name a city drawn from a later seed (%d)" % seat.run.facts().city_seed())
+	Boot.skip_the_opening_shot(main)
+	booted.free_all()
+	seat.end()
 
 ## **A session on one booted game, in the order a session meets the screens.** The title opens once
 ## per boot, so the checks that start from it share one boot: what the boot builds, the title with

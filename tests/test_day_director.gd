@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_a_city_section_won_carries_the_way_out(t)
 	_test_a_day_starts_in_its_order(t)
 	_test_day_one_starts_car_free_on_the_tutorial_route(t)
+	_test_each_walk_starts_the_thought_bubbles_afresh(t)
 	_test_the_city_section_starts_on_its_settings(t)
 	_test_the_building_section_starts_with_no_city(t)
 	_test_an_authored_scene_installs_in_place_of_the_plan(t)
@@ -78,7 +79,8 @@ func _rig(t: TestRunner, spec := DaySpec.new()) -> Dictionary:
 	# (`EventSurroundings.on()`, then `EventManager.setup()`, as the escape's building is set up).
 	var map := WorldMap.open_ground()
 	var holder := WorldContext.new()
-	var events := EventManager.new(EventSurroundings.new().on(map).drawn_in(holder))
+	var events := EventManager.new(Shipped.rows(), EventSurroundings.new()
+			.on(map).drawn_in(holder))
 	events.add_child(holder)
 	events.setup(_run)
 	t.add_child(events)
@@ -127,7 +129,7 @@ func _test_a_day_lost_to_the_pelican_names_the_pelican(t: TestRunner) -> void:
 		var rig := _rig(t)
 		var director: DayDirector = rig["director"]
 		var events: EventManager = rig["events"]
-		var def := EventCatalogue.by_id("cyclist")
+		var def := Shipped.rows().by_id("cyclist")
 		var kid := events.spawn_extra(def, Vector2.ZERO)
 		# Warned of as the pelican, as the director's rider is (`spawn_warned()` makes the
 		# pelican of the roll its warning made).
@@ -171,7 +173,8 @@ func _test_a_loss_is_shown_with_what_caused_it(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var director: DayDirector = rig["director"]
 	var events: EventManager = rig["events"]
-	var cyclist := events.spawn_extra(EventCatalogue.by_id("cyclist"), Vector2(400.0, 0.0))
+	var cyclist := events.spawn_extra(Shipped.rows().by_id("cyclist"), Vector2(400.0,
+			0.0))
 	cyclist.source().accumulate_landed(6.0)
 	var end := director.finish_day(GameEnums.DayResult.LOST_CRYING)
 	var behind := events.the_instance_behind("cyclist")
@@ -445,6 +448,32 @@ func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
 			and not _asked.has("crowd hold_new_cars"),
 			"day 2 has no car-free start and starts with its cars let in")
 	_put_the_start_away(rig)
+
+## **Each walk in a city starts the thought bubbles afresh** (`HintWatch.begin_walk()`), as the
+## car-free start is started: handed today's tutorial route on a day that walks it, a retry of it
+## included, and none on any other day. The watch is a fake that records what it is handed.
+func _test_each_walk_starts_the_thought_bubbles_afresh(t: TestRunner) -> void:
+	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
+	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
+	var route := TutorialRoute.new(null, home, streets, [] as Array[Vector2i], Vector2i.ZERO, Rect2i())
+	var day_one := DaySpec.for_day(1, 210.0)
+	var hints := _FakeHints.new()
+	var rig := _start_rig(t, day_one, false, null, route)
+	var world: DayWorld = rig["world"]
+	world.use_hints(hints)
+	_start(rig["director"], day_one)
+	_start(rig["director"], day_one)
+	t.check(hints.walks() == [route, route], "every walk of day 1, a retry too, hands the watch the route")
+	_put_the_start_away(rig)
+	var day_two := DaySpec.for_day(2, 210.0)
+	rig = _start_rig(t, day_two, false, null, route)
+	world = rig["world"]
+	world.use_hints(hints)
+	_start(rig["director"], day_two)
+	t.check(hints.walks().size() == 3 and hints.walks()[2] == null,
+			"day 2 starts the watch with no route")
+	_put_the_start_away(rig)
+	hints.free()
 
 ## The escape's city starts on the city section's settings: no photograph, no resistance, nobody on
 ## its streets, the baby asleep, its events planned on the escape's stream with none of the run's
@@ -782,7 +811,7 @@ class _FakeEvents extends EventManager:
 	## The real manager's parts, idle over an empty world, so what this does not override answers as
 	## a manager with nothing planned.
 	func _init(asked: Array[String]) -> void:
-		super()
+		super(Shipped.rows(), EventSurroundings.new())
 		_asked = asked
 
 	## Overrides EventManager.start_day.
@@ -839,3 +868,14 @@ class _FakeScene extends AuthoredScene:
 		installed_with = [world, spec, resistance]
 		_asked.append("install %s" % ("running" if clock.is_running() else "stopped"))
 		return problems
+
+## A thought-bubble watch that records the routes each walk hands it.
+class _FakeHints extends HintWatch:
+	var _walks: Array = []
+
+	func walks() -> Array:
+		return _walks
+
+	## Overrides HintWatch.begin_walk.
+	func begin_walk(route: TutorialRoute) -> void:
+		_walks.append(route)

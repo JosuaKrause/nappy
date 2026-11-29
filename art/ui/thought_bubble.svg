@@ -4,8 +4,7 @@
      and asphalt alike. The outline is the union of the cloud's circles: each is drawn once fat in
      the outline colour and once in the fill on top, so no seam shows inside.
      Registration: bottom centre (28,46), the lower dot's foot, which stands over her head. The
-     icon box is the cloud's middle: an icon (24x20) is centred on (28,17.5) when the hint points
-     nowhere, and on (21,17.5) beside hint_arrow.svg centred on (41,17.5) when it points. -->
+     icon box is the cloud's middle: an icon (24x20) is centred on (28,17.5). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="56" height="46" viewBox="0 0 56 46" shape-rendering="geometricPrecision">
   <g fill="#221f28" stroke="#221f28" stroke-width="4">
     <ellipse cx="28" cy="18" rx="20" ry="11"/>

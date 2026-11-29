@@ -228,7 +228,7 @@ dawn with every row it sites that day — recurring, available, `AHEAD_OF_PLAYER
 or sent ahead of her (the dog walker, the patrol and the convoy, below) —
 `EventDirector.ROUTE_BAG_MARBLES_PER_WEIGHT` marbles per unit of weight, so over any stretch the length of a
 bag in which nothing waits for room the mix she meets is the rows' own rather than a roll's
-streaks. A row sent ahead of her or a cyclist that has no room waits (below) and comes after the marbles handed
+streaks. A row sent ahead of her that has no room waits (below) and comes after the marbles handed
 out meanwhile, which can carry it past its bag's end, so where one waits the mix is the bag's over
 the stretch that holds them all, not over the bag's length. A row `EventDirector.ROUTE_BAG_SHARE_OF` names has the share of the bag it sets instead,
 as near as whole marbles come: day 3's `charging_dog` is two marbles in sixteen (inbox #566 in [feathery-stork](playtests/2026-10-04-feathery-stork.md): "I'd say we could do 2 dogs -- we don't need the charging dog
@@ -251,7 +251,7 @@ the rest. `EventDirector.rig_her_route()` moves that many of the owed events to 
 list, so the ensured marble is one of the next `x` events handed out on her route. A moment's marble
 is met as it is handed out; a place's is handed to her walk, and the place is met once her walk
 finds it a site, which can be after an event behind it, or never; and a row sent ahead of her
-or a cyclist that has no room when its marble is drawn waits for a later turn that has some (below), so it too
+that has no room when its marble is drawn waits for a later turn that has some (below), so it too
 can be met after an event behind it, or never. **Where a place is laid is a setting of the rig**
 (`EventManager.rig_her_route()`, `just_ahead`): past the streaming band on her branch
 (`WalkSiting.lay_ahead()`), or, for the man shouting and the van, on her path just ahead of her and
@@ -441,28 +441,11 @@ its first leg runs through a region door's clear ground, where it starts within
 field a plan keeps clear (`EventPlan.keeps_its_field_clear()`): nothing else happens inside a lethal
 event's field, for a row sent ahead of her as for any placement. The same is asked again of the leg
 a row is created on (`EventDirector.clear_to_send()`), since she has walked on since it was sited.
-**A cyclist has no room where a placed plan stands inside his own field** anywhere along his route,
-her side of him and behind her alike (`EventPlan.gap_to()` against `EventPlan.field_reach()`, the
-measure every placement is held to), the other direction of the same rule. He is created on the
-route down her line from wherever she is once his badge has run, and his place is found level with
-her own line across the street (`PendingWarning.down_her_line()`), so a step across her sidewalk
-moves his whole route across with her. So as he is sited the routes he could arrive on are asked
-too, for her walked or run any way, along her line, across it or both, as far as the badge's time
-and a tile take her, every half tile, and a placed plan in the field of any of them refuses him: a
-badge is never raised for a thing that cannot come (minty-dolphin #852). **The ground under all of
-those routes is drawn first**, before his badge goes up (`EventDirector._may_be_sent_on()`, handed
-`EventsAhead.draw_the_ground_round()`), so no unit drawn while he is coming stands a plan in his field
-and withdraws his badge. The route he is created on is asked again. On a street with anything placed
-on either sidewalk near her that leaves him seldom any room, which the record gray-bunny measures.
-**A marble of a row sent ahead of her, or of the cyclist, with no room never holds the route**
-(calm-pelican-6): its slot and its marble are spent,
+**A marble with no room never holds the route** (calm-pelican-6): its slot and its marble are spent,
 and it waits on the director's list until it has room. It does not spend the clock's turn, since
 nothing was sent on it: the turn is asked again a second later (`EventDirector.SENT_RETRY`), of the
 next marble, so a row that waits costs her nothing she would meet on her walk, and the marbles behind
-it are handed out on the clock meanwhile. *Proposed, not asked for:* that a cyclist with no room
-waits as a sent row does, rather than holding the route, is the builder's pick, measured in the
-record gray-bunny against holding the route and against holding it for a few one-second retries
-first, and the choice is the player's. **What waited takes the clock's turn**: at each
+it are handed out on the clock meanwhile. **What waited takes the clock's turn**: at each
 turn the first row on the list with room is sent, ahead of the next marble, and the next wait is
 rolled (`EventDirector._send_what_waited()`), so nothing is sent closer to the last thing than the
 clock allows (sent-ahead-pace: in place of, at the same clock), and a walk off the streets ends in
@@ -2505,7 +2488,7 @@ are solid", and `docs/CITY.md`, "A closure is silent".
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |
 | `fallen_tree` | SCRIPTED | day 1 | Placed fresh every morning as a **hard seal**: a tapered trunk down kerb to kerb, branching roots at one end and an irregular crown at the other. `obstructs_within()` 96, exactly half the 192px street, so `SealPlanner._hard_positions` places one body spanning it edge to edge. Each street axis has its own continuous scene, selected by `EventPictures.wide_scene_texture`. The picture spans equally to either side of the ground point across the street. On an east–west street its vertical extent is centred on that point too; on a north–south street its bottom edge meets the ground point. |
-| `car_accident` | SCRIPTED | day 2 | A **hard seal**, sealing streets from day 2 (its picture's own first day, `SealPlanner.Candidate`; the row is act I's) so day 1 stays light (minty-dolphin #834): two cars locked together across the carriageway, glass between them, smoke puffing up off the wreck in two alternating frames, and an onlooker on each pavement. The cars follow the street: end views next to one another on a north–south street, side views arranged across an east–west street. Both pictures keep the people upright. Separate shadows ground each car and onlooker without darkening the space between them. The scene closes the whole 192px street the way `fallen_tree` does, and is **solid only at the two cars** — 14px of body apiece, placed from each picture's own ground contacts — so the debris and both pavements are walkable. What closes them is the field: `EventCatalogue.CAR_ACCIDENT_INTENSITY`, the only seal that emits, at inner radius `GroundShape.BAND_RADIUS` over the scene's own band with a 72px shoulder. Squeezing past costs more than half the meter (`tests/test_seals.gd`). |
+| `car_accident` | SCRIPTED | day 2 | A **hard seal**, sealing streets from day 2 (its picture's own first day, `SealPlanner.Candidate`; the row is act I's) so day 1 stays light (minty-dolphin #834): two cars locked together across the carriageway, glass between them, smoke puffing up off the wreck in two alternating frames, and an onlooker on each pavement. The cars follow the street: end views next to one another on a north–south street, side views arranged across an east–west street. Both pictures keep the people upright. Separate shadows ground each car and onlooker without darkening the space between them. The scene closes the whole 192px street the way `fallen_tree` does, and is **solid only at the two cars** — 14px of body apiece, placed from each picture's own ground contacts — so the debris and both pavements are walkable. What closes them is the field: `EventCatalogue.CAR_ACCIDENT_INTENSITY`, the only seal that emits, at inner radius `GroundShape.BAND_RADIUS` over the scene's own band with a 72px shoulder. Squeezing past costs more than half the meter (`tests/test_seals.gd`). It seals no pedestrian street, where its walkable pavements would be a way through (`SealPlanner._closes_a_precinct()`). |
 | `skip` / `scaffolding` | SCRIPTED | day 1 | A **soft seal**: a skip at the kerb facing scaffolding boards over the far footway — the two-obstacles-facing-each-other reading of a soft seal, drawn as two different pictures rather than one row twice. `skip` is kerb-pinned like `delivery_van`; `scaffolding` fills the whole pavement band like `construction`. |
 | `burst_water_main` | SCRIPTED | day 1 | A **hard seal**: broken asphalt, an exposed pipe and water fountaining and splashing across the carriageway in two alternating frames, with an upright municipal barrier at each kerb. The directional pictures place the damage across the street while retaining the barriers' standing projection. Same single-body geometry as `fallen_tree`, but draws no body shadow (its look casts none, `casts_a_shadow()`) — the crater is a hole in the ground, not an object standing above it. |
 | `moving_van` | SCRIPTED | day 1 | A **soft seal**: a lorry at the kerb with its ramp down, the same body on each pavement. Its own side and end views show the cab, cargo box, open loading doors and ramp, with the view chosen from the street axis even while the vehicle is stationary. The picture stays distinct from the reversing lorry. |
@@ -3038,28 +3021,23 @@ So the rule the scheduler enforces at placement is: **nothing else happens insid
 event's field.** A lethal event keeps its whole outer radius clear of every other event,
 and it is the one spacing rule with no fallback — an abduction that cannot find room is simply
 not placed. `tests/test_masts.gd` holds one case of it (a queued mast is never generated inside a
-planned lethal field) and `tests/test_events_costs.gd` holds who is exempt. `EventScheduler.role_for()`
+planned lethal field) and `tests/test_events_costs.gd` holds who is exempt. **No suite walks a
+planned day for the rule, because a walk would find no field to ask.** `EventScheduler.role_for()`
 gives a lethal row placed on a tile the `WALL` role unless the row is a one-shot, a scenery row or
 an ambient one (the last two keep the role `NONE`, as does a plan built without `give_role()`),
 a wall is exempt (below), and the catalogue's one one-shot, the burning building, is not lethal;
 the one lethal row in a day's plan outside a wall and pursuit is the cyclist, which the director
-sends at her and no dawn or unit places. **So the director asks the rule the other way round**: it
-sends a cyclist only where no placed plan stands inside his field along his whole route, on the
-route he is sited on and every route he could arrive on while his badge is up, for her stepped any
-way as far as she can run in its time (`EventDirector.clear_to_send()`; "The dog walker, the patrol
-and the convoy are sent ahead of her"), and `tests/test_events_scheduler.gd` walks the planned days
-for it: a director handed the day's plan sends no cyclist with a placed plan inside his field, on
-days where a director handed no plan sends such cyclists. **What is drawn and laid while he is out
-keeps out of his field too.** The ground under every route he could arrive on draws before his badge
-goes up (`EventDirector._may_be_sent_on()`, which `EventsAhead.draw_the_ground_round()` is handed
-to), so no unit drawn later stands in his field, and `tests/test_event_manager_units.gd` holds that
-his route lies on drawn ground when he is created. A beat her walk lays while he rides at her
-(`WalkSiting`: the man shouting and the van just ahead of her, the fire, the crews and the route
-mast past the streaming) is judged among his field beside the walk's plans
-(`EventWorld.sent_fields_kept_clear()`), since he is no plan of the walk; one laid in the second his
-badge is up, before he exists, is judged among the walk's plans alone. A row a dawn phase or a unit places whose plan keeps its field clear
-(`EventPlan.keeps_its_field_clear()`: it ends the day, is not a wall and does not pursue) is held
-by `room_around()` at placement and adds its own walk of the planned days to that suite.
+sends at her and no dawn or unit places. **What is already placed near his route is lived with**
+(inbox #1836 in crisp-hedgehog): what is drawn appears, and the only lever is not to draw something new where it is not
+allowed, so the director never refuses him for a placed plan, and nothing drawn is refused, withdrawn
+or held back because of him. The city is a board of slots, each unknown until it is drawn and drawn
+once (`UnitDraw`); a slot the dawn, the tutorial route's phase or a walk drawn whole before she sets
+off (`DaySpec.draws_before_she_sets_off()`) decided is already filled. The one thing done for him is
+the order: the units round every route he could be created on while his badge is up draw before it
+goes up (`EventDirector._sited()`, handed `EventsAhead.draw_the_ground_round()`), so what he rides
+past is known when he is sent. A row a dawn phase or a unit places whose plan keeps its
+field clear (`EventPlan.keeps_its_field_clear()`: it ends the day, is not a wall and does not
+pursue) adds the walk, in `tests/test_events_scheduler.gd`, which holds the planned days.
 
 Two cases are exempt, and both are about the field having no fixed place to keep clear of
 anything. **Off the day's corridor**, where the whole point of the ground is that she should not
@@ -3342,6 +3320,7 @@ source lands on the meter and the five seconds either side of now, carry all of 
 | **Edge badge** | *Something lethal or faster than a walk is coming, and this is what*, and the escape city's explosion, the player's explicit ask (minty-lemur #785). Warned of before it exists, for the whole of that warning, then carried on to the thing the warning created until she can see it: a disc at the screen edge carrying the thing's own silhouette, a chevron pointing at where it will come from (or at it) and the distance. Says *what* is coming, not that something is. **Once up, a badge stays up until its danger is in sight or has left the world** (no timer, and neither turning away nor slowing ends it), and a thing she has seen carries none again. A charger already in the world never carries one, wherever its charge begins: it warns in her view instead. Nothing in the world is measured. There is no cap: every badge is drawn, and where two overlap on an edge the soonest arrival lies on top. | `BadgeModel` decides, `DangerEdge` draws |
 | **Exclamation over the player** | *The clock on you has started.* A lethal event still telegraphing whose radius covers her, or a car closing on the lane she is standing in. Down the moment it stops being true. | `Stroller._draw_alert()` |
 | **Doubled red over the player** | *The clock on you has started, and it is nearly out.* Something lethal is live, she is within `LETHAL_MARK_LEAD` seconds of the radius that ends the day, **and the gap is closing at the speeds in play**. Not *inside the outer radius*, which for a cyclist is about seven times the area that can hurt her (90px against a 33px lethal reach) and stays true while the bike rides away. | `WarningBoard.warn_about_the_ground_she_is_on()` |
+| **Thought bubble over the player** | *A hint at the moment it applies*, no words: a paper-white cloud, unlike every danger cue in shape and colour, holding one picture: turning back once she is pressed against a seal, region wall or closure that shuts its street (on day 1: her own circle or the pram's within a few pixels of holding against the barrier's solid body, or a closed tile just ahead, for `TurnBackWatcher.PRESS_SECONDS`, so it never shows on the day's walk, whose ground no such barrier stands on; a region wall across an alley is not asked; on later days the look-ahead of four tiles along her heading stays until `TurnBackWatcher.ON_EVERY_DAY` is flipped), the tutorial route she left (a timed bubble each time she leaves, armed again once she is back on it), the zebra crossing when she stands on the carriageway with a crossing within ten tiles, crossing the street when a body closes her sidewalk, the far one is open and a crossing lies within ten tiles, a noise to walk wide of, the way to the park on day 1 (at the start and when the park comes into view), the chalk mark coming into view, a checkpoint hut she may walk through. The bubble holds one picture and no arrow: where the thing is comes from the street itself. Each lesson's bubble shows a few times a run (`Tuning.HINT_SHOWS_PER_LESSON`), the one back to the route every time. One bubble at a time, in the order those eight are listed in; a higher one replaces a lower one that is up, and the exclamation mark wins the column and the bubble waits. | `HintWatch` decides, `ThoughtBubble` draws |
 | **zzz over the pram** | *The baby is asleep* — the return phase, and the state with the most consequence and the least presence on screen. Flashing instead of breathing: *she is stirring*, and waking costs half the sleepiness bar. | `Stroller._draw_baby_cue()` |
 | **Waves over the pram** | *She is not settling* (amber, at the calm threshold, where the day stops progressing) and *she is nearly crying* (red, three of them, flashing). | `Stroller._draw_baby_cue()` |
 | **Sound lines** | Concentric arcs thrown off a source on the rising edge of a pulse — the visual form of a discrete noise (a yell, a bark, a beep, a siren whoop). Built for the mast (`art/events/sound_pulse.svg`, drawn while it speaks — `FigureLook._draw_mast()`); every other source this row could carry stays queued in `docs/TODO.md`. | `FigureLook._draw_mast()` |

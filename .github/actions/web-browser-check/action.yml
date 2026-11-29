@@ -1,5 +1,5 @@
 # The release Web export, booted in a real Chrome: the one recipe `ci.yml`'s `browser` job,
-# `deploy.yml`'s `build-release` and `build-candidate` jobs and `web-template.yml` all run, so the
+# `deploy.yml`'s `build-release` and `build-main` jobs and `web-template.yml` all run, so the
 # commit CI passes is exported and exercised exactly the way the deploy will export and exercise it. The caller checks out the tree
 # first and keeps the evidence afterwards (an `upload-artifact` step reading
 # `${{ runner.temp }}/browser-result`, under `if: always()` so a failure leaves its screenshots and
@@ -16,10 +16,15 @@ inputs:
   release-tag:
     description: >-
       RELEASE_TAG for tools/export-web.sh -- the build/web/<tag>/ directory and the version baked
-      into the export. The deploy passes the tag of the build it exports (the newest release's, or
-      the candidate's), which may be other than the pushed tag; a check passes a name that says it
-      is one.
+      into the export. The deploy passes the name of the build it exports (the root's release tag,
+      or `git describe`'s name for the build of main); a check passes a name that says it is one.
     required: true
+  channel:
+    description: >-
+      CHANNEL for tools/export-web.sh -- `rc` for the build of main the deploy serves at /rc/ (its
+      own save, no count.js on its page), `release` for everything else.
+    required: false
+    default: release
 
 outputs:
   template-key:
@@ -96,6 +101,7 @@ runs:
       shell: bash
       env:
         RELEASE_TAG: ${{ inputs.release-tag }}
+        CHANNEL: ${{ inputs.channel }}
       run: GODOT="$HOME/godot/godot-bin" ./tools/export-web.sh
 
     # Title, keyboard play, the IndexedDB save and its reload, day 2, days 8 and 14 and the escape

@@ -316,6 +316,14 @@ func has_a_body() -> bool:
 func solid_reach() -> float:
 	return _body.solid_reach()
 
+## Whether its body is solid only in the pieces it declares (`BodySpec.declared_pieces()`), so
+## the ground between them inside its shape is open: the crash's two cars, with its debris and both
+## pavements walkable. False for a row solid all across its shape, or with no body. A body that
+## declares pieces is taken as one with gaps between them, so a row whose pieces tiled its shape
+## whole would answer true too.
+func is_solid_in_parts() -> bool:
+	return not _body.declared_pieces().is_empty()
+
 ## Whether it moves along a route of its own (`RouteSpec.moves()`).
 func moves() -> bool:
 	return _route.moves()
@@ -1837,6 +1845,16 @@ func silent_beyond() -> float:
 ## location and judged as any other before it is handed to her walk with no position
 ## (`MarbleDraw.draw()`).
 func has_a_line_to_avoid() -> bool:
+	if _line_to_avoid == -1:
+		_line_to_avoid = 1 if _has_a_line_to_avoid() else 0
+	return _line_to_avoid == 1
+
+## Whether the row has a line to avoid, `-1` until asked, then `1` or `0`: asked of every row
+## standing near a junction by every candidate a unit's draw tries there (`RouteLineRule`), and
+## worked out from settings that never change once the row is built.
+var _line_to_avoid := -1
+
+func _has_a_line_to_avoid() -> bool:
 	if _role == EventDef.Role.SCENERY or _pursuit != null:
 		return false
 	if is_a_set_piece_on_her_way():
@@ -1876,9 +1894,16 @@ func reaches_the_far_lane() -> bool:
 ## between bodies and the closed form below reads it far too wide; `pigeon_flock` is `Role.SCENERY`
 ## and `EventPlan.counts_against_the_line()` is done with it before this is asked.
 func line_reach() -> float:
-	if ends_the_day():
-		return maxf(heard_within(), obstructs_within())
-	return maxf(reach_above(Tuning.EXCITEMENT_DECAY_WALKING), obstructs_within())
+	if _line_reach < 0.0:
+		if ends_the_day():
+			_line_reach = maxf(heard_within(), obstructs_within())
+		else:
+			_line_reach = maxf(reach_above(Tuning.EXCITEMENT_DECAY_WALKING), obstructs_within())
+	return _line_reach
+
+## `line_reach()`, `-1` until asked: worked out from settings that never change once the row is
+## built, and asked of every row near a junction by every candidate a unit's draw tries there.
+var _line_reach := -1.0
 
 ## How far from the centre a row still emits more than `rate`, over both parts of its field
 ## (`FieldSpec.reach_above()`): the field itself, and the core where it has one.
@@ -1966,6 +1991,11 @@ func paces_a_beat() -> bool:
 ## nothing: the escape's explosion leaves its crater in the road.
 func leaves_behind() -> String:
 	return _aftermath.leaves_behind()
+
+## The row it leaves where it ends (`Aftermath.left_behind()`), or null for a row that leaves
+## nothing: the catalogue's own row, the one `EventCatalogue.by_id()` answers for its id.
+func left_behind() -> EventDef:
+	return _aftermath.left_behind()
 
 ## The id of the scar it leaves on the run where it happens (`Aftermath.scar_id()`), or "" for a row that
 ## leaves none: the burning building's burnt shell, the roadblock's barricade.

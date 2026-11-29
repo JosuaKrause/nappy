@@ -24,6 +24,7 @@ var _rig: RIG = RIG.new()
 
 func run(t: TestRunner) -> void:
 	_test_a_placement_is_not_a_walk(t)
+	_test_a_walker_is_told_of_the_keepers_it_can_notice(t)
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
 
@@ -82,7 +83,7 @@ func _walk_at_a_standing_figure(crowd: Crowd, map: CityMap, stood_round: bool,
 ## on `map`'s list, keeping its course, parked when `parked`.
 func _a_vehicle(map: CityMap, at: Vector2, parked: bool) -> MoveProposal:
 	var move := MoveProposal.new()
-	move.use_body_radius(EventCatalogue.by_id("police_patrol").ground_shape().reach())
+	move.use_body_radius(Shipped.rows().by_id("police_patrol").ground_shape().reach())
 	move.be_walked_round(true)
 	move.be_parked(parked)
 	map.list_move(move, at)
@@ -168,20 +169,58 @@ func _test_a_placement_is_not_a_walk(t: TestRunner) -> void:
 	pass_over.gather()
 	placed.place(at + Vector2(400.0, 0.0))
 	pass_over.gather()
-	t.check(pass_over.walker_keepers().is_empty() and not pass_over.has_keepers_for_cars(),
+	t.check(pass_over.walker_keepers_near(at).is_empty()
+			and pass_over.walker_keepers_near(at + Vector2(400.0, 0.0)).is_empty()
+			and not pass_over.has_keepers_for_cars(),
 			"a 400px placement is no walk: no walker and no car gives way to the person put there")
+	t.check(not pass_over.has_any(),
+			"with nobody to give way to, a body's own step has nothing to ask the pass")
 	var walker := _a_figure(map, at, false)
 	pass_over.gather()
 	walker.place(at + Vector2(PLACEMENT_WALK, 0.0))
 	pass_over.gather()
 	var kept: Array[SeparationPass.Keeper] = []
-	for keeper in pass_over.walker_keepers():
+	for keeper in pass_over.walker_keepers_near(at):
 		if keeper.move == walker:
 			kept.append(keeper)
 	t.check(kept.size() == 1, "a step under the placement limit puts the figure among the keepers")
+	t.check(pass_over.has_any(), "with a figure to give way to, a body's step asks the pass")
 	if kept.size() == 1:
 		t.check(kept[0].step == Vector2(PLACEMENT_WALK, 0.0) and kept[0].ticks_still == 0,
 				"a step under the placement limit is still a walk")
+
+## **A walker is told of every keeper it can notice, in the order they joined, wherever the cell
+## boundary falls** (`SeparationPass.walker_keepers_near()`): the keepers within the notice reach
+## are in the answer for a point on either side of a boundary of the grid, a keeper standing
+## two cells away is not among a standing walker's, and `touches_one_of()` says whether a step is
+## inside the body of one of them.
+func _test_a_walker_is_told_of_the_keepers_it_can_notice(t: TestRunner) -> void:
+	var map := WorldMap.open_ground()
+	var pass_over := map.course_keepers()
+	var boundary := 2.0 * SeparationPass.NOTICE_REACH * 3.0
+	var first := _a_figure(map, Vector2(boundary - 2.0, 5000.0), true)
+	var second := _a_figure(map, Vector2(boundary + 40.0, 5030.0), true)
+	var far := _a_figure(map, Vector2(boundary + 4000.0, 5000.0), true)
+	pass_over.gather()
+	for walker_at: Vector2 in [Vector2(boundary - 20.0, 5000.0), Vector2(boundary + 20.0, 5000.0)]:
+		var heard: Array[MoveProposal] = []
+		for keeper in pass_over.walker_keepers_near(walker_at):
+			heard.append(keeper.move)
+		t.check(heard.has(first) and heard.has(second) and not heard.has(far),
+				"a walker at %s is told of the two figures within its notice and not of the far one"
+				% walker_at)
+		t.check(heard.find(first) < heard.find(second),
+				"and of them in the order they joined the list")
+	t.check(pass_over.walker_keepers_near(Vector2(boundary + 2000.0, 5000.0)).is_empty(),
+			"a walker with no figure near is told of none")
+	var walker := MoveProposal.new(true)
+	walker.use_body_radius(7.0)
+	walker.place(Vector2(boundary - 2.0 + EventInstance.FIGURE_RADIUS, 5000.0))
+	t.check(pass_over.touches_one_of(pass_over.walker_keepers_near(walker.steps_to()), walker),
+			"a step inside a figure's body touches it")
+	walker.place(Vector2(boundary - 2.0 + EventInstance.FIGURE_RADIUS + 30.0, 5000.0))
+	t.check(not pass_over.touches_one_of(pass_over.walker_keepers_near(walker.steps_to()), walker),
+			"and a step clear of every body touches none")
 
 # ------------------------------------------------------ a walker meets one ---
 
@@ -274,7 +313,7 @@ func _test_a_car_holds_at_the_line_for_a_figure_standing_past_the_box(t: TestRun
 		return
 	var tile := float(Tuning.TILE_SIZE)
 	var far_side := float(block.y + Tuning.BLOCK_SIZE + Tuning.STREET_WIDTH) * tile
-	var reach := EventCatalogue.by_id("police_patrol").ground_shape().reach()
+	var reach := Shipped.rows().by_id("police_patrol").ground_shape().reach()
 	var got := _drive_at_a_vehicle(crowd, map, block.x, (float(block.y) + 1.5) * tile,
 			far_side + reach + 8.0, false, 6.0, 0.0)
 	t.check(not got["in_the_box"], "a car holds at the line for a vehicle standing just past the box")

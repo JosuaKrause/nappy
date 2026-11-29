@@ -224,7 +224,7 @@ func send_a_pursuer() -> void:
 	if not _sends_poster_pursuits or not world.has_player() or _a_pursuer_is_after_her() \
 			or not _spawn_siting:
 		return
-	var def := EventCatalogue.on_foot_on(_spec)
+	var def := world.rows().on_foot_on(_spec)
 	if not def:
 		return
 	var her := world.player().global_position
@@ -269,7 +269,7 @@ func let_the_officers_out() -> void:
 	for vehicle: EventInstance in world.instances().duplicate():
 		if not vehicle.lets_men_out():
 			continue
-		var def := EventCatalogue.out_of_the_car(_spec,
+		var def := world.rows().out_of_the_car(_spec,
 				not vehicle.hunts_for_her())
 		# Handed every tick, before it may stop: whether its men would get out in her view is
 		# asked of the places this man may get out, as he is put down below.
@@ -352,7 +352,7 @@ func _where_the_sent_pursuer_starts(def: EventDef, her: Vector2, prefer: Vector2
 func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 	if offered.is_empty():
 		return null
-	var def := EventCatalogue.heated(EventCatalogue.mast(),
+	var def := world.rows().heated(world.rows().mast(),
 			world.run().resistance().progress())
 	var siting := _siting
 	if not siting:
@@ -567,13 +567,9 @@ func rig_her_route(ids: Array[String], size: int, just_ahead := false) -> Array:
 ## just out of sight in `direction` on a sidewalk or a square (`PendingWarning.down_her_line()`),
 ## and once its second is up the thing is created where that now is, down her line.
 ##
-## **The route is asked again when it is created what `EventDirector.due()` asked when it sited
-## one** (`EventDirector.clear_to_send()`: the region doors, and no placed plan inside the field the
-## cyclist keeps clear) — she has walked on since, and a cyclist coming through a door's gap is
-## exactly what that refuses. A refusal withdraws the warning. The director's siting asked every
-## route she could bring him onto while his badge is up, after drawing the ground under all of them
-## (`EventDirector._may_be_sent_on()`), so neither a plan placed when he was sited nor a unit drawn
-## since refuses him here.
+## **The route is asked of the region doors again when it is created**, the same refusal
+## `EventDirector.due()` makes when it sites one — she has walked on since, and a cyclist coming
+## through a door's gap is exactly what that refuses. A refusal withdraws the warning.
 func _warn_down_her_line(def: EventDef, her: Vector2, direction: Vector2) -> void:
 	# Rolled as the warning goes up rather than when the rider is created, so the badge's own lines
 	# in the run log already name the pelican — see `_spawner.rolls_a_pelican()`.
@@ -601,8 +597,7 @@ func _warn_down_her_line(def: EventDef, her: Vector2, direction: Vector2) -> voi
 ## thing is created there, its telegraph spent (`EventSpawner.spawn_warned()`), on its first leg
 ## from where she is then (`EventDirector.leg_in_the_lane()`). Day 13's column arrives the same way
 ## (`ResistanceHappenings`). **The leg it is created on is asked again what every sent route is
-## asked** (`EventDirector.clear_to_send()`: the region doors, the room a placed plan keeps, and for
-## a row whose plan keeps its field clear no placed plan inside it),
+## asked** (`EventDirector.clear_to_send()`: the region doors, and the room a placed plan keeps),
 ## since she has walked on since it was sited; a refusal, or no leg from where she is then (none a
 ## car may drive and go on from, `EventDirector.leg_in_the_lane()`), withdraws the warning. Once
 ## created its route is worked out as it goes (`EventInstance.go_on_by()`).

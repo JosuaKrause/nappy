@@ -41,11 +41,12 @@ The server sees the browser's user agent and derives a country from the address,
 does. GoatCounter sets no cookie and stores nothing on the device, which is why the page shows no
 consent banner, and a visitor is never followed across days or sites. **A page carrying
 `?debug=1` loads none of it**, so neither its visit nor anything played on it is counted
-(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does a release candidate**, the
-build of a `vX.Y.Z-rc.N` tag served at `/rc/` beside the release
-(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` takes the
-`count.js` script off a candidate's page, so not even its visit is counted, and the game's own gate
-refuses its events as well (below), so a candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
+(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does the release candidate**, the
+build of `main` served at `/rc/` beside the release at the root
+(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` exports it with
+`CHANNEL=rc`, which takes the `count.js` script off its page, so not even its visit is counted, and
+bakes the channel into the build, so the game's own gate refuses its events as well (below) and the
+candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
 private network addresses, `file:`, a page inside a frame, a prerendered page and a browser that
 has opted out through GoatCounter's own `#toggle-goatcounter` (`skipgc` in its local storage), and
 flags a browser driven by WebDriver as a bot, which GoatCounter does not count, so
@@ -54,9 +55,12 @@ it: it switches off the run log, and the counter writes none.
 
 `tools/goatcounter.sh` reads the site back with its read-only API key in `GOATCOUNTER_TOKEN`: the
 events as a funnel, and the page visit among every path under `--raw`. `--by-release` splits the
-funnel (or `--encounters`) into one window per release, from the release tags' dates in git (a
-candidate's tag opens no window, since a candidate counts nothing), a day with several releases
-being one mixed window. Its `--site` option and the
+funnel (or `--encounters`) into one window per release the site's root served, from when it went
+out there: each commit on `main`'s first-parent history that changed the release
+`tools/root-release.txt` names opens a window for that release, since a tag no longer moves the
+root, and before that file existed each release tag's date did (one of the `vX.Y.Z-rc.N` candidate
+tags cut before `/rc/` served `main` opens no window, since a candidate counts nothing, and `/rc/`
+itself counts nothing). A day with several releases is one mixed window. Its `--site` option and the
 old site's key read that site's history.
 
 **The game counts how far a run gets, as anonymous GoatCounter events.**
@@ -321,10 +325,10 @@ flow's `day_started` alone.
 things holds: the build is running on the web (the engine's `OS.get_name() == "Web"`, given
 through `GoatCounterPlatform.is_on_the_web()`), it is not a debug build
 (`GoatCounterPlatform.is_a_debug_build()`, in the game the engine's `OS.is_debug_build()`), its
-version names no release candidate (`GoatCounterPlatform.build_version()`, in the game
-`BuildInfo.exported_version()`, the version the export baked, read by
-`BuildInfo.names_a_release_candidate()`: exactly
-`vX.Y.Z-rc.N`, the tag a candidate's export bakes), the page was not asked for `?debug=1`
+channel is not the release candidate's (`GoatCounterPlatform.build_channel()`, in the game
+`BuildInfo.exported_channel()`, the channel the export baked, read by
+`BuildInfo.is_the_release_candidate()`: exactly
+`rc`, which the deploy's export of `main` for `/rc/` bakes), the page was not asked for `?debug=1`
 (`RunConfig.asks_for_the_readout()`, from the run's configuration `main` hands the counter at
 boot — nothing is sent before then), and `window.goatcounter.count` actually exists as a callable —
 `count.js` can fail to load or be blocked by the visitor's own browser, and `?debug=1` already
@@ -686,7 +690,7 @@ is made as the warning goes up, so the first line already knows.
 | `chase` | observer | **The one encounter with a right answer, and whether she played it** — two lines per pursuit: it came for her, and how it ended. How close it actually got, how long of it she spent running, and which way it ended: it gave up, it stopped chasing, or — the man an investigating patrol car let out, whose catch is a cost rather than the end of the day — it reached her and stopped her. **A warning is not a chase** (inbox #764 in minty-lemur): a pursuer that waited for her warns for as long as she is inside its radius (`EventInstance.warns_by_radius()`), and its warning is two lines of its own — it warned her, and its warning ended after so long and how close it came, in its charge, with her out of its radius, or without a charge — so the chase's two lines start at the charge. The page's charging counters ("The page counts visits") count a warning and a charge apart for the same reason. Without it a trace has an event being sited, four distances and a death, all of them about the **world**, when the question is about the **exchange** |
 | `idle` | observer | **Standing still, and what it bought** — how long, on what ground, and what the two meters did across it. Written when the stand ends, like `cue`, because the duration is the point. Standing still emits nothing, so without this entry it shows up in a trace as a *gap between two lines* |
 | `blocked` | observer | **Is she stuck, or standing on purpose?** Movement input held for about a second while she goes nowhere — the direction, how long, and where. `idle` already covers the legitimate stand-still, no direction held; without this one an immobile rig's log reads exactly like a run, and a person pressing into a blocker the engine never stopped them at has no trace of having done it |
-| `cue` | observer | **What was she warned about, and for how long** — the mark over her head and the screen-edge badges, each written when the span ends so the duration is on the line. A cue is a claim about a moment, and a complaint about a cue's *timing* is invisible to a trace that writes only what was marked |
+| `cue` | observer; `HintWatch` for a thought bubble | **What was she warned about, and for how long** — the mark over her head and the screen-edge badges, each written when the span ends so the duration is on the line. A thought bubble going up (`HintWatch`, through the run's trace, written when it goes up) is a `cue` line too: `thought bubble: <hint> (show N)`. A cue is a claim about a moment, and a complaint about a cue's *timing* is invisible to a trace that writes only what was marked |
 | `frame` | observer | **What the frames cost on the device this was played on** — once a second, the frame rate, the worst single frame in that second, the draw calls, renderable objects and primitives the renderer was handed, and the milliseconds spent in `_process` and `_physics_process`. The one entry that is about the machine rather than about the day, and the only way a session played on a phone or on the web page can be read back at all. See "What a frame cost" below |
 | `spike` | observer | **Under `--spikes` only: which frame in the second ran past twice the mean of the frames before it, and what the game did in it.** The frame's own length and that mean, in milliseconds, followed by what changed since the previous frame — her tile or the count of live event instances — or "nothing else changed that frame" when neither did. At most one line a second, the worst of that second if more than one frame qualified. See "What a frame cost" below |
 | `texture` | `AtlasLibrary`, `GroundLayers` | **When a baked page arrived, when it went, and what each cost** — two lines per page, `atlas page 'ui' loaded in the startup: 1.4 ms, 262 x 392` when it is read from disk and `atlas page 'father' released after 31.7 s: 366 x 242` when the last reference drops it. The load line names the moment it happened in — `startup`, `day brief`, `escape`, or `OUTSIDE` for a read with no loading window open, which is also an engine error — and the release line says how long the page was resident. **One line each per page, not per call**: an `acquire()` of a page already resident reads nothing and a release above the last frees nothing, so neither writes. The ground's own sheet adds a third shape, `ground composed: …`, with how many sources it covers, how many distinct pictures those are, its pixel size and what the whole build cost. Together they are what say whether a picture was there before it was drawn rather than arriving in the frame that wanted it |

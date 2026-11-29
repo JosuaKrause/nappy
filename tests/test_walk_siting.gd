@@ -11,8 +11,6 @@ extends RefCounted
 ## (`lay_just_ahead()`) takes the nearest free location straight ahead of her on her branch and
 ## out of her view, within `JUST_AHEAD`: never one in her view, never one beyond that reach, and
 ## never one up a side street of her branch nearer to walk to; with none, it waits and says why.
-## Every beat is judged among the fields kept clear by what was sent at her and is out now (a
-## cyclist down her line) as well as the walk's plans.
 ##
 ## Run with stand-ins for everything it is handed (`FakeRouteTree` whose cells and carried tiles
 ## a check sets, `FakeWalkEvents`, `_Locations` whose table of locations a check sets and which
@@ -39,7 +37,6 @@ func run(t: TestRunner) -> void:
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
-	_test_a_beat_is_judged_among_the_fields_kept_clear_by_what_was_sent_at_her(t)
 
 const FIRE_DAY := 3
 ## Her tile, heading east.
@@ -106,7 +103,7 @@ class _Ground extends SitedGround:
 	var asked: Array[Vector2i] = []
 
 	func _init() -> void:
-		super(null, null, {})
+		super(Shipped.rows(), null, null, {})
 
 	## Overrides SitedGround.takes.
 	func takes(_def: EventDef, tile: Vector2i) -> bool:
@@ -140,8 +137,8 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 
 ## The siting over stand-ins, her way ahead the cells over `first_cell` to `last_cell` along
 ## the row `ROW_Y` (a cell is two tiles square), every tile of them carried by the tree and the
-## row's ground; `sent` answers the fields kept clear by what was sent at her, none where unset.
-static func _rig(first_cell: int, last_cell: int, sent := Callable()) -> _Rig:
+## row's ground.
+static func _rig(first_cell: int, last_cell: int) -> _Rig:
 	var rig := _Rig.new()
 	rig.tree = FakeRouteTree.new(rig.map)
 	var cells := {}
@@ -155,7 +152,7 @@ static func _rig(first_cell: int, last_cell: int, sent := Callable()) -> _Rig:
 				rig.ground.set_of_tiles[tile] = 1
 	rig.tree.set_cells_ahead(cells).set_carried_tiles(carried)
 	rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations,
-			rig.judge, rig.ground, sent)
+			rig.judge, rig.ground)
 	return rig
 
 ## `location`, as a draw that filled in its unit leaves it: drawn, with nothing on it.
@@ -167,7 +164,7 @@ static func _her() -> Vector2:
 	return Vector2(HER) * float(Tuning.TILE_SIZE) + Vector2.ONE * (Tuning.TILE_SIZE * 0.5)
 
 static func _unplaced(id: String) -> EventPlan:
-	return EventPlan.new(EventCatalogue.by_id(id), Vector2.INF)
+	return EventPlan.new(Shipped.rows().by_id(id), Vector2.INF)
 
 ## The locations a judge was asked about, in order.
 static func _asked(judge: _Judge) -> Array[Location]:
@@ -211,7 +208,7 @@ func _test_a_taken_or_unavailable_location_is_never_offered_nor_a_tile_the_tree_
 	var unavailable := _location(60, ROW_Y, false)
 	var uncarried := _location(70, ROW_Y)
 	var free := _location(80, ROW_Y)
-	taken.take(EventPlan.new(EventCatalogue.by_id("cafe_tables"), taken.centre()))
+	taken.take(EventPlan.new(Shipped.rows().by_id("cafe_tables"), taken.centre()))
 	rig.tree = _tree_without(rig, uncarried.tiles())
 	rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations,
 			rig.judge, rig.ground)
@@ -326,7 +323,7 @@ func _test_a_placed_beat_keeps_its_location_until_another_takes_it(t: TestRunner
 	var l60 := _location(60, ROW_Y)
 	rig.locations.table = [l50, l60] as Array[Location]
 	var fire := _unplaced("burning_building")
-	var other := EventPlan.new(EventCatalogue.by_id("cafe_tables"), Vector2(500, 500))
+	var other := EventPlan.new(Shipped.rows().by_id("cafe_tables"), Vector2(500, 500))
 	rig.walk.set_plans([fire, other] as Array[EventPlan])
 	rig.judge.refuses = [l50] as Array[Location]
 	rig.siting.begin_look(_her(), Vector2.RIGHT)
@@ -402,10 +399,10 @@ func _test_among_offered_tiles_the_first_free_location_in_the_order_offered_take
 	var l70 := _location(70, ROW_Y)
 	var l80 := _location(80, ROW_Y)
 	rig.locations.table = [l50, l60, l70, l80] as Array[Location]
-	l70.take(EventPlan.new(EventCatalogue.by_id("cafe_tables"), l70.centre()))
+	l70.take(EventPlan.new(Shipped.rows().by_id("cafe_tables"), l70.centre()))
 	var offered: Array[Vector2i] = [Vector2i(70, 10), Vector2i(81, 10), Vector2i(61, 10), Vector2i(82, 10)]
 	rig.judge.refuses = [l80] as Array[Location]
-	var mast := EventPlan.new(EventCatalogue.mast(), Vector2.INF)
+	var mast := EventPlan.new(Shipped.rows().mast(), Vector2.INF)
 	var laid := rig.siting.lay_among(mast, offered)
 	t.check(laid and _asked(rig.judge) == ([l80, l60] as Array[Location]) and l60.is_taken(),
 			"the first free location in the order offered that the judge answers for takes it, a taken one "
@@ -451,8 +448,8 @@ func _test_at_dusk_off_her_path_first_then_merely_away_and_no_location_is_taken(
 func _test_a_crew_faces_the_wall(t: TestRunner) -> void:
 	var rig := _rig(24, 50)
 	rig.locations.table = [_location(50, ROW_Y)] as Array[Location]
-	var crew := _SpyPlan.new(EventCatalogue.by_id("poster_crew"), Vector2.INF)
-	var fire := _SpyPlan.new(EventCatalogue.by_id("burning_building"), Vector2.INF)
+	var crew := _SpyPlan.new(Shipped.rows().by_id("poster_crew"), Vector2.INF)
+	var fire := _SpyPlan.new(Shipped.rows().by_id("burning_building"), Vector2.INF)
 	rig.siting.begin_look(_her(), Vector2.RIGHT)
 	rig.siting.lay_ahead(crew)
 	rig.locations.table = [_location(60, ROW_Y)] as Array[Location]
@@ -468,7 +465,7 @@ func _test_laying_a_mast_asks_the_ground_only_of_tiles_on_her_way(t: TestRunner)
 	rig.locations.table = [_location(50, ROW_Y), _location(56, ROW_Y)] as Array[Location]
 	for x in range(100, 400):
 		rig.ground.set_of_tiles[Vector2i(x, 20)] = 1
-	var mast := EventPlan.new(EventCatalogue.mast(), Vector2.INF)
+	var mast := EventPlan.new(Shipped.rows().mast(), Vector2.INF)
 	rig.siting.begin_look(_her(), Vector2.RIGHT)
 	var laid := rig.siting.lay_ahead(mast)
 	rig.siting.end_look()
@@ -545,37 +542,3 @@ func _test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t
 			"nothing is laid and nothing judged")
 	t.check(rig.siting.waits().size() == 1,
 			"and the wait is counted with its reason (%s)" % [rig.siting.waits()])
-
-## **A beat is judged among the fields kept clear by what was sent at her and is out now**
-## (`EventWorld.sent_fields_kept_clear()` in play): a cyclist the director sent down her line is no
-## plan of the walk, and nothing else happens inside a lethal event's field, so a row a mark rigs
-## (`lay_just_ahead()`) and a beat laid ahead of her (`lay_ahead()`) are each judged among his plan
-## beside the walk's. Whether a location inside his field is then refused is the judge's own
-## (`StreetInvalidation.room_around()`, `tests/test_ruled_location_ground.gd`).
-func _test_a_beat_is_judged_among_the_fields_kept_clear_by_what_was_sent_at_her(
-		t: TestRunner) -> void:
-	var cyclist := EventPlan.new(EventCatalogue.by_id("cyclist"), _her() + Vector2.RIGHT * 600.0,
-			PackedVector2Array([_her() + Vector2.RIGHT * 600.0, _her() + Vector2.LEFT * 600.0]))
-	var sent: Array[EventPlan] = [cyclist]
-	var answers := func() -> Array[EventPlan]:
-		return sent
-	var rig := _rig(5, 40, answers)
-	rig.locations.table = [_location(26, ROW_Y)] as Array[Location]
-	var man := _unplaced("homeless_yeller")
-	rig.walk.set_plans([man] as Array[EventPlan])
-	rig.siting.begin_look(_her(), Vector2.RIGHT)
-	rig.siting.lay_just_ahead(man)
-	rig.siting.end_look()
-	t.check(not rig.judge.asks.is_empty() and (rig.judge.asks[0][3] as Array[EventPlan]).has(cyclist)
-			and not (rig.judge.asks[0][3] as Array[EventPlan]).has(man),
-			"a row a mark rigs is judged among the sent cyclist, and not among itself")
-	var branch := _rig(24, 50, answers)
-	branch.locations.table = [_location(50, ROW_Y)] as Array[Location]
-	var fire := _unplaced("burning_building")
-	branch.walk.set_plans([fire] as Array[EventPlan])
-	branch.siting.begin_look(_her(), Vector2.RIGHT)
-	branch.siting.lay_ahead(fire)
-	branch.siting.end_look()
-	t.check(not branch.judge.asks.is_empty()
-			and (branch.judge.asks[0][3] as Array[EventPlan]).has(cyclist),
-			"and so is a beat laid ahead of her")

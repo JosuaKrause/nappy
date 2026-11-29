@@ -207,6 +207,22 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   counted without it. Drawn from the seed's hash rather than the generator's stream, so no other
   draw moves. A city with no park is refused. See "Block purposes".
 
+**A fresh run's day 1 has a tutorial route, within a cap of draws.** A few seeds in a hundred
+generate a city on which `TutorialRoute.for_city()` finds no route its seals can close (a city that
+is valid in every guarantee above and cannot hold the route). `TutorialCities.drawn()` draws the
+run's city from the run's seed and, where it holds none, again from the seed after the city's own,
+up to `TutorialCities.MAX_DRAWS` times; the route it found is handed on with the city and searched
+for no more. A route is the guarantee, not every lesson standing (a lesson can still miss for
+other reasons), and a city none of the draws holds a route on is kept with a warning.
+`tests/test_tutorial_cities.gd` holds it on the seeds that drew such a city, and the cap on a
+source that never yields a route. The route is checked before the city is accepted, never repaired
+after.
+
+**The city a run plays is named in its save** (`RunFacts.city_seed()`), since a redrawn city's
+seed is not the run's, and the facts beside the snapshot (the fenced park, the alley tiles) are
+blocks and tiles of that city. A run is built on the city its facts name, and a save that names
+none (written before the city could be redrawn) on its own seed's first city, the one it played.
+
 **Each day adds its own, planned with the day rather than checked of the city.** At least two calm
 areas stay reachable through the day's closures ("The invariant"), and some calm stays reachable
 through the day's events, since every body the day places is judged by the rules that keep its
@@ -1642,6 +1658,18 @@ trees of its own, and the burst water main), each picture offered from the first
 (`EventDef.own_first_day()`). The car accident is an act-I row too and seals no street before
 day 2, its picture's own first day (`SealPlanner.Candidate`), so day 1 stays light
 (minty-dolphin #834). A picture added to the candidate list costs nothing here but a longer list.
+
+**On a pedestrian street a seal closes the street frontage to frontage, and no soft seal stands
+there** (tiny-lark #931). A precinct is paved wall to wall and no car drives it, so a soft pair's
+open middle lanes would cost nothing to walk, and walkers would walk through them. A precinct is
+offered only the hard seals solid all across their shape (`SealPlanner._closes_a_precinct()`):
+the burst water main from day 1, the burnt-out car and the collapsed frontage from day 4 and the
+barricade from day 12, so on days 1 to 3 every seal on a precinct is the burst water main. The
+fallen tree never reaches one, since no precinct is planted (`StreetTrees` plants ordinary streets
+only). The car accident is left out as well, since it is solid only at its two cars and its
+pavements are walkable; that is the reading of the player's answer, open to their overturn. A hard seal holds
+its street (`CityMap.held_streets()`), so a precinct off the tree carries no catalogue row
+either.
 
 **The doorstep is exempt, for the same reason a closure never stands there**: the home is a notch
 with one exit, and a seal on its own street would seal her in on the first frame. **The join

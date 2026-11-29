@@ -99,10 +99,11 @@ var _walk: RouteSource = null
 var _recipe_plan := false
 
 ## Builds the parts, each handed the one world, and connects the doors' intents and crossings.
-## `surroundings` is what its events are set up in, built where the world is (`SimulationBuilder`);
-## none, and they are set up on open ground with every default, as a suite's manager is.
-func _init(surroundings: EventSurroundings = null) -> void:
-	world = EventWorld.new(surroundings)
+## `surroundings` is what its events are set up in, built where the world is
+## (`SimulationBuilder`). `rows` is the run's catalogue, required: the checkpoint reads its door
+## guard from it as it is made, and the world's events look their rows up in it.
+func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
+	world = EventWorld.new(surroundings.reading(rows))
 	_warnings = WarningBoard.new(world)
 	_planner = DayPlanner.new(world)
 	_spawner = EventSpawner.new(world, _warnings)
@@ -110,8 +111,8 @@ func _init(surroundings: EventSurroundings = null) -> void:
 	_ahead = EventsAhead.new(world, _streaming, _spawner, _warnings, _walk_events)
 	_ahead.use_sitings(SitingMaker.new(world, _walk_events))
 	_set_off = SetOffWatch.new(world, _streaming, _warnings, _walk_events)
-	_checkpoints = CheckpointController.new(world, _spawner.spawn, EventCatalogue.door_guard(),
-			EventCatalogue.charger_timing().warning())
+	_checkpoints = CheckpointController.new(world, _spawner.spawn, world.rows().door_guard(),
+			world.rows().charger_timing().warning())
 	_encounters = EncounterWatch.new(world.reports())
 	_sources = EventSources.new(world, _checkpoints)
 	_checkpoints.door_crossed.connect(func(at: Vector2, axis: Vector2, inspected: bool) -> void:
@@ -170,7 +171,7 @@ func setup(run: RunState, streets: DayStreets = null, poster_walls: PosterWalls 
 	world.work_out_mast_sites(map)
 	world.use_plan_builder(PlanBuilder.new(map, EventInstance.mover_for,
 			StreetInvalidation.room_around))
-	var director := EventDirector.new(map, world.navigator())
+	var director := EventDirector.new(world.rows(), map, world.navigator())
 	_spawn_siting = SpawnSiting.new(map, world.navigator(), visible_view,
 			streets.siting_region if streets else Callable())
 	_ahead.use_director(director, _spawn_siting)
@@ -494,6 +495,37 @@ func the_instance_behind(cause: String) -> EventInstance:
 ## She has crossed a district door — `CheckpointController.door_crossed`, forwarded, so a listener
 ## asks the day's events rather than the controller behind them (`ResistanceDirector`).
 signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
+
+## **Whether a solid body stands on `stretch`**, a rectangle of the world such as a stretch of
+## sidewalk: a live event that is solid now (`EventInstance.is_solid()`) and whose body
+## (`body_position()`) stops her within the stretch (`solid_reach()` of it). The thought bubble that
+## tells her to cross the street asks it of her sidewalk ahead and of the far one
+## (`CrossStreetWatcher`).
+func has_a_body_on(stretch: Rect2) -> bool:
+	return not bodies_on(stretch).is_empty()
+
+## **Every solid body that stands on `stretch`**: the live events `has_a_body_on()` answers for, in
+## the order the world holds them. The thought bubble that tells her to turn back asks them all, so
+## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
+func bodies_on(stretch: Rect2) -> Array[EventInstance]:
+	var found: Array[EventInstance] = []
+	for instance in world.instances():
+		if instance.is_gone() or not instance.is_solid():
+			continue
+		if stretch.grow(instance.solid_reach()).has_point(instance.body_position()):
+			found.append(instance)
+	return found
+
+## **The district doors' bodies she may walk through that she can see this frame**: a checkpoint
+## hut or post, which takes her in and lets her out on its far side (`EventInstance.inspects_her()`),
+## in her view (`visible_view()`). The thought bubble that tells her she may walk through a hut asks
+## it (`WalkThroughHutWatcher`).
+func doors_in_sight() -> Array[EventInstance]:
+	var seen: Array[EventInstance] = []
+	for instance in world.instances():
+		if not instance.is_gone() and instance.inspects_her() and sees(instance.global_position):
+			seen.append(instance)
+	return seen
 
 ## How many events are in the world right now — *what is around the player* rather than what the
 ## day contains; see `planned_count()` for the other question.

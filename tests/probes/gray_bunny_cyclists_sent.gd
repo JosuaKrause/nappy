@@ -37,11 +37,11 @@ func run(t: TestRunner) -> void:
 func _rows_the_rule_binds() -> void:
 	var seen := {}
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-		for id: String in EventDirector.ordinary_route_marbles(day, 0):
+		for id: String in EventDirector.ordinary_route_marbles(Shipped.rows(), day, 0):
 			if seen.has(id):
 				continue
 			seen[id] = true
-			var def := EventCatalogue.by_id(id).as_sent_ahead()
+			var def := Shipped.rows().by_id(id).as_sent_ahead()
 			var plan := EventPlan.new(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO,
 					Vector2.RIGHT * Tuning.TILE_SIZE * 10.0]))
 			print("GB ROW %-16s from day %2d  ends the day %-5s pursues %-5s keeps its field clear %-5s reach %.0f"
@@ -53,7 +53,7 @@ func _measure() -> int:
 	var sent_total := 0
 	for i in SEEDS:
 		var map := CityGenerator.generate(BASE_SEED + i * 31)
-		var sites := MastSites.compute(map)
+		var sites := MastSites.compute(Shipped.rows(), map)
 		var navigator := Navigator.new(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()
@@ -65,7 +65,7 @@ func _measure() -> int:
 			var consumed: Array[String] = []
 			var planned: Array[EventPlan] = GameDawn.of(DaySpec.for_day(day), plan_rng, map) \
 					.masts(sites).spent(consumed).on(tree).plan().placements()
-			var director := EventDirector.new(map)
+			var director := EventDirector.new(Shipped.rows(), map)
 			var director_rng := RandomNumberGenerator.new()
 			director_rng.seed = hash("gray-bunny:ahead:%d:%d" % [map.city_seed(), day])
 			director.start_day(day, planned, director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)

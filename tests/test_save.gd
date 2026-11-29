@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_round_trip_preserves_every_field(t)
 	_test_play_time_is_saved_as_seconds_and_counted_in_ticks(t)
 	_test_the_last_days_seconds_are_saved_and_an_older_save_loads_as_none(t)
+	_test_the_city_a_run_plays_is_saved_and_an_older_save_loads_as_none(t)
 	_test_a_won_days_regained_nerve_survives_a_round_trip(t)
 	_test_missing_file_is_dropped(t)
 	_test_garbled_text_is_dropped(t)
@@ -178,18 +179,19 @@ func _test_uses_save_is_false_under_the_headless_runner(t: TestRunner) -> void:
 	_save.configure(null)
 	t.check(not _a_write_lands(), "nor does a run nothing has configured yet")
 
-## **A release candidate keeps a save of its own** (`GameSave.player_path()`): it is served beside
-## the release on the same site, whose `user://` both pages share, so a candidate's file is never
-## the release's. A working tree past a candidate's tag is no candidate and keeps the release's.
+## **The release candidate keeps a save of its own** (`GameSave.player_path()`): the build of `main`
+## exported for `/rc/` is served beside the release at the root on the same site, whose `user://`
+## both pages share, so its file is never the one the root's release reads, `user://save.json`.
+## Every other channel, a working tree's placeholder included, keeps the release's.
 func _test_a_release_candidate_keeps_a_save_of_its_own(t: TestRunner) -> void:
-	var release := GameSave.player_path("v0.30.0")
-	t.check(GameSave.player_path("v0.31.0-rc.1") != release,
-		"a release candidate's save is not the release's (%s, %s)"
-		% [GameSave.player_path("v0.31.0-rc.1"), release])
-	t.check(GameSave.player_path("v0.31.0-rc.2") == GameSave.player_path("v0.31.0-rc.1"),
-		"every candidate keeps the same one, so the next candidate resumes the last one's day")
-	t.check(GameSave.player_path("v0.31.0-rc.1-3-gab12cd3-dirty") == release,
-		"a working tree past a candidate's tag keeps the release's save")
+	var release := GameSave.player_path(BuildInfo.RELEASE_CHANNEL)
+	var candidate := GameSave.player_path(BuildInfo.RELEASE_CANDIDATE_CHANNEL)
+	t.check(candidate != "user://save.json",
+		"the candidate's save is not the file the root's older release reads (%s)" % candidate)
+	t.check(candidate != release,
+		"the release candidate's save is not the release's (%s, %s)" % [candidate, release])
+	t.check(GameSave.player_path(BuildInfo.exported_channel()) == release,
+		"a working tree's channel keeps the release's save")
 
 ## The debug build's policy on whether a run saves, read off whether a write lands.
 func _test_debug_run_uses_save_policy(t: TestRunner) -> void:
@@ -316,6 +318,24 @@ func _test_the_last_days_seconds_are_saved_and_an_older_save_loads_as_none(t: Te
 	older.erase("last_day_seconds")
 	facts.restore(older)
 	t.check(facts.last_day_seconds() < 0.0, "and a save without them (an older one) loads as none")
+
+## The seed of the city a run plays rides beside the state (`RunFacts`): it loads back as written, a
+## new run holds none, and a save from before the city could be redrawn loads as none, which `main`
+## reads as the run's own seed's city.
+func _test_the_city_a_run_plays_is_saved_and_an_older_save_loads_as_none(t: TestRunner) -> void:
+	var facts := RunFacts.new()
+	t.check(facts.city_seed() == 0 and facts.to_data()["city_seed"] == 0,
+			"a run that has built no city holds none, and writes none")
+	facts.set_city_seed(166304)
+	var written := facts.to_data()
+	facts.reset()
+	t.check(facts.city_seed() == 0, "a new run starts with none")
+	facts.restore(written)
+	t.check(facts.city_seed() == 166304, "the city's seed loads back")
+	var older := written.duplicate()
+	older.erase("city_seed")
+	facts.restore(older)
+	t.check(facts.city_seed() == 0, "and a save without it (an older one) loads as none")
 
 ## Every field, mutated to a value its default could not be mistaken for, round-tripped through
 ## the actual file — `write()`/`try_resume()`, not the in-memory dictionaries, so a JSON

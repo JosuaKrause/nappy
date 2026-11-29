@@ -8,8 +8,7 @@ extends "res://tests/events_shared_city.gd"
 ## enough in it to meet, danger before act three, the named decisions, the city's memory of where
 ## she went, a scar outliving its day, a park staying reachable every day and a flock sited on a
 ## tile rather than in front of her; and a day planned at full heat, which is the same day when
-## planned twice and places more patrols than a cold one; and no placed plan of a planned day
-## standing in the field of a cyclist the director sends.
+## planned twice and places more patrols than a cold one.
 ##
 ## `test_events_costs.gd` keeps the cost side, which asks the rows alone.
 ##
@@ -42,15 +41,6 @@ extends "res://tests/events_shared_city.gd"
 ## read them too), the taught day of each seed (`_the_taught_day()`) and the act walk
 ## (`_the_act_walk()`), which the calm-left-alone case and the city's memory case both read. The
 ## dawn writes nothing a later dawn reads, so no case needs a plan of its own for a run's later day.
-##
-## **Why one case hands its planned days to a real `EventDirector`.**
-## `_test_no_placed_plan_stands_in_a_sent_cyclists_field` holds the events skill's "nothing else
-## happens inside a lethal event's field" for the one lethal row whose plan keeps its field clear,
-## the cyclist, which the director sends and no dawn places: the guarantee spans the dawn's plan and
-## the director's sending, so it is asked of the days the dawn plans, which hold the fields a placed
-## plan of a real day stands in, and of the director the game hands them to. The director is the
-## case's subject as much as the plan, and a fake of it would hold nothing; how it sites and refuses
-## a row on one street is `tests/test_event_director.gd`'s, on a hand-drawn map.
 ##
 ## **Day 1 grows the ordinary tree in every case but one**, deliberately: `GameDawn` handed no walk
 ## grows the tree with no tutorial route, and what those cases ask holds of any day's tree. The
@@ -106,7 +96,6 @@ func run(t: TestRunner) -> void:
 	_test_the_fire_is_the_days_only_unsited_place(t)
 	_test_a_crew_drawn_is_handed_to_her_walk(t)
 	_test_a_flock_is_a_place_she_can_see(t)
-	_test_no_placed_plan_stands_in_a_sent_cyclists_field(t)
 
 
 func _signature(planned: Array[EventPlan]) -> String:
@@ -118,7 +107,7 @@ func _signature(planned: Array[EventPlan]) -> String:
 func _instance(t: TestRunner, def: EventDef, at := Vector2.ZERO,
 		path := PackedVector2Array(), where: WhereSheIs = null) -> EventInstance:
 	var instance := EventInstance.new()
-	var surroundings := EventSurroundings.new()
+	var surroundings := EventSurroundings.new().reading(Shipped.rows())
 	if where != null:
 		surroundings.hearing(where)
 	instance.setup(def, at, path, Vector2.RIGHT, surroundings)
@@ -364,8 +353,8 @@ func _test_the_mouse_crosses_the_alleys_own_short_axis(t: TestRunner) -> void:
 ## event's own stepping walks): built from the alley it stands in and cut to the ground it fits on.
 func _dash_of_the_mouse_at(map: CityMap, at: Vector2) -> PackedVector2Array:
 	var instance := EventInstance.new()
-	instance.setup(EventCatalogue.by_id("alley_mouse"), at, PackedVector2Array(), Vector2.RIGHT,
-			EventSurroundings.new().on(map))
+	instance.setup(Shipped.rows().by_id("alley_mouse"), at, PackedVector2Array(),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).on(map))
 	var path := instance.walks()
 	instance.free()
 	return path
@@ -379,7 +368,7 @@ func _dash_of_the_mouse_at(map: CityMap, at: Vector2) -> PackedVector2Array:
 ## generated alley, rather than only the crossing axis
 ## `_test_the_mouse_crosses_the_alleys_own_short_axis` already checks in isolation.
 func _test_the_mouse_waits_until_she_is_near(t: TestRunner) -> void:
-	var def := EventCatalogue.by_id("alley_mouse")
+	var def := Shipped.rows().by_id("alley_mouse")
 	t.check(def.notice_within() > 0.0 and not def.pursues(),
 			"alley_mouse waits like a pursuer without becoming one")
 
@@ -399,7 +388,7 @@ func _test_the_mouse_waits_until_she_is_near(t: TestRunner) -> void:
 	var instance_where := WhereSheIs.nowhere()
 	var instance := EventInstance.new()
 	instance.setup(def, at, PackedVector2Array(), Vector2.RIGHT,
-			EventSurroundings.new().on(map) \
+			EventSurroundings.new().reading(Shipped.rows()).on(map) \
 				.hearing(instance_where))
 	t.add_child(instance)
 	instance.set_process(false)
@@ -505,7 +494,7 @@ func _test_successors_resolve(t: TestRunner) -> void:
 	for def in CatalogueRows.every():
 		if def.leaves_behind() == "":
 			continue
-		t.check(EventCatalogue.by_id(def.leaves_behind()) != null,
+		t.check(Shipped.rows().by_id(def.leaves_behind()) != null,
 				"'%s' spawns '%s', which exists in the catalogue"
 				% [def.id(), def.leaves_behind()])
 
@@ -518,7 +507,7 @@ func _test_sighted_successors_resolve(t: TestRunner) -> void:
 		if def.calls_in() == "":
 			continue
 		checked += 1
-		t.check(EventCatalogue.by_id(def.calls_in()) != null,
+		t.check(Shipped.rows().by_id(def.calls_in()) != null,
 				"'%s' summons '%s' on sight, which exists in the catalogue"
 				% [def.id(), def.calls_in()])
 	t.check(checked > 0, "there is at least one row with an aftermath.calls_in() ('burning_building')")
@@ -526,7 +515,7 @@ func _test_sighted_successors_resolve(t: TestRunner) -> void:
 ## It has no scheduled day at all, so nothing but `EventSpawner._summon_the_sighted_row()` can
 ## put one in the world — see `EventDef.calls_in()` on `burning_building`.
 func _test_fire_truck_is_never_scheduled(t: TestRunner) -> void:
-	var truck := EventCatalogue.by_id("fire_truck")
+	var truck := Shipped.rows().by_id("fire_truck")
 	t.check(truck != null, "the fire engine exists")
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 		t.check(not truck.available_on(day),
@@ -546,7 +535,7 @@ func _test_fire_truck_is_never_scheduled(t: TestRunner) -> void:
 ## Its forward reach (548px) is deeper than the view is from her, so on its street she is inside its
 ## field from its first frame, and the warning before it exists is the whole of what she is owed.
 func _test_the_fire_engine_is_warned_long_enough_from_the_worst_position_on_the_street(t: TestRunner) -> void:
-	var truck := EventCatalogue.by_id("fire_truck")
+	var truck := Shipped.rows().by_id("fire_truck")
 	var kerb := Vector2(2000.0, 4000.0)
 	# It comes down the street from the north to the kerb, so up its road is up the screen.
 	var travel := Vector2.DOWN
@@ -565,7 +554,8 @@ func _test_the_fire_engine_is_warned_long_enough_from_the_worst_position_on_the_
 		var arrive := func(place: Vector2, _at: Vector2) -> bool:
 			var instance := EventInstance.new()
 			instance.setup(truck, place, PackedVector2Array([place, kerb]), Vector2.RIGHT,
-					EventSurroundings.new().hearing(her_where))
+					EventSurroundings.new().reading(Shipped.rows()) \
+					.hearing(her_where))
 			instance.restore(EventSave.new(truck.telegraphs_for(), 0.0))
 			created.append(instance)
 			return true
@@ -710,7 +700,7 @@ static func _walls_of(plans: Array[EventPlan]) -> int:
 ## its carriageway and the other without the main road under it.
 func _test_nothing_beside_the_routes_stands_on_the_main_road(t: TestRunner) -> void:
 	var map := _map()
-	var def := EventCatalogue.by_id("roadblock").for_day(13)
+	var def := Shipped.rows().by_id("roadblock").for_day(13)
 	var main: Location = null
 	var side: Location = null
 	for segment in map.street_segments():
@@ -760,7 +750,8 @@ func _test_day_13s_roadblocks_stand_beside_the_routes(t: TestRunner) -> void:
 	var told: Array[String] = []
 	var events := GameDawn.of(DaySpec.for_day(day), _rng(day), map) \
 			.masts(sites).on(tree) \
-			.traced(RecordingTrace.new(told)).roadblock(EventCatalogue.by_id("roadblock")).plan()
+			.traced(RecordingTrace.new(told)).roadblock(Shipped.rows()
+			.by_id("roadblock")).plan()
 	var stood: Array[Vector2i] = []
 	var counted := ""
 	var tile_pattern := RegEx.create_from_string("\\((-?\\d+),(-?\\d+)\\)")
@@ -816,7 +807,7 @@ func _test_a_roadblock_leaves_no_section_within_its_spacing_offered(t: TestRunne
 	var map := _map()
 	var day := 13
 	var corridor := Corridor.of(RouteTree.for_day(map, day, null))
-	var def := EventCatalogue.by_id("roadblock").for_day(day)
+	var def := Shipped.rows().by_id("roadblock").for_day(day)
 	var events := DayEvents.over(CalmAreas.of(map))
 	var judged := RuledRoadblockGround.new(def, day, map,
 			GamePlanBuilder.over(map), events, EventScheduler.row_ground(map, corridor), corridor,
@@ -925,7 +916,7 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 	for key: Vector3i in clean_walk:
 		if cutting == null and not target_walk.has(key) and not spoiled_walk.has(key):
 			var street: StreetNetwork.Segment = clean_walk[key]
-			cutting = EventPlan.new(EventCatalogue.by_id(_CUTTING_BODY),
+			cutting = EventPlan.new(Shipped.rows().by_id(_CUTTING_BODY),
 					map.tile_rect_to_world(street.tile_rect()).get_center())
 	t.check(cutting != null, "the clean area has a street of its own to reach it by")
 	if cutting == null:
@@ -1026,7 +1017,7 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 		if not line.begins_with("roll ") or not line.contains("in the park she used"):
 			continue
 		for id in line.trim_prefix("roll ").get_slice(" in the park", 0).split(", "):
-			if EventCatalogue.by_id(id).obstructs_within() > 0.0:
+			if Shipped.rows().by_id(id).obstructs_within() > 0.0:
 				with_a_body += 1
 	t.check(with_a_body > 0,
 			"the used park's roll stands a spoiler with a body though every cell's first tile is the route's (%d)"
@@ -1149,9 +1140,10 @@ func _test_a_wall_body_holds_its_location_and_a_seal_none(t: TestRunner) -> void
 		return
 	var wall_tile := spots[0].tiles().get_center()
 	var seal_tile := spots[1].tiles().get_center()
-	var wall := EventPlan.new(EventCatalogue.by_id("roadblock"), map.tile_to_world(wall_tile))
+	var wall := EventPlan.new(Shipped.rows().by_id("roadblock"),
+			map.tile_to_world(wall_tile))
 	wall.stand_in_the_wall()
-	var seal := EventPlan.new(EventCatalogue.by_id("construction"),
+	var seal := EventPlan.new(Shipped.rows().by_id("construction"),
 			map.tile_to_world(seal_tile))
 	seal.stand_as_a_seal()
 	var standing: Array[EventPlan] = [wall, seal]
@@ -1244,7 +1236,7 @@ func _test_a_park_stays_reachable_every_day(t: TestRunner) -> void:
 ## The seals are `tests/test_seals.gd`'s; this plans the dawn's events on the same tree.
 func _test_day_one_on_the_tutorial_tree(t: TestRunner) -> void:
 	var map := _map()
-	var tutorial := TutorialRoute.for_city(map)
+	var tutorial := TutorialRoute.for_city(Shipped.rows(), map)
 	t.check(tutorial != null, "the shared city has a tutorial route")
 	if not tutorial:
 		return
@@ -1350,7 +1342,7 @@ func _test_danger_arrives_before_act_three(t: TestRunner) -> void:
 	# The catalogue half of the same claim, stated over the rows rather than over one seed's
 	# plan: something lethal has to be *available* in act I at all, which is what was wrong.
 	var early: Array[String] = []
-	for def in EventCatalogue.available_on(2):
+	for def in Shipped.rows().available_on(2):
 		if def.ends_the_day():
 			early.append(def.id())
 	t.check(not early.is_empty(),
@@ -1358,7 +1350,7 @@ func _test_danger_arrives_before_act_three(t: TestRunner) -> void:
 	# And they are fair, which for a lethal thing is the doubled margin. `validate()` covers the
 	# whole catalogue; this names the new ones so a rebalance cannot quietly break act I only.
 	for id in early:
-		var def := EventCatalogue.by_id(id)
+		var def := Shipped.rows().by_id(id)
 		t.check(def.warning_time() + 0.001 >= def.minimum_telegraph(),
 				"'%s' warns for %.2fs before it can reach her against a required %.2fs"
 				% [id, def.warning_time(), def.minimum_telegraph()])
@@ -1751,7 +1743,7 @@ func _test_the_fire_is_the_days_only_unsited_place(t: TestRunner) -> void:
 func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
 	var map := CityGenerator.generate(4242)
 	var sites := _sites_of(map)
-	var crew_draft := EventCatalogue.by_id("poster_crew").redraft()
+	var crew_draft := Shipped.rows().by_id("poster_crew").redraft()
 	crew_draft.not_sited_from_her_walk()
 	var crew := crew_draft.build()
 	for day: int in [4, 8, 12]:
@@ -1798,7 +1790,7 @@ func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
 ##   while pecking would be a place nobody can walk past. The birds leave the ground only once she
 ##   is inside `EventDef.notice_within()`, which is the telegraph contract paid in geometry.
 func _test_a_flock_is_a_place_she_can_see(t: TestRunner) -> void:
-	var def := EventCatalogue.by_id("pigeon_flock")
+	var def := Shipped.rows().by_id("pigeon_flock")
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 		t.check(def.spawn_mode_on(day) == EventDef.SpawnMode.MAP,
 				"day %d sites a flock on a tile rather than in front of her" % day)
@@ -1859,82 +1851,3 @@ func _test_a_flock_is_a_place_she_can_see(t: TestRunner) -> void:
 			"and the burst is what costs (%.1f/s through the middle against %.1f/s while they peck)"
 			% [instance.source().contribution_at(Vector2.ZERO), on_the_ground])
 	instance.free()
-
-## **No placed plan stands inside the field of a cyclist the director sends** (the events skill's
-## "nothing else happens inside a lethal event's field", asked of the one lethal row a day's plan
-## holds whose plan keeps its field clear, which the director sends rather than the dawn placing):
-## on each of the shared city's planned days the cyclist comes on, she stands at `CYCLIST_SPOTS`
-## places down the arterial's sidewalk walking north and south, and a director handed the day's
-## plan and forced to send cyclists (`EventDirector.force()`, the `--force` flag) sends none whose
-## route a placed plan stands nearer than his field reaches (`EventPlan.gap_to()` against
-## `EventPlan.field_reach()`, the measure `StreetInvalidation.room_around()` holds every placement
-## to). The same place asked of a director handed no plan is how the walk knows it found a field to
-## ask: where that one's cyclist has a placed plan of the day inside his field, the day's director
-## refuses him, and the walk finds such a place on the planned days.
-func _test_no_placed_plan_stands_in_a_sent_cyclists_field(t: TestRunner) -> void:
-	var map := _map()
-	var cyclist := EventCatalogue.by_id("cyclist")
-	var none: Array[EventPlan] = []
-	var y_max: float = map.world_size().y
-	var x := CrowdLanes.arterial_pavement(map).x
-	var fields_found := 0
-	var sent := 0
-	var inside: Array[String] = []
-	var not_refused: Array[String] = []
-	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-		if not cyclist.available_on(day):
-			continue
-		var planned := _planned(day)
-		var free := _cyclist_director(map)
-		var of_the_day := _cyclist_director(map)
-		for spot in CYCLIST_SPOTS:
-			var at := Vector2(x, y_max * (float(spot) + 0.5) / CYCLIST_SPOTS)
-			for walking: Vector2 in [Vector2.UP, Vector2.DOWN]:
-				var offered := _cyclist_sent(free, day, none, at, walking)
-				var handed := _cyclist_sent(of_the_day, day, planned, at, walking)
-				var where := "day %d at %s walking %s" % [day, map.world_to_tile(at), walking]
-				if not offered.is_empty() and _a_placed_plan_in_his_field(cyclist, offered, planned):
-					fields_found += 1
-					if not handed.is_empty():
-						not_refused.append(where)
-				if handed.is_empty():
-					continue
-				sent += 1
-				if _a_placed_plan_in_his_field(cyclist, handed, planned):
-					inside.append(where)
-	t.check(fields_found > 0 and sent > 0,
-			"there were cyclists to send (%d) and fields a placed plan stands in to ask (%d)"
-			% [sent, fields_found])
-	t.check(not_refused.is_empty(),
-			"a cyclist whose field a placed plan stands in is refused (not on %s)" % [not_refused])
-	t.check(inside.is_empty(),
-			"no cyclist sent has a placed plan inside his field (%s)" % [inside])
-
-## How many places down the arterial's sidewalk the cyclist walk stands her at, per day.
-const CYCLIST_SPOTS := 12
-
-## A director over `map` that sends cyclists and nothing else (`EventDirector.force()`).
-static func _cyclist_director(map: CityMap) -> EventDirector:
-	var director := EventDirector.new(map)
-	director.force("cyclist", 1.0)
-	return director
-
-## The route `director` sends a cyclist on with the day's plan `plans`, her at `at` walking
-## `walking`, once its wait has passed; empty where it sends none.
-static func _cyclist_sent(director: EventDirector, day: int, plans: Array[EventPlan], at: Vector2,
-		walking: Vector2) -> PackedVector2Array:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = day
-	director.start_day(day, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
-	var due := director.due(10.0, at, walking * Tuning.WALK_SPEED)
-	return due[1] as PackedVector2Array if due.size() >= 2 else PackedVector2Array()
-
-## Whether a placed, unspent plan of `plans` stands nearer the cyclist's route `path` than his
-## field reaches.
-static func _a_placed_plan_in_his_field(cyclist: EventDef, path: PackedVector2Array,
-		plans: Array[EventPlan]) -> bool:
-	var sent := EventPlan.new(cyclist, path[0], path)
-	for plan in plans:
-		if plan.is_placed() and not plan.is_spent() and sent.gap_to(plan) < sent.field_reach():
-			return true
-	return false

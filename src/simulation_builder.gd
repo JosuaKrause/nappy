@@ -19,6 +19,8 @@ const _BUS := preload("res://src/autoload/event_bus.gd")
 
 ## Where every part writes its own account for the run log; silent until handed one.
 var _trace := RunTrace.new()
+## The run's catalogue, handed to the constructor.
+var _rows: EventCatalogue
 ## The baked atlas pages every part draws from; a part handed none makes its own.
 var _atlas: AtlasLibrary = null
 ## Where the events charge their time to the frame record; none until handed, and until then the
@@ -47,6 +49,16 @@ var _forced_row := ""
 var _forced_interval := 0.0
 ## `--blackout`: a city counts as sabotaged.
 var _blackout_forced := false
+## Where today's chalk mark is, or `Vector2.INF` for none: takes nothing. The resistance stands after
+## the city's simulation, so `main` hands this narrow reader of it (`use_the_mark()`) for the thought
+## bubble that hints at the mark; none until then.
+var _the_mark := func() -> Vector2: return Vector2.INF
+
+## A builder of the run's catalogue `rows` (`EventCatalogue`), what every world's events and
+## crowd read their rows from: the composition root's own, built once at boot
+## (`main.configure()`).
+func _init(rows: EventCatalogue) -> void:
+	_rows = rows
 
 ## Hands the builder what every part is equipped with: the trace it writes to, the atlas pages it
 ## draws from and the frame record's sink the events charge their time to.
@@ -54,6 +66,11 @@ func equip(trace: RunTrace, atlas: AtlasLibrary, timing: FrameTiming) -> void:
 	_trace = trace
 	_atlas = atlas
 	_timing = timing
+
+## Hands the builder where today's chalk mark is (`where`: takes nothing, answers a `Vector2`, or
+## `Vector2.INF` for none), for the thought bubble that hints at the mark in every city it stands.
+func use_the_mark(where: Callable) -> void:
+	_the_mark = where
 
 ## Hands the builder the bus the events, the crowd, the poster walls and the blackout report on.
 func use_bus(bus: _BUS) -> void:
@@ -134,7 +151,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	crowd.equip(_crowd_view, _crowd_timing, _atlas)
 	crowd.use_bus(_bus)
 	simulation.add_child(crowd)
-	crowd.setup(world, map, signals, streets, navigator)
+	crowd.setup(_rows, world, map, signals, streets, navigator)
 	# A body placed on her walk that stands on a lane takes the car there away, where she cannot see.
 	events.use_body_listener(crowd.recycle_cars_on)
 
@@ -145,8 +162,20 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	blackout.setup(map, buildings, signals, events, run.resistance(), _blackout_forced,
 			dark_from_the_start)
 
+	var hints := HintWatch.new()
+	hints.name = "Hints"
+	hints.equip(_trace)
+	var bubble := ThoughtBubble.new()
+	bubble.name = "ThoughtBubble"
+	bubble.use_atlas(_atlas)
+	bubble.draw_through(SceneryDrawer.new())
+	var sources: Array[ExcitementSources] = [events.excitement_sources(), crowd.sources()]
+	hints.setup(run.hints(), _hint_watchers(map, events, sources), bubble)
+	simulation.add_child(hints)
+
 	simulation.hold_the_events(events)
 	simulation.hold_the_city_parts(crowd, posters, blackout)
+	simulation.hold_the_hints(hints)
 	world.use_excitement_sources(simulation.excitement_sources())
 	return simulation
 
@@ -166,6 +195,27 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 	world.use_excitement_sources(simulation.excitement_sources())
 	return simulation
 
+## **The thought-bubble watchers of a city, in the order they win in**: turn back; back to day 1's
+## tutorial route; use the zebra crossing; cross the street; walk wide of the noise; the way to
+## the park; the chalk mark; walk through the hut. Turn back goes first because at a day-1 mouth
+## she is against the seal and off the route's ground within the same second, and a higher bubble
+## replaces a lower one: the barrier she is against must stay up its full length. Back to the
+## route is next because it is the one the player asked to show every time (gentle-owl #1253) and
+## the others are about a street it tells her to leave; the zebra after it because it is the one
+## about a car. The two about the route are handed today's tutorial route at each walk's start
+## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
+## handed the view, to know when the park comes into sight.
+func _hint_watchers(map: CityMap, events: EventManager, sources: Array[ExcitementSources]) \
+		-> Array[HintWatcher]:
+	var crossings := NearestCrossing.new(map)
+	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events),
+			BackToRouteWatcher.new(map), UseZebraWatcher.new(map, crossings),
+			CrossStreetWatcher.new(map, events, crossings), WalkWideWatcher.new(sources),
+			WayToParkWatcher.new(map, events.visible_view()),
+			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
+			WalkThroughHutWatcher.new(events)]
+	return watchers
+
 ## The simulation's own node, under the world it stands in. A builder handed no atlas makes one
 ## library here, for every part it stands from now on, as a city handed none makes its own.
 func _stand_under(world: WorldContext) -> WorldSimulation:
@@ -180,7 +230,8 @@ func _stand_under(world: WorldContext) -> WorldSimulation:
 ## atlas, its frame timing, the drawn view, and whether they skip their drawing, drawn in
 ## `world`. The caller adds the map and what it moves by.
 func _the_events_surroundings(world: WorldContext) -> EventSurroundings:
-	var surroundings := EventSurroundings.new().drawn_in(world).tracing_to(_trace) \
+	var surroundings := EventSurroundings.new().drawn_in(world) \
+			.tracing_to(_trace) \
 			.drawn_from(_atlas).shown_by(_drawn_view)
 	if _timing != null:
 		surroundings.timed_by(_timing)
@@ -193,7 +244,7 @@ func _the_events_surroundings(world: WorldContext) -> EventSurroundings:
 ## **An event manager over `surroundings`, equipped the one way for every world**: the bus it
 ## reports on. Not yet in the tree: it takes its atlas page as it enters.
 func _new_events(surroundings: EventSurroundings) -> EventManager:
-	var events := EventManager.new(surroundings)
+	var events := EventManager.new(_rows, surroundings)
 	events.name = "Events"
 	events.use_bus(_bus)
 	return events

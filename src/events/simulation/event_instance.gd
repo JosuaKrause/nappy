@@ -485,6 +485,21 @@ static func mover_for(row: EventDef) -> Mover:
 func standing_pieces() -> Array[StandingPiece]:
 	return _body.standing_pieces(global_position, _heading)
 
+## **Whether a solid piece of its body holds off a disc** of `radius` centred at `centre`, as it
+## holds her off: the disc's centre is nearer the piece's spine than the piece's rounding plus
+## `radius` (`WalkGround.Solid.stops_her_at()` asks the same of a plan's pieces). The thought
+## bubble that tells her to turn back asks it of her own circle and the pram's.
+func holds_off(centre: Vector2, radius: float) -> bool:
+	for piece in standing_pieces():
+		var shape := piece.ground_shape()
+		var offset := centre - piece.center()
+		var axis := piece.axis().normalized()
+		var local := Vector2(offset.dot(axis), offset.dot(Vector2(-axis.y, axis.x)))
+		var rounding := 0.0 if shape.is_rect() else shape.rounding_radius()
+		if shape.distance_to_spine(local) < rounding + radius:
+			return true
+	return false
+
 ## **How this instance stands on its street** (`BodyStance`): derived once as it is set up and
 ## again when it is moved (`move_to()`), and handed to what asks: its body, its look, the
 ## spawner's record of where it stands (`EventSpawner.move_extra()`).
@@ -774,6 +789,11 @@ func is_chatting() -> bool:
 ## talking posture for the whole of her own conversation instead.
 func is_its_guard_inside() -> bool:
 	return _def.detains_again() and is_chatting()
+
+## Whether this is a district door's body that takes her in for an inspection and lets her out on
+## its far side, so she may walk through it: a checkpoint hut or post (`HoldSpec.detains_again()`).
+func inspects_her() -> bool:
+	return _def.detains_again()
 
 ## Whether this instance has ever held her (`EventHold.has_held()`). `CheckpointController` does
 ## not start a second hold on a row that has held her and does not `detains_again()`.
@@ -2222,16 +2242,16 @@ func row() -> EventDef:
 func row_id() -> String:
 	return _def.id()
 
-## **The id of the row it leaves, handed over once, as it goes off**: on the first ask with its
-## telegraph over, "" on every other ask and for a row that leaves nothing. The escape's explosion
-## leaves its crater the moment it bangs, so the crater stands where nothing of it could be seen
-## (`EventStreaming.retire_finished()` asks every tick). An instance streamed back in after it had
-## gone off already left it (`_restore_the_moment()`).
-func take_what_it_leaves() -> String:
-	if _left_what_it_leaves or _def.leaves_behind() == "" or is_telegraphing():
-		return ""
+## **The row it leaves, handed over once, as it goes off**: on the first ask with its
+## telegraph over, null on every other ask and for a row that leaves nothing. The escape's
+## explosion leaves its crater the moment it bangs, so the crater stands where nothing of it could
+## be seen (`EventStreaming.retire_finished()` asks every tick). An instance streamed back in after
+## it had gone off already left it (`_restore_the_moment()`).
+func take_what_it_leaves() -> EventDef:
+	if _left_what_it_leaves or _def.left_behind() == null or is_telegraphing():
+		return null
 	_left_what_it_leaves = true
-	return _def.leaves_behind()
+	return _def.left_behind()
 
 ## Whether the sky lights up as it goes off (`LookSpec.flashes_as_it_goes_off()`): the escape
 ## city's explosion, which `BlastLight` flashes the screen for.

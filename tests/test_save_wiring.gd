@@ -48,6 +48,9 @@ const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 
 const _SCRATCH_PATH := "user://test_save_wiring_scratch.json"
 const _SEED := 4242
+## A seed whose own city (its seed plus two) holds no tutorial route
+## (`tests/probes/fluffy_plover_no_route.gd`).
+const NO_ROUTE_SEED := 166299
 
 ## The save under test, at a scratch path, handed to every boot.
 var _save := GameSave.new(_SCRATCH_PATH)
@@ -62,8 +65,10 @@ func run(t: TestRunner) -> void:
 	await _test_the_save_outlives_a_reload_under_the_sitting(t)
 	await _test_a_game_closed_between_days_writes_nothing_at_opening(t)
 	await _test_resumed_boot_with_a_charged_nerve_writes_the_reduced_nerve_count(t)
+	await _test_a_resumed_run_is_built_on_the_city_it_played(t)
 	await _test_title_leads_to_the_day_brief_with_nothing_charged(t)
 	await _test_title_leads_to_the_day_brief_with_a_charged_nerve(t)
+	await _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(t)
 	await _test_title_leads_to_the_ending_on_the_last_nerve(t)
 	await _test_the_hand_over_to_the_escape_carries_a_pending_save_over(t)
 	await _test_main_draws_nothing_for_a_refused_run(t)
@@ -451,6 +456,28 @@ func _test_resumed_boot_with_a_charged_nerve_writes_the_reduced_nerve_count(t: T
 	home.free()
 	_save.clear()
 
+## **A resumed run is built on the city it played**, whichever seed that city was drawn from. Seed
+## 166299's own city (166301) holds no tutorial route, and a fresh run on it is drawn again onto
+## 166304 (`TutorialCities`). A save naming a city is built on it, and a save naming none, written
+## before the city could be redrawn, on the seed's own city: the facts it carries beside its snapshot
+## are that city's. The run's facts, after the boot, name the city the boot built.
+func _test_a_resumed_run_is_built_on_the_city_it_played(t: TestRunner) -> void:
+	for named: int in [166301, 166304, 0]:
+		_begin()
+		var run := RunState.new()
+		run.start_run(NO_ROUTE_SEED)
+		run.facts().set_city_seed(named)
+		_saved(run, false)
+		var played := RunState.new()
+		var home := Boot.home_playing(t, played)
+		var main := await _boot(t, _windowed(), Calls.new(), home)
+		var wanted := named if named > 0 else NO_ROUTE_SEED + 2
+		t.check(played.facts().city_seed() == wanted,
+				"a save naming %d builds city %d (built %d)" % [named, wanted, played.facts().city_seed()])
+		_shut(t, main)
+		home.free()
+		_save.clear()
+
 ## The title→day-brief path with nothing charged: the save was written at a day's own summary or at
 ## an earlier day brief (`day_under_way: false`), so pressing start on the title shows the day brief
 ## with no lost-day note, and continuing from it is the moment the save actually says the day is under
@@ -498,6 +525,49 @@ func _test_title_leads_to_the_day_brief_with_a_charged_nerve(t: TestRunner) -> v
 
 	_shut(t, main)
 	_save.clear()
+
+## **A resumed day 1 opens on the opening shot, behind its brief.** A save of day 1 is what a game
+## closed on the first day leaves, between days (a lost day's dawn) or under way, and the day is at
+## her door at dawn either way, so the shot that teaches the way to the park plays when the brief's
+## continue hands her the day, and the save says the day is under way only once the shot has ended.
+func _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(
+		t: TestRunner) -> void:
+	for under_way: bool in [false, true]:
+		_begin()
+		var run := RunState.new()
+		run.start_run(236)
+		t.check(run.header().day() == 1, "the saved run is on day 1")
+		_saved(run, under_way)
+		var main := await _boot(t, _windowed(), Calls.new())
+
+		await Boot.press_title(t, main, "Tap")
+		t.check(_running_shot(main) == null and Boot.summary(main).is_showing(),
+				"the title leads to the brief, the shot not yet begun (under way: %s)" % under_way)
+		await Boot.press_continue(t, main)
+		await Boot.UI.frames(t)
+		var shot := _running_shot(main)
+		t.check(shot != null, "continuing the brief starts the opening shot (under way: %s)"
+				% under_way)
+		t.check(not Boot.summary(main).is_showing() and t.get_tree().paused,
+				"the brief is gone and the day is not yet walked while the shot runs")
+		t.check(_on_disk().get("day_under_way") == false,
+				"the save does not say the day is under way while the shot runs")
+
+		Boot.skip_the_opening_shot(main)
+		await Boot.UI.frames(t)
+		t.check(_running_shot(main) == null and not t.get_tree().paused,
+				"skipping the shot hands her the day, the tree running")
+		t.check(_on_disk().get("day_under_way") == true, "and the save says the day is under way")
+		_shut(t, main)
+		_save.clear()
+
+## The shot `main` has running, or null.
+func _running_shot(main: Boot.MainScript) -> OpeningShot:
+	for found: Node in _all(main, "OpeningShot"):
+		var shot := found as OpeningShot
+		if shot != null and shot.is_running():
+			return shot
+	return null
 
 ## The last-nerve case: a hard run whose save was closed with its day under way. The load's own
 ## `RunCalendar.finish_day()` call in `_ready()` spends the run's last nerve, so pressing start
