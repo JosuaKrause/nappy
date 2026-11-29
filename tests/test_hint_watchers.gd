@@ -100,16 +100,30 @@ class _Events extends EventManager:
 	func doors_in_sight() -> Array[EventInstance]:
 		return _doors
 
-## A view that sees only the points set on it.
+## A view that sees only the points and the rects set on it.
 class _View extends VisibleView:
 	var _seen: Array[Vector2] = []
+	var _seen_rects: Array[Rect2] = []
 
 	func show(point: Vector2) -> void:
 		_seen.append(point)
 
+	func show_rect(rect: Rect2) -> void:
+		_seen_rects.append(rect)
+
+	func hide_rects() -> void:
+		_seen_rects.clear()
+
 	## Overrides VisibleView.sees.
 	func sees(point: Vector2) -> bool:
 		return point in _seen
+
+	## Overrides VisibleView.sees_any.
+	func sees_any(rect: Rect2) -> bool:
+		for seen in _seen_rects:
+			if seen.intersects(rect):
+				return true
+		return false
 
 ## A source whose caret is the one set on it.
 class _Source extends ExcitementSource:
@@ -135,12 +149,12 @@ class _Sources extends ExcitementSources:
 		into.append_array(_sources)
 
 func run(t: TestRunner) -> void:
-	_test_back_to_the_route_asks_after_a_moment_off_it_and_points_at_it(t)
+	_test_back_to_the_route_asks_after_a_moment_off_it(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
 	_test_no_route_no_bubble(t)
-	_test_the_zebra_asks_on_the_road_and_points_at_the_crossing(t)
-	_test_the_way_to_the_park_points_on_at_each_junction(t)
+	_test_the_zebra_asks_on_the_road_with_a_crossing_near(t)
+	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_walk_wide_asks_for_an_amber_caret_ahead(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_walking_the_route_past_a_sealed_side_street(t)
@@ -162,18 +176,14 @@ func _back_to(route: TutorialRoute) -> BackToRouteWatcher:
 	watcher.begin_walk(route)
 	return watcher
 
-func _test_back_to_the_route_asks_after_a_moment_off_it_and_points_at_it(t: TestRunner) -> void:
+func _test_back_to_the_route_asks_after_a_moment_off_it(t: TestRunner) -> void:
 	var watcher := _back_to(_Route.new(10, Rect2i()))
 	t.check(not watcher.asks(_frame_at(Vector2i(10, 4))), "on the route it does not ask")
 	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 0.2)), "a step off the route is no leaving")
 	t.check(watcher.asks(_frame_at(Vector2i(13, 4), 1.0)), "off it for a moment, it asks")
-	t.check(watcher.direction(_frame_at(Vector2i(13, 4))).is_equal_approx(Vector2.LEFT),
-			"pointing at the nearest tile of the route")
 	t.check(watcher.every_time(), "it is the hint that shows every time")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 1.0)), "once shown it waits to be re-armed")
-	t.check(watcher.still_applies(_frame_at(Vector2i(13, 4))), "its bubble holds while she is off")
-	t.check(not watcher.still_applies(_frame_at(Vector2i(10, 4))), "and goes once she is on")
 
 func _test_back_to_the_route_is_armed_again_once_she_is_on_it(t: TestRunner) -> void:
 	var watcher := _back_to(_Route.new(10, Rect2i()))
@@ -195,13 +205,11 @@ func _test_back_to_the_route_stops_in_the_park_until_the_next_walk(t: TestRunner
 func _test_no_route_no_bubble(t: TestRunner) -> void:
 	var watcher := _back_to(null)
 	t.check(not watcher.asks(_frame_at(Vector2i(14, 4), 5.0)), "a walk with no tutorial route asks nothing")
-	t.check(not watcher.still_applies(_frame_at(Vector2i(14, 4))), "and holds no bubble")
-	var park := WayToParkWatcher.new(_Ground.new())
+	var park := WayToParkWatcher.new(_Ground.new(), _View.new())
 	park.begin_walk(null)
-	t.check(not park.asks(_frame_at(Vector2i(14, 4))) and park.direction(_frame_at(Vector2i(1, 1))) == Vector2.ZERO,
-			"nor does the way to the park")
+	t.check(not park.asks(_frame_at(Vector2i(14, 4))), "nor does the way to the park")
 
-func _test_the_zebra_asks_on_the_road_and_points_at_the_crossing(t: TestRunner) -> void:
+func _test_the_zebra_asks_on_the_road_with_a_crossing_near(t: TestRunner) -> void:
 	var map := _Ground.new()
 	for y in range(0, 6):
 		map.lay(Vector2i(5, y), GameEnums.TileType.ROAD)
@@ -209,42 +217,53 @@ func _test_the_zebra_asks_on_the_road_and_points_at_the_crossing(t: TestRunner) 
 	var watcher := UseZebraWatcher.new(map, NearestCrossing.new(map))
 	t.check(not watcher.asks(_frame_at(Vector2i(4, 1))), "off the road it does not ask")
 	t.check(watcher.asks(_frame_at(Vector2i(5, 2))), "on the carriageway away from a crossing it asks")
-	t.check(watcher.direction(_frame_at(Vector2i(5, 2))).is_equal_approx(Vector2.DOWN),
-			"pointing at the crossing")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(Vector2i(5, 3))), "once shown it waits until she is off the road")
 	watcher.asks(_frame_at(Vector2i(4, 3)))
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3))), "and asks again on the next step onto it")
 	t.check(not watcher.asks(_frame_at(Vector2i(5, 5))), "on the crossing it never asks")
+	var far := _Ground.new()
+	for y in range(0, 16):
+		far.lay(Vector2i(5, y), GameEnums.TileType.ROAD)
+	far.lay(Vector2i(5, 15), GameEnums.TileType.CROSSING)
+	var distant := UseZebraWatcher.new(far, NearestCrossing.new(far))
+	t.check(not distant.asks(_frame_at(Vector2i(5, 4))), "a crossing eleven tiles off is no answer: nothing")
+	t.check(distant.asks(_frame_at(Vector2i(5, 5))), "ten tiles off it is, and she asks")
 
-func _test_the_way_to_the_park_points_on_at_each_junction(t: TestRunner) -> void:
+func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t: TestRunner) -> void:
 	var period := CityMap.period()
-	var junctions: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 1)]
 	var park_block := Vector2i(1, 1)
-	var route := _Route.new(-1, CityMap.block_rect(park_block), junctions, park_block)
+	var route := _Route.new(-1, CityMap.block_rect(park_block), [Vector2i(1, 0)] as Array[Vector2i], park_block)
 	var map := _Ground.new()
-	var watcher := WayToParkWatcher.new(map)
+	var view := _View.new()
+	var watcher := WayToParkWatcher.new(map, view)
 	watcher.begin_walk(route)
 	var start := Vector2i(2, 2)
-	var first := Vector2i(period + 2, 2)
-	var second := Vector2i(period + 2, period + 2)
+	var park := map.tile_rect_to_world(CityMap.block_rect(park_block))
 	t.check(watcher.asks(_frame_at(start)), "it asks as play starts")
-	var to_first := map.tile_rect_to_world(Rect2i(junctions[0] * period, Vector2i.ONE * Tuning.STREET_WIDTH)).get_center()
-	t.check(watcher.direction(_frame_at(start)).is_equal_approx(
-			(to_first - _frame_at(start).position()).normalized()), "pointing at the first junction")
+	t.check(watcher.asks(_frame_at(start)), "and keeps asking until it is shown")
 	watcher.shown()
-	t.check(not watcher.asks(_frame_at(start + Vector2i.RIGHT)), "once shown it waits for a junction")
-	t.check(watcher.asks(_frame_at(first + Vector2i(3, 3))),
-			"anywhere in the junction's box she has come to it, its outer corner too")
-	t.check(watcher.direction(_frame_at(first)).y > 0.9, "and it points on to the next one, south")
+	t.check(not watcher.asks(_frame_at(Vector2i(period + 2, 2))),
+			"once shown it does not ask again at a junction the route turns at")
+	t.check(not watcher.asks(_frame_at(start)), "nor while the park is out of her view")
+	view.show_rect(park)
+	t.check(watcher.asks(_frame_at(start)), "the park coming into her view asks")
 	watcher.shown()
-	t.check(watcher.asks(_frame_at(second)), "the last junction points on to the park")
-	watcher.shown()
+	view.hide_rects()
+	view.show_rect(park)
+	t.check(not watcher.asks(_frame_at(start)), "and only that once: the park still in view asks no more")
 	var in_the_park := CityMap.block_rect(park_block).get_center()
-	t.check(not watcher.asks(_frame_at(in_the_park)), "in the park it stops")
-	t.check(not watcher.asks(_frame_at(start)), "and stays stopped for the rest of the walk")
-	watcher.begin_walk(route)
-	t.check(watcher.asks(_frame_at(start)), "a retried day 1 starts it again")
+	var late := WayToParkWatcher.new(map, view)
+	late.begin_walk(route)
+	t.check(not late.asks(_frame_at(in_the_park)), "in the park it stops")
+	t.check(not late.asks(_frame_at(start)), "and stays stopped for the rest of the walk")
+	late.begin_walk(route)
+	t.check(late.asks(_frame_at(start)), "a retried day 1 starts it again")
+	var seen_at_the_start := WayToParkWatcher.new(map, view)
+	seen_at_the_start.begin_walk(route)
+	seen_at_the_start.shown()
+	t.check(not seen_at_the_start.asks(_frame_at(start)),
+			"a park already in view when the start's bubble goes up is not shown a second time")
 
 func _test_walk_wide_asks_for_an_amber_caret_ahead(t: TestRunner) -> void:
 	var ahead := Node2D.new()
@@ -504,7 +523,6 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "an open sidewalk asks nothing")
 	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center())
 	t.check(watcher.asks(_frame_at(her, 0.1, south)), "a body on her sidewalk ahead, the far one open, asks")
-	t.check(watcher.direction(_frame_at(her)).y < -0.9, "pointing at the nearest crossing, north")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away from the body, nothing")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT)), "nor across the street")
 	watcher.shown()
@@ -514,6 +532,9 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center())
 	t.check(not CrossStreetWatcher.new(map, both, crossings).asks(_frame_at(her, 0.1, south)),
 			"with the far sidewalk closed too, crossing is no answer")
+	var bare := NearestCrossing.new(_Ground.new())
+	t.check(not CrossStreetWatcher.new(map, events, bare).asks(_frame_at(her, 0.1, south)),
+			"with no crossing within reach, there is nothing to cross by: nothing")
 	events.free()
 	both.free()
 

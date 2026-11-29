@@ -1,7 +1,8 @@
 class_name CrossStreetWatcher
 extends HintWatcher
-## **Cross the street**: a body closes her sidewalk ahead and the far one is open; the bubble
-## points at the nearest zebra crossing (curly-moose #819, "a hint to cross the street"). She is on
+## **Cross the street**: a body closes her sidewalk ahead, the far one is open and a zebra
+## crossing lies within reach of her (`NearestCrossing`, the gate the zebra bubble has); the bubble
+## shows the crosswalk (curly-moose #819, "a hint to cross the street"). She is on
 ## a street's sidewalk walking along it; the stretch looked at is the width of her sidewalk for
 ## `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether a body stands
 ## on a stretch is the events' answer (`EventManager.has_a_body_on()`); whether the far stretch can
@@ -32,14 +33,11 @@ func begin_walk(_route: TutorialRoute) -> void:
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
-	var applies := _closed_ahead_and_open_across(frame)
+	var applies := _closed_ahead_and_open_across(frame) \
+			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
 		_armed = true
 	return applies and _armed
-
-## Overrides HintWatcher.direction.
-func direction(frame: HintFrame) -> Vector2:
-	return _crossings.toward(_map.world_to_tile(frame.position()))
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:

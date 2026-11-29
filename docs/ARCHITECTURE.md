@@ -71,15 +71,14 @@ src/
 	hints/                the thought bubbles over her, one hint per watcher
 	  hint_watch.gd         asks the watchers each tick, puts the winner in the bubble, owns the bubble;
 	                        a higher hint replaces a lower one that is up
-	  hint_watcher.gd       one hint's question: does it apply now, which way does it point
+	  hint_watcher.gd       one hint's question: does it apply now
 	  hint_frame.gd         what a watcher is asked against, one tick: where she is, which way she faces
 	  hint_kind.gd          the eight hints, their ids and the picture each holds
 	  thought_bubble.gd     the bubble over her head holding one picture, drawn through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
 	  walk_wide_watcher.gd, way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the eight watchers, in the order they win in
-	  nearest_crossing.gd   the way to the nearest zebra crossing, shared by the two hints that point at one
-	  route_waypoints.gd    where day 1's tutorial route turns, in order, for the way to the park
+	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation

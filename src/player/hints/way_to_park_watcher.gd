@@ -1,17 +1,27 @@
 class_name WayToParkWatcher
 extends HintWatcher
-## **The way to the park**, day 1's first lesson: when play starts, and each time she comes to a
-## junction the tutorial route turns at, the bubble points her along the route to the next one,
-## until she is in the park (curly-moose #819: a direction to a park on day 1). The route is handed
-## at each walk's start (`begin_walk()`), so a retried day 1 shows it from the start again.
+## **The way to the park**, day 1's first lesson: the bubble goes up when play starts, right after
+## the opening shot has shown the park, and again when the tutorial park first comes into her view,
+## the one moment the picture matches what is on screen; it stops once she is in the park
+## (curly-moose #819: a direction to a park on day 1). The route is handed at each walk's start
+## (`begin_walk()`), so a retried day 1 shows both from the start again.
+##
+## *Proposed, not asked for*, open to the player's overturn: **those two moments, not every
+## junction the route passes**, since a picture with no arrow at a junction where no park is in
+## sight says nothing about which way and spends the lesson's shows before she is past the second
+## junction (the plainer alternative is the start alone).
 
 var _map: CityMap
-var _waypoints: RouteWaypoints = null
-var _next := 0
-var _armed := false
+var _view: VisibleView
+var _route: TutorialRoute = null
+var _park := Rect2()
+var _start_due := false
+var _sight_due := false
+var _in_the_park := false
 
-func _init(map: CityMap) -> void:
+func _init(map: CityMap, view: VisibleView) -> void:
 	_map = map
+	_view = view
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -19,29 +29,24 @@ func kind() -> HintKind.Kind:
 
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(route: TutorialRoute) -> void:
-	_waypoints = RouteWaypoints.new(route, _map) if route != null else null
-	_next = 0
-	_armed = route != null
+	_route = route
+	_start_due = route != null
+	_sight_due = route != null
+	_in_the_park = false
+	if route != null:
+		_park = _map.tile_rect_to_world(CityMap.block_rect(route.park_block()))
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
-	if _waypoints == null or _next >= _waypoints.count():
+	if _route == null or _in_the_park:
 		return false
-	var tile := _map.world_to_tile(frame.position())
-	if _waypoints.has_reached(_waypoints.count() - 1, tile):
-		_next = _waypoints.count()
+	if _route.has_in_its_park(_map.world_to_tile(frame.position())):
+		_in_the_park = true
 		return false
-	if _waypoints.has_reached(_next, tile):
-		_next += 1
-		_armed = true
-	return _armed
-
-## Overrides HintWatcher.direction.
-func direction(frame: HintFrame) -> Vector2:
-	if _waypoints == null or _next >= _waypoints.count():
-		return Vector2.ZERO
-	return (_waypoints.point(_next) - frame.position()).normalized()
+	return _start_due or (_sight_due and _view.sees_any(_park))
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
-	_armed = false
+	_start_due = false
+	if _view.sees_any(_park):
+		_sight_due = false
