@@ -1,7 +1,24 @@
-# Builds the Web export and publishes it to GitHub Pages, which is already on for this repo with
+# Builds the Web exports and publishes them to GitHub Pages, which is already on for this repo with
 # the custom domain https://nappy.josuakrause.com/ set as a repository setting — nothing here
-# may write to that setting, and nothing in the export may assume a `/nappy/` path prefix, since
+# may write to that setting, and nothing in an export may assume a `/nappy/` path prefix, since
 # the site is served from the domain's root rather than from a project-pages subpath.
+#
+# **Every push to `main` publishes the whole site**, since Pages keeps nothing between deploys: the
+# release `tools/root-release.txt` names at the root, exported and played in Chrome from its own
+# tag's commit with that commit's own recipe, and the build of `main` itself at `/rc/`, the release
+# candidate (speckled-elk #1811: the rc is always main, not a tag). `tools/release-tags.py site`
+# says which release and what main's build is called; `tools/assemble-site.py` lays the two out,
+# with the root page forwarding `?rc=1` to `/rc/`. main's export is made with `CHANNEL=rc`
+# (`tools/export-web.sh`): its page carries no `count.js`, and the game reads the channel to count
+# nothing and to keep a save of its own. **The root's export is cached** by its tag and commit, so
+# an unchanged root is exported once, not at every push. **A build of main that fails never holds
+# the root back**: on a push that moved the root, the root is published alone, `/rc/` forwarding to
+# it, and the `assemble` job's summary says so; on any other push nothing new is published, so the
+# live site, its `/rc/` the last build of main that worked, stays as it was.
+#
+# **A release tag (`vX.Y.Z`, `tools/release.sh`) publishes its GitHub Release and nothing else**: it
+# does not move the root, which serves what `tools/root-release.txt` names until a pull request
+# changes it, and that pull request's merge is the push that publishes the new root.
 #
 # The Godot binary, the custom Web template, the export and the browser check come from
 # .github/actions/web-browser-check, the one recipe ci.yml's `browser` job and web-template.yml
@@ -12,38 +29,45 @@ name: deploy
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 # Shared read permissions: contents is the checkout's own default made explicit rather than
-# inherited; checks is what `verify` needs to ask the API how the tagged commit's `test` check
+# inherited; checks is what `verify` needs to ask the API how the pushed commit's `test` check
 # went. Pages publication permissions belong only to the job that publishes.
 permissions:
   contents: read
   checks: read
 
 # A deploy that starts before the last one finished would race it for the same Pages slot; queue
-# rather than cancel, since a half-published site is worse than a slightly stale one.
+# rather than cancel, since a half-published site is worse than a slightly stale one, and a newer
+# push's run replaces one still waiting, which is the newer main anyway. A release tag's run touches
+# no Pages slot and has a group of its own, so a push to main can never replace it before its
+# GitHub Release is published.
 concurrency:
-  group: pages
+  group: ${{ github.ref_type == 'tag' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 jobs:
-  # **The suite is not run again here; the tagged commit's own `test` check is what gates the
+  # **The suite is not run again here; the pushed commit's own `test` check is what gates the
   # deploy.** `ci.yml` runs the full suite and the browser check on every push to `main` and every
   # pull request and registers a check named `test` on the commit. Actions has no `needs` across workflows, so
-  # this job is that dependency: it asks the API for every check run named `test` on the tagged
+  # this job is that dependency: it asks the API for every check run named `test` on the pushed
   # commit, waits while one is still running, and fails the deploy unless all of them completed
-  # well -- `build` cannot start without it. A commit can carry more than one such run (a push
-  # run and a pull-request run), and "none" is a failure too: a tag on a commit CI never saw is
-  # not deployed. The `version tags` ruleset requires the same check before a `v*` tag can be
-  # pushed at all, so this job is the workflow's own copy of that guarantee rather than a
-  # substitute for it; `tools/release.sh` reads the same check before tagging as a courtesy to
-  # the operator, and nothing here trusts that script.
+  # well -- nothing is built or published without it, so a red main leaves the live site as it
+  # was. A commit can carry more than one such run (a push run and a pull-request run). **"None"
+  # depends on the push**: a push to `main` starts this workflow in the same second as `ci.yml`,
+  # before the `test` check exists, so there a commit with no `test` check yet is waited for like a
+  # pending one, within the same 1500 s cap (a commit that never gets one fails at the cap); on a
+  # tag, which can sit on a commit CI never saw, "none" fails at once. The `version tags` ruleset requires the same check before a `v*` tag
+  # can be pushed at all, so on a tag this job is the workflow's own copy of that guarantee rather
+  # than a substitute for it; `tools/release.sh` reads the same check before tagging as a courtesy
+  # to the operator, and nothing here trusts that script.
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: The tagged commit's test check is green
+      - name: The pushed commit's test check is green
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,24 +85,214 @@ jobs:
             case "$state" in
               success) exit 0 ;;
               pending) ;;
+              none) if [[ "$GITHUB_REF_TYPE" != branch ]]; then
+                  echo "refusing to deploy a commit whose test check is 'none'" >&2
+                  exit 1
+                fi ;;
               *) echo "refusing to deploy a commit whose test check is '${state}'" >&2; exit 1 ;;
             esac
             if (( waited >= 1500 )); then
-              echo "the test check was still pending after ${waited}s" >&2
+              echo "the test check was still '${state}' after ${waited}s" >&2
               exit 1
             fi
             sleep 30
             waited=$(( waited + 30 ))
           done
 
-  build:
+  # Which release the root serves, the commit its tag points at, and the name of the build of main
+  # (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
+  # tag, since main's name is `git describe`'s against the newest release reachable from it and the
+  # move is asked of the pushed commit's first parent.
+  #
+  # **The step fails rather than hand on an empty or unknown release name.** An empty `ref` would
+  # check out main itself for the root, with no `CHANNEL=rc`. So the step runs under `pipefail`,
+  # the script refuses a file that names no release or a tag that does not exist, its answer goes
+  # to a file that is checked line by line before anything reaches `$GITHUB_OUTPUT`, and
+  # `build-release` refuses an empty name again on its own side.
+  plan:
     needs: verify
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      release: ${{ steps.site.outputs.release }}
+      release_commit: ${{ steps.site.outputs.release_commit }}
+      main: ${{ steps.site.outputs.main }}
+      root_moved: ${{ steps.site.outputs.root_moved }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Read what the site publishes
+        id: site
+        shell: bash
+        run: |
+          set -euo pipefail
+          answer="$RUNNER_TEMP/site.txt"
+          uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" > "$answer"
+          cat "$answer"
+          for line in 'release=v[0-9]+\.[0-9]+\.[0-9]+' 'release_commit=[0-9a-f]{40}' \
+              'main=[A-Za-z0-9._-]+' 'root_moved=(true|false)'; do
+            if ! grep -Eqx "$line" "$answer"; then
+              echo "refusing: the plan's answer has no line matching $line" >&2
+              exit 1
+            fi
+          done
+          cat "$answer" >> "$GITHUB_OUTPUT"
+
+  # The root's release, exported and played in Chrome from its own tag's commit with that commit's
+  # own recipe (.github/actions/web-browser-check as that commit has it, which ci.yml's `browser`
+  # job ran on it before it could be tagged), or restored from the cache of an earlier deploy's
+  # export of the same tag at the same commit: the export is a function of that commit alone, so
+  # it is built once and reused at every push to main until tools/root-release.txt names another.
+  # It needs only the plan, never main's build, so main failing to build cannot hold it back.
+  #
+  # RELEASE_TAG does two jobs in tools/export-web.sh. It names the build/web/<tag>/ directory
+  # index.js, index.wasm and index.pck move into, so their URLs change with every build and
+  # GitHub Pages' Cache-Control: max-age=600 — which nothing in this repo can turn off — can no
+  # longer serve a stale or, worse, mixed build inside that window (docs/playtests/PLAYTEST-27.md
+  # finding 1). And it is the version the script bakes into the export as
+  # `application/config/version`, beside HEAD's hash as `application/config/source_commit` --
+  # Godot's own settings mechanism, read at runtime by `BuildInfo.version_text()` where an export
+  # has no repository to ask -- so the page names the actual build rather than the placeholder
+  # project.godot carries in the repository.
+  build-release:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      # An empty ref would check out the pushed commit, which is main, not the root's release.
+      - name: Refuse an empty release name
+        env:
+          RELEASE: ${{ needs.plan.outputs.release }}
+          RELEASE_COMMIT: ${{ needs.plan.outputs.release_commit }}
+        run: |
+          if [[ -z "$RELEASE" || -z "$RELEASE_COMMIT" ]]; then
+            echo "refusing: the plan named no release, or no commit, for the root" >&2
+            exit 1
+          fi
+
+      - name: Restore the release's export
+        id: cached
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/site-release
+          key: site-release-${{ needs.plan.outputs.release }}-${{ needs.plan.outputs.release_commit }}
+
       # Same partial clone and sparse checkout as ci.yml's `shards` job: the boot check and the
       # Web export read nothing under docs/evidence/ (docs/ carries a .gdignore, so the import
       # pass never sees it either). docs/DECISIONS.md, M201, a CI job does not download the evidence.
+      - uses: actions/checkout@v7
+        if: steps.cached.outputs.cache-hit != 'true'
+        with:
+          ref: ${{ needs.plan.outputs.release_commit }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/
+
+      - name: Export the release's Web build and verify it in Chrome before publishing
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: ./.github/actions/web-browser-check
+        with:
+          release-tag: ${{ needs.plan.outputs.release }}
+
+      - name: Keep browser verification evidence
+        if: always() && steps.cached.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-web-browser
+          path: ${{ runner.temp }}/browser-result
+          if-no-files-found: warn
+
+      - name: Set the export aside for the cache
+        if: steps.cached.outputs.cache-hit != 'true'
+        shell: bash
+        run: cp -R build/web "$RUNNER_TEMP/site-release"
+
+      - name: Cache the release's export
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/site-release
+          key: site-release-${{ needs.plan.outputs.release }}-${{ needs.plan.outputs.release_commit }}
+
+      - name: Keep the release's export for the site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-release
+          path: ${{ runner.temp }}/site-release
+          if-no-files-found: error
+
+  # The build of main, the pushed commit, the same way with this commit's own recipe and
+  # `CHANNEL=rc`: its export carries no count.js, and the game reads the channel to count nothing
+  # and to keep a save of its own, apart from the root's on the one origin. Its name, `git
+  # describe`'s form (`v0.29.3-27-gab12cd3`), is its versioned directory and the version its
+  # title screen shows.
+  build-main:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/
+
+      - name: Export main's Web build and verify it in Chrome before publishing
+        uses: ./.github/actions/web-browser-check
+        with:
+          release-tag: ${{ needs.plan.outputs.main }}
+          channel: rc
+
+      - name: Keep browser verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: main-web-browser
+          path: ${{ runner.temp }}/browser-result
+          if-no-files-found: warn
+
+      - name: Keep main's export for the site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-main
+          path: build/web
+          if-no-files-found: error
+
+  # One Pages artifact: the root's release at the root, the build of main under rc/ or a page
+  # there that forwards to the root (tools/assemble-site.py, whose dry run
+  # tools/test_assemble_site.py is). It runs whenever the release built. When main's build did not
+  # succeed (`--main-build`), the script lays out the root alone on a push that moved the root
+  # (`--root-moved`), said in this job's summary, and otherwise refuses, so `deploy` is skipped and
+  # the live `/rc/` stays.
+  #
+  # og:image/twitter:image in export_presets.cfg's html/head_include point at social-card.png
+  # beside index.html, and the assembly is what puts it there — art/social-card.png, a copy of the
+  # art/logo.png wordmark already flattened onto an opaque background
+  # (docs/playtests/PLAYTEST-27.md finding 5: logo.png's transparent pixels carry RGB (0,0,0), so a
+  # client that ignores alpha paints the card black rather than showing nothing). It has to be
+  # copied at all because art/ carries a .gdignore: the export never sees it, so the card is not in
+  # the .pck and could not be served out of one anyway.
+  assemble:
+    needs: [plan, build-release, build-main]
+    if: ${{ !cancelled() && needs.build-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
       - uses: actions/checkout@v7
         with:
           filter: blob:none
@@ -87,53 +301,49 @@ jobs:
             /*
             !/docs/evidence/
 
-      # The template, the boot check, the export and the browser check are the same recipe ci.yml's
-      # `browser` job runs on every code pull request and every push to main
-      # (.github/actions/web-browser-check), so the commit whose `test` check passed was exported
-      # and played in Chrome exactly this way before it could be tagged.
-      #
-      # RELEASE_TAG does two jobs in tools/export-web.sh, and github.ref_name on a tag push is the
-      # tag itself (e.g. "v1.2.3"), the same shape tools/release.sh writes. It names the
-      # build/web/<tag>/ directory index.js, index.wasm and index.pck move into, so their URLs
-      # change with every release and GitHub Pages' Cache-Control: max-age=600 — which nothing in
-      # this repo can turn off — can no longer serve a stale or, worse, mixed build inside that
-      # window (docs/playtests/PLAYTEST-27.md finding 1). And it is the version the script bakes
-      # into the export as `application/config/version`, beside HEAD's hash as
-      # `application/config/source_commit` -- Godot's own settings mechanism, read at runtime by
-      # `TitleScreen.version_text()` and `commit_text()` where an export has no repository to ask
-      # -- so the page names the actual release rather than the placeholder project.godot carries
-      # in the repository.
-      - name: Export the Web build and verify it in Chrome before publishing
-        uses: ./.github/actions/web-browser-check
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
         with:
-          release-tag: ${{ github.ref_name }}
+          enable-cache: true
 
-      - name: Keep browser verification evidence
-        if: always()
-        uses: actions/upload-artifact@v7
+      - name: Fetch the release's export
+        uses: actions/download-artifact@v8
         with:
-          name: release-web-browser
-          path: ${{ runner.temp }}/browser-result
-          if-no-files-found: warn
+          name: site-release
+          path: build/release
 
-      # og:image/twitter:image in export_presets.cfg's html/head_include point at
-      # social-card.png beside index.html, and this is what puts it there — art/social-card.png,
-      # a copy of the art/logo.png wordmark already flattened onto an opaque background
-      # (docs/playtests/PLAYTEST-27.md finding 5: logo.png's transparent pixels carry RGB (0,0,0), so a
-      # client that ignores alpha paints the card black rather than showing nothing). Copied
-      # rather than flattened here so the workflow needs no image-processing tool of its own.
-      # It has to be copied at all because art/ carries a .gdignore: the export never sees it, so
-      # the card is not in the .pck and could not be served out of one anyway.
-      - name: Publish the social card image
-        run: cp art/social-card.png build/web/social-card.png
+      - name: Fetch main's export
+        if: needs.build-main.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: site-main
+          path: build/main
+
+      - name: Lay out the site
+        shell: bash
+        env:
+          MAIN_BUILD: ${{ needs.build-main.result }}
+          ROOT_MOVED: ${{ needs.plan.outputs.root_moved }}
+        run: |
+          set -euo pipefail
+          args=(--release build/release --main build/main --main-build "$MAIN_BUILD"
+            --social-card art/social-card.png --out build/site)
+          if [[ "$ROOT_MOVED" == true ]]; then
+            args+=(--root-moved)
+          fi
+          uv run --quiet python tools/assemble-site.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: build/web
+          path: build/site
 
+  # **The explicit `if:` is load-bearing.** With none, the implicit `success()` also looks past
+  # `assemble` to the jobs it needs, so a failed `build-main` would skip this job and the root
+  # would never be published (actions/runner#2205).
   deploy:
-    needs: build
+    needs: assemble
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -146,18 +356,20 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  # The native form of a release: a GitHub Release on the tag, published only once the site
-  # itself is live, from `tools/release-notes.py` -- deterministic from git alone, no model and
-  # no network call to compute. `contents: write` is scoped to this job alone; the workflow-level
-  # permissions above stay exactly as narrow as they were before this job existed.
+  # The native form of a release: a GitHub Release on the tag, from `tools/release-notes.py` --
+  # deterministic from git alone, no model and no network call to compute. It runs on a release
+  # tag's push alone, which publishes nothing to Pages. `contents: write` is scoped to this job
+  # alone; the workflow-level permissions above stay exactly as narrow as they were before this
+  # job existed.
   release:
-    needs: deploy
+    needs: verify
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      # Full history and every tag, unlike `build`'s partial clone above: tools/release-notes.py's
+      # Full history and every tag, unlike the builds' partial clones above: tools/release-notes.py's
       # own `git tag --merged` and `git log --first-parent` walk back through every earlier
       # release tag and every commit between them, not just the one this workflow tagged.
       - uses: actions/checkout@v7

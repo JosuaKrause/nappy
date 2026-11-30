@@ -49,8 +49,13 @@ ENTRY_POINTS = (
     "migrate-queue.py",
     "convert-queue-edits.py",
     "release-notes.py",
+    "release-tags.py",
+    "assemble-site.py",
     "inbox.py",
     "agent-stats.py",
+    "usage-report.py",
+    "agents-to-reassess.py",
+    "sweep-agent-leftovers.py",
     "reddit.py",
     "check_citations.py",
     "ci_classify.py",
@@ -59,12 +64,20 @@ ENTRY_POINTS = (
     "ci_queue_update.py",
     "ci_transcription.py",
     "ci_code_pr_queue.py",
+    "ci_fable_only.py",
     "ci_pr_questions.py",
     "check_layers.py",
     "check_overrides.py",
+    "check_closure_writers.py",
+    "check_test_paths.py",
     "check_test_only_members.py",
     "merge-test-only-members.py",
     "check_field_reads.py",
+    "field_answers.py",
+    "field_to_method.py",
+    "compare-placement-rows.py",
+    "dead_code.py",
+    "machine-quiet.py",
 )
 
 SOUND_FILES = (
@@ -92,6 +105,7 @@ class CliHelpTests(unittest.TestCase):
             "lib_movie_evidence.sh",
             "lib_disk_headroom.sh",
             "lib_import_restore.sh",
+            "lib_quiet_machine.sh",
         ):
             shutil.copy2(TOOLS / name, root / "tools" / name)
         shutil.copy2(TOOLS / "trailer" / "shots.json", root / "tools" / "trailer" / "shots.json")
@@ -576,6 +590,11 @@ class CliHelpTests(unittest.TestCase):
             with self.subTest(tool=name):
                 result = self.run_tool(name, "--this-flag-does-not-exist")
                 self.assertNotEqual(result.returncode, 0, f"{name} accepted an unknown flag")
+
+    def test_dead_code_rejects_an_abbreviated_flag(self) -> None:
+        result = self.run_tool("dead_code.py", "--sec", "enums")
+        self.assertNotEqual(result.returncode, 0, "dead_code.py accepted an abbreviated flag")
+        self.assertNotIn("==", result.stdout)
 
     def test_agent_identity_help_and_unknown_flag_do_no_work(self) -> None:
         # run's own "role -- command" without the "--" is rejected the same way as an unknown

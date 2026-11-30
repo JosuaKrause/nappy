@@ -1,0 +1,8 @@
+<!-- The thought bubble's sign for a move laid on the picture it is about: a slim arrow drawn pointing
+     right, laid in quarter turns on the crosswalk so that it points from her sidewalk to the far one
+     as the street lies on the screen (never any other angle). The same blue and outline as the
+     other arrows, so blue in a bubble always means where to walk. Natural size 18x8, laid at its
+     own size at the middle of the picture, never scaled. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="8" viewBox="0 0 18 8" shape-rendering="geometricPrecision">
+  <polygon points="1.5,2.7 10,2.7 10,1 16.5,4 10,7 10,5.3 1.5,5.3" fill="#3d78b8" stroke="#221f28" stroke-width="1" stroke-linejoin="round"/>
+</svg>
