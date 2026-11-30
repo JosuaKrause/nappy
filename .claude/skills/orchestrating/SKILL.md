@@ -272,7 +272,11 @@ before spawning:
   because no task is left to start or advance: it writes the note on the board and ends its turn
   ("Out of tasks, the session writes the note and waits", below) (inbox #1619 in teal-dolphin). While agents run, it briefs and spawns every queue item
   it can start whose files the running agents do not own; holding startable work back, to limit
-  the reviews to come or for any other reason, is stopping early. **While the player has put one
+  the reviews to come or for any other reason, is stopping early. **A paused draft and a release
+  target are no reason to hold an item** (inbox #1869 in misty-chipmunk): the candidate at `/rc/` is `main`, so
+  no version gates work. Every other fence stands: the entry the player put first, a wait on another
+  entry, a wait the player set, the `parked` band, and an entry waiting on whether the player wants
+  the thing. **While the player has put one
   entry first, startable means that entry's items only** (inbox #1210 in gentle-owl), apart from
   the work that goes first ("Work on how the project is worked on goes first", below), until that entry closes:
   its `README.md` says so, and work on another entry before it is done is work done twice, on code

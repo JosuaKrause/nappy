@@ -32,6 +32,15 @@ var _fenced_park_act := 0
 ## the ending screen shows beside the run's total, kept with the run so a saved ending opened again
 ## shows it too. `-1.0` until a day has ended, and for a save that never wrote it.
 var _last_day_seconds := -1.0
+## Whether the run was ever resumed from a save written while a day was being walked. The stretch
+## walked before that save was lost and the day restarts, so the run's total play time
+## (`RunHeader.play_ticks()`) is short by it, and every screen that shows that total says so
+## (`SummaryModel.ending()`, `SummaryModel.epilogue()`). **Only ever grows during a run**, like the
+## play time it qualifies: a lost day and a return to a checkpoint keep it
+## (`RunCalendar._go_back_to_the_checkpoint()`), and only a new game from the title clears it. A resume
+## from a save written at a day brief loses nothing and sets nothing, and a save from a build that
+## never wrote the key loads as not flagged.
+var _reloaded_mid_day := false
 
 ## Which section of the escape the run is in, a `DaySpec.Section` as an `int` (`_escape_section`).
 func escape_section() -> int:
@@ -58,6 +67,16 @@ func fenced_park_act() -> int:
 func last_day_seconds() -> float:
 	return _last_day_seconds
 
+## Whether the run's total play time is short because a reload cut a day being walked
+## (`_reloaded_mid_day`): what a screen that shows the total asks.
+func total_time_is_short() -> bool:
+	return _reloaded_mid_day
+
+## Records that the run was resumed from a save written mid-walk: `GameSave` as it reads such a save,
+## and `RunCalendar` as it puts the flag back after restoring a checkpoint's dawn.
+func note_a_reload_mid_day() -> void:
+	_reloaded_mid_day = true
+
 ## Records the day that just ended: `main._on_day_finished()` is the one caller.
 func set_last_day_seconds(seconds: float) -> void:
 	_last_day_seconds = seconds
@@ -73,6 +92,7 @@ func reset() -> void:
 	_fenced_park = Vector2i(-1, -1)
 	_fenced_park_act = 0
 	_last_day_seconds = -1.0
+	_reloaded_mid_day = false
 
 ## Records a tile a pickup's mark stood at when its step completed, ignoring one already recorded.
 ## `ResistanceDirector._on_contact_completed()` is the one caller.
@@ -96,6 +116,7 @@ func to_data() -> Dictionary:
 		"fenced_park": {"x": _fenced_park.x, "y": _fenced_park.y},
 		"fenced_park_act": _fenced_park_act,
 		"last_day_seconds": _last_day_seconds,
+		"reloaded_mid_day": _reloaded_mid_day,
 	}
 
 ## Overrides RunSubState.restore.
@@ -112,3 +133,4 @@ func restore(data: Dictionary) -> void:
 		_fenced_park = Vector2i(-1, -1)
 	_fenced_park_act = int(data.get("fenced_park_act", 0))
 	_last_day_seconds = float(data.get("last_day_seconds", -1.0))
+	_reloaded_mid_day = bool(data.get("reloaded_mid_day", false))

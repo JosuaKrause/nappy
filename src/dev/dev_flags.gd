@@ -48,6 +48,7 @@ extends RefCounted
 ##   --building-flash-gap 1
 ##   --ground-mode   1
 ##   --ending        1
+##   --reloaded      0
 ##   --controls      1
 ##   --layers        1
 ##   --debug         0
@@ -673,6 +674,12 @@ static func _ending_from_query(query: String) -> String:
 		if pair.size() == 2 and pair[0] == "ending":
 			return pair[1]
 	return ""
+
+## `--reloaded` marks the run as resumed from a save written mid-walk, as a real resume does
+## (`RunFacts.note_a_reload_mid_day()`), so that `--ending` draws the screen with the line that says
+## the run's total time is short. Command line only, and it neither writes nor reads a save.
+func reloaded_requested() -> bool:
+	return "--reloaded" in active_args()
 
 ## `--controls joystick|joystick-left|joystick-right|tap` (or `?controls=` in the open bundle), the
 ## raw word, or "". `ControlsMode.from_word()` and `side_from_word()` say what it means.

@@ -46,6 +46,29 @@ func run(t: TestRunner) -> void:
 	await _test_the_forced_row_is_handed_to_the_director(t)
 	_test_the_escape_clock_takes_its_length_and_invincible(t)
 	await _test_touch_and_web_are_the_runs_answers(t)
+	await _test_a_reloaded_ending_rig_draws_the_inaccurate_line(t)
+
+## `--reloaded` is read on the command line of a debug build, and `main` marks the run with it before
+## `--ending` draws its screen: the ending a rig draws then carries the line under the total, and
+## without the flag it does not.
+func _test_a_reloaded_ending_rig_draws_the_inaccurate_line(t: TestRunner) -> void:
+	t.check(RunConfig.parse(_words(["--reloaded"]), "", true).asks_for_a_reloaded_run()
+			and not RunConfig.parse(_words(["--ending", "bad"]), "", true).asks_for_a_reloaded_run()
+			and not RunConfig.parse(_words(["--reloaded"]), "", false).asks_for_a_reloaded_run(),
+			"the flag is read in a debug build when given, and not in a release build")
+	for reloaded: bool in [false, true]:
+		var words := ["--ending", "bad", "--no-save", "--no-telemetry"]
+		if reloaded:
+			words.append("--reloaded")
+		var run := RunState.new()
+		var home := Boot.home_playing(t, run)
+		var booted: Boot.Booted = await Boot.boot(t, _SCRATCH_SAVE, RunConfig.parse(_words(words), "", true),
+				func(main: Boot.MainScript) -> void: main.use_sitting_home(home), false, MapCache.source())
+		var body: Label = Boot.summary(booted.main).get_node("Root/Center/Lines/Body")
+		t.check(body.text.contains(Texts.TIME_PLAYED_INACCURATE.strip_edges()) == reloaded,
+				"the ending rig's total carries the inaccurate line only with --reloaded (%s)" % reloaded)
+		booted.free_all()
+		home.free()
 
 static func _words(words: Array) -> PackedStringArray:
 	return PackedStringArray(words)
