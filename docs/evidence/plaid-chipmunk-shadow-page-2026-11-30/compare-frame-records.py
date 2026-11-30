@@ -3,7 +3,7 @@
 Each record is the JSON a desktop run writes on scene exit (its path is the run's "Frame record:"
 line). The window is counted in physics ticks from the first kept frame, so two runs of one seed
 and one --walk are compared over the same stretch of play however fast each drew. Prints, per
-record and pooled per side, the frames in the window and the median and mean of the draw calls,
+record and pooled per side, the drawn frames in the window and the median and mean of the draw calls,
 the primitives, the `draw`, `render` and whole-frame times, and the crowd agents alive.
 
   python3 compare-frame-records.py --before b1.json b2.json --after a1.json a2.json
@@ -34,15 +34,16 @@ def _window(path, from_tick, to_tick):
     with open(path, encoding="utf-8") as handle:
         table = _table(json.load(handle))
     columns = table["columns"]
-    for name in COLUMNS + ["physics_steps"]:
+    for name in COLUMNS + ["physics_steps", "drawn"]:
         if name not in columns:
             raise SystemExit(f"{path}: no column {name}")
-    index = {name: columns.index(name) for name in COLUMNS + ["physics_steps"]}
+    index = {name: columns.index(name) for name in COLUMNS + ["physics_steps", "drawn"]}
     ticks = 0
     kept = []
     for row in table["rows"]:
         ticks += row[index["physics_steps"]]
-        if from_tick <= ticks < to_tick:
+        # A frame the window did not draw (a covered window) has no draw calls to count.
+        if from_tick <= ticks < to_tick and row[index["drawn"]]:
             kept.append([row[index[name]] for name in COLUMNS])
     return kept
 
