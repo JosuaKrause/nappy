@@ -7,7 +7,9 @@ table and in `CLAUDE.md`'s path table, which `tools/test_rules_hooks.sh` compare
 sound-effects and cli-tools.
 
 **Where the ask came from:** the review of pull request 384, which found the gap and did not block on it, and the
-player's parking of the split-out item while Codex support is frozen (tiny-lark #924, #930).
+player's parking of M228 (editing a hook loads the rule that keeps the Codex adapter current) while Codex support
+is frozen, with this item split out of it as an entry of its own because it does not serve Codex (tiny-lark #924,
+#930).
 
 **Why:** the skill's "the recipe is the source" section governs both files, and each can break it differently.
 `tools/sound-lab/passes.json` holds the pass's seed, args and the recorded SHA-256 of every WAV: edited without the
