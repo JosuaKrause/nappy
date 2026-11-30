@@ -136,7 +136,7 @@ func _has_shows_left(watcher: HintWatcher) -> bool:
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
-		_give_back_if_barely_seen("replaced")
+		_give_back_if_barely_seen(true)
 	var id := HintKind.id_of(watcher.kind())
 	var shows := _ledger.record_show(id)
 	watcher.shown()
@@ -168,18 +168,21 @@ func _keep_showing(frame: HintFrame) -> void:
 ## Takes down a bubble whose watcher says its moment is over; one that has not stood
 ## `_counted_after` seconds gives its show back.
 func _end_early() -> void:
-	_give_back_if_barely_seen("taken down")
+	_give_back_if_barely_seen(false)
 	_take_down()
 
 ## Gives the showing bubble's show back to the ledger if it has not stood `_counted_after` seconds,
-## and says so in the run log, `how` being what is done to it ("taken down", "replaced").
-func _give_back_if_barely_seen(how: String) -> void:
+## and says so in the run log, whether it was replaced by another bubble or taken down.
+func _give_back_if_barely_seen(replaced: bool) -> void:
 	var stood := _show_seconds - _left
 	if stood >= _counted_after:
 		return
 	var id := HintKind.id_of(_showing.kind())
 	_ledger.refund_show(id)
-	_trace.note("cue", "thought bubble: %s %s after %.2f s, its show given back" % [id, how, stood])
+	if replaced:
+		_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
+	else:
+		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [id, stood])
 
 func _take_down() -> void:
 	_showing = null
