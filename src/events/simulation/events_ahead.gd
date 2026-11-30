@@ -110,7 +110,9 @@ func _siting_for(day: int, plan: EventPlan) -> WalkSiting:
 ## drawn round a site it picks: a beat laid in a unit that has not drawn goes before the unit's
 ## draw, which is judged among it (`WalkSiting`, `UnitDraw`).
 func _a_siting(day: int, tree: RouteTree) -> WalkSiting:
-	return _sitings.make(day, tree, _ground_of_the_walk())
+	var siting := _sitings.make(day, tree, _ground_of_the_walk())
+	siting.finish_a_draw_with(_finish_the_draw_under_way)
+	return siting
 
 ## **The ground a siting made here stands its rows on** (`RowGround`): the walk's, as dawn made it
 ## (`WalkEvents.ground()`), so nothing sited after dawn scans the city for what dawn already
@@ -372,10 +374,15 @@ func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 
 # ---------------------------------------------------------- the units she comes near ---
 
-## The time one tick spends on a unit's draw beyond the stream radius, in microseconds: what a draw
-## that costs more is made over several ticks with (`UnitDraw.step_towards()`). The scenery queue
-## keeps to the same two milliseconds a tick.
-const DRAW_BUDGET_USEC := 2000
+## **The candidate tiles a tick asks of the judge on a unit's draw beyond the stream radius**
+## (`UnitDraw.step_towards()`, `DrawJob.step()`): a tile is one candidate of an offer, the work a
+## draw is made of; a question of the bag costs none. It is a count and never a time, so which units have drawn
+## when a beat looks for ground depends on the ticks alone and not on how fast the machine is. It is
+## one, since a single candidate tile is the unit of cost (median 50 to 100 microseconds, the heaviest
+## a few milliseconds) and a tick's draw then stays near two milliseconds, the scenery queue's budget,
+## on the development machine (`tests/probes/walk_rows.gd` prints a tick's cost, `WN`, and the ticks
+## a draw takes, `WO`).
+const DRAW_TILES_A_TICK := 1
 
 ## The tile she stood on at the last ask of `draw_what_comes_near()`, or none since the walk began.
 var _asked_at := Vector2i(-1, -1)
@@ -387,16 +394,18 @@ var _still_wanted := false
 ## at once, each with every unit it waits for, so no row of it is missing when the streaming looks
 ## there; else one unit of the nearest wanted one's pull, a unit being wanted once any part of it
 ## lies within `Tuning.EVENT_DRAW_AHEAD` beyond the stream radius. **That one unit is drawn over as
-## many ticks as it takes at `DRAW_BUDGET_USEC` a tick** (`UnitDraw.step_towards()`), a unit that is
-## cheap in the tick it is begun in, and a unit she comes within the stream radius of while its draw
-## is under way is finished at once, so the draw is done before the streaming looks there.
+## many ticks as it takes at `DRAW_TILES_A_TICK` candidate tiles a tick** (`UnitDraw.step_towards()`), a unit
+## that is cheap in the tick it is begun in; a unit she comes within the stream radius of while its
+## draw is under way is finished at once, so the draw is done before the streaming looks there, and so
+## is one a beat her walk would stand in or beside (`WalkSiting`).
 ## Asked again only on a tick she stands on another tile than at the last ask, or a unit was still
 ## wanted or a draw was under way then. A walk with no unit draw (the escape's, the building, a scene recipe's) draws
 ## nothing.
 ##
 ## Neither number nor the budget changes what a day holds: every unit's draw is the same whatever
 ## order the units are drawn in (`UnitDraw`), and a draw made over several ticks read what it is
-## judged among when it began; they set only when the work is paid. Most units draw in under a
+## judged among when it began; they set only when the work is paid. The same seed and the same walk
+## give the same day on any machine, whatever its load. Most units draw in under a
 ## millisecond and a few take tens of milliseconds or more (`tests/probes/walk_rows.gd` prints
 ## the spread), so beyond the stream radius it is one unit at a time, each in as many ticks as its
 ## cost asks: a pull of dozens of units is spread over as many ticks, and still drains far faster
@@ -422,7 +431,7 @@ func draw_what_comes_near(at: Vector2, stream_radius: float) -> void:
 		var wanted := units.undrawn_within(at, stream_radius + Tuning.EVENT_DRAW_AHEAD)
 		if not wanted.is_empty() or draw.is_drawing():
 			var nearest: PlacementUnit = wanted[0] if not wanted.is_empty() else null
-			_take_what_was_drawn(draw.step_towards(nearest, DRAW_BUDGET_USEC))
+			_take_what_was_drawn(draw.step_towards(nearest, DRAW_TILES_A_TICK))
 	_still_wanted = draw.is_drawing() or not units.undrawn_within(at,
 			stream_radius + Tuning.EVENT_DRAW_AHEAD).is_empty()
 

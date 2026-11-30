@@ -26,7 +26,9 @@ func run(t: TestRunner) -> void:
 	_test_a_taken_or_unavailable_location_is_never_offered_nor_a_tile_the_tree_does_not_carry(t)
 	_test_off_the_routes_it_waits_and_says_so(t)
 	_test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_empty(t)
-	_test_a_beat_waits_while_the_draw_of_a_unit_on_her_branch_is_under_way(t)
+	_test_a_beat_that_would_stand_in_or_beside_a_draw_under_way_finishes_it_first(t)
+	_test_a_beat_elsewhere_leaves_a_draw_under_way_alone(t)
+	_test_a_beat_moved_out_of_a_draw_under_way_finishes_it_first(t)
 	_test_the_location_a_beat_takes_holds_it_and_gives_it_back_on_a_move(t)
 	_test_a_placed_beat_keeps_its_location_until_another_takes_it(t)
 	_test_a_row_refused_in_a_look_is_not_judged_again_in_it(t)
@@ -118,6 +120,45 @@ class _Ground extends SitedGround:
 	## Overrides SitedGround.prepare.
 	func prepare(_def: EventDef) -> void:
 		pass
+
+## The day's units' draw as a siting asks it: whether a draw is under way and which locations it reads
+## (its unit's and the touching units'), a check sets, and each location asked is recorded.
+class _Draw extends UnitDraw:
+	var in_the_way: Array[Location] = []
+	var under_way := true
+
+	func _init() -> void:
+		super(null, null, null, [] as Array[EventPlan])
+
+	## Overrides UnitDraw.is_drawing.
+	func is_drawing() -> bool:
+		return under_way
+
+	## Overrides UnitDraw.is_drawing_in_or_beside.
+	func is_drawing_in_or_beside(location: Location) -> bool:
+		return under_way and in_the_way.has(location)
+
+## What finishes the draw under way, as `EventsAhead` hands it to a siting: the draw is over, its unit's
+## location drawn, and what it placed is among the walk's plans.
+class _Finisher extends RefCounted:
+	var calls := 0
+	var _draw: _Draw
+	var _walk: FakeWalkEvents
+	var _placed: EventPlan
+	var _location: Location
+
+	func _init(draw: _Draw, walk: FakeWalkEvents, placed: EventPlan, location: Location) -> void:
+		_draw = draw
+		_walk = walk
+		_placed = placed
+		_location = location
+
+	func finish() -> void:
+		calls += 1
+		_draw.under_way = false
+		_location.record(null)
+		if _placed != null:
+			_walk.add(_placed)
 
 ## A plan that records the way it was turned to.
 class _SpyPlan extends EventPlan:
@@ -294,30 +335,75 @@ func _test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_
 			"and with every unit on her way drawn, the ground a drawn unit left empty takes it")
 	all_drawn.siting.end_look()
 
-## **A beat waits while the draw of a unit on her branch is under way** (`Location.is_being_drawn()`),
-## laying nothing and asking the judge nothing, whichever other free location her branch holds, and
-## says so; once the unit has drawn, the beat is laid as it is for any drawn unit.
-func _test_a_beat_waits_while_the_draw_of_a_unit_on_her_branch_is_under_way(t: TestRunner) -> void:
+## **A beat that would stand in a unit whose draw is under way, or in one touching it, finishes the
+## draw first** (`UnitDraw.is_drawing_in_or_beside()`) and is then judged among everything, the
+## draw's rows among it: asked of the judge, the draw is over and what it placed is among the plans.
+func _test_a_beat_that_would_stand_in_or_beside_a_draw_under_way_finishes_it_first(
+		t: TestRunner) -> void:
+	for case_name: String in ["in", "beside"]:
+		var rig := _rig(24, 50)
+		var drawn_in := _location(50, ROW_Y)
+		var offered := _location(70, ROW_Y)
+		rig.locations.table = [offered, drawn_in] as Array[Location]
+		var draw := _Draw.new()
+		# In: the unit's own location is offered. Beside: the offered one belongs to a touching unit.
+		draw.in_the_way = [offered if case_name == "beside" else drawn_in] as Array[Location]
+		rig.walk.answers_with(draw)
+		var rows := EventPlan.new(Shipped.rows().by_id("cafe_tables"), Vector2(5000, 5000))
+		var finisher := _Finisher.new(draw, rig.walk, rows, drawn_in)
+		rig.siting.finish_a_draw_with(finisher.finish)
+		var fire := _unplaced("burning_building")
+		rig.siting.begin_look(_her(), Vector2.RIGHT)
+		var laid := rig.siting.lay_ahead(fire)
+		rig.siting.end_look()
+		t.check(finisher.calls == 1 and laid and fire.is_placed(),
+				"%s: the draw under way is finished once, and the beat is laid" % case_name)
+		t.check(not rig.judge.asks.is_empty() and (rig.judge.asks[0][3] as Array).has(rows),
+				"%s: the beat is judged among what the draw placed" % case_name)
+		t.check(not rig.siting.waits().has("the draw of a unit on the branch ahead of her is under way"),
+				"%s: nothing waits on the draw" % case_name)
+
+## A beat that would stand elsewhere leaves a draw under way as it is, and is laid at once.
+func _test_a_beat_elsewhere_leaves_a_draw_under_way_alone(t: TestRunner) -> void:
 	var rig := _rig(24, 50)
-	var under_way := _location(50, ROW_Y)
+	var far := _location(50, ROW_Y)
 	var free := _location(70, ROW_Y)
-	rig.locations.table = [under_way, free] as Array[Location]
-	under_way.be_drawn(true)
+	rig.locations.table = [free] as Array[Location]
+	var draw := _Draw.new()
+	draw.in_the_way = [far] as Array[Location]
+	rig.walk.answers_with(draw)
+	var finisher := _Finisher.new(draw, rig.walk, null, far)
+	rig.siting.finish_a_draw_with(finisher.finish)
 	var fire := _unplaced("burning_building")
 	rig.siting.begin_look(_her(), Vector2.RIGHT)
 	var laid := rig.siting.lay_ahead(fire)
 	rig.siting.end_look()
-	t.check(not laid and not free.is_taken() and not under_way.is_taken() and rig.judge.asks.is_empty(),
-			"a beat waits while a unit on her branch is being drawn, nowhere laid and the judge asked nothing")
-	t.check(rig.siting.waits().size() == 1 and int(rig.siting.waits().values()[0]) == 1,
-			"and says it waited, once (%s)" % [rig.siting.waits()])
-	under_way.be_drawn(false)
-	under_way.record(null)
+	t.check(laid and free.is_taken() and finisher.calls == 0 and draw.is_drawing(),
+			"a beat on ground a draw does not read is laid and the draw stays under way")
+
+## A beat laid already in or beside a draw's unit and moved finishes the draw first, though the
+## ground it moves to is elsewhere: it was among what the draw read.
+func _test_a_beat_moved_out_of_a_draw_under_way_finishes_it_first(t: TestRunner) -> void:
+	var rig := _rig(24, 50)
+	var near_the_draw := _location(50, ROW_Y)
+	var elsewhere := _location(70, ROW_Y)
+	rig.locations.table = [near_the_draw, elsewhere] as Array[Location]
+	var fire := _unplaced("burning_building")
+	rig.walk.set_plans([fire] as Array[EventPlan])
 	rig.siting.begin_look(_her(), Vector2.RIGHT)
-	var then := rig.siting.lay_ahead(fire)
+	t.check(rig.siting.lay_ahead(fire) and near_the_draw.is_taken(), "the beat is laid on the nearest")
 	rig.siting.end_look()
-	t.check(then and (free.is_taken() or under_way.is_taken()),
-			"and once the unit has drawn the beat is laid on a location")
+	var draw := _Draw.new()
+	draw.in_the_way = [near_the_draw] as Array[Location]
+	rig.walk.answers_with(draw)
+	var finisher := _Finisher.new(draw, rig.walk, null, near_the_draw)
+	rig.siting.finish_a_draw_with(finisher.finish)
+	rig.judge.refuses = [near_the_draw] as Array[Location]
+	rig.siting.begin_look(_her(), Vector2.RIGHT)
+	var moved := rig.siting.lay_ahead(fire)
+	rig.siting.end_look()
+	t.check(moved and elsewhere.is_taken() and finisher.calls == 1,
+			"moved to ground the draw does not read, it finishes the draw it was among first")
 
 ## The location a beat takes holds it (`Location.beat()`), and a beat moved elsewhere is given
 ## back by the old location and held by the new one.

@@ -307,7 +307,7 @@ src/
 	  unit_bags.gd          the bag a unit draws from, answered by the walk: on a day, the fresh bag of
 	                        the fill `UnitFills` answers for the unit's view and kind of ground
 	  unit_draw.gd          the day's units drawn one at a time as she comes near them (beyond the
-	                        stream radius over as many ticks as a unit's cost asks, `DrawJob`),
+	                        stream radius over as many ticks as its candidate tiles ask at a fixed count a tick, `DrawJob`),
 	                        each after every touching unit of lower rank, from the bag the walk's
 	                        bags answer
 	                        for it (`UnitBags`: on a day, one fresh bag of the fill `UnitFills`
@@ -334,9 +334,10 @@ src/
 	                        layout cannot hold left out, at most one of a row in the unit
 	                        (the designer's proposal, not asked for); made a piece at a time (a
 	                        bag's question, a candidate tile of the judge's offer) where a caller
-	                        spends a time budget, or whole
-	  draw_job.gd           a unit's draw made over several ticks, a step at a time under a time
-	                        budget: what `MarbleDraw.begin()` answers and `UnitDraw` schedules
+	                        spends a count of tiles a tick, or whole
+	  draw_job.gd           a unit's draw made over several ticks, a count of candidate tiles at a
+	                        step, never a time: what `MarbleDraw.begin()` answers and `UnitDraw`
+	                        schedules
 	  offer_job.gd          one offer of a row at a location made a piece at a time, what
 	                        `LocationGround.begin_offer()` answers
 	  location_ground.gd    what the dawn draw and her walk's siting ask of the day: a row's event at a

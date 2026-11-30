@@ -45,6 +45,8 @@ func run(t: TestRunner) -> void:
 	_test_two_marbles_a_unit_stand_two_rows(t)
 	_test_a_draw_made_a_piece_at_a_time_draws_what_a_draw_draws(t)
 	_test_every_row_is_prepared_ahead_of_any_ask(t)
+	_test_a_tick_does_a_count_of_pieces_and_never_a_time(t)
+	_test_the_bags_steps_a_test_takes_are_the_ones_a_draw_makes(t)
 
 const ON := PlacementView.View.ON_THE_ROUTE
 
@@ -274,6 +276,57 @@ func _test_a_draw_made_a_piece_at_a_time_draws_what_a_draw_draws(t: TestRunner) 
 	t.check(same, "a draw made a piece at a time places the rows a draw places, on the same locations")
 	t.check(steps_taken > 8 and not recorded_early,
 			"over several steps, recording nothing before it is done (%d steps)" % steps_taken)
+
+## **A tick does a count of candidate tiles** (`DrawJob.step()`): the same draw stepped one tile a call
+## and five tiles a call is done in about a fifth of the calls, whatever the machine, and places the
+## same rows. At least one tile a call, whatever count is asked.
+func _test_a_tick_does_a_count_of_pieces_and_never_a_time(t: TestRunner) -> void:
+	var ids: Array[String] = ["cafe_tables", "busker", "roadblock", "chatting_mother",
+			"poster_crew", "market_stall", "leaf_blower", "homeless_yeller"]
+	var holds := true
+	var sizes: Array[int] = []
+	for seed_value in 6:
+		var calls: Array[int] = []
+		var rows: Array[Array] = []
+		for pieces: int in [0, 1, 5]:
+			var one := _laid_out_case(seed_value)
+			var job := MarbleDraw.new(one[2], _rows(ids), one[1]).begin(one[0], one[3],
+					[] as Array[EventPlan])
+			var made := 1
+			while not job.step(pieces):
+				made += 1
+			calls.append(made)
+			var placed: Array[String] = []
+			for plan in job.placed():
+				placed.append(plan.row_id())
+			rows.append(placed)
+		holds = holds and calls[0] == calls[1] and calls[2] < calls[1] \
+				and calls[2] <= ceili(float(calls[1]) / 5.0) + 1 \
+				and rows[0] == rows[1] and rows[1] == rows[2]
+		sizes.append(calls[1])
+	t.check(holds, "zero tiles is one, and five a call take about a fifth of the calls (%s) for the same rows"
+			% [sizes])
+	t.check(sizes.max() > 5, "the draws are long enough for the count to matter (%s)" % [sizes])
+
+## **The steps of a bag a test takes whole** (`BagDraws`) are the ones a unit's draw makes: a real
+## `ViewBag` drawn from by `MarbleDraw`, one marble a unit, answers the marbles the same bag on
+## the same seed answers the helper, so a change to the order `MarbleDraw` asks the bag in fails this
+## and not only the helper's own copy of it.
+func _test_the_bags_steps_a_test_takes_are_the_ones_a_draw_makes(t: TestRunner) -> void:
+	var fill := {"cafe_tables": 2, "market_stall": 1, ViewBag.EMPTY: 3}
+	var ids: Array[String] = ["cafe_tables", "market_stall"]
+	var same := true
+	for seed_value in 6:
+		var by_the_draw := ViewBag.new(fill, seed_value)
+		var by_the_helper := ViewBag.new(fill, seed_value)
+		for _draw in 8:
+			var placed := MarbleDraw.new(_Locations.new(), _rows(ids), _Ground.new(), 1) \
+					.draw(_lot(1), by_the_draw, [] as Array[EventPlan])
+			var drew := placed[0].row_id() if not placed.is_empty() else ViewBag.EMPTY
+			var took := BagDraws.draw(by_the_helper, func(_id: String) -> bool: return true,
+					func(_id: String) -> float: return 1.0)
+			same = same and drew == took
+	t.check(same, "a unit's draw and the helper take the same marbles from a bag, seed for seed")
 
 ## A cafe weighed five times over on section 1's near sidewalk, then a street musician, then a
 ## roadblock only section 1 takes: the cafe stood on section 1 while the street held two small

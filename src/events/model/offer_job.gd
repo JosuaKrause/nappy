@@ -1,9 +1,9 @@
 class_name OfferJob
 extends RefCounted
 ## **One offer of a row at a location, made a piece at a time**: what `LocationGround.begin_offer()`
-## answers, worked at by `advance()` until it is done, so a caller that holds a time budget
-## (`MarbleDraw`) asks for no more than one piece before it looks at the clock. The answer is what
-## `LocationGround.offer()` answers. Model: no node. Every method is to be overridden.
+## answers, worked at by `advance()` until it is done, so a caller that spends a count of
+## pieces a tick (`MarbleDraw`) stops between any two. The answer is what `LocationGround.offer()`
+## answers. Model: no node. Every method is to be overridden.
 
 ## **Does one more piece of the offer's work.** Answers whether the offer is done.
 func advance() -> bool:

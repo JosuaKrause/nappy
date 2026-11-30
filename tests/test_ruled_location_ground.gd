@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
 	_test_an_offer_made_a_tile_at_a_time_answers_what_an_offer_answers(t)
+	_test_the_rules_read_the_plans_once_an_offer_and_again_where_another_offer_came_between(t)
 
 const ROOMY := INF
 const CRAMPED := 100.0
@@ -56,9 +57,15 @@ class _Rules extends StreetInvalidation:
 	## The tiles whose refusal is the ground's alone, which no plan judged among changes.
 	var by_the_ground_alone := {}
 	var _last_tile := Vector2i.ZERO
+	## How many times the rules were told the plans a run of candidates is judged among.
+	var reads := 0
 
 	func _init() -> void:
 		super(null, null, [] as Array[Rect2], PackedVector2Array(), null)
+
+	## Overrides StreetInvalidation.reads_among.
+	func reads_among(_around: Array[EventPlan]) -> void:
+		reads += 1
 
 	## Overrides StreetInvalidation.room.
 	func room(_candidate: EventPlan, _role: GameEnums.BlockerRole, tile: Vector2i,
@@ -250,8 +257,7 @@ func _test_a_row_only_the_ground_refuses_is_not_asked_again(t: TestRunner) -> vo
 
 ## **An offer made a piece at a time** (`begin_offer()`, one tile a piece) answers what `offer()`
 ## answers, tries the same tiles in the same order, and asks the rules for each tile once: the
-## first allowed tile with roomiest off, the roomiest with it on, null where every tile is refused;
-## and another offer's pieces in between change nothing.
+## first allowed tile with roomiest off, the roomiest with it on, null where every tile is refused.
 func _test_an_offer_made_a_tile_at_a_time_answers_what_an_offer_answers(t: TestRunner) -> void:
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var refused := Vector2i(20, 14)
@@ -285,3 +291,37 @@ func _test_an_offer_made_a_tile_at_a_time_answers_what_an_offer_answers(t: TestR
 		pass
 	t.check(none_job.plan() == null and none_fit.built.size() == 3,
 			"and where every tile is refused it answers null after trying each")
+
+## **The rules read the plans an offer is judged among once an offer**, not once a tile, and an offer
+## whose pieces another offer's come between reads them again for each piece, the lists being
+## different, and answers what it answers alone.
+func _test_the_rules_read_the_plans_once_an_offer_and_again_where_another_offer_came_between(
+		t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var refused := Vector2i(20, 14)
+	var cramped := Vector2i(21, 14)
+	var crampeder := Vector2i(22, 14)
+	var rules := _Rules.new()
+	rules.rooms = {refused: -INF, cramped: -INF, crampeder: CRAMPED}
+	var alone_fit := _Fit.new()
+	alone_fit.offered = [refused, cramped, crampeder] as Array[Vector2i]
+	var alone := _judge(alone_fit, rules, false).offer(cafe, _location(), NONE)
+	t.check(alone != null and rules.reads == 1,
+			"a whole offer over three tiles reads the plans once (%d reads)" % rules.reads)
+	rules.reads = 0
+	var fit := _Fit.new()
+	fit.offered = [refused, cramped, crampeder] as Array[Vector2i]
+	var judge := _judge(fit, rules, false)
+	var first := judge.begin_offer(cafe, _location(), NONE)
+	var second := judge.begin_offer(cafe, _location(), NONE)
+	var first_done := false
+	var second_done := false
+	while not (first_done and second_done):
+		first_done = first_done or first.advance()
+		second_done = second_done or second.advance()
+	t.check(first.plan() != null and second.plan() != null
+			and _tile_of(first.plan()) == _tile_of(alone) and _tile_of(second.plan()) == _tile_of(alone),
+			"two offers taking turns each answer what the offer answers alone")
+	t.check(fit.built.size() > 2 and rules.reads == fit.built.size(),
+			"and the rules read the plans again at each tile, since the other offer read between "
+			+ "(%d reads for %d tiles tried)" % [rules.reads, fit.built.size()])

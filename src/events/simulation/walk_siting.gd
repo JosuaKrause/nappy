@@ -67,7 +67,6 @@ const DUSK_LOCATIONS := 24
 const _BROKE_A_RULE := "every location offered broke a placement rule"
 const _OFF_THE_ROUTES := "she is off the day's routes"
 const _NO_GROUND_ON_THE_BRANCH := "no free ground of its own on the branch ahead of her"
-const _A_DRAW_IS_UNDER_WAY := "the draw of a unit on the branch ahead of her is under way"
 const _NO_GROUND_JUST_AHEAD := "no free ground of its own on her path just ahead of her, out of her view"
 
 var _map: CityMap
@@ -98,6 +97,8 @@ var _by_cell := {}
 var _nowhere := {}
 ## The beats laid and not given back -> the location each took.
 var _laid := {}
+## `() -> void`: finishes the draw of the unit that is under way (`finish_a_draw_with()`).
+var _finish_the_draw := Callable()
 ## Why asks laid nothing, as `reason -> how many asks`.
 var _waits := {}
 
@@ -112,6 +113,12 @@ func _init(map: CityMap, tree: RouteTree, walk: WalkEvents, locations: DayLocati
 	_locations = locations
 	_judge = judge
 	_ground = ground
+
+## **Takes what finishes a draw that is under way** (`EventsAhead`'s, which takes what the draw placed
+## into the walk as any draw does): called by a beat that would stand in or beside the draw's unit
+## (`_finishes_a_draw_for()`). Until one is handed in, no draw is finished here.
+func finish_a_draw_with(finish: Callable) -> void:
+	_finish_the_draw = finish
 
 ## Does at a day's start the scan the first ask for `def` would do mid-walk (`SitedGround.prepare()`).
 func prepare(def: EventDef) -> void:
@@ -147,7 +154,10 @@ func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
-	return _lay_on_the_first(plan, _on_her_branch(def))
+	var offers := _on_her_branch(def)
+	if _finishes_a_draw_for(plan, offers):
+		offers = _on_her_branch(def)
+	return _lay_on_the_first(plan, offers)
 
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
@@ -167,7 +177,31 @@ func lay_just_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
-	return _lay_on_the_first(plan, _just_ahead_on_her_path(def))
+	var offers := _just_ahead_on_her_path(def)
+	if _finishes_a_draw_for(plan, offers):
+		offers = _just_ahead_on_her_path(def)
+	return _lay_on_the_first(plan, offers)
+
+## **Finishes the draw of a unit under way over several ticks where `plan` would stand in or beside
+## it**: on a location of `offers` (`location -> its tiles`), or where it stands now and would be
+## moved from. A beat laid or moved in a unit whose draw is under way, or in one touching it, is
+## judged without the draw's unfinished rows and the draw never sees it, so the draw is finished
+## first and the beat is then judged among everything: the spacing every event keeps, and nothing
+## else inside a lethal event's field, hold between the two. Answers whether a draw was finished,
+## the offers then asked again, since a finished draw leaves other ground free.
+func _finishes_a_draw_for(plan: EventPlan, offers: Dictionary) -> bool:
+	var draw := _walk.unit_draw()
+	if not draw or not draw.is_drawing() or not _finish_the_draw.is_valid():
+		return false
+	var in_the_way := _laid.has(plan) and draw.is_drawing_in_or_beside(_laid[plan])
+	for location: Location in offers:
+		if in_the_way:
+			break
+		in_the_way = draw.is_drawing_in_or_beside(location)
+	if not in_the_way:
+		return false
+	_finish_the_draw.call()
+	return true
 
 ## Stands `plan` on the first location of `offers` (`location -> its tiles`, in the order offered)
 ## the day's rules accept a tile of, judged without its own body, or answers false; a row refused
@@ -282,7 +316,6 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 		_waited(_OFF_THE_ROUTES)
 		return undrawn
 	var ground_by_cell := _ground_by_cell(def)
-	var a_draw_is_under_way := false
 	for cell in _cells:
 		if ground_by_cell.has(cell):
 			for tile: Vector2i in (ground_by_cell[cell] as Array[Vector2i]):
@@ -291,9 +324,6 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 				if _map.tile_to_world(tile).distance_to(_at) < NOT_YET_REAL:
 					continue
 				var location := _locations.holding(tile, _map.tile_at(tile))
-				if location != null and location.is_being_drawn():
-					a_draw_is_under_way = true
-					continue
 				if not _is_free(location):
 					continue
 				var tier := undrawn if location.is_open() else drawn
@@ -308,11 +338,6 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 		if undrawn.size() >= LOCATIONS_A_LOOK:
 			break
 		undrawn[location] = drawn[location]
-	if a_draw_is_under_way:
-		# What a unit being drawn leaves free is not known until it is done, and a beat is laid on
-		# the ground as it stands once the unit has drawn, so the ask is made again a look later.
-		_waited(_A_DRAW_IS_UNDER_WAY)
-		return {}
 	if undrawn.is_empty():
 		_waited(_NO_GROUND_ON_THE_BRANCH)
 	return undrawn
@@ -418,11 +443,9 @@ func _cells_in_walking_order() -> Array[Vector2i]:
 
 # --------------------------------------------------------------------- laying ---
 
-## Whether `location` is free: it exists, a fixed part does not hold it, nothing stands on it and
-## its unit's draw is not under way.
+## Whether `location` is free: it exists, a fixed part does not hold it and nothing stands on it.
 func _is_free(location: Location) -> bool:
-	return location != null and location.is_available() and not location.is_taken() \
-			and not location.is_being_drawn()
+	return location != null and location.is_available() and not location.is_taken()
 
 ## Adds `tile` to the tiles of `location` in `grouped` (`location -> tiles`), after the locations
 ## and tiles already there.

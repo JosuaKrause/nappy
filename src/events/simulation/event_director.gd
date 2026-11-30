@@ -863,7 +863,9 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 	# placed plan is asked about without its own body, which every other ask counts, and the siting
 	# does that itself.
 	_siting.begin_look(at, heading)
-	for plan in _on_her_way:
+	# A copy: a draw a beat finishes first (`WalkSiting`) may owe the walk a row, and that row waits
+	# for the next look.
+	for plan: EventPlan in _on_her_way.duplicate():
 		if plan.is_placed() and not _is_no_longer_on_her_way(plan, at, heading, elapsed):
 			continue
 		if not plan.is_placed() and _waits_its_turn(plan):

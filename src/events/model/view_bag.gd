@@ -7,7 +7,8 @@ extends RefCounted
 ## (`MarbleBag`, PLAYTEST-125). Each unit draws from its own, one bag of the fill of the unit's view
 ## and kind of ground, which `UnitFills.bag_for()` makes it (`UnitDraw`).
 ##
-## **A draw considers only what the unit drawing accepts** (`draw()`): a row the unit's earlier
+## **A draw considers only what the unit drawing accepts** (`begin_draw()`, `next_to_ask()`, `take()`,
+## `refuse()`): a row the unit's earlier
 ## draws or its locations' own ground leave invalid is not considered, and stays in the bag for the
 ## next draw (inbox #1185 in gentle-owl: "the bag itself doesn't change just that the invalid events
 ## don't get considered when drawing"; `MarbleDraw`). And **each row's share is scaled by its weight
@@ -17,7 +18,15 @@ extends RefCounted
 ##
 ## Kept as how many of each marble are left rather than a list of marbles, since a draw weighs every
 ## row the unit accepts by its count and its scale, and the empty marbles outnumber the rest many
-## times over. Its own stream: a draw takes nothing from any other. Model: no node.
+## times over. Its own stream: a draw takes nothing from any other.
+##
+## **A bag has one draw under way at a time**: the marbles left are what the draw takes from, so two
+## draws taking turns from one bag would each leave the other a different bag and answer other
+## marbles than either would drawn after the other, and the bag's own record of the draw
+## (what it was refused, its round) is the one draw's. Each unit draws from a bag of its own
+## (`UnitFills.bag_for()`); the one bag units share, the escape's (`WholeWalkBag`), is drawn by
+## units one after another, whole, at dawn (`UnitDraw.draw_in_their_order()`), never over ticks.
+## `begin_draw()` asserts none is under way. Model: no node.
 
 ## The empty event's marble.
 const EMPTY := ""
@@ -30,6 +39,8 @@ var _refused := {}
 ## Which of the draw's two rounds is under way: the second begins once the first has weighed every
 ## marble and found none accepted.
 var _round := 0
+## Whether a draw is under way: begun, and not yet over with a marble taken or none left to ask.
+var _under_way := false
 
 ## A bag of `fill` (a marble -> how many of it one fill holds, `EMPTY` among them) on its own stream
 ## off `seed_value`.
@@ -48,6 +59,8 @@ func _init(fill: Dictionary, seed_value: int) -> void:
 ## that holds nothing accepted. A unit draws its marbles a piece at a time (`MarbleDraw`), so the
 ## steps are the interface and a draw is no one call.
 func begin_draw() -> void:
+	assert(not _under_way, "ViewBag.begin_draw(): a draw is under way on this bag already")
+	_under_way = true
 	if _total() <= 0:
 		_left = _fill.duplicate()
 	_refused = {}
@@ -63,6 +76,7 @@ func next_to_ask(scale: Callable) -> Variant:
 		if pick != null:
 			return pick
 		if _round > 0:
+			_under_way = false
 			return null
 		_round = 1
 		for kind: String in _fill:
@@ -71,6 +85,7 @@ func next_to_ask(scale: Callable) -> Variant:
 
 ## Takes `marble` out of the bag: the draw under way is over with it.
 func take(marble: String) -> void:
+	_under_way = false
 	_left[marble] = int(_left[marble]) - 1
 
 ## Leaves `marble` in the bag, refused by its unit: it is not asked again in the draw under way.

@@ -11,6 +11,7 @@ extends WalkEvents
 var added: Array[EventPlan] = []
 
 var _fake_plans: Array[EventPlan] = []
+var _fake_draw: UnitDraw = null
 
 ## Sets the walk's plans.
 func set_plans(plans: Array[EventPlan]) -> FakeWalkEvents:
@@ -21,6 +22,14 @@ func set_plans(plans: Array[EventPlan]) -> FakeWalkEvents:
 func add(plan: EventPlan) -> void:
 	added.append(plan)
 	_fake_plans.append(plan)
+
+## Hands the walk the units' draw a siting asks about a draw under way (`WalkEvents.unit_draw()`).
+func answers_with(draw: UnitDraw) -> void:
+	_fake_draw = draw
+
+## Overrides WalkEvents.unit_draw.
+func unit_draw() -> UnitDraw:
+	return _fake_draw
 
 ## Overrides WalkEvents.plans.
 func plans() -> Array[EventPlan]:

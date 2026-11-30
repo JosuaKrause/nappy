@@ -530,7 +530,7 @@ func _test_the_manager_actually_places_the_door_structure(t: TestRunner) -> void
 ## two plans is which candidates were refused. The assertion on the cost is a relationship rather
 ## than a count. A location near a door draws among the rows its ground still accepts, so it draws
 ## empty more often, while the rows it refused stay in the bag for the locations after it
-## (`ViewBag.draw()`): the day gives up a share of its events near the doors, never most of them.
+## (`ViewBag.refuse()`): the day gives up a share of its events near the doors, never most of them.
 func _test_nothing_the_day_places_reaches_into_a_doors_gap(t: TestRunner) -> void:
 	var days: Array[int] = [Tuning.REGION_WALL_FIRST_DAY, Tuning.REGION_WALL_FIRST_DAY + 4]
 	var kept := 0

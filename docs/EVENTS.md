@@ -1673,7 +1673,7 @@ Each item quotes the code on this branch.
      only once it comes up. It draws exactly as weighing only the valid rows from the start would.
 2. **Not every row is placed by a unit's draw.** A beat her walk lays is offered the free
    locations on her way and stands on the first tile of the first that the day's rules
-   (`StreetInvalidation`) leave valid (`WalkSiting`, `LocationGround.offer_on()`). The scripted rows
+   (`StreetInvalidation`) leave valid (`WalkSiting`, `LocationGround.offer_on()`). A beat that would stand in or beside a unit whose draw is under way over several ticks (`UnitDraw.step_towards()`) finishes that draw first, as the mast and the dusk fire do, and is then judged among everything, the draw's rows included, so the spacing and a lethal field kept clear hold between them. The scripted rows
    each draw one location at dawn, weighted
    by role, and are assigned it (`ScriptedPhase`); a one-shot is owed to her walk and sited on her
    way, never placed at dawn (`EventDef.validate()` refuses one that is not); an authored scene's row stands

@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 		_test_the_walks_reach_is_told_what_a_unit_draws,
 		_test_a_day_started_twice_stands_the_same_rows,
 		_test_two_walks_draw_the_same_day,
+		_test_the_mast_and_the_dusk_fire_finish_a_draw_under_way_first,
 	]
 	for test in tests:
 		_walker = Rig.Walker.new()
@@ -181,6 +182,41 @@ func _test_streaming_round_a_place_draws_its_units_first(t: TestRunner) -> void:
 			% near.size())
 	t.check(in_the_world and counted[0] > 0,
 			"and every row they drew within the radius is in the world (%d rows)" % counted[0])
+
+## **A mast queued after dawn and the fire lit at dusk finish a unit's draw that is under way first**
+## (`EventsAhead.queue_a_mast()`, `light_what_she_never_met()`): each is laid on ground as the draws
+## leave it, and a draw begun over several ticks reads what it is judged among when it begins, so
+## neither may stand beside one unfinished. A draw is begun on a unit far from her door, one piece
+## of it done, and the placement made; the draw is over when it returns, its unit drawn.
+func _test_the_mast_and_the_dusk_fire_finish_a_draw_under_way_first(t: TestRunner) -> void:
+	_start()
+	var events := _stage.events()
+	var draw := events.walk_events().unit_draw()
+	var tile := _stage.map().world_to_tile(_home())
+	var undrawn := _units().undrawn_within(Vector2.ZERO, INF).size()
+	t.check(_begin_a_draw(draw), "a draw is under way, one piece of it done")
+	if not draw.is_drawing():
+		return
+	events.queue_a_mast([tile] as Array[Vector2i])
+	var after_the_mast := _units().undrawn_within(Vector2.ZERO, INF).size()
+	t.check(not draw.is_drawing() and after_the_mast < undrawn,
+			"a mast queued finishes the draw under way before it is laid, a unit drawn")
+	t.check(_begin_a_draw(draw), "another draw is begun")
+	if not draw.is_drawing():
+		return
+	events.light_what_she_never_met(_home())
+	t.check(not draw.is_drawing()
+			and _units().undrawn_within(Vector2.ZERO, INF).size() < after_the_mast,
+			"the fire lit at dusk finishes the draw under way before it is laid, a unit drawn")
+
+## Begins a draw over several ticks on the first undrawn unit whose draw is still under way after
+## one piece of it. Answers whether one is under way.
+func _begin_a_draw(draw: UnitDraw) -> bool:
+	for unit in _units().undrawn_within(Vector2.ZERO, INF):
+		draw.step_towards(unit, 1)
+		if draw.is_drawing():
+			return true
+	return false
 
 ## How many crews her walk has to lay before the walking test stops.
 const SITINGS := 4

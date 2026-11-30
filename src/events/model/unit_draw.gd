@@ -40,12 +40,15 @@ extends RefCounted
 ## (`MarbleDraw.draw()`), a marble drawn before it has a place.
 ##
 ## **A unit's draw may be made over several ticks** (`step_towards()`, which `EventsAhead` takes
-## for a unit beyond the stream radius): the draw reads what it is judged among when it begins, and
-## places what drawing the unit then would have, so a beat laid meanwhile is not among it and is not
-## laid on the unit's locations (`PlacementUnit.begin_drawing()`, `WalkSiting` waits); any other way
-## of drawing the unit while its draw is under way finishes that draw instead of beginning another.
-## At most one draw is under way, and a draw starts only once every touching unit of lower rank has
-## drawn, as it does whole.
+## for a unit beyond the stream radius, a fixed number of candidate tiles of work a tick, never a time, so
+## which units have drawn at a tick is the same on every machine): the draw reads what it is judged
+## among when it begins, and places what drawing the unit then would have. **Nothing is laid in or
+## beside a unit whose draw is under way**: a beat her walk would lay in it or in a unit touching it
+## finishes the draw first (`is_drawing_in_or_beside()`, `WalkSiting`), as the mast and the dusk fire
+## do, and is then judged among everything, the draw's rows too; any other way of drawing the unit
+## while its draw is under way finishes that draw instead of beginning another. At most one draw is
+## under way, and a draw starts only once every touching unit of lower rank has drawn, as it does
+## whole.
 ##
 ## **A walk that is drawn whole before she sets off** (`DaySpec.draws_before_she_sets_off()`) draws
 ## every unit at once instead (`draw_in_their_order()`), in the order the day's units are in, each
@@ -122,13 +125,13 @@ func prepare() -> void:
 
 ## **Takes a draw that is made over several ticks one step further**: starts the draw of the unit
 ## `_next_towards(unit)` names where none is under way (at most one is, and `unit` is ignored while
-## it is, and may be null then), and works on it for at most `budget_usec` microseconds, at least
-## one question of the bag. Answers what the draw placed, in the order drawn, once it is done, and
-## nothing before: `is_drawing()` says which. **A draw read what it is judged among when it began**
+## it is, and may be null then), and does `tiles` candidate tiles of its work (`DrawJob.step()`), at least
+## one. Answers what the draw placed, in the order drawn, once it is done, and nothing before:
+## `is_drawing()` says which. **A draw read what it is judged among when it began**
 ## (`_among_for()`), so what it places is what `_draw_one_towards()` placing the unit then would
-## have placed; the unit's locations take no beat meanwhile (`PlacementUnit.begin_drawing()`), and
+## have placed; no beat is laid in or beside the unit meanwhile (`is_drawing_in_or_beside()`), and
 ## every other way of drawing the unit finishes it first (`_draw_alone()`).
-func step_towards(unit: PlacementUnit, budget_usec: int) -> Array[EventPlan]:
+func step_towards(unit: PlacementUnit, tiles: int) -> Array[EventPlan]:
 	if _job == null:
 		var next := _next_towards(unit) if unit != null else null
 		if next == null:
@@ -136,8 +139,7 @@ func step_towards(unit: PlacementUnit, budget_usec: int) -> Array[EventPlan]:
 			return none
 		_job_unit = next
 		_job = _drawing.begin(next, _bags.bag_for(next), _among_for(next))
-		next.begin_drawing()
-	if not _job.step(budget_usec):
+	if not _job.step(tiles):
 		var under_way: Array[EventPlan] = []
 		return under_way
 	return _end_the_job()
@@ -145,6 +147,20 @@ func step_towards(unit: PlacementUnit, budget_usec: int) -> Array[EventPlan]:
 ## Whether a draw is under way over several ticks (`step_towards()`).
 func is_drawing() -> bool:
 	return _job != null
+
+## **Whether a draw is under way in the unit holding `location` or in a unit touching it**: the
+## ground a draw reads, which a beat laid there now would not be among and the draw's rows would
+## not be judged against. A beat that would stand there finishes the draw first
+## (`finish_the_draw_under_way()`).
+func is_drawing_in_or_beside(location: Location) -> bool:
+	if _job_unit == null:
+		return false
+	if _job_unit.locations().has(location):
+		return true
+	for other in _units.touching(_job_unit):
+		if other.locations().has(location):
+			return true
+	return false
 
 ## **Finishes the draw under way at once** and answers what it placed, in the order drawn; empty
 ## where none is.

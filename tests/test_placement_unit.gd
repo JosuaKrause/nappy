@@ -12,7 +12,6 @@ func run(t: TestRunner) -> void:
 	_test_what_it_drew_is_written_once(t)
 	_test_its_view_is_the_most_permissive_of_its_locations(t)
 	_test_its_beats_are_what_her_walk_stood_on_its_locations(t)
-	_test_its_locations_are_held_while_its_draw_is_under_way(t)
 
 const STREET := Rect2i(Vector2i(6, 0), Vector2i(8, 6))
 
@@ -147,21 +146,3 @@ func _test_its_beats_are_what_her_walk_stood_on_its_locations(t: TestRunner) -> 
 static func _location(tiles: Rect2i) -> Location:
 	return Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE,
 			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.SIDEWALK, tiles)
-
-## **A draw made over several ticks holds the unit's locations** (`begin_drawing()`) from the moment
-## it begins until the unit's draw is recorded, and no other unit's.
-func _test_its_locations_are_held_while_its_draw_is_under_way(t: TestRunner) -> void:
-	var unit := _lot([PlacementView.View.ON_THE_ROUTE, PlacementView.View.OFF_THE_ROUTE])
-	var other := _lot([PlacementView.View.ON_THE_ROUTE])
-	var first := unit.locations()[0]
-	var second := unit.locations()[1]
-	t.check(not first.is_being_drawn() and not second.is_being_drawn(),
-			"a unit whose draw has not begun holds none of its locations")
-	unit.begin_drawing()
-	t.check(first.is_being_drawn() and second.is_being_drawn()
-			and not other.locations()[0].is_being_drawn(),
-			"once its draw has begun it holds all of its own locations and no other unit's")
-	var none: Array[EventPlan] = []
-	unit.record_draw(none)
-	t.check(not first.is_being_drawn() and not second.is_being_drawn() and unit.is_drawn(),
-			"and lets go of them when what it drew is recorded")

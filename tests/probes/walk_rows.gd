@@ -48,14 +48,19 @@ extends RefCounted
 ## bodies handed in as standing.
 ##
 ## **How a unit beyond the stream radius draws is the game's** (`UnitDraw.step_towards()` at
-## `EventsAhead.DRAW_BUDGET_USEC` a tick, the rows' ground worked out as the walk starts, `UnitDraw.prepare()`),
+## `EventsAhead.DRAW_TILES_A_TICK` candidate tiles a tick, the rows' ground worked out as the walk starts, `UnitDraw.prepare()`),
 ## and what it measures besides: per day and seed `WF day seed rows hash`, every unit's name and the
 ## rows it placed, each by its id and where it stands, as one hash: two trees that place the same rows
 ## in the same units print the same line, so the placement is compared line for line; `WN reach day
 ## seed median p99 worst`, one tick's step of a unit's draw beyond the stream radius, in microseconds,
 ## and `WI` the same for a unit she had come within the stream radius of before it was drawn and
-## drew at once, the walk's first ask apart; `WN all` and `WI all` pool every day and seed. A run
-## of fewer cities takes `WALK_ROWS_SEEDS` in the environment.
+## drew at once, the walk's first ask apart, and `WO` the ticks a draw beyond the stream radius took
+## (its first step to its last, in ticks of `TICK`); `WN all` and `WI all` pool every day and seed. A run
+## of fewer cities takes `WALK_ROWS_SEEDS` in the environment, another first city `WALK_ROWS_BASE`
+## and another count of candidate tiles a tick `WALK_ROWS_TILES`. `WG day seed spacing lethal finished`
+## counts, over every plan the walk holds with the day done, the pairs nearer than the spacing every
+## event keeps, the pairs one of which keeps its field clear and stands inside it, and the draws a beat
+## finished first (`WalkSiting`): the first two are expected none that main does not have.
 ##
 ## **What drawing as she walks costs, at two reaches of the touching relation** (`REACHES`):
 ## the item's relation, which the game uses (none), and the widest lethal field a rule keeps clear
@@ -107,6 +112,17 @@ static func _seeds() -> int:
 	var asked := OS.get_environment("WALK_ROWS_SEEDS")
 	return int(asked) if asked.is_valid_int() and int(asked) > 0 else 18
 const BASE := 90210
+
+## The first city's seed: `WALK_ROWS_BASE` in the environment, else `BASE`.
+static func _base() -> int:
+	var asked := OS.get_environment("WALK_ROWS_BASE")
+	return int(asked) if asked.is_valid_int() else BASE
+
+## The candidate tiles a tick asks on a draw beyond the stream radius: `WALK_ROWS_TILES` in the
+## environment, else the game's (`EventsAhead.DRAW_TILES_A_TICK`).
+static func _tiles() -> int:
+	var asked := OS.get_environment("WALK_ROWS_TILES")
+	return int(asked) if asked.is_valid_int() and int(asked) > 0 else EventsAhead.DRAW_TILES_A_TICK
 const STEP := 31
 const KINDS := ["sidewalk", "carriageway", "alley", "open", "junction", "other"]
 ## A tick of her walk, in seconds.
@@ -122,7 +138,12 @@ const REACHES: Array[float] = [0.0, 270.0]
 ## the `WU` and `WQ` lines count.
 class _Drawing extends RefCounted:
 	var draw: UnitDraw
+	## The candidate tiles a tick asks on a draw beyond the stream radius, `EventsAhead`'s unless a
+	## run asks for another (`WALK_ROWS_TILES` in the environment).
+	var tiles_a_tick := EventsAhead.DRAW_TILES_A_TICK
 	var on_the_walk := 0
+	## How many draws a beat her walk would have stood in or beside finished first.
+	var finished_by_beats := 0
 	var after := 0
 	var longest_pull := 0
 	var longest_chain := 0
@@ -132,6 +153,10 @@ class _Drawing extends RefCounted:
 	## what she walked in to find under way or undrawn and drew at once inside it, a unit's pull
 	## one draw at a time (`WI`).
 	var step_costs: Array[int] = []
+	## How many ticks each draw made beyond the stream radius took, from its first step to its last
+	## (`WO`), and the ticks the draw under way has taken so far.
+	var ticks_a_draw: Array[int] = []
+	var _ticks_on_it := 0
 	var forced_costs: Array[int] = []
 	## Unit name -> the units drawn towards it while it was the nearest wanted one.
 	var _pull_of := {}
@@ -199,6 +224,7 @@ class _Drawing extends RefCounted:
 		_walk = walk
 		_director = director
 		_siting = siting
+		siting.finish_a_draw_with(finish_the_draw_under_way)
 
 	## What a draw placed joins the walk (`walked_by()`).
 	func join(placed: Array[EventPlan]) -> void:
@@ -254,15 +280,31 @@ class _Drawing extends RefCounted:
 		after = _drawn - on_the_walk
 		return placed
 
+	## What `EventsAhead.draw_what_comes_near()` asks of the draw for a unit within the stream radius
+	## (`UnitDraw.draw()`), which leaves a draw under way over several ticks for another unit as it is.
 	func _one_towards(unit: PlacementUnit) -> Array[EventPlan]:
+		var undrawn_before := draw.units().undrawn_within(Vector2.ZERO, INF).size()
 		var started := Time.get_ticks_usec()
-		var placed := draw.step_towards(unit, 1 << 40)
+		var placed := draw.draw(unit)
 		costs.append(Time.get_ticks_usec() - started)
-		_drawn += 1
+		_drawn += undrawn_before - draw.units().undrawn_within(Vector2.ZERO, INF).size()
 		return placed
 
+	## What finishes the draw under way where a beat would stand in or beside it
+	## (`EventsAhead._finish_the_draw_under_way()`): what it placed joins the walk.
+	func finish_the_draw_under_way() -> void:
+		if not draw.is_drawing():
+			return
+		finished_by_beats += 1
+		var started := Time.get_ticks_usec()
+		join(draw.finish_the_draw_under_way())
+		_spent_on_it += Time.get_ticks_usec() - started
+		costs.append(_spent_on_it)
+		_spent_on_it = 0
+		_drawn += 1
+
 	## **One tick's work on the draw of a unit beyond the stream radius**, as
-	## `EventsAhead.draw_what_comes_near()` takes it (`EventsAhead.DRAW_BUDGET_USEC` a tick): a
+	## `EventsAhead.draw_what_comes_near()` takes it (`EventsAhead.DRAW_TILES_A_TICK` candidate tiles a tick): a
 	## unit is counted drawn, and its cost recorded as the sum of its ticks', once it is done.
 	func _step_towards(unit: PlacementUnit) -> Array[EventPlan]:
 		var undrawn_before := draw.units().undrawn_within(Vector2.ZERO, INF).size()
@@ -271,11 +313,14 @@ class _Drawing extends RefCounted:
 		elif unit != null:
 			_under_way_for = unit.name()
 		var started := Time.get_ticks_usec()
-		var placed := draw.step_towards(unit, EventsAhead.DRAW_BUDGET_USEC)
+		var placed := draw.step_towards(unit, tiles_a_tick)
 		_spent_on_it += Time.get_ticks_usec() - started
 		step_costs.append(Time.get_ticks_usec() - started)
+		_ticks_on_it += 1
 		if draw.units().undrawn_within(Vector2.ZERO, INF).size() < undrawn_before:
 			costs.append(_spent_on_it)
+			ticks_a_draw.append(_ticks_on_it)
+			_ticks_on_it = 0
 			_spent_on_it = 0
 			_drawn += 1
 		return placed
@@ -315,7 +360,8 @@ class _Day extends RefCounted:
 	## the wall's bodies handed in as standing, then its dawn, its units left undrawn.
 	static func planned(day: int, i: int) -> _Day:
 		var the_day := _Day.new()
-		var map := CityGenerator.generate(BASE + i * STEP)
+		var asked := OS.get_environment("WALK_ROWS_BASE")
+		var map := CityGenerator.generate((int(asked) if asked.is_valid_int() else BASE) + i * STEP)
 		# The run's mast sites, worked out once on the city as built, as the game does.
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var state := CityState.new()
@@ -402,6 +448,7 @@ func _walk_every_day(reach: float) -> void:
 	var all_costs: Array[int] = []
 	var all_steps: Array[int] = []
 	var all_forced: Array[int] = []
+	var all_ticks: Array[int] = []
 	var all_sitings := 0
 	var all_in_undrawn := 0
 	var all_in_empty := 0
@@ -450,6 +497,7 @@ func _walk_every_day(reach: float) -> void:
 				print("WP %d %d %d" % [day, i, Time.get_ticks_usec() - planned_from])
 			var drawing := _Drawing.new(dawn.unit_draw() if the_games
 					else _unit_draw_reaching(dawn, reach))
+			drawing.tiles_a_tick = _tiles()
 			var plans: Array[EventPlan] = dawn.events().placements()
 			plans.append_array(seals)
 			plans.append_array(region_plan.wall_plans())
@@ -549,6 +597,8 @@ func _walk_every_day(reach: float) -> void:
 			drawing.join(drawing.the_rest())
 			if the_games:
 				print("WF %d %d %s" % [day, i, _fingerprint(drawing.draw.units())])
+				var broken := _rule_breaks(walk.plans())
+				print("WG %d %d %d %d %d" % [day, i, broken[0], broken[1], drawing.finished_by_beats])
 				var counted_marbles := drawing.marbles()
 				for k in marbles.size():
 					marbles[k] += counted_marbles[k]
@@ -563,6 +613,8 @@ func _walk_every_day(reach: float) -> void:
 			print("WQ %d %d %d %s" % [reach, day, i, _quantiles(drawing.costs)])
 			print("WN %d %d %d %s" % [reach, day, i, _quantiles(drawing.step_costs)])
 			print("WI %d %d %d %s" % [reach, day, i, _quantiles(drawing.forced_costs)])
+			print("WO %d %d %d %s" % [reach, day, i, _quantiles(drawing.ticks_a_draw)])
+			all_ticks.append_array(drawing.ticks_a_draw)
 			all_steps.append_array(drawing.step_costs)
 			all_forced.append_array(drawing.forced_costs)
 			all_on_the_walk += drawing.on_the_walk
@@ -631,6 +683,7 @@ func _walk_every_day(reach: float) -> void:
 	print("WQ all %d %s" % [reach, _quantiles(all_costs)])
 	print("WN all %d %s" % [reach, _quantiles(all_steps)])
 	print("WI all %d %s" % [reach, _quantiles(all_forced)])
+	print("WO all %d %s" % [reach, _quantiles(all_ticks)])
 	if the_games:
 		print("WC all %d %d" % [all_cut_at_dawn, all_cut_after_walk])
 		print("WZ all %d %d %d %d" % [all_marbles[0], all_marbles[1], all_marbles[2],
@@ -649,13 +702,28 @@ static func _holding(units: DayUnits, plan: EventPlan) -> PlacementUnit:
 			return unit
 	return null
 
-## **Which of `units`, the walked day's every one drawn, drew by her path**, as `[units, differ,
-## beside-a-beat, carried, unexplained]`: against the same day of the same city planned again
-## (`_Day.planned()`, the city made again) and drawn whole with no walk, the units that drew other
-## rows or other places; of those, the ones a beat was laid in (`held_a_beat`, by name, moved off
-## later or not) or touching one; of the rest, the ones reached from those along touching units
-## that differ (carried), since a unit is judged among the draws of the touching units drawn before
-## it, so two touching units that differ do not excuse each other; and those that are none of these.
+## **Where two placed plans of `plans` break the rules every placement keeps**, as `[spacing, lethal]`:
+## pairs nearer than `EventScheduler.EVENT_SPACING_ANY`, and pairs one of which keeps its field clear
+## (`EventPlan.keeps_its_field_clear()`) and stands nearer than that field (`EventPlan.field_reach()`),
+## each pair once, a fixed part of the city left out. Every plan the walk holds is read, the dawn's, a
+## unit's and a beat's, so a pair of two plans that were never judged against each other shows.
+static func _rule_breaks(plans: Array[EventPlan]) -> Array[int]:
+	var placed: Array[EventPlan] = []
+	for plan in plans:
+		if plan.is_placed() and not plan.is_a_fixed_part():
+			placed.append(plan)
+	var spacing := 0
+	var lethal := 0
+	for a in placed.size():
+		for b in range(a + 1, placed.size()):
+			var gap := placed[a].gap_to(placed[b])
+			if gap < EventScheduler.EVENT_SPACING_ANY:
+				spacing += 1
+			if (placed[a].keeps_its_field_clear() and gap < placed[a].field_reach()) \
+					or (placed[b].keeps_its_field_clear() and gap < placed[b].field_reach()):
+				lethal += 1
+	return [spacing, lethal]
+
 ## **What every unit of the day drew, as one hash and a count**: each unit's name and the rows it
 ## placed, each by its id and where it stands, in the order the units are named; two walks that
 ## place the same rows in the same units print the same line.
@@ -672,6 +740,13 @@ static func _fingerprint(units: DayUnits) -> String:
 		text += "\n"
 	return "%d %d" % [rows, hash(text)]
 
+## **Which of `units`, the walked day's every one drawn, drew by her path**, as `[units, differ,
+## beside-a-beat, carried, unexplained]`: against the same day of the same city planned again
+## (`_Day.planned()`, the city made again) and drawn whole with no walk, the units that drew other
+## rows or other places; of those, the ones a beat was laid in (`held_a_beat`, by name, moved off
+## later or not) or touching one; of the rest, the ones reached from those along touching units
+## that differ (carried), since a unit is judged among the draws of the touching units drawn before
+## it, so two touching units that differ do not excuse each other; and those that are none of these.
 static func _drew_by_her_path(units: DayUnits, map: CityMap, day: int, i: int,
 		held_a_beat: Dictionary) -> Array[int]:
 	var whole := _Day.planned(day, i)

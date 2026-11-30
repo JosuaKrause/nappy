@@ -1,14 +1,16 @@
 class_name DrawJob
 extends RefCounted
-## **One unit's draw that is made over several ticks**, each `step()` spending at most a time budget
-## (plus the one piece of work in hand), until it is done: what a caller gets of `MarbleDraw.begin()`
+## **One unit's draw that is made over several ticks**, each `step()` doing a fixed number of candidate
+## tiles of work, until it is done: what a caller gets of `MarbleDraw.begin()`
 ## and hands to whatever schedules the work (`UnitDraw`). A job answers what its draw placed once
 ## it is done, and is exactly what the draw would have answered made in one go. Model: no node.
 ## Every method is to be overridden.
 
-## **Works on the draw until it is done or `budget_usec` microseconds have passed**, whichever
-## comes first, at least one piece of work either way. Answers whether it is done.
-func step(_budget_usec: int) -> bool:
+## **Does the draw's work until `tiles` candidate tiles of the judge's offers have been asked, at
+## least one**, or until it is done where that comes first; the pieces of work that ask no tile (a
+## question of the bag) cost none, since they cost next to nothing. The count is the budget, never
+## the clock, so which work a tick does is the same on every machine. Answers whether it is done.
+func step(_tiles: int) -> bool:
 	assert(false, "DrawJob.step() is overridden by every implementation")
 	return true
 

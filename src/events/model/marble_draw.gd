@@ -48,7 +48,7 @@ extends RefCounted
 ##
 ## **`draw()` is `begin()`'s job run to its end**: the draw is made a piece at a time (a question of the
 ## bag, a row's layout, one candidate tile of the judge's offer, `LocationGround.begin_offer()`) so a
-## caller that spends a time budget stops between any two pieces, and what it places is what the
+## caller that spends a count of candidate tiles a tick stops between any two pieces, and what it places is what the
 ## whole draw places, since there is one draw and the pieces are its steps.
 ##
 ## Handed the day's locations, which record each draw, the rows the bag's marbles name
@@ -133,7 +133,7 @@ func begin(unit: PlacementUnit, bag: ViewBag, among: Array[EventPlan]) -> DrawJo
 ## marble it weighs or, while a marble's rows are being laid out, does one piece of that
 ## (`_Layout`, `_Placement`, down to one candidate tile of the judge's offer, `OfferJob`), so the
 ## unit's room and layout change as `draw()` always changed them, in the same order, and
-## `step()` can stop between any two pieces. Reads the draw's own rows, judge and records, as a
+## `step()` can stop between any two pieces, a piece being one `_advance()` and the budget counting the pieces that ask the judge. Reads the draw's own rows, judge and records, as a
 ## class nested in it does.
 class Job extends DrawJob:
 	var _by: MarbleDraw
@@ -170,12 +170,10 @@ class Job extends DrawJob:
 		_open = MarbleDraw._open_of(unit)
 
 	## Overrides DrawJob.step.
-	func step(budget_usec: int) -> bool:
-		var until := Time.get_ticks_usec() + budget_usec
-		while not _done:
-			_advance()
-			if Time.get_ticks_usec() >= until:
-				break
+	func step(tiles: int) -> bool:
+		var left := maxi(tiles, 1)
+		while not _done and left > 0:
+			left -= _advance()
 		return _done
 
 	## Overrides DrawJob.finish.
@@ -189,32 +187,34 @@ class Job extends DrawJob:
 		return _placed.duplicate()
 
 	## One piece: the bag's next marble, a piece of laying out the unit with it, or the unit's end
-	## where its room is spoken for or its set number of marbles is drawn.
-	func _advance() -> void:
+	## where its room is spoken for or its set number of marbles is drawn. Answers what it cost
+	## in candidate tiles: one for a piece of laying out, where the judge is asked, none for the rest.
+	func _advance() -> int:
 		if _layout != null:
 			_lay_out_a_bit_more()
-			return
+			return 1
 		if not _room.is_open():
 			_end()
-			return
+			return 0
 		if not _picking:
 			_bag.begin_draw()
 			_picking = true
 		var asked: Variant = _bag.next_to_ask(_weight)
 		if asked == null:
 			_marble_is_drawn(ViewBag.EMPTY)
-			return
+			return 0
 		var id: String = asked
 		if id == ViewBag.EMPTY:
 			_bag.take(id)
 			_marble_is_drawn(id)
-			return
+			return 0
 		var def: EventDef = _by._rows[id]
 		if _drawn.has(def) or not _room.fits(MarbleDraw._share_of(def, _street)):
 			_bag.refuse(id)
-			return
+			return 0
 		_asked = id
 		_layout = _Layout.new(_by, _laid, _drawn, def, _unit, _open, _among, _scales)
+		return 0
 
 	## A piece of the layout of the unit with the marble asked: the unit takes it where its rows can
 	## be laid out with it, and the bag keeps it where they cannot.

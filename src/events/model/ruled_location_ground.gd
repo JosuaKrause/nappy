@@ -63,6 +63,8 @@ var _piles := {}
 ## dawn's closures), and the stream a pair is built on is its own (`_stream_of()`), so skipping the
 ## ask moves no other draw.
 var _nowhere := {}
+## The list of plans the rules last read (`_reads()`).
+var _read_last: Array[EventPlan] = []
 
 ## `ground` is the walk's ground (`RowGround`), the one `fit` is made over. The settings:
 ## `roomiest`, where no tile has room all round, take the roomiest a rule leaves valid (else the
@@ -248,8 +250,15 @@ func _remember_nowhere(def: EventDef, location: Location) -> void:
 	nowhere[location] = true
 	_nowhere[def] = nowhere
 
-## Has the rules read the plans a candidate is judged among (`StreetInvalidation.reads_among()`).
+## **Has the rules read the plans a candidate is judged among** (`StreetInvalidation.reads_among()`),
+## once for as long as no other ask has read since: the rules keep what they read (the route line's
+## cache of what stands by each piece) and rebuilding it for every candidate tile is what a whole
+## offer never did. A draw's pieces ask with one list of their own (`_Offering`), and another
+## offer that runs between two of them reads another list, which the next piece reads over again.
 func _reads(around: Array[EventPlan]) -> void:
+	if is_same(_read_last, around):
+		return
+	_read_last = around
 	_rules.reads_among(around)
 
 ## The day's rules' room for `candidate` (`StreetInvalidation.room()`).

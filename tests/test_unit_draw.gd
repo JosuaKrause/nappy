@@ -31,7 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_every_unit_draws_from_the_bag_its_walk_answers(t)
 	_test_a_draw_made_over_several_ticks_draws_what_a_draw_draws(t)
 	_test_a_unit_asked_for_while_its_draw_is_under_way_finishes_it(t)
-	_test_a_beat_laid_while_a_draw_is_under_way_is_not_among_what_it_is_judged_among(t)
+	_test_the_ground_a_draw_under_way_reads_is_its_units_and_the_touching_units(t)
 
 const ON := PlacementView.View.ON_THE_ROUTE
 const OFF := PlacementView.View.OFF_THE_ROUTE
@@ -108,7 +108,7 @@ class _Steps extends DrawJob:
 		_needs = needs
 
 	## Overrides DrawJob.step.
-	func step(_budget_usec: int) -> bool:
+	func step(_pieces: int) -> bool:
 		_taken += 1
 		if _taken >= _needs and _placed.is_empty():
 			_placed = _by.draw(_unit, _bag, _among)
@@ -442,8 +442,8 @@ func _test_every_unit_draws_from_the_bag_its_walk_answers(t: TestRunner) -> void
 	t.check(marbles == ["cafe_tables", "dog_walker", "roadblock"],
 			"and every unit drew from the one bag, each marble once (%s)" % [marbles])
 
-## **A draw made over several ticks** begins the draw of the unit a unit waits for first, holds its
-## locations from a beat while it is under way, answers what it placed only once it is done, and
+## **A draw made over several ticks** begins the draw of the unit a unit waits for first, answers
+## what it placed only once it is done, and
 ## then the unit is drawn: asked for `high`, which touches `low`, the first steps are `low`'s,
 ## `high` begins when `low` is done and is judged among `low`'s draw.
 func _test_a_draw_made_over_several_ticks_draws_what_a_draw_draws(t: TestRunner) -> void:
@@ -460,14 +460,11 @@ func _test_a_draw_made_over_several_ticks_draws_what_a_draw_draws(t: TestRunner)
 			"the first step begins a draw, and answers nothing while it is under way")
 	t.check(drawing.begun == [low.name()] and not low.is_drawn() and not high.is_drawn(),
 			"the draw begun is the lower unit's, which `high` waits for, and neither has drawn")
-	t.check(low.locations()[0].is_being_drawn() and not high.locations()[0].is_being_drawn(),
-			"its locations are held from a beat while it is under way, the other unit's are not")
-	t.check(draw.step_towards(high, 0).is_empty() and low.locations()[0].is_being_drawn(),
+	t.check(draw.step_towards(high, 0).is_empty() and draw.is_drawing(),
 			"a second step leaves it under way")
 	var done := draw.step_towards(high, 0)
-	t.check(done.size() == 1 and low.is_drawn() and not draw.is_drawing()
-			and not low.locations()[0].is_being_drawn(),
-			"the third step ends it: the unit has drawn, its plans are answered, its locations let go")
+	t.check(done.size() == 1 and low.is_drawn() and not draw.is_drawing(),
+			"the third step ends it: the unit has drawn and its plans are answered")
 	draw.step_towards(high, 0)
 	draw.step_towards(high, 0)
 	var last := draw.step_towards(high, 0)
@@ -498,22 +495,27 @@ func _test_a_unit_asked_for_while_its_draw_is_under_way_finishes_it(t: TestRunne
 	t.check(finished.size() == 1 and other.is_drawn() and not draw.is_drawing(),
 			"the draw under way is finished at once, its plans answered")
 
-## A draw under way is judged among what stood when it began: a beat her walk laid in its unit
-## while it is under way is not among what it was judged among (no beat is laid there: its
-## locations are held; the draw that follows reads the unit's beats afresh).
-func _test_a_beat_laid_while_a_draw_is_under_way_is_not_among_what_it_is_judged_among(
-		t: TestRunner) -> void:
+## **The ground a draw under way reads is its unit's and the units touching it**: a beat laid there now
+## would be among neither what the draw is judged among nor, once placed, the rows judged against it
+## (`WalkSiting` finishes the draw first). A unit that does not touch it is not, and neither is any once
+## the draw is over.
+func _test_the_ground_a_draw_under_way_reads_is_its_units_and_the_touching_units(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
-	var unit := _unit(0)
+	drawing.steps_a_draw = 4
+	var ranked := _ranked([_unit(0), _unit(1), _unit(9)] as Array[PlacementUnit])
+	var low := ranked[0]
+	var next_to_it := ranked[1]
+	var apart := ranked[2]
 	var units := _Units.new()
+	units.table = {low.name(): [next_to_it], next_to_it.name(): [low]}
 	var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
-	var fire := EventPlan.new(Shipped.rows().by_id("roadblock"), Vector2(40, 40))
-	unit.locations()[0].take_for_her_walk(fire)
-	draw.step_towards(unit, 0)
-	var other_fire := EventPlan.new(Shipped.rows().by_id("roadblock"), Vector2(80, 80))
-	unit.locations()[0].take_for_her_walk(other_fire)
+	var in_it := low.locations()[0]
+	var beside_it := next_to_it.locations()[0]
+	var away := apart.locations()[0]
+	t.check(not draw.is_drawing_in_or_beside(in_it), "no draw is under way: no ground is read")
+	draw.step_towards(low, 0)
+	t.check(draw.is_drawing_in_or_beside(in_it) and draw.is_drawing_in_or_beside(beside_it),
+			"the unit's own location and a touching unit's are read")
+	t.check(not draw.is_drawing_in_or_beside(away), "a unit touching neither is not")
 	draw.finish_the_draw_under_way()
-	var among: Array = (drawing.calls[0] as Array)[3]
-	t.check(among.count("roadblock") == 2,
-			"a draw is judged among the dawn's plan and the beat laid before it began, not the one "
-			+ "laid after (%s)" % [among])
+	t.check(not draw.is_drawing_in_or_beside(in_it), "and nothing is read once the draw is over")
