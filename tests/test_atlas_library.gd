@@ -64,6 +64,9 @@ func _test_the_bake_is_not_stale(t: TestRunner) -> void:
 ## out of layers and carries the whole pictures of none of them. So the expected count is this
 ## mode's two lists, and a member of the other mode's list appearing here would fail the exact
 ## count below.
+##
+## **A group that is `drawn` is not read** (the shadow page): its one region, the shadow oval
+## (`GroundShape.SHADOW_OVAL_PICTURE`), is the size the shape class draws it, in both modes.
 func _test_every_member_has_a_region(t: TestRunner, membership: Dictionary) -> void:
 	var groups: Dictionary = membership.get("groups", {})
 	t.check(not groups.is_empty(), "the membership file lists groups")
@@ -71,6 +74,9 @@ func _test_every_member_has_a_region(t: TestRunner, membership: Dictionary) -> v
 	var expected := 0
 	for group: String in groups.keys():
 		var record: Dictionary = groups[group]
+		if record.has("drawn"):
+			expected += _check_the_drawn_pictures(t, group)
+			continue
 		var members: Array = (record.get("members", []) as Array).duplicate()
 		members.append_array(record.get(mode_key, []))
 		expected += members.size()
@@ -92,6 +98,16 @@ func _test_every_member_has_a_region(t: TestRunner, membership: Dictionary) -> v
 			% [baked, expected])
 	t.check(expected >= FEWEST_CREDIBLE_REGIONS,
 			"there were regions to ask about (%d)" % expected)
+
+## The shadow page's picture, checked as `_test_every_member_has_a_region()` says. Answers how many
+## there are.
+func _check_the_drawn_pictures(t: TestRunner, group: String) -> int:
+	var name := GroundShape.SHADOW_OVAL_PICTURE
+	var side := 2 * GroundShape.SHADOW_PICTURE_RADIUS
+	t.check(AtlasTable.baked().group_of(name) == StringName(group)
+			and AtlasTable.baked().native_size(name) == Vector2i(side, side),
+			"%s: the shadow picture is baked on its page at the size its shape draws it" % group)
+	return 1
 
 ## **A transfer PNG stands in for its own SVG and for nothing else, so a view that has no transfer
 ## of its own draws its own vector rather than a neighbour's picture.** The eight-view families

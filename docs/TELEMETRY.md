@@ -1248,8 +1248,9 @@ build has nothing in `project.godot` to reach:
   is what actually ends the day, is in the bounding-box layer instead.
 - **`2` shadows** — the ground extent every `GroundShape` shadow is drawn over: events, crowd
   agents, props, her and the pram. Buildings draw no shadow, so none is drawn for one here either.
-  Traced from `GroundShape.shadow_outline()`, the same polygon `draw_shadow()` itself now fills, so
-  the layer and the shadow cannot disagree.
+  Traced from `GroundShape.shadow_outline()`, the same polygon `draw_shadow()` fills, and for a
+  shadow drawn from the shadow page the same ovals (`GroundShape.oval_outline()`), so the layer and
+  the shadow cannot disagree.
 - **`3` bounding boxes** — every enabled collision shape a body could touch, traced straight from
   the `CollisionShape2D`/`CollisionPolygon2D` nodes physics itself reads (`DebugLayers.
   collision_nodes_under()`), so the layer cannot omit one: an event's obstruction, a building's
@@ -1286,7 +1287,7 @@ build has nothing in `project.godot` to reach:
   **`readout_requested()` also gates `DevFlags.live_debug_requested()`**, the second, smaller
   bundle M193 opens on a release page beside the readout — `?day=`, `?invincible=1`, `?layers=`,
   `?controls=`, `?escape=1`, `?meters=`, `?daylength=`, `?ending=`/`?blackout=1`,
-  `?escapebag=`, `?buildingflashgap=`, `?groundmode=` and `?framerecord=1` — so the
+  `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1` and `?polygonshadows=1` — so the
   snapshot key and everything that drives input, takes a picture or writes a file are the only
   things still unreachable from a visitor's address bar, except the frame record's own file, which
   reaches the visitor only through the browser's download when they tap the page's button for it

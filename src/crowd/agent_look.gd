@@ -90,9 +90,16 @@ func silhouette_tints() -> Array[Color]:
 func draw_body(_canvas: CanvasItem) -> void:
 	pass
 
-## The ground this agent's shadow covers with the agent at `at`: the one oval of its own ground
-## shape (`GroundShape.shadow_outline()`) for anything not on wheels. What `CrowdAgent.draw_shadow()`
-## fills and the debug view's shadow layer traces, so the two cannot disagree.
+## The level ovals this agent's shadow is, with the agent at `at` in its own frame: the one oval of
+## its own ground shape (`GroundShape.shadow_ovals()`) for anything not on wheels. What its
+## `GroundShadow` draws from the shadow page.
+func shadow_ovals(at: Vector2) -> Array[Rect2]:
+	return _agent.shape().shadow_ovals(at)
+
+## The ground this agent's shadow covers with the agent at `at`: `shadow_ovals()` as polygons, what
+## the debug view's shadow layer traces, so what is traced and what is drawn cannot disagree.
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
-	var outlines: Array[PackedVector2Array] = [_agent.shape().shadow_outline(at)]
+	var outlines: Array[PackedVector2Array] = []
+	for oval in shadow_ovals(at):
+		outlines.append(GroundShape.oval_outline(oval))
 	return outlines

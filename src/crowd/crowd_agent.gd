@@ -28,6 +28,11 @@ func clothing_colour() -> Color:
 ## drawing anything.
 var _skip_draw := false
 
+## `--polygon-shadows`, handed in by the `Crowd` that makes this agent before it enters the tree:
+## it draws its own shadow as a polygon in `_draw()`, the way an event's is drawn, and builds no
+## `GroundShadow`.
+var _polygon_shadow := false
+
 ## Whether the player is touching this agent now (`touching`).
 func is_touched() -> bool:
 	return touching
@@ -36,9 +41,16 @@ func is_touched() -> bool:
 func be_touched(now: bool) -> void:
 	touching = now
 
+## Has this agent draw its shadow as a polygon inside its own drawing (`--polygon-shadows`) instead
+## of from the shadow page. Handed in before the agent enters the tree, where its shadow node is built.
+func draw_shadow_as_polygon(now: bool) -> void:
+	_polygon_shadow = now
+
 ## Has this agent draw nothing (`--skip crowd`), or draw again.
 func skip_drawing(now: bool) -> void:
 	_skip_draw = now
+	if _shadow != null:
+		_shadow.visible = not now
 
 ## This body as the thing that charges the baby (`CrowdExcitement`): its jolt, its field, its caret.
 ## The live object rather than a copy, since the crowd's own loops (`CrowdSources`, `Crowd._horn()`)
@@ -148,6 +160,7 @@ func end_the_frame(delta: float) -> bool:
 		# for, cached against the clock — so a mark that drops on the next frame is taken off.
 		_was_marked = _carets and _excitement.caret_strength() > 0
 		queue_redraw()
+		_cast_shadow()
 		return true
 	# A marked car draws a caret that can breathe with its own horn, and a projected approach
 	# can change its strength frame to frame with nothing else about the picture moving. The
@@ -167,6 +180,12 @@ func end_the_frame(delta: float) -> bool:
 func _ready() -> void:
 	super._ready()
 	set_process(false)
+	if _atlas != null and not _polygon_shadow:
+		_shadow = GroundShadow.new(_atlas)
+		# `--skip crowd` measures a frame with the crowd's drawing gone, its shadows included.
+		_shadow.visible = not _skip_draw
+		add_child(_shadow)
+		_cast_shadow()
 
 func _process(_delta: float) -> void:
 	if not _excitement.is_startled():
@@ -260,18 +279,29 @@ func _dress() -> void:
 func _entry_picture_clearance() -> float:
 	return _look.entry_clearance(_vertical)
 
-## The drop shadow under this agent with it at `at` in `canvas`'s own coordinates — its look's
-## `AgentLook.shadow_outlines()`, an oval under a walker's feet and one per wheel pair under a car —
-## skipped for its own halo ring, the same rule `EventLook._draw_body_shadow` has: the shadow is the
-## ground under the thing, not the thing, and a cue for what is charging her right now has nothing
-## to say about it.
-func draw_shadow(canvas: CanvasItem, at: Vector2) -> void:
-	if canvas == _rim.entity_halo() or not shape().casts_a_shadow():
-		return
-	for outline in _look.shadow_outlines(at):
-		canvas.draw_colored_polygon(outline, Palette.SHADOW)
+## The drop shadow under this agent, a child drawn on the shadow layer from its picture
+## (`GroundShadow`) rather than by `_draw()`, so the halo's ring, which traces
+## `AgentLook.draw_body()`, never draws it: the shadow is the ground under the thing, not the thing,
+## and a cue for what is charging her right now has nothing to say about it. Built in `_ready()`
+## from the library the crowd hands; an agent handed none draws nothing and casts nothing.
+var _shadow: GroundShadow = null
 
-## The ground this agent's shadow covers with it standing at `at`, what `draw_shadow()` fills:
+## Casts the ovals the look puts under this agent now (`AgentLook.shadow_ovals()`: one under a
+## walker's feet, one per wheel pair under a car). Called with every redraw of the body, so the two
+## are of the same instant; a no-op when they did not move, and while the agent has no shape yet
+## (it is placed, and so shaped, before it enters the tree).
+func _cast_shadow() -> void:
+	if _shadow != null and _shape != null:
+		_shadow.cast(_look.shadow_ovals(Vector2.ZERO))
+
+## The polygons of this agent's shadow, on the ground under it and never lifted by the bob: the
+## ovals its look casts (`AgentLook.shadow_ovals()`) as the filled polygons `GroundShape.draw_shadow()`
+## fills, which is how every object not drawn from the shadow page still draws its own.
+func _draw_shadow_polygons() -> void:
+	for outline in _look.shadow_outlines(Vector2.ZERO):
+		draw_colored_polygon(outline, Palette.SHADOW)
+
+## The ground this agent's shadow covers with it standing at `at`, what its `GroundShadow` draws:
 ## read by the debug view's shadow layer (`DebugLayers`) at the agent's own position.
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
 	return _look.shadow_outlines(at)
@@ -289,6 +319,8 @@ func _draw() -> void:
 	# Told to `Sprites` as well as to the canvas, for the reason `EventLook.draw()` gives: the
 	# mirror inside `draw_standing()` sets an absolute matrix, so a west-facing car not handed the
 	# lift would drop it.
+	if _polygon_shadow and shape().casts_a_shadow():
+		_draw_shadow_polygons()
 	var bob := _look.bob()
 	var lift := Transform2D(0.0, Vector2(0.0, bob))
 	Sprites.set_base_transform(self, lift)

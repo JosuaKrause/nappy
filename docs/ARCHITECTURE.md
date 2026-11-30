@@ -553,6 +553,8 @@ src/
 	                      a set that holds her alone is the whole answer
 	draw_layer.gd         the one list of draw layers both worlds share, the only place a
 	                      z_index is written, and a long footprint's feet-anchored slices
+	ground_shadow.gd      one object's contact shadow, drawn from the one picture on the shadow page on
+	                      the shadow layer, a child of the object it is the shadow of
 	world_layers.gd       the node one world draws each of its layers in
 	mover.gd              who is asking whether ground can be walked: the layers that stop it
 	                      (the ground, the posts, the day's closures, soft seals and bodies) and
@@ -718,7 +720,7 @@ src/
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, contact shadow)
-  ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow, the body and the excitement field are all derived from it
+  ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
 art/                      the authoring pictures, behind a .gdignore: the engine imports none
                           of them, keeps no .import sidecar beside them and exports nothing
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
@@ -874,7 +876,7 @@ flags": "on the published site behind debug=1 we'd want some of the debug flags 
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
 `?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?daylength=`,
-`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1` and `?dpr=<x>` each read it; the frame record is the one of them that hands
+`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1` and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
 `--seed` past a positive integer, `--spawn`, `--follow`, `--overview`, `--zoom` and anything that
 drives input, takes a picture or writes a file — the frame record's download aside — stay behind
@@ -1325,8 +1327,8 @@ kept strictly out of anything that touches the meters.
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, buildings and walls, the building's
-  doors, marks on the ground, the halo, the entities, a figure warning over the street, the
-  tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
+  doors, marks on the ground, the halo, the contact shadows drawn from the shadow page, the entities, a figure warning over
+  the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`
@@ -1390,8 +1392,8 @@ one figure a slice, a wide scene one
   of assets therefore covers every building colour.
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
-  rule is written down; everything that stands on the ground goes through it, along with
-  `Sprites.draw_shadow()` for the contact shadow.
+  rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page (her, the pram, the
+  crowd) or the polygon `GroundShape.draw_shadow()` fills inside its own drawing (everything else).
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
   look-ahead in the movement direction.
 

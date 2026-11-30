@@ -59,6 +59,7 @@ extends RefCounted
 ##   --spikes        0
 ##   --frame-trace   0
 ##   --frame-record  0
+##   --polygon-shadows 0
 ##   --no-telemetry  0
 ##   --screenshot    1
 ##   --after         1
@@ -189,7 +190,7 @@ static func _readout_from_query(query: String) -> bool:
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
 ## `meters_override()`, `charger_timing_override()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
-## `frame_record_requested()`, and `WebDisplay`'s `?dpr=`)
+## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
 ## leaves only through the browser's download when the player taps its page button. Open on a debug
 ## build whatever the page says, and on a release page once `readout_requested()` holds, so a
@@ -209,6 +210,7 @@ static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
+	"polygonshadows",
 ]
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
@@ -814,18 +816,30 @@ func frame_trace_requested() -> bool:
 ## three largest costs; on the page a button saves the record through the browser's download, and
 ## on the desktop it is written on scene exit (see `FrameRecorder`).
 func frame_record_requested() -> bool:
-	return _frame_record_for(active_args(), _query, live_debug_requested())
+	return _switch_given(active_args(), "--frame-record", _query, "framerecord",
+			live_debug_requested())
 
-## `frame_record_requested()`'s own decision, pure in its three inputs the way `_ground_mode_for()`
-## is: the command line, or the page while the bundle is open, and only the value `1` there.
-static func _frame_record_for(args: PackedStringArray, query: String, flags_open: bool) -> bool:
-	if "--frame-record" in args:
+## `--polygon-shadows` (or `?polygonshadows=1` in the open bundle): her shadow, the pram's and the
+## crowd's are drawn the way every other object's still is, as a filled polygon inside the object's
+## own drawing (`GroundShape.draw_shadow()`), instead of from the shadow page. One build can then be
+## read both ways on the same seed and stretch, a frame record each, which is how a phone says what
+## the shadow page buys.
+func polygon_shadows_requested() -> bool:
+	return _switch_given(active_args(), "--polygon-shadows", _query, "polygonshadows",
+			live_debug_requested())
+
+## Whether an on/off switch was given, pure in its inputs the way `_ground_mode_for()` is: the
+## command line's `flag`, or the page's `key=1` while the bundle is open, and only the value `1`
+## there.
+static func _switch_given(args: PackedStringArray, flag: String, query: String, key: String,
+		flags_open: bool) -> bool:
+	if flag in args:
 		return true
 	if not flags_open:
 		return false
 	for parameter in query.trim_prefix("?").split("&"):
 		var pair := parameter.split("=", true, 1)
-		if pair.size() == 2 and pair[0] == "framerecord" and pair[1] == "1":
+		if pair.size() == 2 and pair[0] == key and pair[1] == "1":
 			return true
 	return false
 

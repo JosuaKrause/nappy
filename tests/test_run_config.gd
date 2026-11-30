@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_a_release_build_reads_no_command_line_flag(t)
 	_test_a_debug_build_reads_them(t)
 	_test_a_release_page_opens_the_bundle_only_with_debug(t)
+	_test_the_polygon_shadows_switch_reads_like_the_frame_record(t)
 	_test_a_resolved_config_cannot_change(t)
 	_test_a_recipe_stands_in_for_the_run_flags(t)
 	_test_the_charger_timing_is_the_flags_or_the_shipped_one(t)
@@ -118,6 +119,23 @@ func _test_a_release_page_opens_the_bundle_only_with_debug(t: TestRunner) -> voi
 	var readout_only := RunConfig.parse(none, "?debug=1", false)
 	t.check(readout_only.is_live_debug() and not readout_only.used_a_web_debug_flag(),
 			"?debug=1 alone opens the bundle without using any of it")
+
+## `--polygon-shadows` is a switch of the live bundle: the command line's word on a debug build,
+## `?polygonshadows=1` on a page that asked `?debug=1`, and nothing otherwise.
+func _test_the_polygon_shadows_switch_reads_like_the_frame_record(t: TestRunner) -> void:
+	var none := PackedStringArray()
+	t.check(RunConfig.parse(_words(["--polygon-shadows"]), "", true).draws_shadows_as_polygons(),
+			"a debug build reads --polygon-shadows")
+	t.check(not RunConfig.parse(_words(["--polygon-shadows"]), "", false).draws_shadows_as_polygons(),
+			"a release build does not")
+	t.check(RunConfig.parse(none, "?debug=1&polygonshadows=1", false).draws_shadows_as_polygons(),
+			"a release page that asked ?debug=1 reads ?polygonshadows=1")
+	t.check(not RunConfig.parse(none, "?polygonshadows=1", false).draws_shadows_as_polygons()
+			and not RunConfig.parse(none, "?debug=1&polygonshadows=0", false).draws_shadows_as_polygons()
+			and not RunConfig.parse(none, "?debug=1", false).draws_shadows_as_polygons(),
+			"and nothing else asks for it")
+	t.check(RunConfig.parse(none, "?debug=1&polygonshadows=1", false).used_a_web_debug_flag(),
+			"a page that typed it has used a debug flag, so it never touches the player's save")
 
 ## What a resolved config hands out cannot change it: its arrays are read-only and its words a copy,
 ## so no reader's edit of one reaches another reader. Its fields are private and written by

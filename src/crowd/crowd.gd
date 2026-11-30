@@ -230,6 +230,11 @@ func leave_out(drawing: bool, motion: bool) -> void:
 	_skip_agent_drawing = drawing
 	_skip_motion = motion
 
+## `--polygon-shadows` (`DevFlags.polygon_shadows_requested()`): whether every agent this makes
+## draws its own shadow as a polygon inside its drawing instead of from the shadow page.
+func draw_shadows_as_polygons(now: bool) -> void:
+	_polygon_shadows = now
+
 ## Hands the crowd the index of where its cars are, which it fills every tick
 ## (`space_out_the_traffic()`), before a day starts: the agents a day makes are handed this one.
 func use_traffic(index: TrafficIndex) -> void:
@@ -262,6 +267,9 @@ var _striker: CrowdAgent = null
 var _skip_motion := false
 ## `--skip crowd`, handed in the same way: every agent this makes skips its own drawing.
 var _skip_agent_drawing := false
+## `--polygon-shadows`, handed in by `draw_shadows_as_polygons()`: every agent this makes draws its
+## shadow itself, as a polygon.
+var _polygon_shadows := false
 ## Today's checkpoint gates that hold cars — `GateState`, set once a day by `DayDirector.start()`
 ## from `DayStreets.region_plan().gate_states()`, less every gate whose boom stays up for the
 ## traffic (`GateState.holds_cars()`, the main road's). Empty on any day before the wall stands, or in a rig with no
@@ -465,6 +473,7 @@ func _follow_the_focus() -> void:
 func _make_an_agent(kind: CrowdAgent.Kind) -> CrowdAgent:
 	var agent := CrowdAgent.new(kind)
 	agent.skip_drawing(_skip_agent_drawing)
+	agent.draw_shadow_as_polygon(_polygon_shadows)
 	agent.use_crowd_parts(_traffic, _pockets, _view, _timing)
 	agent.use_atlas(_atlas)
 	agent.mood().hear_in(_sources)

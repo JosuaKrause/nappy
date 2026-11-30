@@ -867,6 +867,14 @@
         "art/rig/mother_side_c.svg"
       ]
     },
+    "shadows": {
+      "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: every day has somebody standing on the ground. Drawn rather than read: the bake draws the one disc every level oval shadow is drawn from (GroundShape.shadow_oval_image())",
+      "padding": "transparent",
+      "consumers": [
+        "src/world/ground_shadow.gd"
+      ],
+      "drawn": "shadow_oval"
+    },
     "street_kit": {
       "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: every day has streets, signals and closures",
       "padding": "transparent",
