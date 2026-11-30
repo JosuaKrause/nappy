@@ -54,6 +54,8 @@ somewhere.
   checking is a sequence. The one thing it cannot do: `R` reloads the scene and the reloaded scene
   re-presses, so a rig restarting the game loops for ever — read the boot lines rather than waiting
   for the PNG.
+- **A direction or `run` given to `--press` is held, never tapped**: `--press move_right 2`, `--press run 2` and a key bound to one (`key:d`, `key:w`, the arrows, `key:shift`) press the action and keep it down, so the frame the capture draws has her walking. A tap's press and release land in the same frame and move nobody. `--walk`'s direction is held through the capture the same way, and everything the rig holds is let go once the frame has been read (or when the rig leaves the tree). A bare key sets `physical_keycode` as well as `keycode`, the one `project.godot`'s move bindings match.
+- **`--start-escape` with a rig has the escape's briefs pressed for it**, as `--route`'s walkers do: the section's brief holds the tree paused, and a `--walk` or an `--after` bounded run left behind it would go nowhere, so the rig presses it. A person's plain `--start-escape` keeps its brief, and so does the retry brief after a loss. The rig presses a held direction again every physics tick, since the touch controls let go of every direction whenever the tree pauses.
 - **`--spawn corner:nw|ne|sw|se`** points the camera where two border bands meet. It stands a couple
   of tiles inside the corner, on the pavement — the dev rig's nearest-walkable search (`src/dev/dev_rig.gd`,
   the closest walkable point to a target) will otherwise happily leave her on the boundary

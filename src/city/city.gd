@@ -1062,9 +1062,8 @@ func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
 ## then re-dresses it: the props a block has and the condition its buildings are in both
 ## follow from what the block now is.
 ##
-## This is the per-day half that the old design did not have — the city used to be built
-## once and reused, and the between-days screen only had to restart the events. Rebuilding
-## the block interiors is cheap (the buildings and the lattice are untouched) and it is the
+## This is the per-day half: the city is built once and reused, and the between-days screen
+## only has to restart the events. Rebuilding the block interiors is cheap (the buildings and the lattice are untouched) and it is the
 ## only way a requisitioned park can stop having swings in it.
 ##
 ## **The escape's city is the same call with its section's spec** (`DaySpec`), since what
@@ -1593,10 +1592,9 @@ func _spawn_boundary() -> void:
 
 ## Configures the ground from `assets/ground_tileset.tres` and prepares its initial nearby chunks.
 ##
-## This used to be ~120 lines of draw_rect and computed dashes. Kerbs, centre lines and
-## zebra crossings are authored art now, chosen per cell by GroundTiles — which means they
-## can be edited in a drawing program instead of by changing arithmetic, and it is one
-## place rather than four.
+## Kerbs, centre lines and zebra crossings are authored art, chosen per cell by GroundTiles, so
+## they can be edited in a drawing program instead of by changing arithmetic, and they have one
+## place.
 func _paint_ground() -> void:
 	_tinted_route = null
 	scenery_ground.configure(_map, scenery_ground_source, _composed_ground_tile_set())

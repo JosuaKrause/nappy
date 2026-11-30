@@ -52,7 +52,6 @@ var _tiles := Tiles.new()
 ## Whether the chunks are prepared near the view as it moves rather than all at once
 ## (`stream_in_chunks()`).
 var _streamed := false
-var _by_chunk: Dictionary = {}
 var _resident: Dictionary = {}
 var _rects: Array[Rect2i] = []
 ## Which tiles a shadow may fall on, or empty for every tile. A task scene's stretch casts no shadow
@@ -92,9 +91,7 @@ func set_buildings(rects: Array[Rect2i]) -> void:
 	if _streamed:
 		return
 	_tiles = _on_the_ground(_compute(rects))
-	_by_chunk = split(_tiles)
-	if not _streamed:
-		_rebuild_chunks()
+	_rebuild_chunks()
 
 func update_view(load_view: Rect2, retained: Rect2, enqueue := Callable()) -> void:
 	for key: Vector2i in _resident.keys():
