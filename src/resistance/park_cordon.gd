@@ -473,9 +473,7 @@ func _choose_the_gap(her: Vector2) -> int:
 	var best := -1
 	var best_rank := 3
 	var best_distance := INF
-	for k in _stretches.size():
-		if not _stretches[k].needed:
-			continue
+	for k in _candidates_nearest_first(her):
 		var reaches := _crossing_reaches(_gap_point(k), _stretches[k].outward, ground)
 		var clear := true
 		for stretch in _gap_of(k):
@@ -487,6 +485,10 @@ func _choose_the_gap(her: Vector2) -> int:
 			best = k
 			best_rank = rank
 			best_distance = distance
+		if rank == 0:
+			# Nearest first, so no candidate after the first one that reaches home and stands clear
+			# ranks better, or is as good and nearer.
+			break
 	if best < 0:
 		return 0
 	var other_calm_reached := false
@@ -502,6 +504,21 @@ func _choose_the_gap(her: Vector2) -> int:
 		_trace.note("contact", "with the park cordoned off, no other calm ground is reached "
 				+ "from home")
 	return best
+
+## **The stretches that may be the last gap, nearest `her` first**, a stretch of the same distance in
+## the line's own order: the stretches that need tape, in the order `_choose_the_gap()` takes the
+## best of them in. Asking a candidate means walking the day's bodies (`_clear_of_the_day()`) for
+## each stretch of its gap, so the nearest one that qualifies is found without asking the rest.
+func _candidates_nearest_first(her: Vector2) -> Array[int]:
+	var found: Array[int] = []
+	for k in _stretches.size():
+		if _stretches[k].needed:
+			found.append(k)
+	found.sort_custom(func(a: int, b: int) -> bool:
+		var from_a := her.distance_to(_gap_point(a))
+		var from_b := her.distance_to(_gap_point(b))
+		return a < b if from_a == from_b else from_a < from_b)
+	return found
 
 ## The stretches a gap at stretch `k` is: `k`, and the stretch before it when that one needs tape
 ## on the same side.
