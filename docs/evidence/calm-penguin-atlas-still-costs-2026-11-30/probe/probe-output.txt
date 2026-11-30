@@ -1,0 +1,29 @@
+# trim_probe.gd (machine busy: CPU load 5.0 on 8 cores, 0.63 per core; limit 0.25), Godot 4.7.2 headless
+current_repack: 476 members -> 476 unique, page 810x1127 = 3.48 MiB RGBA, lossless webp 227 KiB
+trim: 476 members -> 476 unique, page 800x999 = 3.05 MiB RGBA, lossless webp 234 KiB
+dedup: 476 members -> 452 unique, page 902x988 = 3.40 MiB RGBA, lossless webp 226 KiB
+trim_dedup: 476 members -> 447 unique, page 1134x661 = 2.86 MiB RGBA, lossless webp 234 KiB
+decode+texture current_repack: min 13.2 median 14.1 p90 15.3 max 16.0 ms (40 interleaved rounds)
+decode+texture trim: min 12.9 median 13.8 p90 14.8 max 15.7 ms (40 interleaved rounds)
+decode+texture dedup: min 12.9 median 13.7 p90 15.3 max 15.9 ms (40 interleaved rounds)
+decode+texture trim_dedup: min 12.5 median 13.6 p90 14.6 max 16.4 ms (40 interleaved rounds)
+
+# second run of the same script (new scratch directory, same machine, load not read again)
+decode+texture current_repack: min 12.1 median 13.0 p90 13.6 max 14.8 ms (40 interleaved rounds)
+decode+texture trim: min 11.8 median 12.8 p90 13.5 max 15.4 ms (40 interleaved rounds)
+decode+texture dedup: min 11.9 median 12.9 p90 13.7 max 21.1 ms (40 interleaved rounds)
+decode+texture trim_dedup: min 11.5 median 12.4 p90 12.9 max 14.1 ms (40 interleaved rounds)
+
+# margin_check (a 20x20 image, AtlasTexture region 10x10 with a margin of 6x6)
+AtlasTexture size (16.0, 16.0) get_image size (10, 10)
+
+# split_probe.gd (CPU load 5.26 on 8 cores, 0.66 per core)
+webp decode of the events page: min 13.2 median 14.1 max 14.4 ms
+texture creation from decoded image (headless dummy renderer, no GPU): min 0.00 median 0.00 max 0.01 ms
+
+# margins_and_duplicates.py and dedup_and_trim_potential.py (the baked page, no engine)
+page 810x1127, 476 members, member area 774627 px of 912870 (84.9 % fill)
+transparent margin inside the members: 176592 px (22.8 % of member area)
+24 members repeat another member's pixels exactly (the ten car-wheel pictures alike, two police-car wheels, cafe sitter front and back, ...): 41724 padded px, 4.6 % of the page
+trimming every member to its opaque box would save 185324 padded px, 20.3 % of the page
+(the repacks above gain less than these sums because a packer's page is a rectangle: 12 % and 18 %, trim and both)
