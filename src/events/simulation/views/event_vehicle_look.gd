@@ -84,6 +84,28 @@ func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 		return none
 	return shape.paired_shadow_outlines(origin, _wheel_axis(), _ground_line())
 
+## The ovals `shadow_outlines()` lays under its wheel pairs, what the shadow node draws.
+##
+## Overrides EventLook.shadow_ovals.
+func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
+	var shape := _wheel_shape()
+	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow():
+		var none: Array[Rect2] = []
+		return none
+	return shape.paired_shadow_ovals(origin, _wheel_axis(), _ground_line())
+
+## What of the shadow is no wheel oval: a vehicle whose body is a rectangle has no wheels and casts
+## its ordinary outline.
+##
+## Overrides EventLook.shadow_polygons.
+func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	var shape := _wheel_shape()
+	var none: Array[PackedVector2Array] = []
+	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow() \
+			or not shadow_ovals(origin).is_empty():
+		return none
+	return shape.paired_shadow_outlines(origin, _wheel_axis(), _ground_line())
+
 ## The two vehicle looks whose ground shape is the scene round the vehicle rather than its own
 ## body, so it says nothing about where its wheels are: the night raid's riot van, whose 44px disc
 ## holds the officers round it, and the moving van, whose band runs along the street under its ramp

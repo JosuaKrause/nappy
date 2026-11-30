@@ -374,6 +374,7 @@ func _ready() -> void:
 	_run.use_trace(_session.trace())
 	_save.use_trace(_session.trace())
 	_sitting.atlas().use_trace_note(_session.trace().note)
+	_sitting.atlas().use_polygon_shadows(config.draws_shadows_as_polygons())
 	# Esc has to work even while the summary has the tree paused, so this node keeps running
 	# through a pause. Everything under it that *is* the game is put back to pausable as it is
 	# created — see `_pauses_with_the_game()`. A child left on the default INHERIT inherits

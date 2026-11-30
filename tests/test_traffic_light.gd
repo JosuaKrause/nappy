@@ -8,6 +8,7 @@ extends RefCounted
 
 const RecordingTrafficLightDrawer := preload("res://tests/recording_traffic_light_drawer.gd")
 const UI := preload("res://tests/ui_screens.gd")
+const ShadowChildren := preload("res://tests/shadow_children.gd")
 
 ## Signals that are green for every arm while they have power: the head reads `is_powered()` first, so
 ## what it shows with the power out is the real class's answer.
@@ -21,6 +22,7 @@ class GreenSignals extends TrafficSignals:
 
 func run(t: TestRunner) -> void:
 	await _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t)
+	await _test_a_head_draws_its_shadow_from_the_shadow_page(t)
 
 func _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t: TestRunner) -> void:
 	var signals := GreenSignals.new()
@@ -42,3 +44,23 @@ func _test_a_head_shows_its_lamp_and_loses_it_when_the_power_goes(t: TestRunner)
 			and dark_head.get("picture") == TrafficLight.HEAD and dark_lamps.is_empty(),
 			"a signal head is drawn again with no lamp at all (%s)" % [dark_head])
 	light.free()
+
+## **A head's shadow is a node of its own on the shadow page**, not a polygon between its picture and
+## the next: built under the head, drawn once with the baked oval, and left out under
+## `--polygon-shadows`, where the head fills its own.
+func _test_a_head_draws_its_shadow_from_the_shadow_page(t: TestRunner) -> void:
+	for polygons: bool in [false, true]:
+		var library := ShadowChildren.library(polygons)
+		var light := TrafficLight.new()
+		light.mount(library, RecordingTrafficLightDrawer.new(), Vector2i.ZERO, GreenSignals.new())
+		light.faces(Vector2.UP)
+		t.add_child(light)
+		await UI.frames(t, 2)
+		var shadows := ShadowChildren.of(light)
+		if polygons:
+			t.check(shadows.is_empty(), "drawn as polygons a head has no shadow node")
+		else:
+			t.check(shadows.size() == 1, "a head has one shadow node (%d)" % shadows.size())
+			t.check(library.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
+					"which draws the baked oval")
+		light.free()

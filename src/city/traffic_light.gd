@@ -62,6 +62,21 @@ func mount(library: AtlasLibrary, heads: TrafficLightDrawer, at_junction: Vector
 	junction = at_junction
 	signals = lights
 
+func _ready() -> void:
+	_shadow = GroundShadow.under(self, _atlas)
+	if _shadow != null:
+		_shadow.cast(_shadow_ovals())
+
+## The head's shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
+## library draws shadows as polygons (`--polygon-shadows`) and the head fills its own.
+var _shadow: GroundShadow = null
+
+## A head's own ground shape: a point of this radius, small enough that its shadow is one oval.
+const SHADOW_RADIUS := 5.0
+
+func _shadow_ovals() -> Array[Rect2]:
+	return GroundShape.point(SHADOW_RADIUS).shadow_ovals(Vector2.ZERO)
+
 func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
@@ -124,6 +139,9 @@ func _lamp() -> int:
 func _draw() -> void:
 	if not residence().is_resident():
 		return
+	if _shadow == null:
+		for oval in _shadow_ovals():
+			draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
 	if arm_is_vertical and _faces_away:
 		drawer.draw_head(self, HEAD_BACK, false)
 		return

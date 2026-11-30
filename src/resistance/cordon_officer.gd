@@ -34,6 +34,9 @@ func _ready() -> void:
 	# interpolated between two ticks as she is, and walks as smoothly as she does. Placed before he
 	# is added, so drawn from where he stands rather than gliding in from the origin.
 	reset_physics_interpolation()
+	_shadow = GroundShadow.under(self, _atlas)
+	if _shadow != null:
+		_shadow.cast(GroundShape.point(SHADOW).shadow_ovals(Vector2.ZERO))
 
 ## The baked atlas pages he is drawn from (`AtlasLibrary`): the city's, handed by the cordon that
 ## stands him up; an officer nobody handed one makes his own when he first enters the tree.
@@ -47,6 +50,11 @@ func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
 	_atlas.acquire(&"events")
+
+## His contact shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
+## library draws shadows as polygons (`--polygon-shadows`) and he fills his own. On the ground
+## under him, never lifted by his bob.
+var _shadow: GroundShadow = null
 
 func _exit_tree() -> void:
 	_atlas.release(&"events")
@@ -68,7 +76,8 @@ func picture() -> String:
 	return WAITING_BY_VIEW[EventPictures.EIGHT_VIEW_BY_SECTOR[_sector]]
 
 func _draw() -> void:
-	Sprites.draw_shadow(self, Vector2.ZERO, SHADOW)
+	if _shadow == null:
+		draw_colored_polygon(GroundShape.point(SHADOW).shadow_outline(Vector2.ZERO), Palette.SHADOW)
 	var lift := absf(sin(_travelled * BOB_PER_PX)) * BOB_HEIGHT if _moving else 0.0
 	Sprites.draw_standing(self, _atlas.region(StringName(picture())),
 			Vector2(0.0, -lift), Vector2.ZERO, EightDirection.is_mirrored(_sector))

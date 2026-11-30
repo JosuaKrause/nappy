@@ -65,6 +65,11 @@ func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
 func _scenery_drawer() -> SceneryDrawer:
 	return _scenery
 
+## The shadow of `owner`, a child of it drawn from the shadow page (`GroundShadow.under()`), or null
+## where the library draws shadows as polygons (`--polygon-shadows`) or this drawer has no atlas.
+func shadow_under(owner: Node2D) -> GroundShadow:
+	return GroundShadow.under(owner, _atlas)
+
 ## Draws one danger caret (`Sprites.draw_caret()`) on `canvas`: its tip at `at`, `width` across,
 ## in `colour`. The look calls it once for a costly mark and twice, stacked, for a lethal one.
 func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color) -> void:

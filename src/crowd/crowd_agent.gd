@@ -295,8 +295,8 @@ func _cast_shadow() -> void:
 		_shadow.cast(_look.shadow_ovals(Vector2.ZERO))
 
 ## The polygons of this agent's shadow, on the ground under it and never lifted by the bob: the
-## ovals its look casts (`AgentLook.shadow_ovals()`) as the filled polygons `GroundShape.draw_shadow()`
-## fills, which is how every object not drawn from the shadow page still draws its own.
+## ovals its look casts (`AgentLook.shadow_ovals()`) as filled polygons, which is how an object that is
+## not drawn from the shadow page draws its own (`--polygon-shadows`).
 func _draw_shadow_polygons() -> void:
 	for outline in _look.shadow_outlines(Vector2.ZERO):
 		draw_colored_polygon(outline, Palette.SHADOW)

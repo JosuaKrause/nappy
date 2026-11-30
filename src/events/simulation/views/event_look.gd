@@ -47,6 +47,12 @@ var _drawn_view: DrawnView
 ## `stand_as()`.
 var _stance: BodyStance
 
+## The event's shadow, a child of it drawn from the shadow page (`GroundShadow`), or null until
+## `stand_its_shadow()` makes it and for good where the library draws shadows as polygons
+## (`--polygon-shadows`) or the drawer has no atlas: the event then fills its own, as every drawing
+## that is not on its own canvas does.
+var _shadow: GroundShadow = null
+
 ## The pieces of a car that drives laid out round the origin along `_driven_axis`, the way it is
 ## heading, kept until the heading turns it: the body shadow is asked on every draw. A body that
 ## does not drive keeps its pieces in its stance. Empty until the first shadow of a car is drawn.
@@ -280,7 +286,11 @@ func _picture_key() -> Vector4i:
 ## (`_mark_has_its_own_node()`).
 func draw() -> void:
 	if _draws_nothing_now():
+		if _shadow != null:
+			_shadow.cast([])
 		return
+	if _shadow != null:
+		_shadow.begin_cast()
 	var bob := current_bob()
 	# Told to `Sprites` as well as to the canvas, for the reason `Sprites.BASE_TRANSFORM_META` gives:
 	# the mirror inside `draw_standing()` sets an absolute matrix and can read nothing back, so a
@@ -292,8 +302,18 @@ func draw() -> void:
 	draw_body(event)
 	Sprites.set_base_transform(event, Transform2D.IDENTITY)
 	event.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _shadow != null:
+		_shadow.end_cast()
 	if not _mark_has_its_own_node():
 		_draw_mark(event)
+
+## Gives the event its shadow node, once, when it is made: the shadow of what it draws on its own
+## canvas is drawn from the shadow page by this child, each draw putting down what it casts
+## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own
+## (a slice, the band, the far guard), which fills its polygons itself.
+func stand_its_shadow() -> void:
+	if _shadow == null:
+		_shadow = _drawer.shadow_under(event)
 
 ## Whether nothing of the event is drawn this frame: under `--skip events`, once it is gone, and
 ## while its hold hides it. `--skip events` answers before anything else is asked, so a frame
@@ -379,20 +399,29 @@ func idle_is_stepping(period: float) -> bool:
 ## Routed through here rather than guarded at each of the fifteen call sites, so a `_draw_*` helper
 ## added later gets the rule by using the same function every other one uses.
 func _draw_shadow(canvas: CanvasItem, at: Vector2, radius: float) -> void:
-	if canvas == event.rim():
-		return
-	Sprites.draw_shadow(canvas, at, radius)
+	var none: Array[PackedVector2Array] = []
+	_put_down_shadow(canvas, GroundShape.point(radius).shadow_ovals(at), none)
 
-## The shadow for a row read off its own `GroundShape` rather than a fixed radius — every
-## spread-drawn row (`SpreadLook._draw_spread()`, `RankLook`'s café, protest and firefight,
-## `SpreadLook._draw_wide_scene()`'s own fallback) and the stationary vehicles
-## (`EventVehicleLook._draw_stationary_vehicle()`). Same halo guard as `_draw_shadow` above, routed
-## through `shape.draw_shadow()` along `EventInstance.solid_axis()` — a point shape ignores the
-## axis, same as `GroundShape.draw_shadow()` does.
-func _draw_shape_shadow(canvas: CanvasItem, shape: GroundShape, at: Vector2 = Vector2.ZERO) -> void:
+## Puts a shadow down on `canvas`: the level `ovals` and the `polygons` of whatever shape is no
+## oval (a capsule or a rectangle, which no picture on the shadow page is). **On the event's own
+## canvas the ovals are cast to its shadow node**, lifted by the bob the draw's own transform lifts
+## everything else by, so they land where the polygon was filled; on any other canvas, and while the
+## event has no shadow node, they are filled with the polygons. Never on the halo's canvas.
+func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
+		polygons: Array[PackedVector2Array]) -> void:
 	if canvas == event.rim():
 		return
-	shape.draw_shadow(canvas, at, event.solid_axis())
+	if _shadow != null and canvas == event:
+		var lift := Vector2(0.0, current_bob())
+		var lifted: Array[Rect2] = []
+		for oval in ovals:
+			lifted.append(Rect2(oval.position + lift, oval.size))
+		_shadow.cast_more(lifted)
+	else:
+		for oval in ovals:
+			canvas.draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
+	for outline in polygons:
+		canvas.draw_colored_polygon(outline, Palette.SHADOW)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
@@ -405,10 +434,7 @@ func _draw_shape_shadow(canvas: CanvasItem, shape: GroundShape, at: Vector2 = Ve
 ## untouched: this is the one function that puts a shadow patch down, so refusing here is the whole
 ## of "no shadow" rather than a special case at each call site.
 func _draw_body_shadow(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
-	if canvas == event.rim():
-		return
-	for outline in shadow_outlines(origin):
-		canvas.draw_colored_polygon(outline, Palette.SHADOW)
+	_put_down_shadow(canvas, shadow_ovals(origin), shadow_polygons(origin))
 
 ## The ground this row's body shadow covers with its node at `origin`, what `_draw_body_shadow()`
 ## fills: one `GroundShape` outline per solid piece of its stance, none for a look that casts no
@@ -423,6 +449,29 @@ func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 		if piece.ground_shape().casts_a_shadow():
 			outlines.append(piece.ground_shape().shadow_outline(origin + piece.center(),
 					piece.axis()))
+	return outlines
+
+## The level ovals of this row's body shadow with its node at `origin`: one per solid piece of its
+## stance whose shape is a point, none for a look that casts no shadow. What the shadow node draws
+## from the shadow page; `shadow_polygons()` is the rest of `shadow_outlines()`.
+func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
+	var ovals: Array[Rect2] = []
+	if not _look.casts_a_shadow():
+		return ovals
+	for piece in _shadow_pieces():
+		ovals.append_array(piece.ground_shape().shadow_ovals(origin + piece.center()))
+	return ovals
+
+## The polygons of this row's body shadow that are no oval: a piece whose shape is a capsule or a
+## rectangle, filled on the canvas.
+func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = []
+	if not _look.casts_a_shadow():
+		return outlines
+	for piece in _shadow_pieces():
+		var shape := piece.ground_shape()
+		if shape.casts_a_shadow() and shape.shadow_ovals(Vector2.ZERO).is_empty():
+			outlines.append(shape.shadow_outline(origin + piece.center(), piece.axis()))
 	return outlines
 
 ## The pieces of its stance a shadow is laid under, round the origin: the stance's own for a body

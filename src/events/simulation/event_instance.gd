@@ -402,6 +402,7 @@ func _ready() -> void:
 	if _composed.flock():
 		_composed.flock().build()
 	_look.build_nodes()
+	_look.stand_its_shadow()
 
 ## Where its body stands, which is where the street is still shut: `global_position`, or where a
 ## barrier's guard left it (`EventBarrierPost.body_position()`), so a caller never has to ask which
