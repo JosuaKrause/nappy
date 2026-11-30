@@ -74,6 +74,7 @@ func run(t: TestRunner) -> void:
 	_test_the_manager_actually_places_the_door_structure(t)
 	_test_no_door_before_the_region_wall_starts(t)
 	_test_door_target_lands_on_the_approach_side_of_a_hut(t)
+	_test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold(t)
 	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	await _test_a_hut_detains_and_releases_on_the_other_side(t)
 	await _test_she_stands_still_when_a_hold_lets_her_out(t)
@@ -192,6 +193,50 @@ func _test_door_target_lands_on_the_approach_side_of_a_hut(t: TestRunner) -> voi
 	var closer := at + hut.faces() * Tuning.TILE_SIZE
 	t.check(closer.distance_to(hut.placed_at()) < at.distance_to(hut.placed_at()),
 			"walking one tile in the hut's own facing direction closes the distance to it")
+
+## `--spawn event:checkpoint_hut` (and the post and the gate) stands her outside the row's whole
+## hold, not on its tile: a hut takes her in from `detain_distance()` (its body and the detain
+## reach), nearer than the 60% of its field the step across the street covers, so a spawn inside
+## it is inspected on the first frame. The door's bodies are stood in a manager on the real map, as
+## the day's streaming holds them, and the rig is asked as `main` asks it.
+func _test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold(t: TestRunner) -> void:
+	var day := Tuning.REGION_WALL_FIRST_DAY
+	var seen := 0
+	for map in _maps:
+		var bodies := _plan_for(map, day).door_plans()
+		if bodies.is_empty():
+			continue
+		var stood: Array[EventPlan] = []
+		for body in bodies:
+			stood.append(_door_plan(body.row_id(), body.placed_at(), body.faces(), body.gate()))
+		var manager := _manager(t, map)
+		_stand(manager, stood)
+		var header := RunHeader.new()
+		header.set_day(day)
+		for id: String in ["checkpoint_hut", "checkpoint_post", "checkpoint_gate"]:
+			var first: EventPlan = null
+			for plan in manager.plans():
+				if plan.row_id() == id and plan.is_placed():
+					first = plan
+					break
+			if first == null:
+				continue
+			seen += 1
+			var told: Array[String] = []
+			var at := DevRig.for_spawn_target("event:" + id, map, manager, _streets_of(map, day), null,
+					header, RecordingTrace.new(told))
+			t.check(at.distance_to(first.placed_at()) > maxf(first.detain_distance(), first.solid_reach()),
+					"--spawn event:%s on seed %d stands outside its own hold (%.0fpx from it)"
+							% [id, map.city_seed(), at.distance_to(first.placed_at())])
+			for other in stood:
+				var reach := maxf(other.detain_distance(), other.solid_reach())
+				t.check(at.distance_to(other.placed_at()) > reach,
+						"--spawn event:%s on seed %d stands outside the hold of the door's %s too (%.0fpx, hold %.0fpx)"
+								% [id, map.city_seed(), other.row_id(), at.distance_to(other.placed_at()), reach])
+			t.check(map.is_walkable(map.world_to_tile(at)),
+					"--spawn event:%s on seed %d stands on a walkable tile" % [id, map.city_seed()])
+		_free_manager(manager)
+	t.check(seen > 0, "the sampled days stand at least one checkpoint structure to spawn beside (%d)" % seen)
 
 # ------------------------------------------------------------------- the shape ---
 
@@ -612,7 +657,7 @@ func _placed_count(plans: Array[EventPlan]) -> int:
 # first and she follows; the walk is driven on real physics ticks, one a frame (`PhysicsTicks`),
 # and a position written to her between two of them is where the next tick finds her.
 
-func _manager(t: TestRunner) -> EventManager:
+func _manager(t: TestRunner, on: WorldMap = null) -> EventManager:
 	var run := RunState.new()
 	run.start_run(RUN_SEED)
 	# The map is drawn in a world of its own, as a city's is (`City.build()`), which every event the
@@ -620,7 +665,7 @@ func _manager(t: TestRunner) -> EventManager:
 	# plan is in reach wherever she stands (`EventManager.stream_within()`, as the escape's building
 	# hands it), so a plan put in by `_door_instance()` stays in however far a test walks her.
 	var world := WorldContext.new()
-	var map := WorldMap.open_ground()
+	var map := on if on != null else WorldMap.open_ground()
 	var manager := EventManager.new(Shipped.rows(), EventSurroundings.new()
 			.on(map).drawn_in(world))
 	manager.setup(run)

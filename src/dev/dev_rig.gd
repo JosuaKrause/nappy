@@ -272,7 +272,9 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 ## below is measured against whichever is larger of its field's reach
 ## (`EventPlan.heard_within()`) and its notice (`EventPlan.notice_within()`), plus a tile's
 ## width of clearance, so a rig can photograph the silence before it notices her rather than
-## always finding it already noticing.
+## always finding it already noticing. **A row that detains her** (`EventPlan.detain_distance()`, a
+## checkpoint's hut) stands back along its facing axis, a tile outside the longest hold beside it, which is nearer than its
+## field's step and clear of the other bodies of its door.
 ##
 ## **Every unit of the day is drawn first** (`EventManager.draw_the_ground_round()`): a unit draws
 ## as she comes near it, so a row the target names may stand in a unit no walk has reached yet.
@@ -296,6 +298,15 @@ static func first_event_position(events: EventManager, map: CityMap, trace: RunT
 			var stand_off := pavement_offset(map, at, clearance, 1.0)
 			return _nearest_walkable(map, at + stand_off, at, reach)
 		var offset := pavement_offset(map, at, plan.heard_within())
+		# A detainer (a checkpoint's hut) takes her in from `detain_distance()`, nearer than the
+		# step across its field, and the step across the street lands beside the door's other hut
+		# and its boom, whose holds reach just as far. She stands back along the hut's own facing
+		# axis (the street's), a tile clear of the hold, where no body of the door reaches her;
+		# the snap to the pavement stays outside the hold.
+		var hold := _hold_beside(events, plan)
+		if hold > 0.0 and plan.faces() != Vector2.ZERO:
+			var back := at - plan.faces() * (hold + Tuning.TILE_SIZE)
+			return _nearest_walkable(map, back, at, hold)
 		return _nearest_walkable(map, at + offset)
 	if waits_for_her_walk:
 		var reason := (("'%s' is planned today with no position: it is sited from her walk, so "
@@ -306,6 +317,17 @@ static func first_event_position(events: EventManager, map: CityMap, trace: RunT
 	else:
 		push_warning("no non-ambient events planned today")
 	return map.home_world_position()
+
+## The longest hold (`EventPlan.detain_distance()`) among the placed rows within a few tiles of
+## `plan`, its own included: a checkpoint's boom has none of its own, and stands between two huts
+## whose holds reach over it.
+static func _hold_beside(events: EventManager, plan: EventPlan) -> float:
+	var longest := 0.0
+	for other in events.plans():
+		if other.is_placed() and other.placed_at().distance_to(plan.placed_at()) \
+				<= Tuning.TILE_SIZE * 3.0:
+			longest = maxf(longest, other.detain_distance())
+	return longest
 
 ## The step from a found event's position to somewhere just off it, **across the street it stands
 ## on** rather than along local Y unconditionally. A fixed `Vector2(0.0, radius * scale)` is a step
