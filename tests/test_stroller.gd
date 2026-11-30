@@ -273,10 +273,6 @@ func _test_north_diagonal_contact_adjustment(t: TestRunner) -> void:
 			"the north correction fades continuously into east")
 	rig.free()
 
-## The pram's physical body and visible position are separate contracts. The body stays on the
-## circumference of her own circle, unsquashed in the ground plane, while its art, shadow, cue and
-## field follow the authored presentation offset. Checked at the wiring level, by
-## choice: a wall collision is `test_bollards`' and `test_interior`'s business.
 ## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the
 ## pram does: she carries the baby in her arms instead.
 func _test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t: TestRunner) -> void:
@@ -308,6 +304,10 @@ func _shadows_of(rig: Stroller) -> Array[GroundShadow]:
 			shadows.append(child)
 	return shadows
 
+## The pram's physical body and visible position are separate contracts. The body stays on the
+## circumference of her own circle, unsquashed in the ground plane, while its art, shadow, cue and
+## field follow the authored presentation offset. Checked at the wiring level, by
+## choice: a wall collision is `test_bollards`' and `test_interior`'s business.
 func _test_the_pram_has_its_own_trailing_body(t: TestRunner) -> void:
 	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
 	var rig: Stroller = scene.instantiate()

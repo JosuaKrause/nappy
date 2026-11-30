@@ -17,7 +17,7 @@ sacks), the traffic light (`src/city/traffic_light_drawer.gd`), the closure mark
 (`src/routes/closure_marker.gd`), the cordon officer (`src/resistance/cordon_officer.gd`) and every
 event under `src/events/simulation/views/` (`EventLook._draw_body_shadow` and `_draw_shadow`, the vehicles'
 wheel-pair ovals, the birds' shrinking shadows, and the shapes that are capsules or rectangles).
-Reads **Read as:** the same player's ask applied to the rest of the game's shadows.
+**Read as:** the same player's ask applied to the rest of the game's shadows. **The band `now` is the filer's proposal, not asked for:** it is the closed entry's own band, and the player named none for the leftovers.
 
 **Proposed, not asked for:** that each converts as the crowd did (an oval is the baked disc drawn into
 its rectangle; a capsule or rectangle shadow that is not an oval gets its own listed picture on the

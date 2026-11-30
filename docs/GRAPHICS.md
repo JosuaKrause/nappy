@@ -30,8 +30,8 @@ and rejected archive. They do not count as accepted catalogue conversions.
 
 `src/sprites.gd` owns the ground-plane contract used by the player, crowd, events and props:
 `draw_standing()` puts the bottom centre of a texture at the node's world position and mirrors
-about that point, while `draw_shadow()` draws the contact-shadow ellipse every point-shaped object
-casts. `GroundShape` (`src/ground_shape.gd`) shapes point shadows as vertically squashed circles,
+about that point, while `draw_shadow()` draws the contact-shadow ellipse of every point-shaped object not drawn
+from the shadow page (below). `GroundShape` (`src/ground_shape.gd`) shapes point shadows as vertically squashed circles,
 segment shadows as capsules with circular ends along the ground axis, and building rectangles
 with vertical squash after rotation. A car or other vehicle casts one squashed oval per wheel
 pair instead (`GroundShape.paired_shadow_ovals()` and the same ovals as polygons,
