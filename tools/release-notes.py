@@ -17,13 +17,26 @@ reuses the same rule rather than leaving it undefined). The "previous" tag is fo
 this needs no assumption that tags were created in version order. The first tag ever -- nothing
 found by that search -- covers from the root of history.
 
+**A release candidate's tag** (`vX.Y.Z-rc.N`, `tools/lib_release_tags.py`), one of those cut before
+`/rc/` served the build of `main`, is never anybody's "previous" tag, so the notes of a release
+cut after candidates are what they would have been without them; notes are printed for releases
+alone.
+
 **Content.** One bullet per commit on `main`'s first-parent history in the range, its subject line
 verbatim -- this repository's own convention (see .claude/skills/committing/SKILL.md, "The squash
 commit is the pull request's title and description") already ends every one in `(#N)`, which GitHub
 turns into a pull request link wherever the notes are posted. Commits are grouped into two
-sections, newest first: **Game** for a commit that touched `src/`, `art/`, `assets/`, `scenes/`,
-`project.godot` or `icon.png`, **Tooling and docs** for everything else. An empty section is
-omitted entirely, and so is the compare link when there is no previous tag to compare against.
+sections, newest first.
+
+**The category is the title's prefix.** A subject that starts `[game] ` or `[tooling] ` (any case)
+is filed under **Game** or **Tooling and docs** accordingly, and the bracket is dropped from the
+bullet. The prefix survives the squash because the pull request's title is the commit's subject. A
+subject with no such prefix -- a commit from before the convention, and any title that forgot it --
+falls back to the path rule below, and an unknown bracket such as `[wip]` is not a category and
+stays in the text. The path rule: **Game** for a commit that touched `src/`, `art/`, `assets/`,
+`scenes/`, `project.godot` or `icon.png`, **Tooling and docs** for everything else. An empty
+section is omitted entirely, and so is the compare link when there is no previous tag to compare
+against.
 
 **Why these paths are "Game".** `export_presets.cfg`'s Web preset packs `export_filter=
 "all_resources"` -- everything Godot's own import pass sees -- into the `.pck`, except a directory
@@ -52,15 +65,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import lib_release_tags as tags
+
 ROOT = Path(__file__).resolve().parent.parent
 
-TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
-
-Version = tuple[int, int, int]
+Version = tags.Version
 
 # See the module docstring's "Why these paths are 'Game'" for the reasoning behind each entry.
 GAME_PREFIXES = ("src/", "art/", "assets/", "scenes/")
 GAME_FILES = ("project.godot", "icon.png")
+
+CATEGORY_RE = re.compile(r"^\[(game|tooling)\]\s+", re.IGNORECASE)
 
 
 class ReleaseNotesError(RuntimeError):
@@ -75,14 +92,15 @@ def run_git(args: list[str], *, cwd: Path = ROOT) -> str:
 
 
 def parse_tag(tag: str) -> Version:
-    match = TAG_RE.fullmatch(tag)
-    if not match:
-        raise ReleaseNotesError(f"{tag!r} is not a vMAJOR.MINOR.PATCH tag")
-    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    """The release `tag` is; anything else, a candidate's tag included, is refused."""
+    release = tags.parse_release(tag)
+    if release is not None:
+        return release
+    raise ReleaseNotesError(f"{tag!r} is not a vMAJOR.MINOR.PATCH release tag")
 
 
 def tag_str(version: Version) -> str:
-    return f"v{version[0]}.{version[1]}.{version[2]}"
+    return tags.release_name(version)
 
 
 def resolve_commit(tag: str, commit: str | None, *, cwd: Path) -> str:
@@ -100,18 +118,17 @@ def resolve_commit(tag: str, commit: str | None, *, cwd: Path) -> str:
 
 
 def ancestor_version_tags(until: str, *, exclude: str, cwd: Path) -> list[Version]:
-    """Every `v<digits>.<digits>.<digits>` tag that is `until` itself or an ancestor of it, parsed,
-    `exclude` left out by name. `git tag --merged` is the ancestor test."""
+    """Every release tag (`vX.Y.Z`, never a candidate) that is `until` itself or an ancestor of it,
+    parsed, `exclude` left out by name. `git tag --merged` is the ancestor test."""
     output = run_git(["tag", "--merged", until, "-l", "v[0-9]*"], cwd=cwd)
     versions = []
     for line in output.splitlines():
         name = line.strip()
         if not name or name == exclude:
             continue
-        try:
-            versions.append(parse_tag(name))
-        except ReleaseNotesError:
-            continue
+        version = tags.parse_release(name)
+        if version is not None:
+            versions.append(version)
     return versions
 
 
@@ -151,6 +168,15 @@ def is_game_change(paths: list[str]) -> bool:
     return any(path in GAME_FILES or any(path.startswith(prefix) for prefix in GAME_PREFIXES) for path in paths)
 
 
+def split_category(subject: str) -> tuple[str | None, str]:
+    """`(category, subject without its prefix)` for a `[game] ...` or `[tooling] ...` subject, or
+    `(None, subject)` unchanged when it names no known category."""
+    match = CATEGORY_RE.match(subject)
+    if not match:
+        return None, subject
+    return match.group(1).lower(), subject[match.end() :]
+
+
 def default_repo_slug(*, cwd: Path) -> str | None:
     try:
         url = run_git(["remote", "get-url", "origin"], cwd=cwd).strip()
@@ -171,8 +197,10 @@ def render_notes(
     game_lines: list[str] = []
     tooling_lines: list[str] = []
     for commit_hash, subject in commits:
-        paths = changed_paths(commit_hash, cwd=cwd)
-        (game_lines if is_game_change(paths) else tooling_lines).append(f"- {subject}")
+        category, text = split_category(subject)
+        if category is None:
+            category = "game" if is_game_change(changed_paths(commit_hash, cwd=cwd)) else "tooling"
+        (game_lines if category == "game" else tooling_lines).append(f"- {text}")
 
     sections = []
     if game_lines:
@@ -205,13 +233,17 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         description=(
             "Prints TAG's release notes as Markdown: one bullet per commit's subject line since the"
             " previous tag (folding in every patch since the previous .0 tag for a minor or major"
-            " tag), grouped into a Game and a Tooling and docs section, with a compare link. Computed"
+            " tag), grouped into a Game and a Tooling and docs section by the title's [game] or [tooling]"
+            " prefix (the paths the commit changed when there is none), with a compare link. Computed"
             " from the local git history alone -- no model, no network call."
         ),
         epilog="  tools/release-notes.py v0.20.0\n  tools/release-notes.py v0.20.1 --commit HEAD\n",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("tag", help="the vMAJOR.MINOR.PATCH tag to print notes for")
+    parser.add_argument(
+        "tag",
+        help="the vMAJOR.MINOR.PATCH release tag to print notes for",
+    )
     parser.add_argument(
         "--commit",
         metavar="COMMITTISH",

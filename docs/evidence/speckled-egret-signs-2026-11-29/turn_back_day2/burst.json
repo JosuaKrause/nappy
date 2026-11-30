@@ -1,0 +1,18 @@
+{
+ "context": "asked for an animation burst at (71,84) | exc 0, sleep 1 | playing",
+ "duration_seconds": 3.038414,
+ "frames": [
+  {
+   "elapsed_seconds": 0.939726,
+   "file": "frame-0009.png"
+  },
+  {
+   "elapsed_seconds": 1.894776,
+   "file": "frame-0017.png"
+  }
+ ],
+ "reason": "duration",
+ "schema_version": 1,
+ "status": "complete",
+ "target_fps": 12
+}

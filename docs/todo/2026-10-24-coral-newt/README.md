@@ -12,8 +12,8 @@ rebuilt here from the published algorithms in the project's own standard-library
 their code is imported or run.
 
 **Items:** `sound-pictures.md`, `filters-and-noise.md`, `named-layers-and-takes.md`,
-`loops-and-limiter.md`, `art-defect-check.md`, `rulers-in-previews.md`. Music is its own entry,
-sandy-kestrel (music theory and its helpers).
+`loops-and-limiter.md`, `art-defect-check.md`, `rulers-in-previews.md`. Music theory is `docs/MUSIC.md` and
+`tools/music_theory.py`.
 
 **Not adopted** (the study's reasons): the repositories as tools (a Node toolchain and untrusted
 code that runs), recordings (`sample()`; **sound-effects** has no recordings by rule), OGG (the

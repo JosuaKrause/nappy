@@ -5,12 +5,16 @@ from __future__ import annotations
 
 import itertools
 import json
+import sys
 import unittest
 from pathlib import Path
 
 import music_theory as mt
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS / "trailer"))
+
+import synthesize_score  # noqa: E402  (the trailer's renderer, which a helper's events must feed)
 
 
 class NoteTests(unittest.TestCase):
@@ -209,6 +213,29 @@ class PatternTests(unittest.TestCase):
             mt.to_score_events(events, texture="pluck", gain=0.5, offset=1.0),
             [{"at": 1.0, "duration": 0.5, "frequency": 220.0, "gain": 0.5, "texture": "pluck"}],
         )
+
+
+class RenderTests(unittest.TestCase):
+    def test_a_progression_renders_through_the_trailer_synthesizer(self) -> None:
+        """The events a score is authored as are the ones the trailer's renderer plays, end to end."""
+        step = mt.beats_to_seconds(1.0, 120.0)
+        chords = mt.voice_lead(mt.progression("A3", "minor", "i VI III VII"))
+        events: list[mt.NoteEvent] = []
+        for index, notes in enumerate(chords):
+            for note in notes:
+                events.append(mt.NoteEvent(index * 2 * step, 2 * step, note, 1.0))
+        total = 8 * step
+        scored = mt.to_score_events(events, texture="pluck", gain=0.1)
+        resolved = TOOLS / "__music_theory_render_test__.json"
+        try:
+            resolved.write_text(json.dumps({"total_seconds": total, "options": [{"id": "x", "events": scored}]}))
+            seconds, loaded = synthesize_score.load_option(resolved, "x")
+        finally:
+            resolved.unlink(missing_ok=True)
+        signal = synthesize_score.synthesize(seconds, loaded)
+        self.assertEqual(len(loaded), 12)
+        self.assertEqual(len(signal), round(total * synthesize_score.SAMPLE_RATE))
+        self.assertGreater(max(abs(sample) for sample in signal), 0.01)
 
 
 class CommandTests(unittest.TestCase):

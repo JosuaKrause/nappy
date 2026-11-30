@@ -1,0 +1,9 @@
+# rig-002213-seed4242-v0.30.0-rc.11-16-gb3c1c2d6c
+day 6  act 2  run seed 4242  city seed 4242  length 180.0s  invincible
+   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+   0.0  plan     closed: roadworks h(3,8), cordoned off v(10,10)
+   0.0  plan     calm: 2 forest, 2 park, 2 quiet_square, 3 courtyard
+   0.0  plan     events: alley_mouse x2, burnt_out_car x52, burst_water_main x17, busker x3, cafe_tables x64, car_accident x16, cat_dash x3, charging_dog x2, chatting_mother x2, collapsed_frontage x17, construction x44, curfew_announce x5, cyclist x3, delivery_van x26, dog_walker x12, homeless_yeller x5, ice_cream_van x4, leaf_blower x9, loose_dog x7, loudspeaker x5, market_stall x35, moving_van x29, pigeon_flock x5, playground x2, police_patrol x2, scaffolding x10, skip x10
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: chalk_mark (show 1)
+   0.0  still    quit-when-still, 2.0s held | (80,85) | near: neighbor 158px

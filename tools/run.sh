@@ -16,6 +16,8 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$PROJECT_DIR/tools/lib_dev_flags.sh"
 # shellcheck source=tools/lib_disk_headroom.sh
 source "$PROJECT_DIR/tools/lib_disk_headroom.sh"
+# shellcheck source=tools/lib_quiet_machine.sh
+source "$PROJECT_DIR/tools/lib_quiet_machine.sh"
 
 usage() {
     cat <<EOF
@@ -58,6 +60,10 @@ if [[ $# -gt 0 ]] && ! validate_dev_flags "$@"; then
 fi
 
 if ! reject_route_with_screenshot "$@"; then
+    exit 1
+fi
+
+if ! reject_input_flag_without_carrier live "$@"; then
     exit 1
 fi
 
@@ -185,7 +191,7 @@ fi
 
 # `--` separates Godot's own arguments from the game's.
 #
-# M195: a rig flag (the same set `RunConfig.is_rig` reads, see `rig_flag_present()` in
+# M195: a rig flag (the same set `RunConfig.runs_as_a_rig()` reads, see `rig_flag_present()` in
 # lib_dev_flags.sh) gets the same lockdown tools/shot.sh always carries -- `--disable-vsync`, since
 # an unfocused or covered window otherwise throttles the whole main loop to about once a second on
 # this Mac (docs/DECISIONS.md, M195), and the external kill that backstops the in-game wall-clock
@@ -193,12 +199,22 @@ fi
 # unchanged: the same `exec` it always was, vsync on, no supervision, no limit.
 if rig_flag_present "$@"; then
     KILL_AFTER="$(rig_kill_after_seconds "$@")"
+    # A frame-timing run reads the machine's load and memory pressure first and again after, warns
+    # when either is high and carries on, and keeps both beside the record (lib_quiet_machine.sh).
+    if measuring_flag_present "$@"; then
+        quiet_machine_before "$PROJECT_DIR"
+    fi
     # M198: same as tools/shot.sh -- note whoever was frontmost before Godot's own launch below,
     # so a watcher can hand focus straight back the moment macOS makes Godot the active app; see
     # lib_dev_flags.sh's own doc comment above rig_focus_note for why launch-side alone cannot
     # stop the jump, and rig_focus_guard_available for where this is a no-op.
     FOCUS_NOTED="$(rig_focus_note)"
-    "$GODOT" --path "$PROJECT_DIR" --disable-vsync -- "$@" &
+    # A measuring run's output goes through tee into a log, where the game names the record it wrote.
+    if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
+        "$GODOT" --path "$PROJECT_DIR" --disable-vsync -- "$@" > >(tee "$QUIET_MACHINE_GAME_LOG") &
+    else
+        "$GODOT" --path "$PROJECT_DIR" --disable-vsync -- "$@" &
+    fi
     GODOT_PID=$!
     FOCUS_WATCHER_PID="$(rig_focus_watch_start "$GODOT_PID" "$FOCUS_NOTED")"
     # Dies with the rig on every exit path: stopped explicitly once Godot is done with, and this
@@ -211,6 +227,9 @@ if rig_flag_present "$@"; then
     fi
     rig_focus_watch_stop "$FOCUS_WATCHER_PID"
     wait "$GODOT_PID"
+    if measuring_flag_present "$@"; then
+        quiet_machine_after "$PROJECT_DIR"
+    fi
 else
     exec "$GODOT" --path "$PROJECT_DIR" -- "$@"
 fi

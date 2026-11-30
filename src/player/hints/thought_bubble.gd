@@ -1,0 +1,170 @@
+class_name ThoughtBubble
+extends Node2D
+## **The bubble over her head holding one hint's picture and at most one sign beside it, no words**
+## (`HintWatch` decides what it shows, and owns it). A child of her while the watch has her, in the
+## column the exclamation mark stands in; the mark wins the column and the bubble waits
+## (`HintWatch`). The
+## frame is a baked picture of the `ui` atlas page (`docs/GRAPHICS.md`): a paper-white cloud, unlike
+## the danger vocabulary in shape and colour, so it never reads as danger (**cues**). What it holds
+## is the thing as the game draws it in the street (`HintPicture`, from `HintPictures`), scaled
+## into the cloud's paper, and the bubble points at nothing: the thing it names is in the street,
+## not drawn over her head. Every picture is laid through the drawer it is handed
+## (`SceneryDrawer`), so a test hands one that records what it is told to lay.
+##
+## **One scale for every layer of a picture, never above 1, with the aspect kept**: the whole picture
+## fits the box it is given, `PICTURE_ALONE` (34x20, the middle of the paper) when it stands alone
+## and `PICTURE_BESIDE` (28x20) when a sign stands beside it. A picture so wide that fitting its
+## width would take it under `LEAST_SCALE` is cut to its middle instead (the box's width at that
+## scale), and the cut is the source rectangle the drawer is handed; a picture that is tall rather
+## than wide is only made smaller.
+##
+## **A sign is laid at its own size, never scaled**, in a seat `SIGN_SEAT` wide a `SIGN_GAP` to the
+## right of the picture (to the left for an arrow that points left, `HintSign.sits_left()`), the pair
+## centred on the paper; the pair is at most as wide as the paper (28 + 2 + 14 = 44), so a sign is
+## the same in every bubble. A move is laid on the picture at its middle instead
+## (`HintSign.is_on_picture()`), the picture fitted as it is alone. An arrow is turned in quarter turns
+## to point the way it says, through the drawer (`HintSign.quarter_turns()`), and fills its seat turned
+## as it fills it at rest. The bubble is filtered linearly: the
+## pages are baked at their own scale and a picture shown small drops rows under the project's
+## nearest filter.
+
+const FRAME := &"ui/thought_bubble"
+## The atlas pages the bubble's pictures are regions of, each held for as long as it stands: the
+## frame's own page (the signs are regions of it too), the events' silhouettes, the closure's barrier
+## and sign, the chalk mark and the crowd's bodies.
+const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"crowd"]
+## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
+const FOOT_HEIGHT := 50.0
+## The cloud's paper: 44x20, centred on (33, 18) of the frame, which is this far from the frame's
+## anchor (33, 46). Every corner and edge middle of the box lies inside the cloud's fill.
+const PAPER_CENTRE := Vector2(0.0, -28.0)
+const PAPER := Vector2(44.0, 20.0)
+## A sign's seat, its width, and the gap between the picture and the seat.
+const SIGN_SEAT := 14.0
+const SIGN_GAP := 2.0
+## The box a picture is fitted in when it stands alone, centred on the paper; and beside a sign, the
+## paper less the gap and the seat, so the pair is as wide as the paper at its widest.
+const PICTURE_ALONE := Vector2(34.0, 20.0)
+const PICTURE_BESIDE := Vector2(PAPER.x - SIGN_GAP - SIGN_SEAT, PAPER.y)
+## The smallest a picture is drawn at: a wider one is cut to its middle (see the class note).
+const LEAST_SCALE := 0.4
+
+var _atlas: AtlasLibrary = null
+var _drawer: SceneryDrawer = null
+var _picture: HintPicture = null
+var _sign: HintSign = null
+var _up := false
+
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+## Hands the bubble the baked pages it draws from, before it enters the tree.
+func use_atlas(atlas: AtlasLibrary) -> void:
+	_atlas = atlas
+
+## Hands the bubble what its pictures are laid through, before it enters the tree.
+func draw_through(drawer: SceneryDrawer) -> void:
+	_drawer = drawer
+
+func _enter_tree() -> void:
+	if _atlas == null:
+		_atlas = AtlasLibrary.new()
+	if _drawer == null:
+		_drawer = SceneryDrawer.new()
+	for group in GROUPS:
+		_atlas.acquire(group)
+	set_meta(FrameTiming.DRAW_KIND_META, FrameTiming.Draw.OTHER)
+
+func _exit_tree() -> void:
+	for group in GROUPS:
+		_atlas.release(group)
+
+## Puts `picture` up with `beside` beside it (a sign of none leaves the picture alone). The same
+## picture and sign again change nothing.
+func put_up(picture: HintPicture, beside: HintSign) -> void:
+	if _up and picture == _picture and beside == _sign:
+		return
+	_up = true
+	_picture = picture
+	_sign = beside
+	queue_redraw()
+
+## Takes the bubble down.
+func take_down() -> void:
+	if _up:
+		_up = false
+		_picture = null
+		_sign = null
+		queue_redraw()
+
+func _draw() -> void:
+	if not _up:
+		return
+	var foot := Vector2(0.0, -FOOT_HEIGHT)
+	var frame := _atlas.region(FRAME)
+	var frame_size := frame.get_size()
+	_drawer.draw(self, frame, Rect2(foot - Vector2(frame_size.x * 0.5, frame_size.y), frame_size),
+			Rect2())
+	_draw_picture_and_sign(foot + PAPER_CENTRE)
+
+## Lays the picture, and the sign in its seat beside it, centred as a pair on the paper's middle
+## `centre`.
+func _draw_picture_and_sign(centre: Vector2) -> void:
+	if _sign.is_none():
+		_draw_picture(centre, PICTURE_ALONE)
+		return
+	if _sign.is_on_picture():
+		_draw_picture(centre, PICTURE_ALONE)
+		_draw_sign(centre)
+		return
+	var width := _laid_width(PICTURE_BESIDE)
+	var left := centre.x - (width + SIGN_GAP + SIGN_SEAT) * 0.5
+	var picture_left := left
+	var seat_middle := left + width + SIGN_GAP + SIGN_SEAT * 0.5
+	if _sign.sits_left():
+		picture_left = left + SIGN_SEAT + SIGN_GAP
+		seat_middle = left + SIGN_SEAT * 0.5
+	_draw_picture(Vector2(picture_left + width * 0.5, centre.y), PICTURE_BESIDE)
+	_draw_sign(Vector2(seat_middle, centre.y))
+
+## Lays the sign at its own size, turned as it says, centred on `middle`.
+func _draw_sign(middle: Vector2) -> void:
+	var texture := _atlas.region(_sign.region())
+	var turns := _sign.quarter_turns()
+	var size := texture.get_size() if turns % 2 == 0 \
+			else Vector2(texture.get_size().y, texture.get_size().x)
+	_drawer.draw(self, texture, Rect2((middle - size * 0.5).round(), size), Rect2(), Color.WHITE,
+			turns)
+
+## The scale a picture of `size` is laid at in `box`: never above 1, aspect kept, a width under
+## `LEAST_SCALE` cut instead of shrunk.
+func _fit(size: Vector2, box: Vector2) -> float:
+	return minf(1.0, minf(box.y / size.y, maxf(box.x / size.x, LEAST_SCALE)))
+
+## How wide the picture is laid in `box`, the cut of a picture too wide included.
+func _laid_width(box: Vector2) -> float:
+	var size := _picture.size()
+	var fit := _fit(size, box)
+	return minf(size.x, box.x / fit) * fit
+
+## Lays every layer of the picture at the middle `centre` of `box`, by one scale for all of them.
+func _draw_picture(centre: Vector2, box: Vector2) -> void:
+	var size := _picture.size()
+	var fit := _fit(size, box)
+	var kept := minf(size.x, box.x / fit)
+	var shown := Rect2(Vector2((size.x - kept) * 0.5, 0.0), Vector2(kept, size.y))
+	for i in _picture.layer_count():
+		var layer := _picture.rect(i)
+		var part := layer.intersection(shown)
+		if not part.has_area():
+			continue
+		var texture := _picture.texture(i)
+		var source := _picture.part(i)
+		if part != layer:
+			var shown_of := source if source.has_area() \
+					else Rect2(Vector2.ZERO, texture.get_size())
+			var ratio := shown_of.size / layer.size
+			source = Rect2(shown_of.position + (part.position - layer.position) * ratio,
+					part.size * ratio)
+		_drawer.draw(self, texture, Rect2(centre + (part.position - shown.get_center()) * fit,
+				part.size * fit), source, _picture.tint(i))
