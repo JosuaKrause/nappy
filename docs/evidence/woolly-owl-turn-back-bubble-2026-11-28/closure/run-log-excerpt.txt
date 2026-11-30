@@ -1,0 +1,9 @@
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cue      thought bubble: use_zebra (show 2)
+   0.0  cue      the mark over her head: soon for 0.0s (2.1s of it on the road) | a car, and she is in the road
+   0.0  cue      thought bubble: use_zebra (show 3)
+   0.0  closure  saw the roadworks on v(8,6) from (109,87)
+   0.0  cue      thought bubble: turn_back (show 1)
+   0.0  shot     burst started: asked for an animation burst at (113,89) | exc 0, sleep 6 | playing | asked/burst-22588761-001
+   0.0  shot     burst complete: 10 frames | duration

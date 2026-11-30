@@ -145,6 +145,27 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertNotIn("docs only (#2)", out)
         self.assertIn("compare/v0.1.0...v1.0.0", out)
 
+    def test_a_candidates_tag_is_no_subject_for_notes(self) -> None:
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.1.0")
+        self.commit("src/b.gd", "candidate's commit (#2)")
+        self.tag("v0.2.0-rc.1")
+        with self.assertRaises(rn.ReleaseNotesError):
+            self.notes("v0.2.0-rc.1", repo="owner/repo")
+
+    def test_a_release_after_its_candidates_has_the_notes_it_would_have_had_without_them(self) -> None:
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.1.0")
+        self.commit("src/b.gd", "candidate's commit (#2)")
+        self.tag("v0.2.0-rc.1")
+        self.commit("docs/c.md", "after the candidate (#3)")
+        self.tag("v0.2.0")
+
+        out = self.notes("v0.2.0", repo="owner/repo")
+        self.assertIn("candidate's commit (#2)", out)
+        self.assertIn("after the candidate (#3)", out)
+        self.assertIn("compare/v0.1.0...v0.2.0", out, "a candidate is never the previous tag")
+
     def test_commit_override_previews_a_tag_that_does_not_exist_yet(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")
         self.tag("v0.0.0")

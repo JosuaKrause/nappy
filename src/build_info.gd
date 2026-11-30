@@ -8,6 +8,11 @@ extends RefCounted
 ## the readout all name the build, and each of them reads it here rather than from one another, so
 ## none of them depends on a screen or a log to know what it is running.
 
+## The channel of the build of `main` the deploy serves at the site's `/rc/` (`exported_channel()`).
+const RELEASE_CANDIDATE_CHANNEL := "rc"
+## The channel of every other build: a release's export, a local export, a working tree.
+const RELEASE_CHANNEL := "release"
+
 ## The version the run was played on: `git describe`'s own form, `<tag>-<commits-since>-g<hash>`
 ## (e.g. `v0.0.0-49-gab12cd3`), or a bare abbreviated hash where no tag is reachable, with
 ## `-dirty` appended if the working tree was not clean.
@@ -64,7 +69,24 @@ static func version_text() -> String:
 	var from_git := source_version()
 	if from_git != "unknown":
 		return from_git
+	return exported_version()
+
+## The version the build was exported as, never asked of `git`: `application/config/version`, which
+## `tools/export-web.sh` bakes into an export (the release's tag at the site's root, `git describe`'s
+## form for the build of `main` at `/rc/`), and on a working tree the placeholder `project.godot`
+## carries, which names no release.
+static func exported_version() -> String:
 	return ProjectSettings.get_setting("application/config/version", "unknown")
+
+## The channel the build was exported for, never asked of `git`: `application/config/channel`,
+## which `tools/export-web.sh` bakes into an export (`CHANNEL`), `rc` for the build of `main` the
+## deploy serves at the site's `/rc/` and `release` for everything else, and on a working tree the
+## placeholder `project.godot` carries, `release`. **Whether the build is the release candidate is
+## read from this, never from a version**: the build of `main` carries no candidate's tag, and a
+## developer's checkout keeps the release's save whatever `git` describes
+## (`GameSave.player_path()`, `GoatCounterPlatform.of_the_engine()`).
+static func exported_channel() -> String:
+	return ProjectSettings.get_setting("application/config/channel", RELEASE_CHANNEL)
 
 ## The commit on its own, by the same two steps: `source_commit()` where there is a repository,
 ## else `application/config/source_commit`, which `tools/export-web.sh` bakes beside the version.
@@ -74,6 +96,13 @@ static func _commit_text() -> String:
 	if from_git != "unknown":
 		return from_git
 	return ProjectSettings.get_setting("application/config/source_commit", "unknown")
+
+## Whether `channel` is the release candidate's, exactly `rc`: the build of `main` served beside the
+## release at the site's `/rc/`, told apart by this alone, asked of `exported_channel()`. It counts
+## nothing (`GoatCounterOutbox.may_ever_send()`) and keeps a save of its own
+## (`GameSave.player_path()`). Any other channel, the placeholder included, is the release's.
+static func is_the_release_candidate(channel: String) -> bool:
+	return channel == RELEASE_CANDIDATE_CHANNEL
 
 ## What the debug furniture and the files a run writes say the build is — `v0.10.3 (875609a5)` on
 ## a release, `v0.10.3-2-gab12cd3-dirty (ab12cd3)` on a working tree — the `git describe` form and

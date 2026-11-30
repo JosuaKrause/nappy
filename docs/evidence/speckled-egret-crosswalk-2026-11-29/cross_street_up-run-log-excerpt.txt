@@ -1,0 +1,8 @@
+rig-104136-seed99-v0.30.0-rc.11-33-g2fefdb912-dirty
+13:day 2  act 1  run seed 99  city seed 99  length 210.0s  invincible
+20:   0.0  start    doorstep (80,84), facing 180°
+34:   0.0  cross    stepped into the road at (84,73), at a zebra
+36:   0.0  shot     burst started: asked for an animation burst at (84,72) | exc 0, sleep 2 | playing | asked/burst-10417661-001
+44:   0.0  cue      thought bubble: cross_street (show 1)
+47:   0.0  shot     burst complete: 36 frames | duration
+51:   0.0  cross    stepped into the road at (84,59), at a zebra
