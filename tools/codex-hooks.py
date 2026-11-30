@@ -36,17 +36,17 @@ def guard_deny(reason: str) -> dict[str, Any]:
     }
 
 
-# The write guard's ask names what it flagged in its first sentence, "This command (<writes>) would
-# go out under the player's own GitHub account ...". The rest of that text is addressed to the
+# The write guard's ask opens with the command to approve, then names what it flagged in a line of
+# its own, "This command (<writes>) would go out under the player's own GitHub account ...". The rest of that text is addressed to the
 # player approving a prompt, so Codex is given only the flagged writes, inside a refusal of its own.
-ASKED_WRITES = re.compile(r"^This command \((.*)\) would go out under ")
+ASKED_WRITES = re.compile(r"^This command \((.*)\) would go out under ", re.MULTILINE)
 
 
 def codex_refusal(guard: dict[str, Any]) -> str:
     """The deny reason Codex gets for a guard answer that was neither a deny nor silence: a refusal
     naming what the guard flagged, and that Codex wraps the write or stops and tells the player."""
     reason = guard.get("hookSpecificOutput", {}).get("permissionDecisionReason", "")
-    asked = ASKED_WRITES.match(reason) if isinstance(reason, str) else None
+    asked = ASKED_WRITES.search(reason) if isinstance(reason, str) else None
     flagged = f" ({asked.group(1)})" if asked else ""
     return (
         f"This command writes to GitHub{flagged} outside any agent identity, and Codex never runs such "
