@@ -1,0 +1,5 @@
+<!-- Her home block's front, matched to the escape's hallways (art/interior/hallway_wall.svg). Painted in its own colours, never tinted: her house is the same on every seed. Plaster (#b5a28c) with a thin course at the floor line, so the floors read. Seamless across; tiles up. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" fill="#b5a28c"/>
+  <rect x="0" y="31" width="32" height="1" fill="#a18f7c"/>
+</svg>
