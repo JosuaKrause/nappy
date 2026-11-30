@@ -98,8 +98,9 @@ func advance(moving: Vector2, delta: float) -> void:
 ## `WheelBob.lift()` over the ground it has covered, at full height from `BOB_FULL_SPEED` up and
 ## fading to nothing as it slows, so a car braking to a light settles onto its wheels rather than
 ## freezing mid-rise, and a stopped car sits still. `CrowdAgent._draw()` lifts the whole drawing by
-## it and `draw_body()` draws the wheels and the shadow back down by it, which is what lets the
-## halo's ring ride the same lift and trace the body where it is drawn.
+## it and `draw_body()` draws the wheels back down by it, which is what lets the halo's ring ride
+## the same lift and trace the body where it is drawn. The shadow is the agent's own
+## `GroundShadow`, which the lift never reaches.
 ##
 ## Overrides AgentLook.bob.
 func bob() -> float:
@@ -184,25 +185,26 @@ static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
 ## How far below the car's centre its picture meets the ground, heading along `forward`: the
 ## southern reach of its body, `26·|heading.y| + 14·|heading.x|` (`body_anchor()` says why that is
 ## the line every view stands on). Where its wheels touch the road, so where its shadow lies
-## (`shadow_outlines()`).
+## (`shadow_ovals()`).
 static func ground_line(forward: Vector2) -> float:
 	return Tuning.CAR_STRIKE_HALF_LENGTH * absf(forward.y) \
 			+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(forward.x)
 
-## A car's shadow: one oval per wheel pair (`GroundShape.paired_shadow_outlines()`), the pairs at the
+## A car's shadow: one oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the
 ## two ends of its capsule along the live heading, the nearer one on its picture's ground line
-## (`ground_line()`), so the shadow lies under its tyres and never above its roof.
+## (`ground_line()`), so the shadow lies under its tyres and never above its roof. Cast on the
+## agent's own shadow node, which the bob's lift never reaches, so it needs no drawing back down.
 ##
-## Overrides AgentLook.shadow_outlines.
-func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
+## Overrides AgentLook.shadow_ovals.
+func shadow_ovals(at: Vector2) -> Array[Rect2]:
 	var forward := _agent.heading()
-	return _agent.shape().paired_shadow_outlines(at, forward, ground_line(forward))
+	return _agent.shape().paired_shadow_ovals(at, forward, ground_line(forward))
 
 ## Draws the body, trim and wheels onto `canvas`. **Both callers have already lifted the canvas by
-## `bob()`**, so what stays on the ground, a car's wheels and its shadow, is drawn back down by the
-## same amount here, and the body and the trim are drawn where the lift puts them. That split is the
-## whole of the bob: the wheels never move, the paint and the glass above them rise and fall about a
-## pixel. Reads the agent's library's `region()`, which is null with an engine error the moment
+## `bob()`**, so what stays on the ground, a car's wheels, is drawn back down by the same amount
+## here, and the body and the trim are drawn where the lift puts them. That split is the whole of
+## the bob: the wheels never move, the paint and the glass above them rise and fall about a pixel.
+## Reads the agent's library's `region()`, which is null with an engine error the moment
 ## `crowd` is not acquired; `Crowd.start_day()` acquires it before an agent exists to draw.
 ##
 ## Overrides AgentLook.draw_body.
@@ -211,10 +213,9 @@ func draw_body(canvas: CanvasItem) -> void:
 	var flip := drawn.y == 1
 	var forward := _agent.heading()
 	var grounded := Vector2(0.0, -bob())
-	_agent.draw_shadow(canvas, grounded)
 	var view_name: String = VIEW_BY_SECTOR[drawn.x]
-	# The same heading the shadow above and the debug view's bounding box are drawn on, so the
-	# picture cannot register against a car that is not there.
+	# The same heading the debug view's bounding box is drawn on, so the picture cannot register
+	# against a car that is not there.
 	var anchor := body_anchor(view_name, forward)
 	var body := _agent.picture_region(region_of(BODY_BY_VIEW[view_name]))
 	var trim := _agent.picture_region(region_of(TRIM_BY_VIEW[view_name]))

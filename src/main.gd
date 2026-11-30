@@ -44,6 +44,7 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
+	&"shadows",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -855,6 +856,7 @@ func _add_trailer_rigs() -> void:
 func _make_player() -> Stroller:
 	var player: Stroller = STROLLER.instantiate()
 	player.use_atlas(_sitting.atlas())
+	player.draw_shadows_as_polygons(config.draws_shadows_as_polygons())
 	player.draw_as_father(_run.header().parent_is_father())
 	var baby := player.get_node("Baby") as Baby
 	baby.use_bus(EventBus)
@@ -907,6 +909,8 @@ func _simulation_builder() -> SimulationBuilder:
 			FrameRecordTiming.new(_sitting.kept_frame_timing()))
 	_simulations.leave_out(config.leaves_out_the_events(), config.leaves_out_the_crowd(),
 			config.leaves_out_the_motion())
+	if config.draws_shadows_as_polygons():
+		_simulations.draw_shadows_as_polygons()
 	if config.draws_cyclists_as_the_pelican():
 		_simulations.make_every_cyclist_a_pelican()
 	_simulations.force_a_row(config.forced_row(), config.forced_interval())

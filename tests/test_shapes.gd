@@ -37,6 +37,8 @@ func run(t: TestRunner) -> void:
 	_test_an_end_on_car_lays_its_far_pair_behind_the_near_one(t)
 	_test_a_point_vehicle_stands_on_two_pairs_inside_its_reach(t)
 	_test_a_shape_too_small_casts_no_shadow(t)
+	_test_a_shadow_is_the_ovals_the_picture_is_drawn_into(t)
+	_test_the_shadow_picture_is_a_filled_disc(t)
 
 # ------------------------------------------------------------------ the datum ---
 
@@ -379,6 +381,47 @@ func _test_a_crowd_car_shape_is_not_smaller_than_its_strike_box(t: TestRunner) -
 	t.check(shape.rounding_radius() >= Tuning.CAR_STRIKE_HALF_WIDTH,
 			"and across at least as far as its strike box's half-width (%.1f >= %.1f)"
 			% [shape.rounding_radius(), Tuning.CAR_STRIKE_HALF_WIDTH])
+
+# ---------------------------------------------------------------- the pictures ---
+
+## The shadow page's picture is drawn into each oval: a point's shadow is one oval and a vehicle's
+## one per wheel pair, and each is the polygon the debug view traces and the other drawings fill.
+func _test_a_shadow_is_the_ovals_the_picture_is_drawn_into(t: TestRunner) -> void:
+	var point := GroundShape.point(12.0)
+	var ovals := point.shadow_ovals(Vector2(5.0, 7.0))
+	t.check(ovals.size() == 1 and ovals[0].get_center().is_equal_approx(Vector2(5.0, 7.0))
+			and is_equal_approx(ovals[0].size.x, 24.0)
+			and is_equal_approx(ovals[0].size.y, 24.0 * GroundShape.SHADOW_SQUASH),
+			"a point's shadow is one oval centred on it, its width and its squashed depth (%s)" % [ovals])
+	t.check(GroundShape.point(0.2).shadow_ovals(Vector2.ZERO).is_empty(),
+			"a shape too small to cover a pixel casts no oval to draw")
+	t.check(GroundShape.segment(11.0, 15.0).shadow_ovals(Vector2.ZERO).is_empty()
+			and GroundShape.rect(Vector2(10.0, 5.0)).shadow_ovals(Vector2.ZERO).is_empty(),
+			"a capsule and a rectangle have none: their shadows are polygons")
+	var car := GroundShape.segment(11.0, 15.0)
+	var pairs := car.paired_shadow_ovals(Vector2.ZERO, Vector2.RIGHT, 4.0)
+	t.check(pairs.size() == 2, "a car's shadow is one oval per wheel pair")
+	var outlines := car.paired_shadow_outlines(Vector2.ZERO, Vector2.RIGHT, 4.0)
+	t.check(outlines.size() == 2 and outlines[0] == GroundShape.oval_outline(pairs[0]),
+			"and its polygons are those ovals, so the debug view traces what is drawn")
+	t.check(GroundShape.rect(Vector2(10.0, 5.0)).paired_shadow_ovals(Vector2.ZERO, Vector2.RIGHT,
+			0.0).is_empty(), "a rectangle has no wheel pair")
+
+## The picture is a white disc: opaque at its centre, clear at its corners, and its alpha summed
+## over the picture is the disc's own area, so the edge's partly covered pixels are neither dropped
+## nor doubled.
+func _test_the_shadow_picture_is_a_filled_disc(t: TestRunner) -> void:
+	var image := GroundShape.shadow_oval_image()
+	var side := 2 * GroundShape.SHADOW_PICTURE_RADIUS
+	t.check(image.get_size() == Vector2i(side, side), "the picture is a square twice the radius")
+	t.check(image.get_pixel(side / 2, side / 2) == Color(1.0, 1.0, 1.0, 1.0)
+			and image.get_pixel(0, 0).a == 0.0, "white and opaque at the centre, clear at the corner")
+	var covered := 0.0
+	for y in side:
+		for x in side:
+			covered += image.get_pixel(x, y).a
+	var area := PI * pow(float(GroundShape.SHADOW_PICTURE_RADIUS), 2.0)
+	t.close_to(covered, area, "the picture covers the disc's own area", area * 0.005)
 
 # ------------------------------------------------------------------- the field ---
 # `body ⊕ kernel`: a disc kernel standing still (`field_distance()` reduces to `distance_to_spine`,

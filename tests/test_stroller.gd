@@ -25,6 +25,8 @@ func run(t: TestRunner) -> void:
 	await _test_pram_offset_stays_continuous_through_side_facings(t)
 	await _test_north_diagonal_contact_adjustment(t)
 	await _test_the_pram_has_its_own_trailing_body(t)
+	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
+	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
@@ -271,6 +273,47 @@ func _test_north_diagonal_contact_adjustment(t: TestRunner) -> void:
 	t.check(absf(rig.pram_draw_offset().y - Stroller.PRAM_VERTICAL_LIFT) < 0.02,
 			"the north correction fades continuously into east")
 	rig.free()
+
+## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the
+## pram does: she carries the baby in her arms instead.
+func _test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	t.add_child(rig)
+	var shadows: Array[GroundShadow] = _shadows_of(rig)
+	t.check(shadows.size() == 2, "she has two shadows, her own and the pram's (%d)" % shadows.size())
+	var reference := Node2D.new()
+	DrawLayer.draw_on(reference, DrawLayer.Layer.SHADOWS)
+	for shadow in shadows:
+		t.check(shadow.z_index == reference.z_index and shadow.visible,
+				"%s is drawn on the shadow layer while she pushes the pram" % shadow.name)
+	reference.free()
+	rig.free()
+	var carrying_rig: Stroller = scene.instantiate()
+	carrying_rig.use_carrying_rig()
+	t.add_child(carrying_rig)
+	var visible_count := 0
+	for shadow in _shadows_of(carrying_rig):
+		visible_count += 1 if shadow.visible else 0
+	t.check(visible_count == 1, "carrying the baby she casts her own shadow alone (%d)" % visible_count)
+	carrying_rig.free()
+
+## `--polygon-shadows` hands her the old way of drawing her shadow and the pram's: filled polygons
+## inside her own drawing, with no shadow node of either on the shadow layer.
+func _test_polygon_shadows_leave_her_no_shadow_node(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	rig.draw_shadows_as_polygons(true)
+	t.add_child(rig)
+	t.check(_shadows_of(rig).is_empty(), "drawn as polygons she has no shadow node, hers or the pram's")
+	rig.free()
+
+func _shadows_of(rig: Stroller) -> Array[GroundShadow]:
+	var shadows: Array[GroundShadow] = []
+	for child in rig.get_children():
+		if child is GroundShadow:
+			shadows.append(child)
+	return shadows
 
 ## The pram's physical body and visible position are separate contracts. The body stays on the
 ## circumference of her own circle, unsquashed in the ground plane, while its art, shadow, cue and

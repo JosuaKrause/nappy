@@ -35,6 +35,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_halo_rides_the_bob(t)
 	_test_the_redraw_gate_follows_the_bob(t)
 	_test_the_shadow_never_reaches_above_the_roof(t)
+	_test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t)
+	await _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t)
 	_rig.release_atlas()
 
 ## A car the game placed on a lane running along `heading` (`CrowdAgent.setup()`), at the pace that
@@ -329,6 +331,65 @@ static func _next_whole_pass(t: TestRunner, atlas: TracingAtlas) -> Array:
 		await t.get_tree().process_frame
 		frames += 1
 	return atlas.passes[from + 1] if atlas.passes.size() >= from + 2 else []
+
+## A car's shadow is a child of its own on the shadow layer, so the bob's lift and the halo's
+## tracing of its body never reach it, and `--skip crowd` takes it away with the car's drawing.
+func _test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	var agent := CrowdAgent.new(CrowdAgent.Kind.CAR)
+	agent.use_atlas(atlas)
+	t.add_child(agent)
+	var shadows: Array[GroundShadow] = []
+	for child in agent.get_children():
+		if child is GroundShadow:
+			shadows.append(child)
+	t.check(shadows.size() == 1, "a car has one shadow node (%d)" % shadows.size())
+	var reference := Node2D.new()
+	DrawLayer.draw_on(reference, DrawLayer.Layer.SHADOWS)
+	t.check(shadows[0].z_index == reference.z_index and shadows[0].visible,
+			"drawn on the shadow layer")
+	reference.free()
+	agent.skip_drawing(true)
+	t.check(not shadows[0].visible, "and hidden when the crowd's drawing is skipped")
+	agent.skip_drawing(false)
+	t.check(shadows[0].visible, "and back when it is not")
+	agent.free()
+
+## **A placed car casts its shadow, and the shadow follows the car's continuous heading.** The car
+## is placed the way the game places it (`CrowdAgent.setup()`, so it has a shape) and put in the
+## tree, where its shadow node is drawn; driving straight on draws it no more, and each step of a
+## turn, which moves the heading inside one view, draws it again.
+func _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t: TestRunner) -> void:
+	var agent := _car(t)
+	if agent == null:
+		return
+	t.add_child(agent)
+	var drawn := _shadow_draws(agent)
+	await t.get_tree().process_frame
+	t.check(drawn[0] >= 1, "a placed car's shadow is drawn (%d)" % drawn[0])
+	agent.end_the_frame(0.0)
+	await t.get_tree().process_frame
+	var straight := drawn[0]
+	agent.end_the_frame(0.0)
+	await t.get_tree().process_frame
+	t.check(drawn[0] == straight, "driving straight on draws the shadow no more")
+	var previous := drawn[0]
+	for degrees: float in [10.0, 20.0, 30.0]:
+		agent.take_the_turn(_turn_at(degrees), 0.0)
+		agent.end_the_frame(0.0)
+		await t.get_tree().process_frame
+		t.check(drawn[0] > previous, "the shadow is drawn again at %.0f degrees into a turn" % degrees)
+		previous = drawn[0]
+	agent.free()
+
+## A counter of the times `agent`'s shadow node has been drawn.
+func _shadow_draws(agent: CrowdAgent) -> Array[int]:
+	var drawn: Array[int] = [0]
+	for child in agent.get_children():
+		var shadow := child as GroundShadow
+		if shadow != null:
+			shadow.draw.connect(func() -> void: drawn[0] += 1)
+	return drawn
 
 static func _put_away(atlas: TracingAtlas) -> void:
 	atlas.halo = null

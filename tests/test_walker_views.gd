@@ -30,6 +30,7 @@ const SECTOR_LANES: Array = [
 ]
 
 const ViewRig := preload("res://tests/view_rig.gd")
+const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 
 var _rig: ViewRig
 
@@ -49,6 +50,7 @@ func run(t: TestRunner) -> void:
 	_test_a_stopped_walker_holds_gait_frame_a(t)
 	_test_walker_gait_b_tables_agree_with_a(t)
 	_test_walker_gait_b_tables_cover_every_sector(t)
+	await _test_a_placed_walkers_shadow_is_drawn_once(t)
 	_rig.release_atlas()
 
 # ------------------------------------------------------------------- selector ---
@@ -333,3 +335,33 @@ func _test_walker_gait_b_tables_cover_every_sector(t: TestRunner) -> void:
 		var view: String = WalkerLook.VIEW_BY_SECTOR[sector]
 		t.check(WalkerLook.BODY_BY_VIEW_B.has(view) and WalkerLook.TRIM_BY_VIEW_B.has(view),
 				"sector %d's view %s has a gait-b body and trim too" % [sector, view])
+
+## **A placed walker casts its shadow, once.** Placed the way the game places it
+## (`CrowdAgent.setup()`, so it has a shape) and put in the tree over a library that records what it
+## is asked for, its shadow node draws the baked oval picture once; a walker walking on (the gait and
+## the facing move, the one oval under her feet does not) draws it no more.
+func _test_a_placed_walkers_shadow_is_drawn_once(t: TestRunner) -> void:
+	var agent := _rig.place(CrowdAgent.Kind.WALKER, Vector2.RIGHT)
+	t.check(agent != null, "a walker is placed heading east")
+	if agent == null:
+		return
+	var recording := RecordingAtlas.new()
+	recording.acquire(Crowd.ATLAS_GROUP)
+	agent.use_atlas(recording)
+	t.add_child(agent)
+	var drawn: Array[int] = [0]
+	for child in agent.get_children():
+		var shadow := child as GroundShadow
+		if shadow != null:
+			shadow.draw.connect(func() -> void: drawn[0] += 1)
+	await t.get_tree().process_frame
+	t.check(recording.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
+			"a placed walker's shadow draws the baked oval")
+	t.check(drawn[0] == 1, "once (%d)" % drawn[0])
+	for step in 12:
+		agent.advance_the_picture(1.0 / 30.0)
+		agent.end_the_frame(0.0)
+		await t.get_tree().process_frame
+	t.check(drawn[0] == 1, "and not again as she walks on (%d)" % drawn[0])
+	agent.free()
+	recording.release(Crowd.ATLAS_GROUP)

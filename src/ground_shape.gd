@@ -348,7 +348,7 @@ const _ELLIPSE_SAMPLES := 28
 func shadow_outline(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> PackedVector2Array:
 	match _kind:
 		Kind.POINT:
-			return _squashed_ellipse_points(at)
+			return oval_outline(_point_oval(at))
 		Kind.RECT:
 			return _rect_points(at, axis)
 		_:
@@ -406,8 +406,8 @@ const WHEEL_OVAL_SHARE := 0.6
 ## stands clear of the body beside the roof. End on, the far pair is under the body either way.
 const WHEEL_DEPTH := 0.6
 
-## The ovals a vehicle's shadow fills, one per wheel pair (the looks' `shadow_outlines()` fill
-## them), for a vehicle centred on `at` and lying along `axis`, whose picture stands `ground_line` below `at` — the drop from its centre to the
+## The ovals a vehicle's shadow is, one per wheel pair (the looks' `shadow_ovals()` hand them to the
+## shadow node), for a vehicle centred on `at` and lying along `axis`, whose picture stands `ground_line` below `at` — the drop from its centre to the
 ## bottom row of its picture: zero for one drawn standing on its own node, the southern reach of its
 ## body for a car drawn over its body (`CarLook.ground_line()`, `EventLook.body_anchor()`).
 ##
@@ -426,12 +426,10 @@ const WHEEL_DEPTH := 0.6
 ## (`SHADOW_SQUASH` of its reach to either side) in every view, centred on the pair, so it reaches a
 ## little below the tyres the way every standing thing's shadow reaches a little below its feet. A
 ## rectangle has no wheels and gives its ordinary outline.
-func paired_shadow_outlines(at: Vector2, axis: Vector2, ground_line: float
-		) -> Array[PackedVector2Array]:
-	var outlines: Array[PackedVector2Array] = []
+func paired_shadow_ovals(at: Vector2, axis: Vector2, ground_line: float) -> Array[Rect2]:
+	var ovals: Array[Rect2] = []
 	if _kind == Kind.RECT:
-		outlines.append(shadow_outline(at, axis))
-		return outlines
+		return ovals
 	var along := axis.normalized() if not axis.is_zero_approx() else Vector2.RIGHT
 	var across := Vector2(-along.y, along.x)
 	var from_centre := _half_length if _kind == Kind.SEGMENT else _radius * POINT_WHEEL_SHARE
@@ -443,16 +441,20 @@ func paired_shadow_outlines(at: Vector2, axis: Vector2, ground_line: float
 	for end: float in [-1.0, 1.0]:
 		var axle := along * from_centre * end
 		var behind := (axle.y - nearer) * WHEEL_DEPTH
-		outlines.append(_wheel_oval(at + Vector2(axle.x, behind + ground_line), half))
-	return outlines
+		ovals.append(_oval(at + Vector2(axle.x, behind + ground_line), half))
+	return ovals
 
-## One wheel pair's oval round `centre`: a level ellipse `half.x` wide and `half.y` deep to either side.
-func _wheel_oval(centre: Vector2, half: Vector2) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for i in _ELLIPSE_SAMPLES:
-		var angle := TAU * float(i) / float(_ELLIPSE_SAMPLES)
-		points.append(centre + Vector2(cos(angle) * half.x, sin(angle) * half.y))
-	return points
+## The same ovals as polygons, what the debug view traces and what a drawing that is not on the
+## shadow page fills; a rectangle has no wheels and gives its ordinary outline.
+func paired_shadow_outlines(at: Vector2, axis: Vector2, ground_line: float
+		) -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = []
+	if _kind == Kind.RECT:
+		outlines.append(shadow_outline(at, axis))
+		return outlines
+	for oval in paired_shadow_ovals(at, axis, ground_line):
+		outlines.append(oval_outline(oval))
+	return outlines
 
 func _ellipse_points(centre: Vector2) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -461,16 +463,80 @@ func _ellipse_points(centre: Vector2) -> PackedVector2Array:
 		points.append(centre + Vector2(cos(angle), sin(angle)) * _radius)
 	return points
 
-## The same circle, squashed on Y by `SHADOW_SQUASH` around `centre` — the point case's own
-## foreshortening, folded into the points themselves (`shadow_outline()` used to apply it as a
-## canvas transform around a plain `draw_circle`) so it can hand back world-space points instead of
-## making a draw call.
-func _squashed_ellipse_points(centre: Vector2) -> PackedVector2Array:
+## The level oval a point's shadow is, centred on `centre`: the circle squashed on Y by
+## `SHADOW_SQUASH`, the oblique view's own foreshortening of a shadow lying flat on the ground.
+func _point_oval(centre: Vector2) -> Rect2:
+	return _oval(centre, Vector2(_radius, _radius * SHADOW_SQUASH))
+
+## The level oval of half extents `half` round `centre`, as the rectangle that holds it.
+static func _oval(centre: Vector2, half: Vector2) -> Rect2:
+	return Rect2(centre - half, half * 2.0)
+
+## The polygon of a level oval (`_oval()`'s rectangle): the ellipse sampled at `_ELLIPSE_SAMPLES`
+## points, what `draw_shadow()` fills and the debug view traces.
+static func oval_outline(oval: Rect2) -> PackedVector2Array:
+	var centre := oval.get_center()
+	var half := oval.size * 0.5
 	var points := PackedVector2Array()
 	for i in _ELLIPSE_SAMPLES:
 		var angle := TAU * float(i) / float(_ELLIPSE_SAMPLES)
-		points.append(centre + Vector2(cos(angle) * _radius, sin(angle) * _radius * SHADOW_SQUASH))
+		points.append(centre + Vector2(cos(angle) * half.x, sin(angle) * half.y))
 	return points
+
+# ------------------------------------------------------------- the shadow's picture ---
+
+## The atlas group the shadow picture is baked into (`assets/atlases/membership.json`'s
+## `shadows`), a page of its own: every shadow drawn from it shares one texture, so the shadows
+## the shadow draw layer holds (`DrawLayer.Layer.SHADOWS`) are batched together rather than each
+## being a draw call between the sprites around it, as a filled polygon is.
+const SHADOW_GROUP := &"shadows"
+
+## The region the one shadow picture is baked under. **Every shadow that is a level oval is the same
+## picture**: a point's ellipse and a wheel pair's are circles squashed and stretched to their own
+## width and depth, so one circle serves all of them, drawn into each oval's rectangle.
+const SHADOW_OVAL_PICTURE := &"shadows/oval"
+
+## The radius the circle is baked at. Larger than any oval the game casts reaches (the army truck's
+## wheel pair, 16px), so a shadow is drawn smaller than its picture, never larger, which under the
+## project's nearest-neighbour filter keeps the hard edge the polygon had instead of enlarging the
+## picture's pixels.
+const SHADOW_PICTURE_RADIUS := 48
+
+## How many samples a side each pixel of the baked picture is covered by: 16 samples a pixel, so the
+## edge's coverage steps are finer than the alpha `Palette.SHADOW` draws them at.
+const _PICTURE_SUPERSAMPLES := 4
+
+## The level ovals this shape's shadow is with the shape at `at`, for a shape whose shadow is one
+## oval (a point), empty for a shape too small to cast one (`casts_a_shadow()`) and for a capsule or
+## a rectangle, whose shadows are polygons (`shadow_outline()`) until a picture of their own joins
+## the page. A vehicle's ovals are `paired_shadow_ovals()`.
+func shadow_ovals(at: Vector2) -> Array[Rect2]:
+	var ovals: Array[Rect2] = []
+	if _kind == Kind.POINT and casts_a_shadow():
+		ovals.append(_point_oval(at))
+	return ovals
+
+## **The shadow picture, drawn at bake time**: a white disc of `SHADOW_PICTURE_RADIUS`, each pixel's
+## alpha the share of its samples inside the disc, tinted `Palette.SHADOW` where it is drawn. White
+## to the transparent edge, so a filtered sample at the rim never pulls in a dark fringe.
+## `tools/bake_atlases.gd` is the caller; nothing in the running game rasterizes.
+static func shadow_oval_image() -> Image:
+	var side := 2 * SHADOW_PICTURE_RADIUS
+	var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	var centre := Vector2(SHADOW_PICTURE_RADIUS, SHADOW_PICTURE_RADIUS)
+	var step := 1.0 / float(_PICTURE_SUPERSAMPLES)
+	var samples := float(_PICTURE_SUPERSAMPLES * _PICTURE_SUPERSAMPLES)
+	var radius_squared := float(SHADOW_PICTURE_RADIUS * SHADOW_PICTURE_RADIUS)
+	for y in side:
+		for x in side:
+			var inside := 0
+			for sy in _PICTURE_SUPERSAMPLES:
+				for sx in _PICTURE_SUPERSAMPLES:
+					var at := Vector2(x + (sx + 0.5) * step, y + (sy + 0.5) * step)
+					if at.distance_squared_to(centre) <= radius_squared:
+						inside += 1
+			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, float(inside) / samples))
+	return image
 
 ## The rectangle's four corners, rotated by `axis` about `at` and then squashed on Y — see
 ## `draw_shadow()`'s own docstring for why the squash comes after the rotation rather than before
