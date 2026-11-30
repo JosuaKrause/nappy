@@ -696,11 +696,25 @@ func _settle_the_run() -> void:
 ## and no `run_begun`, since nothing about it is a run the page should count.
 func _start_the_flags_run() -> void:
 	_flow.set_opening(RunFlow.Opening.ESCAPE_BY_FLAG)
+	_press_the_escape_briefs_for_a_rig()
 	_run.start_run(config.seed_override())
 	_apply_the_parent_flag()
 	if _flow.plays_an_authored_scene():
 		_run.header().set_day(config.day_override())
 	_apply_the_mode_flags()
+
+## A rig on `--start-escape` (`--walk`, `--after`, `--press`, a script) has each escape section's
+## first brief pressed for it, as `--route`'s walkers do (`BriefPresser`): a capture rig never
+## wants the brief standing, which holds the tree paused over a walk that goes nowhere. A person's
+## run is no rig and keeps its brief. A `--route` run has its own walker press the same brief; the
+## second continue is absorbed, since `RunFlow.continued()` answers only a continue raised in the
+## mode the flow is in. The retry brief after a loss is left to a person, as there.
+func _press_the_escape_briefs_for_a_rig() -> void:
+	if not config.runs_as_a_rig():
+		return
+	var presser := BriefPresser.new([DaySpec.Section.BUILDING, DaySpec.Section.CITY])
+	presser.use_continue(_on_summary_continued)
+	_flow.brief_opened.connect(func(spec: DaySpec) -> void: await presser.press(get_tree(), spec))
 
 ## The day this boot opens on: the run's own day, or one of the escape's two sections. **Which
 ## section is the run's own record where there is one** (`run.facts().escape_section()`, which a save
