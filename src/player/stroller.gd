@@ -322,14 +322,9 @@ func set_map(map: WorldMap) -> void:
 var _shape := GroundShape.point(9.0)
 var _pram_shape := GroundShape.point(12.0)
 ## `--polygon-shadows`: her shadow and the pram's are filled polygons inside her own drawing
-## (`GroundShape.shadow_outline()`, filled by `_fill_shadow()`), as every object not drawn from the shadow page still draws its
-## own, and she builds no `GroundShadow`. Handed in by `main` before she enters the tree.
+## (`GroundShape.shadow_outline()`, filled by `_fill_shadow()`) and she builds no `GroundShadow`.
+## Read off her library (`AtlasLibrary.draws_shadows_as_polygons()`) when she is ready.
 var _polygon_shadows := false
-
-## Draws her shadow and the pram's as polygons inside her own drawing (`--polygon-shadows`) instead
-## of from the shadow page, handed in by `main` as it makes her.
-func draw_shadows_as_polygons(now: bool) -> void:
-	_polygon_shadows = now
 
 ## Her shadow and the pram's, each a child drawn on the shadow layer from its picture
 ## (`GroundShadow`), built in `_ready()` from her library. Shadows belong to the ground plane, so
@@ -438,6 +433,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("player")
+	_polygon_shadows = _atlas.draws_shadows_as_polygons()
 	if not _polygon_shadows:
 		_shadow = GroundShadow.new(_atlas)
 		add_child(_shadow)

@@ -1392,8 +1392,10 @@ one figure a slice, a wide scene one
   of assets therefore covers every building colour.
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
-  rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page (her, the pram, the
-  crowd) or the polygon `GroundShape.draw_shadow()` fills inside its own drawing (everything else).
+  rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page wherever it is a level oval (her,
+  the pram, the crowd, the props, the signal heads, the cordon officers, the events) or the polygon
+  `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
+  rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
   look-ahead in the movement direction.
 

@@ -362,7 +362,7 @@ func _the_crowd_runs(t: TestRunner, made: Dictionary) -> Dictionary:
 	await t.get_tree().process_frame
 	return {"agents": agents.size(), "moved": moved}
 
-## **`--polygon-shadows` reaches the crowd**: a builder told to draw the shadows as polygons stands a
+## **`--polygon-shadows` reaches the crowd**: a builder equipped with a library that draws the shadows as polygons stands a
 ## crowd none of whose agents has a shadow node, where an ordinary builder's agents each have one.
 func _test_polygon_shadows_reach_the_crowd(t: TestRunner) -> void:
 	var ordinary := _city(t, SimulationBuilder.new(Shipped.rows()))
@@ -371,7 +371,9 @@ func _test_polygon_shadows_reach_the_crowd(t: TestRunner) -> void:
 			"an ordinary run's agents each have a shadow node (%d of %d)" % from_the_page)
 	_free(ordinary)
 	var builder := SimulationBuilder.new(Shipped.rows())
-	builder.draw_shadows_as_polygons()
+	var library := AtlasLibrary.new()
+	library.use_polygon_shadows(true)
+	builder.equip(RunTrace.new(), library, FrameTiming.new())
 	var made := _city(t, builder)
 	var polygons := _shadow_nodes_of_the_crowd(_simulation(made).crowd())
 	t.check(polygons[1] > 0 and polygons[0] == 0,
