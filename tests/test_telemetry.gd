@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 	_test_tracing_the_arcs_does_not_change_them(t)
 	_test_a_day_header_opens_a_day(t)
 	_test_the_escape_opens_a_section_so_its_lines_carry_a_time(t)
+	_test_a_picture_writer_is_joined_when_the_log_leaves_the_tree_and_when_another_is_handed_in(t)
 	_test_a_retried_section_restarts_its_snapshot_schedule(t)
 	_test_the_map_picture_covers_the_city_and_marks_it(t)
 	_test_the_map_picture_draws_the_corridor(t)
@@ -93,6 +94,32 @@ class DrawingScreen extends TelemetryScreen:
 	## Overrides TelemetryScreen.picture.
 	func picture() -> Image:
 		return image
+
+## A picture writer that counts the times it is told to finish, and writes nothing.
+class FinishCounter extends TelemetryPictureWriter:
+	var finishes := 0
+
+	## Overrides TelemetryPictureWriter.finish.
+	func finish() -> void:
+		finishes += 1
+
+## *A run that ends a moment after a picture was taken still leaves a whole file*: the log joins the
+## writes of its picture writer as it leaves the tree, and the writer it hands back for another
+## is joined first. Asked of a writer that counts the joins, with no thread involved.
+func _test_a_picture_writer_is_joined_when_the_log_leaves_the_tree_and_when_another_is_handed_in(
+		t: TestRunner) -> void:
+	var scratch := "user://telemetry-test-join-%d" % Time.get_ticks_usec()
+	_use_a_log_over(scratch)
+	var first := FinishCounter.new()
+	_log.use_pictures(first)
+	t.check(first.finishes == 0, "a writer handed in is not joined yet")
+	t.add_child(_log)
+	t.remove_child(_log)
+	t.check(first.finishes == 1, "the log joins its writer as it leaves the tree")
+	_log.use_pictures(FinishCounter.new())
+	t.check(first.finishes == 2, "the log joins the writer it gives up when another is handed in")
+	_put_back_the_suite_log()
+	_delete_recursive(scratch)
 
 ## Opens a real run in a scratch folder of its own, on a log over that folder photographing a
 ## screen that can draw, and returns that folder (the run's own is below it).

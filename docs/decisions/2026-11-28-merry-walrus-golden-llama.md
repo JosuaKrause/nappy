@@ -1,4 +1,4 @@
-# bouncy-beaver — A run log's picture is encoded off the main thread · 2026-11-30 · not from an entry
+# merry-walrus — A run log's picture is encoded off the main thread · 2026-11-30
 
 **Found.** The windowed frame that repeats at the same second (seed 777 day 8, a 60 to 67 ms frame at 23.2 s of a `--route mark,task,calm,home` walk, at the same position (1676, 2384), with its `wait` bucket at 58 ms and no other bucket over 4 ms) is the run log's own picture. The chase of the alley robbery starts there and `TelemetryObserver` asks `Telemetry.snapshot("chase-alley_robbery")`, which reads the viewport back and encodes it as a PNG on the main thread, after the frame's draw, where a frame record counts it as `wait`. Timed inside `_capture()` (temporary print, not kept): the readback 1.8 ms, `save_png` 57.1 ms, 1280 x 720. The same stills are taken on a day lost and on the touch of a mark (`mark-now`), up to six a day, so the player's desktop game meets the hitch at each of them.
 
@@ -6,4 +6,4 @@
 
 **Built.** `TelemetryPictureWriter` (`src/telemetry/`) writes a picture on the engine's worker pool; `Telemetry._capture()` reads the viewport back on the main thread (only that thread may ask the renderer) and hands the copy over. `finish()` joins every write, and `Telemetry` calls it as it leaves the tree, so a run that ends a moment after a picture still leaves a whole file. A suite that reads the pictures back at once hands the log `InlinePictureWriter` (`Telemetry.use_pictures()`).
 
-**Not changed.** The burst recorder's and `--quit-when-still`'s own pictures encode on the main thread: a burst is a dev capture that a person asked for, and a still ends the run. The seed 4242 day 12 frames in the same report (61 to 62 ms `wait` at 57.4 s, a 66.9 ms frame at 19.9 s) were not reproduced here and are not claimed to be this cause.
+**Not changed.** The burst recorder's and `--quit-when-still`'s own pictures encode on the main thread: a burst is a dev capture that a person asked for, and a still ends the run. The seed 4242 day 12 frames of the same report are not explained by this cause (they were not reproduced) and stay open in the entry's README.

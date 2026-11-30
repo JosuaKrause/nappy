@@ -3,10 +3,11 @@ extends RefCounted
 ## Writes the run log's pictures to disk off the main thread. Encoding a window-sized frame as a
 ## PNG takes tens of milliseconds, and `Telemetry` writes one the moment a chase starts, a mark is
 ## touched or a day is lost, which is a moment she is walking: encoded on the main thread it is a
-## frame as long as the encode (58 ms for a 1280 x 720 viewport, in the idle time after the draw,
-## where a frame record shows it as `wait`). The readback of the viewport stays on the main thread,
-## since only that thread may ask the renderer, and costs a couple of milliseconds; the encode and
-## the file write run on the engine's worker pool.
+## frame as long as the encode, in the idle time after the draw, where a frame record shows it as
+## `wait`. The readback of the viewport stays on the main thread, since only that thread may ask the
+## renderer; the encode and the file write run on the engine's worker pool. The Web build has no
+## threads, so there the pool runs the task on the calling thread and the picture is written before
+## `write()` returns.
 ##
 ## A picture is **not on disk when `write()` returns**, only once `finish()` has: the writer joins
 ## every task it started when it is told to (`Telemetry` does as it leaves the tree), so a run that
@@ -38,6 +39,6 @@ func _join_finished() -> void:
 			running.append(id)
 	_tasks = running
 
-func _save(image: Image, path: String) -> void:
+static func _save(image: Image, path: String) -> void:
 	if image.save_png(path) != OK:
 		push_warning("telemetry: could not write %s" % path)
