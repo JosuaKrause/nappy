@@ -1656,9 +1656,22 @@ that dawn's reading (see "Two modes"); only a new game from the title starts it 
 
 It is hidden throughout play — no HUD, no pause screen, no day summary — and the ending screen is
 the only place it is shown, once, on every ending alike: bad, neutral and good all carry a line
-under their own body text reading the run's length as `%d:%02d.%03d`, to the millisecond.
+under their own body text reading the run's length as `%d:%02d.%03d`, to the millisecond, and the
+escape's last screen carries the same total beside its own section's time.
 `RunState.format_clock()` is the one place that format is written, so a second clock reading to
 the millisecond calls it rather than carrying a second copy of the string.
+
+**A reload in the middle of a walk makes that total short, and the screens that show it say so.**
+A run resumed from a save written with `day_under_way: true` (see "Saving and resuming") lost the
+stretch walked since the dawn write, and the day starts again, so `RunFacts.total_time_is_short()`
+is set for the rest of the run: it is saved with the run, kept by a lost day and by a return to a
+checkpoint, and cleared only by a new game. Under the total on the ending and on the escape's last
+screen a line reads *"Inaccurate: the game was reloaded mid-day"*. A save written at a day brief
+resumes with no flag, and so does a save from a build that never wrote it. A day's own clock (the
+HUD's countdown, the day summary's *"She fell asleep after 1:24."*, the last day's time beside the
+total, the escape's own time) restarts whole with its day and is never marked. The player's note
+asks for exactly this: displayed times marked inaccurate after a reload that interrupted a running
+game, none for a reload from a day brief (inbox #965 in brisk-pelican).
 
 **The `BAD` ending's own line names the day the run reached** — *"You made it to day %d."*,
 beside "Time played" — the last day played rather than the last day completed, so a hard run that

@@ -76,7 +76,7 @@ func _written_for(run: RunState, day_under_way: bool) -> Dictionary:
 	return written[0]
 
 ## Everything the file holds but the build that wrote it, the `format_version` (the fixture holds
-## the number its save had then), `last_day_seconds` and `hints`, keys the fixture's
+## the number its save had then), `last_day_seconds`, `reloaded_mid_day` and `hints`, keys the fixture's
 ## older format lacks (the header loads a save without
 ## `last_day_seconds` as none, which `test_save.gd`
 ## holds, and the hint ledger loads a save without `hints` as none shown, which
@@ -86,6 +86,7 @@ func _without_build(file: Dictionary) -> Dictionary:
 	kept.erase("build")
 	_erase_key(kept, "hints")
 	_erase_key(kept, "last_day_seconds")
+	_erase_key(kept, "reloaded_mid_day")
 	_erase_key(kept, "format_version")
 	return kept
 

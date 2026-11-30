@@ -78,9 +78,9 @@ func _with_saving(callable: Callable) -> void:
 	_save.configure(null)
 
 ## `run` written to the scratch file the way a game writes it, under way. Whether it was kept.
-func _write_to_the_scratch_file(run: RunState) -> bool:
+func _write_to_the_scratch_file(run: RunState, day_under_way := true) -> bool:
 	var kept := [false]
-	_with_saving(func() -> void: kept[0] = _save.write(run, true) == GameSave.Result.CONFIRMED)
+	_with_saving(func() -> void: kept[0] = _save.write(run, day_under_way) == GameSave.Result.CONFIRMED)
 	return kept[0]
 
 ## What the scratch file resumes into `run`, `{}` when nothing.
@@ -133,7 +133,8 @@ func _test_going_back_restores_every_field_the_save_carries(t: TestRunner) -> vo
 			"day 5 is under way and the checkpoint is still day 4's dawn")
 
 	# Through the file, so the checkpoint given back is the one a closed game would come back to.
-	t.check(_write_to_the_scratch_file(run), "the run is written with its checkpoint")
+	# At a brief, so that reading it back flags nothing and `_change_everything()` is what flags the run.
+	t.check(_write_to_the_scratch_file(run, false), "the run is written with its checkpoint")
 	run.start_run(_SEED + 1)
 	t.check(not _read_from_the_scratch_file(run).is_empty(), "and read back")
 
@@ -155,6 +156,8 @@ func _test_going_back_restores_every_field_the_save_carries(t: TestRunner) -> vo
 	wanted["state.nerves"] = Tuning.STARTING_NERVES
 	# The one field going back does not give back: the time played only grows (inbox #920 in plaid-penguin).
 	wanted["state.play_seconds"] = changed["state.play_seconds"]
+	# And its flag, which says that total is short after a reload: a dawn cannot know a later reload.
+	wanted["reloaded_mid_day"] = changed["reloaded_mid_day"]
 	for key in keys:
 		t.check(after[key] == wanted[key],
 				"'%s' is the checkpoint's own dawn again (%s, wanted %s)"
@@ -204,6 +207,7 @@ func _change_everything(run: RunState) -> void:
 	run.header().set_ending(GameEnums.Ending.NEUTRAL)
 	run.header().set_play_ticks(run.header().play_ticks() + 15000)
 	run.facts().set_last_day_seconds(run.facts().last_day_seconds() + 321.0)
+	run.facts().note_a_reload_mid_day()
 	run.attempt_spend().consumed_one_shots().append("spent_after_the_checkpoint")
 	run.resistance().complete(99, false)
 	run.resistance().fail(98)

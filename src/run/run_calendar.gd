@@ -291,7 +291,9 @@ func regain_a_nerve_for_a_won_day() -> void:
 ## `RunStateRegistry.restore_run_data()` a save is read back with, so nothing a later field adds
 ## to the save can be left out of a checkpoint by forgetting it here.
 ##
-## **Everything but the play time**: `RunHeader.play_ticks()` stays as it was at the loss, for a
+## **Everything but the play time and its flag**: `RunFacts.total_time_is_short()` stays with the play
+## time it qualifies, since the dawn's copy cannot know a reload that came after it.
+## `RunHeader.play_ticks()` stays as it was at the loss, for a
 ## checkpoint zero and a later one alike, since going back is the game sending her back for running
 ## out of nerves and not the player starting over; only a new game from the title starts it at zero
 ## (inbox #920 in plaid-penguin).
@@ -304,12 +306,15 @@ func _go_back_to_the_checkpoint() -> void:
 	var kept := _checkpoint
 	# The run's play time only ever grows: the dawn's own clock is not given back (inbox #920 in plaid-penguin).
 	var played := _header.play_ticks()
+	var short := _facts.total_time_is_short()
 	if kept.is_empty():
 		_run_parts.reset()
 	else:
 		_run_parts.restore_run_data(kept)
 		_checkpoint = kept
 	_header.set_play_ticks(played)
+	if short:
+		_facts.note_a_reload_mid_day()
 	_header.set_nerves(Tuning.STARTING_NERVES)
 	EventBus.nerves_changed.emit(_header.nerves())
 	EventBus.resistance_progress_changed.emit(_resistance.progress())

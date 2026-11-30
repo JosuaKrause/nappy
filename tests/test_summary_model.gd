@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_a_brief_is_the_day_the_nerves_and_the_morning(t)
 	_test_an_ending_has_no_continue_and_names_its_day_when_bad(t)
 	_test_the_epilogue_names_the_way_out_and_its_clock(t)
+	_test_a_total_short_by_a_reload_says_so_under_it(t)
 	_test_the_tally_counts_errands_and_contacts_lost(t)
 
 func _run_on(day: int, nerves: int) -> RunState:
@@ -85,12 +86,12 @@ func _test_an_ending_has_no_continue_and_names_its_day_when_bad(t: TestRunner) -
 			"an ending has its heading and no continue")
 	t.check(bad.body_sentence() == Texts.ENDING_BODY[GameEnums.Ending.BAD], "its prose is its paragraph")
 	t.check(bad.body("PROSE") == Texts.ENDING_PLAYED % ["PROSE",
-			RunState.format_clock(run.header().play_seconds()), "", Texts.ENDING_DAY_REACHED % 9],
+			RunState.format_clock(run.header().play_seconds()), "", "", Texts.ENDING_DAY_REACHED % 9],
 			"and its body the paragraph, the time played and the day")
 	run.facts().set_last_day_seconds(84.5)
 	var with_day := SummaryModel.ending(run, GameEnums.Ending.BAD)
 	t.check(with_day.body("PROSE") == Texts.ENDING_PLAYED % ["PROSE",
-			RunState.format_clock(run.header().play_seconds()),
+			RunState.format_clock(run.header().play_seconds()), "",
 			Texts.ENDING_LAST_DAY % RunState.format_clock(84.5), Texts.ENDING_DAY_REACHED % 9],
 			"given the day that ended it, an ending shows that day's time beside the total")
 	t.check(with_day.body("").contains(RunState.format_clock(run.header().play_seconds()))
@@ -109,11 +110,36 @@ func _test_the_epilogue_names_the_way_out_and_its_clock(t: TestRunner) -> void:
 			"the epilogue has its heading and title, and a continue back to the title")
 	t.check(model.body_sentence() == Texts.FINALE_BODY[CityExit.Kind.TUNNEL]
 			and model.body("P") == Texts.FINALE_OUT_IN % ["P", RunState.format_clock(42.5),
-			RunState.format_clock(run.header().play_seconds())],
+			RunState.format_clock(run.header().play_seconds()), ""],
 			"its body is the way she took, the clock she took it on and the whole run's time")
 	t.check(model.body("").contains(RunState.format_clock(42.5))
 			and model.body("").contains(RunState.format_clock(run.header().play_seconds())),
 			"both the escape's and the run's clock are on the epilogue")
+
+## A run that was resumed from a save written mid-walk has a total time that is short by the lost
+## stretch, so each screen that shows the total says so under it. A day's own clock is whole (the day
+## restarts) and carries no line, and a run never reloaded mid-day carries none anywhere.
+func _test_a_total_short_by_a_reload_says_so_under_it(t: TestRunner) -> void:
+	var run := _run_on(9, 0)
+	run.header().set_play_ticks(22620)
+	run.facts().set_last_day_seconds(84.5)
+	var total := RunState.format_clock(run.header().play_seconds())
+	t.check(not SummaryModel.ending(run, GameEnums.Ending.BAD).body("").contains("Inaccurate"),
+			"an ending of a run never reloaded mid-day marks nothing")
+	run.facts().note_a_reload_mid_day()
+	var ending := SummaryModel.ending(run, GameEnums.Ending.BAD).body("")
+	t.check(ending.contains("Time played: %s%s" % [total, Texts.TIME_PLAYED_INACCURATE]),
+			"a flagged run's ending says under the total that the game was reloaded mid-day")
+	t.check(ending.contains(Texts.ENDING_LAST_DAY % RunState.format_clock(84.5))
+			and not ending.contains(RunState.format_clock(84.5) + Texts.TIME_PLAYED_INACCURATE),
+			"the last day's own clock is not marked")
+	var end := DayEnd.new(GameEnums.DayResult.WON, "", 42.5, CityExit.Kind.TUNNEL)
+	var epilogue := SummaryModel.epilogue(run, end).body("")
+	t.check(epilogue.ends_with("Time played: %s%s" % [total, Texts.TIME_PLAYED_INACCURATE])
+			and epilogue.contains("Out in: %s\n" % RunState.format_clock(42.5)),
+			"the epilogue marks the whole run's time and not the escape's own")
+	var over := SummaryModel.day_over(run, _ended(GameEnums.DayResult.WON)).body("")
+	t.check(not over.contains("Inaccurate"), "a day's summary, whose clock is whole, is not marked")
 
 ## The tally is the last line of a day summary once she has joined the resistance, read off the
 ## summary a won day's end builds.
