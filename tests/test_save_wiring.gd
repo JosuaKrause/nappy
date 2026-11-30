@@ -65,6 +65,7 @@ func run(t: TestRunner) -> void:
 	await _test_title_leads_to_the_day_brief_with_nothing_charged(t)
 	await _test_title_leads_to_the_day_brief_with_a_charged_nerve(t)
 	await _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(t)
+	await _test_a_section_of_the_escape_writes_its_walk_as_the_walk_starts(t)
 	await _test_title_leads_to_the_ending_on_the_last_nerve(t)
 	await _test_the_hand_over_to_the_escape_carries_a_pending_save_over(t)
 	await _test_main_draws_nothing_for_a_refused_run(t)
@@ -95,12 +96,14 @@ func _saved(run: RunState, day_under_way: bool) -> bool:
 
 ## What the scratch file resumes into: `_save.try_resume()`'s own answer, read into a run of the
 ## test's own so the run the booted game plays is never touched, with that run's nerves after it
-## under `"nerves"` (`{}` when there is nothing to resume).
+## under `"nerves"` and whether it flags the run's total time as short under `"total_time_is_short"`
+## (`{}` when there is nothing to resume).
 func _on_disk() -> Dictionary:
 	var reader := RunState.new()
 	var resumed := _save.try_resume(reader)
 	if not resumed.is_empty():
 		resumed["nerves"] = reader.header().nerves()
+		resumed["total_time_is_short"] = reader.facts().total_time_is_short()
 	return resumed
 
 var _operation := 5000
@@ -534,6 +537,31 @@ func _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(
 		t.check(_on_disk().get("day_under_way") == true, "and the save says the day is under way")
 		_shut(t, main)
 		_save.clear()
+
+## **A section of the escape saves its walk as it starts**, so a game closed inside the walk is known
+## to have lost that stretch of the run's total time: a resumed escape opens on its section's brief,
+## whose save flags nothing and charges nothing, and continuing the brief writes the save with the walk
+## under way, which a later resume flags, still charging no nerve.
+func _test_a_section_of_the_escape_writes_its_walk_as_the_walk_starts(t: TestRunner) -> void:
+	_begin()
+	var run := RunState.new()
+	run.start_run(237)
+	run.header().set_day(Tuning.RUN_LENGTH_DAYS)
+	run.facts().set_escape_section(DaySpec.Section.BUILDING)
+	_saved(run, false)
+	var main := await _boot(t, _windowed(), Calls.new())
+	await Boot.press_title(t, main, "Tap")
+	t.check(Boot.summary(main).is_showing() and _on_disk().get("total_time_is_short") == false,
+			"a resumed escape opens on its section's brief, which flags nothing")
+	await Boot.press_continue(t, main)
+	await Boot.UI.frames(t)
+	var written := _on_disk()
+	t.check(not Boot.summary(main).is_showing() and written.get("total_time_is_short") == true,
+			"continuing the brief starts the walk, and the save then says it was under way")
+	t.check(written.get("day_under_way") == false and written.get("nerves") == run.header().nerves(),
+			"a day was never under way, so a resume charges no nerve")
+	_shut(t, main)
+	_save.clear()
 
 ## The shot `main` has running, or null.
 func _running_shot(main: Boot.MainScript) -> OpeningShot:

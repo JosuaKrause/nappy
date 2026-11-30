@@ -67,6 +67,8 @@ func run(t: TestRunner) -> void:
 	_test_a_day_under_way_gives_back_the_fire_it_lit(t)
 	_test_day_under_way_load_on_the_last_nerve_ends_the_run(t)
 	_test_day_under_way_load_on_a_normal_runs_last_nerve_goes_back(t)
+	_test_a_reload_mid_day_flags_the_run_and_a_brief_does_not(t)
+	_test_a_reload_mid_section_flags_the_run_and_charges_nothing(t)
 	_test_a_save_from_before_checkpoints_still_loads(t)
 	_test_the_mode_and_the_checkpoint_survive_a_round_trip(t)
 	_test_summary_load_costs_nothing(t)
@@ -789,6 +791,72 @@ func _test_day_under_way_load_on_a_normal_runs_last_nerve_goes_back(t: TestRunne
 		t.check(run.header().day() == 8 and run.header().nerves() == Tuning.STARTING_NERVES,
 				"back at day 8 with every nerve: the save gave its checkpoint back with it")
 		t.check(FileAccess.file_exists(_SCRATCH_PATH), "and the save is not deleted")
+	)
+
+## A save written while a day was being walked flags the run it resumes, one written at a day brief
+## does not, a save from before the flag loads unflagged, and a later save and a return to a
+## checkpoint keep the flag (the stretch walked is still missing from the run's total play time).
+func _test_a_reload_mid_day_flags_the_run_and_a_brief_does_not(t: TestRunner) -> void:
+	var run := _a_run(61)
+	run.header().set_day(8)
+	run.header().set_nerves(3)
+	run.calendar().begin_day()
+	run.calendar().finish_day(GameEnums.DayResult.WON)
+	run.calendar().begin_day()
+	_with_a_scratch_save(func() -> void:
+		t.check(_saved(run, false), "a save at a day brief")
+		run.start_run(62)
+		var resume := _save.try_resume(run)
+		t.check(resume.get("day_under_way") == false and not run.facts().total_time_is_short(),
+				"a save written at a brief resumes unflagged")
+		t.check(_saved(run, true), "a save while a day is walked")
+		run.start_run(63)
+		resume = _save.try_resume(run)
+		t.check(resume.get("day_under_way") == true and run.facts().total_time_is_short(),
+				"a save written mid-walk flags the run it resumes")
+		t.check(_saved(run, false), "the dawn write that follows the resume")
+		run.start_run(64)
+		_save.try_resume(run)
+		t.check(run.facts().total_time_is_short(), "a later save keeps the flag")
+		run.start_run(65)
+		t.check(not run.facts().total_time_is_short(), "a new run starts unflagged")
+		t.check(_saved(run, false), "a save of that new run")
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_SCRATCH_PATH))
+		data.erase("reloaded_mid_day")
+		data["day_under_way"] = false
+		_write_raw(JSON.stringify(data))
+		run.facts().note_a_reload_mid_day()
+		_save.try_resume(run)
+		t.check(not run.facts().total_time_is_short(),
+				"an older save written between walks loads as not flagged")
+		data["day_under_way"] = true
+		_write_raw(JSON.stringify(data))
+		run.start_run(66)
+		_save.try_resume(run)
+		t.check(run.facts().total_time_is_short(),
+				"an older save written mid-walk, with no flag in it, is flagged by the walk")
+	)
+
+## A save written as a section of the escape starts its walk flags the run the way a day's does, and
+## charges nothing: the resume answers no day under way, so `main` spends no nerve on it. A section's
+## brief save, written before the walk, flags nothing.
+func _test_a_reload_mid_section_flags_the_run_and_charges_nothing(t: TestRunner) -> void:
+	var run := _a_run(71)
+	run.facts().set_escape_section(DaySpec.Section.BUILDING)
+	_with_a_scratch_save(func() -> void:
+		t.check(_saved(run, false), "a save as a section's brief comes up")
+		run.start_run(72)
+		var resume := _save.try_resume(run)
+		t.check(resume.get("day_under_way") == false and not run.facts().total_time_is_short(),
+				"resumes on the brief, unflagged")
+		t.check(_save.write(run, false, Callable(), true) == GameSave.Result.CONFIRMED,
+				"a save as the section's walk starts")
+		run.start_run(73)
+		resume = _save.try_resume(run)
+		t.check(resume.get("day_under_way") == false and run.facts().total_time_is_short(),
+				"resumes flagged, with no day under way and so no nerve to charge")
+		t.check(run.facts().escape_section() == DaySpec.Section.BUILDING,
+				"on the section it was closed in")
 	)
 
 ## A save written before there were two modes or checkpoints — no `hard_mode` key, no `checkpoint`

@@ -1333,6 +1333,8 @@ func _show_an_ending_for_a_rig() -> bool:
 	if not wanted.has(wanted_arg):
 		push_warning("unknown --ending '%s'" % wanted_arg)
 		return false
+	if config.asks_for_a_reloaded_run():
+		_run.facts().note_a_reload_mid_day()
 	_flow.show_ending()
 	_summary.show_summary(SummaryModel.ending(_run, wanted[wanted_arg] as GameEnums.Ending),
 			_flow.mode())
@@ -1564,7 +1566,9 @@ func _resume_gate_note() -> String:
 ## once she is walking it since the HUD runs through a pause and a line said behind the brief would
 ## spend its life there. *(2026-09-20, the player, on the escape generally: "the escape shouldn't
 ## behave any different than the rest of the game".)* And it is not saved as under way
-## (`DaySpec.is_saved_as_under_way()`): its brief was its save.
+## (`DaySpec.is_saved_as_under_way()`): its brief is its checkpoint. Starting its walk still writes the
+## save, with `section_under_way` and no nerve charged, so that a reload in the middle of the walk is
+## known to have lost its stretch of the run's total time (`RunFacts.total_time_is_short()`).
 func _engage_the_day() -> void:
 	_flow.engage()
 	_player.step_back_in()
@@ -1581,6 +1585,8 @@ func _engage_the_day() -> void:
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():
 		_save_now(true)
+	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
+		_save_now(false, true)
 
 ## The screen-edge half of the danger vocabulary, in its own layer.
 ##
@@ -2693,8 +2699,8 @@ func _raise_save_indicator() -> void:
 ## were meant to be kept (see `GameSave.write()`'s own doc for the runs and moments that draw
 ## nothing), and the browser's later answer reaches it even when a scene reload has freed this node
 ## first — a callback bound here would be dropped and leave the symbol shown for good.
-func _save_now(day_under_way: bool) -> void:
-	_save.write(_run, day_under_way)
+func _save_now(day_under_way: bool, section_under_way := false) -> void:
+	_save.write(_run, day_under_way, Callable(), section_under_way)
 
 ## Ends the game with exit status `code`: a failed authored scene's, and the scene's own ending of
 ## the game (`SceneRecipeRuntime`, handed this in `_author_the_scene()`). Goes to what `use_quit()` was

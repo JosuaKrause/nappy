@@ -144,7 +144,8 @@ static func ending(run: RunState, which: GameEnums.Ending) -> SummaryModel:
 	var last_day_seconds := run.facts().last_day_seconds()
 	var last_day := Texts.ENDING_LAST_DAY % RunState.format_clock(last_day_seconds) \
 			if last_day_seconds >= 0.0 else ""
-	model._body_fill = [RunState.format_clock(run.header().play_seconds()), last_day, day_reached]
+	model._body_fill = [RunState.format_clock(run.header().play_seconds()), _inaccurate_line(run),
+			last_day, day_reached]
 	model.shows_continue = false
 	return model
 
@@ -160,10 +161,16 @@ static func epilogue(run: RunState, end: DayEnd) -> SummaryModel:
 	model.body_prose = Texts.FINALE_BODY.get(end.exit_taken(), Texts.FINALE_BODY_DEFAULT)
 	model._body_shape = Texts.FINALE_OUT_IN
 	model._body_fill = [RunState.format_clock(end.lasted_seconds()),
-			RunState.format_clock(run.header().play_seconds())]
+			RunState.format_clock(run.header().play_seconds()), _inaccurate_line(run)]
 	return model
 
 # ---------------------------------------------------------- the lines, once ---
+
+## What stands under a run's total time: that a reload in the middle of a day made it short, or
+## nothing. The total is the one time a reload breaks, since a day restarts whole; a day's own clock
+## and the escape's own are never marked.
+static func _inaccurate_line(run: RunState) -> String:
+	return Texts.TIME_PLAYED_INACCURATE if run.facts().total_time_is_short() else ""
 
 ## "Day N of 14": where the run stands in its calendar, on the summary, the brief and the pause.
 static func day_line(day: int) -> String:
