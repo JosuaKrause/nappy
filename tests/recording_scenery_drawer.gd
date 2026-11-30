@@ -2,13 +2,14 @@ extends SceneryDrawer
 ## A scenery drawer that records what a layer tells it to lay instead of laying it, handed to the
 ## owner of the layers the way the game hands the real one: to the city's decals through
 ## `CityDecals.drawer`, to a vent's rotor through the roof drawer's constructor (`RoofDrawer`), and
-## to an event's scenery through `EventScenery.drawer` (`tests/recording_event_drawer.gd`). A check
-## reads the textures a layer stood off this, without reading what the layer holds; which texture
-## stands where, and which of a picture's two frames shows, is the layer's to decide, and how a
-## texture is laid on a canvas is the real drawer's.
+## to an event's scenery in `EventScenery.draw_through()`, which the recording event drawer hands
+## its own to (`tests/recording_event_drawer.gd`). A check reads the textures a layer stood off
+## this, without reading what the layer holds; which texture stands where, and which of a picture's
+## two frames shows, is the layer's to decide, and how a texture is laid on a canvas is the real
+## drawer's.
 
-## Every picture a layer asked for, in order: `{"canvas", "texture", "rect", "source", "pass"}`, with
-## `rect` and `source` as `draw()` was given them and `pass` the times `canvas` was drawn before
+## Every picture a layer asked for, in order: `{"canvas", "texture", "rect", "source", "tint", "quarter_turns",
+## "pass"}`, with `rect`, `source` and `quarter_turns` as `draw()` was given them and `pass` the times `canvas` was drawn before
 ## this one. `texture` is held weakly (a `WeakRef`), so recording a picture does not keep an atlas
 ## region alive after its page is released; `shown_on()` and `shown()` hand it back resolved.
 var draws: Array[Dictionary] = []
@@ -18,9 +19,10 @@ var draws: Array[Dictionary] = []
 var _passes := {}
 
 ## Overrides SceneryDrawer.draw.
-func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2) -> void:
+func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
+		tint := Color.WHITE, quarter_turns := 0) -> void:
 	draws.append({"canvas": canvas, "texture": weakref(texture), "rect": rect, "source": source,
-		"pass": _pass_of(canvas)})
+		"tint": tint, "quarter_turns": quarter_turns, "pass": _pass_of(canvas)})
 
 ## Which time `canvas` is being drawn now, 0 for the first, counting from its `draw` signal.
 func _pass_of(canvas: CanvasItem) -> int:

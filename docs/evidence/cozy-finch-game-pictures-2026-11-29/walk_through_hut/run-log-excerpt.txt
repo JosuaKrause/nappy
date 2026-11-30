@@ -1,0 +1,13 @@
+# rig-002221-seed4242-v0.30.0-rc.11-16-gb3c1c2d6c
+day 9  act 3  run seed 4242  city seed 4242  length 180.0s  invincible
+   0.0  plan     regions: 32 boundary, 24 wall, 8 door, calm by region: [1, 1, 1, 1]
+   0.0  plan     closed: cordoned off v(7,7), accident v(3,10)
+   0.0  plan     calm: 2 forest, 2 park, 2 quiet_square, 3 courtyard
+   0.0  plan     events: abduction x3, alley_mouse x2, alley_robbery x2, burnt_out_car x28, burst_water_main x3, busker x5, cafe_tables x19, car_accident x2, cat_dash, charging_dog, chatting_mother, checkpoint_gate x8, checkpoint_hut x16, collapsed_frontage x2, construction x14, cyclist x3, delivery_van x21, dog_walker x10, fallen_tree x2, homeless_yeller, ice_cream_van, leaf_blower x3, loose_dog x11, loudspeaker x6, market_stall x10, moving_van x9, pigeon_flock x4, playground x2, police_patrol x4, roadblock x79, scaffolding x6, skip x5
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  path     onto the corridor at (84,84), after 0.0s off it
+   0.0  cross    stepped into the road at (86,84), at a zebra
+   0.0  cue      thought bubble: walk_through_hut (show 1)
+   0.0  path     off the corridor at (100,84), after 0.0s on it
+   0.0  cross    stepped into the road at (100,84), at a zebra
+   0.0  still    quit-when-still, 2.0s held | (107,84) | near: roadblock 187px

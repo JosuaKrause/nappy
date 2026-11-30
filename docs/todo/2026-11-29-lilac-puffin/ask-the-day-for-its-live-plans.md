@@ -1,0 +1,3 @@
+# Ask the walk's plans for the live ones
+
+Proposed, not asked for: find who holds the walk's plan list that `EventDirector.start_day()` is handed (`_plans`), give it a method that answers the plans placed and not yet spent (the loop in `EventDirector._placed_and_unspent()`), and have the director ask it, so no caller of the day's plans filters the raw list. Check what else filters the same list itself (`rg "is_placed\(\)" src -g '*.gd'`) and whether it can ask the same method. A test of that holder asks it for the live plans of a hand-built list; the director's own suites hand it a fake holding the answer.

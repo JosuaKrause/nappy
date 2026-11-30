@@ -9,7 +9,7 @@ extends RefCounted
 
 const BOOT_FRAMES := 30
 
-func run(t) -> void:
+func run(t: TestRunner) -> void:
 	if not "--no-save" in OS.get_cmdline_user_args():
 		t.check(false, "the probe is run with --no-save")
 		return
