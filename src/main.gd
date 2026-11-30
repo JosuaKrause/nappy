@@ -702,12 +702,14 @@ func _start_the_flags_run() -> void:
 		_run.header().set_day(config.day_override())
 	_apply_the_mode_flags()
 
-## A rig on `--start-escape` that is not a `--route` walker (`--walk`, `--after`, `--press`, a
-## script) has each escape section's first brief pressed for it, as `--route`'s walkers do
-## (`BriefPresser`): a capture rig never wants the brief standing, which holds the tree paused over
-## a walk that goes nowhere. The retry brief after a loss is left to a person, as there.
+## A rig on `--start-escape` (`--walk`, `--after`, `--press`, a script) has each escape section's
+## first brief pressed for it, as `--route`'s walkers do (`BriefPresser`): a capture rig never
+## wants the brief standing, which holds the tree paused over a walk that goes nowhere. A person's
+## run is no rig and keeps its brief. A `--route` run has its own walker press the same brief; the
+## second continue is absorbed, since `RunFlow.continued()` answers only a continue raised in the
+## mode the flow is in. The retry brief after a loss is left to a person, as there.
 func _press_the_escape_briefs_for_a_rig() -> void:
-	if not config.runs_as_a_rig() or not config.route_targets().is_empty():
+	if not config.runs_as_a_rig():
 		return
 	var presser := BriefPresser.new([DaySpec.Section.BUILDING, DaySpec.Section.CITY])
 	presser.use_continue(_on_summary_continued)

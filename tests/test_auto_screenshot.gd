@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_a_direction_is_still_held_when_the_capture_starts(t)
 	await _test_a_held_key_presses_the_bound_action(t)
 	await _test_a_key_tap_carries_its_physical_keycode(t)
+	await _test_a_direction_the_game_lets_go_of_is_held_again(t)
 	_test_an_after_that_is_no_number_is_not_given(t)
 	_test_the_scan_finds_a_bare_wait_on_the_render_loop(t)
 	_test_only_a_covered_recording_needs_an_on_demand_frame(t)
@@ -187,6 +188,18 @@ func _test_a_held_key_presses_the_bound_action(t: TestRunner) -> void:
 	rig.free()
 	t.check(not Input.is_action_pressed("move_right"), "until the rig leaves the tree")
 	_let_go_of_moves()
+
+## The game lets go of movement of its own accord (the touch controls do when the tree pauses),
+## and a `--walk` or a held `--press` is pressed again on the next tick.
+func _test_a_direction_the_game_lets_go_of_is_held_again(t: TestRunner) -> void:
+	var clock := UI.FakeClock.new()
+	var rig := _rig(t, clock, ["east"])
+	await UI.frames(t)
+	Input.action_release(&"move_right")
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	t.check(Input.is_action_pressed(&"move_right"), "a walked direction is held again once let go")
+	_let_go(rig)
 
 ## A `key:` tap sets `physical_keycode` as well as `keycode`, the one the move bindings match.
 func _test_a_key_tap_carries_its_physical_keycode(t: TestRunner) -> void:

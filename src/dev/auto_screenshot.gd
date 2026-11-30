@@ -416,10 +416,21 @@ func _start_step(step: Dictionary) -> void:
 ## A smooth script's own tick: the plan's next input, until the script is let go of or a pursuit
 ## takes over (`_fled`, the same reason `_advance_script()` stops).
 func _physics_process(_delta: float) -> void:
+	_hold_what_is_held()
 	if not _smooth or _plan == null or _fled:
 		return
 	_plan_tick += 1
 	_press_plan(_plan_tick)
+
+## Presses a bare `--walk` direction and every held `--press` again each tick. The game lets go of
+## movement of its own accord (the touch controls release every direction when the tree pauses,
+## which a section's brief does), and a hold pressed once would be gone behind it; pressing an
+## action that is already down changes nothing.
+func _hold_what_is_held() -> void:
+	if _holding != "" and not _smooth and _script.is_empty():
+		Input.action_press(_holding)
+	for held in _held_presses:
+		Input.action_press(held["action"])
 
 ## Presses what `_plan` asks for at `tick`. `_holding_direction` keeps the heading as a unit vector
 ## (or nothing), so `_release_direction()` knows whether anything is held and `_turn_and_run()`
