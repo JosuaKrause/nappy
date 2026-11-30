@@ -462,9 +462,16 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	if not mark_step or not mark_step.is_pickup or not _walk.ground():
 		return
 	var task := ResistanceSteps.by_index(mark_step.index + 1, _steps)
-	if task and task.target_kind == ResistanceSteps.TargetKind.SCAR \
-			and _recorded_scar(task.task_event_id) == Vector2.INF:
+	if task and _stands_on_a_front(task):
 		_fronts_a_fire_catches_on()
+
+## Whether `step`'s contact is placed on a front day 3's fire could have caught on
+## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
+## `_begin_step()` and the dawn's early ask (`_ask_ahead_for_the_task_ground()`) both read it, so
+## the ask cannot warm a question the placement stops asking.
+func _stands_on_a_front(step: ResistanceSteps.Step) -> bool:
+	return step.target_kind == ResistanceSteps.TargetKind.SCAR \
+			and _recorded_scar(step.task_event_id) == Vector2.INF
 
 ## **A scene recipe's task** (`SceneRecipeRuntime`, `setup.task`; `docs/SCENE_RECIPES.md`): the
 ## day's own step, offered the way `start_day()` offers it, except that the chalk mark stands at
@@ -565,7 +572,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 		# Decided from the run's own record, never from what happens to be streamed in: a scar
 		# farther than `EVENT_STREAM_RADIUS` from wherever she reads the mark is not in the world
 		# yet, and a dusk fire is always sited at least that far from where she finished day 3.
-		no_recorded_scar = _recorded_scar(_step.task_event_id) == Vector2.INF
+		no_recorded_scar = _stands_on_a_front(_step)
 		scar_instance = _ride_the_recorded_scar(_step.task_event_id)
 		if no_recorded_scar:
 			# A run with no recorded scar still has a burnt building to go to: `_place_contact()` picks
