@@ -191,6 +191,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_exclamation_mark_wins_the_column(t)
 	await _test_a_walk_starts_afresh(t)
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
+	await _test_the_bubble_keeps_one_offset_from_her_while_she_moves(t)
 	await _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t)
 	await _test_a_hint_with_no_picture_is_neither_shown_nor_counted(t)
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
@@ -353,6 +354,30 @@ func _test_the_bubble_is_the_watchs_and_stands_over_her_once(t: TestRunner) -> v
 	watch.free()
 	await t.get_tree().process_frame
 	t.check(not is_instance_valid(bubble), "and the bubble goes with the watch, not with her")
+	her.free()
+
+## **The bubble has no position of its own and no interpolation of its own**: she is drawn between her
+## last two ticks, and a child that is drawn between its own two would leave her by a tick's walk
+## on the frames between ticks, a vibration of the bubble against her. So it stands at her origin
+## and takes her interpolation, whatever she does.
+func _test_the_bubble_keeps_one_offset_from_her_while_she_moves(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	var offsets: Array[Vector2] = []
+	for step in 6:
+		her.global_position += Vector2(3.0, 1.5)
+		await _frames(t, 1)
+		offsets.append(bubble.global_position - her.global_position)
+	t.check(offsets.all(func(offset: Vector2) -> bool: return offset == Vector2.ZERO),
+			"the bubble stands at her origin on every tick she moves")
+	t.check(bubble.position == Vector2.ZERO and bubble.rotation == 0.0 and bubble.scale == Vector2.ONE,
+			"with no local transform of its own to move against hers")
+	t.check(bubble.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_INHERIT,
+			"and it is drawn with her interpolation, not its own")
+	watch.free()
 	her.free()
 
 func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: TestRunner) -> void:
