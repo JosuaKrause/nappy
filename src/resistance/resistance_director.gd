@@ -2952,15 +2952,8 @@ func _draw_the_ground_round_her(mark: Vector2, reach := NEAR_THE_MARK) -> void:
 ## route to it. `docs/CITY.md`'s guarantees promise a route to a calm area and to one tile of the
 ## day's narrow resistance target (`target_ground()`), never to any one alley or sidewalk, so this is
 ## asked of every draw.
-##
-## **A way found is the answer, and the flood is asked only where none is**: the way
-## (`DayReach.way_from_home()`) is searched towards the tile over the ground the flood floods, so a
-## tile it finds a way to is one the flood reaches (`tests/probes/reach_way_agrees.gd` asks both of
-## the day's tiles and finds no tile with a way the flood refuses). The flood runs over the whole
-## city again after each unit's draw told the reach what it shut, a hitch in the tick that reads a
-## mark, where the search looks only at the streets between home and the tile.
 func _reachable_from_home(tile: Vector2i) -> bool:
-	return not _reach().way_from_home(tile).is_empty() or _reach().reaches(tile)
+	return _reach().reaches(tile)
 
 ## **The tiles the day's obstruction shuts** (`tile -> true`: the bodies' discs, today's closures,
 ## the seals and the soft seals' bands), as the walk stands (`_reach()`). A copy.
