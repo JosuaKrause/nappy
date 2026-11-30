@@ -16,11 +16,13 @@ software and hardware GL. No `released after` line appears in any run, since the
 the process.
 
 **What is noise.** The machine was busy throughout (load 0.4-0.6 per core against the 0.25 limit), so the growth of
-the events page's read (about 7-20 %) and the windowed-minus-headless gap (a few ms) are not established; the
+the events page's read (11.6-11.9 ms against M171's 8.7-10.9 ms, 6-37 % over that range's edges) and the windowed-minus-headless gap (a few ms) are not established; the
 growth of its size is real. **GPU completion is not separable**: the line times the CPU read, headless has no GPU
 and a fresh window uploads at its first draw, after the line. The custom threadless release template was not built
 here, so the web numbers are the stock debug template's. No claim is made about the older laptop hitch, and no phone
 timing was taken.
+
+**Still open, in the queue.** The entry stays with what is left: the threadless release template's web reading, the CPU read against GPU completion, and whether to reduce the events page (the entry's deliverable is an optimization).
 
 **Picks, open to overturn.** The windowed native runs are rigs (`--after 4`, no focus taken) of 240 frames, with
 vsync off. The web boots read the debug build, since only a debug build writes the run log. Six web boots and five

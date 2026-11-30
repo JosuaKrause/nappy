@@ -4,13 +4,17 @@
 #
 #   run-native.sh OUT_DIR MODE SCENARIO COUNT       MODE: headless | windowed
 #                                                   SCENARIO: startup | escape
+#                                                   COUNT: how many boots, 1 or more
+#   e.g. run-native.sh /tmp/out headless startup 8
 # Run it from a clean checkout of the revision under test, with the baked pages up to date
 # (tools/check.sh bakes them). GODOT=/path/to/Godot overrides the engine. Never writes the save
 # (--no-save). Output goes to OUT_DIR/<mode>-<scenario>-<n>.txt.
+# -h and --help print this and exit 0.
 set -euo pipefail
-if [[ $# -ne 4 || "$1" == "--help" || "$1" == "-h" ]]; then
-    sed -n 2,9p "$0"; [[ $# -eq 4 ]] && exit 0 || exit 2
-fi
+usage() { sed -n '2,/^set -/p' "$0" | sed '$d'; }
+if [[ ${1:-} == "--help" || ${1:-} == "-h" ]]; then usage; exit 0; fi
+if [[ $# -ne 4 ]]; then usage >&2; exit 2; fi
+if [[ ! "$4" =~ ^[1-9][0-9]*$ ]]; then echo "bad COUNT $4: a whole number of boots, 1 or more" >&2; usage >&2; exit 2; fi
 out="$1"; mode="$2"; scenario="$3"; count="$4"
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
