@@ -10,8 +10,8 @@ dev readout on:
 - `blackout-seed4242-day14.png`: day 14 with `--blackout` (the last night's power cut). Every lit
   window on her front is dark, as `Building._lit()` draws it when the power is off.
 - `boarded-window-seed4242-day11.png`: day 11, where the neighbor's window on her top floor is boarded
-  (`window_boarded_sealed.svg` over the new window); it reads as a notice in the top row, third window
-  from the left.
+  (`window_boarded_sealed.svg` over the new window); it reads as a notice in the top row, fourth window
+  of eight from the left.
 
 **Limits.** One frame each, from one seed. The walking day has no night shading of its own, so the
 blackout is the night's visible change on her front. The sealed street door (day 10's raid) has no

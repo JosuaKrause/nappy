@@ -289,8 +289,8 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 		building.free()
 
 ## `_build_front()`'s own seed string never mentions `is_on_home_block()`, so two otherwise-identical
-## buildings — one flagged hers, one not — roll the exact same fire-escape roll — whether one exists
-## and its column — replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
+## buildings — one flagged hers, one not — make the exact same fire-escape roll (whether one exists
+## and its column), replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
 ## replays it. What the flag changes (M100, `docs/TODO.md`: "the home block carries no fire
 ## escape") is only whether the rolled column is *kept*: her own building drops it — she has a
 ## stair inside instead — so its `_fire_escape_cols` stays empty and `_build_fire_escape_extras()`'s
