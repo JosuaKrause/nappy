@@ -22,13 +22,11 @@ gives 800 x 999 (3.05 MiB), storing identical members once gives 902 x 988 (3.40
 image is 0.00 ms in a headless engine), falls from a median 14.1 ms to 13.6 ms in one run and from 13.0 to 12.4 ms in
 another (40 interleaved decodes each): 3.5-4.6 % for 18 % fewer pixels, because a lossless decoder's time follows the
 coded content and a transparent margin codes to almost nothing. That is about 0.5-0.6 ms natively and, scaled by the
-web's two to four times, 1-3 ms of a 1.7-2.2 s boot, inside the spread of the boots themselves. A trim also needs
+web's two to four times, 1-3 ms of a 1.7-2.2 s boot, below the 38-54 ms spread of the boots themselves. A trim also needs
 `AtlasTexture.margin` through `AtlasLibrary.region()` and every reader of a region's rectangle, and an
 `AtlasTexture`'s `get_image()` ignores its margin (a 20 x 20 image with a 10 x 10 region and a 6 x 6 margin: size
 16 x 16, image 10 x 10), so a reader of it would change without a test noticing. The cost is a change across the bake, the
-region records and their readers for a gain below the noise; nothing is built. No member is clearly unused: the 24
-basenames that never appear whole in `src/` are animation frames built by suffix (`_b`) and a few variants reached by
-string.
+region records and their readers for a small, consistent gain (the interleaved decodes separate the same way in both runs) that sits below the boot-to-boot spread; nothing is built. No member is clearly unused: the 20 whose basename occurs in no `src/**/*.gd` (`probe/unnamed_members.py`) are all `_b` animation frames built by suffix.
 
 **What would move the read.** The decode is the cost and the page's pixels are not: a different storage of the page is the
 lever (an uncompressed import trades the CPU read for a download of 3.5 MiB against 0.23 MiB of lossless WebP), and it was
@@ -43,3 +41,5 @@ taken; it is filed as the entry brisk-egret, "The atlas pages' GPU upload, read 
 enough for a spread and no more. The decision to leave the events page rests on a decode of a lossless WebP buffer in a
 headless engine as the stand-in for the game's own load path (the same pixels, a decoder of the same family, 13-14 ms
 where the run log reads 11.6-11.9 ms), so the ratios carry the claim and the milliseconds do not.
+
+**Leaving the events page is the pick most open to overturn.** The bar is PLAYTEST-86: the player wants the work to make things faster, and a gain this small may not meet it. If the page should be reduced anyway, the starting point is `probe/trim_probe.gd`'s repack (trim, deduplicate, or both), with `AtlasTexture.margin` carried through `AtlasLibrary.region()` and the readers of a region's rectangle.

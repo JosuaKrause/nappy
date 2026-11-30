@@ -4,14 +4,14 @@
 in desktop Chrome, against 52-59 ms (median 58) on the stock debug template in boots interleaved with them, under a
 load of 11-26 on 8 cores. (2) The CPU read against GPU completion is **not measured** (below). (3) The events page
 (810 x 1127, 3.48 MiB) is not reduced: trimming its members' transparent margins and storing identical members once cut
-its pixels by 12-18 % and its measured decode by 2-5 %, which is inside the noise of the machine it was measured on.
+its pixels by 12-18 % and its measured decode by 2-5 %, a small gain that is consistent (the 40 interleaved decodes separate the same way in both runs) and sits below the boot-to-boot spread (38-54 ms).
 
 **Limits.**
 - **The machine was busy for the whole session**: the 1-minute load before each web boot was 10.5-26.3 on 8 cores
   (1.4-3.0 per core against the quiet limit 0.25; two other agents' Godot test runs were using a core each). `web-*-template/machine-round-N.json`
   and the first line of each boot file hold the load. Release and debug boots were interleaved (release, debug, release, ...,
   two boots each, three rounds) so the drift hits both alike; the two sets still overlap (38-54 against 52-59), so the
-  7 ms gap between their means (48.8 and 56.2 ms) is a direction, not a figure.
+  7 ms gap between their means (48.8 and 56.3 ms) is a direction, not a figure.
 - **The release build writes no run log**, so its reading is the console's `[Main] N atlas pages held from startup in N ms`
   line alone and has no per-page lines; the debug boots, taken in the same rounds, carry both.
 - **These boots are not comparable with the earlier baseline** (`tools/decisions.sh gentle-goose`, 36-48 ms with nine pages
@@ -42,6 +42,8 @@ docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/run-web-boots.sh CHROME_
 ATLAS_PROBE_OUT=NEW_DIR godot --headless --path . --script docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/probe/trim_probe.gd
 ATLAS_PROBE_OUT=NEW_DIR godot --headless --path . --script docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/probe/split_probe.gd
 uv run python docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/probe/margins_and_duplicates.py   # from the root, after tools/bake-atlases.sh
+uv run python docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/probe/unnamed_members.py   # the members no src/**/*.gd names: 20 of 476, all _b frames
+godot --headless --path . --script docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/probe/margin_check.gd
 ```
 (`split_probe.gd` reads the pages `trim_probe.gd` wrote, so it runs second, with the same `ATLAS_PROBE_OUT`.)
 
@@ -53,7 +55,7 @@ uv run python docs/evidence/calm-penguin-atlas-still-costs-2026-11-30/probe/marg
 | 2 | 38, 51 | 59, 59 | 11-12 |
 | 3 | 53, 54 | 58, 52 | 22-26 |
 
-Release: 38-54 ms, median 50.5, mean 48.8 (6 boots). Debug: 52-59 ms, median 58, mean 56.2 (6 boots). Ten pages in each
+Release: 38-54 ms, median 50.5, mean 48.8 (6 boots). Debug: 52-59 ms, median 58, mean 56.3 (6 boots). Ten pages in each
 (the parent page of the run, mother or father, is one of them). The day starts 1.7-2.2 s after launch on the release build
 (`day 1 started in` 1737-2215 ms) and 2.3-3.0 s on the debug one, so the pages are about 2.5 % of the release boot. On
 the debug boots the events page reads 26.7-30.4 ms (median 29.9) of the 52-59 ms line, about half.
@@ -79,4 +81,4 @@ coded content and a transparent margin codes to almost nothing. A trim also need
 without a test noticing. Not built.
 
 **Retained.** The raw boots of both templates with each round's machine reading, the probe scripts and their output
-(25 files, about 100 KB). Not retained: the exports and the repacked probe pages, which the scripts regenerate.
+(28 files, about 100 KB). `probe/probe-output.txt` is condensed: the scripts' result lines copied from their output, without the engine banner, plus `margin_check.gd`'s one line (the script is retained beside it). The raw boots were arranged from `run-web-boots.sh`'s output, which writes `<template>-<round>/boot-<n>.txt` and `machine-<template>-<round>.json`, into `web-<template>-template/round-<round>-boot-<n>.txt` and `machine-round-<round>.json`. Not retained: the exports and the repacked probe pages, which the scripts regenerate.
