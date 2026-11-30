@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cuts the next release: reads the latest version tag, bumps it by the given part, and pushes the
-# new tag -- which is what `.github/workflows/deploy.yml` now triggers on, so pushing the tag *is*
-# publishing the site. The point is in the instruction that asked for this: "that way we don't
+# new tag -- which `.github/workflows/deploy.yml` triggers on to publish the tag's GitHub Release
+# from its generated notes. The point is in the instruction that asked for this: "that way we don't
 # have to reason about what the next version is."
 #
 #   tools/release.sh major          # v1.2.3 -> v2.0.0, prints the plan and stops
@@ -9,12 +9,18 @@
 #   tools/release.sh patch          # v1.2.3 -> v1.2.4, prints the plan and stops
 #   tools/release.sh patch push     # actually tags and pushes, once every refusal below passes
 #
+# **A tag is a release, not the site's root.** The root of the site serves the release
+# `tools/root-release.txt` names, so a new tag reaches the root only once a pull request moves that
+# file to it, and `/rc/` serves the build of `main` at every push to it, no tag needed
+# (`.claude/skills/committing/references/releasing.md`); the dry run says which release the root
+# serves. The arithmetic and the grammar of tags are `tools/release-tags.py`'s
+# (`tools/lib_release_tags.py`), the one reader every tool shares, so the latest *release* is what
+# a part bumps and an older `vX.Y.Z-rc.N` candidate tag is never taken for one.
+#
 # Semver, with `major` reserved for a change that breaks or fundamentally alters the game -- the
 # argument nobody reaches for casually.
 #
-# **Read loosely, write strictly.** The latest tag may be a bare `v123` (understood as `v123.0.0`)
-# or `v123.45.6`; what this script writes is always `vMAJOR.MINOR.PATCH`, so the shape converges
-# after one release. With no version tag at all it starts from `v0.0.0`.
+# With no release tag at all it starts from `v0.0.0`.
 #
 # **Confirmation is a second argument, not a prompt.** `tools/telemetry.sh -p` already uses this
 # shape -- print what would happen, and only act when told `yes` (there, `push` here) -- because a
@@ -27,7 +33,7 @@
 #
 # **Nothing is tagged until the `test` check on the release commit is read as green.** A check that
 # cannot be read is not a green one: the script keeps polling, and refuses once the wait runs out.
-# That needs `gh`, so a machine without it is refused up front.
+# That needs `gh`, so a machine without it is refused up front, and the tag arithmetic needs `uv`.
 #
 # Every GitHub call (the origin fetch, the check-runs read, the tag push itself) runs through the
 # caller's own agent identity when one is set (tools/lib_agent_role.sh's `agent_run`, minting each
@@ -47,12 +53,14 @@ usage() {
     cat <<'EOF'
 usage: tools/release.sh [--help|-h] <major|minor|patch> [push]
 
-Bumps the latest version tag by the given part and prints the plan, including the notes
-tools/release-notes.py would publish for it. Add the literal word "push" to actually tag and
-push, once every refusal (dirty tree, wrong branch, main not level with origin/main, no gh,
-checks not green) passes. The push form waits for the `test` check on main's commit -- CI's last
-job, so it registers only after the others finish -- and tags nothing until that check is read as
-green; a check that cannot be read is retried, not trusted. Ctrl-C while it waits is safe.
+Bumps the latest release tag (vX.Y.Z) by the given part and prints the plan, including the notes
+tools/release-notes.py would publish for it and the release the site's root serves
+(tools/root-release.txt, which a pull request moves to the new tag once it is out). Add the
+literal word "push" to actually tag and push, once every refusal (dirty tree, wrong branch, main
+not level with origin/main, no gh or uv, a commit already released, checks not green) passes. The push form waits for the `test`
+check on main's commit -- CI's last job, so it registers only after the others finish -- and tags
+nothing until that check is read as green; a check that cannot be read is retried, not trusted.
+Ctrl-C while it waits is safe.
 
   tools/release.sh patch
   tools/release.sh patch push
@@ -109,6 +117,12 @@ if ! command -v gh >/dev/null 2>&1; then
     echo "a release needs gh to confirm the test check is green before it tags anything" >&2
     exit 1
 fi
+# The tag arithmetic is tools/release-tags.py's, the reader of tags every tool shares.
+if ! command -v uv >/dev/null 2>&1; then
+    echo "refusing: uv is not on PATH -- see .claude/skills/python-tooling/SKILL.md" >&2
+    exit 1
+fi
+TAGS=(uv run --quiet python "$PROJECT_DIR/tools/release-tags.py")
 
 agent_run git fetch origin main --quiet
 TARGET_SHA="$(git rev-parse origin/main)"
@@ -119,20 +133,13 @@ if [[ "$HEAD_SHA" != "$TARGET_SHA" ]]; then
     exit 1
 fi
 
-# The latest version tag, ordered with `sort -V` rather than a plain lexical sort, which would put
-# v1.10.0 before v1.9.0. Read loosely: a tag with fewer than three dot-separated parts is padded
-# with zeros below.
-LATEST="$(git tag -l 'v[0-9]*' | sort -V | tail -n1)"
-if [[ -z "$LATEST" ]]; then
-    CUR_MAJOR=0; CUR_MINOR=0; CUR_PATCH=0
-else
-    BODY="${LATEST#v}"
-    IFS='.' read -r CUR_MAJOR CUR_MINOR CUR_PATCH <<<"$BODY"
-    CUR_MAJOR="${CUR_MAJOR:-0}"
-    CUR_MINOR="${CUR_MINOR:-0}"
-    CUR_PATCH="${CUR_PATCH:-0}"
+# The latest release tag, ordered by its numbers (v1.10.0 after v1.9.0), never a candidate. A read
+# that fails is refused rather than read as "no release yet", which would restart at v0.0.0.
+if ! LATEST="$("${TAGS[@]}" latest)"; then
+    echo "refusing: could not read the latest release tag" >&2
+    exit 1
 fi
-CURRENT="v${CUR_MAJOR}.${CUR_MINOR}.${CUR_PATCH}"
+CURRENT="${LATEST:-v0.0.0}"
 
 # The refusal is on the commit, not the version: if TARGET_SHA is what LATEST already names, there
 # is nothing to publish. An annotated tag's own object is not the commit it points at, so this
@@ -154,26 +161,30 @@ if [[ -n "$LATEST" ]]; then
     fi
 fi
 
-case "$PART" in
-    major) NEXT="v$((CUR_MAJOR + 1)).0.0" ;;
-    minor) NEXT="v${CUR_MAJOR}.$((CUR_MINOR + 1)).0" ;;
-    patch) NEXT="v${CUR_MAJOR}.${CUR_MINOR}.$((CUR_PATCH + 1))" ;;
-esac
+NEXT="$("${TAGS[@]}" next "$PART")"
+if [[ -z "$NEXT" ]]; then
+    echo "refusing: could not work out the next tag" >&2
+    exit 1
+fi
+
+# Which release the site's root serves, read from tools/root-release.txt: a new tag is not on the
+# root until a pull request moves that file to it, so the plan says what the root plays.
+if ! ROOT_RELEASE="$("${TAGS[@]}" root)"; then
+    echo "refusing: could not read the release the site's root serves (tools/root-release.txt)" >&2
+    exit 1
+fi
 
 echo "current: $CURRENT"
 echo "next:    $NEXT  ($PART)"
+echo "root:    $ROOT_RELEASE  (tools/root-release.txt; $NEXT reaches the root once a pull request names it there)"
 
 # `tools/release-notes.py` needs no tag to exist yet -- `--commit` gives it the commit NEXT would
 # point at, which is exactly TARGET_SHA -- so the dry run can preview the notes deploy.yml's own
 # release job would publish, cheaply and before anything is tagged. Read-only, so it runs
 # unwrapped even under an agent identity; only the tag and the push below are writes.
 echo ""
-if command -v uv >/dev/null 2>&1; then
-    echo "notes for $NEXT:"
-    uv run --quiet python "$PROJECT_DIR/tools/release-notes.py" "$NEXT" --commit "$TARGET_SHA"
-else
-    echo "notes:   uv not found -- see .claude/skills/python-tooling/SKILL.md" >&2
-fi
+echo "notes for $NEXT:"
+uv run --quiet python "$PROJECT_DIR/tools/release-notes.py" "$NEXT" --commit "$TARGET_SHA"
 
 # How the `test` check on the commit about to be tagged is doing, as one word in CHECK_STATE:
 # success, failure, pending (running, or not all of them finished), none (no test run has
@@ -311,4 +322,5 @@ if ! agent_run git push origin "$NEXT"; then
     echo "resolved, or drop it with 'git tag -d $NEXT'." >&2
     exit 1
 fi
-echo "pushed $NEXT -- deploy.yml will build and publish it"
+echo "pushed $NEXT -- deploy.yml will publish its GitHub Release; the root serves $ROOT_RELEASE"
+echo "until a pull request names $NEXT in tools/root-release.txt"

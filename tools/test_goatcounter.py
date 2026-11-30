@@ -1083,7 +1083,7 @@ class ReadReleaseTagsTests(unittest.TestCase):
         }
         subprocess.run(["git", *args], cwd=root, env=env, check=True, capture_output=True)
 
-    def test_reads_annotated_and_lightweight_v_tags_and_ignores_others(self) -> None:
+    def test_reads_annotated_and_lightweight_v_tags_and_ignores_others_and_candidates(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.run_git(root, "init", "-q")
@@ -1092,6 +1092,7 @@ class ReadReleaseTagsTests(unittest.TestCase):
             self.run_git(root, "tag", "other")
             self.run_git(root, "commit", "-q", "--allow-empty", "-m", "two")
             self.run_git(root, "tag", "-a", "v1.1.0", "-m", "release")
+            self.run_git(root, "tag", "-a", "v1.2.0-rc.1", "-m", "a release candidate opens no window")
             tags = dict(goatcounter.read_release_tags(root))
         self.assertEqual(sorted(tags), ["v1.0.0", "v1.1.0"])
         self.assertEqual(tags["v1.0.0"].astimezone(UTC), datetime(2026, 10, 3, 12, tzinfo=UTC))
@@ -1104,6 +1105,71 @@ class ReadReleaseTagsTests(unittest.TestCase):
             self.run_git(root, "commit", "-q", "--allow-empty", "-m", "one")
             with self.assertRaises(goatcounter.GoatCounterError):
                 goatcounter.read_release_tags(root)
+
+    def commit_at(self, root: Path, moment: str, message: str, release: str | None = None) -> None:
+        if release is not None:
+            (root / "tools").mkdir(exist_ok=True)
+            (root / "tools" / "root-release.txt").write_text(f"# the root\n{release}\n")
+            self.run_git(root, "add", "-A")
+        env = dict(os.environ, GIT_COMMITTER_DATE=moment, GIT_AUTHOR_DATE=moment)
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.com",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                message,
+            ],
+            cwd=root,
+            env=env,
+            check=True,
+            capture_output=True,
+        )
+
+    def test_before_the_root_file_existed_the_tags_dates_are_the_windows(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.run_git(root, "init", "-q")
+            self.run_git(root, "commit", "-q", "--allow-empty", "-m", "one")
+            self.run_git(root, "tag", "v1.0.0")
+            self.assertEqual([name for name, _ in goatcounter.read_root_releases(root)], ["v1.0.0"])
+
+    def test_once_the_root_file_exists_its_changes_on_main_are_the_windows_and_tags_move_nothing(self) -> None:
+        """A tag cut after the file existed moves nothing at the root; a comment-only edit opens no
+        window; a change to the release opens one, dated by its commit."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.run_git(root, "init", "-q")
+            self.commit_at(root, "2026-10-19T12:00:00+00:00", "v1.0.0's commit")
+            self.run_git(root, "tag", "v1.0.0")
+            self.commit_at(root, "2026-11-25T12:00:00+00:00", "v1.0.1's commit")
+            self.run_git(root, "tag", "v1.0.1")
+            self.commit_at(root, "2026-11-29T12:00:00+00:00", "pin the root", release="v1.0.0")
+            self.commit_at(root, "2026-12-01T12:00:00+00:00", "a newer tag")
+            self.run_git(root, "tag", "v1.1.0")
+            (root / "tools" / "root-release.txt").write_text("# a comment changed\nv1.0.0\n")
+            self.run_git(root, "add", "-A")
+            self.commit_at(root, "2026-12-02T12:00:00+00:00", "comment only")
+            self.commit_at(root, "2026-12-05T12:00:00+00:00", "move the root", release="v1.1.0")
+            served = [(name, moment.astimezone(UTC)) for name, moment in goatcounter.read_root_releases(root)]
+        self.assertEqual(
+            served,
+            [
+                ("v1.0.0", datetime(2026, 10, 19, 12, tzinfo=UTC)),
+                ("v1.0.1", datetime(2026, 11, 25, 12, tzinfo=UTC)),
+                ("v1.0.0", datetime(2026, 11, 29, 12, tzinfo=UTC)),
+                ("v1.1.0", datetime(2026, 12, 5, 12, tzinfo=UTC)),
+            ],
+        )
+        windows = goatcounter.release_windows(
+            served, datetime(2026, 11, 20, tzinfo=UTC), datetime(2026, 12, 10, tzinfo=UTC)
+        )
+        self.assertEqual([w.label for w in windows], ["v1.0.0", "v1.0.1", "v1.0.0", "v1.1.0"])
 
 
 class ByReleaseCountTests(unittest.TestCase):
@@ -1145,7 +1211,7 @@ class ByReleaseCountTests(unittest.TestCase):
         with (
             mock.patch.dict("os.environ", {"GOATCOUNTER_TOKEN": "secret"}, clear=True),
             mock.patch.object(goatcounter, "make_fetcher", return_value=self.fetcher()),
-            mock.patch.object(goatcounter, "read_release_tags", return_value=tags),
+            mock.patch.object(goatcounter, "read_root_releases", return_value=tags),
             redirect_stdout(stdout),
         ):
             code = goatcounter.main(["--start", "2026-10-01", "--end", "2026-10-20", "--by-release"])
@@ -1169,7 +1235,7 @@ class ByReleaseCountTests(unittest.TestCase):
         with (
             mock.patch.dict("os.environ", {"GOATCOUNTER_TOKEN": "secret"}, clear=True),
             mock.patch.object(goatcounter, "make_fetcher", return_value=fetch),
-            mock.patch.object(goatcounter, "read_release_tags", return_value=TAGS),
+            mock.patch.object(goatcounter, "read_root_releases", return_value=TAGS),
             redirect_stdout(stdout),
         ):
             code = goatcounter.main(
@@ -1198,7 +1264,9 @@ class ByReleaseCountTests(unittest.TestCase):
         with (
             mock.patch.dict("os.environ", {"GOATCOUNTER_TOKEN": "secret"}, clear=True),
             mock.patch.object(goatcounter, "make_fetcher", side_effect=never),
-            mock.patch.object(goatcounter, "read_release_tags", side_effect=goatcounter.GoatCounterError("no v* tags")),
+            mock.patch.object(
+                goatcounter, "read_root_releases", side_effect=goatcounter.GoatCounterError("no v* tags")
+            ),
             redirect_stderr(stderr),
         ):
             code = goatcounter.main(["--by-release"])
@@ -1492,7 +1560,7 @@ class ReportTests(unittest.TestCase):
             stdout = io.StringIO()
             with (
                 mock.patch.dict("os.environ", {"GOATCOUNTER_TOKEN": "secret"}, clear=True),
-                mock.patch.object(goatcounter, "read_release_tags", return_value=[("v1", utc(10, 5, 12))]),
+                mock.patch.object(goatcounter, "read_root_releases", return_value=[("v1", utc(10, 5, 12))]),
                 mock.patch.object(goatcounter, "make_fetcher", return_value=lambda _p: {"hits": hits, "more": False}),
                 redirect_stdout(stdout),
             ):
@@ -1522,7 +1590,7 @@ class ReportTests(unittest.TestCase):
             stdout = io.StringIO()
             with (
                 mock.patch.dict("os.environ", {"GOATCOUNTER_TOKEN": "secret"}, clear=True),
-                mock.patch.object(goatcounter, "read_release_tags", return_value=tags),
+                mock.patch.object(goatcounter, "read_root_releases", return_value=tags),
                 mock.patch.object(goatcounter, "make_fetcher", return_value=lambda _p: {"hits": hits, "more": False}),
                 mock.patch.object(
                     goatcounter, "round_to_hour", side_effect=lambda m: m.replace(minute=0, second=0, microsecond=0)

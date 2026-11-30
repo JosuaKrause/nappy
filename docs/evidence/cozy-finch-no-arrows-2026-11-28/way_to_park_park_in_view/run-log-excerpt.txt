@@ -1,0 +1,22 @@
+nappy rig log  2026-11-28T22:48:07  version v0.30.0-rc.11-11-g1e9c4c94a-dirty
+day 1  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cross    stepped into the road at (80,86), mid-block
+   0.0  path     onto the corridor at (84,88), after 0.0s off it
+   0.0  cross    stepped into the road at (86,88), at a zebra
+   0.0  path     off the corridor at (100,88), after 0.0s on it
+   0.0  cross    stepped into the road at (100,88), at a zebra
+   0.0  cue      thought bubble: use_zebra (show 2)
+   0.0  path     onto the corridor at (100,90), after 0.0s off it
+   0.0  path     off the corridor at (100,98), after 0.0s on it
+   0.0  cue      thought bubble: use_zebra (show 3)
+   0.0  path     onto the corridor at (99,101), after 0.0s off it
+   0.0  path     off the corridor at (89,101), after 0.0s on it
+   0.0  path     onto the corridor at (86,102), after 0.0s off it
+   0.0  path     off the corridor at (86,112), after 0.0s on it
+   0.0  path     onto the corridor at (85,115), after 0.0s off it
+   0.0  cue      thought bubble: way_to_park (show 2)
+   0.0  path     off the corridor at (75,116), after 0.0s on it
+   0.0  still    quit-when-still, 2.0s held | (71,116) | near: moving_van 107px

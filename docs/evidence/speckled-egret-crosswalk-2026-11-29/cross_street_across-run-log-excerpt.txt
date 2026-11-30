@@ -1,0 +1,9 @@
+rig-104050-seed4242-v0.30.0-rc.11-33-g2fefdb912-dirty
+13:day 1  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
+23:   0.0  start    doorstep (80,84), facing 180°
+24:   0.0  cue      thought bubble: way_to_park (show 1)
+28:   0.0  cross    stepped into the road at (73,84), at a zebra
+38:   0.0  cross    stepped into the road at (59,84), at a zebra
+41:   0.0  shot     burst started: asked for an animation burst at (54,84) | exc 0, sleep 4 | playing | asked/burst-13232514-001
+46:   0.0  cue      thought bubble: cross_street (show 1)
+51:   0.0  shot     burst complete: 36 frames | frame_cap

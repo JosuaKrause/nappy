@@ -1,0 +1,7 @@
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cue      thought bubble: way_to_park (show 2)
+   0.0  shot     burst started: asked for an animation burst at (92,88) | exc 0, sleep 2 | playing | asked/burst-10642007-001
+   0.0  shot     burst complete: 36 frames | duration
+   0.0  cue      thought bubble: way_to_park (show 3)
