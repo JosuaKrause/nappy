@@ -266,10 +266,14 @@ own commits — the WIP ones and the merges of `main` among them — are scratch
 
 **A pull request's title starts with its category, `[game]` or `[tooling]`**, because the title is the
 squash commit's subject and the release notes sort each bullet into their Game or Tooling and docs
-section by that prefix (`references/releasing.md`). `[game]` is a change the player can meet in
-the build; `[tooling]` is everything else (scripts, skills, docs, CI). A title without one is
-still sorted, by the paths it changed, but sorts a comment-only or doc-only change that touches
-`src/` as Game; no check rejects a missing prefix, which is the builder's proposal (coral-toad 2; inbox #1241 in gentle-owl).
+section by that prefix (`references/releasing.md`). The bracket is followed by a space. A title
+without a prefix is still sorted, by the paths it changed, but sorts a comment-only or doc-only
+change that touches `src/` as Game.
+
+**Proposed, not asked for** (the builder's, open to the player's overturn): what each category
+covers, `[game]` being a change the player can meet in the build and `[tooling]` everything else
+(scripts, skills, docs, CI), and that no check rejects a missing prefix. The player asked only for
+the category to be named in the title and chose a prefix (coral-toad 2; inbox #1241 in gentle-owl).
 
 **Re-read the description immediately before merging, because it is about to become permanent.**
 It says what the PR carries as it now stands, the verification with its outcomes, and every

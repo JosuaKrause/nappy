@@ -295,6 +295,19 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn("- [wip] unknown bracket on game paths (#2)", game)
         self.assertIn("- plain docs title (#3)", tooling)
 
+    def test_a_bracket_not_followed_by_a_space_is_not_a_category(self) -> None:
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.0.0")
+        self.commit("docs/a.md", "[game]x glued to its text (#2)")
+        self.commit("docs/b.md", "[game]: colon after the bracket (#3)")
+        self.commit("docs/c.md", "[game]")
+        self.tag("v0.1.0")
+        out = self.notes("v0.1.0")
+        self.assertNotIn("## Game", out)
+        self.assertIn("- [game]x glued to its text (#2)", out)
+        self.assertIn("- [game]: colon after the bracket (#3)", out)
+        self.assertIn("- [game]\n", out)
+
     # ------------------------------------------------------------------------------- repo slug ---
 
     def test_repo_slug_is_read_from_the_origin_remote(self) -> None:

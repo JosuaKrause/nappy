@@ -31,7 +31,7 @@ sections, newest first.
 **The category is the title's prefix.** A subject that starts `[game] ` or `[tooling] ` (any case)
 is filed under **Game** or **Tooling and docs** accordingly, and the bracket is dropped from the
 bullet. The prefix survives the squash because the pull request's title is the commit's subject. A
-subject with no such prefix -- every commit before the convention, and any title that forgot it --
+subject with no such prefix -- a commit from before the convention, and any title that forgot it --
 falls back to the path rule below, and an unknown bracket such as `[wip]` is not a category and
 stays in the text. The path rule: **Game** for a commit that touched `src/`, `art/`, `assets/`,
 `scenes/`, `project.godot` or `icon.png`, **Tooling and docs** for everything else. An empty
@@ -77,7 +77,7 @@ Version = tags.Version
 GAME_PREFIXES = ("src/", "art/", "assets/", "scenes/")
 GAME_FILES = ("project.godot", "icon.png")
 
-CATEGORY_RE = re.compile(r"^\[(game|tooling)\]\s*", re.IGNORECASE)
+CATEGORY_RE = re.compile(r"^\[(game|tooling)\]\s+", re.IGNORECASE)
 
 
 class ReleaseNotesError(RuntimeError):
