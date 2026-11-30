@@ -272,7 +272,9 @@ bodies never seal it off:
 
 - **The place is tree ground.** The station's front door is joined to the day's corridor by a spur
   on the last day (`RouteTree.for_day`; see "The power station"); a region door is a boundary
-  crossing the tree already uses; a swing stands in a park, a calm area the tree already reaches.
+  crossing the tree already uses, or a crossing of the main road, a door on every day whether or
+  not the tree uses it ("The main road is never walled"), so the day's task can name a main-road
+  guardhouse; a swing stands in a park, a calm area the tree already reaches.
   So no seal stands on the way to it, no closure is placed on it and no catalogue wall is sited on
   it, by the rules each already follows for the rest of the tree.
 - **`ClosurePlanner` asks for it before accepting each closure**, beside the calm: a closure that
@@ -1937,7 +1939,8 @@ from the junction**, so crossing the main road at a corner never takes her in (i
 in so she doesn't accidentally trigger it"); its three points are `RegionPlanner.door_positions()`.
 A through-alley opens on tiles 2-3 or 4-5 of the street beside it, so the body at an alley's mouth
 beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_body_rect()`), whoever stands it: the
-region wall, an alley door's posts or a seal. **Nothing else closes it on an ordinary day**: no
+region wall, an alley door's posts or a seal. **Nothing else closes it on any ordinary day, from day 1** (the closures, seals and placed rows
+are kept off it on days 1-8 as on days 9-14, since only the doors wait for the wall's first day): no
 road closure is laid on the main road (`ClosurePlanner`'s candidate pool lacks its segments), a
 seal never is (`SealPlanner`), and `MainRoadOpenRule` refuses any placed row that closes ground
 and whose body reaches its carriageway. The escape is exempt: it seals the main road itself
@@ -1946,7 +1949,8 @@ and whose body reaches its carriageway. The escape is exempt: it seals the main 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
 them, at the wall's own three positions (`SealPlanner.positions_across` at `Tuning.TILE_SIZE`,
-which comes out at three across `STREET_WIDTH`); an alley door gets a single `checkpoint_post` at
+which comes out at three across `STREET_WIDTH`), except on the main road, where all three stand
+`RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`); an alley door gets a single `checkpoint_post` at
 each of its two mouths. `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` build them
 alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse or a post —
 see docs/EVENTS.md, "Checkpoints" — and the gate never inspects her: lowered it is a wall across the

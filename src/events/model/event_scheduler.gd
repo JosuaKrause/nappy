@@ -442,7 +442,8 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 		return null
 	var around := already.duplicate()
 	around.append_array(standing)
-	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null)
+	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null, null,
+			[] as Array[StreetNetwork.Segment], not DaySpec.for_day(day).seals_off_the_main_road())
 	if rules.room(candidate, role_for(def, day), tile, already, around) == -INF:
 		why.append("the day's rules refuse %s on tile %s" % [def.id(), tile])
 		return null

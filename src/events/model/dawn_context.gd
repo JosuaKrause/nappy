@@ -313,7 +313,8 @@ func rules() -> StreetInvalidation:
 			# final plans too; the price is room the unused trials hold.
 			walk_ground = WalkGround.new(_map, events().standing(), _walk)
 		_rules = StreetInvalidation.new(_map, corridor(), _leave_alone(), _doors,
-				_builder if _spec.notices_one_at_a_time() else null, walk_ground, _walk_left_open)
+				_builder if _spec.notices_one_at_a_time() else null, walk_ground, _walk_left_open,
+				not _spec.seals_off_the_main_road())
 	return _rules
 
 ## **Holds the day's unit draw** (`UnitDraw`), which the dawn draw's phase prepares

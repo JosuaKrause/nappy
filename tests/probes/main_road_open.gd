@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/main_road_open.gd
 ##
-## **Forty seeds, days `Tuning.REGION_WALL_FIRST_DAY` to the end**: the six `tests/test_regions.gd`
+## **Forty seeds, every ordinary day, totalled apart for the days before the wall
+## (`Tuning.REGION_WALL_FIRST_DAY`) and from it**: the six `tests/test_regions.gd`
 ## maps' seeds and thirty-four more at `5000 + i * 7919`. Each day is the morning as
 ## `DayDirector` plans it: the city's streets (`City.start_day()`), then the events
 ## (`EventManager.start_day()`). For every seed and day:
@@ -29,22 +30,31 @@ static func _seeds() -> Array[int]:
 	return found
 
 func run(t: TestRunner) -> void:
-	var totals := {"seed_days": 0, "crossings": 0, "doors": 0, "holding": 0, "wall_tiles": 0,
-			"closures_on_road": 0, "bodies": 0, "days_with_a_body": 0}
+	var before := _fresh_totals()
+	var from_the_wall := _fresh_totals()
 	var rows := {}
 	for seed_value in _seeds():
 		var map := CityGenerator.generate(seed_value)
-		for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			var totals := before if day < Tuning.REGION_WALL_FIRST_DAY else from_the_wall
 			totals.seed_days += 1
 			_day(t, map, seed_value, day, totals, rows)
-	print("TOTAL %d seed-days over %d seeds" % [totals.seed_days, _seeds().size()])
-	print("TOTAL main-road crossings %d | doors %d | gates holding a car %d | wall-body carriageway tiles %d"
-			% [totals.crossings, totals.doors, totals.holding, totals.wall_tiles])
-	print("TOTAL closures on the main road %d | bodies closing ground on its carriageway %d (days with one %d)"
-			% [totals.closures_on_road, totals.bodies, totals.days_with_a_body])
+	_print_totals("days before the wall", before)
+	_print_totals("days from the wall", from_the_wall)
 	for id: String in rows:
 		print("TOTAL row on the main-road carriageway: %s x%d" % [id, rows[id]])
 	t.check(true, "probe finished")
+
+static func _fresh_totals() -> Dictionary:
+	return {"seed_days": 0, "crossings": 0, "doors": 0, "holding": 0, "wall_tiles": 0,
+			"closures_on_road": 0, "bodies": 0, "days_with_a_body": 0}
+
+static func _print_totals(label: String, totals: Dictionary) -> void:
+	print("TOTAL %s: %d seed-days over %d seeds" % [label, totals.seed_days, _seeds().size()])
+	print("TOTAL %s: main-road crossings %d | doors %d | gates holding a car %d | wall-body carriageway tiles %d"
+			% [label, totals.crossings, totals.doors, totals.holding, totals.wall_tiles])
+	print("TOTAL %s: closures on the main road %d | bodies closing ground on its carriageway %d (days with one %d)"
+			% [label, totals.closures_on_road, totals.bodies, totals.days_with_a_body])
 
 ## Whether `tile` is main-road carriageway: in the spine's own column, road or crossing paint.
 static func _carriageway(map: CityMap, tile: Vector2i) -> bool:

@@ -8,7 +8,7 @@ trigger it).
 
 **What was built.**
 
-- **Every main-road crossing of a region boundary is a door from day 9**, whether or not the day's
+- **Every main-road crossing of a region boundary is a door from day 9** (the wall's first day), whether or not the day's
   routes cross there (`RegionPlanner.plan_day`). Its three bodies stand
   `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles in (`RegionPlanner.door_positions()`, which
   `MastSites` reads too), so a corner crossing never takes her in.
@@ -27,11 +27,31 @@ trigger it).
 
 **The pinned run log moved with it**: `tests/fixtures/observed_run_log.txt` (seed 4242, day 1) holds the day's closure on the street v(4,10) as an accident instead of roadworks, since `ClosurePlanner`'s candidate pool lost the main road's segments and its seeded draw falls differently; five lines changed, nothing else in the log.
 
-**Measured**, 40 seeds x days 9-14 (240 seed-days, `tests/probes/main_road_open.gd`): 528
-main-road crossings, all doors; 0 gates holding a car; 0 closures on the main road; bodies closing
-its carriageway 18 before the rule, 1 after the rule alone (a soft fallen tree at a side street's
-end whose one pit is the street's first tile, seed 179218 day 11), 0 once the seal planner picks
-the pit (`tests/test_seals.gd` holds it on that seed).
+**Which days.** The doors wait for the wall's first day (`Tuning.REGION_WALL_FIRST_DAY`, 9), but the other
+changes hold on every ordinary day from day 1, the player's "ever" (gentle-owl #1186): the closure
+pool lacks the main road's segments, the seal planner never lands a body on its carriageway, and
+`MainRoadOpenRule` is composed for every day's walk. Only the escape, which seals the main road
+itself, is exempt, told by its own setting (`DaySpec.seals_off_the_main_road()`, passed into
+`StreetInvalidation`, `SealPlanner.seal_street()` and the scene recipe's seals).
+
+**Measured**, 40 seeds on every ordinary day (`tests/probes/main_road_open.gd`, totalled apart):
+- **days 1-8** (320 seed-days): 0 closures on the main road and 0 bodies closing ground on its
+  carriageway; on `main` the review counted 38 closures on the main road over the same days and
+  seeds, with the same number of closures a day on the head;
+- **days 9-14** (240 seed-days): 528 main-road crossings, all doors; 0 gates holding a car; 0
+  closures on the main road; bodies closing its carriageway 18 before the rule, 1 after the rule
+  alone (a soft fallen tree at a side street's end whose one pit is the street's first tile, seed
+  179218 day 11), 0 once the seal planner picks the pit.
+
+**What holds it.** `tests/test_seals.gd` sites the fallen tree on that street of seed 179218 through
+`SealPlanner.seal_street()`, where its disc covers the carriageway unless told to keep it open, and
+plans day 11 over 40 draws of the random stream, none of which hands that street the fallen tree or
+puts a body on the carriageway; each check fails with its half of the fix removed.
+`tests/test_street_invalidation.gd` checks that a day's walk asks `MainRoadOpenRule` and the
+escape's does not.
+
+**Day 9's task** reads every door of the day, so it can name a main-road guardhouse
+(`NarrowTargetPool`): its gatehouse stands two tiles in, on the main road's sidewalk.
 
 **Rejected.** Reporting the last fallen tree and leaving it (the player's "unhindered" covers it);
 a rule in `StreetInvalidation` for seals (they are not drawn through it, so the planner picks the

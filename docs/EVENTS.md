@@ -1173,14 +1173,16 @@ and doors can stand close together — two meeting at a corner — so ground ins
 exists, and two holds beginning together would end as two releases, the second sending her back
 through the door the first had just let her out of.
 
-**The boom never inspects her; it blocks her while it is down.** *(2026-09-24, the player: "Boom
+**The boom never inspects her; it blocks her while it is down, and on the main road it is never
+down.** *(2026-09-24, the player: "Boom
 shouldn't inspect her. It should block her." · "I didn't say it should stay solid when it's
 open".)* The gate over the road between a door's two gatehouses carries no field of its own — a car
 passing under it costs her nothing — and no detention: it is `BodySpec.while_lowered()`, so its collision
 body follows the arm the cars work (`Crowd._stop_for_gates()`: up once a car has waited at it
 `Crowd.GATE_STOP_SECONDS`, 1.2s, down the moment no car is within a length of it). Lowered, it is a
 wall across the carriageway; raised, it is ground she may walk under, and the price is the car that
-raised it — she is on its carriageway, and the horn and the strike apply as on any street, under the
+raised it (on the main road no car raises it: the boom is up from the morning and never lowers
+(`GateState.holds_cars()`, false there), so the crowd never holds a car at it) — she is on its carriageway, and the horn and the strike apply as on any street, under the
 traffic fairness contract `tests/test_tuning_fairness.gd`'s traffic check states for every carriageway.
 
 **And a gatehouse never takes her in from the carriageway its own door's boom spans.** A gatehouse's trigger

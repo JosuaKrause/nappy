@@ -715,7 +715,7 @@ class SitedSeal extends RefCounted:
 static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate,
 		route: RouteSource, trees: Dictionary, emptied: Array[Vector2i],
-		keeps_the_main_road_open: bool = false) -> SitedSeal:
+		keeps_the_main_road_open: bool) -> SitedSeal:
 	var along := _seal_along_tile(rows, map, segment, candidate, trees, emptied,
 			keeps_the_main_road_open)
 	if route.walks_the_street(segment, along):

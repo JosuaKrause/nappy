@@ -216,7 +216,8 @@ func _test_an_authored_soft_seal_stands_as_the_days(t: TestRunner, built: Dictio
 	if cafe != null and street != null:
 		var expected := SealPlanner.seal_street(Shipped.rows(), map, street, cafe,
 				made.streets.route_tree(),
-				StreetTrees.footprint_tiles(map), [] as Array[Vector2i])
+				StreetTrees.footprint_tiles(map), [] as Array[Vector2i],
+				not spec.seals_off_the_main_road())
 		var key := street.key()
 		var setup: Dictionary = data.setup
 		setup.seals = [{"segment": [key.x, key.y, key.z], "candidate": "cafe_pair"}]

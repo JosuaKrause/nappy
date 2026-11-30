@@ -54,7 +54,8 @@ static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteT
 	var leave_alone: Array[Rect2] = calm.unused_ground() if calm else ([] as Array[Rect2])
 	var kept: Array[StreetNetwork.Segment] = left_open.lesson_streets() if left_open \
 			else ([] as Array[StreetNetwork.Segment])
-	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null, kept)
+	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null, kept,
+			not DaySpec.for_day(day).seals_off_the_main_road())
 	var fit := LocationFit.new(day, map, builder, ground)
 	var standing: Array[EventPlan] = []
 	var judge := RuledLocationGround.new(day, base, map, standing, corridor, fit, rules, ground,

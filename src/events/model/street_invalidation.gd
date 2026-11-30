@@ -33,15 +33,17 @@ var _last_refusal_reads_no_plan := false
 ## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question.
 ## `kept` is the streets off the routes that keep one sidewalk open as a route's do: the lesson
 ## streets of day 1's walk on the day that leaves it open (`DayStreets.tutorial_walk_left_open()`),
-## else none.
+## else none. `keeps_the_main_road_open` is the walk's own answer, `not
+## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
+## which seals the main road itself.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
-		kept: Array[StreetNetwork.Segment] = []) -> void:
+		kept: Array[StreetNetwork.Segment] = [], keeps_the_main_road_open: bool = true) -> void:
 	_map = map
 	_corridor = corridor
 	_rules.append(UnusedCalmRule.new(leave_alone))
 	_rules.append(DoorClearanceRule.new(doors))
-	if not walk:
+	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
 	_rules.append(RouteLineRule.new(map, corridor))
 	_rules.append(RouteSidewalkRule.new(map, corridor))
