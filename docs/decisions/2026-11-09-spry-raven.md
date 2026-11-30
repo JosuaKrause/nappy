@@ -25,6 +25,8 @@ trigger it).
 - **A fallen tree stays off the carriageway**: `SealPlanner` fells the nearest pit whose bodies
   do not reach it, and a street whose every pit would is not offered the fallen tree.
 
+**The pinned run log moved with it**: `tests/fixtures/observed_run_log.txt` (seed 4242, day 1) holds the day's closure on the street v(4,10) as an accident instead of roadworks, since `ClosurePlanner`'s candidate pool lost the main road's segments and its seeded draw falls differently; five lines changed, nothing else in the log.
+
 **Measured**, 40 seeds x days 9-14 (240 seed-days, `tests/probes/main_road_open.gd`): 528
 main-road crossings, all doors; 0 gates holding a car; 0 closures on the main road; bodies closing
 its carriageway 18 before the rule, 1 after the rule alone (a soft fallen tree at a side street's
