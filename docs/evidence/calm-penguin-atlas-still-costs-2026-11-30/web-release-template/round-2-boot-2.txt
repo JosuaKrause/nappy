@@ -1,0 +1,4 @@
+# web boot 2, host load average before launch: 10.5 12.5 11.0, WebGL renderer: ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)
+[Main] 10 atlas pages held from startup in 51 ms
+[Main] city generated in 708 ms (seed 1714322437)
+[Main] day 1 started in 1947 ms (act 1): 369 events (38 live, 26 ahead), 234 crowd, 210s | calm: 1 quiet_square, 2 courtyard, 3 forest, 3 park | closed: roadworks h(5,8)
