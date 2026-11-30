@@ -21,7 +21,7 @@ const NOISE := &"ui/hint_sign_noise"
 const ARROW := &"ui/hint_sign_arrow"
 ## A slim blue arrow, drawn pointing right, laid on the crosswalk from her sidewalk to the far one.
 const MOVE := &"ui/hint_sign_move"
-## A hooked blue arrow, drawn with its head pointing left and its hook on the right: the way back
+## A U-turn blue arrow, drawn with a large head pointing left and a small hook on the right: the way back
 ## along a street that is shut.
 const TURN := &"ui/hint_sign_turn"
 

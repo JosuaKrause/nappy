@@ -274,6 +274,7 @@ func run(t: TestRunner) -> void:
 	var total_quiet_side := 0
 	var total_quiet_box := 0
 	var shortest_stand := INF
+	var standing_while_walking_back := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
 		var tutorial := TutorialRoute.on(map)
@@ -369,6 +370,7 @@ func run(t: TestRunner) -> void:
 						plan.row_id(), body_tile, stop, came_from, against.main_asked])
 				continue
 			asking += 1
+			standing_while_walking_back += _ticks_standing_while_walking_back(against.here, stop, came_from)
 			var arrow := against.here.direction()
 			if arrow == Vector2i(came_from):
 				toward += 1
@@ -419,6 +421,9 @@ func run(t: TestRunner) -> void:
 			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
 			total_early, total_spare, total_toward, total_quiet_side, total_quiet_box, shortest_stand])
 	t.check(total_asked == 0, "no tile of the route asks (%d)" % total_asked)
+	print("TURN_BACK walking back: %d ticks with the bubble still up after she moved toward the route" % standing_while_walking_back)
+	t.check(standing_while_walking_back == 0,
+			"no turn-back bubble is up on a tick where she has moved toward the route (%d)" % standing_while_walking_back)
 	_count_the_ways(t)
 	_count_the_park_fence()
 	_print_the_table(t)
@@ -891,6 +896,21 @@ func _street_axis(map: CityMap, tile: Vector2i) -> Vector2i:
 	if offsets.y >= 0 and offsets.x < 0:
 		return Vector2i.RIGHT
 	return Vector2i.ZERO
+
+## How many ticks, walking from `stop` along `came_from` (toward the route) at `WALK_SPEED`, the bubble `watcher`
+## put up at the stop is still up once she has moved `TurnBackWatcher.WALKED_BACK_PIXELS` plus one tick's step:
+## nought, whether its press had an arrow or not.
+func _ticks_standing_while_walking_back(watcher: TurnBackWatcher, stop: Vector2, came_from: Vector2) -> int:
+	var tick := 1.0 / 60.0
+	var step := Tuning.WALK_SPEED * tick
+	var standing := 0
+	var walked := 0.0
+	while walked < TurnBackWatcher.WALKED_BACK_PIXELS * 4.0:
+		walked += step
+		var at := stop + came_from * walked
+		if walked >= TurnBackWatcher.WALKED_BACK_PIXELS + step and not watcher.is_over(HintFrame.new(at, came_from, tick)):
+			standing += 1
+	return standing
 
 ## How long, in seconds at `WALK_SPEED`, she walks from `stop` along `came_from` before her tile is
 ## off the street the body at `body_tile` shuts.

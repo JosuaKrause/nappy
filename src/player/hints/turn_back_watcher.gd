@@ -36,15 +36,19 @@ extends HintWatcher
 ## barrier's picture and no arrow. The arrow, or its absence, is decided on the tick the bubble goes up.
 ## The watcher hands `WayBack` her tile on every tick and keeps no memory of where she has been.
 ##
-## The arrow is read from the world, never from the way she faces, so it stays when she turns round.
-## A bubble that carries one comes down when its arrow stops being true (`is_over()`): no way back, or
-## not the way it was when the press began, which is every case of her leaving the place the answer
-## was given for (a seal's bubble as she turns back into the box, a closure's as she walks out of the
-## box by any street). A bubble with no arrow has nothing to stop being true and stands its time.
+## The arrow is read from the world, never from the way she faces, so it stays when she turns round
+## to face the way back. **The bubble comes down once she walks that way** (`is_over()`): she has
+## moved `WALKED_BACK_PIXELS` from where she was pressed, along the line away from the barrier, so a
+## turn-back bubble never stands while she walks toward the route or the park (inbox #1860 in speckled-ibis). It comes
+## down too when its arrow stops being true: no way back, or not the way it was when the press began,
+## which is every case of her leaving the place the answer was given for (a seal's bubble as she turns
+## back into the box, a closure's as she walks out of the box by any street). A bubble with no arrow
+## comes down when she walks back, and otherwise stands its time.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: the press (a poster's tear's own
 ## numbers, so pushing against a thing means one thing in the game), its holding on every day, the
-## head-on rule, the direction's source and the bubble's early end.
+## head-on rule, the direction's source and the bubble's early end, which `HintWatch` gives the show back
+## for when the bubble has stood less than a second.
 
 ## How long, in seconds, a barrier must be pressed against, without a break, before the bubble asks.
 const PRESS_SECONDS := PosterWalls.PRESS_TO_TEAR
@@ -58,6 +62,9 @@ const SLACK := PosterWalls.PRESS_REACH - (Tuning.PLAYER_BODY_RADIUS + Stroller.P
 ## that grazes the end of a long body, or slides along it, is nearer, and which half of the body she
 ## touched would flip with every pixel. Less than any head-on stop.
 const HEAD_ON_PIXELS := 28.0
+## How far, in pixels, she must have moved from where the press began, along the line away from the
+## barrier, for the bubble to be over: a quarter of a tile, a step she cannot make without walking away.
+const WALKED_BACK_PIXELS := 8.0
 ## A tile no barrier is ever on: none pressed against yet.
 const NO_TILE := Vector2i(-1000000, -1000000)
 
@@ -74,6 +81,9 @@ var _barrier_at := Vector2.ZERO
 var _her := Vector2.ZERO
 ## The way back as of the tick the bubble went up.
 var _way_at_press := Vector2i.ZERO
+## Where she stood and the step she pressed along, the tick the bubble went up.
+var _press_at := Vector2.ZERO
+var _press_step := Vector2i.ZERO
 
 func _init(map: CityMap, events: EventManager, way: WayBack) -> void:
 	_map = map
@@ -91,6 +101,7 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_subject = []
 	_barrier_tile = NO_TILE
 	_way_at_press = Vector2i.ZERO
+	_press_step = Vector2i.ZERO
 	_way.begin_walk()
 
 ## The body she is against, as its row's silhouette: empty at a road closure, whose barrier is the fixed picture
@@ -109,12 +120,16 @@ func direction() -> Vector2i:
 		return Vector2i.ZERO
 	return _way.from(_barrier_tile)
 
-## Whether its arrow has stopped being true: no way back, or not the way it was when the press began.
-## A press that began with no arrow has none to lose (`direction()` stays zero), so its bubble is never
-## over before its time.
+## Whether she has walked the way back, `WALKED_BACK_PIXELS` from where she was pressed along the line
+## away from the barrier, or its arrow has stopped being true: no way back, or not the way it was when
+## the press began. A press that began with no arrow has none to lose (`direction()` stays zero), so
+## its bubble is over only once she walks back.
 ##
 ## Overrides HintWatcher.is_over.
-func is_over(_frame: HintFrame) -> bool:
+func is_over(frame: HintFrame) -> bool:
+	if _press_step != Vector2i.ZERO \
+			and (frame.position() - _press_at).dot(Vector2(-_press_step)) >= WALKED_BACK_PIXELS:
+		return true
 	return direction() != _way_at_press
 
 ## Overrides HintWatcher.asks.
@@ -128,7 +143,10 @@ func asks(frame: HintFrame) -> bool:
 	_pressed += frame.delta()
 	if not _armed or _pressed < PRESS_SECONDS:
 		return false
-	_way_at_press = _way_back_head_on(_step_along(frame.heading()))
+	var step := _step_along(frame.heading())
+	_way_at_press = _way_back_head_on(step)
+	_press_at = _her
+	_press_step = step
 	return true
 
 ## Overrides HintWatcher.shown.

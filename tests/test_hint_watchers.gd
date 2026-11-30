@@ -286,6 +286,7 @@ func run(t: TestRunner) -> void:
 	_test_back_to_the_route_asks_only_with_a_straight_way_back(t)
 	_test_turn_back_points_the_way_back_answers(t)
 	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
+	_test_turn_back_comes_down_once_she_walks_the_way_back(t)
 	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
@@ -1073,6 +1074,35 @@ func _test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t: TestRunner
 	t.check(watcher.direction() == Vector2i.DOWN, "its arrow is the answer of the tick it went up")
 	way.back = Vector2i.UP
 	t.check(watcher.is_over(_frame_over(stopped, Vector2.DOWN)), "a later change still ends it")
+	mouth.free_all()
+
+## **The turn-back bubble comes down as soon as she walks the way back** (inbox #1860 in speckled-ibis): pressed head-on into a
+## seal, with an arrow or without one, the bubble stands while she is held there and while she turns to face the
+## way back, and is over once she has moved `TurnBackWatcher.WALKED_BACK_PIXELS` from where she was pressed along
+## the line away from the barrier. Sliding along the barrier is not walking back, and a bubble that comes down for
+## walking back stays down.
+func _test_turn_back_comes_down_once_she_walks_the_way_back(t: TestRunner) -> void:
+	var mouth := _SealedMouth.new()
+	var body: Vector2 = mouth.bodies[0]
+	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
+			+ Stroller.PRAM_BODY_RADIUS)
+	var away := TurnBackWatcher.WALKED_BACK_PIXELS
+	for has_arrow: bool in [true, false]:
+		var way := _southbound() if has_arrow else _Way.new(Vector2i.DOWN, Vector2i.ZERO)
+		var watcher := _day_one_turn_back(mouth.map, mouth.events, way)
+		watcher.asks(_frame_over(stopped, Vector2.DOWN))
+		t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)),
+				"pressed into the seal the bubble asks (arrow: %s)" % has_arrow)
+		watcher.shown()
+		t.check(not watcher.is_over(_frame_over(stopped, Vector2.UP)),
+				"turned to face the way back, still held, it stands (arrow: %s)" % has_arrow)
+		t.check(not watcher.is_over(_frame_over(stopped + Vector2.UP * (away - 1.0), Vector2.UP)),
+				"a step short of walking back it stands")
+		t.check(not watcher.is_over(_frame_over(stopped + Vector2.RIGHT * away * 3.0, Vector2.RIGHT)),
+				"sliding along the barrier is not walking back")
+		t.check(watcher.is_over(_frame_over(stopped + Vector2.UP * away, Vector2.UP)),
+				"once she has walked the way back, away from the barrier, it is over (arrow: %s)" % has_arrow)
+		t.check(watcher.is_over(_frame_over(stopped + Vector2.UP * 60.0, Vector2.UP)), "and stays over as she goes on")
 	mouth.free_all()
 
 ## **A barrier on no street raises the bubble with no arrow**: the fenced park's closed ground has no street to be head-on

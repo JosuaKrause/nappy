@@ -30,7 +30,7 @@ amber of the caret over the thing in the street? And the other bubbles, whose pi
 size in a cloud ten pixels wider: do they sit well in it, or does the wider cloud cover too much of the
 street?
 
-The two arrows: does the hooked one beside the barrier read as *go back that way* the first time it is seen,
+The two arrows: does the U-turn one beside the barrier (its head large, its hook small; the bubble comes down as soon as she walks the way back) read as *go back that way* the first time it is seen,
 and does it point a way she can walk, whichever way she faces and however she turns? Does the straight arrow
 beside the tree, when she steps off the route, point a way she can walk back? Day 2's dead end (west along the
 doorstep street) shows the turn-back bubble once she has pressed against the stall, since it waits for the press on
