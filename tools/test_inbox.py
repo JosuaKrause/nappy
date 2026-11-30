@@ -83,7 +83,9 @@ def run(fake: FakeGh, *argv: str, stdin: str = "") -> tuple[int, str, str]:
 
 
 def filing_pr(number: int, description: str, *, state: str = "open", merged: bool = False) -> dict[str, Any]:
+    """A pull request as the API gives it; a merged one has a merge commit `def` on main besides its head `abc`."""
     return {
+        "merge_commit_sha": "def" if merged else None,
         "number": number,
         "body": description,
         "state": state,
@@ -108,14 +110,14 @@ def closed_by(number: int, actor: str, when: str, filed_in: int | None) -> dict[
     }
 
 
-def playtest_reads(pr: int, text: str) -> dict[str, Any]:
+def playtest_reads(pr: int, text: str, ref: str = "abc") -> dict[str, Any]:
     path = "docs/playtests/2026-09-28-x-y.md"
     return {
         f"repos/{REPO}/pulls/{pr}/files": [
             {"filename": path, "status": "added"},
             {"filename": "docs/todo/2026-09-28-x-y/README.md", "status": "added"},
         ],
-        f"repos/{REPO}/contents/{path}?ref=abc": {"content": base64.b64encode(text.encode()).decode()},
+        f"repos/{REPO}/contents/{path}?ref={ref}": {"content": base64.b64encode(text.encode()).decode()},
     }
 
 
@@ -434,12 +436,46 @@ class WriteTests(unittest.TestCase):
         self.assertIn("#423: the note has no body to transcribe", err)
         self.assertEqual(fake.writes, [])
 
-    def test_close_refuses_a_merged_pull_request_and_a_note_that_is_not_the_players(self) -> None:
-        fake = self.batch("Filed from #423", BODY, state="closed", merged=True)
-        self.assertIn("is merged", run(fake, "--role", "claude-orchestrator", "close", "--pr", "430")[2])
+    def test_close_refuses_an_unmerged_closed_pull_request_and_a_note_that_is_not_the_players(self) -> None:
+        fake = self.batch("Filed from #423", BODY, state="closed")
+        self.assertIn("closed without merging", run(fake, "--role", "claude-orchestrator", "close", "--pr", "430")[2])
+        self.assertEqual(fake.writes, [])
         fake = self.batch("Filed from #423", BODY)
         fake.reads[f"repos/{REPO}/issues/423"] = issue(423, author="someone")
         self.assertIn("not every note", run(fake, "--role", "claude-orchestrator", "close", "--pr", "430")[2])
+        self.assertEqual(fake.writes, [])
+
+    def merged_batch(self, text: str) -> FakeGh:
+        """A merged filing pull request whose head still holds the old wording and whose merge commit holds `text`."""
+        fake = self.batch(
+            "Filed from #423", "# Playtest\n\n> an older wording of the note\n", state="closed", merged=True
+        )
+        fake.reads.update(playtest_reads(430, text, ref="def"))
+        return fake
+
+    def test_close_closes_the_notes_of_a_merged_pull_request_from_the_merge_commit(self) -> None:
+        fake = self.merged_batch("# Playtest\n\n> " + BODY + "\n")
+        code, out, _ = run(fake, "--role", "claude-orchestrator", "close", "--pr", "430")
+        self.assertEqual(code, 0, out)
+        self.assertEqual([args[6:9] for args, _ in fake.writes], [["issue", "close", "423"]])
+        self.assertIn("Filed in #430.", fake.writes[0][0][-1])
+
+    def test_close_of_a_merged_pull_request_checks_what_landed_on_main(self) -> None:
+        fake = self.merged_batch("# Playtest\n\n> an older wording of the note\n")
+        code, _, err = run(fake, "--role", "claude-orchestrator", "close", "--pr", "430")
+        self.assertEqual(code, 1)
+        self.assertIn("not closing anything", err)
+        self.assertIn("on main", err)
+        self.assertEqual(fake.writes, [])
+
+    def test_close_of_a_merged_pull_request_needs_a_merge_commit_and_dry_runs(self) -> None:
+        fake = self.merged_batch("# Playtest\n\n> " + BODY + "\n")
+        with mock.patch.dict("os.environ", {}, clear=True):
+            code, out, _ = run(fake, "close", "--pr", "430", "--dry-run")
+        self.assertEqual((code, fake.writes), (0, []))
+        self.assertIn("would close #423", out)
+        fake.reads[f"repos/{REPO}/pulls/430"]["merge_commit_sha"] = None
+        self.assertIn("no merge commit", run(fake, "--role", "claude-orchestrator", "close", "--pr", "430")[2])
         self.assertEqual(fake.writes, [])
 
     def test_close_dry_run_needs_no_role_and_writes_nothing(self) -> None:
