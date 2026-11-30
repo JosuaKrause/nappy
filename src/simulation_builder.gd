@@ -42,6 +42,7 @@ var _crowd_timing := CrowdTiming.new()
 var _skip_event_drawing := false
 var _skip_crowd_drawing := false
 var _skip_crowd_motion := false
+var _polygon_shadows := false
 ## `--pelican`: every cyclist is drawn as the pelican.
 var _every_cyclist_a_pelican := false
 ## `--force <id> [seconds]`: the one row the city's director hands out, and how often.
@@ -98,6 +99,11 @@ func leave_out(event_drawing: bool, crowd_drawing: bool, crowd_motion: bool) -> 
 	_skip_crowd_drawing = crowd_drawing
 	_skip_crowd_motion = crowd_motion
 
+## `--polygon-shadows`: the crowd's agents draw their shadows as polygons inside their own
+## drawing, not from the shadow page (`Crowd.draw_shadows_as_polygons()`).
+func draw_shadows_as_polygons() -> void:
+	_polygon_shadows = true
+
 ## `--pelican`: every cyclist is drawn as the pelican (`EventSpawner.PelicanRig.ALWAYS`).
 func make_every_cyclist_a_pelican() -> void:
 	_every_cyclist_a_pelican = true
@@ -148,6 +154,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	var crowd := Crowd.new()
 	crowd.name = "Crowd"
 	crowd.leave_out(_skip_crowd_drawing, _skip_crowd_motion)
+	crowd.draw_shadows_as_polygons(_polygon_shadows)
 	crowd.equip(_crowd_view, _crowd_timing, _atlas)
 	crowd.use_bus(_bus)
 	simulation.add_child(crowd)

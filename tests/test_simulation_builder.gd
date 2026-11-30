@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_both_worlds_events_report_on_the_bus_it_was_handed(t)
 	_test_the_dressed_day_pastes_the_walls(t)
 	await _test_each_setting_reaches_its_part(t)
+	_test_polygon_shadows_reach_the_crowd(t)
 	await _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t)
 	_test_a_body_on_a_lane_takes_the_car_there_away(t)
 
@@ -360,6 +361,37 @@ func _the_crowd_runs(t: TestRunner, made: Dictionary) -> Dictionary:
 		agents[i].queue_redraw()
 	await t.get_tree().process_frame
 	return {"agents": agents.size(), "moved": moved}
+
+## **`--polygon-shadows` reaches the crowd**: a builder told to draw the shadows as polygons stands a
+## crowd none of whose agents has a shadow node, where an ordinary builder's agents each have one.
+func _test_polygon_shadows_reach_the_crowd(t: TestRunner) -> void:
+	var ordinary := _city(t, SimulationBuilder.new(Shipped.rows()))
+	var from_the_page := _shadow_nodes_of_the_crowd(_simulation(ordinary).crowd())
+	t.check(from_the_page[0] > 0 and from_the_page[0] == from_the_page[1],
+			"an ordinary run's agents each have a shadow node (%d of %d)" % from_the_page)
+	_free(ordinary)
+	var builder := SimulationBuilder.new(Shipped.rows())
+	builder.draw_shadows_as_polygons()
+	var made := _city(t, builder)
+	var polygons := _shadow_nodes_of_the_crowd(_simulation(made).crowd())
+	t.check(polygons[1] > 0 and polygons[0] == 0,
+			"--polygon-shadows leaves the crowd's agents with no shadow node (%d of %d)" % polygons)
+	_free(made)
+
+## How many of the crowd's agents carry a shadow node, and how many agents there are, after a day's
+## crowd is started.
+func _shadow_nodes_of_the_crowd(crowd: Crowd) -> Array[int]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = RUN_SEED
+	crowd.start_day(1, rng)
+	var with_nodes := 0
+	var agents := crowd.agents()
+	for agent in agents:
+		for child in agent.get_children():
+			if child is GroundShadow:
+				with_nodes += 1
+				break
+	return [with_nodes, agents.size()]
 
 ## An atlas library that counts the crowd's pictures it hands out (the `crowd/` regions a
 ## walker's or a car's look asks for as it draws).

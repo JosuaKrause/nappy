@@ -28,6 +28,11 @@ func clothing_colour() -> Color:
 ## drawing anything.
 var _skip_draw := false
 
+## `--polygon-shadows`, handed in by the `Crowd` that makes this agent before it enters the tree:
+## it draws its own shadow as a polygon in `_draw()`, the way an event's is drawn, and builds no
+## `GroundShadow`.
+var _polygon_shadow := false
+
 ## Whether the player is touching this agent now (`touching`).
 func is_touched() -> bool:
 	return touching
@@ -35,6 +40,11 @@ func is_touched() -> bool:
 ## Notes that the player is touching this agent, or no longer is.
 func be_touched(now: bool) -> void:
 	touching = now
+
+## Has this agent draw its shadow as a polygon inside its own drawing (`--polygon-shadows`) instead
+## of from the shadow page. Handed in before the agent enters the tree, where its shadow node is built.
+func draw_shadow_as_polygon(now: bool) -> void:
+	_polygon_shadow = now
 
 ## Has this agent draw nothing (`--skip crowd`), or draw again.
 func skip_drawing(now: bool) -> void:
@@ -170,7 +180,7 @@ func end_the_frame(delta: float) -> bool:
 func _ready() -> void:
 	super._ready()
 	set_process(false)
-	if _atlas != null:
+	if _atlas != null and not _polygon_shadow:
 		_shadow = GroundShadow.new(_atlas)
 		# `--skip crowd` measures a frame with the crowd's drawing gone, its shadows included.
 		_shadow.visible = not _skip_draw
@@ -284,6 +294,13 @@ func _cast_shadow() -> void:
 	if _shadow != null and _shape != null:
 		_shadow.cast(_look.shadow_ovals(Vector2.ZERO))
 
+## The polygons of this agent's shadow, on the ground under it and never lifted by the bob: the
+## ovals its look casts (`AgentLook.shadow_ovals()`) as the filled polygons `GroundShape.draw_shadow()`
+## fills, which is how every object not drawn from the shadow page still draws its own.
+func _draw_shadow_polygons() -> void:
+	for outline in _look.shadow_outlines(Vector2.ZERO):
+		draw_colored_polygon(outline, Palette.SHADOW)
+
 ## The ground this agent's shadow covers with it standing at `at`, what its `GroundShadow` draws:
 ## read by the debug view's shadow layer (`DebugLayers`) at the agent's own position.
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
@@ -302,6 +319,8 @@ func _draw() -> void:
 	# Told to `Sprites` as well as to the canvas, for the reason `EventLook.draw()` gives: the
 	# mirror inside `draw_standing()` sets an absolute matrix, so a west-facing car not handed the
 	# lift would drop it.
+	if _polygon_shadow and shape().casts_a_shadow():
+		_draw_shadow_polygons()
 	var bob := _look.bob()
 	var lift := Transform2D(0.0, Vector2(0.0, bob))
 	Sprites.set_base_transform(self, lift)

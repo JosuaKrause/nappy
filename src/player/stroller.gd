@@ -321,6 +321,16 @@ func set_map(map: WorldMap) -> void:
 ## is a separate, smaller datum — see `pram_body_shape` below.
 var _shape := GroundShape.point(9.0)
 var _pram_shape := GroundShape.point(12.0)
+## `--polygon-shadows`: her shadow and the pram's are filled polygons inside her own drawing
+## (`GroundShape.draw_shadow()`), as every object not drawn from the shadow page still draws its
+## own, and she builds no `GroundShadow`. Handed in by `main` before she enters the tree.
+var _polygon_shadows := false
+
+## Draws her shadow and the pram's as polygons inside her own drawing (`--polygon-shadows`) instead
+## of from the shadow page, handed in by `main` as it makes her.
+func draw_shadows_as_polygons(now: bool) -> void:
+	_polygon_shadows = now
+
 ## Her shadow and the pram's, each a child drawn on the shadow layer from its picture
 ## (`GroundShadow`), built in `_ready()` from her library. Shadows belong to the ground plane, so
 ## the layer puts both under every figure standing on it, hers included.
@@ -428,12 +438,13 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("player")
-	_shadow = GroundShadow.new(_atlas)
-	add_child(_shadow)
-	_pram_shadow = GroundShadow.new(_atlas)
-	_pram_shadow.name = "PramShadow"
-	add_child(_pram_shadow)
-	_cast_shadows()
+	if not _polygon_shadows:
+		_shadow = GroundShadow.new(_atlas)
+		add_child(_shadow)
+		_pram_shadow = GroundShadow.new(_atlas)
+		_pram_shadow.name = "PramShadow"
+		add_child(_pram_shadow)
+		_cast_shadows()
 	if _pram_collision:
 		_pram_collision.disabled = _carrying
 	# Read off the scene rather than written down here, so the camera's own smoothing stays a
@@ -537,6 +548,8 @@ func _physics_process(delta: float) -> void:
 ## Her shadow under her and the pram's under the pram where it is drawn this frame, or none while
 ## she carries the baby in her arms and there is no pram. A cast that moved nothing redraws nothing.
 func _cast_shadows() -> void:
+	if _polygon_shadows:
+		return
 	_shadow.cast(_shape.shadow_ovals(Vector2.ZERO))
 	_pram_shadow.visible = not _carrying
 	_pram_shadow.cast(_pram_shape.shadow_ovals(_pram_offset))
@@ -1100,6 +1113,11 @@ func _draw() -> void:
 	var drawn := pose(gait)
 	var pram_offset := drawn.pram_offset
 
+	if _polygon_shadows:
+		# Shadows belong to the ground plane, so they go underneath both figures.
+		_shape.draw_shadow(self, Vector2.ZERO)
+		if not _carrying:
+			_pram_shape.draw_shadow(self, pram_offset)
 	if _carrying:
 		_draw_mother(drawn)
 	elif _facing.y < 0.0:

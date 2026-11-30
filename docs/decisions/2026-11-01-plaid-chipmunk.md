@@ -30,8 +30,14 @@ walk, before and after alternated, a busy machine): draw calls in a street scene
 396 at the median over the same stretch of street (57, 12.6 percent), primitives from about 4930 to
 4030, render and whole-frame times equal within noise. The stills of one scene read 311 draws before
 and 247 after, shadows the same by eye (crops in the folder). The phone was not measured: its frame
-record on the root site against `/rc/` waits as a review item (`tools/decisions.sh --in all
-plaid-chipmunk`), since only the USB browser trace was dropped (tiny-lark #931).
+record on `/rc/` with and without `--polygon-shadows` waits as a review item, since only the USB
+browser trace was dropped (tiny-lark #931).
+
+**The switch for that reading** (the reviewer's request, a controlled comparison on one build): the dev
+flag `--polygon-shadows`, on the page `?debug=1&polygonshadows=1` in the open bundle, draws her shadow,
+the pram's and the crowd's the old way, as the polygons `GroundShape.draw_shadow()` fills inside each
+one's own drawing (`CrowdAgent` and `Stroller` then build no `GroundShadow`); every other object draws
+that way always. The root site cannot stand in for it, being 819 commits older than `main`.
 
 **Rejected.** The draft's design, one point picture plus a capsule picture per listed segment, was
 built for the old capsule shadow of the crowd car and went when vehicles took paired ovals, which

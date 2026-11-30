@@ -46,8 +46,9 @@ or a wheel pair's, so the atlas bake draws one circle onto the `shadows` page
 rectangle, by a `GroundShadow` child of its object on the shadow draw layer
 (`DrawLayer.Layer.SHADOWS`), under every figure standing on the ground, so the shadows are drawn
 one after another from one texture. Every other shadow is still the filled polygon
-`GroundShape.draw_shadow()` draws inside its object's own drawing. The generic shadow SVG is
-absent; the car-accident scenes
+`GroundShape.draw_shadow()` draws inside its object's own drawing, and so are hers, the pram's and
+the crowd's under `--polygon-shadows`, the switch that reads the same build both ways. The generic
+shadow SVG is absent; the car-accident scenes
 retain their authored ground-contact shadow textures. Unless a row below says otherwise, an actor
 or prop SVG is bottom-centre anchored by `draw_standing()`.
 

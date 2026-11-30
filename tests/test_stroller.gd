@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	await _test_north_diagonal_contact_adjustment(t)
 	await _test_the_pram_has_its_own_trailing_body(t)
 	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
+	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
@@ -296,6 +297,16 @@ func _test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t: TestRunner)
 		visible_count += 1 if shadow.visible else 0
 	t.check(visible_count == 1, "carrying the baby she casts her own shadow alone (%d)" % visible_count)
 	carrying_rig.free()
+
+## `--polygon-shadows` hands her the old way of drawing her shadow and the pram's: filled polygons
+## inside her own drawing, with no shadow node of either on the shadow layer.
+func _test_polygon_shadows_leave_her_no_shadow_node(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	rig.draw_shadows_as_polygons(true)
+	t.add_child(rig)
+	t.check(_shadows_of(rig).is_empty(), "drawn as polygons she has no shadow node, hers or the pram's")
+	rig.free()
 
 func _shadows_of(rig: Stroller) -> Array[GroundShadow]:
 	var shadows: Array[GroundShadow] = []

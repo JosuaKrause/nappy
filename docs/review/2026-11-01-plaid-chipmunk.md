@@ -7,11 +7,11 @@ anything faster is the phone's to say, and the phone was not measured.
 
 **What the phone is asked for.** The closed entry asked for the frame record on the phone's web page
 as well as the desktop's; the player dropped only the USB browser trace ("the frame record is enough",
-tiny-lark #931), so the phone's frame record stays asked for. The two builds to compare are both live
-once this has merged, so the comparison can be made whenever the player plays: the root site
-(`https://nappy.josuakrause.com/`, the released build, which draws the shadows as polygons for as long
-as `tools/root-release.txt` names a release older than this change) against `/rc/` (`main`, which draws
-them from the shadow page). On the phone open each with `?debug=1&framerecord=1&seed=4242&day=2`, walk
-the same stretch both times (the arterial, north, a little over a minute), and press `save frames` on
-each, so that two records are kept, one per site. Does the `draw` and `render` time of a drawn frame
-fall on `/rc/`, and do its draw calls fall by about the desktop's fifty?
+tiny-lark #931), so the phone's frame record stays asked for. The comparison is made on one build, so
+that nothing but the shadow page differs: `/rc/` (`main`) carries a switch, `polygonshadows`, that draws
+her shadow, the pram's and the crowd's the old way, as polygons inside each one's own drawing. On the
+phone open `/rc/?debug=1&framerecord=1&seed=4242&day=2`, walk a stretch (the arterial, north, a little
+over a minute) and press `save frames`; then open `/rc/?debug=1&framerecord=1&polygonshadows=1&seed=4242&day=2`,
+walk the same stretch and press `save frames` again. Two records, one per reading, the same build,
+seed, day and walk. Does the `draw` and `render` time of a drawn frame fall without the switch, and do
+the draw calls fall by about the desktop's fifty? It can be made at any time once this has merged.
