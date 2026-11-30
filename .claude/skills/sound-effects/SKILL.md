@@ -35,6 +35,19 @@ until the player separately asks for integration.
   build/sound-lab/scratch --seed <n> --selection <name>` run directly, with no change to
   `passes.json` yet.
 
+## Pictures, layers and takes
+
+`tools/synthesize-sfx.py` writes a PNG beside every WAV (waveform over a log-frequency spectrogram) and
+the manifest's per-file `analysis` (peak and RMS dBFS, clipped samples, centroid, pitch track): read a
+picture to see crisp ticks against a smeared wash before anyone listens. It does not say how a sound reads.
+
+Building blocks beside the one-pole low-pass and white noise: `_biquad` (the RBJ cookbook's low pass, high pass and band pass with
+Q, a per-sample cutoff for a sweep), `_pink_noise` and `_brown_noise`. A sound that repeats in play
+is a `LayeredSound` (the `layered-takes` selection): named layers each with a level, several seeded takes
+(`<label>#take-N`, never a seed by position in a file), and `--trim SOUND/LAYER=DB` to move one layer
+before the loudness match; the manifest lists a take's layers loudest first. A recipe that moves onto layers
+or the new filters changes its bytes, so say so and re-record `passes.json`; the others stay byte-identical.
+
 **Share a pass as the command to run, never a zip or a committed page.** Point at
 `tools/sound-lab.sh`; `--lan` prints an address a phone on the same network can open, and
 `--no-serve` builds and verifies without serving. Nobody downloads an `index.html` or a zip to
