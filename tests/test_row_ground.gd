@@ -5,7 +5,9 @@ extends RefCounted
 ## what the role asks of the routes (how far off them a tile is, whether a route runs along it,
 ## whether it is in a gap), weights of the suite's own, each a different number so an answer says
 ## which one made it, and a wall question of the suite's own, where the game hands the scheduler's
-## (`EventScheduler.row_ground()`). The rows are plain data, built here. One interaction each:
+## (`EventScheduler.row_ground()`). The rows are plain data, built here. **One case builds a generated
+## city (`MapCache`)**: the refusal of a power station's front can only be compared with the whole
+## answer on a map that has a power station, which the hand-drawn one does not. One interaction each:
 ##
 ## - **An answer is kept**: the same question asked again, by the row or by another row that asks
 ##   the same thing, is given the very answer the first was, and a row that asks for another lane
@@ -21,6 +23,9 @@ extends RefCounted
 ##   a turning away.
 
 const StreetMap := preload("res://tests/fixtures/street_map.gd")
+const MapCache := preload("res://tests/city_map_cache.gd")
+## A generated city with a power station.
+const GENERATED_SEED := 4242
 
 const ON_THE_ROUTES := 5
 const RIM := 3
@@ -72,6 +77,7 @@ func run(t: TestRunner) -> void:
 	_test_friction_is_drawn_onto_the_routes_streets(t)
 	_test_a_wall_never_stands_on_a_route(t)
 	_test_an_alley_row_is_refused_an_alley_the_routes_run_down(t)
+	_test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t)
 
 ## A row that stands on `type`, in the lane `side` of a sidewalk, one that ends the day when `lethal`.
 func _row(type: GameEnums.TileType, side := EventDef.Pavement.ANY, lethal := false) -> EventDef:
@@ -80,6 +86,20 @@ func _row(type: GameEnums.TileType, side := EventDef.Pavement.ANY, lethal := fal
 	draft.in_the_lane(side)
 	if lethal:
 		draft.lethal(LethalSpec.at_its_core())
+	return draft.build()
+
+## A row on a sidewalk drawn as a spread across its street, refused a corner.
+func _spread_row() -> EventDef:
+	var draft := EventDraft.new("")
+	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
+	draft.body(BodySpec.none().as_a_spread())
+	return draft.build()
+
+## A row on a sidewalk that leaves the burnt shell, refused the power station's front.
+func _burning_row() -> EventDef:
+	var draft := EventDraft.new("")
+	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
+	draft.aftermath(Aftermath.none().scarring(EventCatalogue.BURNT_SHELL_ID))
 	return draft.build()
 
 ## The ground of a walk on the suite's map routed by `routes`, with the suite's weights, a precinct
@@ -209,3 +229,66 @@ func _test_an_alley_row_is_refused_an_alley_the_routes_run_down(t: TestRunner) -
 	var anywhere := elsewhere_too.build()
 	t.check(ground.offers_for_role(anywhere, GameEnums.BlockerRole.FRICTION).has(required),
 			"and a row that stands elsewhere too is offered it")
+
+## **A tile asked alone is answered as the whole map is**: `offers_for_role_at()` says of every tile
+## of the map, and of a few off it, what `offers_for_role().has()` does, for every lane of the
+## sidewalk, an alley row and a lethal one, a spread (refused a corner) and one that burns its front
+## (refused the power station's), every role, with the routes' stand-in corridor and with none. On
+## the hand-drawn map and on a generated one, the only kind that has a power station. What the unit
+## draw asks of the ground instead of the scan of the whole city.
+func _test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t: TestRunner) -> void:
+	var hand_drawn := _map
+	var generated: CityMap = MapCache.of(GENERATED_SEED)
+	t.check(generated.has_power_station(), "the generated map has a power station to refuse")
+	var asked := 0
+	var offered_tiles := 0
+	var differing := 0
+	for map in [hand_drawn, generated] as Array[CityMap]:
+		_map = map
+		var routes := _Routes.new()
+		_six_tiles(routes)
+		var by_fit := _row(GameEnums.TileType.SIDEWALK)
+		var spread := _spread_row()
+		var burning := _burning_row()
+		_by_fit = [by_fit]
+		var rows: Array[EventDef] = [by_fit, _row(GameEnums.TileType.SIDEWALK),
+				_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.AT_THE_KERB),
+				_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.AGAINST_THE_BUILDING),
+				_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.AT_THE_FRONT),
+				_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.ANY, true),
+				_row(GameEnums.TileType.ALLEY), spread, burning]
+		var roles: Array[GameEnums.BlockerRole] = [GameEnums.BlockerRole.NONE,
+				GameEnums.BlockerRole.FRICTION, GameEnums.BlockerRole.WALL,
+				GameEnums.BlockerRole.SET_PIECE]
+		if map != hand_drawn:
+			rows = [by_fit, spread, burning]
+			roles = [GameEnums.BlockerRole.NONE, GameEnums.BlockerRole.WALL]
+		var size := CityMap.map_tiles()
+		var grounds: Array[RowGround] = [_ground(routes), _ground(null)]
+		for ground in grounds:
+			for row in rows:
+				for role in roles:
+					var whole := ground.offers_for_role(row, role)
+					offered_tiles += whole.size()
+					for y in range(-2, size.y + 2):
+						for x in range(-2, size.x + 2):
+							var tile := Vector2i(x, y)
+							asked += 1
+							if ground.offers_for_role_at(row, role, tile) != whole.has(tile):
+								differing += 1
+		t.check(_ground(null).offers_for_role(burning, GameEnums.BlockerRole.NONE).size()
+				< _ground(null).offers_for_role(_row(GameEnums.TileType.SIDEWALK),
+						GameEnums.BlockerRole.NONE).size() or not map.has_power_station(),
+				"a row that burns its front is refused ground where there is a power station")
+		t.check(_ground(null).offers_for_role(spread, GameEnums.BlockerRole.NONE).size()
+				< _ground(null).offers_for_role(_row(GameEnums.TileType.SIDEWALK),
+						GameEnums.BlockerRole.NONE).size(),
+				"a spread is refused the corners")
+	_map = hand_drawn
+	t.check(offered_tiles > 0 and asked > 0,
+			"the sweep asked about tiles that are offered (%d offers in %d asks)"
+			% [offered_tiles, asked])
+	t.check(differing == 0,
+			"a tile asked alone is answered as the whole map's answer has it (%d of %d differ)"
+			% [differing, asked])
+	_by_fit = []

@@ -599,9 +599,9 @@ class _BareGround extends RowGround:
 	func _init() -> void:
 		super(null, null, true, RowGround.Weights.new(), Callable())
 
-	## Overrides RowGround.offers_for_role.
-	func offers_for_role(_def: EventDef, _role: GameEnums.BlockerRole) -> Dictionary:
-		return {}
+	## Overrides RowGround.offers_for_role_at.
+	func offers_for_role_at(_def: EventDef, _role: GameEnums.BlockerRole, _tile: Vector2i) -> bool:
+		return false
 
 ## A ground that offers one tile, once, to every row.
 class _OneTileGround extends RowGround:
@@ -611,9 +611,9 @@ class _OneTileGround extends RowGround:
 		super(null, null, true, RowGround.Weights.new(), Callable())
 		_tile = tile
 
-	## Overrides RowGround.offers_for_role.
-	func offers_for_role(_def: EventDef, _role: GameEnums.BlockerRole) -> Dictionary:
-		return {_tile: 1}
+	## Overrides RowGround.offers_for_role_at.
+	func offers_for_role_at(_def: EventDef, _role: GameEnums.BlockerRole, tile: Vector2i) -> bool:
+		return tile == _tile
 
 ## **A scene recipe lays a row the units draw as the day lays it: its route stays on its
 ## location's run** (`Location.run()`, `EventScheduler.recipe_placement()`), so an authored man

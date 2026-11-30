@@ -51,6 +51,7 @@ func run(t: TestRunner) -> void:
 	_tree = RouteTree.for_day(_map, DAY, null)
 	_corridor = Corridor.of(_tree)
 	_test_a_body_closing_a_route_sidewalk_is_refused(t)
+	_test_a_plan_read_once_is_read_again_once_it_moves(t)
 	_test_a_body_closing_a_beats_opening_is_refused(t)
 	_test_a_body_on_a_routes_ground_off_the_streets_is_refused(t)
 	_test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t)
@@ -90,6 +91,58 @@ func _test_a_body_closing_a_route_sidewalk_is_refused(t: TestRunner) -> void:
 			"a body across the sidewalk a route is walked along is refused")
 	t.check(rule.allows(far, _far_from_the_routes(), NONE, NONE),
 			"the same body on a street no route runs along is allowed")
+
+## **A plan is read again once it moves**: a delivery van on a walked sidewalk stands alone, and
+## once another van has moved (`EventPlan.stand_where()`) onto the same sidewalk beside it, the two
+## close it and the first is refused. The rule is told the list again after each change, as a draw
+## does at each offer, so what answers the second ask rather than the first is the reading kept of
+## the moved van, which has to be made again at its new version. Each answer is held against a rule
+## built after the change, which has read nothing.
+func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
+	var found := _two_vans_that_close_a_walked_sidewalk()
+	t.check(found.size() == 2, "a pair of tiles on a walked sidewalk where two vans close it")
+	if found.size() != 2:
+		return
+	var candidate := _at("delivery_van", found[0])
+	var far := _at("delivery_van", _far_from_the_routes())
+	var beside := _at("delivery_van", found[1])
+	var kept := RouteSidewalkRule.new(_map, _corridor)
+	var list: Array[EventPlan] = [far]
+	kept.reads_among(list)
+	var tile: Vector2i = found[0]
+	t.check(kept.allows(candidate, tile, list, list),
+			"a van stands on the walked sidewalk with the other van far from every route")
+	far.stand_where(beside)
+	kept.reads_among(list)
+	var fresh := RouteSidewalkRule.new(_map, _corridor)
+	t.check(not fresh.allows(candidate, tile, list, list),
+			"a rule built after the move refuses it, the two vans closing the sidewalk")
+	t.check(not kept.allows(candidate, tile, list, list),
+			"and so does the rule that read the other van before it moved")
+
+## Two tiles of a walked sidewalk where a delivery van stands alone and is refused beside another.
+func _two_vans_that_close_a_walked_sidewalk() -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for entry: Array in _corridor.walked_sidewalks(_map):
+		var band: Rect2i = entry[1]
+		for y in range(band.position.y, band.end.y):
+			for x in range(band.position.x, band.end.x):
+				var at := Vector2i(x, y)
+				var van := _at("delivery_van", at)
+				if van == null or not RouteSidewalkRule.new(_map, _corridor).allows(van, at, NONE, NONE):
+					continue
+				for other_y in range(band.position.y, band.end.y):
+					for other_x in range(band.position.x, band.end.x):
+						var next := Vector2i(other_x, other_y)
+						var beside := _at("delivery_van", next)
+						if next == at or beside == null:
+							continue
+						var among: Array[EventPlan] = [beside]
+						if not RouteSidewalkRule.new(_map, _corridor).allows(van, at, among, among):
+							found.append(at)
+							found.append(next)
+							return found
+	return found
 
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var rule := PacingOpeningRule.new(_map, _corridor)
