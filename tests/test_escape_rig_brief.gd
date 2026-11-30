@@ -8,7 +8,7 @@ const Boot := preload("res://tests/booted_main.gd")
 const UI := preload("res://tests/ui_screens.gd")
 const _SCRATCH_SAVE := "user://test_escape_rig_brief_scratch.json"
 
-func run(t) -> void:
+func run(t: TestRunner) -> void:
 	var booted: Boot.Booted = await Boot.boot(t, _SCRATCH_SAVE,
 			Boot.config(["--start-escape", "--walk", "north"]))
 	for i in 4:

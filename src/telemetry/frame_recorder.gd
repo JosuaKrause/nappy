@@ -47,13 +47,24 @@ class ProcessEnd extends Node:
 	func _process(_delta: float) -> void:
 		recorder.at_process_end()
 
+## The child whose physics callback runs after every other one.
+class PhysicsEnd extends Node:
+	var recorder: FrameRecorder
+
+	func _physics_process(_delta: float) -> void:
+		recorder.at_physics_end()
+
 var ledger: FrameLedger
 ## The record this recorder runs: the sitting's, handed in by `setup()`.
 var _record: FrameRecord
 ## Whether the title is up, asked of whoever runs the screen and handed in by `setup()`: a frame
 ## behind the title is not kept, since nobody is playing it.
 var _in_the_title: Callable
-var _city: City
+var _events: EventManager
+var _crowd: Crowd
+## How the ground is scheduled this run, written into a record's metadata: `Mode.ONE` until
+## `setup()` hands it one.
+var _ground_mode := SceneryGround.Mode.ONE
 var _player: Stroller
 var _day: DayController
 ## The run whose seed names the record and whose calendar day each frame carries, handed in by
@@ -63,7 +74,7 @@ var _metadata: Dictionary = {}
 ## The window's viewport, whose render time the engine measures while the record is on.
 var _viewport: RID
 
-## The sitting that keeps where a native record is written (`Sitting.frame_record_path`), handed
+## The sitting that keeps where a native record is written (`Sitting.frame_record_file()`), handed
 ## in by `setup()`: chosen by the first save of the sitting, so every scene exit rewrites the same
 ## file and a restart, which builds a new recorder, does not start a second.
 var _sitting: Sitting
@@ -74,13 +85,16 @@ var _records_dir := ""
 ## `_add_page_button()`.
 var _save_callback: JavaScriptObject
 
-func setup(in_the_title: Callable, city: City, player: Stroller, day: DayController,
+func setup(in_the_title: Callable, events: EventManager, crowd: Crowd,
+		ground_mode: SceneryGround.Mode, player: Stroller, day: DayController,
 		run: RunState, sitting: Sitting, records_dir: String) -> void:
 	_run = run
 	_records_dir = records_dir
 	_sitting = sitting
 	_in_the_title = in_the_title
-	_city = city
+	_events = events
+	_crowd = crowd
+	_ground_mode = ground_mode
 	_player = player
 	_day = day
 	name = "FrameRecorder"
@@ -91,10 +105,10 @@ func setup(in_the_title: Callable, city: City, player: Stroller, day: DayControl
 	var budget_usec := roundi(1000000.0 / (refresh if refresh > 0.0 else 60.0))
 	var resolution := _clock_resolution()
 	var pair := _calibrate()
-	_record = _sitting.frame_timing as FrameRecord
-	_record.start(_record.ledger if _record.ledger != null
+	_record = _sitting.kept_frame_timing() as FrameRecord
+	_record.start(_record.frame_ledger() if _record.frame_ledger() != null
 			else FrameLedger.new(FrameLedger.CAPACITY, budget_usec))
-	ledger = _record.ledger
+	ledger = _record.frame_ledger()
 	_listen_for_draws()
 	_metadata = {"refresh_hz": refresh, "refresh_assumed": refresh <= 0.0,
 		"display_budget_usec": budget_usec, "timer_pair_usec": pair,
@@ -105,6 +119,12 @@ func setup(in_the_title: Callable, city: City, player: Stroller, day: DayControl
 	end.process_mode = Node.PROCESS_MODE_ALWAYS
 	end.process_priority = PRIORITY_LAST
 	add_child(end)
+	var physics_end := PhysicsEnd.new()
+	physics_end.name = "PhysicsEnd"
+	physics_end.recorder = self
+	physics_end.process_mode = Node.PROCESS_MODE_ALWAYS
+	physics_end.process_physics_priority = PRIORITY_LAST
+	add_child(physics_end)
 	RenderingServer.frame_pre_draw.connect(_at_pre_draw)
 	RenderingServer.frame_post_draw.connect(_at_post_draw)
 	_viewport = get_viewport().get_viewport_rid()
@@ -115,6 +135,11 @@ func setup(in_the_title: Callable, city: City, player: Stroller, day: DayControl
 func _physics_process(_delta: float) -> void:
 	ledger.physics_step(Time.get_ticks_usec())
 
+## The last physics callback of a step: the time from here to the next callback is the engine's own
+## (`physics_tail`).
+func at_physics_end() -> void:
+	ledger.physics_end(Time.get_ticks_usec())
+
 func _process(_delta: float) -> void:
 	ledger.process_start(Time.get_ticks_usec())
 
@@ -122,14 +147,14 @@ func _process(_delta: float) -> void:
 ## the start of drawing. The counters are read here, before the clock moves to `draw`, so their
 ## own cost is the process step's.
 func at_process_end() -> void:
-	ledger.keep = not get_tree().paused and not _in_the_title.call() and _day.is_running()
-	if ledger.keep:
+	ledger.keep_this_frame(not get_tree().paused and not _in_the_title.call() and _day.is_running())
+	if ledger.is_keeping():
 		var here := _player.global_position
-		ledger.set_counter(FrameLedger.CROWD_AGENTS, _city.crowd.agent_count())
-		ledger.set_counter(FrameLedger.LIVE_EVENTS, _city.events.active_count())
+		ledger.set_counter(FrameLedger.CROWD_AGENTS, _crowd.agent_count())
+		ledger.set_counter(FrameLedger.LIVE_EVENTS, _events.active_count())
 		ledger.set_counter(FrameLedger.PLAYER_X, roundi(here.x))
 		ledger.set_counter(FrameLedger.PLAYER_Y, roundi(here.y))
-		ledger.set_counter(FrameLedger.DAY, _run.header.day)
+		ledger.set_counter(FrameLedger.DAY, _run.header().day())
 		ledger.set_counter(FrameLedger.PROCESS_FRAME, Engine.get_process_frames())
 	ledger.process_end(Time.get_ticks_usec())
 
@@ -187,7 +212,7 @@ static func _draw_kind(node: Node) -> int:
 	return node.get_meta(FrameTiming.DRAW_KIND_META, -1)
 
 func _drew(kind: int) -> void:
-	if _record.on:
+	if _record.is_on():
 		_record.drew(kind)
 
 ## What one `FrameRecord.enter()`/`leave()` pair costs on this device, in microseconds, timed over
@@ -290,9 +315,8 @@ func _report_text() -> String:
 			+ "counts, not times"
 	var metadata := _metadata.duplicate()
 	metadata["build"] = BuildInfo.build_text()
-	metadata["run_seed"] = _run.header.run_seed
-	# The mode the city was handed, or a city's default for a recorder that watches none.
-	metadata["ground_mode"] = int(_city.ground_mode if _city else SceneryGround.Mode.ONE)
+	metadata["run_seed"] = _run.header().run_seed()
+	metadata["ground_mode"] = int(_ground_mode)
 	metadata["scenery_budget_usec"] = SceneryResidency.BUDGET_USEC
 	metadata["engine"] = Engine.get_version_info()
 	metadata["renderer"] = RenderingServer.get_current_rendering_method()
@@ -312,18 +336,18 @@ func _report_text() -> String:
 ## Saves the record: through the browser's download on the web, into the folder `setup()` was
 ## handed on the desktop. Answers where it went. The frame this runs in is not kept, since building the
 ## file is the slowest thing in it.
-func save() -> String:
+func _save() -> String:
 	var text := _report_text()
-	ledger.keep = false
+	ledger.keep_this_frame(false)
 	if OS.get_name() == "Web":
-		var file_name := "nappy-frames-seed%d-%s.json" % [_run.header.run_seed,
+		var file_name := "nappy-frames-seed%d-%s.json" % [_run.header().run_seed(),
 			Time.get_datetime_string_from_system().replace(":", "-")]
 		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), file_name, "application/json")
 		return file_name
-	if _sitting.frame_record_path == "":
-		_sitting.frame_record_path = "%s/record-%s-seed%d.json" % [_records_dir,
-			Time.get_datetime_string_from_system().replace(":", "-"), _run.header.run_seed]
-	var path := _sitting.frame_record_path
+	if _sitting.frame_record_file() == "":
+		_sitting.keep_frame_record_file("%s/record-%s-seed%d.json" % [_records_dir,
+			Time.get_datetime_string_from_system().replace(":", "-"), _run.header().run_seed()])
+	var path := _sitting.frame_record_file()
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		push_error("Cannot create the frame record directory")
 		return ""
@@ -359,7 +383,7 @@ func _exit_tree() -> void:
 		if window != null:
 			window.call("nappyFrameRecordHide")
 	else:
-		save()
+		_save()
 
 ## The page's own button, added once per page: a reload of the scene hands the button the new
 ## recorder's callback and shows it again rather than adding a second button; leaving the day
@@ -418,7 +442,7 @@ window.nappyFrameRecordButton = function (save) {
 ## The tap's answer: the button's label says the file was handed to the browser, with its name,
 ## for six seconds. It does not say the download finished, which the page cannot observe.
 func _on_page_save(_arguments: Array) -> void:
-	var file_name := save()
+	var file_name := _save()
 	var window := JavaScriptBridge.get_interface("window")
 	if window != null and file_name != "":
 		window.call("nappyFrameRecordSent", file_name)
@@ -431,9 +455,19 @@ func _refresh_hz() -> float:
 ## What each bucket holds, written into the file so it reads without this source beside it.
 static func _bucket_notes() -> Dictionary:
 	return {
-		"physics_rest": "physics steps' work no named system claims: her movement, the physics "
-			+ "server's step, _draw() callbacks queued during physics",
-		"process_rest": "process work no named system claims: main, HUD, day clock, resistance, "
+		"physics_rest": "physics callbacks' work no named system claims: her movement and every "
+			+ "other physics callback that is not timed on its own",
+		"rig": "the dev route rig's own work (RouteRig._physics_process()): planning and steering "
+			+ "the walk of --route; zero in play",
+		"resistance": "the resistance's day: ResistanceDirector.start_day() (the dawn's first "
+			+ "contact), tick() and the touch of a mark (_on_contact_completed(), which places the "
+			+ "task it unlocks)",
+		"unit_draw": "the day's units drawn as she comes near them: EventsAhead.draw_what_comes_near(), "
+			+ "which the events' tick runs; its time is not in events",
+		"physics_tail": "after the last physics callback of a step until the next callback: the "
+			+ "deferred calls the callbacks queued, the _draw() callbacks they queued, and the "
+			+ "physics server's step",
+		"process_rest": "process work no named system claims: main, HUD, day clock, "
 			+ "scenery animation, the debug readout",
 		"scenery": "SceneryResidency.update(): the scenery queue under its 2ms budget, guard "
 			+ "preparations included, and the tile map work and first draws its jobs left to the "

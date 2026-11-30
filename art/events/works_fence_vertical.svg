@@ -1,0 +1,73 @@
+<!-- The same hard seal across an east-west street. The works fence runs down the screen from the
+     far kerb to the near one, its five mesh panels turned to show their faces in a column, each
+     joint seated in a concrete foot; the orange banner runs down four of them and the middle one
+     carries the round no-entry sign, which faces the camera as every sign does. The works are on
+     the east side: the paving lifted to its sand bed, a pallet of new slabs near the far kerb and
+     a heap of bedding sand near the near one. Native height 200 over the 192px this row obstructs,
+     the pre-rotated sibling of works_fence.svg that EventPictures.wide_scene_texture() picks for a
+     vertical spread, so the scene is drawn once rather than squashed. No shadow is baked in. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="200" viewBox="0 0 50 200" shape-rendering="geometricPrecision" stroke="#2a2226" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The lifted paving east of the fence: the sand bed, a cut edge of old slabs at each kerb. -->
+  <path d="M32 10 L47 10 L47 190 L32 190 Z" fill="#b89c62" stroke="#7d6a45" stroke-width="0.8"/>
+  <path d="M34 20 L34 46 M42 70 L42 104 M36 120 L36 140 M44 160 L44 184" fill="none" stroke="#ccb27a" stroke-width="0.8"/>
+  <path d="M32 4 L47 4 L47 10 L32 10 Z M32 190 L47 190 L47 196 L32 196 Z" fill="#a39d93" stroke="#5f5a54" stroke-width="0.8"/>
+  <!-- A pallet of new paving slabs near the far kerb, stacked upright. -->
+  <path d="M33 58 L47 58 L47 61.4 L33 61.4 Z" fill="#8a5a34"/>
+  <path d="M35 61.4 L35 58 M40 61.4 L40 58 M45 61.4 L45 58" fill="none" stroke="#5e3b20" stroke-width="0.9"/>
+  <path d="M34 34 L46 34 L46 58 L34 58 Z" fill="#bdb7ac"/>
+  <path d="M34.6 37.2 L45.4 37.2 M34.6 40.4 L45.4 40.4 M34.6 43.6 L45.4 43.6 M34.6 46.8 L45.4 46.8 M34.6 50 L45.4 50 M34.6 53.2 L45.4 53.2" fill="none" stroke="#8e877c" stroke-width="0.8"/>
+  <path d="M35 34.8 L45 34.8" fill="none" stroke="#dcd7cd" stroke-width="0.8"/>
+  <!-- A heap of bedding sand near the near kerb. -->
+  <path d="M32.5 170 C33.5 160 36 150 40 143 C42 140 44.5 140.5 46 143.5 C48 150 49.2 160 49.5 170 Z" fill="#d9c08a"/>
+  <path d="M44.5 141.5 C46.6 148 47.8 159 48 169.8 L49.5 170 C49.2 160 48 150 46 143.5 Z" fill="#b89c62" stroke="none"/>
+  <path d="M36 157 C37 152 38.5 148 40.5 145" fill="none" stroke="#ecd9a8" stroke-width="0.9"/>
+  <path d="M39 162 L40.6 162.4 M43 155 L44.6 155.4" fill="none" stroke="#a88c55" stroke-width="0.8"/>
+  <!-- The mesh of each panel. -->
+  <rect x="19" y="4" width="12" height="193" fill="#9aa6ad" fill-opacity="0.16" stroke="none"/>
+  <g fill="none" stroke="#3e464b" stroke-width="0.45" stroke-opacity="0.85">
+    <path d="M19.5 7.2 L30.5 7.2 M19.5 10.2 L30.5 10.2 M19.5 13.2 L30.5 13.2 M19.5 16.2 L30.5 16.2 M19.5 19.2 L30.5 19.2 M19.5 22.2 L30.5 22.2 M19.5 25.2 L30.5 25.2 M19.5 28.2 L30.5 28.2 M19.5 31.2 L30.5 31.2 M19.5 34.2 L30.5 34.2 M19.5 37.2 L30.5 37.2 M22.5 5.2 L22.5 39.8 M25 5.2 L25 39.8 M27.5 5.2 L27.5 39.8"/>
+    <path d="M19.5 46.2 L30.5 46.2 M19.5 49.2 L30.5 49.2 M19.5 52.2 L30.5 52.2 M19.5 55.2 L30.5 55.2 M19.5 58.2 L30.5 58.2 M19.5 61.2 L30.5 61.2 M19.5 64.2 L30.5 64.2 M19.5 67.2 L30.5 67.2 M19.5 70.2 L30.5 70.2 M19.5 73.2 L30.5 73.2 M19.5 76.2 L30.5 76.2 M22.5 44.2 L22.5 78.8 M25 44.2 L25 78.8 M27.5 44.2 L27.5 78.8"/>
+    <path d="M19.5 85.2 L30.5 85.2 M19.5 88.2 L30.5 88.2 M19.5 91.2 L30.5 91.2 M19.5 94.2 L30.5 94.2 M19.5 97.2 L30.5 97.2 M19.5 100.2 L30.5 100.2 M19.5 103.2 L30.5 103.2 M19.5 106.2 L30.5 106.2 M19.5 109.2 L30.5 109.2 M19.5 112.2 L30.5 112.2 M19.5 115.2 L30.5 115.2 M22.5 83.2 L22.5 117.8 M25 83.2 L25 117.8 M27.5 83.2 L27.5 117.8"/>
+    <path d="M19.5 124.2 L30.5 124.2 M19.5 127.2 L30.5 127.2 M19.5 130.2 L30.5 130.2 M19.5 133.2 L30.5 133.2 M19.5 136.2 L30.5 136.2 M19.5 139.2 L30.5 139.2 M19.5 142.2 L30.5 142.2 M19.5 145.2 L30.5 145.2 M19.5 148.2 L30.5 148.2 M19.5 151.2 L30.5 151.2 M19.5 154.2 L30.5 154.2 M22.5 122.2 L22.5 156.8 M25 122.2 L25 156.8 M27.5 122.2 L27.5 156.8"/>
+    <path d="M19.5 163.2 L30.5 163.2 M19.5 166.2 L30.5 166.2 M19.5 169.2 L30.5 169.2 M19.5 172.2 L30.5 172.2 M19.5 175.2 L30.5 175.2 M19.5 178.2 L30.5 178.2 M19.5 181.2 L30.5 181.2 M19.5 184.2 L30.5 184.2 M19.5 187.2 L30.5 187.2 M19.5 190.2 L30.5 190.2 M19.5 193.2 L30.5 193.2 M22.5 161.2 L22.5 195.3 M25 161.2 L25 195.3 M27.5 161.2 L27.5 195.3"/>
+  </g>
+  <!-- The orange banner down four panels, with its weave. -->
+  <g fill="#e2772e" stroke="#7a3814" stroke-width="0.8">
+    <rect x="23" y="5.8" width="4" height="33.4" rx="0.6"/>
+    <rect x="23" y="44.8" width="4" height="33.4" rx="0.6"/>
+    <rect x="23" y="122.8" width="4" height="33.4" rx="0.6"/>
+    <rect x="23" y="161.8" width="4" height="32.9" rx="0.6"/>
+  </g>
+  <path d="M23.8 8.0 L26.2 10.0 M23.8 12.0 L26.2 14.0 M23.8 16.0 L26.2 18.0 M23.8 20.0 L26.2 22.0 M23.8 24.0 L26.2 26.0 M23.8 28.0 L26.2 30.0 M23.8 32.0 L26.2 34.0 M23.8 36.0 L26.2 38.0 M23.8 47.0 L26.2 49.0 M23.8 51.0 L26.2 53.0 M23.8 55.0 L26.2 57.0 M23.8 59.0 L26.2 61.0 M23.8 63.0 L26.2 65.0 M23.8 67.0 L26.2 69.0 M23.8 71.0 L26.2 73.0 M23.8 75.0 L26.2 77.0 M23.8 125.0 L26.2 127.0 M23.8 129.0 L26.2 131.0 M23.8 133.0 L26.2 135.0 M23.8 137.0 L26.2 139.0 M23.8 141.0 L26.2 143.0 M23.8 145.0 L26.2 147.0 M23.8 149.0 L26.2 151.0 M23.8 153.0 L26.2 155.0 M23.8 164.0 L26.2 166.0 M23.8 168.0 L26.2 170.0 M23.8 172.0 L26.2 174.0 M23.8 176.0 L26.2 178.0 M23.8 180.0 L26.2 182.0 M23.8 184.0 L26.2 186.0 M23.8 188.0 L26.2 190.0 M23.8 192.0 L26.2 194.0" fill="none" stroke="#f3a86a" stroke-width="0.7"/>
+  <!-- The steel frames. -->
+  <g fill="none" stroke="#2a2226" stroke-width="3">
+    <rect x="18.5" y="4.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="43.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="82.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="121.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="160.2" width="13" height="36.1" rx="1.2"/>
+  </g>
+  <g fill="none" stroke="#a9b2b7" stroke-width="1.5">
+    <rect x="18.5" y="4.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="43.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="82.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="121.2" width="13" height="36.6" rx="1.2"/>
+    <rect x="18.5" y="160.2" width="13" height="36.1" rx="1.2"/>
+  </g>
+  <path d="M18.3 5.2 L18.3 39.8 M18.3 44.2 L18.3 78.8 M18.3 83.2 L18.3 117.8 M18.3 122.2 L18.3 156.8 M18.3 161.2 L18.3 195.3" fill="none" stroke="#dfe5e8" stroke-width="0.7"/>
+  <!-- The concrete feet, one under each joint. -->
+  <g fill="#8e8a84" stroke="#2a2226" stroke-width="1">
+    <path d="M14.5 0 L35.5 0 L35.5 8 L14.5 8 Z"/>
+    <path d="M14.5 38 L35.5 38 L35.5 46 L14.5 46 Z"/>
+    <path d="M14.5 77 L35.5 77 L35.5 85 L14.5 85 Z"/>
+    <path d="M14.5 116 L35.5 116 L35.5 124 L14.5 124 Z"/>
+    <path d="M14.5 155 L35.5 155 L35.5 163 L14.5 163 Z"/>
+    <path d="M14.5 192 L35.5 192 L35.5 200 L14.5 200 Z"/>
+  </g>
+  <path d="M15.3 0.9 L34.7 0.9 M15.3 38.9 L34.7 38.9 M15.3 77.9 L34.7 77.9 M15.3 116.9 L34.7 116.9 M15.3 155.9 L34.7 155.9 M15.3 192.9 L34.7 192.9" fill="none" stroke="#bcb7af" stroke-width="0.8"/>
+  <path d="M23 3.0 L27 3.0 M23 42.0 L27 42.0 M23 81.0 L27 81.0 M23 120.0 L27 120.0 M23 159.0 L27 159.0 M23 197.5 L27 197.5" fill="none" stroke="#2a2226" stroke-width="1.6"/>
+  <!-- The round no-entry sign on the middle panel, facing the camera. -->
+  <circle cx="25" cy="100" r="7.4" fill="#c8362d" stroke="#2a2226" stroke-width="1"/>
+  <circle cx="25" cy="100" r="4.6" fill="#f2efe8" stroke="#8a2019" stroke-width="0.6"/>
+  <path d="M21.8 100 L28.2 100" fill="none" stroke="#c8362d" stroke-width="2"/>
+</svg>

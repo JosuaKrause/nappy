@@ -24,20 +24,28 @@ extends RefCounted
 var _tree: RouteTree = null
 ## Today's region wall and doors, grown from `_tree` — permanent partition, per-day split. See
 ## `RegionPlanner.plan_day` and `region_plan()`.
-var _region_plan: RegionPlanner.RegionPlan = null
+var _region_plan: RegionPlan = null
 ## The region a siting reads (`siting_region()`) and what it was built from, to hand it again while
 ## the plan is unchanged.
 var _sited_region: SpawnSiting.Region = null
-var _sited_from: RegionPlanner.RegionPlan = null
+var _sited_from: RegionPlan = null
 ## Today's closed streets. The barriers and wreckage that say so are the city's.
 var _closures: Array[RoadClosure] = []
+## Today's tutorial route, on a day whose spec walks it, or null.
+var _tutorial: TutorialRoute = null
+## Day 1's tutorial route on a day that leaves its walk open, or null (`tutorial_walk_left_open()`).
+var _walk_left_open: TutorialRoute = null
 
 # ------------------------------------------------------------------- writes ---
 
 ## Today's streets, as dawn grew them: the tree, the region plan grown from it and the closures
-## placed off both. The plan is not edited once handed over (`siting_region()`).
-func begin_day(tree: RouteTree, plan: RegionPlanner.RegionPlan,
-		closures: Array[RoadClosure]) -> void:
+## placed off both, with today's tutorial route and day 1's walk left open where the day has
+## either. The plan is not edited once handed over (`siting_region()`).
+func begin_day(tree: RouteTree, plan: RegionPlan,
+		closures: Array[RoadClosure], tutorial: TutorialRoute = null,
+		walk_left_open: TutorialRoute = null) -> void:
+	_tutorial = tutorial
+	_walk_left_open = walk_left_open
 	_tree = tree
 	_region_plan = plan
 	_closures = closures
@@ -45,7 +53,7 @@ func begin_day(tree: RouteTree, plan: RegionPlanner.RegionPlan,
 ## Replaces today's region plan with another one (a rig that authors the day's wall and doors). The
 ## plan handed over is today's from then on and is not edited: the siting's region is built from
 ## it once (`siting_region()`).
-func replace_region_plan(plan: RegionPlanner.RegionPlan) -> void:
+func replace_region_plan(plan: RegionPlan) -> void:
 	_region_plan = plan
 
 # ---------------------------------------------------------------- questions ---
@@ -54,18 +62,40 @@ func replace_region_plan(plan: RegionPlanner.RegionPlan) -> void:
 func route_tree() -> RouteTree:
 	return _tree
 
+## **Today's tutorial route**, on a day whose spec walks it (`DaySpec.walks_the_tutorial()`), and
+## null on every other day and in a city handed none: what the day's tree was grown with, and what
+## `DayPlanner` hands the seals.
+func tutorial_route() -> TutorialRoute:
+	return _tutorial
+
+## **Day 1's tutorial route, on a day that leaves its walk open**
+## (`DaySpec.leaves_the_tutorial_walk_open()`) after she settled in its park on day 1, and null on
+## every other day: the walk whose streets the day's closures and seals leave alone, so the same
+## walk leads her to the park she used, spoiled. `DayPlanner` hands it to the seals.
+func tutorial_walk_left_open() -> TutorialRoute:
+	return _walk_left_open
+
 ## Today's region wall and doors. Grown at dawn from `route_tree()`, so it is null until then —
 ## the same contract as `route_tree()`.
-func region_plan() -> RegionPlanner.RegionPlan:
+func region_plan() -> RegionPlan:
 	return _region_plan
 
 ## Today's closed streets; empty until a day closes some.
 func closures() -> Array[RoadClosure]:
 	return _closures
 
+## Which streets are shut today and what shut them, as the run log and the console print it. Worth
+## printing rather than counting, because "the route was awful today" and "the closure landed on the
+## one street that mattered" look identical from a count. `none` when no street is shut.
+func closure_summary() -> String:
+	var parts: Array[String] = []
+	for closure in _closures:
+		parts.append(closure.summary_words())
+	return ", ".join(parts) if not parts.is_empty() else "none"
+
 ## Today's region as a siting reads it (`SpawnSiting.Region`): the crossing alleys the wall closes,
 ## and each body of the wall and of the district doors as a disc, its centre and its
-## `obstructs_radius`; null before a day has grown a region plan.
+## `obstructs_within()`; null before a day has grown a region plan.
 ##
 ## **Built once for the plan and handed again until the plan is another plan**: the resistance asks
 ## for it for every candidate tile of a relocation (`ResistanceDirector._nearest_alley_within()`,
@@ -80,10 +110,10 @@ func siting_region() -> SpawnSiting.Region:
 	if _sited_region != null and _sited_from == _region_plan:
 		return _sited_region
 	var region := SpawnSiting.Region.new()
-	region.walled_alleys = _region_plan.alley_walls
-	for body: EventScheduler.Planned in _region_plan.wall_bodies + _region_plan.door_bodies:
-		region.centres.append(body.position)
-		region.radii.append(body.def.obstructs_radius)
+	region.walled_alleys = _region_plan.walled_alleys()
+	for body: EventPlan in _region_plan.wall_plans() + _region_plan.door_plans():
+		region.centres.append(body.placed_at())
+		region.radii.append(body.obstructs_within())
 	_sited_region = region
 	_sited_from = _region_plan
 	return region
