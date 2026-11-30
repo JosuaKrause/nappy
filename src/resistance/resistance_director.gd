@@ -447,6 +447,32 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 	var step := ResistanceSteps.for_day(day, _run.resistance().completed_steps(),
 			_run.resistance().failed_steps(), _run.sabotage_available(), _steps)
 	_begin_step(step, true)
+	_ask_ahead_for_the_task_ground(step)
+
+## **Asks at the dawn what the task behind the day's mark will ask of the whole city when she reads
+## it**: day 8's task, on a run that recorded no scar, is placed on a front day 3's fire could have
+## caught on (`_fronts_a_fire_catches_on()`), the day's ground scanning every sidewalk tile of the
+## city the first time that is asked, a hitch in the tick that reads the mark. The day's ground
+## keeps its answer for the rest of the day (`RowGround.tiles_for()`) and what the scan reads (the
+## closures, the held streets, the trees) is fixed at the dawn, so the answer the touch then gets
+## is the one it would have worked out itself. `mark_step` is the step the dawn began; a walk with
+## no ground handed to it (a rig placing on a bare map) is asked nothing, since the ground it would
+## be asked of is made afresh at each call.
+func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
+	if not mark_step or not mark_step.is_pickup or not _walk.ground():
+		return
+	var task := ResistanceSteps.by_index(mark_step.index + 1, _steps)
+	if task and _stands_on_a_front(task):
+		_fronts_a_fire_catches_on()
+
+## Whether `step`'s contact is placed on a front day 3's fire could have caught on
+## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
+## `_begin_step()` and the dawn's early ask (`_ask_ahead_for_the_task_ground()`) both read it, so
+## the ask cannot warm a question `_begin_step()` stops asking (`_place_contact()` decides on its
+## own SCAR branch).
+func _stands_on_a_front(step: ResistanceSteps.Step) -> bool:
+	return step.target_kind == ResistanceSteps.TargetKind.SCAR \
+			and _recorded_scar(step.task_event_id) == Vector2.INF
 
 ## **A scene recipe's task** (`SceneRecipeRuntime`, `setup.task`; `docs/SCENE_RECIPES.md`): the
 ## day's own step, offered the way `start_day()` offers it, except that the chalk mark stands at
@@ -547,7 +573,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 		# Decided from the run's own record, never from what happens to be streamed in: a scar
 		# farther than `EVENT_STREAM_RADIUS` from wherever she reads the mark is not in the world
 		# yet, and a dusk fire is always sited at least that far from where she finished day 3.
-		no_recorded_scar = _recorded_scar(_step.task_event_id) == Vector2.INF
+		no_recorded_scar = _stands_on_a_front(_step)
 		scar_instance = _ride_the_recorded_scar(_step.task_event_id)
 		if no_recorded_scar:
 			# A run with no recorded scar still has a burnt building to go to: `_place_contact()` picks
