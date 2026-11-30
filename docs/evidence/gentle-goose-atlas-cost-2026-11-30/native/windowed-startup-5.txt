@@ -1,0 +1,11 @@
+# windowed startup run 5, load average before launch: 4.49 3.77 3.46
+[Main] 9 atlas pages held from startup in 21 ms
+   0.0  texture  atlas page 'ui' loaded in the startup: 1.1 ms, 392 x 392
+   0.0  texture  atlas page 'stroller' loaded in the startup: 0.3 ms, 104 x 66
+   0.0  texture  atlas page 'buildings' loaded in the startup: 2.4 ms, 570 x 394
+   0.0  texture  atlas page 'street_kit' loaded in the startup: 1.2 ms, 436 x 260
+   0.0  texture  atlas page 'ground' loaded in the startup: 1.1 ms, 206 x 240
+   0.0  texture  atlas page 'decoration' loaded in the startup: 0.5 ms, 144 x 196
+   0.0  texture  atlas page 'crowd' loaded in the startup: 0.5 ms, 194 x 250
+   0.0  texture  atlas page 'events' loaded in the startup: 12.2 ms, 810 x 1127
+   0.0  texture  atlas page 'mother' loaded in the startup: 1.0 ms, 168 x 242

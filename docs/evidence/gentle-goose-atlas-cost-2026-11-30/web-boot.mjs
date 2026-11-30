@@ -85,6 +85,7 @@ async function one(n) {
           const v = await new Promise(res => { const q = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA').get(key); q.onsuccess = () => res(q.result); });
           return new TextDecoder().decode(v.contents);
         } finally { db.close(); } })()`) || '';
+      if (typeof log !== 'string') log = '';
       if (!log.includes('atlas page')) await pause(1000);
     }
     const text = [`# web boot ${n}, host load average before launch: ${load}, WebGL renderer: ${gl}`,
