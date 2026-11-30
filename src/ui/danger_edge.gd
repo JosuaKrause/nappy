@@ -157,8 +157,11 @@ func _measure(delta: float) -> void:
 	if not _events or not _player or delta <= 0.0:
 		return
 	var subjects: Array = []
+	# **Only a thing created under a warning can carry a badge** (`BadgeModel.step()` reads no other
+	# live subject), so nothing else is measured: the day's other instances, most of them, cost
+	# neither a subject nor a look at what she can see.
 	for instance in _events.instances():
-		if not instance.is_gone():
+		if instance.was_warned_of() and not instance.is_gone():
 			subjects.append(_subject_of(instance))
 	for warning in _events.pending_warnings():
 		if warning.points_at() != Vector2.INF:

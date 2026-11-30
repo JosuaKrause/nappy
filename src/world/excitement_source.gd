@@ -299,6 +299,12 @@ var _expected_landed_cache := 0.0
 ## sampling answers zero and changes nothing, so their order is free, and most of a day's sources
 ## are out of reach, so the type's question is asked only of the few near enough to matter. The halo
 ## asks this of every source every drawn frame.
+##
+## **A source whose silent distance is known is also skipped when the pair's closest approach in the
+## horizon stays beyond it** (`_projection_silent_squared()`): the reach above only asks how far
+## the pair could close, so a body she is walking away from, or passing wide of, is inside it and
+## has every sample zero. No sample the skip leaves out would have been above zero, so the answer is
+## the one the sampling gives.
 func expected_gross_at(player_position: Vector2) -> float:
 	if _outranked:
 		return 0.0
@@ -308,6 +314,8 @@ func expected_gross_at(player_position: Vector2) -> float:
 	if _body.global_position.distance_to(player_position) > reach:
 		return 0.0
 	if (velocity.is_zero_approx() and _player_velocity.is_zero_approx()) or not _projects():
+		return 0.0
+	if _never_comes_within_the_silent_distance(player_position, closing):
 		return 0.0
 	var current_rate := contribution_at(player_position)
 	_begin_the_projection(velocity)
@@ -362,6 +370,28 @@ func expected_impact_at(player_position: Vector2) -> float:
 	if _player_expected_total_gross >= 0.0:
 		return net_landed(gross, _player_expected_total_gross, decay)
 	return maxf(gross - decay, 0.0)
+
+## Whether the pair, each on its present course, never comes within this source's silent distance
+## (`_projection_silent_squared()`) of one another over the horizon. The closest approach is taken
+## on the continuous course, a superset of the samples the projection takes, and a pixel is left
+## over for the rounding between the two ways of working the same positions out, so a skipped
+## projection has every sample past the distance its field is exactly zero beyond.
+func _never_comes_within_the_silent_distance(player_position: Vector2, closing: Vector2) -> bool:
+	var silent_squared := _projection_silent_squared()
+	if silent_squared == INF:
+		return false
+	var offset := player_position - _body.global_position
+	var closing_squared := closing.length_squared()
+	var at := 0.0
+	if closing_squared > 0.0:
+		at = clampf(-offset.dot(closing) / closing_squared, 0.0, Tuning.EXPECTED_IMPACT_HORIZON)
+	return (offset + closing * at).length_squared() > silent_squared * 1.01 + 1.0
+
+## The squared distance from where this source stands past which the field its projection samples
+## is exactly zero, at every sample, or `INF` for a source that states none, which is projected
+## whenever its reach allows. Stated only where the projected field itself answers zero beyond it.
+func _projection_silent_squared() -> float:
+	return INF
 
 ## Whether this source projects anything at all right now.
 func _projects() -> bool:

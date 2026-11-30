@@ -262,6 +262,13 @@ func _projection_key(player_position: Vector2, velocity: Vector2) -> Array:
 	return [_agent.global_position, player_position, _player_velocity, velocity, _car,
 		_jolt, _jolt_for, _jolt_intensity, _jolt_inner, _jolt_outer]
 
+## The squared distance past which `_projected_field()` answers zero: the jolt's while it reaches
+## further than the body's own field, the ordinary field's otherwise.
+##
+## Overrides ExcitementSource._projection_silent_squared.
+func _projection_silent_squared() -> float:
+	return _jolt_silent_squared if _jolt > 0.0 and _jolt_outer > _outer else _silent_squared
+
 ## Where the body stands and how far its field reaches, read once before the projection samples,
 ## since neither moves while it does.
 var _projected_from := Vector2.ZERO
@@ -270,8 +277,7 @@ var _projected_silent_squared := 0.0
 ## Overrides ExcitementSource._begin_the_projection.
 func _begin_the_projection(_velocity: Vector2) -> void:
 	_projected_from = _agent.global_position
-	_projected_silent_squared = _jolt_silent_squared if _jolt > 0.0 and _jolt_outer > _outer \
-			else _silent_squared
+	_projected_silent_squared = _projection_silent_squared()
 
 ## The field at the translated point, the same as `_field()` there; the body translates with it, so
 ## its own velocity, the one the projection runs on, orients it.

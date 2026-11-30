@@ -135,6 +135,7 @@ func run(t: TestRunner) -> void:
 	_test_a_crowd_body_is_projected_out_to_the_reach_its_kind_has(t)
 	_test_a_body_heading_towards_her_is_projected_out_to_its_grown_reach(t)
 	_test_a_startled_body_is_projected_out_to_its_jolt_reach(t)
+	_test_a_pair_that_never_closes_is_not_projected(t)
 	_test_live_net_and_skipped_work(t)
 	_test_consumer_order(t)
 	await _test_halo_and_removal(t)
@@ -543,6 +544,46 @@ func _test_a_startled_body_is_projected_out_to_its_jolt_reach(t: TestRunner) -> 
 			"her end point lies in the jolt of kind %d" % kind)
 		_crowd_parity(t, source, at, "crowd startled, kind %d" % kind)
 		source.free()
+
+## **A body she is walking away from, or passing wide of, is not projected at all.** The reach every
+## body is asked first only says how far the pair could close in the horizon, so a body inside it
+## whose closest approach stays beyond the distance its field is zero past has every sample zero,
+## and the projection is skipped. A ring of positions about a body at each of her courses, out to
+## where the reach alone would still project, answers the reference's gross to the bit at every one
+## (a skipped sample that would have been above zero fails), and a position the reach does not
+## skip but the closest approach does is asked without a sampling run, which the reach alone
+## would have run. The sweep reaches positions that do sample too, so it cannot pass on a body that
+## never projects.
+func _test_a_pair_that_never_closes_is_not_projected(t: TestRunner) -> void:
+	var skipped := 0
+	var sampled := 0
+	for kind: LaneMover.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
+		var outer := Tuning.CAR_OUTER_RADIUS if kind == CrowdAgent.Kind.CAR \
+				else Tuning.PEDESTRIAN_OUTER_RADIUS
+		var source := CountedCrowd.new(kind)
+		source.lane().ease_speed_toward(50.0, 1000.0)
+		var told := source.mood() as ToldCrowdSource
+		for her: Vector2 in [Vector2(92.0, 0.0), Vector2(-92.0, 0.0), Vector2(0.0, 92.0),
+				Vector2(40.0, -40.0)]:
+			source.mood().set_her_motion(her)
+			var closing := (her - source.velocity()).length()
+			for share: float in [0.3, 0.7, 1.0]:
+				var distance := closing * Tuning.EXPECTED_IMPACT_HORIZON + outer * share
+				for step in 16:
+					var at := Vector2.from_angle(float(step) * TAU / 16.0) * distance
+					var expected := Reference.crowd_gross(source, at, told.told_velocity,
+							told.told_sensitivity)
+					var runs := source.sampling_runs
+					t.check(_same_bits(source.mood().expected_gross_at(at), expected),
+							"crowd kind %d at %s, her course %s, matches reference" % [kind, at, her])
+					if source.sampling_runs > runs:
+						sampled += 1
+					elif _same_bits(expected, 0.0):
+						skipped += 1
+		source.free()
+	t.check(skipped > 0, "positions the reach alone projects are skipped by the closest approach (%d)"
+			% skipped)
+	t.check(sampled > 0, "and others in the same sweep are still projected (%d)" % sampled)
 
 ## Asks a source for its projection at `at`, runs `mutate`, asks again at `then_at`, and checks the
 ## second ask sampled afresh: a key term the mutation changes is what makes it, so a key without
