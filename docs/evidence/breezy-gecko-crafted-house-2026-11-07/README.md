@@ -1,9 +1,9 @@
 # breezy-gecko, her house is crafted: first drafts
 
 **What this shows.** Three SVG drafts of her home block's front, each matched to the escape's
-interiors in `art/interior/`, for the player to choose between before anything is installed.
-Nothing in the game reads these files; they are review drafts under `docs/evidence/`, outside the
-atlas bake.
+interiors in `art/interior/`, for the player to choose between. Draft C is the one installed, as
+tile pictures in `art/buildings/` (`docs/GRAPHICS.md`); nothing in the game reads these files,
+which are review drafts under `docs/evidence/`, outside the atlas bake.
 
 **The question the sheet asks**: which front should her house get? Each row of
 `question-sheet-v1.png` is one option, labelled with its letter, beside the same strip of the

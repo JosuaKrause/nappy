@@ -274,6 +274,13 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 			for col in building.columns():
 				var index := row * building.columns() + col
 				var expected: StringName = expected_lit_texture if expected_lit[index] else expected_dark
+				if is_home:
+					# Her home front is the one crafted look: only which cells are lit is rolled.
+					var lit: bool = expected_lit[index]
+					if row == 0:
+						expected = Building.HOME_WINDOW_GROUND_LIT if lit else Building.HOME_WINDOW_GROUND_DARK
+					else:
+						expected = Building.HOME_WINDOW_LIT if lit else Building.HOME_WINDOW_DARK
 				if row == 0 and not is_home:
 					expected = &""
 				t.check(front.window_at(col, row) == expected,
@@ -327,9 +334,12 @@ func _test_the_home_flag_changes_no_front_roll(t: TestRunner) -> void:
 	t.check(Building.STOREFRONT_TEXTURES.has(drawn_plain[0])
 			or Building.STOREFRONT_AWNING_TEXTURES.has(drawn_plain[0]),
 			"the commercial fixture draws a storefront to compare")
-	t.check(drawn_plain == drawn[1],
-			"the home flag changes nothing about the storefront bag, awning or ambient-shutter rolls: "
-			+ "the same ground floor is drawn on every day of the run")
+	var drawn_home: Array[StringName] = drawn[1]
+	var home_always_plinth := true
+	for picture in drawn_home:
+		home_always_plinth = home_always_plinth and picture == Building.HOME_PLINTH
+	t.check(not drawn_home.is_empty() and home_always_plinth,
+			"her home front draws its own plinth in place of any storefront on every day of the run")
 	commercial_plain.free()
 	commercial_home.free()
 

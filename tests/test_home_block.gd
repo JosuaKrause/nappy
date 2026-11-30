@@ -36,6 +36,8 @@ const UI := preload("res://tests/ui_screens.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
 ## Her street door and the building it stands in front of, read off the city's nodes.
 const HomeDoorReads := preload("res://tests/home_door_reads.gd")
+## The wall rows of her own building, the one that stands over the door.
+const HOME_ROWS := City.HOME_BUILDING_WALL_ROWS
 ## The seed of the run's own state in the door cases.
 const RUN_SEED := 2
 ## The seed PLAYTEST-134 found with only two wall rows on her own building, before this fix.
@@ -51,6 +53,7 @@ const CITY_SWEEP_SEEDS := 6
 
 func run(t: TestRunner) -> void:
 	_test_the_home_block_lot_geometry_is_already_seed_independent(t)
+	await _test_her_block_is_drawn_in_its_own_crafted_pictures(t)
 	await _test_every_home_block_building_is_the_same_across_two_seeds(t)
 	_test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_seeds(t)
 	_test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t)
@@ -142,6 +145,60 @@ func _check_the_units_are_seen(t: TestRunner, city: City, label: String) -> void
 	t.check(with_units > 0, "%s: some building off the home block carries roof units (%d)" % [label, with_units])
 	t.check(seen == _roof_units_in(city),
 			"%s: every roof unit in the city stands on one lot (%d of %d)" % [label, seen, _roof_units_in(city)])
+
+# ------------------------------------------------------------- the crafted front ---
+
+## Her block's front is the escape's plaster, brick and window, painted untinted, where every other
+## building keeps the tinted brick wall: the brick under a plaster band and the plinth on the ground
+## floor, plaster above, the escape's window in every cell that draws one.
+func _test_her_block_is_drawn_in_its_own_crafted_pictures(t: TestRunner) -> void:
+	var library := AtlasLibrary.new()
+	var city := _city_for(t, SHORT_SEED, library)
+	var home_fronts := 0
+	var other_fronts := 0
+	var other_walls := 0
+	for building: Building in city.buildings():
+		FrontReads.watch(building, library)
+	await UI.frames(t, 2)
+	var plaster: Array[StringName] = [Building.HOME_WALL, Building.HOME_WALL_MARKED]
+	for building: Building in city.buildings():
+		var front := FrontReads.look(building)
+		if not building.is_on_home_block():
+			for entry in front.painted():
+				if entry.picture == Building.WALL:
+					other_walls += 1
+			other_fronts += 1
+			continue
+		home_fronts += 1
+		for entry in front.painted():
+			t.check(entry.picture != Building.WALL and entry.picture != Building.WALL_BASE,
+					"her block paints none of the shared tinted wall or plinth (%s)" % entry.picture)
+		for col in building.columns():
+			var ground := front.ground_floor_at(col)
+			t.check(ground == Building.HOME_PLINTH or ground == &"",
+					"her ground floor shows her own plinth in column %d (%s)" % [col, ground])
+		var brick_cells := 0
+		var plaster_cells := 0
+		for entry in front.painted():
+			if entry.picture == Building.HOME_BRICK:
+				brick_cells += 1
+				t.check(entry.row == 0, "her brick is on the ground floor only")
+			elif plaster.has(entry.picture):
+				plaster_cells += 1
+				t.check(entry.row > 0, "her plaster is on the floors above the ground floor only")
+		t.check(brick_cells > 0 and (building.wall_tiles() < HOME_ROWS or plaster_cells > 0),
+				"her building draws brick below and, when it is tall, plaster above (%d brick cells, %d plaster)"
+				% [brick_cells, plaster_cells])
+		for cell in front.window_cells():
+			var picture := front.window_at(cell.x, cell.y)
+			var ground_window := picture == Building.HOME_WINDOW_GROUND_DARK \
+					or picture == Building.HOME_WINDOW_GROUND_LIT
+			t.check(ground_window == (cell.y == 0),
+					"the lintel window is on the ground floor only, cell %s (%s)" % [cell, picture])
+	t.check(home_fronts == 3, "all three home-block buildings are checked (%d)" % home_fronts)
+	t.check(other_fronts > 0 and other_walls > 0,
+			"another block still paints the tinted wall, so the check is not vacuous (%d walls)" % other_walls)
+	city.queue_free()
 
 # ------------------------------------------------------------- the lot geometry ---
 

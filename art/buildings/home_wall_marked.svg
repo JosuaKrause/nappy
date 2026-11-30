@@ -1,0 +1,7 @@
+<!-- home_wall.svg with the hallway wall's scuff marks (#a18f7c), laid on some cells so the plaster is not printed. Her home block's front, matched to the escape's hallways (art/interior/hallway_wall.svg). Painted in its own colours, never tinted: her house is the same on every seed. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" fill="#b5a28c"/>
+  <path d="M3 7H13 M21 18H29" stroke="#a18f7c" stroke-width="1"/>
+  <path d="M18 12H26 M4 20H10" stroke="#a18f7c" stroke-width="1"/>
+  <rect x="0" y="31" width="32" height="1" fill="#a18f7c"/>
+</svg>
