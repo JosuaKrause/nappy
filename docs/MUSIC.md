@@ -14,7 +14,8 @@ temperament the octave is divided into twelve equal semitones, so a semitone mul
 2^(1/12) and `f = 440 * 2^((n - 69) / 12)` hertz. The helper's `frequency()` is that formula. Every
 frequency in `tools/trailer/scores.json` is a note of it (1480.0 Hz is F#6's 1479.98 rounded by
 hand), which `tools/test_music_theory.py` checks, so the trailer's hand-listed frequencies and the
-helper agree on what each number means.
+helper agree on what each number means. Notes are read with sharps or flats but printed with sharps
+only (`note_name(70)` is `A#4`, and Bb is the same pitch), which does not matter for hertz.
 
 ## Scales and modes
 
@@ -55,11 +56,16 @@ lead-sheet symbol.
 
 **Chords of a key.** Stacking thirds on each degree inside a seven-note scale gives that key's seven
 chords, named by Roman numerals: in major the triads are I ii iii IV V vi vii° (upper case major,
-lower case minor, ° diminished). `diatonic_chord()` builds them by stacking, and `progression()`
-reads a numeral string with the textbook rule: case sets the third, a suffix sets diminished,
-augmented or the seventh, and a leading `b` or `#` shifts the root (so `bVII` in major is the major
-chord on the flat seventh, a borrowing from mixolydian). Roman numerals make a progression
-key-independent: the same string in another key is a transposition.
+lower case minor, ° diminished); in natural minor they are i ii° III iv v VI VII. `diatonic_chord()`
+builds them by stacking, and `progression()` reads a numeral string with the textbook rule: case
+sets the third, a suffix sets diminished, augmented or the seventh, and a leading `b` or `#` shifts
+the root. **A numeral counts its degree from the mode's own scale, so `b` and `#` shift from that
+scale**: `bVII` in major is the major chord on the flat seventh (a borrowing from mixolydian), while
+in natural minor the seventh is already flat, so `VII` is the major chord a whole tone below the
+tonic (G in A minor) and `bVII` would lower it again (to F#). The case is read as written, so
+`V` is major in a minor key (the dominant of the harmonic minor, with the raised seventh E G# B)
+and `v` is the diatonic minor chord. Roman numerals make a progression key-independent: the same
+string in another key is a transposition. Every minor example below is written in this convention.
 
 **Functions.** Chords fall into three roles that give a progression its direction: tonic (I, vi: home,
 rest), predominant (ii, IV: leaving, building) and dominant (V, vii°: tension that wants the tonic,
@@ -75,8 +81,8 @@ tonic, predominant, dominant, tonic. Progressions that do the work in popular an
 | vi IV I V | the same four chords started on the minor: a sadder loop |
 
 and in a minor key `i VI III VII` (hopeful, an ascending loop), `i iv v i` (modal, no leading tone),
-`i bVII bVI V` (the descending "Andalusian" cadence, ending on the dominant, so it pulls back to
-the top). A loop that ends on the dominant or on a non-tonic chord asks for the next pass; one that
+`i VII VI V` (the descending "Andalusian" cadence, Am G F E in A minor, ending on the dominant,
+so it pulls back to the top). A loop that ends on the dominant or on a non-tonic chord asks for the next pass; one that
 ends on the tonic sounds finished, so a looping score avoids it.
 
 **Voice leading.** Chords played as blocks sound smooth when each voice moves the shortest way:
@@ -133,8 +139,10 @@ craft.
   at its length.
 - **Let a tail ring across the seam.** A note that would be cut off at the loop's end is kept whole
   and overlaps the first notes of the next pass, since a decay that stops at the seam is the click
-  that gives a loop away. In a rendered WAV this means the render holds the tail wrapped onto the
-  start (the overlap is mixed into the first samples), which is how a seamless loop file is made.
+  that gives a loop away. A loop's render has to wrap the tail onto the
+  start (the overlap is mixed into the first samples), which is how a seamless loop file is made;
+  no tool in the repository renders that yet (`synthesize_score.py` fades and does not wrap, and
+  `loop_events()` only copies a phrase).
 - **Start and end on stable material.** The cycle's last chord should lead to its first (the
   dominant-ended loops above), and a loop with a melody ends on a note the first chord contains.
 - **Phrase length.** Four or eight bars is long enough not to be noticed as a repeat while a pass
@@ -179,8 +187,9 @@ is closed in the release build**, and re-enabling it means a rebuilt, larger Web
 3. All layers are started in one call in one frame, and are never started or stopped to follow the
    game afterwards: **the volume is the control** (a bus or `volume_db` fade over a bar), so the
    layers never drift apart because none of them ever stops. A silent layer keeps playing.
-4. The layers loop together by restarting all on the base layer's `finished` signal, or by giving all
-   the same loop points, so a one-sample difference cannot accumulate.
+4. The layers loop together by giving all the same loop points (the WAV's loop mode and its begin
+   and end), so a one-sample difference cannot accumulate; restarting them on a `finished` signal
+   would stop and start players, which rule 3 rules out.
 5. A fade lasts a beat or a bar, and a new level is chosen on a bar line rather than mid-bar.
 
 The cost of that route is one decoded stream per layer playing for the whole run (three or four

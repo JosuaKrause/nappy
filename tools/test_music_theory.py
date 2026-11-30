@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import itertools
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -49,7 +52,7 @@ class NoteTests(unittest.TestCase):
         listed = {event["frequency"] for option in document["options"] for event in option["events"]}
         self.assertTrue(listed)
         for hertz in listed:
-            midi = round(69 + 12 * __import__("math").log2(hertz / 440.0))
+            midi = round(69 + 12 * math.log2(hertz / 440.0))
             self.assertAlmostEqual(mt.frequency(midi), hertz, delta=0.03, msg=str(hertz))
 
 
@@ -62,6 +65,19 @@ class ScaleTests(unittest.TestCase):
         for rotation, name in enumerate(("major", "dorian", "phrygian", "lydian", "mixolydian", "minor", "locrian")):
             expected = tuple(sorted((step - major[rotation]) % 12 for step in major))
             self.assertEqual(mt.SCALES[name], expected, name)
+
+    def test_every_scale_is_pinned(self) -> None:
+        expected = {
+            "major": "C D E F G A B", "minor": "C D D# F G G# A#", "dorian": "C D D# F G A A#",
+            "phrygian": "C C# D# F G G# A#", "lydian": "C D E F# G A B", "mixolydian": "C D E F G A A#",
+            "locrian": "C C# D# F F# G# A#", "harmonic-minor": "C D D# F G G# B",
+            "melodic-minor": "C D D# F G A B", "major-pentatonic": "C D E G A", "minor-pentatonic": "C D# F G A#",
+            "blues": "C D# F F# G A#", "whole-tone": "C D E F# G# A#",
+        }  # fmt: skip
+        self.assertEqual(set(expected), set(mt.SCALES))
+        for name, spelled in expected.items():
+            notes = mt.scale("C4", name)
+            self.assertEqual(" ".join(mt.note_name(n)[:-1] for n in notes), spelled, msg=name)
 
     def test_every_scale_is_ascending_within_an_octave(self) -> None:
         for name, steps in mt.SCALES.items():
@@ -129,11 +145,27 @@ class ProgressionTests(unittest.TestCase):
         self.assertEqual(chords, [mt.chord("C3"), mt.chord("G3"), mt.chord("A3", "m"), mt.chord("F3")])
 
     def test_minor_progression_with_borrowed_numerals(self) -> None:
-        chords = mt.progression("A3", "minor", "i VI III VII")
-        self.assertEqual(chords[0], mt.chord("A3", "m"))
-        self.assertEqual(chords[1], mt.chord("F4", "") if False else mt.chord("F3", "") if False else chords[1])
-        self.assertEqual([c[0] % 12 for c in chords], [9, 5, 0, 7])
+        self.assertEqual(
+            mt.progression("A3", "minor", "i VI III VII"), self.named("A3", "m", "F4", "", "C4", "", "G4", "")
+        )
+        # The Andalusian cadence in A minor is Am G F E: the numerals count from the minor scale itself.
+        self.assertEqual(
+            mt.progression("A3", "minor", "i VII VI V"), self.named("A3", "m", "G4", "", "F4", "", "E4", "")
+        )
+        # A "b" lowers the minor scale's own flat seventh again.
+        self.assertEqual(mt.progression("A3", "minor", "bVII")[0], mt.chord("F#4"))
         self.assertEqual(mt.progression("C3", "major", "bVII")[0], mt.chord("A#3"))
+
+    def named(self, *pairs: str) -> list[list[int]]:
+        return [mt.chord(pairs[i], pairs[i + 1]) for i in range(0, len(pairs), 2)]
+
+    def test_minor_key_triads(self) -> None:
+        shapes = {(0, 4, 7): "", (0, 3, 7): "m", (0, 3, 6): "dim"}
+        spelled = []
+        for degree in range(1, 8):
+            notes = mt.diatonic_chord("A3", "minor", degree)
+            spelled.append(mt.note_name(notes[0])[:-1] + shapes[(0, notes[1] - notes[0], notes[2] - notes[0])])
+        self.assertEqual(spelled, ["Am", "Bdim", "C", "Dm", "Em", "F", "G"])
 
     def test_suffixes(self) -> None:
         self.assertEqual(mt.chord_for_numeral("C3", "major", "V7"), mt.chord("G3", "7"))
@@ -141,6 +173,21 @@ class ProgressionTests(unittest.TestCase):
         self.assertEqual(mt.chord_for_numeral("C3", "major", "Imaj7"), mt.chord("C3", "maj7"))
         self.assertEqual(mt.chord_for_numeral("C3", "major", "ii7"), mt.chord("D3", "m7"))
         self.assertEqual(mt.chord_for_numeral("C3", "major", "III+"), mt.chord("E3", "aug"))
+        self.assertEqual(
+            mt.chord_for_numeral("C3", "major", "vii°7"), [59, 62, 65, 68]
+        )  # B D F Ab: a diminished seventh
+
+    def test_every_chord_quality_is_pinned(self) -> None:
+        expected = {
+            "": (0, 4, 7), "m": (0, 3, 7), "dim": (0, 3, 6), "aug": (0, 4, 8),
+            "sus2": (0, 2, 7), "sus4": (0, 5, 7), "5": (0, 7), "6": (0, 4, 7, 9), "m6": (0, 3, 7, 9),
+            "7": (0, 4, 7, 10), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "m7b5": (0, 3, 6, 10),
+            "dim7": (0, 3, 6, 9), "mMaj7": (0, 3, 7, 11), "add9": (0, 4, 7, 14), "madd9": (0, 3, 7, 14),
+            "9": (0, 4, 7, 10, 14), "maj9": (0, 4, 7, 11, 14), "m9": (0, 3, 7, 10, 14),
+        }  # fmt: skip
+        self.assertEqual(set(expected), set(mt.CHORD_QUALITIES))
+        for quality, steps in expected.items():
+            self.assertEqual(mt.chord("C4", quality), [60 + s for s in steps], msg=quality)
 
     def test_bad_numeral(self) -> None:
         for bad in ("VIII", "x", "Ixyz"):
@@ -167,6 +214,20 @@ class PatternTests(unittest.TestCase):
             [(e.at, e.duration, e.midi) for e in events],
             [(0.0, 1.0, 60), (1.5, 0.5, 64), (2.0, 0.5, 67)],
         )
+
+    def test_holds_are_valid_at_every_tempo(self) -> None:
+        """A hold is judged in whole steps, so no tempo makes a legal pattern fail (float sums did)."""
+        for bpm in range(20, 241):
+            for steps_per_beat in range(1, 9):
+                step = mt.beats_to_seconds(1.0, float(bpm)) / steps_per_beat
+                events = mt.parse_pattern("C4 - - - - - - - E4 - - . G4 - -", step_seconds=step)
+                self.assertEqual([e.midi for e in events], [60, 64, 67], msg=f"{bpm} bpm, {steps_per_beat}/beat")
+                self.assertAlmostEqual(events[0].duration, 8 * step)
+                self.assertAlmostEqual(events[2].at, 12 * step)
+
+    def test_hold_after_a_rest_still_fails_at_an_awkward_tempo(self) -> None:
+        with self.assertRaises(ValueError):
+            mt.parse_pattern("C4 . -", step_seconds=60.0 / 43)
 
     def test_repeat(self) -> None:
         events = mt.parse_pattern("C4 x3", step_seconds=1.0)
@@ -247,6 +308,25 @@ class CommandTests(unittest.TestCase):
         self.assertTrue(self.lines("chord", "Am7", "--inversion", "1")[0].startswith("C4"))
         self.assertEqual(len(self.lines("progression", "C3", "major", "I V", "--voice-lead")), 2)
         self.assertEqual(len(self.lines("pattern", "C4 - E4", "--bpm", "120", "--steps-per-beat", "1")), 2)
+
+    def test_a_long_hold_at_43_bpm_prints(self) -> None:
+        lines = self.lines("pattern", "C4 - - - - - - -", "--bpm", "43", "--steps-per-beat", "1")
+        self.assertEqual(len(lines), 1)
+
+    def test_non_positive_numbers_are_rejected_with_usage(self) -> None:
+        for argv in (
+            ["pattern", "C4", "--steps-per-beat", "0"],
+            ["pattern", "C4", "--steps-per-beat", "-2"],
+            ["pattern", "C4", "--bpm", "0"],
+            ["pattern", "C4", "--bpm", "-90"],
+            ["pattern", "C4", "--bpm", "nan"],
+            ["scale", "A3", "major", "--octaves", "0"],
+        ):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as raised:
+                mt.main(argv)
+            self.assertEqual(raised.exception.code, 2, msg=" ".join(argv))
+            self.assertIn("usage:", err.getvalue())
 
     def test_main_reports_a_bad_name(self) -> None:
         self.assertEqual(mt.main(["chord", "Hm"]), 2)

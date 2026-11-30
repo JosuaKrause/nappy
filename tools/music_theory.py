@@ -277,18 +277,26 @@ def parse_pattern(text: str, *, step_seconds: float, gain: float = 1.0) -> list[
             tokens.extend([tokens[-1]] * (int(repeat.group(1)) - 1))
         else:
             tokens.append(raw)
-    events: list[NoteEvent] = []
+    # Step counts are integers, so a hold is judged by the step a note ends on and never by comparing
+    # sums of float seconds with products (which fails at tempos whose step is not a binary fraction).
+    starts: list[int] = []
+    lengths: list[int] = []
+    midis: list[int] = []
     for index, token in enumerate(tokens):
         if token in (".", "~"):
             continue
         if token == "-":
-            if not events or events[-1].at + events[-1].duration != index * step_seconds:
+            if not starts or starts[-1] + lengths[-1] != index:
                 raise ValueError(f"hold '-' at step {index} has no note to hold")
-            last = events[-1]
-            events[-1] = NoteEvent(last.at, last.duration + step_seconds, last.midi, last.gain)
+            lengths[-1] += 1
             continue
-        events.append(NoteEvent(index * step_seconds, step_seconds, parse_note(token), gain))
-    return events
+        starts.append(index)
+        lengths.append(1)
+        midis.append(parse_note(token))
+    return [
+        NoteEvent(start * step_seconds, length * step_seconds, midi, gain)
+        for start, length, midi in zip(starts, lengths, midis, strict=True)
+    ]
 
 
 def arpeggiate(
@@ -364,6 +372,26 @@ def _format_notes(notes: Sequence[int]) -> str:
     return " ".join(f"{note_name(note)}({frequency(note):.2f}Hz)" for note in notes)
 
 
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {value}")
+    return value
+
+
+def _positive_number(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {text!r}") from None
+    if not value > 0.0 or value == float("inf"):
+        raise argparse.ArgumentTypeError(f"must be a positive number, got {text}")
+    return value
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Print scales, chords, progressions and pattern strings as note names and hertz.",
@@ -381,7 +409,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     scale_parser = commands.add_parser("scale", help="notes of a scale")
     scale_parser.add_argument("root", help="tonic with octave, e.g. A3")
     scale_parser.add_argument("name", choices=sorted(SCALES))
-    scale_parser.add_argument("--octaves", type=int, default=1)
+    scale_parser.add_argument("--octaves", type=_positive_int, default=1)
 
     chord_parser = commands.add_parser("chord", help="notes of a chord symbol")
     chord_parser.add_argument("symbol", help="e.g. C, Am7, F#m7b5")
@@ -396,8 +424,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
     pattern_parser = commands.add_parser("pattern", help="timed notes of a pattern string")
     pattern_parser.add_argument("text", help="quoted pattern, e.g. 'C4 - E4 . G4'")
-    pattern_parser.add_argument("--bpm", type=float, default=100.0)
-    pattern_parser.add_argument("--steps-per-beat", type=int, default=2)
+    pattern_parser.add_argument("--bpm", type=_positive_number, default=100.0)
+    pattern_parser.add_argument("--steps-per-beat", type=_positive_int, default=2)
     return parser.parse_args(argv)
 
 
