@@ -447,6 +447,24 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 	var step := ResistanceSteps.for_day(day, _run.resistance().completed_steps(),
 			_run.resistance().failed_steps(), _run.sabotage_available(), _steps)
 	_begin_step(step, true)
+	_ask_ahead_for_the_task_ground(step)
+
+## **Asks at the dawn what the task behind the day's mark will ask of the whole city when she reads
+## it**: day 8's task, on a run that recorded no scar, is placed on a front day 3's fire could have
+## caught on (`_fronts_a_fire_catches_on()`), the day's ground scanning every sidewalk tile of the
+## city the first time that is asked, a hitch in the tick that reads the mark. The day's ground
+## keeps its answer for the rest of the day (`RowGround.tiles_for()`) and what the scan reads (the
+## closures, the held streets, the trees) is fixed at the dawn, so the answer the touch then gets
+## is the one it would have worked out itself. `mark_step` is the step the dawn began; a walk with
+## no ground handed to it (a rig placing on a bare map) is asked nothing, since the ground it would
+## be asked of is made afresh at each call.
+func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
+	if not mark_step or not mark_step.is_pickup or not _walk.ground():
+		return
+	var task := ResistanceSteps.by_index(mark_step.index + 1, _steps)
+	if task and task.target_kind == ResistanceSteps.TargetKind.SCAR \
+			and _recorded_scar(task.task_event_id) == Vector2.INF:
+		_fronts_a_fire_catches_on()
 
 ## **A scene recipe's task** (`SceneRecipeRuntime`, `setup.task`; `docs/SCENE_RECIPES.md`): the
 ## day's own step, offered the way `start_day()` offers it, except that the chalk mark stands at
@@ -2934,8 +2952,15 @@ func _draw_the_ground_round_her(mark: Vector2, reach := NEAR_THE_MARK) -> void:
 ## route to it. `docs/CITY.md`'s guarantees promise a route to a calm area and to one tile of the
 ## day's narrow resistance target (`target_ground()`), never to any one alley or sidewalk, so this is
 ## asked of every draw.
+##
+## **A way found is the answer, and the flood is asked only where none is**: the way
+## (`DayReach.way_from_home()`) is searched towards the tile over the ground the flood floods, so a
+## tile it finds a way to is one the flood reaches (`tests/probes/reach_way_agrees.gd` asks both of
+## the day's tiles and finds no tile with a way the flood refuses). The flood runs over the whole
+## city again after each unit's draw told the reach what it shut, a hitch in the tick that reads a
+## mark, where the search looks only at the streets between home and the tile.
 func _reachable_from_home(tile: Vector2i) -> bool:
-	return _reach().reaches(tile)
+	return not _reach().way_from_home(tile).is_empty() or _reach().reaches(tile)
 
 ## **The tiles the day's obstruction shuts** (`tile -> true`: the bodies' discs, today's closures,
 ## the seals and the soft seals' bands), as the walk stands (`_reach()`). A copy.

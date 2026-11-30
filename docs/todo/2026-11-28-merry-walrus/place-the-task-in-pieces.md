@@ -1,5 +1,9 @@
-# Place the task without a hitch in the tick that touches its mark
+# Place the task without a hitch in the tick that touches its mark: what is left
 
-The resistance's `_begin_step()` places a task's contact (`_place_contact()`, its `WayConfirmation` and the units it draws round her) in one physics callback: 66 ms on the touch of a mark on day 8 and 38 ms on day 12 (the frame record's `resistance` bucket). The hitch is older than v0.29.2, where the same touch takes 40 ms on day 8, seed 12345 (in the resistance's own `_process()` there); here it has grown and reaches more days. A figure of about 107 ms for the first contact at the dawn comes from a temporary timing of `_place_contact()`, not from the record: `start_day()` runs before the clock does and the recorder keeps a frame only while the day is running, and the walks of a review did not reproduce it. This entry's README.md gives where the time goes.
+The touch of a mark places the next task in one physics callback (`ResistanceDirector._begin_step()`, the frame record's `resistance` bucket). What remains, 6 to 30 ms a touch, headless on a `--route` walk:
 
-**Proposed, not asked for:** cut it without changing where anything is placed (the same placements, the same draws from the day's stream): what `_fronts_a_fire_catches_on()` computes over the whole city on every call is kept for the day, and `_pick_reachable()`'s ground question is asked once per candidate rather than per redraw. Whether the place is worked out ahead of the touch or spread over ticks is a design choice for the filer. Identical behaviour is read from the run logs of a route walk on both trees **with the record off**: with `--frame-record` the `ahead` line's distance jitters 1 px from run to run on any tree.
+- `WayConfirmation` asks `DayReach.paths_within()` (her paths over a circle of the drawn ground) once for the placed tile and once for day 8's door frontage, with the same circle: about 5 ms each. A memo in `DayReach` or `WayConfirmation` (`src/events/model`) holds it.
+- Day 10's neighbor start (`_send_the_neighbor_home()`, about 30 ms in `_begin_step()`).
+- `_rig_her_route_for()`, 2 to 5 ms on days 6, 7 and 11.
+
+**Proposed, not asked for:** the same cuts as before, exact caching and asking the nearest first, read from `probes/director_placement_fingerprint.gd` equal line for line.
