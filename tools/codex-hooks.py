@@ -37,8 +37,9 @@ def guard_deny(reason: str) -> dict[str, Any]:
 
 
 # The write guard's ask opens with the command to approve, then names what it flagged in a line of
-# its own, "This command (<writes>) would go out under the player's own GitHub account ...". The rest of that text is addressed to the
-# player approving a prompt, so Codex is given only the flagged writes, inside a refusal of its own.
+# its own, "This command (<writes>) would go out under the player's own GitHub account ...". The rest
+# of that text is addressed to the player approving a prompt, so Codex is given only the flagged
+# writes, inside a refusal of its own.
 ASKED_WRITES = re.compile(r"^This command \((.*)\) would go out under ", re.MULTILINE)
 
 
