@@ -286,7 +286,8 @@ func run(t: TestRunner) -> void:
 	_test_back_to_the_route_asks_only_with_a_straight_way_back(t)
 	_test_turn_back_points_the_way_back_answers(t)
 	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
-	_test_turn_back_comes_down_once_she_walks_the_way_back(t)
+	_test_turn_back_comes_down_once_she_walks_away(t)
+	_test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the_arrow(t)
 	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
@@ -1076,17 +1077,17 @@ func _test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t: TestRunner
 	t.check(watcher.is_over(_frame_over(stopped, Vector2.DOWN)), "a later change still ends it")
 	mouth.free_all()
 
-## **The turn-back bubble comes down as soon as she walks the way back** (inbox #1860 in speckled-ibis): pressed head-on into a
-## seal, with an arrow or without one, the bubble stands while she is held there and while she turns to face the
-## way back, and is over once she has moved `TurnBackWatcher.WALKED_BACK_PIXELS` from where she was pressed along
-## the line away from the barrier. Sliding along the barrier is not walking back, and a bubble that comes down for
-## walking back stays down.
-func _test_turn_back_comes_down_once_she_walks_the_way_back(t: TestRunner) -> void:
+## **The turn-back bubble comes down once she walks away and stands while she is held at the barrier**
+## (inbox #1860 in speckled-ibis): pressed head-on into a seal, with an arrow or without one, the bubble stands
+## while she is held there, turned to face the way back or not, and is over once she is no longer pressed into the
+## barrier and has moved `TurnBackWatcher.WALKED_AWAY_PIXELS` from where she was pressed, in any direction;
+## a bubble that came down for walking away stays down. The watcher is asked each tick first, as `HintWatch` does.
+func _test_turn_back_comes_down_once_she_walks_away(t: TestRunner) -> void:
 	var mouth := _SealedMouth.new()
 	var body: Vector2 = mouth.bodies[0]
 	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
-	var away := TurnBackWatcher.WALKED_BACK_PIXELS
+	var away := TurnBackWatcher.WALKED_AWAY_PIXELS
 	for has_arrow: bool in [true, false]:
 		var way := _southbound() if has_arrow else _Way.new(Vector2i.DOWN, Vector2i.ZERO)
 		var watcher := _day_one_turn_back(mouth.map, mouth.events, way)
@@ -1094,16 +1095,64 @@ func _test_turn_back_comes_down_once_she_walks_the_way_back(t: TestRunner) -> vo
 		t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)),
 				"pressed into the seal the bubble asks (arrow: %s)" % has_arrow)
 		watcher.shown()
+		watcher.asks(_frame_over(stopped, Vector2.DOWN))
+		t.check(not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
+				"held at the seal it stands (arrow: %s)" % has_arrow)
+		watcher.asks(_frame_over(stopped, Vector2.UP))
 		t.check(not watcher.is_over(_frame_over(stopped, Vector2.UP)),
 				"turned to face the way back, still held, it stands (arrow: %s)" % has_arrow)
-		t.check(not watcher.is_over(_frame_over(stopped + Vector2.UP * (away - 1.0), Vector2.UP)),
-				"a step short of walking back it stands")
-		t.check(not watcher.is_over(_frame_over(stopped + Vector2.RIGHT * away * 3.0, Vector2.RIGHT)),
-				"sliding along the barrier is not walking back")
-		t.check(watcher.is_over(_frame_over(stopped + Vector2.UP * away, Vector2.UP)),
-				"once she has walked the way back, away from the barrier, it is over (arrow: %s)" % has_arrow)
-		t.check(watcher.is_over(_frame_over(stopped + Vector2.UP * 60.0, Vector2.UP)), "and stays over as she goes on")
+		var short := _frame_over(stopped + Vector2.UP * (away - 1.0), Vector2.UP)
+		watcher.asks(short)
+		t.check(not watcher.is_over(short), "a step short of walking away it stands")
+		var gone := _frame_over(stopped + Vector2.UP * away, Vector2.UP)
+		watcher.asks(gone)
+		t.check(watcher.is_over(gone), "once she has walked away it is over (arrow: %s)" % has_arrow)
+		var further := _frame_over(stopped + Vector2.UP * 60.0, Vector2.UP)
+		watcher.asks(further)
+		t.check(watcher.is_over(further), "and stays over as she goes on")
 	mouth.free_all()
+
+## **A press from a junction box ends when she walks away in any direction**: the fence stands against the box
+## on one arm, the arrow points along another (here left, at a right angle to the press), and the bubble stands
+## while she is held at the fence, comes down once she walks across the box (toward the park, away from the
+## arrow) or along the arrow, and never on a step short of it.
+func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the_arrow(t: TestRunner) -> void:
+	var map := _Ground.new()
+	_street_row(map, 3, 0, 20)
+	map.close(Vector2i(6, 3))
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var from := Vector2(Vector2i(5, 3) * Tuning.TILE_SIZE) + Vector2.ONE * 16.0
+	var away := TurnBackWatcher.WALKED_AWAY_PIXELS
+	var walks := {"across the box, toward the park": Vector2.DOWN, "along the arrow": Vector2.UP,
+			"back the way she pressed from": Vector2.LEFT}
+	for what: String in walks:
+		var way := _Way.new(Vector2i.RIGHT, Vector2i.LEFT)
+		var watcher := _day_one_turn_back(map, events, way)
+		var press := _frame_over(from, Vector2.RIGHT, 0.4)
+		watcher.asks(press)
+		t.check(watcher.asks(press) and watcher.direction() == Vector2i.LEFT,
+				"pressed into the fence from the box, the arrow is the arm she last walked")
+		watcher.shown()
+		watcher.asks(press)
+		t.check(not watcher.is_over(press), "held at the fence it stands")
+		var heading: Vector2 = walks[what]
+		var step := _frame_over(from + heading * (away - 1.0), heading)
+		watcher.asks(step)
+		t.check(not watcher.is_over(step), "a step short of walking away it stands (%s)" % what)
+		var gone := _frame_over(from + heading * away, heading)
+		watcher.asks(gone)
+		t.check(watcher.is_over(gone), "walking %s it is over, the arrow unchanged (%s)" % [what, watcher.direction()])
+	var held := _day_one_turn_back(map, events, _Way.new(Vector2i.RIGHT, Vector2i.LEFT))
+	var pressing := _frame_over(from, Vector2.RIGHT, 0.4)
+	held.asks(pressing)
+	held.asks(pressing)
+	held.shown()
+	var ended := false
+	for i in 30:
+		held.asks(pressing)
+		ended = ended or held.is_over(pressing)
+	t.check(not ended, "pressing on into the fence, it never ends")
+	events.free()
 
 ## **A barrier on no street raises the bubble with no arrow**: the fenced park's closed ground has no street to be head-on
 ## along, so there is no direction to be true, and the bubble stands its time rather than coming down.
