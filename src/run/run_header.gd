@@ -15,7 +15,8 @@ var _ending: GameEnums.Ending = GameEnums.Ending.NONE
 ## returning and the tree is not paused. **Counted in ticks, never in frame time** (inbox #866 in minty-dolphin): a
 ## frame drawn late runs no more ticks than the engine steps, so a lag spike slows the
 ## game rather than adding time, and two machines playing the same run read the same time. Never
-## shown during play; the ending screen is the only place it is read, through `play_seconds()`.
+## shown during play; the screens that end a run are the places it is read, through `play_seconds()`:
+## the ending and the escape's last screen.
 ## **Only ever grows during a run**: a lost day's retry does not give it back (the header is not
 ## spent by an attempt) and going back to a checkpoint, zero included, keeps it instead of taking
 ## the dawn's value; only a new game from the title starts it at zero (inbox #920 in plaid-penguin). A save holds

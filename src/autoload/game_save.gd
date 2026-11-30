@@ -20,6 +20,12 @@ extends Node
 ## restart at dawn that costs a nerve* — see docs/MECHANICS.md, "Saving and resuming", for what
 ## that costs and why.
 ##
+## **Whether a walk was under way rides beside them too**, in one of two keys: `"day_under_way"` for a
+## day, which a resume charges a nerve for, and `"section_under_way"` for a section of the escape,
+## which a resume charges nothing for since the section's brief is its checkpoint. Either one flags the
+## run's total time as short (`RunFacts.total_time_is_short()`), since the stretch walked is lost
+## whichever it was.
+##
 ## **The escape's section rides beside those, not inside the snapshot.** `"escape_section"` is a
 ## top-level key like `"day_under_way"`, so a file written before the escape was a run's ending is
 ## still a complete snapshot (`RunState.snapshot_is_complete()` asks only about `"state"`) and
@@ -334,7 +340,10 @@ func _clear_now() -> bool:
 ## given, is called with `Result.CONFIRMED` or `Result.FAILED`, exactly once, and only if its object still
 ## exists then. `settled` is never called for any other answer. **The symbol is answered by the bus,
 ## not by `settled`**, because a scene reload may free the caller before the browser answers.
-func write(run: RunState, day_under_way: bool, settled := Callable()) -> Result:
+## `section_under_way` says the save is written as a section of the escape begins its walk: it
+## charges no nerve on a resume and only flags the run's total time (see the class doc).
+func write(run: RunState, day_under_way: bool, settled := Callable(),
+		section_under_way := false) -> Result:
 	if not _uses_save() or _run_has_ended(run):
 		return Result.REFUSED
 	var operation := _new_operation()
@@ -342,7 +351,7 @@ func write(run: RunState, day_under_way: bool, settled := Callable()) -> Result:
 	# Read at every save moment rather than once, so the answer is the engine's own at the moment
 	# the save is meant to be kept.
 	var persistent := OS.is_userfs_persistent()
-	var wrote := _write_now(run, day_under_way)
+	var wrote := _write_now(run, day_under_way, section_under_way)
 	var result := moment_result(wrote, on_web, persistent)
 	if result == Result.FAILED:
 		_trace.note("save", "the save was not kept (%s)"
@@ -522,17 +531,18 @@ class Flushes extends RefCounted:
 ##
 ## Returns whether the file was written and closed; on the web that is not yet a kept save — see
 ## `write()`.
-func _write_now(run: RunState, day_under_way: bool) -> bool:
+func _write_now(run: RunState, day_under_way: bool, section_under_way: bool) -> bool:
 	var file := FileAccess.open(_path(), FileAccess.WRITE)
 	if not file:
 		push_warning("GameSave: could not open %s for writing" % _path())
 		return false
-	var stored := file.store_string(JSON.stringify(_file_data(run, day_under_way)))
+	var stored := file.store_string(JSON.stringify(_file_data(run, day_under_way, section_under_way)))
 	file.close()
 	if not stored:
 		push_warning("GameSave: could not write %s" % _path())
 		return false
-	var state_word := "day under way" if day_under_way else "between days"
+	var state_word := "day under way" if day_under_way \
+			else "section under way" if section_under_way else "between days"
 	_trace.note("save", "wrote the save (%s)" % state_word)
 	return true
 
@@ -540,11 +550,12 @@ func _write_now(run: RunState, day_under_way: bool) -> bool:
 ## stringifies: `RunStateRegistry.run_data()`, plus the facts about the file and the run's mode
 ## rather than about where the run stands — the format and the build that wrote it, whether a
 ## day was under way, the mode, and the checkpoint.
-static func _file_data(run: RunState, day_under_way: bool) -> Dictionary:
+static func _file_data(run: RunState, day_under_way: bool, section_under_way := false) -> Dictionary:
 	var data := run.run_parts().run_data()
 	data["format_version"] = FORMAT_VERSION
 	data["build"] = BuildInfo.build_text()
 	data["day_under_way"] = day_under_way
+	data["section_under_way"] = section_under_way
 	data["hard_mode"] = run.calendar().in_hard_mode()
 	data["checkpoint"] = run.calendar().checkpoint().duplicate(true)
 	return data
@@ -612,8 +623,10 @@ func _read_now(run: RunState) -> Dictionary:
 
 ## Everything a readable save puts back on `run`, from `_read_now()`'s file and from
 ## `load_in_memory()`'s copy alike, and what it says about the day: `{"day_under_way": bool}`.
-## A save written mid-walk flags the run (`RunFacts.note_a_reload_mid_day()`); one written at a day
-## brief, or by a build before the flag, leaves it as the save holds it, which is unflagged.
+## A save written while a day or a section was being walked flags the run
+## (`RunFacts.note_a_reload_mid_day()`), whatever build wrote it; one written at a brief or a summary
+## leaves the flag as the save holds it, and a save without the key holds it unflagged. The answer is
+## about the day alone: a section's walk charges nothing.
 static func _apply(run: RunState, data: Dictionary) -> Dictionary:
 	run.run_parts().restore_run_data(data)
 	# The mode and the checkpoint, the same way again: a save from before there were two modes is a
@@ -622,9 +635,9 @@ static func _apply(run: RunState, data: Dictionary) -> Dictionary:
 	var kept: Variant = data.get("checkpoint", {})
 	run.calendar().restore_checkpoint(_usable_checkpoint(run, kept))
 	var under_way := bool(data.get("day_under_way", false))
-	# A save written while a day was being walked lost that stretch of the run's play time: the run
-	# carries the flag from here on, and the dawn write that follows keeps it in the file.
-	if under_way:
+	# A save written while a day or a section was being walked lost that stretch of the run's play
+	# time: the run carries the flag from here on, and the dawn write that follows keeps it in the file.
+	if under_way or bool(data.get("section_under_way", false)):
 		run.facts().note_a_reload_mid_day()
 	return {"day_under_way": under_way}
 

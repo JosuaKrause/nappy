@@ -97,6 +97,7 @@ var _forced_row := ""
 var _forced_interval := 0.0
 var _pelican := false
 var _blackout_requested := false
+var _reloaded_requested := false
 ## `--escape-bag`: the bag the escape's city is drawn from (`DaySpec.ESCAPE_BAGS`).
 var _escape_bag := DaySpec.DEFAULT_ESCAPE_BAG
 ## `--building-flash-gap`: the least seconds between two flashes of the escape building's windows.
@@ -203,6 +204,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._forced_interval = flags.forced_interval()
 	config._pelican = flags.pelican()
 	config._blackout_requested = flags.blackout_requested()
+	config._reloaded_requested = flags.reloaded_requested()
 	config._escape_bag = flags.escape_bag()
 	config._building_flash_gap = flags.building_flash_gap()
 
@@ -376,6 +378,10 @@ func draws_cyclists_as_the_pelican() -> bool:
 ## Whether `--blackout` stands in for the last night's sabotage, for the blackout alone.
 func asks_for_the_blackout() -> bool:
 	return _blackout_requested
+
+## Whether `--reloaded` marks the run as resumed from a save written mid-walk.
+func asks_for_a_reloaded_run() -> bool:
+	return _reloaded_requested
 
 # ------------------------------------------------------------ how it is drawn ---
 

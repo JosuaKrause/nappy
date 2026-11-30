@@ -1654,20 +1654,23 @@ neither the pause screen, the day summary nor the title screen do. It only ever 
 (inbox #920 in plaid-penguin): going back to a checkpoint, day 1's included, keeps it and does not put it back to
 that dawn's reading (see "Two modes"); only a new game from the title starts it at zero.
 
-It is hidden throughout play — no HUD, no pause screen, no day summary — and the ending screen is
-the only place it is shown, once, on every ending alike: bad, neutral and good all carry a line
-under their own body text reading the run's length as `%d:%02d.%03d`, to the millisecond, and the
-escape's last screen carries the same total beside its own section's time.
+It is hidden throughout play — no HUD, no pause screen, no day summary — and two screens
+show it, once each: every ending alike (bad, neutral and good) carries a line under its body text
+reading the run's length as `%d:%02d.%03d`, to the millisecond, and the escape's last screen carries
+the same total beside its own section's time.
 `RunState.format_clock()` is the one place that format is written, so a second clock reading to
 the millisecond calls it rather than carrying a second copy of the string.
 
 **A reload in the middle of a walk makes that total short, and the screens that show it say so.**
-A run resumed from a save written with `day_under_way: true` (see "Saving and resuming") lost the
-stretch walked since the dawn write, and the day starts again, so `RunFacts.total_time_is_short()`
+A run resumed from a save written while a walk was under way (`day_under_way: true` for a day,
+`section_under_way: true` for a section of the escape; see "Saving and resuming") lost the stretch
+walked since that write, so `RunFacts.total_time_is_short()`
 is set for the rest of the run: it is saved with the run, kept by a lost day and by a return to a
 checkpoint, and cleared only by a new game. Under the total on the ending and on the escape's last
-screen a line reads *"Inaccurate: the game was reloaded mid-day"*. A save written at a day brief
-resumes with no flag, and so does a save from a build that never wrote it. A day's own clock (the
+screen a line reads *"Inaccurate: the game was reloaded mid-day"*. A save written at a day brief,
+a day's summary or a section's brief resumes with no flag, since nothing was walked, and an older
+save follows the same rule: flagged where it was written mid-walk, unflagged where it was written
+between walks. A day's own clock (the
 HUD's countdown, the day summary's *"She fell asleep after 1:24."*, the last day's time beside the
 total, the escape's own time) restarts whole with its day and is never marked. The player's note
 asks for exactly this: displayed times marked inaccurate after a reload that interrupted a running
@@ -1773,7 +1776,9 @@ comes up, carrying which section it is (`run.facts().escape_section()`, written 
 way flag rather than inside the run snapshot, so a save from before the escape existed still
 loads), and opening the game again puts that section's brief back up with a whole clock behind it
 — the same way closing a game mid-day comes back to that day's brief. Nothing about the escape is
-ever a day under way, so no nerve is charged for leaving one, in either mode; a hard run's spent
+ever a day under way, so no nerve is charged for leaving one, in either mode; the save written as a
+section's walk starts says `section_under_way` instead, which only flags the run's total time as short
+for the stretch walked (see "The run clock"); a hard run's spent
 nerve is already on disk, written as its lost section's outcome screen comes up.
 
 **Everything around a day exists around a section too, built the same way.** `Esc`, the pause

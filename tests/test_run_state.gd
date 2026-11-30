@@ -87,6 +87,7 @@ func _without_build(file: Dictionary) -> Dictionary:
 	_erase_key(kept, "hints")
 	_erase_key(kept, "last_day_seconds")
 	_erase_key(kept, "reloaded_mid_day")
+	_erase_key(kept, "section_under_way")
 	_erase_key(kept, "format_version")
 	return kept
 
