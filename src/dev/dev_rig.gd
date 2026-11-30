@@ -272,9 +272,11 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 ## below is measured against whichever is larger of its field's reach
 ## (`EventPlan.heard_within()`) and its notice (`EventPlan.notice_within()`), plus a tile's
 ## width of clearance, so a rig can photograph the silence before it notices her rather than
-## always finding it already noticing. **A row that detains her** (`EventPlan.detain_distance()`, a
-## checkpoint's hut) stands back along its facing axis, a tile outside the longest hold beside it, which is nearer than its
-## field's step and clear of the other bodies of its door.
+## always finding it already noticing.
+##
+## **A row that detains her** (`EventPlan.detains_her()`, a checkpoint's hut or post) stands back
+## along its facing axis, a tile outside the longest hold beside it: that is nearer than its
+## field's step, and clear of the other bodies of its door.
 ##
 ## **Every unit of the day is drawn first** (`EventManager.draw_the_ground_round()`): a unit draws
 ## as she comes near it, so a row the target names may stand in a unit no walk has reached yet.
@@ -318,14 +320,15 @@ static func first_event_position(events: EventManager, map: CityMap, trace: RunT
 		push_warning("no non-ambient events planned today")
 	return map.home_world_position()
 
-## The longest hold (`EventPlan.detain_distance()`) among the placed rows within a few tiles of
-## `plan`, its own included: a checkpoint's boom has none of its own, and stands between two huts
-## whose holds reach over it.
+## The longest hold (`EventPlan.detain_distance()`) among the placed rows that detain her
+## (`EventPlan.detains_her()`) within a few tiles of `plan`, its own included: a checkpoint's
+## boom has none of its own, and stands between two huts whose holds reach over it. A solid row
+## that holds nobody (a roadblock, a van) has a `detain_distance()` too and is left out.
 static func _hold_beside(events: EventManager, plan: EventPlan) -> float:
 	var longest := 0.0
 	for other in events.plans():
-		if other.is_placed() and other.placed_at().distance_to(plan.placed_at()) \
-				<= Tuning.TILE_SIZE * 3.0:
+		if other.detains_her() and other.is_placed() \
+				and other.placed_at().distance_to(plan.placed_at()) <= Tuning.TILE_SIZE * 3.0:
 			longest = maxf(longest, other.detain_distance())
 	return longest
 

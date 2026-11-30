@@ -75,6 +75,7 @@ func run(t: TestRunner) -> void:
 	_test_no_door_before_the_region_wall_starts(t)
 	_test_door_target_lands_on_the_approach_side_of_a_hut(t)
 	_test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold(t)
+	_test_a_solid_row_beside_a_door_does_not_lengthen_the_spawn_stand_off(t)
 	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	await _test_a_hut_detains_and_releases_on_the_other_side(t)
 	await _test_she_stands_still_when_a_hold_lets_her_out(t)
@@ -237,6 +238,50 @@ func _test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold(t: TestRunner) 
 					"--spawn event:%s on seed %d stands on a walkable tile" % [id, map.city_seed()])
 		_free_manager(manager)
 	t.check(seen > 0, "the sampled days stand at least one checkpoint structure to spawn beside (%d)" % seen)
+
+## A solid row that holds nobody has a `detain_distance()` as well (its body's reach), so a closing
+## roadblock (reach 96px, past a hut's 80px hold) stood within three tiles of a hut must not lengthen
+## the hut's stand-off: only the rows that detain her count, and the spawn is where it is without it.
+func _test_a_solid_row_beside_a_door_does_not_lengthen_the_spawn_stand_off(t: TestRunner) -> void:
+	var day := Tuning.REGION_WALL_FIRST_DAY
+	var map: CityMap = null
+	var bodies: Array[EventPlan] = []
+	for candidate in _maps:
+		bodies = _plan_for(candidate, day).door_plans()
+		if not bodies.is_empty():
+			map = candidate
+			break
+	t.check(map != null, "a sampled map has a door on day %d" % day)
+	if map == null:
+		return
+	var stood: Array[EventPlan] = []
+	var hut: EventPlan = null
+	for body in bodies:
+		var copy := _door_plan(body.row_id(), body.placed_at(), body.faces(), body.gate())
+		stood.append(copy)
+		if hut == null and body.row_id() == "checkpoint_hut":
+			hut = copy
+	var manager := _manager(t, map)
+	_stand(manager, stood)
+	var header := RunHeader.new()
+	header.set_day(day)
+	var told: Array[String] = []
+	var alone := DevRig.for_spawn_target("event:checkpoint_hut", map, manager,
+			_streets_of(map, day), null, header, RecordingTrace.new(told))
+	var block := _door_plan("closing_roadblock", hut.placed_at() + hut.faces() * Tuning.TILE_SIZE, hut.faces())
+	t.check(block.detain_distance() > hut.detain_distance(),
+			"the closing roadblock's reach (%.0fpx) is longer than the hut's hold (%.0fpx), so it could lengthen the step"
+					% [block.detain_distance(), hut.detain_distance()])
+	t.check(not block.detains_her(), "a closing roadblock holds nobody")
+	var with_block: Array[EventPlan] = stood.duplicate()
+	with_block.append(block)
+	_stand(manager, with_block)
+	var beside := DevRig.for_spawn_target("event:checkpoint_hut", map, manager,
+			_streets_of(map, day), null, header, RecordingTrace.new(told))
+	t.check(beside == alone,
+			"--spawn event:checkpoint_hut stands where it did with a closing roadblock a tile from the hut (%s, was %s)"
+					% [beside, alone])
+	_free_manager(manager)
 
 # ------------------------------------------------------------------- the shape ---
 

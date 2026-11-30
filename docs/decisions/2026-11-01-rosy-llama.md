@@ -6,6 +6,8 @@
 
 **Rejected:** a bigger step across the street (the first version, `hold + TILE_SIZE` through `pavement_offset()`): it cleared the one hut and landed her 16 px from the door's other hut, which is 64 px across, inside its hold and beside the boom; the still of it showed her in the carriageway. The test checks every body of the door, not only the one named.
 
-**Not changed:** `checkpoint_post` (an alley mouth) has two posts far apart and already cleared its hold with the old step; the run's own `--follow` is untouched.
+**Posts take the same stand-back:** a `checkpoint_post` (an alley mouth) has a hold and a facing, so it stands her back along its axis too; the old step across the street already cleared its hold (a reviewer's sweep of 74 post spawns on 40 seeds lands every one clear), so what changes for a post is the side she stands on, not whether she is clear. `--follow` is untouched.
+
+**Only rows that hold her count** (`_hold_beside()` reads `EventPlan.detains_her()`): a solid row that holds nobody has a `detain_distance()` too, its body's reach, and a closing roadblock beside a door (reach 96 px, past a hut's 80 px hold) would otherwise have lengthened the stand-off; `_test_a_solid_row_beside_a_door_does_not_lengthen_the_spawn_stand_off` holds it.
 
 Evidence: `docs/evidence/rosy-llama-spawn-clears-the-hut-2026-11-30/` (one windowed frame, seed 771103, day 9). Test: `tests/test_checkpoints.gd`, `_test_event_spawn_off_a_checkpoint_stands_clear_of_its_hold` (it failed on all four seeds before the fix).
