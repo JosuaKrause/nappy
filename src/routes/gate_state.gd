@@ -1,7 +1,7 @@
 class_name GateState
 extends RefCounted
-## The shared state of one checkpoint gate: its own ground point and whether the boom is up right
-## now. Built once per street door by `RegionPlanner.stand_door()`, held by the `checkpoint_gate`
+## The shared state of one checkpoint gate: its own ground point, whether the boom is up right
+## now and whether it ever lowers for the cars. Built once per street door by `RegionPlanner.stand_door()`, held by the `checkpoint_gate`
 ## instance through `EventPlan.gate()` (which is what it draws raised or lowered from) and by
 ## `Crowd` through `RegionPlan.gate_states()` (which is what actually raises and lowers it, see
 ## `Crowd._stop_for_gates()`). One object rather than two copies, so the two systems can never
@@ -15,9 +15,24 @@ var _raised := false
 ## Seconds the car at the front of this gate's queue has been held at the stop line, `Crowd`'s own
 ## clock for `Crowd.GATE_STOP_SECONDS`, reset the moment nobody is held here.
 var _stopped_for := 0.0
+## Whether the boom lowers for the cars, so the crowd holds one at its stop line until it rises.
+## False for a gate whose boom stays up for the traffic, which starts raised. Asked through
+## `holds_cars()`.
+var _holds_cars := true
 
-func _init(at := Vector2.ZERO) -> void:
+## `holds_cars` is false for a gate whose boom stays up for the traffic (the main road's), which
+## starts it raised: nobody ever lowers it.
+func _init(at := Vector2.ZERO, holds_cars := true) -> void:
 	_position = at
+	_holds_cars = holds_cars
+	_raised = not holds_cars
+
+## Whether the crowd holds a car here until the boom rises: true for every door's gate but the main
+## road's, whose traffic is never held (`RegionPlanner`'s class doc, "The main road is never
+## walled"). Decided once, by the planner that stands the door, so the crowd asks the gate rather
+## than working out again which street it stands on.
+func holds_cars() -> bool:
+	return _holds_cars
 
 ## Where the gate stands, in world space: what `Crowd` measures a car's and her distance from.
 func ground_point() -> Vector2:
