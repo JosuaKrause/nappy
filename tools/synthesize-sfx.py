@@ -196,8 +196,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=[],
         metavar="SOUND/LAYER=DB",
         help=(
-            "move one named layer of the layered-takes selection by DB decibels before the loudness match, "
-            "for example footsteps-layered/scuff=-3; repeatable"
+            "move one named layer of the layered-takes selection by DB decibels (finite, within +-60) before the "
+            "loudness match, for example footsteps-layered/scuff=-3; repeatable for different layers, one trim each"
         ),
     )
     args = parser.parse_args(argv)
@@ -215,9 +215,14 @@ def _parse_trims(parser: argparse.ArgumentParser, raw: Sequence[str], selection:
         if not separator or name not in LAYER_NAMES:
             parser.error(f"--trim {item!r}: expected SOUND/LAYER=DB with SOUND/LAYER one of {', '.join(LAYER_NAMES)}")
         try:
-            trims[name] = float(number)
+            decibels = float(number)
         except ValueError:
             parser.error(f"--trim {item!r}: {number!r} is not a number of decibels")
+        if not math.isfinite(decibels) or abs(decibels) > MAX_TRIM_DB:
+            parser.error(f"--trim {item!r}: decibels must be a finite number within +-{MAX_TRIM_DB:g}")
+        if name in trims:
+            parser.error(f"--trim {item!r}: {name} is trimmed twice; give each layer one trim")
+        trims[name] = decibels
     return trims
 
 
@@ -863,6 +868,7 @@ class LayeredSound(NamedTuple):
 
 
 TAKES: Final = 3
+MAX_TRIM_DB: Final = 60.0
 
 
 def _take_rng(seed: int, label: str, take: int) -> random.Random:

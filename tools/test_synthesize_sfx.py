@@ -71,6 +71,20 @@ class BiquadTests(unittest.TestCase):
         off_wide = rms(synth._biquad(sine(1_500.0, 0.3), "bandpass", 1_000.0, 0.7)[RATE // 10 :])
         self.assertLess(off_narrow, off_wide)
 
+    def test_the_corner_is_minus_3_db_at_q_0_7071_and_q_lifts_it_by_20_log_q(self) -> None:
+        def gain_db(kind: str, hz: float, cutoff: float, q: float) -> float:
+            out = synth._biquad(sine(hz, 0.5), kind, cutoff, q)[RATE // 4 :]
+            return 20.0 * math.log10(rms(out) / rms(sine(hz, 0.25)))
+
+        for kind in ("lowpass", "highpass"):
+            self.assertAlmostEqual(gain_db(kind, 1_000.0, 1_000.0, 0.7071), -3.01, delta=0.1, msg=kind)
+            self.assertAlmostEqual(gain_db(kind, 1_000.0, 1_000.0, 2.0), 20.0 * math.log10(2.0), delta=0.1, msg=kind)
+        # the band-pass is 0 dB at its centre for any Q and -3 dB at the edges f0*(sqrt(1 + 1/(4Q^2)) -+ 1/(2Q))
+        q = 2.0
+        for edge in (1_000.0 * (math.sqrt(1.0 + 1.0 / (4.0 * q * q)) + sign / (2.0 * q)) for sign in (-1.0, 1.0)):
+            self.assertAlmostEqual(gain_db("bandpass", edge, 1_000.0, q), -3.01, delta=0.2)
+        self.assertAlmostEqual(gain_db("bandpass", 1_000.0, 1_000.0, q), 0.0, delta=0.1)
+
     def test_a_sweep_moves_the_cutoff(self) -> None:
         noise = synth._noise(RATE, random.Random(1))
         swept = synth._biquad(noise, "lowpass", synth._sweep(300.0, 6_000.0, RATE))
@@ -196,6 +210,19 @@ class LayeredSelectionTests(unittest.TestCase):
                 ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff"),
                 ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=loud"),
                 ("--trim", "footsteps-layered/scuff=-3"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=nan"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=inf"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=-inf"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=1e999"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=61"),
+                (
+                    "--selection",
+                    "layered-takes",
+                    "--trim",
+                    "footsteps-layered/scuff=-3",
+                    "--trim",
+                    "footsteps-layered/scuff=3",
+                ),
             ):
                 code, message = self.run_main("--output", str(out), *argv)
                 self.assertEqual(code, 2, argv)
