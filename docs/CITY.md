@@ -1850,8 +1850,8 @@ as the chains themselves.
 **Every junction in the lattice belongs to exactly one of `Tuning.REGION_COUNT` regions**, decided
 once at generation from the city's own seed and stored on `CityMap`. A segment whose two ends share
 a region is that region's interior; one whose ends differ is a **boundary segment**. The main road is
-ordinary ground to the partition — a boundary may cut it, which is the one place the gate over the
-roadway means anything. Regions are decided before any day's routes are, and a day's `RouteTree`
+ordinary ground to the partition: a boundary may cut it, and the crossing is a guardhouse that never
+holds its cars (below, "The main road is never walled"). Regions are decided before any day's routes are, and a day's `RouteTree`
 grows with no knowledge of them, so a boundary can never make a route worse; it only decides,
 afterwards, which of the crossings already on a grown route are doors and which are wall.
 
@@ -1906,18 +1906,42 @@ walled at both ends where she can never reach (`RegionPlanner._alley_mouth_wall_
 is never `EventCatalogue.heated()` — so this is drawing only.
 
 **The wall is the day's, not the absent streets'.** From `Tuning.REGION_WALL_FIRST_DAY` every morning,
-a crossing — a boundary segment or a crossing alley — the day's `RouteTree` uses is a **door**;
-every other crossing is **wall**, placed as hard seals of the roadblock row. Before that day nothing
+a crossing — a boundary segment or a crossing alley — the day's `RouteTree` uses is a **door**, and
+so is every crossing of the main road, whether or not the tree uses it; every other crossing is
+**wall**, placed as hard seals of the roadblock row. Before that day nothing
 is drawn at all — the partition exists from generation, but the milestone's own words are
 "checkpoints in the later acts."
 
-**The tree wins, unconditionally, over the partition.** A region holding no calm area gets no doors
+**The tree wins over the partition.** A region holding no calm area gets no doors off the main road
 on every day its own boundary happens to be off the tree — which is every day unless the tree
 genuinely has to cross it to reach calm ground elsewhere, and on that day the crossing is a door
 regardless of what the region holds. A region edge may never affect a path is the stronger rule, so
 nothing here may override what the tree already decided; there is no separate exemption for the
-home region either; a door is exactly a boundary crossing the tree uses and nothing else changes
-that.
+home region either; a door is a boundary crossing the tree uses, or a crossing of the main road,
+and nothing else changes that. **A region the main road crosses into therefore always has a door**,
+on the spine, which joins it to the regions beside it every day. For the route decision that is one
+more crossing she may take, at its toll (the inspection at a gatehouse along the main road's
+sidewalk, or the guard who steps out when she walks under the boom): it changes no route the tree
+grew, and a region with no calm area is no more worth entering for it.
+
+**The main road is never walled, and no gate holds its cars** (inbox #1186 in gentle-owl, the
+player's words: no barricade on the main road, ever; a region line crossing it becomes a guardhouse;
+its traffic always runs from the tunnel at its north end to the bridge at its south, unhindered).
+Every crossing of a region boundary on the main road is a door on every day from
+`Tuning.REGION_WALL_FIRST_DAY`: a gatehouse on each sidewalk and a boom over the carriageway that is
+up from the morning and never lowers, so the crowd never holds a car there
+(`GateState.holds_cars()`, which `Crowd.set_gates()` reads: such a gate is never the crowd's). Her
+side is every guardhouse's: a gatehouse takes her in along its sidewalk, and walking under the boom
+sets the door's guard on her. **The door stands `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles in
+from the junction**, so crossing the main road at a corner never takes her in (inbox #1186: "move it
+in so she doesn't accidentally trigger it"); its three points are `RegionPlanner.door_positions()`.
+A through-alley opens on tiles 2-3 or 4-5 of the street beside it, so the body at an alley's mouth
+beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_body_rect()`), whoever stands it: the
+region wall, an alley door's posts or a seal. **Nothing else closes it on an ordinary day**: no
+road closure is laid on the main road (`ClosurePlanner`'s candidate pool lacks its segments), a
+seal never is (`SealPlanner`), and `MainRoadOpenRule` refuses any placed row that closes ground
+and whose body reaches its carriageway. The escape is exempt: it seals the main road itself
+(`DaySpec.seals_off_the_main_road()`) and plans no region wall.
 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between

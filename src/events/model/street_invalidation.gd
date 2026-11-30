@@ -6,7 +6,8 @@ extends RefCounted
 ## are stated once. A walk composes them from its spec: every walk's route rules (her line followed
 ## from a route's junction box onto the sidewalks she walks, her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
-## and the doors' clear ground; on a day's walk, one sidewalk of every street of her routes kept
+## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
+## that closes ground (`MainRoadOpenRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
@@ -40,6 +41,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_corridor = corridor
 	_rules.append(UnusedCalmRule.new(leave_alone))
 	_rules.append(DoorClearanceRule.new(doors))
+	if not walk:
+		_rules.append(MainRoadOpenRule.new(map))
 	_rules.append(RouteLineRule.new(map, corridor))
 	_rules.append(RouteSidewalkRule.new(map, corridor))
 	_rules.append(PacingOpeningRule.new(map, corridor))

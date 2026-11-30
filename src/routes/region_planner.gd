@@ -254,9 +254,9 @@ static func _dead_end_ground_region(map: CityMap, segment: StreetNetwork.Segment
 	var a_open := map.is_walkable(near_a)
 	var b_open := map.is_walkable(near_b)
 	if a_open and not b_open:
-		return region_of_junction(map, segment.a)
+		return _region_of_junction(map, segment.a)
 	if b_open and not a_open:
-		return region_of_junction(map, segment.b)
+		return _region_of_junction(map, segment.b)
 	return -1
 
 ## Which end of every boundary segment carries the wall, keyed by segment key: `true` for `a`.
@@ -271,8 +271,8 @@ static func _dead_end_ground_region(map: CityMap, segment: StreetNetwork.Segment
 static func _assign_wall_ends(map: CityMap) -> Dictionary:
 	var wall_at_a := {}
 	for segment in boundary_segments(map):
-		var ra := region_of_junction(map, segment.a)
-		var rb := region_of_junction(map, segment.b)
+		var ra := _region_of_junction(map, segment.a)
+		var rb := _region_of_junction(map, segment.b)
 		wall_at_a[segment.key()] = ra < rb
 	var demanded := {}
 	for rect in map.alley_lots():
@@ -295,8 +295,8 @@ static func _assign_wall_ends(map: CityMap) -> Dictionary:
 			# Both boundary segments: if their four ends share one region, that region is the
 			# alley's own side and both segments' ground is set to it, so the alley opens onto the
 			# same ground from either bordering street and is never a crossing.
-			var a_ends := [region_of_junction(map, segment_a.a), region_of_junction(map, segment_a.b)]
-			var b_ends := [region_of_junction(map, segment_b.a), region_of_junction(map, segment_b.b)]
+			var a_ends := [_region_of_junction(map, segment_a.a), _region_of_junction(map, segment_a.b)]
+			var b_ends := [_region_of_junction(map, segment_b.a), _region_of_junction(map, segment_b.b)]
 			var shared := -1
 			for r: int in a_ends:
 				if b_ends.has(r):
@@ -311,8 +311,8 @@ static func _assign_wall_ends(map: CityMap) -> Dictionary:
 		if wanted < 0:
 			continue   # a conflict was recorded; keep the default
 		var segment := map.street_network().by_key(key)
-		var ra := region_of_junction(map, segment.a)
-		var rb := region_of_junction(map, segment.b)
+		var ra := _region_of_junction(map, segment.a)
+		var rb := _region_of_junction(map, segment.b)
 		if ra == wanted:
 			wall_at_a[key] = false   # wall at b, ground (the far end) is a
 		elif rb == wanted:
@@ -486,7 +486,7 @@ static func _compute_region_has_calm(map: CityMap, region_of: PackedInt32Array) 
 
 ## The region a junction belongs to, or `-1` for one out of bounds or never claimed (no real
 ## segment touches it at all).
-static func region_of_junction(map: CityMap, junction: Vector2i) -> int:
+static func _region_of_junction(map: CityMap, junction: Vector2i) -> int:
 	if not StreetNetwork.in_bounds(junction):
 		return -1
 	var node := StreetNetwork.node_of(junction)
@@ -498,8 +498,8 @@ static func region_of_junction(map: CityMap, junction: Vector2i) -> int:
 static func _region_of_segment(map: CityMap, segment: StreetNetwork.Segment) -> int:
 	if not segment or not map.has_street(segment.key()):
 		return -1
-	var ra := region_of_junction(map, segment.a)
-	var rb := region_of_junction(map, segment.b)
+	var ra := _region_of_junction(map, segment.a)
+	var rb := _region_of_junction(map, segment.b)
 	return ra if ra == rb else -1
 
 ## The region a segment's whole **ground** belongs to — the question the wall's mouth placement
@@ -515,8 +515,8 @@ static func _region_of_segment(map: CityMap, segment: StreetNetwork.Segment) -> 
 static func ground_region_of(map: CityMap, segment: StreetNetwork.Segment) -> int:
 	if not segment or not map.has_street(segment.key()):
 		return -1
-	var ra := region_of_junction(map, segment.a)
-	var rb := region_of_junction(map, segment.b)
+	var ra := _region_of_junction(map, segment.a)
+	var rb := _region_of_junction(map, segment.b)
 	if ra == rb:
 		return ra
 	var wall_at_a: bool = map.wall_stands_at_a(segment.key(), ra < rb)
@@ -529,7 +529,7 @@ static func boundary_segments(map: CityMap) -> Array[StreetNetwork.Segment]:
 	for segment in map.street_network().segments():
 		if not map.has_street(segment.key()):
 			continue
-		if region_of_junction(map, segment.a) != region_of_junction(map, segment.b):
+		if _region_of_junction(map, segment.a) != _region_of_junction(map, segment.b):
 			found.append(segment)
 	return found
 
@@ -600,7 +600,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		else:
 			plan.add_walled_alley(rect)
 	for segment in plan.wall_segments():
-		var default_at_a := region_of_junction(map, segment.a) < region_of_junction(map, segment.b)
+		var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
 		var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
 		plan.add_wall_plans(SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a))
 	# The street doors' bodies, all stood by now: an alley's mouth body stands clear of them
@@ -701,7 +701,7 @@ const MAIN_ROAD_DOOR_INSET := 2
 ## road, `MAIN_ROAD_DOOR_INSET` tiles in from the junction. Day-independent, so `MastSites` keeps
 ## its fields clear of the same points.
 static func door_positions(map: CityMap, segment: StreetNetwork.Segment) -> Array[Vector2]:
-	var default_at_a := region_of_junction(map, segment.a) < region_of_junction(map, segment.b)
+	var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
 	var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
 	var mouth := segment.mouth_rect(at_a)
 	if map.is_main_road_segment(segment):

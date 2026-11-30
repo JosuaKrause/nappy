@@ -21,6 +21,7 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
 const StrollerSpy := preload("res://tests/stroller_interpolation_spy.gd")
 const CameraSpy := preload("res://tests/camera_interpolation_spy.gd")
+const DoorGround := preload("res://tests/door_ground.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 60.0
 const SEEDS := 4
@@ -94,6 +95,7 @@ func run(t: TestRunner) -> void:
 	await _test_walking_back_redetains_her(t)
 	await _test_the_chatting_mother_still_detains_once(t)
 	_test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t)
+	_test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t)
 	await _test_the_boom_never_inspects_her(t)
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
@@ -255,10 +257,7 @@ func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:
 
 		# Every door body's own tile belongs to the segment or the alley it was built for.
 		for segment in plan.door_segments():
-			var default_at_a := RegionPlanner.region_of_junction(map, segment.a) \
-					< RegionPlanner.region_of_junction(map, segment.b)
-			var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
-			var mouth := map.tile_rect_to_world(segment.mouth_rect(at_a))
+			var mouth := DoorGround.rect(map, segment)
 			for body in plan.door_plans():
 				if body.row_id() != "checkpoint_hut" and body.row_id() != "checkpoint_gate":
 					continue
@@ -276,10 +275,7 @@ func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:
 		# `test_regions.gd`'s own alley-mouth check runs.
 		for wall_body in plan.wall_plans():
 			for segment in plan.door_segments():
-				var default_at_a := RegionPlanner.region_of_junction(map, segment.a) \
-						< RegionPlanner.region_of_junction(map, segment.b)
-				var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
-				var mouth_centre := map.tile_rect_to_world(segment.mouth_rect(at_a)).get_center()
+				var mouth_centre := DoorGround.rect(map, segment).get_center()
 				var distance := wall_body.placed_at().distance_to(mouth_centre)
 				t.check(distance > wall_body.obstructs_within(),
 						("seed %d day %d: a wall body at %s (radius %.0f) does not reach the door " +
@@ -307,10 +303,7 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 		var day: int = pair[1]
 		var plan := _plan_for(map, day)
 		for segment in plan.door_segments():
-			var default_at_a := RegionPlanner.region_of_junction(map, segment.a) \
-					< RegionPlanner.region_of_junction(map, segment.b)
-			var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
-			var mouth := map.tile_rect_to_world(segment.mouth_rect(at_a))
+			var mouth := DoorGround.rect(map, segment)
 			var gate: EventPlan = null
 			var huts: Array[EventPlan] = []
 			for body in plan.door_plans():
@@ -1953,6 +1946,61 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 	t.check(cleared, "and lowers again once the road either side of it is clear")
 	print("[test_checkpoints] gate rig: %.2fs stopped, passed at %.2fs, cleared by %.2fs"
 			% [stopped_seconds, passed_at, elapsed])
+
+	city.free()
+
+## **A gate whose boom stays up for the traffic (the main road's) never holds a car**: the same car
+## and the same rig as the closed-gate case above, with a gate that does not hold cars
+## (`GateState.holds_cars()` false, raised from the start) standing 150px ahead of it. The crowd is
+## handed the gate as `main` hands it the day's, and the car drives through at speed: it never
+## comes to a stop at the gate's line, and the boom is up the whole way and never lowers. A gate
+## that does hold cars is the case above, so the two cannot both pass unless the crowd asks the gate.
+##
+## **Why a real city: this is the crowd's own gate handling** (`Crowd.set_gates()` and
+## `_stop_for_gates()`) with the real traffic of the spine, whose cars a hand-built crowd cannot
+## stand in for.
+func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> void:
+	var map := CityGenerator.generate(BASE_SEED)
+	var run := RunCity.started_run(RUN_SEED)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("checkpoint-gate-rig:%d" % BASE_SEED)
+	RunCity.crowd(city).start_day(1, rng, CrowdLanes.arterial_pavement(map))
+
+	var car: CrowdAgent = null
+	for agent in RunCity.crowd(city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR:
+			car = agent
+			break
+	t.check(car != null, "there is a car on the spine to test the gate against")
+	if not car:
+		city.free()
+		return
+	RunCity.crowd(city).use_focus(FakeCrowdFocus.new(car.global_position))
+
+	var gate := GateState.new(car.global_position + car.heading() * 150.0, false)
+	t.check(gate.is_boom_up(), "a gate that does not hold cars starts with its boom up")
+	var gates: Array[GateState] = [gate]
+	RunCity.crowd(city).set_gates(gates)
+
+	var slowest := INF
+	var ever_lowered := false
+	var passed := false
+	var elapsed := 0.0
+	while elapsed < 20.0 and not passed:
+		RunCity.crowd(city).step(STEP)
+		elapsed += STEP
+		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
+		if ahead > -20.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
+			slowest = minf(slowest, car.speed())
+		ever_lowered = ever_lowered or not gate.is_boom_up()
+		passed = ahead <= -20.0
+	t.check(passed, "the car drives past the gate (%.1fs)" % elapsed)
+	t.check(slowest >= Tuning.CAR_STOPPED_SPEED,
+			"and never comes to a stop on the way (slowest %.1f px/s)" % slowest)
+	t.check(not ever_lowered, "and the boom stays up the whole way")
 
 	city.free()
 

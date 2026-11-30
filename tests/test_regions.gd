@@ -132,14 +132,14 @@ func _real_junctions(map: CityMap) -> Array[Vector2i]:
 					break
 	return found
 
-## The region `RegionPlanner.region_of_junction()` answers for every junction of the lattice, in
+## The region `CityMap.region_of_node()` answers for every junction of the lattice, in
 ## order, `-1` for one no real street touches: the map's whole assignment as the game reads it.
 func _regions_of(map: CityMap) -> Array[int]:
 	var regions: Array[int] = []
 	var count := StreetNetwork.junction_count()
 	for y in count.y:
 		for x in count.x:
-			regions.append(RegionPlanner.region_of_junction(map, Vector2i(x, y)))
+			regions.append(map.region_of_node(StreetNetwork.node_of(Vector2i(x, y))))
 	return regions
 
 func _area_for_block(areas: Array[ClosurePlanner.CalmArea], block: Vector2i) -> ClosurePlanner.CalmArea:
@@ -182,7 +182,7 @@ func _test_partition_covers_every_real_junction(t: TestRunner) -> void:
 		var total_real := 0
 		for junction in _real_junctions(map):
 			total_real += 1
-			var region := RegionPlanner.region_of_junction(map, junction)
+			var region := map.region_of_node(StreetNetwork.node_of(junction))
 			t.check(region >= 0 and region < Tuning.REGION_COUNT,
 					"seed %d: junction %s, touched by a real street, has a region in [0, %d) (got %d)"
 					% [map.city_seed(), junction, Tuning.REGION_COUNT, region])
@@ -268,8 +268,8 @@ func _test_precinct_spans_are_never_boundary(t: TestRunner) -> void:
 ## _assign_wall_ends` does — a helper rather than reaching `map.wall_stands_at_a()` directly at
 ## every call site below.
 func _wall_at_a(map: CityMap, segment: StreetNetwork.Segment) -> bool:
-	var default_at_a := RegionPlanner.region_of_junction(map, segment.a) \
-			< RegionPlanner.region_of_junction(map, segment.b)
+	var default_at_a := map.region_of_node(StreetNetwork.node_of(segment.a)) \
+			< map.region_of_node(StreetNetwork.node_of(segment.b))
 	return map.wall_stands_at_a(segment.key(), default_at_a)
 
 ## The check a segment-level rule cannot do: block every boundary segment's one-tile mouth strip
@@ -406,8 +406,8 @@ func _test_the_day_plan_shape(t: TestRunner) -> void:
 				t.check(on_the_tree or map.is_main_road_segment(segment),
 						"seed %d day %d: door %s is on the day's tree or the main road"
 						% [map.city_seed(), day, segment.key()])
-				var ra := RegionPlanner.region_of_junction(map, segment.a)
-				var rb := RegionPlanner.region_of_junction(map, segment.b)
+				var ra := map.region_of_node(StreetNetwork.node_of(segment.a))
+				var rb := map.region_of_node(StreetNetwork.node_of(segment.b))
 				if on_the_tree and ((ra >= 0 and ra < calm.size() and calm[ra] == 0) \
 						or (rb >= 0 and rb < calm.size() and calm[rb] == 0)):
 					this_day_had_a_calmless_door = true
@@ -427,7 +427,7 @@ func _test_the_day_plan_shape(t: TestRunner) -> void:
 				var area := _area_for_block(areas, branch.area)
 				if not area or area.access.is_empty():
 					continue
-				if RegionPlanner.region_of_junction(map, area.access[0].a) != home:
+				if map.region_of_node(StreetNetwork.node_of(area.access[0].a)) != home:
 					home_reaches_only_home = false
 					break
 			var boundary_count := plan.wall_segments().size() + plan.door_segments().size()
@@ -436,8 +436,8 @@ func _test_the_day_plan_shape(t: TestRunner) -> void:
 				for segment in plan.door_segments():
 					if not tree.is_on_the_tree(segment.key()):
 						continue
-					if RegionPlanner.region_of_junction(map, segment.a) == home \
-							or RegionPlanner.region_of_junction(map, segment.b) == home:
+					if map.region_of_node(StreetNetwork.node_of(segment.a)) == home \
+							or map.region_of_node(StreetNetwork.node_of(segment.b)) == home:
 						home_has_door = true
 						break
 				t.check(home_has_door,
@@ -454,7 +454,7 @@ func _test_the_day_plan_shape(t: TestRunner) -> void:
 				var area := _area_for_block(areas, branch.area)
 				if not area or area.access.is_empty():
 					continue
-				var region := RegionPlanner.region_of_junction(map, area.access[0].a)
+				var region := map.region_of_node(StreetNetwork.node_of(area.access[0].a))
 				var area_reached := false
 				for tile in map.rect_tiles(area.rect):
 					if Tile.is_calm(map.tile_at(tile)) and grid.reaches(tile, blocked, reached):
