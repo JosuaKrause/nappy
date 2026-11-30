@@ -108,8 +108,9 @@ in the turn it is reached"). The tab holds
 a title and one line saying what it is for, `## Waiting on you` with the items ready to answer (or
 the one line "Nothing is ready for you right now."), and below it a section for items held until
 something happens, such as `## Waiting for a release`, where the item's file says what it waits
-for; each item is a question in the layout below with its review item's name in its Question line
-(a question with no file, its own name) and the steps in its Context; and an item with a file,
+for (the Review items wait for the point at which the player judges the whole game stable rather
+than being asked one by one, inbox #1869 in misty-chipmunk); each item is a question in the layout below with its
+review item's name in its Question line (a question with no file, its own name) and the steps in its Context; and an item with a file,
 added, held or closed in the repository, is added, moved or removed on the tab in the same turn,
 so the tab is kept in step with `docs/review/`, and a question with no file is added when it is
 asked and leaves when answered.

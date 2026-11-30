@@ -4,7 +4,8 @@
 to play it, look at it, or decide about it. *(2026-09-11: "keep a document with items that need
 human review / test runs. That way you can keep working without having to stop. And test runs
 can capture multiple items at once.")* The work goes on while this list waits, and one run
-answers as many of these as it passes through.
+answers as many of these as it passes through. The player judges the whole game once it is stable
+rather than each feature as it lands, so the items wait for that point (inbox #1869 in misty-chipmunk).
 
 **How it is kept.** Each item is a file under [review/](review/), named after the queue entry whose
 work it asks about (`<entry name>.md`, and `<entry name>-<adjective>-<animal>.md` for a second item from the same

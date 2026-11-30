@@ -65,7 +65,8 @@ player's word as a release does, and the player keeps the release from before th
 root for now, as the comparison to the candidate (inbox #1811 in speckled-elk). **Merging to `main`
 needs none for `/rc/`**: the candidate counts nothing and plays at an address linked from nowhere,
 so each merged work item reaches it by itself, and the release is cut only when the player judges
-the candidate a good point and says so. Completed work may be pushed without asking, since `/rc/`
+the candidate a good point and says so. No version target gates work: nothing waits for a release
+number, and every open item is built and merged on `main` as it is ready (inbox #1869 in misty-chipmunk). Completed work may be pushed without asking, since `/rc/`
 is the only thing a push to `main` changes.
 
 **Cut a release with `tools/release.sh <major|minor|patch>`**, which reads the latest release tag
