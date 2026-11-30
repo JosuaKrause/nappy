@@ -130,6 +130,8 @@ func run(t: TestRunner) -> void:
 	_test_catalogue_and_mutations(t)
 	_test_a_cored_row(t)
 	_test_crowd_mutations(t)
+	_test_event_key_fields(t)
+	_test_crowd_key_fields(t)
 	_test_a_crowd_body_is_projected_out_to_the_reach_its_kind_has(t)
 	_test_a_body_heading_towards_her_is_projected_out_to_its_grown_reach(t)
 	_test_a_startled_body_is_projected_out_to_its_jolt_reach(t)
@@ -541,6 +543,122 @@ func _test_a_startled_body_is_projected_out_to_its_jolt_reach(t: TestRunner) -> 
 			"her end point lies in the jolt of kind %d" % kind)
 		_crowd_parity(t, source, at, "crowd startled, kind %d" % kind)
 		source.free()
+
+## Asks a source for its projection at `at`, runs `mutate`, asks again at `then_at`, and checks the
+## second ask sampled afresh: a key term the mutation changes is what makes it, so a key without
+## that term answers from the first ask's cache and the check fails. The first ask must itself
+## sample, or the check would hold for a source that never projects.
+func _resamples(t: TestRunner, runs_of: Callable, ask: Callable, at: Vector2, then_at: Vector2,
+		label: String, mutate: Callable) -> void:
+	ask.call(at)
+	var runs: int = runs_of.call()
+	t.check(runs > 0, label + " is asked of a source that projects")
+	mutate.call()
+	ask.call(then_at)
+	t.check((runs_of.call() as int) > runs, label + " samples afresh")
+
+## `row`'s copy with another field part.
+func _row_with_field(row: EventDef, field: FieldSpec) -> EventDef:
+	var draft := _draft_of(row)
+	draft.field(field)
+	return draft.build()
+
+## An event source set up the way the sweep sets one up, walking so that it projects.
+func _projecting_event(t: TestRunner, row: EventDef) -> CountedEvent:
+	var source := _swept_event(t, row, WhereSheIs.nowhere())
+	source.restore(EventSave.aged(0.0))
+	source.source().set_her_motion(Vector2(4.0, 0.0), 6.0, 0.8)
+	return source
+
+## One term of an event's cache key at a time, each changed on a source whose cache is warm: the
+## sweep above compares values, which stay equal where a term changes nothing at the point it asks
+## (a core 20px wide asked 170px out, a source velocity of a row that does not move). A term the
+## key lacks leaves the next ask answered from the cache, and the sampling count does not rise.
+func _test_event_key_fields(t: TestRunner) -> void:
+	var blower := Shipped.rows().by_id("leaf_blower")
+	var field := blower.field()
+	var inside := Vector2(-(field.core_within() * 0.5), 0.0)
+	var mutations := {
+		"player position": func(_s: CountedEvent) -> void: pass,
+		"player velocity": func(s: CountedEvent) -> void: s.source().set_her_motion(
+				Vector2(43.0, 71.0), 6.0, 0.8),
+		"source position": func(s: CountedEvent) -> void: s.global_position += Vector2(9.0, 4.0),
+		"live intensity": func(s: CountedEvent) -> void: s.restore(EventSave.aged(1.5)),
+	}
+	for label: String in mutations:
+		var source := _projecting_event(t, blower)
+		var then_at := inside + Vector2(10.0, 0.0) if label == "player position" else inside
+		var mutate: Callable = mutations[label]
+		_resamples(t, func() -> int: return source.sampling_runs,
+				func(at: Vector2) -> float: return source.source().expected_gross_at(at),
+				inside, then_at, "event " + label, mutate.bind(source))
+		source.free()
+	# The settings of the row, each changed alone by a second row handed to the live source.
+	var rows := _rows_differing_in_one_setting(blower)
+	rows["core rate"] = _row_with_field(blower, field.with_a_core(field.core_rate() + 3.0,
+			field.core_reach()))
+	rows["core reach"] = _row_with_field(blower, field.with_a_core(field.core_rate(),
+			field.core_reach() + 3.0))
+	var shapes := {
+		"shape kind": GroundShape.rect(Vector2(52.0, 8.0)),
+		"shape extents": GroundShape.segment(17.0, 12.0),
+	}
+	for label: String in shapes:
+		var draft := _draft_of(blower)
+		draft.body(blower.body().reshaped(shapes[label] as GroundShape))
+		rows[label] = draft.build()
+	for label: String in rows:
+		var source := _projecting_event(t, blower)
+		var other: EventDef = rows[label]
+		_resamples(t, func() -> int: return source.sampling_runs,
+				func(at: Vector2) -> float: return source.source().expected_gross_at(at),
+				inside, inside, "event row " + label,
+				func() -> void: _under_a_different_row(source, other))
+		source.free()
+	# The source's own velocity is a moving row's, which the blower has none of.
+	var cyclist := Shipped.rows().by_id("cyclist")
+	var rider := _projecting_event(t, cyclist)
+	var at := Vector2(-170.0, 30.0)
+	var faster := _rows_differing_in_one_setting(cyclist)["speed"] as EventDef
+	_resamples(t, func() -> int: return rider.sampling_runs,
+			func(p: Vector2) -> float: return rider.source().expected_gross_at(p),
+			at, at, "event source velocity", func() -> void: _under_a_different_row(rider, faster))
+	rider.free()
+
+## One term of a crowd body's cache key at a time, on a body that is startled first: a jolt reaches
+## the query point only while it runs, so a term of it changed on a body that was never startled
+## changes nothing the projection reads. `_jolt` runs down every drawn frame while the body's place
+## changes on ticks, so a key without it would replay a stale value.
+func _test_crowd_key_fields(t: TestRunner) -> void:
+	var at := Vector2(-100.0, 12.0)
+	var mutations := {
+		"player position": func(_s: CountedCrowd) -> void: pass,
+		"player velocity": func(s: CountedCrowd) -> void: s.mood().set_her_motion(Vector2(0.0, 92.0)),
+		"body position": func(s: CountedCrowd) -> void: s.position += Vector2(33.0, 8.0),
+		"body velocity": func(s: CountedCrowd) -> void: s.lane().ease_speed_toward(s.speed() + 9.0, 1000.0),
+		"kind": func(s: CountedCrowd) -> void: s.mood().take_kind(CrowdAgent.Kind.WALKER \
+				if s.lane().kind() == CrowdAgent.Kind.CAR else CrowdAgent.Kind.CAR),
+		"jolt left": func(s: CountedCrowd) -> void: _add_to(s.mood(), "_jolt", 0.25),
+		"jolt duration": func(s: CountedCrowd) -> void: _add_to(s.mood(), "_jolt_for", 0.5),
+		"jolt intensity": func(s: CountedCrowd) -> void: _add_to(s.mood(), "_jolt_intensity", 5.0),
+		"jolt inner radius": func(s: CountedCrowd) -> void: _add_to(s.mood(), "_jolt_inner", 5.0),
+		"jolt outer radius": func(s: CountedCrowd) -> void: _add_to(s.mood(), "_jolt_outer", 5.0),
+	}
+	for kind: LaneMover.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
+		for label: String in mutations:
+			var source := CountedCrowd.new(kind)
+			source.lane().ease_speed_toward(60.0, 1000.0)
+			source.mood().startle(80.0, 2.0, 30.0, 170.0)
+			source.mood().set_her_motion(Vector2(92.0, 0.0))
+			var then_at := at + Vector2(10.0, 0.0) if label == "player position" else at
+			var mutate: Callable = mutations[label]
+			_resamples(t, func() -> int: return source.sampling_runs,
+					func(p: Vector2) -> float: return source.mood().expected_gross_at(p),
+					at, then_at, "crowd %s %s" % [kind, label], mutate.bind(source))
+			source.free()
+
+func _add_to(mood: CrowdExcitement, field: String, amount: float) -> void:
+	mood.set(field, float(mood.get(field)) + amount)
 
 func _test_live_net_and_skipped_work(t: TestRunner) -> void:
 	var event := CountedEvent.new()

@@ -401,12 +401,12 @@ advancing together. Each of its steps flushes TileMap internals; the in-tree lay
 at its off-screen position because hiding it discards renderer commands. Its pending regions
 have a separate owner until all quadrants are complete, pause outside the loading boundary and
 retain their allocation until the wider unloading boundary; live ground edits and repaints
-discard that unfinished state, and its water uses separate quadrant surfaces. In every mode the
-safety guard, camera relocation and day destination preparation finish a region synchronously
-before it enters view, so no half-built region is drawn, and all water draws from one tile on
-one pausable city clock. Returning buildings reconstruct
-their fixed seeded artwork and current day, condition, posters and power state, with moving
-roof detail kept separate from stationary surfaces.
+discard that unfinished state, and its water stands as one surface per quadrant step that
+holds water. In every mode the safety guard, camera relocation and day destination preparation
+finish a region synchronously before it enters view, so no half-built region is drawn, and all
+water draws from one tile on one pausable city clock. Returning buildings reconstruct their
+fixed seeded artwork and current day, condition, posters and power state, with moving roof
+detail kept separate from stationary surfaces.
 
 The default bake takes the same-size PNG at
 `art/illustrated/svg-transfer/<family>/<name>.png` wherever one exists beside its SVG; a PNG

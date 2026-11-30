@@ -83,8 +83,6 @@ func _refresh_chunks() -> void:
 	for layer: SceneryLayer in _resident.values():
 		layer.free()
 	_resident.clear()
-	if streamed and _view.has_area():
-		update_view(_view, _retained)
 
 func update_view(load_view: Rect2, retained: Rect2, enqueue := Callable()) -> void:
 	_view = load_view
