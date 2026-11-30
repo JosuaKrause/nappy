@@ -15,9 +15,12 @@ extends RefCounted
 const SIZE := 8 * Tuning.BLOCK_SIZE + 9 * Tuning.STREET_WIDTH
 ## How many times the one walker is recycled.
 const RECYCLES := 40
+## How many times the one walker is recycled among bodies.
+const RECYCLES_AMONG_BODIES := 600
 
 func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t)
+	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
 
 ## **A recycled walker is a fresh person walking in from the edge of the field**: each recycle rolls
 ## its lane again, so over the recycles of one seeded walker it comes in along both axes and both
@@ -47,4 +50,32 @@ func _test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t: TestRunner)
 			% [RECYCLES, headings.keys()])
 	t.check(walking_out == 0,
 			"and each time from behind the field's edge it walks in through (%d did not)" % walking_out)
+	walker.free()
+
+## **A recycled walker is never placed inside a body, however many of its rolls land in one**
+## (quiet-squirrel: a walker that came in on a body's tile kept it until it walked out). Half the
+## street ground is covered in three-tile squares of bodies, so a roll misses about half the time
+## and a recycle that settled for its sixth roll would come in inside a body now and then.
+func _test_a_recycled_walker_is_never_placed_inside_a_body(t: TestRunner) -> void:
+	var map := CityMap.new(Vector2i(SIZE, SIZE))
+	map.index_posts()
+	StreetLayout.lay(map)
+	var covered: Array[Vector2i] = []
+	var size := map.size_in_tiles()
+	for y in size.y:
+		for x in size.x:
+			if ((x / 3) + (y / 3)) % 2 == 0:
+				covered.append(Vector2i(x, y))
+	map.obstruct_tiles(1, covered)
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var walker := CrowdAgent.new()
+	walker.setup(CrowdAgent.Kind.WALKER, map, field, 7, 0.0)
+	var inside := 0
+	for i in RECYCLES_AMONG_BODIES:
+		walker.lane().be_recycled()
+		if map.is_obstructed(map.world_to_tile(walker.position)):
+			inside += 1
+	t.check(inside == 0,
+			"over %d recycles among bodies the walker is never placed in one (%d were)"
+			% [RECYCLES_AMONG_BODIES, inside])
 	walker.free()

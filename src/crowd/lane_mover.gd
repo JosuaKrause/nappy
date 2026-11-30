@@ -1316,6 +1316,16 @@ func _within_the_map_with_room_for_its_picture() -> bool:
 ## boundary. Measured that way: eight overlapping pairs a frame, on a road nobody can see.
 const ENTRY_SPREAD := 420.0
 
+## How many rolls a recycle makes for a place to come in at before it settles for one that stood on a
+## street though it had no room or was in a pocket.
+const ENTRY_ROLLS := 6
+
+## How many it makes at the most when none of those stood on a street at all: its last roll is then
+## where it comes in, and that can be inside a body (a walker keeps whatever it is placed in until it
+## walks out). Rolls are cheap and an agent that cannot be placed on a street in this many has only
+## the fallback after the loop.
+const ENTRY_ROLLS_AT_MOST := 24
+
 ## Out of the field at one edge and back in at the other. The population is fixed for the day,
 ## so the streets around the player never quietly empty out over five minutes.
 ##
@@ -1338,8 +1348,10 @@ const ENTRY_SPREAD := 420.0
 ##
 ## And it has to be a piece of road **nobody is on**. A recycled car that cannot see the lane it
 ## lands in leaves the positional resolve to sort it out, which is the resolve doing a placement's
-## job. It is only a preference: after six rolls it takes what it has, because an entry band with
-## nothing free in it must still put the car somewhere.
+## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street,
+## and when none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`, because the last roll is what it
+## keeps then and may be inside a body; an entry band with nothing free in it must still put the
+## car somewhere.
 ##
 ## **And it has to be somewhere with a way out of it.** A spot inside a pocket — a junction whose
 ## four arms are all held — is refused exactly the way a spot with no room is, because an agent put
@@ -1367,7 +1379,11 @@ func _recycle() -> void:
 		reset_physics_interpolation()
 		return
 	var legal: Array = []
-	for _attempt in 6:
+	for attempt in ENTRY_ROLLS_AT_MOST:
+		# `ENTRY_ROLLS` are the preference; the rest are only for an agent none of those stood on a
+		# street for, since the last roll is what it keeps then, and that one may be inside a body.
+		if attempt >= ENTRY_ROLLS and not legal.is_empty():
+			break
 		_choose_lane(_rng.randf())
 		var bounds := _field.along_bounds(_vertical)
 		# The roll itself is kept inside this kind's own room rather than rolled the full
