@@ -435,8 +435,9 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 ## near her door stands (`WalkSiting`: a location of the nearest unit on her way that has not
 ## drawn, else one a drawn unit left empty), as day 3's fire sited near home and seed 777's day 8
 ## poster crew (a row the walk lays on a location main never reaches on that walk) show; and which
-## start day 10's neighbor is given, since the start is drawn from the tiles the bodies standing
-## then leave (`ResistanceDirector._send_the_neighbor_home()`, which lays the walk round every body).
+## start day 10's neighbor is given, for two causes: the bodies the units round her door stand, and
+## the rule that lays the neighbor's walk off every body standing
+## (`ResistanceDirector._send_the_neighbor_home()`), which alone moves the start on most cities.
 ## The start's draw takes 0.1 to 0.3 s: behind the day's brief on a first day, and on the wait after
 ## the end-of-day screen's continue on a retry or the next day, which show no brief.
 const START_DRAW_AHEAD := Tuning.EVENT_DRAW_AHEAD * 2.0

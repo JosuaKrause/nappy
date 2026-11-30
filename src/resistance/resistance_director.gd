@@ -2610,18 +2610,20 @@ func _bodies_standing_but_the_door() -> Dictionary:
 	return standing
 
 ## Whether no tile of `walk` (its corners and the tile-aligned runs between them) has a body
-## standing on it: a walk the figure can follow to its end.
+## standing on it, the doorstep's own left out as in `_bodies_standing_but_the_door()`: a walk the
+## figure can follow to its end.
 func _walk_is_open(walk: PackedVector2Array) -> bool:
+	var standing := _bodies_standing_but_the_door()
 	for k in walk.size() - 1:
 		var from := _map.world_to_tile(walk[k])
 		var to := _map.world_to_tile(walk[k + 1])
 		var heading := Vector2i(signi(to.x - from.x), signi(to.y - from.y))
 		var tile := from
 		while tile != to:
-			if _map.is_obstructed(tile):
+			if standing.has(tile):
 				return false
 			tile += heading
-		if _map.is_obstructed(to):
+		if standing.has(to):
 			return false
 	return true
 
