@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.92578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 65,
+  "processes": [
+    {
+      "cpu_percent": 75.2,
+      "pid": 57226,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 25.3,
+      "pid": 57333,
+      "name": "com.apple.SafariPlatformSupport.Helper",
+      "godot": false
+    },
+    {
+      "cpu_percent": 19.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 11.7,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 11.3,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796072454.8886971,
+  "load_per_core": 0.491,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.93 on 8 cores is 0.49 per core, above 0.25"
+  ]
+}

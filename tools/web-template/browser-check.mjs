@@ -15,7 +15,8 @@ const usage = `usage: node tools/web-template/browser-check.mjs --export DIR --o
 Requires Node 22 and Chrome/Chromium. Exercises title/play, save/reload, later days and escape.
 The output directory must not exist; logs/screenshots/results go there, never into the game.
 The browser runs in a temporary profile that is removed afterwards; it is closed through CDP
-and waited for, and scratch.json reports any browser scratch it removed, kept or could not attribute.
+and waited for. It is launched without Chrome's macOS code-sign clone, and removes only a clone lsof
+showed its own browser holding. scratch.json reports any browser scratch it removed, kept or could not attribute.
 Example: node tools/web-template/browser-check.mjs --export build/web --output /tmp/web-check --browser /usr/bin/google-chrome
 `;
 let options;
@@ -79,6 +80,14 @@ const evaluate = async expression => {
 const key = async (key, code, virtualKey) => {
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey });
   await pause(100);
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey });
+};
+// Every walk stays on her front step, the 2-by-2-tile notch north of the doorstep that every
+// city cuts the same way: south of the doorstep is the street, where a crowd car is lethal and
+// whether one is passing depends on the frame rate the runner happens to give the page.
+const hold = async (key, code, virtualKey, milliseconds) => {
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey });
+  await pause(milliseconds);
   await call('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey });
 };
 const saved = () => evaluate(`(async () => {
@@ -202,9 +211,7 @@ try {
   await key(' ', 'Space', 32);
   const firstSave = await until(saved, 'persisted day save');
   assert.equal(firstSave.day_under_way, true);
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
-  await pause(2000);
-  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+  await hold('ArrowUp', 'ArrowUp', 38, 2000);
   await snapshot('walking');
   await load('resume', '?debug=1', '[Main] day 1 started');
   const resumedSave = await until(async () => { const value = await saved(); return value && !value.day_under_way ? value : null; }, 'resumed dawn persisted');
@@ -214,17 +221,25 @@ try {
   results.push({ save: { first: firstSave, resumed: resumedSave } });
   await load('transition-setup', '?debug=1&seed=4242&meters=99.9,0', '[Main] day 1 started');
   const transitionStart = logs.length;
-  // A nearly settled baby makes the real walk home and summary bounded. The game still
-  // handles movement, sleep, the win and next-day construction through ordinary input.
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
-  await pause(1500);
-  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
-  await pause(2000);
-  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  // A nearly settled baby makes the win and summary bounded. The game still handles movement,
+  // sleep, the win and next-day construction through ordinary input. She walks north into her
+  // own front step and falls asleep on it, which wins the day on the spot. Day 1's first attempt
+  // opens with the opening shot, which a key starts and a fresh key press skips (the held key's
+  // repeats are echoes, which the shot ignores), so the walk begins once play has.
+  await key(' ', 'Space', 32);
+  await pause(500);
+  await key(' ', 'Space', 32);
+  await pause(500);
+  await hold('ArrowUp', 'ArrowUp', 38, 2000);
   await snapshot('day-summary');
   await key(' ', 'Space', 32);
-  await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] day 2 started')), 'summary to day 2');
+  // A second day 1 is the lost day's retry: said at once rather than as a two-minute timeout.
+  await until(() => {
+    const since = logs.slice(transitionStart);
+    assert(!since.some(line => line.includes('[Main] day 1 started')),
+      'day 1 restarted: the scripted walk lost the day (see day-summary.png)');
+    return since.some(line => line.includes('[Main] day 2 started'));
+  }, 'summary to day 2');
   await snapshot('day-2');
   results.push({ name: 'summary-to-day-2', boot: logs.slice(transitionStart).filter(line => line.includes('[Main]')) });
   for (const day of [8, 14]) await load(`day-${day}`, `?debug=1&seed=4242&day=${day}`, `[Main] day ${day} started`);

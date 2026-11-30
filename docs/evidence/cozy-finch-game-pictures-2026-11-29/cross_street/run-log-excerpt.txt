@@ -1,0 +1,14 @@
+rig-011840-seed4242-v0.30.0-rc.11-18-gbc93078ef
+day 3  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
+   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+   0.0  plan     closed: roadworks h(0,6)
+   0.0  plan     calm: 2 forest, 2 park, 2 quiet_square, 3 courtyard
+   0.0  plan     events: alley_mouse x2, burning_building, burst_water_main x20, busker, cafe_tables x48, car_accident x17, cat_dash x4, charging_dog x3, chatting_mother x2, construction x45, cyclist x3, delivery_van x46, dog_walker x9, homeless_yeller x7, ice_cream_van, leaf_blower x4, loose_dog x7, market_stall x41, moving_van x48, pigeon_flock x9, playground x2, reversing_lorry x2, scaffolding x12, skip x12
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: walk_wide (show 1)
+   0.0  path     onto the corridor at (75,84), after 0.0s off it
+   0.0  path     off the corridor at (73,84), after 0.0s on it
+   0.0  cross    stepped into the road at (73,84), at a zebra
+   0.0  cue      thought bubble: cross_street (show 1)
+   0.0  path     onto the corridor at (69,84), after 0.0s off it
+   0.0  still    quit-when-still, 2.0s held | (67,84) | near: delivery_van 36px

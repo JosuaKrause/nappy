@@ -15,6 +15,7 @@ import json
 import math
 import random
 import struct
+import sys
 import wave
 import zlib
 from array import array
@@ -158,7 +159,10 @@ RECIPE_NOTES: Final = {
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate the deterministic Copper lark A/B sound-effects audition.",
+        description=(
+            "Generate the deterministic Copper lark A/B sound-effects audition: 48 kHz mono PCM16 WAVs, a"
+            " comparison WAV, the listening page and a manifest. It never plays them."
+        ),
         epilog=(
             "example: uv run python tools/synthesize-sfx.py --output "
             "build/sound-lab/scratch --seed 260926 "
@@ -1135,6 +1139,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     _, recipes = _configuration(args.selection)
     generate(args.output, args.seed, args.selection)
     print(f"Generated {len(recipes) + 1} WAV files, each with its PNG picture, in {args.output}")
+    # No edit hook sees a sound file being written, so the tool that writes one names its rules.
+    print("The rules for a generated sound: .claude/skills/sound-effects/SKILL.md", file=sys.stderr)
     return 0
 
 
