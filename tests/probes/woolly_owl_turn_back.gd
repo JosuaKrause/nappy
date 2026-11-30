@@ -210,6 +210,8 @@ class _Twin:
 	var main: _MainWatcher
 	var here_asked := false
 	var main_asked := false
+	## The frame the press was fed: where she stood when it asked.
+	var fed: HintFrame = HintFrame.new(Vector2.ZERO, Vector2.ZERO, 0.0)
 
 	func _init(map: CityMap, events: EventManager, route: TutorialRoute) -> void:
 		here = TurnBackWatcher.new(map, events, WayBack.new(map))
@@ -219,6 +221,7 @@ class _Twin:
 
 	## Hands both watchers the frame; true when this build's asks.
 	func feed(frame: HintFrame) -> bool:
+		fed = frame
 		main_asked = main.asks(frame)
 		here_asked = here.asks(frame)
 		return here_asked
@@ -239,7 +242,7 @@ class _Tally:
 		if twin.main_asked:
 			main_asks += 1
 		if twin.here_asked:
-			if twin.here.is_over(HintFrame.new(Vector2.ZERO, Vector2.ZERO, 0.0)):
+			if twin.here.is_over(twin.fed):
 				ends_at_once += 1
 			if twin.here.direction() != Vector2i.ZERO:
 				with_arrow += 1
@@ -274,6 +277,7 @@ func run(t: TestRunner) -> void:
 	var total_quiet_side := 0
 	var total_quiet_box := 0
 	var shortest_stand := INF
+	var standing_while_walking_back := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
 		var tutorial := TutorialRoute.on(map)
@@ -391,6 +395,8 @@ func run(t: TestRunner) -> void:
 			else:
 				print("TURN_BACK_DIRECTION seed %d %s at %s: arrow %s, route side %s" % [seed_value,
 						plan.row_id(), body_tile, arrow, came_from])
+			# Last, since walking her away moves the watcher's own memory of where she stands.
+			standing_while_walking_back += _ticks_standing_while_walking_away(against.here, map, events, stop, came_from)
 		print(("TURN_BACK seed %d: %d tile-way frames on the route, %d ask; %d seal bodies near it, "
 				+ "%d ask when stopped against (stop %.0f..%.0fpx from the body's centre, nearest "
 				+ "%.0fpx from a route tile's middle); %d other planned bodies near it are no seal; "
@@ -419,6 +425,9 @@ func run(t: TestRunner) -> void:
 			% [SEEDS.size(), total_route, total_asked, total_old, total_mouths, total_mouths_asking,
 			total_early, total_spare, total_toward, total_quiet_side, total_quiet_box, shortest_stand])
 	t.check(total_asked == 0, "no tile of the route asks (%d)" % total_asked)
+	print("TURN_BACK walking back: %d ticks with the bubble still up after she moved toward the route" % standing_while_walking_back)
+	t.check(standing_while_walking_back == 0,
+			"no turn-back bubble is up on a tick where she has moved toward the route (%d)" % standing_while_walking_back)
 	_count_the_ways(t)
 	_count_the_park_fence()
 	_print_the_table(t)
@@ -547,7 +556,7 @@ func _count_the_ways(t: TestRunner) -> void:
 	var counts := {"stands": 0, "open_walks": 0, "open_arrow": 0, "detours": 0, "detour_arrow": 0,
 			"begun_shut": 0, "unexpected_arrows": 0, "seal_ends": 0, "seal_open": 0, "seal_asks": 0,
 			"seal_arrow": 0, "seal_over": 0, "seal_boxed": 0, "shut_arrows": 0, "unfollowable": 0,
-			"no_open_arm": 0}
+			"no_open_arm": 0, "standing_after_walking_away": 0}
 	for day_number in WAYS_DAYS:
 		for seed_value in SEEDS:
 			var day := _dawn(seed_value, day_number)
@@ -559,6 +568,9 @@ func _count_the_ways(t: TestRunner) -> void:
 	print("TURN_BACK_WAYS arrows along a shut street: %d; arrows that cannot be followed to the next junction box: %d; arrows where none is true: %d"
 			% [counts.shut_arrows, counts.unfollowable, counts.unexpected_arrows])
 	t.check(counts.stands > 0 and counts.seal_ends > 0, "the probe met barriers to press (%d box stands, %d seal ends)" % [counts.stands, counts.seal_ends])
+	print("TURN_BACK_WAYS box presses walked out along every open arm: %d ticks with the bubble still up after she moved away" % counts.standing_after_walking_away)
+	t.check(counts.standing_after_walking_away == 0,
+			"no box press's bubble stands once she has walked out along an open arm (%d ticks)" % counts.standing_after_walking_away)
 	t.check(counts.shut_arrows == 0, "no arrow points along a shut street (%d)" % counts.shut_arrows)
 	t.check(counts.unfollowable == 0, "every arrow can be followed to the next junction box without being held off (%d)" % counts.unfollowable)
 	t.check(counts.unexpected_arrows == 0, "no arrow stands where no direction is true: a walk begun in a shut street, a stand with no walk, a barrier with another between her and the box, a grazed body (%d)" % counts.unexpected_arrows)
@@ -622,6 +634,7 @@ func _press_by_every_approach(day: _Day, counts: Dictionary, origin: Vector2i, p
 		walk.feed(_frame(map, _arm_tile(origin, arm, 3, 2), -arm))
 		walk.feed(_frame(map, middle, -arm))
 		_press(walk, counts, day, stand, pressed, arm, "box: in by an open street", "open_arrow")
+		counts.standing_after_walking_away += _walked_out_along_every_open_arm(day, origin, arm, Vector2i.ZERO, pressed, stand, open)
 		for other in shut:
 			counts.detours += 1
 			var detour := _Twin.new(map, day.events, null)
@@ -630,6 +643,7 @@ func _press_by_every_approach(day: _Day, counts: Dictionary, origin: Vector2i, p
 			detour.feed(_frame(map, _arm_tile(origin, other, 2, 2), other))
 			detour.feed(_frame(map, middle, -other))
 			_press(detour, counts, day, stand, pressed, arm, "box: in by an open street, into a shut one and out again", "detour_arrow")
+			counts.standing_after_walking_away += _walked_out_along_every_open_arm(day, origin, arm, other, pressed, stand, open)
 	for other in shut:
 		counts.begun_shut += 1
 		var begun := _Twin.new(map, day.events, null)
@@ -891,6 +905,54 @@ func _street_axis(map: CityMap, tile: Vector2i) -> Vector2i:
 	if offsets.y >= 0 and offsets.x < 0:
 		return Vector2i.RIGHT
 	return Vector2i.ZERO
+
+## How many ticks, walking from `stop` along `came_from` (toward the route) at `WALK_SPEED`, the bubble `watcher`
+## put up at the stop is still up once she has moved `TurnBackWatcher.WALKED_AWAY_PIXELS` plus one tick's step,
+## the watcher asked each tick first as `HintWatch` does: nought, whether its press had an arrow or not, and
+## for a walk along any open arm of the junction box a press stood in. A tick at which she is pressed into
+## another barrier on the way (a fresh watcher asks on it) is held, not walking, and does not count.
+func _ticks_standing_while_walking_away(watcher: TurnBackWatcher, map: CityMap, events: EventManager, stop: Vector2,
+		came_from: Vector2) -> int:
+	var tick := 1.0 / 60.0
+	var step := Tuning.WALK_SPEED * tick
+	var standing := 0
+	var walked := 0.0
+	while walked < TurnBackWatcher.WALKED_AWAY_PIXELS * 4.0:
+		walked += step
+		var frame := HintFrame.new(stop + came_from * walked, came_from, tick)
+		watcher.asks(frame)
+		if walked >= TurnBackWatcher.WALKED_AWAY_PIXELS + step and not watcher.is_over(frame) \
+				and not _pressed_here(map, events, frame):
+			standing += 1
+	return standing
+
+## Whether a fresh watcher asks on `frame`: she is pressed into a barrier there.
+func _pressed_here(map: CityMap, events: EventManager, frame: HintFrame) -> bool:
+	var fresh := TurnBackWatcher.new(map, events, WayBack.new(map))
+	fresh.begin_walk(null)
+	return fresh.asks(HintFrame.new(frame.position(), frame.heading(), 1.0))
+
+## The ticks the bubble of a box press stands after she has walked out of the box along each of its open arms
+## (`_ticks_standing_while_walking_away()`): the press is made again for each arm, since walking her moves the
+## watcher's memory of where she stands. She came in by `arm` (and, when `shut` is not zero, went into that shut
+## arm and out again), then pressed `pressed` at `stand`.
+func _walked_out_along_every_open_arm(day: _Day, origin: Vector2i, arm: Vector2i, shut: Vector2i,
+		pressed: Vector2i, stand: Vector2, arms: Array[Vector2i]) -> int:
+	var map := day.map
+	var middle := origin + Vector2i.ONE * (Tuning.STREET_WIDTH / 2)
+	var standing := 0
+	for out in arms:
+		var again := _Twin.new(map, day.events, null)
+		again.feed(_frame(map, _arm_tile(origin, arm, 3, 2), -arm))
+		if shut != Vector2i.ZERO:
+			again.feed(_frame(map, middle, -shut))
+			again.feed(_frame(map, _arm_tile(origin, shut, 2, 2), shut))
+		again.feed(_frame(map, middle, -(shut if shut != Vector2i.ZERO else arm)))
+		again.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
+		again.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
+		if again.here_asked:
+			standing += _ticks_standing_while_walking_away(again.here, map, day.events, stand, Vector2(out))
+	return standing
 
 ## How long, in seconds at `WALK_SPEED`, she walks from `stop` along `came_from` before her tile is
 ## off the street the body at `body_tile` shuts.

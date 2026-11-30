@@ -10,7 +10,7 @@ extends RefCounted
 ## ask without one, so a bubble never stands with an arrow that points nowhere.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: the question mark beside the chalk mark
-## is the player's own example of an invitation, and the hooked arrow back from a barrier is the
+## is the player's own example of an invitation, and the U-turn arrow back from a barrier is the
 ## player's own words; the straight arrow back to the route, the sound lines beside the thing under
 ## the amber caret and the rule that a how-to (the crosswalk, the hut) has nothing beside its
 ## picture are the design's picks. The way to the park carries no arrow (the park tree stays as it

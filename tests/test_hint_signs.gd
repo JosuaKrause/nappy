@@ -1,7 +1,7 @@
 extends RefCounted
 ## `HintSigns`: the one sign each hint carries beside its picture, the region of the `ui` page
 ## `ThoughtBubble` lays. An invitation carries a question mark, a noise the sound lines, a way shut the
-## hooked arrow pointing back and a way back to the route the straight arrow, each only with the
+## U-turn arrow pointing back and a way back to the route the straight arrow, each only with the
 ## direction its watcher found; a how-to, or a direction asked about by its picture alone, carries
 ## none.
 
@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 func _test_an_arrow_is_the_direction_it_is_handed(t: TestRunner, signs: HintSigns) -> void:
 	var back := signs.of(HintKind.Kind.TURN_BACK, Vector2i.UP)
 	t.check(back.region() == HintSign.TURN and back.quarter_turns() == 1,
-			"turn back carries the hooked arrow, turned to point up when its watcher found up")
+			"turn back carries the U-turn arrow, turned to point up when its watcher found up")
 	var route := signs.of(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT)
 	t.check(route.region() == HintSign.ARROW and route.quarter_turns() == 0 and not route.sits_left(),
 			"back to the route carries the straight arrow, pointing right when its watcher found right")
@@ -40,19 +40,19 @@ func _test_an_arrow_is_the_direction_it_is_handed(t: TestRunner, signs: HintSign
 			and signs.of(HintKind.Kind.CROSS_STREET).is_none(),
 			"with no direction there is no arrow: an arrow is true or it is not there")
 
-## The straight arrow is drawn pointing right and the hooked one pointing left, and each is laid in the
+## The straight arrow is drawn pointing right and the U-turn one pointing left, and each is laid in the
 ## clockwise quarter turns that bring it to the direction it points; only a left-pointing arrow
 ## stands to the left of the picture.
 func _test_an_arrow_is_turned_to_point_its_direction(t: TestRunner) -> void:
 	var straight: Array[int] = []
-	var hooked: Array[int] = []
+	var turning: Array[int] = []
 	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
 		straight.append(HintSign.new(HintSign.ARROW, direction).quarter_turns())
-		hooked.append(HintSign.new(HintSign.TURN, direction).quarter_turns())
+		turning.append(HintSign.new(HintSign.TURN, direction).quarter_turns())
 	t.check(straight == ([0, 1, 2, 3] as Array[int]),
 			"the straight arrow, drawn pointing right, is turned 0, 1, 2 and 3 quarter turns (%s)" % [straight])
-	t.check(hooked == ([2, 3, 0, 1] as Array[int]),
-			"the hooked arrow, drawn pointing left, is turned 2, 3, 0 and 1 (%s)" % [hooked])
+	t.check(turning == ([2, 3, 0, 1] as Array[int]),
+			"the U-turn arrow, drawn pointing left, is turned 2, 3, 0 and 1 (%s)" % [turning])
 	t.check(HintSign.new(HintSign.ARROW, Vector2i.LEFT).sits_left()
 			and not HintSign.new(HintSign.TURN, Vector2i.UP).sits_left()
 			and not HintSign.new(HintSign.QUESTION).sits_left(),

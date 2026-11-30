@@ -19,7 +19,7 @@ extends HintWatcher
 ## world and re-read every tick the bubble is up. With none (she is on a carriageway, or has turned
 ## a corner) there is no arrow and no bubble, and a bubble that is up comes down the moment none
 ## remains or she is back on the route (`is_over()`). *Proposed, not asked for*: the alternatives
-## are the hooked arrow, or the tree alone when no arrow is true.
+## are the U-turn arrow, or the tree alone when no arrow is true.
 
 ## Seconds she is off the route before the bubble goes up.
 const OFF_ROUTE_SECONDS := 0.6
