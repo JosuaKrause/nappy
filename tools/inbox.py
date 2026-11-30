@@ -37,11 +37,13 @@ issue write through `gh api` (all but a comment, which pull requests share) the 
                              skipped one
     ask N                    posts a question on note N (dotted-quail, statement 1), its text from
                              --body-file or standard input
-    close --pr P             right after filing pull request P is pushed, closes every note its
-                             description names, in one call (statement 22), and none unless each
-                             note's body, the player's comments and the words appended to it are
-                             word for word in one playtest file P adds (a note with no body is refused, as CI
-                             refuses it)
+    close --pr P             right after filing pull request P is pushed, or once it has merged,
+                             closes every note its description names, in one call (statement 22),
+                             and none unless each note's body, the player's comments and the words
+                             appended to it are word for word in one playtest file P adds -- read
+                             at P's head while it is open, at its merge commit on main once merged
+                             (a note with no body is refused, as CI refuses it); refused for a P
+                             closed without merging
     reopen --pr P            when P was closed without merging, reopens the notes `close --pr P`
                              closed: each one still closed whose last close came from an inbox
                              identity after P was opened and whose last filing note names P
@@ -740,9 +742,19 @@ def read_batch(github: GitHub, pr: int) -> Batch:
 
 
 def added_playtests(github: GitHub, pr: int) -> dict[str, str]:
-    """The text of every file under docs/playtests/ that pull request `pr` adds, at its head."""
+    """The text of every file under docs/playtests/ that pull request `pr` adds.
+
+    Read at its head while it is open, and at the merge commit on main once it is merged, the
+    tree that can no longer change.
+    """
     data = github.get(f"repos/{github.repo}/pulls/{pr}")
-    head = data.get("head", {}).get("sha", "") if isinstance(data, dict) else ""
+    if not isinstance(data, dict):
+        raise InboxError(f"pull request #{pr} could not be read")
+    head = str(data.get("head", {}).get("sha", ""))
+    if data.get("merged"):
+        head = str(data.get("merge_commit_sha") or "")
+        if not head:
+            raise InboxError(f"#{pr} is merged and names no merge commit to read its playtest file from")
     texts: dict[str, str] = {}
     for item in github.get_all(f"repos/{github.repo}/pulls/{pr}/files"):
         path = str(item.get("filename", ""))
@@ -871,10 +883,10 @@ def cmd_draft(github: GitHub, numbers: Sequence[int]) -> int:
 
 def cmd_close(github: GitHub, role: str | None, pr: int, dry_run: bool) -> int:
     batch = read_batch(github, pr)
-    if batch.state != "open":
+    if batch.state != "open" and not batch.merged:
         raise InboxError(
-            f"#{pr} is {'merged' if batch.merged else batch.state}; a batch is closed right after its filing"
-            " pull request is pushed, while it is open"
+            f"#{pr} was closed without merging; a batch is closed while its filing pull request is open"
+            " or once it is merged"
         )
     pending = [note for note in batch.notes if note.state == "open"]
     for note in batch.notes:
@@ -884,9 +896,10 @@ def cmd_close(github: GitHub, role: str | None, pr: int, dry_run: bool) -> int:
     failures = [failure for note in pending for failure in unfiled_words(note, github.comments(note.number), playtests)]
     if failures:
         where = ", ".join(sorted(playtests)) or f"no file under {PLAYTESTS}"
+        landed = " on main" if batch.merged else ""
         raise InboxError(
-            f"not closing anything, checked against what #{pr} adds ({where}): {'; '.join(failures)}. A note that"
-            " changed since it was copied is copied again; a wrong copy is fixed"
+            f"not closing anything, checked against what #{pr} adds{landed} ({where}): {'; '.join(failures)}."
+            " A note that changed since it was copied is copied again; a wrong copy is fixed"
         )
     comment = f"Filed in #{pr}. From here on the playtest file is the record; a later thought is a new note."
     for note in pending:

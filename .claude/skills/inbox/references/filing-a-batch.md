@@ -76,6 +76,10 @@ player asks** (inbox #1619 in teal-dolphin); a session the player asks to file a
   than being filed half-read. A note with no body (a title alone) is refused the same way, as CI's
   transcription check refuses it; it is asked about on the board instead. `--dry-run` checks the same and writes
   nothing. From then on the playtest file is the record, and a later thought is a new note.
+- **A filing pull request that merged before its batch was closed is closed the same way**, with
+  the same call: the check reads the playtest file at the pull request's merge commit on main, the
+  tree that can no longer change, in place of its head. A pull request closed without merging is
+  refused.
 - **A filing pull request that is abandoned reopens its notes**:
   `uv run python tools/inbox.py --role claude-orchestrator reopen --pr P`, once the pull request is
   closed without merging. It reopens only what `close --pr P` closed: a note still closed whose

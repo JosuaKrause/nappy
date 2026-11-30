@@ -220,7 +220,9 @@ file is open:
 - **The description names every note on a line of its own, `Filed from #N`**, never `Closes #N`,
   which would leave the note open and editable until the merge.
 - **Right after pushing the pull request, `close --pr P` closes the batch in one call**
-  (bouncy-heron 22), and a filing that is abandoned reopens its notes with `reopen --pr P`.
+  (bouncy-heron 22); if P has merged first, the same call closes it, checking the notes' text against
+  the merge commit on main instead of P's head, and the session never asks the player to close a
+  note by hand. A filing that is abandoned reopens its notes with `reopen --pr P`.
 - **Anything written after a filing cites the playtest file, not the closed issue**;
   `tools/inbox.py cite` puts the playtest beside the citations that already exist.
 
