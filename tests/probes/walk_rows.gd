@@ -53,9 +53,9 @@ extends RefCounted
 ## rows it placed, each by its id and where it stands, as one hash: two trees that place the same rows
 ## in the same units print the same line, so the placement is compared line for line; `WN reach day
 ## seed median p99 worst`, one tick's step of a unit's draw beyond the stream radius, in microseconds,
-## and `WI` the same for a unit she had come within the stream radius of before it was drawn and
+## and `WI` (its count first, then the same) for a unit she had come within the stream radius of before it was drawn and
 ## drew at once, the walk's first ask apart, and `WO` the ticks a draw beyond the stream radius took
-## (its first step to its last, in ticks of `TICK`); `WN all` and `WI all` pool every day and seed. A run
+## (its first step to its last, in ticks of `TICK`); `WN all` and `WI all` pool every day and seed, and `WE all reach ticks forced-over-16.7ms ticks-over-16.7ms forced-over-8.3ms ticks-over-8.3ms` counts the frames of either that a 60 Hz frame cannot hold. A run
 ## of fewer cities takes `WALK_ROWS_SEEDS` in the environment, another first city `WALK_ROWS_BASE`
 ## and another count of candidate tiles a tick `WALK_ROWS_TILES`. `WG day seed spacing lethal finished`
 ## counts, over every plan the walk holds with the day done, the pairs nearer than the spacing every
@@ -123,6 +123,9 @@ static func _base() -> int:
 static func _tiles() -> int:
 	var asked := OS.get_environment("WALK_ROWS_TILES")
 	return int(asked) if asked.is_valid_int() and int(asked) > 0 else EventsAhead.DRAW_TILES_A_TICK
+## A frame at 60 Hz, in microseconds, and half of it: what a tick's draw is counted over.
+const FELT_USEC := 16667
+const HALF_FELT_USEC := 8333
 const STEP := 31
 const KINDS := ["sidewalk", "carriageway", "alley", "open", "junction", "other"]
 ## A tick of her walk, in seconds.
@@ -612,7 +615,8 @@ func _walk_every_day(reach: float) -> void:
 					drawing.longest_pull, drawing.longest_chain])
 			print("WQ %d %d %d %s" % [reach, day, i, _quantiles(drawing.costs)])
 			print("WN %d %d %d %s" % [reach, day, i, _quantiles(drawing.step_costs)])
-			print("WI %d %d %d %s" % [reach, day, i, _quantiles(drawing.forced_costs)])
+			print("WI %d %d %d %d %s" % [reach, day, i, drawing.forced_costs.size(),
+					_quantiles(drawing.forced_costs)])
 			print("WO %d %d %d %s" % [reach, day, i, _quantiles(drawing.ticks_a_draw)])
 			all_ticks.append_array(drawing.ticks_a_draw)
 			all_steps.append_array(drawing.step_costs)
@@ -682,7 +686,10 @@ func _walk_every_day(reach: float) -> void:
 	print("WU all %d %d %d %d %d" % [reach, all_on_the_walk, all_after, all_pull, all_chain])
 	print("WQ all %d %s" % [reach, _quantiles(all_costs)])
 	print("WN all %d %s" % [reach, _quantiles(all_steps)])
-	print("WI all %d %s" % [reach, _quantiles(all_forced)])
+	print("WI all %d %d %s" % [reach, all_forced.size(), _quantiles(all_forced)])
+	print("WE all %d %d %d %d %d %d" % [reach, all_steps.size(), _over(all_forced, FELT_USEC),
+			_over(all_steps, FELT_USEC), _over(all_forced, HALF_FELT_USEC),
+			_over(all_steps, HALF_FELT_USEC)])
 	print("WO all %d %s" % [reach, _quantiles(all_ticks)])
 	if the_games:
 		print("WC all %d %d" % [all_cut_at_dawn, all_cut_after_walk])
@@ -937,6 +944,14 @@ static func _kind_of(map: CityMap, tile: Vector2i) -> String:
 		GameEnums.TileType.SIDEWALK:
 			return "sidewalk"
 	return "other"
+
+## How many of `costs` (microseconds) are over `limit`.
+static func _over(costs: Array[int], limit: int) -> int:
+	var over := 0
+	for cost in costs:
+		if cost > limit:
+			over += 1
+	return over
 
 ## `median p99 worst` of `costs`, in microseconds; zeros for none.
 static func _quantiles(costs: Array[int]) -> String:

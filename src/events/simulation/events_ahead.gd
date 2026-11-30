@@ -378,11 +378,13 @@ func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 ## (`UnitDraw.step_towards()`, `DrawJob.step()`): a tile is one candidate of an offer, the work a
 ## draw is made of; a question of the bag costs none. It is a count and never a time, so which units have drawn
 ## when a beat looks for ground depends on the ticks alone and not on how fast the machine is. It is
-## one, since a single candidate tile is the unit of cost (median 50 to 100 microseconds, the heaviest
-## a few milliseconds) and a tick's draw then stays near two milliseconds, the scenery queue's budget,
-## on the development machine (`tests/probes/walk_rows.gd` prints a tick's cost, `WN`, and the ticks
-## a draw takes, `WO`).
-const DRAW_TILES_A_TICK := 1
+## four: a candidate tile is the unit of cost (median 50 to 100 microseconds, the heaviest a few
+## milliseconds), and the count trades the cost of a tick against the draws that are not done when she
+## comes within the stream radius and are finished at once there, the one spike that remains.
+## Measured over every day of three cities (`tests/probes/walk_rows.gd`, `WN`, `WI`, `WE`), four is
+## the count with the fewest frames over a 60 Hz frame (a tick's draw, or a draw finished at the
+## radius): fewer tiles leave more draws unfinished, more make a tick's draw itself a frame over.
+const DRAW_TILES_A_TICK := 4
 
 ## The tile she stood on at the last ask of `draw_what_comes_near()`, or none since the walk began.
 var _asked_at := Vector2i(-1, -1)
