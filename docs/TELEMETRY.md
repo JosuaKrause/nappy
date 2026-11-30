@@ -1165,7 +1165,9 @@ Three rules:
   apart, so a condition that is true for two seconds is one picture rather than a hundred and
   twenty. A directory of near-identical frames is a directory nobody opens.
 - **It does not touch gameplay**, which is the constraint the whole file is built on. A capture is
-  an `await RenderingServer.frame_post_draw` and a file write: it draws nothing, changes no state
+  an `await RenderingServer.frame_post_draw`, a readback of the viewport and a PNG written on a worker
+  thread (`TelemetryPictureWriter`: the encode takes tens of milliseconds, which on the main thread is
+  a frame of the walk): it draws nothing, changes no state
   and takes no RNG. The calls live in `TelemetryObserver`, not in the classes that decide things,
   and there is no capture at all under `--headless` — the suite must never start writing images.
 
