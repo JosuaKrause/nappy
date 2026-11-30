@@ -30,7 +30,7 @@ walk, before and after alternated, a busy machine): draw calls in a street scene
 396 at the median over the same stretch of street (57, 12.6 percent), primitives from about 4930 to
 4030, render and whole-frame times equal within noise. The stills of one scene read 311 draws before
 and 247 after, shadows the same by eye (crops in the folder). The phone was not measured: its frame
-record on `/rc/` before and after this merges waits as a review item (`tools/decisions.sh --in all
+record on the root site against `/rc/` waits as a review item (`tools/decisions.sh --in all
 plaid-chipmunk`), since only the USB browser trace was dropped (tiny-lark #931).
 
 **Rejected.** The draft's design, one point picture plus a capsule picture per listed segment, was
