@@ -1746,6 +1746,8 @@ func _test_the_floor_decals_are_drawn_under_her(t: TestRunner) -> void:
 	t.add_child(scene)
 	var her := Node2D.new()
 	scene.add_entity(her)
+	var ground := scene.get_node_or_null("Ground") as CanvasItem
+	t.check(ground != null, "the building has its floor tiles to lie on")
 	var plan := scene.map()
 	t.check(plan.decal_tiles().size() >= 3, "the building has its floor decals (%d)" % plan.decal_tiles().size())
 	var kinds := {}
@@ -1762,6 +1764,11 @@ func _test_the_floor_decals_are_drawn_under_her(t: TestRunner) -> void:
 			continue
 		t.check(_drawn_z(decal) < _drawn_z(her),
 				"the decal at %s is drawn under her (z %d against %d)" % [tile, _drawn_z(decal), _drawn_z(her)])
+		if ground:
+			var layer := decal.get_parent()
+			t.check(_drawn_z(decal) == _drawn_z(ground) and layer.get_parent() == ground.get_parent()
+					and layer.get_index() > ground.get_index(),
+					"and the decal at %s lies on the floor tiles rather than under them" % tile)
 	t.check(kinds.size() == 3, "the puddle, the debris and the rat are all there (%d kinds)" % kinds.size())
 	scene.free()
 
