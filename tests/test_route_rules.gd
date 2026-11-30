@@ -51,6 +51,7 @@ func run(t: TestRunner) -> void:
 	_tree = RouteTree.for_day(_map, DAY, null)
 	_corridor = Corridor.of(_tree)
 	_test_a_body_closing_a_route_sidewalk_is_refused(t)
+	_test_the_sidewalk_rule_answers_an_announced_list_as_one_not_announced(t)
 	_test_a_body_closing_a_beats_opening_is_refused(t)
 	_test_a_body_on_a_routes_ground_off_the_streets_is_refused(t)
 	_test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t)
@@ -90,6 +91,47 @@ func _test_a_body_closing_a_route_sidewalk_is_refused(t: TestRunner) -> void:
 			"a body across the sidewalk a route is walked along is refused")
 	t.check(rule.allows(far, _far_from_the_routes(), NONE, NONE),
 			"the same body on a street no route runs along is allowed")
+
+## **A list announced** (`reads_among()`) **is read once for the candidates judged among it, each plan
+## once a sidewalk, and they are answered as by a rule told nothing**: a body on a walked sidewalk's
+## middle and one far from every route, asked among a list holding the far one and then, the far one
+## moved onto the sidewalk (`EventPlan.stand_where()`) and a body added to the list, among that.
+func _test_the_sidewalk_rule_answers_an_announced_list_as_one_not_announced(t: TestRunner) -> void:
+	var walked: Array = _corridor.walked_sidewalks(_map)
+	if walked.is_empty():
+		return
+	var band: Rect2i = walked[0][1]
+	var on_it := _at("burst_water_main", band.get_center())
+	var far := _at("burst_water_main", _far_from_the_routes())
+	var also_on_it := _at("burst_water_main", band.get_center() + Vector2i(1, 1))
+	if on_it == null or far == null or also_on_it == null:
+		return
+	var announced := RouteSidewalkRule.new(_map, _corridor)
+	var plain := RouteSidewalkRule.new(_map, _corridor)
+	var list: Array[EventPlan] = [far]
+	announced.reads_among(list)
+	var differing := 0
+	var refused := 0
+	var allowed := 0
+	var candidates: Array[EventPlan] = [on_it, far, also_on_it]
+	for step in 3:
+		for candidate in candidates:
+			var tile := _map.world_to_tile(candidate.placed_at())
+			var among: bool = announced.allows(candidate, tile, list, list)
+			if among != plain.allows(candidate, tile, list, list):
+				differing += 1
+			if among:
+				allowed += 1
+			else:
+				refused += 1
+		if step == 0:
+			far.stand_where(on_it)
+		else:
+			list.append(also_on_it)
+	t.check(differing == 0, "an announced list is answered as by a rule told nothing (%d differ)"
+			% differing)
+	t.check(refused > 0 and allowed > 0,
+			"and the asks had both answers (%d refused, %d allowed)" % [refused, allowed])
 
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var rule := PacingOpeningRule.new(_map, _corridor)

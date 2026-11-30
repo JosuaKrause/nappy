@@ -72,6 +72,7 @@ func run(t: TestRunner) -> void:
 	_test_friction_is_drawn_onto_the_routes_streets(t)
 	_test_a_wall_never_stands_on_a_route(t)
 	_test_an_alley_row_is_refused_an_alley_the_routes_run_down(t)
+	_test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t)
 
 ## A row that stands on `type`, in the lane `side` of a sidewalk, one that ends the day when `lethal`.
 func _row(type: GameEnums.TileType, side := EventDef.Pavement.ANY, lethal := false) -> EventDef:
@@ -209,3 +210,45 @@ func _test_an_alley_row_is_refused_an_alley_the_routes_run_down(t: TestRunner) -
 	var anywhere := elsewhere_too.build()
 	t.check(ground.offers_for_role(anywhere, GameEnums.BlockerRole.FRICTION).has(required),
 			"and a row that stands elsewhere too is offered it")
+
+## **A tile asked alone is answered as the whole map is**: `offers_for_role_at()` says of every tile
+## of the map, and of a few off it, what `offers_for_role().has()` does, for every lane of the
+## sidewalk, an alley row and a lethal one, every role, with the routes' stand-in corridor and with
+## none. What the unit draw asks of the ground instead of the scan of the whole city.
+func _test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t: TestRunner) -> void:
+	var routes := _Routes.new()
+	_six_tiles(routes)
+	var by_fit := _row(GameEnums.TileType.SIDEWALK)
+	_by_fit = [by_fit]
+	var rows: Array[EventDef] = [by_fit, _row(GameEnums.TileType.SIDEWALK),
+			_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.AT_THE_KERB),
+			_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.AGAINST_THE_BUILDING),
+			_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.AT_THE_FRONT),
+			_row(GameEnums.TileType.SIDEWALK, EventDef.Pavement.ANY, true),
+			_row(GameEnums.TileType.ALLEY)]
+	var roles: Array[GameEnums.BlockerRole] = [GameEnums.BlockerRole.NONE,
+			GameEnums.BlockerRole.FRICTION, GameEnums.BlockerRole.WALL,
+			GameEnums.BlockerRole.SET_PIECE]
+	var size := CityMap.map_tiles()
+	var grounds: Array[RowGround] = [_ground(routes), _ground(null)]
+	var asked := 0
+	var offered_tiles := 0
+	var differing := 0
+	for ground in grounds:
+		for row in rows:
+			for role in roles:
+				var whole := ground.offers_for_role(row, role)
+				offered_tiles += whole.size()
+				for y in range(-2, size.y + 2):
+					for x in range(-2, size.x + 2):
+						var tile := Vector2i(x, y)
+						asked += 1
+						if ground.offers_for_role_at(row, role, tile) != whole.has(tile):
+							differing += 1
+	t.check(offered_tiles > 0 and asked > 0,
+			"the sweep asked about tiles that are offered (%d offers in %d asks)"
+			% [offered_tiles, asked])
+	t.check(differing == 0,
+			"a tile asked alone is answered as the whole map's answer has it (%d of %d differ)"
+			% [differing, asked])
+	_by_fit = []
