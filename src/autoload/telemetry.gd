@@ -300,6 +300,22 @@ var _shots := TelemetryShots.new()
 ## (a suite's own) keeps the same viewport screen built here, over itself.
 var _screen: TelemetryScreen = TelemetryViewportScreen.new(self)
 
+## What writes a captured picture to disk, off the main thread so that the encode is not a frame of
+## the walk (`TelemetryPictureWriter`). A suite that reads the files back hands one that writes at once.
+var _pictures := TelemetryPictureWriter.new()
+
+## Hands this log what writes its pictures, and returns the one it had, joined first so that no
+## picture is left half written.
+func use_pictures(writer: TelemetryPictureWriter) -> TelemetryPictureWriter:
+	var before := _pictures
+	before.finish()
+	_pictures = writer
+	return before
+
+## A picture taken a moment before the run ends is whole on disk.
+func _exit_tree() -> void:
+	_pictures.finish()
+
 ## The animation bursts a person asks for (`start_burst()`), over the screen, the engine's clock and
 ## the tree's timers, and this log's `note`. A day or the run ending cuts its sequence short.
 ## `main` hands the log it makes the game's recorder (`use_bursts()`); a log `main` did not make
@@ -428,8 +444,7 @@ func _capture(path: String) -> void:
 	var image := _screen.picture()
 	if image == null:
 		return
-	if image.save_png(path) != OK:
-		push_warning("telemetry: could not write %s" % path)
+	_pictures.write(image, path)
 
 # ----------------------------------------------------------------- provenance ---
 

@@ -101,6 +101,7 @@ func _open_a_scratch_run(name: String) -> String:
 	var scratch := "user://telemetry-test-%s-%d" % [name, Time.get_ticks_usec()]
 	_use_a_log_over(scratch)
 	_log.use_screen(DrawingScreen.new())
+	_log.use_pictures(InlinePictureWriter.new())
 	_log.begin_run(778812400, false)
 	return scratch
 
