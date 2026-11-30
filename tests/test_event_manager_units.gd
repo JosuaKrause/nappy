@@ -30,6 +30,7 @@ var _walker: Rig.Walker
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	var tests: Array[Callable] = [
+		_test_the_start_draws_the_ground_round_her_door,
 		_test_a_unit_near_her_draws_before_the_streaming_looks,
 		_test_streaming_round_a_place_draws_its_units_first,
 		_test_a_beat_her_walk_lays_stands_in_a_unit_before_it_draws,
@@ -128,6 +129,29 @@ func _their_rows_are_in_the_world(units: Array[PlacementUnit], at: Vector2,
 			counted[0] += 1
 			all_in = all_in and plan.is_in_the_world()
 	return all_in
+
+## **The day's start draws the ground round her door before the clock runs**
+## (`EventManager.draw_round_her_start()`, which `DayDirector` asks of where it puts her down): a
+## day started at her door has units within the stream radius and `EventsAhead.START_DRAW_AHEAD`
+## beyond it that have not drawn; once asked, none is left, so none draws on a tick of the clock,
+## the units beyond are still left to draw as she comes near them, and with the rest of the day
+## drawn every unit drew what it draws on the day drawn whole: the start changes when a draw is
+## paid, not what the day holds.
+func _test_the_start_draws_the_ground_round_her_door(t: TestRunner) -> void:
+	var events := _stage.events()
+	var reach := Tuning.EVENT_STREAM_RADIUS + EventsAhead.START_DRAW_AHEAD
+	_the_day_drawn_whole()
+	var kept := _start()
+	var before := _units().undrawn_within(_home(), reach).size()
+	events.draw_round_her_start(_home())
+	t.check(before > 0 and _units().undrawn_within(_home(), reach).is_empty(),
+			"%d units within the stream radius and the start's reach of her door are undrawn at "
+			% before + "the day's start, and none once the start has drawn round her door")
+	t.check(not _units().undrawn_within(Vector2.ZERO, INF).is_empty(),
+			"the units beyond that reach are left to draw as she comes near them")
+	events.draw_the_ground_round(Vector2.ZERO, INF)
+	t.check(Rig.what_the_units_drew(_stage.map(), kept) == _whole and _whole != "",
+			"and with the rest drawn, every unit drew what it draws on the day drawn whole")
 
 ## **A unit near her draws before the streaming looks at its ground, on the same tick**
 ## (`EventManager._tick_the_events()`: `EventsAhead.draw_what_comes_near()`, then the streaming).

@@ -1633,7 +1633,8 @@ Each item quotes the code on this branch.
    square); two units touch when they share a junction box or border the same alley, park or
    square. Each unit draws all its locations in one go, on its own stream, from one fresh bag, of
    its most permissive view (`UnitDraw`, `MarbleDraw`, `DawnDraw`), as she comes near it
-   (`EventsAhead`), and before a unit
+   (`EventsAhead`; the units round where she is put down, out to `EventsAhead.START_DRAW_AHEAD` beyond
+   the stream radius, draw as the day starts, before its clock runs), and before a unit
    draws, every undrawn touching unit of lower rank (a fixed rank, from the day's seed and the unit)
    draws first, so a unit's draw is the same whatever order the units are drawn in. **A beat her
    walk lays on her branch takes a location in the nearest unit on her way that has not drawn**

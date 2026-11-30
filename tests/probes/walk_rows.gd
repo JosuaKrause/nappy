@@ -17,7 +17,8 @@ extends RefCounted
 ## the director sites what it sites on her way (`EventDirector.due()`,
 ## `site_what_is_on_her_way()`), a beat taking a location of the nearest unit on her way that has
 ## not drawn where there is one, and that unit drawing round it (`WalkSiting`, `UnitDraw`). After the
-## walk every unit left is drawn. A placed row counts once it comes within the stream
+## walk every unit left is drawn. **The walk starts with the units round her door drawn**, as the
+## day's start draws them before its clock runs (`EventsAhead.draw_round_her_start()`). A placed row counts once it comes within the stream
 ## radius of her, the moment it would stream in, under its row, its view and its kind of ground:
 ## a row the director sites on her way among them, once sited (day 3's fire), but not a place her
 ## route's bag hands it. Prints `WH day row count`, what the director hands out on her walk
@@ -212,6 +213,17 @@ class _Drawing extends RefCounted:
 					longest_pull = maxi(longest_pull, pull)
 		_wanted = not units.undrawn_within(at,
 				Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD).is_empty()
+		return placed
+
+	## **The start's draw**: every unit within the stream radius of `at` and `EventsAhead.START_DRAW_AHEAD`
+	## beyond it, drawn whole before the walk's first tick (`EventsAhead.draw_round_her_start()`).
+	## Answers what was placed.
+	func at_the_start(at: Vector2) -> Array[EventPlan]:
+		var placed: Array[EventPlan] = []
+		for unit in draw.units().undrawn_within(at,
+				Tuning.EVENT_STREAM_RADIUS + EventsAhead.START_DRAW_AHEAD):
+			while not unit.is_drawn():
+				placed.append_array(_one_towards(unit))
 		return placed
 
 	## Draws every unit left, after the walk.
@@ -450,6 +462,7 @@ func _walk_every_day(reach: float) -> void:
 			var counted := {}
 			var siting_ticks: Array[int] = []
 			var tick := 0
+			drawing.join(drawing.at_the_start(at))
 			drawing.join(drawing.near(at, map.world_to_tile(at)))
 			for k in range(1, path.size()):
 				var toward: Vector2 = path[k] - at

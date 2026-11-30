@@ -2551,6 +2551,11 @@ const NEIGHBOR_WALK_BAND_TILES := 8
 ## that is still one the band offers, up to `WayConfirmation.PASSES` times; the neighbor is sent
 ## down the first walk a pass draws nothing round, or down the last one laid.
 ##
+## **The walk is laid round every body standing** (`_bodies_standing_but_the_door()`), the ones that
+## leave a way round them as well as the ones that shut one: a figure walking a laid route is stopped
+## by a body it walks at, and the task would read as lost. A walk a body stands on after the last
+## pass's draw is refused (`_walk_is_open()`), and the step has nowhere to go if none stands clear.
+##
 ## **The start is the ground she is sent to** (`_ground`), asked like any other place where the
 ## contact is stood (`_begin_step()`): beyond the ground drawn round her, a way from home to it is
 ## confirmed, which may be another than the walk the neighbor is given.
@@ -2564,6 +2569,7 @@ func _send_the_neighbor_home() -> EventInstance:
 	var kept := NO_TILE
 	for pass_index in WayConfirmation.PASSES:
 		var shut := _reach().shut()
+		shut.merge(_bodies_standing_but_the_door())
 		var on_foot := shut.duplicate()
 		for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
 			on_foot[tile] = true
@@ -2575,10 +2581,13 @@ func _send_the_neighbor_home() -> EventInstance:
 			if start == NO_TILE:
 				continue
 			var path := _walk_home(field, start)
-			if _draw_the_ground_along(path) and pass_index + 1 < WayConfirmation.PASSES:
+			var drew := _draw_the_ground_along(path)
+			if drew and pass_index + 1 < WayConfirmation.PASSES:
 				kept = start
 				laid_again = true
 				break
+			if drew and not _walk_is_open(path):
+				continue
 			_trace.note("contact", "the neighbor is %d tiles of walk from home at %s"
 					% [_map.distance_at(field, start), RunTrace.tile(start)])
 			_ground = start
@@ -2590,6 +2599,33 @@ func _send_the_neighbor_home() -> EventInstance:
 				"sidewalk tile centre %d±%d tiles of walk from home, %.0fpx or more from her")
 				% [_pinned_neighbor, wanted, NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_CLEAR_OF_HER])
 	return null
+
+## **Every tile a solid body stands on** (`CityMap.obstructed_tiles()`), but the doorstep's own, which
+## the walk is flooded from. A body that leaves a way round it shuts nothing in `DayReach`, yet stops
+## a figure walking a laid route straight at it (`EventRouteWalk`: a route a solid stands on is over
+## where it stands), so the neighbor's walk is laid round every body, not only the ones that shut.
+func _bodies_standing_but_the_door() -> Dictionary:
+	var standing := _map.obstructed_tiles().duplicate()
+	standing.erase(_map.world_to_tile(_map.doorstep_world_position()))
+	return standing
+
+## Whether no tile of `walk` (its corners and the tile-aligned runs between them) has a body
+## standing on it, the doorstep's own left out as in `_bodies_standing_but_the_door()`: a walk the
+## figure can follow to its end.
+func _walk_is_open(walk: PackedVector2Array) -> bool:
+	var standing := _bodies_standing_but_the_door()
+	for k in walk.size() - 1:
+		var from := _map.world_to_tile(walk[k])
+		var to := _map.world_to_tile(walk[k + 1])
+		var heading := Vector2i(signi(to.x - from.x), signi(to.y - from.y))
+		var tile := from
+		while tile != to:
+			if standing.has(tile):
+				return false
+			tile += heading
+		if standing.has(to):
+			return false
+	return true
 
 ## **Draws the units round a walk** given as its corners (`walk`): round each corner and every
 ## `WayConfirmation.STEP` tiles of each run between two, out to `Tuning.EVENT_DRAW_AHEAD`

@@ -317,6 +317,7 @@ func _put_her_down(world: DayWorld, today: int) -> void:
 	var start_at := world.start_position()
 	if flags_decide and not _flags_start.is_null():
 		start_at = _flags_start.call()
+	_events.draw_round_her_start(start_at)
 	_events.stream_around(start_at)
 	if _in_a_city:
 		_start_the_crowd(start_at, today)
