@@ -368,8 +368,8 @@ func _asked_any(prefixes: Array[String]) -> bool:
 	return false
 
 ## A day's start: announced begun, its world stood and announced, the city dressed, the events
-## planned round her start on the run's own stream and one-shots, the resistance's day, the events
-## streamed round her, the day's crowd, her put down facing the street with the baby awake, and the
+## planned round her start on the run's own stream and one-shots, the resistance's day, the units
+## round her drawn before the clock runs and the events streamed round her, the day's crowd, her put down facing the street with the baby awake, and the
 ## clock running. The dawn is photographed before any of it.
 func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 	var spec := DaySpec.for_day(1, 210.0)
@@ -380,8 +380,8 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 	t.check(errors.is_empty(), "a day's start stands")
 	t.check(_asked_in_order(["started 1", "stand %d" % spec.day_number(), "stood", "dress start_day",
 			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees", "resistance 1 210",
-			"stream (100.0, 200.0)", "crowd start_day", "reset_at (100.0, 200.0) (0.0, 1.0)",
-			"baby reset"]),
+			"draw (100.0, 200.0)", "stream (100.0, 200.0)", "crowd start_day",
+			"reset_at (100.0, 200.0) (0.0, 1.0)", "baby reset"]),
 			"a day is announced, stood, dressed, planned, peopled and put down in that order (%s)"
 			% [_asked])
 	t.check(_stood == rig["world"], "the world announced as it stands is the one the source stood")
@@ -822,6 +822,10 @@ class _FakeEvents extends EventManager:
 		one_shots_spent = consumed_one_shots
 		planned_around = focus
 		_asked.append("plan %d" % spec.day_number())
+
+	## Overrides EventManager.draw_round_her_start.
+	func draw_round_her_start(at: Vector2) -> void:
+		_asked.append("draw %s" % at)
 
 	## Overrides EventManager.stream_around.
 	func stream_around(at: Vector2) -> void:

@@ -422,6 +422,27 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 		_take_what_was_drawn(draw.draw(unit))
 	return not near.is_empty()
 
+## **How far beyond the stream radius the units round where a walk starts draw before its clock
+## runs** (`draw_round_her_start()`), so no unit within the stream radius plus this of her door
+## draws on a frame of the clock. A unit drawn on a tick of the walk costs that tick its whole draw
+## (20 to 48 ms for the heavier ones, a frame of a hitch), and the drain beyond the stream radius
+## (`draw_what_comes_near()`) draws one a tick wherever it starts, so a wider band moves no draw
+## off a frame but the ones it takes before the clock: drawn at the start, behind the day's brief
+## or the title, they cost the start's time and leave the first seconds' ticks free of them.
+## **Two periods of the lattice** (`Tuning.EVENT_DRAW_AHEAD`, 448px, each), because one period still
+## leaves the drain's first single draws, in the first seconds of her walk, on frames of the clock.
+## It changes where a beat her walk lays near her door stands (`WalkSiting`: a location of the
+## nearest unit on her way that has not drawn, else one a drawn unit left empty), never what any unit
+## draws.
+const START_DRAW_AHEAD := Tuning.EVENT_DRAW_AHEAD * 2.0
+
+## **Draws the units round `at`, where a walk starts, out to `START_DRAW_AHEAD` beyond the stream
+## radius** (`stream_radius`, handed in by the manager): the start's draw, behind the title or the
+## day's brief, so the clock starts with the ground round her door whole. Answers whether it drew
+## any unit.
+func draw_round_her_start(at: Vector2, stream_radius: float) -> bool:
+	return draw_the_ground_round(at, stream_radius + START_DRAW_AHEAD)
+
 ## **What a draw placed joins the walk**: a placed row through the streaming, its body recorded
 ## where it stands, as a row placed after dawn is (`EventStreaming.add()`); a row handed to her
 ## walk (`EventDef.is_handed_to_her_walk()`, drawn with no position) added to the walk unplaced
