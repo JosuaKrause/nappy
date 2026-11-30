@@ -1,0 +1,10 @@
+rig-095941-seed4242-v0.30.0-rc.11-31-g50558cb00-dirty
+13:day 1  act 1  run seed 4242  city seed 4242  length 210.0s  invincible
+23:   0.0  start    doorstep (80,84), facing 180°
+24:   0.0  cue      thought bubble: way_to_park (show 1)
+25:   0.0  shot     burst started: asked for an animation burst at (80,85) | exc 0, sleep 0 | playing | asked/burst-4734649-001
+26:   0.0  cue      thought bubble: use_zebra (show 1)
+27:   0.0  cross    stepped into the road at (80,86), mid-block
+31:   0.0  shot     burst complete: 36 frames | duration
+34:   0.0  cue      thought bubble: use_zebra (show 2)
+37:   0.0  still    quit-when-still, 2.0s held | (68,87) | near: market_stall 90px

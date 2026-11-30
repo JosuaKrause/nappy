@@ -1,0 +1,1356 @@
+{
+ "command": "tools/run.sh --no-save --no-focus-pause --seed 4242 --invincible --frame-trace --after 27 --quit-when-still 3 --spawn arterial --walk 20e",
+ "revisions": {
+  "parent": "9d3efb93e6f8d69b7709b07c6d6280f391231db9",
+  "merge": "aae5c189bfe3a7d23530c6f06d17712c7d043807",
+  "main": "f615d9c53b843d951d1a45e84e74af272aada807"
+ },
+ "medians": {
+  "parent": {
+   "n": 4,
+   "intervals": 2421,
+   "p50": 8.535499999999999,
+   "p95": 12.399000000000001,
+   "p99": 14.137,
+   "max": 20.558,
+   "maxmax": 33.836,
+   "over60": 2.5,
+   "loadmax": 0.501,
+   "loadmin": 0.366
+  },
+  "merge": {
+   "n": 4,
+   "intervals": 2533.5,
+   "p50": 8.4,
+   "p95": 10.585999999999999,
+   "p99": 12.272,
+   "max": 19.59,
+   "maxmax": 35.146,
+   "over60": 2,
+   "loadmax": 0.451,
+   "loadmin": 0.354
+  },
+  "main": {
+   "n": 4,
+   "intervals": 3070.5,
+   "p50": 5.066,
+   "p95": 15.417000000000002,
+   "p99": 16.488500000000002,
+   "max": 26.35,
+   "maxmax": 46.116,
+   "over60": 38.5,
+   "loadmax": 0.541,
+   "loadmin": 0.354
+  }
+ },
+ "rows": [
+  {
+   "rev": "parent",
+   "round": 1,
+   "trace": "trace-2026-11-30T15-58-09-seed4242-30168092.json",
+   "intervals": 2410,
+   "max_ms": 18.89,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 3,
+   "over_refresh_budget": 3,
+   "p50_ms": 8.599,
+   "p95_ms": 12.226,
+   "p99_ms": 13.291,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 2.93 on 8 cores is 0.37 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.08 on 8 cores is 0.38 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 2.9267578125,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 67,
+    "processes": [
+     {
+      "cpu_percent": 11.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6.1,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 3.9,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+     },
+     {
+      "cpu_percent": 3.6,
+      "pid": 48137,
+      "name": "python3",
+      "godot": false
+     },
+     {
+      "cpu_percent": 3.3,
+      "pid": 48135,
+      "name": "uv",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072259.0547462,
+    "load_per_core": 0.366,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 2.93 on 8 cores is 0.37 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.07958984375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 66,
+    "processes": [
+     {
+      "cpu_percent": 30,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 22.6,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 17.8,
+      "pid": 635,
+      "name": "talagentd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 17.2,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 15.6,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072290.207763,
+    "load_per_core": 0.385,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.08 on 8 cores is 0.38 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "merge",
+   "round": 1,
+   "trace": "trace-2026-11-30T15-58-41-seed4242-29989103.json",
+   "intervals": 2574,
+   "max_ms": 19.895,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 1,
+   "over_refresh_budget": 1,
+   "p50_ms": 8.248,
+   "p95_ms": 10.104,
+   "p99_ms": 11.335,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.08 on 8 cores is 0.38 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 2.83 on 8 cores is 0.35 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.07958984375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 66,
+    "processes": [
+     {
+      "cpu_percent": 49.9,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 18.1,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 9.7,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+     },
+     {
+      "cpu_percent": 4.3,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072290.9201732,
+    "load_per_core": 0.385,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.08 on 8 cores is 0.38 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 2.8349609375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 66,
+    "processes": [
+     {
+      "cpu_percent": 31.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 19.6,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 17.2,
+      "pid": 1028,
+      "name": "Google Chrome",
+      "godot": false
+     },
+     {
+      "cpu_percent": 15.4,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 12.3,
+      "pid": 635,
+      "name": "talagentd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072321.8249018,
+    "load_per_core": 0.354,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 2.83 on 8 cores is 0.35 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "main",
+   "round": 1,
+   "trace": "trace-2026-11-30T15-59-14-seed4242-31276370.json",
+   "intervals": 3529,
+   "max_ms": 17.811,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 3,
+   "over_refresh_budget": 3,
+   "p50_ms": 4.387,
+   "p95_ms": 12.481,
+   "p99_ms": 13.693,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 2.83 on 8 cores is 0.35 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.50 on 8 cores is 0.44 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 2.8349609375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 66,
+    "processes": [
+     {
+      "cpu_percent": 18.8,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.9,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 9.4,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5.9,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 3.2,
+      "pid": 635,
+      "name": "talagentd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072322.3961148,
+    "load_per_core": 0.354,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 2.83 on 8 cores is 0.35 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.50244140625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 64,
+    "processes": [
+     {
+      "cpu_percent": 33.7,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.8,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 7.1,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5.4,
+      "pid": 44738,
+      "name": "mdworker_shared",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072354.8520808,
+    "load_per_core": 0.438,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.50 on 8 cores is 0.44 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "parent",
+   "round": 2,
+   "trace": "trace-2026-11-30T15-59-46-seed4242-30226447.json",
+   "intervals": 2432,
+   "max_ms": 19.527,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 2,
+   "over_refresh_budget": 2,
+   "p50_ms": 8.472,
+   "p95_ms": 12.572,
+   "p99_ms": 13.932,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.50 on 8 cores is 0.44 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.40 on 8 cores is 0.43 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.50244140625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 64,
+    "processes": [
+     {
+      "cpu_percent": 36,
+      "pid": 51854,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.4,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 10,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 9.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6.5,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072355.419165,
+    "load_per_core": 0.438,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.50 on 8 cores is 0.44 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.40380859375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 64,
+    "processes": [
+     {
+      "cpu_percent": 82.5,
+      "pid": 54130,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 31.6,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 15.7,
+      "pid": 635,
+      "name": "talagentd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 15.1,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 14.3,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072386.550288,
+    "load_per_core": 0.425,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.40 on 8 cores is 0.43 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "merge",
+   "round": 2,
+   "trace": "trace-2026-11-30T16-00-17-seed4242-30051270.json",
+   "intervals": 2587,
+   "max_ms": 18.199,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 1,
+   "over_refresh_budget": 1,
+   "p50_ms": 8.351,
+   "p95_ms": 9.709,
+   "p99_ms": 10.361,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.40 on 8 cores is 0.43 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.44 on 8 cores is 0.43 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.40380859375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 64,
+    "processes": [
+     {
+      "cpu_percent": 91.3,
+      "pid": 54130,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 13.9,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.6,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5.9,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072387.1352751,
+    "load_per_core": 0.425,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.40 on 8 cores is 0.43 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.44091796875,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 65,
+    "processes": [
+     {
+      "cpu_percent": 44.4,
+      "pid": 55313,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 30.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 24.8,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 17.4,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.6,
+      "pid": 750,
+      "name": "CursorUIViewService",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072418.093775,
+    "load_per_core": 0.43,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.44 on 8 cores is 0.43 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "main",
+   "round": 2,
+   "trace": "trace-2026-11-30T16-00-50-seed4242-31337956.json",
+   "intervals": 3191,
+   "max_ms": 25.607,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 67,
+   "over_refresh_budget": 67,
+   "p50_ms": 4.935,
+   "p95_ms": 16.097,
+   "p99_ms": 16.956,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.44 on 8 cores is 0.43 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 4.01 on 8 cores is 0.50 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.44091796875,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 65,
+    "processes": [
+     {
+      "cpu_percent": 30.2,
+      "pid": 55313,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 13.6,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.8,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.7,
+      "pid": 635,
+      "name": "talagentd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 7.4,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072418.668135,
+    "load_per_core": 0.43,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.44 on 8 cores is 0.43 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 4.0068359375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 65,
+    "processes": [
+     {
+      "cpu_percent": 94.7,
+      "pid": 56772,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 33.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 14.2,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 13.3,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 12.6,
+      "pid": 9170,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072451.2848158,
+    "load_per_core": 0.501,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 4.01 on 8 cores is 0.50 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "parent",
+   "round": 3,
+   "trace": "trace-2026-11-30T16-01-22-seed4242-30321557.json",
+   "intervals": 2050,
+   "max_ms": 33.836,
+   "over_30hz_budget": 1,
+   "over_60hz_budget": 25,
+   "over_refresh_budget": 25,
+   "p50_ms": 10.157,
+   "p95_ms": 13.924,
+   "p99_ms": 16.746,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 4.01 on 8 cores is 0.50 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.61 on 8 cores is 0.45 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 4.0068359375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 65,
+    "processes": [
+     {
+      "cpu_percent": 98.5,
+      "pid": 56772,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 13.3,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.3,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.8,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6.1,
+      "pid": 56895,
+      "name": "mdworker_shared",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072451.877335,
+    "load_per_core": 0.501,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 4.01 on 8 cores is 0.50 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.6103515625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 64,
+    "processes": [
+     {
+      "cpu_percent": 33,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 13.1,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 12.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 9.8,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.1,
+      "pid": 58695,
+      "name": "uv",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072483.495378,
+    "load_per_core": 0.451,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.61 on 8 cores is 0.45 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "merge",
+   "round": 3,
+   "trace": "trace-2026-11-30T16-01-55-seed4242-30319866.json",
+   "intervals": 2418,
+   "max_ms": 19.285,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 3,
+   "over_refresh_budget": 3,
+   "p50_ms": 8.597,
+   "p95_ms": 12.211,
+   "p99_ms": 13.394,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.61 on 8 cores is 0.45 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.39 on 8 cores is 0.42 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.6103515625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 65,
+    "processes": [
+     {
+      "cpu_percent": 10.3,
+      "pid": 58790,
+      "name": "python3",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5.5,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 3.6,
+      "pid": 58788,
+      "name": "uv",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072484.169259,
+    "load_per_core": 0.451,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.61 on 8 cores is 0.45 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.39306640625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 63,
+    "processes": [
+     {
+      "cpu_percent": 98,
+      "pid": 59957,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 31.1,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 19.2,
+      "pid": 635,
+      "name": "talagentd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 13.1,
+      "pid": 59986,
+      "name": "python3",
+      "godot": false
+     },
+     {
+      "cpu_percent": 12.8,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072515.636179,
+    "load_per_core": 0.424,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.39 on 8 cores is 0.42 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "main",
+   "round": 3,
+   "trace": "trace-2026-11-30T16-02-29-seed4242-32404914.json",
+   "intervals": 2950,
+   "max_ms": 27.093,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 10,
+   "over_refresh_budget": 10,
+   "p50_ms": 5.197,
+   "p95_ms": 14.737,
+   "p99_ms": 16.021,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.39 on 8 cores is 0.42 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.42 on 8 cores is 0.43 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.39306640625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 63,
+    "processes": [
+     {
+      "cpu_percent": 84.3,
+      "pid": 59957,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 12.3,
+      "pid": 60131,
+      "name": "python3",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.9,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6.6,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 4.2,
+      "pid": 60129,
+      "name": "uv",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072516.378218,
+    "load_per_core": 0.424,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.39 on 8 cores is 0.42 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.41552734375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 61,
+    "processes": [
+     {
+      "cpu_percent": 56.6,
+      "pid": 3879,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+     },
+     {
+      "cpu_percent": 43.2,
+      "pid": 61201,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 28.8,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 12.7,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 9.3,
+      "pid": 61289,
+      "name": "gh",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072550.4102888,
+    "load_per_core": 0.427,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.42 on 8 cores is 0.43 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "parent",
+   "round": 4,
+   "trace": "trace-2026-11-30T16-03-02-seed4242-30847553.json",
+   "intervals": 2456,
+   "max_ms": 21.589,
+   "over_30hz_budget": 0,
+   "over_60hz_budget": 2,
+   "over_refresh_budget": 2,
+   "p50_ms": 8.397,
+   "p95_ms": 12.135,
+   "p99_ms": 14.342,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.42 on 8 cores is 0.43 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.03 on 8 cores is 0.38 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.41552734375,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 62,
+    "processes": [
+     {
+      "cpu_percent": 67.6,
+      "pid": 61404,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 16.1,
+      "pid": 61015,
+      "name": "mdworker_shared",
+      "godot": false
+     },
+     {
+      "cpu_percent": 16,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.9,
+      "pid": 1019,
+      "name": "trustd",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5.9,
+      "pid": 3879,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072551.1126862,
+    "load_per_core": 0.427,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.42 on 8 cores is 0.43 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.02978515625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 62,
+    "processes": [
+     {
+      "cpu_percent": 33.7,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 18.5,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+     },
+     {
+      "cpu_percent": 15.8,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 14.9,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 7.4,
+      "pid": 669,
+      "name": "ContextStoreAgent",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072582.958417,
+    "load_per_core": 0.379,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.03 on 8 cores is 0.38 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "merge",
+   "round": 4,
+   "trace": "trace-2026-11-30T16-03-34-seed4242-29974886.json",
+   "intervals": 2493,
+   "max_ms": 35.146,
+   "over_30hz_budget": 1,
+   "over_60hz_budget": 3,
+   "over_refresh_budget": 3,
+   "p50_ms": 8.449,
+   "p95_ms": 11.068,
+   "p99_ms": 13.209,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.03 on 8 cores is 0.38 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 3.50 on 8 cores is 0.44 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.02978515625,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 62,
+    "processes": [
+     {
+      "cpu_percent": 14.9,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 12.1,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 9,
+      "pid": 62676,
+      "name": "python3",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.2,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 6.1,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072583.526876,
+    "load_per_core": 0.379,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.03 on 8 cores is 0.38 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 3.49560546875,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 63,
+    "processes": [
+     {
+      "cpu_percent": 92.8,
+      "pid": 63919,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+     },
+     {
+      "cpu_percent": 90.6,
+      "pid": 63956,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 28.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 26.2,
+      "pid": 63925,
+      "name": "MTLCompilerService",
+      "godot": false
+     },
+     {
+      "cpu_percent": 14.7,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072614.714526,
+    "load_per_core": 0.437,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.50 on 8 cores is 0.44 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  },
+  {
+   "rev": "main",
+   "round": 4,
+   "trace": "trace-2026-11-30T16-04-09-seed4242-33019451.json",
+   "intervals": 2427,
+   "max_ms": 46.116,
+   "over_30hz_budget": 2,
+   "over_60hz_budget": 232,
+   "over_refresh_budget": 232,
+   "p50_ms": 6.389,
+   "p95_ms": 17.586,
+   "p99_ms": 21.185,
+   "refresh_budget_ms": 16.6666666666667,
+   "load_before": "machine-quiet: WARNING: the machine is busy (CPU load 3.50 on 8 cores is 0.44 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "load_after": "machine-quiet: WARNING: the machine is busy (CPU load 4.32 on 8 cores is 0.54 per core, above 0.25); a measurement taken now is not comparable with one taken quiet",
+   "mq_before": {
+    "load_1min": 3.49560546875,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 63,
+    "processes": [
+     {
+      "cpu_percent": 113.9,
+      "pid": 63919,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+     },
+     {
+      "cpu_percent": 96.4,
+      "pid": 63956,
+      "name": "Godot",
+      "godot": true
+     },
+     {
+      "cpu_percent": 12.4,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+     },
+     {
+      "cpu_percent": 8.6,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 5.7,
+      "pid": 64071,
+      "name": "python3",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072615.511756,
+    "load_per_core": 0.437,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 3.50 on 8 cores is 0.44 per core, above 0.25"
+    ]
+   },
+   "mq_after": {
+    "load_1min": 4.32421875,
+    "cores": 8,
+    "memory_level": 1,
+    "memory_free_percent": 62,
+    "processes": [
+     {
+      "cpu_percent": 178.4,
+      "pid": 65453,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+     },
+     {
+      "cpu_percent": 27.3,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+     },
+     {
+      "cpu_percent": 14,
+      "pid": 65626,
+      "name": "python3",
+      "godot": false
+     },
+     {
+      "cpu_percent": 11.1,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+     },
+     {
+      "cpu_percent": 10.6,
+      "pid": 3723,
+      "name": "dataaccessd",
+      "godot": false
+     }
+    ],
+    "taken_at": 1796072650.3069398,
+    "load_per_core": 0.541,
+    "max_load_per_core": 0.25,
+    "max_memory_level": 1,
+    "quiet": false,
+    "busy_reasons": [
+     "CPU load 4.32 on 8 cores is 0.54 per core, above 0.25"
+    ]
+   },
+   "tail": ""
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+class_name HintWatch
+extends Node
+## **Asks the hints' watchers every tick and puts the winner in the bubble over her**
+## (`ThoughtBubble`): "a bubble over the mother holding an icon, no words", a few times per lesson
+## at the moment it applies (curly-moose #819). One bubble at a time, the watchers' order being the
+## priority (`SimulationBuilder` lists them): a hint that loses is neither shown nor counted, so it
+## keeps its shows for a moment it wins, and **a higher hint that comes to apply replaces a lower one
+## that is up**. **The exclamation mark wins over every bubble**: while it is up the bubble waits,
+## since the mark is the only cue that gives an instruction about danger (**cues**). A show is
+## counted in the run's `HintLedger` and said in the run log.
+##
+## **Each walk begins afresh** (`begin_walk()`, from the day director with the walk's tutorial
+## route): every watcher is armed again and a bubble the last walk left up comes down, so a retried
+## day is taught again and nothing of yesterday's route is asked about today. **The bubble is the
+## watch's**, handed to it (`setup()`), stood over her while the watch has her and freed with the
+## watch.
+##
+## **A show she barely saw is not counted**: a bubble taken down before it has stood
+## `COUNTED_AFTER_SECONDS` gives its show back to the ledger, whoever takes it down: its own watcher
+## (`is_over()`) or a higher hint that comes to apply and replaces it. A bubble that flashes (she
+## turns at once from a barrier a step from the junction it opens from, or the checkpoint hut's
+## bubble is replaced a tick later by the one to cross the street) leaves the lesson its three shows.
+
+## How long a bubble stays up, in seconds.
+const SHOW_SECONDS := 4.0
+## How long, in seconds, a bubble its watcher takes down early must have stood to count as a show.
+const COUNTED_AFTER_SECONDS := 1.0
+
+var _ledger: HintLedger
+var _pictures: HintPictures
+var _signs: HintSigns
+var _watchers: Array[HintWatcher] = []
+var _trace := RunTrace.new()
+var _player: Stroller = null
+var _bubble: ThoughtBubble = null
+var _showing: HintWatcher = null
+## The picture and the sign the winner of this tick has, and the ones the bubble stands with now.
+var _winning_picture: HintPicture = null
+var _winning_sign: HintSign = null
+var _shown_picture: HintPicture = null
+var _shown_sign: HintSign = null
+## The direction the showing watcher's arrow points, as the sign the bubble stands with was made.
+var _shown_direction := Vector2i.ZERO
+var _show_seconds := SHOW_SECONDS
+var _counted_after := COUNTED_AFTER_SECONDS
+var _left := 0.0
+
+## Hands the watch the run's trace its shows are said in.
+func equip(trace: RunTrace) -> void:
+	_trace = trace
+
+## Hands the watch the ledger it counts in, the watchers it asks, highest priority first, the
+## pictures their hints show (`HintPictures`), the signs they carry beside them (`HintSigns`), the
+## bubble it draws in, how long a bubble stays up, and how long one its watcher takes down early
+## must have stood to count as a show.
+func setup(ledger: HintLedger, watchers: Array[HintWatcher], pictures: HintPictures,
+		signs: HintSigns, bubble: ThoughtBubble, show_seconds := SHOW_SECONDS,
+		counted_after := COUNTED_AFTER_SECONDS) -> void:
+	_ledger = ledger
+	_watchers = watchers
+	_pictures = pictures
+	_signs = signs
+	_bubble = bubble
+	_show_seconds = show_seconds
+	_counted_after = counted_after
+
+## Starts a walk: every watcher armed afresh with the walk's tutorial route (null for none), and
+## the bubble down. The day director calls it at each walk's start, a retry included.
+func begin_walk(route: TutorialRoute) -> void:
+	for watcher in _watchers:
+		watcher.begin_walk(route)
+	_take_down()
+
+## Hands the watch her, and stands the bubble over her head. Called each time she walks the world;
+## the same her again changes nothing.
+func use_player(player: Stroller) -> void:
+	_player = player
+	if _bubble == null or player == null:
+		return
+	var parent := _bubble.get_parent()
+	if parent == player:
+		return
+	if parent != null:
+		parent.remove_child(_bubble)
+	player.add_child(_bubble)
+
+func _exit_tree() -> void:
+	if is_instance_valid(_bubble):
+		_bubble.queue_free()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_bubble) and not _bubble.is_inside_tree():
+		_bubble.free()
+
+func _physics_process(delta: float) -> void:
+	if _player == null or _bubble == null:
+		return
+	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta)
+	var winner := _asked_in_order(frame)
+	if _player.alert_level() != Stroller.Alert.NONE:
+		_bubble.take_down()
+		return
+	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing)):
+		_keep_showing(frame)
+		return
+	if winner != null:
+		_put_up(winner)
+
+## The first watcher whose hint applies this tick, has shows left and has a picture to show, or
+## null; its picture and its sign are held as `_winning_picture` and `_winning_sign`. A hint with no
+## picture to show (the ground it shows is not there) is neither shown nor counted, and leaves the
+## bubble to the hints below it.
+## Every watcher is asked each tick, so a watcher that tracks the moment (the time she has been off
+## the route) keeps its own count.
+func _asked_in_order(frame: HintFrame) -> HintWatcher:
+	var winner: HintWatcher = null
+	_winning_picture = null
+	_winning_sign = null
+	for watcher in _watchers:
+		var applies := watcher.asks(frame)
+		if applies and winner == null and _has_shows_left(watcher):
+			var picture := _pictures.of(watcher.kind(), watcher.subject(), watcher.subject_tints(),
+					watcher.direction())
+			if picture != null:
+				winner = watcher
+				_winning_picture = picture
+				_winning_sign = _signs.of(watcher.kind(), watcher.direction())
+	return winner
+
+func _rank(watcher: HintWatcher) -> int:
+	return _watchers.find(watcher)
+
+func _has_shows_left(watcher: HintWatcher) -> bool:
+	return watcher.every_time() or _ledger.has_shows_left(
+			HintKind.id_of(watcher.kind()), Tuning.HINT_SHOWS_PER_LESSON)
+
+func _put_up(watcher: HintWatcher) -> void:
+	if _showing != null:
+		_give_back_if_barely_seen(true)
+	var id := HintKind.id_of(watcher.kind())
+	var shows := _ledger.record_show(id)
+	watcher.shown()
+	_showing = watcher
+	_left = _show_seconds
+	_shown_picture = _winning_picture
+	_shown_sign = _winning_sign
+	_shown_direction = watcher.direction()
+	_bubble.put_up(_shown_picture, _shown_sign)
+	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
+
+## Stands the bubble on: down when its time is out or its watcher says its moment is over (the arrow
+## it carries is no longer true), otherwise with the sign made again when the arrow's direction
+## has changed, the same picture.
+func _keep_showing(frame: HintFrame) -> void:
+	_left -= frame.delta()
+	if _left <= 0.0:
+		_take_down()
+		return
+	if _showing.is_over(frame):
+		_end_early()
+		return
+	var direction := _showing.direction()
+	if direction != _shown_direction:
+		_shown_direction = direction
+		_shown_sign = _signs.of(_showing.kind(), direction)
+	_bubble.put_up(_shown_picture, _shown_sign)
+
+## Takes down a bubble whose watcher says its moment is over; one that has not stood
+## `_counted_after` seconds gives its show back.
+func _end_early() -> void:
+	_give_back_if_barely_seen(false)
+	_take_down()
+
+## Gives the showing bubble's show back to the ledger if it has not stood `_counted_after` seconds,
+## and says so in the run log, whether it was replaced by another bubble or taken down.
+func _give_back_if_barely_seen(replaced: bool) -> void:
+	var stood := _show_seconds - _left
+	if stood >= _counted_after:
+		return
+	var id := HintKind.id_of(_showing.kind())
+	_ledger.refund_show(id)
+	if replaced:
+		_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
+	else:
+		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [id, stood])
+
+func _take_down() -> void:
+	_showing = null
+	_shown_picture = null
+	_shown_sign = null
+	_shown_direction = Vector2i.ZERO
+	if is_instance_valid(_bubble):
+		_bubble.take_down()

@@ -1,0 +1,13 @@
+<!-- The thought bubble's sign for a noise: three open arcs thrown off to the right of the thing
+     beside it, the mark of art/events/sound_pulse.svg (amber over its dark backing) drawn for a
+     small seat, since the mast's own 48x32 picture does not survive being scaled to one: the arcs
+     are spaced so that their backings do not run together at this size. Open arcs, never a ring.
+     Natural size 12x20, laid at its own size, never scaled. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="20" viewBox="0 0 12 20" shape-rendering="geometricPrecision" fill="none" stroke-linecap="round">
+  <g stroke="#3b2d32" stroke-width="2.6" opacity="0.75">
+    <path d="M2.65 7.64 A3 3 0 0 1 2.65 12.36"/><path d="M4.74 4.96 A6.4 6.4 0 0 1 4.74 15.04"/><path d="M6.83 2.28 A9.8 9.8 0 0 1 6.83 17.72"/>
+  </g>
+  <g stroke="#f2c14a" stroke-width="1.6">
+    <path d="M2.65 7.64 A3 3 0 0 1 2.65 12.36"/><path d="M4.74 4.96 A6.4 6.4 0 0 1 4.74 15.04"/><path d="M6.83 2.28 A9.8 9.8 0 0 1 6.83 17.72"/>
+  </g>
+</svg>

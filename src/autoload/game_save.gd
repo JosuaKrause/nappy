@@ -13,12 +13,18 @@ extends Node
 ## module is data, the symbol is presentation, and the two only meet through `EventBus`.
 ##
 ## **The save is the run, never the moment inside a day.** The run's registered parts
-## (`RunState.run_parts`) say what a run holds and where in the file each part sits; this file
+## (`RunState.run_parts()`) say what a run holds and where in the file each part sits; this file
 ## only adds the facts a run does not know about itself — whether a day was under way when the
 ## file was written, which section of the escape it is in, and which build
 ## wrote it — and turns the result into JSON. *Asked for "that exact state", the crowd included, and overturned by the player to a
 ## restart at dawn that costs a nerve* — see docs/MECHANICS.md, "Saving and resuming", for what
 ## that costs and why.
+##
+## **Whether a walk was under way rides beside them too**, in one of two keys: `"day_under_way"` for a
+## day, which a resume charges a nerve for, and `"section_under_way"` for a section of the escape,
+## which a resume charges nothing for since the section's brief is its checkpoint. Either one flags the
+## run's total time as short (`RunFacts.total_time_is_short()`), since the stretch walked is lost
+## whichever it was.
 ##
 ## **The escape's section rides beside those, not inside the snapshot.** `"escape_section"` is a
 ## top-level key like `"day_under_way"`, so a file written before the escape was a run's ending is
@@ -33,14 +39,15 @@ extends Node
 ## **The mode and the checkpoint ride the same way.** `"hard_mode"` is absent from a save
 ## written before there were two modes, which reads as normal mode; `"checkpoint"` is absent
 ## from one written before there were checkpoints, which reads as checkpoint zero, day 1 of the
-## same city — see `RunCalendar.checkpoint`. **A checkpoint is the run in exactly the
+## same city — see `RunCalendar.checkpoint()`. **A checkpoint is the run in exactly the
 ## shape the file carries it** (`RunStateRegistry.run_data()`, every key below but the ones
 ## about the file itself), so a field a later build adds to the save is in every checkpoint the
 ## moment it is in `run_data()`, and `RunStateRegistry.restore_run_data()` is the one function
 ## that reads both back.
 ##
-## **One save, no slots.** `_DEFAULT_PATH` is the only file this ever reads or writes on a real
-## run; a suite hands the constructor a scratch path instead, and
+## **One save, no slots.** `player_path()` is the only file this ever reads or writes on a real
+## run, `_DEFAULT_PATH` for a release and a file of its own for a release candidate; a suite hands
+## the constructor a scratch path instead, and
 ## `_uses_save()` is the one gate every read and write goes through so a dev flag, a headless boot
 ## or the test runner never touches either.
 ##
@@ -49,20 +56,20 @@ extends Node
 ## unavailable it should show up with a strike through".)* Off the web the file closing is that
 ## confirmation. On the web the file lives in Emscripten's in-memory filesystem until a flush copies
 ## it into the browser's IndexedDB, so `write()` answers `Result.PENDING` and the flush's own
-## callback settles it later — see `_flush()`. Like a deletion, a write tells `EventBus` what it came
-## to (`save_written`, and `save_write_settled` for a web flush), and `SaveIndicator` listens: the
-## answer to a web save arrives seconds later, possibly after a scene reload has freed the `main`
-## that saved, and a callable bound to `main` would then be dropped and leave the symbol shown for
-## good.
+## callback settles it later — see `_flush()`. Like a deletion, a write tells `EventBus` that it began
+## (`save_written`) and then whether it was kept (`save_write_settled`, at once off the web and
+## after the flush on it), and `SaveIndicator` listens: the answer to a web save arrives seconds
+## later, possibly after a scene reload has freed the `main` that saved, and a callable bound to
+## `main` would then be dropped and leave the symbol shown for good.
 ##
 ## **Deleting the save is a change in the save state, and answers the same way.**
 ## *(cozy-pelican, 2026-10-02: "show deleting the save file with a save symbol as well. every
 ## change in the save state needs to show the symbol".)* `clear()` answers a `Result` like
 ## `write()` does and, on the web, is not kept until IndexedDB has dropped the file too, which
-## only a flush's own answer says — see `_flush()`. It tells `EventBus` what it came to
-## (`save_deleted`, and `save_deletion_settled` for a web flush), which is how the symbol shows
-## a deletion made when a run ends (`clear_when_a_run_ends()`), which cannot reach `main`'s
-## indicator.
+## only a flush's own answer says — see `_flush()`. It tells `EventBus` that it began (`save_deleted`)
+## and then whether it was kept (`save_deletion_settled`, at once off the web and after the flush
+## on it), which is how the symbol shows a deletion made when a run ends
+## (`clear_when_a_run_ends()`), which cannot reach `main`'s indicator.
 ##
 ## **Every write and every deletion is one operation with its own id**, from `_new_operation()`,
 ## carried on its announcement and on its later answer alike. *(golden-otter, 2026-10-02: "if a new
@@ -71,19 +78,25 @@ extends Node
 ## change begun last decides what it shows, and an answer to a change a symbol never began — one
 ## announced before a scene reload, to a symbol that did not survive it — settles nothing there.
 
-## Bumped only when the shape `RunStateRegistry.run_data()` writes changes — never for an ordinary
-## release. **This is the whole of what makes a save "the running build cannot read": a newer
-## build with the same format keeps finding an older build's save, and only a format change drops
-## one.** The build string below is recorded for a person to read, not for this comparison.
-const FORMAT_VERSION := 1
+## Bumped only when the shape `RunStateRegistry.run_data()` writes changes, or when the city a seed
+## generates changes (a save names the blocks, tiles and arcs of its seed's city, which a different
+## generator no longer builds) — never for an ordinary release. **This is the whole of what makes a
+## save "the running build cannot read": a newer build with the same format keeps finding an older
+## build's save, and only a format change drops one.** The build string below is recorded for a
+## person to read, not for this comparison.
+const FORMAT_VERSION := 2
 
 ## The name `main` gives it under the `Sitting`, and what the next boot looks for there.
 const NODE_NAME := "GameSave"
 
 const _DEFAULT_PATH := "user://save.json"
 
-## What one save moment came to — a write (`EventBus.save_written` carries it to `SaveIndicator`) or
-## a deletion (`EventBus.save_deleted` does).
+## The release candidate's own save, the build of `main` at the site's `/rc/` (`player_path()`).
+const _CANDIDATE_PATH := "user://save-rc.json"
+
+## What one save moment came to — a write's or a deletion's, as `write()` and `clear()` return it.
+## The bus carries the change's beginning and then whether it was kept (`EventBus.save_written` and
+## `save_write_settled`, `save_deleted` and `save_deletion_settled`), never this enum.
 enum Result {
 	## Nothing was attempted: `_uses_save()` refused the run, the run has already ended (a write), or
 	## there is no file to delete (a deletion). The symbol draws nothing, since nothing was meant
@@ -188,18 +201,30 @@ var _last_operation := 0
 ## flush begins waiting, so the step it first counts is the time since then.
 var _last_tick_usec := 0
 
-## Where this save lives: the player's own (`_DEFAULT_PATH`) unless the one that makes it hands in
-## another. A suite makes its own with a scratch file and hands it to the boot it drives
+## Where this save lives: the player's own, which `main` hands in (`player_path()`), or another
+## the one that makes it hands in. A suite makes its own with a scratch file and hands it to the boot it drives
 ## (`main.use_save()`), so an agent's run never lands in a saved game — see the **writing-tests**
 ## skill.
 var _file_path: String
 
-## A save at `file_path`; the game builds one with none, which is the player's own.
-func _init(file_path := _DEFAULT_PATH) -> void:
+## A save at `file_path`: the player's own (`player_path()`) in the game, a scratch file in a suite.
+func _init(file_path: String) -> void:
 	_file_path = file_path
 
 func _path() -> String:
 	return _file_path
+
+## The player's own save for the build `channel` names (`BuildInfo.exported_channel()`, which `main`
+## hands here, so a developer's checkout keeps the release's whatever `git` describes):
+## `_DEFAULT_PATH`, or `_CANDIDATE_PATH` for the release candidate, the build of `main` at the site's
+## `/rc/` (`BuildInfo.is_the_release_candidate()`). The candidate is served beside the release on
+## the same site, where `user://` is one IndexedDB for both pages, so a file of its own keeps a try
+## of a new feature from overwriting the day a player reached on the release, and keeps a save a
+## newer build wrote from ever reaching the release's resume. A person who tries the candidate
+## starts it from day 1 rather than from their release day, and every later build of `main`
+## resumes the last one's day.
+static func player_path(channel: String) -> String:
+	return _CANDIDATE_PATH if BuildInfo.is_the_release_candidate(channel) else _DEFAULT_PATH
 
 ## The run's configuration, handed in by `main` at boot (`configure()`), or `null` before then,
 ## which `_uses_save()` answers with no save at all: nothing reads or writes the player's save
@@ -209,25 +234,28 @@ var _config: RunConfig
 func configure(config: RunConfig) -> void:
 	_config = config
 
-## Where its `save` lines go: the boot's run trace, which `main` hands it each boot, since the save
-## outlives the boot under the sitting while the trace is the boot's; one nobody handed writes
-## nowhere. Handed on to the flushes, which write the browser's answers.
-var trace := RunTrace.new():
-	set(value):
-		trace = value
-		_flushes.trace = value
+## Where its `save` lines go: the boot's run trace, which `main` hands it each boot
+## (`use_trace()`), since the save outlives the boot under the sitting while the trace is the
+## boot's; one nobody handed writes nowhere. Handed on to the flushes, which write the browser's
+## answers.
+var _trace := RunTrace.new()
+
+## Hands the save the trace its `save` lines are written to, and on to the flushes.
+func use_trace(sink: RunTrace) -> void:
+	_trace = sink
+	_flushes.trace = sink
 
 ## The one function every read and write of the player's save goes through. Every checkout and
 ## worktree of this repository shares one `user://`, so a dev flag, a headless run, the test
 ## runner and `tools/check.sh`'s boot must all fall through to an ordinary, unsaved run rather than
 ## any of them reading or writing what may be the player's own day 9.
 ##
-## `config.headless` answers the null display server a headless run boots against (see the
+## `config.is_headless()` answers the null display server a headless run boots against (see the
 ## **verify** skill on `AutoScreenshot._capture()`'s headless guard, the same check), read once at boot by
 ## `RunConfig.at_boot()` — checked first and unconditionally, since a headless boot carries no dev
 ## flag at all and would otherwise read as an ordinary release run. A test that wants the saving of
 ## a windowed run hands `configure()` a config parsed with `headless_display` false. On a debug build any dev flag at all keeps the run off
-## the save (`config.active_args` is not empty), which reaches `--seed`, `--day`, `--walk` and the
+## the save (`config.dev_flag_words()` is not empty), which reaches `--seed`, `--day`, `--walk` and the
 ## rest by construction rather than by naming each one again; `--no-save` and a flagless debug
 ## run's own empty argument list are the two ways a *windowed* debug session still answers "no" —
 ## the first because it asked to, the second because nothing here can tell a bare `tools/run.sh`
@@ -237,16 +265,16 @@ var trace := RunTrace.new():
 ## **A web page keeps its ordinary save too, debug build or release, unless it actually used one
 ## of the release-safe bundle's own parameters** (M193, the live page's ?debug=1 reaches the debug
 ## flags: "a visitor who tries `?day=12` does not lose their own day 3").
-## `config.web_debug_flag_used` answers that — `false` for the ordinary release page everyone else
+## `config.used_a_web_debug_flag()` answers that — `false` for the ordinary release page everyone else
 ## gets, and for `?debug=1` alone with none of the bundle's own parameters named, since neither one
 ## is a run built any differently from the one every other visitor gets.
 func _uses_save() -> bool:
-	if _config == null or _config.headless:
+	if _config == null or _config.is_headless():
 		return false
-	if not _config.debug_build:
-		return not _config.web_debug_flag_used
-	return _debug_run_uses_save(_config.active_args, _config.no_save) \
-			and not _config.web_debug_flag_used
+	if not _config.is_debug_build():
+		return not _config.used_a_web_debug_flag()
+	return _debug_run_uses_save(_config.dev_flag_words(), _config.refuses_saving()) \
+			and not _config.used_a_web_debug_flag()
 
 ## The one piece of `_uses_save()`'s policy that does not depend on the live environment — pulled
 ## out so the debug build's policy reads in one place, whichever shape `OS.is_debug_build()` answers
@@ -281,12 +309,14 @@ func clear(settled := Callable()) -> Result:
 	var removed := _clear_now()
 	var result := moment_result(removed, on_web, persistent)
 	if result == Result.FAILED:
-		trace.note("save", "the deletion was not kept (%s)"
+		_trace.note("save", "the deletion was not kept (%s)"
 				% ("the file could not be removed" if not removed else "the browser refused storage"))
 	# Before the flush starts, so a symbol has begun by the time any answer reaches it.
-	EventBus.save_deleted.emit(operation, int(result))
+	EventBus.save_deleted.emit(operation)
 	if result == Result.PENDING:
 		_flush(operation, settled, true)
+	else:
+		EventBus.save_deletion_settled.emit(operation, result == Result.CONFIRMED)
 	return result
 
 ## The ungated mechanics `clear()` calls through. Returns whether the file is gone; a file that was
@@ -298,19 +328,22 @@ func _clear_now() -> bool:
 	if not removed:
 		push_warning("GameSave: could not remove %s" % _path())
 		return false
-	trace.note("save", "deleted the save")
+	_trace.note("save", "deleted the save")
 	return true
 
 ## Writes `run` to disk and answers what the save moment came to, which is also
 ## what the save symbol shows, through `EventBus.save_written` — `main._save_now()` is just the one
 ## place the game calls this from, and relays nothing. `Result.REFUSED` for a dev run, a headless
 ## run and a run that has already ended, which draw nothing for a write that was never meant to
-## happen and announce nothing; `Result.PENDING` on the web while the browser has not yet answered,
-## in which case `EventBus.save_write_settled` carries the answer later, and `settled`, if given,
-## is called with `Result.CONFIRMED` or `Result.FAILED`, exactly once, and only if its object still
+## happen and announce and settle nothing; `Result.PENDING` on the web while the browser has not yet
+## answered, in which case `EventBus.save_write_settled` carries the answer later, and `settled`, if
+## given, is called with `Result.CONFIRMED` or `Result.FAILED`, exactly once, and only if its object still
 ## exists then. `settled` is never called for any other answer. **The symbol is answered by the bus,
 ## not by `settled`**, because a scene reload may free the caller before the browser answers.
-func write(run: RunState, day_under_way: bool, settled := Callable()) -> Result:
+## `section_under_way` says the save is written as a section of the escape begins its walk: it
+## charges no nerve on a resume and only flags the run's total time (see the class doc).
+func write(run: RunState, day_under_way: bool, settled := Callable(),
+		section_under_way := false) -> Result:
 	if not _uses_save() or _run_has_ended(run):
 		return Result.REFUSED
 	var operation := _new_operation()
@@ -318,15 +351,17 @@ func write(run: RunState, day_under_way: bool, settled := Callable()) -> Result:
 	# Read at every save moment rather than once, so the answer is the engine's own at the moment
 	# the save is meant to be kept.
 	var persistent := OS.is_userfs_persistent()
-	var wrote := _write_now(run, day_under_way)
+	var wrote := _write_now(run, day_under_way, section_under_way)
 	var result := moment_result(wrote, on_web, persistent)
 	if result == Result.FAILED:
-		trace.note("save", "the save was not kept (%s)"
+		_trace.note("save", "the save was not kept (%s)"
 				% ("the file could not be written" if not wrote else "the browser refused storage"))
 	# Before the flush starts, so a symbol has begun by the time any answer reaches it.
-	EventBus.save_written.emit(operation, int(result))
+	EventBus.save_written.emit(operation)
 	if result == Result.PENDING:
 		_flush(operation, settled)
+	else:
+		EventBus.save_write_settled.emit(operation, result == Result.CONFIRMED)
 	return result
 
 ## What a save moment comes to before any browser has answered — the pure half of `write()` and of
@@ -354,7 +389,7 @@ func _new_operation() -> int:
 
 ## Whether `run` has an ending, after which nothing is written — see `write()`, where the refusal lives.
 static func _run_has_ended(run: RunState) -> bool:
-	return run.header.ending != GameEnums.Ending.NONE
+	return run.header().ending() != GameEnums.Ending.NONE
 
 ## Starts a web flush for `operation` and settles it through `settled` — see `_FLUSH_JS` for the
 ## page's half and `FLUSH_TIMEOUT_SECONDS` for the backstop. The operation id is the flush's token,
@@ -423,7 +458,7 @@ class Flushes extends RefCounted:
 	## clamped frames it has waited so far. The first of the answer and the timeout to arrive
 	## removes the entry; the second finds nothing and does nothing.
 	var _waiting: Dictionary = {}
-	## Where the browser's answers are written down, the save's own trace (`GameSave.trace`).
+	## Where the browser's answers are written down, the save's own trace (`GameSave.use_trace()`).
 	var trace := RunTrace.new()
 
 	## Puts `operation`'s flush in the table, and answers its token, which is the operation id itself.
@@ -490,37 +525,39 @@ class Flushes extends RefCounted:
 			settled.call(result)
 
 ## The ungated mechanics `write()` calls through. `write()` has already refused a run whose
-## `run.header.ending` is set (`_run_has_ended()`), the one path to the file, so this does not
+## `run.header().ending()` is set (`_run_has_ended()`), the one path to the file, so this does not
 ## check again: a stray write between the ending firing and the player being shown it must not
 ## resurrect a file that `clear_when_a_run_ends()` deleted, and `write()` is where that is held.
 ##
 ## Returns whether the file was written and closed; on the web that is not yet a kept save — see
 ## `write()`.
-func _write_now(run: RunState, day_under_way: bool) -> bool:
+func _write_now(run: RunState, day_under_way: bool, section_under_way: bool) -> bool:
 	var file := FileAccess.open(_path(), FileAccess.WRITE)
 	if not file:
 		push_warning("GameSave: could not open %s for writing" % _path())
 		return false
-	var stored := file.store_string(JSON.stringify(_file_data(run, day_under_way)))
+	var stored := file.store_string(JSON.stringify(_file_data(run, day_under_way, section_under_way)))
 	file.close()
 	if not stored:
 		push_warning("GameSave: could not write %s" % _path())
 		return false
-	var state_word := "day under way" if day_under_way else "between days"
-	trace.note("save", "wrote the save (%s)" % state_word)
+	var state_word := "day under way" if day_under_way \
+			else "section under way" if section_under_way else "between days"
+	_trace.note("save", "wrote the save (%s)" % state_word)
 	return true
 
 ## Everything the save file holds of `run`, as the plain JSON-safe dictionary `_write_now()`
 ## stringifies: `RunStateRegistry.run_data()`, plus the facts about the file and the run's mode
 ## rather than about where the run stands — the format and the build that wrote it, whether a
 ## day was under way, the mode, and the checkpoint.
-static func _file_data(run: RunState, day_under_way: bool) -> Dictionary:
-	var data := run.run_parts.run_data()
+static func _file_data(run: RunState, day_under_way: bool, section_under_way := false) -> Dictionary:
+	var data := run.run_parts().run_data()
 	data["format_version"] = FORMAT_VERSION
 	data["build"] = BuildInfo.build_text()
 	data["day_under_way"] = day_under_way
-	data["hard_mode"] = run.calendar.hard_mode
-	data["checkpoint"] = run.calendar.checkpoint.duplicate(true)
+	data["section_under_way"] = section_under_way
+	data["hard_mode"] = run.calendar().in_hard_mode()
+	data["checkpoint"] = run.calendar().checkpoint().duplicate(true)
 	return data
 
 ## Connects the deletion of the save to the end of a run: **a finished run leaves no save**,
@@ -586,14 +623,23 @@ func _read_now(run: RunState) -> Dictionary:
 
 ## Everything a readable save puts back on `run`, from `_read_now()`'s file and from
 ## `load_in_memory()`'s copy alike, and what it says about the day: `{"day_under_way": bool}`.
+## A save written while a day or a section was being walked flags the run
+## (`RunFacts.note_a_reload_mid_day()`), whatever build wrote it; one written at a brief or a summary
+## leaves the flag as the save holds it, and a save without the key holds it unflagged. The answer is
+## about the day alone: a section's walk charges nothing.
 static func _apply(run: RunState, data: Dictionary) -> Dictionary:
-	run.run_parts.restore_run_data(data)
+	run.run_parts().restore_run_data(data)
 	# The mode and the checkpoint, the same way again: a save from before there were two modes is a
 	# normal run, and one from before there were checkpoints goes back to day 1 of its own city.
-	run.calendar.hard_mode = bool(data.get("hard_mode", false))
+	run.calendar().restore_mode(bool(data.get("hard_mode", false)))
 	var kept: Variant = data.get("checkpoint", {})
-	run.calendar.checkpoint = _usable_checkpoint(run, kept)
-	return {"day_under_way": bool(data.get("day_under_way", false))}
+	run.calendar().restore_checkpoint(_usable_checkpoint(run, kept))
+	var under_way := bool(data.get("day_under_way", false))
+	# A save written while a day or a section was being walked lost that stretch of the run's play
+	# time: the run carries the flag from here on, and the dawn write that follows keeps it in the file.
+	if under_way or bool(data.get("section_under_way", false)):
+		run.facts().note_a_reload_mid_day()
+	return {"day_under_way": under_way}
 
 ## `run` written out the way a save is and read straight back into it the way a save is —
 ## through JSON and `_apply()` — without touching the disk. **A normal run sent back to its

@@ -70,7 +70,7 @@ const COUNTER_NAMES: Array[String] = ["physics_steps", "timer_calls", "scenery_u
 const OUTSIDE_CALLBACKS := "outside_callbacks"
 ## The readout's short names, so three costs fit the readout's width.
 const SHORT_NAMES: Array[String] = ["phys", "proc", "scenery", "crowd", "infl", "events", "cues",
-	"draw", "render", "wait"]
+	"draw", "render", "wait", "tail", "rig", "resist", "udraw"]
 
 ## A row: when the frame started, how long it ran, whether it was slow, then one column per
 ## bucket and one per counter.
@@ -78,7 +78,7 @@ const START := 0
 const FRAME := 1
 const SLOW := 2
 const FIRST_BUCKET := 3
-const FIRST_COUNTER := FIRST_BUCKET + 10
+const FIRST_COUNTER := FIRST_BUCKET + 14
 const WIDTH := FIRST_COUNTER + 29
 
 enum Phase { NONE, IN_FRAME, AFTER_PROCESS, AFTER_DRAW }
@@ -96,7 +96,15 @@ var _overwritten := 0
 var _slow_frames := 0
 ## Whether the open frame is to be kept when it closes. `FrameRecorder` sets it each frame, so a
 ## paused game, the title and the summary are timed (the phases stay in step) but not kept.
-var keep := false
+var _keep := false
+
+## Whether the open frame is to be kept when it closes.
+func is_keeping() -> bool:
+	return _keep
+
+## Marks the open frame to be kept when it closes, or not (`on` false).
+func keep_this_frame(on := true) -> void:
+	_keep = on
 ## The last kept slow frame's row, meaningful once `_slow_frames` is above zero. Copied into
 ## place rather than sliced, so a slow frame allocates nothing either.
 var _last_slow := PackedInt64Array()
@@ -118,13 +126,13 @@ func _init(rows: int = CAPACITY, budget_usec: int = 16667) -> void:
 	capacity = clampi(rows, 1, CAPACITY)
 	display_budget_usec = budget_usec
 	slow_after_usec = budget_usec * 3 / 2
-	assert(WIDTH == columns().size(), "FrameLedger.WIDTH must match its columns")
+	assert(WIDTH == _columns().size(), "FrameLedger.WIDTH must match its columns")
 	_rows.resize(capacity * WIDTH)
 	_spent.resize(FrameRecord.BUCKET_NAMES.size())
 	_counters.resize(COUNTER_NAMES.size())
 	_last_slow.resize(WIDTH)
 
-static func columns() -> Array[String]:
+static func _columns() -> Array[String]:
 	var names: Array[String] = ["start_usec", "frame_usec", "slow"]
 	for bucket in FrameRecord.BUCKET_NAMES:
 		names.append(bucket + "_usec")
@@ -176,6 +184,12 @@ func physics_step(now: int) -> void:
 	_counters[PHYSICS_STEPS] += 1
 	switch_to(FrameRecord.PHYSICS_REST, now)
 
+## The last physics callback of a step: what follows, until the next callback of any kind, is the
+## engine's own flush of what the callbacks queued and the physics server's step.
+func physics_end(now: int) -> void:
+	if _phase == Phase.IN_FRAME:
+		switch_to(FrameRecord.PHYSICS_TAIL, now)
+
 ## The first process callback. Begins a frame if no physics step did.
 func process_start(now: int) -> void:
 	if _phase != Phase.IN_FRAME:
@@ -207,11 +221,11 @@ func drawn(now: int) -> void:
 func _begin_frame(now: int) -> void:
 	if _frame_start >= 0:
 		switch_to(_current, now)
-		if keep:
+		if _keep:
 			_keep_frame(now - _frame_start)
 	_spent.fill(0)
 	_counters.fill(0)
-	keep = false
+	_keep = false
 	_frame_start = now
 	_since = now
 	_phase = Phase.IN_FRAME
@@ -264,7 +278,7 @@ static func work_usec(row: PackedInt64Array) -> int:
 ## Whether any scenery job ran in a row's frame, guard preparations included.
 static func scenery_ran(row: PackedInt64Array) -> bool:
 	var jobs := 0
-	for counter in [JOBS_GROUND, JOBS_BUILDING, JOBS_PROP, JOBS_SHADOW, JOBS_DECAL,
+	for counter: int in [JOBS_GROUND, JOBS_BUILDING, JOBS_PROP, JOBS_SHADOW, JOBS_DECAL,
 			GUARD_PREPARATIONS]:
 		jobs += row[FIRST_COUNTER + counter]
 	return jobs > 0
@@ -288,7 +302,7 @@ func readout_line(fits: Callable = Callable()) -> String:
 		if slow_cause(_last_slow) == OUTSIDE_CALLBACKS:
 			_readout = head + "  outside callbacks"
 		else:
-			for n in [3, 2, 1]:
+			for n: int in [3, 2, 1]:
 				var parts: Array[String] = []
 				for cost: Array in _top_costs(_last_slow, n):
 					parts.append("%s %.1f" % [SHORT_NAMES[cost[0]], cost[1] / 1000.0])
@@ -351,7 +365,7 @@ func report() -> Dictionary:
 		"mean_ms_per_slow_frame_without_scenery_jobs": _means(without_spent, without_count),
 		"largest_cost_in_slow_frames_without_scenery_jobs": largest_without}
 	return {"capacity": capacity, "retained": kept.size(), "overwritten": _overwritten,
-		"slow_frames_ever": _slow_frames, "columns": columns(), "rows": json_rows,
+		"slow_frames_ever": _slow_frames, "columns": _columns(), "rows": json_rows,
 		"summary": summary}
 
 static func _means(spent: PackedInt64Array, frames: int) -> Dictionary:

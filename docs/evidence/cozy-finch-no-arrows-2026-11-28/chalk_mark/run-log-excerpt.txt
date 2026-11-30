@@ -1,0 +1,5 @@
+nappy rig log  2026-11-28T21:57:03  version v0.30.0-rc.11-7-g0761cc43e
+day 6  act 2  run seed 4242  city seed 4242  length 180.0s  invincible
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: chalk_mark (show 1)
+   0.0  still    quit-when-still, 2.0s held | (80,85) | near: neighbor 158px
