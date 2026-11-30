@@ -1,0 +1,18 @@
+nappy rig log  2026-11-29T07:34:41  version v0.30.0-rc.11-34-gcefbd581f
+   0.0  start    doorstep (80,84), facing 180°
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cross    stepped into the road at (80,86), mid-block
+   0.0  path     onto the corridor at (71,87), after 0.0s off it
+   0.0  cue      thought bubble: use_zebra (show 2)
+   0.0  closure  saw the roadworks on v(4,6) from (64,87)
+   0.0  path     off the corridor at (61,87), after 0.0s on it
+   0.0  cue      thought bubble: use_zebra (show 3)
+   0.0  path     onto the corridor at (57,85), after 0.0s off it
+   0.0  path     off the corridor at (57,83), after 0.0s on it
+   0.0  cue      thought bubble: turn_back (show 1)
+   0.0  path     onto the corridor at (57,84), after 0.0s off it
+   0.0  turn     doubled back 180°, 0.0s after seeing the roadworks
+   0.0  path     off the corridor at (57,86), after 0.0s on it
+   0.0  cross    stepped into the road at (57,86), at a zebra
+   0.0  cue      thought bubble: turn_back (show 2)

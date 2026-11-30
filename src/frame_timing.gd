@@ -2,8 +2,8 @@ class_name FrameTiming
 extends RefCounted
 ## Where a system charges its time to the frame record, and the names of what it charges: what a
 ## system that is timed is handed in place of reading a switch every reader would share. **This is
-## the null sink** — it records nothing and says so (`on` is false) — which a system with no record
-## to feed (a rig, a test, a page without `?framerecord=1`) keeps; `FrameRecord`
+## the null sink** — it records nothing and says so (`is_on()` is false) — which a system with no
+## record to feed (a rig, a test, a page without `?framerecord=1`) keeps; `FrameRecord`
 ## (`src/telemetry/`) is the one that feeds the record, handed in by whoever builds the system
 ## (`main`, and `City` for what it makes), and the one the `Sitting` keeps across a scene reload.
 ##
@@ -13,14 +13,14 @@ extends RefCounted
 ## from inside another one is charged to itself and not to both. The game's own `_draw()` calls
 ## are not counted here: `FrameRecorder` listens for them on the nodes that draw.
 ##
-## **Off, it costs one member read per timed entry point**, and nothing is allocated.
+## **Off, it costs one `is_on()` call per timed entry point**, and nothing is allocated.
 
-## What the physics steps did that no named system claims: her own movement and the physics
-## server's step, and any `_draw()` a physics callback queued, since the engine flushes those at
-## the end of the step.
+## What the physics callbacks did that no named system claims: her own movement, the hint watchers,
+## the walk's tick in `main`, the poster crews. The engine's flush and the server's step after the
+## last callback are `PHYSICS_TAIL`'s.
 const PHYSICS_REST := 0
-## What the process step did that no named system claims: `main`, the HUD, the day clock, the
-## resistance, scenery animation, the debug readout itself.
+## What the process step did that no named system claims: `main`, the HUD, the day clock,
+## scenery animation, the debug readout itself.
 const PROCESS_REST := 1
 ## `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations
 ## included, and what its jobs left to the engine's deferred flush — a new region's tile map
@@ -52,9 +52,30 @@ const RENDER := 8
 ## From the renderer's post-draw callback to the next frame's first callback: idle time until the
 ## next refresh, plus the engine's own input and window event processing. Not a cost.
 const WAIT := 9
+## What the engine does after the last physics callback of a step: the deferred calls those
+## callbacks queued (nodes added or freed, `call_deferred`), then the physics server's own step.
+const PHYSICS_TAIL := 10
+## The dev route rig's own work (`RouteRig._physics_process()`: planning and steering its walk of
+## `--route`). Zero in play; a measuring walk driven by it reads its cost here, apart from the
+## game's.
+const RIG := 11
+## The resistance's day: `ResistanceDirector.start_day()` (the dawn's placing of the first
+## contact), `ResistanceDirector.tick()` (the tick `main` gives it) and
+## `ResistanceDirector._on_contact_completed()` (the touch of a mark, which places the task it
+## unlocks).
+const RESISTANCE := 12
+## The day's units drawn as she comes near them: `EventsAhead.draw_what_comes_near()`, which
+## `EventManager.step_what_is_ahead()` runs once a tick. A unit's draw is the day's placement made
+## a unit at a time as she walks (`UnitDraw`), so a tick that draws a big unit (a park, a long
+## street) is a frame of tens of milliseconds. Units drawn anywhere else land in the bucket of
+## whoever asks: round a beat the director sites (`WalkSiting`), the ground drawn before the
+## streaming looks at it at a walk's start and wherever she is put down
+## (`EventManager.stream_around()`), a take-away's ground, the resistance's sends.
+const UNIT_DRAW := 13
 
 const BUCKET_NAMES: Array[String] = ["physics_rest", "process_rest", "scenery", "crowd",
-	"influence", "events", "cues", "draw", "render", "wait"]
+	"influence", "events", "cues", "draw", "render", "wait", "physics_tail", "rig", "resistance",
+	"unit_draw"]
 
 ## The kinds of the game's own `_draw()` calls the record counts: the crowd's agents, the live
 ## events, the danger halos' rims (`EntityHalo`), scenery (buildings, their shadow chunks, decals,
@@ -72,8 +93,12 @@ enum Job { GROUND, BUILDING, PROP, SHADOW, DECAL, GUARD }
 ## yard layer), and the view's nodes, which the recorder, standing beside the view, may not name.
 const DRAW_KIND_META := &"counts_draws_as"
 
-## Whether a record is running now. Read by every timed entry point before anything else.
-var on := false
+## Whether a record is running now, behind `is_on()`; the subclass that runs a record sets it.
+var _on := false
+
+## Whether a record is running now. Every timed entry point asks it before anything else.
+func is_on() -> bool:
+	return _on
 
 ## Starts charging `bucket` and answers the bucket that was being charged, for `leave()`.
 func enter(_bucket: int) -> int:
