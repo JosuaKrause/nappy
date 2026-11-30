@@ -3,10 +3,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
+import json
 import math
 import random
 import struct
+import tempfile
 import unittest
 import zlib
 from pathlib import Path
@@ -107,17 +111,17 @@ class PictureTests(unittest.TestCase):
         values = sine(440.0, 0.5, 1.0)
         pcm = synth._pcm_bytes(values)
         report = synth._analysis(values, pcm, synth._spectrogram(values))
-        self.assertAlmostEqual(report["pitch_median_hz"], 440.0, delta=3.0)  # type: ignore[arg-type]
-        self.assertAlmostEqual(report["centroid_hz"], 440.0, delta=40.0)  # type: ignore[arg-type]
-        self.assertGreater(report["clipped_samples"], 0)  # type: ignore[operator]
-        self.assertAlmostEqual(report["peak_dbfs"], 0.0, places=2)  # type: ignore[arg-type]
-        self.assertAlmostEqual(report["rms_dbfs"], -3.01, delta=0.05)  # type: ignore[arg-type]
+        self.assertAlmostEqual(report["pitch_median_hz"], 440.0, delta=3.0)
+        self.assertAlmostEqual(report["centroid_hz"], 440.0, delta=40.0)
+        self.assertGreater(report["clipped_samples"], 0)
+        self.assertAlmostEqual(report["peak_dbfs"], 0.0, places=2)
+        self.assertAlmostEqual(report["rms_dbfs"], -3.01, delta=0.05)
 
     def test_noise_has_no_pitch_and_no_clipping(self) -> None:
         values = [0.3 * v for v in synth._noise(RATE // 2, random.Random(5))]
         report = synth._analysis(values, synth._pcm_bytes(values), synth._spectrogram(values))
         self.assertEqual(report["clipped_samples"], 0)
-        self.assertLess(report["pitch_voiced_fraction"], 0.2)  # type: ignore[operator]
+        self.assertLess(report["pitch_voiced_fraction"], 0.2)
 
     def test_picture_is_a_valid_png_of_the_documented_size(self) -> None:
         values = sine(1_000.0, 0.3)
@@ -131,6 +135,112 @@ class PictureTests(unittest.TestCase):
         raw = zlib.decompress(png[41 : 41 + length])
         self.assertEqual(len(raw), height * (1 + 3 * width))
         self.assertEqual(png, synth._picture(values, synth._spectrogram(values)), "pictures are deterministic")
+
+
+class LayerTests(unittest.TestCase):
+    def test_a_trim_moves_one_layer_and_only_that_one(self) -> None:
+        layers = [synth.Layer("a", [1.0, -1.0, 1.0, -1.0], 0.5), synth.Layer("b", [1.0, 1.0, 1.0, 1.0], 0.25)]
+        flat = synth._mix_layers(layers, {}, "s")
+        trimmed = synth._mix_layers(layers, {"s/a": -6.0206}, "s")
+        self.assertEqual(flat, [0.75, -0.25, 0.75, -0.25])
+        for got, want in zip(trimmed, [0.5, 0.0, 0.5, 0.0], strict=True):
+            self.assertAlmostEqual(got, want, places=3)
+
+    def test_the_report_lists_the_loudest_layer_first_and_follows_the_trim(self) -> None:
+        loud = synth.Layer("loud", [1.0, -1.0] * 100, 0.5)
+        quiet = synth.Layer("quiet", [1.0, -1.0] * 100, 0.1)
+        report = synth._layer_report([quiet, loud], {}, "s", 1.0)
+        self.assertEqual([row["layer"] for row in report], ["loud", "quiet"])
+        self.assertAlmostEqual(report[0]["rms_dbfs"], 20.0 * math.log10(0.5), places=1)
+        trimmed = synth._layer_report([quiet, loud], {"s/loud": -20.0}, "s", 1.0)
+        self.assertEqual([row["layer"] for row in trimmed], ["quiet", "loud"])
+        self.assertEqual(trimmed[1]["trim_db"], -20.0)
+
+    def test_every_declared_layer_is_built_under_its_declared_name(self) -> None:
+        for name, sound in synth.LAYERED_SOUNDS.items():
+            layers = sound.build(synth.DEFAULT_SEED, 1)
+            self.assertEqual(tuple(layer.name for layer in layers), sound.layers, name)
+            self.assertEqual(len({len(layer.signal) for layer in layers}), 1, f"{name}: layers share one length")
+
+
+class TakeTests(unittest.TestCase):
+    def test_a_take_is_reproducible_and_takes_differ(self) -> None:
+        build = synth.LAYERED_SOUNDS["footsteps-layered"].build
+        first, again, second = build(1, 1), build(1, 1), build(1, 2)
+        self.assertEqual([layer.signal for layer in first], [layer.signal for layer in again])
+        self.assertNotEqual(first[0].signal, second[0].signal)
+
+    def test_a_take_seed_depends_on_the_label_and_take_never_on_position(self) -> None:
+        self.assertEqual(synth._take_rng(7, "x", 2).random(), synth._take_rng(7, "x", 2).random())
+        self.assertNotEqual(synth._take_rng(7, "x", 1).random(), synth._take_rng(7, "x", 2).random())
+        self.assertNotEqual(synth._take_rng(7, "x", 1).random(), synth._take_rng(7, "y", 1).random())
+        self.assertEqual(synth._take_rng(7, "x", 3).random(), synth._rng(7, "x#take-3").random())
+
+
+class LayeredSelectionTests(unittest.TestCase):
+    def run_main(self, *argv: str) -> tuple[int, str]:
+        err = io.StringIO()
+        code = 0
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                code = synth.main(list(argv))
+            except SystemExit as exit_:
+                code = int(exit_.code or 0)
+        return code, err.getvalue()
+
+    def test_a_trim_naming_no_layer_or_no_layered_selection_is_rejected_before_any_work(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            out = Path(temporary) / "out"
+            for argv in (
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/nope=1"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff"),
+                ("--selection", "layered-takes", "--trim", "footsteps-layered/scuff=loud"),
+                ("--trim", "footsteps-layered/scuff=-3"),
+            ):
+                code, message = self.run_main("--output", str(out), *argv)
+                self.assertEqual(code, 2, argv)
+                self.assertIn("--trim", message)
+                self.assertFalse(out.exists(), f"{argv} wrote before rejecting")
+
+    def test_the_layered_selection_writes_every_take_with_its_layers_and_the_trim(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            first, second = Path(temporary) / "a", Path(temporary) / "b"
+            self.assertEqual(self.run_main("--output", str(first), "--selection", "layered-takes")[0], 0)
+            self.assertEqual(
+                self.run_main(
+                    "--output", str(second), "--selection", "layered-takes", "--trim", "footsteps-layered/scuff=-6"
+                )[0],
+                0,
+            )
+            manifest = json.loads((first / "manifest.json").read_text())
+            trimmed = json.loads((second / "manifest.json").read_text())
+            self.assertEqual(manifest["takes"], synth.TAKES)
+            for filename in synth.LAYERED_FILES:
+                self.assertTrue((first / filename).exists())
+                self.assertTrue((first / filename.replace(".wav", ".png")).exists())
+                self.assertAlmostEqual(
+                    manifest["files"][filename]["rms_dbfs"], -31.0 if "steps" in filename else -38.0, delta=0.05
+                )
+            plain = {
+                row["layer"]: row for row in manifest["files"]["footsteps-layered.take-1.wav"]["layers_loudest_first"]
+            }
+            moved = {
+                row["layer"]: row for row in trimmed["files"]["footsteps-layered.take-1.wav"]["layers_loudest_first"]
+            }
+            self.assertEqual(moved["scuff"]["trim_db"], -6.0)
+            self.assertLess(
+                moved["scuff"]["rms_dbfs"] - moved["body"]["rms_dbfs"],
+                plain["scuff"]["rms_dbfs"] - plain["body"]["rms_dbfs"] - 5.0,
+            )
+            self.assertNotEqual(
+                (first / "footsteps-layered.take-1.wav").read_bytes(),
+                (second / "footsteps-layered.take-1.wav").read_bytes(),
+            )
+            self.assertEqual(
+                (first / "stroller-wheels-layered.take-1.wav").read_bytes(),
+                (second / "stroller-wheels-layered.take-1.wav").read_bytes(),
+                "a trim on one sound leaves the other byte-identical",
+            )
 
 
 if __name__ == "__main__":
