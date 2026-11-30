@@ -1350,7 +1350,6 @@ func stack_feet() -> Array[Vector2]:
 		feet.append(_cell(col, wall_rows + row) + Vector2(TILE * 0.5, TILE))
 	return feet
 
-## Top-left corner of a cell, counting rows northward from the ground line.
 ## The picture of her home front's wall cell (`col`, `row`): the brick under its plaster band on
 ## the ground floor, plaster above it, the hallway's marks on a fixed share of the plaster cells.
 ## Which cells are marked follows the cell alone, so the front is the same on every seed.
@@ -1361,6 +1360,7 @@ func _home_wall_texture(col: int, row: int) -> StringName:
 		return HOME_WALL_MARKED
 	return HOME_WALL
 
+## Top-left corner of a cell, counting rows northward from the ground line.
 func _cell(col: int, row: int) -> Vector2:
 	return Vector2(-columns() * TILE * 0.5 + col * TILE, -(row + 1) * TILE)
 

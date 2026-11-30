@@ -26,8 +26,11 @@ walls in the order the escape meets them going down, hallways then basement. The
 `docs/evidence/breezy-gecko-crafted-house-2026-11-07/`; `docs/review/2026-11-01-breezy-gecko.md`
 asks the player to judge the front in the stable game.
 
-**Not built, and why.** The drafts also drew a stone hood over the street door and an unlit sconce
-either side of it. The street door is its own sprite (`City._spawn_home()`) placed over the front,
+**Not built, and why.** All three drafts show the escape's double lobby door
+(`art/interior/entrance_door.svg`), but the game keeps its own narrow street door
+(`art/props/door.svg`) and the front is built around that one; whether the lobby door belongs on
+the front is asked in the review item. The drafts also drew a stone hood over the door and an unlit
+sconce either side of it. The street door is its own sprite (`City._spawn_home()`) placed over the front,
 and a hood or lamp is a second overlay whose drawing order against the door, the sealed door of day
 10 and the dawn's silenced mast has not been looked at; the front reads without them.
 

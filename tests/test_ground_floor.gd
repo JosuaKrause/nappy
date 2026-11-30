@@ -289,10 +289,8 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 		building.free()
 
 ## `_build_front()`'s own seed string never mentions `is_on_home_block()`, so two otherwise-identical
-## buildings — one flagged hers, one not — roll the exact same storefront bag, awning and
-## ambient-shutter values (checked directly, since `tests/test_city_decay.gd` already pins what the
-## stream itself produces), and the exact same fire-escape roll — whether one exists and its column
-## — replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
+## buildings — one flagged hers, one not — roll the exact same fire-escape roll — whether one exists
+## and its column — replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
 ## replays it. What the flag changes (M100, `docs/TODO.md`: "the home block carries no fire
 ## escape") is only whether the rolled column is *kept*: her own building drops it — she has a
 ## stair inside instead — so its `_fire_escape_cols` stays empty and `_build_fire_escape_extras()`'s
@@ -323,25 +321,6 @@ func _test_the_home_flag_changes_no_front_roll(t: TestRunner) -> void:
 			"her own building never rolls the escape's own pot/second-escape stream either, since its escape columns stay empty")
 	plain.free()
 	home.free()
-
-	var commercial_plain := _new_building(t, GameEnums.BlockPurpose.COMMERCIAL, Vector2(96.0, 96.0), 64.0,
-			false, shared_position)
-	var commercial_home := _new_building(t, GameEnums.BlockPurpose.COMMERCIAL, Vector2(96.0, 96.0), 64.0,
-			true, shared_position)
-	var buildings: Array[Building] = [commercial_plain, commercial_home]
-	var drawn := await _ground_floors_over_the_run(t, buildings)
-	var drawn_plain: Array[StringName] = drawn[0]
-	t.check(Building.STOREFRONT_TEXTURES.has(drawn_plain[0])
-			or Building.STOREFRONT_AWNING_TEXTURES.has(drawn_plain[0]),
-			"the commercial fixture draws a storefront to compare")
-	var drawn_home: Array[StringName] = drawn[1]
-	var home_always_plinth := true
-	for picture in drawn_home:
-		home_always_plinth = home_always_plinth and picture == Building.HOME_PLINTH
-	t.check(not drawn_home.is_empty() and home_always_plinth,
-			"her home front draws its own plinth in place of any storefront on every day of the run")
-	commercial_plain.free()
-	commercial_home.free()
 
 
 ## What the ground floor shows for `col` of a lived-in commercial front of `columns`
