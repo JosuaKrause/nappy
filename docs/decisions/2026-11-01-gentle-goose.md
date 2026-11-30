@@ -22,7 +22,7 @@ and a fresh window uploads at its first draw, after the line. The custom threadl
 here, so the web numbers are the stock debug template's. No claim is made about the older laptop hitch, and no phone
 timing was taken.
 
-**Still open, in the queue.** The entry stays with what is left: the threadless release template's web reading, the CPU read against GPU completion, and whether to reduce the events page (the entry's deliverable is an optimization).
+**Still open, in the queue.** The entry gentle-goose is closed with this record, and its leftovers are filed as the fresh entry calm-penguin, "What the baked atlas pages still cost": the threadless release template's web reading, the CPU read against GPU completion, and whether to reduce the events page (the deliverable is an optimization, PLAYTEST-86). The phone timing and the older laptop hitch stay dropped.
 
 **Picks, open to overturn.** The windowed native runs are rigs (`--after 4`, no focus taken) of 240 frames, with
 vsync off. The web boots read the debug build, since only a debug build writes the run log. Six web boots and five
