@@ -11,9 +11,8 @@ installed nothing, and found the code real but two days old and untested in use;
 rebuilt here from the published algorithms in the project's own standard-library Python, and none of
 their code is imported or run.
 
-**Items:** `sound-pictures.md`, `filters-and-noise.md`, `named-layers-and-takes.md`,
-`loops-and-limiter.md`, `art-defect-check.md`, `rulers-in-previews.md`. Music theory is `docs/MUSIC.md` and
-`tools/music_theory.py`.
+**Items:** `loops-and-limiter.md`, `art-defect-check.md`, `rulers-in-previews.md`. Music theory is
+`docs/MUSIC.md` and `tools/music_theory.py`.
 
 **Not adopted** (the study's reasons): the repositories as tools (a Node toolchain and untrusted
 code that runs), recordings (`sample()`; **sound-effects** has no recordings by rule), OGG (the
@@ -21,7 +20,7 @@ release Web engine has no Vorbis decoder), audio-sprite banks and MIDI (nothing 
 them), the chiptune style, and their live annotate servers (any page in the same browser can post
 "feedback" that the skill then tells the agent to read).
 
-*Proposed, not asked for:* the band `next`; the first two items as one PR to `tools/synthesize-sfx.py`.
+*Proposed, not asked for:* the band `next`.
 
 **The listen of pass 4 is closed.** The player: "no, not working on this before we revive the sound
 items. the current sound is bad -- I already heard that back then (and told codex) -- nothing has

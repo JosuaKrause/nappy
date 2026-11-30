@@ -274,6 +274,13 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 			for col in building.columns():
 				var index := row * building.columns() + col
 				var expected: StringName = expected_lit_texture if expected_lit[index] else expected_dark
+				if is_home:
+					# Her home front is the one crafted look: only which cells are lit is rolled.
+					var lit: bool = expected_lit[index]
+					if row == 0:
+						expected = Building.HOME_WINDOW_GROUND_LIT if lit else Building.HOME_WINDOW_GROUND_DARK
+					else:
+						expected = Building.HOME_WINDOW_LIT if lit else Building.HOME_WINDOW_DARK
 				if row == 0 and not is_home:
 					expected = &""
 				t.check(front.window_at(col, row) == expected,
@@ -282,10 +289,8 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 		building.free()
 
 ## `_build_front()`'s own seed string never mentions `is_on_home_block()`, so two otherwise-identical
-## buildings — one flagged hers, one not — roll the exact same storefront bag, awning and
-## ambient-shutter values (checked directly, since `tests/test_city_decay.gd` already pins what the
-## stream itself produces), and the exact same fire-escape roll — whether one exists and its column
-## — replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
+## buildings — one flagged hers, one not — make the exact same fire-escape roll (whether one exists
+## and its column), replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
 ## replays it. What the flag changes (M100, `docs/TODO.md`: "the home block carries no fire
 ## escape") is only whether the rolled column is *kept*: her own building drops it — she has a
 ## stair inside instead — so its `_fire_escape_cols` stays empty and `_build_fire_escape_extras()`'s
@@ -316,22 +321,6 @@ func _test_the_home_flag_changes_no_front_roll(t: TestRunner) -> void:
 			"her own building never rolls the escape's own pot/second-escape stream either, since its escape columns stay empty")
 	plain.free()
 	home.free()
-
-	var commercial_plain := _new_building(t, GameEnums.BlockPurpose.COMMERCIAL, Vector2(96.0, 96.0), 64.0,
-			false, shared_position)
-	var commercial_home := _new_building(t, GameEnums.BlockPurpose.COMMERCIAL, Vector2(96.0, 96.0), 64.0,
-			true, shared_position)
-	var buildings: Array[Building] = [commercial_plain, commercial_home]
-	var drawn := await _ground_floors_over_the_run(t, buildings)
-	var drawn_plain: Array[StringName] = drawn[0]
-	t.check(Building.STOREFRONT_TEXTURES.has(drawn_plain[0])
-			or Building.STOREFRONT_AWNING_TEXTURES.has(drawn_plain[0]),
-			"the commercial fixture draws a storefront to compare")
-	t.check(drawn_plain == drawn[1],
-			"the home flag changes nothing about the storefront bag, awning or ambient-shutter rolls: "
-			+ "the same ground floor is drawn on every day of the run")
-	commercial_plain.free()
-	commercial_home.free()
 
 
 ## What the ground floor shows for `col` of a lived-in commercial front of `columns`

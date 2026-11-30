@@ -73,6 +73,23 @@ const WINDOW_TALL_DARK := &"buildings/window_tall_dark"
 const WINDOW_TALL_LIT := &"buildings/window_tall_lit"
 const WINDOW_SHUTTERED_DARK := &"buildings/window_shuttered_dark"
 const WINDOW_SHUTTERED_LIT := &"buildings/window_shuttered_lit"
+## Her home block's own front, painted in its own colours and never tinted: plaster with the
+## escape's hallway marks on the floors above the ground floor, the escape's basement brick under a
+## plaster band on the ground floor with a plinth over it, and the escape's square four-pane window
+## (lit or dark, with a lintel on the ground floor). The home block is the same on every seed, so
+## its front is one crafted look rather than a variant's tint.
+const HOME_WALL := &"buildings/home_wall"
+const HOME_WALL_MARKED := &"buildings/home_wall_marked"
+const HOME_BRICK := &"buildings/home_brick"
+const HOME_PLINTH := &"buildings/home_plinth"
+const HOME_WINDOW_DARK := &"buildings/home_window_dark"
+const HOME_WINDOW_LIT := &"buildings/home_window_lit"
+const HOME_WINDOW_GROUND_DARK := &"buildings/home_window_ground_dark"
+const HOME_WINDOW_GROUND_LIT := &"buildings/home_window_ground_lit"
+## Of every `HOME_MARK_PERIOD` home-front plaster cells, `HOME_MARKED_CELLS` carry the hallway's
+## scuff marks.
+const HOME_MARK_PERIOD := 5
+const HOME_MARKED_CELLS := 2
 
 ## Share of the wall cells that are lit at all. Fixed at build time, never per frame.
 const LIT_WINDOW_CHANCE := 0.28
@@ -1163,7 +1180,10 @@ func _draw() -> void:
 			if _is_covered(col):
 				continue
 			var at := _cell(col, row)
-			_front_drawer.paint(self, WALL, at, wall_colour)
+			if _is_home_building:
+				_front_drawer.paint(self, _home_wall_texture(col, row), at)
+			else:
+				_front_drawer.paint(self, WALL, at, wall_colour)
 			if _draws_window_at(row, col):
 				var index := row * cols + col
 				var window_at := at
@@ -1330,6 +1350,16 @@ func stack_feet() -> Array[Vector2]:
 		feet.append(_cell(col, wall_rows + row) + Vector2(TILE * 0.5, TILE))
 	return feet
 
+## The picture of her home front's wall cell (`col`, `row`): the brick under its plaster band on
+## the ground floor, plaster above it, the hallway's marks on a fixed share of the plaster cells.
+## Which cells are marked follows the cell alone, so the front is the same on every seed.
+func _home_wall_texture(col: int, row: int) -> StringName:
+	if row == 0:
+		return HOME_BRICK
+	if (col * 7 + row * 3) % HOME_MARK_PERIOD < HOME_MARKED_CELLS:
+		return HOME_WALL_MARKED
+	return HOME_WALL
+
 ## Top-left corner of a cell, counting rows northward from the ground line.
 func _cell(col: int, row: int) -> Vector2:
 	return Vector2(-columns() * TILE * 0.5 + col * TILE, -(row + 1) * TILE)
@@ -1347,6 +1377,8 @@ func _cell(col: int, row: int) -> Vector2:
 func _ground_floor_texture(col: int) -> StringName:
 	if _is_covered(col):
 		return &""
+	if _is_home_building:
+		return HOME_PLINTH
 	if _storefront_variant.is_empty():
 		return WALL_BASE
 	if col % 2 == 1:
@@ -1467,6 +1499,10 @@ func _civic_entrance_cols() -> Array[int]:
 func window_texture(index: int) -> StringName:
 	if _condition == Condition.BURNT:
 		return WINDOW_BURNT
+	if _is_home_building and _condition != Condition.BOARDED:
+		if index < columns():
+			return HOME_WINDOW_GROUND_LIT if _lit(index) else HOME_WINDOW_GROUND_DARK
+		return HOME_WINDOW_LIT if _lit(index) else HOME_WINDOW_DARK
 	var style := _WindowStyle.SHUTTERED if _condition == Condition.BOARDED else _window_style
 	match style:
 		_WindowStyle.SHUTTERED:
