@@ -11,6 +11,12 @@ Antialiasing is excused by construction: the palette and near-duplicate checks r
 pixels, those whose four neighbours are exactly their own colour, so the blended edge of a stroke
 is never an "off-palette colour".
 
+What it cannot see, the price of that: a detail under three pixels across (a 2x2 patch, a line one
+pixel wide) has no flat pixel, so it is never off-palette or a near-duplicate, and a clean report
+says nothing about it. The box of an off-palette or near-duplicate finding is the flat interior of
+the patch, one pixel inside its edge. A baked checkerboard is reported once, as a checkerboard,
+without the specks inside it. Nothing here sees a wrong silhouette.
+
   tools/art-defect-check.py --overlay-dir out --palette 221f28,6b8f5e sprite@3x.png
   tools/art-defect-check.py --family art/buildings/*.png --scale 3 --tile ground@3x.png
 
@@ -131,6 +137,16 @@ def palette_of(pictures: list[Picture], min_pixels: int) -> frozenset[Rgb]:
         for colour, where in flat_colours(picture).items():
             counts[colour] += len(where)
     return frozenset(colour for colour, count in counts.items() if count >= min_pixels)
+
+
+def unreadable(path: Path) -> str | None:
+    """Why the file is not an image Pillow can read in full, or None when it is one."""
+    try:
+        with Image.open(path) as image:
+            image.load()
+    except (OSError, SyntaxError, ValueError) as error:
+        return str(error)
+    return None
 
 
 def find_stray_pixels(picture: Picture) -> list[Defect]:
@@ -298,15 +314,20 @@ def hex_of(colour: Rgb) -> str:
 
 def check(picture: Picture, options: Options) -> list[Defect]:
     """Every defect of one picture, in a fixed order of kinds."""
+    checkerboards = find_checkerboards(picture)
     defects = find_stray_pixels(picture)
-    defects += find_specks(picture, options.speck_delta)
+    defects += [
+        speck
+        for speck in find_specks(picture, options.speck_delta)
+        if not any(c.x <= speck.x < c.x + c.w and c.y <= speck.y < c.y + c.h for c in checkerboards)
+    ]
     defects += find_pinholes(picture)
     flat = flat_colours(picture)
     if options.palette:
         defects += find_off_palette(flat, options)
     defects += find_near_duplicates(flat, options)
     defects += find_gaps(picture) if options.tile else find_edge_clips(picture)
-    defects += find_checkerboards(picture)
+    defects += checkerboards
     return defects
 
 
@@ -393,6 +414,7 @@ def parse_palette(text: str) -> frozenset[Rgb]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=__doc__,
+        allow_abbrev=False,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="example: tools/art-defect-check.py --overlay-dir out --palette 221f28,6b8f5e sprite@3x.png",
     )
@@ -410,7 +432,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-pixels", type=int, default=8, help="flat pixels a colour needs to be judged (8)")
     parser.add_argument("--speck-delta", type=int, default=24, help="channel difference that makes a dot a speck (24)")
     parser.add_argument("--tile", action="store_true", help="the picture is a tile: report gaps, not edge clips")
-    parser.add_argument("--scale", type=float, help="render scale, to also print coordinates in asset units")
+    parser.add_argument(
+        "--scale", type=float, help="render scale: also print each coordinate as pixels over it (not viewBox units)"
+    )
     parser.add_argument("--overlay-dir", type=Path, help="write <name>-defects.png here for each picture with defects")
     parser.add_argument("--zoom", type=int, help="overlay zoom, a whole number (default: about 512 pixels)")
     return parser
@@ -431,6 +455,13 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{path}: render the SVG first with tools/svg-preview.sh and check the PNG")
         elif not path.is_file():
             problems.append(f"{path}: no such file")
+        elif path.name.lower().endswith("-rulers.png"):
+            problems.append(f"{path}: a rulers picture; check the raw render next to it")
+        elif (why := unreadable(path)) is not None:
+            problems.append(f"{path}: not a readable image ({why})")
+    if args.overlay_dir is not None:
+        stems = Counter(path.stem for path in args.images)
+        problems += [f"{stem}: two pictures of this name would share one overlay" for stem, n in stems.items() if n > 1]
     if problems:
         print("\n".join(problems), file=sys.stderr)
         parser.print_usage(sys.stderr)

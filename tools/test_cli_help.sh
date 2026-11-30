@@ -442,6 +442,7 @@ assert_exit "audit-pck.sh --bogus"    nonzero ./tools/audit-pck.sh --bogus
 assert_exit "svg-preview.sh --bogus"  nonzero ./tools/svg-preview.sh --bogus
 assert_exit "svg-preview.sh (no files)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev"
 assert_exit "svg-preview.sh (missing file)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" "$work_dir/none.svg"
+assert_exit "svg-preview.sh (two SVGs of one name)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" art/icon_stroller.svg art/icon_stroller.svg
 assert_exit "svg-preview.sh (zero scale)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" --scale 0 art/icon_stroller.svg
 assert_exit "audit-pck.sh (two packs)" nonzero ./tools/audit-pck.sh one.pck two.pck
 assert_exit "cost-table.sh --bogus"   nonzero ./tools/cost-table.sh --bogus

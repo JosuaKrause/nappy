@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Renders SVGs with the game's own SVG parser (Godot's Image.load_svg_from_string) at one or more
 # scales and puts rulers in asset units around each render, so a position is read off the picture.
+# The rulers label the SVG's own user coordinates (its viewBox origin and size against its width and
+# height), so a position read off the ruled picture is the coordinate to write in the file.
 # Per SVG and scale it writes two files into --out:
 #
 #   <name>@<scale>x.png          the raw render: what tools/art-defect-check.py reads
@@ -14,8 +16,8 @@ usage() {
 usage: tools/svg-preview.sh --out DIR [--scale N]... [--grid] [--background HEX] FILE.svg...
 
 Renders each SVG at each --scale (repeatable; default 1 and 3) with Godot's SVG parser and writes,
-into DIR, <name>@<scale>x.png (raw) and <name>@<scale>x-rulers.png (rulers in asset units over a
-neutral background). Point it at a different Godot binary with GODOT=/path/to/Godot.
+into DIR, <name>@<scale>x.png (raw) and <name>@<scale>x-rulers.png (rulers in the SVG's own user
+coordinates, viewBox applied, over a neutral background). Two SVGs with one name are refused. Point it at a different Godot binary with GODOT=/path/to/Godot.
 
   --out DIR          where the pictures are written (created if missing)
   --scale N          pixels per asset unit; give it more than once for more scales
@@ -62,9 +64,13 @@ done
 
 [[ -n "$out" ]] || die "--out is required"
 [[ ${#files[@]} -gt 0 ]] || die "no SVG files given"
+seen_names=" "
 for f in "${files[@]}"; do
     [[ "$f" == *.svg ]] || die "not an SVG: $f"
     [[ -f "$f" ]] || die "no such file: $f"
+    name="$(basename "$f" .svg)"
+    [[ "$seen_names" != *" $name "* ]] || die "two SVGs named $name.svg would write the same pictures: render them in separate calls or --out folders"
+    seen_names+="$name "
 done
 [[ ${#scales[@]} -gt 0 ]] || scales=(1 3)
 
@@ -104,7 +110,7 @@ for f in "${files[@]}"; do
             echo "svg-preview.sh: expected render $raw is missing" >&2
             exit 1
         fi
-        uv run python "$PROJECT_DIR/tools/art-rulers.py" --scale "$s" ${grid[@]+"${grid[@]}"} ${background[@]+"${background[@]}"} \
+        uv run python "$PROJECT_DIR/tools/art-rulers.py" --scale "$s" --svg "$f" ${grid[@]+"${grid[@]}"} ${background[@]+"${background[@]}"} \
             "$raw" "${raw%.png}-rulers.png" || exit 1
     done
 done

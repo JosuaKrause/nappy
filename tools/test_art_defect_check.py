@@ -163,6 +163,61 @@ class DefectTests(unittest.TestCase):
         self.assertIn("(asset units 2,3)", check.describe(defect, 3.0))
 
 
+class GuardTests(unittest.TestCase):
+    """What the check counts as painted, how much it lists, and what its flat-pixel reading cannot see."""
+
+    def test_a_faint_pixel_is_not_painted(self) -> None:
+        image = Image.new("RGBA", (16, 16), CLEAR)
+        image.putpixel((8, 8), (1, 2, 3, check.OPAQUE - 1))
+        self.assertNotIn("stray-pixel", kinds(image))
+
+    def test_a_pixel_at_the_alpha_threshold_is_painted(self) -> None:
+        image = Image.new("RGBA", (16, 16), CLEAR)
+        image.putpixel((8, 8), (1, 2, 3, check.OPAQUE))
+        self.assertEqual([(d.x, d.y) for d in kinds(image)["stray-pixel"]], [(8, 8)])
+
+    def test_a_colour_with_too_few_flat_pixels_is_not_judged(self) -> None:
+        image = sprite()
+        for y in range(6, 10):
+            for x in range(6, 10):
+                image.putpixel((x, y), BROWN)  # four flat pixels inside a ring of blended ones
+        palette = frozenset({(60, 140, 60)})
+        self.assertNotIn("off-palette", kinds(image, palette=palette, min_pixels=8))
+        self.assertIn("off-palette", kinds(image, palette=palette, min_pixels=4))
+
+    def test_small_off_palette_details_read_clean(self) -> None:
+        image = sprite(24, GREEN)
+        for y in range(6, 8):
+            for x in range(6, 8):
+                image.putpixel((x, y), BROWN)  # a 2x2 patch
+        for x in range(8, 20):
+            image.putpixel((x, 14), BROWN)  # a line one pixel wide
+        palette = frozenset({(60, 140, 60)})
+        self.assertNotIn("off-palette", kinds(image, palette=palette, min_pixels=1))
+
+    def test_a_checkerboard_is_not_also_specks(self) -> None:
+        image = Image.new("RGBA", (12, 12), CLEAR)
+        for y in range(2, 10):
+            for x in range(2, 10):
+                shade = 200 if (x + y) % 2 == 0 else 255
+                image.putpixel((x, y), (shade, shade, shade, 255))
+        found = kinds(image)
+        self.assertIn("checkerboard", found)
+        self.assertNotIn("speck", found)
+
+    def test_a_speck_beside_a_checkerboard_is_still_named(self) -> None:
+        image = Image.new("RGBA", (40, 16), CLEAR)
+        for y in range(2, 10):
+            for x in range(2, 10):
+                shade = 200 if (x + y) % 2 == 0 else 255
+                image.putpixel((x, y), (shade, shade, shade, 255))
+        for y in range(2, 14):
+            for x in range(20, 32):
+                image.putpixel((x, y), GREEN)
+        image.putpixel((25, 8), BROWN)
+        self.assertEqual([(d.x, d.y) for d in kinds(image)["speck"]], [(25, 8)])
+
+
 class CommandTests(unittest.TestCase):
     def run_tool(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, check=False)
@@ -183,6 +238,64 @@ class CommandTests(unittest.TestCase):
             result = self.run_tool("--overlay-dir", str(root / "out"), str(clean))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((root / "out" / "clean-defects.png").exists())
+
+    def test_listing_is_capped_per_kind(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            image = Image.new("RGBA", (40, 40), CLEAR)
+            for x in range(2, 32, 2):
+                image.putpixel((x, 10), BROWN)  # fifteen pixels, none touching
+            source = Path(scratch) / "many.png"
+            image.save(source)
+            result = self.run_tool(str(source))
+            lines = [line for line in result.stdout.splitlines() if "stray-pixel at" in line]
+            self.assertEqual(len(lines), check.MAX_LISTED)
+            self.assertIn("3 more not listed (15 in all)", result.stdout)
+
+    def test_an_unreadable_image_is_usage_not_defects(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            junk = root / "junk.png"
+            junk.write_text("this is not a picture")
+            good = root / "good.png"
+            sprite().save(good)
+            for args in (
+                [str(junk)],
+                [str(good), str(junk), "--overlay-dir", str(root / "out")],
+                [str(good), "--family", str(junk)],
+            ):
+                result = self.run_tool(*args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("not a readable image", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(result.stdout, "", "nothing was checked before the usage error")
+            self.assertFalse((root / "out").exists())
+
+    def test_a_rulers_picture_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            ruled = Path(scratch) / "a@3x-rulers.png"
+            sprite().save(ruled)
+            result = self.run_tool(str(ruled))
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("rulers picture", result.stderr)
+
+    def test_an_abbreviated_flag_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            source = Path(scratch) / "a.png"
+            sprite().save(source)
+            result = self.run_tool("--tol", "5", str(source))
+            self.assertEqual(result.returncode, 2)
+
+    def test_two_pictures_of_one_name_would_share_an_overlay(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            for folder in ("a", "b"):
+                (root / folder).mkdir()
+                sprite().save(root / folder / "x.png")
+            result = self.run_tool(
+                "--overlay-dir", str(root / "out"), str(root / "a" / "x.png"), str(root / "b" / "x.png")
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse((root / "out").exists())
 
     def test_svg_is_refused_before_any_work(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
