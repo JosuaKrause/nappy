@@ -28,7 +28,10 @@ window; `drawn` 0 in those frames), which is why the frame counts differ.
 | after, pooled | 395 / 361 | 4021 / 4008 | 254 / 369 us | 2342 / 3224 us | 5890 / 8657 us |
 
 The two runs whose windows stayed drawn all the way (ticks 300 to 600 of each, the same stretch of
-street): before 453 draw calls (median), 4929 primitives, render 2437 us, frame 5903 us; after 396
+street; the headline figures are the script's output for
+`python3 compare-frame-records.py --from-tick 300 --to-tick 600 --before <the before record whose drawn count over the window is 300> --after <the after record whose drawn count is 300>`,
+the per-record lines it prints say which of the four records drew every frame; the records themselves are
+not kept): before 453 draw calls (median), 4929 primitives, render 2437 us, frame 5903 us; after 396
 draw calls, 4031 primitives, render 2320 us, frame 5889 us. **Draw calls fall by 57 (12.6 percent) and
 primitives by about 900; the frame time is equal within this machine's noise.**
 
