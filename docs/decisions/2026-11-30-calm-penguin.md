@@ -37,7 +37,7 @@ not tried. It would trade the number a player on a slow connection feels for the
 **Not measured, still open.** The CPU read against GPU completion. The run log's page time stops before the first draw
 uploads the texture, and what can show the upload is a windowed run whose window is in view for the whole interval (a
 frame trace, **verify**'s windowed-capture reference). An agent raises no window on the player's screen, so it was not
-taken; it stays in the queue for the orchestrator to arrange. The phone timing and the older laptop hitch stay dropped.
+taken; it is filed as the entry brisk-egret, "The atlas pages' GPU upload, read with a window in view", to be arranged for a time the player is away from the screen or run by the player. The phone timing and the older laptop hitch stay dropped.
 
 **Picks, open to overturn.** The release and debug boots were three interleaved rounds of two each, six boots a template,
 enough for a spread and no more. The decision to leave the events page rests on a decode of a lossless WebP buffer in a
