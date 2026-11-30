@@ -933,6 +933,27 @@ func is_main_road(vertical: bool, corridor: int) -> bool:
 func is_main_road_segment(segment: StreetNetwork.Segment) -> bool:
 	return segment != null and is_main_road(not segment.horizontal, segment.a.x)
 
+## **Whether a disc of ground of `radius` round `at` covers a tile of the main road's carriageway or
+## crossing paint**, the tiles a body's disc paints (`EventScheduler.block_a_disc()`: a tile whose
+## centre lies within the radius). The one answer the main road's keepers ask: `MainRoadOpenRule`
+## for a placed row and the seal planner for the site of a seal. False for a city with no main road.
+func main_road_covered_by(at: Vector2, radius: float) -> bool:
+	if _main_road < 0 or radius <= 0.0:
+		return false
+	var left := _main_road * period()
+	var reach := ceili(radius / float(Tuning.TILE_SIZE))
+	var centre := world_to_tile(at)
+	for dx in range(-reach, reach + 1):
+		var x := centre.x + dx
+		if x < left or x >= left + Tuning.STREET_WIDTH:
+			continue
+		for dy in range(-reach, reach + 1):
+			var tile := Vector2i(x, centre.y + dy)
+			if tile_to_world(tile).distance_to(at) <= radius \
+					and (is_carriageway(tile) or is_crossing(tile)):
+				return true
+	return false
+
 ## What kind of street a stretch of corridor is: the axis, the corridor index, and how far along
 ## it in tiles. `ORDINARY` for anything outside the lattice, which is what every caller means by
 ## "not a street I know about".

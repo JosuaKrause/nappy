@@ -53,6 +53,7 @@ func run(t: TestRunner) -> void:
 	_test_off_tree_streets_are_sealed(t)
 	_test_the_tree_and_the_doorstep_are_never_sealed(t)
 	_test_the_main_road_is_never_sealed(t)
+	_test_no_seal_body_reaches_the_main_road_carriageway(t)
 	_test_the_tree_itself_is_untouched(t)
 	_test_the_doorstep_reaches_the_corridor(t)
 	_test_a_day_is_reachable_without_the_main_road(t)
@@ -265,6 +266,26 @@ func _test_the_main_road_is_never_sealed(t: TestRunner) -> void:
 				t.check(not sealed.has(segment.key()),
 						"seed %d day %d: a seal stands on the main road at %s"
 						% [map.city_seed(), day, segment.key()])
+
+## **No seal's body reaches the main road's carriageway**, on every day that does not seal it
+## (inbox #1186 in gentle-owl: its traffic runs unhindered). A fallen tree at a side street's end
+## puts its body's disc into the junction box the main road's cars cross; the planner then fells
+## another pit or leaves the street out. The city of seed 179218 holds a street whose one pit is
+## its end tile, which is that case; the city suites' maps are asked alongside it.
+func _test_no_seal_body_reaches_the_main_road_carriageway(t: TestRunner) -> void:
+	var maps: Array[CityMap] = _maps.duplicate()
+	maps.append(CityGenerator.generate(179218))
+	var asked := 0
+	for map in maps:
+		for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+			if DaySpec.for_day(day).seals_off_the_main_road():
+				continue
+			for body in _seals_for(map, day):
+				asked += 1
+				t.check(not map.main_road_covered_by(body.body_at(), body.blocking_radius()),
+						"seed %d day %d: a seal body at %s reaches the main road's carriageway"
+						% [map.city_seed(), day, body.body_at()])
+	t.check(asked > 0, "there were seal bodies to ask (%d)" % asked)
 
 ## `SealPlanner` only ever reads `tree.is_on_the_tree()` — it must never grow, shrink or move what
 ## the tree itself carries.

@@ -1654,7 +1654,9 @@ Each item quotes the code on this branch.
    one class each (`StreetRule`: the calm she has not used, a door's clear ground, her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
-   routes kept open past the bodies drawn on it, with the escape's one notice at a time and its
+   routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept
+   free of every body that closes ground (`MainRoadOpenRule`: its cars run from the tunnel to the
+   bridge unhindered, inbox #1186 in gentle-owl), with the escape's one notice at a time and its
    walk kept open in place of that), composed per walk (`StreetInvalidation`)
    with a location's own ground (`LocationFit`), each asked against the dawn's plans and the draws
    of the unit and the units touching it; a row drawn takes the location of its unit that weighs

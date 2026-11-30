@@ -27,19 +27,4 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], _around: Array[EventPlan]) -> bool:
 	if not candidate.obstructs():
 		return true
-	var disc: Dictionary[Vector2i, bool] = {}
-	EventScheduler.block_a_disc(_map, disc, candidate.body_at(), candidate.blocking_radius())
-	for tile in disc:
-		if _is_main_road_carriageway(tile):
-			return false
-	return true
-
-## Whether `tile` is carriageway or crossing paint in the main road's own column.
-func _is_main_road_carriageway(tile: Vector2i) -> bool:
-	var corridor := _map.main_road_corridor()
-	if corridor < 0:
-		return false
-	var left := corridor * CityMap.period()
-	if tile.x < left or tile.x >= left + Tuning.STREET_WIDTH:
-		return false
-	return _map.is_carriageway(tile) or _map.is_crossing(tile)
+	return not _map.main_road_covered_by(candidate.body_at(), candidate.blocking_radius())
