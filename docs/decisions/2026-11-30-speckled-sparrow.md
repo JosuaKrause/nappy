@@ -6,6 +6,6 @@ A thought bubble pushed out by a higher hint before it stood `HintWatch.COUNTED_
 
 **Rejected:** a refund in `HintLedger.record_show()` when a second show arrives within a time (the ledger would need a clock and the watch's tick), and a separate threshold for replacement (one reading of "read" is enough).
 
-**Not covered:** the exclamation mark taking the bubble down (`HintWatch._physics_process()` calls the bubble's `take_down()` directly while the mark is up) does not refund; that case was not in the ask.
+**The exclamation mark is a pause, not an ending:** while the mark is up the bubble is hidden, but the watch keeps it and its remaining time and brings it back once the mark is down, so no show is lost; a refund there would count the returning bubble twice.
 
 Tests: `tests/test_hint_watch.gd` replaces a bubble two frames after it goes up (the show is back, the log says so) and one that stood past a short counted-after time (the show stays spent).
