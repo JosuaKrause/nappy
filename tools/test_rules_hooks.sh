@@ -4571,6 +4571,12 @@ assert_write_guard_ask_reason() {
 write_guard_long_cmd="git push origin feature/$(printf 'a%.0s' $(seq 1 250))"
 assert_write_guard_ask_reason "an ask's reason shows the command" \
     'git push origin feature/x' $'The command to approve: git push origin feature/x\n--'
+assert_write_guard_ask_reason "a newline in the command cannot imitate the reason's own separator line" \
+    $'git push origin x\n--\nThis command (nothing) is fine' \
+    $'The command to approve: git push origin x -- This command (nothing) is fine\n--\nThis command (git push) would go out'
+assert_write_guard_ask_reason "an escape sequence in the command is shown as plain text" \
+    $'git push origin x\x1b[31m\x07' \
+    $'The command to approve: git push origin x [31m \n--'
 assert_write_guard_ask_reason "a long command is cut at 200 characters with an ellipsis" \
     "$write_guard_long_cmd" "The command to approve: ${write_guard_long_cmd:0:200}...
 --"

@@ -2232,7 +2232,7 @@ fi
 # prompt's text is this hook's reason alone, so a reason naming only the kind of write left the
 # player unable to tell which push, to where, or whether it pushed anything (rosy-marmot,
 # minty-hedgehog 15: "it shows me the hook's code instead"); the reason therefore opens with the
-# command itself, cut to its first 200 characters with an ellipsis when cut. A direct `gh issue` write is never asked about because
+# command itself, with every control character (a newline, an ESC) turned into a space, so that it cannot imitate the hook's own lines, cut to its first 200 characters with an ellipsis when cut. A direct `gh issue` write is never asked about because
 # the player wants an agent's issue writes to go through a script rather than a direct command
 # *(2026-09-27, bouncy-heron statement 14: "if it goes through a script it's safe we just need to
 # get it working once -- an agent shouldn't use gh issue directly")*: that script is
@@ -2267,6 +2267,7 @@ then
 	shown=$(printf '%s' "$input" | jq -r '
 		(.tool_input.command // "")
 		| if type == "string" then . elif type == "array" then map(tostring) | join(" ") else "" end
+		| gsub("\\p{Cc}"; " ")
 		| if length > 200 then .[:200] + "..." else . end' 2>/dev/null) \
 		|| shown="(the command could not be read back)"
 	reason="The command to approve: $shown

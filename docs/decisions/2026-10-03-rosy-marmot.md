@@ -13,5 +13,8 @@ app "shows only the command"; the prompt carries the reason alone, so the commen
 code, only the reason, so the reading is that the explanation was all the prompt had. Showing the command
 first holds either way; a player who still sees script text reopens it.
 
-**Left alone:** `tools/codex-hooks.py` and its tests (Codex support is frozen; Codex turns an ask into a deny).
+**The adapter changes by one regex only:** `tools/codex-hooks.py` found the flagged writes at the start of the ask's reason, which now opens with the command, so its pattern is matched per line (`MULTILINE`) and searched for (`search`): the least change that keeps the adapter finding them. Codex support is otherwise frozen (Codex turns an ask into a deny) and the adapter's other lag stays.
+
+**The command is shown as one line:** every control character (a newline, ESC, BEL) becomes a space before the cut, so a multi-line command cannot imitate the hook's own `--` line or put terminal escapes into the prompt (the review of the pull request).
+
 The 200-character cut is the filer's proposal, a pick the player may overturn.
