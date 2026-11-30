@@ -242,7 +242,7 @@ func _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t: TestR
 	var seat := atlas.region(HintSign.TURN).get_size()
 	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.TURN, Vector2i.LEFT))
 	t.check(recorder.laid()[2] == atlas.region(HintSign.TURN) and recorder.turns() == ([0, 0, 0] as Array[int]),
-			"a hooked arrow pointing left, as it is drawn, is laid unturned (%s)" % [recorder.turns()])
+			"a U-turn arrow pointing left, as it is drawn, is laid unturned (%s)" % [recorder.turns()])
 	t.check(recorder.rects()[2].get_center().x < recorder.rects()[1].get_center().x
 			and recorder.rects()[2].end.x <= recorder.rects()[1].position.x - ThoughtBubble.SIGN_GAP + 0.5,
 			"and stands to the left of the picture, a gap clear of it (%s, %s)" % [recorder.rects()[2], recorder.rects()[1]])

@@ -90,6 +90,9 @@ var _role_offers := {}
 ## of the city's pits a walk, made when first asked. The trees are fixed for the run.
 var _trees := {}
 var _trees_are_known := false
+## The home street's tile rect, asked once a ground (`_doorstep()`).
+var _doorstep_rect := Rect2i()
+var _doorstep_is_known := false
 
 ## The ground of a walk on `map` routed by `corridor` (null for a walk with no routes), setting off
 ## from the home's front door or not (`from_the_door`), each tile offered as often as `weights`
@@ -230,7 +233,35 @@ func offers_for_role(def: EventDef, role: GameEnums.BlockerRole) -> Dictionary:
 	var kept: Dictionary = _role_offers[question]
 	return kept
 
+## **Whether the day places `def` for `role` on `tile`**: `offers_for_role(def, role).has(tile)`,
+## answered for that one tile, with none of the whole-city scan and pass over its tiles that the
+## first ask of a question makes (the scan is 25 to 80 ms and the pass 15 to 20 ms on a city of this
+## size). A caller that asks about the tiles of a place, the ground a unit's draw judges its
+## locations on, pays for those and no others. Exact: it reads what the scan and the role pass read
+## (`_is_open_to()`, `_times_for_role()`), tile by tile, so the two answers agree on every tile of
+## the map.
+func offers_for_role_at(def: EventDef, role: GameEnums.BlockerRole, tile: Vector2i) -> bool:
+	if not _is_open_to(def, def.sidewalk_lane(), tile):
+		return false
+	if _corridor == null or role == GameEnums.BlockerRole.NONE:
+		return true
+	if def.stands_only_in_alleys() and _corridor.depth(tile) == 0:
+		return false
+	return _times_for_role(tile, role, def.ends_the_day(), is_a_wall_by_cost(def)) > 0
+
 # ------------------------------------------------------------------ the scan ---
+
+## Whether `tile` is one `tiles_for(def, side)` lists: of a kind `def` stands on, none of the five
+## refusals above, and no corner for a spread. What `_scan()` decides tile by tile, asked of one.
+func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
+	if not _map.in_bounds(tile) or not def.ground_kinds().has(_map.tile_at(tile)):
+		return false
+	if _map.is_closed(tile) or _doorstep().has_point(tile) or _map.is_held_at(tile) \
+			or _map.is_on_home_block(tile) or _tree_tiles().has(tile) \
+			or _station_of(def).has_point(tile + Vector2i.UP) \
+			or not _wants_this_side(tile, side):
+		return false
+	return not (def.lies_as_a_spread() and _is_a_corner(tile))
 
 ## What `def` asks of the ground when it wants `side`: rows that ask the same thing share one
 ## answer. A spread asks for no corner on top of what its scan asks (`_scan_question()`).
@@ -253,15 +284,9 @@ func _scanned(def: EventDef, side: int) -> Array[Vector2i]:
 ## Every tile of the kinds `def` stands on that `tiles_for()` does not refuse, a precinct's tile
 ## `Weights.precinct()` times over.
 func _scan(def: EventDef, side: int) -> Array[Vector2i]:
-	var doorstep := Rect2i()
-	if _from_the_door:
-		var home_street := ClosurePlanner.home_street(_map)
-		if home_street:
-			doorstep = home_street.tile_rect()
+	var doorstep := _doorstep()
 	var trees := _tree_tiles()
-	# In tiles: `CityMap.power_station_blocks()` names the station's two blocks.
-	var station := CityMap.blocks_tile_rect(_map.power_station_blocks()) \
-			if def.burns_its_front() and _map.has_power_station() else Rect2i()
+	var station := _station_of(def)
 	var precinct := _weights.precinct()
 	var open: Array[Vector2i] = []
 	for type in def.ground_kinds():
@@ -278,6 +303,23 @@ func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 				for _extra in precinct - 1:
 					open.append(candidate)
 	return open
+
+## The tiles of the home street on a walk that sets off from the home's front door, else none.
+func _doorstep() -> Rect2i:
+	if not _doorstep_is_known:
+		if _from_the_door:
+			var home_street := ClosurePlanner.home_street(_map)
+			if home_street:
+				_doorstep_rect = home_street.tile_rect()
+		_doorstep_is_known = true
+	return _doorstep_rect
+
+## The power station's tiles for a row that burns its front, else none. In tiles:
+## `CityMap.power_station_blocks()` names the station's two blocks.
+func _station_of(def: EventDef) -> Rect2i:
+	if def.burns_its_front() and _map.has_power_station():
+		return CityMap.blocks_tile_rect(_map.power_station_blocks())
+	return Rect2i()
 
 func _tree_tiles() -> Dictionary:
 	if not _trees_are_known:

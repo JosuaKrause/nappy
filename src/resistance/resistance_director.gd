@@ -447,6 +447,32 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 	var step := ResistanceSteps.for_day(day, _run.resistance().completed_steps(),
 			_run.resistance().failed_steps(), _run.sabotage_available(), _steps)
 	_begin_step(step, true)
+	_ask_ahead_for_the_task_ground(step)
+
+## **Asks at the dawn what the task behind the day's mark will ask of the whole city when she reads
+## it**: day 8's task, on a run that recorded no scar, is placed on a front day 3's fire could have
+## caught on (`_fronts_a_fire_catches_on()`), the day's ground scanning every sidewalk tile of the
+## city the first time that is asked, a hitch in the tick that reads the mark. The day's ground
+## keeps its answer for the rest of the day (`RowGround.tiles_for()`) and what the scan reads (the
+## closures, the held streets, the trees) is fixed at the dawn, so the answer the touch then gets
+## is the one it would have worked out itself. `mark_step` is the step the dawn began; a walk with
+## no ground handed to it (a rig placing on a bare map) is asked nothing, since the ground it would
+## be asked of is made afresh at each call.
+func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
+	if not mark_step or not mark_step.is_pickup or not _walk.ground():
+		return
+	var task := ResistanceSteps.by_index(mark_step.index + 1, _steps)
+	if task and _stands_on_a_front(task):
+		_fronts_a_fire_catches_on()
+
+## Whether `step`'s contact is placed on a front day 3's fire could have caught on
+## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
+## `_begin_step()` and the dawn's early ask (`_ask_ahead_for_the_task_ground()`) both read it, so
+## the ask cannot warm a question `_begin_step()` stops asking (`_place_contact()` decides on its
+## own SCAR branch).
+func _stands_on_a_front(step: ResistanceSteps.Step) -> bool:
+	return step.target_kind == ResistanceSteps.TargetKind.SCAR \
+			and _recorded_scar(step.task_event_id) == Vector2.INF
 
 ## **A scene recipe's task** (`SceneRecipeRuntime`, `setup.task`; `docs/SCENE_RECIPES.md`): the
 ## day's own step, offered the way `start_day()` offers it, except that the chalk mark stands at
@@ -547,7 +573,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 		# Decided from the run's own record, never from what happens to be streamed in: a scar
 		# farther than `EVENT_STREAM_RADIUS` from wherever she reads the mark is not in the world
 		# yet, and a dusk fire is always sited at least that far from where she finished day 3.
-		no_recorded_scar = _recorded_scar(_step.task_event_id) == Vector2.INF
+		no_recorded_scar = _stands_on_a_front(_step)
 		scar_instance = _ride_the_recorded_scar(_step.task_event_id)
 		if no_recorded_scar:
 			# A run with no recorded scar still has a burnt building to go to: `_place_contact()` picks
@@ -2525,6 +2551,11 @@ const NEIGHBOR_WALK_BAND_TILES := 8
 ## that is still one the band offers, up to `WayConfirmation.PASSES` times; the neighbor is sent
 ## down the first walk a pass draws nothing round, or down the last one laid.
 ##
+## **The walk is laid round every body standing** (`_bodies_standing_but_the_door()`), the ones that
+## leave a way round them as well as the ones that shut one: a figure walking a laid route is stopped
+## by a body it walks at, and the task would read as lost. A walk a body stands on after the last
+## pass's draw is refused (`_walk_is_open()`), and the step has nowhere to go if none stands clear.
+##
 ## **The start is the ground she is sent to** (`_ground`), asked like any other place where the
 ## contact is stood (`_begin_step()`): beyond the ground drawn round her, a way from home to it is
 ## confirmed, which may be another than the walk the neighbor is given.
@@ -2538,6 +2569,7 @@ func _send_the_neighbor_home() -> EventInstance:
 	var kept := NO_TILE
 	for pass_index in WayConfirmation.PASSES:
 		var shut := _reach().shut()
+		shut.merge(_bodies_standing_but_the_door())
 		var on_foot := shut.duplicate()
 		for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
 			on_foot[tile] = true
@@ -2549,10 +2581,13 @@ func _send_the_neighbor_home() -> EventInstance:
 			if start == NO_TILE:
 				continue
 			var path := _walk_home(field, start)
-			if _draw_the_ground_along(path) and pass_index + 1 < WayConfirmation.PASSES:
+			var drew := _draw_the_ground_along(path)
+			if drew and pass_index + 1 < WayConfirmation.PASSES:
 				kept = start
 				laid_again = true
 				break
+			if drew and not _walk_is_open(path):
+				continue
 			_trace.note("contact", "the neighbor is %d tiles of walk from home at %s"
 					% [_map.distance_at(field, start), RunTrace.tile(start)])
 			_ground = start
@@ -2564,6 +2599,33 @@ func _send_the_neighbor_home() -> EventInstance:
 				"sidewalk tile centre %d±%d tiles of walk from home, %.0fpx or more from her")
 				% [_pinned_neighbor, wanted, NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_CLEAR_OF_HER])
 	return null
+
+## **Every tile a solid body stands on** (`CityMap.obstructed_tiles()`), but the doorstep's own, which
+## the walk is flooded from. A body that leaves a way round it shuts nothing in `DayReach`, yet stops
+## a figure walking a laid route straight at it (`EventRouteWalk`: a route a solid stands on is over
+## where it stands), so the neighbor's walk is laid round every body, not only the ones that shut.
+func _bodies_standing_but_the_door() -> Dictionary:
+	var standing := _map.obstructed_tiles().duplicate()
+	standing.erase(_map.world_to_tile(_map.doorstep_world_position()))
+	return standing
+
+## Whether no tile of `walk` (its corners and the tile-aligned runs between them) has a body
+## standing on it, the doorstep's own left out as in `_bodies_standing_but_the_door()`: a walk the
+## figure can follow to its end.
+func _walk_is_open(walk: PackedVector2Array) -> bool:
+	var standing := _bodies_standing_but_the_door()
+	for k in walk.size() - 1:
+		var from := _map.world_to_tile(walk[k])
+		var to := _map.world_to_tile(walk[k + 1])
+		var heading := Vector2i(signi(to.x - from.x), signi(to.y - from.y))
+		var tile := from
+		while tile != to:
+			if standing.has(tile):
+				return false
+			tile += heading
+		if standing.has(to):
+			return false
+	return true
 
 ## **Draws the units round a walk** given as its corners (`walk`): round each corner and every
 ## `WayConfirmation.STEP` tiles of each run between two, out to `Tuning.EVENT_DRAW_AHEAD`

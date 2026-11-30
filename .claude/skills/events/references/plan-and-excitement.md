@@ -13,7 +13,13 @@ as she comes near it (`UnitDraw`, `EventsAhead.draw_what_comes_near()`), after e
 of lower rank, so every unit's draw is the same whatever her path, what drawing every unit at dawn
 would give, but for a unit a beat of her walk stands in or beside, or one touching a unit whose draw that changed (below). A unit within the stream
 radius of her is drawn before the streaming looks there (`EventManager.stream_around()` and the
-manager's tick). What streams is the *instantiation*.
+manager's tick). **The day's start draws more than that before its clock runs**: every unit within
+`EventsAhead.START_DRAW_AHEAD` (896px) beyond the stream radius of where she is put down
+(`EventManager.draw_round_her_start()`, asked by `DayDirector`), so no unit round her door draws on a
+frame of the clock; a draw is one frame wherever it starts, and the one-unit-a-tick drain beyond the
+stream radius is where a hitch of 20 to 48 ms came from. A beat her walk lays near her door therefore
+stands on a location a drawn unit left empty, or in the first undrawn unit beyond that ground. What
+streams is the *instantiation*.
 
 **A beat her walk lays takes a location, in a unit that has not drawn where her way has one, and
 that unit draws round it** (`WalkSiting`; the location says the beat stands on it, `Location.beat()`, and the unit reads its locations, `PlacementUnit.beats()`). The unit's room starts without

@@ -422,6 +422,33 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
 		_take_what_was_drawn(draw.draw(unit))
 	return not near.is_empty()
 
+## **How far beyond the stream radius the units round where a walk starts draw before its clock
+## runs** (`draw_round_her_start()`), so no unit within the stream radius plus this of her door
+## draws on a frame of the clock. A unit drawn on a tick of the walk costs that tick its whole draw
+## (20 to 48 ms for the heavier ones, a frame of a hitch), and the drain beyond the stream radius
+## (`draw_what_comes_near()`) draws one a tick wherever it starts, so a wider band moves no draw
+## off a frame but the ones it takes before the clock: drawn at the start, behind the day's brief
+## or the title, they cost the start's time and leave the first seconds' ticks free of them.
+## **Two periods of the lattice** (`Tuning.EVENT_DRAW_AHEAD`, 448px, each), because one period still
+## leaves the drain's first single draws, in the first seconds of her walk, on frames of the clock.
+## **What it moves in the played game**, never what any unit draws: where a beat her walk lays
+## near her door stands (`WalkSiting`: a location of the nearest unit on her way that has not
+## drawn, else one a drawn unit left empty), as day 3's fire sited near home and seed 777's day 8
+## poster crew (a row the walk lays on a location main never reaches on that walk) show; and which
+## start day 10's neighbor is given, for two causes: the bodies the units round her door stand, and
+## the rule that lays the neighbor's walk off every body standing
+## (`ResistanceDirector._send_the_neighbor_home()`), which alone moves the start on most cities.
+## The start's draw takes 0.1 to 0.3 s: behind the day's brief on a first day, and on the wait after
+## the end-of-day screen's continue on a retry or the next day, which show no brief.
+const START_DRAW_AHEAD := Tuning.EVENT_DRAW_AHEAD * 2.0
+
+## **Draws the units round `at`, where a walk starts, out to `START_DRAW_AHEAD` beyond the stream
+## radius** (`stream_radius`, handed in by the manager): the start's draw, behind the title or the
+## day's brief, so the clock starts with the ground round her door whole. Answers whether it drew
+## any unit.
+func draw_round_her_start(at: Vector2, stream_radius: float) -> bool:
+	return draw_the_ground_round(at, stream_radius + START_DRAW_AHEAD)
+
 ## **What a draw placed joins the walk**: a placed row through the streaming, its body recorded
 ## where it stands, as a row placed after dawn is (`EventStreaming.add()`); a row handed to her
 ## walk (`EventDef.is_handed_to_her_walk()`, drawn with no position) added to the walk unplaced

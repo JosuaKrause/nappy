@@ -771,6 +771,13 @@ func stream_around(at: Vector2) -> void:
 	_ahead.draw_the_ground_round(at, _streaming.stream_radius())
 	_streaming.stream_around(at)
 
+## **Draws the day's units round where a walk starts**, out to `EventsAhead.START_DRAW_AHEAD` beyond
+## the stream radius (`EventsAhead.draw_round_her_start()`): `DayDirector` asks it of the place it puts
+## her down, after the day is planned and before its clock runs, so no unit round her door draws on a
+## frame of the clock. `start_day()` draws and streams the stream radius only.
+func draw_round_her_start(at: Vector2) -> void:
+	_ahead.draw_round_her_start(at, _streaming.stream_radius())
+
 ## The planned instance of the row `id` within a tile of `at`, put in the world and kept there
 ## (`EventStreaming.keep_live()`).
 func keep_live(id: String, at: Vector2) -> EventInstance:

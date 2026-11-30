@@ -39,11 +39,11 @@ var _pieces_are_known := false
 ## judged among it. A reading is made again once the plan has changed (`EventPlan.line_version()`).
 var _readings := {}
 const _MOST_READINGS := 4096
-## The list the plans a run of candidates is judged among was last announced as (`reads_among()`),
-## its size then, and what the rule has read of it by piece (`_standing_among()`), kept until the
-## next announcement.
-var _announced: Array[EventPlan] = []
-var _announced_size := -1
+## What `_her_line_survives()` has answered, by what it was asked (`_survives()`).
+var _survivals := {}
+const _MOST_SURVIVALS := 4096
+## What the rule has read of the list announced last (`reads_among()`) by piece
+## (`_standing_among()`), kept until the next announcement.
 var _standing_by_piece := {}
 
 ## **One route street meeting a box**, as the ground the flood takes of it: the open tiles of the
@@ -93,10 +93,8 @@ func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
 
-## Overrides StreetRule.reads_among.
-func reads_among(around: Array[EventPlan]) -> void:
-	_announced = around
-	_announced_size = around.size()
+## Overrides StreetRule._read_afresh.
+func _read_afresh() -> void:
 	_standing_by_piece = {}
 
 ## Overrides StreetRule.allows.
@@ -111,9 +109,32 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 		if not candidate.reach_touches(piece.world, reach):
 			continue
 		var others := _standing_among(around, index, piece, candidate)
-		if not _her_line_survives(piece, candidate, others):
+		if not _survives(index, piece, candidate, others):
 			return false
 	return true
+
+## **Whether her line still runs through the piece at `index`** (`_her_line_survives()`), kept by
+## what the answer is a function of: the piece, the candidate's row and where it stands and runs,
+## and each plan it is judged among at its version (`EventPlan.line_version()`). A unit's draw asks
+## the same row at the same place again at every marble it draws, among the same plans where
+## what the marble added is out of this piece's reach, and a refusal or a pass of the same
+## question is the same answer. Kept while they stay few.
+func _survives(index: int, piece: _Piece, candidate: EventPlan, others: _Standing) -> bool:
+	var ids := PackedInt64Array()
+	for plan in others.plans:
+		ids.append(plan.get_instance_id())
+		ids.append(plan.line_version())
+	var key: Array = [index, candidate.row().id(), candidate.line_reach(),
+			candidate.walks_a_beat(), candidate.body_at(), candidate.placed_at(), candidate.walks(),
+			ids]
+	if _survivals.has(key):
+		var kept: bool = _survivals[key]
+		return kept
+	var survives := _her_line_survives(piece, candidate, others)
+	if _survivals.size() >= _MOST_SURVIVALS:
+		_survivals.clear()
+	_survivals[key] = survives
+	return survives
 
 ## **What the plans of `around` other than `candidate` stand for at `piece`** (the piece at
 ## `index` of `_route_pieces()`). Read once a list where the list is the one announced and still
@@ -122,7 +143,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## what a draw's line rule costs. Any other list is read where it stands.
 func _standing_among(around: Array[EventPlan], index: int, piece: _Piece,
 		candidate: EventPlan) -> _Standing:
-	if not is_same(around, _announced) or around.size() != _announced_size:
+	if not is_announced(around):
 		return _read_standing(around, index, piece, candidate)
 	var kept: _Standing = _standing_by_piece.get(index)
 	if kept == null:

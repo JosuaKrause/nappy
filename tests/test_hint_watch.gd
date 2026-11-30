@@ -199,17 +199,20 @@ func run(t: TestRunner) -> void:
 	await _test_the_pictures_are_asked_with_the_way_the_watcher_points(t)
 	await _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t)
 	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
+	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
+	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
-		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS) -> HintWatch:
+		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS,
+		ledger := HintLedger.new()) -> HintWatch:
 	var watch := HintWatch.new()
 	watch.name = "HintWatch"
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
-	watch.setup(HintLedger.new(), watchers, _pictures, _signs, bubble, show_seconds, counted_after)
+	watch.setup(ledger, watchers, _pictures, _signs, bubble, show_seconds, counted_after)
 	t.add_child(watch)
 	return watch
 
@@ -256,7 +259,8 @@ func _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t: TestRunner) -
 	await _frames(t, 3)
 	var in_turn: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA),
 			_pictures.picture_of(HintKind.Kind.BACK_TO_ROUTE)]
-	t.check(bubble.told() == in_turn and lines.size() == 2,
+	var put_up := lines.filter(func(line: String) -> bool: return "(show " in line)
+	t.check(bubble.told() == in_turn and put_up.size() == 2,
 			"the higher hint, coming to apply while the lower is up, takes the bubble (%s)" % [lines])
 	_finish(her, watch)
 
@@ -521,4 +525,40 @@ func _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t: TestRunne
 	await _frames(t, 2)
 	t.check(not bubble.is_shown_now(),
 			"a watcher saying its moment is over takes the bubble down at once, long before its time")
+	_finish(her, watch)
+
+func _test_a_bubble_replaced_at_once_gives_its_show_back(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, _Bubble.new(),
+			HintWatch.SHOW_SECONDS, HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 2)
+	higher.start()
+	await _frames(t, 3)
+	var zebra := HintKind.id_of(HintKind.Kind.USE_ZEBRA)
+	t.check(ledger.has_shows_left(zebra, 1),
+			"a bubble pushed out a moment after it went up leaves its hint all its shows (%s)" % [lines])
+	t.check(lines.any(func(line: String) -> bool: return "given back" in line),
+			"and the run log says the show was given back (%s)" % [lines])
+	_finish(her, watch)
+
+func _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, _Bubble.new(),
+			HintWatch.SHOW_SECONDS, 0.05, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 10)
+	higher.start()
+	await _frames(t, 3)
+	var zebra := HintKind.id_of(HintKind.Kind.USE_ZEBRA)
+	t.check(not ledger.has_shows_left(zebra, 1),
+			"a bubble that stood long enough to be read and is then replaced keeps its show spent (%s)" % [lines])
 	_finish(her, watch)

@@ -7,15 +7,36 @@ extends StreetRule
 
 var _map: CityMap
 var _corridor: Corridor
+## What this rule has read of the announced list: the plans of it that count against a walked
+## sidewalk and reach it (`_standing_near()`), by the sidewalk's place in
+## `Corridor.walked_sidewalks()`.
+var _near_by_sidewalk := {}
+## What this rule has read of each plan (`_is_near()`), by plan: which walked sidewalks it counts
+## against and reaches, so a plan is read once a sidewalk however many lists it stands in.
+var _readings := {}
+const _MOST_READINGS := 4096
+
+## **What this rule has read of one plan**: for each walked sidewalk asked, whether the plan counts
+## against it and reaches it, as of the plan's version (`EventPlan.line_version()`).
+class _Reading extends RefCounted:
+	var version := 0
+	var near := {}
+
+	func _init(of_version: int) -> void:
+		version = of_version
 
 func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
 
+## Overrides StreetRule._read_afresh.
+func _read_afresh() -> void:
+	_near_by_sidewalk = {}
+
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
-	return _leaves_the_routes_sidewalk_open(candidate, _map, _corridor, around)
+	return _leaves_the_routes_sidewalk_open(candidate, around)
 
 ## **Nothing takes the sidewalk a route is walked along.** *"All obstacles should be routable around
 ## by eg crossing to the other side of the street, which in turn means the other side of the street
@@ -66,28 +87,69 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## body legally rolled onto that cell can still physically close the lane the width rule is
 ## checking. `closes_a_walked_sidewalk_band` is the physical reading asked here for exactly that
 ## gap, over the same `standing` list.
-static func _leaves_the_routes_sidewalk_open(candidate: EventPlan, map: CityMap, corridor: Corridor,
-		already: Array[EventPlan]) -> bool:
-	if not corridor or candidate.paces_a_beat() or not candidate.counts_against_the_line():
+func _leaves_the_routes_sidewalk_open(candidate: EventPlan, already: Array[EventPlan]) -> bool:
+	if not _corridor or candidate.paces_a_beat() or not candidate.counts_against_the_line():
 		return true
 	var reach := _cumulative_lane_reach_of(candidate.row())
-	for entry: Array in corridor.walked_sidewalks(map):
+	var entries := _corridor.walked_sidewalks(_map)
+	for index in entries.size():
+		var entry: Array = entries[index]
 		var world: Rect2 = entry[2]
 		if not candidate.reach_touches(world, reach):
 			continue
 		var standing: Array[EventPlan] = [candidate]
-		for plan in already:
-			if plan == candidate or plan.paces_a_beat() or not plan.counts_against_the_line():
-				continue
-			if plan.reach_touches(world, _cumulative_lane_reach_of(plan.row())):
+		for plan in _standing_near(already, index, world):
+			if plan != candidate:
 				standing.append(plan)
 		var segment: StreetNetwork.Segment = entry[0]
-		if closes_the_run(map, entry[1], segment.horizontal, standing):
+		if closes_the_run(_map, entry[1], segment.horizontal, standing):
 			return false
-		if closes_a_walked_sidewalk_band(map, entry[1], segment.horizontal,
+		if closes_a_walked_sidewalk_band(_map, entry[1], segment.horizontal,
 				_physical_bodies_of(standing)):
 			return false
 	return true
+
+## **The plans of `already` that count against the walked sidewalk at `index` of
+## `Corridor.walked_sidewalks()` and reach it** (`world`, its rect), a pacing row left out: what the
+## width question is asked among besides the candidate. Read once a list where the list is the one
+## announced and still the size it was (`reads_among()`): a run of candidates is judged among one
+## list of hundreds of plans, and reading them all again for each is most of what the rule costs.
+## Any other list is read where it stands.
+func _standing_near(already: Array[EventPlan], index: int, world: Rect2) -> Array[EventPlan]:
+	if not is_announced(already):
+		return _read_near(already, index, world)
+	var kept: Array[EventPlan] = []
+	if _near_by_sidewalk.has(index):
+		kept = _near_by_sidewalk[index]
+	else:
+		kept = _read_near(already, index, world)
+		_near_by_sidewalk[index] = kept
+	return kept
+
+## The plans of `already` that do not pace, count against the line and reach `world` (the sidewalk at
+## `index`) by their own cumulative lane reach.
+func _read_near(already: Array[EventPlan], index: int, world: Rect2) -> Array[EventPlan]:
+	var near: Array[EventPlan] = []
+	for plan in already:
+		if _is_near(plan, index, world):
+			near.append(plan)
+	return near
+
+## Whether `plan` does not pace, counts against the line and reaches `world`, the sidewalk at
+## `index`, read once a plan and sidewalk. The plans a draw tries and drops pass through here too,
+## so the readings are kept only while they stay few.
+func _is_near(plan: EventPlan, index: int, world: Rect2) -> bool:
+	var reading: _Reading = _readings.get(plan)
+	if reading == null or reading.version != plan.line_version():
+		if _readings.size() >= _MOST_READINGS:
+			_readings.clear()
+		reading = _Reading.new(plan.line_version())
+		_readings[plan] = reading
+	if not reading.near.has(index):
+		reading.near[index] = not plan.paces_a_beat() and plan.counts_against_the_line() \
+				and plan.reach_touches(world, _cumulative_lane_reach_of(plan.row()))
+	var near: bool = reading.near[index]
+	return near
 
 ## The reach `_leaves_the_routes_sidewalk_open` filters candidates by: the greater of
 ## `EventDef.line_reach()`'s cost-based reach and the physical standoff a solid body needs
