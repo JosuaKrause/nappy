@@ -1,0 +1,3428 @@
+[
+ {
+  "label": "probe-base-r1",
+  "revision": "base",
+  "round": 1,
+  "exit": 0,
+  "runs": 12,
+  "machine": {
+   "load_1min": 5.4716796875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 62,
+   "processes": [
+    {
+     "cpu_percent": 98.4,
+     "pid": 89246,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 27.3,
+     "pid": 90085,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 13.4,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.6,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.1,
+     "pid": 1022,
+     "name": "Terminal",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796079896.197699,
+   "load_per_core": 0.684,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.47 on 8 cores is 0.68 per core, above 0.25"
+   ]
+  },
+  "summary": [
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "street",
+    "chain": "1f1da5cf00e4d730fcddbec985df1c8a794652d171e3d22cab752fb02e1461cd",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 2437.67,
+     "p50": 2248,
+     "p95": 3745,
+     "p99": 4991,
+     "max": 16600
+    },
+    "edge": {
+     "n": 600,
+     "mean": 397.94,
+     "p50": 377,
+     "p95": 546,
+     "p99": 867,
+     "max": 2337
+    },
+    "sources": {
+     "n": 600,
+     "mean": 43.99,
+     "p50": 41.4375,
+     "p95": 60.625,
+     "p99": 84.875,
+     "max": 90.875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.09,
+     "p50": 0.0625,
+     "p95": 0.1875,
+     "p99": 0.4375,
+     "max": 0.5625
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "events",
+    "chain": "dcdedf49f6b1386dc43ca7bad798b6feb5a8589d61a22026b02ece13af0c38ea",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 3321.25,
+     "p50": 3006,
+     "p95": 5149,
+     "p99": 6871,
+     "max": 12819
+    },
+    "edge": {
+     "n": 600,
+     "mean": 451.25,
+     "p50": 407,
+     "p95": 799,
+     "p99": 907,
+     "max": 1676
+    },
+    "sources": {
+     "n": 600,
+     "mean": 59.04,
+     "p50": 55.375,
+     "p95": 94.0625,
+     "p99": 110.9375,
+     "max": 650.375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.33,
+     "p50": 0.375,
+     "p95": 0.75,
+     "p99": 1.25,
+     "max": 2.6875
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "street",
+    "chain": "7c0f40f73ab8f5e11afcdfc2a5ce3373535459bff9c3282994a3ae3283c0fa60",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 1498.69,
+     "p50": 1304,
+     "p95": 2329,
+     "p99": 2898,
+     "max": 14496
+    },
+    "edge": {
+     "n": 600,
+     "mean": 683.93,
+     "p50": 583,
+     "p95": 1139,
+     "p99": 1555,
+     "max": 7254
+    },
+    "sources": {
+     "n": 600,
+     "mean": 16.66,
+     "p50": 13.5625,
+     "p95": 26.75,
+     "p99": 41.9375,
+     "max": 604.3125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.11,
+     "p50": 0.0625,
+     "p95": 0.375,
+     "p99": 0.5,
+     "max": 0.8125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "events",
+    "chain": "704ea627ceb80c0e3618606911dd53ae22849a527ee2936a106172037a1c6f8a",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 1413.87,
+     "p50": 1376,
+     "p95": 2461,
+     "p99": 2972,
+     "max": 3760
+    },
+    "edge": {
+     "n": 600,
+     "mean": 495.83,
+     "p50": 409,
+     "p95": 958,
+     "p99": 1485,
+     "max": 4631
+    },
+    "sources": {
+     "n": 600,
+     "mean": 10.86,
+     "p50": 9.875,
+     "p95": 18.3125,
+     "p99": 28.875,
+     "max": 54.5625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.08,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.1875,
+     "max": 1.125
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "street",
+    "chain": "e9f809d6e5347f13c297da598ee0fb354353272c8fbdd6f9c23278c534c6dc6b",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 985.47,
+     "p50": 931,
+     "p95": 1396,
+     "p99": 2042,
+     "max": 2901
+    },
+    "edge": {
+     "n": 600,
+     "mean": 434.32,
+     "p50": 407,
+     "p95": 647,
+     "p99": 939,
+     "max": 1151
+    },
+    "sources": {
+     "n": 600,
+     "mean": 19.04,
+     "p50": 17.25,
+     "p95": 26.75,
+     "p99": 45.875,
+     "max": 410.625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.09,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.1875,
+     "max": 1.9375
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "events",
+    "chain": "d1c827fa7169a8e57d7822444f9d9ef6804a3137cd8254d882253becf110b94e",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 1445.39,
+     "p50": 1400,
+     "p95": 2018,
+     "p99": 2737,
+     "max": 8236
+    },
+    "edge": {
+     "n": 600,
+     "mean": 430.95,
+     "p50": 404,
+     "p95": 651,
+     "p99": 859,
+     "max": 1018
+    },
+    "sources": {
+     "n": 600,
+     "mean": 19.85,
+     "p50": 18.625,
+     "p95": 29.9375,
+     "p99": 40.75,
+     "max": 53.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.11,
+     "p50": 0.0625,
+     "p95": 0.375,
+     "p99": 0.5,
+     "max": 0.8125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "street",
+    "chain": "37262588c72ef8c28e5c057b2e50c927186864bf9a46914aa0116d7e39c1544d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 2570.64,
+     "p50": 2396,
+     "p95": 3597,
+     "p99": 5096,
+     "max": 8298
+    },
+    "edge": {
+     "n": 600,
+     "mean": 493.3,
+     "p50": 455,
+     "p95": 764,
+     "p99": 1041,
+     "max": 1454
+    },
+    "sources": {
+     "n": 600,
+     "mean": 54.72,
+     "p50": 51.625,
+     "p95": 84.25,
+     "p99": 105.625,
+     "max": 117.375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.14,
+     "p50": 0.0625,
+     "p95": 0.4375,
+     "p99": 0.6875,
+     "max": 1.9375
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "events",
+    "chain": "60fadae16990827c818ae5ada5106a0bf4a4440b92ee2aab085fe432abf28e5d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 2626.14,
+     "p50": 2578,
+     "p95": 3244,
+     "p99": 3945,
+     "max": 5790
+    },
+    "edge": {
+     "n": 600,
+     "mean": 375.96,
+     "p50": 368,
+     "p95": 435,
+     "p99": 551,
+     "max": 974
+    },
+    "sources": {
+     "n": 600,
+     "mean": 40.37,
+     "p50": 39.0,
+     "p95": 49.4375,
+     "p99": 64.9375,
+     "max": 151.125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.2,
+     "p50": 0.0625,
+     "p95": 0.6875,
+     "p99": 0.9375,
+     "max": 1.3125
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "street",
+    "chain": "b66dc80d09fc002028c1502e29ffdec4ef563d7547d9004b277bfacaf22e21de",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 557.89,
+     "p50": 537,
+     "p95": 698,
+     "p99": 1186,
+     "max": 1395
+    },
+    "edge": {
+     "n": 600,
+     "mean": 356.61,
+     "p50": 350,
+     "p95": 417,
+     "p99": 737,
+     "max": 924
+    },
+    "sources": {
+     "n": 600,
+     "mean": 8.21,
+     "p50": 7.6875,
+     "p95": 12.5625,
+     "p99": 15.125,
+     "max": 20.5625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.08,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.375,
+     "max": 0.75
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "events",
+    "chain": "9d9882ef7a94a821447ab4848590d709fc5abf118eeb7336825b1b3e9275a2a5",
+    "most_badges": 3,
+    "ticks_counted": 84,
+    "crying_ticks": 517,
+    "agents": 50,
+    "halo": {
+     "n": 84,
+     "mean": 752.94,
+     "p50": 761,
+     "p95": 830,
+     "p99": 851,
+     "max": 851
+    },
+    "edge": {
+     "n": 84,
+     "mean": 242.9,
+     "p50": 240,
+     "p95": 265,
+     "p99": 307,
+     "max": 307
+    },
+    "sources": {
+     "n": 84,
+     "mean": 10.48,
+     "p50": 10.5,
+     "p95": 13.4375,
+     "p99": 16.75,
+     "max": 16.75
+    },
+    "pairs": {
+     "n": 84,
+     "mean": 0.26,
+     "p50": 0.3125,
+     "p95": 0.5,
+     "p99": 0.5625,
+     "max": 0.5625
+    },
+    "positives_max": 2
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "street",
+    "chain": "1369e8a931c4d70ded618504c00e98f3565ed837c3bbf9eaa789cd03337d6134",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 1011.4,
+     "p50": 977,
+     "p95": 1257,
+     "p99": 1617,
+     "max": 2581
+    },
+    "edge": {
+     "n": 600,
+     "mean": 410.38,
+     "p50": 406,
+     "p95": 482,
+     "p99": 638,
+     "max": 1088
+    },
+    "sources": {
+     "n": 600,
+     "mean": 22.28,
+     "p50": 20.6875,
+     "p95": 31.4375,
+     "p99": 34.6875,
+     "max": 66.1875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.19,
+     "p50": 0.0625,
+     "p95": 0.625,
+     "p99": 1.0,
+     "max": 1.1875
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "events",
+    "chain": "dd4531a4d9068fca63807e8ff61804fda1854d2b26a7dd0d9dace7f5fdf05364",
+    "most_badges": 3,
+    "ticks_counted": 167,
+    "crying_ticks": 434,
+    "agents": 86,
+    "halo": {
+     "n": 167,
+     "mean": 1373.86,
+     "p50": 1363,
+     "p95": 1586,
+     "p99": 1765,
+     "max": 2544
+    },
+    "edge": {
+     "n": 167,
+     "mean": 342.92,
+     "p50": 331,
+     "p95": 396,
+     "p99": 698,
+     "max": 1107
+    },
+    "sources": {
+     "n": 167,
+     "mean": 16.19,
+     "p50": 15.875,
+     "p95": 19.0,
+     "p99": 40.3125,
+     "max": 48.5625
+    },
+    "pairs": {
+     "n": 167,
+     "mean": 0.24,
+     "p50": 0.3125,
+     "p95": 0.375,
+     "p99": 0.75,
+     "max": 0.75
+    },
+    "positives_max": 2
+   }
+  ]
+ },
+ {
+  "label": "probe-after-r1",
+  "revision": "after",
+  "round": 1,
+  "exit": 0,
+  "runs": 12,
+  "machine": {
+   "load_1min": 5.53125,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 62,
+   "processes": [
+    {
+     "cpu_percent": 90.4,
+     "pid": 17861,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 46.7,
+     "pid": 371,
+     "name": "mds",
+     "godot": false
+    },
+    {
+     "cpu_percent": 26.5,
+     "pid": 90085,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 11.9,
+     "pid": 17728,
+     "name": "bash",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.7,
+     "pid": 18246,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080046.307714,
+   "load_per_core": 0.691,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.53 on 8 cores is 0.69 per core, above 0.25"
+   ]
+  },
+  "summary": [
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "street",
+    "chain": "1f1da5cf00e4d730fcddbec985df1c8a794652d171e3d22cab752fb02e1461cd",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1500.64,
+     "p50": 1425,
+     "p95": 1988,
+     "p99": 2682,
+     "max": 4597
+    },
+    "edge": {
+     "n": 600,
+     "mean": 62.77,
+     "p50": 55,
+     "p95": 110,
+     "p99": 142,
+     "max": 264
+    },
+    "sources": {
+     "n": 600,
+     "mean": 36.4,
+     "p50": 35.0,
+     "p95": 44.0,
+     "p99": 56.3125,
+     "max": 81.375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.08,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.375,
+     "max": 0.8125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "events",
+    "chain": "dcdedf49f6b1386dc43ca7bad798b6feb5a8589d61a22026b02ece13af0c38ea",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 2131.45,
+     "p50": 2054,
+     "p95": 2863,
+     "p99": 3935,
+     "max": 6189
+    },
+    "edge": {
+     "n": 600,
+     "mean": 60.97,
+     "p50": 53,
+     "p95": 116,
+     "p99": 168,
+     "max": 308
+    },
+    "sources": {
+     "n": 600,
+     "mean": 44.44,
+     "p50": 42.9375,
+     "p95": 59.0,
+     "p99": 81.875,
+     "max": 145.3125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.28,
+     "p50": 0.25,
+     "p95": 0.625,
+     "p99": 1.6875,
+     "max": 2.5625
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "street",
+    "chain": "7c0f40f73ab8f5e11afcdfc2a5ce3373535459bff9c3282994a3ae3283c0fa60",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 952.05,
+     "p50": 920,
+     "p95": 1203,
+     "p99": 1426,
+     "max": 2035
+    },
+    "edge": {
+     "n": 600,
+     "mean": 57.98,
+     "p50": 54,
+     "p95": 102,
+     "p99": 150,
+     "max": 221
+    },
+    "sources": {
+     "n": 600,
+     "mean": 10.97,
+     "p50": 10.6875,
+     "p95": 14.6875,
+     "p99": 17.875,
+     "max": 21.25
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.09,
+     "p50": 0.0625,
+     "p95": 0.3125,
+     "p99": 0.6875,
+     "max": 1.75
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "events",
+    "chain": "704ea627ceb80c0e3618606911dd53ae22849a527ee2936a106172037a1c6f8a",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 1186.63,
+     "p50": 1213,
+     "p95": 1743,
+     "p99": 2752,
+     "max": 9708
+    },
+    "edge": {
+     "n": 600,
+     "mean": 54.2,
+     "p50": 47,
+     "p95": 98,
+     "p99": 144,
+     "max": 258
+    },
+    "sources": {
+     "n": 600,
+     "mean": 9.79,
+     "p50": 9.25,
+     "p95": 15.3125,
+     "p99": 25.75,
+     "max": 31.875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.07,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.1875,
+     "max": 0.75
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "street",
+    "chain": "e9f809d6e5347f13c297da598ee0fb354353272c8fbdd6f9c23278c534c6dc6b",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 613.03,
+     "p50": 553,
+     "p95": 917,
+     "p99": 1224,
+     "max": 4805
+    },
+    "edge": {
+     "n": 600,
+     "mean": 53.14,
+     "p50": 47,
+     "p95": 104,
+     "p99": 151,
+     "max": 184
+    },
+    "sources": {
+     "n": 600,
+     "mean": 14.57,
+     "p50": 13.375,
+     "p95": 21.5625,
+     "p99": 24.5,
+     "max": 86.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.125,
+     "max": 0.5625
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "events",
+    "chain": "d1c827fa7169a8e57d7822444f9d9ef6804a3137cd8254d882253becf110b94e",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 1001.8,
+     "p50": 946,
+     "p95": 1676,
+     "p99": 2153,
+     "max": 2936
+    },
+    "edge": {
+     "n": 600,
+     "mean": 56.79,
+     "p50": 52,
+     "p95": 104,
+     "p99": 140,
+     "max": 204
+    },
+    "sources": {
+     "n": 600,
+     "mean": 16.01,
+     "p50": 15.5625,
+     "p95": 20.8125,
+     "p99": 24.0625,
+     "max": 28.25
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.1,
+     "p50": 0.0625,
+     "p95": 0.3125,
+     "p99": 0.8125,
+     "max": 2.1875
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "street",
+    "chain": "37262588c72ef8c28e5c057b2e50c927186864bf9a46914aa0116d7e39c1544d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1551.95,
+     "p50": 1463,
+     "p95": 2136,
+     "p99": 2775,
+     "max": 4210
+    },
+    "edge": {
+     "n": 600,
+     "mean": 63.94,
+     "p50": 58,
+     "p95": 117,
+     "p99": 171,
+     "max": 225
+    },
+    "sources": {
+     "n": 600,
+     "mean": 43.2,
+     "p50": 41.125,
+     "p95": 55.9375,
+     "p99": 65.8125,
+     "max": 93.5625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.11,
+     "p50": 0.0625,
+     "p95": 0.375,
+     "p99": 0.5625,
+     "max": 1.375
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "events",
+    "chain": "60fadae16990827c818ae5ada5106a0bf4a4440b92ee2aab085fe432abf28e5d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 2509.11,
+     "p50": 2296,
+     "p95": 4162,
+     "p99": 7625,
+     "max": 9720
+    },
+    "edge": {
+     "n": 600,
+     "mean": 69.02,
+     "p50": 59,
+     "p95": 144,
+     "p99": 214,
+     "max": 314
+    },
+    "sources": {
+     "n": 600,
+     "mean": 43.36,
+     "p50": 38.0625,
+     "p95": 69.1875,
+     "p99": 109.9375,
+     "max": 432.25
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.34,
+     "p50": 0.0625,
+     "p95": 0.75,
+     "p99": 1.9375,
+     "max": 63.8125
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "street",
+    "chain": "b66dc80d09fc002028c1502e29ffdec4ef563d7547d9004b277bfacaf22e21de",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 581.01,
+     "p50": 547,
+     "p95": 853,
+     "p99": 1139,
+     "max": 1525
+    },
+    "edge": {
+     "n": 600,
+     "mean": 67.1,
+     "p50": 61,
+     "p95": 122,
+     "p99": 160,
+     "max": 183
+    },
+    "sources": {
+     "n": 600,
+     "mean": 10.03,
+     "p50": 9.25,
+     "p95": 15.1875,
+     "p99": 19.4375,
+     "max": 24.1875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.1,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.5,
+     "max": 3.625
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "events",
+    "chain": "9d9882ef7a94a821447ab4848590d709fc5abf118eeb7336825b1b3e9275a2a5",
+    "most_badges": 3,
+    "ticks_counted": 84,
+    "crying_ticks": 517,
+    "agents": 50,
+    "halo": {
+     "n": 84,
+     "mean": 925.17,
+     "p50": 918,
+     "p95": 1198,
+     "p99": 1485,
+     "max": 1485
+    },
+    "edge": {
+     "n": 84,
+     "mean": 39.5,
+     "p50": 34,
+     "p95": 66,
+     "p99": 99,
+     "max": 99
+    },
+    "sources": {
+     "n": 84,
+     "mean": 12.89,
+     "p50": 13.625,
+     "p95": 17.5625,
+     "p99": 19.875,
+     "max": 19.875
+    },
+    "pairs": {
+     "n": 84,
+     "mean": 0.37,
+     "p50": 0.3125,
+     "p95": 1.125,
+     "p99": 1.9375,
+     "max": 1.9375
+    },
+    "positives_max": 2
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "street",
+    "chain": "1369e8a931c4d70ded618504c00e98f3565ed837c3bbf9eaa789cd03337d6134",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 933.35,
+     "p50": 879,
+     "p95": 1370,
+     "p99": 2018,
+     "max": 2609
+    },
+    "edge": {
+     "n": 600,
+     "mean": 64.48,
+     "p50": 58,
+     "p95": 114,
+     "p99": 155,
+     "max": 269
+    },
+    "sources": {
+     "n": 600,
+     "mean": 24.43,
+     "p50": 24.125,
+     "p95": 36.75,
+     "p99": 48.9375,
+     "max": 91.8125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.23,
+     "p50": 0.0625,
+     "p95": 0.75,
+     "p99": 1.5,
+     "max": 2.375
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "events",
+    "chain": "dd4531a4d9068fca63807e8ff61804fda1854d2b26a7dd0d9dace7f5fdf05364",
+    "most_badges": 3,
+    "ticks_counted": 167,
+    "crying_ticks": 434,
+    "agents": 86,
+    "halo": {
+     "n": 167,
+     "mean": 1362.26,
+     "p50": 1292,
+     "p95": 1662,
+     "p99": 2823,
+     "max": 2971
+    },
+    "edge": {
+     "n": 167,
+     "mean": 37.39,
+     "p50": 35,
+     "p95": 55,
+     "p99": 83,
+     "max": 110
+    },
+    "sources": {
+     "n": 167,
+     "mean": 17.8,
+     "p50": 17.3125,
+     "p95": 19.625,
+     "p99": 40.6875,
+     "max": 43.5
+    },
+    "pairs": {
+     "n": 167,
+     "mean": 0.29,
+     "p50": 0.3125,
+     "p95": 0.375,
+     "p99": 1.9375,
+     "max": 3.625
+    },
+    "positives_max": 2
+   }
+  ]
+ },
+ {
+  "label": "probe-after-r2",
+  "revision": "after",
+  "round": 2,
+  "exit": 0,
+  "runs": 12,
+  "machine": {
+   "load_1min": 3.88232421875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 63,
+   "processes": [
+    {
+     "cpu_percent": 44.9,
+     "pid": 28364,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 23.5,
+     "pid": 90085,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 19.9,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 13.9,
+     "pid": 28489,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.7,
+     "pid": 564,
+     "name": "coreaudiod",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080176.5992699,
+   "load_per_core": 0.485,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 3.88 on 8 cores is 0.49 per core, above 0.25"
+   ]
+  },
+  "summary": [
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "street",
+    "chain": "1f1da5cf00e4d730fcddbec985df1c8a794652d171e3d22cab752fb02e1461cd",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1463.12,
+     "p50": 1423,
+     "p95": 1827,
+     "p99": 2319,
+     "max": 3496
+    },
+    "edge": {
+     "n": 600,
+     "mean": 58.17,
+     "p50": 54,
+     "p95": 99,
+     "p99": 123,
+     "max": 167
+    },
+    "sources": {
+     "n": 600,
+     "mean": 37.02,
+     "p50": 36.8125,
+     "p95": 42.4375,
+     "p99": 45.5,
+     "max": 50.0
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.08,
+     "p50": 0.0625,
+     "p95": 0.125,
+     "p99": 0.3125,
+     "max": 1.25
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "events",
+    "chain": "dcdedf49f6b1386dc43ca7bad798b6feb5a8589d61a22026b02ece13af0c38ea",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1910.69,
+     "p50": 1977,
+     "p95": 2470,
+     "p99": 2972,
+     "max": 4999
+    },
+    "edge": {
+     "n": 600,
+     "mean": 49.81,
+     "p50": 47,
+     "p95": 93,
+     "p99": 119,
+     "max": 454
+    },
+    "sources": {
+     "n": 600,
+     "mean": 41.12,
+     "p50": 40.6875,
+     "p95": 49.0,
+     "p99": 53.5625,
+     "max": 116.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.24,
+     "p50": 0.25,
+     "p95": 0.5625,
+     "p99": 1.3125,
+     "max": 2.9375
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "street",
+    "chain": "7c0f40f73ab8f5e11afcdfc2a5ce3373535459bff9c3282994a3ae3283c0fa60",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 792.42,
+     "p50": 770,
+     "p95": 1042,
+     "p99": 1239,
+     "max": 1786
+    },
+    "edge": {
+     "n": 600,
+     "mean": 40.93,
+     "p50": 37,
+     "p95": 83,
+     "p99": 116,
+     "max": 321
+    },
+    "sources": {
+     "n": 600,
+     "mean": 9.53,
+     "p50": 9.375,
+     "p95": 13.1875,
+     "p99": 14.3125,
+     "max": 30.125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.07,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.3125,
+     "max": 0.5
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "events",
+    "chain": "704ea627ceb80c0e3618606911dd53ae22849a527ee2936a106172037a1c6f8a",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 982.25,
+     "p50": 968,
+     "p95": 1300,
+     "p99": 1419,
+     "max": 1515
+    },
+    "edge": {
+     "n": 600,
+     "mean": 46.43,
+     "p50": 44,
+     "p95": 73,
+     "p99": 86,
+     "max": 107
+    },
+    "sources": {
+     "n": 600,
+     "mean": 8.37,
+     "p50": 8.1875,
+     "p95": 11.0,
+     "p99": 12.0625,
+     "max": 14.0
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.07,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.6875,
+     "max": 1.1875
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "street",
+    "chain": "e9f809d6e5347f13c297da598ee0fb354353272c8fbdd6f9c23278c534c6dc6b",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 575.51,
+     "p50": 567,
+     "p95": 721,
+     "p99": 852,
+     "max": 1178
+    },
+    "edge": {
+     "n": 600,
+     "mean": 48.98,
+     "p50": 46,
+     "p95": 87,
+     "p99": 118,
+     "max": 150
+    },
+    "sources": {
+     "n": 600,
+     "mean": 14.41,
+     "p50": 14.0625,
+     "p95": 18.6875,
+     "p99": 21.0625,
+     "max": 135.8125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.07,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.125,
+     "max": 1.4375
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "events",
+    "chain": "d1c827fa7169a8e57d7822444f9d9ef6804a3137cd8254d882253becf110b94e",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 930.84,
+     "p50": 891,
+     "p95": 1323,
+     "p99": 1506,
+     "max": 2384
+    },
+    "edge": {
+     "n": 600,
+     "mean": 50.12,
+     "p50": 49,
+     "p95": 83,
+     "p99": 118,
+     "max": 170
+    },
+    "sources": {
+     "n": 600,
+     "mean": 15.42,
+     "p50": 14.9375,
+     "p95": 20.625,
+     "p99": 23.8125,
+     "max": 58.0
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.1,
+     "p50": 0.0625,
+     "p95": 0.3125,
+     "p99": 0.8125,
+     "max": 1.25
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "street",
+    "chain": "37262588c72ef8c28e5c057b2e50c927186864bf9a46914aa0116d7e39c1544d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1379.34,
+     "p50": 1363,
+     "p95": 1768,
+     "p99": 2156,
+     "max": 6831
+    },
+    "edge": {
+     "n": 600,
+     "mean": 53.44,
+     "p50": 48,
+     "p95": 102,
+     "p99": 131,
+     "max": 154
+    },
+    "sources": {
+     "n": 600,
+     "mean": 40.11,
+     "p50": 39.3125,
+     "p95": 47.8125,
+     "p99": 52.6875,
+     "max": 85.125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.1,
+     "p50": 0.0625,
+     "p95": 0.3125,
+     "p99": 0.6875,
+     "max": 1.1875
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "events",
+    "chain": "60fadae16990827c818ae5ada5106a0bf4a4440b92ee2aab085fe432abf28e5d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1624.18,
+     "p50": 1663,
+     "p95": 2079,
+     "p99": 2325,
+     "max": 4029
+    },
+    "edge": {
+     "n": 600,
+     "mean": 34.07,
+     "p50": 34,
+     "p95": 52,
+     "p99": 64,
+     "max": 80
+    },
+    "sources": {
+     "n": 600,
+     "mean": 30.99,
+     "p50": 30.0,
+     "p95": 39.9375,
+     "p99": 42.0,
+     "max": 47.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.15,
+     "p50": 0.0625,
+     "p95": 0.5,
+     "p99": 0.5625,
+     "max": 0.8125
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "street",
+    "chain": "b66dc80d09fc002028c1502e29ffdec4ef563d7547d9004b277bfacaf22e21de",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 365.47,
+     "p50": 351,
+     "p95": 427,
+     "p99": 623,
+     "max": 2061
+    },
+    "edge": {
+     "n": 600,
+     "mean": 34.5,
+     "p50": 34,
+     "p95": 50,
+     "p99": 65,
+     "max": 93
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.86,
+     "p50": 6.3125,
+     "p95": 9.875,
+     "p99": 11.0,
+     "max": 12.875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.3125,
+     "max": 1.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "events",
+    "chain": "9d9882ef7a94a821447ab4848590d709fc5abf118eeb7336825b1b3e9275a2a5",
+    "most_badges": 3,
+    "ticks_counted": 84,
+    "crying_ticks": 517,
+    "agents": 50,
+    "halo": {
+     "n": 84,
+     "mean": 689.35,
+     "p50": 688,
+     "p95": 749,
+     "p99": 760,
+     "max": 760
+    },
+    "edge": {
+     "n": 84,
+     "mean": 25.14,
+     "p50": 23,
+     "p95": 32,
+     "p99": 99,
+     "max": 99
+    },
+    "sources": {
+     "n": 84,
+     "mean": 10.37,
+     "p50": 10.0625,
+     "p95": 14.0,
+     "p99": 18.0,
+     "max": 18.0
+    },
+    "pairs": {
+     "n": 84,
+     "mean": 0.26,
+     "p50": 0.3125,
+     "p95": 0.5,
+     "p99": 0.5625,
+     "max": 0.5625
+    },
+    "positives_max": 2
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "street",
+    "chain": "1369e8a931c4d70ded618504c00e98f3565ed837c3bbf9eaa789cd03337d6134",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 654.42,
+     "p50": 645,
+     "p95": 768,
+     "p99": 991,
+     "max": 1237
+    },
+    "edge": {
+     "n": 600,
+     "mean": 38.11,
+     "p50": 37,
+     "p95": 56,
+     "p99": 75,
+     "max": 100
+    },
+    "sources": {
+     "n": 600,
+     "mean": 18.49,
+     "p50": 18.6875,
+     "p95": 24.375,
+     "p99": 26.75,
+     "max": 27.8125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.16,
+     "p50": 0.0625,
+     "p95": 0.5,
+     "p99": 0.6875,
+     "max": 1.5625
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "events",
+    "chain": "dd4531a4d9068fca63807e8ff61804fda1854d2b26a7dd0d9dace7f5fdf05364",
+    "most_badges": 3,
+    "ticks_counted": 167,
+    "crying_ticks": 434,
+    "agents": 86,
+    "halo": {
+     "n": 167,
+     "mean": 1066.43,
+     "p50": 1080,
+     "p95": 1184,
+     "p99": 1203,
+     "max": 1205
+    },
+    "edge": {
+     "n": 167,
+     "mean": 25.11,
+     "p50": 24,
+     "p95": 33,
+     "p99": 35,
+     "max": 36
+    },
+    "sources": {
+     "n": 167,
+     "mean": 14.35,
+     "p50": 14.5,
+     "p95": 16.9375,
+     "p99": 18.5,
+     "max": 18.6875
+    },
+    "pairs": {
+     "n": 167,
+     "mean": 0.22,
+     "p50": 0.25,
+     "p95": 0.3125,
+     "p99": 0.3125,
+     "max": 1.875
+    },
+    "positives_max": 2
+   }
+  ]
+ },
+ {
+  "label": "probe-base-r2",
+  "revision": "base",
+  "round": 2,
+  "exit": 0,
+  "runs": 12,
+  "machine": {
+   "load_1min": 3.337890625,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 63,
+   "processes": [
+    {
+     "cpu_percent": 82.1,
+     "pid": 31194,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 32.1,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 20.8,
+     "pid": 90085,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 10.2,
+     "pid": 564,
+     "name": "coreaudiod",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.7,
+     "pid": 796,
+     "name": "corespeechd",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080286.4303648,
+   "load_per_core": 0.417,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 3.34 on 8 cores is 0.42 per core, above 0.25"
+   ]
+  },
+  "summary": [
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "street",
+    "chain": "1f1da5cf00e4d730fcddbec985df1c8a794652d171e3d22cab752fb02e1461cd",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1647.5,
+     "p50": 1618,
+     "p95": 1786,
+     "p99": 2105,
+     "max": 6979
+    },
+    "edge": {
+     "n": 600,
+     "mean": 271.26,
+     "p50": 269,
+     "p95": 308,
+     "p99": 337,
+     "max": 355
+    },
+    "sources": {
+     "n": 600,
+     "mean": 31.08,
+     "p50": 30.8125,
+     "p95": 34.8125,
+     "p99": 36.0625,
+     "max": 37.5
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.3125,
+     "max": 1.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "events",
+    "chain": "dcdedf49f6b1386dc43ca7bad798b6feb5a8589d61a22026b02ece13af0c38ea",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1726.12,
+     "p50": 1703,
+     "p95": 1944,
+     "p99": 2155,
+     "max": 7586
+    },
+    "edge": {
+     "n": 600,
+     "mean": 229.02,
+     "p50": 225,
+     "p95": 260,
+     "p99": 288,
+     "max": 335
+    },
+    "sources": {
+     "n": 600,
+     "mean": 32.8,
+     "p50": 33.5,
+     "p95": 37.6875,
+     "p99": 39.25,
+     "max": 41.0625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.19,
+     "p50": 0.1875,
+     "p95": 0.4375,
+     "p99": 0.75,
+     "max": 1.4375
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "street",
+    "chain": "7c0f40f73ab8f5e11afcdfc2a5ce3373535459bff9c3282994a3ae3283c0fa60",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 753.94,
+     "p50": 744,
+     "p95": 834,
+     "p99": 1064,
+     "max": 1200
+    },
+    "edge": {
+     "n": 600,
+     "mean": 328.06,
+     "p50": 323,
+     "p95": 364,
+     "p99": 389,
+     "max": 828
+    },
+    "sources": {
+     "n": 600,
+     "mean": 8.26,
+     "p50": 8.25,
+     "p95": 11.5625,
+     "p99": 12.125,
+     "max": 12.5
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.25,
+     "max": 0.25
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "events",
+    "chain": "704ea627ceb80c0e3618606911dd53ae22849a527ee2936a106172037a1c6f8a",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 875.17,
+     "p50": 877,
+     "p95": 1104,
+     "p99": 1276,
+     "max": 1464
+    },
+    "edge": {
+     "n": 600,
+     "mean": 283.27,
+     "p50": 267,
+     "p95": 407,
+     "p99": 512,
+     "max": 1129
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.91,
+     "p50": 6.75,
+     "p95": 8.8125,
+     "p99": 12.5,
+     "max": 16.125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.0625,
+     "max": 0.3125
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "street",
+    "chain": "e9f809d6e5347f13c297da598ee0fb354353272c8fbdd6f9c23278c534c6dc6b",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 569.03,
+     "p50": 561,
+     "p95": 644,
+     "p99": 727,
+     "max": 839
+    },
+    "edge": {
+     "n": 600,
+     "mean": 243.91,
+     "p50": 242,
+     "p95": 267,
+     "p99": 289,
+     "max": 364
+    },
+    "sources": {
+     "n": 600,
+     "mean": 11.12,
+     "p50": 10.875,
+     "p95": 14.4375,
+     "p99": 15.1875,
+     "max": 16.5
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.0625,
+     "max": 0.0625
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "events",
+    "chain": "d1c827fa7169a8e57d7822444f9d9ef6804a3137cd8254d882253becf110b94e",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 806.11,
+     "p50": 789,
+     "p95": 1053,
+     "p99": 1093,
+     "max": 2179
+    },
+    "edge": {
+     "n": 600,
+     "mean": 231.06,
+     "p50": 228,
+     "p95": 253,
+     "p99": 286,
+     "max": 931
+    },
+    "sources": {
+     "n": 600,
+     "mean": 11.88,
+     "p50": 11.25,
+     "p95": 14.5,
+     "p99": 15.3125,
+     "max": 30.375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.25,
+     "max": 0.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "street",
+    "chain": "37262588c72ef8c28e5c057b2e50c927186864bf9a46914aa0116d7e39c1544d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1433.84,
+     "p50": 1421,
+     "p95": 1563,
+     "p99": 1802,
+     "max": 2009
+    },
+    "edge": {
+     "n": 600,
+     "mean": 262.05,
+     "p50": 259,
+     "p95": 293,
+     "p99": 328,
+     "max": 351
+    },
+    "sources": {
+     "n": 600,
+     "mean": 32.15,
+     "p50": 31.5,
+     "p95": 37.875,
+     "p99": 40.3125,
+     "max": 43.375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.08,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.3125,
+     "max": 1.25
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "events",
+    "chain": "60fadae16990827c818ae5ada5106a0bf4a4440b92ee2aab085fe432abf28e5d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1710.71,
+     "p50": 1708,
+     "p95": 2103,
+     "p99": 2198,
+     "max": 3316
+    },
+    "edge": {
+     "n": 600,
+     "mean": 234.97,
+     "p50": 231,
+     "p95": 269,
+     "p99": 289,
+     "max": 326
+    },
+    "sources": {
+     "n": 600,
+     "mean": 28.03,
+     "p50": 27.375,
+     "p95": 34.375,
+     "p99": 36.25,
+     "max": 39.1875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.14,
+     "p50": 0.0625,
+     "p95": 0.4375,
+     "p99": 0.75,
+     "max": 1.25
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "street",
+    "chain": "b66dc80d09fc002028c1502e29ffdec4ef563d7547d9004b277bfacaf22e21de",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 407.14,
+     "p50": 401,
+     "p95": 458,
+     "p99": 628,
+     "max": 796
+    },
+    "edge": {
+     "n": 600,
+     "mean": 257.61,
+     "p50": 255,
+     "p95": 280,
+     "p99": 302,
+     "max": 345
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.14,
+     "p50": 5.8125,
+     "p95": 8.6875,
+     "p99": 9.625,
+     "max": 10.625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.25,
+     "max": 0.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "events",
+    "chain": "9d9882ef7a94a821447ab4848590d709fc5abf118eeb7336825b1b3e9275a2a5",
+    "most_badges": 3,
+    "ticks_counted": 84,
+    "crying_ticks": 517,
+    "agents": 50,
+    "halo": {
+     "n": 84,
+     "mean": 621.85,
+     "p50": 632,
+     "p95": 667,
+     "p99": 684,
+     "max": 684
+    },
+    "edge": {
+     "n": 84,
+     "mean": 195.55,
+     "p50": 193,
+     "p95": 210,
+     "p99": 223,
+     "max": 223
+    },
+    "sources": {
+     "n": 84,
+     "mean": 8.79,
+     "p50": 8.875,
+     "p95": 11.75,
+     "p99": 12.0,
+     "max": 12.0
+    },
+    "pairs": {
+     "n": 84,
+     "mean": 0.22,
+     "p50": 0.25,
+     "p95": 0.4375,
+     "p99": 0.625,
+     "max": 0.625
+    },
+    "positives_max": 2
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "street",
+    "chain": "1369e8a931c4d70ded618504c00e98f3565ed837c3bbf9eaa789cd03337d6134",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 756.57,
+     "p50": 744,
+     "p95": 834,
+     "p99": 1064,
+     "max": 4867
+    },
+    "edge": {
+     "n": 600,
+     "mean": 300.03,
+     "p50": 291,
+     "p95": 341,
+     "p99": 453,
+     "max": 855
+    },
+    "sources": {
+     "n": 600,
+     "mean": 16.81,
+     "p50": 16.8125,
+     "p95": 21.9375,
+     "p99": 23.25,
+     "max": 37.25
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.14,
+     "p50": 0.0625,
+     "p95": 0.5,
+     "p99": 0.75,
+     "max": 1.125
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "events",
+    "chain": "dd4531a4d9068fca63807e8ff61804fda1854d2b26a7dd0d9dace7f5fdf05364",
+    "most_badges": 3,
+    "ticks_counted": 167,
+    "crying_ticks": 434,
+    "agents": 86,
+    "halo": {
+     "n": 167,
+     "mean": 1090.01,
+     "p50": 1084,
+     "p95": 1211,
+     "p99": 1308,
+     "max": 1336
+    },
+    "edge": {
+     "n": 167,
+     "mean": 262.83,
+     "p50": 252,
+     "p95": 305,
+     "p99": 363,
+     "max": 938
+    },
+    "sources": {
+     "n": 167,
+     "mean": 12.9,
+     "p50": 12.9375,
+     "p95": 14.875,
+     "p99": 15.4375,
+     "max": 35.6875
+    },
+    "pairs": {
+     "n": 167,
+     "mean": 0.18,
+     "p50": 0.25,
+     "p95": 0.25,
+     "p99": 0.25,
+     "max": 0.3125
+    },
+    "positives_max": 2
+   }
+  ]
+ },
+ {
+  "label": "probe-base-r3",
+  "revision": "base",
+  "round": 3,
+  "exit": 0,
+  "runs": 12,
+  "machine": {
+   "load_1min": 3.09033203125,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 63,
+   "processes": [
+    {
+     "cpu_percent": 22.3,
+     "pid": 90085,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.2,
+     "pid": 34421,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 1.7,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    },
+    {
+     "cpu_percent": 1.2,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 1.2,
+     "pid": 5787,
+     "name": "WhatsApp",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080380.790047,
+   "load_per_core": 0.386,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 3.09 on 8 cores is 0.39 per core, above 0.25"
+   ]
+  },
+  "summary": [
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "street",
+    "chain": "1f1da5cf00e4d730fcddbec985df1c8a794652d171e3d22cab752fb02e1461cd",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1455.87,
+     "p50": 1436,
+     "p95": 1602,
+     "p99": 1817,
+     "max": 2019
+    },
+    "edge": {
+     "n": 600,
+     "mean": 237.23,
+     "p50": 236,
+     "p95": 268,
+     "p99": 288,
+     "max": 300
+    },
+    "sources": {
+     "n": 600,
+     "mean": 28.33,
+     "p50": 28.25,
+     "p95": 31.375,
+     "p99": 32.4375,
+     "max": 34.3125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.25,
+     "max": 0.5625
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "events",
+    "chain": "dcdedf49f6b1386dc43ca7bad798b6feb5a8589d61a22026b02ece13af0c38ea",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1710.79,
+     "p50": 1700,
+     "p95": 1959,
+     "p99": 2095,
+     "max": 2168
+    },
+    "edge": {
+     "n": 600,
+     "mean": 232.34,
+     "p50": 228,
+     "p95": 269,
+     "p99": 290,
+     "max": 319
+    },
+    "sources": {
+     "n": 600,
+     "mean": 32.9,
+     "p50": 33.3125,
+     "p95": 38.4375,
+     "p99": 41.6875,
+     "max": 47.6875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.18,
+     "p50": 0.0625,
+     "p95": 0.4375,
+     "p99": 0.5,
+     "max": 1.5625
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "street",
+    "chain": "7c0f40f73ab8f5e11afcdfc2a5ce3373535459bff9c3282994a3ae3283c0fa60",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 770.43,
+     "p50": 763,
+     "p95": 837,
+     "p99": 1098,
+     "max": 1616
+    },
+    "edge": {
+     "n": 600,
+     "mean": 335.58,
+     "p50": 334,
+     "p95": 356,
+     "p99": 375,
+     "max": 520
+    },
+    "sources": {
+     "n": 600,
+     "mean": 8.38,
+     "p50": 8.1875,
+     "p95": 11.75,
+     "p99": 12.375,
+     "max": 13.0
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.25,
+     "max": 0.375
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "events",
+    "chain": "704ea627ceb80c0e3618606911dd53ae22849a527ee2936a106172037a1c6f8a",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 884.35,
+     "p50": 866,
+     "p95": 1112,
+     "p99": 1215,
+     "max": 1451
+    },
+    "edge": {
+     "n": 600,
+     "mean": 288.44,
+     "p50": 281,
+     "p95": 341,
+     "p99": 405,
+     "max": 1161
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.98,
+     "p50": 6.875,
+     "p95": 8.6875,
+     "p99": 9.625,
+     "max": 21.8125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.0625,
+     "max": 0.1875
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "street",
+    "chain": "e9f809d6e5347f13c297da598ee0fb354353272c8fbdd6f9c23278c534c6dc6b",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 576.63,
+     "p50": 577,
+     "p95": 653,
+     "p99": 742,
+     "max": 866
+    },
+    "edge": {
+     "n": 600,
+     "mean": 248.3,
+     "p50": 248,
+     "p95": 269,
+     "p99": 289,
+     "max": 305
+    },
+    "sources": {
+     "n": 600,
+     "mean": 11.29,
+     "p50": 10.9375,
+     "p95": 14.75,
+     "p99": 15.4375,
+     "max": 16.3125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.0625,
+     "max": 0.125
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "events",
+    "chain": "d1c827fa7169a8e57d7822444f9d9ef6804a3137cd8254d882253becf110b94e",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 837.43,
+     "p50": 827,
+     "p95": 1096,
+     "p99": 1139,
+     "max": 1317
+    },
+    "edge": {
+     "n": 600,
+     "mean": 241.69,
+     "p50": 239,
+     "p95": 265,
+     "p99": 287,
+     "max": 352
+    },
+    "sources": {
+     "n": 600,
+     "mean": 12.25,
+     "p50": 11.75,
+     "p95": 15.25,
+     "p99": 16.25,
+     "max": 17.0
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.07,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.3125,
+     "max": 0.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "street",
+    "chain": "37262588c72ef8c28e5c057b2e50c927186864bf9a46914aa0116d7e39c1544d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1497.9,
+     "p50": 1478,
+     "p95": 1641,
+     "p99": 2034,
+     "max": 5560
+    },
+    "edge": {
+     "n": 600,
+     "mean": 274.12,
+     "p50": 271,
+     "p95": 307,
+     "p99": 338,
+     "max": 960
+    },
+    "sources": {
+     "n": 600,
+     "mean": 33.1,
+     "p50": 31.875,
+     "p95": 38.875,
+     "p99": 41.0,
+     "max": 92.8125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.08,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.3125,
+     "max": 0.8125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "events",
+    "chain": "60fadae16990827c818ae5ada5106a0bf4a4440b92ee2aab085fe432abf28e5d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1815.8,
+     "p50": 1807,
+     "p95": 2220,
+     "p99": 3217,
+     "max": 5113
+    },
+    "edge": {
+     "n": 600,
+     "mean": 258.75,
+     "p50": 243,
+     "p95": 310,
+     "p99": 564,
+     "max": 2597
+    },
+    "sources": {
+     "n": 600,
+     "mean": 29.45,
+     "p50": 28.625,
+     "p95": 35.8125,
+     "p99": 47.4375,
+     "max": 75.875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.13,
+     "p50": 0.0625,
+     "p95": 0.4375,
+     "p99": 0.5,
+     "max": 0.6875
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "street",
+    "chain": "b66dc80d09fc002028c1502e29ffdec4ef563d7547d9004b277bfacaf22e21de",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 416.92,
+     "p50": 413,
+     "p95": 471,
+     "p99": 665,
+     "max": 879
+    },
+    "edge": {
+     "n": 600,
+     "mean": 262.97,
+     "p50": 264,
+     "p95": 279,
+     "p99": 291,
+     "max": 332
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.32,
+     "p50": 6.0,
+     "p95": 8.9375,
+     "p99": 10.1875,
+     "max": 10.625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.25,
+     "max": 0.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "events",
+    "chain": "9d9882ef7a94a821447ab4848590d709fc5abf118eeb7336825b1b3e9275a2a5",
+    "most_badges": 3,
+    "ticks_counted": 84,
+    "crying_ticks": 517,
+    "agents": 50,
+    "halo": {
+     "n": 84,
+     "mean": 643.61,
+     "p50": 646,
+     "p95": 698,
+     "p99": 767,
+     "max": 767
+    },
+    "edge": {
+     "n": 84,
+     "mean": 207.75,
+     "p50": 201,
+     "p95": 240,
+     "p99": 371,
+     "max": 371
+    },
+    "sources": {
+     "n": 84,
+     "mean": 9.07,
+     "p50": 9.0,
+     "p95": 12.0,
+     "p99": 15.0,
+     "max": 15.0
+    },
+    "pairs": {
+     "n": 84,
+     "mean": 0.22,
+     "p50": 0.25,
+     "p95": 0.4375,
+     "p99": 0.4375,
+     "max": 0.4375
+    },
+    "positives_max": 2
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "street",
+    "chain": "1369e8a931c4d70ded618504c00e98f3565ed837c3bbf9eaa789cd03337d6134",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 763.94,
+     "p50": 758,
+     "p95": 852,
+     "p99": 1024,
+     "max": 1263
+    },
+    "edge": {
+     "n": 600,
+     "mean": 304.96,
+     "p50": 304,
+     "p95": 324,
+     "p99": 341,
+     "max": 357
+    },
+    "sources": {
+     "n": 600,
+     "mean": 17.24,
+     "p50": 17.4375,
+     "p95": 22.625,
+     "p99": 24.625,
+     "max": 25.5625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.14,
+     "p50": 0.0625,
+     "p95": 0.5,
+     "p99": 0.6875,
+     "max": 0.8125
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "events",
+    "chain": "dd4531a4d9068fca63807e8ff61804fda1854d2b26a7dd0d9dace7f5fdf05364",
+    "most_badges": 3,
+    "ticks_counted": 167,
+    "crying_ticks": 434,
+    "agents": 86,
+    "halo": {
+     "n": 167,
+     "mean": 1113.89,
+     "p50": 1116,
+     "p95": 1219,
+     "p99": 1249,
+     "max": 1533
+    },
+    "edge": {
+     "n": 167,
+     "mean": 263.41,
+     "p50": 261,
+     "p95": 281,
+     "p99": 290,
+     "max": 322
+    },
+    "sources": {
+     "n": 167,
+     "mean": 13.16,
+     "p50": 13.5,
+     "p95": 15.75,
+     "p99": 16.3125,
+     "max": 18.5625
+    },
+    "pairs": {
+     "n": 167,
+     "mean": 0.19,
+     "p50": 0.25,
+     "p95": 0.3125,
+     "p99": 0.3125,
+     "max": 0.3125
+    },
+    "positives_max": 2
+   }
+  ]
+ },
+ {
+  "label": "probe-after-r3",
+  "revision": "after",
+  "round": 3,
+  "exit": 0,
+  "runs": 12,
+  "machine": {
+   "load_1min": 3.21142578125,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 64,
+   "processes": [
+    {
+     "cpu_percent": 52.3,
+     "pid": 36448,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 21.4,
+     "pid": 90085,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 4.5,
+     "pid": 36930,
+     "name": "Google Chrome Helper (Aperitif Renderer)",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.3,
+     "pid": 28134,
+     "name": "Google Chrome Helper (Aperitif Renderer)",
+     "godot": false
+    },
+    {
+     "cpu_percent": 2.9,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080475.137443,
+   "load_per_core": 0.401,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 3.21 on 8 cores is 0.40 per core, above 0.25"
+   ]
+  },
+  "summary": [
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "street",
+    "chain": "1f1da5cf00e4d730fcddbec985df1c8a794652d171e3d22cab752fb02e1461cd",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1044.28,
+     "p50": 1029,
+     "p95": 1135,
+     "p99": 1483,
+     "max": 1602
+    },
+    "edge": {
+     "n": 600,
+     "mean": 29.41,
+     "p50": 30,
+     "p95": 42,
+     "p99": 52,
+     "max": 59
+    },
+    "sources": {
+     "n": 600,
+     "mean": 28.73,
+     "p50": 28.625,
+     "p95": 31.9375,
+     "p99": 33.875,
+     "max": 35.6875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.375,
+     "max": 0.625
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 1,
+    "walk": "events",
+    "chain": "dcdedf49f6b1386dc43ca7bad798b6feb5a8589d61a22026b02ece13af0c38ea",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1438.4,
+     "p50": 1449,
+     "p95": 1604,
+     "p99": 1743,
+     "max": 2483
+    },
+    "edge": {
+     "n": 600,
+     "mean": 28.05,
+     "p50": 28,
+     "p95": 40,
+     "p99": 53,
+     "max": 67
+    },
+    "sources": {
+     "n": 600,
+     "mean": 33.06,
+     "p50": 33.5,
+     "p95": 38.625,
+     "p99": 40.0,
+     "max": 50.5625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.2,
+     "p50": 0.1875,
+     "p95": 0.4375,
+     "p99": 0.75,
+     "max": 3.0
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "street",
+    "chain": "7c0f40f73ab8f5e11afcdfc2a5ce3373535459bff9c3282994a3ae3283c0fa60",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 673.51,
+     "p50": 658,
+     "p95": 742,
+     "p99": 965,
+     "max": 1114
+    },
+    "edge": {
+     "n": 600,
+     "mean": 29.3,
+     "p50": 30,
+     "p95": 39,
+     "p99": 44,
+     "max": 60
+    },
+    "sources": {
+     "n": 600,
+     "mean": 8.32,
+     "p50": 8.0625,
+     "p95": 11.8125,
+     "p99": 12.375,
+     "max": 15.125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.25,
+     "max": 0.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 478156010,
+    "day": 9,
+    "walk": "events",
+    "chain": "704ea627ceb80c0e3618606911dd53ae22849a527ee2936a106172037a1c6f8a",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 780.14,
+     "p50": 778,
+     "p95": 998,
+     "p99": 1071,
+     "max": 3555
+    },
+    "edge": {
+     "n": 600,
+     "mean": 30.28,
+     "p50": 29,
+     "p95": 41,
+     "p99": 51,
+     "max": 67
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.81,
+     "p50": 6.625,
+     "p95": 8.75,
+     "p99": 9.4375,
+     "max": 10.5
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.0625,
+     "max": 0.125
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "street",
+    "chain": "e9f809d6e5347f13c297da598ee0fb354353272c8fbdd6f9c23278c534c6dc6b",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 415.94,
+     "p50": 410,
+     "p95": 474,
+     "p99": 566,
+     "max": 716
+    },
+    "edge": {
+     "n": 600,
+     "mean": 27.51,
+     "p50": 29,
+     "p95": 38,
+     "p99": 48,
+     "max": 56
+    },
+    "sources": {
+     "n": 600,
+     "mean": 11.0,
+     "p50": 10.875,
+     "p95": 14.4375,
+     "p99": 15.3125,
+     "max": 16.8125
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.0625,
+     "max": 0.375
+    },
+    "positives_max": 0
+   },
+   {
+    "seed": 478156010,
+    "day": 14,
+    "walk": "events",
+    "chain": "d1c827fa7169a8e57d7822444f9d9ef6804a3137cd8254d882253becf110b94e",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 667.73,
+     "p50": 669,
+     "p95": 911,
+     "p99": 980,
+     "max": 1080
+    },
+    "edge": {
+     "n": 600,
+     "mean": 28.6,
+     "p50": 29,
+     "p95": 39,
+     "p99": 49,
+     "max": 70
+    },
+    "sources": {
+     "n": 600,
+     "mean": 11.87,
+     "p50": 11.6875,
+     "p95": 14.6875,
+     "p99": 15.875,
+     "max": 16.6875
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.06,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.25,
+     "max": 0.75
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "street",
+    "chain": "37262588c72ef8c28e5c057b2e50c927186864bf9a46914aa0116d7e39c1544d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1001.6,
+     "p50": 983,
+     "p95": 1102,
+     "p99": 1349,
+     "max": 1614
+    },
+    "edge": {
+     "n": 600,
+     "mean": 28.78,
+     "p50": 29,
+     "p95": 44,
+     "p99": 60,
+     "max": 73
+    },
+    "sources": {
+     "n": 600,
+     "mean": 31.88,
+     "p50": 31.125,
+     "p95": 37.6875,
+     "p99": 39.25,
+     "max": 42.625
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.07,
+     "p50": 0.0625,
+     "p95": 0.25,
+     "p99": 0.375,
+     "max": 0.75
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 1,
+    "walk": "events",
+    "chain": "60fadae16990827c818ae5ada5106a0bf4a4440b92ee2aab085fe432abf28e5d",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 234,
+    "halo": {
+     "n": 600,
+     "mean": 1440.77,
+     "p50": 1436,
+     "p95": 1761,
+     "p99": 1879,
+     "max": 1922
+    },
+    "edge": {
+     "n": 600,
+     "mean": 28.09,
+     "p50": 29,
+     "p95": 42,
+     "p99": 53,
+     "max": 56
+    },
+    "sources": {
+     "n": 600,
+     "mean": 27.93,
+     "p50": 27.375,
+     "p95": 33.75,
+     "p99": 35.25,
+     "max": 65.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.14,
+     "p50": 0.0625,
+     "p95": 0.4375,
+     "p99": 0.75,
+     "max": 1.6875
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "street",
+    "chain": "b66dc80d09fc002028c1502e29ffdec4ef563d7547d9004b277bfacaf22e21de",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 50,
+    "halo": {
+     "n": 600,
+     "mean": 315.03,
+     "p50": 306,
+     "p95": 357,
+     "p99": 543,
+     "max": 728
+    },
+    "edge": {
+     "n": 600,
+     "mean": 27.35,
+     "p50": 29,
+     "p95": 38,
+     "p99": 41,
+     "max": 48
+    },
+    "sources": {
+     "n": 600,
+     "mean": 6.06,
+     "p50": 5.625,
+     "p95": 8.75,
+     "p99": 9.625,
+     "max": 10.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.05,
+     "p50": 0.0625,
+     "p95": 0.0625,
+     "p99": 0.25,
+     "max": 0.3125
+    },
+    "positives_max": 1
+   },
+   {
+    "seed": 4242,
+    "day": 9,
+    "walk": "events",
+    "chain": "9d9882ef7a94a821447ab4848590d709fc5abf118eeb7336825b1b3e9275a2a5",
+    "most_badges": 3,
+    "ticks_counted": 84,
+    "crying_ticks": 517,
+    "agents": 50,
+    "halo": {
+     "n": 84,
+     "mean": 582.74,
+     "p50": 593,
+     "p95": 637,
+     "p99": 683,
+     "max": 683
+    },
+    "edge": {
+     "n": 84,
+     "mean": 19.65,
+     "p50": 19,
+     "p95": 21,
+     "p99": 47,
+     "max": 47
+    },
+    "sources": {
+     "n": 84,
+     "mean": 8.78,
+     "p50": 8.875,
+     "p95": 11.75,
+     "p99": 12.1875,
+     "max": 12.1875
+    },
+    "pairs": {
+     "n": 84,
+     "mean": 0.21,
+     "p50": 0.25,
+     "p95": 0.4375,
+     "p99": 0.4375,
+     "max": 0.4375
+    },
+    "positives_max": 2
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "street",
+    "chain": "1369e8a931c4d70ded618504c00e98f3565ed837c3bbf9eaa789cd03337d6134",
+    "most_badges": 3,
+    "ticks_counted": 600,
+    "crying_ticks": 0,
+    "agents": 86,
+    "halo": {
+     "n": 600,
+     "mean": 579.63,
+     "p50": 574,
+     "p95": 658,
+     "p99": 834,
+     "max": 1058
+    },
+    "edge": {
+     "n": 600,
+     "mean": 30.36,
+     "p50": 30,
+     "p95": 40,
+     "p99": 45,
+     "max": 61
+    },
+    "sources": {
+     "n": 600,
+     "mean": 16.83,
+     "p50": 16.75,
+     "p95": 21.9375,
+     "p99": 23.3125,
+     "max": 29.4375
+    },
+    "pairs": {
+     "n": 600,
+     "mean": 0.14,
+     "p50": 0.0625,
+     "p95": 0.4375,
+     "p99": 0.625,
+     "max": 0.75
+    },
+    "positives_max": 3
+   },
+   {
+    "seed": 4242,
+    "day": 14,
+    "walk": "events",
+    "chain": "dd4531a4d9068fca63807e8ff61804fda1854d2b26a7dd0d9dace7f5fdf05364",
+    "most_badges": 3,
+    "ticks_counted": 167,
+    "crying_ticks": 434,
+    "agents": 86,
+    "halo": {
+     "n": 167,
+     "mean": 978.68,
+     "p50": 987,
+     "p95": 1100,
+     "p99": 1222,
+     "max": 1249
+    },
+    "edge": {
+     "n": 167,
+     "mean": 25.71,
+     "p50": 23,
+     "p95": 41,
+     "p99": 50,
+     "max": 65
+    },
+    "sources": {
+     "n": 167,
+     "mean": 13.21,
+     "p50": 13.4375,
+     "p95": 15.9375,
+     "p99": 18.0625,
+     "max": 18.125
+    },
+    "pairs": {
+     "n": 167,
+     "mean": 0.19,
+     "p50": 0.25,
+     "p95": 0.3125,
+     "p99": 0.3125,
+     "max": 0.3125
+    },
+    "positives_max": 2
+   }
+  ]
+ }
+]
