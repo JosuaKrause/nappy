@@ -258,7 +258,9 @@ which are left out, and what the evidence folder's README or manifest records.
 
 **Do not ask for one on a build known to be incomplete.** A half-finished build spends the player's
 nerves rediscovering things already written down, and the report that comes back is
-indistinguishable from the project not having listened.
+indistinguishable from the project not having listened. **The player judges the whole game once it
+is stable, not each feature as it lands** (inbox #1869 in misty-chipmunk); meanwhile open items are built on picks
+(inbox #1831 in dotted-raven).
 
 ## Proposed, not asked for
 

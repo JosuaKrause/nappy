@@ -7,11 +7,11 @@ a car there. Road closures never land on the main road, and nothing else that cl
 either. The escape keeps its own sealing of the main road. The player's words and the readings are
 in this entry's `README.md` (gentle-owl #1186).
 
-**On draft pull request #1188,** paused for the refactor: the doors on every main-road crossing with
+**Draft pull request #1188 carries** the doors on every main-road crossing with
 their boom raised and holding no car, the closures kept off the main road, the guardhouse two tiles
 in with a crossing alley's mouth body a tile deeper, and the measurement on 40 seeds. Its description
-lists what was left when it paused: the touched suites run, the placement fingerprint rerun, main
-merged, the still taken. Resumed after the refactor (minty-quail), it is reconciled with how the refactor plans the region wall and the
+lists what it still lacks: the touched suites run, the placement fingerprint rerun, main
+merged, the still taken. It is reconciled with how the refactor (minty-quail) plans the region wall and the
 closures at dawn, where the wall's bodies now hold their locations (the record
 minty-quail-downy-toad).
 

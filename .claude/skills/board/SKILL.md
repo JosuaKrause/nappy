@@ -112,7 +112,8 @@ for; each item is a question in the layout below with its review item's name in 
 (a question with no file, its own name) and the steps in its Context; and an item with a file,
 added, held or closed in the repository, is added, moved or removed on the tab in the same turn,
 so the tab is kept in step with `docs/review/`, and a question with no file is added when it is
-asked and leaves when answered.
+asked and leaves when answered. The player would rather judge when everything is stable than decide
+on a feature that may be changed later anyway (inbox #1869 in misty-chipmunk).
 
 **What a Review-tab question that needs a run owes**, so the player can answer it from the tab
 without opening anything else:

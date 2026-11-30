@@ -36,10 +36,7 @@ roadblock, neither one day 13's roadblock phase places nor one the task swaps in
 (`EventScheduler.is_on_the_main_road()`), and no convoy drops a barricade any more (gentle-owl #1183,
 the record minty-quail-crisp-koala).
 
-**Item:** `main-road-guardhouse.md`, mostly built on draft pull request #1188, paused until the
-refactor closes (the minty-quail `README.md`: nothing else is worked on until it is done,
-gentle-owl #1210).
+**Item:** `main-road-guardhouse.md`, mostly built on draft pull request #1188.
 
 *Proposed, not asked for:* the band `now`, since the player named none and the work is a broken
-guarantee of the player's that is mostly built already; waiting for minty-quail, since #1188 is
-paused for it and its region wall and closures now sit on code the refactor rewrote.
+guarantee of the player's that is mostly built already.
