@@ -468,7 +468,8 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 ## Whether `step`'s contact is placed on a front day 3's fire could have caught on
 ## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
 ## `_begin_step()` and the dawn's early ask (`_ask_ahead_for_the_task_ground()`) both read it, so
-## the ask cannot warm a question the placement stops asking.
+## the ask cannot warm a question `_begin_step()` stops asking (`_place_contact()` decides on its
+## own SCAR branch).
 func _stands_on_a_front(step: ResistanceSteps.Step) -> bool:
 	return step.target_kind == ResistanceSteps.TargetKind.SCAR \
 			and _recorded_scar(step.task_event_id) == Vector2.INF
