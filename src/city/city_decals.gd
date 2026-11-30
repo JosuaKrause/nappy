@@ -65,9 +65,6 @@ func set_street_tree_pits(placed: Array[StreetTrees.Planted], city_map: CityMap)
 ## Repaint after closures or seals choose an emptied pit for the day.
 func refresh_street_tree_pits() -> void:
 	_refresh_chunks()
-	# A closure lands mid-day, in view: its chunks are laid again where she is.
-	if streamed and _view.has_area():
-		update_view(_view, _retained)
 	queue_redraw()
 
 func _refresh_chunks() -> void:

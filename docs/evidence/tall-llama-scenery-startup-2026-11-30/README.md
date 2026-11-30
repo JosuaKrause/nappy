@@ -36,7 +36,35 @@ adds is lower (44.6 against 56.1 MB) and the tree holds fewer nodes (1098 agains
 than either in peak memory (239.7 MB) and objects (15663); that includes everything added since and this
 measurement does not attribute it to the scenery loading.
 
-**Limits.** Headless: the CPU side only, with no draw, no GPU memory and **no frame tails**. The
-complete-frame median, tails and maximum #445's gate named are not measured here (they need a window,
-and the other sessions' load makes a windowed figure noise as well). Five runs per revision on a loaded
-machine bound a difference of a few percent only loosely.
+## Complete frames, windowed
+
+**Command**, four rounds, interleaved (parent, merge, main, parent, ...), each in a window that took
+no focus and was never raised, with no other windowed Godot running (`ps` read before):
+`tools/run.sh --no-save --no-focus-pause --seed 4242 --invincible --frame-trace --after 27 --quit-when-still 3 --spawn arterial --walk 20e`.
+`--frame-trace` records the interval between consecutive post-draw callbacks, the complete frame,
+after five seconds of warm-up (`docs/TELEMETRY.md`, "Raw frame traces"); the same flags exist at all
+three revisions. The main checkout of this run is `f615d9c53b843d951d1a45e84e74af272aada807`. `tools/machine-quiet.py --record`
+was run before and after every launch; its readings, with every trial's trace summary, are in
+`frame-traces.json`. Every trial drew (the `intervals` of each is above zero) and none is dropped.
+
+**Medians over four rounds** (milliseconds):
+
+| revision | rounds | frames | p50 | p95 | p99 | max (worst of four) | frames over 16.7 ms | load per core, low-high |
+|---|---|---|---|---|---|---|---|---|
+| parent | 4 | 2421 | 8.54 | 12.40 | 14.14 | 20.6 (worst 33.8) | 3 | 0.37-0.50 |
+| merge | 4 | 2534 | 8.40 | 10.59 | 12.27 | 19.6 (worst 35.1) | 2 | 0.35-0.45 |
+| main | 4 | 3071 | 5.07 | 15.42 | 16.49 | 26.4 (worst 46.1) | 39 | 0.35-0.54 |
+
+**Reading.** At #445's merge, against its parent, the complete-frame tails are not worse: p95
+10.59 against 12.40 ms, p99 12.27 against 14.14 ms, median of the per-run maximum
+19.6 against 20.6 ms, and the median frame is level (8.40 against 8.54 ms). The walk
+reaches the same city at the parent and the merge (one seed, adjacent revisions). Main is a different
+game by now, with another city from the same seed, so its row is read as where the tails stand today
+(p99 16.5 ms, more frames over a 60 Hz budget), not as a cost of the scenery loading.
+
+**Limits.** The machine was busy in every trial (the load per core above, against machine-quiet's
+0.25 threshold; other sessions' headless suites ran beside it), so the figures bound a difference of a
+few milliseconds loosely and the per-run maxima, which move with a single scheduling stall, most of
+all; four rounds on one walk and one seed are a reading, not a distribution of cities. The headless
+boot and memory rows above stand beside this table. No frame was forced to draw; the trace records
+none while a window is hidden, and each trial's frame count says it was not.

@@ -1,6 +1,6 @@
 priority: later
 
-# tall-llama — Tests that cannot fail, false comments and leftover scripts from the review of the PRs merged without an orchestrator · filed 2026-11-01
+# tall-llama — A record, comments and pictures that say something false, from the review of the PRs merged without an orchestrator · filed 2026-11-01
 
 [tiny-lark](../../playtests/2026-11-01-tiny-lark.md), #931: "yes", answering: close tawny-quail, fix the test runner's timeout comment now as a small pull request, and file the other three as one fresh later entry. And #930: "is this still relevant?".
 
