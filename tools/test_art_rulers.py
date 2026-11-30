@@ -123,8 +123,28 @@ class SmallPictureTests(unittest.TestCase):
         # The vent rotor: viewBox "21 21 6 6" at 3 px a unit, 18 px wide; the step is 20 units.
         sheet = rulers.with_rulers(Image.new("RGBA", (18, 18)), 3.0, (0, 0, 0), grid=False, origin=(21.0, 21.0))
         self.assertEqual(sheet.getpixel((rulers.MARGIN_LEFT, rulers.MARGIN_TOP - 2)), INK)
-        self.assertEqual(sheet.getpixel((rulers.MARGIN_LEFT + 17, rulers.MARGIN_TOP - 2)), INK)
+        self.assertNotEqual(sheet.getpixel((rulers.MARGIN_LEFT + 17, rulers.MARGIN_TOP - 2)), INK)  # one label only
         self.assertEqual(sheet.getpixel((rulers.MARGIN_LEFT - 2, rulers.MARGIN_TOP)), INK)
+
+    def test_two_edge_labels_closer_than_a_gap_are_one_label(self) -> None:
+        # Both edges of an 18 px picture are within the label gap: only the near one is written,
+        # so the label pixels are exactly one "21" and no "27" overprints it.
+        from PIL import ImageDraw, ImageFont
+
+        for scale in (1.0, 3.0):
+            size = round(6 * scale)
+            sheet = rulers.with_rulers(
+                Image.new("RGBA", (size, size)), scale, (0, 0, 0), grid=False, origin=(21.0, 21.0)
+            )
+            font = ImageFont.load_default(11)
+            top = Image.new("RGBA", sheet.size, rulers.PAPER)
+            ImageDraw.Draw(top).text((rulers.MARGIN_LEFT + 2, 1), "21", fill=INK, font=font)
+            band = (rulers.MARGIN_LEFT + 1, 0, sheet.width, rulers.MARGIN_TOP - 10)
+            self.assertEqual(sheet.crop(band).tobytes(), top.crop(band).tobytes(), f"x labels at scale {scale}")
+            left = Image.new("RGBA", sheet.size, rulers.PAPER)
+            ImageDraw.Draw(left).text((2, rulers.MARGIN_TOP + 1), "21", fill=INK, font=font)
+            band = (0, rulers.MARGIN_TOP, rulers.MARGIN_LEFT - 10, sheet.height)
+            self.assertEqual(sheet.crop(band).tobytes(), left.crop(band).tobytes(), f"y labels at scale {scale}")
 
     def test_an_edge_beside_a_labelled_tick_adds_no_second_label(self) -> None:
         plain = rulers.with_rulers(Image.new("RGBA", (100, 100)), 3.0, (0, 0, 0), grid=False)

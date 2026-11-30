@@ -103,13 +103,15 @@ def with_rulers(
                     draw.text((2, at + 1), str(unit), fill=INK, font=font)
                     if grid:
                         draw.line((MARGIN_LEFT, at, MARGIN_LEFT + width, at), fill=(0, 0, 0, 70))
-        # A small picture can have no labelled step inside it: its two edges are labelled instead.
+        # A small picture can have no labelled step inside it: its edges are labelled instead, the far
+        # one only when it is a label gap away from the near one, so two labels never overprint.
         for offset, value in ((0, start), (length, start + length / per_unit)):
             if any(abs(offset - other) < MIN_LABEL_GAP for other in labelled_at):
                 continue
             text = f"{value:.2f}".rstrip("0").rstrip(".")
             at = min(offset, length - 1)
             wide = int(draw.textlength(text, font=font))
+            labelled_at.append(offset)
             if axis == "x":
                 draw.line((MARGIN_LEFT + at, MARGIN_TOP - 10, MARGIN_LEFT + at, MARGIN_TOP - 1), fill=INK)
                 draw.text(
