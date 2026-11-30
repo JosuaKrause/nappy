@@ -210,6 +210,8 @@ class _Twin:
 	var main: _MainWatcher
 	var here_asked := false
 	var main_asked := false
+	## The frame the press was fed: where she stood when it asked.
+	var fed: HintFrame = HintFrame.new(Vector2.ZERO, Vector2.ZERO, 0.0)
 
 	func _init(map: CityMap, events: EventManager, route: TutorialRoute) -> void:
 		here = TurnBackWatcher.new(map, events, WayBack.new(map))
@@ -219,6 +221,7 @@ class _Twin:
 
 	## Hands both watchers the frame; true when this build's asks.
 	func feed(frame: HintFrame) -> bool:
+		fed = frame
 		main_asked = main.asks(frame)
 		here_asked = here.asks(frame)
 		return here_asked
@@ -239,7 +242,7 @@ class _Tally:
 		if twin.main_asked:
 			main_asks += 1
 		if twin.here_asked:
-			if twin.here.is_over(HintFrame.new(Vector2.ZERO, Vector2.ZERO, 0.0)):
+			if twin.here.is_over(twin.fed):
 				ends_at_once += 1
 			if twin.here.direction() != Vector2i.ZERO:
 				with_arrow += 1
