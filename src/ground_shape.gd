@@ -5,11 +5,12 @@ extends RefCounted
 ## docs/EVENTS.md, "Solid things are solid".
 ##
 ## A shape is a **spine** plus a **radius**: the spine is either a point or a segment of
-## `half_length` along local +X, and `radius` is the rounding around it. That gives a disc (point
-## spine) and a capsule (segment spine). **A third kind, a rectangle, exists only because a
-## building's footprint is one** — `half_extents`, an axis-aligned box in the object's own frame —
-## and nothing else in the game uses it: every other obstructing thing reduces to a point or a
-## band, which is why `band()` below still hands out only those two. There is still no polygon.
+## half-length along local +X, and the radius is the rounding around it. That gives a disc
+## (point spine) and a capsule (segment spine). **A third kind, a rectangle, exists only because
+## a building's footprint is one** — its half extents, an axis-aligned box in the object's own
+## frame — and nothing else in the game uses it: every other obstructing thing reduces to a
+## point or a band, which is why `band()` below still hands out only those two. There is still
+## no polygon.
 ##
 ## **The excitement field is the Minkowski sum of this datum and a kernel** — `field_distance()`
 ## and `field_outline()` below, read by an event's field (`EventInstance.field_at()`), a crowd
@@ -22,37 +23,57 @@ extends RefCounted
 ## docs/EVENTS.md, "The emission model".
 
 ## Which of the three kinds this shape is. A point and a segment could still be told apart by
-## `half_length` being positive, the way this file did before the rectangle existed, but a
-## rectangle needs its own tag — nothing about `half_extents` alone says "this is the field in use"
-## the way a positive `half_length` does for a segment.
+## its half-length being positive, the way this file did before the rectangle existed, but a
+## rectangle needs its own tag — nothing about its half extents alone says "this is the one in
+## use" the way a positive half-length does for a segment.
 enum Kind { POINT, SEGMENT, RECT }
 
-var kind := Kind.POINT
+var _kind := Kind.POINT
 ## The spine's half-length along local +X. Zero for a point or a rectangle.
-var half_length := 0.0
+var _half_length := 0.0
 ## The rounding around the spine — the shape's half-thickness perpendicular to it. Zero for a
-## rectangle, whose own half-thickness is the smaller of `half_extents`.
-var radius := 0.0
+## rectangle, whose own half-thickness is the smaller of its half extents.
+var _radius := 0.0
 ## Half-width and half-depth of a rectangle, in the object's own frame, local X by local Y. Zero
 ## for a point or a segment.
-var half_extents := Vector2.ZERO
+var _half_extents := Vector2.ZERO
+
+## Whether this is a rectangle (a building's lot), which lies its own frame rather than a spine.
+func is_rect() -> bool:
+	return _kind == Kind.RECT
+
+## Whether this is a segment: a spine with a rounding around it (a band, a fence, a car).
+func is_segment() -> bool:
+	return _kind == Kind.SEGMENT
+
+## The spine's half-length (zero for a point or a rectangle).
+func spine_half_length() -> float:
+	return _half_length
+
+## The rounding around the spine, the half-thickness across it (zero for a rectangle).
+func rounding_radius() -> float:
+	return _radius
+
+## A rectangle's half-width and half-depth in its own frame (zero for a point or a segment).
+func rect_half_extents() -> Vector2:
+	return _half_extents
 
 func _init(half_length_in: float, radius_in: float) -> void:
-	half_length = half_length_in
-	radius = radius_in
+	_half_length = half_length_in
+	_radius = radius_in
 
 ## A point shape: the disc every stationary point object in the game already draws and collides
 ## as.
 static func point(radius_in: float) -> GroundShape:
 	var shape := GroundShape.new(0.0, radius_in)
-	shape.kind = Kind.POINT
+	shape._kind = Kind.POINT
 	return shape
 
 ## A segment shape: a spine of `half_length_in` along local +X, rounded by `radius_in` — the
 ## capsule a spread-drawn row or a wide vehicle reduces to.
 static func segment(half_length_in: float, radius_in: float) -> GroundShape:
 	var shape := GroundShape.new(half_length_in, radius_in)
-	shape.kind = Kind.SEGMENT
+	shape._kind = Kind.SEGMENT
 	return shape
 
 ## A rectangle shape: `half_extents_in` in the object's own frame — a building's footprint, halved.
@@ -60,8 +81,8 @@ static func segment(half_length_in: float, radius_in: float) -> GroundShape:
 ## already a point or a band.
 static func rect(half_extents_in: Vector2) -> GroundShape:
 	var shape := GroundShape.new(0.0, 0.0)
-	shape.kind = Kind.RECT
-	shape.half_extents = half_extents_in
+	shape._kind = Kind.RECT
+	shape._half_extents = half_extents_in
 	return shape
 
 ## The fixed rounding a spread-drawn or stationary-vehicle row's segment carries, whatever its own
@@ -69,7 +90,7 @@ static func rect(half_extents_in: Vector2) -> GroundShape:
 ## pavement band leaves 8px a side, under her 14px `Tuning.PLAYER_BODY_RADIUS`, so every pavement
 ## a band blocks today stays blocked; and a capsule of a given reach lies entirely inside the disc
 ## of the same reach it replaces (a capsule's every point is within `reach()` of its own centre,
-## same as a circle's), so every reachability guarantee stated over `obstructs_radius` as a disc
+## same as a circle's), so every reachability guarantee stated over `obstructs_within()` as a disc
 ## radius holds for the capsule by inclusion.
 const BAND_RADIUS := 24.0
 
@@ -84,13 +105,13 @@ static func band(reach: float) -> GroundShape:
 	return GroundShape.point(reach)
 
 ## The furthest any point of the shape lies from its own origin — the worst axis a planner has to
-## clear, and the number every disc-shaped guarantee in the game (`obstructs_radius`, a lethal
+## clear, and the number every disc-shaped guarantee in the game (`obstructs_within()`, a lethal
 ## radius, a park's obstruction allowance) is stated over. A rectangle's is its half-diagonal, the
 ## corner rather than an edge.
 func reach() -> float:
-	if kind == Kind.RECT:
-		return half_extents.length()
-	return half_length + radius
+	if _kind == Kind.RECT:
+		return _half_extents.length()
+	return _half_length + _radius
 
 ## Every tile of the lattice this shape's own body stands on when it is placed at `at` in world
 ## space, lying along `axis` — turned into the tiles `CityMap.obstructed_tiles` records so the
@@ -118,58 +139,50 @@ func tiles_under(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
 	var tile := float(Tuning.TILE_SIZE)
 	var covered: Array[Vector2i] = []
 	covered.append(Vector2i(floori(at.x / tile), floori(at.y / tile)))
-	var low := Vector2i(floori((at.x - core.x - radius) / tile),
-			floori((at.y - core.y - radius) / tile))
-	var high := Vector2i(floori((at.x + core.x + radius) / tile),
-			floori((at.y + core.y + radius) / tile))
+	var low := Vector2i(floori((at.x - core.x - _radius) / tile),
+			floori((at.y - core.y - _radius) / tile))
+	var high := Vector2i(floori((at.x + core.x + _radius) / tile),
+			floori((at.y + core.y + _radius) / tile))
 	for y in range(low.y, high.y + 1):
 		for x in range(low.x, high.x + 1):
 			var here := Vector2i(x, y)
 			if here == covered[0]:
 				continue
 			var centre := Vector2((float(x) + 0.5) * tile, (float(y) + 0.5) * tile)
-			if distance_to_spine((centre - at).rotated(-along.angle())) <= radius:
+			if distance_to_spine((centre - at).rotated(-along.angle())) <= _radius:
 				covered.append(here)
 	return covered
 
 ## The half-extents, in world axes, of the box the rounding is applied around: the origin for a
 ## point, the spine for a segment, the whole rectangle for a rect (which carries its rounding in
-## the box itself and has `radius` zero).
+## the box itself and has a rounding radius of zero).
 func _spine_half_extents(along: Vector2) -> Vector2:
-	match kind:
+	match _kind:
 		Kind.RECT:
 			var across_axis := Vector2(-along.y, along.x)
 			return Vector2(
-					absf(along.x) * half_extents.x + absf(across_axis.x) * half_extents.y,
-					absf(along.y) * half_extents.x + absf(across_axis.y) * half_extents.y)
+					absf(along.x) * _half_extents.x + absf(across_axis.x) * _half_extents.y,
+					absf(along.y) * _half_extents.x + absf(across_axis.y) * _half_extents.y)
 		Kind.SEGMENT:
-			return Vector2(absf(along.x), absf(along.y)) * half_length
+			return Vector2(absf(along.x), absf(along.y)) * _half_length
 		_:
 			return Vector2.ZERO
-
-## The half-thickness perpendicular to the spine — the shape's narrow axis, and the one a spread
-## body is measured against when it has to fit a pavement band rather than merely reach across it.
-## A rectangle's is its smaller half-extent.
-func across() -> float:
-	if kind == Kind.RECT:
-		return minf(half_extents.x, half_extents.y)
-	return radius
 
 ## Distance from a local point to the spine: zero on the spine itself, the perpendicular distance
 ## beside a segment's middle, and the Euclidean distance to the nearer end once `local` is past
 ## it. Zero for a point shape, whose spine is the origin. Zero anywhere inside a rectangle, and the
 ## ordinary point-to-box distance outside it. What `field_distance()` below prices a stationary
 ## emitter's field over — a point body's field is exactly the circle this always gave, and a
-## segment's is the capsule it always gave, `inner_radius`/`outer_radius` now meaning distance from
+## segment's is the capsule it always gave, the field's core and outer radii meaning distance from
 ## the spine rather than from the centre.
 func distance_to_spine(local: Vector2) -> float:
-	match kind:
+	match _kind:
 		Kind.RECT:
-			var dx := maxf(absf(local.x) - half_extents.x, 0.0)
-			var dy := maxf(absf(local.y) - half_extents.y, 0.0)
+			var dx := maxf(absf(local.x) - _half_extents.x, 0.0)
+			var dy := maxf(absf(local.y) - _half_extents.y, 0.0)
 			return Vector2(dx, dy).length()
 		Kind.SEGMENT:
-			var clamped_x := clampf(local.x, -half_length, half_length)
+			var clamped_x := clampf(local.x, -_half_length, _half_length)
 			return local.distance_to(Vector2(clamped_x, 0.0))
 		_:
 			return local.length()
@@ -227,7 +240,7 @@ func field_outline(at: Vector2, axis: Vector2, velocity: Vector2, level: float,
 		samples: int = _ELLIPSE_SAMPLES) -> PackedVector2Array:
 	if not velocity.is_zero_approx():
 		return _eccentric_field_outline(at, velocity, level, samples)
-	if kind == Kind.SEGMENT:
+	if _kind == Kind.SEGMENT:
 		return _stadium_field_outline(at, axis, level, samples)
 	return _circle_field_outline(at, level, samples)
 
@@ -248,13 +261,13 @@ func _circle_field_outline(centre: Vector2, level: float, samples: int) -> Packe
 
 ## A stadium at radius `level` about this shape's own spine — the same two-cap-and-two-sides
 ## construction `DebugLayers._capsule_outline` draws for a body, at the field's `level` instead of
-## the body's own `radius`.
+## the body's own rounding radius.
 func _stadium_field_outline(at: Vector2, axis: Vector2, level: float, samples: int
 		) -> PackedVector2Array:
 	var along := axis.normalized()
 	var base := along.angle()
-	var lead := at + along * half_length
-	var trail := at - along * half_length
+	var lead := at + along * _half_length
+	var trail := at - along * _half_length
 	var half_samples := maxi(2, samples / 2)
 	var points := PackedVector2Array()
 	for i in half_samples + 1:
@@ -284,8 +297,8 @@ func _eccentric_field_outline(at: Vector2, velocity: Vector2, level: float, samp
 	return points
 
 ## This shape's own collision resource: a `CircleShape2D` for a point, a `CapsuleShape2D`
-## (`radius`, `height = 2 * reach()`) for a segment, a `RectangleShape2D` (`size = 2 *
-## half_extents`) for a rectangle.
+## (the rounding radius, `height = 2 * reach()`) for a segment, a `RectangleShape2D` (`size` twice
+## the half extents) for a rectangle.
 ##
 ## **Godot's capsule stands along local Y.** A caller that wants this shape's segment lying along
 ## its own local X — the axis every other method here treats as "along the spine" — has to rotate
@@ -293,18 +306,18 @@ func _eccentric_field_outline(at: Vector2, velocity: Vector2, level: float, samp
 ## angle minus 90° when that axis is not X itself. A rectangle's own X/Y are already the frame it
 ## was built in, so nothing analogous applies to it — `Building` never rotates its own body.
 func collision_shape() -> Shape2D:
-	match kind:
+	match _kind:
 		Kind.POINT:
 			var circle := CircleShape2D.new()
-			circle.radius = radius
+			circle.radius = _radius
 			return circle
 		Kind.RECT:
 			var rectangle := RectangleShape2D.new()
-			rectangle.size = half_extents * 2.0
+			rectangle.size = _half_extents * 2.0
 			return rectangle
 		_:
 			var capsule := CapsuleShape2D.new()
-			capsule.radius = radius
+			capsule.radius = _radius
 			capsule.height = 2.0 * reach()
 			return capsule
 
@@ -333,165 +346,197 @@ const _ELLIPSE_SAMPLES := 28
 ## the rectangle's own local frame, so a rectangle turned to face `axis` still reads as lying flat
 ## in the same oblique view every other shadow does.
 func shadow_outline(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> PackedVector2Array:
-	match kind:
+	match _kind:
 		Kind.POINT:
-			return _squashed_ellipse_points(at)
+			return oval_outline(_point_oval(at))
 		Kind.RECT:
 			return _rect_points(at, axis)
 		_:
 			var along := axis.normalized()
 			var points := PackedVector2Array()
-			points.append_array(_ellipse_points(at + along * half_length))
-			points.append_array(_ellipse_points(at - along * half_length))
+			points.append_array(_ellipse_points(at + along * _half_length))
+			points.append_array(_ellipse_points(at - along * _half_length))
 			return Geometry2D.convex_hull(points)
 
 ## Draws this shape's shadow at `at`, in `canvas`'s own coordinates — the filled polygon
 ## `shadow_outline()` traces, so the layer and the shadow cannot disagree about what shape it is.
 ##
-## A shadow narrower than a pixel is not drawn at all. A radius that has shrunk toward zero — a
+## A shadow narrower than a pixel is not drawn at all (`casts_a_shadow()`).
+func draw_shadow(canvas: CanvasItem, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> void:
+	if not casts_a_shadow():
+		return
+	canvas.draw_colored_polygon(shadow_outline(at, axis), Palette.SHADOW)
+
+## Whether this shape's shadow covers a pixel at all. A radius that has shrunk toward zero — a
 ## bird's contact shadow fading as it climbs to `BIRD_SHADOW_CEILING`, anything else that scales a
 ## shadow away — collapses every sample of the outline onto one point, and the renderer refuses
 ## the polygon with "Invalid polygon data, triangulation failed" once a frame for as long as it
 ## lasts. Nothing is lost by skipping it: it would have covered no pixel.
-func draw_shadow(canvas: CanvasItem, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> void:
-	if radius < MIN_DRAWN_SHADOW_RADIUS:
-		return
-	canvas.draw_colored_polygon(shadow_outline(at, axis), Palette.SHADOW)
+func casts_a_shadow() -> bool:
+	return _radius >= MIN_DRAWN_SHADOW_RADIUS
 
 ## Half a pixel: below this every sample of the outline rounds onto the same point.
 const MIN_DRAWN_SHADOW_RADIUS := 0.5
 
-# ------------------------------------------------------------- the shadow's picture ---
+# ------------------------------------------------------- the shadow of what it stands on ---
+# A thing standing on wheels or legs casts its shadow where they meet the ground, never across its
+# whole picture (minty-hedgehog 1; azure-koala 10): one oval per pair of wheels or legs, each lying
+# across the thing at its axle or its A-frame, rather than the one oval or capsule
+# `shadow_outline()` gives everything else.
 
-## The atlas group the shadow pictures are baked into (`assets/atlases/membership.json`'s
-## `shadows`), a page of their own: every shadow drawn from it shares one texture, so the shadows
-## the shadow draw layer holds (`DrawLayer.Layer.SHADOWS`) are batched together rather than each
-## being a draw call between the sprites around it, as a filled polygon is.
-const SHADOW_GROUP := &"shadows"
+## How far a point-shaped vehicle's two wheel pairs stand from its centre, and how far each reaches
+## to either side, as a share of its radius. A point has no spine to put an axle at either end of,
+## and its radius is its reach every way at once, longer than the vehicle is wide: 0.6 puts the
+## parked delivery van's two pairs (22px radius) 13px either side of its centre, where its side
+## view draws its tyres, and the army truck's (26px) 16px either side, between its front axle and
+## its rear pair.
+const POINT_WHEEL_SHARE := 0.6
 
-## The radius the one point picture is baked at. **Every point shadow in the game is the same
-## ellipse at a different size**, so one picture serves them all, scaled by `radius` over this; it is
-## baked at the largest point shadow's size or near it so that a shadow is drawn smaller than its
-## picture rather than larger, which under the project's nearest-neighbour filter keeps the edge
-## the same hard edge the polygon drew instead of enlarging the picture's pixels.
-const SHADOW_PICTURE_RADIUS := 48.0
+## How far each wheel pair's oval reaches along the vehicle, as a share of the smaller of how far
+## the pair stands from the vehicle's centre and how far it reaches to either side: under one, so
+## the two ovals never meet and read as two patches of ground under two pairs of tyres rather than
+## one slab under the body — the crowd car's reach 6.6px either side of its axle, a little more
+## than its tyres' 5px radius.
+const WHEEL_OVAL_SHARE := 0.6
 
-## How many samples a side each pixel of a baked shadow picture is covered by — 4 is 16 samples,
-## enough that the edge's coverage steps are finer than the alpha `Palette.SHADOW` draws them at.
-const _PICTURE_SUPERSAMPLES := 4
+## How far behind the nearer wheel pair the other is drawn, as a share of how far behind it the
+## ground puts it. The vehicle pictures foreshorten what lies behind: a diagonal view draws its far
+## tyre about 0.6 of the ground's distance above its near one (the crowd car's 8px where the ground
+## has 15.6px, the parked van's 10px where it has 18.6px), and a far pair laid at its full distance
+## stands clear of the body beside the roof. End on, the far pair is under the body either way.
+const WHEEL_DEPTH := 0.6
 
-## The shape whose picture this shape's shadow is drawn from: for a point, the one point picture
-## (`SHADOW_PICTURE_RADIUS`), which `draw_shadow_picture()` scales to this radius; for a segment,
-## itself, since a capsule's end caps cannot be scaled out of another capsule's. A rectangle has no
-## picture: nothing draws a rectangle's shadow from one.
-func shadow_picture_shape() -> GroundShape:
-	match kind:
-		Kind.POINT:
-			return GroundShape.point(SHADOW_PICTURE_RADIUS)
-		Kind.SEGMENT:
-			return self
-		_:
-			return null
+## The ovals a vehicle's shadow is, one per wheel pair (the looks' `shadow_ovals()` hand them to the
+## shadow node), for a vehicle centred on `at` and lying along `axis`, whose picture stands `ground_line` below `at` — the drop from its centre to the
+## bottom row of its picture: zero for one drawn standing on its own node, the southern reach of its
+## body for a car drawn over its body (`CarLook.ground_line()`, `EventLook.body_anchor()`).
+##
+## A segment's two wheel pairs are its spine's two ends and reach its rounding to either side; a
+## point's stand `POINT_WHEEL_SHARE` of its radius from its centre and reach as far to either side.
+## **The nearer pair is set down on the picture's ground line and the other behind it, its depth
+## foreshortened by `WHEEL_DEPTH`** as the pictures draw it: side on, both pairs stand on the ground
+## line under the two tyres the picture draws; end on, the near pair lies along the bottom of the
+## picture and the far one behind it, under the body; on a diagonal the far pair lies under the far
+## tyre the picture draws.
+##
+## **Each oval lies flat and level on the screen, as every point shadow does**: as wide as the pair
+## looks from where the picture is drawn (its reach to either side times `|across.x|`, plus its own
+## reach along the vehicle times `|along.x|`), so a pair seen side on is a tyre's width and one seen
+## end on the vehicle's width, and as deep as the point shadow of something the vehicle's width
+## (`SHADOW_SQUASH` of its reach to either side) in every view, centred on the pair, so it reaches a
+## little below the tyres the way every standing thing's shadow reaches a little below its feet. A
+## rectangle has no wheels and gives its ordinary outline.
+func paired_shadow_ovals(at: Vector2, axis: Vector2, ground_line: float) -> Array[Rect2]:
+	var ovals: Array[Rect2] = []
+	if _kind == Kind.RECT:
+		return ovals
+	var along := axis.normalized() if not axis.is_zero_approx() else Vector2.RIGHT
+	var across := Vector2(-along.y, along.x)
+	var from_centre := _half_length if _kind == Kind.SEGMENT else _radius * POINT_WHEEL_SHARE
+	var to_either_side := _radius if _kind == Kind.SEGMENT else _radius * POINT_WHEEL_SHARE
+	var along_the_pair := minf(from_centre, to_either_side) * WHEEL_OVAL_SHARE
+	var half := Vector2(absf(across.x) * to_either_side + absf(along.x) * along_the_pair,
+			to_either_side * SHADOW_SQUASH)
+	var nearer := absf(along.y) * from_centre
+	for end: float in [-1.0, 1.0]:
+		var axle := along * from_centre * end
+		var behind := (axle.y - nearer) * WHEEL_DEPTH
+		ovals.append(_oval(at + Vector2(axle.x, behind + ground_line), half))
+	return ovals
 
-## The region name this shape's shadow picture is baked under on the `SHADOW_GROUP` page: the one
-## point picture for every point, `shadows/segment-<half_length>x<radius>` for a segment. **The rule
-## is the shape and nothing else**, so the bake (`tools/bake_atlases.gd`) names a picture by the
-## shape it draws and an object finds its own by asking its shape, and two objects of one shape share
-## one picture. Empty for a rectangle.
-func shadow_picture_name() -> StringName:
-	match kind:
-		Kind.POINT:
-			return &"shadows/point"
-		Kind.SEGMENT:
-			return StringName("shadows/segment-%sx%s" % [_dimension_name(half_length),
-					_dimension_name(radius)])
-		_:
-			return &""
-
-## A dimension as a region name writes it: a whole number of pixels without its `.0`.
-static func _dimension_name(value: float) -> String:
-	return str(int(value)) if value == floorf(value) else str(value)
-
-## The size of this shape's baked shadow picture, in pixels: `shadow_outline()`'s own extent about
-## its centre, rounded up, with one pixel to spare on every side for the edge's partly covered
-## pixels. **Even on both axes**, so the outline's centre is a pixel corner and the picture is
-## drawn centred on `at` without a half-pixel shift.
-func shadow_picture_size() -> Vector2i:
-	var half := _shadow_half_extent()
-	return Vector2i(2 * (ceili(half.x) + 1), 2 * (ceili(half.y) + 1))
-
-## How far the shadow reaches from its centre along local X and Y, with the spine along +X.
-func _shadow_half_extent() -> Vector2:
-	match kind:
-		Kind.POINT:
-			return Vector2(radius, radius * SHADOW_SQUASH)
-		Kind.SEGMENT:
-			return Vector2(half_length + radius, radius)
-		_:
-			return Vector2(half_extents.x, half_extents.y * SHADOW_SQUASH)
-
-## **The shadow as a picture, drawn from this shape at bake time**: `shadow_outline()` along +X,
-## filled white with each pixel's alpha the share of its samples inside the outline, so the
-## picture is the polygon `draw_shadow()` fills, edge included, and is tinted `Palette.SHADOW`
-## where it is drawn. White to the transparent edge, so a filtered sample at the rim never pulls in
-## a dark fringe. `tools/bake_atlases.gd` is the caller; nothing in the running game rasterizes.
-func shadow_image() -> Image:
-	var size := shadow_picture_size()
-	var centre := Vector2(size) * 0.5
-	var outline := shadow_outline(centre, Vector2.RIGHT)
-	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var step := 1.0 / float(_PICTURE_SUPERSAMPLES)
-	var samples := float(_PICTURE_SUPERSAMPLES * _PICTURE_SUPERSAMPLES)
-	for y in size.y:
-		for x in size.x:
-			var inside := 0
-			for sy in _PICTURE_SUPERSAMPLES:
-				for sx in _PICTURE_SUPERSAMPLES:
-					var at := Vector2(x + (sx + 0.5) * step, y + (sy + 0.5) * step)
-					if Geometry2D.is_point_in_polygon(at, outline):
-						inside += 1
-			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, float(inside) / samples))
-	return image
-
-## Draws this shape's shadow at `at` from `picture`, its baked shadow picture
-## (`shadow_picture_name()`), tinted `Palette.SHADOW`: the point picture scaled to this radius, or
-## a segment's own picture turned on the ground plane to `axis`, as `shadow_outline()` turns the
-## spine. **Sets `canvas`'s transform for a segment and puts it back to the identity**, so it is
-## drawn onto a canvas of its own (`GroundShadow`) rather than one whose transform somebody else
-## set. The same skip as `draw_shadow()` for a shadow narrower than a pixel.
-func draw_shadow_picture(canvas: CanvasItem, at: Vector2, axis: Vector2,
-		picture: Texture2D) -> void:
-	if radius < MIN_DRAWN_SHADOW_RADIUS or picture == null:
-		return
-	var size := picture.get_size()
-	match kind:
-		Kind.POINT:
-			var drawn := size * (radius / SHADOW_PICTURE_RADIUS)
-			canvas.draw_texture_rect(picture, Rect2(at - drawn * 0.5, drawn), false, Palette.SHADOW)
-		Kind.SEGMENT:
-			canvas.draw_set_transform(at, axis.angle(), Vector2.ONE)
-			canvas.draw_texture(picture, -size * 0.5, Palette.SHADOW)
-			canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		_:
-			push_error("A rectangle's shadow has no picture to draw from")
+## The same ovals as polygons, what the debug view traces and what a drawing that is not on the
+## shadow page fills; a rectangle has no wheels and gives its ordinary outline.
+func paired_shadow_outlines(at: Vector2, axis: Vector2, ground_line: float
+		) -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = []
+	if _kind == Kind.RECT:
+		outlines.append(shadow_outline(at, axis))
+		return outlines
+	for oval in paired_shadow_ovals(at, axis, ground_line):
+		outlines.append(oval_outline(oval))
+	return outlines
 
 func _ellipse_points(centre: Vector2) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	for i in _ELLIPSE_SAMPLES:
 		var angle := TAU * float(i) / float(_ELLIPSE_SAMPLES)
-		points.append(centre + Vector2(cos(angle), sin(angle)) * radius)
+		points.append(centre + Vector2(cos(angle), sin(angle)) * _radius)
 	return points
 
-## The same circle, squashed on Y by `SHADOW_SQUASH` around `centre` — the point case's own
-## foreshortening, folded into the points themselves (`shadow_outline()` used to apply it as a
-## canvas transform around a plain `draw_circle`) so it can hand back world-space points instead of
-## making a draw call.
-func _squashed_ellipse_points(centre: Vector2) -> PackedVector2Array:
+## The level oval a point's shadow is, centred on `centre`: the circle squashed on Y by
+## `SHADOW_SQUASH`, the oblique view's own foreshortening of a shadow lying flat on the ground.
+func _point_oval(centre: Vector2) -> Rect2:
+	return _oval(centre, Vector2(_radius, _radius * SHADOW_SQUASH))
+
+## The level oval of half extents `half` round `centre`, as the rectangle that holds it.
+static func _oval(centre: Vector2, half: Vector2) -> Rect2:
+	return Rect2(centre - half, half * 2.0)
+
+## The polygon of a level oval (`_oval()`'s rectangle): the ellipse sampled at `_ELLIPSE_SAMPLES`
+## points, what `draw_shadow()` fills and the debug view traces.
+static func oval_outline(oval: Rect2) -> PackedVector2Array:
+	var centre := oval.get_center()
+	var half := oval.size * 0.5
 	var points := PackedVector2Array()
 	for i in _ELLIPSE_SAMPLES:
 		var angle := TAU * float(i) / float(_ELLIPSE_SAMPLES)
-		points.append(centre + Vector2(cos(angle) * radius, sin(angle) * radius * SHADOW_SQUASH))
+		points.append(centre + Vector2(cos(angle) * half.x, sin(angle) * half.y))
 	return points
+
+# ------------------------------------------------------------- the shadow's picture ---
+
+## The atlas group the shadow picture is baked into (`assets/atlases/membership.json`'s
+## `shadows`), a page of its own: every shadow drawn from it shares one texture, so the shadows
+## the shadow draw layer holds (`DrawLayer.Layer.SHADOWS`) are batched together rather than each
+## being a draw call between the sprites around it, as a filled polygon is.
+const SHADOW_GROUP := &"shadows"
+
+## The region the one shadow picture is baked under. **Every shadow that is a level oval is the same
+## picture**: a point's ellipse and a wheel pair's are circles squashed and stretched to their own
+## width and depth, so one circle serves all of them, drawn into each oval's rectangle.
+const SHADOW_OVAL_PICTURE := &"shadows/oval"
+
+## The radius the circle is baked at. Larger than any oval the game casts reaches (the army truck's
+## wheel pair, 16px), so a shadow is drawn smaller than its picture, never larger, which under the
+## project's nearest-neighbour filter keeps the hard edge the polygon had instead of enlarging the
+## picture's pixels.
+const SHADOW_PICTURE_RADIUS := 48
+
+## How many samples a side each pixel of the baked picture is covered by: 16 samples a pixel, so the
+## edge's coverage steps are finer than the alpha `Palette.SHADOW` draws them at.
+const _PICTURE_SUPERSAMPLES := 4
+
+## The level ovals this shape's shadow is with the shape at `at`, for a shape whose shadow is one
+## oval (a point), empty for a shape too small to cast one (`casts_a_shadow()`) and for a capsule or
+## a rectangle, whose shadows are polygons (`shadow_outline()`) until a picture of their own joins
+## the page. A vehicle's ovals are `paired_shadow_ovals()`.
+func shadow_ovals(at: Vector2) -> Array[Rect2]:
+	var ovals: Array[Rect2] = []
+	if _kind == Kind.POINT and casts_a_shadow():
+		ovals.append(_point_oval(at))
+	return ovals
+
+## **The shadow picture, drawn at bake time**: a white disc of `SHADOW_PICTURE_RADIUS`, each pixel's
+## alpha the share of its samples inside the disc, tinted `Palette.SHADOW` where it is drawn. White
+## to the transparent edge, so a filtered sample at the rim never pulls in a dark fringe.
+## `tools/bake_atlases.gd` is the caller; nothing in the running game rasterizes.
+static func shadow_oval_image() -> Image:
+	var side := 2 * SHADOW_PICTURE_RADIUS
+	var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	var centre := Vector2(SHADOW_PICTURE_RADIUS, SHADOW_PICTURE_RADIUS)
+	var step := 1.0 / float(_PICTURE_SUPERSAMPLES)
+	var samples := float(_PICTURE_SUPERSAMPLES * _PICTURE_SUPERSAMPLES)
+	var radius_squared := float(SHADOW_PICTURE_RADIUS * SHADOW_PICTURE_RADIUS)
+	for y in side:
+		for x in side:
+			var inside := 0
+			for sy in _PICTURE_SUPERSAMPLES:
+				for sx in _PICTURE_SUPERSAMPLES:
+					var at := Vector2(x + (sx + 0.5) * step, y + (sy + 0.5) * step)
+					if at.distance_squared_to(centre) <= radius_squared:
+						inside += 1
+			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, float(inside) / samples))
+	return image
 
 ## The rectangle's four corners, rotated by `axis` about `at` and then squashed on Y — see
 ## `draw_shadow()`'s own docstring for why the squash comes after the rotation rather than before
@@ -501,10 +546,10 @@ func _rect_points(at: Vector2, axis: Vector2) -> PackedVector2Array:
 	var along := axis.normalized()
 	var across_axis := Vector2(-along.y, along.x)
 	var corners: Array[Vector2] = [
-		Vector2(-half_extents.x, -half_extents.y),
-		Vector2(half_extents.x, -half_extents.y),
-		Vector2(half_extents.x, half_extents.y),
-		Vector2(-half_extents.x, half_extents.y),
+		Vector2(-_half_extents.x, -_half_extents.y),
+		Vector2(_half_extents.x, -_half_extents.y),
+		Vector2(_half_extents.x, _half_extents.y),
+		Vector2(-_half_extents.x, _half_extents.y),
 	]
 	var points := PackedVector2Array()
 	for corner in corners:

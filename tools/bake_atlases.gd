@@ -31,18 +31,18 @@ extends SceneTree
 ## would be a build that half-draws, and the failure would land in a screenshot rather than in a
 ## log.
 ##
-## **The shadow page is drawn rather than read.** A group that lists `segments` instead of members
-## (`shadows`) holds the contact shadows, each drawn from its `GroundShape` by the shape itself
-## (`GroundShape.shadow_image()`) and named by it (`GroundShape.shadow_picture_name()`): the one
-## point picture every point shadow is scaled from, and one picture for each listed segment. The
-## shape's own script is hashed as an input, so changing how a shadow is shaped rebakes the page.
+## **The shadow page is drawn rather than read.** A group that says `"drawn": "shadow_oval"` instead
+## of listing members (`shadows`) holds the one picture every level oval shadow is drawn from, a
+## disc drawn by the shadow's own shape class (`GroundShape.shadow_oval_image()`) and named by it
+## (`GroundShape.SHADOW_OVAL_PICTURE`). The shape's own script is hashed as an input, so changing
+## how a shadow is drawn rebakes the page.
 ##
 ## This script may not use an autoload: `--script` starts no scene tree of the project's own, so
 ## `Tuning` does not exist here. It shares `AtlasLibrary`'s naming, illustrated-path and packing
 ## rules instead, which is the whole of what the loader and the bake have to agree on.
 
 const Library := preload("res://src/visuals/atlas_library.gd")
-## The shadows' own shape, which draws each shadow picture and names it.
+## The shadows' own shape class, which draws the shadow picture and names it.
 const Shape := preload("res://src/ground_shape.gd")
 ## The script that decides every shadow picture's pixels, hashed with the bake's own two.
 const SHAPE_SCRIPT := "src/ground_shape.gd"
@@ -60,9 +60,7 @@ const MEMBERSHIP_PATH := "res://assets/atlases/membership.json"
 ## two mode lists — `members_svgs`, `members_png2` — would otherwise bake a group silently short
 ## of what a mode draws, and the missing region only shows up as a tile drawing nothing.
 const MEMBERSHIP_KEYS := ["lifetime", "padding", "consumers", "members", "members_png",
-		"members_svg", "segments"]
-## Every key a drawn shadow segment (`segments`) carries: its two dimensions, and whose shadow it is.
-const SEGMENT_KEYS := ["half_length", "radius", "shadow_of"]
+		"members_svg", "drawn"]
 const BAKED_DIR := "res://assets/atlases/baked"
 const REGIONS_PATH := BAKED_DIR + "/regions.json"
 const MANIFEST_PATH := BAKED_DIR + "/bake_manifest.json"
@@ -308,8 +306,8 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 	var images: Array[Image] = []
 	var names: Array[StringName] = []
 	var members: Array[String] = []
-	if record.has("segments"):
-		members = _shadow_pictures(group, record, images, names)
+	if record.has("drawn"):
+		members = _drawn_pictures(group, record, images, names)
 	else:
 		members = _member_pictures(group, record, images, names)
 	if members.is_empty():
@@ -382,37 +380,22 @@ func _member_pictures(group: String, record: Dictionary, images: Array[Image],
 		images.append(image)
 	return members
 
-## The shadow page's pictures, drawn from their shapes into `images` and `names`: the one point
-## picture, then each listed segment. Answers what each picture was drawn from, for a failure to
-## name, or nothing when the list is malformed. The same in both modes: a shadow has no SVG.
-func _shadow_pictures(group: String, record: Dictionary, images: Array[Image],
+## A drawn group's pictures into `images` and `names`: today the one shadow picture. Answers what each
+## picture was drawn from, for a failure to name, or nothing when the group is malformed. The same in
+## both modes: a shadow has no SVG.
+func _drawn_pictures(group: String, record: Dictionary, images: Array[Image],
 		names: Array[StringName]) -> Array[String]:
 	if record.has("members") or record.has("members_png") or record.has("members_svg"):
-		_failures.append("group %s lists both members and segments" % group)
+		_failures.append("group %s lists both members and a drawn picture" % group)
 		return []
-	var shapes: Array[Shape] = [Shape.point(Shape.SHADOW_PICTURE_RADIUS)]
-	var drawn_from: Array[String] = ["the point picture"]
-	for entry: Variant in record.get("segments", []):
-		if not entry is Dictionary:
-			_failures.append("group %s has a segment that is not an object: %s" % [group, entry])
-			return []
-		var segment: Dictionary = entry
-		for key: String in segment.keys():
-			if not (key in SEGMENT_KEYS):
-				_failures.append("group %s has a segment with the unknown key '%s'" % [group, key])
-				return []
-		var half_length: float = segment.get("half_length", 0.0)
-		var radius: float = segment.get("radius", 0.0)
-		if half_length <= 0.0 or radius <= 0.0:
-			_failures.append("group %s has a segment without a positive half_length and radius: %s"
-					% [group, segment])
-			return []
-		shapes.append(Shape.segment(half_length, radius))
-		drawn_from.append(str(segment.get("shadow_of", "a segment")))
-	for shape in shapes:
-		images.append(shape.shadow_image())
-		names.append(shape.shadow_picture_name())
+	if record.get("drawn") != "shadow_oval":
+		_failures.append("group %s asks for the unknown drawn picture '%s'"
+				% [group, record.get("drawn")])
+		return []
+	images.append(Shape.shadow_oval_image())
+	names.append(Shape.SHADOW_OVAL_PICTURE)
 	_hash_input(SHAPE_SCRIPT)
+	var drawn_from: Array[String] = ["the shadow oval"]
 	return drawn_from
 
 ## Copies a picture's own edge pixels into the one-pixel border `AtlasLibrary.PADDING` reserves

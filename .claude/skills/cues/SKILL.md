@@ -5,6 +5,28 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 
 # The visual vocabulary
 
+**The rules not to miss:**
+
+- **No rings, no circles around entities.** How dangerous a thing is shows on the thing itself.
+- **The vocabulary is short on purpose**: a new cue picks a row that exists, or is a design decision.
+- **The halo is one narrow exception**: traced from the thing's own silhouette, for the cost it is
+  charging now, never sized to its reach, and nothing else gets one by analogy.
+- **One picture per row**: no two rows share a look, no two looks a silhouette.
+- **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
+- **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark.**
+- **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
+- **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
+  symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
+- **Audio is never the only channel**: the game plays identically with the sound off.
+- **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret and
+  no ring**: the signs are the bubble's own row of the vocabulary.
+
+Three reference files beside this one are read whole before the first edit in their area:
+`references/halo-and-projection.md` before touching `ExcitementHalo`, `EntityHalo` or what a caret
+projects; `references/drawing-and-redraw-gates.md` before touching what `EventLook`, `CrowdAgent`
+or `EntityHalo` draw or the key a redraw gate compares; `references/picture-is-an-asset.md` before
+drawing anything in a `_draw()` that a person would call an image.
+
 ## No circles around entities
 
 **Standing decision for danger. Do not add a ring, and do not reach for one when something new
@@ -18,23 +40,30 @@ The vocabulary is in `docs/EVENTS.md`, "The visual vocabulary" — four cues, fo
 one language: **caret**, *stand here and this will cost you* (amber) or *end your day* (doubled
 red); **halo**, *this is costing you now, and this much*; **exclamation over the player**, *the
 clock on you has started*; **badge**, *something lethal or faster than a walk is coming, and this
-is what*. One number decides the caret and the halo — the points a source nets her. The red caret
-and the badge are measured with her held still, because *this ends your day* and *something is
-coming* are claims about the thing's own course.
+is what*, and the escape city's explosion, the player's explicit ask. One number decides the caret
+and the halo — the points a source nets her. The red caret is measured with her held still,
+because *this ends your day* is a claim about the thing's own course; the badge measures nothing,
+since it is a warning put up before its thing exists.
 
 - the **entity itself** carries most of it
 - a **caret above the entity** for anything projected to net her that much if both keep doing what
   they are doing — amber at `Tuning.EXPECTED_IMPACT_POINTS`; doubled deep red when the source's own
   course, her position held fixed, reaches its lethal reach; flashing while it has not started yet
-- a **badge at the screen edge** whenever something lethal or faster than a walk is out of sight
-  (`VisibleView`) and closing **under its own steam**, carrying its own silhouette so it says *what*
-  is coming rather than that something is, and, once raised, staying until the thing is in sight or
-  gone — **for the things that telegraph**: a thing telegraphs
+- a **badge at the screen edge** for something lethal or faster than a walk that is warned of
+  before it exists, and for the escape city's explosion, the player's explicit ask
+  (minty-lemur #785), as the loose dog is their explicit exception the other way: up for the
+  whole of its warning, pointing at where it will come from, then carried on to the thing until
+  any of it is in sight (`VisibleView`) or it is gone (minty-dolphin #852), carrying its own
+  silhouette so it says *what* is coming rather than that something is; **a charger already in
+  the world never carries one, wherever its charge begins**: only an off-screen charger has a
+  badge, and an on-screen one warns in her view instead (velvet-marten #699, #705;
+  bouncy-owl #1774); nothing in the world is measured for one — **for the things that telegraph**: a thing telegraphs
   its coming only if it goes fast, comes toward her (PLAYTEST-145 18-23), and carries a heavy
   penalty (olive-hedgehog #598), ending the day or a heavy hit. One that does not
-  (`EventDef.telegraphs`) — the loose dog and the cat, the player's own — is outside the badge and
-  warning-first placement rather than exempted from them, as are `alley_mouse`, `pigeon_flock` and
-  `police_patrol` by the rule's numbers (`docs/EVENTS.md`, "What telegraphs")
+  (`EventDef.telegraphs_its_coming()`) — the loose dog and the cat, the player's own — is outside the badge and
+  warning-first placement rather than exempted from them, as are `alley_mouse`, `pigeon_flock`,
+  `police_patrol` and the `dog_walker` the director sends ahead of her by the rule's numbers
+  (`docs/EVENTS.md`, "What telegraphs")
 - above the **player**, a flashing exclamation mark for a soon-to-be-bad spot, doubled and red for
   danger already on her
 - over the **pram**, the only cue that is not about the world — four states of the baby herself
@@ -43,10 +72,9 @@ coming* are claims about the thing's own course.
 
 ## A glow, not a field
 
-*Asked for no rings and no drawn fields, held since the vocabulary was written · overturned on
-2026-09-07 for one specific cue (M89-a-halo-says-what-is-costing-her), because the player asked for
-exactly this: a soft halo around the entities actively causing excitement, a hint at what to walk
-away from.*
+**One cue is drawn around a thing, because the player asked for exactly this**: a soft halo around
+the entities actively causing excitement, a hint at what to walk away from
+(M89-a-halo-says-what-is-costing-her).
 
 **The reasoning above is about danger — what a thing will do to you — and it is not what this cue
 answers.** What it answers is *the meter is going up right now and nothing on screen says which of
@@ -54,29 +82,19 @@ the things around her is doing it.* The arithmetic is the `ExcitementHalo` class
 "Entity halo" row of `docs/EVENTS.md`, "The visual vocabulary". **The exception is narrow, and the
 narrowness is what stops it from being the next ring somebody wants:**
 
-- **One cue, not a general licence to draw.** Nothing else in the vocabulary gets a halo of its own
-  by analogy to this one. `ExcitementHalo._select_sources()` decides which entities earn one, once a
-  frame, and `EntityHalo` is the one place that draws. **The whole crowd is in the candidate set**
-  (M92-the-halo-says-how-much-it-cost), cars on a busy street and people on a busy sidewalk alike,
-  so the source is attributed exactly. `CONTRIBUTION_FLOOR` and `MAX_SOURCES` are what keep a busy
-  sidewalk legible.
-- **Traced from the thing, never sized to its reach** (M89-a-halo-says-what-is-costing-her).
-  `EntityHalo` re-runs the entity's own body-drawing at a ring of offsets `HALO_MARGIN` (4px) out,
-  flattened to one colour by `assets/shaders/excitement_halo.gdshader`. A `canvas_item` shader on
-  the entity's own sprite cannot do it alone: it writes only inside its own rect, so a dilation is
-  clipped at the silhouette's edge. **A radius that means anything about reach is the ring this
-  exception does not authorise.**
-- **For the cost being charged right now, not for what exists.** Colour is `_colour_for()`, linear
-  through `Palette.HALO_MID` over `ExcitementSource.net_landed()`: the source's traced `landed()` less
-  its share of the decay the bar took in the same window, floored at zero. A rim reads red only
-  while the bar is climbing because of it (PLAYTEST-112 2). Transparency is `_magnitude_for()` over
-  the same net on a curve that saturates early *(asked on 2026-09-07 for brightness to show distance
-  · overturned on 2026-09-08: only the amount received counts, colour and transparency are not the
-  same number, and transparency emphasizes low values)* (PLAYTEST-38 3). Both channels ease rather
-  than jump (PLAYTEST-38 3).
-- **Soft and under everything.** Each rim is a child of its own entity with `show_behind_parent`, so
-  Y-sort places it behind the entity, the crowd and the player; it stays a hint rather than a wall,
-  and the caret, the badge and the exclamation mark keep meaning exactly what they meant.
+- **One cue, not a general licence to draw.** Nothing else gets a halo by analogy to this one;
+  `ExcitementHalo._select_sources()` decides which entities earn one and `EntityHalo` is the one
+  place that draws.
+- **Traced from the thing, never sized to its reach** (M89-a-halo-says-what-is-costing-her). **A
+  radius that means anything about reach is the ring this exception does not authorise.**
+- **For the cost being charged right now, not for what exists.** A rim reads red only while the
+  bar is climbing because of it (PLAYTEST-112 2); only the amount received counts, and colour and
+  transparency are not the same number (PLAYTEST-38 3).
+- **Soft and under everything**, so the caret, the badge and the exclamation mark keep meaning
+  exactly what they meant.
+
+How each of the four is built, with the whole crowd in the candidate set
+(M92-the-halo-says-how-much-it-cost), is `references/halo-and-projection.md`.
 
 If something new wants a glow of its own, that is a design conversation this one has not already
 settled.
@@ -89,7 +107,8 @@ that bite when you are writing the code.
 ### The entity carries most of it, so one picture per row
 
 **No two rows share a look, no two looks share a silhouette.** `EventPictures.icon_for()` is the
-single table, and it is also what the badge draws. `tests/test_events.gd` holds both halves.
+single table, and it is also what the badge draws. `tests/test_events_catalogue.gd` holds both
+halves.
 
 **A *category* in an enum is a list waiting to happen.** Rows collapse into it until several are
 one drawing, and a player can only report *"the robber"* — so two rows drawn as the same man are one
@@ -129,22 +148,15 @@ hurts at random.
 `stand_down()` lowers only that source's own mark, so a hold that bridges a gap in the danger — the
 space between two cars in one lane — does not also bridge the danger being over.
 
-**And measure the thing, not the gap — except where the player asked for the gap on purpose.** The
-badge's closing speed is the event's own approach with the player held still, because a rate that
-includes her own walking is a cue for walking; `will_be_lethal()` keeps the same shape, because
-*this ends your day* has to stay true whatever she is doing right now.
+**And measure the thing, not the gap — except where the player asked for the gap on purpose.**
+`will_be_lethal()` is the source's own course with the player held still, because a rate that
+includes her own walking is a cue for walking and *this ends your day* has to stay true whatever she
+is doing right now. The badge measures nothing in the world: it is a warning put up before its
+thing exists, so her walking can neither raise one nor bring one down (minty-dolphin #852).
 
-**The amber caret is the one exception, and it is the player's own overturn.** *(Asked on 2026-09-08
-for the source's own velocity with her position fixed, so that her own walking cannot raise or lower
-it · overturned on 2026-09-20: the caret is the net gain she very likely gets if she keeps doing
-what she is doing, so the halo roughly matches it when she does.)* (PLAYTEST-115 7)
-`expected_impact_at()` moves her too, at her own current velocity, and nets what she would gain
-against what her own current decay gives back over the horizon (`Baby.decay_rate()`,
-`Baby.current_sensitivity()`), floored at zero — the forward half of `net_landed()`'s sentence.
-`ExcitementHalo` sums every live candidate's projected gross once a frame and publishes that total;
-each source then subtracts its proportional share of the horizon's decay through `net_landed()`. A
-caller that does not supply a shared total subtracts the whole horizon's decay from that source
-alone.
+**The amber caret is the one exception**: it is the net gain she very likely gets if she keeps doing
+what she is doing, so it moves her too, and the halo roughly matches it when she does
+(PLAYTEST-115 7). How `expected_impact_at()` nets it is `references/halo-and-projection.md`.
 
 Nothing in `tests/test_danger.gd` can see a moment, which is why the `cue` telemetry entry exists.
 
@@ -153,16 +165,16 @@ Nothing in `tests/test_danger.gd` can see a moment, which is why the `cue` telem
 Every other cue says *a thing exists*. That one says **the fairness contract is now about you and
 the clock has started**, which is the difference between information and instruction.
 
-**Only a `hard_fail` event and a closing car raise it.** Raised for every telegraph it would mean "a
+**Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise it.** Raised for every telegraph it would mean "a
 number is about to move faster" for most of the catalogue — which the meter already says, and the
 player's verdict on that (PLAYTEST-05 3) was that she can just keep doing what she was doing.
 
-Its `NOW` level is **two** conditions: within `LETHAL_MARK_LEAD` of the radius that ends the day,
+Its `NOW` level is **two** conditions: within `WarningBoard.LETHAL_MARK_LEAD` of the radius that ends the day,
 **and closing**.
 
-Note that it uses the **relative** rate where the badge deliberately uses the thing's **own**: the
-badge says *a thing exists and is coming*, so her walking must not raise one, and this mark says
-*the contract is now about you*, which is a statement about the pair of them. **Two cues, two
+Note that it uses the **relative** rate where the badge measures no rate at all: the badge says *a
+thing is coming*, a warning put up before it exists, so her walking cannot raise one, and this mark
+says *the contract is now about you*, which is a statement about the pair of them. **Two cues, two
 sentences, two answers to the same-looking question — do not unify them.**
 
 ## A cue that belongs to the vocabulary does not belong to a class
@@ -177,6 +189,53 @@ second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 `Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the
 first just said. `stand_down(source)` is the smallest thing that is not a setter.
+
+## The thought bubble is a cloud, a picture and at most one sign
+
+The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
+`docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
+shape and colour, holding the picture of the thing as the street draws it and at most one **sign**
+beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
+#1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
+sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *this way is shut, go back that
+way* and a straight blue arrow says *the route is that way*, and a how-to (the crosswalk, the hut) has
+nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
+**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Three blue arrows,
+then: the U-turn and the straight one beside a picture, the slim one on it; using the crosswalk shows
+the same picture with no arrow. `HintSigns` is the one place that says which hint carries which sign.
+
+**An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
+where she stands, read from the world (the street and the side of the barrier she is on, or a
+straight walk to the route's ground) and never from the way she faces, bar one tie: of two straight
+walks to the route equally short, the straight arrow takes the one more against her heading
+(`StraightWalk.toward()`). A bubble whose whole message is its arrow (back to the route) does not go up
+with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
+goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
+bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
+blocked, curly-moose #819). A bubble whose arrow stops being true comes down at once
+(`HintWatcher.direction()` and `is_over()`); **the turn-back bubble comes down as soon as she walks away** (`TurnBackWatcher.is_over()`: she is no longer
+pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
+junction box or along its arm as well as straight back), so it never stands while she walks toward the route or
+the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); one with no arrow
+otherwise stands its time. The U-turn arrow goes
+only on a head-on press against its barrier, since from the side no side of the barrier is the one she
+came by; pressed from a junction box (every road closure's barrier stands against one) it points back
+along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
+the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes, and no other sign is blue.
+
+**A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
+one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
+wins it, so a second one inside a cloud would be a second exclamation that means something else.
+No caret inside it: a caret is a claim about a moment, raised and lowered each frame by its own
+entity's projection, and a copy in a bubble that stands for seconds claims a moment that has passed.
+No ring. And no frame or tint per purpose: one cloud is what makes every bubble a hint and never a
+warning, and a tinted cloud borrows a meaning colour has in this vocabulary (amber for cost, red for
+the day ending).
+
+**The signs are the row's own symbols, each an image file under `art/ui/` laid at its own size
+beside the picture (the move arrow, on it, at the picture's middle), never drawn in code.** The sound lines are the "Sound lines" row's three open
+arcs in its two colours, drawn for a small seat, so a bubble about a noise says what the mast's
+pulse says. A new sign is a new symbol: it joins the bubble's row and is a design decision.
 
 ## Audio is never the only channel
 
@@ -194,8 +253,11 @@ actually warned. See `docs/EVENTS.md`, "Showing the danger".
 already exists.** The vocabulary is deliberately short and adding to it is a design decision, not a
 drawing one. Never a ring.
 
-**Add a HUD element** — `scenes/ui/hud.tscn` plus `src/ui/hud.gd`. The HUD listens to `EventBus` and
-holds **no reference to the world**. Anything that has to *ask the world* where things are every
+**Add a HUD element** — `scenes/ui/hud.tscn` plus `src/ui/hud.gd`. The HUD listens to `EventBus`, hears
+the day being walked from the run flow (`use_the_day()`, which `main` connects to
+`RunFlow.day_started`) and holds **no reference to the world or the event system**; it keeps the
+run it is handed (a `RunState`, through `use_run()`) and the baby and the stroller, each found by a
+group lookup. Anything that has to *ask the world* where things are every
 frame does not belong in it: `DangerEdge` is its own layer, created by `main`, for exactly that
 reason.
 
@@ -203,68 +265,58 @@ reason.
 
 **Anything that is a *picture* — a glyph, an icon, a silhouette, a symbol — is authored as an image
 file under `art/` and drawn as a texture, never assembled at runtime out of `draw_circle`,
-`draw_rect`, `draw_line`, `draw_arc` or `draw_colored_polygon`** (PLAYTEST-29 3). The **godot**
-skill carries the short version for every `_draw()`; this is the rule in full.
+`draw_rect`, `draw_line`, `draw_arc` or `draw_colored_polygon`** (PLAYTEST-29 3). The reason is the
+feedback loop (woolly-finch 3): a file can be opened and judged on its own, and a picture assembled
+in `_draw()` can only be judged by booting the game. Layout is not a picture: a bar's fill, a scrim,
+a debug overlay, a knob whose position is live state.
 
-**SVG or PNG, and which one is the asset's own question rather than this rule's.** SVG is the
-default for a glyph or a flat symbol, because it stays hand-editable; a painted or generated sheet
-is a PNG, and both satisfy the rule for the same reason — a file a person can open.
+**Three symbols are drawn in code today**, each a filled polygon with an outline
+(`draw_colored_polygon()` and `draw_polyline()`): the caret above an entity
+(`Sprites.draw_caret()`); the arrow that points the way home and, from a second instance, to the
+day's resistance task (`HomeArrow._draw_chevron()`); and the pointer on the screen-edge badge
+(`DangerEdge._draw_chevron()`), whose backing disc and rim are a `draw_circle()` and a
+`draw_arc()`. The player's rule names none of them as an exemption (PLAYTEST-29 3). A new symbol is
+an image file.
 
-**An icon or a symbol on a control is not "graphics" in the sense anything else in this project uses
-the word** (PLAYTEST-29 3). So no argument about where drawing work sits in the queue is ever cover
-for painting a button in `_draw()`.
+The rule in full — SVG or PNG, why an icon on a control is no exception, where the line between a
+picture and layout runs, and the engine's own data before any drawing — is
+`references/picture-is-an-asset.md`. The **godot** skill carries the short version for every
+`_draw()`.
 
-**The reason is the feedback loop, and it is decisive** (woolly-finch 3): An SVG can be opened and
-looked at — by a person, or by an agent reading the file — and judged on its own. A picture
-assembled in `_draw()` can only be judged by booting the game and taking a screenshot, and **the
-same headless run that proves the code correct proves nothing about whether it looks like anything
-at all.** And an asset is **replaceable without touching code**: a consumer holds the region name
-`ui/joystick`, which is whatever `art/ui/joystick.svg` was baked from, so a better drawing is a
-drop-in.
+## Proposed, not asked for
 
-**What this does not cover.** A shape that is *layout* rather than a picture — `MeterBar`'s fill, a
-scrim, a debug overlay, a pressed button's fill, a knob whose position is live state. The line is
-whether a person would call the result an *image*: a joystick, a hand and a fence are.
+- **What a thought bubble never holds, and that it is one cloud with at most one sign**: no "!", no
+  caret, no ring, no frame or tint per purpose. The player asked that bubbles of different purposes
+  be told apart and named the "?" and the arrows (inbox #1830 in jolly-llama); every rule in "The
+  thought bubble is a cloud, a picture and at most one sign" is the design's proposal (P1 and P2),
+  built and open to the player's overturn in play. The alternatives are a frame or a tint per
+  purpose, and a "!" beside a warning's picture.
 
-**Prefer the engine's data over any drawing at all.** A `Button`'s circular fill is a
-`StyleBoxFlat` with corner radii and per-state overrides, not a painted disc; its glyph is the
-button's own `icon`. Reaching for `_draw()` on a `Control` is the tell that a `StyleBox`, an
-`icon` or a `TextureRect` was the answer.
+- **Which bubbles carry an arrow, and the rule that makes one true**: the player asked for a
+  reversing arrow at a barrier pointing the way back and for other arrows only where they give a
+  sensible direction (inbox #1830 in jolly-llama). That the straight arrow goes on the way back to
+  the route, that the four screen directions are the only ones, that a direction is read from the
+  world and not from her heading, and that a bubble comes down when its arrow stops being true are
+  the design's picks, open to the player's overturn in play. The alternatives are the U-turn arrow
+  for the way back to the route, the tree alone where no arrow is true, and the opposite of her
+  heading for the way back from a barrier.
 
-## Drawing through `Sprites`
+- **Cross the street carries an arrow laid on the crosswalk**: the player named two options for
+  crossing the street, an arrow on top of the street spelling out the move and a symbol for switching
+  sides (inbox #1830 in jolly-llama); the arrow is the first, built as the orchestrator's pick and open
+  to the player's overturn in play (inbox #1831 in dotted-raven), its direction read from the street
+  on each of the four sidewalks and kept true where she has not left the street (a junction's corner
+  square, the stripes). The alternative is the symbol for switching sides.
 
-The engine traps — a negative `Rect2`, `draw_set_transform` replacing rather than composing, Y-sort,
-retained `_draw()` — are the **godot** skill, "Physics and drawing". Two things are specific to the
-cues' own drawing:
+- **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
+  anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the
+  explosion is the one row that does. The player asked for the explosion's warning sign
+  (minty-lemur #785) and named no class; a second row that came all at once would be badged by
+  this without being asked about. The plainer alternative is a setting the explosion's row
+  states.
 
-**A caller that sets a canvas transform around a mirrored sprite publishes it.**
-`Sprites.draw_standing()` is the only mirrored draw path in the game, and it can only set an
-absolute matrix. So a caller pairs its own `draw_set_transform*` with
-`Sprites.set_base_transform(canvas, base)`, which tells the canvas item being drawn on (the
-transform is a property of that canvas's pass, held on it and read back by `draw_standing()`, not a
-global), and sets it back to `Transform2D.IDENTITY` when the pass ends;
-`Sprites.mirrored_transform(canvas, at)` composes the mirror under it. `EntityHalo._on_draw()`,
-`EventLook.draw()` and `CrowdAgent._draw()` are the three callers. A caller that forgets draws every mirrored halo offset
-on top of the body, with no rim.
-
-**A redraw gate is a promise about everything the drawing reads.** An event's look (`EventLook`)
-and `CrowdAgent` skip the rebuild while their picture is unchanged, so the key each compares has to
-name every time-varying quantity its drawing touches, **not the ones that look like the
-picture**. A term missing from the key is a frozen picture rather than a crash, and it shows only on
-the bodies that reach the missing term — a car's registration and shadow read its **continuous**
-heading while its view, mirror and gait are quantised. A traced rim makes such a freeze visible,
-since `EntityHalo` re-draws the body every frame: the halo stands where the body belongs and the
-body does not. Sweep the continuous quantity in a test and assert the key moved with it.
-
-**A gate that skips off screen is a promise about everything the drawing covers, and it redraws on
-its first frame back.** `DrawnView` (`src/ui/drawn_view.gd`) is the one box, the view grown by two
-tiles, that `CrowdAgent` and an event's look skip their redraw and caret projection outside of. The
-box a thing is tested against has to hold every pixel its drawing can reach, not the picture at its
-own point: a street fire's flames run the whole burning front, hundreds of pixels from where it
-stands, and a box of its point alone freezes them on screen. And it redraws on the first frame back
-whatever its key says, since nothing kept the picture current while it was away, so a caret owed on
-that frame is drawn on it.
-
-**A headless run draws but makes no pixels**: it calls `_draw()` and emits `draw` like any other,
-and its dummy renderer leaves no picture to judge — see the **verify** skill, "What each one cannot
-see".
+- **Whether the three symbols drawn in code stay drawn in code or become pictures is not decided**:
+  the caret above an entity (`Sprites.draw_caret()`), the arrow that points home or to the day's
+  task (`HomeArrow._draw_chevron()`) and the pointer on the screen-edge badge
+  (`DangerEdge._draw_chevron()`). The player's rule names no exemption (PLAYTEST-29 3). A new symbol
+  is a picture.
