@@ -42,11 +42,8 @@ const _MOST_READINGS := 4096
 ## What `_her_line_survives()` has answered, by what it was asked (`_survives()`).
 var _survivals := {}
 const _MOST_SURVIVALS := 4096
-## The list the plans a run of candidates is judged among was last announced as (`reads_among()`),
-## its size then, and what the rule has read of it by piece (`_standing_among()`), kept until the
-## next announcement.
-var _announced: Array[EventPlan] = []
-var _announced_size := -1
+## What the rule has read of the list announced last (`reads_among()`) by piece
+## (`_standing_among()`), kept until the next announcement.
 var _standing_by_piece := {}
 
 ## **One route street meeting a box**, as the ground the flood takes of it: the open tiles of the
@@ -96,10 +93,8 @@ func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
 
-## Overrides StreetRule.reads_among.
-func reads_among(around: Array[EventPlan]) -> void:
-	_announced = around
-	_announced_size = around.size()
+## Overrides StreetRule._read_afresh.
+func _read_afresh() -> void:
 	_standing_by_piece = {}
 
 ## Overrides StreetRule.allows.
@@ -148,7 +143,7 @@ func _survives(index: int, piece: _Piece, candidate: EventPlan, others: _Standin
 ## what a draw's line rule costs. Any other list is read where it stands.
 func _standing_among(around: Array[EventPlan], index: int, piece: _Piece,
 		candidate: EventPlan) -> _Standing:
-	if not is_same(around, _announced) or around.size() != _announced_size:
+	if not is_announced(around):
 		return _read_standing(around, index, piece, candidate)
 	var kept: _Standing = _standing_by_piece.get(index)
 	if kept == null:

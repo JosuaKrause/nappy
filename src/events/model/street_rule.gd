@@ -10,11 +10,29 @@ extends RefCounted
 ## The four steps to a tile's neighbours, which the rules that walk ground tile by tile share.
 const NEIGHBOUR_STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
 
+var _announced: Array[EventPlan] = []
+var _announced_size := -1
+
 ## **Told the list the asks that follow are made among** (`around`, as `allows()` is handed it), so a
 ## rule that reads every plan of it can read them once a list rather than once a candidate. The
 ## caller keeps the list, and the places of the plans it holds, as they are until it announces
-## another; a rule handed any other list reads that one where it stands. Nothing here by default.
-func reads_among(_around: Array[EventPlan]) -> void:
+## another; a rule handed any other list reads that one where it stands. The list and its size are
+## kept here (`is_announced()`), once for every rule, and a rule drops what it read of the last one
+## in `_read_afresh()`.
+func reads_among(around: Array[EventPlan]) -> void:
+	_announced = around
+	_announced_size = around.size()
+	_read_afresh()
+
+## **Whether `around` is the list announced last and still the size it was**: what a rule that kept
+## what it read of the announced list may answer from. The one assumption it rests on is the one
+## `reads_among()` states: the caller changes no plan of the list without announcing it again, so
+## a list that has grown or shrunk is already another.
+func is_announced(around: Array[EventPlan]) -> bool:
+	return is_same(around, _announced) and around.size() == _announced_size
+
+## What a rule drops when a list is announced: everything it kept of the last one. Nothing by default.
+func _read_afresh() -> void:
 	pass
 
 ## **Whether `allows()` reads the plans it is handed**: false for a rule about the candidate and the

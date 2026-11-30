@@ -7,9 +7,6 @@ extends StreetRule
 
 var _map: CityMap
 var _corridor: Corridor
-## The list the asks that follow are made among, announced (`reads_among()`), and its size then.
-var _announced: Array[EventPlan] = []
-var _announced_size := -1
 ## What this rule has read of the announced list: the plans of it that count against a walked
 ## sidewalk and reach it (`_standing_near()`), by the sidewalk's place in
 ## `Corridor.walked_sidewalks()`.
@@ -32,10 +29,8 @@ func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
 
-## Overrides StreetRule.reads_among.
-func reads_among(around: Array[EventPlan]) -> void:
-	_announced = around
-	_announced_size = around.size()
+## Overrides StreetRule._read_afresh.
+func _read_afresh() -> void:
 	_near_by_sidewalk = {}
 
 ## Overrides StreetRule.allows.
@@ -121,7 +116,7 @@ func _leaves_the_routes_sidewalk_open(candidate: EventPlan, already: Array[Event
 ## list of hundreds of plans, and reading them all again for each is most of what the rule costs.
 ## Any other list is read where it stands.
 func _standing_near(already: Array[EventPlan], index: int, world: Rect2) -> Array[EventPlan]:
-	if not is_same(already, _announced) or already.size() != _announced_size:
+	if not is_announced(already):
 		return _read_near(already, index, world)
 	var kept: Array[EventPlan] = []
 	if _near_by_sidewalk.has(index):

@@ -187,28 +187,27 @@ func _test_an_announced_list_answers_as_one_not_announced(t: TestRunner) -> void
 			== plain.allows(bottom, Vector2i(44, 46), with_blower, with_blower),
 			"and so is another list of the same size")
 
-## **An answer is kept by what it was asked among**: café tables across the far sidewalk of her own
-## street stand alone and are refused among the man pacing it; asked again, each answer is the same,
-## and once the man has moved off the street (`EventPlan.stand_where()`) they stand among him, as a
-## rule asked nothing before answers each time.
+## **An answer is kept by what it was asked among, each plan at its version**: café tables across
+## the far sidewalk of her own street are refused among the man pacing it, and stand once he paces a
+## longer beat from the same end (`EventPlan.stand_where()`), which still reaches the box, so the
+## plans the question is asked among are the same and only the man's version tells the two asks
+## apart. Asked among the man before and after, each answer is the one of a rule built after the
+## move, which has kept nothing.
 func _test_an_answer_kept_is_asked_again_once_what_it_was_asked_among_changes(t: TestRunner) -> void:
 	var kept := _west_to_south()
-	var man := _standing("homeless_yeller", Vector2i(47, 54), Vector2i(47, 46))
+	var man := _standing("homeless_yeller", Vector2i(47, 44), Vector2i(47, 48))
 	var with_man: Array[EventPlan] = [man]
 	var at := Vector2i(42, 50)
-	t.check(kept.allows(_standing("cafe_tables", at), at, NONE, NONE),
-			"café tables stand alone on the far sidewalk")
 	t.check(not kept.allows(_standing("cafe_tables", at), at, with_man, with_man),
-			"and are refused among the man pacing her street")
-	t.check(kept.allows(_standing("cafe_tables", at), at, NONE, NONE)
-			and not kept.allows(_standing("cafe_tables", at), at, with_man, with_man),
+			"café tables are refused among the man pacing a short beat of her street")
+	t.check(not kept.allows(_standing("cafe_tables", at), at, with_man, with_man),
 			"each answer is the same asked again, of tables built again")
-	man.stand_where(_standing("homeless_yeller", Vector2i(60, 54), Vector2i(60, 46)))
+	man.stand_where(_standing("homeless_yeller", Vector2i(47, 44), Vector2i(47, 55)))
 	var plain := _west_to_south()
-	t.check(kept.allows(_standing("cafe_tables", at), at, with_man, with_man)
-			== plain.allows(_standing("cafe_tables", at), at, with_man, with_man)
-			and kept.allows(_standing("cafe_tables", at), at, with_man, with_man),
-			"once the man has moved off the street they stand among him, as a rule asked nothing before says")
+	t.check(plain.allows(_standing("cafe_tables", at), at, with_man, with_man),
+			"a rule built after the move lets the tables stand among the man pacing the longer beat")
+	t.check(kept.allows(_standing("cafe_tables", at), at, with_man, with_man),
+			"and so does the rule that answered before it, the same plan at a new version")
 
 func _test_three_route_streets_stay_joined(t: TestRunner) -> void:
 	var rule := _rule([WEST, EAST, SOUTH] as Array[Vector3i],

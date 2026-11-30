@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 	_tree = RouteTree.for_day(_map, DAY, null)
 	_corridor = Corridor.of(_tree)
 	_test_a_body_closing_a_route_sidewalk_is_refused(t)
-	_test_the_sidewalk_rule_answers_an_announced_list_as_one_not_announced(t)
+	_test_a_plan_read_once_is_read_again_once_it_moves(t)
 	_test_a_body_closing_a_beats_opening_is_refused(t)
 	_test_a_body_on_a_routes_ground_off_the_streets_is_refused(t)
 	_test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t)
@@ -92,46 +92,57 @@ func _test_a_body_closing_a_route_sidewalk_is_refused(t: TestRunner) -> void:
 	t.check(rule.allows(far, _far_from_the_routes(), NONE, NONE),
 			"the same body on a street no route runs along is allowed")
 
-## **A list announced** (`reads_among()`) **is read once for the candidates judged among it, each plan
-## once a sidewalk, and they are answered as by a rule told nothing**: a body on a walked sidewalk's
-## middle and one far from every route, asked among a list holding the far one and then, the far one
-## moved onto the sidewalk (`EventPlan.stand_where()`) and a body added to the list, among that.
-func _test_the_sidewalk_rule_answers_an_announced_list_as_one_not_announced(t: TestRunner) -> void:
-	var walked: Array = _corridor.walked_sidewalks(_map)
-	if walked.is_empty():
+## **A plan is read again once it moves**: a delivery van on a walked sidewalk stands alone, and
+## once another van has moved (`EventPlan.stand_where()`) onto the same sidewalk beside it, the two
+## close it and the first is refused. The rule is told the list again after each change, as a draw
+## does at each offer, so what answers the second ask rather than the first is the reading kept of
+## the moved van, which has to be made again at its new version. Each answer is held against a rule
+## built after the change, which has read nothing.
+func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
+	var found := _two_vans_that_close_a_walked_sidewalk()
+	t.check(found.size() == 2, "a pair of tiles on a walked sidewalk where two vans close it")
+	if found.size() != 2:
 		return
-	var band: Rect2i = walked[0][1]
-	var on_it := _at("burst_water_main", band.get_center())
-	var far := _at("burst_water_main", _far_from_the_routes())
-	var also_on_it := _at("burst_water_main", band.get_center() + Vector2i(1, 1))
-	if on_it == null or far == null or also_on_it == null:
-		return
-	var announced := RouteSidewalkRule.new(_map, _corridor)
-	var plain := RouteSidewalkRule.new(_map, _corridor)
+	var candidate := _at("delivery_van", found[0])
+	var far := _at("delivery_van", _far_from_the_routes())
+	var beside := _at("delivery_van", found[1])
+	var kept := RouteSidewalkRule.new(_map, _corridor)
 	var list: Array[EventPlan] = [far]
-	announced.reads_among(list)
-	var differing := 0
-	var refused := 0
-	var allowed := 0
-	var candidates: Array[EventPlan] = [on_it, far, also_on_it]
-	for step in 3:
-		for candidate in candidates:
-			var tile := _map.world_to_tile(candidate.placed_at())
-			var among: bool = announced.allows(candidate, tile, list, list)
-			if among != plain.allows(candidate, tile, list, list):
-				differing += 1
-			if among:
-				allowed += 1
-			else:
-				refused += 1
-		if step == 0:
-			far.stand_where(on_it)
-		else:
-			list.append(also_on_it)
-	t.check(differing == 0, "an announced list is answered as by a rule told nothing (%d differ)"
-			% differing)
-	t.check(refused > 0 and allowed > 0,
-			"and the asks had both answers (%d refused, %d allowed)" % [refused, allowed])
+	kept.reads_among(list)
+	var tile: Vector2i = found[0]
+	t.check(kept.allows(candidate, tile, list, list),
+			"a van stands on the walked sidewalk with the other van far from every route")
+	far.stand_where(beside)
+	kept.reads_among(list)
+	var fresh := RouteSidewalkRule.new(_map, _corridor)
+	t.check(not fresh.allows(candidate, tile, list, list),
+			"a rule built after the move refuses it, the two vans closing the sidewalk")
+	t.check(not kept.allows(candidate, tile, list, list),
+			"and so does the rule that read the other van before it moved")
+
+## Two tiles of a walked sidewalk where a delivery van stands alone and is refused beside another.
+func _two_vans_that_close_a_walked_sidewalk() -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for entry: Array in _corridor.walked_sidewalks(_map):
+		var band: Rect2i = entry[1]
+		for y in range(band.position.y, band.end.y):
+			for x in range(band.position.x, band.end.x):
+				var at := Vector2i(x, y)
+				var van := _at("delivery_van", at)
+				if van == null or not RouteSidewalkRule.new(_map, _corridor).allows(van, at, NONE, NONE):
+					continue
+				for other_y in range(band.position.y, band.end.y):
+					for other_x in range(band.position.x, band.end.x):
+						var next := Vector2i(other_x, other_y)
+						var beside := _at("delivery_van", next)
+						if next == at or beside == null:
+							continue
+						var among: Array[EventPlan] = [beside]
+						if not RouteSidewalkRule.new(_map, _corridor).allows(van, at, among, among):
+							found.append(at)
+							found.append(next)
+							return found
+	return found
 
 func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 	var rule := PacingOpeningRule.new(_map, _corridor)
