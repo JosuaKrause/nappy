@@ -401,7 +401,6 @@ func _test_a_flood_under_way_at_a_draw_is_begun_again_over_random_draws(t: TestR
 		var grid := CountingGrid.new(ReachabilityGrid.build(map))
 		var told := DayReach.of(map, plans, grid)
 		told.keep_flooded_ahead()
-		var under_way := false
 		for _round in 2:
 			var drawn: Array[EventPlan] = []
 			for _k in rng.randi_range(1, 2):
@@ -409,14 +408,14 @@ func _test_a_flood_under_way_at_a_draw_is_begun_again_over_random_draws(t: TestR
 				# or two in has reached.
 				drawn.append(_across(map, rng.randi_range(250, 400) if _round == 0 else rng.randi_range(20, 120)))
 			plans.append_array(drawn)
-			told.shut_more(drawn)
-			if under_way:
+			# What the draw meets: the flood the grid began last, not yet done.
+			if grid.has_a_flood_under_way():
 				met_under_way += 1
+			told.shut_more(drawn)
 			# The first flood is left a step or two in; the second is given none, a few asks or all it needs.
 			var budgets: Array[int] = [0, 3, 100000]
 			var budget := 2 if _round == 0 else budgets[rng.randi_range(0, budgets.size() - 1)]
 			told.flood_ahead(_a_budget_of(budget))
-			under_way = _round == 0
 			# Not asked after the first round: a question finishes the flood under way.
 			if _round == 0:
 				continue
@@ -531,6 +530,7 @@ class CountingGrid extends ReachabilityGrid:
 	var _inner: ReachabilityGrid
 	var _floods := 0
 	var _begun := 0
+	var _last: ReachabilityFlood = null
 
 	func _init(inner: ReachabilityGrid) -> void:
 		_inner = inner
@@ -547,10 +547,15 @@ class CountingGrid extends ReachabilityGrid:
 		_floods += 1
 		return _inner.flood(sources, blocked)
 
+	## Whether the flood begun last is not yet done.
+	func has_a_flood_under_way() -> bool:
+		return _last != null and not _last.is_done()
+
 	## Overrides ReachabilityGrid.begin_flood.
 	func begin_flood(sources: Array, blocked: Dictionary = {}) -> ReachabilityFlood:
 		_begun += 1
-		return _inner.begin_flood(sources, blocked)
+		_last = _inner.begin_flood(sources, blocked)
+		return _last
 
 	## Overrides ReachabilityGrid.reaches.
 	func reaches(tile: Vector2i, blocked: Dictionary, reached: Dictionary) -> bool:
