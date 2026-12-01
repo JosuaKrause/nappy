@@ -3,16 +3,18 @@ extends RefCounted
 ## **Where a `--route` target is, and the walk there**: the half of `RouteRig` (`src/dev/route_rig.gd`)
 ## that reads the city rather than steering her — what each target word names now (`resolve()`), the
 ## cheapest walk to it (`plan()`), its waypoints in world space (`to_world()`), and the ground the
-## walk keeps off (`body_clear_tiles()`, `door_tiles()`, `is_hazardous()`) or goes round once
+## walk keeps off (`body_clear_tiles()`, `door_tiles()`, `hazard_circles()`) or goes round once
 ## something caught her (`ground_round_body()`, `ground_round_point()`). The rig builds one in its
 ## `setup()` and asks it at every leg, re-plan and stall; a test builds one with the same constructor
 ## over a city of its own and asks it what the rig asks.
 ##
 ## A `RefCounted`, not a `Node`: it presses nothing and ticks nothing. What it remembers is a day's
 ## worth of answers that do not change within the day (the planned bodies' clearance, the boom's
-## ground, the walkable grid), the door bodies that have just let her out, the live instance an
-## any-instance task is walking to, and which tiles of the clearance the last plan chose to cross;
-## `start_day()` forgets them for the day just built.
+## ground, the walkable grid), the clearance of the standing bodies live now (`body_clear_tiles()`,
+## answered again from what it was while the same bodies stand where they stood), the door bodies
+## that have just let her out, the live instance an any-instance task is walking to, and which tiles
+## of the clearance the last plan chose to cross; `start_day()` forgets them for the day just built
+## and works out what the day fixes, at the dawn rather than in the day's first tick.
 ##
 ## **Hugs the kerb by pricing the carriageway, not by hand-drawn geometry.** `plan()` asks for the
 ## cheapest walk with every live hazard's own kill reach removed (`_hazard_tiles()`), keeping off a
@@ -95,11 +97,24 @@ func _init(map: CityMap, events: EventManager, spawn_start: Callable, player: St
 func start_day() -> void:
 	_task_instance = null
 	_planned_clear = {}
+	_clear_union = {}
+	_clear_bodies = PackedInt64Array()
+	_live_clear = {}
+	_fixed_plans = []
+	_plans_looked_at = 0
 	_latched_doors = {}
 	_plan_accepted = {}
 	_walkable = PackedByteArray()
 	_steps = PackedInt32Array()
 	_gate_ground_ready = false
+	# What a day's plans and the map fix is worked out now, at the dawn, rather than in the day's
+	# first tick: the planned bodies' clearance, the boom's ground, the precincts' posts and the
+	# map's walkable cells are facts of the day that whoever asks reads the same.
+	body_clear_tiles()
+	_gate_ground()
+	_post_tiles()
+	_walkable_cells()
+	_base_steps()
 
 # --------------------------------------------------------------- resolving ---
 
@@ -429,17 +444,27 @@ const _HAZARD_MARGIN := Tuning.PLAYER_BODY_RADIUS
 func _is_stationary_hazard(instance: EventInstance) -> bool:
 	return instance.catch_shuts_within() > 0.0
 
-## Whether `point` sits within the ground a live stationary lethal event's catch shuts plus
-## `_HAZARD_MARGIN` — every mark is guarded (`docs/DECISIONS.md`, "every mark is guarded"), and the
-## guard carries no body for `is_obstructed()` to see, only a radius that ends the day. A player
-## backs off the instant the excitement meter spikes; this is what the same caution reads as for a
-## rig with no meter to watch. The rig asks it of every waypoint still ahead at each re-plan check.
-func is_hazardous(point: Vector2) -> bool:
+## The ground every live stationary lethal event shuts as of now, one `[centre, reach]` pair each
+## (`reach` being its catch plus `_HAZARD_MARGIN`) — every mark is guarded (`docs/DECISIONS.md`,
+## "every mark is guarded"), and the guard carries no body for `is_obstructed()` to see, only a
+## radius that ends the day. A player backs off the instant the excitement meter spikes; this is
+## what the same caution reads as for a rig with no meter to watch. Handed over once for a caller
+## with many points to ask it of (`is_within_any()`): the rig's re-plan check asks it of every
+## waypoint still ahead, and a straight cut of every sample along it.
+func hazard_circles() -> Array[Array]:
+	var circles: Array[Array] = []
 	for instance: EventInstance in _events.instances():
-		if not _is_stationary_hazard(instance):
-			continue
-		var reach := instance.catch_shuts_within() + _HAZARD_MARGIN
-		if point.distance_to(instance.global_position) <= reach:
+		if _is_stationary_hazard(instance):
+			circles.append([instance.global_position, instance.catch_shuts_within() + _HAZARD_MARGIN])
+	return circles
+
+## Whether `point` sits within the reach of any of `circles` (`hazard_circles()`): on ground a live
+## stationary lethal event shuts.
+static func is_within_any(point: Vector2, circles: Array[Array]) -> bool:
+	for circle in circles:
+		var centre: Vector2 = circle[0]
+		var reach: float = circle[1]
+		if point.distance_to(centre) <= reach:
 			return true
 	return false
 
@@ -503,25 +528,81 @@ const _CAUGHT_CLEARANCE := Tuning.PLAYER_BODY_RADIUS + Tuning.TILE_SIZE * 0.5
 ## `BodyStance.pieces()`), and a live instance from where it does stand, which also covers a
 ## body the director sites from her walk and has no plan position at dawn.
 func body_clear_tiles() -> Dictionary:
-	var near := {}
-	for plan: EventPlan in _events.plans():
-		if not plan.is_in_the_world() and plan.is_placed() and not plan.is_spent() \
-				and plan.stands_as_a_fixed_body():
-			near.merge(_planned_body_tiles(plan))
+	var bodies := PackedInt64Array()
+	var parts: Array[Dictionary] = []
+	for plan in _fixed_body_plans():
+		if not plan.is_in_the_world() and plan.is_placed() and not plan.is_spent():
+			bodies.append(plan.get_instance_id())
+			bodies.append(plan.line_version())
+			parts.append(_planned_body_tiles(plan))
+	var standing := {}
 	for instance: EventInstance in _events.instances():
 		if _is_standing_body(instance):
-			near.merge(_tiles_near_body(instance, _BODY_CLEARANCE))
-	return near
+			bodies.append(instance.get_instance_id())
+			bodies.append(-1)
+			parts.append(_live_body_tiles(instance, standing))
+	_live_clear = standing
+	if bodies != _clear_bodies:
+		_clear_bodies = bodies
+		_clear_union = {}
+		for part in parts:
+			_clear_union.merge(part)
+	return _clear_union
 
-## `body_clear_tiles()`'s answer for one plan, worked out once a day — a planned body never moves.
-## Cleared in `start_day()`.
+## The day's plans whose body stands as a fixed one (`EventPlan.stands_as_a_fixed_body()`, a fact of
+## their row), in the order the day lists them: the day's plans are only ever added to, so a plan
+## listed since the last ask is the only one this looks at. Cleared in `start_day()`.
+var _fixed_plans: Array[EventPlan] = []
+var _plans_looked_at := 0
+
+func _fixed_body_plans() -> Array[EventPlan]:
+	var plans := _events.plans()
+	if plans.size() < _plans_looked_at:
+		_fixed_plans = []
+		_plans_looked_at = 0
+	for i in range(_plans_looked_at, plans.size()):
+		if plans[i].stands_as_a_fixed_body():
+			_fixed_plans.append(plans[i])
+	_plans_looked_at = plans.size()
+	return _fixed_plans
+
+## The union `body_clear_tiles()` answered last, and the bodies (the id and `line_version()` of each plan, the
+## id of each instance, in the order asked) it is the union of: asked again with the same bodies
+## standing where they stood, the answer is the same dictionary, which a caller reads and never
+## writes. Cleared in `start_day()`.
+var _clear_union := {}
+var _clear_bodies := PackedInt64Array()
+
+## A live instance's clearance and where it was worked out from, by instance: a standing body does
+## not move, but one that does (`EventInstance.move_to()`, the director's siting) is worked out
+## again, and so is the union its tiles are part of.
+var _live_clear := {}
+
+## `instance`'s clearance (`_BODY_CLEARANCE` round its solid pieces), worked out again only when it
+## stands elsewhere or faces another way than when it was last asked of; filed in `standing` for the
+## next ask.
+func _live_body_tiles(instance: EventInstance, standing: Dictionary) -> Dictionary:
+	var at := instance.global_position
+	var facing := instance.facing_now()
+	var known: Array = _live_clear.get(instance, [])
+	if known.is_empty() or known[0] != at or known[1] != facing:
+		_clear_bodies = PackedInt64Array()
+		known = [at, facing, _tiles_near_body(instance, _BODY_CLEARANCE)]
+	standing[instance] = known
+	var tiles: Dictionary = known[2]
+	return tiles
+
+## `body_clear_tiles()`'s answer for one plan, with the `EventPlan.line_version()` it was worked out at:
+## a plan the walk's siting stands elsewhere (`EventPlan.stand_where()`) keeps its identity and takes a
+## new version, and is worked out again. Cleared in `start_day()`.
 var _planned_clear := {}
 
 func _planned_body_tiles(plan: EventPlan) -> Dictionary:
-	if _planned_clear.has(plan):
-		return _planned_clear[plan]
-	var tiles := _tiles_near_pieces(_planned_pieces(plan), _BODY_CLEARANCE)
-	_planned_clear[plan] = tiles
+	var known: Array = _planned_clear.get(plan, [])
+	if known.is_empty() or known[0] != plan.line_version():
+		known = [plan.line_version(), _tiles_near_pieces(_planned_pieces(plan), _BODY_CLEARANCE)]
+		_planned_clear[plan] = known
+	var tiles: Dictionary = known[1]
 	return tiles
 
 ## A placed plan's solid pieces as its instance will stand (`BodyStance.pieces()`, the layout the
@@ -904,7 +985,7 @@ func _cheapest(from_tile: Vector2i, to_tile: Vector2i, keep_off: Dictionary = {}
 	blocked.erase(from_tile)
 	var extra := costs.duplicate()
 	extra.erase(to_tile)
-	var field := _weighted_field(from_tile, blocked, extra)
+	var field := _weighted_field().sweep(from_tile, blocked, extra, to_tile)
 	if _map.distance_at(field, to_tile) < 0:
 		return []
 	var reversed: Array[Vector2i] = [to_tile]
@@ -918,74 +999,13 @@ func _cheapest(from_tile: Vector2i, to_tile: Vector2i, keep_off: Dictionary = {}
 	reversed.reverse()
 	return reversed
 
-## `CityMap.walk_field()` with a cost per step: `_base_steps()`, plus `extra[tile]` for stepping
-## onto a tile it names. The same flat grid and the same `UNREACHED`/`BLOCKED` values, so
-## `distance_at()` and `_smaller_neighbour()` read it unchanged — the smallest neighbour of any
-## reached tile is a cheapest way back toward `from`, since no neighbour can be cheaper than the
-## tile's own cost less the step onto it. A bucket queue rather than a heap: every step costs at
-## least 1 and at most the dearest road tile inside a door's reach, so a ring of one more bucket
-## than that holds every distance still to be settled. The four neighbour steps are written out,
-## as `walk_field()`'s are, for its reason.
-func _weighted_field(from: Vector2i, blocked: Dictionary, extra: Dictionary) -> PackedInt32Array:
-	var map := _map
-	var width := map.size_in_tiles().x
-	var cells := width * map.size_in_tiles().y
-	var field := PackedInt32Array()
-	field.resize(cells)
-	field.fill(CityMap.UNREACHED)
-	for tile: Vector2i in blocked:
-		if map.in_bounds(tile):
-			field[tile.y * width + tile.x] = CityMap.BLOCKED
-	var walkable := _walkable_cells()
-	if not map.in_bounds(from) or walkable[from.y * width + from.x] == 0:
-		return field
-	var step := _base_steps().duplicate()
-	for tile: Vector2i in extra:
-		if map.in_bounds(tile):
-			step[tile.y * width + tile.x] += int(extra[tile])
-	var ring := _DOOR_STEP_COST + _ROAD_STEP_COST + 2
-	var buckets: Array[Array] = []
-	for slot in ring:
-		buckets.append([])
-	var start := from.y * width + from.x
-	field[start] = 0
-	buckets[0].append(start)
-	var pending := 1
-	var distance := 0
-	while pending > 0:
-		var slot := distance % ring
-		var bucket: Array = buckets[slot]
-		buckets[slot] = []
-		pending -= bucket.size()
-		for index: int in bucket:
-			if field[index] != distance:
-				continue
-			var x := index % width
-			if x > 0:
-				pending += _relax(field, buckets, walkable, step, index - 1, distance, ring)
-			if x < width - 1:
-				pending += _relax(field, buckets, walkable, step, index + 1, distance, ring)
-			if index >= width:
-				pending += _relax(field, buckets, walkable, step, index - width, distance, ring)
-			if index + width < cells:
-				pending += _relax(field, buckets, walkable, step, index + width, distance, ring)
-		distance += 1
-	return field
-
-## One step of `_weighted_field()` onto `to`: answers 1 when it queued `to` at a new cost, else 0.
-func _relax(field: PackedInt32Array, buckets: Array[Array], walkable: PackedByteArray,
-		step: PackedInt32Array, to: int, distance: int, ring: int) -> int:
-	if walkable[to] == 0:
-		return 0
-	var known := field[to]
-	if known == CityMap.BLOCKED:
-		return 0
-	var reach := distance + step[to]
-	if known != CityMap.UNREACHED and reach >= known:
-		return 0
-	field[to] = reach
-	buckets[reach % ring].append(to)
-	return 1
+## The sweep over the map's ground: its walkable cells and what a step onto each costs, the
+## dearest step being a road tile inside a door's reach (`_DOOR_STEP_COST` and `_ROAD_STEP_COST`
+## on it) and the ring one more bucket than that.
+func _weighted_field() -> WeightedField:
+	var size := _map.size_in_tiles()
+	return WeightedField.new(size.x, size.y, _walkable_cells(), _base_steps(),
+			_DOOR_STEP_COST + _ROAD_STEP_COST + 2)
 
 ## Which cells are walkable ground at all, by `CityMap.is_walkable()`, and what a step onto each
 ## costs before anything the day has put there — 1, and `_ROAD_STEP_COST` more on a plain `ROAD`
@@ -1030,13 +1050,14 @@ func _smaller_neighbour(field: PackedInt32Array, tile: Vector2i) -> Vector2i:
 func _simplify(path: Array[Vector2i]) -> Array[Vector2i]:
 	if path.size() <= 2:
 		return path
+	var hazards := hazard_circles()
 	var simplified: Array[Vector2i] = [path[0]]
 	var anchor := 0
 	var probe := 2
 	while probe < path.size():
 		# A tile of a body's clearance the plan chose to cross stays a waypoint of its own, so
 		# `to_world()` can move it to the roomiest point of the tile.
-		if not _plan_accepted.has(path[probe - 1]) and _line_of_sight(path[anchor], path[probe]):
+		if not _plan_accepted.has(path[probe - 1]) and _line_of_sight(path[anchor], path[probe], hazards):
 			probe += 1
 		else:
 			simplified.append(path[probe - 1])
@@ -1058,9 +1079,9 @@ const _LINE_OF_SIGHT_CLEARANCE := 24.0
 ## `CROSSING` (a zebra) is fine, since crossing there is legal; a bare `ROAD` tile is refused even
 ## if the raw walk touched one nearby, so smoothing can never introduce a fresh stretch of
 ## carriageway the kerb-preferring plan did not already decide it needed. Checked against
-## `is_hazardous()` too — the raw walk already kept off a live guard's own reach (`_hazard_tiles()`
-## in `_blocked_for_phase()`); a straight cut refusing the same ground is what keeps a corner-cut
-## from putting that ground back.
+## the live hazards (`hazards`, `hazard_circles()`) too — the raw walk already kept off a live
+## guard's own reach (`_hazard_tiles()` in `_blocked_for_phase()`); a straight cut refusing the
+## same ground is what keeps a corner-cut from putting that ground back.
 ##
 ## **Refuses a true diagonal outright, before sampling anything.** `a` and `b` differing on both
 ## axes means the cut would cross a 2x2 corner the raw 4-connected walk never actually crossed —
@@ -1070,7 +1091,7 @@ const _LINE_OF_SIGHT_CLEARANCE := 24.0
 ## walkable at all. A straight run along one row or one column carries no such gap — every tile it
 ## passes through was already a single 4-connected step somewhere in the raw walk — so smoothing
 ## only ever removes a redundant waypoint from a corridor already proven walkable tile by tile.
-func _line_of_sight(a: Vector2i, b: Vector2i) -> bool:
+func _line_of_sight(a: Vector2i, b: Vector2i, hazards: Array[Array]) -> bool:
 	if a.x != b.x and a.y != b.y:
 		return false
 	var start := _map.tile_to_world(a)
@@ -1088,7 +1109,7 @@ func _line_of_sight(a: Vector2i, b: Vector2i) -> bool:
 				return false
 			if _map.tile_at(tile) == GameEnums.TileType.ROAD:
 				return false
-			if is_hazardous(point):
+			if is_within_any(point, hazards):
 				return false
 	return true
 

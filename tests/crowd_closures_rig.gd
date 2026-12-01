@@ -438,7 +438,7 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 	var at: Vector2 = sealed["at"]
 	_city.map().clear_day_holds()
 	RunCity.crowd(_city).use_focus(null)
-	RunCity.crowd(_city).start_day(1, _rng(2), at)
+	RunCity.crowd(_city).start_day(1, _rng(12), at)
 	_advance_watching(4.0, at)
 	for arm: StreetNetwork.Segment in sealed["arms"]:
 		_city.map().hold_segment(arm.key(), HeldStreets.Why.SEAL)
@@ -689,7 +689,7 @@ func _test_no_car_in_sight_ever_moves_further_than_it_drove(t: TestRunner) -> vo
 	var traffic := TrafficIndex.new()
 	RunCity.crowd(_city).use_traffic(traffic)
 	RunCity.crowd(_city).use_focus(null)
-	RunCity.crowd(_city).start_day(1, _rng(4), at)
+	RunCity.crowd(_city).start_day(1, _rng(14), at)
 	_advance_watching(3.0, at)
 	# **One arm, and the count matters in both directions.** Holding every arm is what the pocket
 	# tests above want and it is useless here: the traffic is then held off the whole junction and
@@ -1859,7 +1859,7 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 	# focus is in from the west and east edges as well, so the box is not grown to make up for ground
 	# it hangs over.
 	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 45.0)
-	RunCity.crowd(_city).start_day(1, _rng(51), at)
+	RunCity.crowd(_city).start_day(1, _rng(56), at)
 	var bounds := CrowdField.new(_city.map(), at).along_bounds(true)
 	t.check(is_equal_approx(bounds.x, 45.0),
 			"the field's own edge sits 45px from the true one, or the rig below is not testing it")

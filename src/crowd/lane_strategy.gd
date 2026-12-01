@@ -300,6 +300,15 @@ func join_the_back_of_the_queue() -> void:
 func claim_the_road_here() -> void:
 	pass
 
+## Tells the traffic index which junction box this agent holds where it stands, for a kind that
+## drives through them.
+func hold_the_box_here() -> void:
+	pass
+
+## Whether this agent stands where no body on the crossing arm holds the same junction box.
+func is_clear_of_crossing_traffic() -> bool:
+	return true
+
 ## Whether this agent stands in a piece of its own lane nobody else is in.
 func has_room_here() -> bool:
 	return true

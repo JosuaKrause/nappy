@@ -710,6 +710,9 @@ src/
 	route_rig_planner.gd  where a --route target is and the walk there: resolves a target word,
 	                       plans the kerb-preferring path clear of bodies and doors, names the
 	                       ground a stall says to go round; the rig and its suite ask it alike
+	weighted_field.gd     the cheapest way to every tile of a grid whose tiles cost what they say
+	                       to step onto, stopping once a target is settled: the sweep the planner
+	                       plans over, handed its grid
 	building_walker.gd    --route in the escape's building: presses the building's brief and walks
 	                       her door to door to the service exit, then the city's rig takes over
 	brief_presser.gd      presses an escape section's first brief for a rig, as a key would; the
