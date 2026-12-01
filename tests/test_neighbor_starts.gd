@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_the_dawns_ask_is_the_ground_asked_once_and_the_answer_the_same(t)
 	_test_what_the_day_shuts_after_the_dawn_is_still_asked(t)
 	_test_forgetting_asks_the_ground_again(t)
+	_test_a_day_record_written_after_the_dawn_asks_the_ground_again(t)
 
 func _street() -> CityMap:
 	var map := CityMap.new(Vector2i(40, 12))
@@ -158,6 +159,30 @@ func _test_what_the_day_shuts_after_the_dawn_is_still_asked(t: TestRunner) -> vo
 	t.check(new_tiles > 0 and siting.legal_asked.size() == new_tiles,
 			"and only the tiles the dawn's band did not hold are asked the legal ground (%d of %d)"
 			% [siting.legal_asked.size(), new_tiles])
+
+## **A closure or a seal written after the dawn's ask is seen**: the kept answers are the day record's
+## as the dawn read it (`CityMap.day_record_version()`), so a write to the record (a soft seal stood
+## mid-walk, a street closed) has the next offer ask the legal ground of every tile afresh.
+func _test_a_day_record_written_after_the_dawn_asks_the_ground_again(t: TestRunner) -> void:
+	var map := _street()
+	var siting := _Siting.new(map)
+	var starts := NeighborStarts.new(map, siting, BAND, CLEAR)
+	var band := _band_of(map)
+	var field := _field(map)
+	var ask := SpawnSiting.Ask.new()
+	starts.prime(field, WANTED, ask)
+	siting.not_legal[band[4]] = true
+	siting.legal_asked.clear()
+	t.check(starts.offered(field, WANTED, ask, Vector2.INF).has(band[4]) and siting.legal_asked.is_empty(),
+			"with the record as the dawn left it, the kept answer stands and nothing is asked")
+	map.seal_soft_tile(Vector2i(30, 5))
+	var offered := starts.offered(field, WANTED, ask, Vector2.INF)
+	t.check(not offered.has(band[4]) and siting.legal_asked.size() == band.size(),
+			"after the record is written to, the legal ground is asked of the band again (%d of %d)"
+			% [siting.legal_asked.size(), band.size()])
+	siting.legal_asked.clear()
+	starts.offered(field, WANTED, ask, Vector2.INF)
+	t.check(siting.legal_asked.is_empty(), "and the answers are kept again under the record as it now stands")
 
 func _test_forgetting_asks_the_ground_again(t: TestRunner) -> void:
 	var map := _street()

@@ -20,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_a_query_sees_a_blocked_tile_the_grid_was_not_built_with(t, maps)
 	_test_a_diagonal_split_is_two_components(t)
 	_test_reaches_uses_the_dirty_set_flood_already_built(t)
+	_test_a_flood_taken_a_step_at_a_time_holds_what_a_whole_flood_does(t, maps)
 
 # ------------------------------------------------------------------- the mask ---
 
@@ -175,6 +176,54 @@ func _test_reaches_uses_the_dirty_set_flood_already_built(t: TestRunner) -> void
 			"a reached dictionary with no dirty stash at all still answers, rather than crashing")
 	t.check(not grid.reaches(Vector2i(3, 3), blocked, bare),
 			"and only for the node it holds")
+
+## **A flood taken a few keys at a time reaches exactly what a whole flood does** (`begin_flood()`,
+## `ReachabilityFlood`), over the ground a query blocks tiles of: the same keys and the same
+## answer for every third tile of the map, and more than one step taken where the flood is large. A
+## sweep over the seeds' cities, each with discs of tiles blocked from a seeded draw.
+func _test_a_flood_taken_a_step_at_a_time_holds_what_a_whole_flood_does(t: TestRunner,
+		maps: Array[CityMap]) -> void:
+	var floods := 0
+	var stepped_more_than_once := 0
+	var differing := 0
+	for map in maps:
+		var grid := ReachabilityGrid.build(map)
+		var from := map.world_to_tile(map.doorstep_world_position())
+		var rng := RandomNumberGenerator.new()
+		rng.seed = map.city_seed()
+		for blocked_discs: int in [0, 3, 12]:
+			var blocked := {}
+			for _k in blocked_discs:
+				var centre := Vector2i(rng.randi_range(0, map.size_in_tiles().x - 1),
+						rng.randi_range(0, map.size_in_tiles().y - 1))
+				for dy in range(-2, 3):
+					for dx in range(-2, 3):
+						blocked[centre + Vector2i(dx, dy)] = true
+			var whole := grid.flood([from], blocked)
+			var stepped := grid.begin_flood([from], blocked)
+			var steps := 0
+			while not stepped.is_done():
+				stepped.advance()
+				steps += 1
+			var taken := stepped.reached()
+			floods += 1
+			stepped_more_than_once += 1 if steps > 1 else 0
+			var same := taken.size() == whole.size()
+			for key: int in whole:
+				same = same and taken.has(key)
+			for y in range(0, map.size_in_tiles().y, 3):
+				for x in range(0, map.size_in_tiles().x, 3):
+					var tile := Vector2i(x, y)
+					if grid.reaches(tile, blocked, taken) != grid.reaches(tile, blocked, whole):
+						same = false
+			if not same:
+				differing += 1
+	t.check(floods > 0 and differing == 0,
+			"over %d floods a flood taken a step at a time reaches what a whole one does (%d differ)"
+			% [floods, differing])
+	t.check(stepped_more_than_once > floods / 2,
+			"and most of them took more than one step, so the sweep stepped (%d of %d)"
+			% [stepped_more_than_once, floods])
 
 ## A map of `size` whose every tile is `type`.
 func _map_of(size: Vector2i, type: GameEnums.TileType) -> CityMap:
