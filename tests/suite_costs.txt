@@ -165,7 +165,7 @@ test_route_bag.gd 14184
 test_route_building.gd 60307
 test_route_lines.gd 15368
 test_route_rig.gd 34300
-test_route_tree.gd 29502
+test_route_tree.gd 22019
 test_routes_closures_a.gd 44290
 test_routes_closures_b.gd 43818
 test_routes_closures_c.gd 61670
