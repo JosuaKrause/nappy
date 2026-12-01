@@ -119,7 +119,8 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 	var siting := FakeWalkSiting.new()
 	var maker := FakeSitingMaker.new(siting)
 	var ahead := EventsAhead.new(world, streaming, spawner, board, walk)
-	ahead.use_director(EventDirector.new(Shipped.rows(), map, world.navigator()), null)
+	var director := EventDirector.new(Shipped.rows(), map, world.navigator())
+	ahead.use_director(director, null)
 	ahead.use_sitings(maker)
 	ahead.use_the_walk_of(_spec_that(true))
 	ahead.start_day(DAY, tree)
@@ -127,9 +128,15 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 	var ids: Array[String] = [mast.id()]
 	var before := siting.prepared.size()
 	ahead.prepare_her_route_for(ids)
-	t.check(siting.prepared.size() == before + 1 and siting.prepared.back() == mast,
+	var prepared: EventDef = siting.prepared.back()
+	t.check(siting.prepared.size() == before + 1 and prepared.id() == mast.id(),
 			"a day with a siting has its row's ground prepared ahead (%d rows, %d before)"
 			% [siting.prepared.size(), before])
+	t.check(siting.prepared.back() == director.routed_row(mast.id(), 0),
+			"the row prepared is the one her route's bag would make, which the rigging reads, and "
+			+ "not the catalogue's own, whose ground is another question")
+	t.check(prepared != mast and not prepared.ground_kinds().is_empty(),
+			"the mast's copy carries the sidewalk and the square it is offered")
 	var sent_row := Shipped.rows().by_id("dog_walker")
 	t.check(sent_row.is_sent_ahead(), "the row asked about is one the director sends ahead")
 	var sent: Array[String] = [sent_row.id()]

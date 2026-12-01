@@ -661,12 +661,30 @@ func rig_her_route(ids: Array[String], size: int, heat: int = 0,
 func route_row(id: String) -> EventDef:
 	return _route_rows.get(id)
 
+## **The row her route's bag would make for `id` at `heat`** (`_routed()`) without keeping it in the
+## bag, or null for an id the catalogue has no row for: what a caller preparing the ground a later
+## rigging asks (`EventsAhead.prepare_her_route_for()`) prepares, so that the scan it does is of the
+## object the rigging then reads. The row made for a row's heated shape is one object for the run
+## (`_routed()`), however often it is asked.
+func routed_row(id: String, heat: int) -> EventDef:
+	var def := _rows.by_id(id)
+	return _routed(def, heat) if def else null
+
 ## **Today's copy of `def` at `heat` as her route's bag hands it out**: the copy the director sends
 ## (`EventDef.as_sent_ahead()`) for a row it sends ahead of her, otherwise the heated row, with
 ## ground offered where it is a place whose row names none (`_with_ground()`).
 func _routed(def: EventDef, heat: int) -> EventDef:
 	var heated := _rows.heated(def, heat)
-	return heated.as_sent_ahead() if heated.is_sent_ahead() else _with_ground(heated)
+	if heated.is_sent_ahead():
+		return heated.as_sent_ahead()
+	# One copy of a heated row for the run, so what is prepared for it before the rigging asks
+	# (`WalkSiting` keys a row's ground by the row's object) is what the rigging reads.
+	if not _grounded.has(heated):
+		_grounded[heated] = _with_ground(heated)
+	return _grounded[heated]
+
+## A heated row -> the copy of it `_routed()` hands out with ground offered (`_with_ground()`).
+var _grounded := {}
 
 ## A place whose own row names no ground — a loudspeaker mast, whose sites are the city's
 ## (`MastSites`) — is offered the sidewalk and the square when a marble puts it on her route, the

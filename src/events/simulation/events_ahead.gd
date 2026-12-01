@@ -673,10 +673,11 @@ func _put_down_on_her_route(plan: EventPlan, body: Node2D) -> void:
 ## them, so the tick that reads the mark finds them done rather than spending 40 to 50 ms of a
 ## frame on them: for a row whose rigged copy asks the catalogue row's own question of the ground
 ## (the man shouting, the van; `RowGround` keeps the scan by what is asked of the ground, not by the
-## row). **Not for day 11's mast**: its rigged copy is offered sidewalk and square
-## (`EventDirector._with_ground()`), another question, so what is prepared here is not what the
-## rigging reads and the touch still scans. A row her route's bag already holds is prepared as it is
-## held, the one a rigging later reads; any other as the catalogue has it. Only where the day
+## row). **Day 11's mast** is offered sidewalk and square (`EventDirector._with_ground()`), another
+## question than the catalogue row's, so the row prepared is the copy her route's bag would make
+## (`EventDirector.routed_row()`), the very object the rigging then reads. A row her route's bag
+## already holds is prepared as it is held; any other as the bag would make it at the heat the day
+## has. Only where the day
 ## has the placement context already, as the day's plans leave one for her walk (`start_day()`): a day
 ## without would grow a corridor for it here. **Places nothing and rolls nothing**, so the day is the
 ## same day whether or not this ran.
@@ -686,7 +687,7 @@ func prepare_her_route_for(ids: Array[String]) -> void:
 	for id in ids:
 		var row := _director.route_row(id)
 		if not row:
-			row = world.rows().by_id(id)
+			row = _director.routed_row(id, world.run().resistance().progress())
 		if row and _is_sited_on_her_route(row):
 			_siting.prepare(row)
 
