@@ -34,6 +34,9 @@ func run(t: TestRunner) -> void:
 	_test_a_unit_is_worked_on_after_the_lower_touching_units_and_reads_their_rows(t)
 	_test_a_beat_makes_a_kept_draw_stale_in_its_unit_and_a_touching_one(t)
 	_test_reading_one_again_drops_a_stale_draw_and_keeps_a_good_one(t)
+	_test_a_draw_under_way_that_would_read_something_else_is_dropped(t)
+	_test_a_draw_is_read_in_full_only_where_something_it_reads_was_written(t)
+	_test_a_draw_dropped_before_its_turn_is_stale_and_not_unbegun(t)
 	_test_every_order_of_working_ahead_and_asking_draws_the_same(t)
 
 const ON := PlacementView.View.ON_THE_ROUTE
@@ -96,6 +99,7 @@ class _Job extends MarbleDrawJob:
 	var _the_unit: PlacementUnit
 	var _the_bag: ViewBag
 	var _judged: Array[EventPlan] = []
+	var _plan_versions: Array[int] = []
 	var _seen: Array[String] = []
 	var _judged_rows: Array[String] = []
 	var _steps_left := 1
@@ -110,6 +114,8 @@ class _Job extends MarbleDrawJob:
 		_the_unit = unit
 		_the_bag = bag
 		_judged = among.duplicate()
+		for plan in among:
+			_plan_versions.append(plan.line_version())
 		_steps_left = drawing.steps_a_draw
 		for plan in among:
 			_seen.append(str(drawing.unit_of.get(plan.placed_at(), "dawn")))
@@ -146,7 +152,13 @@ class _Job extends MarbleDrawJob:
 
 	## Overrides MarbleDrawJob.was_begun_among.
 	func was_begun_among(among: Array[EventPlan]) -> bool:
-		return among == _judged
+		_drawing.reads += 1
+		if among != _judged:
+			return false
+		for i in among.size():
+			if among[i].line_version() != _plan_versions[i]:
+				return false
+		return true
 
 class _Drawing extends MarbleDraw:
 	## A plan's place -> the name of the unit that drew it.
@@ -160,6 +172,8 @@ class _Drawing extends MarbleDraw:
 	var bags: Array[ViewBag] = []
 	## How many steps a draw takes.
 	var steps_a_draw := 1
+	## How many times a kept draw was asked whether it would read what it reads now.
+	var reads := 0
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	## Unit name -> true for a unit whose draw also hands a poster crew to her walk, with no place.
 	var hands_over := {}
@@ -224,7 +238,7 @@ func _test_every_order_of_asking_draws_the_same(t: TestRunner) -> void:
 				if other != unit:
 					others.append(other)
 			units.table[unit.name()] = others
-		var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+		var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), DayLocations.new())
 		for index: int in order:
 			draw.draw(made[index])
 		readings.append(_readable(drawing.calls, _ranked(made)))
@@ -248,7 +262,7 @@ func _test_a_unit_waits_for_the_lower_touching_units_down_a_chain(t: TestRunner)
 	var alone := ranked[3]
 	var units := _Units.new()
 	units.table = {high.name(): [mid], mid.name(): [high, low], low.name(): [mid]}
-	var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), DayLocations.new())
 	var placed := draw.draw(high)
 	t.check(_readable(drawing.calls, ranked) == ["u0 among dawn", "u1 among dawn,u0",
 			"u2 among dawn,u1"], "asked for the highest of a chain, the draw goes down it and "
@@ -280,7 +294,7 @@ func _test_a_draw_is_judged_among_a_beat_stood_in_its_unit_or_a_touching_one(t: 
 	var unsited := EventPlan.new(Shipped.rows().by_id("burning_building"),
 			Vector2.INF)
 	dawn.append(unsited)
-	var draw := UnitDraw.new(units, drawing, _fills(), dawn)
+	var draw := UnitDraw.new(units, drawing, _fills(), dawn, DayLocations.new())
 	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"),
 			low.bounds().get_center())
 	low.locations()[0].take_for_her_walk(beat)
@@ -312,7 +326,7 @@ func _test_a_draw_is_judged_among_a_beat_stood_in_its_unit_or_a_touching_one(t: 
 func _test_a_unit_draws_once(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
 	var unit := _unit(0)
-	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), DayLocations.new())
 	var first := draw.draw(unit)
 	var second := draw.draw(unit)
 	t.check(first.size() == 1 and second.is_empty() and drawing.calls.size() == 1,
@@ -335,7 +349,7 @@ func _test_a_unit_of_mixed_views_draws_from_the_most_permissive_bag(t: TestRunne
 			locations, 5)
 	var fills := _Fills.new({Vector2i(ON, PlacementGround.Kind.OPEN): {"cafe_tables": 1},
 			Vector2i(OFF, PlacementGround.Kind.OPEN): {"dog_walker": 1}})
-	UnitDraw.new(_Units.new(), drawing, fills, _dawn()).draw(unit)
+	UnitDraw.new(_Units.new(), drawing, fills, _dawn(), DayLocations.new()).draw(unit)
 	t.check(drawing.calls.size() == 1 and drawing.calls[0][2] == "cafe_tables",
 			"a lot with a cell off the route and one on it draws from the route's bag (%s)"
 			% [drawing.calls[0][2] if not drawing.calls.is_empty() else "no draw"])
@@ -355,7 +369,7 @@ func _test_a_unit_draws_from_the_fill_of_its_view_and_its_ground(t: TestRunner) 
 	var box := _unit(0)
 	var fills := _Fills.new({Vector2i(ON, PlacementGround.Kind.STREET): {"dog_walker": 1},
 			Vector2i(ON, PlacementGround.Kind.JUNCTION): {"cafe_tables": 1}})
-	var draw := UnitDraw.new(_Units.new(), drawing, fills, _dawn())
+	var draw := UnitDraw.new(_Units.new(), drawing, fills, _dawn(), DayLocations.new())
 	draw.draw(street)
 	draw.draw(box)
 	var marbles: Array[String] = []
@@ -383,7 +397,7 @@ func _test_a_whole_walk_is_drawn_in_its_units_order(t: TestRunner) -> void:
 	var units := _a_walk_not_in_rank_order()
 	t.check(units.order[1].draws_before(units.order[0]),
 			"a later unit of the walk draws before an earlier one by rank, so the order is not the rank")
-	var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), DayLocations.new())
 	var placed := draw.draw_in_their_order()
 	var named: Array[String] = []
 	for call: Array in drawing.calls:
@@ -403,7 +417,7 @@ func _test_a_whole_walk_judges_each_unit_among_everything_before_it(t: TestRunne
 	var drawing := _Drawing.new()
 	var units := _a_walk_not_in_rank_order()
 	drawing.hands_over[units.order[0].name()] = true
-	var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), DayLocations.new())
 	draw.draw_in_their_order()
 	var judged: Array = []
 	for call: Array in drawing.calls:
@@ -418,7 +432,7 @@ func _test_a_whole_walk_judges_each_unit_among_everything_before_it(t: TestRunne
 func _test_a_whole_walk_passes_over_a_unit_already_drawn(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
 	var units := _a_walk_not_in_rank_order()
-	var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), DayLocations.new())
 	draw.draw(units.order[1])
 	draw.draw_in_their_order()
 	var named: Array[String] = []
@@ -436,7 +450,7 @@ func _test_every_unit_draws_from_the_bag_its_walk_answers(t: TestRunner) -> void
 	var drawing := _Drawing.new()
 	var units := _a_walk_not_in_rank_order()
 	var bags := _Bags.new(ViewBag.new({"cafe_tables": 1, "dog_walker": 1, "roadblock": 1}, 3))
-	UnitDraw.new(units, drawing, bags, _dawn()).draw_in_their_order()
+	UnitDraw.new(units, drawing, bags, _dawn(), DayLocations.new()).draw_in_their_order()
 	var wanted: Array[String] = []
 	for unit in units.order:
 		wanted.append(unit.name())
@@ -470,7 +484,7 @@ static func _two_touching() -> Array:
 func _test_a_unit_worked_out_ahead_draws_without_a_second_begin(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
 	var unit := _unit(0)
-	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), DayLocations.new())
 	draw.work_ahead_towards(unit, _never)
 	t.check(draw.is_worked_out(unit) and not unit.is_drawn() and drawing.calls.is_empty(),
 			"a unit worked out ahead has recorded nothing and is undrawn")
@@ -493,7 +507,7 @@ func _test_a_draw_under_way_is_finished_by_the_draw_of_its_unit_and_of_a_higher_
 		var pair := _two_touching()
 		var low: PlacementUnit = pair[1]
 		var high: PlacementUnit = pair[2]
-		var draw := UnitDraw.new(pair[0], drawing, _fills(), _dawn())
+		var draw := UnitDraw.new(pair[0], drawing, _fills(), _dawn(), DayLocations.new())
 		draw.work_ahead_towards(low, _always)
 		t.check(draw.readiness(low) == UnitDraw.Readiness.UNDER_WAY and not draw.is_worked_out(low),
 				"a draw whose budget is spent after a step is under way, not worked out")
@@ -512,7 +526,7 @@ func _test_a_unit_is_worked_on_after_the_lower_touching_units_and_reads_their_ro
 	var pair := _two_touching()
 	var low: PlacementUnit = pair[1]
 	var high: PlacementUnit = pair[2]
-	var draw := UnitDraw.new(pair[0], drawing, _fills(), _dawn())
+	var draw := UnitDraw.new(pair[0], drawing, _fills(), _dawn(), DayLocations.new())
 	draw.work_ahead_towards(high, _never)
 	t.check(drawing.begun == [low.name()] and draw.is_worked_out(low) and not draw.is_worked_out(high),
 			"the higher unit's lower neighbour is worked out first (%s)" % [drawing.begun])
@@ -540,11 +554,12 @@ func _test_a_beat_makes_a_kept_draw_stale_in_its_unit_and_a_touching_one(t: Test
 	var elsewhere := made[3]
 	var units := _Units.new()
 	units.table = {a.name(): [b], b.name(): [a]}
-	var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), locations)
 	draw.work_ahead_towards(a, _never)
 	draw.work_ahead_towards(far, _never)
 	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), a.bounds().get_center())
-	DayLocations.new().take_for_her_walk(a.locations()[0], beat)
+	locations.take_for_her_walk(a.locations()[0], beat)
 	draw.draw(a)
 	draw.draw(far)
 	t.check(drawing.begun == [a.name(), far.name(), a.name()],
@@ -558,11 +573,12 @@ func _test_a_beat_makes_a_kept_draw_stale_in_its_unit_and_a_touching_one(t: Test
 	var again := _ranked([_unit(0), _unit(1)] as Array[PlacementUnit])
 	var units_2 := _Units.new()
 	units_2.table = {again[0].name(): [again[1]], again[1].name(): [again[0]]}
-	var draw_2 := UnitDraw.new(units_2, drawing_2, _fills(), _dawn())
+	var locations_2 := DayLocations.new()
+	var draw_2 := UnitDraw.new(units_2, drawing_2, _fills(), _dawn(), locations_2)
 	while not draw_2.is_worked_out(again[1]):
 		draw_2.work_ahead_towards(again[1], _never)
 	var beside := EventPlan.new(Shipped.rows().by_id("poster_crew"), again[0].bounds().get_center())
-	DayLocations.new().take_for_her_walk(again[0].locations()[0], beside)
+	locations_2.take_for_her_walk(again[0].locations()[0], beside)
 	draw_2.draw(again[1])
 	t.check(drawing_2.begun.count(again[0].name()) == 2 and drawing_2.begun.count(again[1].name()) == 2,
 			"a beat laid in a touching unit begins both again, the one it was laid in and the one "
@@ -575,18 +591,125 @@ func _test_a_beat_makes_a_kept_draw_stale_in_its_unit_and_a_touching_one(t: Test
 func _test_reading_one_again_drops_a_stale_draw_and_keeps_a_good_one(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
 	var unit := _unit(0)
-	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn())
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), locations)
 	t.check(not draw.read_one_again(), "with no draw kept, there is nothing to drop")
 	draw.work_ahead_towards(unit, _never)
 	t.check(not draw.read_one_again() and draw.is_worked_out(unit),
 			"a draw that would read the same is kept")
 	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
-	DayLocations.new().take_for_her_walk(unit.locations()[0], beat)
+	locations.take_for_her_walk(unit.locations()[0], beat)
 	t.check(draw.read_one_again() and not draw.is_worked_out(unit),
 			"and one whose unit would now read a beat is dropped, to be worked out again")
 	draw.work_ahead_towards(unit, _never)
 	t.check(draw.is_worked_out(unit) and drawing.begun.size() == 2,
 			"worked out again among the beat")
+
+## **A draw under way is dropped where its unit would now read something else**, and begun again
+## among it from a fresh bag: a beat laid in the unit between two steps.
+func _test_a_draw_under_way_that_would_read_something_else_is_dropped(t: TestRunner) -> void:
+	var drawing := _Drawing.new()
+	drawing.steps_a_draw = 3
+	var unit := _unit(0)
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), locations)
+	draw.work_ahead_towards(unit, _always)
+	t.check(draw.readiness(unit) == UnitDraw.Readiness.UNDER_WAY and drawing.begun.size() == 1,
+			"a draw whose budget is spent after one step is under way")
+	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
+	locations.take_for_her_walk(unit.locations()[0], beat)
+	draw.work_ahead_towards(unit, _always)
+	t.check(drawing.begun == [unit.name(), unit.name()] and drawing.bags[0] != drawing.bags[1],
+			"a beat laid in the unit drops it, and it is begun again with a fresh bag (%s)"
+			% [drawing.begun])
+	while not draw.is_worked_out(unit):
+		draw.work_ahead_towards(unit, _never)
+	draw.draw(unit)
+	t.check(drawing.begun.size() == 2 and (drawing.calls[0][3] as Array).has("poster_crew"),
+			"and the draw that was begun again is the one recorded, among the beat (%s)"
+			% [drawing.calls[0][3]])
+
+## **A kept draw's list is read in full only where the day's standing writes moved**
+## (`DayLocations.standing_writes()`) or a kept draw it read was dropped: a draw nothing was
+## written to is read again for the price of a count, a write that left it reading the same is read
+## in full once, and a draw that read the rows of a lower unit's dropped draw is dropped in its
+## turn of the round robin whichever of the two the round robin reaches first.
+func _test_a_draw_is_read_in_full_only_where_something_it_reads_was_written(t: TestRunner) -> void:
+	var drawing := _Drawing.new()
+	var unit := _unit(0)
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), locations)
+	draw.work_ahead_towards(unit, _never)
+	for i in 40:
+		draw.read_one_again()
+	t.check(drawing.reads == 0,
+			"a draw nothing was written to is read again without reading its list (%d reads)"
+			% drawing.reads)
+	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
+	locations.take_for_her_walk(unit.locations()[0], beat)
+	locations.give_back(unit.locations()[0], beat)
+	t.check(not draw.read_one_again() and drawing.reads == 1 and draw.is_worked_out(unit),
+			"a beat laid and given back left it reading the same: read in full once and kept")
+	draw.read_one_again()
+	draw.read_one_again()
+	t.check(drawing.reads == 1, "and not read in full again while nothing is written (%d reads)"
+			% drawing.reads)
+	# A beat laid beside the lower unit only (in a unit that touches it and not the higher one) drops
+	# the lower draw, and the higher draw that read the lower one's rows with it, whichever of the
+	# two the round robin reaches first.
+	for reads_before: int in [0, 1]:
+		var drawing_2 := _Drawing.new()
+		var made := _ranked([_unit(0), _unit(1), _unit(2)] as Array[PlacementUnit])
+		var low := made[0]
+		var high := made[1]
+		var beside := made[2]
+		var units := _Units.new()
+		units.table = {low.name(): [high, beside], high.name(): [low], beside.name(): [low]}
+		var locations_2 := DayLocations.new()
+		var draw_2 := UnitDraw.new(units, drawing_2, _fills(), _dawn(), locations_2)
+		while not draw_2.is_worked_out(high):
+			draw_2.work_ahead_towards(high, _never)
+		for i: int in reads_before:
+			draw_2.read_one_again()
+		var crew := EventPlan.new(Shipped.rows().by_id("poster_crew"), beside.bounds().get_center())
+		locations_2.take_for_her_walk(beside.locations()[0], crew)
+		for i in 4:
+			draw_2.read_one_again()
+		t.check(not draw_2.is_worked_out(low) and not draw_2.is_worked_out(high),
+				"a beat beside the lower unit alone drops its draw and the higher draw that read its "
+				+ "rows, after %d reads first" % reads_before)
+	# A beat given back drops the draw that was worked out among it.
+	var drawing_4 := _Drawing.new()
+	var locations_4 := DayLocations.new()
+	var held := _unit(3)
+	var standing := EventPlan.new(Shipped.rows().by_id("poster_crew"), held.bounds().get_center())
+	locations_4.take_for_her_walk(held.locations()[0], standing)
+	var draw_4 := UnitDraw.new(_Units.new(), drawing_4, _fills(), _dawn(), locations_4)
+	draw_4.work_ahead_towards(held, _never)
+	locations_4.give_back(held.locations()[0], standing)
+	t.check(draw_4.read_one_again() and not draw_4.is_worked_out(held),
+			"a beat given back drops the draw that was worked out among it")
+
+## **A draw dropped for reading something else before its turn is stale at it, not unbegun**: the run
+## log's line says what happened to the unit (`readiness()`).
+func _test_a_draw_dropped_before_its_turn_is_stale_and_not_unbegun(t: TestRunner) -> void:
+	var drawing := _Drawing.new()
+	var unit := _unit(0)
+	var other := _unit(1)
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), locations)
+	t.check(draw.readiness(unit) == UnitDraw.Readiness.NOT_BEGUN, "a unit never worked on is not begun")
+	draw.work_ahead_towards(unit, _never)
+	t.check(draw.readiness(unit) == UnitDraw.Readiness.READY, "a draw worked out and good is ready")
+	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
+	locations.take_for_her_walk(unit.locations()[0], beat)
+	t.check(draw.readiness(unit) == UnitDraw.Readiness.STALE, "one a beat made stale is stale")
+	t.check(draw.read_one_again() and draw.readiness(unit) == UnitDraw.Readiness.STALE,
+			"and still stale once a re-read has dropped it, since the unit's turn would draw whole")
+	t.check(draw.readiness(other) == UnitDraw.Readiness.NOT_BEGUN, "while another unit is not begun")
+	draw.work_ahead_towards(unit, _never)
+	t.check(draw.readiness(unit) == UnitDraw.Readiness.READY,
+			"worked out again among the beat it is ready")
 
 ## **Working ahead moves nothing a draw reads**: three units that all touch, asked for in each of six
 ## orders after each of several orders of working ahead, are drawn alike, each begun once.
@@ -606,7 +729,7 @@ func _test_every_order_of_working_ahead_and_asking_draws_the_same(t: TestRunner)
 					if other != unit:
 						others.append(other)
 				units.table[unit.name()] = others
-			var draw := UnitDraw.new(units, drawing, _fills(), _dawn())
+			var draw := UnitDraw.new(units, drawing, _fills(), _dawn(), DayLocations.new())
 			for index: int in ahead:
 				while not draw.is_worked_out(made[index]) and not made[index].is_drawn():
 					draw.work_ahead_towards(made[index], _never)

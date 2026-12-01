@@ -313,7 +313,8 @@ src/
 	                        touching one; a walk drawn whole is drawn at dawn in its units' order,
 	                        each among everything before it; a unit's draw may be worked out ahead
 	                        of its turn and kept, and is used only where the unit would read exactly
-	                        what the draw read
+	                        what the draw read, which a count of the writes to what it reads tells
+	                        cheaply (the list is read in full only where the count moved)
 	  whole_walk_bag.gd     one bag every unit of a walk draws from, a refused marble left in it for the
 	                        next unit: the escape's
 	  unit_fills.gd         the day's bag fills, one for each view and kind of ground: the declared
@@ -336,7 +337,8 @@ src/
 	                        (the designer's proposal, not asked for); writes nothing until recorded
 	  stepped_work.gd       work a caller takes a step of, asks whether it is over, and finishes:
 	                        the base of a unit's draw and of an offer
-	  location_offer.gd     an offer of a row at a location, answered already or in one step
+	  location_offer.gd     an offer of a row at a location, answered already, or taking steps: the
+	                        day's own judges one tile a step
 	  location_ground.gd    what the dawn draw and her walk's siting ask of the day: a row's event at a
 	                        location if valid among the plans it is handed (on a tile of the draw's
 	                        choosing or a tile the siting brings), the location's own weight; the

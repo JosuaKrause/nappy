@@ -720,7 +720,7 @@ static func _unit_draw_reaching(dawn: DawnContext, reach: float) -> UnitDraw:
 	return UnitDraw.new(DayUnits.of(dawn.locations().all(), dawn.day_seed(), reach),
 			MarbleDraw.new(dawn.locations(), rows, judged),
 			UnitFills.new(rows, day, dawn.spec().share_of_walls_drawn(), ground.weights(),
-					ground.is_a_wall_by_cost), events.placements())
+					ground.is_a_wall_by_cost), events.placements(), dawn.locations())
 
 ## How many of `routes` home reached among the day's closures (`reached_bare`) that it no longer
 ## reaches among the bodies of `plans` and that no body's disc covers, each printed as a `WX` line

@@ -56,7 +56,7 @@ func run(context: DawnContext) -> void:
 	var draw := UnitDraw.new(units,
 			MarbleDraw.new(context.locations(), rows, judged, spec.marbles_a_street(),
 					spec.hands_the_director),
-			_bags_of(context, rows), events.placements())
+			_bags_of(context, rows), events.placements(), context.locations())
 	context.hold_the_draw(draw)
 	if whole:
 		var placed := draw.draw_in_their_order()

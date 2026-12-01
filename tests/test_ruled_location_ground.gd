@@ -7,7 +7,10 @@ extends RefCounted
 ## And a costly wall is weighed where the judge has no corridor (the escape's walk has none, so no
 ## gap between its strands to weigh). And tiles a caller brings (`offer_on()`, a beat her walk
 ## lays) are asked in the order handed. And a row every tile of a location refuses by the ground
-## alone is not asked there again, whatever plans it is judged among.
+## alone is not asked there again, whatever plans it is judged among. And an offer is taken a step at a
+## time, one tile's judging a step: it answers what the whole offer answers, builds each candidate
+## once and in order whatever is asked between two steps, announces its list to the rules again
+## only where another ask has announced its own, and tells the ground-alone memo once, at its end.
 ##
 ## Run with stand-ins for what it is handed: the fit (`_Fit`, whose tiles a check sets and which
 ## records each build and its bound), the day's rules (`_Rules`, the room of each tile set by
@@ -23,6 +26,11 @@ func run(t: TestRunner) -> void:
 	_test_a_costly_wall_is_weighed_with_no_corridor(t)
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
+	_test_an_offer_is_taken_one_tiles_judging_a_step(t)
+	_test_an_offer_stepped_answers_what_the_whole_offer_answers(t)
+	_test_an_offer_builds_each_candidate_once_whatever_is_asked_between_steps(t)
+	_test_an_offer_announces_its_list_again_only_where_another_was_announced(t)
+	_test_the_ground_alone_memo_is_told_at_the_end_of_an_offer(t)
 
 const ROOMY := INF
 const CRAMPED := 100.0
@@ -31,8 +39,12 @@ const NONE: Array[EventPlan] = []
 
 class _Fit extends LocationFit:
 	var offered: Array[Vector2i] = []
-	## The tiles built on, in the order built, and the bound each was handed.
+	## The tiles built on, in the order built, the row each was built for, and the bound each was
+	## handed.
 	var built: Array[Vector2i] = []
+	var built_for: Array[String] = []
+	## What each build drew from the stream it was handed, in the order built.
+	var drawn: Array[int] = []
 	var bounds: Array[Rect2i] = []
 
 	func _init() -> void:
@@ -43,9 +55,11 @@ class _Fit extends LocationFit:
 		return offered.duplicate()
 
 	## Overrides LocationFit.build.
-	func build(def: EventDef, tile: Vector2i, _rng: RandomNumberGenerator,
+	func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			within := Rect2i()) -> EventPlan:
+		drawn.append(rng.randi())
 		built.append(tile)
+		built_for.append(def.id())
 		bounds.append(within)
 		return EventPlan.new(def, Vector2(tile) * Tuning.TILE_SIZE)
 
@@ -55,6 +69,9 @@ class _Rules extends StreetInvalidation:
 	## The tiles whose refusal is the ground's alone, which no plan judged among changes.
 	var by_the_ground_alone := {}
 	var _last_tile := Vector2i.ZERO
+	## The tiles asked, in the order asked, and how many lists were announced.
+	var asked: Array[Vector2i] = []
+	var announcements := 0
 
 	func _init() -> void:
 		super(null, null, [] as Array[Rect2], PackedVector2Array(), null)
@@ -63,7 +80,13 @@ class _Rules extends StreetInvalidation:
 	func room(_candidate: EventPlan, _role: GameEnums.BlockerRole, tile: Vector2i,
 			_placed: Array[EventPlan], _around: Array[EventPlan]) -> float:
 		_last_tile = tile
+		asked.append(tile)
 		return float(rooms[tile])
+
+	## Overrides StreetInvalidation.reads_among.
+	func reads_among(around: Array[EventPlan]) -> void:
+		announcements += 1
+		super(around)
 
 	## Overrides StreetInvalidation.last_refusal_reads_no_plan.
 	func last_refusal_reads_no_plan() -> bool:
@@ -246,3 +269,168 @@ func _test_a_row_only_the_ground_refuses_is_not_asked_again(t: TestRunner) -> vo
 	var open := _judge(fit, rules, false).offer(cafe, location, NONE)
 	t.check(open != null and _tile_of(open) == second,
 			"a tile the rules allow answers, however the ones before it were refused")
+
+
+## **An offer is taken one tile's judging a step** (`LocationOffer.advance()`): making one builds
+## nothing, each step builds one candidate and asks the rules of it once, and the offer is over at the
+## tile that is taken or the last one.
+func _test_an_offer_is_taken_one_tiles_judging_a_step(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var tiles: Array[Vector2i] = [Vector2i(20, 14), Vector2i(21, 14), Vector2i(22, 14)]
+	var rules := _Rules.new()
+	rules.rooms = {tiles[0]: CRAMPED, tiles[1]: -INF, tiles[2]: CRAMPEDER}
+	var fit := _Fit.new()
+	fit.offered = tiles.duplicate()
+	var offer := _judge(fit, rules, true).begin_offer(cafe, _location(), NONE)
+	t.check(not offer.is_done() and fit.built.is_empty() and rules.asked.is_empty(),
+			"making an offer builds no candidate and asks the rules nothing")
+	offer.advance()
+	t.check(not offer.is_done() and fit.built.size() == 1 and rules.asked.size() == 1,
+			"a step builds one candidate and asks the rules of it once")
+	offer.advance()
+	t.check(not offer.is_done() and fit.built.size() == 2 and rules.asked.size() == 2,
+			"and the next step the next")
+	offer.advance()
+	t.check(offer.is_done() and fit.built.size() == 3 and rules.asked.size() == 3 and offer.plan() != null,
+			"the offer is over on the last tile, with the roomiest the rules left valid")
+	offer.advance()
+	t.check(fit.built.size() == 3, "and a step of an offer that is over does nothing")
+	rules.rooms = {tiles[0]: CRAMPED, tiles[1]: CRAMPEDER, tiles[2]: CRAMPEDER}
+	fit.built.clear()
+	rules.asked.clear()
+	var first := _judge(fit, rules, false).begin_offer(cafe, _location(), NONE)
+	first.advance()
+	t.check(first.is_done() and first.plan() != null and rules.asked.size() == 1,
+			"with roomiest off the offer is over at the first tile no rule refuses")
+
+## **A stepped offer answers what the whole offer answers**, whatever the rooms and under both
+## settings: the offer is the one object, and `offer()` is it finished.
+func _test_an_offer_stepped_answers_what_the_whole_offer_answers(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var tiles: Array[Vector2i] = [Vector2i(20, 14), Vector2i(21, 14), Vector2i(22, 14),
+			Vector2i(23, 14)]
+	var tables: Array[Dictionary] = [
+		{tiles[0]: -INF, tiles[1]: -INF, tiles[2]: -INF, tiles[3]: -INF},
+		{tiles[0]: CRAMPED, tiles[1]: -INF, tiles[2]: CRAMPEDER, tiles[3]: CRAMPED},
+		{tiles[0]: -INF, tiles[1]: CRAMPEDER, tiles[2]: ROOMY, tiles[3]: CRAMPED},
+		{tiles[0]: ROOMY, tiles[1]: ROOMY, tiles[2]: ROOMY, tiles[3]: ROOMY},
+		{tiles[0]: -INF, tiles[1]: -INF, tiles[2]: -INF, tiles[3]: CRAMPEDER},
+	]
+	var agree := true
+	var seen := ""
+	for table in tables:
+		for roomiest: bool in [false, true]:
+			var rules := _Rules.new()
+			rules.rooms = table
+			var fit := _Fit.new()
+			fit.offered = tiles.duplicate()
+			var whole := _judge(fit, rules, roomiest).offer(cafe, _location(), NONE)
+			var built_whole := fit.built.duplicate()
+			var drawn_whole := fit.drawn.duplicate()
+			var other_fit := _Fit.new()
+			other_fit.offered = tiles.duplicate()
+			var stepped := _judge(other_fit, rules, roomiest).begin_offer(cafe, _location(), NONE)
+			while not stepped.is_done():
+				stepped.advance()
+			var same := (whole == null) == (stepped.plan() == null) \
+					and (whole == null or _tile_of(whole) == _tile_of(stepped.plan())) \
+					and other_fit.built == built_whole and other_fit.drawn == drawn_whole
+			agree = agree and same
+			if not same:
+				seen = "%s roomiest %s" % [table, roomiest]
+	t.check(agree, "an offer taken a step at a time answers what the whole offer answers, builds "
+			+ "the same candidates, under both settings (%s)" % seen)
+
+## **Each tile's candidate is built once, in order, whatever is asked between two steps**: another
+## offer of another row, an announcement of another list.
+func _test_an_offer_builds_each_candidate_once_whatever_is_asked_between_steps(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var stall := Shipped.rows().by_id("market_stall")
+	var tiles: Array[Vector2i] = [Vector2i(20, 14), Vector2i(21, 14), Vector2i(22, 14)]
+	var rules := _Rules.new()
+	rules.rooms = {tiles[0]: -INF, tiles[1]: -INF, tiles[2]: -INF}
+	var fit := _Fit.new()
+	fit.offered = tiles.duplicate()
+	var judge := _judge(fit, rules, true)
+	judge.offer(cafe, _location(), NONE)
+	var whole := fit.built.duplicate()
+	var drawn_whole := fit.drawn.duplicate()
+	fit.built.clear()
+	fit.built_for.clear()
+	fit.drawn.clear()
+	var offer := judge.begin_offer(cafe, _location(), NONE)
+	var other: Array[EventPlan] = [EventPlan.new(stall, Vector2(3000, 3000))]
+	while not offer.is_done():
+		offer.advance()
+		judge.offer(stall, _section(), other)
+		rules.reads_among(other)
+	var of_the_cafe: Array[Vector2i] = []
+	var drawn_of_the_cafe: Array[int] = []
+	for i in fit.built.size():
+		if fit.built_for[i] == cafe.id():
+			of_the_cafe.append(fit.built[i])
+			drawn_of_the_cafe.append(fit.drawn[i])
+	t.check(drawn_of_the_cafe == drawn_whole,
+			"and each is built on the offer's own stream at the point the whole offer builds it")
+	t.check(of_the_cafe == whole and of_the_cafe.size() == 3,
+			"each tile's candidate is built once and in the order the whole offer builds them, "
+			+ "with other offers and announcements between the steps (%s against %s)"
+			% [of_the_cafe, whole])
+
+## **An offer tells the rules its list again only where another list was announced since**: the rules
+## keep what they read of the announced list, and an offer that goes on after another ask has
+## announced its own would otherwise read its plans again for each tile.
+func _test_an_offer_announces_its_list_again_only_where_another_was_announced(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var tiles: Array[Vector2i] = [Vector2i(20, 14), Vector2i(21, 14), Vector2i(22, 14)]
+	var rules := _Rules.new()
+	rules.rooms = {tiles[0]: -INF, tiles[1]: -INF, tiles[2]: -INF}
+	var fit := _Fit.new()
+	fit.offered = tiles.duplicate()
+	var judge := _judge(fit, rules, true)
+	var offer := judge.begin_offer(cafe, _location(), NONE)
+	offer.finish()
+	t.check(rules.announcements == 1,
+			"an offer taken to its end with nothing asked between its steps announces its list once (%d)"
+			% rules.announcements)
+	rules.announcements = 0
+	var interrupted := judge.begin_offer(cafe, _location(), NONE)
+	var elsewhere: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("market_stall"),
+			Vector2(3000, 3000))]
+	interrupted.advance()
+	rules.reads_among(elsewhere)
+	interrupted.advance()
+	interrupted.advance()
+	t.check(rules.announcements == 3,
+			"and once more after another list was announced between two steps (its own, the other, "
+			+ "its own again: %d announcements)" % rules.announcements)
+
+## **The ground-alone memo is told at the end of an offer**, once, and only where the offer ended with
+## none and the ground alone refused every candidate: an offer still under way has told nothing.
+func _test_the_ground_alone_memo_is_told_at_the_end_of_an_offer(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var first := Vector2i(20, 14)
+	var second := Vector2i(21, 14)
+	var rules := _Rules.new()
+	rules.rooms = {first: -INF, second: -INF}
+	rules.by_the_ground_alone = {first: true, second: true}
+	var fit := _Fit.new()
+	fit.offered = [first, second] as Array[Vector2i]
+	var judge := _judge(fit, rules, false)
+	var location := _location()
+	var under_way := judge.begin_offer(cafe, location, NONE)
+	under_way.advance()
+	var asked_again := judge.begin_offer(cafe, location, NONE)
+	t.check(not asked_again.is_done(),
+			"an offer under way has told the ground nothing, so the pair is asked as ever")
+	under_way.advance()
+	t.check(under_way.is_done() and under_way.plan() == null, "the offer ends with none")
+	var built_before := fit.built.size()
+	var after := judge.begin_offer(cafe, location, NONE)
+	t.check(after.is_done() and after.plan() == null and fit.built.size() == built_before,
+			"and the pair is then answered at once, with no candidate built")
+	rules.by_the_ground_alone = {first: true}
+	var by_a_plan := _judge(fit, rules, false)
+	by_a_plan.begin_offer(cafe, location, NONE).finish()
+	t.check(not by_a_plan.begin_offer(cafe, location, NONE).is_done(),
+			"an offer a plan refused a tile of tells nothing")
