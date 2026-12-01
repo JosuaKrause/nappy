@@ -215,6 +215,10 @@ func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> 
 func prepare() -> void:
 	_rules.prepare()
 
+## Overrides LocationGround.read_ahead.
+func read_ahead(plans: Array[EventPlan]) -> void:
+	_rules.read_ahead(plans)
+
 ## Overrides LocationGround.offer_on.
 func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
 		among: Array[EventPlan]) -> EventPlan:

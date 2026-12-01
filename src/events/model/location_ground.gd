@@ -32,6 +32,13 @@ func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventP
 func prepare() -> void:
 	pass
 
+## **Reads the plans of `plans` now**, what the day's rules keep of each plan they are asked among,
+## for a caller that asks one a tick (`WalkSiting`): the answer to an offer made afterwards is the
+## one it would have given asked cold. Nothing by default; an implementation that keeps such
+## readings overrides it.
+func read_ahead(_plans: Array[EventPlan]) -> void:
+	pass
+
 ## **The event `def` would be at `location` on the first of `tiles` the day's rules leave valid** among
 ## `among`, in the order handed, or null where none is: for a caller that brings the tiles, a beat
 ## her walk lays (`WalkSiting`). `tiles` are tiles of `location`.

@@ -684,7 +684,8 @@ func _put_down_on_her_route(plan: EventPlan, body: Node2D) -> void:
 
 ## **Does ahead the scans that rigging her route for `ids` asks** (`rig_her_route()`), which are of the
 ## whole city: the ground of each row (`WalkSiting.prepare()`), worked out the first time it is
-## asked and kept for the day. Asked at the dawn of the day whose mark unlocks the task that rigs
+## asked and kept for the day, and the readings the day's rules make of the walk's plans
+## (`WalkSiting.read_the_walk_ahead()`). Asked at the dawn of the day whose mark unlocks the task that rigs
 ## them, so the tick that reads the mark finds them done rather than spending 40 to 50 ms of a
 ## frame on them: for a row whose rigged copy asks the catalogue row's own question of the ground
 ## (the man shouting, the van; `RowGround` keeps the scan by what is asked of the ground, not by the
@@ -699,12 +700,19 @@ func _put_down_on_her_route(plan: EventPlan, body: Node2D) -> void:
 func prepare_her_route_for(ids: Array[String]) -> void:
 	if not _siting or not _director or not _director.route_bag():
 		return
+	var prepared := false
 	for id in ids:
 		var row := _director.route_row(id)
 		if not row:
 			row = _director.routed_row(id, world.run().resistance().progress())
 		if row and _is_sited_on_her_route(row):
 			_siting.prepare(row)
+			prepared = true
+	# The siting those rows are laid by judges them among the walk's plans, hundreds, which the day's
+	# rules read the first time a candidate is judged: the mast the task puts up near the mark
+	# (`queue_a_mast()`) is judged by it too.
+	if prepared:
+		_siting.read_the_walk_ahead()
 
 ## Whether a row a rigged route hands out is sited on her route by the siting this holds: a row
 ## the walk's director sites by itself (a mover sent ahead, or one placed by a draw's own rules)

@@ -62,6 +62,13 @@ func prepare() -> void:
 	for rule in _rules:
 		rule.prepare()
 
+## **Has every rule read the plans of `plans` now** (`StreetRule.read_ahead()`), at a moment the
+## caller picks: the readings a rule keeps by plan are made before the ask that would make them. Said
+## as often as the caller likes, a plan read being read again only where it has changed.
+func read_ahead(plans: Array[EventPlan]) -> void:
+	for rule in _rules:
+		rule.read_ahead(plans)
+
 ## **Tells every rule the list the asks that follow are made among** (`around` of `room()`), which the
 ## caller keeps as it is, the places of the plans it holds included, until it announces another
 ## (`StreetRule.reads_among()`): a run of candidates judged among one list, the tiles of one

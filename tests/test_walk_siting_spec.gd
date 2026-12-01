@@ -103,7 +103,9 @@ func _test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(
 ## prepare the row's ground, a row her route's bag is sent ahead by itself has none to scan, and a
 ## day with no siting makes none for it, since the context grows a corridor a day with nothing left
 ## for her walk never reads. The siting is a stand-in that records the rows it was asked to prepare,
-## handed in through the maker as the game hands the real one.
+## handed in through the maker as the game hands the real one. **The walk's plans are read ahead with
+## them** (`WalkSiting.read_the_walk_ahead()`), once for the call, since the siting that lays the row
+## judges it among them.
 func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t: TestRunner) -> void:
 	var map: CityMap = MapCache.of(SEED)
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
@@ -127,8 +129,11 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 	var mast := Shipped.rows().mast()
 	var ids: Array[String] = [mast.id()]
 	var before := siting.prepared.size()
+	var reads := siting.walk_reads
 	ahead.prepare_her_route_for(ids)
 	var prepared: EventDef = siting.prepared.back()
+	t.check(siting.walk_reads == reads + 1,
+			"and the walk's plans are read ahead, once (%d reads)" % [siting.walk_reads - reads])
 	t.check(siting.prepared.size() == before + 1 and prepared.id() == mast.id(),
 			"a day with a siting has its row's ground prepared ahead (%d rows, %d before)"
 			% [siting.prepared.size(), before])
@@ -141,8 +146,8 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 	t.check(sent_row.is_sent_ahead(), "the row asked about is one the director sends ahead")
 	var sent: Array[String] = [sent_row.id()]
 	ahead.prepare_her_route_for(sent)
-	t.check(siting.prepared.size() == before + 1,
-			"a row the director sends by itself has no ground to prepare")
+	t.check(siting.prepared.size() == before + 1 and siting.walk_reads == reads + 1,
+			"a row the director sends by itself has no ground to prepare and no plans to read ahead")
 	walk.set_plans([] as Array[EventPlan])
 	ahead.start_day(DAY, tree)
 	var made := maker.made.size()
