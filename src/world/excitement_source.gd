@@ -338,7 +338,7 @@ func expected_gross_at(player_position: Vector2) -> float:
 ## the two bodies' own projected places.
 func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> float:
 	var dt := SAMPLE_STEP
-	var steps := sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	var steps := _sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
 	var integral := 0.0
 	# Where it stands and the walls it asks, read once: neither moves while it samples.
 	var from := _body.global_position
@@ -376,14 +376,14 @@ const SAMPLE_STEP := 0.25
 
 ## How many samples the projection takes over `horizon` seconds, at `SAMPLE_STEP` apart, the first
 ## one step in. The one place the count is worked out: the sampling and the skip below both read it.
-static func sample_count(horizon: float) -> int:
+static func _sample_count(horizon: float) -> int:
 	return int(round(horizon / SAMPLE_STEP))
 
 ## The time of the projection's last sample over `horizon`: the end of the window the skip looks
 ## along. It is the horizon only where the horizon is a whole number of steps; a horizon between two
 ## steps rounds to the nearer one, and the last sample may land past it.
-static func sample_window(horizon: float) -> float:
-	return float(sample_count(horizon)) * SAMPLE_STEP
+static func _sample_window(horizon: float) -> float:
+	return float(_sample_count(horizon)) * SAMPLE_STEP
 
 ## Whether a pair at `offset` (her place less the source's) closing at `closing` never comes
 ## within the square root of `silent_squared` of one another from now to `window` seconds on. The
@@ -391,7 +391,7 @@ static func sample_window(horizon: float) -> float:
 ## takes, and the bound is the silent distance squared plus a hundredth of it and one square pixel,
 ## which is left over for the rounding between the two ways of working the same positions out, so a
 ## skipped projection has every sample past the distance its field is exactly zero beyond.
-static func never_closes_within(offset: Vector2, closing: Vector2, silent_squared: float,
+static func _never_closes_within(offset: Vector2, closing: Vector2, silent_squared: float,
 		window: float) -> bool:
 	var closing_squared := closing.length_squared()
 	var at := 0.0
@@ -405,8 +405,8 @@ func _never_comes_within_the_silent_distance(player_position: Vector2, closing: 
 	var silent_squared := _projection_silent_squared()
 	if silent_squared == INF:
 		return false
-	return never_closes_within(player_position - _body.global_position, closing, silent_squared,
-			sample_window(Tuning.EXPECTED_IMPACT_HORIZON))
+	return _never_closes_within(player_position - _body.global_position, closing, silent_squared,
+			_sample_window(Tuning.EXPECTED_IMPACT_HORIZON))
 
 ## The squared distance from where this source stands past which the field its projection samples
 ## is exactly zero, at every sample, or `INF` for a source that states none, which is projected

@@ -11,6 +11,12 @@ extends RefCounted
 ## count the samplings really run. No game path changes one input of a source alone, and a
 ## cache over the projection has to notice exactly that, so the writes are what the suite
 ## proves; a suite that reached only what the game reaches would never test the cache's key.
+## The skip's window (`ExcitementSource._sample_window()`, `_sample_count()` and
+## `_never_closes_within()`, static and private) is read at a horizon of 4.88 s, which no game path
+## reaches: the game's horizon is the tuned one, a whole number of steps, where the window and the
+## horizon agree. A horizon between two steps is the one case that tells the window from the
+## horizon, so the suite asks the helpers directly.
+##
 ## The reference (`tests/fixtures/prediction_reference.gd`) works out its reach from the tuning
 ## and what the body answers publicly, so a wrong reach in the source fails the parity.
 
@@ -592,19 +598,19 @@ func _test_a_pair_that_never_closes_is_not_projected(t: TestRunner) -> void:
 ## the window cut at the horizon the same pair is, and the sample there is above zero.
 func _test_the_skip_looks_as_far_as_the_last_sample(t: TestRunner) -> void:
 	var horizon := 4.88
-	var window := ExcitementSource.sample_window(horizon)
-	t.check(is_equal_approx(window, float(ExcitementSource.sample_count(horizon))
+	var window := ExcitementSource._sample_window(horizon)
+	t.check(is_equal_approx(window, float(ExcitementSource._sample_count(horizon))
 			* ExcitementSource.SAMPLE_STEP) and window > horizon,
 			"a horizon between two steps has its last sample past it (%s)" % window)
 	var silent_squared := 50.0 * 50.0
 	# Dead ahead at 100 px, closing at 10 px/s: 51.2 px away at the horizon, 50 px at the last sample.
 	var offset := Vector2(100.0, 0.0)
 	var closing := Vector2(-10.0, 0.0)
-	t.check(not ExcitementSource.never_closes_within(offset, closing, silent_squared, window),
+	t.check(not ExcitementSource._never_closes_within(offset, closing, silent_squared, window),
 			"a pair inside the silent distance only at the last sample is projected")
-	t.check(ExcitementSource.never_closes_within(offset, closing, silent_squared, horizon),
+	t.check(ExcitementSource._never_closes_within(offset, closing, silent_squared, horizon),
 			"and is skipped by a window cut at the horizon, which is the case the window rules out")
-	t.check(ExcitementSource.never_closes_within(Vector2(200.0, 0.0), closing, silent_squared, window),
+	t.check(ExcitementSource._never_closes_within(Vector2(200.0, 0.0), closing, silent_squared, window),
 			"a pair that stays far off is skipped")
 
 ## Asks a source for its projection at `at`, runs `mutate`, asks again at `then_at`, and checks the
