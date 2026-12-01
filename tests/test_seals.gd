@@ -31,6 +31,11 @@ extends RefCounted
 
 const Reach := preload("res://tests/seal_reach_rig.gd")
 const SEEDS := 6
+## The city whose street `ONE_PIT_STREET` carries one tree pit, on its first tile beside the main road's
+## junction, and the day the game's seal plan fells it there.
+const ONE_PIT_SEED := 179218
+const ONE_PIT_STREET := Vector3i(6, 11, 0)
+const ONE_PIT_DAY := 11
 const BASE_SEED := 71717
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
 const NO_TILE := Vector2i(-1, -1)
@@ -53,6 +58,7 @@ func run(t: TestRunner) -> void:
 	_test_off_tree_streets_are_sealed(t)
 	_test_the_tree_and_the_doorstep_are_never_sealed(t)
 	_test_the_main_road_is_never_sealed(t)
+	_test_no_seal_body_reaches_the_main_road_carriageway(t)
 	_test_the_tree_itself_is_untouched(t)
 	_test_the_doorstep_reaches_the_corridor(t)
 	_test_a_day_is_reachable_without_the_main_road(t)
@@ -265,6 +271,72 @@ func _test_the_main_road_is_never_sealed(t: TestRunner) -> void:
 				t.check(not sealed.has(segment.key()),
 						"seed %d day %d: a seal stands on the main road at %s"
 						% [map.city_seed(), day, segment.key()])
+
+## **No seal's body reaches the main road's carriageway**, on every day that does not seal it
+## (inbox #1186 in gentle-owl: its traffic runs unhindered). A fallen tree at a side street's end
+## puts its body's disc into the junction box the main road's cars cross. The city of seed
+## `ONE_PIT_SEED` holds a street, `ONE_PIT_STREET`, whose one pit is its first tile, which is that
+## case: it is reached through the seam the game sites a seal by (`SealPlanner.seal_street()`), where
+## the disc covers the carriageway unless the planner is told to keep it open, and through
+## `SealPlanner.plan_day()` on day 11 across many draws of its random stream, since whether a draw
+## rolls the fallen tree for that street is chance. The city suites' maps are asked alongside.
+func _test_no_seal_body_reaches_the_main_road_carriageway(t: TestRunner) -> void:
+	var map := CityGenerator.generate(ONE_PIT_SEED)
+	var segment := map.street_network().by_key(ONE_PIT_STREET)
+	var tree := _tree_for(map, ONE_PIT_DAY)
+	var fallen := SealPlanner.candidate_named(SealPlanner.FALLEN_TREE_SEAL_ID)
+	t.check(segment != null and fallen != null, "the one-pit street and the fallen tree exist")
+	if segment == null or fallen == null:
+		return
+	var trees := StreetTrees.footprint_tiles(map)
+	var left_alone := SealPlanner.seal_street(Shipped.rows(), map, segment, fallen, tree, trees,
+			[] as Array[Vector2i], false)
+	t.check(_covers_the_main_road(map, left_alone.bodies()),
+			"the case is real: its only pit's fallen tree reaches the carriageway unless told not to")
+	var kept_open := SealPlanner.seal_street(Shipped.rows(), map, segment, fallen, tree, trees,
+			[] as Array[Vector2i], true)
+	t.check(not _covers_the_main_road(map, kept_open.bodies()),
+			"told to keep the main road open, the fallen tree's bodies do not reach it")
+	var draws := 0
+	for i in 40:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("one-pit:%d" % i)
+		var planned := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(ONE_PIT_DAY),
+				tree, rng, {}, null, null)
+		draws += planned.size()
+		t.check(not _stands_on(map, segment, planned, "fallen_tree"),
+				"draw %d of day %d: the street whose every pit reaches the main road is handed the fallen tree"
+				% [i, ONE_PIT_DAY])
+		t.check(not _covers_the_main_road(map, planned),
+				"draw %d of day %d: a seal body reaches the main road's carriageway" % [i, ONE_PIT_DAY])
+	t.check(draws > 0, "there were seal bodies to ask (%d)" % draws)
+	var asked := 0
+	for other in _maps:
+		for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+			if DaySpec.for_day(day).seals_off_the_main_road():
+				continue
+			var bodies := _seals_for(other, day)
+			asked += bodies.size()
+			t.check(not _covers_the_main_road(other, bodies),
+					"seed %d day %d: a seal body reaches the main road's carriageway"
+					% [other.city_seed(), day])
+	t.check(asked > 0, "there were seal bodies to ask on the suite's maps (%d)" % asked)
+
+## Whether a body of row `row_id` stands inside `segment`'s rect.
+func _stands_on(map: CityMap, segment: StreetNetwork.Segment, bodies: Array[EventPlan],
+		row_id: String) -> bool:
+	var rect := map.tile_rect_to_world(segment.tile_rect())
+	for body in bodies:
+		if body.row_id() == row_id and rect.has_point(body.placed_at()):
+			return true
+	return false
+
+## Whether any of `bodies` has its disc over the main road's carriageway.
+func _covers_the_main_road(map: CityMap, bodies: Array[EventPlan]) -> bool:
+	for body in bodies:
+		if map.main_road_covered_by(body.body_at(), body.blocking_radius()):
+			return true
+	return false
 
 ## `SealPlanner` only ever reads `tree.is_on_the_tree()` — it must never grow, shrink or move what
 ## the tree itself carries.

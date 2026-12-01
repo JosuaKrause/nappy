@@ -105,7 +105,7 @@ func _siting_for(day: int, plan: EventPlan) -> WalkSiting:
 ## drawn round a site it picks: a beat laid in a unit that has not drawn goes before the unit's
 ## draw, which is judged among it (`WalkSiting`, `UnitDraw`).
 func _a_siting(day: int, tree: RouteTree) -> WalkSiting:
-	return _sitings.make(day, tree, _ground_of_the_walk())
+	return _sitings.make(day, tree, _ground_of_the_walk(), not _spec.seals_off_the_main_road())
 
 ## **The ground a siting made here stands its rows on** (`RowGround`): the walk's, as dawn made it
 ## (`WalkEvents.ground()`), so nothing sited after dawn scans the city for what dawn already
@@ -355,7 +355,7 @@ func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 			world.run().resistance().progress())
 	var siting := _siting
 	if not siting:
-		siting = _sitings.make(world.day(), _day_tree, _ground_of_the_walk())
+		siting = _a_siting(world.day(), _day_tree)
 	var plan := EventPlan.new(def, Vector2.INF)
 	if not siting.lay_among(plan, offered):
 		return null

@@ -22,14 +22,19 @@ func _init(the_world: EventWorld, walk: WalkEvents) -> void:
 ## city's buildings know their blank walls, and the walls paste every dawn, so the fronts are asked
 ## for today's here). The streams its judge builds candidates on are seeded by the run and the day
 ## (`EventWorld.day_stream()` named "siting"), so a day is laid the same way from the same walk.
-func make(day: int, tree: RouteTree, ground: RowGround) -> WalkSiting:
+## `keeps_the_main_road_open` is the walk's own answer, `not DaySpec.seals_off_the_main_road()` of
+## its spec, never worked out from `day`: during the escape `day` is the run's last day, an ordinary
+## one.
+func make(day: int, tree: RouteTree, ground: RowGround,
+		keeps_the_main_road_open: bool) -> WalkSiting:
 	var fronts := {}
 	if _world.poster_walls():
 		fronts = _world.poster_walls().fronts()
 	var streets := _world.streets()
 	var left_open := streets.tutorial_walk_left_open() if streets else null
 	return _assemble(_world.rows(), day, _world.city_map(), tree, _walk, _world.plan_builder(),
-			ground, fronts, _world.day_stream(day, "siting").seed, left_open)
+			ground, fronts, _world.day_stream(day, "siting").seed,
+			keeps_the_main_road_open, left_open)
 
 ## **A siting from pieces** (`make()` hands it the world's). `base` seeds the streams its judge
 ## builds candidates on. Builds, in order: the corridor made of the day's tree, which its caller
@@ -48,13 +53,14 @@ func make(day: int, tree: RouteTree, ground: RowGround) -> WalkSiting:
 static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteTree,
 		walk: WalkEvents,
 		builder: PlanBuilder, ground: RowGround, fronts: Dictionary, base: int,
-		left_open: TutorialRoute = null) -> WalkSiting:
+		keeps_the_main_road_open: bool, left_open: TutorialRoute = null) -> WalkSiting:
 	var corridor := Corridor.of(tree)
 	var calm := walk.calm()
 	var leave_alone: Array[Rect2] = calm.unused_ground() if calm else ([] as Array[Rect2])
 	var kept: Array[StreetNetwork.Segment] = left_open.lesson_streets() if left_open \
 			else ([] as Array[StreetNetwork.Segment])
-	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null, kept)
+	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null, kept,
+			keeps_the_main_road_open)
 	var fit := LocationFit.new(day, map, builder, ground)
 	var standing: Array[EventPlan] = []
 	var judge := RuledLocationGround.new(day, base, map, standing, corridor, fit, rules, ground,

@@ -1173,14 +1173,16 @@ and doors can stand close together — two meeting at a corner — so ground ins
 exists, and two holds beginning together would end as two releases, the second sending her back
 through the door the first had just let her out of.
 
-**The boom never inspects her; it blocks her while it is down.** *(2026-09-24, the player: "Boom
+**The boom never inspects her; it blocks her while it is down, and on the main road it is never
+down.** *(2026-09-24, the player: "Boom
 shouldn't inspect her. It should block her." · "I didn't say it should stay solid when it's
 open".)* The gate over the road between a door's two gatehouses carries no field of its own — a car
 passing under it costs her nothing — and no detention: it is `BodySpec.while_lowered()`, so its collision
 body follows the arm the cars work (`Crowd._stop_for_gates()`: up once a car has waited at it
 `Crowd.GATE_STOP_SECONDS`, 1.2s, down the moment no car is within a length of it). Lowered, it is a
 wall across the carriageway; raised, it is ground she may walk under, and the price is the car that
-raised it — she is on its carriageway, and the horn and the strike apply as on any street, under the
+raised it (on the main road no car raises it: the boom is up from the morning and never lowers
+(`GateState.holds_cars()`, false there), so the crowd never holds a car at it) — she is on its carriageway, and the horn and the strike apply as on any street, under the
 traffic fairness contract `tests/test_tuning_fairness.gd`'s traffic check states for every carriageway.
 
 **And a gatehouse never takes her in from the carriageway its own door's boom spans.** A gatehouse's trigger
@@ -1654,7 +1656,9 @@ Each item quotes the code on this branch.
    one class each (`StreetRule`: the calm she has not used, a door's clear ground, her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
-   routes kept open past the bodies drawn on it, with the escape's one notice at a time and its
+   routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept
+   free of every body that closes ground (`MainRoadOpenRule`: its cars run from the tunnel to the
+   bridge unhindered, inbox #1186 in gentle-owl), with the escape's one notice at a time and its
    walk kept open in place of that), composed per walk (`StreetInvalidation`)
    with a location's own ground (`LocationFit`), each asked against the dawn's plans and the draws
    of the unit and the units touching it; a row drawn takes the location of its unit that weighs

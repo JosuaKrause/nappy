@@ -14,6 +14,10 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_with_a_bag_of_its_own_is_handed_none(t)
 	_test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t)
 	_test_the_ground_she_starts_on_is_kept_where_the_home_streets_are_not_held(t)
+	_test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t)
+
+## The corridor of the hand-drawn map the main-road case runs on.
+const SPINE := 3
 
 const KINDS: Array[GameEnums.EventKind] = [GameEnums.EventKind.AMBIENT,
 		GameEnums.EventKind.SCRIPTED, GameEnums.EventKind.ONE_SHOT, GameEnums.EventKind.RECURRING]
@@ -108,3 +112,30 @@ func _test_the_ground_she_starts_on_is_kept_where_the_home_streets_are_not_held(
 	t.check(of_the_escape.ground_she_starts_on() == walk.begins,
 			"a walk that does not keeps the ground she starts on clear (%s)"
 			% of_the_escape.ground_she_starts_on())
+
+## **A dawn composes the main road's rule by its walk's own spec** (`DaySpec.seals_off_the_main_road()`):
+## on a hand-drawn lattice whose spine is corridor `SPINE`, the rules of an ordinary day's dawn
+## refuse a roadblock across the spine's carriageway and name `MainRoadOpenRule` among the refusals;
+## those of the escape's city, which seals the main road itself, do not ask it. The rule's own suite
+## holds what it refuses, and `StreetInvalidation`'s that it composes it.
+func _test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	map.lay_main_road(SPINE)
+	var tile := Vector2i(SPINE * CityMap.period() + 3, 20)
+	var none: Array[EventPlan] = []
+	var asked := {}
+	var specs: Array[DaySpec] = [DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY),
+			DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)]
+	for spec in specs:
+		var context := DawnContext.new(Shipped.rows(), spec, 7, map, _Walk.new(), CalmAreas.new(),
+				null, Callable())
+		context.use_the_run([], [], 0)
+		var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), map.tile_to_world(tile))
+		var room := context.rules().room(roadblock, GameEnums.BlockerRole.WALL, tile, none, none)
+		asked[spec.seals_off_the_main_road()] = [room, context.rules().refusals().has("MainRoadOpenRule")]
+	var day_asked: Array = asked.get(false, [])
+	var escape_asked: Array = asked.get(true, [])
+	t.check(day_asked.size() == 2 and day_asked[0] == -INF and day_asked[1] == true,
+			"an ordinary day's dawn refuses a roadblock across the main road, by the main-road rule")
+	t.check(escape_asked.size() == 2 and escape_asked[0] != -INF and escape_asked[1] == false,
+			"the escape's dawn does not ask that rule")

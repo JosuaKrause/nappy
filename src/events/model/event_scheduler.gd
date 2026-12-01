@@ -407,11 +407,14 @@ static func _is_a_wall_by_cost(def: EventDef) -> bool:
 ## for the whole recipe; laid out here for a caller that hands none. `builder` builds the candidate.
 ## `ground` is the scene's one ground for a row (`row_ground()`), made once and handed to every
 ## row it places: the tile has to be one it offers, and a placement makes no ground of its own.
+## `keeps_the_main_road_open` is the walk's own answer, `not DaySpec.seals_off_the_main_road()` of
+## its spec, never worked out from `day`: a scene of the escape's city carries the run's last day.
+## True, the ordinary day's answer, where a caller hands none.
 static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: PlanBuilder,
 		at: Vector2, route_seed: int, already: Array[EventPlan], corridor: Corridor,
 		ground: RowGround, doors: PackedVector2Array, calm: CalmAreas,
 		standing: Array[EventPlan] = [], locations: DayLocations = null,
-		why: Array[String] = []) -> EventPlan:
+		why: Array[String] = [], keeps_the_main_road_open := true) -> EventPlan:
 	if not def.available_on(day) or def.spawn_mode_on(day) != EventDef.SpawnMode.MAP:
 		why.append("%s is not placed on the map on day %d" % [def.id(), day])
 		return null
@@ -442,7 +445,8 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 		return null
 	var around := already.duplicate()
 	around.append_array(standing)
-	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null)
+	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null, null,
+			[] as Array[StreetNetwork.Segment], keeps_the_main_road_open)
 	if rules.room(candidate, role_for(def, day), tile, already, around) == -INF:
 		why.append("the day's rules refuse %s on tile %s" % [def.id(), tile])
 		return null

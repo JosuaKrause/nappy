@@ -211,8 +211,8 @@ func _test_the_door_is_reached_on_its_day_through_a_region_door(t: TestRunner) -
 
 		var shut := blocked.duplicate()
 		for segment in region_plan.door_segments():
-			var default_at_a := RegionPlanner.region_of_junction(map, segment.a) \
-					< RegionPlanner.region_of_junction(map, segment.b)
+			var default_at_a := map.region_of_node(StreetNetwork.node_of(segment.a)) \
+					< map.region_of_node(StreetNetwork.node_of(segment.b))
 			var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
 			for tile in map.rect_tiles(segment.mouth_rect(at_a)):
 				shut[tile] = true

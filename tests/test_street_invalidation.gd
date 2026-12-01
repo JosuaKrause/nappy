@@ -19,6 +19,8 @@ class _OpenWalk extends WalkGround:
 		return true
 
 const NONE: Array[EventPlan] = []
+## The corridor the hand-drawn map's spine runs along.
+const SPINE := 3
 
 func run(t: TestRunner) -> void:
 	var map := CityMap.new()
@@ -55,6 +57,33 @@ func run(t: TestRunner) -> void:
 	t.check(not day.last_refusal_reads_no_plan(), "a candidate that is allowed leaves no refusal to read")
 	t.check(RouteLineRule.new(map, null).reads_the_plans(), "a rule that asks the plans says so")
 	_test_a_day_and_the_escape_compose_their_rules(t)
+	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
+
+## **A day's walk asks `MainRoadOpenRule` and the escape's does not**, each told by its own spec's
+## answer, `DaySpec.seals_off_the_main_road()`: a roadblock across the spine's carriageway, on a
+## hand-drawn lattice whose spine is corridor `SPINE`, has no room on a day and names the rule among
+## the refusals, and has room on the escape's walk. The rule's own suite holds what it refuses.
+func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	map.lay_main_road(SPINE)
+	var ordinary := DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY)
+	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
+	t.check(not ordinary.seals_off_the_main_road() and escape.seals_off_the_main_road(),
+			"the day keeps the main road and the escape seals it, by their own settings")
+	var none: Array[Rect2] = []
+	var no_kept: Array[StreetNetwork.Segment] = []
+	var day := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, no_kept,
+			not ordinary.seals_off_the_main_road())
+	var night := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, no_kept,
+			not escape.seals_off_the_main_road())
+	var tile := Vector2i(SPINE * CityMap.period() + 3, 20)
+	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), map.tile_to_world(tile))
+	t.check(day.room(roadblock, GameEnums.BlockerRole.WALL, tile, NONE, NONE) == -INF
+			and day.refusals().has("MainRoadOpenRule"),
+			"a day's walk refuses a roadblock across the main road, by the main-road rule")
+	t.check(night.room(roadblock, GameEnums.BlockerRole.WALL, tile, NONE, NONE) != -INF
+			and not night.refusals().has("MainRoadOpenRule"),
+			"the escape's walk does not ask that rule")
 
 ## A route along the west street's south sidewalk of junction (3, 3), across its box and down the
 ## south street's east sidewalk; the street east of the box beside it. A robbery on the walked

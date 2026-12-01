@@ -6,7 +6,8 @@ extends RefCounted
 ## are stated once. A walk composes them from its spec: every walk's route rules (her line followed
 ## from a route's junction box onto the sidewalks she walks, her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
-## and the doors' clear ground; on a day's walk, one sidewalk of every street of her routes kept
+## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
+## that closes ground (`MainRoadOpenRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
@@ -32,14 +33,18 @@ var _last_refusal_reads_no_plan := false
 ## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question.
 ## `kept` is the streets off the routes that keep one sidewalk open as a route's do: the lesson
 ## streets of day 1's walk on the day that leaves it open (`DayStreets.tutorial_walk_left_open()`),
-## else none.
+## else none. `keeps_the_main_road_open` is the walk's own answer, `not
+## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
+## which seals the main road itself.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
-		kept: Array[StreetNetwork.Segment] = []) -> void:
+		kept: Array[StreetNetwork.Segment] = [], keeps_the_main_road_open: bool = true) -> void:
 	_map = map
 	_corridor = corridor
 	_rules.append(UnusedCalmRule.new(leave_alone))
 	_rules.append(DoorClearanceRule.new(doors))
+	if keeps_the_main_road_open:
+		_rules.append(MainRoadOpenRule.new(map))
 	_rules.append(RouteLineRule.new(map, corridor))
 	_rules.append(RouteSidewalkRule.new(map, corridor))
 	_rules.append(PacingOpeningRule.new(map, corridor))
