@@ -443,9 +443,25 @@ func _ready() -> void:
 		_cast_shadows()
 	if _pram_collision:
 		_pram_collision.disabled = _carrying
-	# Read off the scene rather than written down here, so the camera's own smoothing stays a
-	# property of the camera and a focus can switch it off without owning the default.
-	_camera_smoothing_when_free = _camera.position_smoothing_enabled
+	# The camera's own smoothing stays a property of the camera, as the scene sets it, and a focus
+	# can switch it off without owning the default: `_camera_smoothing_when_free` is what it
+	# returns to. A run with no screen to draw on has no motion to smooth.
+	use_a_drawn_camera(DisplayServer.get_name() != "headless")
+
+## **Whether her camera eases and interpolates the way a drawn picture wants, or sits exactly on
+## where the tick put it.** A drawn camera follows her smoothly (`position_smoothing_enabled`, the
+## scene's value) and, under physics interpolation, sits between two ticks by how far into the
+## next one the frame is, so where it looks from at the top of a tick is a fact of the frame's
+## wall-clock timing. What she can see is read from that place (`view_centre_of()`), so a thing
+## sent in just out of her sight stands a pixel or so differently from one run to the next of
+## the same day. A run that draws nothing (the platform answers `false` by default) has no picture
+## the camera has to agree with, so it looks from the tick's own place and two runs of one day
+## stand every event where the other does. A windowed run keeps the eased camera.
+func use_a_drawn_camera(drawn: bool) -> void:
+	_camera.position_smoothing_enabled = drawn
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT if drawn \
+			else Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_camera_smoothing_when_free = drawn
 
 ## Hands all three of her groups back — the other half of `_enter_tree()`'s own acquire. **A
 ## reference taken and never released is a page held at shutdown**, so nothing here waits for it

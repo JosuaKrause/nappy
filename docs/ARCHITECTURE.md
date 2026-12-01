@@ -1323,6 +1323,15 @@ and day index produces the identical event set — required for the "learn the r
 Cosmetic-only randomness (leaf flutter, NPC idle animation) may use the global RNG, and is
 kept strictly out of anything that touches the meters.
 
+**Two runs of one day agree tick for tick where no screen is drawn, and agree on the day's
+events, not on the pixel, where one is.** What the director sends in just out of her sight
+(the loose dog, the cyclist) stands at the edge of her camera's view, and a drawn camera is
+eased by the frame's own wall-clock timing, so in a played game such a thing starts a pixel or
+so differently from one run to the next; the events it is, when and where they come are the seed's.
+A headless run draws nothing, so its camera looks from the tick's own place
+(`Stroller.use_a_drawn_camera()`) and two runs of a day compare equal on every tick
+(`tests/test_repeatable_day.gd`).
+
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
@@ -1397,7 +1406,9 @@ one figure a slice, a wide scene one
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
-  look-ahead in the movement direction.
+  look-ahead in the movement direction. A headless run, which draws nothing, has neither
+  smoothing nor physics interpolation on it (`Stroller.use_a_drawn_camera()`), and a scene
+  recipe's headless walk asks for both back, since its observations read the picture.
 
 ## Testing
 
@@ -1434,6 +1445,8 @@ field with its value before and after (`tests/shared_state.gd`).
   field's core.
 - `test_events_scheduler.gd` — the dawn's plan on a real city: determinism, one-shot
   consumption, the usable-park rule and what a planned day holds.
+- `test_repeatable_day.gd` — day 8 walked twice on real frames by the route rig: her place and
+  every event's place agree on every tick, through the first thing sent in while she walks.
 - `test_events_placement.gd` — placement by role: walls off the routes, friction on them, and a
   route's junctions and own sidewalk left clear.
 - `test_events_fire.gd` — day 3's fire, sited by the director from her walk.

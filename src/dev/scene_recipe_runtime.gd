@@ -631,6 +631,9 @@ func _install(world: DayWorld, spec: DaySpec, resistance: ResistanceDirector) ->
 	var player := world.player()
 	var baby := world.baby()
 	_player = player
+	# A scene's observations read the picture (`_in_the_picture()`, `_camera_world_rect()`), so a
+	# headless scene is staged under the eased camera a screen would draw, as its recipe was authored.
+	player.use_a_drawn_camera(true)
 	_resistance = resistance
 	_named = {"player": player}
 	var errors: Array[String] = []
