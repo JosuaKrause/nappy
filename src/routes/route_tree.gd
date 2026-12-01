@@ -128,6 +128,8 @@ func branches() -> Array[Branch]:
 ## The grid the tree was grown on. Kept rather than rebuilt, because `Corridor` and the telemetry
 ## map both need to translate a cell or a tile against the same one the tree used.
 var _grid: ReachabilityGrid
+## The tree's corridor (`corridor()`), made the first time it is asked.
+var _corridor: Corridor = null
 
 ## The city the tree is grown against. Kept for the two facts about the lattice the growth needs
 ## beyond plain walkability: which cells are the main road, so the growth can leave the spine out of
@@ -937,11 +939,16 @@ func network() -> StreetNetwork:
 func reachability_grid() -> ReachabilityGrid:
 	return _grid
 
-## The tree's own corridor, built afresh: what every placement of the day is stated against.
+## The tree's own corridor: what every placement of the day is stated against. Worked out once
+## and kept, since it reads only what the tree grew, which nothing changes once it is grown, and what
+## the corridor asks of the lattice (the street network, the run's absent streets), fixed for the
+## run; the dawn's phases and every siting made as she walks are handed the one.
 ##
 ## Overrides RouteSource.corridor.
 func corridor() -> Corridor:
-	return Corridor.of(self)
+	if _corridor == null:
+		_corridor = Corridor.of(self)
+	return _corridor
 
 ## Her doorstep.
 ##
