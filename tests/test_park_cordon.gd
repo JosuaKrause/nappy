@@ -23,13 +23,16 @@ const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const CordonInTheWorld := preload("res://tests/cordon_in_the_world.gd")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
-const SEED := 4249
+const SEED := 4243
 const STEP := 1.0 / 60.0
 ## How long a check waits for the cordon to close before calling it stuck.
 const PATIENCE := 40.0
 ## How long she stands at the swing before she walks out in the walking check: time to see the
 ## officers and decide, on top of the walk itself.
 const REACTION := 2.0
+## How far from the swing the suite's people stand at the most: half the distance past which she
+## could not be watching (`Tuning.OUT_OF_SIGHT`), so a person sent off is walking, not gone.
+const PERSON_REACH := Tuning.OUT_OF_SIGHT * 0.5
 
 ## The city the running test stands in, made fresh by `_at_the_swing()` and freed by `_end()`.
 var _city: City
@@ -491,9 +494,10 @@ func _test_the_last_gap_is_on_ground_that_reaches_home_under_the_days_obstructio
 	player.free()
 	_end(fixture)
 
-## Standing at the swing: the last gap is taped with her inside — on this seed's small park, where
-## an officer is in her view almost at once, `ParkCordon.PARK_CLOSING_SECONDS` after the touch — and
-## that ends the day with the cordon's own reason, which has a sentence.
+## Standing at the swing: the last gap is taped with her inside — no sooner than
+## `ParkCordon.PARK_CLOSING_SECONDS` after the touch, and later where the park is large or its edge
+## long (`ParkCordon._time_the_close()`; the seed sweep holds how much warning she gets) — and that
+## ends the day with the cordon's own reason, which has a sentence.
 func _test_standing_at_the_swing_shuts_her_in_and_ends_the_day(t: TestRunner) -> void:
 	var listener := _listen_for_hard_fails()
 	var fixture := _at_the_swing(t)
@@ -505,9 +509,8 @@ func _test_standing_at_the_swing_shuts_her_in_and_ends_the_day(t: TestRunner) ->
 	t.check(cordon.is_closed() and fails.size() == 1 and fails[0] == ParkCordon.TRAPPED,
 			"standing at the swing, she is shut in, and it ends the day as the cordon's own hard "
 			+ "fail (%s)" % [fails])
-	t.check(_clock >= ParkCordon.PARK_CLOSING_SECONDS - 0.05
-			and _clock <= ParkCordon.PARK_CLOSING_SECONDS + 0.5,
-			"the last gap is taped about %.0fs after the touch (%.1fs)"
+	t.check(_clock >= ParkCordon.PARK_CLOSING_SECONDS - 0.05,
+			"the last gap is taped no sooner than %.0fs after the touch (%.1fs)"
 			% [ParkCordon.PARK_CLOSING_SECONDS, _clock])
 	t.check(Texts.HARD_FAIL_TEXT.has(ParkCordon.TRAPPED),
 			"which the day's end has a sentence for")
@@ -698,11 +701,7 @@ func _circle_meets(box: Rect2, centre: Vector2, radius: float) -> bool:
 func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> void:
 	var person: Array = [null]
 	var fixture := _at_the_swing(t, func() -> void:
-		var park := CityGenerator.swing_park(_city.map())
-		var swing_rect := ClosurePlanner.calm_area_rect(_city.map(), park)
-		var area := _city.map().tile_rect_to_world(swing_rect)
-		person[0] = RunCity.events(_city).spawn_extra(Shipped.rows().by_id("busker"),
-				area.position + area.size * Vector2(0.25, 0.3)))
+		person[0] = _busker_in_the_park())
 	var happenings: ResistanceHappenings = fixture.happenings
 	var busker: EventInstance = person[0]
 	t.check(busker != null and not busker.is_on_its_way_out(), "a busker stands in the park")
@@ -758,6 +757,8 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 		if escort.is_queued_for_deletion():
 			seen.gone_seen = shows.call(Shipped.rows().by_id(ParkCordon.OFFICER_ROW),
 					escort.global_position)
+	# The gap closes after the escort is gone, so the cordon is ticked on until it does.
+	_run_until_closed(happenings, her, shows)
 	t.check(seen.steps > 0 and seen.through_tape == 0,
 			"neither the busker nor his escort steps across tape that is up (%d of %d steps)"
 			% [seen.through_tape, seen.steps])
@@ -777,19 +778,42 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 			"and the officer is gone where she cannot see him (%.1fs)" % waited)
 	_end(fixture)
 
-## The suite's busker, standing in the park's north-west when the cordon starts. Given a `pace`, he
+## Where the suite's people stand: the park's north-west, or, on a park that puts that corner out of
+## her reach, as near it as stays within `PERSON_REACH` of the swing. A person she could not be
+## watching is gone the moment he is sent off (`EventDeparture.leave()`: gone once she could not be
+## watching), so a corner past `Tuning.OUT_OF_SIGHT` of the swing, which the largest parks have,
+## would have the checks about his walk out run on someone who never walks.
+func _person_spot(far_from_the_swing := false) -> Vector2:
+	var park := CityGenerator.swing_park(_city.map())
+	var area := _city.map().tile_rect_to_world(ClosurePlanner.calm_area_rect(_city.map(), park))
+	var spot := area.position + area.size * Vector2(0.25, 0.3)
+	if far_from_the_swing:
+		# The last gap is the edge nearest her, so the park's far corner is the place a slow walker
+		# is still well short of it when the rest of the edge is taped.
+		var inside := area.grow(-Tuning.TILE_SIZE * 1.5)
+		var corners := [inside.position, inside.position + Vector2(inside.size.x, 0.0),
+				inside.position + Vector2(0.0, inside.size.y), inside.end]
+		spot = corners[0]
+		for corner: Vector2 in corners:
+			if corner.distance_to(_swing_now) > spot.distance_to(_swing_now):
+				spot = corner
+	var away := spot.distance_to(_swing_now)
+	if away > PERSON_REACH:
+		spot = _swing_now.lerp(spot, PERSON_REACH / away)
+	return spot
+
+## The suite's busker, standing in the park when the cordon starts (`_person_spot()`, at the park's
+## far corner where `far_from_the_swing`). Given a `pace`, he
 ## is made from a copy of his row that leaves at that pace, since a busker has none of his own:
 ## the row is handed to his behaviours as he is set up, so a departure of his own
 ## (`_set_off_on_their_own()`) walks at it.
-func _busker_in_the_park(pace := 0.0) -> EventInstance:
-	var park := CityGenerator.swing_park(_city.map())
-	var area := _city.map().tile_rect_to_world(ClosurePlanner.calm_area_rect(_city.map(), park))
+func _busker_in_the_park(pace := 0.0, far_from_the_swing := false) -> EventInstance:
 	var row := Shipped.rows().by_id("busker")
 	if pace > 0.0:
 		var walking := row.redraft()
 		walking.leaves_at(pace)
 		row = walking.build()
-	return RunCity.events(_city).spawn_extra(row, area.position + area.size * Vector2(0.25, 0.3))
+	return RunCity.events(_city).spawn_extra(row, _person_spot(far_from_the_swing))
 
 ## **Spends the rows the day's units drew within twice `Tuning.OUT_OF_SIGHT` of `person`**
 ## (`EventDef.is_drawn_by_units()`), the units there drawn first so none draws a row there later,
@@ -1041,7 +1065,7 @@ func _test_an_escort_sent_back_alone_is_let_out_before_the_gap_shuts(t: TestRunn
 func _test_a_slow_person_leaving_alone_holds_the_gap_from_across_the_park(t: TestRunner) -> void:
 	var person: Array = [null]
 	var fixture := _at_the_swing(t, func() -> void:
-		person[0] = _busker_in_the_park(ParkCordon.PARK_CLOSING_LEAVE_SPEED / 10.0)
+		person[0] = _busker_in_the_park(ParkCordon.PARK_CLOSING_LEAVE_SPEED / 10.0, true)
 		_set_off_on_their_own(person[0], _swing_now))
 	var happenings: ResistanceHappenings = fixture.happenings
 	var busker: EventInstance = person[0]
