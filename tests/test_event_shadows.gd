@@ -9,6 +9,8 @@ extends RefCounted
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
+const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	await _test_a_figure_casts_the_oval_its_outline_traces(t)
@@ -16,6 +18,9 @@ func run(t: TestRunner) -> void:
 	await _test_a_police_car_casts_one_oval_per_wheel_pair(t)
 	await _test_a_barrier_casts_no_oval_and_keeps_its_polygon(t)
 	await _test_polygon_shadows_and_no_atlas_leave_an_event_no_node(t)
+	await _test_polygon_shadows_are_still_filled(t)
+	await _test_a_figures_oval_is_lifted_with_it(t)
+	await _test_a_vehicles_oval_stays_on_the_ground(t)
 
 ## An atlas with the pages an event is drawn from held, or null while one is not wanted.
 func _atlas() -> AtlasLibrary:
@@ -101,3 +106,103 @@ func _test_polygon_shadows_and_no_atlas_leave_an_event_no_node(t: TestRunner) ->
 	var bare := await DrawnEvent.stand(t, Shipped.rows().by_id("cat_dash"), false, null)
 	t.check(_shadow_of(bare) == null, "and so has one drawn through a drawer with no atlas")
 	bare.free()
+
+## **`--polygon-shadows` still draws a shadow**: the figure's outline is filled through its drawer, as
+## large and where its oval is cast without the switch, and with the node there is nothing to fill.
+func _test_polygon_shadows_are_still_filled(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var node_drawer := RecordingEventDrawer.new(atlas)
+	var with_node := await _stand_through(t, node_drawer, atlas)
+	var cast := _shadow_of(with_node)
+	t.check(node_drawer.filled.is_empty(), "with a node an event fills no polygon for its oval")
+	var oval := cast.shown()[0] if cast != null and not cast.shown().is_empty() else Rect2()
+	with_node.free()
+	atlas.use_polygon_shadows(true)
+	var drawer := RecordingEventDrawer.new(atlas)
+	var polygons := await _stand_through(t, drawer, atlas)
+	t.check(not drawer.filled.is_empty(), "drawn as polygons an event fills its shadow")
+	if not drawer.filled.is_empty():
+		var last: PackedVector2Array = drawer.filled.back()
+		var one: Array[PackedVector2Array] = [last]
+		var box := _bounds(one)
+		t.check(last.size() >= 3 and box.position.distance_to(oval.position) < 0.5
+				and box.size.distance_to(oval.size) < 0.5,
+				"as large and where the oval is cast (%s against %s)" % [box, oval])
+	polygons.free()
+	atlas.release(&"events")
+
+## A cat dashing across open ground, drawn through `drawer`.
+func _stand_through(t: TestRunner, drawer: RecordingEventDrawer, atlas: AtlasLibrary) -> EventInstance:
+	var instance := EventInstance.new()
+	instance.setup(Shipped.rows().by_id("cat_dash"), DrawnEvent.AT, PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).on(WorldMap.open_ground()).drawn_from(atlas) \
+			.drawing_through(DrawnEvent.recording(instance, drawer)))
+	t.add_child(instance)
+	await DrawnEvent.frames(t)
+	return instance
+
+## **A figure's shadow rides the bob its draw lifts everything by**, so the oval lands where the
+## polygon was filled: a pursuer stopped mid-stride casts his oval his bob above where it stands
+## still (zero lift, and it would stand on the ground the polygon never did).
+func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var def := Shipped.rows().by_id("masked_pursuer")
+	var where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	var drawer := RecordingEventDrawer.new(atlas)
+	instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, Vector2(0.0, -600.0)]),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).drawn_from(atlas) \
+			.hearing(where).drawing_through(DrawnEvent.recording(instance, drawer)))
+	t.add_child(instance)
+	instance.arrive_from_its_warning()
+	instance.restore(EventSave.aged(EventSpawner.age_when_warned(def)))
+	where.tell(Vector2(0.0, -400.0))
+	var bob := 0.0
+	for i in 60:
+		instance.step(STEP)
+		bob = -absf(sin(instance.path_travelled() * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
+		if absf(bob) > 0.8:
+			break
+	await DrawnEvent.frames(t)
+	bob = -absf(sin(instance.path_travelled() * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
+	var shadow := _shadow_of(instance)
+	t.check(shadow != null and not shadow.shown().is_empty() and absf(bob) > 0.3,
+			"a moving pursuer has a shadow and a bob to carry it (%.2f)" % bob)
+	if shadow != null and not shadow.shown().is_empty():
+		var traced := _bounds(instance.shadow_outlines(Vector2.ZERO))
+		var lifted := shadow.shown()[0].position.y - traced.position.y
+		t.check(absf(lifted - bob) < 0.2,
+				"his oval stands his bob above his outline (%.2f against %.2f)" % [lifted, bob])
+	instance.free()
+	atlas.release(&"events")
+
+## **A vehicle's shadow never leaves the ground**: its look draws the body shadow lowered by its bob
+## to meet the lift its draw adds, so the cast oval is the outline the debug view traces on every
+## frame of its run, however high the body rides (zero lift, and it hangs the bob below the ground).
+func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var def := Shipped.rows().by_id("police_patrol")
+	var route := PackedVector2Array([Vector2.ZERO, Vector2(1200.0, 0.0)])
+	var car := EventInstance.new()
+	var drawer := RecordingEventDrawer.new(atlas)
+	car.setup(def, Vector2.ZERO, route, Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).on(WorldMap.open_ground()).drawn_from(atlas) \
+			.hearing(WhereSheIs.nowhere()).drawing_through(DrawnEvent.recording(car, drawer)))
+	t.add_child(car)
+	await DrawnEvent.frames(t)
+	var shadow := _shadow_of(car)
+	var lifted_frames := 0
+	var worst := 0.0
+	for i in 400:
+		car.step(STEP)
+		await t.get_tree().process_frame
+		var bob := WheelBob.lift(car.path_travelled()) if car.gait_is_moving() else 0.0
+		if absf(bob) > 0.7 and shadow != null and not shadow.shown().is_empty():
+			lifted_frames += 1
+			var traced := _bounds(car.shadow_outlines(Vector2.ZERO))
+			worst = maxf(worst, absf(shadow.shown()[0].position.y - traced.position.y))
+	t.check(shadow != null and lifted_frames > 0,
+			"the car rolled with its body lifted (%d frames)" % lifted_frames)
+	t.check(worst < 0.2, "and its oval stayed on the ground (off by %.2f at worst)" % worst)
+	car.free()
+	atlas.release(&"events")

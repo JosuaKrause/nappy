@@ -419,13 +419,13 @@ func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 		_shadow.cast_more(lifted)
 	else:
 		for oval in ovals:
-			canvas.draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
+			_drawer.fill_shadow(canvas, GroundShape.oval_outline(oval))
 	for outline in polygons:
-		canvas.draw_colored_polygon(outline, Palette.SHADOW)
+		_drawer.fill_shadow(canvas, outline)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
-## the same halo guard as `_draw_shape_shadow()`): one ellipse or capsule for anything that declares no parts, and two
+## the same halo guard as `_put_down_shadow()`): one ellipse or capsule for anything that declares no parts, and two
 ## patches under two cars for the one row that does, so the ground under a crash is dark where the
 ## cars are and lit where the picture leaves a way through.
 ##

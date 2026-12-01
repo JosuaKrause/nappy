@@ -29,6 +29,10 @@ var _passes := {}
 ## `EventScenery.draw_through()` in place of the one the real drawer hands; null to keep that one.
 var scenery_drawer: SceneryDrawer = null
 
+## The outlines the look filled as shadows instead of casting them to a node (`fill_shadow()`), in
+## order.
+var filled: Array[PackedVector2Array] = []
+
 ## The shadow nodes this drawer has built, in the order built (`shadow_under()`).
 var _shadows: Array[GroundShadow] = []
 
@@ -74,6 +78,10 @@ class InertScenery extends EventScenery:
 	## Overrides EventScenery._ready.
 	func _ready() -> void:
 		pass
+
+## Overrides EventDrawer.fill_shadow.
+func fill_shadow(_canvas: CanvasItem, outline: PackedVector2Array) -> void:
+	filled.append(outline)
 
 ## Builds the owner's shadow as a recording node (`tests/recording_ground_shadow.gd`), on the same
 ## terms as the real drawer: none for a drawer with no atlas and none where the library draws
