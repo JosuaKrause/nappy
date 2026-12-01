@@ -19,7 +19,8 @@ enum Why {
 	WALL = 2,
 	## A region door's segment: a crossing the day keeps open, a car queues for its gate.
 	DOOR = 4,
-	## A street bordering the home block: held for the catalogue only, never shut to the crowd.
+	## A street bordering the home block: held for the catalogue only, shut to the crowd only where a
+	## closure, a wall or a hard seal also stands on it.
 	HOME = 8,
 	## A hard seal's segment.
 	SEAL = 16,
@@ -51,10 +52,14 @@ func has_a_body_across(key: Vector3i) -> bool:
 	return is_for(key, Why.CLOSURE) or is_for(key, Why.WALL) or is_for(key, Why.SEAL)
 
 ## Whether the crowd may cross the held segment `key` anyway: it is a region door or borders the
-## home block, held so that no catalogue row lands on it and not because a body stands across it.
-## Neither is a wall of a pocket, and a car does not turn away from one. Whether a walker turns back
-## at a door is the walker's own answer (`WalkerStrategy.door_is_shut()`).
+## home block, held so that no catalogue row lands on it, and **no body stands across it**
+## (`has_a_body_across()`): a closure, a wall or a hard seal on such a street shuts it to the crowd
+## whatever else holds it. A crossable segment is no wall of a pocket, and a car does not turn away
+## from one. Whether a walker turns back at a door is the walker's own answer
+## (`WalkerStrategy.door_is_shut()`).
 func is_crossable(key: Vector3i) -> bool:
+	if has_a_body_across(key):
+		return false
 	return is_for(key, Why.DOOR) or is_for(key, Why.HOME)
 
 ## Every held segment's key.
