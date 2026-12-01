@@ -16,13 +16,20 @@ extends RefCounted
 ## Run with stand-ins for what it is handed: the day's locations (`_Locations`, which records each
 ## draw), the ground (`_Ground`, whose refusals, refusals among a named row and weights a check
 ## sets, and which records each ask) and the bag (`_Bag`, which answers a scripted run of marbles
-## and records what each `accepts` said and what each marble weighed; the restaurant example draws
+## and records which each draw took and refused and what each marble weighed; the restaurant example draws
 ## from a real `ViewBag`, plain state, since what it holds is how a bag's empty marbles and its
 ## refusals add up); the units and their
 ## locations are state, built by hand, and the rows come from the catalogue. `UnitRoom` is real:
 ## `MarbleDraw` makes its own from the unit as part of the draw (`UnitRoom.of()`), with nothing to
 ## hand a stand-in to, and it is pure arithmetic on the unit's open locations, checked in its own
 ## suite (`tests/test_unit_room.gd`).
+##
+## **The draw as a job** (`MarbleDrawJob`, `MarbleDraw.begin()`): one `advance()` puts one question
+## to the judge and a job answers nothing and writes nothing until it is recorded; a job stepped
+## one question at a time, and two jobs stepped in turn, place what `draw()` places, over a few
+## hundred seeded bags against a stand-in ground (`_HashedGround`) that refuses by a hash of the
+## row, the location and the rows judged among; and `was_begun_among()` says whether the job would
+## read now what it read when it began.
 
 func run(t: TestRunner) -> void:
 	_test_a_row_lands_on_the_location_that_offers_it(t)
@@ -43,6 +50,11 @@ func run(t: TestRunner) -> void:
 	_test_one_marble_a_unit_an_empty_marble_leaves_it_empty(t)
 	_test_one_marble_a_unit_a_refused_row_gives_way_to_the_next(t)
 	_test_two_marbles_a_unit_stand_two_rows(t)
+	_test_one_advance_puts_one_question_to_the_ground(t)
+	_test_a_job_records_nothing_until_it_is_recorded(t)
+	_test_a_job_stepped_a_question_at_a_time_places_what_the_whole_draw_places(t)
+	_test_two_jobs_stepped_in_turn_place_what_each_places_alone(t)
+	_test_a_job_knows_whether_it_would_read_what_it_read(t)
 
 const ON := PlacementView.View.ON_THE_ROUTE
 
@@ -64,17 +76,28 @@ class _Ground extends LocationGround:
 	var weights := {}
 	## `[row id, location, the plans judged among]` per ask, in the order asked.
 	var asked: Array = []
+	## How many steps an offer takes before it is answered: one is an answer already.
+	var steps_an_offer := 1
+	## How many steps of an offer were taken.
+	var stepped := 0
 
-	## Overrides LocationGround.offer.
-	func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
+	## Overrides LocationGround.begin_offer.
+	func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
 		asked.append([def.id(), location, among.duplicate()])
 		if refused.has([def.id(), location]):
-			return null
+			return LocationOffer.answered(null)
 		var by: String = refused_among.get(def.id(), "")
 		for plan in among:
 			if plan.is_placed() and plan.row_id() == by:
-				return null
-		return EventPlan.new(def, location.centre())
+				return LocationOffer.answered(null)
+		var plan := EventPlan.new(def, location.centre())
+		if steps_an_offer > 1:
+			return _SlowOffer.new(steps_an_offer, plan, self)
+		return LocationOffer.answered(plan)
+
+	## One step of an offer was taken.
+	func stepped_once() -> void:
+		stepped += 1
 
 	## Overrides LocationGround.scale.
 	func scale(def: EventDef, location: Location) -> float:
@@ -89,6 +112,51 @@ class _Ground extends LocationGround:
 				found.append(ask)
 		return found
 
+## An offer that is answered after `steps` steps, the ground counting each.
+class _SlowOffer extends LocationOffer:
+	var _left := 0
+	var _answer: EventPlan
+	var _ground: _Ground
+
+	func _init(steps: int, answer: EventPlan, ground: _Ground) -> void:
+		_left = steps
+		_answer = answer
+		_ground = ground
+
+	## Overrides LocationOffer.advance.
+	func advance() -> void:
+		if _left > 0:
+			_left -= 1
+			_ground.stepped_once()
+
+	## Overrides LocationOffer.is_done.
+	func is_done() -> bool:
+		return _left <= 0
+
+	## Overrides LocationOffer.plan.
+	func plan() -> EventPlan:
+		return _answer
+
+## A ground that refuses a row at a location by a hash of the row, the location and the rows judged
+## among, so a refusal depends on everything a draw hands the judge and on nothing else: the same
+## draw judged among other plans, or put to the ground in another order, would change what it says.
+class _HashedGround extends LocationGround:
+	## One offer in this many is refused.
+	var refuses_one_in := 3
+
+	## Overrides LocationGround.begin_offer.
+	func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
+		var key := "%s|%s" % [def.id(), location.tiles()]
+		for plan in among:
+			key += "|%s:%s" % [plan.row_id(), plan.is_placed()]
+		if absi(hash(key)) % refuses_one_in == 0:
+			return LocationOffer.answered(null)
+		return LocationOffer.answered(EventPlan.new(def, location.centre()))
+
+	## Overrides LocationGround.scale.
+	func scale(def: EventDef, location: Location) -> float:
+		return 1.0 + float(absi(hash("%s|%s" % [def.id(), location.tiles()])) % 3)
+
 class _Bag extends ViewBag:
 	## The marbles still to come up, in order.
 	var _marbles: Array[String] = []
@@ -96,24 +164,32 @@ class _Bag extends ViewBag:
 	var said: Array = []
 	## Marble -> the weight `scale` gave it.
 	var weighed := {}
+	## The marble that is up.
+	var _coming := ""
 
 	func _init(marbles: Array[String]) -> void:
 		super({ViewBag.EMPTY: 1}, 0)
 		_marbles = marbles.duplicate()
 
-	## Overrides ViewBag.draw.
-	func draw(accepts: Callable, scale: Callable) -> String:
-		while not _marbles.is_empty():
-			var marble: String = _marbles.pop_front()
-			if marble == ViewBag.EMPTY:
-				said.append([marble, true])
-				return marble
-			weighed[marble] = float(scale.call(marble))
-			var yes: bool = accepts.call(marble)
-			said.append([marble, yes])
-			if yes:
-				return marble
-		return ViewBag.EMPTY
+	## Overrides ViewBag.come_up.
+	func come_up(scale: Callable) -> String:
+		if _marbles.is_empty():
+			return ViewBag.EMPTY
+		var marble: String = _marbles.pop_front()
+		if marble == ViewBag.EMPTY:
+			said.append([marble, true])
+			return marble
+		weighed[marble] = float(scale.call(marble))
+		_coming = marble
+		return marble
+
+	## Overrides ViewBag.take.
+	func take() -> void:
+		said.append([_coming, true])
+
+	## Overrides ViewBag.refuse.
+	func refuse() -> void:
+		said.append([_coming, false])
 
 ## A street laid out as `StreetLocations` lays one: three sections along it (3, 2 and 3 tiles),
 ## then each section's two sidewalk locations, the near side's first (so `locations()[3 + 2 * s]`
@@ -495,3 +571,160 @@ func _test_two_marbles_a_unit_stand_two_rows(t: TestRunner) -> void:
 			"two plans are answered from two draws of the bag (%d placed, %s)"
 			% [placed.size(), [bag.said]])
 	t.check(_none_open(street), "and every location of the unit is no longer open")
+# ----------------------------------------------------------------------- the job ---
+
+const HASHED_ROWS: Array[String] = ["cafe_tables", "busker", "roadblock", "chatting_mother",
+		"poster_crew", "market_stall", "leaf_blower", "homeless_yeller"]
+
+## A bag of the hashed rows two each and six empty marbles, on `seed_value`.
+static func _hashed_bag(seed_value: int) -> ViewBag:
+	var fill := {ViewBag.EMPTY: 6}
+	for id in HASHED_ROWS:
+		fill[id] = 2
+	return ViewBag.new(fill, seed_value)
+
+## Where each row of a draw stands: the row's id in the unit's order of locations, `-` for the
+## empty event, and `.` for a location nothing was recorded on.
+static func _signature(unit: PlacementUnit, locations: _Locations) -> String:
+	var parts: Array[String] = []
+	for location in unit.locations():
+		if not locations.recorded.has(location):
+			parts.append(".")
+			continue
+		var plan: EventPlan = locations.recorded[location]
+		parts.append(plan.row_id() if plan else "-")
+	return ",".join(parts)
+
+## Nothing is asked of the ground by `begin()`; one `advance()` is one step of the one offer under
+## way, an offer of three steps answered by the third, and the job ends with the step that
+## answers its last question.
+func _test_one_advance_puts_one_question_to_the_ground(t: TestRunner) -> void:
+	var ground := _Ground.new()
+	ground.steps_an_offer = 3
+	var locations := _Locations.new()
+	var job := MarbleDraw.new(locations, _rows(HASHED_ROWS), ground).begin(_street(),
+			_Bag.new(["cafe_tables"] as Array[String]), [] as Array[EventPlan])
+	t.check(ground.asked.is_empty() and not job.is_done(), "a job begun has asked nothing")
+	job.advance()
+	t.check(ground.asked.size() == 1 and ground.stepped == 1 and not job.is_done(),
+			"one advance puts one question to the ground, and takes one step of it (%d, %d)"
+			% [ground.asked.size(), ground.stepped])
+	job.advance()
+	t.check(ground.asked.size() == 1 and ground.stepped == 2 and not job.is_done(),
+			"the second step goes to the same offer, not a new one")
+	job.advance()
+	t.check(ground.asked.size() == 1 and ground.stepped == 3 and job.is_done(),
+			"the third answers it, and the draw is over with the empty marbles that follow it")
+
+## A job worked out has recorded nothing and drawn no location, `placed()` is what it will record,
+## and `record()` answers that and marks the unit's locations drawn.
+func _test_a_job_records_nothing_until_it_is_recorded(t: TestRunner) -> void:
+	var street := _street()
+	var locations := _Locations.new()
+	var job := MarbleDraw.new(locations, _rows(HASHED_ROWS), _Ground.new()).begin(street,
+			_Bag.new(["cafe_tables", "busker"] as Array[String]), [] as Array[EventPlan])
+	job.finish()
+	var all_open := true
+	for location in street.locations():
+		all_open = all_open and location.is_open()
+	t.check(job.is_done() and locations.recorded.is_empty() and all_open,
+			"a draw worked out has recorded nothing and drawn no location")
+	var ahead := job.placed()
+	var recorded := job.record()
+	var ids: Array[String] = []
+	for plan in recorded:
+		ids.append(plan.row_id())
+	t.check(ids == (["cafe_tables", "busker"] as Array[String]) and ahead == recorded,
+			"placed() is what record() answers, in the order drawn (%s)" % [ids])
+	t.check(not locations.recorded.is_empty() and not street.locations()[3].is_open(),
+			"and record() writes the day's locations")
+
+## The same bags and the same ground, a draw whole and a job stepped one question at a time: each of
+## 300 seeds stands the same rows on the same locations, with the guards that most of the days drew
+## something and that the jobs took more than one step.
+func _test_a_job_stepped_a_question_at_a_time_places_what_the_whole_draw_places(
+		t: TestRunner) -> void:
+	var equal := true
+	var drew := 0
+	var steps := 0
+	var first_difference := ""
+	for seed_value in 300:
+		var whole_street := _street(seed_value)
+		var whole_at := _Locations.new()
+		MarbleDraw.new(whole_at, _rows(HASHED_ROWS), _HashedGround.new()).draw(whole_street,
+				_hashed_bag(seed_value), [] as Array[EventPlan])
+		var stepped_street := _street(seed_value)
+		var stepped_at := _Locations.new()
+		var job := MarbleDraw.new(stepped_at, _rows(HASHED_ROWS), _HashedGround.new()).begin(
+				stepped_street, _hashed_bag(seed_value), [] as Array[EventPlan])
+		while not job.is_done():
+			job.advance()
+			steps += 1
+		job.record()
+		var expected := _signature(whole_street, whole_at)
+		var got := _signature(stepped_street, stepped_at)
+		if expected != got and first_difference == "":
+			first_difference = "seed %d: %s against %s" % [seed_value, expected, got]
+		equal = equal and expected == got
+		if expected.contains("cafe") or expected.contains("busker") or expected.contains("market"):
+			drew += 1
+	t.check(equal, "a job stepped a question at a time places what the whole draw places on every "
+			+ "seed (%s)" % first_difference)
+	t.check(drew > 100 and steps > 600, "and the seeds drew rows (%d of 300) in several steps (%d)"
+			% [drew, steps])
+
+## Two units' jobs taking a step each in turn, the one ground between them: each stands what it
+## stands drawn alone.
+func _test_two_jobs_stepped_in_turn_place_what_each_places_alone(t: TestRunner) -> void:
+	var equal := true
+	for seed_value in 60:
+		var alone: Array[String] = []
+		for offset in 2:
+			var unit := _street(seed_value * 2 + offset)
+			var at := _Locations.new()
+			MarbleDraw.new(at, _rows(HASHED_ROWS), _HashedGround.new()).draw(unit,
+					_hashed_bag(seed_value * 2 + offset), [] as Array[EventPlan])
+			alone.append(_signature(unit, at))
+		var units: Array[PlacementUnit] = []
+		var records: Array[_Locations] = []
+		var jobs: Array[MarbleDrawJob] = []
+		var ground := _HashedGround.new()
+		for offset in 2:
+			units.append(_street(seed_value * 2 + offset))
+			records.append(_Locations.new())
+			jobs.append(MarbleDraw.new(records[offset], _rows(HASHED_ROWS), ground).begin(
+					units[offset], _hashed_bag(seed_value * 2 + offset), [] as Array[EventPlan]))
+		while not (jobs[0].is_done() and jobs[1].is_done()):
+			for job in jobs:
+				job.advance()
+		for job in jobs:
+			job.record()
+		for offset in 2:
+			equal = equal and _signature(units[offset], records[offset]) == alone[offset]
+	t.check(equal, "two jobs stepped in turn place what each places alone, on 60 pairs of streets")
+
+## A job is begun among the plans it is judged among and the open locations its unit has: a plan
+## added or taken away, one stood somewhere else (`EventPlan.stand_where()`), a location taken for
+## her walk and given back each say what it would read now.
+func _test_a_job_knows_whether_it_would_read_what_it_read(t: TestRunner) -> void:
+	var street := _street()
+	var locations := _Locations.new()
+	var draw := MarbleDraw.new(locations, _rows(HASHED_ROWS), _Ground.new())
+	var mother := EventPlan.new(Shipped.rows().by_id("chatting_mother"), Vector2(-640, -640))
+	var other := EventPlan.new(Shipped.rows().by_id("busker"), Vector2(-320, -640))
+	var among: Array[EventPlan] = [mother]
+	var job := draw.begin(street, _Bag.new([] as Array[String]), among)
+	t.check(job.was_begun_among(among), "a job reads the plans it was begun among")
+	var added: Array[EventPlan] = [mother, other]
+	t.check(not job.was_begun_among(added), "not with a plan added")
+	t.check(not job.was_begun_among([] as Array[EventPlan]), "nor with a plan gone")
+	var moved := EventPlan.new(Shipped.rows().by_id("chatting_mother"), Vector2(-640, -320))
+	mother.stand_where(moved)
+	t.check(not job.was_begun_among(among), "nor with a plan stood somewhere else")
+	var fresh := draw.begin(street, _Bag.new([] as Array[String]), among)
+	t.check(fresh.was_begun_among(among), "a job begun after reads it as it stands")
+	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), Vector2(-640, -640))
+	locations.take_for_her_walk(street.locations()[4], beat)
+	t.check(not fresh.was_begun_among(among), "nor with a location taken for her walk")
+	locations.give_back(street.locations()[4], beat)
+	t.check(fresh.was_begun_among(among), "and a location given back is the one it found")

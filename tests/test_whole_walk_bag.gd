@@ -52,8 +52,8 @@ func _test_a_marble_one_unit_refuses_is_there_for_the_next(t: TestRunner) -> voi
 		var refuses_the_row := func(id: String) -> bool:
 			asked.append(id)
 			return id == ViewBag.EMPTY
-		var first := bags.bag_for(_unit(0)).draw(refuses_the_row, _weighs_the_row_most)
-		var second := bags.bag_for(_unit(1)).draw(_accepts_all, _weighs_the_row_least)
+		var first := OneDraw.from(bags.bag_for(_unit(0)), refuses_the_row, _weighs_the_row_most)
+		var second := OneDraw.from(bags.bag_for(_unit(1)), _accepts_all, _weighs_the_row_least)
 		t.check(asked == ["cafe_tables"],
 				"seed %d: the first unit's rules were asked about the row, and refused it (%s)" % [seed_value, asked])
 		t.check(first == ViewBag.EMPTY, "seed %d: so it draws the empty marble (%s)" % [seed_value, first])
@@ -70,8 +70,8 @@ func _test_the_same_seed_draws_the_same(t: TestRunner) -> void:
 	var b: Array[String] = []
 	var c: Array[String] = []
 	for i in 12:
-		a.append(alike.bag_for(_unit(i)).draw(_accepts_all, _weighs_one))
-		b.append(other.bag_for(_unit(i)).draw(_accepts_all, _weighs_one))
-		c.append(elsewhere.bag_for(_unit(i)).draw(_accepts_all, _weighs_one))
+		a.append(OneDraw.from(alike.bag_for(_unit(i)), _accepts_all, _weighs_one))
+		b.append(OneDraw.from(other.bag_for(_unit(i)), _accepts_all, _weighs_one))
+		c.append(OneDraw.from(elsewhere.bag_for(_unit(i)), _accepts_all, _weighs_one))
 	t.check(a == b, "two walk bags of one fill and seed draw the same marbles (%s)" % [a])
 	t.check(a != c, "and another seed draws others, so the seed is what decides (%s)" % [c])

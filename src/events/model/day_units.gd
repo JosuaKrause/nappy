@@ -89,7 +89,7 @@ func undrawn_within(at: Vector2, radius: float) -> Array[PlacementUnit]:
 	for unit in _order:
 		if unit.is_drawn():
 			continue
-		var distance := _distance_to(at, unit.bounds())
+		var distance := unit.distance_from(at)
 		if distance <= radius:
 			ranked.append([distance, unit])
 	ranked.sort_custom(func(a: Array, b: Array) -> bool:
@@ -108,7 +108,7 @@ func drawn_round(at: Vector2) -> float:
 	var nearest := INF
 	for unit in _order:
 		if not unit.is_drawn():
-			nearest = minf(nearest, _distance_to(at, unit.bounds()))
+			nearest = minf(nearest, unit.distance_from(at))
 	return nearest
 
 ## The unit kind a location's kind belongs to.
@@ -122,11 +122,6 @@ static func _unit_kind(kind: int) -> PlacementGround.Kind:
 			return PlacementGround.Kind.OPEN
 		_:
 			return PlacementGround.Kind.JUNCTION
-
-static func _distance_to(at: Vector2, bounds: Rect2) -> float:
-	var nearest := Vector2(clampf(at.x, bounds.position.x, bounds.end.x),
-			clampf(at.y, bounds.position.y, bounds.end.y))
-	return at.distance_to(nearest)
 
 ## Works out `_touching` from what each unit meets and borders, and, for a `reach` above zero,
 ## from which units' bounds lie within it of each other.

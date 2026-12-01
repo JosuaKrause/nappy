@@ -14,6 +14,15 @@ extends RefCounted
 ## (`WalkSiting` asks the poster walls for their fronts). It is a suite of its own because its walks
 ## take a real tick each.
 ##
+## **Working ahead** (`EventsAhead._work_ahead()`) is held here too, since what it must not do is
+## change what she meets: the same day walked under four clocks (one that never spends the budget,
+## one that spends it after a step a tick, every tick a second tick of its frame, and the engine's)
+## stands the same rows on the same tiles, draws the same units on the same ticks and lays its crews
+## where it lays them; a unit worked out beyond the band is drawn at its turn without a draw begun
+## (the run log's `ahead` line names the ones that were not); the budget decides how many steps
+## fit a frame, none where the tick's own draws spent it, none on a second tick of a frame; a beat
+## laid in a unit whose draw is kept is drawn round; and a day started again starts clean.
+##
 ## **Each case reads the day drawn whole first** (`_the_day_drawn_whole()`): the same city and day
 ## started and every unit drawn at once, which names a unit far from her door and what it draws, so
 ## the case can stand her or a placement there on a second start and say what has to be true.
@@ -24,6 +33,8 @@ const Rig := preload("res://tests/event_manager_rig.gd")
 const DAY := 4
 
 var _stage: Rig.Stage
+## What the manager of a stage with no city wrote into the run's trace (`RecordingTrace`), as `"kind text"`.
+var _lines: Array[String] = []
 ## Moves her down the route a walking test sets it, on its own physics tick, before the city's.
 var _walker: Rig.Walker
 
@@ -39,13 +50,21 @@ func run(t: TestRunner) -> void:
 		_test_the_walks_reach_is_told_what_a_unit_draws,
 		_test_a_day_started_twice_stands_the_same_rows,
 		_test_two_walks_draw_the_same_day,
+		_test_working_ahead_changes_nothing_she_can_meet,
+		_test_a_unit_beyond_the_band_is_worked_out_before_its_turn,
+		_test_the_budget_decides_how_many_steps_fit_a_frame,
+		_test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round,
+		_test_a_day_started_again_with_a_draw_under_way_starts_clean,
 	]
 	for test in tests:
 		_walker = Rig.Walker.new()
 		t.add_child(_walker)
 		# The beat's crews stand in front of blank walls, which only the city's buildings know.
-		var needs_the_walls := test == _test_a_beat_her_walk_lays_stands_in_a_unit_before_it_draws
-		_stage = Rig.build_city_stage(t) if needs_the_walls else Rig.build_stage(t)
+		var needs_the_walls := test == _test_a_beat_her_walk_lays_stands_in_a_unit_before_it_draws \
+				or test == _test_working_ahead_changes_nothing_she_can_meet
+		_lines.clear()
+		_stage = Rig.build_city_stage(t) if needs_the_walls \
+				else Rig.build_stage(t, null, null, RecordingTrace.new(_lines))
 		_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
 		await test.call(t)
 		_stage.free_events()
@@ -66,6 +85,13 @@ class _Drew extends RefCounted:
 func _start() -> Array[PlacementUnit]:
 	Rig.start(_stage, DAY, [], _home())
 	return _units().undrawn_within(Vector2.ZERO, INF)
+
+## Starts the day as the game does: the units round her door drawn before the clock runs
+## (`EventManager.draw_round_her_start()`). Answers the units the start left undrawn.
+func _start_as_played() -> Array[PlacementUnit]:
+	var kept := _start()
+	_stage.events().draw_round_her_start(_home())
+	return kept
 
 func _home() -> Vector2:
 	return _stage.map().doorstep_world_position()
@@ -556,3 +582,309 @@ static func _where_they_stand(plans: Array[EventPlan]) -> String:
 	for plan in plans:
 		parts.append("%s@%s" % [plan.row_id(), plan.placed_at()])
 	return ";".join(parts)
+
+# --------------------------------------------------------------- working ahead ---
+
+## The clocks the manager is handed, by how they spend the budget.
+enum Clock {
+	## Never spent: a frame works ahead until nothing is left to work out.
+	NEVER_SPENT,
+	## A thousand microseconds a read: the budget is spent after the first step of a tick.
+	ONE_STEP_A_TICK,
+	## Spent by the tick's own reads, before any step: no work ahead.
+	NO_ROOM,
+	## Never spent, but every tick is a second tick of one frame: only the first works ahead.
+	SECOND_TICKS,
+	## None handed: the engine's clock and process frame.
+	ENGINE,
+}
+
+## Hands the manager the clock of `kind`; `ticks[0]` is the tick a walk is at, which is a frame of its
+## own where the clock gives each tick one.
+func _hand_in_the_clock(kind: Clock, ticks: Array[int]) -> void:
+	var events := _stage.events()
+	var reads: Array[int] = [0]
+	var per_tick := func() -> int: return ticks[0]
+	var one_frame := func() -> int: return 7
+	var never := func() -> int: return 0
+	var by_the_read := func(microseconds: int) -> Callable:
+		return func() -> int:
+			reads[0] += 1
+			return reads[0] * microseconds
+	match kind:
+		Clock.NEVER_SPENT:
+			events.use_clock(never, per_tick)
+		Clock.ONE_STEP_A_TICK:
+			events.use_clock(by_the_read.call(1000), per_tick)
+		Clock.NO_ROOM:
+			events.use_clock(by_the_read.call(5000), per_tick)
+		Clock.SECOND_TICKS:
+			events.use_clock(never, one_frame)
+		_:
+			events.use_clock(Callable(), Callable())
+
+## How many units a walk of `_walk_and_read()` drew at their turn from a draw worked out ahead that
+## was still good (a guard that a comparison of walks is not vacuous), counted by the last walk.
+var _served_by_a_kept_draw := 0
+
+## How many crews the walks that compare days lay before they stop, and the longest they walk.
+const CREWS_COMPARED := 2
+const WORK_AHEAD_WALK_SECONDS := 120.0
+
+## One walk of the day, read: she starts at the head of the day's longest route out and walks it out
+## and back through the manager's own tick until her walk has laid `CREWS_COMPARED` poster crews,
+## and the walk is read as the ticks at which the count of drawn units moved and to what, where the
+## crews stand, and what every unit drew once the rest of the day is drawn.
+func _walk_and_read(t: TestRunner, ticks: Array[int]) -> String:
+	var events := _stage.events()
+	var kept := _start_as_played()
+	var route := Rig.longest_route_out(_stage, DAY)
+	var back := route.duplicate()
+	back.reverse()
+	route.append_array(back)
+	var rig := Rig.walker(t, _stage, route[0])
+	_walker.rig = rig
+	_walker.route = route
+	_walker.next = 0
+	ticks[0] = 0
+	var crews: Array[EventPlan] = []
+	var changes := ""
+	var drawn_before := 0
+	var walked := 0.0
+	var draw := events.walk_events().unit_draw()
+	_served_by_a_kept_draw = 0
+	while _walker.next < route.size() and walked < WORK_AHEAD_WALK_SECONDS \
+			and crews.size() < CREWS_COMPARED:
+		var ready: Array[PlacementUnit] = []
+		for unit in kept:
+			if not unit.is_drawn() and draw.is_worked_out(unit) and draw.readiness(unit) == UnitDraw.Readiness.READY:
+				ready.append(unit)
+		await PhysicsTicks.pass_ticks_faster(t, 1, PhysicsTicks.FASTER, Callable(), Rig.WALK_SCALE)
+		for unit in ready:
+			if unit.is_drawn():
+				_served_by_a_kept_draw += 1
+		ticks[0] += 1
+		walked += Rig.WALK_STEP
+		var drawn := 0
+		for unit in kept:
+			if unit.is_drawn():
+				drawn += 1
+		if drawn != drawn_before:
+			changes += "%d:%d;" % [ticks[0], drawn]
+			drawn_before = drawn
+		for plan in events.plans():
+			if plan.row().is_handed_to_her_walk() and plan.is_placed() and not crews.has(plan):
+				crews.append(plan)
+	_walker.rig = null
+	events.draw_the_ground_round(Vector2.ZERO, INF)
+	var reading := "%s|%s|%s" % [changes, _where_they_stand(crews),
+			Rig.what_the_units_drew(_stage.map(), kept)]
+	events.use_player(null)
+	rig.free()
+	return reading
+
+## **Working ahead changes nothing she can meet** (`EventsAhead._work_ahead()`, `UnitDraw`): the
+## same day walked four times, under a clock that never spends the budget, one that spends it after
+## a step a tick, one for which every tick is a second tick of its frame, and the engine's, draws
+## the same units on the same ticks, lays its crews in the same places and stands the same rows on
+## the same tiles, the units' draws being worked out ahead of their turn in one and not in another.
+func _test_working_ahead_changes_nothing_she_can_meet(t: TestRunner) -> void:
+	var events := _stage.events()
+	var ticks: Array[int] = [0]
+	var readings: Array[String] = []
+	var served_when_never_spent := 0
+	for kind: Clock in [Clock.NEVER_SPENT, Clock.ONE_STEP_A_TICK, Clock.SECOND_TICKS, Clock.ENGINE]:
+		_hand_in_the_clock(kind, ticks)
+		readings.append(await _walk_and_read(t, ticks))
+		if kind == Clock.NEVER_SPENT:
+			served_when_never_spent = _served_by_a_kept_draw
+	events.use_clock(Callable(), Callable())
+	var alike := true
+	var first_difference := ""
+	for i in readings.size():
+		alike = alike and readings[i] == readings[0]
+		if readings[i] != readings[0] and first_difference == "":
+			var mine := readings[i].split("|")
+			var theirs := readings[0].split("|")
+			for part in mine.size():
+				if mine[part] != theirs[part]:
+					first_difference = "walk %d differs in %s" % [i, ["the ticks units drew on",
+							"where the crews stand", "what the units drew"][part]]
+					break
+	t.check(alike, "the same walk under four clocks draws the same units on the same ticks, lays its "
+			+ "crews in the same places and stands the same rows (%s)" % first_difference)
+	var parts := readings[0].split("|")
+	t.check(parts[0] != "" and parts[1] != "" and parts[2] != "",
+			"and the walk drew units on its way, laid crews and drew rows to compare")
+	t.check(served_when_never_spent > 0,
+			"and under the clock that never spends the budget a kept draw served a unit's turn (%d)"
+			% served_when_never_spent)
+
+## **A unit beyond the band is worked out before its turn, and its turn begins no draw**: she walks
+## east under a clock that never spends the budget; some unit that has not drawn is worked out on
+## the way, and the run log names no unit drawn on a tick with its draw not worked out. Under a clock
+## the tick's own reads spend, nothing is worked out and every unit drawn beyond the stream radius
+## is named.
+func _test_a_unit_beyond_the_band_is_worked_out_before_its_turn(t: TestRunner) -> void:
+	var events := _stage.events()
+	var named := {}
+	var worked_out := {}
+	var first_named := ""
+	for kind: Clock in [Clock.NEVER_SPENT, Clock.NO_ROOM]:
+		_lines.clear()
+		var kept := _start_as_played()
+		var ticks: Array[int] = [0]
+		_hand_in_the_clock(kind, ticks)
+		var draw := events.walk_events().unit_draw()
+		var rig := Rig.walker(t, _stage, _home())
+		var worked: Array[int] = [0]
+		var each := func(n: int) -> void:
+			ticks[0] = n
+			rig.velocity = Vector2.RIGHT * Tuning.WALK_SPEED
+			rig.global_position += rig.velocity * Rig.WALK_STEP
+			for unit in kept:
+				if not unit.is_drawn() and draw.is_worked_out(unit):
+					worked[0] += 1
+		await PhysicsTicks.pass_ticks(t, 150, each, Rig.WALK_SCALE)
+		var lines := 0
+		for line in _lines:
+			if line.begins_with("ahead ") and line.contains(" is drawn on a tick with its draw "):
+				lines += 1
+				first_named = line
+		named[kind] = lines
+		worked_out[kind] = worked[0]
+		events.use_player(null)
+		rig.free()
+	events.use_clock(Callable(), Callable())
+	t.check(int(worked_out[Clock.NEVER_SPENT]) > 0,
+			"under a clock that never spends the budget, units that have not drawn are worked out "
+			+ "on the way (%d reads of one)" % int(worked_out[Clock.NEVER_SPENT]))
+	t.check(int(named[Clock.NEVER_SPENT]) == 0,
+			"and no unit is drawn on a tick with its draw not worked out (%d named, the last: %s)"
+			% [int(named[Clock.NEVER_SPENT]), first_named])
+	t.check(int(worked_out[Clock.NO_ROOM]) == 0 and int(named[Clock.NO_ROOM]) > 0,
+			"under a clock the tick's own reads spend, nothing is worked out and the run log names "
+			+ "the units drawn at their turn (%d worked out, %d named)"
+			% [int(worked_out[Clock.NO_ROOM]), int(named[Clock.NO_ROOM])])
+
+## **The budget decides how many steps fit a frame** (`EventsAhead._work_ahead()`): put down far from
+## her door beside units that have not drawn, with a clock that advances a set amount a read (the
+## tick's start, the check that anything is left of the budget, and one read after each step), a tick
+## takes the step that ends past the budget and no further, none where the tick's own reads spent
+## it, and none on a second tick of its frame.
+func _test_the_budget_decides_how_many_steps_fit_a_frame(t: TestRunner) -> void:
+	var events := _stage.events()
+	var far_row := _a_far_row(_the_day_drawn_whole(), func(_one: _Drew, _k: int) -> bool:
+		return true, _home())
+	t.check(not far_row.is_empty(), "the day drawn whole holds a row far from her door")
+	if far_row.is_empty():
+		return
+	var far: Vector2 = (far_row[0] as _Drew).places[far_row[1]]
+	var asked := {}
+	for microseconds: int in [5000, 1000, 700]:
+		_start()
+		var reads: Array[int] = [0]
+		var frames: Array[int] = [1000 + microseconds]
+		events.use_clock(func() -> int:
+			reads[0] += 1
+			return reads[0] * microseconds, func() -> int: return frames[0])
+		var rig := Rig.walker(t, _stage, far)
+		await PhysicsTicks.pass_ticks(t, 1)
+		asked[microseconds] = reads[0]
+		var worked := 0
+		for unit in _units().undrawn_within(far, INF):
+			if events.walk_events().unit_draw().is_worked_out(unit) \
+					or events.walk_events().unit_draw().readiness(unit) == UnitDraw.Readiness.UNDER_WAY:
+				worked += 1
+		asked["worked %d" % microseconds] = worked
+		if microseconds == 1000:
+			var before_the_second := reads[0]
+			await PhysicsTicks.pass_ticks(t, 1)
+			asked["second tick"] = reads[0] - before_the_second
+		events.use_player(null)
+		rig.free()
+	events.use_clock(Callable(), Callable())
+	t.check(asked[5000] == 2 and asked["worked 5000"] == 0,
+			"a tick whose own reads spent the budget reads the clock to begin and to check, and "
+			+ "works on nothing (%d reads, %d units)" % [asked[5000], asked["worked 5000"]])
+	t.check(asked[1000] == 3 and int(asked["worked 1000"]) > 0,
+			"a budget spent after one step takes that step and no more: three reads (%d), and "
+			% asked[1000] + "a draw is under way or worked out (%d)" % int(asked["worked 1000"]))
+	t.check(asked[700] == 4,
+			"a step that ends within the budget is followed by another: four reads (%d)" % asked[700])
+	t.check(asked["second tick"] == 1,
+			"a second tick of the same frame reads the clock once, to begin, and works on nothing "
+			+ "(%d reads)" % asked["second tick"])
+
+## **A beat laid in a unit whose draw is kept is drawn round** (`UnitDraw`): a crew laid on a
+## location of a far unit after its draw was worked out ahead makes the draw stale, which is
+## dropped, and the unit draws round the crew as it does when the crew stood there first: the same
+## rows on the same tiles, each at the day's spacing from the crew.
+func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> void:
+	var events := _stage.events()
+	var map := _stage.map()
+	var drew := _the_day_drawn_whole()
+	var far_row := _a_far_row(drew, func(_one: _Drew, _k: int) -> bool: return true, _home())
+	t.check(not far_row.is_empty(), "the day drawn whole holds a row far from her door")
+	if far_row.is_empty():
+		return
+	var name: String = (far_row[0] as _Drew).name
+	var readings: Array[String] = []
+	var nearest := INF
+	var dropped := false
+	var stale := false
+	var rows := 0
+	for ahead: bool in [true, false]:
+		var kept := _start()
+		var unit := _named(kept, name)
+		var draw := events.walk_events().unit_draw()
+		if ahead:
+			while not draw.is_worked_out(unit):
+				draw.work_ahead_towards(unit, func() -> bool: return false)
+		var location := unit.locations()[0]
+		var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), location.centre())
+		events.walk_events().locations().take_for_her_walk(location, beat)
+		if ahead:
+			stale = draw.readiness(unit) == UnitDraw.Readiness.STALE
+			for _i in 40:
+				dropped = dropped or draw.read_one_again()
+		events.draw_the_ground_round(unit.bounds().get_center(), 1.0)
+		readings.append(Rig.what_the_units_drew(map, [unit] as Array[PlacementUnit]))
+		for plan in unit.drawn():
+			if plan.is_placed():
+				rows += 1
+				nearest = minf(nearest, plan.gap_to(beat))
+	t.check(stale, "the draw worked out before the crew was laid is named stale at the unit's turn")
+	t.check(dropped, "the draw worked out before the crew was laid is dropped when it is read again")
+	t.check(readings[0] == readings[1] and readings[0] != "",
+			"and the unit draws what it draws with the crew standing there first")
+	t.check(rows > 0 and nearest >= EventScheduler.EVENT_SPACING_ANY,
+			"each row at the day's spacing from the crew (%d rows, the nearest %.0fpx)"
+			% [rows, nearest])
+
+## **A day started again with a draw under way starts clean**: a draw begun and stopped after a
+## step is gone with the day it was begun on (`WalkEvents.take()`), the new day holds none, and
+## drawn whole it draws what the day drawn whole does.
+func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner) -> void:
+	var events := _stage.events()
+	_the_day_drawn_whole()
+	var kept := _start()
+	var draw := events.walk_events().unit_draw()
+	var under_way := false
+	for unit in kept:
+		draw.work_ahead_towards(unit, func() -> bool: return true)
+		under_way = under_way or draw.readiness(unit) == UnitDraw.Readiness.UNDER_WAY
+		if under_way:
+			break
+	t.check(under_way, "a draw is under way after a step")
+	var again := _start()
+	var fresh := events.walk_events().unit_draw()
+	var held := 0
+	for unit in again:
+		if fresh.is_worked_out(unit) or fresh.readiness(unit) == UnitDraw.Readiness.UNDER_WAY:
+			held += 1
+	t.check(fresh != draw and held == 0, "the day started again holds no draw, worked out or "
+			+ "under way (%d)" % held)
+	events.draw_the_ground_round(Vector2.ZERO, INF)
+	t.check(Rig.what_the_units_drew(_stage.map(), again) == _whole and _whole != "",
+			"and drawn whole it draws what the day drawn whole does")

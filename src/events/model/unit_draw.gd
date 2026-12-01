@@ -42,13 +42,29 @@ extends RefCounted
 ## **A walk that is drawn whole before she sets off** (`DaySpec.draws_before_she_sets_off()`) draws
 ## every unit at once instead (`draw_in_their_order()`), in the order the day's units are in, each
 ## judged among the dawn's plans and everything drawn before it: the order is total and the same on
-## every plan of the same seed, so no rank is asked and no touching unit is pulled first. Model: no
-## node.
+## every plan of the same seed, so no rank is asked and no touching unit is pulled first.
+##
+## **A draw may be worked out ahead of its turn and kept** (`work_ahead_towards()`): the unit's
+## `MarbleDrawJob`, stepped over earlier ticks, written nowhere, so the unit stays undrawn to all
+## else. Units are still taken exactly when they were (`draw_one_towards()`, `draw()`): the clock
+## decides only whether a draw was ready, never what it is or when it counts. **A kept draw is used
+## only where its unit would read exactly what the draw read** (`MarbleDrawJob.was_begun_among()`: the
+## plans it is judged among, each as it stood, and the unit's open locations): a beat laid in the
+## unit or beside it, above all, makes the draw stale, and the unit draws afresh, with a fresh bag.
+## A unit is worked on only after every touching unit of lower rank has drawn or been worked out,
+## and reads those units' kept rows (`_among_of()`), the very plans they will record. One draw is
+## worked on at a time. Model: no node.
 
 var _units: DayUnits
 var _drawing: MarbleDraw
 var _bags: UnitBags
 var _dawn: Array[EventPlan] = []
+## Unit name -> its draw worked out ahead or under way, not recorded.
+var _kept := {}
+## The unit whose draw is under way, or null: one at a time.
+var _working: PlacementUnit = null
+## Where `read_one_again()` is among the kept draws.
+var _read_at := 0
 
 ## `units` the day's units; `drawing` draws one unit (`MarbleDraw`); `bags` what answers a
 ## unit's bag (`UnitBags`: on a day, `UnitFills`); `dawn` the plans the dawn placed, copied, a
@@ -70,7 +86,7 @@ func units() -> DayUnits:
 ## unit touching it has a lower rank, else the same question asked of the lowest-ranked such unit.
 ## Null where `unit` is drawn. Each step lowers the rank, so it ends, on a unit every touching unit
 ## of lower rank of which is drawn: the one condition a draw has.
-func _next_towards(unit: PlacementUnit) -> PlacementUnit:
+func next_towards(unit: PlacementUnit) -> PlacementUnit:
 	if unit.is_drawn():
 		return null
 	var at := unit
@@ -80,10 +96,10 @@ func _next_towards(unit: PlacementUnit) -> PlacementUnit:
 		lower = _lowest_waited_for(at)
 	return at
 
-## **Draws one unit, the one `_next_towards(unit)` names**, and answers what it placed, in the
+## **Draws one unit, the one `next_towards(unit)` names**, and answers what it placed, in the
 ## order drawn, a row handed to her walk among them unplaced. Empty where `unit` is drawn.
 func draw_one_towards(unit: PlacementUnit) -> Array[EventPlan]:
-	var next := _next_towards(unit)
+	var next := next_towards(unit)
 	if next == null:
 		var none: Array[EventPlan] = []
 		return none
@@ -122,25 +138,153 @@ func draw_in_their_order() -> Array[EventPlan]:
 				before.append(plan)
 	return placed
 
-## Draws `unit`, every touching unit of lower rank drawn already: judged among the dawn's plans, the
-## beats her walk laid in it and in every unit touching it, drawn or not, and what the touching
-## units drew, a row one of them handed to her walk passed over, which stands where her walk laid it
-## as a beat of the unit it landed in.
+## **Draws `unit` now**, every touching unit of lower rank drawn already: its kept draw where it would
+## still read what the draw read (`_among_of()`), else a fresh draw from a fresh bag, finished and
+## recorded. The kept draw is forgotten either way.
 func _draw_alone(unit: PlacementUnit) -> Array[EventPlan]:
+	var among := _among_of(unit)
+	var job := _forget(unit)
+	if job == null or not job.was_begun_among(among):
+		job = _drawing.begin(unit, _bags.bag_for(unit), among)
+	job.finish()
+	var placed := job.record()
+	unit.record_draw(placed)
+	return placed
+
+## **What `unit`'s draw is judged among**: the dawn's plans, the beats her walk laid in it and in
+## every unit touching it, drawn or not, and what the touching units drew, a row one of them handed
+## to her walk passed over, which stands where her walk laid it as a beat of the unit it landed in.
+## Besides, for a touching unit that draws before `unit` and has not drawn but is worked out, the
+## rows of its kept draw (`MarbleDrawJob.placed()`): the very plans it will record.
+func _among_of(unit: PlacementUnit) -> Array[EventPlan]:
 	var among: Array[EventPlan] = _dawn.duplicate()
 	among.append_array(unit.beats())
 	for other in _units.touching(unit):
 		among.append_array(other.beats())
-		if not other.is_drawn():
-			continue
-		for plan in other.drawn():
+		var rows: Array[EventPlan] = []
+		if other.is_drawn():
+			rows = other.drawn()
+		elif other.draws_before(unit) and is_worked_out(other):
+			var kept: MarbleDrawJob = _kept[other.name()]
+			rows = kept.placed()
+		for plan in rows:
 			if not plan.is_handed_to_her_walk():
 				among.append(plan)
-	return _draw_among(unit, among)
+	return among
 
 ## Draws `unit` among `among`, from the bag the walk's bags answer for it, and records what it
 ## placed.
 func _draw_among(unit: PlacementUnit, among: Array[EventPlan]) -> Array[EventPlan]:
+	_forget(unit)
 	var placed := _drawing.draw(unit, _bags.bag_for(unit), among)
 	unit.record_draw(placed)
 	return placed
+
+## **Takes the kept draw of `unit` out of the day**, and answers it: null where there is none. The
+## unit it was under way for is no longer worked on.
+func _forget(unit: PlacementUnit) -> MarbleDrawJob:
+	var job: MarbleDrawJob = _kept.get(unit.name())
+	_kept.erase(unit.name())
+	if _working == unit:
+		_working = null
+	return job
+
+# ------------------------------------------------------------ working ahead ---
+
+## **Whether `unit`'s draw is worked out**, kept for its turn.
+func is_worked_out(unit: PlacementUnit) -> bool:
+	var job: MarbleDrawJob = _kept.get(unit.name())
+	return job != null and job.is_done()
+
+## What `unit`'s turn would find of its draw.
+enum Readiness { READY, NOT_BEGUN, UNDER_WAY, STALE }
+
+## **Whether `unit`'s turn would begin a draw, and why**: `NOT_BEGUN` where there is no kept draw,
+## `UNDER_WAY` where it is not worked out, `STALE` where it is worked out and `unit` would now read
+## something else than it read (a beat laid in or beside it, a dawn plan her walk moved), so that the
+## turn draws whole again, and `READY` where the kept draw is used. Reads, writes nothing.
+func readiness(unit: PlacementUnit) -> Readiness:
+	var job: MarbleDrawJob = _kept.get(unit.name())
+	if job == null:
+		return Readiness.NOT_BEGUN
+	if not job.is_done():
+		return Readiness.UNDER_WAY
+	if not job.was_begun_among(_among_of(unit)):
+		return Readiness.STALE
+	return Readiness.READY
+
+## **Works on the draw of the unit that could draw first on the way to `unit`** (as
+## `next_towards()` names it, a unit worked out counting as one that need not be waited for), until
+## it is worked out or `spent` (a callback, `() -> bool`, handed by the layer that reads a clock; the
+## model reads none) answers true, asked once after each step: one step at least, and the step that
+## ends past the budget is taken. Answers what `spent` said after the last step, so the caller goes
+## on with the budget that is left only where it is false; false where there was nothing to work
+## on (`unit` has drawn or is worked out). Where a draw is under way, it is the one worked on; where
+## its unit would now read something else (a lower touching unit's draw was dropped, a beat was
+## laid), it is dropped and the unit to begin is named again, so the lowest unit not worked out
+## goes first and a draw is not begun among rows its lower neighbour will replace. Writes nothing of
+## the day.
+func work_ahead_towards(unit: PlacementUnit, spent: Callable) -> bool:
+	if _working != null:
+		var under_way: MarbleDrawJob = _kept[_working.name()]
+		if not under_way.was_begun_among(_among_of(_working)):
+			_forget(_working)
+	var job: MarbleDrawJob
+	if _working == null:
+		var next := _to_work_on_towards(unit)
+		if next == null:
+			return false
+		job = _begin_working_on(next)
+	else:
+		job = _kept[_working.name()]
+	var over := false
+	while true:
+		job.advance()
+		over = spent.call()
+		if job.is_done() or over:
+			break
+	if job.is_done():
+		_working = null
+	return over
+
+## Begins the draw of `unit` from a fresh bag among what it reads now, and makes it the one worked
+## on.
+func _begin_working_on(unit: PlacementUnit) -> MarbleDrawJob:
+	var job := _drawing.begin(unit, _bags.bag_for(unit), _among_of(unit))
+	_kept[unit.name()] = job
+	_working = unit
+	return job
+
+## The unit to begin a draw of on the way to `unit`: `unit` itself where every undrawn touching unit
+## of lower rank is worked out, else the same question asked of the lowest-ranked one that is not.
+## Null where `unit` has drawn or is worked out.
+func _to_work_on_towards(unit: PlacementUnit) -> PlacementUnit:
+	if unit.is_drawn() or is_worked_out(unit):
+		return null
+	var at := unit
+	var lower := _lowest_to_work_on_before(at)
+	while lower != null:
+		at = lower
+		lower = _lowest_to_work_on_before(at)
+	return at
+
+## The lowest-ranked undrawn unit touching `unit` that draws before it and is not worked out.
+func _lowest_to_work_on_before(unit: PlacementUnit) -> PlacementUnit:
+	for other in _units.touching(unit):
+		if not other.is_drawn() and other.draws_before(unit) and not is_worked_out(other):
+			return other
+	return null
+
+## **Reads one kept, worked-out draw again**, round robin, and drops it where its unit would now
+## read something else (a beat laid in the unit or beside it), so that a draw a beat made stale is
+## worked out again before its turn and not found stale at it. Answers whether it dropped one.
+func read_one_again() -> bool:
+	if _kept.is_empty():
+		return false
+	_read_at = _read_at % _kept.size()
+	var job: MarbleDrawJob = _kept.values()[_read_at]
+	_read_at += 1
+	if not job.is_done() or job.was_begun_among(_among_of(job.unit())):
+		return false
+	_kept.erase(job.unit().name())
+	return true

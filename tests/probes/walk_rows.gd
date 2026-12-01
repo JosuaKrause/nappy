@@ -436,7 +436,8 @@ func _walk_every_day(reach: float) -> void:
 					.reading(Shipped.rows()).in_the_city(map))
 			world.use_run(RunState.new())
 			world.use_plan_builder(GamePlanBuilder.over(map))
-			var siting := SitingMaker.new(world, walk).make(day, tree, EventScheduler.row_ground(map))
+			var siting := SitingMaker.new(world, walk).make(day, tree, EventScheduler.row_ground(map),
+					true)
 			var director := EventDirector.new(Shipped.rows(), map)
 			var director_rng := RandomNumberGenerator.new()
 			director_rng.seed = hash("walk_rows director:%d:%d" % [i, day])

@@ -308,7 +308,9 @@ src/
 	                        answers for its view and kind of ground), judged among the dawn's plans,
 	                        the touching units' draws and the beats her walk laid in the unit or a
 	                        touching one; a walk drawn whole is drawn at dawn in its units' order,
-	                        each among everything before it
+	                        each among everything before it; a unit's draw may be worked out ahead
+	                        of its turn and kept, and is used only where the unit would read exactly
+	                        what the draw read
 	  whole_walk_bag.gd     one bag every unit of a walk draws from, a refused marble left in it for the
 	                        next unit: the escape's
 	  unit_fills.gd         the day's bag fills, one for each view and kind of ground: the declared
@@ -323,10 +325,15 @@ src/
 	  view_bag.gd           a bag of marbles drawn without putting back: a unit's, of its view's and
 	                        ground's fill, or a whole walk's; every row possible there as often as its
 	                        weight, and the empty event, only what the unit accepts
-	  marble_draw.gd        one unit's draw: a marble drawn before it is placed, the unit's rows laid
-	                        out again largest first as each is added, what the room left or the
-	                        layout cannot hold left out, at most one of a row in the unit
-	                        (the designer's proposal, not asked for)
+	  marble_draw.gd        one unit's draw: begins the job below and finishes and records it
+	  marble_draw_job.gd    one unit's draw under way, that can stop after any question to the judge:
+	                        a marble drawn before it is placed, the unit's rows laid out again
+	                        largest first as each is added, what the room left or the layout cannot
+	                        hold left out, at most one of a row in the unit
+	                        (the designer's proposal, not asked for); writes nothing until recorded
+	  stepped_work.gd       work a caller takes a step of, asks whether it is over, and finishes:
+	                        the base of a unit's draw and of an offer
+	  location_offer.gd     an offer of a row at a location, answered already or in one step
 	  location_ground.gd    what the dawn draw and her walk's siting ask of the day: a row's event at a
 	                        location if valid among the plans it is handed (on a tile of the draw's
 	                        choosing or a tile the siting brings), the location's own weight; the
