@@ -55,7 +55,7 @@ extends Node
 ## **Re-plans when the way ahead closes, or turns dangerous — and the re-plan actually routes
 ## around what it found**, rather than recomputing the same path onto the same ground.
 ## `_maybe_replan()` checks the remaining waypoints against `CityMap.is_open()`,
-## `CityMap.is_obstructed()` and the planner's `is_hazardous()` every `_REPLAN_INTERVAL` seconds —
+## `CityMap.is_obstructed()` and the planner's `hazard_circles()` every `_REPLAN_INTERVAL` seconds —
 ## closures are
 ## fixed for the day (see the city skill), but an obstruction (a fire's own spread, a parked van, a
 ## roadblock's own band) moves while the day is live and a hazard's own guard can start a pursuit
@@ -515,10 +515,10 @@ func _maybe_replan(delta: float) -> void:
 		return
 	# Not over the ground the live plan chose to cross: it would be re-planned onto the same ground
 	# every check.
-	var clear := _planner.body_clear_tiles()
-	clear.merge(_planner.door_tiles())
-	for tile: Vector2i in _planner.crossed():
-		clear.erase(tile)
+	var bodies := _planner.body_clear_tiles()
+	var doors := _planner.door_tiles()
+	var crossed := _planner.crossed()
+	var hazards := _planner.hazard_circles()
 	for i in _waypoints.size():
 		var point: Vector2 = _waypoints[i]
 		var tile := _map.world_to_tile(point)
@@ -530,10 +530,11 @@ func _maybe_replan(delta: float) -> void:
 		# those tiles from hazard blocking, for the reason its own doc gives (a guard's margin can
 		# brush a spot she is already standing on safely, or the exact contact point a mark's own
 		# fairness contract keeps just inside the margin). Checking either against the raw,
-		# unexempted `is_hazardous()` here would replan forever over ground already accepted as
+		# unexempted hazard test here would replan forever over ground already accepted as
 		# safe enough to stand on, rather than catching a hazard newly astride ground *between* the
 		# two she has not reached yet. A body's clearance is exempted for the same two ends.
-		if i > 0 and i < _waypoints.size() - 1 and (clear.has(tile) or _planner.is_hazardous(point)):
+		var in_the_way := (bodies.has(tile) or doors.has(tile)) and not crossed.has(tile)
+		if i > 0 and i < _waypoints.size() - 1 and (in_the_way or RouteRigPlanner.is_within_any(point, hazards)):
 			_replan()
 			return
 

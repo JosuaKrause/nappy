@@ -915,7 +915,7 @@ What each bucket catches, and what it cannot:
 | draw | the engine's side of drawing before the renderer: from the last `_process()` to the renderer's pre-draw callback (`RenderingServer.frame_pre_draw`) — the deferred calls, the game's own `_draw()` callbacks (but the scenery queue's) and the engine's scene preparation | what each `_draw()` cost: they are counted per kind (below), never timed one by one, since the page's clock steps in 100µs and hundreds of reads a frame would slow the record |
 | render | the renderer's own work: from its pre-draw callback to its post-draw callback — the canvas render, the submit, and any wait on the GPU. `draw` plus `render` is the whole CPU side of drawing | GPU time, which a phone's browser offers no way to measure; on a native window with VSync on, the buffer swap's wait lands here |
 | resistance | the resistance's day: `ResistanceDirector.start_day()` (the dawn's placing of the first contact), `tick()` (the tick `main` gives it) and the touch of a mark (`_on_contact_completed()`, which places the task the mark unlocks and may draw the units round her) | the red arrow's and the contact's own `_draw()` (`draw`) |
-| rig | the dev route rig's own work, `RouteRig._physics_process()`: planning and steering the walk of `--route`; zero in play, so a measuring walk reads the game's cost without it | the rig's other callbacks (the walk plan's) |
+| rig | the dev route rig's own work, `RouteRig._physics_process()`: planning and steering the walk of `--route`; zero in play; a `--route` walk's frames carry it, so the summary reads the frame figures again without it (below) | the rig's other callbacks (the walk plan's) |
 | physics_tail | after the recorder's last physics callback of a step until the next callback of any kind: the deferred calls the physics callbacks queued, the `_draw()` callbacks they queued, and the physics server's step | the server's sync and query flush before a step's first callback: for a frame's first step they fall in the previous frame's `wait` (its `draw` in a headless run, which has no `wait`), for a catch-up step inside the previous step's `physics_tail` |
 | physics_rest | the physics callbacks no named system claims: her movement (`Stroller`), the hint watchers, the walk's tick in `main`, the poster crews, the contacts' pulse, the blackout's check | — |
 | process_rest | the rest of the process step: `main`, the HUD, the day clock, scenery animation, the debug readout | — |
@@ -989,7 +989,11 @@ rig that quits without a screenshot, the same way `--frame-trace --after N` is, 
 The file is JSON: `columns`, `rows` (oldest first), `environment` (build, seed, ground mode, the
 scenery budget, display budget, clock step, renderer, **the pixels the page draws** and the
 browser's user agent on a page), a note per bucket, and a `summary`. The summary has frame
-percentiles, the mean of every bucket over all frames and over the slow ones, and how often each
+percentiles, **each again with the `rig` bucket taken out of every frame** (`frame_without_rig_p50_ms`
+to `frame_without_rig_max_ms`, and `frames_over_budget` beside `frames_over_budget_without_rig`, the
+frames longer than the display budget): a `--route` walk's frames carry its walker's planning, so the
+second reading is the game's own and the first is what the walk measured; they are equal in play. It
+also has the mean of every bucket over all frames and over the slow ones, and how often each
 bucket was the largest cost in a slow frame — all of it again for **the slow frames in which the scenery queue ran a job and those in which it
 did not**, which is the split the player's question about mode 2 needs: "my hypothesis is that
 mode 2 allows more expensive things to take up time as it limits itself to a very short time
