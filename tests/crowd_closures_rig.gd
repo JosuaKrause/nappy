@@ -101,7 +101,12 @@ func _test_a_home_street_with_a_seal_or_a_wall_is_shut_to_a_car(t: TestRunner) -
 			car = agent
 			break
 	t.check(car != null, "there is a car to ask")
-	if not car:
+	var turns_back := _rig.any_agent(RunCity.crowd(_city), _city.map(), CrowdAgent.Kind.WALKER,
+			_rig.seed_for_door_answer(WalkerStrategy.DoorAnswer.TURNS_BACK))
+	var passes := _rig.any_agent(RunCity.crowd(_city), _city.map(), CrowdAgent.Kind.WALKER,
+			_rig.seed_for_door_answer(WalkerStrategy.DoorAnswer.PASSES))
+	t.check(turns_back != null and passes != null, "there are walkers of both door answers to ask")
+	if not car or not turns_back or not passes:
 		return
 	var open: Array[Vector2i] = []
 	var vertical := false
@@ -120,6 +125,16 @@ func _test_a_home_street_with_a_seal_or_a_wall_is_shut_to_a_car(t: TestRunner) -
 	_city.map().hold_segment(segment.key(), HeldStreets.Why.HOME)
 	t.check(_still_open(car, vertical, open) == open.size(),
 			"held for the home block alone it stays open to a car")
+	# A home street that carries a region door answers as the door does: the walker whose own
+	# answer is to turn back is turned away a junction early, anybody else and every car is not.
+	_city.map().hold_segment(segment.key(), HeldStreets.Why.DOOR)
+	var at_the_door := segment.tile_rect().get_center()
+	t.check(turns_back.lane().street_is_shut_at(at_the_door),
+			"a walker whose answer is to turn back is turned away on a home street that is a door")
+	t.check(not passes.lane().street_is_shut_at(at_the_door) and not car.lane().street_is_shut_at(at_the_door),
+			"a walker who passes doors, and a car, are not")
+	_city.map().clear_day_holds()
+	_city.map().hold_segment(segment.key(), HeldStreets.Why.HOME)
 	var reasons: Array[HeldStreets.Why] = [HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
 	for reason in reasons:
 		_city.map().hold_segment(segment.key(), reason)

@@ -1,7 +1,8 @@
 extends RefCounted
 ## `HeldStreets` (`src/city/held_streets.gd`): which street segments are held and why, and that the
 ## crowd's carve-outs (a region door, a street bordering the home block) are answered from the
-## reasons rather than from lists of their own, and end where a body stands across the street. Built by hand, with no city.
+## reasons rather than from lists of their own, and end where a body stands across the street.
+## Built by hand, with no city.
 
 const A := Vector3i(1, 2, 0)
 const B := Vector3i(3, 4, 1)
