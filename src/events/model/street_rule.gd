@@ -31,6 +31,12 @@ func reads_among(around: Array[EventPlan]) -> void:
 func is_announced(around: Array[EventPlan]) -> bool:
 	return is_same(around, _announced) and around.size() == _announced_size
 
+## **Does at a day's start the work the first ask would do mid-walk**, the facts a rule keeps of the
+## day's ground (`RouteLineRule`'s pieces), so no frame of the walk is the one that pays for them.
+## What it answers afterwards is what it would have answered asked cold. Nothing by default.
+func prepare() -> void:
+	pass
+
 ## What a rule drops when a list is announced: everything it kept of the last one. Nothing by default.
 func _read_afresh() -> void:
 	pass

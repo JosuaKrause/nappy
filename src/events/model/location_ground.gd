@@ -26,6 +26,12 @@ func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventP
 	begun.finish()
 	return begun.plan()
 
+## **Does at a day's start what the first ask would do mid-walk** (the rules' facts about the day's
+## ground), for a caller whose asks come one a frame (`WalkSiting`), so no frame of the walk pays
+## for them. Nothing by default; an implementation that keeps such facts overrides it.
+func prepare() -> void:
+	pass
+
 ## **The event `def` would be at `location` on the first of `tiles` the day's rules leave valid** among
 ## `among`, in the order handed, or null where none is: for a caller that brings the tiles, a beat
 ## her walk lays (`WalkSiting`). `tiles` are tiles of `location`.

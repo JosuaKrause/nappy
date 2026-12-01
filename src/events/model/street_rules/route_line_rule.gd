@@ -97,6 +97,10 @@ func _init(map: CityMap, corridor: Corridor) -> void:
 func _read_afresh() -> void:
 	_standing_by_piece = {}
 
+## Overrides StreetRule.prepare.
+func prepare() -> void:
+	_route_pieces()
+
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
