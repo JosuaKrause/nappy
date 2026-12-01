@@ -57,8 +57,9 @@ var _search_left := 0
 var _paths := {}
 
 ## **The reach of `plans` on `map`**, read as `map` stands now: its closures and its soft seals.
-## `grid` is the map's tile graph (`ReachabilityGrid.build()`) where the caller already has it, built
-## here when none is handed in.
+## `grid` is the map's tile graph (`ReachabilityGrid.build()`): a seam for a test to hand in a
+## stand-in that counts the floods it is asked; no caller in the game passes one, and it is built
+## here.
 static func of(map: CityMap, plans: Array[EventPlan], grid: ReachabilityGrid = null) -> DayReach:
 	var reach := DayReach.new()
 	reach._map = map
@@ -226,7 +227,7 @@ func shut() -> Dictionary:
 ##
 ## **Kept until a unit's draw shuts more ground** (`shut_more()`): the task's place and the door's
 ## frontage ask for the same circle one after the other, and the answer is the same. The dictionary
-## is the one kept, so a caller reads it and never edits it.
+## is the one kept, and read-only.
 func paths_within(map: CityMap, seeds: Array[Vector2i], centre: Vector2, radius: float) -> Dictionary:
 	var asked := [map, seeds, centre, radius]
 	if _paths.has(asked):
@@ -234,6 +235,7 @@ func paths_within(map: CityMap, seeds: Array[Vector2i], centre: Vector2, radius:
 	if _paths.size() >= _KEPT_CIRCLES:
 		_paths.clear()
 	var found := paths_over(map, _shut, seeds, centre, radius)
+	found.make_read_only()
 	_paths[asked] = found
 	return found
 

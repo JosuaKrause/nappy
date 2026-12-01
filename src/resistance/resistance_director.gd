@@ -455,9 +455,11 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 ## city the first time that is asked, a hitch in the tick that reads the mark. The day's ground
 ## keeps its answer for the rest of the day (`RowGround.tiles_for()`) and what the scan reads (the
 ## closures, the held streets, the trees) is fixed at the dawn, so the answer the touch then gets
-## is the one it would have worked out itself. `mark_step` is the step the dawn began; a walk with
-## no ground handed to it (a rig placing on a bare map) is asked nothing, since the ground it would
-## be asked of is made afresh at each call.
+## is the one it would have worked out itself. **Day 10's neighbor** is laid over the carriageways as
+## well (`_send_the_neighbor_home()`), and the map lists a tile type's tiles by scanning the city the
+## first time they are asked, so the dawn lists the carriageway tiles too. `mark_step` is the step
+## the dawn began; the burnt-front scan is not asked of a walk with no ground handed to it (a rig
+## placing on a bare map), since the ground it would be asked of is made afresh at each call.
 func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	if not mark_step or not mark_step.is_pickup:
 		return

@@ -1,7 +1,8 @@
 extends RefCounted
 ## `DayReach`, where she can get to from home: what shuts the way and what does not, what a unit
 ## draws later shutting more, and a shortest way from home, checked here once on a street laid out by hand — a sidewalk two tiles wide and forty
-## long, home at its west end — with rows built by hand. Everything that asks whether a place can be
+## long, home at its west end, and a grid of such streets with a way round wherever one is cut
+## (`_street()`, `_grid_of_streets()`) — with rows built by hand. Everything that asks whether a place can be
 ## reached (the resistance's placements, the park cordon's last gap) is handed the object.
 
 ## The sidewalk's tile column a body stands across, and one beyond it.
