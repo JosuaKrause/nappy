@@ -32,9 +32,10 @@ extends LocationGround
 ##   where the location reaches them.
 ##
 ## **An offer takes its steps one tile's judging at a time** (`begin_offer()`, `_Offer`): the tiles
-## are laid out in an order of the location's own stream when it begins, and each step builds the next
-## candidate and asks the day's rules of it once, so a caller that can stop between two asks (the unit
-## draw, working ahead of its turn) is never held for more than one tile's judging. The whole offer is
+## are laid out in an order of the location's own stream when it begins, and each candidate is built
+## once, in order, and asked of the day's rules a rule at a time (`RoomAsk`), so a caller that can
+## stop between two steps (the unit draw, working ahead of its turn) is never held for more than one
+## rule's answer, or a piece of the line rule's. The whole offer is
 ## the same object taken to its end (`offer()`, `offer_on()`).
 ##
 ## Handed the day, the day's seed, the map, the bodies the day stands (the seals and the region
@@ -70,8 +71,10 @@ class _Offer extends LocationOffer:
 	var _run: Rect2i
 	var _roomiest: bool
 	var _when_nowhere: Callable
-	## The next tile to judge.
+	## The next tile to build a candidate on, and the rules' ask of the candidate being judged.
 	var _at := 0
+	var _ask: RoomAsk = null
+	var _candidate: EventPlan = null
 	var _best: EventPlan = null
 	var _best_room := -INF
 	var _ground_alone_refused := true
@@ -95,30 +98,45 @@ class _Offer extends LocationOffer:
 
 	## Overrides LocationOffer.advance.
 	##
-	## One question to the rules at most: the next tile a candidate can be built on is judged.
+	## One step of the rules' ask of one candidate at most (`RoomAsk`: a rule's answer): where none
+	## is under way the next tile a candidate can be built on is built and asked.
 	func advance() -> void:
 		if _over:
 			return
 		if not _rules.is_reading_among(_reach_context):
 			_rules.reads_among(_reach_context)
+		if _ask == null and not _begin_the_next_ask():
+			_end(_best)
+			return
+		_ask.advance()
+		if not _ask.is_done():
+			return
+		var room := _ask.room()
+		if room == -INF:
+			if not _ask.was_refused_by_the_ground_alone():
+				_ground_alone_refused = false
+		elif room == INF or not _roomiest:
+			_end(_candidate)
+			return
+		elif room > _best_room:
+			_best_room = room
+			_best = _candidate
+		_ask = null
+		_candidate = null
+		if _at >= _tiles.size():
+			_end(_best)
+
+	## Builds a candidate on the next tile one can be built on and begins the rules' ask of it.
+	## False where no tile is left.
+	func _begin_the_next_ask() -> bool:
 		while _at < _tiles.size():
 			var tile := _tiles[_at]
 			_at += 1
-			var candidate := _fit.build(_def, tile, _rng, _run)
-			if not candidate:
-				continue
-			var room := _rules.room(candidate, _role, tile, _among, _reach_context)
-			if room == -INF:
-				if not _rules.last_refusal_reads_no_plan():
-					_ground_alone_refused = false
-			elif room == INF or not _roomiest:
-				_end(candidate)
-			elif room > _best_room:
-				_best_room = room
-				_best = candidate
-			break
-		if not _over and _at >= _tiles.size():
-			_end(_best)
+			_candidate = _fit.build(_def, tile, _rng, _run)
+			if _candidate:
+				_ask = _rules.begin_room(_candidate, _role, tile, _among, _reach_context)
+				return true
+		return false
 
 	## Overrides LocationOffer.is_done.
 	func is_done() -> bool:
@@ -144,7 +162,7 @@ var _keeps_routes_on_the_run := false
 var _piles := {}
 
 ## Row -> the locations it stands nowhere in whatever else is placed: every tile it fits there was
-## refused by the ground alone (`StreetInvalidation.last_refusal_reads_no_plan()`), which no plan
+## refused by the ground alone (`RoomAsk.was_refused_by_the_ground_alone()`), which no plan
 ## judged among changes, so `begin_offer()` answers null for the pair without building a candidate. Exact
 ## because the ground-only rules read only what the day's rules were built over (the calm rects as
 ## `CalmAreas.unused_ground()` answered at the dawn, the doors, the corridor and the map after the

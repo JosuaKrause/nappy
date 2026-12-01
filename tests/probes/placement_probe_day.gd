@@ -108,6 +108,58 @@ func _prepare(tag: String, parent: Node) -> void:
 ## The dawn's placements, planned on the stream both probes use (`placement_view_mix:i:day`),
 ## the street trees refreshed once it has placed.
 func placements() -> Array[EventPlan]:
+	var dawn := _planned(false)
+	city.refresh_street_trees()
+	return dawn.events().placements()
+
+## **The same placements, every unit's draw worked out ahead a step a call and then taken**: the
+## dawn left undrawn as the game leaves it, the units' draws begun in an order of `order_seed` and
+## each worked on one step per call of `UnitDraw.work_ahead_towards()` (`spent` answers true after
+## every step and calls `after_a_step`, where valid, with the count of steps taken so far), then
+## the units taken in another order of the seed, each drawn (`UnitDraw.draw()`) so its kept draw is
+## used where it still reads what it read. Answers the placements as the dawn then holds them, and
+## leaves `steps` (how many were taken) and `worked_ahead` (how many draws were worked out when
+## their turn came).
+func placements_worked_ahead(order_seed: int, after_a_step := Callable()) -> Array[EventPlan]:
+	var dawn := _planned(true)
+	var draw := dawn.unit_draw()
+	steps = 0
+	worked_ahead = 0
+	if draw:
+		var units := draw.units().undrawn_within(Vector2.ZERO, INF)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = order_seed
+		var one_step := func() -> bool:
+			steps += 1
+			if after_a_step.is_valid():
+				after_a_step.call(steps)
+			return true
+		for unit in _in_another_order(units, rng):
+			while draw.work_ahead_towards(unit, one_step):
+				pass
+		for unit in _in_another_order(units, rng):
+			if draw.is_worked_out(unit):
+				worked_ahead += 1
+			dawn.events().add_all(draw.draw(unit))
+	city.refresh_street_trees()
+	return dawn.events().placements()
+
+## The steps `placements_worked_ahead()` took and the draws it found worked out at their turn.
+var steps := 0
+var worked_ahead := 0
+
+## `units` shuffled on `rng`.
+static func _in_another_order(units: Array[PlacementUnit],
+		rng: RandomNumberGenerator) -> Array[PlacementUnit]:
+	var shuffled: Array[PlacementUnit] = units.duplicate()
+	for i in range(shuffled.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var kept: PlacementUnit = shuffled[i]
+		shuffled[i] = shuffled[j]
+		shuffled[j] = kept
+	return shuffled
+
+func _planned(undrawn: bool) -> DawnContext:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("placement_view_mix:%d:%d" % [_i, _day])
 	var guarded := ResistanceSteps.guarded_row_on(_day)
@@ -115,7 +167,15 @@ func placements() -> Array[EventPlan]:
 			.by_id(guarded), HEAT) \
 			if guarded != "" else null
 	var consumed: Array[String] = []
-	var placed := GameDawn.of(_spec, rng, map).masts(_sites).spent(consumed).heat(HEAT).on(_tree) \
-			.doors(_doors).standing(_standing).roadblock(beside).plan().placements()
-	city.refresh_street_trees()
-	return placed
+	var dawn := GameDawn.of(_spec, rng, map).masts(_sites).spent(consumed).heat(HEAT).on(_tree) \
+			.doors(_doors).standing(_standing).roadblock(beside)
+	if undrawn:
+		dawn.undrawn()
+	return dawn.planned()
+
+## What a placement is by, as the fingerprint prints it: its row, tile, point, facing, role and
+## route.
+func fingerprint_of(plan: EventPlan) -> String:
+	var tile := map.world_to_tile(plan.placed_at()) if plan.is_placed() else Vector2i(-1, -1)
+	return "%s | tile %s | at %s | facing %s | role %d | path %s" % [plan.row_id(), tile,
+			plan.placed_at(), plan.faces(), plan.role(), plan.walks()]

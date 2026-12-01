@@ -25,6 +25,10 @@ extends RefCounted
 ## - **A list announced** (`reads_among()`) is read once for the candidates judged among it, and
 ##   they are answered as unannounced: the barricades' box stays refused and allowed as it was, and
 ##   a list the rule was not told is read where it stands.
+## - **An ask is taken a piece at a time** (`begin_ask()`): with two junctions on the east street, a
+##   stall the first piece lets stand and the second refuses is asked in two steps, refused in the
+##   second, and a stall both let stand allowed after two; each answers what `allows()` answers, and
+##   a row that counts against no line has no ask.
 ## - **A box no street uses** keeps a free tile: an ice cream van whose field covers it all is
 ##   refused, a leaf blower beside it stands.
 ## - **A mouth:** with the north street a park her route crosses from the box, café tables in the
@@ -72,6 +76,7 @@ func run(t: TestRunner) -> void:
 	_test_the_box_keeps_its_way_into_a_mouth(t)
 	_test_the_home_street_is_part_of_her_line(t)
 	_test_a_rule_prepared_ahead_answers_as_one_asked_cold(t)
+	_test_an_ask_is_taken_a_piece_at_a_time(t)
 	_test_the_home_streets_two_sidewalks_do_not_join_the_box(t)
 
 ## `id` standing at the middle of `tile`, walking a beat to `to` where one is given.
@@ -133,6 +138,34 @@ func _test_a_rule_prepared_ahead_answers_as_one_asked_cold(t: TestRunner) -> voi
 	t.check(asked == 8 and same, "a rule prepared ahead answers as one asked cold (%d asks)" % asked)
 	t.check(not ahead.allows(_standing("leaf_blower", Vector2i(51, 46)), Vector2i(51, 46), NONE, NONE),
 			"and it still refuses what cuts the seam")
+
+func _test_an_ask_is_taken_a_piece_at_a_time(t: TestRunner) -> void:
+	var corridor := FakeCorridor.new().set_routes([EAST] as Array[Vector3i],
+			[JUNCTION, Vector2i(4, 3)] as Array[Vector2i], _tiles_of(Rect2i(48, 46, 8, 2)))
+	var rule := RouteLineRule.new(_map, corridor)
+	var passes := Vector2i(46, 44)
+	var refused_second := Vector2i(57, 46)
+	var both := rule.begin_ask(_standing("market_stall", passes), passes, NONE, NONE)
+	t.check(both != null and not both.is_done(), "an ask is not done before a step is taken")
+	both.advance()
+	t.check(not both.is_done(), "a stall both pieces let stand is not done after the first piece")
+	both.advance()
+	t.check(both.is_done() and both.allowed()
+			and rule.allows(_standing("market_stall", passes), passes, NONE, NONE),
+			"it is allowed after the second, as allows() answers")
+	var second := rule.begin_ask(_standing("market_stall", refused_second), refused_second, NONE, NONE)
+	second.advance()
+	t.check(not second.is_done(), "a stall the second piece refuses is not done after the first")
+	second.advance()
+	t.check(second.is_done() and not second.allowed()
+			and not rule.allows(_standing("market_stall", refused_second), refused_second, NONE, NONE),
+			"it is refused in the second step, as allows() answers")
+	second.advance()
+	t.check(second.is_done() and not second.allowed(), "a step on an ask that is done changes nothing")
+	var robbery := _standing("alley_robbery", passes)
+	t.check(not robbery.counts_against_the_line()
+			and rule.begin_ask(robbery, passes, NONE, NONE) == null,
+			"a row that counts against no line has no ask to take steps of")
 
 func _test_a_beat_on_another_street_over_the_seam_is_refused(t: TestRunner) -> void:
 	var rule := _west_to_south()
