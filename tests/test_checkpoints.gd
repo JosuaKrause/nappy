@@ -1721,6 +1721,9 @@ func _test_the_whole_hold_reads_as_one_move(t: TestRunner) -> void:
 	var manager := _manager(t, _street_running(Vector2.RIGHT))
 	var stroller := _real_stroller(t)
 	manager.use_player(stroller)
+	# The camera a screen draws, eased as played: the hold takes the smoothing off for its ease and
+	# gives it back, which a headless run's steady camera has none of to give back.
+	stroller.use_a_drawn_camera(true)
 	# Her camera, by the name the scene gives it.
 	var camera := stroller.get_node("Camera2D") as Camera2D
 	camera.make_current()
