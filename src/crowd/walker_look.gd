@@ -99,12 +99,7 @@ func gait_frame_at(along: Vector2) -> int:
 ## while it has not arrived. Zero once it has arrived with no detour running, which a stopped walker
 ## always has, since `WalkerStrategy._yield_factor()` zeroes the along term then.
 func heading_at(along: Vector2) -> Vector2:
-	var at: Vector2 = _agent.position
-	var cross_gap: float = _agent.lane().lane_centre() + _agent.lane().detour() - (at.x if _agent.lane().is_vertical() else at.y)
-	if is_zero_approx(cross_gap):
-		return along
-	var cross_speed := signf(cross_gap) * LaneMover.STEER_SPEED
-	return along + (Vector2(cross_speed, 0.0) if _agent.lane().is_vertical() else Vector2(0.0, cross_speed))
+	return _agent.steering_added_to(along)
 
 ## What the walker draws at `moving`, its `velocity()`: the sector, advanced from the heading and
 ## held through the boundary and the idle speed, the mirror, and the gait frame. One `velocity()`
@@ -117,7 +112,7 @@ func heading_at(along: Vector2) -> Vector2:
 func picture(moving: Vector2) -> Vector3i:
 	var third := gait_frame_at(moving)
 	view = EightDirection.update(view, heading_at(moving), IDLE_SPEED)
-	return Vector3i(view, 1 if flipped() else 0, third)
+	return Vector3i(view, 1 if EightDirection.is_mirrored(view) else 0, third)
 
 ## A walker's canvas is anchored bottom-centre on its position, so its picture rises entirely north
 ## of it: it overhangs a north edge by its full canvas height and a south edge by nothing, and half

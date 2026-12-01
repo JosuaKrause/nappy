@@ -737,11 +737,21 @@ func _yield_factor() -> float:
 ## her line inside the notice distance and not so much that a pavement breaks into a jog.
 const YIELD_HURRY := 1.7
 
+## The tile along its axis `_consider_turning()` last asked the lattice about, and the corridor it
+## answered: the answer is a fact about the tile, and a walker is on one for about twenty ticks.
+var _crossing_tile := 0x7fffffff
+var _crossing_here := -1
+
 ## A walker rounds a corner. Rolled once per junction, and the new lane is whichever
 ## pavement is nearest: someone turning a corner keeps to the side they are already on
 ## rather than stepping across the carriageway to do it.
 func _consider_turning() -> void:
-	var crossing := CrowdLanes.corridor_at(_lane.position_along())
+	var along := _lane.position_along()
+	var tile := floori(along / Tuning.TILE_SIZE)
+	if tile != _crossing_tile:
+		_crossing_tile = tile
+		_crossing_here = CrowdLanes.corridor_at(along)
+	var crossing := _crossing_here
 	if crossing < 0:
 		_lane.leave_the_junction()
 		return
@@ -1135,6 +1145,10 @@ func cannot_go_on(vertical: bool, tile: Vector2i) -> bool:
 	# along the street; the other footway and the carriageway stay open. A precinct is one footway
 	# six lanes wide, shut when no lane runs through the rows ahead (`_precinct_way_is_shut`).
 	return _footway_is_shut(vertical, tile)
+
+## Overrides LaneStrategy.clear_ground_kind.
+func clear_ground_kind(_vertical: bool) -> int:
+	return ClearGround.WALKER
 
 ## Whether a tile is ground a walker could never travel, whatever today has or has not placed on
 ## it: off the map, or not a street at all. **Out of bounds is blocked** for every walker: only cars

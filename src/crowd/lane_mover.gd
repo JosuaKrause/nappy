@@ -94,6 +94,11 @@ var _traffic: TrafficIndex
 ## than about anybody standing on it — see `CrowdPockets`.
 var _pockets: CrowdPockets = null
 
+## Which tiles nothing stops a crowd body on, shared with the rest of the crowd: what a look-ahead
+## asks before it asks its kind about each tile it scans. Null for an agent built by hand in a test,
+## which then asks its kind about every tile. See `ClearGround`.
+var _ground: ClearGround = null
+
 ## Whether the crowd holds new cars (`CarEntryHold`), shared with the rest of the crowd. Null for an
 ## agent built by hand in a test, which then re-enters as it always did.
 var _entry_hold: CarEntryHold = null
@@ -492,9 +497,10 @@ func nose() -> float:
 ## Hands the mover what the crowd gives every agent it makes: the day's traffic, its pockets, what
 ## the screen shows and what it charges its time to, and the strategy what it works with.
 func use_crowd_parts(day_traffic: TrafficIndex, day_pockets: CrowdPockets, screen: CrowdView,
-		charge_to: CrowdTiming) -> void:
+		charge_to: CrowdTiming, clear_ground: ClearGround = null) -> void:
 	_traffic = day_traffic
 	_pockets = day_pockets
+	_ground = clear_ground
 	_view = screen
 	frame_timing = charge_to
 	_hand_the_strategy_its_parts()
@@ -861,12 +867,11 @@ func place_its_move() -> void:
 ## Proposes the tick's step from where it stands (`_move`): along its lane at its kind's pace, and
 ## across toward its lane's centre and any detour at `STEER_SPEED`.
 func _propose_the_step(delta: float) -> void:
-	_move.propose(position)
 	var along := (position.y if _vertical else position.x) \
 			+ _strategy.paced(_speed) * _direction * delta
 	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
 			STEER_SPEED * delta)
-	_move.step_to(Vector2(cross, along) if _vertical else Vector2(along, cross))
+	_move.propose_to(position, Vector2(cross, along) if _vertical else Vector2(along, cross))
 
 ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,
 ## when the step proposed (`_move.steps_to()`) would carry it in. `stood_on` is the tile it was
@@ -987,7 +992,8 @@ func distance_to_junction() -> float:
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.
 func heading() -> Vector2:
-	if _is_in_the_arc():
+	# `_is_in_the_arc()` written out: every walker's tick asks this a few times and a walker never has a turn.
+	if _turn != null and _turn_run_up <= 0.0:
 		return _turn.heading_at(_turn.distance_travelled())
 	return Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)
 
@@ -1174,7 +1180,16 @@ func _look_ahead() -> void:
 	_strategy.on_new_scan(here)
 	_blocked_in = LOOKAHEAD_TILES + 1
 	var step := (Vector2i.DOWN if _vertical else Vector2i.RIGHT) * int(signf(_direction))
-	for i in range(1, LOOKAHEAD_TILES + 1):
+	# The tiles `ClearGround` answers clear need no question: not cut off and not shut, as the walk
+	# below would find. It walks on from the first one it does not.
+	var clear := 0
+	if _ground != null:
+		clear = _ground.clear_run(_strategy.clear_ground_kind(_vertical), here, step,
+				LOOKAHEAD_TILES)
+		if clear == LOOKAHEAD_TILES:
+			_strategy.on_the_road_clear()
+			return
+	for i in range(clear + 1, LOOKAHEAD_TILES + 1):
 		# A stretch's street goes on into the void as far as anybody on it knows: out of her view the
 		# agent walks to its end and leaves the scene there (`_walks_off_the_stretch()`). In her view
 		# the end is a wall like any other — a walker turns round at it and a car turns off before
@@ -1233,6 +1248,17 @@ func _stride_seconds() -> float:
 ## junction box shut on both axes until the car is out of it.
 func is_turning() -> bool:
 	return _turn != null
+
+## `along`, a velocity along its lane, plus what its steering does across the lane right now: the
+## cross term is the steering target (`_lane_centre + _detour`) minus where it is, signed and capped
+## at `STEER_SPEED`, the rate it steers at while it has not arrived. `along` itself once it has
+## arrived with no detour running.
+func steering_added_to(along: Vector2) -> Vector2:
+	var cross_gap := _lane_centre + _detour - (position.x if _vertical else position.y)
+	if is_zero_approx(cross_gap):
+		return along
+	var cross_speed := signf(cross_gap) * STEER_SPEED
+	return along + (Vector2(cross_speed, 0.0) if _vertical else Vector2(0.0, cross_speed))
 
 ## Whether it is on a turn's arc, past the run-up that comes first.
 func _is_in_the_arc() -> bool:
