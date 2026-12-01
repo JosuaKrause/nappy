@@ -49,6 +49,11 @@ func led_speed() -> float:
 func releases() -> int:
 	return _fake_releases
 
+## Overrides Stroller.use_a_drawn_camera.
+## She has no camera here, so there is nothing to ease.
+func use_a_drawn_camera(_drawn: bool) -> void:
+	pass
+
 ## Overrides Stroller.reset_at.
 func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_fake_put_at = where
