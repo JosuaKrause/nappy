@@ -596,7 +596,8 @@ func _check_boot_camera_handoff(t: TestRunner, main: Boot.MainScript, interpolat
 			player.global_position),
 			"boot handoff starts on the placed player before any smoothing frame (interpolation %s)"
 			% interpolated)
-	t.check(camera.position_smoothing_enabled, "boot handoff preserves normal follow smoothing")
+	t.check(camera.position_smoothing_enabled == (DisplayServer.get_name() != "headless"),
+			"boot handoff leaves her camera as her own ready made it: eased where a screen draws")
 
 func _test_a_placed_player_keeps_room_limits(t: TestRunner) -> void:
 	var player: Stroller = STROLLER_SCENE.instantiate()

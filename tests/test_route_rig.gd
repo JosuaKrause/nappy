@@ -136,6 +136,8 @@ func _build_fixture(t: TestRunner, day: int, progress_at_dawn := 0, her := true,
 	(stroller.get_node("Baby") as Baby).use_bus(EventBus)
 	t.add_child(stroller)
 	stroller.global_position = city.map().doorstep_world_position()
+	# Two runs of a walk compare equal only where her camera looks from the tick's own place.
+	stroller.use_a_steady_camera(true)
 	if her:
 		RunCity.events(city).use_player(stroller)
 		RunCity.show_her_to_the_walls_and_the_blackout(city, stroller)
@@ -292,6 +294,9 @@ func _real_frames(t: TestRunner, ticks: int, each: Callable = Callable(), scale 
 	var steps := Engine.max_physics_steps_per_frame
 	Engine.time_scale = scale
 	Engine.max_physics_steps_per_frame = 1
+	# The frame already running was begun under the old cap and catches up with as many ticks as the
+	# wall clock says it is late, so two runs would not start on the same tick: it is let go by.
+	await t.get_tree().process_frame
 	var tick := scale / Engine.physics_ticks_per_second
 	var ran := 0
 	while ran < ticks:
@@ -1474,56 +1479,55 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 
 ## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
 ## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
-## within `WALK_TOLERANCE` pixels: over five times the most two runs of the unchanged rig have been seen to
-## differ (1.13 px, a first-frame offset; seven unchanged runs of the suite agreed to 0.1 px, the golden's
-## rounding), half a sample's walking and an eighth of a tile. **The golden is the walk the rig made before its planning was made
+## within `WALK_TOLERANCE` pixels: half a sample's walking and an eighth of a tile, well above the
+## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the rig made before its planning was made
 ## cheap**: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
 ## (the golden's first sample off is 18 of 40 on day 6) carries her tiles from the golden. The
 ## tolerance is that noise and no more, not slack for a route.
-## The ticks stop short of where two runs of one build part (about tick 450 on day 8 under load, a
-## 0.78 px first-callback offset that decays and a wall-clock scenery budget; filed apart): the runs
-## agree on every tick before it.
+## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
+## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
+## is a real frame, three walks) is what keeps it from being longer.
 const WALK_TICKS := 400
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
 	[6, 4, [
-		Vector2(2498.5, 2704.0), Vector2(2416.0, 2658.7), Vector2(2416.0, 2536.0), Vector2(2416.0, 2413.3),
-		Vector2(2416.0, 2290.7), Vector2(2416.0, 2168.0), Vector2(2416.0, 2045.3), Vector2(2416.0, 1922.7),
-		Vector2(2384.0, 1840.2), Vector2(2288.6, 1808.0), Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8),
-		Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8), Vector2(2288.0, 1664.4), Vector2(2288.0, 1541.7),
-		Vector2(2288.0, 1419.1), Vector2(2288.0, 1296.4), Vector2(2267.1, 1196.0), Vector2(2225.3, 1117.6),
-		Vector2(2261.0, 1031.5), Vector2(2256.0, 909.4), Vector2(2256.0, 786.7), Vector2(2256.0, 664.0),
-		Vector2(2256.0, 541.4), Vector2(2302.1, 464.0), Vector2(2384.2, 417.7), Vector2(2352.0, 330.2),
-		Vector2(2385.3, 237.3), Vector2(2349.9, 143.7), Vector2(2227.3, 144.0), Vector2(2148.6, 111.9),
-		Vector2(2064.1, 144.7), Vector2(1947.0, 144.0), Vector2(1824.3, 144.0), Vector2(1734.5, 107.2),
-		Vector2(1618.8, 111.5), Vector2(1616.0, 232.5), Vector2(1616.1, 178.8), Vector2(1534.4, 144.0),
+		Vector2(2486.2, 2704.0), Vector2(2416.0, 2646.4), Vector2(2416.0, 2523.7), Vector2(2416.0, 2401.1),
+		Vector2(2416.0, 2278.4), Vector2(2416.0, 2155.7), Vector2(2416.0, 2033.1), Vector2(2416.0, 1910.4),
+		Vector2(2384.0, 1828.0), Vector2(2285.0, 1799.1), Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8),
+		Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8), Vector2(2288.0, 1652.1), Vector2(2288.0, 1529.5),
+		Vector2(2288.0, 1406.8), Vector2(2288.0, 1284.1), Vector2(2254.9, 1197.2), Vector2(2225.1, 1105.3),
+		Vector2(2258.5, 1019.5), Vector2(2256.0, 897.1), Vector2(2256.0, 774.4), Vector2(2256.0, 651.8),
+		Vector2(2256.0, 529.1), Vector2(2314.4, 464.0), Vector2(2384.1, 405.4), Vector2(2352.0, 317.9),
+		Vector2(2384.8, 225.1), Vector2(2337.7, 143.8), Vector2(2215.0, 144.0), Vector2(2136.4, 112.0),
+		Vector2(2057.0, 148.7), Vector2(1934.7, 144.0), Vector2(1812.1, 144.0), Vector2(1722.5, 109.8),
+		Vector2(1615.9, 122.1), Vector2(1625.8, 237.0), Vector2(1616.1, 166.5), Vector2(1522.2, 144.0),
 	]],
 	[8, 777, [
-		Vector2(2658.1, 2704.0), Vector2(2704.0, 2621.9), Vector2(2704.0, 2499.2), Vector2(2704.0, 2376.6),
-		Vector2(2704.0, 2253.9), Vector2(2704.0, 2131.2), Vector2(2704.0, 2008.6), Vector2(2704.0, 1885.9),
-		Vector2(2704.0, 1763.2), Vector2(2704.0, 1640.6), Vector2(2704.0, 1517.9), Vector2(2585.7, 1520.0),
-		Vector2(2463.0, 1520.0), Vector2(2340.4, 1520.0), Vector2(2217.7, 1520.0), Vector2(2095.0, 1520.0),
-		Vector2(1972.4, 1520.0), Vector2(1849.7, 1520.0), Vector2(1727.0, 1520.0), Vector2(1604.4, 1520.0),
-		Vector2(1520.1, 1552.6), Vector2(1520.0, 1675.3), Vector2(1520.0, 1798.0), Vector2(1520.0, 1920.6),
-		Vector2(1520.0, 2043.3), Vector2(1520.0, 2166.0), Vector2(1520.0, 2288.6), Vector2(1520.0, 2411.3),
-		Vector2(1400.2, 2416.0), Vector2(1277.5, 2416.0), Vector2(1154.9, 2416.0), Vector2(1032.2, 2416.0),
-		Vector2(909.5, 2416.0), Vector2(786.9, 2416.0), Vector2(664.2, 2416.0), Vector2(541.5, 2416.0),
-		Vector2(418.9, 2416.0), Vector2(304.4, 2425.4), Vector2(302.4, 2443.0), Vector2(361.0, 2384.0),
+		Vector2(2670.4, 2704.0), Vector2(2704.0, 2609.6), Vector2(2704.0, 2487.0), Vector2(2704.0, 2364.3),
+		Vector2(2704.0, 2241.6), Vector2(2704.0, 2119.0), Vector2(2704.0, 1996.3), Vector2(2704.0, 1873.6),
+		Vector2(2704.0, 1751.0), Vector2(2704.0, 1628.3), Vector2(2695.5, 1514.7), Vector2(2573.4, 1520.0),
+		Vector2(2450.8, 1520.0), Vector2(2328.1, 1520.0), Vector2(2205.4, 1520.0), Vector2(2082.8, 1520.0),
+		Vector2(1960.1, 1520.0), Vector2(1837.4, 1520.0), Vector2(1714.8, 1520.0), Vector2(1592.1, 1520.0),
+		Vector2(1520.1, 1564.9), Vector2(1520.0, 1687.6), Vector2(1520.0, 1810.2), Vector2(1520.0, 1932.9),
+		Vector2(1520.0, 2055.6), Vector2(1520.0, 2178.2), Vector2(1520.0, 2300.9), Vector2(1510.6, 2415.4),
+		Vector2(1387.9, 2416.0), Vector2(1265.3, 2416.0), Vector2(1142.6, 2416.0), Vector2(1019.9, 2416.0),
+		Vector2(897.3, 2416.0), Vector2(774.6, 2416.0), Vector2(651.9, 2416.0), Vector2(529.3, 2416.0),
+		Vector2(406.6, 2416.0), Vector2(304.2, 2437.7), Vector2(303.2, 2430.8), Vector2(373.2, 2384.0),
 	]],
 	[12, 4242, [
-		Vector2(2576.0, 2786.9), Vector2(2622.1, 2864.0), Vector2(2704.2, 2910.3), Vector2(2704.0, 3033.0),
-		Vector2(2704.0, 3155.6), Vector2(2704.0, 3278.3), Vector2(2704.0, 3401.0), Vector2(2704.0, 3523.6),
-		Vector2(2749.9, 3600.0), Vector2(2872.6, 3600.0), Vector2(2995.3, 3600.0), Vector2(3117.9, 3600.0),
-		Vector2(3240.6, 3600.0), Vector2(3363.3, 3600.0), Vector2(3485.9, 3600.0), Vector2(3608.6, 3600.0),
-		Vector2(3731.3, 3600.0), Vector2(3853.9, 3600.0), Vector2(3976.6, 3600.0), Vector2(4099.3, 3600.0),
-		Vector2(4172.9, 3600.0), Vector2(4172.9, 3600.0), Vector2(4362.0, 3600.0), Vector2(4484.7, 3600.0),
-		Vector2(4496.0, 3493.6), Vector2(4496.0, 3370.9), Vector2(4496.0, 3248.3), Vector2(4496.0, 3125.6),
-		Vector2(4474.5, 3023.8), Vector2(4490.8, 3066.0), Vector2(4496.0, 3187.4), Vector2(4496.0, 3310.1),
-		Vector2(4496.0, 3432.7), Vector2(4496.0, 3555.4), Vector2(4496.0, 3678.1), Vector2(4425.9, 3728.0),
-		Vector2(4315.5, 3728.0), Vector2(4315.5, 3728.0), Vector2(4103.2, 3728.0), Vector2(4016.0, 3760.0),
+		Vector2(2576.0, 2799.2), Vector2(2634.3, 2864.0), Vector2(2704.1, 2922.6), Vector2(2704.0, 3045.2),
+		Vector2(2704.0, 3167.9), Vector2(2704.0, 3290.6), Vector2(2704.0, 3413.2), Vector2(2704.0, 3535.9),
+		Vector2(2762.2, 3600.0), Vector2(2884.9, 3600.0), Vector2(3007.5, 3600.0), Vector2(3130.2, 3600.0),
+		Vector2(3252.9, 3600.0), Vector2(3375.5, 3600.0), Vector2(3498.2, 3600.0), Vector2(3620.9, 3600.0),
+		Vector2(3743.5, 3600.0), Vector2(3866.2, 3600.0), Vector2(3988.9, 3600.0), Vector2(4111.5, 3600.0),
+		Vector2(4172.9, 3600.0), Vector2(4172.9, 3600.0), Vector2(4374.3, 3600.0), Vector2(4497.0, 3600.0),
+		Vector2(4496.0, 3481.3), Vector2(4496.0, 3358.7), Vector2(4496.0, 3236.0), Vector2(4496.0, 3113.3),
+		Vector2(4462.2, 3024.0), Vector2(4495.8, 3077.0), Vector2(4496.0, 3199.7), Vector2(4496.0, 3322.3),
+		Vector2(4496.0, 3445.0), Vector2(4496.0, 3567.7), Vector2(4496.0, 3690.3), Vector2(4413.6, 3728.0),
+		Vector2(4315.5, 3728.0), Vector2(4315.5, 3728.0), Vector2(4090.9, 3728.0), Vector2(4008.0, 3763.9),
 	]],
 ]
 
