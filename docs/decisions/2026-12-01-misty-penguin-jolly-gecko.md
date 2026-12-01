@@ -12,8 +12,7 @@ margin below rests on "I don't want any pop in" (olive-hedgehog #598).
 - `CameraTickPlace` (`src/player/camera_tick_place.gd`), a node that is the stroller's child after the
   `Camera2D`, so it runs right after the camera's physics step in the same tick. It holds the camera's
   `get_screen_center_position()` once a tick, how far the camera travelled on that tick and how much that grew, and
-  answers the margin (`margin()`). A camera about to start from standstill (an ease onto a hut or off it) is told
-  to it ahead (`expect_a_step()`), since no earlier travel foretells it. No law of the camera's own: it reports what the engine's step made. A camera that is not
+  answers the margin (`margin()`). No law of the camera's own: it reports what the engine's step made. A camera that is not
   current has no screen centre, so its transform is the answer there (the fallback `tests/test_camera_start.gd`
   holds). `Stroller.reset_at()` asks the camera for its place after `force_update_scroll()`, so a camera with
   limits (an interior's room) answers clamped, and holds it with the look-ahead's first step as its travel.
@@ -37,7 +36,9 @@ margin below rests on "I don't want any pop in" (olive-hedgehog #598).
   while her place and every event's place agree on every tick, and that the events look from the place held on
   the tick before theirs. `tests/test_camera_view_gap.gd` holds that the drawn camera stays within the margin on
   every drawn frame of a walk, a run, a reversal, a quarter turn, dodges every nine and every three ticks, the ease
-  onto a hut, the release from huts 200 x 120 and 450 x 260 px off with her standing and running, and a day's start.
+  onto a hut and its release with her standing and running, a checkpoint's moves at its own distances (a door 40 x 20 px
+  off, her let out 30 x 15 px on) standing, walking and running, and a day's start, each camera move made inside the
+  physics tick after the events' read and before her step, the order the game's checkpoint door has.
 
 ## What was measured
 
@@ -53,12 +54,14 @@ margin below rests on "I don't want any pop in" (olive-hedgehog #598).
 - **The margin that follows the travel** (the second review, at f42c91c7, found it lagged a camera that speeds up):
   a camera that starts from standstill or whose travel grows tick on tick (the ease's smoothstep goes as the square
   of its time, so the next tick's travel is the last one's and twice its growth beyond it) outran the last tick's
-  travel alone, by up to 3.7 px in the release of a hut 450 x 260 px off and 2.6 px in that of one 200 x 120 px off
-  with her standing, and in the first tick after a day's start and after an ease's arrival, where the look-ahead
-  steps in from rest (4.6 px). The law now counts the growth twice and keeps a 5 px floor, which covers that step; an
-  ease's own first step is known to the stroller and told ahead. Held on every drawn frame (about 286 a walk) by
-  `tests/test_camera_view_gap.gd` over thirteen walks: no walk goes past its margin; the worst needed 0.2 to 0.7 times
-  the travel above the floor on a walk or run and 1.7 on a release from the far hut. A walk's margin is about 12 px,
+  travel alone, by up to 2.6 px in the release of a hut 200 x 120 px off with her standing, and in the first tick after a day's start and after an ease's arrival, where the look-ahead
+  steps in from rest (4.6 px). The law now counts the growth twice and keeps a 5 px floor, which covers that step and an
+  ease's first step from a standing camera at a checkpoint's distances (tens of px, under a pixel on the first tick).
+  An earlier build told an ease's first step ahead (`expect_a_step()`); the game calls the ease after the events have
+  read the view in that tick and the stroller's step holds the place before any later read, so nothing read it, and
+  its suite called the move between ticks, an order the game does not have: it is removed. Held on every drawn frame
+  (about 286 a walk) by `tests/test_camera_view_gap.gd` over fourteen walks, the camera moved in the game's order: no
+  walk goes past its margin; the worst needed 0.2 to 0.8 times the travel above the floor. A walk's margin is about 12 px,
   a run's about 15, an ease's several times that.
 - **Lesson (3)'s dog walker** is sent from the far end of its street only while that end is out of sight, a window
   about a hundred px wide less the margin on her approach. It was asked again every second (`SENT_RETRY`) after a
@@ -91,8 +94,7 @@ smoothing on and interpolation off, switched after it enters the tree, would sti
 
 - The orchestrator's pick itself: the camera's per-tick place, not a place the stroller steps itself and not
   the drawn view kept for the decisions (inbox #1831 in dotted-raven).
-- The margin's law, 1.5 times the last tick's travel plus twice its growth and 5 px, with the ease's first step told
-  ahead, and lesson (3)'s own retry of a fifth of a second, the orchestrator's pick on the reviews' findings; it
+- The margin's law, 1.5 times the last tick's travel plus twice its growth and 5 px, and lesson (3)'s own retry of a fifth of a second, the orchestrator's pick on the reviews' findings; it
   lives on the view (`placement_view()`) rather than in `SpawnSiting`, so rigs with an exact view are unaffected.
 - The badge, the hint bubbles and the page's counters read the same view and move with it; two views, the
   badge and bubbles on the drawn one, would break "the one answer" (`VisibleView`'s header, inbox #581 in

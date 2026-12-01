@@ -813,7 +813,6 @@ func focus_camera_on(point: Vector2) -> void:
 	_camera_focused = true
 	_camera_focus_point = point
 	_camera_easing_back = false
-	_tick_place.expect_a_step(_first_ease_step(drawn_from.distance_to(point)))
 
 ## Eases the camera back onto her — the other half of `focus_camera_on()`. The target is her *own*
 ## `global_position`, read fresh every frame in `_update_camera()` rather than captured here, so a
@@ -824,13 +823,6 @@ func release_camera_focus() -> void:
 	_camera_ease_elapsed = 0.0
 	_camera_focused = false
 	_camera_easing_back = true
-	_tick_place.expect_a_step(_first_ease_step(_camera_ease_from.distance_to(global_position)))
-
-## How far the camera travels on the first tick of an ease over `distance` px (`_update_camera()`'s
-## smoothstep of one tick of `CAMERA_EASE_SECONDS`).
-func _first_ease_step(distance: float) -> float:
-	var share := 1.0 / (float(Engine.physics_ticks_per_second) * CAMERA_EASE_SECONDS)
-	return distance * smoothstep(0.0, 1.0, share)
 
 ## Whether the baby is awake right now — for anything that has to price itself differently by her
 ## state without ever writing to her meters. `true` with no baby at all, which is what a test rig

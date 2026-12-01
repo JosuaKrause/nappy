@@ -27,8 +27,6 @@ var _travel := 0.0
 ## slowed or held its pace. A camera that speeds up (an ease's smoothstep, a start from rest) outruns
 ## a margin made of the last tick's travel alone.
 var _growth := 0.0
-## A step the camera is about to make from standstill (`expect_a_step()`), until the next tick holds it.
-var _expected_step := 0.0
 var _held := false
 var _camera: Camera2D
 
@@ -44,7 +42,6 @@ func hold_now() -> void:
 	var travel := _place.distance_to(place) if _held else 0.0
 	_growth = maxf(travel - _travel, 0.0)
 	_travel = travel
-	_expected_step = 0.0
 	_place = place
 	_held = true
 
@@ -56,21 +53,13 @@ func hold_now() -> void:
 func hold_at(place: Vector2, first_step := 0.0) -> void:
 	_travel = first_step
 	_growth = first_step
-	_expected_step = 0.0
 	_place = place
 	_held = true
-
-## **Tells the node the camera is about to start moving by `step` px on its next tick** (an ease onto a
-## hut, or off it, begins from standstill), which the last tick's travel cannot foresee: held as the last
-## tick's travel and growth, if they are less, until the camera's next step has been held, so that
-## `margin()` covers the first step and the growth in travel is still the camera's own.
-func expect_a_step(step: float) -> void:
-	_expected_step = maxf(_expected_step, step)
 
 ## How far the drawn camera can stand off `where()`, per side, in world px, for the travel of the
 ## last tick (`VisibleView.margin_after()`).
 func margin() -> float:
-	return VisibleView.margin_after(maxf(_travel, _expected_step), maxf(_growth, _expected_step))
+	return VisibleView.margin_after(_travel, _growth)
 
 ## The place held on the last tick; before any has been held, the camera's place as it stands.
 func where() -> Vector2:

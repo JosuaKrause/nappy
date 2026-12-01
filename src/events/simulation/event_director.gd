@@ -1203,7 +1203,8 @@ static func _lesson_walker_reach() -> float:
 	return Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
 
 ## **How soon a turn of the clock that sent nothing is asked again**: a second of her walking, the
-## cadence every siting that waits for ground is asked again on. A turn sends nothing where only rows
+## cadence every siting that waits for ground is asked again on, lesson (3)'s dog walker excepted
+## (`LESSON_SEND_RETRY`). A turn sends nothing where only rows
 ## waiting for room are owed (`_sent_waiting`) and none has any, or where the marble it drew is a row
 ## sent ahead of her with no room, which then waits; the turn goes to the next marble a second later.
 const SENT_RETRY := 1.0

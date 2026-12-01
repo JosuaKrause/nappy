@@ -26,12 +26,19 @@ const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const SETTLE := 10
 const RUN_TICKS := 70
 ## The walks: a steady walk and run, a run reversed and turned a quarter, dodges every 9 and every 3
-## ticks, the camera's ease onto a hut 200 x 120 px off (she walks on) and its release, and the
-## release from huts 200 x 120 and 450 x 260 px off with her standing and running, and a reset (a day's
-## start) with her standing and running at once.
+## ticks, the camera's ease onto a hut 200 x 120 px off (she walks on) and its release, the release
+## from that hut with her standing and running, a checkpoint's own moves (an ease onto a door 40 x 20 px
+## off and, let out on its far side 30 x 15 px on, back onto her) standing, walking and running, and a
+## reset (a day's start) with her standing and running at once. **A move of the camera is made as the
+## game makes it**: inside the physics tick, after the events have read the view (`Reader`) and before
+## her step (`CameraMoves`).
 const WALKS: Array[String] = ["walk", "run", "reversal", "turn", "dodges", "dodges_quick", "ease",
-		"release_small_standing", "release_small_running", "release_big_standing",
-		"release_big_running", "reset_standing", "reset_running"]
+		"release_standing", "release_running", "checkpoint_standing", "checkpoint_walking",
+		"checkpoint_running", "reset_standing", "reset_running"]
+## Where a checkpoint's door stands from her, and how far on its far side she is let out.
+const DOOR := Vector2(40.0, 20.0)
+const LET_OUT := Vector2(30.0, 15.0)
+const HUT := Vector2(200.0, 120.0)
 ## The tick the camera is eased onto a hut on, and the tick it is released on.
 const FOCUS_TICK := 20
 const RELEASE_TICK := 45
@@ -60,6 +67,31 @@ class Reader:
 		_last = place
 		ticks += 1
 
+## Moves her camera inside the tick, between the reader and her in the tree, where the game's events
+## make the checkpoint's moves (`EventManager.step_the_doors()`, the last step of the events' tick).
+class CameraMoves:
+	extends Node
+	var walk := ""
+	var reader: Reader
+	var stroller: Stroller
+	var reset_made := -1
+	var _eased := false
+
+	func _physics_process(_delta: float) -> void:
+		var door := walk.begins_with("checkpoint")
+		var focuses := door or walk == "ease" or walk.begins_with("release")
+		if focuses and reader.ticks == FOCUS_TICK and not _eased:
+			_eased = true
+			stroller.focus_camera_on(stroller.global_position + (DOOR if door else HUT))
+		if focuses and reader.ticks == RELEASE_TICK and _eased:
+			_eased = false
+			if door:
+				stroller.global_position += LET_OUT
+			stroller.release_camera_focus()
+		if walk.begins_with("reset") and reader.ticks == RESET_TICK and reset_made < 0:
+			reset_made = reader.ticks
+			stroller.reset_at(Vector2(6000.0, 3000.0), Vector2.RIGHT)
+
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	var worst := {}
@@ -83,6 +115,9 @@ func _walk(t: TestRunner, walk: String) -> Dictionary:
 	var reader := Reader.new()
 	reader.name = "Reader"
 	root.add_child(reader)
+	var moves := CameraMoves.new()
+	moves.name = "CameraMoves"
+	root.add_child(moves)
 	var stroller: Stroller = STROLLER_SCENE.instantiate()
 	(stroller.get_node("Baby") as Baby).use_bus(EventBus)
 	root.add_child(stroller)
@@ -92,31 +127,21 @@ func _walk(t: TestRunner, walk: String) -> Dictionary:
 	camera.reset_smoothing()
 	stroller.reset_at(Vector2(4000.0, 4000.0), Vector2.RIGHT)
 	reader.focus = StrollerViewFocus.new(stroller)
+	moves.walk = walk
+	moves.reader = reader
+	moves.stroller = stroller
 	var frames := 0
 	var worst_gap := 0.0
 	var worst_excess := -INF
 	var needed := 0.0
 	var needed_growth := 0.0
 	var worst_travel := 0.0
-	var eased := false
-	var reset_made := -1
-	var hut := Vector2(450.0, 260.0) if walk.begins_with("release_big") else Vector2(200.0, 120.0)
-	var focuses := walk == "ease" or walk.begins_with("release")
 	while reader.ticks < RUN_TICKS:
 		var tick := reader.ticks
 		_drive(walk, tick, stroller)
-		if focuses and tick == FOCUS_TICK and not eased:
-			eased = true
-			stroller.focus_camera_on(stroller.global_position + hut)
-		if focuses and tick == RELEASE_TICK and eased:
-			eased = false
-			stroller.release_camera_focus()
-		if walk.begins_with("reset") and tick == RESET_TICK and reset_made < 0:
-			reset_made = tick
-			stroller.reset_at(Vector2(6000.0, 3000.0), Vector2.RIGHT)
 		await t.get_tree().process_frame
-		# The reset is made between two ticks: the tick it was made on read the place before it.
-		if reader.ticks <= SETTLE or reader.ticks <= reset_made:
+		# The reset is made inside a tick, after the reader: that tick's decisions read the place before it.
+		if reader.ticks <= SETTLE or reader.ticks <= moves.reset_made:
 			continue
 		var gap := (camera.get_screen_center_position() - reader.place).abs()
 		var most := maxf(gap.x, gap.y)
@@ -159,10 +184,12 @@ func _drive(walk: String, tick: int, _stroller: Stroller) -> void:
 			x = 1.0 if (tick / 3) % 2 == 0 else -1.0
 		"ease":
 			running = false
-		"release_small_standing", "release_big_standing", "reset_standing":
+		"release_standing", "checkpoint_standing", "reset_standing":
 			x = 0.0
 			running = false
-		"release_small_running", "release_big_running", "reset_running":
+		"checkpoint_walking":
+			running = false
+		"release_running", "checkpoint_running", "reset_running":
 			pass
 	TouchControls.set_axis(&"move_left", &"move_right", x)
 	TouchControls.set_axis(&"move_up", &"move_down", y)

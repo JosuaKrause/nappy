@@ -132,10 +132,6 @@ func _test_a_camera_put_down_outright_is_held_where_it_stands(t: TestRunner) -> 
 	t.check(node.where() == put and is_equal_approx(node.margin(), VisibleView.margin_after(4.0, 4.0)),
 			"hold_at() holds the place it is given, with the first step the camera is to make from there")
 	node.hold_at(put)
-	node.expect_a_step(6.0)
-	t.check(is_equal_approx(node.margin(), VisibleView.margin_after(6.0, 6.0)),
-			"a step the camera is about to make from standstill is in the margin before it has made it")
-	node.hold_at(put)
 	while (rig[2] as Reader).held.size() < 5:
 		await t.get_tree().physics_frame
 	t.check(node.where() != put, "and the next tick holds the camera's own place again")
