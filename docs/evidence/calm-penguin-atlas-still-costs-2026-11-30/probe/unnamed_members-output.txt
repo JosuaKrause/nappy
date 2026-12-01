@@ -1,0 +1,21 @@
+20 of 476 events members have a basename that occurs in no src/**/*.gd
+events/burst_water_main_motion_1_b
+events/burst_water_main_motion_3_b
+events/burst_water_main_motion_5_b
+events/burst_water_main_vertical_motion_1_b
+events/burst_water_main_vertical_motion_3_b
+events/burst_water_main_vertical_motion_5_b
+events/busker_back_diagonal_motion_1_b
+events/busker_back_motion_1_b
+events/busker_front_diagonal_motion_1_b
+events/busker_front_motion_1_b
+events/busker_side_motion_1_b
+events/cafe_sitter_back_diagonal_motion_1_b
+events/cafe_sitter_back_motion_1_b
+events/cafe_sitter_front_diagonal_motion_1_b
+events/cafe_sitter_front_motion_1_b
+events/cafe_sitter_side_motion_1_b
+events/car_accident_motion_1_b
+events/car_accident_vertical_motion_1_b
+events/poster_crew_back_motion_1_b
+events/poster_crew_back_motion_3_b
