@@ -1,0 +1,12 @@
+# gentle-heron — Day 12 asks whether the day leaves room for day 11's added mast · 2026-11-30
+
+
+The review of the tutorial-ground pull request found that `tests/test_resistance_reach_relocated.gd` failed "and the next day stands it again, silenced" on some cities: the mast put up near her day-11 mark, silenced and scarred, was absent on day 12. The day-14 check in the same case already asked `_the_day_leaves_no_room_for(foot)` and accepted the mast absent when the night's closures, holds or district doors left it no room; the day-12 check did not ask.
+
+**The check asks; the game does not keep the foot clear.** `DawnMasts` plans a scarred mast again "on every later day whose holds, closures and doors leave the tile alone — the same refusals a site is planned under": a closed tile, a held tile, the home block, and a district door's checkpoint within the gap and a mast's field. A fixed mast site is refused by the same four on the same days, and no row the catalogue places stands on held ground (`tests/test_events_placement.gd`). A mast standing again at its own foot is the player's design (feathery-marmot, "Now just add a new mast close by"), and it stands wherever those refusals leave room. So the day-12 check restates the day-14 one: the scarred mast stands again at its own foot, silenced, exactly where the day leaves it room, and is absent where it does not.
+
+**Rejected: keeping the foot clear.** Day 12's closure and hold planning would have to reserve a tile for a mast that exists on some runs only (the added mast, put up where no planned mast stood near the mark), and it would have to be shown on every seed that no day loses its second reachable calm area for it. It would move a street's closure or a hut for a mast, when the fixed sites already lose their own day to the same refusals ("it costs a day's worth of one mast rather than a guarantee").
+
+**Where the suite names both:** the day-11 case runs four cities: the suite's own seed, 90210, seed 7 (day 12 leaves room, the mast stands again) and seed 10 (day 12 leaves the mast no room, so it is absent). Two guards keep the sweep from being vacuous: some city's day 12 left room and some city's left none. The old check fails on seed 10; the new one holds on all four. The case costs one city more than before.
+
+*Chosen where the entry was silent, open to overturn:* the check asks, rather than the game keeping the foot clear, since the planning's own doc already states the refusals a scar is planned under.
