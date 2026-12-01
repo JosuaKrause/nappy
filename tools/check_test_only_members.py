@@ -96,8 +96,9 @@ file's own class, as `check_field_reads` takes it, a chain from `self` inside an
 engine value, and a static function called on a value (a warning left standing) for no read. On such a false failure
 the builder adds the line to a kept group with the reason as a comment (a member name an engine class carries, which
 a test reads on an engine node it holds, is the only reason to add to `ENGINE_MEMBERS`; never a way to exempt a game
-member). `shared_state.gd` and `test_prediction_reuse.gd` read by reflection and are skipped, as the item skipped
-them. `--rev` and `--root` read the tree of that commit or checkout, and the list file of that same tree. A local
+member). `shared_state.gd` reads every field by reflection and is skipped; `test_prediction_reuse.gd` is read like any
+other suite, since it calls public members (a static one on its class name) as any test does.
+`--rev` and `--root` read the tree of that commit or checkout, and the list file of that same tree. A local
 `--base` run on a branch that is behind a checker change on main sees that change reversed (the diff to the base
 shows it reversed, which counts as a change of the checker, so additions to the shrinking groups pass); merge main
 first.
@@ -129,7 +130,7 @@ SRC = "src"
 TESTS = "tests"
 PROJECT = "project.godot"
 # Read every field by reflection, so a `.name` in them is not a reader of one member.
-SKIPPED_TESTS = frozenset({"tests/shared_state.gd", "tests/test_prediction_reuse.gd"})
+SKIPPED_TESTS = frozenset({"tests/shared_state.gd"})
 
 # A top-level member: at the margin, after any annotations (`@export`, `@onready var`).
 DEFINITION = re.compile(
