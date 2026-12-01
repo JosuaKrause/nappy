@@ -136,6 +136,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_heading_towards_her_is_projected_out_to_its_grown_reach(t)
 	_test_a_startled_body_is_projected_out_to_its_jolt_reach(t)
 	_test_a_pair_that_never_closes_is_not_projected(t)
+	_test_the_skip_looks_as_far_as_the_last_sample(t)
 	_test_live_net_and_skipped_work(t)
 	_test_consumer_order(t)
 	await _test_halo_and_removal(t)
@@ -584,6 +585,27 @@ func _test_a_pair_that_never_closes_is_not_projected(t: TestRunner) -> void:
 	t.check(skipped > 0, "positions the reach alone projects are skipped by the closest approach (%d)"
 			% skipped)
 	t.check(sampled > 0, "and others in the same sweep are still projected (%d)" % sampled)
+
+## **The skip's window ends where the last sample is**, not at the horizon: a horizon that is not a
+## whole number of steps (4.88 s, which rounds to twenty steps, the last at 5 s) has a sample past
+## it. A pair that only comes within the silent distance by that last sample is not skipped; with
+## the window cut at the horizon the same pair is, and the sample there is above zero.
+func _test_the_skip_looks_as_far_as_the_last_sample(t: TestRunner) -> void:
+	var horizon := 4.88
+	var window := ExcitementSource.sample_window(horizon)
+	t.check(is_equal_approx(window, float(ExcitementSource.sample_count(horizon))
+			* ExcitementSource.SAMPLE_STEP) and window > horizon,
+			"a horizon between two steps has its last sample past it (%s)" % window)
+	var silent_squared := 50.0 * 50.0
+	# Dead ahead at 100 px, closing at 10 px/s: 51.2 px away at the horizon, 50 px at the last sample.
+	var offset := Vector2(100.0, 0.0)
+	var closing := Vector2(-10.0, 0.0)
+	t.check(not ExcitementSource.never_closes_within(offset, closing, silent_squared, window),
+			"a pair inside the silent distance only at the last sample is projected")
+	t.check(ExcitementSource.never_closes_within(offset, closing, silent_squared, horizon),
+			"and is skipped by a window cut at the horizon, which is the case the window rules out")
+	t.check(ExcitementSource.never_closes_within(Vector2(200.0, 0.0), closing, silent_squared, window),
+			"a pair that stays far off is skipped")
 
 ## Asks a source for its projection at `at`, runs `mutate`, asks again at `then_at`, and checks the
 ## second ask sampled afresh: a key term the mutation changes is what makes it, so a key without

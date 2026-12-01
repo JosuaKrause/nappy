@@ -13,9 +13,10 @@ all twenty samples, each answering zero. A source may now state the squared dist
 field is exactly zero past (`_projection_silent_squared()`; the crowd body's is the one its own
 `_projected_field()` already returns on, the running jolt's while it reaches further than the body's
 own field), and is skipped when the closest approach of the pair over the horizon, worked out on the
-continuous course, stays beyond it. The continuous course holds every sample the projection takes and
-a pixel (plus one hundredth of the squared distance) is left for the rounding between the two ways of
-working out one position, so no skipped sample could have been above zero, and the answer, floored at
+continuous course, stays beyond it. The continuous course, run to the last sample's time (the sampler's own
+step count, which rounds a horizon that is not a whole number of steps), holds every sample the
+projection takes, and a hundredth of the squared distance plus one square pixel is left for the
+rounding between the two ways of working out one position, so no skipped sample could have been above zero, and the answer, floored at
 zero, is the one the sampling gave. **Events state none**: `EventDef.field_reach()`, which their
 reach uses, is the planners' extent and not a bound ("Not `field_reach()`", `EventDef.silent_beyond()`),
 and a flock's birds are not centred on the node, so an event projects whenever its reach allows, as it did.
@@ -71,7 +72,7 @@ records, so the ratios carry over only roughly.
 
 *Open to overturn, chosen by the implementer:* that events state no silent distance and so keep their
 sampling (a bound for them is a second reading of `EventDef.silent_beyond()` with its flock and
-leaving exceptions); the one pixel and one hundredth of margin on the skip; that a warned row the
+leaving exceptions); the margin on the skip (a hundredth of the squared distance and one square pixel); that a warned row the
 edge does not announce is still measured (a few a day); that the probe sends its four warned rows at
 ticks 120, 300, 420 and 560, off her by 650 px in four directions, and walks the two seeds and three days
 the earlier probes did; one windowed pair rather than several.
