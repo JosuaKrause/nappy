@@ -77,6 +77,7 @@ func _walk_the_day(t: TestRunner) -> Walk:
 	var stroller: Stroller = STROLLER_SCENE.instantiate()
 	(stroller.get_node("Baby") as Baby).use_bus(EventBus)
 	t.add_child(stroller)
+	stroller.use_a_steady_camera(true)
 	stroller.global_position = city.map().doorstep_world_position()
 	RunCity.events(city).use_player(stroller)
 	RunCity.show_her_to_the_walls_and_the_blackout(city, stroller)

@@ -84,6 +84,8 @@ var _title_requested := false
 var _no_title_requested := false
 ## `--touch`: the touch hardware question answers yes (`TouchInput.available()`).
 var _touch_forced := false
+## `--steady-camera`: her camera looks from the tick's own place (`Stroller.use_a_steady_camera()`).
+var _steady_camera_forced := false
 ## `--web`: the quit question answers as the web export does (`QuitOption.available()`).
 var _web_preview := false
 
@@ -197,6 +199,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._title_requested = flags.title_requested()
 	config._no_title_requested = flags.no_title_requested()
 	config._touch_forced = flags.touch_forced()
+	config._steady_camera_forced = flags.steady_camera_forced()
 	config._web_preview = flags.web_preview()
 
 	config._spawn_target = flags.spawn_target()
@@ -342,6 +345,11 @@ func skips_the_focus_pause() -> bool:
 ## Whether `--touch` forces the touch controls.
 func forces_touch() -> bool:
 	return _touch_forced
+
+## Whether `--steady-camera` asks for her camera to look from the tick's own place on a screen too;
+## `main` answers the question with the platform (no screen drawn) and this.
+func forces_steady_camera() -> bool:
+	return _steady_camera_forced
 
 ## Whether `--web` previews the web shape from a desktop debug build.
 func previews_the_web() -> bool:

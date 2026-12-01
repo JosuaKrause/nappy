@@ -136,6 +136,8 @@ func _build_fixture(t: TestRunner, day: int, progress_at_dawn := 0, her := true,
 	(stroller.get_node("Baby") as Baby).use_bus(EventBus)
 	t.add_child(stroller)
 	stroller.global_position = city.map().doorstep_world_position()
+	# Two runs of a walk compare equal only where her camera looks from the tick's own place.
+	stroller.use_a_steady_camera(true)
 	if her:
 		RunCity.events(city).use_player(stroller)
 		RunCity.show_her_to_the_walls_and_the_blackout(city, stroller)
@@ -1477,15 +1479,16 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 
 ## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
 ## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
-## within `WALK_TOLERANCE` pixels: over five times the most two runs of the unchanged rig have been seen to
-## differ (the first-frame catch-up, now let go by in `_real_frames()`, made it 1.13 px; unchanged runs of the suite now agree
-## to the golden's rounding), half a sample's walking and an eighth of a tile. **The golden is the walk the rig made before its planning was made
+## within `WALK_TOLERANCE` pixels: half a sample's walking and an eighth of a tile, well above the
+## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the rig made before its planning was made
 ## cheap**: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
 ## (the golden's first sample off is 18 of 40 on day 6) carries her tiles from the golden. The
 ## tolerance is that noise and no more, not slack for a route.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
+## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
+## is a real frame, three walks) is what keeps it from being longer.
 const WALK_TICKS := 400
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0

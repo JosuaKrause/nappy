@@ -40,21 +40,15 @@ the shipped fix again across two more.
 
 ## What was decided
 
-**A played game is timing-dependent here by design, and only here.** A drawn thing is sent in just
-out of the view she is looking at, so where it starts follows the picture, and the picture is
-eased by real frames: a pixel or so at the edge of the screen, nothing she can see. Which events
-the day holds, where the dawn and a unit's draw place them, when they come and what they are stay
-the seed's (a street holds the same events whatever her path, inbox #1268 in olive-ferret); the
-sent-in ones' starting pixel is the one thing a frame's timing moves. Her own movement under real
-frame deltas is by design too. Making the played camera deterministic would mean reading her
-view from something other than what is drawn, which brings back a thing popping in at the screen's
-edge, so it was not done.
+**A played game follows frame timing in more than a starting pixel, and this record does not settle whether that is allowed.** The dawn's plan, a unit's draw and the streaming read her position only, so which events a street holds, and where, is the seed's (a street holds the same events whatever her path, inbox #1268 in olive-ferret). But several yes-or-no decisions read the drawn camera's view: the fire counted as seen (which summons the fire engine), a vehicle stopping and its men's raised hands, a charger's warning, the checkpoint guard stepping out, a pursuer setting off from out of sight, the director sending or holding a row (where no start is out of the view the marble is spent and the next row comes, so which row comes next can change), lesson 3's dog walker, day 13's task guard, the chalk mark noticed and the poster crews. Near the view's edge each can flip on a different tick under different frame timing. On the measured walk (day 8, 700 ticks) no arrival or removal tick moved under the drawn camera, so only pixels moved there; nothing in the code holds a played game to that, and a slow machine widens the gap (speckled-elk #1811). Her own movement under real frame deltas is timing-dependent by design.
+
+The queue entry misty-penguin (game decisions read the camera's steady per-tick place, the picture keeps its easing) files the alternative: those decisions read the camera's own smoothed place on each tick, which pops nothing into the picture, unlike her unsmoothed place; the player decides.
 
 **A run that draws nothing has no picture to agree with, so its camera looks from the tick's own
-place.** `Stroller.use_a_drawn_camera()` switches the camera's smoothing and its physics
-interpolation off where the platform has no screen (`DisplayServer` is `headless`) and keeps the
-scene's values elsewhere; the platform answers the flag and a caller can override it.
-`SceneRecipeRuntime` asks for the drawn camera, since a scene's observations count what is in the
+place.** `Stroller.use_a_steady_camera()` switches the camera's smoothing and its physics
+interpolation off; `main` hands it the answer of `RunConfig` (`--steady-camera`, a debug build's flag) or
+the platform (no screen drawn), so a window can ask for the camera a headless run plays.
+`SceneRecipeRuntime` asks for the eased camera back, since a scene's observations count what is in the
 picture (`_in_the_picture()`) and `task-09-crossing`'s crowd observation at tick 385 reads the
 eased view (it fails under the steady one).
 
@@ -71,8 +65,9 @@ no one of the three shows that the three agree.
   scenery draws, it moves no event.
 - Fixing the physics delta from the first frame in the game: the physics delta was always fixed;
   the first frame's number of ticks was the harness's.
-- Reading her view from the tick's own place in every run: pops a sent-in thing into the picture.
+- Reading her unsmoothed tick place in every run: pops a sent-in thing into the picture (the camera's own per-tick place is not rejected: misty-penguin files it, once the unexplained point below is measured).
 
 ## Left open
 
+- With interpolation off alone (smoothing on), two runs still parted at callback 156. Nothing here explains it; misty-penguin's first item measures it.
 - A windowed run is not repeatable and is not claimed to be.

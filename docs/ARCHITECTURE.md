@@ -1334,13 +1334,19 @@ and day index produces the identical event set — required for the "learn the r
 Cosmetic-only randomness (leaf flutter, NPC idle animation) may use the global RNG, and is
 kept strictly out of anything that touches the meters.
 
-**Two runs of one day agree tick for tick where no screen is drawn, and agree on the day's
-events, not on the pixel, where one is.** What the director sends in just out of her sight
-(the loose dog, the cyclist) stands at the edge of her camera's view, and a drawn camera is
-eased by the frame's own wall-clock timing, so in a played game such a thing starts a pixel or
-so differently from one run to the next; the events it is, when and where they come are the seed's.
-A headless run draws nothing, so its camera looks from the tick's own place
-(`Stroller.use_a_drawn_camera()`) and two runs of a day compare equal on every tick
+**Which events a street holds, and where, is the seed's; some yes-or-no decisions about when
+something comes follow the drawn camera.** The dawn's plan, a unit's draw as she comes near and the
+streaming read her position and no camera. But the fire counted as seen, a vehicle stopping and its
+men's raised hands, a charger's warning, the checkpoint guard stepping out, a pursuer setting off,
+the director sending or holding a row, lesson 3's dog walker, day 13's task guard, the chalk mark
+noticed and the poster crews are decided against `VisibleView`, set each tick from the drawn
+camera's place (`Stroller.view_centre_of()`), which is eased and physics-interpolated by the
+frame's wall-clock timing. Near the edge of her view such a decision can fall on a different tick
+from one run to the next, and the director's sited-or-waits split can change which row comes
+next; on the measured walk (700 ticks of day 8) no arrival or removal tick moved, but nothing in
+the code holds a played game to that, and a slow machine widens the gap. A run that draws nothing
+has no picture to agree with, so `main` hands her a steady camera there (`Stroller.use_a_steady_camera()`,
+`--steady-camera` asks for it on a screen), and two runs of a day compare equal on every tick
 (`tests/test_repeatable_day.gd`).
 
 ## Rendering / 2.5D
@@ -1417,9 +1423,10 @@ one figure a slice, a wide scene one
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
-  look-ahead in the movement direction. A headless run, which draws nothing, has neither
-  smoothing nor physics interpolation on it (`Stroller.use_a_drawn_camera()`), and a scene
-  recipe's headless walk asks for both back, since its observations read the picture.
+  look-ahead in the movement direction. A run with no screen, or one given `--steady-camera`,
+  has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
+  handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
+  back, since its observations read the picture.
 
 ## Testing
 

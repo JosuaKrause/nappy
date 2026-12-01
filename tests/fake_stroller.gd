@@ -49,9 +49,9 @@ func led_speed() -> float:
 func releases() -> int:
 	return _fake_releases
 
-## Overrides Stroller.use_a_drawn_camera.
+## Overrides Stroller.use_a_steady_camera.
 ## She has no camera here, so there is nothing to ease.
-func use_a_drawn_camera(_drawn: bool) -> void:
+func use_a_steady_camera(_steady: bool) -> void:
 	pass
 
 ## Overrides Stroller.reset_at.
