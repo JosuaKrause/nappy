@@ -33,8 +33,8 @@ once cause 1 was out of the way (callback 156, the first dog sent in), and every
 followed from a tick-granular decision made on a 1 px different event.
 
 Isolating it, with the same probe: smoothing off alone, or physics interpolation off alone on the
-camera, left the runs parting at callback 156; both off made 700 callbacks identical in two runs
-(and in a third).
+camera, left the runs parting at callback 156; both off made 700 callbacks identical across two runs, and
+the shipped fix again across two more.
 
 ## What was decided
 
