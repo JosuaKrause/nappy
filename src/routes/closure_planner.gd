@@ -192,9 +192,10 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	return chosen
 
 ## How many streets the day `spec` describes closes in `map`'s city: its marble of its act's bag
-## (`ClosureDraw.count_on()`), whose total over the act is the quota's, on a day the region wall stands
-## (`DaySpec.region_wall_stands()`) only `ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE` of it, rounded to the
-## nearest street. *(azure-puffin, point 4: "when the guard houses are set up the
+## (`ClosureDraw.count_on()`). On a day the region wall stands (`DaySpec.region_wall_stands()`) the half
+## (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, rounded to the nearest street) is taken **before** the
+## draw, so the bag holds the day's planned counts, and a gatehouse day never closes as many as a day of
+## its act before the wall. *(azure-puffin, point 4: "when the guard houses are set up the
 ## city gets much harder to navigate let's loosen the density of the hard blocking events in that
 ## case"; "fewer of all three".)* A closure is one of the three hard blockers off the tree, with the
 ## seals and the wall-role catalogue rows, and the region wall dividing the city is what made the
@@ -589,40 +590,32 @@ static func _pick_weighted(weights: Array[float], rng: RandomNumberGenerator) ->
 			return index
 	return weights.size() - 1
 
-## What closed this street, taken out of the day's hand of kinds (`ClosureDraw.kinds_for()`, the day's
-## marbles of its act's bag, so a kind does not come again before the act's marbles of it have run out):
-## act I closes a street by accident and act IV by bringing the building down.
-##
-## **`FALLEN_TREE` is offered only where a tree stood** — *(2026-09-11, the player: "fallen trees
-## should only be possible on streets with trees and one spot should be empty (the fallen tree's
-## spot)")*. A street with no trees on it is offered no fallen tree out of the hand, which stays in it
-## for a street with trees, where it weighs `_FALLEN_TREE_STREET_BIAS` times its marbles: the gate is
-## what the player asked for and the weight is what keeps the kind visible, tree-lined streets being a
-## small fraction of the city. A hand with nothing a street may have (only fallen trees, on a street
-## with none) is closed by a kind weighted by `RoadClosure.KINDS` among those the day has reached
-## (`reached`), as the street would have been before the bag: the fallen tree's marble stood for a kind
-## the street cannot have.
+## What closed this street. **A fallen tree is not in the bag**: it is offered only where a tree stood
+## — *(2026-09-11, the player: "fallen trees should only be possible on streets with trees and one
+## spot should be empty (the fallen tree's spot)")* — and on such a street it comes at its old odds,
+## its weight in `RoadClosure.KINDS` times `_FALLEN_TREE_STREET_BIAS` against the weights of the
+## other kinds the day has reached (`reached`): the gate is what the player asked for and the weight is
+## what keeps the kind visible, tree-lined streets being a small fraction of the city. Any other
+## street, and a tree-lined one the fallen tree did not take, is closed by a marble taken out of the
+## day's hand (`ClosureDraw.kinds_for()`, the day's marbles of its act's bag, so a kind does not come
+## again before the act's marbles of it have run out): act I closes a street by accident and act IV by
+## bringing the building down. A fallen tree takes no marble, so a hand never runs short of the
+## streets the day closes.
 static func _pick_kind(hand: Array[int], reached: Array[int], rng: RandomNumberGenerator,
 		street_has_trees: bool) -> int:
-	var offered: Array[int] = []
-	var weights: Array[float] = []
-	for kind in hand:
-		if offered.has(kind) or (kind == RoadClosure.Kind.FALLEN_TREE and not street_has_trees):
-			continue
-		var weight := float(hand.count(kind))
-		if kind == RoadClosure.Kind.FALLEN_TREE:
-			weight *= _FALLEN_TREE_STREET_BIAS
-		offered.append(kind)
-		weights.append(weight)
-	if offered.is_empty():
+	if street_has_trees:
+		var fallen := float(RoadClosure.KINDS[RoadClosure.Kind.FALLEN_TREE]["weight"]) \
+				* _FALLEN_TREE_STREET_BIAS
+		var others := 0.0
 		for kind in reached:
 			if kind != RoadClosure.Kind.FALLEN_TREE:
-				offered.append(kind)
-				weights.append(float(RoadClosure.KINDS[kind]["weight"]))
-		return offered[_pick_weighted(weights, rng)]
-	var picked := offered[_pick_weighted(weights, rng)]
-	hand.erase(picked)
+				others += float(RoadClosure.KINDS[kind]["weight"])
+		if rng.randf() * (fallen + others) < fallen:
+			return RoadClosure.Kind.FALLEN_TREE
+	var at := rng.randi_range(0, hand.size() - 1)
+	var picked := hand[at]
+	hand.remove_at(at)
 	return picked
 
-## What a fallen tree's marbles are multiplied by on a street `StreetTrees` planted.
+## What a fallen tree's weight is multiplied by on a street `StreetTrees` planted.
 const _FALLEN_TREE_STREET_BIAS := 6.0

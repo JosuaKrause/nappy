@@ -1616,17 +1616,19 @@ from `MarbleBag`, rebuilt for any day from the city's seed. **The count:** the g
 (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, rounded as above) is taken first, so each day of an act has
 the number of streets it plans, and the days of an act that plan the same number share a bag of that
 many marbles each, in which, from three days, one pair of marbles trades a street, a street fewer and a
-street more. A day is so at most one street off what it plans and an act closes exactly its quota's
-total, thinned on the gatehouse days, in every city (act IV is {1, 3, 2} in some order, act III's
-gatehouse days likewise); no day closes more than three, and a day that plans a street never closes
-none (act I is one street a day). **The kinds:** one bag an act, of 5 marbles for each point of a
-kind's weight in `RoadClosure.KINDS` (roadworks 5, fallen tree 3, accident 4, cordon 7, rubble 8, those
-the act has reached), the act's days drawing from it in order, each a hand of as many marbles as it
-closes streets, so a kind does not come again before the act's marbles of it have run out. The planner
-closes a street by a marble of the day's hand: a fallen tree's only where a tree stood, weighed up on a
-tree-lined street, and roadworks where the hand holds nothing the street may have. Which streets close
-is still the weighted shuffle below. An authored scene's pinned closures are held to the day's drawn
-count in the scene's own city.
+street more. A day is so at most one street off what it plans, and an act closes exactly its quota's
+total, thinned on the gatehouse days, in every city. **A gatehouse day closes fewer than a day of its
+act before the wall** (azure-puffin, point 4), so its street more stops one under the act's quota: act
+IV's gatehouse days are {1, 3, 2} in some order, and act III's, a quota of three and two planned, are two
+each and do not vary. No day closes more than three, and a day that plans a street never closes none
+(act I is one street a day). **The kinds:** one bag an act, of 5 marbles for each point of a kind's
+weight in `RoadClosure.KINDS` (roadworks 5, accident 4, cordon 7, rubble 8, those the act has reached),
+the act's days drawing from it in order, each a hand of as many marbles as it closes streets, so a kind
+does not come again before the act's marbles of it have run out. **The fallen tree is no marble**: a
+street with a tree on it is offered one at its old odds (its weight in `RoadClosure.KINDS` times 6 against
+the other kinds' weights), and every other street takes a marble from the hand. Which streets close is
+still the weighted shuffle below. An authored scene's pinned closures are held to the day's drawn count
+in the scene's own city.
 
 ### Where a closure goes — a wall, off the corridor
 

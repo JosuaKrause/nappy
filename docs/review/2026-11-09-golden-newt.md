@@ -9,8 +9,10 @@ not asked again.
 
 The orchestrator's pick, open to the player's overturn, is the size of the variation: in each act one pair
 of days trades a street, so a day is one street more or fewer than it plans, and none closes more than
-three (act II: two, two, one and three in some order; act IV: one, three and two in some order). Two
-questions a run answers:
+three (act II: two, two, one and three in some order; act IV: one, three and two in some order). A day of
+the gatehouse wall closes fewer than a day of its act before the wall (azure-puffin #664, point 4: "fewer
+of all three"), so act III's gatehouse days, two planned against a quota of three, are two each and do not
+vary; that is the pick's reading of those words, open to overturn too. Two questions a run answers:
 
 - Is one street's difference between days, one pair of days an act, the variation wanted, or should it be
   wider or narrower?
