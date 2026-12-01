@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_the_same_park_and_obstruction_are_swept_once(t)
 	_test_a_larger_obstruction_or_another_park_is_swept_again(t)
 	_test_the_park_and_the_obstruction_are_both_shut_in_the_sweep(t)
+	_test_a_changed_obstruction_of_the_same_size_or_a_smaller_one_is_swept_again(t)
 	_test_a_forgotten_sweep_is_made_again(t)
 
 func _test_the_same_park_and_obstruction_are_swept_once(t: TestRunner) -> void:
@@ -64,3 +65,20 @@ func _test_a_forgotten_sweep_is_made_again(t: TestRunner) -> void:
 	ground.forget()
 	ground.outside(rect, {})
 	t.check(map.sweeps == 2, "a sweep given up is made again for the same ask (%d)" % map.sweeps)
+
+## Equality decides, not growth or size: a body swapped for another of the same footprint and a body
+## that left each give the cordon a sweep of the ground as it now stands.
+func _test_a_changed_obstruction_of_the_same_size_or_a_smaller_one_is_swept_again(t: TestRunner) -> void:
+	var map := CountingMap.new()
+	var ground := ParkCordonGround.new(map)
+	var rect := Rect2i(4, 4, 3, 3)
+	ground.outside(rect, {Vector2i(1, 1): true})
+	ground.outside(rect, {Vector2i(2, 2): true})
+	t.check(map.sweeps == 2, "an obstruction of the same size on another tile is swept again (%d)"
+			% map.sweeps)
+	t.check(map.last_shut.has(Vector2i(2, 2)) and not map.last_shut.has(Vector2i(1, 1)),
+			"under the tile it now holds")
+	ground.outside(rect, {Vector2i(1, 1): true, Vector2i(2, 2): true})
+	ground.outside(rect, {Vector2i(1, 1): true})
+	t.check(map.sweeps == 4, "an obstruction that shrank is swept again (%d)" % map.sweeps)
+	t.check(not map.last_shut.has(Vector2i(2, 2)), "without the tile that left")

@@ -74,8 +74,8 @@ var _day := 0
 ## The ground outside day 12's park, asked ahead as she nears it (`_prepare_the_park()`) and handed
 ## to the cordon (`take_the_park()`); null with no map.
 var _park_ground: ParkCordonGround
-## The park the swing's task takes and its tile rect while that task is still ahead; none (-1, -1) on
-## any other day, and once it is taken.
+## The swing park and its tile rect on the park's day (`ResistanceSteps.swing_day()`), whatever the
+## run's steps say of the swing's task, until the park is taken; none (-1, -1) on any other day.
 var _park_ahead := Vector2i(-1, -1)
 var _park_ahead_rect := Rect2i()
 var _rng: RandomNumberGenerator
@@ -236,7 +236,7 @@ func _look_for_the_park_ahead(day: int) -> void:
 ## **Works out the ground outside the swing's park once she is near it**, under the day's obstruction
 ## as it stands (`DayReach.shut()`, the answer the director hands `take_the_park()`), so the cordon's
 ## first tick, the tick after she reads the swing, does not make it. Made again whenever the
-## obstruction has grown since, as the cordon would make it itself: it changes nothing the day
+## obstruction has changed since (a unit drawn shuts more ground, a body leaving opens some), as the cordon would make it itself: it changes nothing the day
 ## does, only which tick pays for it. None where the events have no reach (a rig with no walk).
 func _prepare_the_park(her: Vector2) -> void:
 	if her == Vector2.INF or not _events:

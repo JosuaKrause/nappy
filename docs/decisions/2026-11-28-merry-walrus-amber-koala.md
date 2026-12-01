@@ -34,8 +34,10 @@ What the touch holds beyond way confirmation's 4.7 ms is not lapped and stays in
   (`DayReach.shut()`, the dictionary the director hands `take_the_park()`) and given back only to an ask for
   those two, so a unit drawn as she came on, which shuts more ground, makes it again: the answer is the cordon's
   own either way. The first tick finds it made (0.06 ms); the sweep's 6 ms falls in a tick before the touch.
-- **The candidates' distances are worked out once** (`_candidates_nearest_first()`), and a gap's width is
-  asked without building its stretches (`_is_two_wide()`): the same order, the same gap.
+- **A gap's point is found without building its stretches** (`_is_two_wide()` answers whether the gap is two
+  stretches wide, so `_gap_point()` allocates nothing), which is what the sort's comparator in
+  `_candidates_nearest_first()` asks about 600 times: the sort drops from 2.5 ms to 0.6 ms, the same order, the same
+  gap. The comparator itself is unchanged.
 - **A drawing far from the view is answered without its five corners** (`SpawnSiting.draws_on_the_view()`):
   the square holding every corner it asks is tested against the view's edge first, a pixel wide, and only a
   drawing that can touch the view is asked corner by corner. `tests/test_spawn_siting.gd` holds it against the

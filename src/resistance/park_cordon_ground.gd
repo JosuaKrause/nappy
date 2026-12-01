@@ -7,9 +7,9 @@ extends RefCounted
 ## (`ResistanceHappenings`) and the cordon's first tick finds it made.
 ##
 ## **The answer is the one the cordon would have made itself**: it is kept with the park and the
-## obstruction it was made for and given back only to an ask for those, so an obstruction that grew
+## obstruction it was made for and given back only to an ask for those, so an obstruction that changed
 ## between the asking ahead and the cordon's start (a unit drawn as she came near it shut more
-## ground) makes it again. The ground of the map itself does not change within a run.
+## ground, a body that left opened some) makes it again. The ground of the map itself does not change within a run.
 
 var _map: CityMap
 var _rect := Rect2i()
