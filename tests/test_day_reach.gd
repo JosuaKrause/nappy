@@ -309,17 +309,38 @@ func _test_a_tile_no_walk_reaches_has_no_way_from_home(t: TestRunner) -> void:
 	var reached := 0
 	var asked := 0
 	for round_of_asks in 2:
+		var oracle := _walked_from_home(map, reach)
 		for x in 48:
 			for y in 32:
 				var tile := Vector2i(x, y)
 				var has_a_way := not reach.way_from_home(tile).is_empty()
 				asked += 1
 				reached += 1 if has_a_way else 0
-				agree = agree and has_a_way == reach.reaches(tile)
+				agree = agree and has_a_way == oracle.has(tile) and has_a_way == reach.reaches(tile)
 		reach.shut_more([_on(map, Vector2i(20, 5))] as Array[EventPlan])
 	t.check(reached > 0 and reached < asked,
 			"the sweep asked tiles with a way and tiles with none (%d of %d)" % [reached, asked])
-	t.check(agree, "a tile has a way from home exactly where the flood reaches it")
+	t.check(agree, "a tile has a way from home exactly where a plain walk from home reaches it, "
+			+ "and where the flood does")
+
+## Every tile a plain walk from home reaches over what the lattice's walker may cross, less what the
+## reach shuts: written here, independent of the reach's own flood and search, as the answer
+## `way_from_home()` and `reaches()` are held to.
+func _walked_from_home(map: CityMap, reach: DayReach) -> Dictionary:
+	var found := {map.home_tile(): true}
+	var queue: Array[Vector2i] = [map.home_tile()]
+	var head := 0
+	while head < queue.size():
+		var at: Vector2i = queue[head]
+		head += 1
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := at + step
+			if found.has(next) or not map.in_bounds(next) or reach.is_shut(next) \
+					or not map.passable(next, Mover.lattice()):
+				continue
+			found[next] = true
+			queue.append(next)
+	return found
 
 ## What a reach floods through, counted: the tile graph `inner` answers every question, and the
 ## floods it is asked are the cost the reach is held to.

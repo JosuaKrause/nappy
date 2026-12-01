@@ -671,9 +671,12 @@ func _put_down_on_her_route(plan: EventPlan, body: Node2D) -> void:
 ## whole city: the ground of each row (`WalkSiting.prepare()`), worked out the first time it is
 ## asked and kept for the day. Asked at the dawn of the day whose mark unlocks the task that rigs
 ## them, so the tick that reads the mark finds them done rather than spending 40 to 50 ms of a
-## frame on them. A row her route's bag already holds is prepared as it is held, the one a
-## rigging later reads; any other as the catalogue has it, whose ground is the one its heated copy
-## stands on (`RowGround` keeps it by what is asked of the ground, not by the row). Only where the day
+## frame on them: for a row whose rigged copy asks the catalogue row's own question of the ground
+## (the man shouting, the van; `RowGround` keeps the scan by what is asked of the ground, not by the
+## row). **Not for day 11's mast**: its rigged copy is offered sidewalk and square
+## (`EventDirector._with_ground()`), another question, so what is prepared here is not what the
+## rigging reads and the touch still scans. A row her route's bag already holds is prepared as it is
+## held, the one a rigging later reads; any other as the catalogue has it. Only where the day
 ## has the placement context already, as the day's plans leave one for her walk (`start_day()`): a day
 ## without would grow a corridor for it here. **Places nothing and rolls nothing**, so the day is the
 ## same day whether or not this ran.

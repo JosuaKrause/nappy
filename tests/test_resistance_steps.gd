@@ -495,9 +495,11 @@ func _test_touching_the_mark_activates_the_same_days_task(t: TestRunner) -> void
 	director.free()
 
 ## **The dawn asks ahead for the ground of the row the mark's touch rigs onto her route**
-## (`EventManager.prepare_her_route_for()`), so the tick that reads the mark scans nothing: the
-## man shouting for day 6's task, the loudspeaker mast for day 11's whatever its row, and nothing for
-## a day whose task rigs nothing (day 8's burnt building).
+## (`EventManager.prepare_her_route_for()`): the man shouting for day 6's task, the loudspeaker mast
+## for day 11's whatever its row, and nothing for a day whose task rigs nothing (day 8's burnt
+## building). What the ask is made for is the director's; that the ask warms what the touch reads is
+## the events' (the man shouting's and the van's rigged copy asks the catalogue row's question, the
+## mast's does not, so day 11's touch still scans).
 func _test_the_dawn_asks_for_the_ground_of_the_row_the_touch_rigs(t: TestRunner) -> void:
 	_build_the_least_in_a_new_run(t)
 	var director := _director_on_the_least(t)

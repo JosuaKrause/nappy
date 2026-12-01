@@ -157,10 +157,12 @@ func shut_more(plans: Array[EventPlan]) -> void:
 	_paths.clear()
 
 ## **A shortest walk from home to `tile`** over the ground left open, home first and `tile` last, a
-## tile a step; empty where none reaches it, which `reaches()` says before any search is made. It
-## walks the ground the flood floods (what the lattice's walker may cross, `CityMap.passable()` with
-## `Mover.lattice()`, less what is shut), so a tile `reaches()` answers for has a way. Home is walked from even where the ground there is
-## shut, as the flood is. What a place fixed from her walk is confirmed along (`WayConfirmation`).
+## tile a step; empty where none reaches it. It walks the ground the flood floods (what the
+## lattice's walker may cross, `CityMap.passable()` with `Mover.lattice()`, less what is shut), so a
+## tile `reaches()` answers for has a way, and while home is open `reaches()` says a tile has none
+## before any search is made. **A shut home is the difference**: the flood walks nothing out of it
+## (and `reaches()` answers no for every tile), the search walks out of it, so it is searched and may
+## find a way `reaches()` denies. What a place fixed from her walk is confirmed along (`WayConfirmation`).
 ##
 ## **Searched towards the tile, not flooded out from home**: a tile is taken up in the order of
 ## the steps walked to it plus the steps a straight walk from it to `tile` would still take, the

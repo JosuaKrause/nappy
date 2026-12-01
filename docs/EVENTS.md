@@ -259,7 +259,11 @@ out of her view (`WalkSiting.lay_just_ahead()`). Either way the place takes one 
 bag owes her route, so while the day still owes her at least two events a mark makes the day no
 denser (with fewer left, the owed list is topped up to the rig's size). The scan of the whole city
 for the rigged row's ground is done at the dawn of the mark's day (`EventManager.prepare_her_route_for()`,
-where the day has a placement context for her walk), so the tick that reads the mark rigs without it. Under `--force` nothing is rigged. These rigs
+where the day has a placement context for her walk) for a row whose rigged copy asks the catalogue
+row's own question of the ground (the man shouting, the van), so the tick that reads the mark rigs
+those without it. Day 11's mast is not among them: its rigged copy is offered sidewalk and square
+(`EventDirector._with_ground()`), another question, which the dawn does not prepare, so the touch
+still scans for it. Under `--force` nothing is rigged. These rigs
 stand:
 
 - **On day one, two of the first three marbles drawn are dog walkers**
