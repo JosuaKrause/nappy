@@ -934,6 +934,11 @@ func queue_a_mast(offered: Array[Vector2i]) -> EventPlan:
 func swap_in_a_section(section: Location, plan: EventPlan) -> EventInstance:
 	return _ahead.swap_in_a_section(section, plan)
 
+## Does ahead the scans that rigging her route's bag for `ids` will ask
+## (`EventsAhead.prepare_her_route_for()`).
+func prepare_her_route_for(ids: Array[String]) -> void:
+	_ahead.prepare_her_route_for(ids)
+
 ## Rigs her route's bag for a task, its place laid just ahead of her where `just_ahead`
 ## (`EventsAhead.rig_her_route()`).
 func rig_her_route(ids: Array[String], size: int, just_ahead := false) -> Array:
