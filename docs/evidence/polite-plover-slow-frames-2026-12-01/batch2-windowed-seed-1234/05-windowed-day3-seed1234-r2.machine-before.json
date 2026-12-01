@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.42578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 78,
+  "processes": [
+    {
+      "cpu_percent": 62.2,
+      "pid": 346,
+      "name": "fseventsd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 59.6,
+      "pid": 17880,
+      "name": "git",
+      "godot": false
+    },
+    {
+      "cpu_percent": 30.0,
+      "pid": 7756,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 26.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 20.6,
+      "pid": 640,
+      "name": "Finder",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796106238.5209112,
+  "load_per_core": 0.428,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.43 on 8 cores is 0.43 per core, above 0.25"
+  ]
+}

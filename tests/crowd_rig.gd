@@ -39,13 +39,11 @@ const COUNTED_SECONDS := 15.0
 ## How many crowds (each its own draw, `_rng()`) the wall street is measured with, the mean of them.
 const WALL_STREET_CROWDS := 3
 
-## The city a case stands in where it is not `SEED`'s, in a city of its own built before its part's
-## city. The junction-overlap bound (180 in 3600 frames) fails on about four cities in ten on
-## every layout, and the seed steps round that: queue entry round-plover, the junction-overlap
-## limit fails on about four cities in ten. The run is `SEED`'s still.
-const CASE_CITY_SEEDS := {
-	"_test_cars_do_not_enter_a_junction_they_cannot_leave": 4243,
-}
+## The cities a morning is checked in: the ones the junction-overlap count failed on, where cars
+## placed into a box a crossing car held made most of it.
+const MORNING_CITIES := [4242, 4246, 4248, 4250, 4258, 4259]
+## How long a morning is watched: past the second every car placed at speed has crossed its box.
+const MORNING_FRAMES := 120
 
 var _city: City
 var _rig: RIG = RIG.new()
@@ -103,6 +101,8 @@ const PARTS := {
 		"_test_a_precinct_has_no_cars_in_it",
 		"_test_a_precinct_stops_the_street_that_crosses_it",
 		"_test_cars_do_not_enter_a_junction_they_cannot_leave",
+		"_test_a_morning_puts_no_car_into_a_box_a_crossing_car_holds",
+		"_test_a_placement_asks_the_box_the_negotiation_counts",
 		"_test_nothing_walks_into_a_hard_blocker",
 		"_test_a_walker_turned_into_a_corridor_lands_on_the_pavement_nearest_it_once_turned",
 		"_test_a_dark_spine_keeps_moving",
@@ -111,16 +111,9 @@ const PARTS := {
 
 ## Runs one part of `PARTS` in a city of its own and frees it.
 func run_part(t: TestRunner, part: String) -> void:
-	for case_name: String in PARTS[part]:
-		if CASE_CITY_SEEDS.has(case_name):
-			var own: int = CASE_CITY_SEEDS[case_name]
-			_stand_in_a_city(t, own)
-			await Callable(self, case_name).call(t)
-			_city.free()
 	_stand_in_a_city(t, SEED)
 	for case_name: String in PARTS[part]:
-		if not CASE_CITY_SEEDS.has(case_name):
-			await Callable(self, case_name).call(t)
+		await Callable(self, case_name).call(t)
 	_city.free()
 
 ## A fresh city of `city_seed`'s, in a run of `SEED`'s, as `_city`.
@@ -1332,29 +1325,97 @@ func _test_cars_do_not_enter_a_junction_they_cannot_leave(t: TestRunner) -> void
 	for i in int(60.0 / STEP):
 		RunCity.crowd(_city).step(STEP)
 		frames += 1
-		var boxes: Dictionary[Vector2i, Array] = {}
-		for agent in RunCity.crowd(_city).agents():
-			if agent.lane().kind() != CrowdAgent.Kind.CAR:
-				continue
-			var junction := agent.junction_occupied()
-			if junction.x < 0:
-				continue
-			if not boxes.has(junction):
-				boxes[junction] = [] as Array[CrowdAgent]
-			var occupants: Array = boxes[junction]
-			occupants.append(agent)
-		for junction: Vector2i in boxes:
-			var here: Array[CrowdAgent] = boxes[junction]
-			for a in here.size():
-				for b in range(a + 1, here.size()):
-					if here[a].heading().dot(here[b].heading()) != 0.0:
-						continue
-					if here[a].global_position.distance_to(here[b].global_position) \
-							<= Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH:
-						overlapping += 1
+		overlapping += _crossing_pairs_inside_each_other()
 	t.check(overlapping < frames / 20,
 			"two cars are almost never inside each other in a junction (%d in %d frames)"
 			% [overlapping, frames])
+
+## How many pairs of cars from crossing arms stand inside one junction box and inside each other
+## this frame: the measure of *Cars do not enter a junction they cannot leave*.
+func _crossing_pairs_inside_each_other() -> int:
+	var boxes: Dictionary[Vector2i, Array] = {}
+	for agent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() != CrowdAgent.Kind.CAR:
+			continue
+		var junction := agent.junction_occupied()
+		if junction.x < 0:
+			continue
+		if not boxes.has(junction):
+			boxes[junction] = [] as Array[CrowdAgent]
+		var occupants: Array = boxes[junction]
+		occupants.append(agent)
+	var pairs := 0
+	for junction: Vector2i in boxes:
+		var here: Array[CrowdAgent] = boxes[junction]
+		for a in here.size():
+			for b in range(a + 1, here.size()):
+				if here[a].heading().dot(here[b].heading()) != 0.0:
+					continue
+				if here[a].global_position.distance_to(here[b].global_position) \
+						<= Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH:
+					pairs += 1
+	return pairs
+
+## **A placement looks at the box, so a count on one city is a count on every city.** The rate above
+## failed on about four cities in ten (round-plover): nine in ten of the overlapping frames were a car
+## *put* into a box a crossing car held (the morning's draw, which does not consult the cars it has
+## placed, or a recycle), not a car that drove in. A city's junctions decide how often a draw lands in
+## one, so the bound said something about the city. Stated over the morning of the cities it
+## failed on, where the draw alone decides: no pair inside each other, ever, in the frames before a
+## recycle could be the cause. Each of these failed with 100 to 190 overlapping frames in its first
+## 120 before the draw looked.
+func _test_a_morning_puts_no_car_into_a_box_a_crossing_car_holds(t: TestRunner) -> void:
+	_city.free()
+	var worst := 0
+	var worst_seed := 0
+	for city_seed: int in MORNING_CITIES:
+		_stand_in_a_city(t, city_seed)
+		RunCity.crowd(_city).use_focus(null)
+		RunCity.crowd(_city).start_day(1, _rng(1), CrowdLanes.arterial_pavement(_city.map()))
+		var overlapping := _crossing_pairs_inside_each_other()
+		for _frame in MORNING_FRAMES:
+			RunCity.crowd(_city).step(STEP)
+			overlapping += _crossing_pairs_inside_each_other()
+		if overlapping > worst:
+			worst = overlapping
+			worst_seed = city_seed
+		_city.free()
+	_stand_in_a_city(t, SEED)
+	t.check(worst == 0,
+			"no morning's cars start inside each other in a box (%d frames on city %d)"
+			% [worst, worst_seed])
+
+## **A placement and the junction negotiation count the same box.** The index a placement reads is the
+## negotiation's own tally, and which box a car holds is `LaneMover.box_held()` for both, so for every
+## car holding a box the index must refuse a placement on the axis that crosses the car's. A turning
+## car holds both. Checked on live cars every frame of the day's first seconds, with the tally rebuilt
+## by `Crowd.space_out_the_traffic()` on the positions the cars are at.
+func _test_a_placement_asks_the_box_the_negotiation_counts(t: TestRunner) -> void:
+	var index := TrafficIndex.new()
+	var crowd := RunCity.crowd(_city)
+	crowd.use_traffic(index)
+	crowd.use_focus(null)
+	crowd.start_day(1, _rng(1), CrowdLanes.arterial_pavement(_city.map()))
+	var holders := 0
+	var disagreements := 0
+	for _frame in 600:
+		crowd.step(STEP)
+		crowd.space_out_the_traffic(0.0)
+		for agent in crowd.agents():
+			if agent.lane().kind() != CrowdAgent.Kind.CAR:
+				continue
+			var held := agent.box_held()
+			if held.z == 0:
+				continue
+			holders += 1
+			var box := Vector2i(held.x, held.y)
+			for axis: int in [LaneMover.HOLDS_NORTH_SOUTH, LaneMover.HOLDS_EAST_WEST]:
+				var crossing := 3 - axis
+				if held.z & crossing != 0 and not index.box_is_held_across(box, axis):
+					disagreements += 1
+	t.check(holders > 0, "cars hold boxes in the day's first ten seconds (%d car-frames)" % holders)
+	t.check(disagreements == 0,
+			"the index refuses a placement across every box a car holds (%d did not)" % disagreements)
 
 # --------------------------------------------- the world near you (M27) ---
 # Playtest 04: *"traffic feels too light — I can just ignore it and cross the street whenever"*,
@@ -1947,6 +2008,20 @@ func _test_a_car_looks_before_it_turns(t: TestRunner) -> void:
 			"and there is room in the gap between the two of them")
 	t.check(index.room_at(horizontal_lane, 0.0, Tuning.CAR_GAP_MIN),
 			"a lane with nobody in it is free")
+	# A box is looked at the same way: only the crossing arm's cars make it unfit.
+	var box := Vector2i(3, 4)
+	index.rebuild_boxes({box: 1})
+	t.check(index.box_is_held_across(box, 2),
+			"a car on the east-west arm may not be placed in a box a north-south car holds")
+	t.check(not index.box_is_held_across(box, 1),
+			"a car on the same arm is the lane's to space, not the box's")
+	t.check(not index.box_is_held_across(Vector2i(3, 5), 2), "and a box nobody holds is free")
+	index.hold_box(box, 2)
+	t.check(index.box_is_held_across(box, 1),
+			"a placement made this frame is seen by the next one")
+	index.rebuild_boxes({box: 3})
+	t.check(index.box_is_held_across(box, 1) and index.box_is_held_across(box, 2),
+			"a car in a turn holds both arms")
 	# The packed key tells every lane a car can be in apart.
 	var seen := {}
 	var distinct := true

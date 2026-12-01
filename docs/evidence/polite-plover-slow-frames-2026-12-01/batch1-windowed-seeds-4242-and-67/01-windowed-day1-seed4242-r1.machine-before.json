@@ -1,0 +1,46 @@
+{
+  "load_1min": 7.29541015625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 99.1,
+      "pid": 75159,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 96.9,
+      "pid": 43759,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 95.2,
+      "pid": 76314,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 86.7,
+      "pid": 67746,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 79.8,
+      "pid": 62675,
+      "name": "spotlightknowledged",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796103136.3073092,
+  "load_per_core": 0.912,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 7.30 on 8 cores is 0.91 per core, above 0.25"
+  ]
+}
