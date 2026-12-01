@@ -336,6 +336,7 @@ func setup(rows: EventCatalogue, map: CityMap, run: RunState, events: EventManag
 		navigator: Navigator = null, spawn_siting: SpawnSiting = null) -> void:
 	_rows = rows
 	_map = map
+	_mast_door_points = PackedVector2Array()
 	_run = run
 	_events = events
 	_streets = streets
@@ -487,6 +488,9 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	if task and _events and _rigged_row_of(task) != "":
 		var ids: Array[String] = [_rigged_row_of(task)]
 		_events.prepare_her_route_for(ids)
+	# A mast put up near the mark (`_add_a_mast_near()`) asks where a region door could stand.
+	if task and task.target_kind == ResistanceSteps.TargetKind.MAST:
+		_doors_a_mast_keeps_clear_of()
 
 ## Whether `step`'s contact is placed on a front day 3's fire could have caught on
 ## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
@@ -2464,27 +2468,26 @@ func _add_a_mast_near(mark: Vector2) -> Array[Vector2i]:
 	if not _events:
 		return added
 	var ground := _spawn_siting.ask_of_ground(TASK_BOX)
+	var door_points := _doors_a_mast_keeps_clear_of()
 	var feet: Array[Vector2i] = []
 	var beside_of := {}
-	for type: GameEnums.TileType in [GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE]:
-		for tile in _map.tiles_of_type(type):
-			var world := _map.tile_to_world(tile)
-			if not _circle_edge.has(tile) or not _spawn_siting.allows(
-					SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, world):
-				continue
-			if not _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, ground, world) \
-					or not _reachable_from_home(tile) or not MastSites.is_eligible(_rows, world,
-					_map):
-				continue
-			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var next := tile + side
-				if _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, ground,
-						_map.tile_to_world(next)) \
-						and _reachable_from_home(next) \
-						and (_circle_edge.has(next) or _circle_inside.has(next)):
-					feet.append(tile)
-					beside_of[tile] = next
-					break
+	for tile in _edge_tiles_a_mast_may_stand_on():
+		var world := _map.tile_to_world(tile)
+		if not _spawn_siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, world):
+			continue
+		if not _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, ground, world) \
+				or not _reachable_from_home(tile) or not MastSites.is_eligible(_rows, world,
+				_map, door_points):
+			continue
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := tile + side
+			if _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, ground,
+					_map.tile_to_world(next)) \
+					and _reachable_from_home(next) \
+					and (_circle_edge.has(next) or _circle_inside.has(next)):
+				feet.append(tile)
+				beside_of[tile] = next
+				break
 	var plan := _events.queue_a_mast(feet)
 	if not plan:
 		_trace.note("contact", "no ground where her paths reach the %.0fpx circle can take a mast"
@@ -2496,6 +2499,42 @@ func _add_a_mast_near(mark: Vector2) -> Array[Vector2i]:
 	added.append(foot)
 	added.append(beside_of.get(foot, foot))
 	return added
+
+## **The tiles of the circle's edge a mast may stand on** (sidewalk and square, where `MastSites`
+## stands every mast), in the order `CityMap.tiles_of_type()` lists them: every sidewalk tile row
+## by row, then every square tile. A walk of the city's tens of thousands of tiles asked of the
+## circle's few dozen is a walk of the circle, in the order the city's walk would find them in, so
+## the feet offered and the mast the siting lays are the same.
+func _edge_tiles_a_mast_may_stand_on() -> Array[Vector2i]:
+	var sidewalks: Array[Vector2i] = []
+	var squares: Array[Vector2i] = []
+	for tile: Vector2i in _circle_edge:
+		match _map.tile_at(tile):
+			GameEnums.TileType.SIDEWALK:
+				sidewalks.append(tile)
+			GameEnums.TileType.SQUARE:
+				squares.append(tile)
+	sidewalks.sort_custom(_is_listed_before)
+	squares.sort_custom(_is_listed_before)
+	sidewalks.append_array(squares)
+	return sidewalks
+
+## Whether `a` comes before `b` in a listing of tiles by type (`CityMap.tiles_of_type()`): row by row,
+## left to right.
+static func _is_listed_before(a: Vector2i, b: Vector2i) -> bool:
+	return a.y < b.y or (a.y == b.y and a.x < b.x)
+
+## **Where a region door could stand** (`MastSites.possible_door_points()`), the points a mast's field
+## keeps clear of (`MastSites.is_eligible()`): the same for every tile of a city, worked out the first
+## time it is asked (the dawn of the day whose task puts a mast up near the mark, so the touch finds it
+## made) and kept with the map. A city with no region boundary has none, and asks again for nothing.
+func _doors_a_mast_keeps_clear_of() -> PackedVector2Array:
+	if _mast_door_points.is_empty():
+		_mast_door_points = MastSites.possible_door_points(_map)
+	return _mast_door_points
+
+## `_doors_a_mast_keeps_clear_of()`'s answer, kept for the map `setup()` was handed.
+var _mast_door_points := PackedVector2Array()
 
 ## The near mast's edge over the far one: index `i`'s weight is `1.0 / d^2`, `d` the straight-line
 ## distance from where she is when the task is placed (`_player_position()`) to `beside[i]`, the tile that draw would stand her on. Straight-line rather than a walked

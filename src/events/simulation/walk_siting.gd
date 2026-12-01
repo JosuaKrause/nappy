@@ -123,6 +123,12 @@ func prepare(def: EventDef) -> void:
 	_ground.prepare(def)
 	_ground_by_cell(def)
 
+## **Reads the walk's plans now**, the readings the day's rules keep of each plan they judge a
+## candidate among (`LocationGround.read_ahead()`), so the first offer asked among them finds them
+## made rather than making them in its tick: a plan drawn since is read when it is asked, as it was.
+func read_the_walk_ahead() -> void:
+	_judge.read_ahead(_walk.everything_but())
+
 ## **Starts a look from where she is**: every `lay_ahead()` until `end_look()` reads one way ahead,
 ## asked of the route tree once, and a row refused in it is not judged again in it.
 func begin_look(at: Vector2, heading: Vector2) -> void:

@@ -37,6 +37,13 @@ func is_announced(around: Array[EventPlan]) -> bool:
 func prepare() -> void:
 	pass
 
+## **Reads now what a rule keeps of each plan it is asked among** (`plans`, as `allows()` is handed
+## them), at a moment the caller picks instead of on the tick of the first ask that meets them. What it
+## answers afterwards is what it would have answered asked cold: a reading is kept by the plan's
+## version and made again once the plan has changed. Nothing by default.
+func read_ahead(_plans: Array[EventPlan]) -> void:
+	pass
+
 ## What a rule drops when a list is announced: everything it kept of the last one. Nothing by default.
 func _read_afresh() -> void:
 	pass
