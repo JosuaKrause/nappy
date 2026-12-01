@@ -106,6 +106,7 @@ func run(t: TestRunner) -> void:
 	_test_a_place_rigged_without_the_setting_is_laid_past_the_band(t)
 	_test_nothing_is_rigged_under_force(t)
 	_test_the_copy_on_her_route_shares_its_rows_body(t)
+	_test_the_row_her_route_would_have_is_the_row_the_rigging_keeps(t)
 	_test_a_rigged_route_is_owed_its_count_and_pre_bag(t)
 	_test_a_walk_that_sends_its_own_trucks_is_owed_the_ones_its_plan_left_unplaced(t)
 	_test_a_walk_lets_the_share_of_the_wait_it_names_pass_between_handouts(t)
@@ -1077,6 +1078,30 @@ func _test_the_copy_on_her_route_shares_its_rows_body(t: TestRunner) -> void:
 				"the copy of '%s' on her route is the row's own body" % id)
 		t.check(routed.ground_shape() == Shipped.rows().by_id(id).ground_shape(),
 				"and it stands on the row's own shape")
+
+## **The row her route's bag would make is handed out ahead and is the row the rigging then keeps**
+## (`EventDirector.routed_row()`, asked by the dawn to prepare the ground the touch reads): one object
+## for a row at a heat however often it is asked, the very one `rig_her_route()` puts in the bag, and
+## not kept in the bag by being asked. A mast's copy has the ground its row names none of
+## (`_with_ground()`).
+func _test_the_row_her_route_would_have_is_the_row_the_rigging_keeps(t: TestRunner) -> void:
+	var director := EventDirector.new(Shipped.rows(), _street())
+	director.use_way_on(FakeWayOn.new())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	var mast := Shipped.rows().mast()
+	var ahead := director.routed_row(mast.id(), 0)
+	t.check(ahead != null and ahead != mast and ahead.id() == mast.id(),
+			"a mast's row for her route is a copy of its own")
+	t.check(ahead.ground_kinds().size() == 2, "offered the sidewalk and the square")
+	t.check(director.route_row(mast.id()) == null, "and asking for it keeps nothing in the bag")
+	t.check(director.routed_row(mast.id(), 0) == ahead, "asked again, it is the same object")
+	t.check(director.routed_row("no_such_row", 0) == null, "an id the catalogue has no row for has none")
+	var ids: Array[String] = [mast.id()]
+	director.rig_her_route(ids, 1)
+	t.check(director.route_row(mast.id()) == ahead,
+			"and the rigging keeps that very object, which is what was prepared")
 
 ## **A scene rigs her route's bag** (`start_recipe_route()`, as a task scene's `setup.route_bag`
 ## does): she is owed the count the scene gives, whatever the bag holds, and the marble the
