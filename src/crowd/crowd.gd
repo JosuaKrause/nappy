@@ -273,6 +273,15 @@ var _gates: Array[GateState] = []
 ## and handed to every agent. Walkers have no pocket: sealed-in ground is ground a person walks the
 ## whole of. See `CrowdPockets`.
 var _pockets := CrowdPockets.new()
+
+## Which tiles nothing stops a crowd body on, refreshed once a tick beside the pockets and handed to
+## every agent (`ClearGround`). None is a crowd whose agents ask their kind about every tile they scan.
+var _ground: ClearGround = ClearGround.new()
+
+## Hands the crowd the record of clear ground its agents look up, or none, before a day starts: the
+## agents a day makes are handed this one.
+func use_clear_ground(ground: ClearGround) -> void:
+	_ground = ground
 ## Today's checkpoint huts, as the crowd sees them — one `WalkerDoorHold` per door body that
 ## detains, rebuilt every `start_day` from `DayStreets.region_plan().door_plans()`. Empty before
 ## the wall stands or for a rig with no streets, which then holds nobody at anything. See
@@ -465,7 +474,7 @@ func _follow_the_focus() -> void:
 func _make_an_agent(kind: CrowdAgent.Kind) -> CrowdAgent:
 	var agent := CrowdAgent.new(kind)
 	agent.skip_drawing(_skip_agent_drawing)
-	agent.use_crowd_parts(_traffic, _pockets, _view, _timing)
+	agent.use_crowd_parts(_traffic, _pockets, _view, _timing, _ground)
 	agent.use_atlas(_atlas)
 	agent.mood().hear_in(_sources)
 	agent.use_entry_hold(_entry_hold)
@@ -673,6 +682,8 @@ func _advance_the_world(delta: float) -> void:
 	# the signal clock rather than inside `space_out_the_traffic()`, since it is a fact about the
 	# day's map that both kinds read and not part of resolving a queue.
 	_pockets.refresh(_map)
+	if _ground != null:
+		_ground.refresh(_map)
 	_tick_the_car_free_start(delta)
 	# Traffic has to queue whether or not anybody is watching: a car driving through another one
 	# at the far end of the street is still a car driving through another one, and a test rig has

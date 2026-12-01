@@ -1192,6 +1192,10 @@ func has_room_here() -> bool:
 func may_stand_on(tile: Vector2i) -> bool:
 	return not cannot_go_on(_lane.is_vertical(), tile)
 
+## Overrides LaneStrategy.clear_ground_kind.
+func clear_ground_kind(vertical: bool) -> int:
+	return ClearGround.CAR_VERTICAL if vertical else ClearGround.CAR_HORIZONTAL
+
 ## Whether a *tile* is somewhere this car may be. The predicate under the look-ahead, the turns and
 ## the queue's nudges, so "the way is shut" means one thing however it is asked.
 ##

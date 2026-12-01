@@ -81,6 +81,13 @@ func propose(at: Vector2) -> void:
 	_to = at
 	_open = true
 
+## Opens a move at `at`, proposing the step to `to`: `propose()` and `step_to()` in one call, for a
+## mover that has worked out its step before it opens its move.
+func propose_to(at: Vector2, to: Vector2) -> void:
+	_from = at
+	_to = to
+	_open = true
+
 ## Commits the move: the pose the mover stands at from now.
 func commit() -> Vector2:
 	_open = false

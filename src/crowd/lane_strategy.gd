@@ -207,6 +207,12 @@ func on_the_road_clear() -> void:
 func cannot_go_on(_vertical: bool, _tile: Vector2i) -> bool:
 	return false
 
+## The kind of `ClearGround` a tile is looked up as for this agent travelling along `vertical`'s
+## axis: the tiles it answers clear are ones `cannot_go_on()` answers false for, whoever asks. None
+## (0) for a kind with no such answer, which asks `cannot_go_on()` of every tile.
+func clear_ground_kind(_vertical: bool) -> int:
+	return 0
+
 ## Whether this agent's own centre may be on a tile.
 func may_stand_on(_tile: Vector2i) -> bool:
 	return true
