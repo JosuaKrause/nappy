@@ -44,9 +44,17 @@ func _read_afresh() -> void:
 ## **Whether `allows()` reads the plans it is handed**: false for a rule about the candidate and the
 ## ground alone (the calm ground, the doors), whose refusal no plan placed beside it changes, so a
 ## row it refuses at every tile of a location is refused there among any plans
-## (`StreetInvalidation.last_refusal_reads_no_plan()`). True by default.
+## (`RoomAsk.was_refused_by_the_ground_alone()`). True by default.
 func reads_the_plans() -> bool:
 	return true
+
+## **The rule's answer for `candidate` as an ask to take the steps of**, for a rule whose answer is
+## many questions (`RouteLineRule`'s, a piece at a time); null for a rule that answers whole through
+## `allows()`, which is every rule by default. What it answers, finished, is what `allows()` answers:
+## a rule that begins an ask writes `allows()` as that ask finished. Making the ask does no judging.
+func begin_ask(_candidate: EventPlan, _tile: Vector2i, _placed: Array[EventPlan],
+		_around: Array[EventPlan]) -> RuleAsk:
+	return null
 
 ## Whether `candidate`, built at `tile`, may stand: `placed` is what the walk has placed so far, and
 ## `around` that with what stands for the day besides (the seals, the region wall's own bodies),
