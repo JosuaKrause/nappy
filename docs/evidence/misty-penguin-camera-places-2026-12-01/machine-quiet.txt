@@ -1,0 +1,28 @@
+== fixed
+machine-quiet: WARNING: the machine is busy (CPU load 5.01 on 8 cores is 0.63 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 5.01 on 8 cores (0.63 per core); memory pressure normal, 76% free
+top CPU: Godot [godot] 98%, logd 91%, Godot [godot] 39%, claude 9%, Google Chrome Helper (Aperitif Renderer) 7%
+Godot processes in the top: 137% CPU together
+BUSY: CPU load 5.01 on 8 cores is 0.63 per core, above 0.25
+
+== free
+machine-quiet: WARNING: the machine is busy (CPU load 3.73 on 8 cores is 0.47 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 3.73 on 8 cores (0.47 per core); memory pressure normal, 74% free
+top CPU: Godot [godot] 99%, uv 6%, claude 4%, zsh 3%, WindowManager 1%
+Godot processes in the top: 99% CPU together
+BUSY: CPU load 3.73 on 8 cores is 0.47 per core, above 0.25
+
+== realtime
+machine-quiet: WARNING: the machine is busy (CPU load 3.07 on 8 cores is 0.38 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 3.07 on 8 cores (0.38 per core); memory pressure normal, 74% free
+top CPU: Godot [godot] 100%, launchd 13%, claude 13%, uv 7%, python3 4%
+Godot processes in the top: 100% CPU together
+BUSY: CPU load 3.07 on 8 cores is 0.38 per core, above 0.25
+
+== lockstep
+machine-quiet: WARNING: the machine is busy (CPU load 3.62 on 8 cores is 0.45 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 3.62 on 8 cores (0.45 per core); memory pressure normal, 72% free
+top CPU: Godot [godot] 100%, Godot [godot] 100%, python3 12%, claude 6%, uv 4%
+Godot processes in the top: 200% CPU together
+BUSY: CPU load 3.62 on 8 cores is 0.45 per core, above 0.25
+

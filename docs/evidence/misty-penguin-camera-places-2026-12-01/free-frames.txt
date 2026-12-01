@@ -1,0 +1,122 @@
+CAMPROBE set smoothing=on interpolation=on | camera smoothing true, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=on interpolation=on | camera smoothing true, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=on interpolation=on | camera smoothing true, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE mode smoothing=on interpolation=on run 0 vs 1 | first physics frame 3 vs 404
+CAMPROBE camera smoothing=on interpolation=on run 0 vs 1 | first apart tick 1 ((748.462158, 795.270264) vs (1631.60083, 1733.639404)) | largest gap 1288.592407 px
+CAMPROBE steady smoothing=on interpolation=on run 0 vs 1 | after tick 40 the camera differs on 360 of 360 ticks, largest 6.483521 px at tick 81 (frame delta 0.0286 vs 0.088144, fraction 0.1011 vs 0.0191; her (2704.0, 1861.37793) vs (2704.0, 1861.37793))
+CAMPROBE view smoothing=on interpolation=on run 0 vs 1 | first apart tick 1 ((748.462158, 795.270264) vs (1631.60083, 1733.639404)) | largest gap 1288.592407 px
+CAMPROBE event smoothing=on interpolation=on run 0 vs 1 | first apart tick 157 | her (2119.558, 1520.0) vs (2119.558, 1520.0) | (1163097, 1077570) 429 vs (1163098, 1077570) 429
+CAMPROBE trace smoothing=on interpolation=on run 0 vs 1 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=on interpolation=on run 0 vs 1 | the runs started 401 physics frames apart
+CAMPROBE mode smoothing=on interpolation=on run 0 vs 2 | first physics frame 3 vs 805
+CAMPROBE camera smoothing=on interpolation=on run 0 vs 2 | first apart tick 1 ((748.462158, 795.270264) vs (840.130676, 892.67157)) | largest gap 133.753998 px
+CAMPROBE steady smoothing=on interpolation=on run 0 vs 2 | after tick 40 the camera differs on 360 of 360 ticks, largest 9.090332 px at tick 339 (frame delta 0.026088 vs 0.14274, fraction 0.1283 vs 0.2622; her (786.85498, 2416.0) vs (786.85498, 2416.0))
+CAMPROBE view smoothing=on interpolation=on run 0 vs 2 | first apart tick 1 ((748.462158, 795.270264) vs (840.130676, 892.67157)) | largest gap 133.753998 px
+CAMPROBE event smoothing=on interpolation=on run 0 vs 2 | first apart tick 156 | her (2131.824, 1520.0) vs (2131.824, 1520.0) | (1163066, 1077571) 429 vs (1163068, 1077571) 429
+CAMPROBE trace smoothing=on interpolation=on run 0 vs 2 | lines 7 vs 7 | first differing line 0 (written by tick 156) | ahead loose_dog comes at her from 399px in front of her at (67,47), unannounced || ahead loose_dog comes at her from 397px in front of her at (67,47), unannounced
+CAMPROBE counters smoothing=on interpolation=on run 0 vs 2 | the runs started 802 physics frames apart
+CAMPROBE lag smoothing=on interpolation=on run 0 | camera against her tick place plus offset | largest 35.888 px, mean 14.9034 px over 360 ticks
+CAMPROBE lag smoothing=on interpolation=on run 1 | camera against her tick place plus offset | largest 35.5024 px, mean 14.911 px over 360 ticks
+CAMPROBE lag smoothing=on interpolation=on run 2 | camera against her tick place plus offset | largest 36.208 px, mean 14.9613 px over 360 ticks
+CAMPROBE set smoothing=on interpolation=off | camera smoothing true, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=on interpolation=off | camera smoothing true, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=on interpolation=off | camera smoothing true, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE mode smoothing=on interpolation=off run 0 vs 1 | first physics frame 1206 vs 1607
+CAMPROBE camera smoothing=on interpolation=off run 0 vs 1 | first apart tick 3 ((2590.646973, 2716.364746) vs (2590.568359, 2716.364746)) | largest gap 0.507202 px
+CAMPROBE steady smoothing=on interpolation=off run 0 vs 1 | after tick 40 the camera differs on 202 of 360 ticks, largest 0.507202 px at tick 349 (frame delta 0.02424 vs 0.096236, fraction 0.0564 vs 0.4559; her (664.188354, 2416.0) vs (664.188354, 2416.0))
+CAMPROBE view smoothing=on interpolation=off run 0 vs 1 | first apart tick 3 ((2590.646973, 2716.364746) vs (2590.568359, 2716.364746)) | largest gap 0.507202 px
+CAMPROBE event smoothing=on interpolation=off run 0 vs 1 | first apart tick -1 | her - vs - | - vs -
+CAMPROBE trace smoothing=on interpolation=off run 0 vs 1 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=on interpolation=off run 0 vs 1 | the runs started 401 physics frames apart
+CAMPROBE mode smoothing=on interpolation=off run 0 vs 2 | first physics frame 1206 vs 2008
+CAMPROBE camera smoothing=on interpolation=off run 0 vs 2 | first apart tick 3 ((2590.646973, 2716.364746) vs (2590.662598, 2716.364746)) | largest gap 0.487549 px
+CAMPROBE steady smoothing=on interpolation=off run 0 vs 2 | after tick 40 the camera differs on 222 of 360 ticks, largest 0.487549 px at tick 323 (frame delta 0.161616 vs 0.035712, fraction 0.3559 vs 0.2634; her (983.121582, 2416.0) vs (983.121582, 2416.0))
+CAMPROBE view smoothing=on interpolation=off run 0 vs 2 | first apart tick 3 ((2590.646973, 2716.364746) vs (2590.662598, 2716.364746)) | largest gap 0.487549 px
+CAMPROBE event smoothing=on interpolation=off run 0 vs 2 | first apart tick -1 | her - vs - | - vs -
+CAMPROBE trace smoothing=on interpolation=off run 0 vs 2 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=on interpolation=off run 0 vs 2 | the runs started 802 physics frames apart
+CAMPROBE lag smoothing=on interpolation=off run 0 | camera against her tick place plus offset | largest 32.706 px, mean 13.0639 px over 360 ticks
+CAMPROBE lag smoothing=on interpolation=off run 1 | camera against her tick place plus offset | largest 32.706 px, mean 13.0701 px over 360 ticks
+CAMPROBE lag smoothing=on interpolation=off run 2 | camera against her tick place plus offset | largest 32.7055 px, mean 13.0552 px over 360 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step speed*dt | camera read 0 tick(s) after the target | largest error 59.356056 px, mean 35.326472 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step speed*dt | camera read 1 tick(s) after the target | largest error 49.062744 px, mean 46.289751 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 2 steps of speed*dt | camera read 0 tick(s) after the target | largest error 35.508194 px, mean 9.982966 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 2 steps of speed*dt | camera read 1 tick(s) after the target | largest error 21.803528 px, mean 21.083967 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 3 steps of speed*dt | camera read 0 tick(s) after the target | largest error 29.392965 px, mean 1.799232 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 3 steps of speed*dt | camera read 1 tick(s) after the target | largest error 12.866089 px, mean 12.553185 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 4 steps of speed*dt | camera read 0 tick(s) after the target | largest error 28.239471 px, mean 4.843962 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 4 steps of speed*dt | camera read 1 tick(s) after the target | largest error 8.506348 px, mean 8.333235 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 1-exp(-speed*dt) | camera read 0 tick(s) after the target | largest error 65.317528 px, mean 41.096475 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 1-exp(-speed*dt) | camera read 1 tick(s) after the target | largest error 55.400391 px, mean 52.003896 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step speed*frame delta | camera read 0 tick(s) after the target | largest error 79.832153 px, mean 29.896763 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step speed*frame delta | camera read 1 tick(s) after the target | largest error 74.785828 px, mean 40.862077 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 1-exp(-speed*frame delta) | camera read 0 tick(s) after the target | largest error 85.929474 px, mean 35.934821 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 0 | step 1-exp(-speed*frame delta) | camera read 1 tick(s) after the target | largest error 80.994873 px, mean 46.906496 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step speed*dt | camera read 0 tick(s) after the target | largest error 59.340794 px, mean 35.320136 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step speed*dt | camera read 1 tick(s) after the target | largest error 49.065796 px, mean 46.283513 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 2 steps of speed*dt | camera read 0 tick(s) after the target | largest error 35.494129 px, mean 9.976545 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 2 steps of speed*dt | camera read 1 tick(s) after the target | largest error 21.806641 px, mean 21.077807 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 3 steps of speed*dt | camera read 0 tick(s) after the target | largest error 29.380146 px, mean 1.792685 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 3 steps of speed*dt | camera read 1 tick(s) after the target | largest error 12.869141 px, mean 12.54705 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 4 steps of speed*dt | camera read 0 tick(s) after the target | largest error 28.239471 px, mean 4.850244 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 4 steps of speed*dt | camera read 1 tick(s) after the target | largest error 8.509521 px, mean 8.327113 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 1-exp(-speed*dt) | camera read 0 tick(s) after the target | largest error 65.30217 px, mean 41.090141 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 1-exp(-speed*dt) | camera read 1 tick(s) after the target | largest error 55.403442 px, mean 51.997631 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step speed*frame delta | camera read 0 tick(s) after the target | largest error 83.755707 px, mean 42.034321 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step speed*frame delta | camera read 1 tick(s) after the target | largest error 78.540283 px, mean 52.791972 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 1-exp(-speed*frame delta) | camera read 0 tick(s) after the target | largest error 89.524429 px, mean 47.614282 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 1 | step 1-exp(-speed*frame delta) | camera read 1 tick(s) after the target | largest error 84.665771 px, mean 58.578529 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step speed*dt | camera read 0 tick(s) after the target | largest error 59.356056 px, mean 35.335442 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step speed*dt | camera read 1 tick(s) after the target | largest error 49.065735 px, mean 46.29824 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 2 steps of speed*dt | camera read 0 tick(s) after the target | largest error 35.508194 px, mean 9.99198 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 2 steps of speed*dt | camera read 1 tick(s) after the target | largest error 21.80658 px, mean 21.092413 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 3 steps of speed*dt | camera read 0 tick(s) after the target | largest error 29.392965 px, mean 1.808166 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 3 steps of speed*dt | camera read 1 tick(s) after the target | largest error 12.869141 px, mean 12.561672 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 4 steps of speed*dt | camera read 0 tick(s) after the target | largest error 28.238966 px, mean 4.835205 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 4 steps of speed*dt | camera read 1 tick(s) after the target | largest error 8.509399 px, mean 8.34174 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 1-exp(-speed*dt) | camera read 0 tick(s) after the target | largest error 65.317528 px, mean 41.105436 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 1-exp(-speed*dt) | camera read 1 tick(s) after the target | largest error 55.403381 px, mean 52.012435 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step speed*frame delta | camera read 0 tick(s) after the target | largest error 87.890221 px, mean 51.808236 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step speed*frame delta | camera read 1 tick(s) after the target | largest error 79.193604 px, mean 62.710527 px over 358 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 1-exp(-speed*frame delta) | camera read 0 tick(s) after the target | largest error 93.878128 px, mean 57.3888 px over 359 ticks
+CAMPROBE model smoothing=on interpolation=off run 2 | step 1-exp(-speed*frame delta) | camera read 1 tick(s) after the target | largest error 85.385254 px, mean 68.259146 px over 358 ticks
+CAMPROBE set smoothing=off interpolation=on | camera smoothing false, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=off interpolation=on | camera smoothing false, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=off interpolation=on | camera smoothing false, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE mode smoothing=off interpolation=on run 0 vs 1 | first physics frame 2409 vs 2810
+CAMPROBE camera smoothing=off interpolation=on run 0 vs 1 | first apart tick 1 ((1163.366455, 1234.658936) vs (568.780762, 603.636353)) | largest gap 867.018799 px
+CAMPROBE steady smoothing=off interpolation=on run 0 vs 1 | after tick 40 the camera differs on 360 of 360 ticks, largest 11.13382 px at tick 360 (frame delta 0.160432 vs 0.023044, fraction 0.2078 vs 0.0851; her (529.255066, 2416.0) vs (529.255066, 2416.0))
+CAMPROBE view smoothing=off interpolation=on run 0 vs 1 | first apart tick 1 ((1163.366455, 1234.658936) vs (568.780762, 603.636353)) | largest gap 867.018799 px
+CAMPROBE event smoothing=off interpolation=on run 0 vs 1 | first apart tick 157 | her (2119.558, 1520.0) vs (2119.558, 1520.0) | (1163098, 1077570) 429 vs (1163099, 1077570) 429
+CAMPROBE trace smoothing=off interpolation=on run 0 vs 1 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=off interpolation=on run 0 vs 1 | the runs started 401 physics frames apart
+CAMPROBE mode smoothing=off interpolation=on run 0 vs 2 | first physics frame 2409 vs 3211
+CAMPROBE camera smoothing=off interpolation=on run 0 vs 2 | first apart tick 1 ((1163.366455, 1234.658936) vs (1666.662476, 1768.797485)) | largest gap 733.901123 px
+CAMPROBE steady smoothing=off interpolation=on run 0 vs 2 | after tick 40 the camera differs on 360 of 360 ticks, largest 10.26181 px at tick 360 (frame delta 0.160432 vs 0.026044, fraction 0.2078 vs 0.0365; her (529.255066, 2416.0) vs (529.255066, 2416.0))
+CAMPROBE view smoothing=off interpolation=on run 0 vs 2 | first apart tick 1 ((1163.366455, 1234.658936) vs (1666.662476, 1768.797485)) | largest gap 733.901123 px
+CAMPROBE event smoothing=off interpolation=on run 0 vs 2 | first apart tick 159 | her (2095.025, 1520.0) vs (2095.025, 1520.0) | (1163161, 1077568.0) 429 vs (1163161.0, 1077568.0) 429
+CAMPROBE trace smoothing=off interpolation=on run 0 vs 2 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=off interpolation=on run 0 vs 2 | the runs started 802 physics frames apart
+CAMPROBE lag smoothing=off interpolation=on run 0 | camera against her tick place plus offset | largest 35.2856 px, mean 14.6426 px over 360 ticks
+CAMPROBE lag smoothing=off interpolation=on run 1 | camera against her tick place plus offset | largest 34.4878 px, mean 14.3326 px over 360 ticks
+CAMPROBE lag smoothing=off interpolation=on run 2 | camera against her tick place plus offset | largest 34.7262 px, mean 14.4598 px over 360 ticks
+CAMPROBE set smoothing=off interpolation=off | camera smoothing false, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=off interpolation=off | camera smoothing false, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=off interpolation=off | camera smoothing false, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE mode smoothing=off interpolation=off run 0 vs 1 | first physics frame 3612 vs 4013
+CAMPROBE camera smoothing=off interpolation=off run 0 vs 1 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE steady smoothing=off interpolation=off run 0 vs 1 | after tick 40 the camera differs on 0 of 360 ticks, largest 0.0 px at tick -1 (frame delta - vs -, fraction - vs -; her - vs -)
+CAMPROBE view smoothing=off interpolation=off run 0 vs 1 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE event smoothing=off interpolation=off run 0 vs 1 | first apart tick -1 | her - vs - | - vs -
+CAMPROBE trace smoothing=off interpolation=off run 0 vs 1 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=off interpolation=off run 0 vs 1 | the runs started 401 physics frames apart
+CAMPROBE mode smoothing=off interpolation=off run 0 vs 2 | first physics frame 3612 vs 4414
+CAMPROBE camera smoothing=off interpolation=off run 0 vs 2 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE steady smoothing=off interpolation=off run 0 vs 2 | after tick 40 the camera differs on 0 of 360 ticks, largest 0.0 px at tick -1 (frame delta - vs -, fraction - vs -; her - vs -)
+CAMPROBE view smoothing=off interpolation=off run 0 vs 2 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE event smoothing=off interpolation=off run 0 vs 2 | first apart tick -1 | her - vs - | - vs -
+CAMPROBE trace smoothing=off interpolation=off run 0 vs 2 | lines 7 vs 7 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=off interpolation=off run 0 vs 2 | the runs started 802 physics frames apart
+CAMPROBE lag smoothing=off interpolation=off run 0 | camera against her tick place plus offset | largest 32.706 px, mean 13.0447 px over 360 ticks
+CAMPROBE lag smoothing=off interpolation=off run 1 | camera against her tick place plus offset | largest 32.706 px, mean 13.0447 px over 360 ticks
+CAMPROBE lag smoothing=off interpolation=off run 2 | camera against her tick place plus offset | largest 32.706 px, mean 13.0447 px over 360 ticks
