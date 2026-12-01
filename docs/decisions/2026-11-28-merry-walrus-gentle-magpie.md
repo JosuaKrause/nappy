@@ -75,8 +75,9 @@ first unit that hands a poster crew to her walk is drawn: `_siting_for()` makes 
   prepares (`WalkSiting.prepare()`: the crew's `RowGround` scan, the line rule's pieces, the crew's ground by cell) each row the day's
   catalogue may hand to her walk (`EventDef.is_handed_to_her_walk()`, in the shape the run's heat puts it in), on the siting the
   dawn's own left plan made (day 3's fire) where the day has one, else on a siting it makes and **keeps to itself**
-  (`EventsAhead._prepared_siting`): the director is handed a siting at the same moment as before, when the first plan is handed over,
-  and that is the prepared one (`_siting_for()`). Nothing in it rolls, places or reads a plan.
+  (`EventsAhead._prepared_siting`): the director is handed a siting at the same moment as before, when the day's siting is first asked for (the
+  first plan handed over, or a rigged route on days 6, 7 and 11, `_the_days_siting()`), and that is the prepared one; a queued mast
+  and the rigging's scans (`prepare_her_route_for()`) read it too. Nothing in it rolls, places or reads a plan.
 - What it costs the start: `EventsAhead.start_day()` takes 65 to 72 ms where it took under 1 ms, in the dawn's load (the day's start
   is about 2 s, behind the day's brief or the title), on every day whose catalogue has a row to hand, whether or not a unit hands one.
 

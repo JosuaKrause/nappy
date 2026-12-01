@@ -162,9 +162,9 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 ## **The scans the first row a unit hands to her walk asks are done at the walk's start**
 ## (`EventsAhead.start_day()`): on a day whose catalogue has a row a unit may hand over (the poster
 ## crew, from day 4) the siting is made and asked to prepare it, and **the director is handed none**
-## by it, since it is handed one when the first row comes over; where the dawn left a plan for her
-## walk the siting is the one the director is handed, and the crew is prepared on it, not on another.
-## A day without such a row makes none.
+## by it, since it is handed one when the first row comes over. A day without such a row makes none. **A rigged route asked before any crew is handed takes the
+## siting the start made** (`EventsAhead._the_days_siting()`), so the saving is not paid again in the
+## touch.
 func _test_the_scans_of_a_row_a_unit_may_hand_her_walk_are_done_at_the_start(t: TestRunner) -> void:
 	var map: CityMap = MapCache.of(SEED)
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
@@ -193,13 +193,20 @@ func _test_the_scans_of_a_row_a_unit_may_hand_her_walk_are_done_at_the_start(t: 
 			% maker.made.size())
 	t.check(director.sitings.back() == null,
 			"and the director is handed no siting by it")
-	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("burning_building"), Vector2.INF)]
-	walk.set_plans(plans)
+	# The mark's touch rigs her route before any crew is handed: it takes the prepared siting.
+	var rigger := _RiggingDirector.new(Shipped.rows(), map, world.navigator())
+	ahead.use_director(rigger, null)
 	maker.made.clear()
 	siting.prepared.clear()
 	ahead.start_day(CREW_DAY, tree)
-	t.check(maker.made.size() == 1 and director.sitings.back() == siting and siting.prepared.has(crew),
-			"a day with a plan left for her walk prepares the crew on the siting the director is handed")
+	var rigged := ahead.rig_her_route([Shipped.rows().mast().id()], 4)
+	t.check(not rigged.is_empty() and maker.made.size() == 1,
+			"a rigged route takes the siting made at the start and asks no second (%d asks, %d marbles)"
+			% [maker.made.size(), rigged.size()])
+	t.check(rigger.rigged_with.size() == 1 and rigger.rigged_with[0] == siting,
+			"and the director is handed that siting, with the crew's ground already prepared on it")
+	t.check(siting.prepared.has(crew), "the crew's row was prepared on it at the start")
+	ahead.prepare_her_route_for([Shipped.rows().mast().id()] as Array[String])
 
 ## **Every siting `EventsAhead` needs is asked of the maker it is handed**, with the walk's ground:
 ## at the day's start when a plan is left for her walk, on a rigged route (`rig_her_route()`) and for
@@ -355,6 +362,16 @@ func _test_a_walk_hands_the_director_what_its_spec_lets_it_send(t: TestRunner) -
 	t.check(director.shares == [1.0, 1.0, share, share, share, share],
 			"and each start hands the director the share of the wait its spec names (%s)"
 			% [director.shares])
+
+## A director that records the siting each `rig_her_route()` is handed, and rigs as it does.
+class _RiggingDirector extends EventDirector:
+	var rigged_with: Array[WalkSiting] = []
+
+	## Overrides EventDirector.rig_her_route.
+	func rig_her_route(ids: Array[String], size: int, heat: int = 0,
+			siting: WalkSiting = null, just_ahead := false) -> Array:
+		rigged_with.append(siting)
+		return super(ids, size, heat, siting, just_ahead)
 
 ## A director that records the `sends` and the siting each `start_day()` is handed and does nothing else.
 class _RecordingDirector extends EventDirector:
