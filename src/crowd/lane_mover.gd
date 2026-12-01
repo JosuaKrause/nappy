@@ -627,6 +627,10 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	# the fallback that takes whatever the last roll was is the one place a placement can still land
 	# inside a body. See `_placement_taken()`.
 	var pocketed: Array = []
+	# The first roll refused only for a box a crossing car holds: open street it can leave, so it is
+	# preferred over a pocket when no roll is clear (a brief overlap against a car that stands where
+	# it can never leave).
+	var boxed: Array = []
 	var placed := false
 	for _street in 4:
 		_choose_lane(axis_roll)
@@ -647,20 +651,31 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 			# true edge on the very first morning. See `_entry_picture_clearance()`.
 			if not _within_the_map_with_room_for_its_picture():
 				continue
-			if not _strategy.is_in_a_pocket():
+			# **A morning's car looks at the box too**: the draw does not consult the cars already
+			# placed, and two cars put into one box from crossing arms are inside each other from the
+			# first frame (`CarStrategy.is_clear_of_crossing_traffic()`). A roll refused for that is
+			# kept as the fallback the way a pocket is.
+			var in_a_pocket := _strategy.is_in_a_pocket()
+			if not in_a_pocket and _strategy.is_clear_of_crossing_traffic():
 				placed = true
 				break
-			if pocketed.is_empty():
-				pocketed = _placement_taken()
+			if in_a_pocket:
+				if pocketed.is_empty():
+					pocketed = _placement_taken()
+			elif boxed.is_empty():
+				boxed = _placement_taken()
 		if placed:
 			break
 		# A fresh axis roll, or the second attempt at a car is the first attempt again: the roll
 		# the caller passed is a *fixed* alternation for walkers, so re-using it re-picks the same
 		# axis and, in a field with one drivable corridor, very often the same corridor.
 		axis_roll = _rng.randf()
-	if not placed and not pocketed.is_empty():
+	if not placed and not boxed.is_empty():
+		_take_the_placement(boxed)
+	elif not placed and not pocketed.is_empty():
 		_take_the_placement(pocketed)
 	_settle_junction()
+	_strategy.hold_the_box_here()
 	_dress()
 
 ## Marks the junction this agent is standing in, if it is standing in one, so that it does not
@@ -1232,6 +1247,37 @@ func _is_in_the_arc() -> bool:
 func turning_in() -> Vector2i:
 	return _turn.junction_box() if _is_in_the_arc() else Vector2i(-1, -1)
 
+## The axes a car holds a junction box on, as `box_held()` states them and `TrafficIndex` counts them:
+## 1 for the north-south arm, 2 for the east-west one, both for a car in a turn. Bit 4 is not an axis:
+## it says the car is standing in the box rather than only too close to stop short of it.
+const HOLDS_NORTH_SOUTH := 1
+const HOLDS_EAST_WEST := 2
+const STANDS_IN_THE_BOX := 4
+
+## **The one answer to which junction box this car holds, and on which axes**, as
+## `Vector3i(box.x, box.y, axes)`; `axes` is 0 when it holds none. Asked by
+## `Crowd._give_way_at_junctions()` for its tally of occupied boxes and by a placement
+## (`CarStrategy.is_clear_of_crossing_traffic()`), so what a placement keeps clear is exactly what the
+## negotiation keeps cars out of. A car holds a box when
+## - it is in a turn's arc: the whole box, both axes (see `turning_in()`);
+## - its body is inside it: its own axis;
+## - or it is within sight of it and too close to stop short of it (the commit rule: counted as
+##   already in, never asked to brake): its own axis.
+## `STANDS_IN_THE_BOX` is set on the first two.
+func box_held() -> Vector3i:
+	var turning := turning_in()
+	if turning.x >= 0:
+		return Vector3i(turning.x, turning.y, HOLDS_NORTH_SOUTH | HOLDS_EAST_WEST | STANDS_IN_THE_BOX)
+	var axis := HOLDS_NORTH_SOUTH if travelling_vertically() else HOLDS_EAST_WEST
+	var inside := junction_occupied()
+	if inside.x >= 0:
+		return Vector3i(inside.x, inside.y, axis | STANDS_IN_THE_BOX)
+	var distance := distance_to_junction()
+	if distance <= Tuning.CAR_JUNCTION_SIGHT and distance < CarStrategy.braking_distance(_speed):
+		var ahead := junction_ahead()
+		return Vector3i(ahead.x, ahead.y, axis)
+	return Vector3i(-1, -1, 0)
+
 ## The lane a turning car has reserved a place in, and where in it — `Crowd` puts the pair into the
 ## index it rebuilds, so the reservation is visible to every car for the whole frame rather than
 ## only to the ones that happen to look after this one has moved.
@@ -1407,7 +1453,8 @@ func _recycle() -> void:
 		_set_cross(_lane_centre)
 		if not _entry_band_fits() or not _stands_on_a_street():
 			continue
-		if not _strategy.is_in_a_pocket() and _strategy.has_room_here():
+		if not _strategy.is_in_a_pocket() and _strategy.has_room_here() \
+				and _strategy.is_clear_of_crossing_traffic():
 			legal = []
 			break
 		if legal.is_empty():
@@ -1417,6 +1464,7 @@ func _recycle() -> void:
 	_strategy.join_the_back_of_the_queue()
 	_settle_junction()
 	_strategy.claim_the_road_here()
+	_strategy.hold_the_box_here()
 	_gap_ahead = INF
 	junction_hold = INF
 	gate_hold = INF

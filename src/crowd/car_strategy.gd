@@ -1147,6 +1147,36 @@ func claim_the_road_here() -> void:
 		return
 	_traffic.claim(_mover.lane_key(), _mover.queue_position())
 
+## Tells the index this car holds the box it stands in or cannot stop short of, so that the next car
+## placed on the crossing arm in the same frame sees it. See `TrafficIndex.hold_box()`.
+##
+## Overrides LaneStrategy.hold_the_box_here.
+func hold_the_box_here() -> void:
+	if not _traffic:
+		return
+	var held := _mover.box_held()
+	if held.z != 0:
+		_traffic.hold_box(Vector2i(held.x, held.y), held.z & 3)
+
+## Whether this car, placed where it stands, is clear of a box the crossing arm holds. Which box it
+## holds is `LaneMover.box_held()`, the same answer the junction negotiation counts by.
+##
+## **A placement that is not clear is two cars inside each other from its first frame**: the box rule
+## keeps a car out of a box it cannot leave by braking it, and a car put down inside the box, or
+## within its own braking distance of it, is past the point where a brake helps, so the pair is
+## counted as already in the box and drives through each other (the commit rule, which is for a car
+## that *drove* there). Measured over twenty cities, nine in ten overlapping frames of a minute of
+## the arterial were a car put into a box a crossing car held, by the morning's draw or by a
+## recycle, and almost none a car that drove in. Both placements look here, the way they look at
+## the lane (`has_room_here()`).
+##
+## Overrides LaneStrategy.is_clear_of_crossing_traffic.
+func is_clear_of_crossing_traffic() -> bool:
+	if not _traffic:
+		return true
+	var held := _mover.box_held()
+	return held.z == 0 or not _traffic.box_is_held_across(Vector2i(held.x, held.y), held.z & 3)
+
 ## Whether this car is standing in a piece of its own lane that no other car is in.
 ##
 ## Overrides LaneStrategy.has_room_here.

@@ -548,6 +548,7 @@ func clear() -> void:
 	# lane, and "the same day and seed rebuild the same crowd in the same places" stops being true.
 	# The index is state about a frame, not about a run.
 	_traffic.rebuild({})
+	_traffic.rebuild_boxes({})
 	# Does not touch `ATLAS_GROUP` — a page every day's crowd draws is never released between two
 	# days, since a release only buys back a reload, and `AtlasLibrary.acquire()`'s `load()` is a
 	# blocking call in a played moment (PLAYTEST-109, "don't unload anything that might be needed
@@ -866,36 +867,26 @@ func _give_way_at_junctions() -> void:
 		# length of a manoeuvre rather than for the length of a drive-through — so nothing else may
 		# enter until it is out. That is also what keeps the queue behind it off its own back bumper:
 		# a follower held at the stop line is a car's length clear of where the arc begins.
-		var turning := agent.turning_in()
-		if turning.x >= 0:
-			occupied[turning] = int(occupied.get(turning, 0)) | 3
-			var in_this_box: Array[CrowdAgent]
-			if inside_the_box.has(turning):
-				in_this_box = inside_the_box[turning]
-			else:
-				in_this_box = []
-				inside_the_box[turning] = in_this_box
-			in_this_box.append(agent)
-			continue
-		var axis := 1 if agent.travelling_vertically() else 2
-		var inside := agent.junction_occupied()
-		if inside.x >= 0:
-			occupied[inside] = int(occupied.get(inside, 0)) | axis
-			var in_this_box: Array[CrowdAgent]
-			if inside_the_box.has(inside):
-				in_this_box = inside_the_box[inside]
-			else:
-				in_this_box = []
-				inside_the_box[inside] = in_this_box
-			in_this_box.append(agent)
+		#
+		# **Which box a car holds, and on which axes, is `LaneMover.box_held()`'s answer** (inside it,
+		# in a turn, or too close to stop short of it), the one a placement asks too.
+		var held := agent.box_held()
+		if held.z != 0:
+			var held_box := Vector2i(held.x, held.y)
+			occupied[held_box] = int(occupied.get(held_box, 0)) | (held.z & 3)
+			if held.z & LaneMover.STANDS_IN_THE_BOX != 0:
+				var in_this_box: Array[CrowdAgent]
+				if inside_the_box.has(held_box):
+					in_this_box = inside_the_box[held_box]
+				else:
+					in_this_box = []
+					inside_the_box[held_box] = in_this_box
+				in_this_box.append(agent)
 			continue
 		var distance := agent.distance_to_junction()
 		if distance > Tuning.CAR_JUNCTION_SIGHT:
 			continue
 		var junction := agent.junction_ahead()
-		if distance < CarStrategy.braking_distance(agent.speed()):
-			occupied[junction] = int(occupied.get(junction, 0)) | axis
-			continue
 		var arriving: Array[CrowdAgent]
 		var arriving_from: Array[float]
 		if approaching.has(junction):
@@ -908,6 +899,11 @@ func _give_way_at_junctions() -> void:
 			distances[junction] = arriving_from
 		arriving.append(agent)
 		arriving_from.append(distance)
+
+	# The boxes held now, for every placement this frame to look at: a car recycled or put down
+	# is a placement, and one that lands in a box the crossing arm holds is inside a car the
+	# negotiation below can do nothing about (see `CarStrategy.is_clear_of_crossing_traffic()`).
+	_traffic.rebuild_boxes(occupied)
 
 	for junction: Vector2i in inside_the_box:
 		if int(occupied.get(junction, 0)) == 3:
