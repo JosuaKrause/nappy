@@ -19,7 +19,7 @@ same events whatever her path (inbox #1268 in olive-ferret), names no place the 
   (the game's) and `tests/fake_view_focus.gd` (a fixed point for a rig). `EventManager.use_view_focus()`
   hands it in, `main` hands it where it hands the events her; `EventManager._look_through_the_camera()` reads
   it, and falls back to `Stroller.view_centre_of()` where none is handed (a rig with no focus source).
-- **The margin** is `VisibleView.TICK_MARGIN` (12 px a side), carried by a view told from a tick's place
+- **The margin** is `VisibleView.TICK_MARGIN` (8 px a side), carried by a view told from a tick's place
   (`look_from()`) and read through `VisibleView.placement_view()`: `SpawnSiting._whole_view()` (the
   `OFF_THE_VIEW` and `DRAWING_OFF_THE_VIEW` rules, `on_the_view()`, `draws_on_the_view()`) and
   `SpawnSiting.seen_from()` (the `OUT_OF_SIGHT` rule and every placement just out of sight) both ask it,
@@ -37,14 +37,14 @@ same events whatever her path (inbox #1268 in olive-ferret), names no place the 
 - **Before the change** the repeatable-day suite fails at tick 156 (the loose dog's sending-in, one run-log line
   reading 410px against 411px); after, the three walks of the probe agree on every tick, view, events and run log.
 - **The margin**: the drawn camera stands at most 5.7 px from the view a decision read at the game's own pace
-  (a tick of her top speed is 5.6 px with the look-ahead's travel on top), 12 px is twice that. At the suites'
+  (a tick of her top speed is 5.6 px with the look-ahead's travel on top), 8 px is half again that. At the suites'
   pace (`Engine.time_scale` 4) it is 25 to 34 px, which is a pace the margin is not for. A slow machine that
   draws one frame after several ticks is not measured (the probe takes one tick a frame); by construction the drawn
   camera is between the last two tick places, so the gap stays one tick of travel.
 - **The order**: the events run before her in the tick (the city is built before her and enters the tree first), so the
   decisions read the place the camera held on the tick before; the margin is for that, and
   `tests/test_repeatable_day.gd` and `tests/test_camera_tick_place.gd` hold it.
-- **A plain (headless, steady camera) run reads the same place as before and places a thing sent in 12 px further out**:
+- **A plain (headless, steady camera) run reads the same place as before and places a thing sent in 8 px further out**:
   the five placement fingerprint probes (which tell their views with no margin) print the same lines, and the headless
   route runs of days 6 and 10 write the same run logs, but `tests/test_route_rig.gd`'s golden walk of day 6 on run
   seed 4 parts from main's at sample 18 of 40 because an arrival stands a margin further out (with the margin 0 the
@@ -61,11 +61,20 @@ recipe's headless walk still asks for the drawn camera back (`use_a_steady_camer
 smoothing on and interpolation off, switched after it enters the tree, would still follow the frame loop
 (the record misty-penguin); nothing builds one.
 
+## The margin's size
+
+12 px was built first (twice the measured 5.7 px) and refused by `tests/test_tutorial_dog_walkers.gd`: lesson (3)'s dog
+walker is sent from the far end of its street only while that end is out of sight, a window a block's length leaves
+narrow, and the grown view closes it on twelve of the suite's seeds. 8 and 6 px pass; 8 is a half again the measured gap.
+A full reversal of the look-ahead (46 px, eased by a tenth a tick: 9 px a tick) on top of top speed (5.6 px) would stand
+about 15 px off, which the probe's walk does not reach: a thing placed that tick can show a few px at the edge. The
+alternative that closes that, a bigger margin and the lesson's window widened to match, is the player's to ask for.
+
 ## Picks, open to overturn
 
 - The orchestrator's pick itself: the camera's per-tick place, not a place the stroller steps itself and not
   the drawn view kept for the decisions (inbox #1831 in dotted-raven).
-- The margin lives on the view (`placement_view()`) rather than in `SpawnSiting`, 12 px, so rigs with an exact
+- The margin (8 px, see above) lives on the view (`placement_view()`) rather than in `SpawnSiting`, 8 px, so rigs with an exact
   view are unaffected.
 - The badge, the hint bubbles and the page's counters read the same view and move with it; two views, the
   badge and bubbles on the drawn one, would break "the one answer" (`VisibleView`'s header, inbox #581 in

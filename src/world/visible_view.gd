@@ -130,8 +130,11 @@ func look_from(centre: Vector2) -> void:
 ## the camera is drawn between the last two ticks' places, so at most a tick of its travel, her top
 ## speed (`Tuning.RUN_SPEED`, 5.6 px a tick at 30 ticks a second) and the look-ahead's own travel.
 ## The probe `tests/probes/misty_penguin_camera_places.gd` measures it at the game's own pace (its
-## `margin` line): 5.7 px at most; this is twice that.
-const TICK_MARGIN := 12.0
+## `margin` line): 5.7 px at most on a walk; this is a half again as much. **Not more**: lesson (3)'s
+## dog walker is sent from the far end of its street only while that end is out of sight, a window a
+## block's length leaves narrow, and `tests/test_tutorial_dog_walkers.gd` stops meeting it on twelve of
+## its seeds at 12 px.
+const TICK_MARGIN := 8.0
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:
