@@ -91,6 +91,9 @@ func run(t: TestRunner) -> void:
 	await _test_a_real_leg_walks_her_there_and_reports_it(t)
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
+	_test_what_the_planner_keeps_follows_the_bodies(t)
+	for walk: Array in WALKS:
+		await _test_a_rig_walk_goes_where_it_always_went(t, walk)
 	var doors := _build_day_with_doors(t)
 	_test_a_door_between_two_lanes_opens_both_as_its_crossing(t, doors)
 	_test_a_plan_never_goes_through_the_boom(t, doors)
@@ -1382,6 +1385,189 @@ func _test_a_real_leg_walks_her_there_and_reports_it(t: TestRunner) -> void:
 			"she actually stands on HOME ground once the leg reports done")
 	_end_rig(rig, day)
 	_stroller.reset_at(_city.map().doorstep_world_position())
+
+## **What the planner keeps between asks is the answer to the same question asked again.** One day-6
+## city streamed as in play (the game's own stream radius round her door, so most plans stand
+## planned and not in the world), the planner asked once, then a body changed under it the way the
+## game changes one: each answer is compared with a planner that has asked nothing before.
+func _test_what_the_planner_keeps_follows_the_bodies(t: TestRunner) -> void:
+	var fixture := _build_fixture(t, DAY, 0, false)
+	var city: City = fixture["city"]
+	var events := RunCity.events(city)
+	events.stream_within(Tuning.EVENT_STREAM_RADIUS)
+	events.stream_around(city.map().doorstep_world_position())
+	_test_a_live_body_that_moves_is_given_its_clearance_again(t, fixture)
+	_test_a_plan_stood_elsewhere_is_given_its_clearance_again(t, fixture)
+	_test_the_hazards_are_the_ground_a_lethal_event_shuts(t, fixture)
+	_free_fixture(fixture)
+
+## A body standing in the world (`EventInstance.move_to()`, as the game moves one) takes its
+## clearance with it: the planner that had it answered once is as right as one asked for the first
+## time.
+func _test_a_live_body_that_moves_is_given_its_clearance_again(t: TestRunner,
+		fixture: Dictionary) -> void:
+	var city: City = fixture["city"]
+	var body: EventInstance = null
+	for instance in RunCity.events(city).instances():
+		if instance.is_solid() and instance.stands_as_a_fixed_body() and not instance.is_gone():
+			body = instance
+			break
+	t.check(body != null, "the day has a body standing in the world")
+	if body == null:
+		return
+	var planner := _fixture_planner(fixture)
+	var before := planner.body_clear_tiles().duplicate()
+	t.check(planner.body_clear_tiles() == before, "asked again, the same bodies keep the same answer")
+	body.move_to(body.global_position + Vector2(Tuning.TILE_SIZE * 8.0, 0.0))
+	var after := planner.body_clear_tiles()
+	t.check(after != before, "a body that stands elsewhere is kept clear of elsewhere")
+	t.check(after == _fixture_planner(fixture).body_clear_tiles(),
+			"and the answer is the one a planner asked for the first time gives")
+
+## A planned body the walk's siting stands elsewhere (`EventPlan.stand_where()`) is the same plan
+## with a new place, so its clearance is worked out again: the plan's identity is not its place.
+func _test_a_plan_stood_elsewhere_is_given_its_clearance_again(t: TestRunner,
+		fixture: Dictionary) -> void:
+	var city: City = fixture["city"]
+	var planned: Array[EventPlan] = []
+	for plan in RunCity.events(city).plans():
+		if not plan.is_in_the_world() and plan.is_placed() and not plan.is_spent() \
+				and plan.stands_as_a_fixed_body():
+			planned.append(plan)
+	t.check(planned.size() >= 2, "the day has planned bodies not yet in the world (%d)" % planned.size())
+	if planned.size() < 2:
+		return
+	var moved := planned[0]
+	var elsewhere := planned[0]
+	for plan in planned:
+		if plan.where_it_stands_now().distance_to(moved.where_it_stands_now()) > \
+				elsewhere.where_it_stands_now().distance_to(moved.where_it_stands_now()):
+			elsewhere = plan
+	var planner := _fixture_planner(fixture)
+	var before := planner.body_clear_tiles().duplicate()
+	moved.stand_where(elsewhere)
+	var after := planner.body_clear_tiles()
+	t.check(after != before, "a plan stood elsewhere is kept clear of elsewhere")
+	t.check(after == _fixture_planner(fixture).body_clear_tiles(),
+			"and the answer is the one a planner asked for the first time gives")
+
+## A live lethal event shuts the ground within its catch plus the body's margin
+## (`hazard_circles()`), and `is_within_any()` answers whether a point is on it.
+func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
+		fixture: Dictionary) -> void:
+	var circles := _fixture_planner(fixture).hazard_circles()
+	t.check(not circles.is_empty(), "the day has a lethal event standing in the world")
+	for circle in circles:
+		var centre: Vector2 = circle[0]
+		var reach: float = circle[1]
+		t.check(RouteRigPlanner.is_within_any(centre, circles)
+				and RouteRigPlanner.is_within_any(centre + Vector2(reach - 1.0, 0.0), circles)
+				and not RouteRigPlanner.is_within_any(centre + Vector2(0.0, reach + 1.0), [[centre, reach]]),
+				"a point inside a lethal event's reach is hazardous and one outside it is not")
+	var hand: Array[Array] = [[Vector2.ZERO, 10.0], [Vector2(100.0, 0.0), 5.0]]
+	t.check(RouteRigPlanner.is_within_any(Vector2(103.0, 0.0), hand)
+			and not RouteRigPlanner.is_within_any(Vector2(50.0, 0.0), hand)
+			and not RouteRigPlanner.is_within_any(Vector2.ZERO, []),
+			"any circle holds a point, and no circles hold none")
+
+# ------------------------------------------------------------ the walk ---
+
+## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
+## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
+## within `WALK_TOLERANCE` pixels: over five times the most two runs of the unchanged rig have been seen to
+## differ (1.13 px, a first-frame offset; seven unchanged runs of the suite agreed to 0.1 px, the golden's
+## rounding), half a sample's walking and an eighth of a tile. **The golden is the walk the rig made before its planning was made
+## cheap**: the route it takes and the second it takes each step are the walk's, so a plan that
+## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
+## (the golden's first sample off is 18 of 40 on day 6) carries her tiles from the golden. The
+## tolerance is that noise and no more, not slack for a route.
+## The ticks stop short of where two runs of one build part (about tick 450 on day 8 under load, a
+## 0.78 px first-callback offset that decays and a wall-clock scenery budget; filed apart): the runs
+## agree on every tick before it.
+const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
+const WALK_TICKS := 400
+const WALK_SAMPLE := 10
+const WALK_TOLERANCE := 6.0
+const WALKS: Array[Array] = [
+	[6, 4, [
+		Vector2(2498.5, 2704.0), Vector2(2416.0, 2658.7), Vector2(2416.0, 2536.0), Vector2(2416.0, 2413.3),
+		Vector2(2416.0, 2290.7), Vector2(2416.0, 2168.0), Vector2(2416.0, 2045.3), Vector2(2416.0, 1922.7),
+		Vector2(2384.0, 1840.2), Vector2(2288.6, 1808.0), Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8),
+		Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8), Vector2(2288.0, 1664.4), Vector2(2288.0, 1541.7),
+		Vector2(2288.0, 1419.1), Vector2(2288.0, 1296.4), Vector2(2267.1, 1196.0), Vector2(2225.3, 1117.6),
+		Vector2(2261.0, 1031.5), Vector2(2256.0, 909.4), Vector2(2256.0, 786.7), Vector2(2256.0, 664.0),
+		Vector2(2256.0, 541.4), Vector2(2302.1, 464.0), Vector2(2384.2, 417.7), Vector2(2352.0, 330.2),
+		Vector2(2385.3, 237.3), Vector2(2349.9, 143.7), Vector2(2227.3, 144.0), Vector2(2148.6, 111.9),
+		Vector2(2064.1, 144.7), Vector2(1947.0, 144.0), Vector2(1824.3, 144.0), Vector2(1734.5, 107.2),
+		Vector2(1618.8, 111.5), Vector2(1616.0, 232.5), Vector2(1616.1, 178.8), Vector2(1534.4, 144.0),
+	]],
+	[8, 777, [
+		Vector2(2658.1, 2704.0), Vector2(2704.0, 2621.9), Vector2(2704.0, 2499.2), Vector2(2704.0, 2376.6),
+		Vector2(2704.0, 2253.9), Vector2(2704.0, 2131.2), Vector2(2704.0, 2008.6), Vector2(2704.0, 1885.9),
+		Vector2(2704.0, 1763.2), Vector2(2704.0, 1640.6), Vector2(2704.0, 1517.9), Vector2(2585.7, 1520.0),
+		Vector2(2463.0, 1520.0), Vector2(2340.4, 1520.0), Vector2(2217.7, 1520.0), Vector2(2095.0, 1520.0),
+		Vector2(1972.4, 1520.0), Vector2(1849.7, 1520.0), Vector2(1727.0, 1520.0), Vector2(1604.4, 1520.0),
+		Vector2(1520.1, 1552.6), Vector2(1520.0, 1675.3), Vector2(1520.0, 1798.0), Vector2(1520.0, 1920.6),
+		Vector2(1520.0, 2043.3), Vector2(1520.0, 2166.0), Vector2(1520.0, 2288.6), Vector2(1520.0, 2411.3),
+		Vector2(1400.2, 2416.0), Vector2(1277.5, 2416.0), Vector2(1154.9, 2416.0), Vector2(1032.2, 2416.0),
+		Vector2(909.5, 2416.0), Vector2(786.9, 2416.0), Vector2(664.2, 2416.0), Vector2(541.5, 2416.0),
+		Vector2(418.9, 2416.0), Vector2(304.4, 2425.4), Vector2(302.4, 2443.0), Vector2(361.0, 2384.0),
+	]],
+	[12, 4242, [
+		Vector2(2576.0, 2786.9), Vector2(2622.1, 2864.0), Vector2(2704.2, 2910.3), Vector2(2704.0, 3033.0),
+		Vector2(2704.0, 3155.6), Vector2(2704.0, 3278.3), Vector2(2704.0, 3401.0), Vector2(2704.0, 3523.6),
+		Vector2(2749.9, 3600.0), Vector2(2872.6, 3600.0), Vector2(2995.3, 3600.0), Vector2(3117.9, 3600.0),
+		Vector2(3240.6, 3600.0), Vector2(3363.3, 3600.0), Vector2(3485.9, 3600.0), Vector2(3608.6, 3600.0),
+		Vector2(3731.3, 3600.0), Vector2(3853.9, 3600.0), Vector2(3976.6, 3600.0), Vector2(4099.3, 3600.0),
+		Vector2(4172.9, 3600.0), Vector2(4172.9, 3600.0), Vector2(4362.0, 3600.0), Vector2(4484.7, 3600.0),
+		Vector2(4496.0, 3493.6), Vector2(4496.0, 3370.9), Vector2(4496.0, 3248.3), Vector2(4496.0, 3125.6),
+		Vector2(4474.5, 3023.8), Vector2(4490.8, 3066.0), Vector2(4496.0, 3187.4), Vector2(4496.0, 3310.1),
+		Vector2(4496.0, 3432.7), Vector2(4496.0, 3555.4), Vector2(4496.0, 3678.1), Vector2(4425.9, 3728.0),
+		Vector2(4315.5, 3728.0), Vector2(4315.5, 3728.0), Vector2(4103.2, 3728.0), Vector2(4016.0, 3760.0),
+	]],
+]
+
+## A real day in a run of its own, with her handed to the events as in play, and the rig walking
+## it, `--invincible` as the measuring walks are, so no event ends the day under it. Its own
+## fixture: a walk moves the day's resistance and the events along.
+func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> void:
+	var day_number: int = walk[0]
+	var run_seed: int = walk[1]
+	var golden: Array = walk[2]
+	var fixture := _build_fixture(t, day_number, 0, true, run_seed)
+	var city: City = fixture["city"]
+	var stroller: Stroller = fixture["stroller"]
+	var resistance: ResistanceDirector = fixture["resistance"]
+	var run: RunState = fixture["run"]
+	var day := _started_day(t, city, stroller, run)
+	day.set_invincible(true)
+	var rig := _started_rig(t, city, stroller, resistance, day, run, WALK_TARGETS)
+	var ticks := [0]
+	var places: Array[Vector2] = []
+	var first_difference := [-1]
+	await _real_frames(t, WALK_TICKS, func(_at: float) -> bool:
+		ticks[0] += 1
+		if ticks[0] % WALK_SAMPLE != 0:
+			return false
+		var sample := places.size()
+		places.append(stroller.global_position)
+		if sample < golden.size():
+			var expected: Vector2 = golden[sample]
+			if first_difference[0] == -1 and expected.distance_to(stroller.global_position) > WALK_TOLERANCE:
+				first_difference[0] = sample
+		return false)
+	t.check(places.size() == golden.size() and first_difference[0] == -1,
+			"day %d on run seed %d: her place every %d ticks is the golden's (%d samples of %d, first one off: %d)"
+			% [day_number, run_seed, WALK_SAMPLE, places.size(), golden.size(), first_difference[0]])
+	if places.size() != golden.size() or first_difference[0] != -1:
+		var literal: Array[String] = []
+		for place in places:
+			literal.append("Vector2(%.1f, %.1f)" % [place.x, place.y])
+		print("WALK GOLDEN day %d seed %d [%s]" % [day_number, run_seed, ", ".join(literal)])
+	t.check(stroller.global_position.distance_to(city.map().doorstep_world_position()) > 100.0,
+			"day %d on run seed %d: the walk took her somewhere" % [day_number, run_seed])
+	_end_rig(rig, day)
+	_free_fixture(fixture)
 
 # ---------------------------------------------------------------- doors ---
 

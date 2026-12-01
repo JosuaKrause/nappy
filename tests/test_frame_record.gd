@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_the_environment_carries_the_view_and_the_clock(t)
 	_test_a_sittings_recorders_write_one_file(t)
 	_test_the_report_round_trips(t)
+	_test_the_summary_reads_the_frames_without_the_route_rig(t)
 	_test_the_record_charges_its_ledger(t)
 	_test_draws_are_counted_by_listening(t)
 	_test_the_flag_and_its_page_word(t)
@@ -273,6 +274,23 @@ func _test_the_report_round_trips(t: TestRunner) -> void:
 			"the file names every column and carries every kept frame")
 	t.check(summary.slow_frames == 1 and largest.get("scenery", 0) == 1,
 			"the summary says which system was largest in the slow frames")
+
+## A `--route` walk's frames carry the walker's planning (the `rig` bucket), so the summary gives
+## the frame figures twice: a frame over the budget only by the rig's time is over it as recorded
+## and not without it, and a frame with no rig time is the same in both readings.
+func _test_the_summary_reads_the_frames_without_the_route_rig(t: TestRunner) -> void:
+	var ledger := FrameLedger.new(8, 16667)
+	_drive(ledger, 0, 30000, FrameRecord.RIG, 20000)
+	_drive(ledger, 30000, 30000, FrameRecord.CROWD, 20000)
+	_drive(ledger, 60000, 10000, FrameRecord.CROWD, 2000)
+	ledger.process_start(70000)
+	var summary: Dictionary = ledger.report().summary
+	t.check(summary.frames_over_budget == 2 and summary.frames_over_budget_without_rig == 1,
+			"a frame over the budget only by the rig's time is not over it without the rig")
+	t.check(is_equal_approx(summary.frame_max_ms, 30.0)
+			and is_equal_approx(summary.frame_without_rig_max_ms, 30.0)
+			and is_equal_approx(summary.frame_without_rig_p50_ms, 10.0),
+			"the frame percentiles are read again with the rig's time taken out of each frame")
 
 ## The path the game's entry points take: `enter()` charges the ledger `start()` installed, and
 ## `leave()` goes back to what was running.

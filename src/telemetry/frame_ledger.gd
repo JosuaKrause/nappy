@@ -316,10 +316,16 @@ func readout_line(fits: Callable = Callable()) -> String:
 ## answers the question the record exists for — in the slow frames, which system was largest, and
 ## whether the scenery queue had run a job in them; and, over every frame, how many spent more on
 ## the units' draw than the budget it works ahead under (`unit_draw_budget_usec`, the caller's; none
-## are counted where it is zero) and the most one frame spent on it.
+## are counted where it is zero) and the most one frame spent on it. **The frame figures are given
+## twice**, as recorded and without the dev route rig's own time (`FrameRecord.RIG`, `frame_usec` less
+## `rig_usec`): a `--route` walk carries the walker's planning in its frames, which is not the game's,
+## and the second set reads the game alone. The two are equal in play, where the rig bucket is zero.
 func report(unit_draw_budget_usec := 0) -> Dictionary:
 	var kept := rows()
 	var lengths: Array[int] = []
+	var lengths_without_rig: Array[int] = []
+	var over_budget := 0
+	var over_budget_without_rig := 0
 	var buckets := FrameRecord.BUCKET_NAMES.size()
 	var all_spent := PackedInt64Array()
 	all_spent.resize(buckets)
@@ -340,6 +346,10 @@ func report(unit_draw_budget_usec := 0) -> Dictionary:
 		unit_draw_most = maxi(unit_draw_most, unit_draw)
 		if unit_draw_budget_usec > 0 and unit_draw > unit_draw_budget_usec:
 			unit_draw_over += 1
+		var without_rig: int = row[FRAME] - row[FIRST_BUCKET + FrameRecord.RIG]
+		lengths_without_rig.append(without_rig)
+		over_budget += 1 if row[FRAME] > display_budget_usec else 0
+		over_budget_without_rig += 1 if without_rig > display_budget_usec else 0
 		for i in buckets:
 			all_spent[i] += row[FIRST_BUCKET + i]
 		if row[SLOW] != 1:
@@ -357,12 +367,20 @@ func report(unit_draw_budget_usec := 0) -> Dictionary:
 			for i in buckets:
 				without_spent[i] += row[FIRST_BUCKET + i]
 	lengths.sort()
+	lengths_without_rig.sort()
 	var summary := {"frames": kept.size(), "slow_frames": with_count + without_count,
 		"display_budget_ms": display_budget_usec / 1000.0,
 		"slow_after_ms": slow_after_usec / 1000.0,
 		"frame_p50_ms": _percentile(lengths, 0.5), "frame_p95_ms": _percentile(lengths, 0.95),
 		"frame_p99_ms": _percentile(lengths, 0.99),
 		"frame_max_ms": lengths.back() / 1000.0 if not lengths.is_empty() else 0.0,
+		"frames_over_budget": over_budget,
+		"frame_without_rig_p50_ms": _percentile(lengths_without_rig, 0.5),
+		"frame_without_rig_p95_ms": _percentile(lengths_without_rig, 0.95),
+		"frame_without_rig_p99_ms": _percentile(lengths_without_rig, 0.99),
+		"frame_without_rig_max_ms":
+				lengths_without_rig.back() / 1000.0 if not lengths_without_rig.is_empty() else 0.0,
+		"frames_over_budget_without_rig": over_budget_without_rig,
 		"mean_ms_per_frame": _means(all_spent, kept.size()),
 		"mean_ms_per_slow_frame": _means(_sum(with_spent, without_spent), with_count + without_count),
 		"largest_cost_in_slow_frames": largest,
