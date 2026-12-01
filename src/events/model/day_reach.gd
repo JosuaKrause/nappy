@@ -28,7 +28,11 @@ extends RefCounted
 ## bounds what it reaches after: a tile the old flood did not reach is not reached, and a tile it
 ## did is searched for from home (`_search_from_home()`), a few tiles where a way stands, until the
 ## searches have spent what a flood costs, when the flood is made again and answers from then on.
-## The answers are the flood's own, whichever way a question is answered. The ground her paths
+## The answers are the flood's own, whichever way a question is answered. **A reach the day's task
+## will ask is flooded ahead** (`keep_flooded_ahead()`, `flood_ahead()`): a flood is taken a few
+## keys at a frame in the time the events' work ahead has over, so the tick that asks finds it made, or
+## finishes what is left of it, and the flood lands in no tick of the walk. A draw that shuts more
+## ground drops a flood under way, which began over ground that is gone. The ground her paths
 ## walk over a circle (`paths_within()`) is kept until the next draw shuts more.
 
 ## The four steps a walk takes from a tile.
@@ -48,6 +52,12 @@ var _reached := {}
 ## Whether `_shut` grew since `_reached` was flooded (`shut_more()`): `_reached` is then what
 ## was reached before, a superset of what is reached now.
 var _stale := false
+## Whether the day's task will ask the reach (`keep_flooded_ahead()`), so a stale reach is flooded
+## ahead of the question.
+var _kept_flooded := false
+## The flood `flood_ahead()` has begun over the ground as it stands, or null: dropped where a draw
+## shuts more (`shut_more()`), since it is then over ground that is no longer the day's.
+var _flooding: ReachabilityFlood = null
 ## How many tiles the searches that answer a question while `_stale` may still take up before the
 ## flood is made again: what the flood that went before them reached, which is about what the
 ## next one costs.
@@ -84,15 +94,49 @@ static func shut_by(map: CityMap, plans: Array[EventPlan]) -> Dictionary:
 ## Whether `tile` is reached from home over the ground left open.
 func reaches(tile: Vector2i) -> bool:
 	if _stale:
-		var known := _answer_without_the_flood(tile)
-		if known != _NOT_KNOWN:
-			return known == _YES
-		_flood()
+		# A flood begun ahead is finished rather than searched round: what is left of it costs less
+		# than the flood does, and it ends every search after it.
+		if _flooding:
+			_flooding.finish()
+			_adopt_the_flood()
+		else:
+			var known := _answer_without_the_flood(tile)
+			if known != _NOT_KNOWN:
+				return known == _YES
+			_flood()
 	return _grid.reaches(tile, _shut, _reached)
 
 ## Floods from home over the ground left open, which `_reached` is then the answer of.
 func _flood() -> void:
 	_reached = _grid.flood([_map.home_tile()], _shut)
+	_stale = false
+
+## **Says the day's task will ask this reach where she is**, so a flood it owes is made ahead
+## (`flood_ahead()`) rather than in the tick that asks. The director says it at the dawn of a day
+## with a mark and a task.
+func keep_flooded_ahead() -> void:
+	_kept_flooded = true
+
+## **Takes steps of the flood a stale reach owes**, until `spent` (`func() -> bool`) says the time
+## given is: the events' work ahead hands it what its own work leaves of a frame. The flood is the
+## one a question would make (`_flood()`), over the ground as it stands, so the answers after it
+## are what a flood made in the tick that asked would have given; a draw that shuts more ground
+## drops it and the next step begins again. Nothing for a reach that is current or that no task
+## will ask (`keep_flooded_ahead()`).
+func flood_ahead(spent: Callable) -> void:
+	if not _stale or not _kept_flooded:
+		return
+	if not _flooding:
+		_flooding = _grid.begin_flood([_map.home_tile()], _shut)
+	while not _flooding.is_done() and not spent.call():
+		_flooding.advance()
+	if _flooding.is_done():
+		_adopt_the_flood()
+
+## Takes the flood that is done as the reach's own.
+func _adopt_the_flood() -> void:
+	_reached = _flooding.reached()
+	_flooding = null
 	_stale = false
 
 ## **What the flood would answer for `tile` while `_reached` is from before ground was shut**, or
@@ -150,6 +194,7 @@ func shut_more(plans: Array[EventPlan]) -> void:
 			blockers.append(plan)
 	if blockers.is_empty():
 		return
+	_flooding = null
 	_shut.merge(EventScheduler.blocked_by(_map, blockers))
 	if not _stale:
 		_stale = true

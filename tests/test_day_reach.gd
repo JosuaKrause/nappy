@@ -21,6 +21,10 @@ func run(t: TestRunner) -> void:
 	_test_a_tile_found_by_a_longer_walk_is_walked_to_by_the_shorter(t)
 	_test_a_reach_told_of_more_answers_as_a_fresh_flood_does(t)
 	_test_the_first_question_after_a_draw_does_not_flood(t)
+	_test_a_reach_flooded_ahead_is_not_flooded_by_the_question(t)
+	_test_a_flood_a_draw_interrupts_is_begun_again(t)
+	_test_a_flood_under_way_is_finished_by_the_question(t)
+	_test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t)
 	_test_her_paths_over_a_circle_are_kept_until_more_is_shut(t)
 	_test_a_path_asked_towards_one_tile_answers_as_the_whole_walk_does(t)
 	_test_a_tile_no_walk_reaches_has_no_way_from_home(t)
@@ -248,6 +252,134 @@ func _test_the_first_question_after_a_draw_does_not_flood(t: TestRunner) -> void
 	t.check(answers_hold and grid.floods() == 2,
 			"and the flood made again answers every question after it")
 
+## A long sidewalk, home at its west end: a flood over it takes several steps
+## (`ReachabilityFlood.KEYS_A_STEP` keys each).
+func _long_street() -> CityMap:
+	var map := CityMap.new(Vector2i(1200, 12))
+	map.fill_rect(Rect2i(0, 0, 1200, 12), GameEnums.TileType.BUILDING)
+	map.fill_rect(Rect2i(0, 5, 1200, 2), GameEnums.TileType.SIDEWALK)
+	map.lay_home(Rect2i(0, 5, 1, 1))
+	return map
+
+## A `spent` that lets `steps` steps be taken and then says the time is gone.
+func _a_budget_of(steps: int) -> Callable:
+	var left := [steps]
+	return func() -> bool:
+		left[0] -= 1
+		return left[0] < 0
+
+## **A reach the day's task will ask is flooded ahead, and the question then makes no flood**
+## (`keep_flooded_ahead()`, `flood_ahead()`): one flood begun for the ground a draw shut, the whole
+## flood the question would make never asked, and the answers a fresh reach's. A reach no task
+## will ask, or one that is current, begins nothing.
+func _test_a_reach_flooded_ahead_is_not_flooded_by_the_question(t: TestRunner) -> void:
+	var map := _street()
+	var grid := CountingGrid.new(ReachabilityGrid.build(map))
+	var reach := DayReach.of(map, [] as Array[EventPlan], grid)
+	reach.keep_flooded_ahead()
+	reach.flood_ahead(_a_budget_of(100))
+	t.check(grid.floods_begun() == 0, "a reach that is current begins no flood ahead")
+	reach.shut_more([_across(map, ACROSS)] as Array[EventPlan])
+	var unkept_grid := CountingGrid.new(ReachabilityGrid.build(map))
+	var unkept := DayReach.of(map, [] as Array[EventPlan], unkept_grid)
+	unkept.shut_more([_across(map, ACROSS)] as Array[EventPlan])
+	unkept.flood_ahead(_a_budget_of(100))
+	t.check(unkept_grid.floods_begun() == 0 and unkept.reaches(Vector2i(4, 5)),
+			"a reach no task asks begins no flood ahead and answers all the same")
+	reach.flood_ahead(_a_budget_of(100))
+	t.check(grid.floods_begun() == 1 and grid.floods() == 1,
+			"told of a body, the reach begins one flood ahead and the question has made none")
+	t.check(not reach.reaches(BEYOND) and reach.reaches(Vector2i(15, 6)),
+			"and what it answers is the ground left open, the far side shut")
+	for _k in 20:
+		reach.reaches(Vector2i(15, 6))
+	t.check(grid.floods_begun() == 1 and grid.floods() == 1,
+			"as many questions as are asked after it begin and make no flood")
+	reach.flood_ahead(_a_budget_of(100))
+	t.check(grid.floods_begun() == 1, "and a reach made current asks for no more")
+
+## **A draw that shuts more ground drops the flood under way**: it was over ground that is gone, so
+## the next steps begin again, and what is answered after is over all the ground shut.
+func _test_a_flood_a_draw_interrupts_is_begun_again(t: TestRunner) -> void:
+	var map := _long_street()
+	var grid := CountingGrid.new(ReachabilityGrid.build(map))
+	var plans: Array[EventPlan] = []
+	var reach := DayReach.of(map, plans, grid)
+	reach.keep_flooded_ahead()
+	var first := _across(map, 300)
+	plans.append(first)
+	reach.shut_more([first] as Array[EventPlan])
+	reach.flood_ahead(_a_budget_of(1))
+	t.check(grid.floods_begun() == 1, "a flood is begun, and a step of it taken")
+	var second := _across(map, 100)
+	plans.append(second)
+	reach.shut_more([second] as Array[EventPlan])
+	reach.flood_ahead(_a_budget_of(1000))
+	t.check(grid.floods_begun() == 2, "a draw shut more before it was done, so another was begun")
+	var fresh := DayReach.of(map, plans)
+	var differing := 0
+	for x in range(0, 1200, 7):
+		for y: int in [5, 6]:
+			if reach.reaches(Vector2i(x, y)) != fresh.reaches(Vector2i(x, y)):
+				differing += 1
+	t.check(differing == 0 and not reach.reaches(Vector2i(200, 5)) and reach.reaches(Vector2i(50, 5)),
+			"and it answers over both bodies' ground as a fresh reach does (%d differ)" % differing)
+	t.check(grid.floods() == 1, "with no whole flood made since the reach was")
+
+## **A question finishes the flood that is under way and does not search round it**, which costs
+## less than a flood made whole and ends every search after it.
+func _test_a_flood_under_way_is_finished_by_the_question(t: TestRunner) -> void:
+	var map := _long_street()
+	var grid := CountingGrid.new(ReachabilityGrid.build(map))
+	var plans: Array[EventPlan] = []
+	var reach := DayReach.of(map, plans, grid)
+	reach.keep_flooded_ahead()
+	var body := _across(map, 600)
+	plans.append(body)
+	reach.shut_more([body] as Array[EventPlan])
+	reach.flood_ahead(_a_budget_of(1))
+	t.check(reach.reaches(Vector2i(20, 5)) and not reach.reaches(Vector2i(900, 5)),
+			"a flood begun and left short is finished by the question, whose answers are the ground's")
+	t.check(grid.floods_begun() == 1 and grid.floods() == 1,
+			"which made no flood of its own, whole or begun")
+
+## **A reach flooded ahead, in steps of any size between draws, answers as a reach made over all
+## the ground shut does**: the property of
+## `_test_a_reach_told_of_more_answers_as_a_fresh_flood_does()` for the question's own flood, over
+## the same random draws and the same random order of questions, with the steps a frame takes
+## between them: none, or as many as it needs.
+func _test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t: TestRunner) -> void:
+	var map := _grid_of_streets()
+	var sidewalk := map.tiles_of_type(GameEnums.TileType.SIDEWALK)
+	var asked := 0
+	var differing := 0
+	for seed_value in 8:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var plans: Array[EventPlan] = []
+		var told := DayReach.of(map, plans)
+		told.keep_flooded_ahead()
+		for round_index in 4:
+			var drawn: Array[EventPlan] = []
+			for _k in rng.randi_range(1, 3):
+				drawn.append(_on(map, sidewalk[rng.randi_range(0, sidewalk.size() - 1)]))
+			if seed_value == 3 and round_index == 1:
+				drawn.append(_on(map, map.home_tile()))
+			plans.append_array(drawn)
+			told.shut_more(drawn)
+			told.flood_ahead(_a_budget_of(rng.randi_range(0, 1) * 100))
+			var fresh := DayReach.of(map, plans)
+			var tiles: Array[Vector2i] = sidewalk.duplicate()
+			tiles.shuffle()
+			for k in mini(200, tiles.size()):
+				var tile := tiles[k]
+				asked += 1
+				if told.reaches(tile) != fresh.reaches(tile):
+					differing += 1
+	t.check(asked > 0 and differing == 0,
+			"over %d questions after a draw and a flood ahead, a reach answers as a fresh flood does (%d differ)"
+			% [asked, differing])
+
 ## **Her paths over one circle are walked once until more ground is shut**: the task's place and the
 ## door's frontage ask for the same circle, and a draw that shuts ground the circle covers asks it again.
 func _test_her_paths_over_a_circle_are_kept_until_more_is_shut(t: TestRunner) -> void:
@@ -347,6 +479,7 @@ func _walked_from_home(map: CityMap, reach: DayReach) -> Dictionary:
 class CountingGrid extends ReachabilityGrid:
 	var _inner: ReachabilityGrid
 	var _floods := 0
+	var _begun := 0
 
 	func _init(inner: ReachabilityGrid) -> void:
 		_inner = inner
@@ -354,10 +487,19 @@ class CountingGrid extends ReachabilityGrid:
 	func floods() -> int:
 		return _floods
 
+	## How many floods were begun a few keys at a time.
+	func floods_begun() -> int:
+		return _begun
+
 	## Overrides ReachabilityGrid.flood.
 	func flood(sources: Array, blocked: Dictionary = {}) -> Dictionary:
 		_floods += 1
 		return _inner.flood(sources, blocked)
+
+	## Overrides ReachabilityGrid.begin_flood.
+	func begin_flood(sources: Array, blocked: Dictionary = {}) -> ReachabilityFlood:
+		_begun += 1
+		return _inner.begin_flood(sources, blocked)
 
 	## Overrides ReachabilityGrid.reaches.
 	func reaches(tile: Vector2i, blocked: Dictionary, reached: Dictionary) -> bool:
