@@ -1053,7 +1053,7 @@ var _walk_watched := false
 ## it (`WorldContext`): the stroller asks the map how the ground under her turns a press
 ## (`Stroller.set_map()`), and the baby asks the world how loud it is and what the ground does to
 ## her (`Baby.set_world()`); and a city's events are handed her
-## (`EventManager.use_player()`), and each world's events are handed what the controls cover
+## (`EventManager.use_player()`, `use_view_focus()`), and each world's events are handed what the controls cover
 ## (`_hand_the_controls_cover_to_the_events()`). Called whenever she is put into
 ## a world, so neither ever asks a world she has left.
 func _put_her_in(map: WorldMap, world: WorldContext) -> void:
@@ -1061,6 +1061,7 @@ func _put_her_in(map: WorldMap, world: WorldContext) -> void:
 	_baby.set_world(world)
 	if _city_simulation:
 		_city_simulation.events().use_player(_player)
+		_city_simulation.events().use_view_focus(StrollerViewFocus.new(_player))
 	_hand_the_controls_cover_to_the_events()
 	if _readout:
 		_readout.watch(_player, _baby, _day)
@@ -1135,6 +1136,7 @@ func _build_the_escape_building() -> void:
 	_building_simulation = _simulation_builder().in_the_building(_interior, _interior.map(),
 			_interior.navigator(), _run)
 	_building_simulation.events().use_player(_player)
+	_building_simulation.events().use_view_focus(StrollerViewFocus.new(_player))
 	_hand_the_controls_cover_to_the_events()
 	_building_seed = _run.calendar().day_rng(_run.header().day(), "finale-interior").randi()
 	SteamGrates.lay(BuildingPlan.grates(_interior.map()), _interior, _sitting.atlas())

@@ -44,6 +44,8 @@ const OBLIQUE_Y := 0.7
 const FACING_TURN_SPEED := 12.0
 ## How far the camera leads the player, in px.
 const CAMERA_LOOK_AHEAD := 46.0
+## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
+const CAMERA_LOOK_AHEAD_EASE := 3.0
 
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
@@ -447,6 +449,10 @@ func _ready() -> void:
 	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
 	_scene_smoothing = _camera.position_smoothing_enabled
 	_camera_smoothing_when_free = _scene_smoothing
+	# After the camera, so each tick it reads the place the camera's own step made.
+	_tick_place = CameraTickPlace.new(_camera)
+	_tick_place.name = "CameraTickPlace"
+	add_child(_tick_place)
 	if _camera_mode_handed:
 		_apply_the_camera_mode()
 
@@ -457,11 +463,13 @@ var _scene_smoothing := true
 ## drawn picture wants.** The drawn camera (the default, the scene's smoothing and physics
 ## interpolation) sits between two ticks by how far into the next one the frame is, so where it
 ## looks from at the top of a tick is a fact of the frame's wall-clock timing. What she can see is
-## read from that place (`view_centre_of()`), so two runs of one day can decide near the edge of her
-## view on different ticks. The steady camera (smoothing and interpolation off) looks from the
-## tick's own place, and two runs of one day stand every event where the other does. `main` hands
-## the answer of `RunConfig` and the platform: steady where no screen is drawn, or where
-## `--steady-camera` asks for it; a suite that compares runs hands `true` itself.
+## read from that place only where nothing hands the manager a view focus (`view_centre_of()`); the game
+## does (`view_place_of_the_tick()`), so what she can see is decided from the place her camera held on
+## the tick, and two runs of one day stand every event where the other does with either camera. The
+## steady camera (smoothing and interpolation off) looks from the tick's own place, so a screen
+## shows what a headless run plays, and it needs no switch before the camera enters the tree, since
+## its smoothing is off. `main` hands the answer of `RunConfig` and the platform: steady where no
+## screen is drawn, or where `--steady-camera` asks for it.
 func use_a_steady_camera(steady: bool) -> void:
 	_steady_camera = steady
 	_camera_mode_handed = true
@@ -519,6 +527,7 @@ func stand_aside() -> void:
 	remove_from_group("player")
 	visible = false
 	_camera.process_mode = Node.PROCESS_MODE_ALWAYS
+	_tick_place.process_mode = Node.PROCESS_MODE_ALWAYS
 	_camera.reset_smoothing()
 
 ## And back in, when the day starts. The camera goes back to being part of the game, so that a real
@@ -528,6 +537,7 @@ func step_back_in() -> void:
 		add_to_group("player")
 	visible = true
 	_camera.process_mode = Node.PROCESS_MODE_INHERIT
+	_tick_place.process_mode = Node.PROCESS_MODE_INHERIT
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -742,9 +752,22 @@ func _force_reset_camera_interpolation() -> void:
 ## that is not the current one has no screen centre at all — Godot only recomputes it for the one
 ## being drawn — so its transform is the honest answer there.
 func _camera_screen_center() -> Vector2:
-	if _camera.is_current():
-		return _camera.get_screen_center_position()
-	return _camera.global_position
+	return CameraTickPlace.screen_centre_of(_camera)
+
+## **Where her camera looked from on the last tick**, the place the decisions about what she can see
+## are taken against (`StrollerViewFocus`): the camera's place right after its own physics step
+## (`CameraTickPlace`), which no drawn frame touches, unlike `view_centre_of()`'s, which the drawn
+## camera overwrites with a value between two ticks.
+func view_place_of_the_tick() -> Vector2:
+	return _tick_place.where()
+
+## **How far her drawn camera can stand from `view_place_of_the_tick()`**, per side, in world px
+## (`CameraTickPlace.margin()`): what a thing placed out of her sight is placed beyond.
+func view_margin_of_the_tick() -> float:
+	return _tick_place.margin()
+
+## Held from `_ready()`: a node that runs after the camera's step.
+var _tick_place: CameraTickPlace
 
 ## Where the camera is drawing from for `player`, the one rule everything that asks what she can
 ## see shares: her own camera's `_camera_screen_center()` for a `Stroller`, and the body's own
@@ -1024,7 +1047,7 @@ func _update_camera(delta: float) -> void:
 	# The shake rides on the look-ahead and is taken off again before the next lerp, so it never
 	# drags the follow.
 	var shake := _shake.step(delta)
-	var follow := (_camera.offset - _shaken_by).lerp(lead, clampf(delta * 3.0, 0.0, 1.0))
+	var follow := (_camera.offset - _shaken_by).lerp(lead, clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0))
 	_camera.offset = follow + shake
 	_shaken_by = shake
 
@@ -1066,6 +1089,13 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 		# Same reset as her own, for the same reason: the camera has just been snapped back onto
 		# her rather than eased there, so there is no previous frame to draw a glide from either.
 		_camera.reset_physics_interpolation()
+		# The tick's place is where the camera now stands, limits and look-ahead as the camera applies
+		# them (it is asked to work its place out now), not where it was before she was put down.
+		_camera.force_update_scroll()
+		# The camera moves on its first tick by the look-ahead's first step toward the lead she faces.
+		var first_step := Vector2(_facing.x, _facing.y * OBLIQUE_Y).length() * CAMERA_LOOK_AHEAD \
+				* CAMERA_LOOK_AHEAD_EASE / float(Engine.physics_ticks_per_second)
+		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera), first_step)
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
 	_view_direction = _nearest_view_direction()
