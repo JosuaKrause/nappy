@@ -1,0 +1,46 @@
+{
+  "load_1min": 4.89111328125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 98.8,
+      "pid": 57095,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 98.8,
+      "pid": 43607,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 29.1,
+      "pid": 27803,
+      "name": "PerfPowerServicesExtended",
+      "godot": false
+    },
+    {
+      "cpu_percent": 24.3,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 17.3,
+      "pid": 626,
+      "name": "BiomeAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796117094.918806,
+  "load_per_core": 0.611,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 4.89 on 8 cores is 0.61 per core, above 0.25"
+  ]
+}

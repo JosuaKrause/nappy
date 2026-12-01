@@ -1,0 +1,30 @@
+{
+  "command": [
+    "/Users/krause/workspace/nappy-claude/docs/evidence/polite-plover-slow-frames-2026-12-01/measure.py",
+    "--root",
+    "/Users/krause/workspace/nappy-claude/.claude/worktrees/crowd-step-base",
+    "--output",
+    "/var/folders/ff/zrdw3xx56dd1w9xbl6x_yl0c0000gn/T/tmp.CYmx7wHPH7/14-main-day3",
+    "--mode",
+    "windowed",
+    "--plan",
+    "3:4242",
+    "--repeats",
+    "1"
+  ],
+  "revision": "bf50370182f23575786298056a5489307ff5d4e5",
+  "tracked_changes": "",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "mode": "windowed",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        3,
+        4242
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-01T04:34:29"
+}
