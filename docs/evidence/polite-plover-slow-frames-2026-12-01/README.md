@@ -23,7 +23,9 @@ revision is made (all runs are `main`), so nothing here is a before and after.
 
 **Source revision.** `origin/main` d2351433d18b320f4bea75eae76ee317d9aa7b42, which has #1220, #1878, #1879,
 #1886 and #1877; the cheaper route rig (#1885) is not on it, so the rig's own planning still shows in the
-`rig` bucket and is left out of every ranking.
+`rig` bucket and is left out of every ranking. A frame record taken after #1885 gives the frame
+percentiles again without the rig (`frame_without_rig_*` in its summary); `analyze.py` computes that for these
+older records itself, and a rerun on a newer `main` reads a frame's length from the same column.
 
 ## What was run
 
