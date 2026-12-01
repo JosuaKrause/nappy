@@ -459,10 +459,14 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 ## no ground handed to it (a rig placing on a bare map) is asked nothing, since the ground it would
 ## be asked of is made afresh at each call.
 func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
-	if not mark_step or not mark_step.is_pickup or not _walk.ground():
+	if not mark_step or not mark_step.is_pickup:
 		return
 	var task := ResistanceSteps.by_index(mark_step.index + 1, _steps)
-	if task and _stands_on_a_front(task):
+	# The neighbor's walk is laid over the carriageways as well (`_send_the_neighbor_home()`), and
+	# the map lists a tile type's tiles by scanning the city the first time one is asked.
+	if task and task.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
+		_map.tiles_of_type(GameEnums.TileType.ROAD)
+	if task and _walk.ground() and _stands_on_a_front(task):
 		_fronts_a_fire_catches_on()
 
 ## Whether `step`'s contact is placed on a front day 3's fire could have caught on
@@ -2567,6 +2571,11 @@ func _send_the_neighbor_home() -> EventInstance:
 	var wanted := roundi(NEIGHBOR_WALK_HOME_SECONDS * def.speed() / Tuning.TILE_SIZE)
 	var ground := _spawn_siting.ask_of_ground()
 	var kept := NO_TILE
+	# What each of the two walks was laid over by the pass before (`on_foot`, then `shut`): a pass
+	# that drew nothing which shuts or stands on more ground lays it over the same ground, and the
+	# walk field over it is the one it had.
+	var laid_over: Array[Dictionary] = [{}, {}]
+	var laid_field: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
 	for pass_index in WayConfirmation.PASSES:
 		var shut := _reach().shut()
 		shut.merge(_bodies_standing_but_the_door())
@@ -2574,8 +2583,12 @@ func _send_the_neighbor_home() -> EventInstance:
 		for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
 			on_foot[tile] = true
 		var laid_again := false
-		for blocked: Dictionary in [on_foot, shut]:
-			var field := _map.walk_field(door, blocked)
+		for which in 2:
+			var blocked := on_foot if which == 0 else shut
+			if pass_index == 0 or blocked != laid_over[which]:
+				laid_over[which] = blocked
+				laid_field[which] = _map.walk_field(door, blocked)
+			var field := laid_field[which]
 			var start := kept if _is_a_neighbor_start(field, wanted, kept, ground) \
 					else _a_neighbor_start(field, wanted, ground)
 			if start == NO_TILE:
