@@ -1,0 +1,46 @@
+{
+  "load_1min": 4.09716796875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 78,
+  "processes": [
+    {
+      "cpu_percent": 91.9,
+      "pid": 62675,
+      "name": "spotlightknowledged",
+      "godot": false
+    },
+    {
+      "cpu_percent": 44.2,
+      "pid": 6760,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 16.5,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.7,
+      "pid": 5974,
+      "name": "bash",
+      "godot": false
+    },
+    {
+      "cpu_percent": 10.3,
+      "pid": 344,
+      "name": "UserEventAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796105914.176718,
+  "load_per_core": 0.512,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 4.10 on 8 cores is 0.51 per core, above 0.25"
+  ]
+}

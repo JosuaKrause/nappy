@@ -1,0 +1,46 @@
+{
+  "load_1min": 5.08642578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 63,
+  "processes": [
+    {
+      "cpu_percent": 91.9,
+      "pid": 21153,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 35.1,
+      "pid": 3572,
+      "name": "TGOnDeviceInferenceProviderService",
+      "godot": false
+    },
+    {
+      "cpu_percent": 24.0,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 22.9,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 13.4,
+      "pid": 638,
+      "name": "MenuBarAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796106356.059252,
+  "load_per_core": 0.636,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 5.09 on 8 cores is 0.64 per core, above 0.25"
+  ]
+}
