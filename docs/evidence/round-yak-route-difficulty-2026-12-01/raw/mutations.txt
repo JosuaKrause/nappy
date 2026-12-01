@@ -1,12 +1,13 @@
-Scratch suite (deleted): extends tests/test_events_scheduler.gd, run() calls only
-_test_a_late_day_is_harder_to_meet_on_her_route. tools/test.sh test_zz_mutation.gd, one engine run each,
-the src edit reverted with git checkout after each.
+The test is the scheduler suite's _test_the_late_days_put_the_top_rungs_hunters_on_her_route (its first form also
+asserted the pass price, since dropped). Scratch suite extending tests/test_events_scheduler.gd and calling only that
+check, one engine run each, the src edit reverted with git checkout after each.
 
-unmutated: 4 checks, 0 failures
-A  src/events/data/placement_density.gd:52, by_act[0] for every day (the later acts hold act I's density)
-   FAIL  and the last day places no fewer events than the first (339 against 544, over 5 cities)
-   4 checks, 1 failures   (the pass price and the share checks held: the rows a day draws are the same)
-B  src/day/day_spec.gd:323, DaySpec.for_day plans every day as day 1 (no later row, no later density)
-   FAIL  and a larger share of them end the day or hunt her (0.0% against 0.0%, at least 5 points more)
-   4 checks, 1 failures   (the pass price check held on this city set by chance: a day-1 scheduler's
-   late days cost 1.0 times an early day's on average, and five cities pooled put it above 1.0 about half the time)
+unmutated: 0 failures
+A  src/events/data/placement_density.gd, by_act[0] for every day (the later acts hold act I's density)
+   FAIL  the last day places no fewer events than the first (339 against 544, over 5 cities)
+B  src/day/day_spec.gd, DaySpec.for_day plans every day as day 1 (no later row, no later density)
+   FAIL  the share of the top rung's hunters (0.0% against 0.0%, at least 5 points more)
+
+The review of the first form ran the same two and a third (E: EventDef.hunts_for_her() answers false: only the share
+fails) and found that under B the pass price check passed at 1.19, above the real scheduler's 1.16 on these five
+cities, so the price bar held nothing and was removed from the suite; the price stays in the probe (raw/route_difficulty.log).
