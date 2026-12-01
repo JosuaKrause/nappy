@@ -14,6 +14,8 @@ var asked: Array[EventPlan] = []
 ## Every call, in order: "begin_look", "lay_ahead", "lay_just_ahead", "end_look", "lay_among",
 ## "lay_off_her_path".
 var calls: Array[String] = []
+## Every row `prepare()` was asked of, in order.
+var prepared: Array[EventDef] = []
 
 var _places := {}
 var _still_ahead := true
@@ -33,8 +35,8 @@ func set_still_ahead(still_ahead: bool) -> FakeWalkSiting:
 	return self
 
 ## Overrides WalkSiting.prepare.
-func prepare(_def: EventDef) -> void:
-	pass
+func prepare(def: EventDef) -> void:
+	prepared.append(def)
 
 ## Overrides WalkSiting.begin_look.
 func begin_look(at: Vector2, heading: Vector2) -> void:

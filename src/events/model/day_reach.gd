@@ -158,9 +158,11 @@ func shut_more(plans: Array[EventPlan]) -> void:
 
 ## **A shortest walk from home to `tile`** over the ground left open, home first and `tile` last, a
 ## tile a step; empty where none reaches it. It walks the ground the flood floods (what the
-## lattice's walker may cross, `CityMap.passable()` with `Mover.lattice()`, less what is shut), so
-## a tile `reaches()` answers for has a way. Home is walked from even where the ground there is
-## shut, as the flood is. What a place fixed from her walk is confirmed along (`WayConfirmation`).
+## lattice's walker may cross, `CityMap.passable()` with `Mover.lattice()`, less what is shut), so a
+## tile `reaches()` answers for has a way, and while home is open `reaches()` says a tile has none
+## before any search is made. **A shut home is the difference**: the flood walks nothing out of it
+## (and `reaches()` answers no for every tile), the search walks out of it, so it is searched and may
+## find a way `reaches()` denies. What a place fixed from her walk is confirmed along (`WayConfirmation`).
 ##
 ## **Searched towards the tile, not flooded out from home**: a tile is taken up in the order of
 ## the steps walked to it plus the steps a straight walk from it to `tile` would still take, the
@@ -173,9 +175,15 @@ func shut_more(plans: Array[EventPlan]) -> void:
 ## she reads a mark.
 func way_from_home(tile: Vector2i) -> Array[Vector2i]:
 	var way: Array[Vector2i] = []
+	var home := _map.home_tile()
+	# **A tile no walk reaches is answered by `reaches()`, not by a search that walks every tile that is
+	# reached before it knows**: the flood it reads is kept, and a search for a tile nothing leads to
+	# has seen all the open ground when it says so. Home walked from where it is shut is the one case
+	# `reaches()` does not answer for, so there the search is made.
+	if not _shut.has(home) and not reaches(tile):
+		return way
 	var ground := Mover.lattice()
 	var bounds := Rect2i(Vector2i.ZERO, _map.size_in_tiles())
-	var home := _map.home_tile()
 	var came_from := {home: home}
 	var steps_to := {home: 0}
 	var front: Array[Vector2i] = [home]
@@ -238,6 +246,54 @@ func paths_within(map: CityMap, seeds: Array[Vector2i], centre: Vector2, radius:
 	found.make_read_only()
 	_paths[asked] = found
 	return found
+
+## **Whether her paths from `seeds` reach `tile` without leaving the circle of `radius` round
+## `centre`**: what `paths_within()`'s answer has `tile` among its keys, asked without walking the
+## whole circle. Where the answer is kept already it is read from it. Otherwise the tiles are taken up
+## towards `tile`, a tile that brings the walk nearer to it before one that does not (the order
+## `way_from_home()` takes them in), so a place she can walk straight to is found after a few
+## tiles where the circle holds thousands, and the answer is the one the whole walk gives, a tile
+## found having a walk to it over the ground `paths_over()` walks. A walk that finds nothing has
+## seen the whole circle, which is then walked as `paths_within()` walks it and kept, so a tile asked
+## again, or another, is read from it.
+func path_reaches_within(map: CityMap, seeds: Array[Vector2i], centre: Vector2, radius: float,
+		tile: Vector2i) -> bool:
+	if _paths.has([map, seeds, centre, radius]):
+		return paths_within(map, seeds, centre, radius).has(tile)
+	var seen := {}
+	var front: Array[Vector2i] = []
+	var beyond: Array[Vector2i] = []
+	for seed in seeds:
+		# A seed is walked from even where the ground is shut, as `paths_over()` has it.
+		if seen.has(seed) or not map.is_walkable(seed) \
+				or map.tile_to_world(seed).distance_to(centre) >= radius:
+			continue
+		if seed == tile:
+			return true
+		seen[seed] = true
+		front.append(seed)
+	while not front.is_empty() or not beyond.is_empty():
+		if front.is_empty():
+			front = beyond
+			beyond = []
+		var at: Vector2i = front.pop_back()
+		var left := absi(tile.x - at.x) + absi(tile.y - at.y)
+		for step in _STEPS:
+			var next := at + step
+			if seen.has(next) or not map.is_walkable(next) or _shut.has(next) \
+					or map.tile_to_world(next).distance_to(centre) >= radius:
+				continue
+			if next == tile:
+				return true
+			seen[next] = true
+			if absi(tile.x - next.x) + absi(tile.y - next.y) < left:
+				front.append(next)
+			else:
+				beyond.append(next)
+	# Nothing was found, so the whole circle was walked: it is walked again as `paths_within()` walks
+	# it, and kept, so the answers after this one are read from it.
+	paths_within(map, seeds, centre, radius)
+	return false
 
 ## `paths_within()` over `shut` rather than a reach's own: the one walk both the task's measure and
 ## dawn's (`DawnRoadblocks`) take, so the two measure close by alike.

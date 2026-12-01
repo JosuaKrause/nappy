@@ -88,7 +88,7 @@ func _her_own_way_stands(tile: Vector2i, her: Vector2) -> bool:
 	if _map.tile_to_world(tile).distance_to(her) >= drawn - CLEAR:
 		return false
 	var from: Array[Vector2i] = [her_tile]
-	return _reach.paths_within(_map, from, her, drawn - CLEAR).has(tile)
+	return _reach.path_reaches_within(_map, from, her, drawn - CLEAR, tile)
 
 ## Whether a way from home to the place at `tile` stands once the ground along it has drawn: the
 ## passes of the class comment, and `still_stands` asked after the one that drew nothing.

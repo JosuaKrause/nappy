@@ -22,6 +22,8 @@ func run(t: TestRunner) -> void:
 	_test_a_reach_told_of_more_answers_as_a_fresh_flood_does(t)
 	_test_the_first_question_after_a_draw_does_not_flood(t)
 	_test_her_paths_over_a_circle_are_kept_until_more_is_shut(t)
+	_test_a_path_asked_towards_one_tile_answers_as_the_whole_walk_does(t)
+	_test_a_tile_no_walk_reaches_has_no_way_from_home(t)
 
 ## A grid of sidewalks two tiles wide, every fourteen tiles, over buildings, home at the west end of
 ## the first row: ground with a way round wherever one street is cut.
@@ -264,6 +266,81 @@ func _test_her_paths_over_a_circle_are_kept_until_more_is_shut(t: TestRunner) ->
 	var after := reach.paths_within(map, from, centre, radius)
 	t.check(not is_same(first, after) and not after.has(Vector2i(14, 5)),
 			"a draw that shuts ground across the circle has it walked again, short of the body")
+
+## **Whether her paths reach one tile is what the whole walk over the circle says of it**
+## (`DayReach.path_reaches_within()`): on a grid of streets cut by a body and by a shut tile, asked of
+## every tile of the map over two circles, from a seed on open ground and from one inside a body's
+## disc, each answer is the one `paths_within()` gives a reach that was asked nothing before.
+func _test_a_path_asked_towards_one_tile_answers_as_the_whole_walk_does(t: TestRunner) -> void:
+	var map := _grid_of_streets()
+	var plans: Array[EventPlan] = [_on(map, Vector2i(10, 5)), _on(map, Vector2i(6, 18))]
+	var shut := DayReach.shut_by(map, plans)
+	var towards := DayReach.of(map, plans)
+	var seeds: Array[Array] = [[Vector2i(5, 5)], [Vector2i(10, 5)], [Vector2i(5, 12)]]
+	var agree := true
+	var asked := 0
+	var reached := 0
+	for seed_tiles in seeds:
+		var from: Array[Vector2i] = []
+		from.assign(seed_tiles)
+		var centre := map.tile_to_world(from[0])
+		for tiles_round: float in [9.5, 22.5]:
+			for x in range(0, 48, 2):
+				for y in range(0, 32, 2):
+					var tile := Vector2i(x, y)
+					# A circle of its own for each ask, so no answer is read from one kept for another.
+					var radius := Tuning.TILE_SIZE * tiles_round + float(asked) * 0.001
+					var whole := DayReach.paths_over(map, shut, from, centre, radius)
+					asked += 1
+					reached += 1 if whole.has(tile) else 0
+					if towards.path_reaches_within(map, from, centre, radius, tile) != whole.has(tile):
+						agree = false
+	t.check(asked > 0 and reached > 0 and reached < asked,
+			"the sweep asked tiles her paths reach and tiles they do not (%d of %d)" % [reached, asked])
+	t.check(agree, "every tile is answered as the walk over the whole circle answers it")
+
+## **A tile `reaches()` says no to has no way from home, and one it says yes to has one**
+## (`DayReach.way_from_home()` answers the first from the flood, with no search): on a grid of
+## streets cut by two bodies, asked of every tile of the map, before and after a draw shuts more.
+func _test_a_tile_no_walk_reaches_has_no_way_from_home(t: TestRunner) -> void:
+	var map := _grid_of_streets()
+	var reach := DayReach.of(map, [_on(map, Vector2i(10, 5)), _on(map, Vector2i(6, 18))] as Array[EventPlan])
+	var agree := true
+	var reached := 0
+	var asked := 0
+	for round_of_asks in 2:
+		var oracle := _walked_from_home(map, reach)
+		for x in 48:
+			for y in 32:
+				var tile := Vector2i(x, y)
+				var has_a_way := not reach.way_from_home(tile).is_empty()
+				asked += 1
+				reached += 1 if has_a_way else 0
+				agree = agree and has_a_way == oracle.has(tile) and has_a_way == reach.reaches(tile)
+		reach.shut_more([_on(map, Vector2i(20, 5))] as Array[EventPlan])
+	t.check(reached > 0 and reached < asked,
+			"the sweep asked tiles with a way and tiles with none (%d of %d)" % [reached, asked])
+	t.check(agree, "a tile has a way from home exactly where a plain walk from home reaches it, "
+			+ "and where the flood does")
+
+## Every tile a plain walk from home reaches over what the lattice's walker may cross, less what the
+## reach shuts: written here, independent of the reach's own flood and search, as the answer
+## `way_from_home()` and `reaches()` are held to.
+func _walked_from_home(map: CityMap, reach: DayReach) -> Dictionary:
+	var found := {map.home_tile(): true}
+	var queue: Array[Vector2i] = [map.home_tile()]
+	var head := 0
+	while head < queue.size():
+		var at: Vector2i = queue[head]
+		head += 1
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := at + step
+			if found.has(next) or not map.in_bounds(next) or reach.is_shut(next) \
+					or not map.passable(next, Mover.lattice()):
+				continue
+			found[next] = true
+			queue.append(next)
+	return found
 
 ## What a reach floods through, counted: the tile graph `inner` answers every question, and the
 ## floods it is asked are the cost the reach is held to.
