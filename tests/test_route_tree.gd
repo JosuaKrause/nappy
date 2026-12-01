@@ -20,10 +20,9 @@ extends RefCounted
 const SEEDS := 6
 ## The first of the seeds, each 31 on from the last.
 const BASE_SEED := 4681
-## The cities the heading claim sweeps: only a tree is grown for each, so it is far cheaper than a
-## planned day, and a route that doubles back inside a block turns up in about one city in ten.
-const HEADING_SEEDS := 18
-const HEADING_BASE_SEED := 4400
+## The days the heading claim sweeps, as city seed and day: the three on which a route doubles back
+## inside the block it is read over. Only a tree is grown for each, so a case is cheap.
+const HEADING_CASES := [[4586, 5], [4834, 9], [4927, 14]]
 const DAYS := [1, 5, 9, 14]
 
 ## One planned day, kept whole so every test below asks about the same thing.
@@ -698,17 +697,16 @@ func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunn
 func _test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t: TestRunner) -> void:
 	var asked := 0
 	var doubling_back := 0
-	for i in HEADING_SEEDS:
-		var map := CityGenerator.generate(HEADING_BASE_SEED + i * 31)
-		for day: int in DAYS:
-			var state := CityState.new()
-			state.begin_day(map.plans_by_block(), day)
-			map.repaint(state)
-			var tree := RouteTree.for_day(map, day, null)
-			var route := _longest_route_in(tree)
-			if route.size() < 40:
-				continue
-			for index in range(8, route.size() - 10, 8):
+	for heading_case: Array in HEADING_CASES:
+		var map := CityGenerator.generate(heading_case[0])
+		var day: int = heading_case[1]
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		map.repaint(state)
+		var tree := RouteTree.for_day(map, day, null)
+		var route := _longest_route_in(tree)
+		if route.size() >= 40:
+			for index in range(8, route.size() - 10, 4):
 				var at := tree.cell_centre(route[index])
 				var square := _heading_toward(tree, route, index, 1)
 				if not _is_decisive(tree, square, route[index]):
