@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_across_the_street(t)
 	_test_the_ground_a_contact_stands_on(t)
 	_test_a_drawing_is_off_the_view_as_a_whole(t)
+	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
 	_test_a_siting_over_a_fixed_view(t)
 
 static func _yard(size := Vector2i(60, 40)) -> CityMap:
@@ -290,6 +291,40 @@ func _test_a_drawing_is_off_the_view_as_a_whole(t: TestRunner) -> void:
 	var unlooked := _siting(map, null)
 	t.check(unlooked.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, tall, her),
 			"nothing is on a view that does not exist")
+
+## Whether a drawing's centre or any of its box's corners is in the view, at every foot position
+## round the view's edge, for boxes of different sizes: what `DRAWING_OFF_THE_VIEW` refuses, held
+## on a sweep that reaches from well inside the view to well past it, since a drawing far from the
+## view is answered without asking its corners one by one.
+func _test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t: TestRunner) -> void:
+	var map := _yard()
+	var view := _view_about(_centre(HER_TILE))
+	var siting := _siting(map, view)
+	var whole := view.camera_view()
+	var wrong := 0
+	var asked := 0
+	for box: Rect2 in [BOX, Rect2(-3.0, -3.0, 6.0, 6.0), Rect2(-80.0, -120.0, 160.0, 130.0),
+			Rect2(5.0, 9.0, 31.0, 17.0)]:
+		var ask := siting.ask_of_drawing(box)
+		var half := box.size * 0.5
+		var y := whole.position.y - 200.0
+		while y <= whole.end.y + 200.0:
+			var x := whole.position.x - 200.0
+			while x <= whole.end.x + 200.0:
+				var feet := Vector2(x, y)
+				var centre := feet + box.get_center()
+				var on := false
+				for corner: Vector2 in [centre, centre + half, centre - half,
+						centre + Vector2(half.x, -half.y), centre + Vector2(-half.x, half.y)]:
+					on = on or whole.has_point(corner)
+				asked += 1
+				if siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ask, feet) == on:
+					wrong += 1
+				x += 7.0
+			y += 7.0
+	t.check(asked > 1000, "there were drawings to ask (%d)" % asked)
+	t.check(wrong == 0, "every one is on the view exactly when its centre or a corner is (%d wrong)"
+			% wrong)
 
 ## The siting a placement builds when none is handed to it (`SpawnSiting.over()`): the sight rules
 ## against the one view it is given, and the column's lead up a lane from the view's half height and

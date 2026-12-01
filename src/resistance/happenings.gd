@@ -45,6 +45,12 @@ const RAID_PATROL_REACH_TILES := 7
 ## `ResistanceSteps.swing_day()`'s, the day its task sends her to the swing.
 const MARKET_DAY := 11
 const COLUMN_DAY := 13
+## How far from the swing park's edge she is when its cordon's ground is worked out ahead
+## (`ParkCordonGround`): near enough that the day's units round the park have drawn as she came to
+## them, so the obstruction the ground is made under is the one the cordon is started under and the
+## sweep is not made again for each unit drawn on her way there, far enough that its few milliseconds
+## fall in a tick before the touch, with the walk across the park's edge to the swing still to go.
+const PARK_GROUND_AHEAD := 5.0 * Tuning.TILE_SIZE
 
 var _map: CityMap
 ## The run's catalogue (`setup()`).
@@ -65,6 +71,13 @@ var _atlas: AtlasLibrary
 ## The map's navigator, handed in by `setup()`: what day 12's cordon officers walk by.
 var _navigator: Navigator
 var _day := 0
+## The ground outside day 12's park, asked ahead as she nears it (`_prepare_the_park()`) and handed
+## to the cordon (`take_the_park()`); null with no map.
+var _park_ground: ParkCordonGround
+## The swing park and its tile rect on the park's day (`ResistanceSteps.swing_day()`), whatever the
+## run's steps say of the swing's task, until the park is taken; none (-1, -1) on any other day.
+var _park_ahead := Vector2i(-1, -1)
+var _park_ahead_rect := Rect2i()
 var _rng: RandomNumberGenerator
 ## The neighbor's morning figure, or null on a day that has none. Kept for the tests.
 var morning_neighbor: EventInstance
@@ -144,6 +157,13 @@ func setup(rows: EventCatalogue, map: CityMap, run: RunState, events: EventManag
 	_builder = events.plan_builder() if events else null
 	_navigator = navigator if navigator else (Navigator.new(map) if map else null)
 	_spawn_siting = spawn_siting
+	if not _park_ground and map:
+		_park_ground = ParkCordonGround.new(map)
+
+## Hands the happenings the ground outside day 12's park to work out ahead and hand the cordon,
+## where they would make their own (`setup()`).
+func use_park_ground(ground: ParkCordonGround) -> void:
+	_park_ground = ground
 
 ## Starts the day's happenings: on the mornings before `ResistanceSteps.NEIGHBOR_DAY` the neighbor walks out of
 ## her building beside her and off along her street.
@@ -166,6 +186,7 @@ func start_day(day: int, with_its_events := true) -> void:
 	if cordon:
 		cordon.clear()
 	cordon = null
+	_look_for_the_park_ahead(day)
 	_market_owed = with_its_events and day == MARKET_DAY
 	_column_owed = with_its_events and day == COLUMN_DAY
 	if not with_its_events:
@@ -194,8 +215,36 @@ func tick(delta: float, her: Vector2, velocity: Vector2) -> void:
 		_maybe_the_market(delta, her)
 	if cordon:
 		cordon.tick(delta, her)
+	elif _park_ahead.x >= 0:
+		_prepare_the_park(her)
 	if _column_owed:
 		_maybe_the_column(her)
+
+# ------------------------------------------------------------ day 12: the park ---
+
+## Notes the park day's swing task will take, on the day that has one, and gives up the ground
+## worked out for an earlier day.
+func _look_for_the_park_ahead(day: int) -> void:
+	_park_ahead = Vector2i(-1, -1)
+	if _park_ground:
+		_park_ground.forget()
+	if _map and day == ResistanceSteps.swing_day():
+		_park_ahead = CityGenerator.swing_park(_map)
+		if _park_ahead.x >= 0:
+			_park_ahead_rect = ClosurePlanner.calm_area_rect(_map, _park_ahead)
+
+## **Works out the ground outside the swing's park once she is near it**, under the day's obstruction
+## as it stands (`DayReach.shut()`, the answer the director hands `take_the_park()`), so the cordon's
+## first tick, the tick after she reads the swing, does not make it. Made again whenever the
+## obstruction has changed since (a unit drawn shuts more ground, a body leaving opens some), as the cordon would make it itself: it changes nothing the day
+## does, only which tick pays for it. None where the events have no reach (a rig with no walk).
+func _prepare_the_park(her: Vector2) -> void:
+	if her == Vector2.INF or not _events:
+		return
+	var reach := _events.walk_events().reach()
+	if not reach or not _map.tile_rect_to_world(_park_ahead_rect).grow(PARK_GROUND_AHEAD).has_point(her):
+		return
+	_park_ground.outside(_park_ahead_rect, reach.shut())
 
 # ------------------------------------------------------------------ the raid ---
 
@@ -405,6 +454,8 @@ func take_the_park(blocked: Dictionary = {}) -> bool:
 			blocked)
 	cordon.use_trace(trace)
 	cordon.use_bus(_bus)
+	cordon.use_ground(_park_ground)
+	_park_ahead = Vector2i(-1, -1)
 	trace.note("contact", "the park at block %s is being taken: the police are sent to cordon it"
 			% park)
 	return true

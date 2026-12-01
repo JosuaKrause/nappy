@@ -70,6 +70,7 @@ func run(t: TestRunner) -> void:
 	_test_an_escort_sent_back_alone_is_let_out_before_the_gap_shuts(t)
 	_test_a_slow_person_leaving_alone_holds_the_gap_from_across_the_park(t)
 	_test_the_park_stays_taken_and_the_cordon_goes_with_the_day(t)
+	_test_the_ground_outside_the_park_is_worked_out_ahead_as_she_nears_it(t)
 
 # ------------------------------------------------------------------ fixture ---
 
@@ -84,10 +85,15 @@ func run(t: TestRunner) -> void:
 ## in the director's own happenings; `happenings` is then null and the cordon is read off the world
 ## (`CordonInTheWorld`).
 ##
+## `ground_of` makes, from the city's map, the ground outside the park the happenings are handed to
+## work out ahead, and
+## `takes_the_park` false leaves the park to the suite's own `take_the_park()`.
+##
 ## `before_the_day` runs once the day is planned and before the director reads the day's obstruction
 ## (`ResistanceDirector.reach_obstruction()`), so what it closes is part of that obstruction.
 func _at_the_swing(t: TestRunner, before_the_touch := Callable(), through_the_director := false,
-		before_the_day := Callable()) -> Dictionary:
+		before_the_day := Callable(), ground_of := Callable(),
+		takes_the_park := true) -> Dictionary:
 	_run = RunState.new()
 	_run.start_run(SEED)
 	_city = RunCity.new_city(CITY_SCENE)
@@ -137,8 +143,11 @@ func _at_the_swing(t: TestRunner, before_the_touch := Callable(), through_the_di
 		happenings.setup(Shipped.rows(), _city.map(), _run, RunCity.events(_city),
 				_city.streets(),
 				_city.fronts(), _city, _library, null, RunCity.spawn_siting(_city))
+		if ground_of.is_valid():
+			happenings.use_park_ground(ground_of.call(_city.map()))
 		happenings.start_day(day, false)
-		happenings.take_the_park(ResistanceReads.day_reachability(_city)[1])
+		if takes_the_park:
+			happenings.take_the_park(ResistanceReads.day_reachability(_city)[1])
 	return {"director": director, "happenings": happenings, "state": state,
 			"park": CityGenerator.swing_park(_city.map()), "swing": swing, "day": day}
 
@@ -1135,4 +1144,38 @@ func _test_the_park_stays_taken_and_the_cordon_goes_with_the_day(t: TestRunner) 
 			"and the next morning the cordon's tape is gone with the day (%d left)" % standing)
 	t.check(still_obstructed == 0, "with every tile it obstructed given back (%d left)"
 			% still_obstructed)
+	_end(fixture)
+
+## The ground outside the park is worked out as she comes near it and the cordon is handed that
+## ground, not one of its own: the happenings ask it under the obstruction the director hands the
+## cordon when the swing is reached, only once she is within reach of the park, and the cordon's
+## first tick asks the same ground under the same obstruction.
+func _test_the_ground_outside_the_park_is_worked_out_ahead_as_she_nears_it(t: TestRunner) -> void:
+	var made: Array[RecordingParkGround] = []
+	var fixture := _at_the_swing(t, Callable(), false, Callable(),
+			func(map: CityMap) -> ParkCordonGround:
+				made.append(RecordingParkGround.new(map))
+				return made[0], false)
+	var ground := made[0]
+	var happenings: ResistanceHappenings = fixture.happenings
+	var park_rect := ClosurePlanner.calm_area_rect(_city.map(), fixture.park)
+	var park := _city.map().tile_rect_to_world(park_rect)
+	var far := park.get_center() + Vector2(ResistanceHappenings.PARK_GROUND_AHEAD * 4.0, 0.0)
+	_tick(happenings, far)
+	t.check(ground.rects.is_empty(), "nothing is worked out while she is far from the park")
+	_tick(happenings, park.position - Vector2(ResistanceHappenings.PARK_GROUND_AHEAD * 0.5, 0.0))
+	t.check(ground.rects.size() == 1 and ground.rects[0] == park_rect,
+			"it is worked out for the park's own ground once she is near (%d asks)"
+			% ground.rects.size())
+	var blocked: Dictionary = ResistanceReads.day_reachability(_city)[1]
+	t.check(ground.obstructions.size() == 1 and ground.obstructions[0] == blocked,
+			"under the obstruction the director hands the cordon")
+	happenings.take_the_park(blocked)
+	_tick(happenings, fixture.swing)
+	var last := ground.rects.size() - 1
+	t.check(last >= 1 and ground.rects[last] == park_rect and ground.obstructions[last] == blocked,
+			"and the cordon's first tick asks that ground for the same park and obstruction")
+	var asks := ground.rects.size()
+	_tick(happenings, fixture.swing)
+	t.check(ground.rects.size() == asks, "once the park is taken nothing is worked out ahead")
 	_end(fixture)

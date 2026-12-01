@@ -48,8 +48,9 @@ tick of its travel. At 30 ticks a second her top speed (`Tuning.RUN_SPEED`, 168 
 the look-ahead's own travel on top; measure it, do not reckon it, with the probe's `lag` and `steady` lines
 run for the new reader at the real tick. The margin goes in **both** places the placing view is made:
 `SpawnSiting.seen_from()` (the `OUT_OF_SIGHT` rule) and `on_the_view()` / `draws_on_the_view()`
-(`spawn_siting.gd:241-260`, the `OFF_THE_VIEW` and `DRAWING_OFF_THE_VIEW` rules, which read
-`_view.call().camera_view()` directly: the resistance's dozen placements, `ResistanceHappenings`,
+(`spawn_siting.gd:241-280`, the `OFF_THE_VIEW` and `DRAWING_OFF_THE_VIEW` rules, which both read the
+one rect `_whole_view()` answers from `_view.call().camera_view()`, `draws_on_the_view()` once for its
+prefilter and its five corners: the resistance's dozen placements, `ResistanceHappenings`,
 `ParkCordon` and `across_the_street()` through `ACROSS`), or in one helper both use; a margin in only
 one leaves the other measured against the bare tick view, where a relocated mark can stand just off the tick
 view and inside the drawn one. A slow machine that draws one frame after several ticks draws between the
