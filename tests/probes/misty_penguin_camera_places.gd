@@ -20,7 +20,13 @@ extends RefCounted
 ##   from her tick place, with the camera's own speed, follows the camera, for one step a tick and for
 ##   several, started from the camera's place at tick `SETTLE`.
 ##
-## Environment: `MP_FAST` (frames' speed against real time, 4 unless said), `MP_ONLY_SMOOTHED=1`
+## - `CAMPROBE tickplace` and `CAMPROBE tickmodel`: the camera's place read right after its own physics
+##   step, by a node that runs after it in the same tick (`AfterTheCamera`), compared across runs and
+##   against `n` steps of `speed * delta` toward her place a tick.
+##
+## Environment: `MP_SET_BEFORE_THE_TREE=1` switches the camera before it enters the tree (the default
+## is after, as `Stroller` does); `MP_ONLY_ON_ON=1` runs smoothing on with interpolation on only;
+## `MP_FAST` (frames' speed against real time, 4 unless said), `MP_ONLY_SMOOTHED=1`
 ## (only the smoothing-on, interpolation-off combination), `MP_DEBUG=1` (a line of the camera's
 ## numbers every 25 ticks). `--fixed-fps 60` on the engine's command line gives every frame the same
 ## delta, which `tools/test.sh` does not pass: run the engine as `tools/test.sh` does, with it added.
@@ -56,6 +62,12 @@ class Walk:
 	## Per tick: the frame's own delta (`get_process_delta_time()`, wall-clock times `FAST`) and the
 	## fraction of the next tick the frame is into.
 	var delta: Array[float] = []
+	## Per tick, read by a node that runs after the camera's own physics step in the same tick: the
+	## camera's place, the tick's delta, her place and the camera's offset.
+	var tick_place: Array[Vector2] = []
+	var tick_delta: Array[float] = []
+	var tick_her: Array[Vector2] = []
+	var tick_offset: Array[Vector2] = []
 	var fraction: Array[float] = []
 	## Per tick: where the camera aims, her place plus the camera's offset (the look-ahead).
 	var target: Array[Vector2] = []
@@ -63,10 +75,25 @@ class Walk:
 	var offset: Array[Vector2] = []
 	var lines: Array[String] = []
 
+## Reads the camera's place right after its physics step, as a later child of the stroller.
+class AfterTheCamera:
+	extends Node
+	var camera: Camera2D
+	var stroller: Stroller
+	var walk: Walk
+
+	func _physics_process(delta: float) -> void:
+		walk.tick_place.append(camera.get_screen_center_position())
+		walk.tick_delta.append(delta)
+		walk.tick_her.append(stroller.global_position)
+		walk.tick_offset.append(camera.offset)
+
 func run(t: TestRunner) -> void:
 	for smoothing: bool in [true, false]:
 		for interpolated: bool in [true, false]:
 			if OS.get_environment("MP_ONLY_SMOOTHED") != "" and not (smoothing and not interpolated):
+				continue
+			if OS.get_environment("MP_ONLY_ON_ON") != "" and not (smoothing and interpolated):
 				continue
 			var walks: Array[Walk] = []
 			for r in RUNS:
@@ -75,6 +102,7 @@ func run(t: TestRunner) -> void:
 				_report(walks[0], walks[r], r)
 			for r in RUNS:
 				_lag(walks[r], r)
+				_tick_model(walks[r], r)
 			if smoothing and not interpolated:
 				for r in RUNS:
 					_model(walks[r], r)
@@ -82,6 +110,15 @@ func run(t: TestRunner) -> void:
 
 func _report(one: Walk, other: Walk, run_number: int) -> void:
 	var mode := "%s run 0 vs %d" % [one.mode, run_number]
+	var tick_apart := 0
+	var tick_worst := 0.0
+	for i in range(SETTLE, mini(one.tick_place.size(), other.tick_place.size())):
+		var gap := one.tick_place[i].distance_to(other.tick_place[i])
+		if gap > 0.0:
+			tick_apart += 1
+		tick_worst = maxf(tick_worst, gap)
+	print("CAMPROBE tickplace %s | the camera's place right after its physics step differs on %d of %d ticks after tick %d, largest %s px" % [
+			mode, tick_apart, one.tick_place.size() - SETTLE, SETTLE, String.num(tick_worst, 6)])
 	var steady_apart := 0
 	var steady_worst := 0.0
 	var steady_at := -1
@@ -183,6 +220,27 @@ func _model(walk: Walk, run_number: int) -> void:
 ## How far the camera's own place sits from her place plus the camera's offset (the look-ahead) at
 ## the top of each tick after `SETTLE`: with the smoothing on, the smoothing's lag; with it off and
 ## the interpolation on, the interpolation's gap, at most one tick of travel.
+## The camera's place read right after its physics step (`AfterTheCamera`): how far it is from a
+## smoothing of her tick place run `n` steps of `speed * delta` a tick, with the tick's own delta,
+## started from the camera's place at tick `SETTLE`, for each `n`, with the camera's offset added after.
+func _tick_model(walk: Walk, run_number: int) -> void:
+	var speed := 6.0
+	for steps: int in [1, 2, 3]:
+		var m := walk.tick_place[SETTLE] - walk.tick_offset[SETTLE]
+		var worst := 0.0
+		var total := 0.0
+		var counted := 0
+		for i in range(SETTLE + 1, walk.tick_place.size()):
+			var c := minf(1.0, speed * walk.tick_delta[i])
+			for _s in steps:
+				m = m + (walk.tick_her[i] - m) * c
+			var err := (m + walk.tick_offset[i]).distance_to(walk.tick_place[i])
+			worst = maxf(worst, err)
+			total += err
+			counted += 1
+		print("CAMPROBE tickmodel %s run %d | %d step(s) of speed*delta a tick | largest error %s px, mean %s px over %d ticks" % [
+				walk.mode, run_number, steps, String.num(worst, 6), String.num(total / float(counted), 6), counted])
+
 func _lag(walk: Walk, run_number: int) -> void:
 	var worst := 0.0
 	var total := 0.0
@@ -203,6 +261,14 @@ func _at(tick: int, one: Array[Vector2], other: Array[Vector2]) -> String:
 func _exact(v: Vector2) -> String:
 	return "(%s, %s)" % [String.num(v.x, 6), String.num(v.y, 6)]
 
+## Switches the camera's smoothing and interpolation as asked. Done after the camera entered the tree
+## (the default here, as `Stroller._apply_the_camera_mode()` does it) or before it
+## (`MP_SET_BEFORE_THE_TREE`).
+func _set_the_camera(camera: Camera2D, smoothing: bool, interpolated: bool) -> void:
+	camera.position_smoothing_enabled = smoothing
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT if interpolated \
+			else Node.PHYSICS_INTERPOLATION_MODE_OFF
+
 func _walk_the_day(t: TestRunner, smoothing: bool, interpolated: bool) -> Walk:
 	var clock := Engine.time_scale
 	var steps := Engine.max_physics_steps_per_frame
@@ -222,11 +288,17 @@ func _walk_the_day(t: TestRunner, smoothing: bool, interpolated: bool) -> Walk:
 	RunCity.events(city).start_day(DaySpec.for_day(DAY), _rng("events"), consumed)
 	var stroller: Stroller = STROLLER_SCENE.instantiate()
 	(stroller.get_node("Baby") as Baby).use_bus(EventBus)
-	t.add_child(stroller)
 	var camera: Camera2D = stroller.get_node("Camera2D")
-	camera.position_smoothing_enabled = smoothing
-	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT if interpolated \
-			else Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var before_the_tree := OS.get_environment("MP_SET_BEFORE_THE_TREE") != ""
+	if before_the_tree:
+		_set_the_camera(camera, smoothing, interpolated)
+	t.add_child(stroller)
+	if not before_the_tree:
+		_set_the_camera(camera, smoothing, interpolated)
+	var recorder := AfterTheCamera.new()
+	recorder.camera = camera
+	recorder.stroller = stroller
+	stroller.add_child(recorder)
 	stroller.global_position = city.map().doorstep_world_position()
 	camera.reset_smoothing()
 	RunCity.events(city).use_player(stroller)
@@ -245,6 +317,7 @@ func _walk_the_day(t: TestRunner, smoothing: bool, interpolated: bool) -> Walk:
 	day.set_process(false)
 	day.start(600.0)
 	var walk := Walk.new()
+	recorder.walk = walk
 	var trace := RecordingTrace.new(walk.lines)
 	RunCity.events(city).world.surroundings().tracing_to(trace)
 	var rig := RouteRigNoQuit.new()

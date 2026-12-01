@@ -1,0 +1,31 @@
+CAMPROBE set smoothing=on interpolation=on | camera smoothing true, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=on interpolation=on | camera smoothing true, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE set smoothing=on interpolation=on | camera smoothing true, interpolated true, process_callback 0, current true, tree interpolation true
+CAMPROBE tickplace smoothing=on interpolation=on run 0 vs 1 | the camera's place right after its physics step differs on 0 of 360 ticks after tick 40, largest 0.0 px
+CAMPROBE mode smoothing=on interpolation=on run 0 vs 1 | first physics frame 2 vs 402
+CAMPROBE camera smoothing=on interpolation=on run 0 vs 1 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE steady smoothing=on interpolation=on run 0 vs 1 | after tick 40 the camera differs on 0 of 360 ticks, largest 0.0 px at tick -1 (frame delta - vs -, fraction - vs -; her - vs -)
+CAMPROBE view smoothing=on interpolation=on run 0 vs 1 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE event smoothing=on interpolation=on run 0 vs 1 | first apart tick -1 | her - vs - | - vs -
+CAMPROBE trace smoothing=on interpolation=on run 0 vs 1 | lines 0 vs 0 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=on interpolation=on run 0 vs 1 | the runs started 400 physics frames apart
+CAMPROBE tickplace smoothing=on interpolation=on run 0 vs 2 | the camera's place right after its physics step differs on 0 of 360 ticks after tick 40, largest 0.0 px
+CAMPROBE mode smoothing=on interpolation=on run 0 vs 2 | first physics frame 2 vs 802
+CAMPROBE camera smoothing=on interpolation=on run 0 vs 2 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE steady smoothing=on interpolation=on run 0 vs 2 | after tick 40 the camera differs on 0 of 360 ticks, largest 0.0 px at tick -1 (frame delta - vs -, fraction - vs -; her - vs -)
+CAMPROBE view smoothing=on interpolation=on run 0 vs 2 | first apart none in 400 ticks | largest gap 0.0 px
+CAMPROBE event smoothing=on interpolation=on run 0 vs 2 | first apart tick -1 | her - vs - | - vs -
+CAMPROBE trace smoothing=on interpolation=on run 0 vs 2 | lines 0 vs 0 | first differing line -1 (written by tick -1) | - || -
+CAMPROBE counters smoothing=on interpolation=on run 0 vs 2 | the runs started 800 physics frames apart
+CAMPROBE lag smoothing=on interpolation=on run 0 | camera against her tick place plus offset | largest 12.1827 px, mean 10.1198 px over 360 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 0 | 1 step(s) of speed*delta a tick | largest error 5.45166 px, mean 5.348251 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 0 | 2 step(s) of speed*delta a tick | largest error 1.363281 px, mean 1.350682 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 0 | 3 step(s) of speed*delta a tick | largest error 3.597656 px, mean 3.570301 px over 359 ticks
+CAMPROBE lag smoothing=on interpolation=on run 1 | camera against her tick place plus offset | largest 12.1827 px, mean 10.1198 px over 360 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 1 | 1 step(s) of speed*delta a tick | largest error 5.45166 px, mean 5.348251 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 1 | 2 step(s) of speed*delta a tick | largest error 1.363281 px, mean 1.350682 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 1 | 3 step(s) of speed*delta a tick | largest error 3.597656 px, mean 3.570301 px over 359 ticks
+CAMPROBE lag smoothing=on interpolation=on run 2 | camera against her tick place plus offset | largest 12.1827 px, mean 10.1198 px over 360 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 2 | 1 step(s) of speed*delta a tick | largest error 5.45166 px, mean 5.348251 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 2 | 2 step(s) of speed*delta a tick | largest error 1.363281 px, mean 1.350682 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=on run 2 | 3 step(s) of speed*delta a tick | largest error 3.597656 px, mean 3.570301 px over 359 ticks

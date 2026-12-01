@@ -1,6 +1,7 @@
 CAMPROBE set smoothing=on interpolation=off | camera smoothing true, interpolated false, process_callback 0, current true, tree interpolation true
 CAMPROBE set smoothing=on interpolation=off | camera smoothing true, interpolated false, process_callback 0, current true, tree interpolation true
 CAMPROBE set smoothing=on interpolation=off | camera smoothing true, interpolated false, process_callback 0, current true, tree interpolation true
+CAMPROBE tickplace smoothing=on interpolation=off run 0 vs 1 | the camera's place right after its physics step differs on 0 of 360 ticks after tick 40, largest 0.0 px
 CAMPROBE mode smoothing=on interpolation=off run 0 vs 1 | first physics frame 2 vs 402
 CAMPROBE camera smoothing=on interpolation=off run 0 vs 1 | first apart none in 400 ticks | largest gap 0.0 px
 CAMPROBE steady smoothing=on interpolation=off run 0 vs 1 | after tick 40 the camera differs on 0 of 360 ticks, largest 0.0 px at tick -1 (frame delta - vs -, fraction - vs -; her - vs -)
@@ -8,6 +9,7 @@ CAMPROBE view smoothing=on interpolation=off run 0 vs 1 | first apart none in 40
 CAMPROBE event smoothing=on interpolation=off run 0 vs 1 | first apart tick -1 | her - vs - | - vs -
 CAMPROBE trace smoothing=on interpolation=off run 0 vs 1 | lines 0 vs 0 | first differing line -1 (written by tick -1) | - || -
 CAMPROBE counters smoothing=on interpolation=off run 0 vs 1 | the runs started 400 physics frames apart
+CAMPROBE tickplace smoothing=on interpolation=off run 0 vs 2 | the camera's place right after its physics step differs on 0 of 360 ticks after tick 40, largest 0.0 px
 CAMPROBE mode smoothing=on interpolation=off run 0 vs 2 | first physics frame 2 vs 802
 CAMPROBE camera smoothing=on interpolation=off run 0 vs 2 | first apart none in 400 ticks | largest gap 0.0 px
 CAMPROBE steady smoothing=on interpolation=off run 0 vs 2 | after tick 40 the camera differs on 0 of 360 ticks, largest 0.0 px at tick -1 (frame delta - vs -, fraction - vs -; her - vs -)
@@ -16,8 +18,17 @@ CAMPROBE event smoothing=on interpolation=off run 0 vs 2 | first apart tick -1 |
 CAMPROBE trace smoothing=on interpolation=off run 0 vs 2 | lines 0 vs 0 | first differing line -1 (written by tick -1) | - || -
 CAMPROBE counters smoothing=on interpolation=off run 0 vs 2 | the runs started 800 physics frames apart
 CAMPROBE lag smoothing=on interpolation=off run 0 | camera against her tick place plus offset | largest 8.1667 px, mean 6.3442 px over 360 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 0 | 1 step(s) of speed*delta a tick | largest error 7.239136 px, mean 7.106183 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 0 | 2 step(s) of speed*delta a tick | largest error 0.732232 px, mean 0.425119 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 0 | 3 step(s) of speed*delta a tick | largest error 1.810059 px, mean 1.7986 px over 359 ticks
 CAMPROBE lag smoothing=on interpolation=off run 1 | camera against her tick place plus offset | largest 8.1667 px, mean 6.3442 px over 360 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 1 | 1 step(s) of speed*delta a tick | largest error 7.239136 px, mean 7.106183 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 1 | 2 step(s) of speed*delta a tick | largest error 0.732232 px, mean 0.425119 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 1 | 3 step(s) of speed*delta a tick | largest error 1.810059 px, mean 1.7986 px over 359 ticks
 CAMPROBE lag smoothing=on interpolation=off run 2 | camera against her tick place plus offset | largest 8.1667 px, mean 6.3442 px over 360 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 2 | 1 step(s) of speed*delta a tick | largest error 7.239136 px, mean 7.106183 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 2 | 2 step(s) of speed*delta a tick | largest error 0.732232 px, mean 0.425119 px over 359 ticks
+CAMPROBE tickmodel smoothing=on interpolation=off run 2 | 3 step(s) of speed*delta a tick | largest error 1.810059 px, mean 1.7986 px over 359 ticks
 CAMPROBE model smoothing=on interpolation=off run 0 | step speed*dt | camera read 0 tick(s) after the target | largest error 9.53617 px, mean 5.918868 px over 359 ticks
 CAMPROBE model smoothing=on interpolation=off run 0 | step speed*dt | camera read 1 tick(s) after the target | largest error 9.04895 px, mean 8.884056 px over 358 ticks
 CAMPROBE model smoothing=on interpolation=off run 0 | step 2 steps of speed*dt | camera read 0 tick(s) after the target | largest error 5.370613 px, mean 0.970259 px over 359 ticks

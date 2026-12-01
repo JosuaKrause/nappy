@@ -9,47 +9,58 @@ lists every reader of the view.
 
 ## What was measured
 
-The probe `tests/probes/misty_penguin_camera_places.gd` walks day 8 (run seed 777, city seed 4242)
-through the route rig on real frames, as `tests/test_repeatable_day.gd` does, three times for each
-of the four combinations of the camera's smoothing and physics interpolation, and compares walks 2 and
-3 with walk 1, tick by tick: the camera's `get_screen_center_position()` at the top of the tick,
-the view `VisibleView` was told, her place and the sum of every event's place, and the surroundings'
-own run-log lines. The evidence folder `docs/evidence/misty-penguin-camera-places-2026-12-01/` holds
-the four outputs, the commands and the limits (one seed, one day, a busy machine).
+The game ticks 30 times a second (`project.godot`). The probe `tests/probes/misty_penguin_camera_places.gd`
+walks day 8 (run seed 777, city seed 4242) through the route rig on real frames, as
+`tests/test_repeatable_day.gd` does (one tick a frame at `Engine.time_scale` 4, so a tick is 4/30 s
+unless said), three times for each of the four combinations of the camera's smoothing and physics
+interpolation, and compares walks 2 and 3 with walk 1, tick by tick: the camera's
+`get_screen_center_position()` at the top of the tick, the same place read **right after the camera's
+own physics step** by a node that runs after it in the same tick, the view `VisibleView` was told, her
+place, every event's place and the surroundings' own run-log lines. The evidence folder
+`docs/evidence/misty-penguin-camera-places-2026-12-01/` holds the outputs, commands and limits (one seed,
+one day, a busy machine).
 
-- **Smoothing off and interpolation off: the camera agrees on every tick and nothing parts.** The
-  steady camera is the one place two runs agree on.
-- **Interpolation on, smoothing either way: the camera differs on every tick** (up to 6 to 11 px in the
-  retained run at the suite's pace), and all four pairs parted at the loose dog's sending-in, ticks
-  156 to 159, the dog standing 1 to 2 px elsewhere (in one pair the run log's "comes at her from 399px"
-  reads 397px in the other run).
-- **Smoothing on and interpolation off: the camera still differs, by up to 0.5 px on 202 and 222 of 360
-  ticks at the suite's pace, and by up to 1.7 px on every tick at the real tick with frames drawn as
-  they come. Nothing parted in six pairs** (two in the retained output, four in two earlier runs of
-  the probe). The record sunny-swan's callback 156 with interpolation off alone is not reproduced: the
-  gap exists, so a decision whose edge lies within it can flip, and the earlier observation is read
-  as one such flip. That reading is not verified.
-- **With the same frame delta on every frame (`--fixed-fps 60`), all four combinations agree on every
-  tick of every pair, smoothing and interpolation on included.** So the only input the camera's place
-  takes from outside the tick is the frame loop's timing: the frames' deltas and how many frames are
-  drawn between two ticks.
-- **What the smoothing does with the frame loop.** The camera's smoothing follows her place with the
-  step `position_smoothing_speed * delta` (6 times 1/60). With one frame drawn a tick, three such
-  steps a tick, read at the top of the next tick, reproduce the camera to 0.045 px at the most over
-  358 ticks (mean 0.0005 px); one, two or four steps do not (largest errors 9.0, 2.2 and 1.1 px). With frames drawn
-  as they come at the real tick (several to hundreds a tick) four steps fit best (mean 0.18 px,
-  at most 0.94 px) and the camera sits closer to her (mean 5.1 px behind her place plus the look-ahead,
-  against 6.3 px with one frame a tick). The number of steps follows the number of frames, which is
-  wall-clock. Which engine notifications take the steps is not pinned: the engine's source is not
-  in the repository, and the fit is the evidence.
+**The mechanism** is the reviewer's reading of Godot 4.7.2's `camera_2d.cpp` and `node.cpp`, which the
+measurements bear out. With interpolation on, smoothing steps only on the tick, and every drawn frame
+overwrites the screen centre with the interpolated value. Switching interpolation off **after the camera
+entered the tree** leaves the engine's per-frame update on, so each drawn frame takes a further smoothing
+step: steps a tick are 1 plus the frames drawn in it (and the engine's own FIXME says the transform may be
+asked several times a frame).
 
-**So the entry's pick, as worded, has no place to read.** The camera's smoothed place on each tick is not
-a fact of the tick, and no per-tick place that two runs agree on exists in the engine's camera unless
-its smoothing is off. The place that can be handed to the decisions is one the stroller steps itself,
-on the tick, with a step it chooses. Three steps of 6/60 a tick (a share of 0.271 of the way to her
-each tick) is the law the engine's camera follows at 60 frames a second with a tick a frame, to
-0.05 px, so it keeps today's feel there; at any other frame rate today's camera is tighter or looser
-than that, and a camera stepped on the tick is the same on every machine.
+- **Interpolation on, as the game ships it: the camera's place after its physics step agrees across
+  runs on every tick**, 0 of 360 differing, on free frames and on fixed ones, smoothing on or off. The
+  place read at the top of a tick, after a frame, differs on every tick (up to 20 px at the suite's pace,
+  2.0 px at the real tick), and every such pair parted at the loose dog's sending-in, ticks 156 to 158
+  (one run-log line reads 398px against 397px). So the engine camera has a per-tick place; the sight tests
+  read it at the wrong moment.
+- **Both off: the camera agrees on every tick** and nothing parts.
+- **Smoothing on and interpolation off, switched after the camera entered the tree** (as
+  `Stroller._apply_the_camera_mode()` does, from `_ready()`): the place still follows the frame loop. It
+  differs by up to 0.1 px on 126 to 149 of 360 ticks at the suite's pace and up to 1.4 px on almost
+  every tick at the real tick with frames as they come. With two frames a tick (`--fixed-fps 60`) three
+  steps a tick of `6 * delta` fit to 0.045 px (mean 0.0005), the 1 + 2 the mechanism gives; with free
+  frames three to four fit. In the retained free-frames run both pairs parted in the position sum at tick
+  202, below a pixel, with no run-log line differing; in earlier runs of the probe no pair parted. This is
+  the record sunny-swan's open point (interpolation off alone still parted): the stroller's steady camera switches
+  the same way, after the camera entered the tree.
+- **The same combination switched before the camera enters the tree
+  (`MP_SET_BEFORE_THE_TREE=1`): the place agrees on every tick across runs**, on free frames and
+  fixed ones, and is one step of `6 * delta` a tick to 0.000003 px at the suite's pace and exactly at the
+  real tick.
+- **Every frame the same delta (`--fixed-fps 60`): all four combinations agree on every tick of every
+  pair.** The only outside input to the camera's place is the frame loop's timing.
+- With interpolation on and smoothing on, the tick's place at the real tick fits two steps of
+  `6 * delta` best (1.4 px mean, 5.3 px for one, 3.6 px for three): one step on the tick plus one for her
+  own move, roughly; the fit is not exact and the count is not pinned.
+
+**So the entry's pick is an engine-side one.** The decisions read the camera's own per-tick place, held
+once a tick right after the camera's physics step, and no new stepper is written. What it rests on is
+the engine's behaviour above (smoothing taken on the tick, with the engine's own FIXME about repeated
+asks), and on reading the place right after the camera's step: the place is overwritten by every drawn
+frame, so a reader that asks at the top of a later tick gets the interpolated value. The plainer
+alternative of stepping a place in the stroller (a law of its own, `1 - (1 - speed * delta)^n`, with n
+measured) is a place the project owns instead; it costs a second smoothing to keep in step with the
+picture and is not needed.
 
 ## Every reader of the drawn view
 
@@ -95,8 +106,8 @@ three hint bubbles; the screen-edge badge; the page's counters.
 
 ## Left open
 
-- Whether the pick (a place the stroller steps on the tick) is the player's to accept is the entry's
+- Whether the pick (the camera's own per-tick place) is the player's to accept is the entry's
   question; it stays "proposed, not asked for" (inbox #1831 in dotted-raven).
-- Why the engine takes three steps with one frame a tick, and which notifications they are, is not
-  pinned.
-- The record sunny-swan's parting with interpolation off alone is not reproduced.
+- The number of smoothing steps on the tick with interpolation on is fitted at two, not exactly.
+- Whether the steady camera should be switched before it enters the tree: it keeps smoothing off, which
+  agrees either way, so it needs nothing; a smoothing-on, interpolation-off camera does.
