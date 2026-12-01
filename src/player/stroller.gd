@@ -759,6 +759,11 @@ func _camera_screen_center() -> Vector2:
 func view_place_of_the_tick() -> Vector2:
 	return _tick_place.where()
 
+## **How far her drawn camera can stand from `view_place_of_the_tick()`**, per side, in world px
+## (`CameraTickPlace.margin()`): what a thing placed out of her sight is placed beyond.
+func view_margin_of_the_tick() -> float:
+	return _tick_place.margin()
+
 ## Held from `_ready()`: a node that runs after the camera's step.
 var _tick_place: CameraTickPlace
 
@@ -1082,9 +1087,10 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 		# Same reset as her own, for the same reason: the camera has just been snapped back onto
 		# her rather than eased there, so there is no previous frame to draw a glide from either.
 		_camera.reset_physics_interpolation()
-		# The tick's place is where the camera is about to stand (smoothing was just reset, so the
-		# camera itself says so on its next step), not where it was before she was put down.
-		_tick_place.hold_at(global_position + _camera.offset)
+		# The tick's place is where the camera now stands, limits and look-ahead as the camera applies
+		# them (it is asked to work its place out now), not where it was before she was put down.
+		_camera.force_update_scroll()
+		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera))
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
 	_view_direction = _nearest_view_direction()

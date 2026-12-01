@@ -75,18 +75,22 @@ func _test_the_held_place_is_the_cameras_after_its_step_and_no_drawn_frame_moves
 	var camera: Camera2D = rig[4]
 	var drawn_apart := 0
 	var held_unmoved := true
+	var margin_follows := true
 	while after.held.size() < TICKS:
 		await t.get_tree().physics_frame
 		await t.get_tree().process_frame
-		if after.held.is_empty():
+		if after.held.size() < 3:
 			continue
 		held_unmoved = held_unmoved and node.where() == after.cameras[-1]
+		margin_follows = margin_follows and is_equal_approx(node.margin(),
+				VisibleView.margin_after(after.held[-1].distance_to(after.held[-2])))
 		if not camera.get_screen_center_position().is_equal_approx(after.cameras[-1]):
 			drawn_apart += 1
 	t.check(after.held == after.cameras,
 			"on every tick the held place is what the camera's own step left, read after it")
 	t.check(drawn_apart > 0, "the drawn frame does overwrite the camera's own place (%d ticks)" % drawn_apart)
 	t.check(held_unmoved, "and the held place is still the tick's after every drawn frame")
+	t.check(margin_follows, "the margin is the one the camera's travel on the last tick gives, on every tick")
 	(rig[0] as Node).free()
 
 ## A reader that runs before the body in the tick, as the day's events do, gets the place the node
@@ -123,7 +127,8 @@ func _test_a_camera_put_down_outright_is_held_where_it_stands(t: TestRunner) -> 
 	var before_the_move := node.where()
 	var put := before_the_move + Vector2(5000.0, 0.0)
 	node.hold_at(put)
-	t.check(node.where() == put, "hold_at() holds the place it is given")
+	t.check(node.where() == put and is_equal_approx(node.margin(), VisibleView.margin_after(0.0)),
+			"hold_at() holds the place it is given, with no travel")
 	while (rig[2] as Reader).held.size() < 5:
 		await t.get_tree().physics_frame
 	t.check(node.where() != put, "and the next tick holds the camera's own place again")

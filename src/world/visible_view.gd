@@ -42,7 +42,7 @@ extends RefCounted
 ##
 ## **The view is the world the camera shows**, `Tuning.VIEW_HALF_EXTENT` either side of where the
 ## camera looked from on the tick (`ViewFocus`, which carries her look-ahead and the
-## camera's smoothing; the drawn camera stands at most `TICK_MARGIN` off it), and its corners are the design box's own whether or not a portrait touch
+## camera's smoothing; the drawn camera stands off it by `margin_after()` of the camera's travel), and its corners are the design box's own whether or not a portrait touch
 ## window presents the game rotated: `main._apply_orientation()` turns the world through the camera
 ## and every layer of screen furniture through the same quarter turn, so the controls stay over the
 ## same corner of the world the camera shows and the world box is the same 640x360 either way. That
@@ -85,10 +85,12 @@ func camera_view() -> Rect2:
 
 ## **The view a thing is placed out of sight of, or asked to be on the view of**: the camera's view
 ## grown by the most the drawn camera can stand from the place the view was told it looks from. The
-## decisions read the camera's place on the tick (`look_from()`, `ViewFocus`) and the picture
-## draws the camera between two ticks' places, so the drawn view reaches that far past `camera_view()`,
-## and a thing placed just outside the tick's view would show at the edge of the drawn one. A view a
-## rig chose (`look()`, `around()`) is the picture's own and carries no margin. Empty where it has
+## decisions read the camera's place on the tick (`look_from()`, `ViewFocus`) and the picture draws
+## the camera on the line through the last two ticks' places, up to about 1.45 ticks of its travel
+## past the earlier one, so the drawn view reaches past `camera_view()` by a margin that follows how
+## fast the camera is travelling (`margin_after()`), and a thing placed just outside the tick's view
+## would show at the edge of the drawn one. A view a rig chose (`look()`, `around()`) is the
+## picture's own and carries no margin. Empty where it has
 ## not been looked through, since growing nothing would make an area.
 func placement_view() -> Rect2:
 	return _view.grow(_margin) if _view.has_area() else _view
@@ -120,21 +122,23 @@ func look(at_view: Rect2, covering: ScreenCover, margin := 0.0) -> void:
 		_right = _onto(covering.right_corner(), _view, scale)
 
 ## Sets this tick's view from the point the camera looked from on the tick, `centre` (what a
-## `ViewFocus` answers), with the margin `TICK_MARGIN` the drawn camera can stand off it:
-## `Tuning.VIEW_HALF_EXTENT` about it, and the corners from the
-## controls handed in `use_cover()`, while their scheme is in force.
-func look_from(centre: Vector2) -> void:
-	look(Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), _controls, TICK_MARGIN)
+## `ViewFocus` answers), with the margin `margin` the drawn camera can stand off it
+## (`ViewFocus.margin()`): `Tuning.VIEW_HALF_EXTENT` about it,
+## and the corners from the controls handed in `use_cover()`, while their scheme is in force.
+func look_from(centre: Vector2, margin := 0.0) -> void:
+	look(Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), _controls, margin)
 
-## **How far the drawn camera can stand from the place a tick's view is told**, per side, in world px:
-## the camera is drawn between the last two ticks' places, so at most a tick of its travel, her top
-## speed (`Tuning.RUN_SPEED`, 5.6 px a tick at 30 ticks a second) and the look-ahead's own travel.
-## The probe `tests/probes/misty_penguin_camera_places.gd` measures it at the game's own pace (its
-## `margin` line): 5.7 px at most on a walk; this is a half again as much. **Not more**: lesson (3)'s
-## dog walker is sent from the far end of its street only while that end is out of sight, a window a
-## block's length leaves narrow, and `tests/test_tutorial_dog_walkers.gd` stops meeting it on twelve of
-## its seeds at 12 px.
-const TICK_MARGIN := 8.0
+## **How far the drawn camera can stand from the place a tick's decisions read**, per side, in world
+## px, for a camera that travelled `travel` px on its last tick. Measured with every drawn frame
+## sampled (`tests/test_camera_view_gap.gd`): the drawn camera sits on the line through the last two
+## tick places, up to about `TRAVEL_FACTOR` ticks of travel past the earlier one, which a decision
+## made before the next tick reads. `TRAVEL_FACTOR` carries that lead with room over the worst
+## measured walk, and `MARGIN_FLOOR` the first tick of a start.
+static func margin_after(travel: float) -> float:
+	return travel * TRAVEL_FACTOR + MARGIN_FLOOR
+
+const TRAVEL_FACTOR := 1.5
+const MARGIN_FLOOR := 2.0
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:

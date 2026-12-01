@@ -453,14 +453,19 @@ func sees(world_position: Vector2) -> bool:
 ## cover the view's bottom corners *(inbox #581, the player: "yes, everything should follow this
 ## (and treat it depending on the input mode)")*.
 func _look_through_the_camera() -> void:
-	var centre := _view_focus.where() if _view_focus else Stroller.view_centre_of(world.player())
-	world.visible_view().look_from(centre)
+	if _view_focus:
+		world.visible_view().look_from(_view_focus.where(), _view_focus.margin())
+	else:
+		world.visible_view().look_from(Stroller.view_centre_of(world.player()))
 
 ## Hands the manager where her view is centred (`ViewFocus`), read once a tick by
 ## `_look_through_the_camera()`: the game hands the place her camera held on the tick
 ## (`StrollerViewFocus`), which no drawn frame changes, so two runs of one day decide what she can
-## see on the same ticks. Without one the manager reads the body's own camera as it stands
-## (`Stroller.view_centre_of()`), which a rig with no focus source gets.
+## see on the same ticks, and a thing is placed out of sight beyond the margin the focus answers.
+## **The game always hands one** (`main`, wherever it hands the events her); without one the manager
+## reads the body's own camera as it stands (`Stroller.view_centre_of()`) and no margin, which only a
+## rig that hands no focus gets: the rigs' views are the picture's own, and the frame-timed reader
+## stays out of the game.
 func use_view_focus(focus: ViewFocus) -> void:
 	_view_focus = focus
 

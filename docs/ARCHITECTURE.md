@@ -1362,10 +1362,14 @@ tells each tick from its `ViewFocus`: the place her camera held right after its 
 (`CameraTickPlace`, `StrollerViewFocus`). The engine takes the camera's smoothing on the tick with
 its physics interpolation on, so that place is the tick's own and agrees across runs on every tick;
 the drawn frames then overwrite the camera's own place with one between two ticks by the frame's
-wall-clock timing, which no decision reads. The picture keeps the eased, interpolated camera; it
-stands at most a tick of the camera's travel from the place a decision read, and placing a thing out
-of sight and asking whether a point is on the view grow the view by that margin
-(`VisibleView.placement_view()`). The events run before her in the tick, so the decisions read the
+wall-clock timing, which no decision reads. The picture keeps the eased, interpolated camera, which is
+drawn on the line through the last two ticks' places, up to about one and a half ticks of the camera's
+travel past the earlier one. So the view a decision read stands that far from the picture, and placing a
+thing out of sight and asking whether a point is on the view grow the view by a margin that follows how
+far the camera travelled on its last tick (`ViewFocus.margin()`, `VisibleView.margin_after()`,
+`VisibleView.placement_view()`): 1.5 times the travel and 2 px, measured on every drawn frame of a walk, a run,
+a reversal, dodges and the camera's ease onto a hut (`tests/test_camera_view_gap.gd`, which fails a margin the
+camera outruns). The events run before her in the tick, so the decisions read the
 place the camera held on the tick before. Two runs of a day compare equal on every tick with their
 drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 

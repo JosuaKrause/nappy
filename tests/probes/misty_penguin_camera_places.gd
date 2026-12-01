@@ -20,11 +20,13 @@ extends RefCounted
 ##   from her tick place, with the camera's own speed, follows the camera, for one step a tick and for
 ##   several, started from the camera's place at tick `SETTLE`.
 ##
-## - `CAMPROBE margin`: how far, per axis, the drawn camera (read at the top of the tick it is drawn
-##   from, this tick and the next) stands from the place the decisions read that tick (the view
-##   `VisibleView` was told): the margin `SpawnSiting.VIEW_MARGIN` has to cover. The decisions read the
-##   place the camera held on the tick (`StrollerViewFocus`) unless `MP_DRAWN_VIEW=1` leaves the
-##   manager reading the drawn camera as it stands, the reader before the change.
+## - `CAMPROBE margin`: how far, per axis, the drawn camera read at the top of the tick (this tick and the
+##   next, one frame a tick) stands from the place the decisions read that tick. **It samples one frame a
+##   tick and so cannot see the largest gap**: the drawn camera reaches about one and a half ticks of travel
+##   past the place read, on frames this does not take; `tests/test_camera_view_gap.gd` samples every drawn frame
+##   and holds `VisibleView.margin_after()` to it. The decisions read the place the camera held on the tick
+##   (`StrollerViewFocus`) unless `MP_DRAWN_VIEW=1` leaves the manager reading the drawn camera as it stands,
+##   the reader before the change.
 ##
 ## - `CAMPROBE tickplace` and `CAMPROBE tickmodel`: the camera's place read right after its own physics
 ##   step, by a node that runs after it in the same tick (`AfterTheCamera`), compared across runs and

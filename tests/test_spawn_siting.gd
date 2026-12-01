@@ -113,12 +113,12 @@ func _test_out_of_sight_and_off_the_view(t: TestRunner) -> void:
 func _test_the_view_of_a_tick_is_placed_against_with_its_margin(t: TestRunner) -> void:
 	var map := _yard()
 	var her := _centre(HER_TILE)
+	var margin := VisibleView.margin_after(5.6)
 	var view := VisibleView.new()
-	view.look_from(her)
+	view.look_from(her, margin)
 	var siting := _siting(map, view)
 	var asked := siting.ask(BOX, Mover.on_foot(), her)
 	var edge := view.camera_view().end.x
-	var margin := VisibleView.TICK_MARGIN
 	t.check(not siting.allows(SpawnSiting.Rule.OFF_THE_VIEW, asked, Vector2(edge + margin - 1.0, her.y))
 			and siting.allows(SpawnSiting.Rule.OFF_THE_VIEW, asked, Vector2(edge + margin + 1.0, her.y)),
 			"a point is on the view up to the margin past the camera's edge and off it beyond")

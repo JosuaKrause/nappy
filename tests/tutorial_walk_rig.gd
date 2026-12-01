@@ -80,6 +80,11 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY) -> Array[D
 	t.add_child(player)
 	player.set_physics_process(false)
 	RunCity.events(city).use_player(player)
+	# What the game hands (`StrollerViewFocus`): the camera's place and the margin its last tick's travel
+	# gives, told before each tick's step.
+	var focus := FakeViewFocus.new()
+	RunCity.events(city).use_view_focus(focus)
+	var last_centre := [Vector2.INF]
 	var path := _to_the_park(city, route)
 	if route and path.size() >= 2:
 		player.global_position = city.map().doorstep_world_position()
@@ -93,6 +98,11 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY) -> Array[D
 			var before := {}
 			for instance in events.instances():
 				before[instance.get_instance_id()] = true
+			var looked_from := Stroller.view_centre_of(player)
+			var travel: float = 0.0 if last_centre[0] == Vector2.INF else looked_from.distance_to(last_centre[0])
+			last_centre[0] = looked_from
+			# A tick of the game's is 1/30 s; the rig steps `STEP`, so its travel is scaled to the game's tick.
+			focus.move_to(looked_from, VisibleView.margin_after(travel / (STEP * float(Engine.physics_ticks_per_second))))
 			events.step_what_is_ahead(STEP)
 			var sent_now := events.owed_ahead() < owed_before
 			events.step_the_encounters(STEP)

@@ -65,7 +65,7 @@ static func _views(her: Vector2) -> Array[VisibleView]:
 		for joystick: bool in [false, true]:
 			var view := VisibleView.new()
 			view.use_cover(TouchCover.joystick() if joystick else null)
-			view.look_from(her + lead)
+			view.look_from(her + lead, _run_margin())
 			views.append(view)
 	return views
 
@@ -101,13 +101,25 @@ static func _draws_a_caret(instance: EventInstance) -> bool:
 	fake.free()
 	return has_area
 
+## The margin of a camera running at top speed, which the views are told with
+## (`VisibleView.margin_after()` of a tick's travel at `Tuning.RUN_SPEED`); a function, since the suites keep no static.
+static func _run_margin() -> float:
+	return VisibleView.margin_after(Tuning.RUN_SPEED / float(Engine.physics_ticks_per_second))
+
 ## Whether anything `instance` draws on this frame overlaps the camera's whole `view` (corners
-## included), grown by the most the drawn camera can stand off the place the view was told from
-## (`VisibleView.placement_view()`): the views are told as the game tells them, from a tick's place.
+## included) drawn up to the run margin off the place the view was told from, on either axis: the
+## drawn camera's own reach, taken from `camera_view()` and the margin the view was told with and not from
+## the rect placement measures against, so a placement that lost its margin shows. That the drawn camera
+## stays within that reach is `tests/test_camera_view_gap.gd`'s.
 static func _drawn_in(view: VisibleView, instance: EventInstance) -> bool:
 	var rect := _drawn_by(instance)
-	return Rect2(instance.global_position + rect.position, rect.size) \
-			.intersects(view.placement_view())
+	var drawn := Rect2(instance.global_position + rect.position, rect.size)
+	var reach := _run_margin()
+	for dx: float in [-reach, 0.0, reach]:
+		for dy: float in [-reach, 0.0, reach]:
+			if drawn.intersects(Rect2(view.camera_view().position + Vector2(dx, dy), view.camera_view().size)):
+				return true
+	return false
 
 func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)

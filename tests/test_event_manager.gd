@@ -581,15 +581,19 @@ func _test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers(t: Te
 	var events := _stage.events()
 	var her := CrowdLanes.arterial_pavement(_stage.map())
 	var rig := Rig.walker(t, _stage, her)
-	var focus := FakeViewFocus.new(her + Vector2(300.0, 40.0))
+	var focus := FakeViewFocus.new(her + Vector2(300.0, 40.0), 9.0)
 	events.use_view_focus(focus)
 	events.step_what_is_ahead(STEP)
 	t.check(events.visible_view().camera_view().get_center().is_equal_approx(her + Vector2(300.0, 40.0)),
 			"the view is centred on the place the focus answers, not on her")
-	focus.move_to(her - Vector2(200.0, 0.0))
+	t.check(events.visible_view().placement_view().is_equal_approx(
+			events.visible_view().camera_view().grow(9.0)), "with the margin the focus answers")
+	focus.move_to(her - Vector2(200.0, 0.0), 4.0)
 	events.step_what_is_ahead(STEP)
-	t.check(events.visible_view().camera_view().get_center().is_equal_approx(her - Vector2(200.0, 0.0)),
-			"and on the next tick on the place it answers then")
+	t.check(events.visible_view().camera_view().get_center().is_equal_approx(her - Vector2(200.0, 0.0))
+			and events.visible_view().placement_view().is_equal_approx(
+			events.visible_view().camera_view().grow(4.0)),
+			"and on the next tick on the place and margin it answers then")
 	events.use_view_focus(null)
 	events.use_player(null)
 	rig.free()

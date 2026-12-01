@@ -13,9 +13,16 @@ extends Node
 ## Whether a reader sees this tick's place or the last one's is the tree's order: a reader that runs
 ## before the stroller in the tick (the day's events do) sees the place this node held on the tick
 ## before.
+##
+## **It also holds how far the camera travelled on that tick**, and from it the margin the drawn camera
+## can stand off the place (`margin()`, `VisibleView.margin_after()`): the picture is drawn on the line
+## through the last two tick places, up to about one and a half ticks of the camera's travel past the
+## earlier one, so a thing placed out of sight is placed beyond the place read grown by that.
 
 ## The place held on the last tick, valid once `_held`.
 var _place := Vector2.ZERO
+## How far the camera travelled on the last tick, in world px.
+var _travel := 0.0
 var _held := false
 var _camera: Camera2D
 
@@ -27,15 +34,23 @@ func _physics_process(_delta: float) -> void:
 
 ## Takes the camera's place as it stands, once a tick.
 func hold_now() -> void:
-	hold_at(screen_centre_of(_camera))
-
-## Holds `place` as the tick's: for a caller that has just put the camera somewhere outright
-## (`Stroller.reset_at()`), whose `reset_smoothing()` snaps the camera onto its target on the next
-## step, and so is not readable until then. The next reader sees where the camera is about to stand,
-## not the place it left.
-func hold_at(place: Vector2) -> void:
+	var place := screen_centre_of(_camera)
+	_travel = _place.distance_to(place) if _held else 0.0
 	_place = place
 	_held = true
+
+## Holds `place` as the tick's with no travel: for a caller that has just put the camera somewhere
+## outright (`Stroller.reset_at()`), where the picture does not travel from the place it left either
+## (the camera's interpolation is reset with it).
+func hold_at(place: Vector2) -> void:
+	_travel = 0.0
+	_place = place
+	_held = true
+
+## How far the drawn camera can stand off `where()`, per side, in world px, for the travel of the
+## last tick (`VisibleView.margin_after()`).
+func margin() -> float:
+	return VisibleView.margin_after(_travel)
 
 ## The place held on the last tick; before any has been held, the camera's place as it stands.
 func where() -> Vector2:
