@@ -1139,14 +1139,13 @@ func _test_a_main_road_is_kept_by_its_lights(t: TestRunner) -> void:
 	# `CAR_HEADWAY_TIME` of road), which is a leader and not the zebra, so only a car with a free
 	# road to its cruising speed says anything about the zebra.
 	_city.free()
-	var tested := 0
 	for city_seed: int in SPINE_CITIES:
 		_stand_in_a_city(t, city_seed)
-		tested += _spine_cars_ignore_the_kerb(t)
+		var tested := _spine_cars_ignore_the_kerb(t)
+		t.check(tested > 0, "city %d had a car on the spine with a zebra ahead and a free road (%d)"
+				% [city_seed, tested])
 		_city.free()
 	_stand_in_a_city(t, SEED)
-	t.check(tested >= SPINE_CITIES.size(),
-			"at least one car on the spine per city had a zebra ahead and a free road (%d)" % tested)
 
 ## How many cars of this city's spine were put to the kerb question, each checked: somebody
 ## waiting at the zebra ahead does not slow it.
