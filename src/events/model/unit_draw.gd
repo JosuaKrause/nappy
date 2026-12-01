@@ -210,10 +210,6 @@ func why_not_ready(unit: PlacementUnit) -> String:
 		return "stale"
 	return ""
 
-## Whether `unit`'s draw is under way, begun and not worked out.
-func is_working_on(unit: PlacementUnit) -> bool:
-	return _working == unit
-
 ## **Works on the draw of the unit that could draw first on the way to `unit`** (as
 ## `next_towards()` names it, a unit worked out counting as one that need not be waited for), until
 ## it is worked out or `spent` (a callback, `() -> bool`, handed by the layer that reads a clock; the

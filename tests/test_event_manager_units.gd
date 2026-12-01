@@ -794,7 +794,7 @@ func _test_the_budget_decides_how_many_steps_fit_a_frame(t: TestRunner) -> void:
 		var worked := 0
 		for unit in _units().undrawn_within(far, INF):
 			if events.walk_events().unit_draw().is_worked_out(unit) \
-					or events.walk_events().unit_draw().is_working_on(unit):
+					or events.walk_events().unit_draw().why_not_ready(unit) == "under way":
 				worked += 1
 		asked["worked %d" % microseconds] = worked
 		if microseconds == 1000:
@@ -873,7 +873,7 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 	var under_way := false
 	for unit in kept:
 		draw.work_ahead_towards(unit, func() -> bool: return true)
-		under_way = under_way or draw.is_working_on(unit)
+		under_way = under_way or draw.why_not_ready(unit) == "under way"
 		if under_way:
 			break
 	t.check(under_way, "a draw is under way after a step")
@@ -881,7 +881,7 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 	var fresh := events.walk_events().unit_draw()
 	var held := 0
 	for unit in again:
-		if fresh.is_worked_out(unit) or fresh.is_working_on(unit):
+		if fresh.is_worked_out(unit) or fresh.why_not_ready(unit) == "under way":
 			held += 1
 	t.check(fresh != draw and held == 0, "the day started again holds no draw, worked out or "
 			+ "under way (%d)" % held)

@@ -495,13 +495,13 @@ func _test_a_draw_under_way_is_finished_by_the_draw_of_its_unit_and_of_a_higher_
 		var high: PlacementUnit = pair[2]
 		var draw := UnitDraw.new(pair[0], drawing, _fills(), _dawn())
 		draw.work_ahead_towards(low, _always)
-		t.check(draw.is_working_on(low) and not draw.is_worked_out(low),
+		t.check(draw.why_not_ready(low) == "under way" and not draw.is_worked_out(low),
 				"a draw whose budget is spent after a step is under way, not worked out")
 		draw.draw(high if asked_high else low)
 		t.check(low.is_drawn() and drawing.begun.count(low.name()) == 1,
 				"the draw of %s finishes it, with no second begin of it (%s)"
 				% ["the higher unit" if asked_high else "its unit", drawing.begun.size()])
-		t.check(not draw.is_working_on(low), "and nothing is under way after it")
+		t.check(draw.why_not_ready(low) != "under way", "and nothing is under way after it")
 
 ## **A unit is worked on only after every touching unit of lower rank has drawn or been worked
 ## out, and reads their kept rows**: asked to work ahead on the higher of two, the lower is worked
