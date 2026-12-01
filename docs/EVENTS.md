@@ -257,7 +257,9 @@ can be met after an event behind it, or never. **Where a place is laid is a sett
 (`WalkSiting.lay_ahead()`), or, for the man shouting and the van, on her path just ahead of her and
 out of her view (`WalkSiting.lay_just_ahead()`). Either way the place takes one of the events the
 bag owes her route, so while the day still owes her at least two events a mark makes the day no
-denser (with fewer left, the owed list is topped up to the rig's size). Under `--force` nothing is rigged. These rigs
+denser (with fewer left, the owed list is topped up to the rig's size). The scan of the whole city
+for the rigged row's ground is done at the dawn of the mark's day (`EventManager.prepare_her_route_for()`,
+where the day has a placement context for her walk), so the tick that reads the mark rigs without it. Under `--force` nothing is rigged. These rigs
 stand:
 
 - **On day one, two of the first three marbles drawn are dog walkers**
