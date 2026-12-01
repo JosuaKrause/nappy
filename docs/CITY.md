@@ -1550,9 +1550,9 @@ leaves nothing lying in the road, so it never appears in
 **`FALLEN_TREE` only happens where a tree stood, and the tree that fell is the one that is
 missing.** *(2026-09-11, the player: "fallen trees should only be possible on streets with trees
 and one spot should be empty (the fallen tree's spot)".)* `ClosurePlanner._pick_kind` drops the
-kind from the roll entirely on a street `StreetTrees` never planted — a gate, not a preference —
+kind from the draw entirely on a street `StreetTrees` never planted — a gate, not a preference —
 and weights it up on one it did, since tree-lined streets are a small fraction of the city and a
-day closes between one and four of them. The closure then takes one of that street's own pits,
+day closes between one and five of them. The closure then takes one of that street's own pits,
 **the one nearest the middle of the street it closed**, and that pit stands empty for the day:
 `City.refresh_street_trees()` does not draw the tree there. A gap at the far end of the street
 would read as two different trees, which is why the choice is the planner's rather than the first
@@ -1595,7 +1595,7 @@ winnable with two cars standing in it.
 
 ### How heavy
 
-`CLOSURES_PER_ACT` is `[1, 2, 3, 4]` — a handful of streets of a few hundred on the worst day. That
+`CLOSURES_PER_ACT` is `[1, 2, 3, 4]`, the act's quota — a handful of streets of a few hundred on the worst day. That
 is a city that has had a bad morning, not a city under siege, and it is deliberately light: the
 route pressure the player actually feels is at the scale of a *block*, and it comes from what is
 standing on the street rather than from what is shut.
@@ -1608,6 +1608,20 @@ case"; "fewer of all three".)* The region wall divides the city from `Tuning.REG
 and the closures, the seals and the catalogue's walls off the tree are all thinned from that day so
 the two together stay navigable. The candidate order is unchanged — the same streets are tried
 first and the quota stops sooner — and a closure fewer only adds ground she can reach.
+
+**The quota is drawn from a bag, and so is the kind.** *(golden-newt, gentle-owl #1189: "How do you
+control 120? It should be a bag, no?"; the orchestrator's pick on the player's standing instruction
+to build on picks, inbox #1831 in dotted-raven, and open to overturn.)* `ClosureCountBag` holds one
+marble for each day of an act, the quota on most days and, in an act of three days or more whose quota
+is two or more, one pair of days that trade, a street fewer and a street more. The bag is shuffled from
+the city's seed and the act, so a day closes the quota or one fewer or one more, the act closes its
+quota's total on every seed, and a day with a quota never closes none (act I is one street a day). The
+gatehouse day's share is taken of the drawn count. `ClosureKindBag` holds each kind
+`ClosureKindBag.MARBLES_PER_WEIGHT` (5) marbles for each point of its weight in `RoadClosure.KINDS`,
+drawn without replacement within a day and filled again when no kind the street may have is left; the
+fallen tree's gate and bias on a tree-lined street are applied to what is left of its marbles. Which
+streets close is still the weighted shuffle below. An authored scene's pinned closures are held to the
+day's drawn count in the scene's own city.
 
 ### Where a closure goes — a wall, off the corridor
 

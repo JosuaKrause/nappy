@@ -1069,6 +1069,17 @@ func longest_act_days() -> int:
 func calm_areas_needed() -> int:
 	return longest_act_days() + 1
 
+## The first and last day of the act `act` (1-based, inclusive), as `Vector2i(first, last)`: the last
+## act runs to the end of the run.
+func act_days(act: int) -> Vector2i:
+	var index := clampi(act - 1, 0, ACT_START_DAYS.size() - 1)
+	var first: int = ACT_START_DAYS[index]
+	var last := RUN_LENGTH_DAYS
+	if index + 1 < ACT_START_DAYS.size():
+		var next: int = ACT_START_DAYS[index + 1]
+		last = next - 1
+	return Vector2i(first, last)
+
 ## Returns the 1-based act number for a given 1-based day.
 func act_for_day(day: int) -> int:
 	var act := 1

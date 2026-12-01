@@ -104,7 +104,7 @@ func case_closure_counts_follow_the_act(t: TestRunner) -> void:
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var spec := DaySpec.for_day(day)
 			var closures := _plan(map, day)
-			var wanted := ClosurePlanner.closures_wanted(spec)
+			var wanted := ClosurePlanner.closures_wanted(spec, map)
 			t.check(closures.size() <= wanted,
 					"seed %d day %d shuts at most the act's %d streets"
 					% [map.city_seed(), day, wanted])
