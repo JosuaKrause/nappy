@@ -142,11 +142,14 @@ func owe_the_return(day: int) -> void:
 	if _director:
 		_director.owe_the_return(day, world.run().resistance().progress())
 
-## Forgets the day's owed pursuer, the poster tear's pursuer and where the units were last asked
-## for.
+## Forgets the day's owed pursuer, the poster tear's pursuer, where the units were last asked
+## for and where working ahead last found nothing to do.
 func clear() -> void:
 	_asked_at = Vector2i(-1, -1)
 	_still_wanted = false
+	_last_frame = -1
+	_scanned_at = Vector2i(-1, -1)
+	_nothing_to_work_out = false
 	_pursuer_owed = null
 	_pursuer_retry_in = 0.0
 	_pursuer_failure_logged = false
@@ -488,16 +491,21 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) 
 	_nothing_to_work_out = true
 
 ## **The run log's line for a unit drawn on a tick of the clock beyond the stream radius with its
-## draw not worked out**: the fallback of working ahead, which a walk's frame record shows as a
-## `unit_draw` of a whole draw. Which unit, how far from her, and whether its draw was under way or
-## not begun; no time, which the frame record holds. It depends on her walk, and no seed gives it.
+## draw not ready**: the fallback of working ahead, which a walk's frame record shows as a
+## `unit_draw` of a whole draw. Which unit, how far from her, and whether its draw was under way, not
+## begun, or worked out and stale (`UnitDraw.why_not_ready()`); no time, which the frame record holds.
+## Units drawn at once within the stream radius are not named: they are the draw the start's reach
+## and the walk's band exist to keep off a tick of the clock. It depends on her walk, and no seed gives it.
 func _note_a_draw_not_worked_out(draw: UnitDraw, wanted: PlacementUnit, at: Vector2) -> void:
 	var next := draw.next_towards(wanted)
-	if next == null or draw.is_worked_out(next):
+	if next == null:
+		return
+	var why := draw.why_not_ready(next)
+	if why == "":
 		return
 	world.trace().note("ahead", "%s is drawn on a tick with its draw %s, %.0fpx from her at %s"
-			% [next.name(), "under way" if draw.is_working_on(next) else "not begun",
-			next.distance_from(at), RunTrace.tile(world.map().world_to_tile(at))])
+			% [next.name(), why, next.distance_from(at),
+			RunTrace.tile(world.map().world_to_tile(at))])
 
 ## **Draws now every undrawn unit any part of which lies within `reach` of `at`**, each after every
 ## unit it waits for. Whatever needs the ground drawn before it acts on it calls it: the streaming

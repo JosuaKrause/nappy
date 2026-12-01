@@ -196,6 +196,20 @@ func is_worked_out(unit: PlacementUnit) -> bool:
 	var job: MarbleDrawJob = _kept.get(unit.name())
 	return job != null and job.is_done()
 
+## **Why `unit`'s turn would begin a draw**, or "" where it would not: "not begun" where there is no
+## kept draw, "under way" where it is not worked out, "stale" where it is worked out and `unit` would
+## now read something else than it read (a beat laid in or beside it, a dawn plan her walk moved), so
+## that the turn draws whole again. Reads, writes nothing.
+func why_not_ready(unit: PlacementUnit) -> String:
+	var job: MarbleDrawJob = _kept.get(unit.name())
+	if job == null:
+		return "not begun"
+	if not job.is_done():
+		return "under way"
+	if not job.was_begun_among(_among_of(unit)):
+		return "stale"
+	return ""
+
 ## Whether `unit`'s draw is under way, begun and not worked out.
 func is_working_on(unit: PlacementUnit) -> bool:
 	return _working == unit
@@ -206,9 +220,16 @@ func is_working_on(unit: PlacementUnit) -> bool:
 ## model reads none) answers true, asked once after each step: one step at least, and the step that
 ## ends past the budget is taken. Answers what `spent` said after the last step, so the caller goes
 ## on with the budget that is left only where it is false; false where there was nothing to work
-## on (`unit` has drawn or is worked out). Where a draw is under way, it is the one worked on, begun
-## again where its unit would now read something else. Writes nothing of the day.
+## on (`unit` has drawn or is worked out). Where a draw is under way, it is the one worked on; where
+## its unit would now read something else (a lower touching unit's draw was dropped, a beat was
+## laid), it is dropped and the unit to begin is named again, so the lowest unit not worked out
+## goes first and a draw is not begun among rows its lower neighbour will replace. Writes nothing of
+## the day.
 func work_ahead_towards(unit: PlacementUnit, spent: Callable) -> bool:
+	if _working != null:
+		var under_way: MarbleDrawJob = _kept[_working.name()]
+		if not under_way.was_begun_among(_among_of(_working)):
+			_forget(_working)
 	var job: MarbleDrawJob
 	if _working == null:
 		var next := _to_work_on_towards(unit)
@@ -217,8 +238,6 @@ func work_ahead_towards(unit: PlacementUnit, spent: Callable) -> bool:
 		job = _begin_working_on(next)
 	else:
 		job = _kept[_working.name()]
-		if not job.was_begun_among(_among_of(_working)):
-			job = _begin_working_on(_working)
 	var over := false
 	while true:
 		job.advance()

@@ -27,29 +27,36 @@ rewritten item `spread-a-units-draw-over-frames.md`.
   field and its summary (`unit_draw_frames_over_budget`, `unit_draw_max_ms`), `docs/TELEMETRY.md`
   says so.
 
-## The orchestrator's pick, open to the player's overturn
+## Open point 1 is the reading of the player's words
 
-The task words the job as started when the unit enters the draw-ahead band and the unit undrawn until
-it ends. Under a wall-clock budget that makes where a beat lands (the nearest unit on her way that has
-not drawn) and when a row handed to her walk reaches the director depend on the machine: the same walk
-a different day on a slower one. **The pick is that draws are worked out ahead and units are taken on
-today's schedule**, a kept draw used only when the unit would read what the job read. It costs the
-units worked out and never taken (a fifth more at 448 px, by the design's probe) and a map of kept
-draws, and buys a day that is main's day tick for tick. This is the orchestrator's reading, not the
-player's word: the player may prefer the task's literal job, which moves beats against main. Picks 2
-and 3 are the design's: 448 px ahead, 2 ms a frame.
+The task words the job as started when the unit enters the draw-ahead band, the unit undrawn until it
+ends. Under a wall-clock budget that makes which units have drawn at a given tick, so where a beat
+lands (the nearest unit on her way that has not drawn) and when a row handed to her walk reaches the
+director, depend on how much work fit into each tick: the same walk a different day, even on one
+machine from run to run. The player's words are that a day walked the same way is the same day (inbox
+#1521 in breezy-magpie), and that a unit is drawn whole as she comes near so a street holds the same
+events whatever her path (inbox #1268 in olive-ferret). So draws are worked out ahead and units are
+taken on today's schedule, a kept draw used only when the unit would read what the job read; this is
+the reading of those words and not a choice put back to the player. It costs the units worked out and
+never taken and a map of kept draws, and buys a day that is main's day tick for tick. The other two
+picks are the design's: 448 px ahead and 2 ms a frame, the orchestrator's, open to the player's
+overturn (the design's open points 2 and 3).
 
 ## Placement is main's
 
 The unit_draw, director and cordon fingerprint probes print the same lines on this change as on main
-(10707, 2362 and 21612 lines). The day-12 walk of seed 4242 prints the same route, plan, contact and
+(10707, 2362 and 21612 lines); they draw every unit whole, so they hold the bag and job conversion and
+not working ahead. Working ahead is held by the generated day walked under four clocks
+(`tests/test_event_manager_units.gd`), the walks above and the reviewer's two walks on main and the
+change; the cross-city days suite is step 7. The day-12 walk of seed 4242 prints the same route, plan, contact and
 home lines on both trees (68 lines each).
 
 ## Frames
 
 Headless `--route mark,task,calm,home --invincible --no-title --frame-record --no-save`, the walk's own
 length, main against the change in alternation, two rounds with the order swapped in the second. Four
-walks, not the design's twelve and three rounds. **The machine was busy for most runs** (1-minute load
+walks of the design's twelve, two rounds of its three, and no windowed runs (the design asks for two
+walks windowed, two runs each): not done. **The machine was busy for most runs** (1-minute load
 0.2 to 0.5 per core; `tools/machine-quiet.py` bar 0.25), recorded beside each run; the coordinator's
 word is to record it and go on (inbox #1829). Round 1 and round 2 are shown as a/b. The step here is
 an offer, so a unit's whole judging of a row is one step and the worst frame cannot fall below the
@@ -82,9 +89,9 @@ Reading, said plainly:
 - The one big hitch goes: day 1's largest `unit_draw` frame falls from 22 to 24 ms to 9 ms, and its
   frame over 16.7 ms is gone.
 - The rest of the walks do not improve and the largest frame is 1 to 2.5 ms higher: the budget is
-  taken on up to 2 ms of most frames now, and a step that begins inside the budget runs to its end.
-  The count of frames over 2 ms rises (4 to 19 on day 1, 0 to 5 on day 12) and the walk's
-  `unit_draw` in all roughly doubles, the work worked out and never taken among it.
+  taken on up to 2 ms of most frames now, and a step that begins inside it runs to its end. The
+  count of frames over 2 ms rises (4 to 19 on day 1, 0 to 5 on day 12) and the walk's `unit_draw` in
+  all roughly doubles. **Where the doubling comes from** is measured below and is not the work.
 - No frame is over 8 ms on any walk but day 1 (one, 9 ms), where main had two.
 - Frames over 16.7 ms a minute (frame less rig) do not separate the trees at this machine's noise:
   one run of day 3 on the change reads 125 a minute against 3 in its pair, a stall of the machine
@@ -99,14 +106,36 @@ the frames smooth, since a step is a whole offer. The design's simulation puts t
 12.5 ms for a step an offer, 7.5 ms for a tile candidate and 3.8 ms with the line rule a piece at a
 time; steps 5 and 6 cut there, and the measurement is repeated after each.
 
-## A whole draw costs no more
+## Where the doubled `unit_draw` goes
 
-`probes/walk_rows.gd` on the change against a baseline of main's, whole units (the `WQ` lines, one unit's
-draw by microseconds), 436 rows both reached: the median of the medians 682 against 711 µs (4 percent
-more), of the p99s 24.4 against 24.1 ms, of the worst draws 57.0 against 58.4 ms (2 percent more). The
-two runs were not interleaved and the machine was busy for both, so a few percent is noise; the
-change's run was ended by the harness at 436 of 506 rows. Every line that is not a timing or a
-refusal count equals main's.
+Scratch instrumentation (not committed) counted, per walk, what happened to each draw worked out ahead
+and where `EventsAhead`'s own time went (headless, the same four walks, load 0.2 to 0.5 per core,
+timer overhead included; these runs were taken without `--frame-record`, so the totals sit a little
+under the table's):
+
+| walk | draws begun | used at their turn | stale at their turn | dropped stale by a re-read | begun again under way | left at the walk's end, never taken | ms of draw work: used / never taken | ticks, and ms in `_work_ahead()` (re-reads of it) | units drawn at once with no kept draw |
+|---|---|---|---|---|---|---|---|---|---|
+| 777 / day 8 | 39 | 19 | 0 | 0 | 0 | 20 | 27.0 / 11.6 | 2159, 306.6 (203.5) | 305 |
+| 4242 / day 1 | 45 | 21 | 0 | 0 | 0 | 24 | 82.5 / 35.7 | 1140, 259.8 (99.5) | 303 |
+| 12345 / day 3 | 29 | 23 | 0 | 0 | 0 | 6 | 16.3 / 21.5 | 1252, 132.2 (70.5) | 309 |
+| 4242 / day 12 | 19 | 16 | 0 | 0 | 0 | 3 | 8.9 / 8.7 | 2593, 285.3 (221.5) | 339 |
+
+- **No draw was stale on any of the four walks**, day 3's fire included, and none was under way at its
+  turn: nothing was re-worked, and the case the `ahead` line names as stale did not occur here.
+- **Units worked out and never taken** are 3 to 24 a walk (16 to 53 percent of those begun), 9 to 36 ms
+  of draw work. The units used at their turn took 9 to 83 ms of work that main did on the tick.
+- **What is left is the per-tick overhead of working ahead**: `UnitDraw.read_one_again()`, one kept
+  draw read again a tick (`was_begun_among(_among_of(unit))`), costs about 70 to 100 µs a read and
+  70 to 220 ms over a walk, with the scan of the undrawn units within the work-ahead reach beside it.
+  That, not the work, is most of the doubling. A re-read that finds nothing stale on four walks is a
+  cost with no gain here; a cheaper way to know a kept draw went stale (a count of the walk's writes
+  to the plans and beats that `UnitDraw` compares; design open point 5's third option) or a re-read
+  less often is the first thing for steps 5 and 6 to measure, since the table above is what they are
+  measured against.
+
+Not measured: the cost of a whole draw (`walk_rows.gd`'s `WQ` lines) main against the change,
+interleaved at full length as the design asks; the one run made was not interleaved, ended early and
+was taken on a busy machine, so the claim that a whole draw costs no more is not made.
 
 ## Mutations shown failing
 

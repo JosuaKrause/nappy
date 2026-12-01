@@ -623,6 +623,10 @@ func _hand_in_the_clock(kind: Clock, ticks: Array[int]) -> void:
 		_:
 			events.use_clock(Callable(), Callable())
 
+## How many units a walk of `_walk_and_read()` drew at their turn from a draw worked out ahead that
+## was still good (a guard that a comparison of walks is not vacuous), counted by the last walk.
+var _served_by_a_kept_draw := 0
+
 ## How many crews the walks that compare days lay before they stop, and the longest they walk.
 const CREWS_COMPARED := 2
 const WORK_AHEAD_WALK_SECONDS := 120.0
@@ -647,9 +651,18 @@ func _walk_and_read(t: TestRunner, ticks: Array[int]) -> String:
 	var changes := ""
 	var drawn_before := 0
 	var walked := 0.0
+	var draw := events.walk_events().unit_draw()
+	_served_by_a_kept_draw = 0
 	while _walker.next < route.size() and walked < WORK_AHEAD_WALK_SECONDS \
 			and crews.size() < CREWS_COMPARED:
+		var ready: Array[PlacementUnit] = []
+		for unit in kept:
+			if not unit.is_drawn() and draw.is_worked_out(unit) and draw.why_not_ready(unit) == "":
+				ready.append(unit)
 		await PhysicsTicks.pass_ticks_faster(t, 1, PhysicsTicks.FASTER, Callable(), Rig.WALK_SCALE)
+		for unit in ready:
+			if unit.is_drawn():
+				_served_by_a_kept_draw += 1
 		ticks[0] += 1
 		walked += Rig.WALK_STEP
 		var drawn := 0
@@ -679,9 +692,12 @@ func _test_working_ahead_changes_nothing_she_can_meet(t: TestRunner) -> void:
 	var events := _stage.events()
 	var ticks: Array[int] = [0]
 	var readings: Array[String] = []
+	var served_when_never_spent := 0
 	for kind: Clock in [Clock.NEVER_SPENT, Clock.ONE_STEP_A_TICK, Clock.SECOND_TICKS, Clock.ENGINE]:
 		_hand_in_the_clock(kind, ticks)
 		readings.append(await _walk_and_read(t, ticks))
+		if kind == Clock.NEVER_SPENT:
+			served_when_never_spent = _served_by_a_kept_draw
 	events.use_clock(Callable(), Callable())
 	var alike := true
 	var first_difference := ""
@@ -700,6 +716,9 @@ func _test_working_ahead_changes_nothing_she_can_meet(t: TestRunner) -> void:
 	var parts := readings[0].split("|")
 	t.check(parts[0] != "" and parts[1] != "" and parts[2] != "",
 			"and the walk drew units on its way, laid crews and drew rows to compare")
+	t.check(served_when_never_spent > 0,
+			"and under the clock that never spends the budget a kept draw served a unit's turn (%d)"
+			% served_when_never_spent)
 
 ## **A unit beyond the band is worked out before its turn, and its turn begins no draw**: she walks
 ## east under a clock that never spends the budget; some unit that has not drawn is worked out on
@@ -813,6 +832,7 @@ func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> voi
 	var readings: Array[String] = []
 	var nearest := INF
 	var dropped := false
+	var stale := false
 	var rows := 0
 	for ahead: bool in [true, false]:
 		var kept := _start()
@@ -825,6 +845,7 @@ func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> voi
 		var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), location.centre())
 		events.walk_events().locations().take_for_her_walk(location, beat)
 		if ahead:
+			stale = draw.why_not_ready(unit) == "stale"
 			for _i in 40:
 				dropped = dropped or draw.read_one_again()
 		events.draw_the_ground_round(unit.bounds().get_center(), 1.0)
@@ -833,6 +854,7 @@ func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> voi
 			if plan.is_placed():
 				rows += 1
 				nearest = minf(nearest, plan.gap_to(beat))
+	t.check(stale, "the draw worked out before the crew was laid is named stale at the unit's turn")
 	t.check(dropped, "the draw worked out before the crew was laid is dropped when it is read again")
 	t.check(readings[0] == readings[1] and readings[0] != "",
 			"and the unit draws what it draws with the crew standing there first")
