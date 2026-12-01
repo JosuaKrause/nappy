@@ -1685,6 +1685,9 @@ func block_at(world_position: Vector2) -> Vector2i:
 ## all plan around it. A shut area's ground is left exactly as its purpose paints it — it stays
 ## calm, walkable ground; only `_fenced_park`, if one is chosen today, is actually closed.
 func repaint(state: CityState, trace: RunTrace = null) -> void:
+	# Yesterday's closures and ground are replaced below, so what has read the per-day records
+	# (`CrowdPockets`, `ClearGround`) reads them again, whether or not today closes a street.
+	_day_record_version += 1
 	if not _recipe_dawn_tiles.is_empty():
 		_tiles = _recipe_dawn_tiles.duplicate()
 		_tiles_by_type.clear()

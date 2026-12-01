@@ -203,6 +203,8 @@ src/
 	crowd_lanes.gd        the lane geometry of the street grid
 	crowd_field.gd        the box around the player the crowd is simulated in
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
+	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
+	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room

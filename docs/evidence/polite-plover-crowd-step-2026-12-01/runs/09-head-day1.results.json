@@ -1,0 +1,77 @@
+[
+  {
+    "label": "00-windowed-day1-seed4242-r1",
+    "order": 0,
+    "day": 1,
+    "seed": 4242,
+    "trial": "r1",
+    "mode": "windowed",
+    "started": "2026-12-01T04:30:36",
+    "seconds": 43.0,
+    "status": 0,
+    "machine_before": {
+      "load_1min": 4.5146484375,
+      "load_per_core": 0.564,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 4.51 on 8 cores is 0.56 per core, above 0.25"
+      ]
+    },
+    "machine_after": {
+      "load_1min": 3.837890625,
+      "load_per_core": 0.48,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 3.84 on 8 cores is 0.48 per core, above 0.25"
+      ]
+    },
+    "other_engines_seen": [
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/krause/workspace/nappy-claude/.claude/worktrees/spread-base-5 res://tests/tests.tscn -- probes/walk_rows.gd"
+    ],
+    "other_windowed_seen": false,
+    "route_lines": [
+      "   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]",
+      "   0.0  plan     day 1's tutorial: market_stall has no tile of its slot the day's rules allow",
+      "   0.0  plan     day 1's tutorial: delivery_van at (60,69)",
+      "   0.0  plan     day 1's tutorial: homeless_yeller at (56,52)",
+      "   0.0  plan     closed: accident v(6,5)",
+      "   0.0  plan     calm: 1 quiet_square, 2 forest, 3 park, 4 courtyard",
+      "   0.0  plan     events: burst_water_main x21, cafe_tables x85, cat_dash x5, chatting_mother x3, delivery_van x57, dog_walker x15, fallen_tree, homeless_yeller x9, leaf_blower x19, loose_dog x6, market_stall x71, moving_van x54, pigeon_flock x2, playground x3, scaffolding x25, skip x21",
+      "   0.0  route    day 1: 'mark' unavailable, skipping",
+      "   0.0  route    day 1: 'task' unavailable, skipping",
+      "   0.0  route    day 1: reached 'calm' at 17.7s (day time), 1095px walked",
+      "   0.0  ahead    dog_walker comes at her from 351px in front of her at (83,118), unannounced",
+      "   0.0  route    day 1: baby settled at 'calm', 24.1s (day time)",
+      "   0.0  home     WON, 210.0s to spare",
+      "   0.0  route    day 1: day won at 38.0s (day time), still walking to 'home'"
+    ],
+    "rejected": false,
+    "reasons": [],
+    "command": [
+      "/Applications/Godot.app/Contents/MacOS/Godot",
+      "--resolution",
+      "1280x720",
+      "--path",
+      "/Users/krause/workspace/nappy-claude/.claude/worktrees/crowd-step",
+      "--",
+      "--seed",
+      "4242",
+      "--day",
+      "1",
+      "--route",
+      "mark,task,calm,home",
+      "--invincible",
+      "--no-title",
+      "--no-focus-pause",
+      "--no-save",
+      "--frame-record",
+      "--player-view",
+      "--after",
+      "300"
+    ]
+  }
+]
