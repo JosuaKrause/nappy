@@ -1,0 +1,79 @@
+[
+  {
+    "label": "00-windowed-day3-seed4242-r1",
+    "order": 0,
+    "day": 3,
+    "seed": 4242,
+    "trial": "r1",
+    "mode": "windowed",
+    "started": "2026-12-01T04:28:57",
+    "seconds": 50.2,
+    "status": 0,
+    "machine_before": {
+      "load_1min": 4.05078125,
+      "load_per_core": 0.506,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 4.05 on 8 cores is 0.51 per core, above 0.25"
+      ]
+    },
+    "machine_after": {
+      "load_1min": 4.15185546875,
+      "load_per_core": 0.519,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 4.15 on 8 cores is 0.52 per core, above 0.25"
+      ]
+    },
+    "other_engines_seen": [
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/krause/workspace/nappy-claude/.claude/worktrees/spread-base-5 res://tests/tests.tscn -- probes/walk_rows.gd"
+    ],
+    "other_windowed_seen": false,
+    "route_lines": [
+      "   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]",
+      "   0.0  plan     closed: roadworks h(10,5)",
+      "   0.0  plan     calm: 1 quiet_square, 2 forest, 3 park, 4 courtyard",
+      "   0.0  plan     events: alley_mouse x5, burning_building, burst_water_main x22, busker x5, cafe_tables x57, car_accident x21, cat_dash x4, charging_dog x3, chatting_mother x2, construction x41, cyclist x3, delivery_van x47, dog_walker x9, homeless_yeller x10, ice_cream_van, leaf_blower x5, loose_do",
+      "   0.0  route    day 3: 'mark' unavailable, skipping",
+      "   0.0  route    day 3: 'task' unavailable, skipping",
+      "   0.0  ahead    charging_dog_tutorial comes at her from 277px in front of her at (75,97), its warning over",
+      "   0.0  route    day 3: re-planned to 'calm' (10.8s, 25 waypoints)",
+      "   0.0  route    day 3: re-planned to 'calm' (11.3s, 24 waypoints)",
+      "   0.0  route    day 3: reached 'calm' at 20.9s (day time), 1099px walked",
+      "   0.0  ahead    dog_walker comes at her from 330px in front of her at (75,118), unannounced",
+      "   0.0  route    day 3: baby settled at 'calm', 31.3s (day time)",
+      "   0.0  route    day 3: re-planned to 'home' (44.5s, 4 waypoints)",
+      "   0.0  ahead    burning_building was never met: lit at dusk at (54,70), 907px from where she finished the day, her walk waited on she is off the day's routes x11; no free ground of its own on the branch ahead of her x4",
+      "   0.0  home     WON, 210.0s to spare",
+      "   0.0  route    day 3: day won at 45.4s (day time), still walking to 'home'"
+    ],
+    "rejected": false,
+    "reasons": [],
+    "command": [
+      "/Applications/Godot.app/Contents/MacOS/Godot",
+      "--resolution",
+      "1280x720",
+      "--path",
+      "/Users/krause/workspace/nappy-claude/.claude/worktrees/crowd-step-base",
+      "--",
+      "--seed",
+      "4242",
+      "--day",
+      "3",
+      "--route",
+      "mark,task,calm,home",
+      "--invincible",
+      "--no-title",
+      "--no-focus-pause",
+      "--no-save",
+      "--frame-record",
+      "--player-view",
+      "--after",
+      "300"
+    ]
+  }
+]
