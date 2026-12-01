@@ -1,0 +1,5 @@
+# Read the GPU upload with a window in view
+
+The run log's page time is the CPU read (image decode and texture creation call) and stops before the first draw uploads the texture. Headless has no GPU, and a fresh window uploads at its first draw, after the line is written. What is left is the CPU read against GPU completion: a windowed run whose window is in view for the whole interval, with a frame trace (**verify**'s windowed-capture reference, `references/windowed-capture.md`), taken natively and, if it can be, in the browser.
+
+A covered window cannot show the upload, and an agent raises no window on the player's screen, so the run is arranged for a time the player is away from the screen, or the player runs it. The machine's load is recorded beside it (`tools/machine-quiet.py`), and the events page (810 x 1127) is the page to read first, since it is the one that costs on the CPU side. The deliverable stays an optimization (PLAYTEST-86): if the upload is a cost the pages' size or number moves, the result says what to reduce, and the events page's decode finding (a trim is worth 3.5-4.6 % of the decode) is the figure to set it against.

@@ -52,7 +52,16 @@ Validate XML separately from rendering. `./tools/lint.sh` checks tracked SVGs; f
 untracked file use `xmllint --noout path/to/file.svg` or pass its path explicitly to the lint tool.
 XML comments cannot contain double hyphens. A forgiving Godot import is not XML validation.
 
-Use Godot's `Image.load_svg_from_string()` for a source preview. A small scratch `SceneTree`
+Render with `tools/svg-preview.sh --out <scratch> [--scale N]... [--grid] <svgs>`: it does the
+render below in a scratch project (no import pass first) and writes per scale the raw
+`<name>@<scale>x.png` and `<name>@<scale>x-rulers.png`, the same render over a neutral background with
+rulers in the SVG's own user coordinates (its viewBox origin and size applied) along the top and left.
+**Open the rulers picture where this skill asks you to look**, and read a position, a width or a gap
+off its ticks (`--grid` adds a faint line at each labelled step), which is the coordinate to write in
+the file, instead of guessing it; the raw picture is the one the defect check reads, and it refuses
+a rulers picture. One call takes SVGs of distinct names only.
+
+A hand-written script does the same without the tool. It uses Godot's `Image.load_svg_from_string()`; a small scratch `SceneTree`
 script can load each requested SVG at scales 1 and 3 and save PNGs. The essential operations are:
 
 ```gdscript
@@ -69,16 +78,27 @@ if raster.save_png(destination) != OK:
 ```
 
 Run the scratch script with the installed Godot binary, `--headless --path <imported-project>
---script <scratch-script> -- <inputs>`. Import the actual checkout with `./tools/check.sh` first;
-an unimported worktree can fail on unrelated autoload types before the renderer runs. A minimal
-scratch project without game autoloads is another option. Do not wait for a failed script to quit
+--script <scratch-script> -- <inputs>`. For this hand-written script, import the
+actual checkout with `./tools/check.sh` first; an unimported worktree can fail on unrelated autoload
+types before the renderer runs. A minimal scratch project without game autoloads is another option,
+and the one `tools/svg-preview.sh` uses, so the tool needs no import. Do not wait for a failed script to quit
 if an error prevents its normal exit; inspect the output and stop that process.
 `docs/evidence/male-player-2026-09-19/render-sources.gd` is a committed instance of this script;
 run it with `--help` for its exact usage. An agent's sparse worktree leaves `docs/evidence/` out, so
 there `git show HEAD:docs/evidence/male-player-2026-09-19/render-sources.gd` reads it.
 
 **Open and inspect the saved images.** A successful command only proves that a file was written.
-Review native size for recognition, enlargement for malformed joins and clipping, and a neutral
+Run `uv run python tools/art-defect-check.py --scale <render scale> --overlay-dir <scratch> <raw PNGs>`
+on each raw render first (`--family` the neighbouring family's PNGs, or `--palette`, for the palette check;
+`--tile` for a tile): it names stray pixels, specks, pinholes, off-palette and near-duplicate flat colours,
+art cut off by the canvas edge and a baked checkerboard at their coordinates, in asset units too, and boxes
+them on an overlay to open (the asset units here are pixels over the render scale, not viewBox
+units; the rulers picture has those). A clean report is not a review: it cannot see a wrong
+silhouette, and its palette checks read only flat pixels, so a detail under three pixels across (a
+2x2 patch, a line one pixel wide) is never off-palette and reads clean; the box of a palette finding
+is the flat interior, one pixel inside the patch's edge.
+Review native size for recognition, enlargement for malformed joins and clipping (read the rulers
+picture for where), and a neutral
 or representative ground background for transparency. Contact sheets help compare families;
 label fitted cells as fitted, since they do not establish shared world scale. Render every
 changed directional/state variant from its current SVG, not an earlier cached PNG.

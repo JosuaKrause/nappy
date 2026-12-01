@@ -11,8 +11,7 @@ installed nothing, and found the code real but two days old and untested in use;
 rebuilt here from the published algorithms in the project's own standard-library Python, and none of
 their code is imported or run.
 
-**Items:** `loops-and-limiter.md`, `art-defect-check.md`, `rulers-in-previews.md`. Music theory is
-`docs/MUSIC.md` and `tools/music_theory.py`.
+**Items:** `loops-and-limiter.md`. Music theory is `docs/MUSIC.md` and `tools/music_theory.py`.
 
 **Not adopted** (the study's reasons): the repositories as tools (a Node toolchain and untrusted
 code that runs), recordings (`sample()`; **sound-effects** has no recordings by rule), OGG (the
