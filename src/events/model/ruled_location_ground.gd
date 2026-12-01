@@ -193,6 +193,10 @@ func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> 
 		fits = _beside_a_pile_first(fits)
 	return _offer_over(def, location, fits, among, rng, _tell_nowhere.bind(def, location))
 
+## Overrides LocationGround.prepare.
+func prepare() -> void:
+	_rules.prepare()
+
 ## Overrides LocationGround.offer_on.
 func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
 		among: Array[EventPlan]) -> EventPlan:

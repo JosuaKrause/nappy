@@ -56,6 +56,12 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
 
+## **Has every rule do now what its first ask would do later** (`StreetRule.prepare()`), at a moment
+## the caller picks. Said as often as the caller likes: a rule keeps what it worked out.
+func prepare() -> void:
+	for rule in _rules:
+		rule.prepare()
+
 ## **Tells every rule the list the asks that follow are made among** (`around` of `room()`), which the
 ## caller keeps as it is, the places of the plans it holds included, until it announces another
 ## (`StreetRule.reads_among()`): a run of candidates judged among one list, the tiles of one
