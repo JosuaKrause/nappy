@@ -196,19 +196,22 @@ func is_worked_out(unit: PlacementUnit) -> bool:
 	var job: MarbleDrawJob = _kept.get(unit.name())
 	return job != null and job.is_done()
 
-## **Why `unit`'s turn would begin a draw**, or "" where it would not: "not begun" where there is no
-## kept draw, "under way" where it is not worked out, "stale" where it is worked out and `unit` would
-## now read something else than it read (a beat laid in or beside it, a dawn plan her walk moved), so
-## that the turn draws whole again. Reads, writes nothing.
-func why_not_ready(unit: PlacementUnit) -> String:
+## What `unit`'s turn would find of its draw.
+enum Readiness { READY, NOT_BEGUN, UNDER_WAY, STALE }
+
+## **Whether `unit`'s turn would begin a draw, and why**: `NOT_BEGUN` where there is no kept draw,
+## `UNDER_WAY` where it is not worked out, `STALE` where it is worked out and `unit` would now read
+## something else than it read (a beat laid in or beside it, a dawn plan her walk moved), so that the
+## turn draws whole again, and `READY` where the kept draw is used. Reads, writes nothing.
+func readiness(unit: PlacementUnit) -> Readiness:
 	var job: MarbleDrawJob = _kept.get(unit.name())
 	if job == null:
-		return "not begun"
+		return Readiness.NOT_BEGUN
 	if not job.is_done():
-		return "under way"
+		return Readiness.UNDER_WAY
 	if not job.was_begun_among(_among_of(unit)):
-		return "stale"
-	return ""
+		return Readiness.STALE
+	return Readiness.READY
 
 ## **Works on the draw of the unit that could draw first on the way to `unit`** (as
 ## `next_towards()` names it, a unit worked out counting as one that need not be waited for), until

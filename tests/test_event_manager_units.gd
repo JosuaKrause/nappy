@@ -657,7 +657,7 @@ func _walk_and_read(t: TestRunner, ticks: Array[int]) -> String:
 			and crews.size() < CREWS_COMPARED:
 		var ready: Array[PlacementUnit] = []
 		for unit in kept:
-			if not unit.is_drawn() and draw.is_worked_out(unit) and draw.why_not_ready(unit) == "":
+			if not unit.is_drawn() and draw.is_worked_out(unit) and draw.readiness(unit) == UnitDraw.Readiness.READY:
 				ready.append(unit)
 		await PhysicsTicks.pass_ticks_faster(t, 1, PhysicsTicks.FASTER, Callable(), Rig.WALK_SCALE)
 		for unit in ready:
@@ -794,7 +794,7 @@ func _test_the_budget_decides_how_many_steps_fit_a_frame(t: TestRunner) -> void:
 		var worked := 0
 		for unit in _units().undrawn_within(far, INF):
 			if events.walk_events().unit_draw().is_worked_out(unit) \
-					or events.walk_events().unit_draw().why_not_ready(unit) == "under way":
+					or events.walk_events().unit_draw().readiness(unit) == UnitDraw.Readiness.UNDER_WAY:
 				worked += 1
 		asked["worked %d" % microseconds] = worked
 		if microseconds == 1000:
@@ -845,7 +845,7 @@ func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> voi
 		var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), location.centre())
 		events.walk_events().locations().take_for_her_walk(location, beat)
 		if ahead:
-			stale = draw.why_not_ready(unit) == "stale"
+			stale = draw.readiness(unit) == UnitDraw.Readiness.STALE
 			for _i in 40:
 				dropped = dropped or draw.read_one_again()
 		events.draw_the_ground_round(unit.bounds().get_center(), 1.0)
@@ -873,7 +873,7 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 	var under_way := false
 	for unit in kept:
 		draw.work_ahead_towards(unit, func() -> bool: return true)
-		under_way = under_way or draw.why_not_ready(unit) == "under way"
+		under_way = under_way or draw.readiness(unit) == UnitDraw.Readiness.UNDER_WAY
 		if under_way:
 			break
 	t.check(under_way, "a draw is under way after a step")
@@ -881,7 +881,7 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 	var fresh := events.walk_events().unit_draw()
 	var held := 0
 	for unit in again:
-		if fresh.is_worked_out(unit) or fresh.why_not_ready(unit) == "under way":
+		if fresh.is_worked_out(unit) or fresh.readiness(unit) == UnitDraw.Readiness.UNDER_WAY:
 			held += 1
 	t.check(fresh != draw and held == 0, "the day started again holds no draw, worked out or "
 			+ "under way (%d)" % held)

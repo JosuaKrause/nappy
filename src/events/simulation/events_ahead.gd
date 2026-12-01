@@ -493,16 +493,18 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) 
 ## **The run log's line for a unit drawn on a tick of the clock beyond the stream radius with its
 ## draw not ready**: the fallback of working ahead, which a walk's frame record shows as a
 ## `unit_draw` of a whole draw. Which unit, how far from her, and whether its draw was under way, not
-## begun, or worked out and stale (`UnitDraw.why_not_ready()`); no time, which the frame record holds.
+## begun, or worked out and stale (`UnitDraw.readiness()`); no time, which the frame record holds.
 ## Units drawn at once within the stream radius are not named: they are the draw the start's reach
 ## and the walk's band exist to keep off a tick of the clock. It depends on her walk, and no seed gives it.
 func _note_a_draw_not_worked_out(draw: UnitDraw, wanted: PlacementUnit, at: Vector2) -> void:
 	var next := draw.next_towards(wanted)
 	if next == null:
 		return
-	var why := draw.why_not_ready(next)
-	if why == "":
+	var readiness := draw.readiness(next)
+	if readiness == UnitDraw.Readiness.READY:
 		return
+	var why: String = {UnitDraw.Readiness.NOT_BEGUN: "not begun", UnitDraw.Readiness.UNDER_WAY: "under way",
+			UnitDraw.Readiness.STALE: "stale"}[readiness]
 	world.trace().note("ahead", "%s is drawn on a tick with its draw %s, %.0fpx from her at %s"
 			% [next.name(), why, next.distance_from(at),
 			RunTrace.tile(world.map().world_to_tile(at))])
