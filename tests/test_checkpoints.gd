@@ -22,6 +22,8 @@ const HaloRig := preload("res://tests/halo_rig.gd")
 const StrollerSpy := preload("res://tests/stroller_interpolation_spy.gd")
 const CameraSpy := preload("res://tests/camera_interpolation_spy.gd")
 const DoorGround := preload("res://tests/door_ground.gd")
+const EastWestStreet := preload("res://tests/east_west_street.gd")
+const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 60.0
 const SEEDS := 4
@@ -100,6 +102,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t)
 	await _test_the_boom_never_inspects_her(t)
 	await _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t)
+	await _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t)
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
 	await _test_the_guard_who_warned_is_the_guard_who_comes(t)
@@ -776,20 +779,31 @@ func _door_instance(manager: EventManager, id: String, at: Vector2, face: Vector
 	var plan := _door_plan(id, at, face, gate_state, age, route)
 	return _stand(manager, [plan] as Array[EventPlan])[0]
 
+## Hand-drawn ground with a street through every tile, running the way `along` runs: what a door's boom
+## stands on in a rig. On open ground with no street the boom's body (`BodySpec.across_its_street()`)
+## falls back to the way it faces and lies along the road, a body the game never builds on a street.
+func _street_running(along: Vector2) -> WorldMap:
+	return EastWestStreet.new() if absf(along.x) >= absf(along.y) else NorthSouthStreet.new()
+
+## Whether `gate`'s arm lies across the street it faces along `along`, as it does in a city.
+func _arm_lies_across(gate: EventInstance, along: Vector2) -> bool:
+	return absf(gate.solid_axis().normalized().dot(along)) < 0.01
+
 ## A whole street door across an east-west street at (5200, 5200) — the northern hut, the gate and
 ## the southern hut, a tile apart across the street, the geometry `RegionPlanner._add_door_bodies`
 ## builds — in a manager with a real stroller, the gate's shared boom state `gate_state` where one is
 ## handed. `_free_door_rig()` frees all of it.
 func _door_rig(t: TestRunner, gate_state: GateState = null) -> Dictionary:
-	var manager := _manager(t)
+	var axis := Vector2.RIGHT
+	var manager := _manager(t, _street_running(axis))
 	var stroller := _real_stroller(t)
 	manager.use_player(stroller)
-	var axis := Vector2.RIGHT
 	var road := Vector2(5200.0, 5200.0)
 	var doors := _stand(manager, [
 		_door_plan("checkpoint_hut", road - Vector2(0.0, 64.0), axis),
 		_door_plan("checkpoint_gate", road, axis, gate_state),
 		_door_plan("checkpoint_hut", road + Vector2(0.0, 64.0), axis)] as Array[EventPlan])
+	t.check(_arm_lies_across(doors[1], axis), "the rig's boom lies across its street, as in a city")
 	return {"manager": manager, "stroller": stroller, "doors": doors}
 
 func _free_door_rig(rig: Dictionary) -> void:
@@ -1060,7 +1074,7 @@ func _test_the_hold_charges_only_its_toll(t: TestRunner) -> void:
 ## different code paths reading one answer: the meter's own sum, what each body's `landed()` says
 ## it did, and which of them the halo would draw a rim on.
 func _test_a_boundarys_structures_charge_as_one(t: TestRunner) -> void:
-	var manager := _manager(t)
+	var manager := _manager(t, _street_running(Vector2.RIGHT))
 	var stroller := _real_stroller(t)
 	manager.use_player(stroller)
 	var axis := Vector2.RIGHT
@@ -1140,7 +1154,8 @@ func _test_a_boundarys_structures_charge_as_one(t: TestRunner) -> void:
 ## that let her out, and the other door is exactly the case that reads as being taken straight
 ## back in.
 func _test_a_corner_of_two_doors_is_one_toll(t: TestRunner) -> void:
-	var manager := _manager(t)
+	# The boom is on the north-south street's door, so the ground is that street.
+	var manager := _manager(t, _street_running(Vector2.DOWN))
 	var stroller := _recording_stroller(t)
 	manager.use_player(stroller)
 
@@ -1703,7 +1718,7 @@ func _advance_hold(t: TestRunner, seconds: float, scale := 1.0) -> void:
 ## her own body actually stops, so the approach, the trigger, the two seconds, the camera and the
 ## release are all one run rather than four checks of four pieces.
 func _test_the_whole_hold_reads_as_one_move(t: TestRunner) -> void:
-	var manager := _manager(t)
+	var manager := _manager(t, _street_running(Vector2.RIGHT))
 	var stroller := _real_stroller(t)
 	manager.use_player(stroller)
 	# Her camera, by the name the scene gives it.
@@ -1840,7 +1855,7 @@ func _test_crossing_the_street_at_the_door_still_puts_her_through_it(t: TestRunn
 
 	var entries: Array[Vector2] = [Vector2(0.0, -110.0)]
 	for from_road in entries:
-		var manager := _manager(t)
+		var manager := _manager(t, _street_running(Vector2.RIGHT))
 		var stroller := _real_stroller(t)
 		manager.use_player(stroller)
 
@@ -2133,12 +2148,16 @@ func _test_the_boom_never_inspects_her(t: TestRunner) -> void:
 	t.check(doors[0].is_chatting(), "while walking up the sidewalk to a hut is still its inspection")
 	_free_door_rig(rig)
 
-## **Pressing into the lowered boom off its centre line stops her flat**: the boom's body is the arm
-## (a capsule across the carriageway, `checkpoint_gate`'s own row), so walking straight up the
-## street into it at any lane offset she can stand at between the two huts' bodies stops her the same
-## distance from the arm, where a disc across the road stopped her nearer the further she stood from
-## its middle and turned her toward the hut. Walked on a real street's door, on each way a street
-## runs, so the arm lies across the street the way the game lays it; and a raised arm stops nobody.
+## **Pressing into the lowered boom off its centre line stops her flat, and the slide never takes her
+## round it**: the boom's body is the arm (a capsule across the carriageway, `checkpoint_gate`'s own
+## row). Walking up the street into it at lane offsets out to the kerb, sliding along what stops her as
+## the game's own `move_and_slide()` does, she stops the same distance from the arm wherever its side is
+## flat under her, and wherever she meets its rounded end she does not get past it and comes to rest
+## inside the boom's reach of the street's middle, where a gatehouse does not take her in
+## (`CheckpointController._on_a_booms_carriageway()`). A disc across the road slid her out to exactly
+## that reach on every off-centre walk, the edge of where the gatehouse's hold starts, which is the
+## slide the player saw. Walked on a real street's door, on each way a street runs, so the arm lies
+## across the street the way the game lays it; and a raised arm stops nobody.
 func _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t: TestRunner) -> void:
 	var tried: Dictionary[Vector2, bool] = {}
 	for pair: Array in _sampled_days():
@@ -2150,9 +2169,9 @@ func _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t: TestRunn
 			await _press_into_the_boom_of(t, map, gate)
 	t.check(tried.size() == 2, "a door on a street running each way was tried (%d)" % tried.size())
 
-## Walks her up the street from 70px short of a street door's boom into it, at lane offsets either
-## side of its middle (each inside the two huts' reach, so it is the arm she meets), and checks where
-## she stops, then the same walks with the arm raised.
+## Walks her up the street from 70px short of a street door's boom into it, at lane offsets from one
+## kerb to the other, and checks where she stops and where the slide leaves her, then the same walks
+## with the arm raised.
 func _press_into_the_boom_of(t: TestRunner, map: CityMap, planned: EventPlan) -> void:
 	var along := planned.faces()
 	var across := Vector2(-along.y, along.x)
@@ -2168,40 +2187,77 @@ func _press_into_the_boom_of(t: TestRunner, map: CityMap, planned: EventPlan) ->
 		_door_plan("checkpoint_gate", at, along, state),
 		_door_plan("checkpoint_hut", at + across * 64.0, along)] as Array[EventPlan])
 	var gate := doors[1]
-	var rests: Array[float] = []
-	var offsets: Array[float] = [-16.0, -8.0, 0.0, 8.0, 16.0]
+	t.check(_arm_lies_across(gate, along), "the boom lies across the street %s" % along)
+	var reach := planned.solid_reach()
+	var offsets: Array[float] = [-30.0, -24.0, -18.0, -12.0, -6.0, 0.0, 6.0, 12.0, 18.0, 24.0, 30.0]
+	var rests: Array[Vector2] = []
 	for offset in offsets:
-		rests.append(await _walk_up_to_the_boom(t, stroller, at + across * offset - along * 70.0,
-				along, at, false))
+		rests.append(await _walk_up_to_the_boom(t, stroller,
+				at + across * offset - along * 70.0, along, at))
+	var middle := rests[offsets.find(0.0)]
 	for i in offsets.size():
-		t.check(absf(rests[i] - rests[2]) <= 1.0,
-				"walking up a street running %s into the lowered boom %.0fpx off its middle, she stops "
-				% [along, offsets[i]] + "as far from the arm as at its middle (%.1f against %.1f)"
-				% [rests[i], rests[2]])
+		t.check(rests[i].x < 0.0, ("walking up a street running %s into the lowered boom %.0fpx off its "
+				+ "middle, she does not get past it (%.1f)") % [along, offsets[i], rests[i].x])
+		t.check(absf(rests[i].y) < reach - 1.0, ("and the slide leaves her %.1fpx off the middle, inside "
+				+ "the boom's reach (%.0f) where no gatehouse takes her in") % [rests[i].y, reach])
+		if absf(offsets[i]) <= 16.0:
+			t.check(absf(rests[i].x - middle.x) <= 1.0,
+					"%.0fpx off the middle she stops as far from the arm as at its middle (%.1f against %.1f)"
+					% [offsets[i], rests[i].x, middle.x])
 	state.set_boom_up(true)
 	await PhysicsTicks.pass_ticks(t, 1)
 	t.check(not gate.is_solid(), "the arm is up")
 	for offset in offsets:
 		var through := await _walk_up_to_the_boom(t, stroller,
-				at + across * offset - along * 70.0, along, at, true)
-		t.check(through > 20.0, "and walking up the street %.0fpx off its middle under the raised arm "
-				% offset + "she goes on past it (%.1f)" % through)
+				at + across * offset - along * 70.0, along, at)
+		t.check(through.x > 20.0, "and walking up the street %.0fpx off its middle under the raised arm "
+				% offset + "she goes on past it (%.1f)" % through.x)
 	_free_door_rig({"manager": manager, "stroller": stroller})
 
-## Puts her at `from` facing `along` and walks her a pixel at a time, 140px at most, until something
-## stops her. Answers how far she is along `along` from `boom` where she stopped (negative short of
-## it), or where she got to with `passing`.
+## Puts her at `from` facing `along` and walks her a pixel at a time, 200 at most, sliding along
+## whatever stops her. Answers where she ends up from `boom`: how far along `along` (negative short of
+## it) and how far across the street from its middle.
 func _walk_up_to_the_boom(t: TestRunner, stroller: Stroller, from: Vector2, along: Vector2,
-		boom: Vector2, passing: bool) -> float:
+		boom: Vector2) -> Vector2:
 	stroller.reset_at(from, along)
 	await PhysicsTicks.pass_ticks(t, 1)
-	var stopped := false
-	for step in 140:
-		if stroller.move_and_collide(along) != null:
-			stopped = true
-			break
-	t.check(stopped != passing, "she %s" % ["is not stopped" if passing else "is stopped"])
-	return (stroller.global_position - boom).dot(along)
+	for step in 200:
+		var hit := stroller.move_and_collide(along)
+		if hit != null:
+			var slide := hit.get_remainder().slide(hit.get_normal())
+			if not slide.is_zero_approx():
+				stroller.move_and_collide(slide)
+	var gone := stroller.global_position - boom
+	return Vector2(gone.dot(along), gone.dot(Vector2(-along.y, along.x)))
+
+## **The lowered arm's shadow is its body's band, and a raised arm casts the oval the disc cast**: a
+## band across the carriageway under an empty road would be the shadow of nothing. Read through the
+## shadow the look puts down (`EventInstance.shadow_outlines()`, what the debug layer draws and what is
+## cast), the same ground as the disc of the boom's reach when it is up and a different one when down.
+func _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t: TestRunner) -> void:
+	var state := GateState.new(Vector2(5200.0, 5200.0))
+	var rig := _door_rig(t, state)
+	var gate: EventInstance = (rig["doors"] as Array)[1]
+	var disc := _bounds_of(GroundShape.point(gate.solid_reach()).shadow_outline(Vector2.ZERO))
+	for raised: bool in [false, true]:
+		state.set_boom_up(raised)
+		await PhysicsTicks.pass_ticks(t, 1)
+		var outlines := gate.shadow_outlines(Vector2.ZERO)
+		t.check(outlines.size() == 1, "a boom casts one shadow (%d)" % outlines.size())
+		if outlines.size() != 1:
+			continue
+		var bounds := _bounds_of(outlines[0])
+		t.check(bounds.size.is_equal_approx(disc.size) == raised,
+				"the arm %s casts %s the disc's ground (%s against %s)"
+				% ["up" if raised else "down", "exactly" if raised else "not", bounds.size, disc.size])
+	_free_door_rig(rig)
+
+## The box round an outline's points.
+func _bounds_of(outline: PackedVector2Array) -> Rect2:
+	var box := Rect2(outline[0], Vector2.ZERO)
+	for point in outline:
+		box = box.expand(point)
+	return box
 
 ## **The arm never comes down on her.** A raised boom's body goes back down with the arm, so an arm
 ## lowered with her rig beneath it would put a solid body around her. `Crowd._stop_for_gates()`
@@ -2242,7 +2298,7 @@ func _test_the_arm_never_comes_down_on_her(t: TestRunner) -> void:
 ## door's real gate beside it marked raised and asserts the inspection still starts and still
 ## runs its full length.
 func _test_a_raised_boom_does_not_open_the_checkpoint_for_her(t: TestRunner) -> void:
-	var manager := _manager(t)
+	var manager := _manager(t, _street_running(Vector2.RIGHT))
 	var stroller := _real_stroller(t)
 	manager.use_player(stroller)
 

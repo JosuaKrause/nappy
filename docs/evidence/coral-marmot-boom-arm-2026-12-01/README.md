@@ -20,5 +20,10 @@ no crowd), the still taken at 2.6 s. Windowed, no window raised.
 **Machine.** `tools/machine-quiet.py` read busy at the capture (CPU load 6.72 on 8 cores, other agents'
 headless Godot runs); the pictures do not depend on timing beyond her being pressed by 2.6 s.
 
-**Retained.** The two stills and the recipe; the start stills, logs and manifests of the run are left
+**Raised arm** (`raised-arm.png`): the same recipe with the door's gate starting raised, made by
+changing `RegionPlanner._add_door_bodies` locally to hand the gate no cars to hold (not committed). The arm
+stands up at its post with the 32px oval it has always cast under it, and she walks on; the shadow band of
+the lowered arm is drawn only while it is down (`CheckpointLook`).
+
+**Retained.** The three stills and the recipe; the start stills, logs and manifests of the run are left
 in scratch space.
