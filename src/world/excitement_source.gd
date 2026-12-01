@@ -299,6 +299,12 @@ var _expected_landed_cache := 0.0
 ## sampling answers zero and changes nothing, so their order is free, and most of a day's sources
 ## are out of reach, so the type's question is asked only of the few near enough to matter. The halo
 ## asks this of every source every drawn frame.
+##
+## **A source whose silent distance is known is also skipped when the pair's closest approach in the
+## horizon stays beyond it** (`_projection_silent_squared()`): the reach above only asks how far
+## the pair could close, so a body she is walking away from, or passing wide of, is inside it and
+## has every sample zero. No sample the skip leaves out would have been above zero, so the answer is
+## the one the sampling gives.
 func expected_gross_at(player_position: Vector2) -> float:
 	if _outranked:
 		return 0.0
@@ -308,6 +314,8 @@ func expected_gross_at(player_position: Vector2) -> float:
 	if _body.global_position.distance_to(player_position) > reach:
 		return 0.0
 	if (velocity.is_zero_approx() and _player_velocity.is_zero_approx()) or not _projects():
+		return 0.0
+	if _never_comes_within_the_silent_distance(player_position, closing):
 		return 0.0
 	var current_rate := contribution_at(player_position)
 	_begin_the_projection(velocity)
@@ -329,8 +337,8 @@ func expected_gross_at(player_position: Vector2) -> float:
 ## (`_projected_field()`); **the field translates, a wall does not**, so the wall is asked between
 ## the two bodies' own projected places.
 func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> float:
-	var dt := 0.25
-	var steps := int(round(Tuning.EXPECTED_IMPACT_HORIZON / dt))
+	var dt := SAMPLE_STEP
+	var steps := _sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
 	var integral := 0.0
 	# Where it stands and the walls it asks, read once: neither moves while it samples.
 	var from := _body.global_position
@@ -362,6 +370,49 @@ func expected_impact_at(player_position: Vector2) -> float:
 	if _player_expected_total_gross >= 0.0:
 		return net_landed(gross, _player_expected_total_gross, decay)
 	return maxf(gross - decay, 0.0)
+
+## The seconds between two samples of the projection.
+const SAMPLE_STEP := 0.25
+
+## How many samples the projection takes over `horizon` seconds, at `SAMPLE_STEP` apart, the first
+## one step in. The one place the count is worked out: the sampling and the skip below both read it.
+static func _sample_count(horizon: float) -> int:
+	return int(round(horizon / SAMPLE_STEP))
+
+## The time of the projection's last sample over `horizon`: the end of the window the skip looks
+## along. It is the horizon only where the horizon is a whole number of steps; a horizon between two
+## steps rounds to the nearer one, and the last sample may land past it.
+static func _sample_window(horizon: float) -> float:
+	return float(_sample_count(horizon)) * SAMPLE_STEP
+
+## Whether a pair at `offset` (her place less the source's) closing at `closing` never comes
+## within the square root of `silent_squared` of one another from now to `window` seconds on. The
+## closest approach is taken on the continuous course, a superset of the samples the projection
+## takes, and the bound is the silent distance squared plus a hundredth of it and one square pixel,
+## which is left over for the rounding between the two ways of working the same positions out, so a
+## skipped projection has every sample past the distance its field is exactly zero beyond.
+static func _never_closes_within(offset: Vector2, closing: Vector2, silent_squared: float,
+		window: float) -> bool:
+	var closing_squared := closing.length_squared()
+	var at := 0.0
+	if closing_squared > 0.0:
+		at = clampf(-offset.dot(closing) / closing_squared, 0.0, window)
+	return (offset + closing * at).length_squared() > silent_squared * 1.01 + 1.0
+
+## Whether the projection can be skipped: this source states its silent distance
+## (`_projection_silent_squared()`) and the pair never comes within it over the samples' window.
+func _never_comes_within_the_silent_distance(player_position: Vector2, closing: Vector2) -> bool:
+	var silent_squared := _projection_silent_squared()
+	if silent_squared == INF:
+		return false
+	return _never_closes_within(player_position - _body.global_position, closing, silent_squared,
+			_sample_window(Tuning.EXPECTED_IMPACT_HORIZON))
+
+## The squared distance from where this source stands past which the field its projection samples
+## is exactly zero, at every sample, or `INF` for a source that states none, which is projected
+## whenever its reach allows. Stated only where the projected field itself answers zero beyond it.
+func _projection_silent_squared() -> float:
+	return INF
 
 ## Whether this source projects anything at all right now.
 func _projects() -> bool:
