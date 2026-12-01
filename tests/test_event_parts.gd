@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_the_pelican_bag_is_the_handed_runs(t)
 	_test_a_door_says_what_it_does_to_her_and_moves_nobody(t)
 	_test_a_failed_lesson_retry_leaves_the_director_running(t)
+	_test_the_world_lists_the_parts_of_a_door(t)
 	await _test_the_manager_sees_her_only_once_she_is_handed_in(t)
 	_test_only_a_lethal_thing_puts_the_mark_over_her_head(t)
 
@@ -274,6 +275,35 @@ func _test_a_door_says_what_it_does_to_her_and_moves_nobody(t: TestRunner) -> vo
 	t.check(her.global_position == standing, "and leaves moving her to whoever carries it out")
 	parts.world.use_player(null)
 	her.free()
+	parts.free_all()
+
+## The instances a door's watch visits are the live ones whose row holds her or is a boom, in the
+## world's order, and the list follows the world as an event comes in, goes or is kept out.
+func _test_the_world_lists_the_parts_of_a_door(t: TestRunner) -> void:
+	var parts := _parts(t)
+	var near := Vector2(3000.0, 3000.0)
+	var dog_plan := EventPlan.new(Shipped.rows().by_id("dog_walker"), near)
+	var post_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_post"), near + Vector2(64.0, 0.0))
+	var hut_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_hut"), near + Vector2(128.0, 0.0))
+	for plan: EventPlan in [dog_plan, post_plan, hut_plan]:
+		parts.streaming.add(plan)
+	parts.streaming.stream_around(near)
+	var dog := parts.streaming.event_of(dog_plan)
+	var post := parts.streaming.event_of(post_plan)
+	var hut := parts.streaming.event_of(hut_plan)
+	t.check(parts.world.door_parts() == ([post, hut] as Array[EventInstance]),
+			"a post and a hut are the parts of a door and a dog walker is not")
+	parts.world.let_go(post)
+	t.check(parts.world.door_parts() == ([hut] as Array[EventInstance]),
+			"an event let go of the world leaves the list")
+	parts.world.take_in(post)
+	t.check(parts.world.door_parts() == ([hut, post] as Array[EventInstance]),
+			"one taken in joins it after the ones already there")
+	parts.world.keep_only([dog, post] as Array[EventInstance])
+	t.check(parts.world.door_parts() == ([post] as Array[EventInstance]),
+			"the world keeping only some events keeps their parts of a door")
+	parts.world.let_go_of_every_event()
+	t.check(parts.world.door_parts().is_empty(), "an emptied world has no door")
 	parts.free_all()
 
 func _test_the_manager_sees_her_only_once_she_is_handed_in(t: TestRunner) -> void:

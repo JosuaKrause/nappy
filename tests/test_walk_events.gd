@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_clearing_forgets_the_walk(t)
 	_test_a_point_is_clear_of_the_walk_past_each_plans_clearance(t)
 	_test_what_stands_inside_an_area(t)
+	_test_the_walk_sorts_the_plans_a_place_sets_off_and_the_ones_that_call_in(t)
 	_test_the_walk_holds_the_days_locations(t)
 
 func _row(id: String, at: Vector2) -> EventPlan:
@@ -87,6 +88,35 @@ func _test_what_stands_inside_an_area(t: TestRunner) -> void:
 			"what stands inside an area is the placed, unspent plans standing in it")
 
 ## **The day's locations it was handed** (`locations()`), and none once it forgets the walk.
+## The plans the set-off watch and the summon visit each tick are the walk's plans of those rows, in
+## the walk's order, with every plan added since sorted too and a new walk sorted afresh.
+func _test_the_walk_sorts_the_plans_a_place_sets_off_and_the_ones_that_call_in(t: TestRunner) -> void:
+	var plain := _row("busker", Vector2(64, 64))
+	var fire := _row("burning_building", Vector2(320, 64))
+	var blast := _row("finale_explosion", Vector2(640, 64))
+	var walk := WalkEvents.new()
+	walk.take([plain, fire, blast] as Array[EventPlan])
+	t.check(walk.plans_that_call_in() == ([fire] as Array[EventPlan])
+			and walk.plans_set_off_by_a_place() == ([blast] as Array[EventPlan]),
+			"a plan whose row calls another in, and one a place sets off, are told from the rest")
+	var second_fire := _row("burning_building", Vector2(960, 64))
+	var second_blast := _row("finale_explosion", Vector2(1280, 64))
+	walk.add(second_fire)
+	walk.add(plain)
+	walk.add(second_blast)
+	t.check(walk.plans_that_call_in() == ([fire, second_fire] as Array[EventPlan])
+			and walk.plans_set_off_by_a_place() == ([blast, second_blast] as Array[EventPlan]),
+			"a plan added while she walks is sorted after the ones already in the walk")
+	walk.take([blast] as Array[EventPlan])
+	t.check(walk.plans_that_call_in().is_empty()
+			and walk.plans_set_off_by_a_place() == ([blast] as Array[EventPlan]),
+			"a new walk is sorted afresh")
+	walk.clear()
+	walk.add(fire)
+	t.check(walk.plans_that_call_in() == ([fire] as Array[EventPlan])
+			and walk.plans_set_off_by_a_place().is_empty(),
+			"a cleared walk keeps nothing of the last one's sorting")
+
 func _test_the_walk_holds_the_days_locations(t: TestRunner) -> void:
 	var locations := DayLocations.new()
 	var walk := WalkEvents.new()

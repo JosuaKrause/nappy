@@ -136,7 +136,7 @@ const ROUTE_ALPHA := 0.18
 ## whose stated purpose is *this should never be seen* is how a contract quietly becomes untrue.
 const BUILDING_GROUND := Color("211f26")
 
-## The grid as an image: one `SCALE`-square block of flat colour per tile, then the marks.
+## The grid as an image: the ground (`_ground()`), then the marks.
 ##
 ## `closed_today` is the day's closures rather than `map.closed_tile_set()`, because the caller has them
 ## as objects and the mouths are what a reader is looking for — a closed street reads as a street
@@ -157,19 +157,7 @@ const BUILDING_GROUND := Color("211f26")
 static func render(map: CityMap, closures: Array[RoadClosure] = [],
 		tree: RouteTree = null, plans: Array[EventPlan] = [],
 		trail: Array[Vector3] = [], met: Dictionary = {}) -> Image:
-	var image := Image.create_empty(map.size_in_tiles().x * SCALE, map.size_in_tiles().y * SCALE, false, Image.FORMAT_RGB8)
-	for y in map.size_in_tiles().y:
-		for x in map.size_in_tiles().x:
-			var tile := Vector2i(x, y)
-			var type := map.tile_at(tile)
-			var colour := BUILDING_GROUND if type == GameEnums.TileType.BUILDING \
-					else Tile.ground_colour(type)
-			# A closed tile is ground she cannot use, and it is the one thing here that is true of
-			# a *day* rather than of the city. Darkened rather than recoloured, so the street
-			# underneath still reads as a street.
-			if map.is_closed(tile):
-				colour = colour.darkened(0.55)
-			image.fill_rect(Rect2i(tile * SCALE, Vector2i.ONE * SCALE), colour)
+	var image := _ground(map)
 
 	_mark_the_spine(image, map)
 	# Under the calm, the closures and the home on purpose: those three are what the corridor is
@@ -192,6 +180,33 @@ static func render(map: CityMap, closures: Array[RoadClosure] = [],
 	_mark_the_closures(image, closures)
 	_mark_the_home(image, map)
 	return image
+
+## The ground: one `SCALE`-square block of flat colour per tile. A colour is looked up once per tile
+## type and written into an image of a pixel a tile, which is then enlarged by nearest neighbour, so
+## each block is the flat colour a `fill_rect` of it would leave and the image takes a third of the
+## time (a day's catch draws the dusk map on the tick that ends the day).
+static func _ground(map: CityMap) -> Image:
+	var size := map.size_in_tiles()
+	var colours: Array[Color] = []
+	for type: GameEnums.TileType in GameEnums.TileType.values():
+		colours.resize(maxi(colours.size(), int(type) + 1))
+		colours[type] = BUILDING_GROUND if type == GameEnums.TileType.BUILDING \
+				else Tile.ground_colour(type)
+	var types := map.tile_types()
+	var small := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGB8)
+	var at := 0
+	for y in size.y:
+		for x in size.x:
+			small.set_pixel(x, y, colours[types[at]])
+			at += 1
+	# A closed tile is ground she cannot use, and it is the one thing here that is true of
+	# a *day* rather than of the city. Darkened rather than recoloured, so the street
+	# underneath still reads as a street.
+	for tile: Vector2i in map.closed_tile_set():
+		if tile.x >= 0 and tile.y >= 0 and tile.x < size.x and tile.y < size.y:
+			small.set_pixelv(tile, colours[map.tile_at(tile)].darkened(0.55))
+	small.resize(size.x * SCALE, size.y * SCALE, Image.INTERPOLATE_NEAREST)
+	return small
 
 # ------------------------------------------------------------------- the marks ---
 

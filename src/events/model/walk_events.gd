@@ -30,6 +30,12 @@ var _reach: DayReach = null
 var _locations: DayLocations = null
 var _ground: RowGround = null
 var _unit_draw: UnitDraw = null
+## What `_catch_up()` has sorted of the plans so far: the array it read (the walk's own, by identity),
+## how many of its plans, and the ones among them a place sets off and the ones that call a row in.
+var _sorted_from: Array[EventPlan] = []
+var _sorted_count := 0
+var _set_off: Array[EventPlan] = []
+var _calling_in: Array[EventPlan] = []
 
 # ------------------------------------------------------------------- writes ---
 
@@ -45,6 +51,7 @@ func take(plans: Array[EventPlan], calm: CalmAreas = null,
 		locations: DayLocations = null, ground: RowGround = null,
 		unit_draw: UnitDraw = null) -> void:
 	_plans = plans
+	_forget_what_was_sorted()
 	_calm = calm
 	_doors = doors
 	_reach = reach
@@ -59,6 +66,7 @@ func add(plan: EventPlan) -> void:
 ## Forgets the walk.
 func clear() -> void:
 	_plans.clear()
+	_forget_what_was_sorted()
 	_calm = null
 	_doors = PackedVector2Array()
 	_reach = null
@@ -67,6 +75,46 @@ func clear() -> void:
 	_unit_draw = null
 
 # ---------------------------------------------------------------- questions ---
+
+## **The walk's plans a place sets off** (`EventPlan.is_set_off_by_a_place()`), in the order of
+## `plans()`: what the set-off watch visits each tick, since a row is set off by a place or not by its
+## definition. Shared by reference and rebuilt as plans are added, so a caller reads it within its
+## tick.
+func plans_set_off_by_a_place() -> Array[EventPlan]:
+	_catch_up()
+	return _set_off
+
+## **The walk's plans whose row calls another in** (`EventPlan.calls_in()`, a burning building's fire
+## engine), in the order of `plans()`, on the same terms as `plans_set_off_by_a_place()`.
+func plans_that_call_in() -> Array[EventPlan]:
+	_catch_up()
+	return _calling_in
+
+## Drops what `_catch_up()` sorted, so the next call sorts the plans again.
+func _forget_what_was_sorted() -> void:
+	_sorted_from = []
+	_sorted_count = 0
+	_set_off.clear()
+	_calling_in.clear()
+
+## Sorts the plans added since the last call (or all of them, for a walk whose plans are another
+## array or fewer than were sorted), each by what its row decides.
+func _catch_up() -> void:
+	var all := plans()
+	if not is_same(all, _sorted_from) or all.size() < _sorted_count:
+		_sorted_from = all
+		_sorted_count = 0
+		_set_off.clear()
+		_calling_in.clear()
+	for at in range(_sorted_count, all.size()):
+		var plan := all[at]
+		if plan.row() == null:
+			continue
+		if plan.is_set_off_by_a_place():
+			_set_off.append(plan)
+		if plan.calls_in() != "":
+			_calling_in.append(plan)
+	_sorted_count = all.size()
 
 ## The walk's plans, sited and unsited, spent and unspent, in the order they stream: the store
 ## itself rather than a copy, for the streaming's pass over every plan each tick. Read it; the walk

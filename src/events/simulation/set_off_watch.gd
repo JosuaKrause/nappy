@@ -59,8 +59,8 @@ func clear() -> void:
 ## is set off. Run every tick there is a player, before the warnings are run, so one set off at once
 ## comes on this tick.
 func watch(here: Vector2) -> void:
-	for plan in _walk.plans():
-		if not plan.is_set_off_by_a_place() or _warned.has(plan) \
+	for plan in _walk.plans_set_off_by_a_place():
+		if _warned.has(plan) \
 				or not _streaming.may_set_off(plan):
 			continue
 		var start := plan.placed_at()

@@ -108,6 +108,7 @@ func _test_a_copy_answers_what_the_map_answers(t: TestRunner, original: CityMap,
 	var twin := original.copy()
 	t.check(twin != original, "seed %d: the copy is another map" % seed_value)
 	_check_the_same(t, original, twin, "seed %d, as generated" % seed_value)
+	_check_the_tile_types_are_what_tile_at_answers(t, original, "seed %d, as generated" % seed_value)
 	# And the same after a day's repaint, on each map: what the plans and layouts paint is the same.
 	for day: int in [8, Tuning.RUN_LENGTH_DAYS]:
 		var map := original.copy()
@@ -222,6 +223,20 @@ func _test_what_one_map_is_handed_leaves_the_other_alone(t: TestRunner, original
 
 ## Paints, closes, holds, seals, stands a body on and replans a map, through its methods: every
 ## kind of write a day makes.
+## `tile_types()` is every tile's `tile_at()` answer, row by row, on a map answering as its own
+## grid and on one answering as a stretch or a recipe's window.
+func _check_the_tile_types_are_what_tile_at_answers(t: TestRunner, map: CityMap, situation: String) -> void:
+	var types := map.tile_types()
+	var size := map.size_in_tiles()
+	var differing := 0
+	for y in size.y:
+		for x in size.x:
+			if types[y * size.x + x] != map.tile_at(Vector2i(x, y)):
+				differing += 1
+	t.check(types.size() == size.x * size.y and differing == 0,
+			"%s: the tile types are what `tile_at()` answers (%d of %d differ)"
+			% [situation, differing, size.x * size.y])
+
 func _hand_a_day_to(map: CityMap) -> void:
 	var street := _a_street_tile(map)
 	map.set_tile(street + Vector2i.DOWN, GameEnums.TileType.BUILDING)
@@ -444,6 +459,7 @@ func _test_what_an_authored_scene_writes_is_what_the_map_answers(t: TestRunner) 
 	map.show_stretch()
 	t.check(map.is_void(Vector2i(11, 5)) and not map.is_void(own),
 			"a shown stretch makes every other tile void")
+	_check_the_tile_types_are_what_tile_at_answers(t, map, "a map showing a stretch and a recipe window")
 	var lot := Rect2i(33, 5, 3, 3)
 	map.add_stretch_building(lot, {"height": 2})
 	t.check(map.has_stretch_building_on(lot) and map.stretch_building_lots() == [lot],

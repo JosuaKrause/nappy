@@ -153,7 +153,7 @@ func _guard_is_after_her() -> bool:
 ## street all still drawn, so a lorry reversing beside the two of them is part of what that
 ## conversation costs. A door is the opposite — she goes in.
 func door_holding_her_at(world_position: Vector2) -> EventInstance:
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.detains_again() or not instance.is_chatting():
 			continue
 		if instance.global_position.distance_to(world_position) <= instance.detain_distance():
@@ -238,12 +238,12 @@ func hold_that_would_begin(at: Vector2) -> EventInstance:
 	# `Tuning.CHAT_EXCITEMENT` twice for one crossing. Asked of the instances rather than of
 	# `Stroller.is_detained()`, because a hold and the input lock it sets run on two clocks that can
 	# end a frame apart, and it is the hold that owns the release.
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if instance.is_chatting():
 			return null
 	var nearest: EventInstance = null
 	var nearest_range := INF
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.detains_her() or instance.is_gone() or instance.is_on_its_way_out():
 			continue
 		if instance.is_chatting():
@@ -274,7 +274,7 @@ func hold_that_would_begin(at: Vector2) -> EventInstance:
 ##
 ## `false` for an alley door, which has no boom, so a post's trigger is untouched.
 func _on_a_booms_carriageway(door_body: EventInstance, at: Vector2) -> bool:
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.is_a_boom():
 			continue
 		var axis := instance.facing_now()
@@ -308,7 +308,7 @@ func _release_finished_holds() -> void:
 	var body := world.player() as Stroller
 	if not world.has_player() or not body:
 		return
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.detains_again() or not _door_entry_side.has(instance):
 			continue
 		if instance.is_chatting():
@@ -346,7 +346,7 @@ func _release_finished_holds() -> void:
 ## come out of is the whole door, and every part of it waits until she has walked out of its own
 ## circle.
 func _latch_everything_she_was_let_out_into(at: Vector2) -> void:
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.detains_again() or instance.is_gone() or instance.is_on_its_way_out():
 			continue
 		var reach := instance.detain_distance()
@@ -410,7 +410,7 @@ func watch_the_door_lines(delta := 0.0) -> void:
 		return
 	var called_off := _run_the_crossing_warning(here, delta)
 	var crossed: EventInstance = null
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.detains_again() and not instance.is_a_boom():
 			continue
 		if _where_she_crossed(instance.global_position, instance.facing_now(),
@@ -595,7 +595,7 @@ func _hut_that_warns(door: EventInstance, here: Vector2) -> EventInstance:
 	var farthest_at := -1.0
 	var seen: EventInstance = null
 	var seen_at := -1.0
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if not instance.detains_again() or instance.is_gone() or instance.is_on_its_way_out():
 			continue
 		if absf(instance.facing_now().dot(axis)) < 0.99 \
@@ -631,7 +631,7 @@ func warn_at_the_doors() -> void:
 	var warned := {}
 	if is_instance_valid(_crossing_hut):
 		warned[_crossing_hut.get_instance_id()] = true
-	for instance in world.instances():
+	for instance in world.door_parts():
 		if instance.detains_again():
 			var warns := warned.has(instance.get_instance_id())
 			# `VisitCounter`'s own "door-guard-warned", each time a guard raises his hand: the

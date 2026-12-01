@@ -52,6 +52,9 @@ var _at_her := false
 ## row's `telegraphs_for()` for one whose notice is already over when it comes (the explosion
 ## outside: what the windows say is that it has already happened).
 var _arrives_aged := 0.0
+## Whether its row is set off by a place (`EventDef.is_set_off_by_a_place()`), read once: the streaming
+## asks it of every plan of the walk each tick.
+var _set_off_by_a_place := false
 
 func _init(definition: EventDef, at: Vector2,
 		route := PackedVector2Array()) -> void:
@@ -61,6 +64,7 @@ func _init(definition: EventDef, at: Vector2,
 	if definition:
 		_repeat_every = definition.comes_again_every()
 		_repeat_after = definition.comes_again_after()
+		_set_off_by_a_place = definition.is_set_off_by_a_place()
 
 ## Whether this plan's instance comes again once it is done (`comes_again_every()`,
 ## `comes_again_after()`).
@@ -377,7 +381,7 @@ func distance_from(at: Vector2) -> float:
 ## sets off (`is_set_off_by_a_place()`), which her coming near it never streams in or out: it comes
 ## when she reaches its place (`SetOffWatch`) and stays until it is done.
 func streaming_distance_from(at: Vector2) -> float:
-	if _spent or _position == Vector2.INF or _def.is_set_off_by_a_place():
+	if _spent or _position == Vector2.INF or _set_off_by_a_place:
 		return INF
 	return _position.distance_to(at) if _path.size() < 2 else distance_from(at)
 
@@ -663,7 +667,7 @@ func is_sent_ahead() -> bool:
 
 ## Whether a place sets its row off (`EventDef.is_set_off_by_a_place()`): the masked man.
 func is_set_off_by_a_place() -> bool:
-	return _def.is_set_off_by_a_place()
+	return _set_off_by_a_place
 
 ## How near she comes to where it stands before its row is set off (`EventDef.sets_off_within()`).
 func sets_off_within() -> float:

@@ -594,7 +594,7 @@ func _tick_the_events(delta: float) -> void:
 	var she_is_here := world.has_player()
 	if she_is_here:
 		step_what_is_ahead(delta)
-		_spawner.summon_what_has_been_sighted(_walk_events.plans())
+		_spawner.summon_what_has_been_sighted(_walk_events.plans_that_call_in())
 		_spawner.report_the_pelicans_in_view()
 		_watch_the_encounters(delta)
 		# A place she has reached sets its row off before the warnings run, so a row set off at once

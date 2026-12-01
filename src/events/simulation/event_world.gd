@@ -14,6 +14,10 @@ extends RefCounted
 ## the danger edge and the halo hold it across frames — so it is changed in place, never
 ## reassigned.
 var _instances: Array[EventInstance] = []
+## The instances of `_instances` that are part of a door (`door_parts()`).
+var _doors: Array[EventInstance] = []
+## Whether `_doors` is current: false from a change of `_instances` until `door_parts()` sorts them.
+var _doors_are_known := false
 ## What the events are set up in (`surroundings()`): the map they stand on and the city's own, the
 ## navigator they move by, the run log, the world they are drawn in, the lights, the atlas and where
 ## she is. Handed in once, as the world is made, and the same object for every live event.
@@ -111,18 +115,43 @@ func instances() -> Array[EventInstance]:
 ## Brings `instance` into the world, after the ones already there.
 func take_in(instance: EventInstance) -> void:
 	_instances.append(instance)
+	_doors_are_known = false
 
 ## Lets `instance` go from the world's list: it stays alive for whoever holds it.
 func let_go(instance: EventInstance) -> void:
 	_instances.erase(instance)
+	_doors_are_known = false
 
 ## Keeps only `survivors`, in their order, in the one shared array.
 func keep_only(survivors: Array[EventInstance]) -> void:
 	_instances.assign(survivors)
+	_doors_are_known = false
 
 ## Empties the world's list; the instances themselves are the caller's to take out.
 func let_go_of_every_event() -> void:
 	_instances.clear()
+	_doors_are_known = false
+
+## **The live instances that are part of a door** (a hut, a post, a boom, or anything else that
+## holds her when she comes to it), in the order `instances()` has them. What the doors' watch
+## visits each tick in place of every instance: a row holds her, or is a boom, by its definition, so
+## no other instance can pass any of the doors' tests. Sorted again from `instances()` the first time it
+## is asked after `instances()` changed.
+func door_parts() -> Array[EventInstance]:
+	if not _doors_are_known:
+		# A new array each time, so a caller still walking the last one is not changed under it.
+		var found: Array[EventInstance] = []
+		for instance in _instances:
+			if _is_a_door_part(instance):
+				found.append(instance)
+		_doors = found
+		_doors_are_known = true
+	return _doors
+
+## Whether a row holds her when she comes to it or is a door's boom (`EventDef.detains_her()`,
+## `detains_again()`, `is_a_boom()`), all fixed by the row.
+static func _is_a_door_part(instance: EventInstance) -> bool:
+	return instance.detains_her() or instance.detains_again() or instance.is_a_boom()
 
 ## **The map of the world these events stand in** (`WorldMap`): every instance is made on it and
 ## stopped by its walls, and its blocked record holds their bodies.

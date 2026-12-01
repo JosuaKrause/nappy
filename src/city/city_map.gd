@@ -1208,6 +1208,20 @@ static func restored(facts: Dictionary) -> CityMap:
 	map._recipe_trees.assign(facts["trees"])
 	return map
 
+## **Every tile's type as `tile_at()` answers it**, a byte a tile, row by row (a tile's place is
+## `y * size_in_tiles().x + x`): what a whole-map reader that would ask `tile_at()` of every tile
+## takes in one call. A map answering as its own grid hands the grid; one showing a stretch or a
+## recipe's rectangle only is asked tile by tile, as the game asks it.
+func tile_types() -> PackedByteArray:
+	if not _stretch_active and not _recipe_exterior:
+		return _tiles
+	var types := PackedByteArray()
+	types.resize(_size.x * _size.y)
+	for y in _size.y:
+		for x in _size.x:
+			types[y * _size.x + x] = tile_at(Vector2i(x, y))
+	return types
+
 func tile_at(tile: Vector2i) -> GameEnums.TileType:
 	if _stretch_active and not in_stretch(tile):
 		return GameEnums.TileType.BUILDING
