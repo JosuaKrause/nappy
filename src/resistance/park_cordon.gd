@@ -533,16 +533,21 @@ func _candidates_nearest_first(her: Vector2) -> Array[int]:
 ## on the same side.
 func _gap_of(k: int) -> Array[Stretch]:
 	var found: Array[Stretch] = [_stretches[k]]
-	var before := _stretches[posmod(k - 1, _stretches.size())]
-	if before.needed and before.outward == _stretches[k].outward and before != _stretches[k]:
-		found.append(before)
+	if _is_two_wide(k):
+		found.append(_stretches[posmod(k - 1, _stretches.size())])
 	return found
+
+## Whether the gap at stretch `k` is two stretches wide: the stretch before it needs tape on the
+## same side.
+func _is_two_wide(k: int) -> bool:
+	var before := _stretches[posmod(k - 1, _stretches.size())]
+	return before.needed and before.outward == _stretches[k].outward and before != _stretches[k]
 
 ## Where the gap at stretch `k` is, on the line: the boundary between its two stretches, or the
 ## middle of its one.
 func _gap_point(k: int) -> Vector2:
 	var stretch := _stretches[k]
-	if _gap_of(k).size() > 1:
+	if _is_two_wide(k):
 		return stretch.a
 	return (stretch.a + stretch.b) * 0.5
 

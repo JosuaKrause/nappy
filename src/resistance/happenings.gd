@@ -47,9 +47,10 @@ const MARKET_DAY := 11
 const COLUMN_DAY := 13
 ## How far from the swing park's edge she is when its cordon's ground is worked out ahead
 ## (`ParkCordonGround`): near enough that the day's units round the park have drawn as she came to
-## them, so the obstruction the ground is made under is the one the cordon is started under, far
-## enough that the sweep's few milliseconds fall in a tick well before the touch.
-const PARK_GROUND_AHEAD := 12.0 * Tuning.TILE_SIZE
+## them, so the obstruction the ground is made under is the one the cordon is started under and the
+## sweep is not made again for each unit drawn on her way there, far enough that its few milliseconds
+## fall in a tick before the touch, with the walk across the park's edge to the swing still to go.
+const PARK_GROUND_AHEAD := 5.0 * Tuning.TILE_SIZE
 
 var _map: CityMap
 ## The run's catalogue (`setup()`).
