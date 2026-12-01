@@ -7,15 +7,21 @@ natively).
 **Claim.** On this Mac, playing whole days 1, 3, 8, 12 and 14 on three seeds, what a slow frame (over the
 record's own 25 ms line, one and a half refreshes at 60 Hz) holds depends on what else the machine is doing:
 with it at about half a core's load the script's buckets are not slow and the renderer holds the frame for one
-refresh; at 0.65 to 1.5 the crowd's tick leads the script's share, and three one-tick spans of 20 to 90 ms are
+refresh, and at the 25 ms line no script bucket moves; at 0.65 to 1.5 (this workspace's state with other agents'
+engines running, not the player's laptop's) the crowd's tick leads the script's share, and a fifth off it removes
+53 percent of the frames over 25 ms, which sit a median 0.9 ms over that line and none of which is over 33 ms. At the
+60 Hz refresh's 16.7 ms line the crowd matters on days 1 and 3 at every load. Three one-tick spans of 20 to 90 ms are
 attributed to a call that comes back at the same game tick on every run.
 
 **Limits.** One machine: a fanless MacBook Air (`Mac14,2`, Apple M2, 8 cores, 16 GiB, macOS 27.2.1, Godot
 4.7.2-stable, OpenGL compatibility renderer over Metal, a 1280x720 window at device pixel ratio 2, display
 60 Hz). The machine was never quiet by `tools/machine-quiet.py`'s line (0.25 load per core): the best runs read
 0.43 to 0.64, most 0.65 to 1.0 and three 2.6 to 11 (other agents' engines, named in every run's
-`other_engines_seen`, up to eight beside it), so the numbers are read by load and no run is a quiet one. The
-player's own laptop was not measured separately (the note says "the laptop", and this is a laptop). The route is the
+`other_engines_seen`, up to eight beside it), so the numbers are read by load and no run is a quiet one. **The
+load strata are this workspace's, with other agents' engines running; the player's laptop's own load is not
+measured** (the note says "the laptop", and this is a laptop), so "0.65 to 1.5" is not the player's usual state.
+The crowd's cost grows with the load (the day-3 crowd tick is 5.2 ms at under 0.65 and 9.3 at 0.65 to 1.5), so part of
+its lead in the middle stratum is contention. The route is the
 dev route rig's walk of the day (`--route mark,task,calm,home`) with `--invincible`, not a person's play: it
 ends when she is home, 45 to 140 s of day time, so an "active-play window" here is the whole of that walk. GPU
 time is not measured: `render` is the renderer's CPU side plus the buffer swap's wait. No comparison with another
@@ -51,15 +57,16 @@ headless record and 58 to 77 ms in the windowed ones), which lets a lap printed 
 windowed record; the lap's tick is the record's tick plus 10. `instrument.py` applies the union of the laps the
 three instrumented folders needed (the siting laps came last), so the earlier folders ran a subset of it.
 
-**Two readings of the records that the first batch forced.** The route rig plans for 76 to 210 ms in one frame
-now and then (its `rig` bucket, zero in play), and the engine then runs the physics ticks that frame owed in the
-frames after it (up to seven crowd ticks in one frame), so the crowd's cost in those frames is the rig's: the
-first look at batch 1 ranked "crowd, 27 to 63 ms, at ticks 126 to 130, 328 and 342" first, and every one of those
-was such a frame. A frame in which the rig took 30 ms or more and the three after it are left out of every
-ranking (`analyze.py`'s `rigged`: 1548 of 208426 frames, 323 of them over the line); a frame's length leaves out
-its `rig`. The day's first second (30 ticks) is ranked on its own. A headless run's 47 ms single walker step at
-tick 944 of day 1, seed 4242 did not come back in either windowed run of that day: noise from the machine, not a
-span.
+**Two readings of the records.** The route rig plans for 76 to 210 ms in one frame now and then (its `rig`
+bucket, zero in play), and the engine then runs the physics ticks that frame owed in the frames after it (up to
+seven crowd ticks in one frame), so the crowd's cost in those frames is the rig's. A frame in which the rig took 30
+ms or more and the three after it are left out of every ranking (`analyze.py`'s `rigged`: 1548 of 208426
+frames, 323 of them over the line); a frame's length leaves out its `rig`. The exclusion has three groups
+(`analysis-two-lines.md`, last table): the rig's own 387 frames (33 over the line), the 360 catch-up frames of two or
+more physics steps in the three after one (230 over), and 801 frames of one step or none in those three (60 over, 2.6
+percent of the 2240 slow frames: real slow frames with no catch-up in them, crowd 2.4 to 12 ms, left out with the
+rest because the three frames after a long one are not told apart one by one). The day's first second (30 ticks) is
+ranked on its own.
 
 ## What is inside the slow frames
 
@@ -72,24 +79,37 @@ of the same day and kind. The full tables are `analysis-all-runs.md`, `analysis-
 | the machine's load per core (the larger of before and after) | runs | slow frames | what holds the excess |
 |---|---:|---:|---|
 | under 0.65 | 9 | 238 of 52569 (0.5 percent) | **render, 92 percent** (17.9 ms in a slow frame against 2.0 in an ordinary tick frame); the script's buckets do not move: crowd +0.25 ms, events +0.41, cues -0.03 |
-| 0.65 to 1.5 | 28 | 1419 of 138736 (1.0 percent) | render 43 percent, **crowd 16 percent** (the largest excess in 741 of the 1419), events 13, cues 9, scenery 4, unit_draw 3, draw 3, resistance 2 |
+| 0.65 to 1.5 (this workspace's busy state) | 28 | 1419 of 138736 (1.0 percent) | render 43 percent, **crowd 16 percent** (the largest excess in 741 of the 1419), events 13, cues 9, scenery 4, unit_draw 3, draw 3, resistance 2 |
 | over 1.5 | 3 | 583 of 13597 (4.3 percent) | crowd, render, events (the machine was shared with eight engines) |
 
-**With the machine at about half a core's load a slow frame is the renderer holding the frame.** Of the 238, 97
+**With the machine at about half a core's load a slow frame, by the 25 ms line, is the renderer holding the frame.** Of the 238, 97
 percent had less than one refresh of work in them (9.9 ms of script and draw preparation) and a `render` of 17.6
 to 18.6 ms in nine of ten (median 18.2: an ordinary tick frame's 2.0 plus one 60 Hz refresh), alone between
 ordinary frames (all 238). That is a swap that waited one more refresh, or a stall in the driver or the
 compositor, and no bucket here can name it: the record has no GPU time and no trace of the compositor was taken.
 Nothing in the game's script is slow in them.
 
-**With the machine at 0.65 to 1.5 the crowd is the largest script cost in a slow frame**, because a tick frame's
-work is then at the line. A tick frame on a day with 234 agents (days 1 and 3) is 18.2 and 19.6 ms at the median,
+**With the machine at 0.65 to 1.5 (this workspace's busy state) the crowd is the largest script cost in a slow frame**,
+because a tick frame's work is then at the line. A tick frame on a day with 234 agents (days 1 and 3) is 18.2 and 19.6 ms at the median,
 the crowd's tick 7.7 and 9.3 ms of it (43 and 47 percent), and 3.2 and 11.7 percent of those tick frames are over
 25 ms; on days 8, 12 and 14 (50 and 86 agents) a tick frame is 13.7 to 14.8 ms, the crowd's 2.3 to 4.2, and 0.6 to
 2.0 percent are over. Taking one bucket a fifth cheaper in every frame (plain arithmetic on the records,
-`counterfactual()`): crowd removes 53 percent of this stratum's slow frames (68 percent on day 1, 76 on day 3, 2 to
+`counterfactual()`): crowd removes 53 percent of this stratum's frames over 25 ms (68 percent on day 1, 76 on day 3, 2 to
 7 on the others), cues 25, events 22, render 38 (a bucket the game cannot take a fifth off), process_rest 10,
 physics_rest 8, draw 5, scenery 3, unit_draw 1, resistance 0.
+
+**What the 53 percent counts** (`lines.py`, `analysis-two-lines.md`). It counts frames just over the 25 ms line: the
+frames the cut removes sit a median 0.88 ms over it, a tenth off the crowd removes 32 percent and a twentieth 17, and
+**none of the 54 frames over 33.3 ms (two refreshes at 60 Hz) is removed**, so the hitches a player sees as hitches are
+untouched; a frame of 17 to 33 ms shows as two refreshes whatever its length, so fewer frames over 25 ms is not
+fewer dropped frames. **Both lines, then.** Over the 25 ms line the crowd's fifth removes 74 percent on days 1 and 3
+together at 0.65 to 1.5 and 5 percent on days 8, 12 and 14, and nothing on days 1 and 3 under 0.65 (215 slow frames,
+the renderer's held refresh). Over the 16.7 ms refresh line, at 0.65 to 1.5 36.1 percent of the frames of days 1 and 3
+are over and the fifth removes 26 percent of them (days 8, 12 and 14: 9.5 percent over, 24 removed); **at under 0.65
+days 1 and 3 have 5.0 percent over it and the fifth removes 50 percent** (days 8, 12 and 14: 0.4 percent, 3 removed).
+So "no script bucket moves at low load" is a statement about the 25 ms line only: by the 16.7 ms line the crowd is the
+largest script cost on days 1 and 3 at every load, which supports the step the next section names more broadly than
+the 25 ms line alone does, on different evidence.
 
 Where a whole frame goes at that load, mean ms a frame (days 1 and 3, then days 8, 12 and 14): crowd 3.4 and 4.2
 (24 and 28 percent), then 0.8 to 1.6 (7 to 13); cues 2.1 and 2.3, then 1.1 to 1.3; events 1.2 and 1.3, then 1.3;
@@ -133,16 +153,22 @@ seconds shared against 52): they are the tail of an ordinary frame, not a span.
 
 ## The next optimization the numbers point at
 
-**By what the slow frames hold:** at the machine's usual state (0.65 to 1.5) the crowd's tick on the 234-agent days,
-the largest script cost and the only one whose fifth moves more than half of the slow frames (53 percent; 68 and
-76 percent on days 1 and 3). At half a core's load none of the script's buckets: the renderer holds the frame, which
-needs a GPU or compositor trace on the laptop that the record cannot give. **By the frames of play that stand out**
+**By what the slow frames hold:** at 0.65 to 1.5 on this workspace (the player's laptop's load is not measured, and
+part of the crowd's lead is contention) the crowd's tick on the 234-agent days, the largest script cost and the only
+one whose fifth moves more than half of the frames over 25 ms (53 percent, frames a median 0.9 ms over the line; 68
+and 76 percent on days 1 and 3), and by the 16.7 ms refresh line the crowd is the largest script cost on days 1 and
+3 at every load. At half a core's load and the 25 ms line none of the script's buckets: the renderer holds the frame,
+which needs a GPU or compositor trace on the laptop that the record cannot give. **By the frames of play that stand out**
 the three one-tick spans, the poster crew's siting first. This is the filer's reading and open to overturn: the
 note names "laggy on the laptop" and no bucket, and both the contended and the half-loaded readings are this
 laptop's.
 
-The entry's item is rewritten to the crowd's step; the three spans are filed as an entry of their own under
-`docs/todo/`. What a build owes is an identical-behavior check: the crowd probe
+The entry's item is rewritten to the crowd's step; the three spans are not a new entry: merry-walrus's items hold
+them (`name-the-events-spikes.md` the poster crew's siting, now named `WalkSiting.lay_ahead()`;
+`place-the-task-in-pieces.md` the mark's touch, with these sizes). The street unit's draw
+(`UnitDraw._draw_alone()`, the second row above) is measured here and is not filed: the open pull request that
+spreads one unit's draw over ticks (merry-walrus, #1891) covers it, and its day 1 seed 4242 frame is this
+table's tick 468. What a build owes is an identical-behavior check: the crowd probe
 `tests/probes/m159_crowd_tick_cost.gd` chains a SHA-256 over every agent's position and speed each tick, so a
 cheaper step is shown to move nobody by the chain being equal on both revisions; the placement probes
 (`tests/probes/director_placement_fingerprint.gd`) do the same for what the siting places.
@@ -178,14 +204,19 @@ python3 <this folder>/summarize_spikes.py <that dir> [--means]
 ```
 
 The analyses here are `analyze.py` over the three `batch*` folders, with no filter (`analysis-all-runs.md`), with
-`--max-load 0.65` and with `--min-load 0.65 --max-load 1.5`.
+`--max-load 0.65` and with `--min-load 0.65 --max-load 1.5`; `analysis-two-lines.md` is `python3 lines.py` over the
+same three folders.
 
 ## Retained
 
 All 40 accepted windowed records (the frame record's own file, gzipped) with their machine readings, logs and
 `results.json` (the command, the load before and after, the other engines seen, the run log's route lines) and
 `provenance.json`; the 15 headless lap logs and the 5 instrumented-means logs (gzipped); `measure.py`,
-`analyze.py`, `instrument.py`, `summarize_spikes.py`; the three analyses and the four summaries they print.
+`analyze.py`, `lines.py`, `instrument.py`, `summarize_spikes.py`; the three analyses, `analysis-two-lines.md` and
+the four summaries they print. **Why all 40 records are kept and no subset:** the load strata, the counterfactual
+(which of the frames each cut takes under a line), the same-tick-on-every-run claim and the two lines all read
+per-frame rows, so a subset plus the tables would not let the line or the strata be changed; the 71 KB of machine
+readings and 31 KB of per-run logs are provenance (the load beside every run, the engines seen).
 Checkout paths and the home directory are replaced by `<checkout>`, `<instrumented-checkout>`, `<godot>`,
 `<user-data>` and `~` in the copies. The warmup's record and the instrumented runs' own records are not kept (an
-instrumented run's record is not a game frame's). Footprint: 249 files, about 7.9 MB (8,000,000 bytes), of which the 40 windowed records are 7.1 MB.
+instrumented run's record is not a game frame's). Footprint: 251 files, about 7.97 MB (7,970,176 bytes), of which the 40 windowed records are 7.1 MB.
