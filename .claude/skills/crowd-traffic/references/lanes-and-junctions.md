@@ -23,7 +23,10 @@ choosing an arm of a junction has to look before it commits:
   two through each other. `CarStrategy.is_clear_of_crossing_traffic()` refuses such a roll and
   `hold_the_box_here()` records the one taken in `TrafficIndex` (the boxes `Crowd._give_way_at_junctions()`
   counted this frame, plus the ones placed since), so `_test_cars_do_not_enter_a_junction_they_cannot_leave`
-  holds on every city rather than on the ones whose junctions the draw happened to miss.
+  holds on the twenty cities measured rather than only on the ones whose junctions the draw happened to
+  miss. A recycle whose every roll is refused still takes the first one, so a few overlaps can get
+  through (46 frames on one of twelve walks measured). `LaneMover.box_held()` is the one answer to
+  which box a car holds, asked by the negotiation and by a placement alike.
 - **A retry is not a guarantee.** Re-rolls into a busy lane still all miss now and then.
   `CarStrategy.join_the_back_of_the_queue()` is the fallback, because behind the last car is the one
   place in a lane that is free by construction.

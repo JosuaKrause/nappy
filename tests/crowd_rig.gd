@@ -102,6 +102,7 @@ const PARTS := {
 		"_test_a_precinct_stops_the_street_that_crosses_it",
 		"_test_cars_do_not_enter_a_junction_they_cannot_leave",
 		"_test_a_morning_puts_no_car_into_a_box_a_crossing_car_holds",
+		"_test_a_placement_asks_the_box_the_negotiation_counts",
 		"_test_nothing_walks_into_a_hard_blocker",
 		"_test_a_walker_turned_into_a_corridor_lands_on_the_pavement_nearest_it_once_turned",
 		"_test_a_dark_spine_keeps_moving",
@@ -1383,6 +1384,38 @@ func _test_a_morning_puts_no_car_into_a_box_a_crossing_car_holds(t: TestRunner) 
 	t.check(worst == 0,
 			"no morning's cars start inside each other in a box (%d frames on city %d)"
 			% [worst, worst_seed])
+
+## **A placement and the junction negotiation count the same box.** The index a placement reads is the
+## negotiation's own tally, and which box a car holds is `LaneMover.box_held()` for both, so for every
+## car holding a box the index must refuse a placement on the axis that crosses the car's. A turning
+## car holds both. Checked on live cars every frame of the day's first seconds, with the tally rebuilt
+## by `Crowd.space_out_the_traffic()` on the positions the cars are at.
+func _test_a_placement_asks_the_box_the_negotiation_counts(t: TestRunner) -> void:
+	var index := TrafficIndex.new()
+	var crowd := RunCity.crowd(_city)
+	crowd.use_traffic(index)
+	crowd.use_focus(null)
+	crowd.start_day(1, _rng(1), CrowdLanes.arterial_pavement(_city.map()))
+	var holders := 0
+	var disagreements := 0
+	for _frame in 600:
+		crowd.step(STEP)
+		crowd.space_out_the_traffic(0.0)
+		for agent in crowd.agents():
+			if agent.lane().kind() != CrowdAgent.Kind.CAR:
+				continue
+			var held := agent.box_held()
+			if held.z == 0:
+				continue
+			holders += 1
+			var box := Vector2i(held.x, held.y)
+			for axis: int in [LaneMover.HOLDS_NORTH_SOUTH, LaneMover.HOLDS_EAST_WEST]:
+				var crossing := 3 - axis
+				if held.z & crossing != 0 and not index.box_is_held_across(box, axis):
+					disagreements += 1
+	t.check(holders > 0, "cars hold boxes in the day's first ten seconds (%d car-frames)" % holders)
+	t.check(disagreements == 0,
+			"the index refuses a placement across every box a car holds (%d did not)" % disagreements)
 
 # --------------------------------------------- the world near you (M27) ---
 # Playtest 04: *"traffic feels too light — I can just ignore it and cross the street whenever"*,
