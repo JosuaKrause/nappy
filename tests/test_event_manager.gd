@@ -56,6 +56,7 @@ func run(t: TestRunner) -> void:
 		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
 		_test_a_recipes_walk_sites_over_the_tree_and_locations_it_is_handed,
 		_test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight,
+		_test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers,
 	]
 	for test in on_streets:
 		_stage = Rig.build_stage(t, null, StreetMap.full())
@@ -570,6 +571,26 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	t.check(events.doors_in_sight().is_empty(), "and out of her view it is none")
 	events.retire(hut)
 	events.retire(cyclist)
+	events.use_player(null)
+	rig.free()
+
+## **What she can see is decided from the place the manager's view focus answers** on each tick
+## (`use_view_focus()`), not from the body's own camera: the manager tells `VisibleView` the
+## focus's place at the top of the tick's look ahead (`step_what_is_ahead()`), and follows it when it moves.
+func _test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers(t: TestRunner) -> void:
+	var events := _stage.events()
+	var her := CrowdLanes.arterial_pavement(_stage.map())
+	var rig := Rig.walker(t, _stage, her)
+	var focus := FakeViewFocus.new(her + Vector2(300.0, 40.0))
+	events.use_view_focus(focus)
+	events.step_what_is_ahead(STEP)
+	t.check(events.visible_view().camera_view().get_center().is_equal_approx(her + Vector2(300.0, 40.0)),
+			"the view is centred on the place the focus answers, not on her")
+	focus.move_to(her - Vector2(200.0, 0.0))
+	events.step_what_is_ahead(STEP)
+	t.check(events.visible_view().camera_view().get_center().is_equal_approx(her - Vector2(200.0, 0.0)),
+			"and on the next tick on the place it answers then")
+	events.use_view_focus(null)
 	events.use_player(null)
 	rig.free()
 

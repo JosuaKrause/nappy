@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_just_out_of_sight_may_be_a_covered_corner(t)
 	_test_just_out_of_sight_is_never_nearer_than_its_floor(t)
 	_test_the_view_is_about_the_centre_it_is_handed_and_follows_the_scheme(t)
+	_test_a_tick_view_is_placed_against_with_the_drawn_cameras_margin(t)
 	_test_a_rotated_window_shows_the_same_world_under_the_same_corners(t)
 	await _test_the_badge_stays_up_for_a_thing_under_a_covered_corner(t)
 	await _test_selected_controls_keep_the_badge_view_and_spawn_view_distinct(t)
@@ -236,6 +237,25 @@ func _test_the_view_is_about_the_centre_it_is_handed_and_follows_the_scheme(t: T
 			"and in the tap scheme off again, following the scheme")
 	controls.free()
 	body.free()
+
+## **A view told from a tick's place carries the margin the drawn camera can stand off it**: what a
+## thing is placed out of sight of is the view grown by it (`placement_view()`) while what she sees
+## (`sees()`) is the camera's view as told. A view a rig chose has none, and a view never told has no
+## area to grow.
+func _test_a_tick_view_is_placed_against_with_the_drawn_cameras_margin(t: TestRunner) -> void:
+	var centre := Vector2(540.0, 280.0)
+	var told := VisibleView.new()
+	told.look_from(centre)
+	t.check(told.placement_view().is_equal_approx(told.camera_view().grow(VisibleView.TICK_MARGIN)),
+			"a view told from the tick's place is placed against grown by the margin on every side")
+	var edge := told.camera_view().end.x
+	t.check(not told.sees(Vector2(edge + 5.0, centre.y))
+			and told.placement_view().has_point(Vector2(edge + 5.0, centre.y)),
+			"a point just past its edge is not in sight but is on what placement avoids")
+	var chosen := VisibleView.around(centre, null)
+	t.check(chosen.placement_view().is_equal_approx(chosen.camera_view()),
+			"a view a rig chose is placed against as it is")
+	t.check(not VisibleView.new().placement_view().has_area(), "and a view never told has no area")
 
 ## Whether `view` sees the middle of both corners the joystick's controls cover, laid onto its world
 ## view as `look()` lays them: true in the tap scheme, false in the joystick's.

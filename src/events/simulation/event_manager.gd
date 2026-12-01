@@ -447,13 +447,24 @@ func visible_view() -> VisibleView:
 func sees(world_position: Vector2) -> bool:
 	return world.visible_view().sees(world_position)
 
-## Tells `world.visible_view()` this frame's view and scheme (`VisibleView.look_from()`): the camera's
-## view, `Tuning.VIEW_HALF_EXTENT` about the centre of the screen, which her look-ahead moves off
+## Tells `world.visible_view()` this tick's view and scheme (`VisibleView.look_from()`): the camera's
+## view as it stood on the tick (`use_view_focus()`), `Tuning.VIEW_HALF_EXTENT` about the centre of the screen, which her look-ahead moves off
 ## her a little, and whether the on-screen controls are the joystick scheme, whose rings and buttons
 ## cover the view's bottom corners *(inbox #581, the player: "yes, everything should follow this
 ## (and treat it depending on the input mode)")*.
 func _look_through_the_camera() -> void:
-	world.visible_view().look_from(Stroller.view_centre_of(world.player()))
+	var centre := _view_focus.where() if _view_focus else Stroller.view_centre_of(world.player())
+	world.visible_view().look_from(centre)
+
+## Hands the manager where her view is centred (`ViewFocus`), read once a tick by
+## `_look_through_the_camera()`: the game hands the place her camera held on the tick
+## (`StrollerViewFocus`), which no drawn frame changes, so two runs of one day decide what she can
+## see on the same ticks. Without one the manager reads the body's own camera as it stands
+## (`Stroller.view_centre_of()`), which a rig with no focus source gets.
+func use_view_focus(focus: ViewFocus) -> void:
+	_view_focus = focus
+
+var _view_focus: ViewFocus = null
 
 ## What the run log and the page's counter call the event whose lethal reach ended today
 ## (`EventInstance.logged_name()` — `pelican` for a pelican, otherwise its row's id), or "" when no

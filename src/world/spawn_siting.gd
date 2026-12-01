@@ -242,11 +242,12 @@ func on_the_view(at: Vector2) -> bool:
 	return _whole_view().has_point(at)
 
 ## **The one rect every question about the camera's whole view reads** (`on_the_view()`,
-## `draws_on_the_view()` and its prefilter): the camera's view as it was last looked through, or an
+## `draws_on_the_view()` and its prefilter): the camera's view as it was last looked through, grown by
+## the margin the drawn camera can stand off the tick's place (`VisibleView.placement_view()`), or an
 ## empty rect, which holds no point, where there is no view.
 func _whole_view() -> Rect2:
 	var view: VisibleView = _view.call() if _view.is_valid() else null
-	return view.camera_view() if view != null else Rect2()
+	return view.placement_view() if view != null else Rect2()
 
 ## Whether the square of half-size `half` about `centre`, which holds every point
 ## `draws_on_the_view()` asks, can have one in `whole`: false only where it cannot, so the five
@@ -416,7 +417,7 @@ static func lead_up_a_lane(box: Rect2) -> float:
 static func seen_from(view: VisibleView, her: Vector2) -> VisibleView:
 	if view and view.camera_view().has_area():
 		var whole := VisibleView.new()
-		whole.look(view.camera_view(), null)
+		whole.look(view.placement_view(), null)
 		return whole
 	return VisibleView.around(her, null)
 

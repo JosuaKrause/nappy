@@ -65,6 +65,9 @@ src/
 	summary_model.gd      what a summary screen says, pure; the run's standing and the tally, once
   player/
 	stroller.gd           movement, input, speed state
+	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
+	                      once a tick by a child of hers that runs after the camera
+	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
 	view_shake.gd         the small eased shake of her view an explosion near gives (full on top of
 	                      it, none at its reach), which the stroller adds to its camera's follow
 	baby.gd               the two meters + baby state machine
@@ -610,6 +613,8 @@ src/
 	visible_view.gd       what she can see: the camera's view less the corners the joystick's
 	                      controls cover, the one answer to "can she see it", and how far along a
 	                      bearing a drawing is wholly out of it
+	view_focus.gd         where the decisions about what she can see look from, asked once a tick
+	                      (`StrollerViewFocus` answers with the place her camera held on the tick)
 	drawn_view.gd         what can be on the screen: the camera's view grown by two tiles, worked out
 	                      once a process frame, the one box every off-screen redraw gate asks,
 	                      made once by `main` and handed to the events' looks and the crowd's view
@@ -1341,20 +1346,22 @@ and day index produces the identical event set — required for the "learn the r
 Cosmetic-only randomness (leaf flutter, NPC idle animation) may use the global RNG, and is
 kept strictly out of anything that touches the meters.
 
-**Which events a street holds, and where, is the seed's; some yes-or-no decisions about when
-something comes follow the drawn camera.** The dawn's plan, a unit's draw as she comes near and the
-streaming read her position and no camera. But the fire counted as seen, a vehicle stopping and its
-men's raised hands, a charger's warning, the checkpoint guard stepping out, a pursuer setting off,
-the director sending or holding a row, lesson 3's dog walker, day 13's task guard, the chalk mark
-noticed and the poster crews are decided against `VisibleView`, set each tick from the drawn
-camera's place (`Stroller.view_centre_of()`), which is eased and physics-interpolated by the
-frame's wall-clock timing. Near the edge of her view such a decision can fall on a different tick
-from one run to the next, and the director's sited-or-waits split can change which row comes
-next; on the measured walk (700 ticks of day 8) no arrival or removal tick moved, but nothing in
-the code holds a played game to that, and a slow machine widens the gap. A run that draws nothing
-has no picture to agree with, so `main` hands her a steady camera there (`Stroller.use_a_steady_camera()`,
-`--steady-camera` asks for it on a screen), and two runs of a day compare equal on every tick
-(`tests/test_repeatable_day.gd`).
+**Which events a street holds, and where, is the seed's, and so are the yes-or-no decisions about
+when something comes.** The dawn's plan, a unit's draw as she comes near and the streaming read her
+position and no camera. The fire counted as seen, a vehicle stopping and its men's raised hands, a
+charger's warning, the checkpoint guard stepping out, a pursuer setting off, the director sending or
+holding a row, lesson 3's dog walker, day 13's task guard, the chalk mark noticed, the poster crews
+and where a thing is placed out of sight are decided against `VisibleView`, which `EventManager`
+tells each tick from its `ViewFocus`: the place her camera held right after its own physics step
+(`CameraTickPlace`, `StrollerViewFocus`). The engine takes the camera's smoothing on the tick with
+its physics interpolation on, so that place is the tick's own and agrees across runs on every tick;
+the drawn frames then overwrite the camera's own place with one between two ticks by the frame's
+wall-clock timing, which no decision reads. The picture keeps the eased, interpolated camera; it
+stands at most a tick of the camera's travel from the place a decision read, and placing a thing out
+of sight and asking whether a point is on the view grow the view by that margin
+(`VisibleView.placement_view()`). The events run before her in the tick, so the decisions read the
+place the camera held on the tick before. Two runs of a day compare equal on every tick with their
+drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
 ## Rendering / 2.5D
 
@@ -1433,7 +1440,10 @@ one figure a slice, a wide scene one
   look-ahead in the movement direction. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
-  back, since its observations read the picture.
+  back, since its observations read the picture. The steady camera has smoothing off, so it needs no
+  switch before it enters the tree, which a camera with smoothing on and interpolation off would: the
+  decisions read the place her camera held on the tick (`CameraTickPlace`), which a screen's eased
+  camera and the steady one agree on.
 
 ## Testing
 

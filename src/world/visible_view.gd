@@ -41,8 +41,8 @@ extends RefCounted
 ## a button moves what it covers and this class names no UI class or group.
 ##
 ## **The view is the world the camera shows**, `Tuning.VIEW_HALF_EXTENT` either side of where the
-## camera is drawing from (`Stroller.view_centre_of()`, which carries her look-ahead and the
-## camera's smoothing), and its corners are the design box's own whether or not a portrait touch
+## camera looked from on the tick (`ViewFocus`, which carries her look-ahead and the
+## camera's smoothing; the drawn camera stands at most `TICK_MARGIN` off it), and its corners are the design box's own whether or not a portrait touch
 ## window presents the game rotated: `main._apply_orientation()` turns the world through the camera
 ## and every layer of screen furniture through the same quarter turn, so the controls stay over the
 ## same corner of the world the camera shows and the world box is the same 640x360 either way. That
@@ -60,6 +60,9 @@ extends RefCounted
 ## The world the camera shows, as `look()` was last told. Empty until it has been told, and then
 ## nothing is in sight.
 var _view := Rect2()
+## How far the drawn camera can stand past `_view` on each side, in world px, as `look()` was last
+## told: what `placement_view()` grows it by.
+var _margin := 0.0
 ## Whether the joystick scheme's controls cover the view's bottom corners, as `look()` was last told.
 var _joystick := false
 ## The two covered corners laid onto the view, while `_joystick` holds.
@@ -80,6 +83,16 @@ func use_cover(covering: ScreenCover) -> void:
 func camera_view() -> Rect2:
 	return _view
 
+## **The view a thing is placed out of sight of, or asked to be on the view of**: the camera's view
+## grown by the most the drawn camera can stand from the place the view was told it looks from. The
+## decisions read the camera's place on the tick (`look_from()`, `ViewFocus`) and the picture
+## draws the camera between two ticks' places, so the drawn view reaches that far past `camera_view()`,
+## and a thing placed just outside the tick's view would show at the edge of the drawn one. A view a
+## rig chose (`look()`, `around()`) is the picture's own and carries no margin. Empty where it has
+## not been looked through, since growing nothing would make an area.
+func placement_view() -> Rect2:
+	return _view.grow(_margin) if _view.has_area() else _view
+
 ## What the on-screen controls cover and whether their scheme is in force, as handed in
 ## (`use_cover()`); `null` where nothing built them.
 func screen_cover() -> ScreenCover:
@@ -95,20 +108,30 @@ static func around(centre: Vector2, covering: ScreenCover) -> VisibleView:
 
 ## Sets the view and the corners for this frame, and lays the covered corners onto it: `covering` is
 ## what the controls cover, which counts only while their scheme is in force (`ScreenCover.is_in_force()`);
-## `null` or a cover not in force is the whole view (tap).
-func look(at_view: Rect2, covering: ScreenCover) -> void:
+## `null` or a cover not in force is the whole view (tap). `margin` is how far the drawn camera can stand
+## past the view (`placement_view()`).
+func look(at_view: Rect2, covering: ScreenCover, margin := 0.0) -> void:
 	_view = at_view
+	_margin = margin
 	_joystick = covering != null and covering.is_in_force()
 	if _joystick:
 		var scale := _view.size / covering.design_box()
 		_left = _onto(covering.left_corner(), _view, scale)
 		_right = _onto(covering.right_corner(), _view, scale)
 
-## Sets this frame's view from the point the camera is drawing from, `centre` (what
-## `Stroller.view_centre_of()` answers): `Tuning.VIEW_HALF_EXTENT` about it, and the corners from the
+## Sets this tick's view from the point the camera looked from on the tick, `centre` (what a
+## `ViewFocus` answers), with the margin `TICK_MARGIN` the drawn camera can stand off it:
+## `Tuning.VIEW_HALF_EXTENT` about it, and the corners from the
 ## controls handed in `use_cover()`, while their scheme is in force.
 func look_from(centre: Vector2) -> void:
-	look(Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), _controls)
+	look(Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), _controls, TICK_MARGIN)
+
+## **How far the drawn camera can stand from the place a tick's view is told**, per side, in world px:
+## the camera is drawn between the last two ticks' places, so at most a tick of its travel, her top
+## speed (`Tuning.RUN_SPEED`, 5.6 px a tick at 30 ticks a second) and the look-ahead's own travel.
+## The probe `tests/probes/misty_penguin_camera_places.gd` measures it at the game's own pace (its
+## `margin` line): 5.7 px at most; this is twice that.
+const TICK_MARGIN := 12.0
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:

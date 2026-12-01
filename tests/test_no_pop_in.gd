@@ -63,7 +63,10 @@ static func _views(her: Vector2) -> Array[VisibleView]:
 		leads.append(Vector2(way.x, way.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD)
 	for lead in leads:
 		for joystick: bool in [false, true]:
-			views.append(VisibleView.around(her + lead, TouchCover.joystick() if joystick else null))
+			var view := VisibleView.new()
+			view.use_cover(TouchCover.joystick() if joystick else null)
+			view.look_from(her + lead)
+			views.append(view)
 	return views
 
 ## A real instance of `row` created at `at` the way the game creates one arriving from off screen,
@@ -99,11 +102,12 @@ static func _draws_a_caret(instance: EventInstance) -> bool:
 	return has_area
 
 ## Whether anything `instance` draws on this frame overlaps the camera's whole `view` (corners
-## included).
+## included), grown by the most the drawn camera can stand off the place the view was told from
+## (`VisibleView.placement_view()`): the views are told as the game tells them, from a tick's place.
 static func _drawn_in(view: VisibleView, instance: EventInstance) -> bool:
 	var rect := _drawn_by(instance)
 	return Rect2(instance.global_position + rect.position, rect.size) \
-			.intersects(view.camera_view())
+			.intersects(view.placement_view())
 
 func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)

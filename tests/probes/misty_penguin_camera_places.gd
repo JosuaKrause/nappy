@@ -20,6 +20,12 @@ extends RefCounted
 ##   from her tick place, with the camera's own speed, follows the camera, for one step a tick and for
 ##   several, started from the camera's place at tick `SETTLE`.
 ##
+## - `CAMPROBE margin`: how far, per axis, the drawn camera (read at the top of the tick it is drawn
+##   from, this tick and the next) stands from the place the decisions read that tick (the view
+##   `VisibleView` was told): the margin `SpawnSiting.VIEW_MARGIN` has to cover. The decisions read the
+##   place the camera held on the tick (`StrollerViewFocus`) unless `MP_DRAWN_VIEW=1` leaves the
+##   manager reading the drawn camera as it stands, the reader before the change.
+##
 ## - `CAMPROBE tickplace` and `CAMPROBE tickmodel`: the camera's place read right after its own physics
 ##   step, by a node that runs after it in the same tick (`AfterTheCamera`), compared across runs and
 ##   against `n` steps of `speed * delta` toward her place a tick.
@@ -101,6 +107,7 @@ func run(t: TestRunner) -> void:
 			for r in range(1, RUNS):
 				_report(walks[0], walks[r], r)
 			for r in RUNS:
+				_margin(walks[r], r)
 				_lag(walks[r], r)
 				_tick_model(walks[r], r)
 			if smoothing and not interpolated:
@@ -253,6 +260,17 @@ func _lag(walk: Walk, run_number: int) -> void:
 	print("CAMPROBE lag %s run %d | camera against her tick place plus offset | largest %s px, mean %s px over %d ticks" % [
 			walk.mode, run_number, String.num(worst, 4), String.num(total / float(counted), 4), counted])
 
+## How far the drawn camera stands from the view the decisions were taken against, per axis, over the
+## ticks after `SETTLE`: the camera read at the top of the same tick and of the next.
+func _margin(walk: Walk, run_number: int) -> void:
+	var worst := Vector2.ZERO
+	for i in range(SETTLE, walk.view.size() - 1):
+		for drawn: Vector2 in [walk.camera[i], walk.camera[i + 1]]:
+			var gap := (drawn - walk.view[i]).abs()
+			worst = Vector2(maxf(worst.x, gap.x), maxf(worst.y, gap.y))
+	print("CAMPROBE margin %s run %d | the drawn camera stands at most %s px (x) and %s px (y) from the view the decisions read" % [
+			walk.mode, run_number, String.num(worst.x, 3), String.num(worst.y, 3)])
+
 func _at(tick: int, one: Array[Vector2], other: Array[Vector2]) -> String:
 	if tick < 0:
 		return "none in %d ticks" % one.size()
@@ -302,6 +320,8 @@ func _walk_the_day(t: TestRunner, smoothing: bool, interpolated: bool) -> Walk:
 	stroller.global_position = city.map().doorstep_world_position()
 	camera.reset_smoothing()
 	RunCity.events(city).use_player(stroller)
+	if OS.get_environment("MP_DRAWN_VIEW") == "":
+		RunCity.events(city).use_view_focus(StrollerViewFocus.new(stroller))
 	RunCity.show_her_to_the_walls_and_the_blackout(city, stroller)
 	var resistance := ResistanceDirector.new()
 	t.add_child(resistance)

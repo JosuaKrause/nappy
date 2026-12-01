@@ -15,6 +15,7 @@ const BOX := Rect2(-10.0, -40.0, 20.0, 44.0)
 func run(t: TestRunner) -> void:
 	_test_legal_ground(t)
 	_test_out_of_sight_and_off_the_view(t)
+	_test_the_view_of_a_tick_is_placed_against_with_its_margin(t)
 	_test_clear_of_the_boundary_and_a_clear_run(t)
 	_test_a_chase_reaches_her_or_does_not(t)
 	_test_one_search_answers_both_callers(t)
@@ -105,6 +106,28 @@ func _test_out_of_sight_and_off_the_view(t: TestRunner) -> void:
 	var around_her := SpawnSiting.seen_from(null, her)
 	t.check(not SpawnSiting.is_out_of_sight(around_her, Rect2(), her, her + Vector2(0.0, -near)),
 			"nothing is out of sight nearer her than the least distance")
+
+## A view told from a tick's place (`look_from()`) is placed against grown by the margin the drawn camera can
+## stand off it: the OFF_THE_VIEW rule, the drawing rule and the view placement is measured against
+## (`seen_from()`) all answer for the grown view, one pixel past which a point is off it.
+func _test_the_view_of_a_tick_is_placed_against_with_its_margin(t: TestRunner) -> void:
+	var map := _yard()
+	var her := _centre(HER_TILE)
+	var view := VisibleView.new()
+	view.look_from(her)
+	var siting := _siting(map, view)
+	var asked := siting.ask(BOX, Mover.on_foot(), her)
+	var edge := view.camera_view().end.x
+	var margin := VisibleView.TICK_MARGIN
+	t.check(not siting.allows(SpawnSiting.Rule.OFF_THE_VIEW, asked, Vector2(edge + margin - 1.0, her.y))
+			and siting.allows(SpawnSiting.Rule.OFF_THE_VIEW, asked, Vector2(edge + margin + 1.0, her.y)),
+			"a point is on the view up to the margin past the camera's edge and off it beyond")
+	var tall := siting.ask_of_drawing(Rect2(-14.0, -48.0, 28.0, 52.0))
+	t.check(not siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, tall, Vector2(her.x, view.camera_view().end.y + margin + 20.0))
+			and siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, tall, Vector2(her.x, view.camera_view().end.y + margin + 60.0)),
+			"a drawing is on it while any of it reaches that grown edge, and off it once its head clears")
+	t.check(asked.view.camera_view().is_equal_approx(view.camera_view().grow(margin)),
+			"and what a thing is placed out of sight of is the view grown by the margin")
 
 ## A run at her is refused through a region body's disc, and is clear only over ground he may walk.
 func _test_clear_of_the_boundary_and_a_clear_run(t: TestRunner) -> void:
