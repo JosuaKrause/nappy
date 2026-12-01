@@ -26,4 +26,4 @@ priority: now
 - **Two windowed frames of seed 4242 day 12 are not named:** 61 to 62 ms of `wait` at 57.4 s (rounds 1 and 3 of the remeasure) and a 66.9 ms frame at 19.9 s with no named bucket. The run log's stills, encoded off the main thread (`tools/decisions.sh merry-walrus-golden-llama`), were not reproduced as their cause. The next windowed walk of that seed reads which stills the run log took at those seconds (a day's `mark-now` picture is one) and whether the frames remain.
 - **Also unnamed:** `crowd` holds the catch-up ticks' 15 to 39 ms; one 170 ms frame on day 8, seed 12345 (`influence` 112 ms, `cues` 30 ms) came once on a busy machine and needs another walk before it is an item.
 
-**Items.** `place-the-task-in-pieces.md`, `name-the-events-spikes.md`, `spread-a-units-draw-over-frames.md`.
+**Items.** `place-the-task-in-pieces.md`, `name-the-events-spikes.md`.

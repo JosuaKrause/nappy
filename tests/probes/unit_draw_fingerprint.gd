@@ -18,8 +18,9 @@ extends RefCounted
 ##
 ## **A second pass per day draws it in steps** (`PlacementProbeDay.placements_worked_ahead()`): every
 ## unit's draw worked out ahead one step a call in one order and then taken in another, and prints
-## the same lines under `UW` (`grep '^UW ' | sed 's/^UW/UF/'` equals the `UF` lines of the same run
-## in sorted order) and fails where the two passes differ as sets of lines.
+## the same lines under `UW` (in the order the units were taken, so their index differs) and fails
+## where the two passes differ as sets of lines, the index left out. The `UF` lines alone are what
+## main's probe prints, so they compare with main's.
 
 const CITIES := 3
 ## The index of the first city of each set of cities (`PlacementProbeDay.prepared()`'s `i`).
