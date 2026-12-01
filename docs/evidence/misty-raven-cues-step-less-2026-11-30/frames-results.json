@@ -1,0 +1,2450 @@
+[
+ {
+  "label": "frames-base-s67-d1-r1",
+  "revision": "base",
+  "seed": 67,
+  "day": 1,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.76806640625,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 63,
+   "processes": [
+    {
+     "cpu_percent": 24.1,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.1,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    },
+    {
+     "cpu_percent": 4.2,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.7,
+     "pid": 40516,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 2.1,
+     "pid": 553,
+     "name": "com.apple.DriverKit-AppleBCMWLAN",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080570.5547001,
+   "load_per_core": 0.346,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.77 on 8 cores is 0.35 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4587,
+  "undrawn": 4587,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 38,
+  "crowd_median": 234,
+  "frame_usec": {
+   "n": 4587,
+   "mean": 6912.53,
+   "p50": 7265,
+   "p95": 10873,
+   "p99": 11958,
+   "max": 22690
+  },
+  "cues_usec": {
+   "n": 4587,
+   "mean": 1905.74,
+   "p50": 1849,
+   "p95": 2441,
+   "p99": 2626,
+   "max": 6567
+  },
+  "influence_usec": {
+   "n": 4587,
+   "mean": 4.36,
+   "p50": 0,
+   "p95": 23,
+   "p99": 29,
+   "max": 85
+  },
+  "events_usec": {
+   "n": 4587,
+   "mean": 516.01,
+   "p50": 187,
+   "p95": 1882,
+   "p99": 2074,
+   "max": 7492
+  },
+  "crowd_usec": {
+   "n": 4587,
+   "mean": 1049.21,
+   "p50": 0,
+   "p95": 5362,
+   "p99": 5873,
+   "max": 10135
+  }
+ },
+ {
+  "label": "frames-after-s67-d1-r1",
+  "revision": "after",
+  "seed": 67,
+  "day": 1,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.23876953125,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 65,
+   "processes": [
+    {
+     "cpu_percent": 23.1,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    },
+    {
+     "cpu_percent": 13.3,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 2.6,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 1.7,
+     "pid": 383,
+     "name": "opendirectoryd",
+     "godot": false
+    },
+    {
+     "cpu_percent": 1.5,
+     "pid": 1022,
+     "name": "Terminal",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080614.580113,
+   "load_per_core": 0.28,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.24 on 8 cores is 0.28 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4579,
+  "undrawn": 4579,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 38,
+  "crowd_median": 234,
+  "frame_usec": {
+   "n": 4579,
+   "mean": 6914.85,
+   "p50": 7346,
+   "p95": 10290,
+   "p99": 11216,
+   "max": 18574
+  },
+  "cues_usec": {
+   "n": 4579,
+   "mean": 1568.71,
+   "p50": 1572,
+   "p95": 1845,
+   "p99": 2266,
+   "max": 5822
+  },
+  "influence_usec": {
+   "n": 4579,
+   "mean": 4.65,
+   "p50": 0,
+   "p95": 25,
+   "p99": 32,
+   "max": 162
+  },
+  "events_usec": {
+   "n": 4579,
+   "mean": 526.87,
+   "p50": 192,
+   "p95": 1914,
+   "p99": 2102,
+   "max": 4718
+  },
+  "crowd_usec": {
+   "n": 4579,
+   "mean": 1033.39,
+   "p50": 0,
+   "p95": 5279,
+   "p99": 5769,
+   "max": 9107
+  }
+ },
+ {
+  "label": "frames-base-s67-d9-r1",
+  "revision": "base",
+  "seed": 67,
+  "day": 9,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.4912109375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 65,
+   "processes": [
+    {
+     "cpu_percent": 41.0,
+     "pid": 48507,
+     "name": "Google Chrome Helper (Aperitif Renderer)",
+     "godot": false
+    },
+    {
+     "cpu_percent": 13.7,
+     "pid": 57010,
+     "name": "bash",
+     "godot": false
+    },
+    {
+     "cpu_percent": 11.1,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.5,
+     "pid": 56821,
+     "name": "mdworker_shared",
+     "godot": false
+    },
+    {
+     "cpu_percent": 7.7,
+     "pid": 552,
+     "name": "mds_stores",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080658.547456,
+   "load_per_core": 0.311,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.49 on 8 cores is 0.31 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4598,
+  "undrawn": 4598,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 41.0,
+  "crowd_median": 50.0,
+  "frame_usec": {
+   "n": 4598,
+   "mean": 6902.31,
+   "p50": 6666,
+   "p95": 9602,
+   "p99": 9855,
+   "max": 16127
+  },
+  "cues_usec": {
+   "n": 4598,
+   "mean": 653.85,
+   "p50": 562,
+   "p95": 1019,
+   "p99": 1465,
+   "max": 2366
+  },
+  "influence_usec": {
+   "n": 4598,
+   "mean": 4.08,
+   "p50": 0,
+   "p95": 22,
+   "p99": 30,
+   "max": 88
+  },
+  "events_usec": {
+   "n": 4598,
+   "mean": 584.44,
+   "p50": 275,
+   "p95": 1774,
+   "p99": 2559,
+   "max": 4646
+  },
+  "crowd_usec": {
+   "n": 4598,
+   "mean": 361.0,
+   "p50": 0,
+   "p95": 1822,
+   "p99": 2787,
+   "max": 5360
+  }
+ },
+ {
+  "label": "frames-after-s67-d9-r1",
+  "revision": "after",
+  "seed": 67,
+  "day": 9,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.75146484375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 62,
+   "processes": [
+    {
+     "cpu_percent": 20.5,
+     "pid": 71680,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 15.1,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.5,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.8,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 2.7,
+     "pid": 71639,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080702.8518348,
+   "load_per_core": 0.344,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.75 on 8 cores is 0.34 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4597,
+  "undrawn": 4597,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 41,
+  "crowd_median": 50,
+  "frame_usec": {
+   "n": 4597,
+   "mean": 6900.2,
+   "p50": 6696,
+   "p95": 9696,
+   "p99": 9955,
+   "max": 13740
+  },
+  "cues_usec": {
+   "n": 4597,
+   "mean": 405.85,
+   "p50": 343,
+   "p95": 668,
+   "p99": 890,
+   "max": 1881
+  },
+  "influence_usec": {
+   "n": 4597,
+   "mean": 4.52,
+   "p50": 0,
+   "p95": 25,
+   "p99": 33,
+   "max": 160
+  },
+  "events_usec": {
+   "n": 4597,
+   "mean": 637.42,
+   "p50": 282,
+   "p95": 2013,
+   "p99": 2982,
+   "max": 5041
+  },
+  "crowd_usec": {
+   "n": 4597,
+   "mean": 388.62,
+   "p50": 0,
+   "p95": 2003,
+   "p99": 3026,
+   "max": 4795
+  }
+ },
+ {
+  "label": "frames-base-s67-d14-r1",
+  "revision": "base",
+  "seed": 67,
+  "day": 14,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.9375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 64,
+   "processes": [
+    {
+     "cpu_percent": 15.6,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.1,
+     "pid": 87256,
+     "name": "gh",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.0,
+     "pid": 87332,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.3,
+     "pid": 87342,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.2,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080746.8522398,
+   "load_per_core": 0.367,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.94 on 8 cores is 0.37 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4600,
+  "undrawn": 4600,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 43.0,
+  "crowd_median": 86.0,
+  "frame_usec": {
+   "n": 4600,
+   "mean": 6900.82,
+   "p50": 6932,
+   "p95": 8821,
+   "p99": 9652,
+   "max": 15093
+  },
+  "cues_usec": {
+   "n": 4600,
+   "mean": 960.04,
+   "p50": 970,
+   "p95": 1429,
+   "p99": 1575,
+   "max": 3620
+  },
+  "influence_usec": {
+   "n": 4600,
+   "mean": 4.49,
+   "p50": 0,
+   "p95": 23,
+   "p99": 28,
+   "max": 85
+  },
+  "events_usec": {
+   "n": 4600,
+   "mean": 720.5,
+   "p50": 388,
+   "p95": 2317,
+   "p99": 2418,
+   "max": 4292
+  },
+  "crowd_usec": {
+   "n": 4600,
+   "mean": 665.9,
+   "p50": 0,
+   "p95": 3664,
+   "p99": 4221,
+   "max": 5030
+  }
+ },
+ {
+  "label": "frames-after-s67-d14-r1",
+  "revision": "after",
+  "seed": 67,
+  "day": 14,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.6923828125,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 63,
+   "processes": [
+    {
+     "cpu_percent": 13.4,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    },
+    {
+     "cpu_percent": 7.2,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 6.7,
+     "pid": 89004,
+     "name": "gh",
+     "godot": false
+    },
+    {
+     "cpu_percent": 6.1,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 2.7,
+     "pid": 1022,
+     "name": "Terminal",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080790.753453,
+   "load_per_core": 0.337,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.69 on 8 cores is 0.34 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4596,
+  "undrawn": 4596,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 43.0,
+  "crowd_median": 86.0,
+  "frame_usec": {
+   "n": 4596,
+   "mean": 6908.9,
+   "p50": 6874,
+   "p95": 9427,
+   "p99": 9967,
+   "max": 23370
+  },
+  "cues_usec": {
+   "n": 4596,
+   "mean": 587.99,
+   "p50": 586,
+   "p95": 908,
+   "p99": 1054,
+   "max": 6191
+  },
+  "influence_usec": {
+   "n": 4596,
+   "mean": 4.62,
+   "p50": 0,
+   "p95": 25,
+   "p99": 29,
+   "max": 103
+  },
+  "events_usec": {
+   "n": 4596,
+   "mean": 715.74,
+   "p50": 390,
+   "p95": 2418,
+   "p99": 2709,
+   "max": 5087
+  },
+  "crowd_usec": {
+   "n": 4596,
+   "mean": 647.27,
+   "p50": 0,
+   "p95": 3674,
+   "p99": 4342,
+   "max": 9433
+  }
+ },
+ {
+  "label": "frames-base-s4242-d1-r1",
+  "revision": "base",
+  "seed": 4242,
+  "day": 1,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.48046875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 64,
+   "processes": [
+    {
+     "cpu_percent": 36.6,
+     "pid": 1142,
+     "name": "Mail",
+     "godot": false
+    },
+    {
+     "cpu_percent": 14.3,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.8,
+     "pid": 91810,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.2,
+     "pid": 553,
+     "name": "com.apple.DriverKit-AppleBCMWLAN",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.1,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080834.713886,
+   "load_per_core": 0.31,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.48 on 8 cores is 0.31 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4590,
+  "undrawn": 4590,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 39.0,
+  "crowd_median": 200.0,
+  "frame_usec": {
+   "n": 4590,
+   "mean": 6912.43,
+   "p50": 6960,
+   "p95": 8392,
+   "p99": 9533,
+   "max": 21922
+  },
+  "cues_usec": {
+   "n": 4590,
+   "mean": 1202.69,
+   "p50": 1083,
+   "p95": 1658,
+   "p99": 1918,
+   "max": 4824
+  },
+  "influence_usec": {
+   "n": 4590,
+   "mean": 4.52,
+   "p50": 0,
+   "p95": 22,
+   "p99": 30,
+   "max": 91
+  },
+  "events_usec": {
+   "n": 4590,
+   "mean": 445.43,
+   "p50": 178,
+   "p95": 1500,
+   "p99": 1754,
+   "max": 4038
+  },
+  "crowd_usec": {
+   "n": 4590,
+   "mean": 752.03,
+   "p50": 0,
+   "p95": 3790,
+   "p99": 4258,
+   "max": 10609
+  }
+ },
+ {
+  "label": "frames-after-s4242-d1-r1",
+  "revision": "after",
+  "seed": 4242,
+  "day": 1,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 2.333984375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 64,
+   "processes": [
+    {
+     "cpu_percent": 41.0,
+     "pid": 96761,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 11.2,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 6.3,
+     "pid": 552,
+     "name": "mds_stores",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.0,
+     "pid": 96754,
+     "name": "mdworker_shared",
+     "godot": false
+    },
+    {
+     "cpu_percent": 4.0,
+     "pid": 1019,
+     "name": "trustd",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080878.866673,
+   "load_per_core": 0.292,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 2.33 on 8 cores is 0.29 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4578,
+  "undrawn": 4578,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 39.0,
+  "crowd_median": 200.0,
+  "frame_usec": {
+   "n": 4578,
+   "mean": 6929.79,
+   "p50": 6889,
+   "p95": 8713,
+   "p99": 10970,
+   "max": 35737
+  },
+  "cues_usec": {
+   "n": 4578,
+   "mean": 936.48,
+   "p50": 852,
+   "p95": 1197,
+   "p99": 2564,
+   "max": 8048
+  },
+  "influence_usec": {
+   "n": 4578,
+   "mean": 6.45,
+   "p50": 0,
+   "p95": 24,
+   "p99": 43,
+   "max": 7934
+  },
+  "events_usec": {
+   "n": 4578,
+   "mean": 461.32,
+   "p50": 181,
+   "p95": 1552,
+   "p99": 2150,
+   "max": 5567
+  },
+  "crowd_usec": {
+   "n": 4578,
+   "mean": 774.04,
+   "p50": 0,
+   "p95": 3833,
+   "p99": 4577,
+   "max": 17578
+  }
+ },
+ {
+  "label": "frames-base-s4242-d9-r1",
+  "revision": "base",
+  "seed": 4242,
+  "day": 9,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 3.1318359375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 58,
+   "processes": [
+    {
+     "cpu_percent": 97.9,
+     "pid": 6865,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 10.6,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.6,
+     "pid": 6867,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 2.9,
+     "pid": 17011,
+     "name": "PerfPowerServices",
+     "godot": false
+    },
+    {
+     "cpu_percent": 2.2,
+     "pid": 395,
+     "name": "dasd",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080923.2552059,
+   "load_per_core": 0.391,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 3.13 on 8 cores is 0.39 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4604,
+  "undrawn": 4604,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 42.0,
+  "crowd_median": 50.0,
+  "frame_usec": {
+   "n": 4604,
+   "mean": 6902.47,
+   "p50": 6608,
+   "p95": 9672,
+   "p99": 9881,
+   "max": 16202
+  },
+  "cues_usec": {
+   "n": 4604,
+   "mean": 701.83,
+   "p50": 613,
+   "p95": 1076,
+   "p99": 1579,
+   "max": 3161
+  },
+  "influence_usec": {
+   "n": 4604,
+   "mean": 4.65,
+   "p50": 0,
+   "p95": 24,
+   "p99": 40,
+   "max": 258
+  },
+  "events_usec": {
+   "n": 4604,
+   "mean": 619.75,
+   "p50": 288,
+   "p95": 1807,
+   "p99": 2647,
+   "max": 5485
+  },
+  "crowd_usec": {
+   "n": 4604,
+   "mean": 334.34,
+   "p50": 0,
+   "p95": 1696,
+   "p99": 1973,
+   "max": 5241
+  }
+ },
+ {
+  "label": "frames-after-s4242-d9-r1",
+  "revision": "after",
+  "seed": 4242,
+  "day": 9,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 5.037109375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 63,
+   "processes": [
+    {
+     "cpu_percent": 22.0,
+     "pid": 346,
+     "name": "fseventsd",
+     "godot": false
+    },
+    {
+     "cpu_percent": 15.2,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 7.3,
+     "pid": 14290,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 4.3,
+     "pid": 371,
+     "name": "mds",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.6,
+     "pid": 552,
+     "name": "mds_stores",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796080967.6687229,
+   "load_per_core": 0.63,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.04 on 8 cores is 0.63 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4599,
+  "undrawn": 4599,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 42,
+  "crowd_median": 50,
+  "frame_usec": {
+   "n": 4599,
+   "mean": 6899.93,
+   "p50": 6696,
+   "p95": 9614,
+   "p99": 9888,
+   "max": 14191
+  },
+  "cues_usec": {
+   "n": 4599,
+   "mean": 483.05,
+   "p50": 400,
+   "p95": 889,
+   "p99": 1138,
+   "max": 1559
+  },
+  "influence_usec": {
+   "n": 4599,
+   "mean": 4.46,
+   "p50": 0,
+   "p95": 26,
+   "p99": 32,
+   "max": 52
+  },
+  "events_usec": {
+   "n": 4599,
+   "mean": 675.09,
+   "p50": 306,
+   "p95": 2356,
+   "p99": 3156,
+   "max": 4840
+  },
+  "crowd_usec": {
+   "n": 4599,
+   "mean": 385.08,
+   "p50": 0,
+   "p95": 2184,
+   "p99": 3048,
+   "max": 3921
+  }
+ },
+ {
+  "label": "frames-base-s4242-d14-r1",
+  "revision": "base",
+  "seed": 4242,
+  "day": 14,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 3.8857421875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 60,
+   "processes": [
+    {
+     "cpu_percent": 59.7,
+     "pid": 22683,
+     "name": "jq",
+     "godot": false
+    },
+    {
+     "cpu_percent": 58.6,
+     "pid": 371,
+     "name": "mds",
+     "godot": false
+    },
+    {
+     "cpu_percent": 12.9,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.1,
+     "pid": 552,
+     "name": "mds_stores",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.8,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081011.7830029,
+   "load_per_core": 0.486,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 3.89 on 8 cores is 0.49 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4540,
+  "undrawn": 4540,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 51.0,
+  "crowd_median": 86.0,
+  "frame_usec": {
+   "n": 4540,
+   "mean": 6990.71,
+   "p50": 6814,
+   "p95": 9759,
+   "p99": 15868,
+   "max": 36047
+  },
+  "cues_usec": {
+   "n": 4540,
+   "mean": 1145.06,
+   "p50": 909,
+   "p95": 2524,
+   "p99": 3431,
+   "max": 4956
+  },
+  "influence_usec": {
+   "n": 4540,
+   "mean": 6.07,
+   "p50": 0,
+   "p95": 40,
+   "p99": 59,
+   "max": 107
+  },
+  "events_usec": {
+   "n": 4540,
+   "mean": 879.95,
+   "p50": 365,
+   "p95": 2956,
+   "p99": 4952,
+   "max": 16345
+  },
+  "crowd_usec": {
+   "n": 4540,
+   "mean": 649.66,
+   "p50": 0,
+   "p95": 2944,
+   "p99": 6508,
+   "max": 9509
+  }
+ },
+ {
+  "label": "frames-after-s4242-d14-r1",
+  "revision": "after",
+  "seed": 4242,
+  "day": 14,
+  "round": 1,
+  "exit": 0,
+  "machine": {
+   "load_1min": 4.63330078125,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 57,
+   "processes": [
+    {
+     "cpu_percent": 82.5,
+     "pid": 27542,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 37.0,
+     "pid": 26557,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 36.9,
+     "pid": 26554,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 35.4,
+     "pid": 26562,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 15.1,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081055.798079,
+   "load_per_core": 0.579,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 4.63 on 8 cores is 0.58 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4579,
+  "undrawn": 4579,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 51,
+  "crowd_median": 86,
+  "frame_usec": {
+   "n": 4579,
+   "mean": 6932.69,
+   "p50": 6735,
+   "p95": 9201,
+   "p99": 10020,
+   "max": 31087
+  },
+  "cues_usec": {
+   "n": 4579,
+   "mean": 619.21,
+   "p50": 552,
+   "p95": 885,
+   "p99": 1614,
+   "max": 4740
+  },
+  "influence_usec": {
+   "n": 4579,
+   "mean": 4.94,
+   "p50": 0,
+   "p95": 24,
+   "p99": 50,
+   "max": 88
+  },
+  "events_usec": {
+   "n": 4579,
+   "mean": 755.38,
+   "p50": 350,
+   "p95": 2215,
+   "p99": 3813,
+   "max": 24962
+  },
+  "crowd_usec": {
+   "n": 4579,
+   "mean": 555.17,
+   "p50": 0,
+   "p95": 2751,
+   "p99": 3220,
+   "max": 15246
+  }
+ },
+ {
+  "label": "frames-after-s67-d1-r2",
+  "revision": "after",
+  "seed": 67,
+  "day": 1,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 5.46728515625,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 55,
+   "processes": [
+    {
+     "cpu_percent": 100.0,
+     "pid": 28879,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 94.8,
+     "pid": 36786,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 15.5,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 7.0,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.0,
+     "pid": 640,
+     "name": "Finder",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081100.393109,
+   "load_per_core": 0.683,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.47 on 8 cores is 0.68 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4590,
+  "undrawn": 4590,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 38.0,
+  "crowd_median": 234.0,
+  "frame_usec": {
+   "n": 4590,
+   "mean": 6910.57,
+   "p50": 7302,
+   "p95": 10658,
+   "p99": 11614,
+   "max": 31941
+  },
+  "cues_usec": {
+   "n": 4590,
+   "mean": 1589.48,
+   "p50": 1588,
+   "p95": 1877,
+   "p99": 2210,
+   "max": 6402
+  },
+  "influence_usec": {
+   "n": 4590,
+   "mean": 5.21,
+   "p50": 0,
+   "p95": 26,
+   "p99": 34,
+   "max": 124
+  },
+  "events_usec": {
+   "n": 4590,
+   "mean": 548.52,
+   "p50": 194,
+   "p95": 2024,
+   "p99": 2224,
+   "max": 4836
+  },
+  "crowd_usec": {
+   "n": 4590,
+   "mean": 1043.63,
+   "p50": 0,
+   "p95": 5377,
+   "p99": 5888,
+   "max": 14441
+  }
+ },
+ {
+  "label": "frames-base-s67-d1-r2",
+  "revision": "base",
+  "seed": 67,
+  "day": 1,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 5.591796875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 60,
+   "processes": [
+    {
+     "cpu_percent": 99.4,
+     "pid": 28879,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 15.4,
+     "pid": 346,
+     "name": "fseventsd",
+     "godot": false
+    },
+    {
+     "cpu_percent": 15.3,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.5,
+     "pid": 552,
+     "name": "mds_stores",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.4,
+     "pid": 383,
+     "name": "opendirectoryd",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081144.7993221,
+   "load_per_core": 0.699,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.59 on 8 cores is 0.70 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4362,
+  "undrawn": 4362,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 38.0,
+  "crowd_median": 234.0,
+  "frame_usec": {
+   "n": 4362,
+   "mean": 7276.25,
+   "p50": 6620,
+   "p95": 14848,
+   "p99": 18253,
+   "max": 32250
+  },
+  "cues_usec": {
+   "n": 4362,
+   "mean": 2471.53,
+   "p50": 2412,
+   "p95": 3452,
+   "p99": 4614,
+   "max": 7990
+  },
+  "influence_usec": {
+   "n": 4362,
+   "mean": 7.28,
+   "p50": 0,
+   "p95": 35,
+   "p99": 64,
+   "max": 131
+  },
+  "events_usec": {
+   "n": 4362,
+   "mean": 726.75,
+   "p50": 251,
+   "p95": 2643,
+   "p99": 3546,
+   "max": 6248
+  },
+  "crowd_usec": {
+   "n": 4362,
+   "mean": 1421.78,
+   "p50": 0,
+   "p95": 7168,
+   "p99": 8741,
+   "max": 19456
+  }
+ },
+ {
+  "label": "frames-after-s67-d9-r2",
+  "revision": "after",
+  "seed": 67,
+  "day": 9,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 5.2685546875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 58,
+   "processes": [
+    {
+     "cpu_percent": 98.4,
+     "pid": 28879,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 89.9,
+     "pid": 50301,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 27.8,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 18.4,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 15.2,
+     "pid": 53704,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081189.704245,
+   "load_per_core": 0.659,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.27 on 8 cores is 0.66 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4597,
+  "undrawn": 4597,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 41,
+  "crowd_median": 50,
+  "frame_usec": {
+   "n": 4597,
+   "mean": 6902.05,
+   "p50": 6602,
+   "p95": 9713,
+   "p99": 9925,
+   "max": 17061
+  },
+  "cues_usec": {
+   "n": 4597,
+   "mean": 372.26,
+   "p50": 344,
+   "p95": 551,
+   "p99": 930,
+   "max": 1553
+  },
+  "influence_usec": {
+   "n": 4597,
+   "mean": 3.97,
+   "p50": 0,
+   "p95": 22,
+   "p99": 30,
+   "max": 89
+  },
+  "events_usec": {
+   "n": 4597,
+   "mean": 568.97,
+   "p50": 280,
+   "p95": 1785,
+   "p99": 2161,
+   "max": 5851
+  },
+  "crowd_usec": {
+   "n": 4597,
+   "mean": 347.86,
+   "p50": 0,
+   "p95": 1801,
+   "p99": 2178,
+   "max": 7583
+  }
+ },
+ {
+  "label": "frames-base-s67-d9-r2",
+  "revision": "base",
+  "seed": 67,
+  "day": 9,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 4.81591796875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 59,
+   "processes": [
+    {
+     "cpu_percent": 99.3,
+     "pid": 58343,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 17.0,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 13.2,
+     "pid": 346,
+     "name": "fseventsd",
+     "godot": false
+    },
+    {
+     "cpu_percent": 11.0,
+     "pid": 60776,
+     "name": "bash",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.2,
+     "pid": 60772,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081235.802718,
+   "load_per_core": 0.602,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 4.82 on 8 cores is 0.60 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4592,
+  "undrawn": 4592,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 41.0,
+  "crowd_median": 50.0,
+  "frame_usec": {
+   "n": 4592,
+   "mean": 6910.98,
+   "p50": 6762,
+   "p95": 9453,
+   "p99": 10899,
+   "max": 23043
+  },
+  "cues_usec": {
+   "n": 4592,
+   "mean": 849.31,
+   "p50": 744,
+   "p95": 1573,
+   "p99": 2013,
+   "max": 5208
+  },
+  "influence_usec": {
+   "n": 4592,
+   "mean": 6.24,
+   "p50": 0,
+   "p95": 32,
+   "p99": 60,
+   "max": 122
+  },
+  "events_usec": {
+   "n": 4592,
+   "mean": 776.98,
+   "p50": 363,
+   "p95": 2287,
+   "p99": 3753,
+   "max": 10277
+  },
+  "crowd_usec": {
+   "n": 4592,
+   "mean": 450.6,
+   "p50": 0,
+   "p95": 2295,
+   "p99": 3533,
+   "max": 8147
+  }
+ },
+ {
+  "label": "frames-after-s67-d14-r2",
+  "revision": "after",
+  "seed": 67,
+  "day": 14,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 4.7841796875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 57,
+   "processes": [
+    {
+     "cpu_percent": 100.0,
+     "pid": 58343,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 17.2,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 7.5,
+     "pid": 69751,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.1,
+     "pid": 487,
+     "name": "syspolicyd",
+     "godot": false
+    },
+    {
+     "cpu_percent": 4.8,
+     "pid": 69642,
+     "name": "bash",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081281.007702,
+   "load_per_core": 0.598,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 4.78 on 8 cores is 0.60 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4543,
+  "undrawn": 4543,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 43,
+  "crowd_median": 86,
+  "frame_usec": {
+   "n": 4543,
+   "mean": 6985.43,
+   "p50": 6815,
+   "p95": 9373,
+   "p99": 12640,
+   "max": 70931
+  },
+  "cues_usec": {
+   "n": 4543,
+   "mean": 606.88,
+   "p50": 537,
+   "p95": 959,
+   "p99": 1557,
+   "max": 8153
+  },
+  "influence_usec": {
+   "n": 4543,
+   "mean": 5.28,
+   "p50": 0,
+   "p95": 27,
+   "p99": 56,
+   "max": 217
+  },
+  "events_usec": {
+   "n": 4543,
+   "mean": 761.87,
+   "p50": 353,
+   "p95": 2239,
+   "p99": 3911,
+   "max": 32895
+  },
+  "crowd_usec": {
+   "n": 4543,
+   "mean": 663.53,
+   "p50": 0,
+   "p95": 3219,
+   "p99": 4919,
+   "max": 46441
+  }
+ },
+ {
+  "label": "frames-base-s67-d14-r2",
+  "revision": "base",
+  "seed": 67,
+  "day": 14,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 4.45849609375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 56,
+   "processes": [
+    {
+     "cpu_percent": 98.7,
+     "pid": 58343,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 86.0,
+     "pid": 74375,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 29.4,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 20.8,
+     "pid": 63883,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 18.6,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081326.220358,
+   "load_per_core": 0.557,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 4.46 on 8 cores is 0.56 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4592,
+  "undrawn": 4592,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 43.0,
+  "crowd_median": 86.0,
+  "frame_usec": {
+   "n": 4592,
+   "mean": 6914.11,
+   "p50": 6847,
+   "p95": 9005,
+   "p99": 11153,
+   "max": 18557
+  },
+  "cues_usec": {
+   "n": 4592,
+   "mean": 909.08,
+   "p50": 807,
+   "p95": 1333,
+   "p99": 2277,
+   "max": 3516
+  },
+  "influence_usec": {
+   "n": 4592,
+   "mean": 5.15,
+   "p50": 0,
+   "p95": 26,
+   "p99": 49,
+   "max": 94
+  },
+  "events_usec": {
+   "n": 4592,
+   "mean": 709.67,
+   "p50": 331,
+   "p95": 2116,
+   "p99": 3094,
+   "max": 5348
+  },
+  "crowd_usec": {
+   "n": 4592,
+   "mean": 611.79,
+   "p50": 0,
+   "p95": 3082,
+   "p99": 4021,
+   "max": 8856
+  }
+ },
+ {
+  "label": "frames-after-s4242-d1-r2",
+  "revision": "after",
+  "seed": 4242,
+  "day": 1,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 6.3310546875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 57,
+   "processes": [
+    {
+     "cpu_percent": 98.9,
+     "pid": 81064,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 97.6,
+     "pid": 82422,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 26.7,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 20.5,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.7,
+     "pid": 564,
+     "name": "coreaudiod",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081372.903352,
+   "load_per_core": 0.791,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 6.33 on 8 cores is 0.79 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4532,
+  "undrawn": 4532,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 39.0,
+  "crowd_median": 200.0,
+  "frame_usec": {
+   "n": 4532,
+   "mean": 7009.2,
+   "p50": 7214,
+   "p95": 10426,
+   "p99": 14113,
+   "max": 61100
+  },
+  "cues_usec": {
+   "n": 4532,
+   "mean": 1224.0,
+   "p50": 1145,
+   "p95": 1716,
+   "p99": 2814,
+   "max": 15459
+  },
+  "influence_usec": {
+   "n": 4532,
+   "mean": 7.09,
+   "p50": 0,
+   "p95": 34,
+   "p99": 67,
+   "max": 140
+  },
+  "events_usec": {
+   "n": 4532,
+   "mean": 627.84,
+   "p50": 250,
+   "p95": 2139,
+   "p99": 3164,
+   "max": 15151
+  },
+  "crowd_usec": {
+   "n": 4532,
+   "mean": 1045.48,
+   "p50": 0,
+   "p95": 5204,
+   "p99": 6733,
+   "max": 46515
+  }
+ },
+ {
+  "label": "frames-base-s4242-d1-r2",
+  "revision": "base",
+  "seed": 4242,
+  "day": 1,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 6.1025390625,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 59,
+   "processes": [
+    {
+     "cpu_percent": 100.0,
+     "pid": 81064,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 25.5,
+     "pid": 95740,
+     "name": "bash",
+     "godot": false
+    },
+    {
+     "cpu_percent": 18.2,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 8.7,
+     "pid": 95766,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 6.7,
+     "pid": 95761,
+     "name": "bash",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081419.1084201,
+   "load_per_core": 0.763,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 6.10 on 8 cores is 0.76 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4402,
+  "undrawn": 4402,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 39.0,
+  "crowd_median": 200.0,
+  "frame_usec": {
+   "n": 4402,
+   "mean": 7209.55,
+   "p50": 6883,
+   "p95": 14793,
+   "p99": 17482,
+   "max": 56979
+  },
+  "cues_usec": {
+   "n": 4402,
+   "mean": 1938.91,
+   "p50": 1707,
+   "p95": 3441,
+   "p99": 4378,
+   "max": 16226
+  },
+  "influence_usec": {
+   "n": 4402,
+   "mean": 9.22,
+   "p50": 0,
+   "p95": 59,
+   "p99": 72,
+   "max": 556
+  },
+  "events_usec": {
+   "n": 4402,
+   "mean": 766.04,
+   "p50": 288,
+   "p95": 3007,
+   "p99": 3840,
+   "max": 10805
+  },
+  "crowd_usec": {
+   "n": 4402,
+   "mean": 1220.43,
+   "p50": 0,
+   "p95": 6536,
+   "p99": 8577,
+   "max": 36071
+  }
+ },
+ {
+  "label": "frames-after-s4242-d9-r2",
+  "revision": "after",
+  "seed": 4242,
+  "day": 9,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 5.83349609375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 58,
+   "processes": [
+    {
+     "cpu_percent": 99.0,
+     "pid": 81064,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 18.2,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 12.4,
+     "pid": 9483,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 11.1,
+     "pid": 94879,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 9.6,
+     "pid": 9472,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081464.701422,
+   "load_per_core": 0.729,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.83 on 8 cores is 0.73 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4600,
+  "undrawn": 4600,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 42.0,
+  "crowd_median": 50.0,
+  "frame_usec": {
+   "n": 4600,
+   "mean": 6912.16,
+   "p50": 6865,
+   "p95": 9631,
+   "p99": 11449,
+   "max": 42969
+  },
+  "cues_usec": {
+   "n": 4600,
+   "mean": 695.5,
+   "p50": 633,
+   "p95": 1228,
+   "p99": 1720,
+   "max": 8596
+  },
+  "influence_usec": {
+   "n": 4600,
+   "mean": 8.07,
+   "p50": 0,
+   "p95": 52,
+   "p99": 63,
+   "max": 181
+  },
+  "events_usec": {
+   "n": 4600,
+   "mean": 1029.42,
+   "p50": 541,
+   "p95": 3624,
+   "p99": 4540,
+   "max": 17344
+  },
+  "crowd_usec": {
+   "n": 4600,
+   "mean": 509.96,
+   "p50": 0,
+   "p95": 2759,
+   "p99": 4079,
+   "max": 13900
+  }
+ },
+ {
+  "label": "frames-base-s4242-d9-r2",
+  "revision": "base",
+  "seed": 4242,
+  "day": 9,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 6.47607421875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 58,
+   "processes": [
+    {
+     "cpu_percent": 98.3,
+     "pid": 81064,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 15.7,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.3,
+     "pid": 389,
+     "name": "securityd",
+     "godot": false
+    },
+    {
+     "cpu_percent": 5.1,
+     "pid": 26970,
+     "name": "gh",
+     "godot": false
+    },
+    {
+     "cpu_percent": 3.9,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081510.250269,
+   "load_per_core": 0.81,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 6.48 on 8 cores is 0.81 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4561,
+  "undrawn": 4561,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 42,
+  "crowd_median": 50,
+  "frame_usec": {
+   "n": 4561,
+   "mean": 6959.27,
+   "p50": 6760,
+   "p95": 9549,
+   "p99": 12321,
+   "max": 86290
+  },
+  "cues_usec": {
+   "n": 4561,
+   "mean": 933.24,
+   "p50": 781,
+   "p95": 1636,
+   "p99": 2462,
+   "max": 10840
+  },
+  "influence_usec": {
+   "n": 4561,
+   "mean": 6.13,
+   "p50": 0,
+   "p95": 32,
+   "p99": 61,
+   "max": 150
+  },
+  "events_usec": {
+   "n": 4561,
+   "mean": 825.24,
+   "p50": 367,
+   "p95": 2466,
+   "p99": 4183,
+   "max": 29627
+  },
+  "crowd_usec": {
+   "n": 4561,
+   "mean": 447.95,
+   "p50": 0,
+   "p95": 2183,
+   "p99": 3142,
+   "max": 54045
+  }
+ },
+ {
+  "label": "frames-after-s4242-d14-r2",
+  "revision": "after",
+  "seed": 4242,
+  "day": 14,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 5.24169921875,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 60,
+   "processes": [
+    {
+     "cpu_percent": 97.6,
+     "pid": 30004,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 94.8,
+     "pid": 29454,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 28.3,
+     "pid": 414,
+     "name": "WindowServer",
+     "godot": false
+    },
+    {
+     "cpu_percent": 21.3,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    },
+    {
+     "cpu_percent": 15.1,
+     "pid": 21908,
+     "name": "claude",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081555.559336,
+   "load_per_core": 0.655,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 5.24 on 8 cores is 0.66 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4596,
+  "undrawn": 4596,
+  "build": "v0.30.0-rc.11-57-g437bbf4b5 (437bbf4b5)",
+  "display_server": "headless",
+  "live_events_median": 51.0,
+  "crowd_median": 86.0,
+  "frame_usec": {
+   "n": 4596,
+   "mean": 6907.1,
+   "p50": 6813,
+   "p95": 8706,
+   "p99": 9727,
+   "max": 25711
+  },
+  "cues_usec": {
+   "n": 4596,
+   "mean": 644.62,
+   "p50": 591,
+   "p95": 945,
+   "p99": 1315,
+   "max": 2964
+  },
+  "influence_usec": {
+   "n": 4596,
+   "mean": 4.72,
+   "p50": 0,
+   "p95": 24,
+   "p99": 33,
+   "max": 89
+  },
+  "events_usec": {
+   "n": 4596,
+   "mean": 745.35,
+   "p50": 358,
+   "p95": 2215,
+   "p99": 2907,
+   "max": 19917
+  },
+  "crowd_usec": {
+   "n": 4596,
+   "mean": 587.47,
+   "p50": 0,
+   "p95": 2972,
+   "p99": 3438,
+   "max": 7898
+  }
+ },
+ {
+  "label": "frames-base-s4242-d14-r2",
+  "revision": "base",
+  "seed": 4242,
+  "day": 14,
+  "round": 2,
+  "exit": 0,
+  "machine": {
+   "load_1min": 4.83740234375,
+   "cores": 8,
+   "memory_level": 1,
+   "memory_free_percent": 60,
+   "processes": [
+    {
+     "cpu_percent": 95.2,
+     "pid": 30004,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 69.4,
+     "pid": 38399,
+     "name": "Godot",
+     "godot": true
+    },
+    {
+     "cpu_percent": 34.6,
+     "pid": 38801,
+     "name": "com.apple.SafariPlatformSupport.Helper",
+     "godot": false
+    },
+    {
+     "cpu_percent": 31.4,
+     "pid": 9170,
+     "name": "spotlightknowledged.updater",
+     "godot": false
+    },
+    {
+     "cpu_percent": 24.5,
+     "pid": 40506,
+     "name": "python3",
+     "godot": false
+    }
+   ],
+   "taken_at": 1796081600.82461,
+   "load_per_core": 0.605,
+   "max_load_per_core": 0.25,
+   "max_memory_level": 1,
+   "quiet": false,
+   "busy_reasons": [
+    "CPU load 4.84 on 8 cores is 0.60 per core, above 0.25"
+   ]
+  },
+  "other_windowed_engines": [],
+  "window": false,
+  "frames": 4536,
+  "undrawn": 4536,
+  "build": "v0.30.0-rc.11-56-ga8550281d-dirty (a8550281d)",
+  "display_server": "headless",
+  "live_events_median": 51.0,
+  "crowd_median": 86.0,
+  "frame_usec": {
+   "n": 4536,
+   "mean": 6998.57,
+   "p50": 6989,
+   "p95": 8991,
+   "p99": 13127,
+   "max": 101051
+  },
+  "cues_usec": {
+   "n": 4536,
+   "mean": 1199.7,
+   "p50": 1081,
+   "p95": 1792,
+   "p99": 2822,
+   "max": 38165
+  },
+  "influence_usec": {
+   "n": 4536,
+   "mean": 5.75,
+   "p50": 0,
+   "p95": 28,
+   "p99": 55,
+   "max": 241
+  },
+  "events_usec": {
+   "n": 4536,
+   "mean": 879.8,
+   "p50": 427,
+   "p95": 2554,
+   "p99": 4044,
+   "max": 35916
+  },
+  "crowd_usec": {
+   "n": 4536,
+   "mean": 696.26,
+   "p50": 0,
+   "p95": 3378,
+   "p99": 4606,
+   "max": 54977
+  }
+ }
+]

@@ -14,6 +14,7 @@ const StandIns := preload("res://tests/edge_stand_ins.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_a_badge_comes_down_the_frame_its_danger_is_in_sight(t)
+	await _test_a_live_thing_with_no_warning_is_not_measured(t)
 
 ## **A badge comes down on the frame any of its danger is in sight** (the danger vocabulary's badge,
 ## kept until the thing is in sight). The convoy, created under its warning, closes on her from
@@ -42,6 +43,27 @@ func _test_a_badge_comes_down_the_frame_its_danger_is_in_sight(t: TestRunner) ->
 			"and stays up on every frame it is out of sight (%d frames down)" % down_early)
 	t.check(seen and down_when_seen,
 			"and comes down on the first frame any of it is in sight (at %s)" % convoy.position)
+	_put_away(rig)
+
+## **Only a thing created under a warning is measured**: a live convoy standing out of sight that
+## was never warned of carries no badge wherever it is, so the edge asks nothing of it (not its
+## row, which a badge's facts are read from), while the one beside it that was warned of has its
+## badge, up on the frames the other is not asked about.
+func _test_a_live_thing_with_no_warning_is_not_measured(t: TestRunner) -> void:
+	var rig := _rig(t, Vector2(0.0, -421.0))
+	var source: StandIns.Source = rig["nodes"][2]
+	var unwarned := StandIns.Coming.new(Shipped.rows().by_id("military_convoy"), _convoy_box())
+	unwarned.position = Vector2(300.0, -421.0)
+	source.bring(unwarned)
+	var edge: DangerEdge = rig["edge"]
+	for frame in 3:
+		await _next_frame(t)
+	t.check(_up(edge), "the convoy created under its warning has its badge")
+	t.check(edge.badges().announcing().size() == 1,
+			"and the one never warned of, out of sight beside it, has none")
+	t.check(unwarned.times_asked_for_its_row() == 0,
+			"the edge never asked the unwarned one for its row (%d times)"
+			% unwarned.times_asked_for_its_row())
 	_put_away(rig)
 
 ## The edge watching the stand-in source, with her standing at the origin and the convoy, created
