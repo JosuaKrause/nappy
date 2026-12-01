@@ -43,6 +43,8 @@ func run(t: TestRunner) -> void:
 			"the map after the bounded case is the map before it, at her start tile")
 	_test_an_authored_door_stands_as_the_days(t, built, data, own_run)
 	_test_an_authored_soft_seal_stands_as_the_days(t, built, data, own_run)
+	_test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t)
+	_test_an_authored_row_across_the_main_road_is_refused_for_a_day_and_not_the_escape(t)
 	_test_a_column_scene_hands_the_happenings_the_dressings_fronts(t, built, data, own_run)
 	_test_the_scene_runs_under_the_spec_it_is_handed(t, built, data, own_run)
 	_test_the_walk_is_handed_the_scenes_ground(t, built, data, own_run)
@@ -191,6 +193,85 @@ func _test_an_authored_door_stands_as_the_days(t: TestRunner, built: Dictionary,
 					and mine.faces() == theirs.faces()
 		t.check(same, "and each body stands where the day's does, as the same row")
 		setup.erase("gates")
+	_free(stood)
+
+## **An authored fallen tree stays off the main road's carriageway** as the day's own does
+## (inbox #1186 in gentle-owl): on the city of seed 11 day 11, whose street (8,0,0) has a pit whose
+## fallen tree reaches the main road's junction, the fallen tree a recipe authors there is
+## sited by the same pass (`SealPlanner.seal_street()` told the walk's own answer), so no body of it
+## has its disc over the carriageway. The same street asked with the answer false does, which is
+## what makes the case reach the flag.
+func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestRunner) -> void:
+	var data := {"version": 1, "name": "task", "seed": RECIPE_SEED, "extent": {"scope": "full"},
+			"city": {"context_seed": 11}, "setup": {"day": 11, "player": {"at": [16, 16]}}}
+	var built := RecipeCityBuilder.build(Shipped.rows(), data)
+	built.data = data
+	var build_errors: Array = built.errors
+	t.check(build_errors.is_empty(), "the recipe's city builds: %s" % [build_errors])
+	if not build_errors.is_empty():
+		return
+	var own_run := _run_on(11)
+	var stood := _stand(built, data, own_run)
+	var made: SceneWorld = stood[0]
+	var runtime: SceneRecipeRuntime = stood[1]
+	var street := Vector3i(8, 0, 0)
+	var setup: Dictionary = data.setup
+	setup.seals = [{"segment": [street.x, street.y, street.z], "candidate": "fallen_tree_seal"}]
+	var errors := runtime.install(made.world, _day_spec(own_run))
+	t.check(errors.is_empty(), "the fallen tree installs on the street: %s" % [errors])
+	var fallen := 0
+	for plan in made.events.plans():
+		if plan.row_id() == "fallen_tree":
+			fallen += 1
+			t.check(not made.map.main_road_covered_by(plan.body_at(), plan.blocking_radius()),
+					"an authored fallen tree's body does not reach the main road's carriageway")
+	t.check(fallen > 0, "a fallen tree was authored (%d)" % fallen)
+	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
+	errors = runtime.install(made.world, escape)
+	var reaching := 0
+	for plan in made.events.plans():
+		if plan.row_id() == "fallen_tree" \
+				and made.map.main_road_covered_by(plan.body_at(), plan.blocking_radius()):
+			reaching += 1
+	t.check(errors.is_empty() and reaching > 0,
+			"under the escape's spec the same tree is sited without the main-road keeping: %s (%d)"
+			% [errors, reaching])
+	var segment := made.map.street_network().by_key(street)
+	var left_alone := SealPlanner.seal_street(Shipped.rows(), made.map, segment,
+			SealPlanner.candidate_named(SealPlanner.FALLEN_TREE_SEAL_ID), made.streets.route_tree(),
+			StreetTrees.footprint_tiles(made.map), [] as Array[Vector2i], false)
+	var reaches := false
+	for body in left_alone.bodies():
+		reaches = reaches or made.map.main_road_covered_by(body.body_at(), body.blocking_radius())
+	t.check(reaches, "the case is real: the same street's tree reaches it when the answer is false")
+	_free(stood)
+
+## **An authored row across the main road is refused for a day and not for the escape's walk**: on
+## the city of seed 4242 day 11, a `construction` at tile (113, 6), a body of the main road's
+## carriageway, fails the recipe's placement under a day's spec and stands under the escape's,
+## which seals the main road itself (the answer the runtime hands `EventScheduler.recipe_placement()`
+## from its walk's spec, not from the run's day).
+func _test_an_authored_row_across_the_main_road_is_refused_for_a_day_and_not_the_escape(
+		t: TestRunner) -> void:
+	var data := {"version": 1, "name": "task", "seed": RECIPE_SEED, "extent": {"scope": "full"},
+			"city": {"context_seed": 4242}, "setup": {"day": 11, "player": {"at": [16, 16]}}}
+	var built := RecipeCityBuilder.build(Shipped.rows(), data)
+	built.data = data
+	var own_run := _run_on(11)
+	var stood := _stand(built, data, own_run)
+	var made: SceneWorld = stood[0]
+	var runtime: SceneRecipeRuntime = stood[1]
+	var at := made.map.tile_to_world(Vector2i(113, 6))
+	var setup: Dictionary = data.setup
+	setup.events = [{"name": "roadworks", "row": "construction", "at": [at.x, at.y]}]
+	var refused := "fails ordinary day/ground/route/spacing placement"
+	var day_errors := runtime.install(made.world, _day_spec(own_run))
+	t.check("\n".join(day_errors).contains(refused),
+			"a day's walk refuses the row across the main road: %s" % [day_errors])
+	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
+	var escape_errors := runtime.install(made.world, escape)
+	t.check(not "\n".join(escape_errors).contains(refused),
+			"the escape's walk does not: %s" % [escape_errors])
 	_free(stood)
 
 ## **An authored soft seal stands as the day's own would**: on an off-walk street the day may

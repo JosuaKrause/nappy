@@ -369,7 +369,7 @@ func _test_day_eleven_answers_at_any_live_mast(t: TestRunner) -> void:
 func _a_mast_can_be_sited_along_her_route() -> bool:
 	var events := RunCity.events(_city)
 	var siting := SitingMaker.new(events.world, events.walk_events()).make(
-			11, _city.streets().route_tree(), events.walk_events().ground())
+			11, _city.streets().route_tree(), events.walk_events().ground(), true)
 	var def: EventDef = events.route_row(Shipped.rows().mast().id())
 	var path := _longest_route_points()
 	for i in range(0, path.size() - 1, 4):

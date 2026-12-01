@@ -31,8 +31,11 @@ trigger it).
 changes hold on every ordinary day from day 1, the player's "ever" (gentle-owl #1186): the closure
 pool lacks the main road's segments, the seal planner never lands a body on its carriageway, and
 `MainRoadOpenRule` is composed for every day's walk. Only the escape, which seals the main road
-itself, is exempt, told by its own setting (`DaySpec.seals_off_the_main_road()`, passed into
-`StreetInvalidation`, `SealPlanner.seal_street()` and the scene recipe's seals).
+itself, is exempt, told by its own walk's setting (`DaySpec.seals_off_the_main_road()` of the spec the walk runs
+under, never worked out from the day number, which is an ordinary day's during the escape):
+the dawn reads its spec; `EventsAhead` hands the siting maker the answer; the scene recipe hands
+`SealPlanner.seal_street()` and `EventScheduler.recipe_placement()` its walk's spec's. A test holds
+each of the four callers, and each fails with its answer set wrong.
 
 **Measured**, 40 seeds on every ordinary day (`tests/probes/main_road_open.gd`, totalled apart):
 - **days 1-8** (320 seed-days): 0 closures on the main road and 0 bodies closing ground on its

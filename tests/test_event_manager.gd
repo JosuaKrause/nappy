@@ -53,6 +53,7 @@ func run(t: TestRunner) -> void:
 		_test_a_moved_guard_keeps_what_he_is_in_the_middle_of,
 		_test_a_recipes_bodies_are_in_its_way_on,
 		_test_a_recipes_walk_sites_on_the_ground_it_is_handed,
+		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
 		_test_a_recipes_walk_sites_over_the_tree_and_locations_it_is_handed,
 		_test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight,
 	]
@@ -237,6 +238,28 @@ func _test_a_recipes_walk_sites_on_the_ground_it_is_handed(t: TestRunner) -> voi
 	t.check(maker.made.size() == 1 and maker.made[0][2] == handed,
 			"a recipe's mast is sited on the ground the recipe's walk was handed (%d sitings)"
 			% maker.made.size())
+	events.use_sitings(SitingMaker.new(events.world, events.walk_events()))
+
+## **A siting is told by the walk's own spec whether it keeps the main road open**
+## (`EventsAhead.use_the_walk_of()`, `DaySpec.seals_off_the_main_road()`), never by the day number:
+## the escape's city carries the run's last day, an ordinary one, so a maker asked on day
+## `Tuning.RUN_LENGTH_DAYS` is told true for that day's spec and false for the escape's.
+func _test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open(
+		t: TestRunner) -> void:
+	var events := _stage.events()
+	var maker := FakeSitingMaker.new(FakeWalkSiting.new())
+	events.use_sitings(maker)
+	var last := Tuning.RUN_LENGTH_DAYS
+	var nothing: Array[EventPlan] = []
+	var offered: Array[Vector2i] = [Vector2i(1, 1)]
+	events.start_recipe(nothing, DaySpec.for_day(last), last, Vector2.ZERO)
+	events.queue_a_mast(offered)
+	events.start_recipe(nothing, DaySpec.for_section(DaySpec.Section.CITY,
+			RunConfig.FINALE_LENGTH_SECONDS), last, Vector2.ZERO)
+	events.queue_a_mast(offered)
+	t.check(maker.made.size() == 2 and maker.made[0][3] == true and maker.made[1][3] == false,
+			"the siting of day %d keeps the main road open and the escape's, on the same day, does not (%s)"
+			% [last, maker.made.map(func(ask: Array) -> Variant: return ask[3])])
 	events.use_sitings(SitingMaker.new(events.world, events.walk_events()))
 
 ## **A recipe's walk sites over the route tree and the locations it is handed**

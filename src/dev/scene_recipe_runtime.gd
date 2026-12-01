@@ -1047,7 +1047,7 @@ func _event_plans(player_at: Vector2, errors: Array[String], calm: CalmAreas,
 		else:
 			plan = EventScheduler.recipe_placement(def, _run.header().day(), map, builder, at,
 					int(entry.get("route_seed", 1)), plans, corridor, _ground, doors, calm,
-					standing, _locations, why)
+					standing, _locations, why, not _walk_spec.seals_off_the_main_road())
 		if not plan:
 			errors.append("event %s fails ordinary day/ground/route/spacing placement%s"
 					% [entry.name, (": " + "; ".join(why)) if not why.is_empty() else ""])

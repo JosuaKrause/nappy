@@ -5,7 +5,7 @@ extends SitingMaker
 ## sees what `EventsAhead` asks for a siting and with what, without growing a city. A helper, not a
 ## suite: the runner loads only `test_*.gd`.
 
-## What each ask was given, in order, as `[day, tree, ground]`.
+## What each ask was given, in order, as `[day, tree, ground, keeps_the_main_road_open]`.
 var made: Array[Array] = []
 
 var _fake_siting: WalkSiting
@@ -16,6 +16,7 @@ func _init(siting: WalkSiting) -> void:
 	_fake_siting = siting
 
 ## Overrides SitingMaker.make.
-func make(day: int, tree: RouteTree, ground: RowGround) -> WalkSiting:
-	made.append([day, tree, ground])
+func make(day: int, tree: RouteTree, ground: RowGround,
+		keeps_the_main_road_open: bool) -> WalkSiting:
+	made.append([day, tree, ground, keeps_the_main_road_open])
 	return _fake_siting
