@@ -28,8 +28,7 @@ touched pieces. The free ground and the plans' denial of it built once a unit is
 `WalkSiting.prepare()`, which `EventsAhead` already calls at a day's start for each row the walk sites (`SitedGround.prepare()`),
 asks the judge to do ahead what its first ask would do (`LocationGround.prepare()`, no-op by default,
 `RuledLocationGround` passes it to `StreetInvalidation.prepare()`, which asks each `StreetRule.prepare()`, no-op by default;
-`RouteLineRule.prepare()` works out its pieces). **This moves the 22 ms to the day's start, before the clock**: it does not remove
-it. The rule's pieces are a function of the map's open tiles and the corridor, both fixed once the dawn has laid the day, so the answer to every ask
+`RouteLineRule.prepare()` works out its pieces, as `allows()` does only where there is a corridor). **This moves the 22 ms to the tick the preparation runs on**: it does not remove it. `WalkSiting.prepare()` runs wherever `EventsAhead._siting_for()` is first asked for a row of her walk, which was the start's draw, before the clock, on all seven walks measured, and can be a tick of the walk (a unit drawn as she walks, the resistance's sends, day 13's swap, a mark's touch rigging her route); that tick pays once and the first ask does not. The rule's pieces are a function of the map's open tiles and the corridor, both fixed once the dawn has laid the day, so the answer to every ask
 is meant to be the one it gave cold; `tests/test_route_line_rule.gd` holds a prepared rule equal to a cold one on the suite's cases, and the five walks below
 hold the placements equal. Not proved for every day and city: that is what a later walk of other days would show.
 
