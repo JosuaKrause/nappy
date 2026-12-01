@@ -608,12 +608,13 @@ func _test_a_draw_under_way_that_would_read_something_else_is_dropped(t: TestRun
 	var drawing := _Drawing.new()
 	drawing.steps_a_draw = 3
 	var unit := _unit(0)
-	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn())
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), locations)
 	draw.work_ahead_towards(unit, _always)
 	t.check(draw.readiness(unit) == UnitDraw.Readiness.UNDER_WAY and drawing.begun.size() == 1,
 			"a draw whose budget is spent after one step is under way")
 	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
-	DayLocations.new().take_for_her_walk(unit.locations()[0], beat)
+	locations.take_for_her_walk(unit.locations()[0], beat)
 	draw.work_ahead_towards(unit, _always)
 	t.check(drawing.begun == [unit.name(), unit.name()] and drawing.bags[0] != drawing.bags[1],
 			"a beat laid in the unit drops it, and it is begun again with a fresh bag (%s)"
@@ -625,15 +626,17 @@ func _test_a_draw_under_way_that_would_read_something_else_is_dropped(t: TestRun
 			"and the draw that was begun again is the one recorded, among the beat (%s)"
 			% [drawing.calls[0][3]])
 
-## **A kept draw's list is read in full only where something it reads was written**
-## (`PlacementUnit.writes()`) and on every `UnitDraw.EXACT_READ_EVERY`th ask: a draw nothing was
-## written to is read again for the price of a count, a write that left it reading the same is read
-## in full once, and a plan changed in place (no write of a location) is found by the exact read.
+## **A kept draw's list is read in full only where the day's standing writes moved**
+## (`DayLocations.standing_writes()`) and on every `UnitDraw.EXACT_READ_EVERY`th ask: a draw nothing
+## was written to is read again for the price of a count, a write that left it reading the same is
+## read in full once, and a plan changed in place (no write of a location) is found by the exact
+## read. Handed no locations to count with, every read is in full.
 func _test_a_draw_is_read_in_full_only_where_something_it_reads_was_written(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
 	var dawn := _dawn()
 	var unit := _unit(0)
-	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), dawn)
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), dawn, locations)
 	draw.work_ahead_towards(unit, _never)
 	for i in UnitDraw.EXACT_READ_EVERY - 1:
 		draw.read_one_again()
@@ -641,8 +644,8 @@ func _test_a_draw_is_read_in_full_only_where_something_it_reads_was_written(t: T
 			"a draw nothing was written to is read again without reading its list (%d reads)"
 			% drawing.reads)
 	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
-	DayLocations.new().take_for_her_walk(unit.locations()[0], beat)
-	DayLocations.new().give_back(unit.locations()[0], beat)
+	locations.take_for_her_walk(unit.locations()[0], beat)
+	locations.give_back(unit.locations()[0], beat)
 	t.check(not draw.read_one_again() and drawing.reads == 1 and draw.is_worked_out(unit),
 			"a beat laid and given back left it reading the same: read in full once and kept")
 	draw.read_one_again()
@@ -658,9 +661,8 @@ func _test_a_draw_is_read_in_full_only_where_something_it_reads_was_written(t: T
 	t.check(dropped and asks <= UnitDraw.EXACT_READ_EVERY and not draw.is_worked_out(unit),
 			"a dawn plan changed in place is found by the exact read within %d asks (%d)"
 			% [UnitDraw.EXACT_READ_EVERY, asks])
-	# A draw that read a lower touching unit's kept rows reads those rows replaced: a beat laid
-	# beside the lower unit only (in a unit that touches it and not the higher one) drops the lower
-	# draw, and so the higher one, without any write of the higher unit or its neighbour's.
+	# A beat laid beside the lower unit only (in a unit that touches it and not the higher one) drops
+	# the lower draw, and the higher draw that read the lower one's rows with it.
 	var drawing_2 := _Drawing.new()
 	var made := _ranked([_unit(0), _unit(1), _unit(2)] as Array[PlacementUnit])
 	var low := made[0]
@@ -668,15 +670,35 @@ func _test_a_draw_is_read_in_full_only_where_something_it_reads_was_written(t: T
 	var beside := made[2]
 	var units := _Units.new()
 	units.table = {low.name(): [high, beside], high.name(): [low], beside.name(): [low]}
-	var draw_2 := UnitDraw.new(units, drawing_2, _fills(), _dawn())
+	var locations_2 := DayLocations.new()
+	var draw_2 := UnitDraw.new(units, drawing_2, _fills(), _dawn(), locations_2)
 	while not draw_2.is_worked_out(high):
 		draw_2.work_ahead_towards(high, _never)
 	var crew := EventPlan.new(Shipped.rows().by_id("poster_crew"), beside.bounds().get_center())
-	DayLocations.new().take_for_her_walk(beside.locations()[0], crew)
+	locations_2.take_for_her_walk(beside.locations()[0], crew)
 	for i in 4:
 		draw_2.read_one_again()
 	t.check(not draw_2.is_worked_out(low) and not draw_2.is_worked_out(high),
 			"a beat beside the lower unit alone drops its draw and the higher draw that read its rows")
+	# A beat given back drops the draw that was worked out among it.
+	var drawing_4 := _Drawing.new()
+	var locations_4 := DayLocations.new()
+	var held := _unit(3)
+	var standing := EventPlan.new(Shipped.rows().by_id("poster_crew"), held.bounds().get_center())
+	locations_4.take_for_her_walk(held.locations()[0], standing)
+	var draw_4 := UnitDraw.new(_Units.new(), drawing_4, _fills(), _dawn(), locations_4)
+	draw_4.work_ahead_towards(held, _never)
+	locations_4.give_back(held.locations()[0], standing)
+	t.check(draw_4.read_one_again() and not draw_4.is_worked_out(held),
+			"a beat given back drops the draw that was worked out among it")
+	# With no locations handed there is no count, so every read is in full.
+	var drawing_3 := _Drawing.new()
+	var uncounted := UnitDraw.new(_Units.new(), drawing_3, _fills(), _dawn())
+	uncounted.work_ahead_towards(unit, _never)
+	uncounted.read_one_again()
+	uncounted.read_one_again()
+	t.check(drawing_3.reads == 2, "and with none to count the writes by, every read is in full (%d)"
+			% drawing_3.reads)
 
 ## **A draw dropped for reading something else before its turn is stale at it, not unbegun**: the run
 ## log's line says what happened to the unit (`readiness()`).
@@ -684,12 +706,13 @@ func _test_a_draw_dropped_before_its_turn_is_stale_and_not_unbegun(t: TestRunner
 	var drawing := _Drawing.new()
 	var unit := _unit(0)
 	var other := _unit(1)
-	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn())
+	var locations := DayLocations.new()
+	var draw := UnitDraw.new(_Units.new(), drawing, _fills(), _dawn(), locations)
 	t.check(draw.readiness(unit) == UnitDraw.Readiness.NOT_BEGUN, "a unit never worked on is not begun")
 	draw.work_ahead_towards(unit, _never)
 	t.check(draw.readiness(unit) == UnitDraw.Readiness.READY, "a draw worked out and good is ready")
 	var beat := EventPlan.new(Shipped.rows().by_id("poster_crew"), unit.bounds().get_center())
-	DayLocations.new().take_for_her_walk(unit.locations()[0], beat)
+	locations.take_for_her_walk(unit.locations()[0], beat)
 	t.check(draw.readiness(unit) == UnitDraw.Readiness.STALE, "one a beat made stale is stale")
 	t.check(draw.read_one_again() and draw.readiness(unit) == UnitDraw.Readiness.STALE,
 			"and still stale once a re-read has dropped it, since the unit's turn would draw whole")

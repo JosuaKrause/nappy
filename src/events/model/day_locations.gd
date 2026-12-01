@@ -23,6 +23,9 @@ var _streets := {}
 ## The ground beyond the streets: each alley's three locations, each open lot's grid of cells and
 ## each junction box, in the order the draw fills them.
 var _grounds: Array[Location] = []
+## How many times what stands on a location was written other than by a draw recording it
+## (`standing_writes()`).
+var _standing_writes := 0
 
 ## The side of an open lot's cells, in tiles: about a section's ground (a section is 3 tiles by 6).
 const OPEN_CELL := 4
@@ -65,6 +68,14 @@ func all() -> Array[Location]:
 		found.append_array(street.sections() + street.sidewalks())
 	found.append_array(_grounds)
 	return found
+
+## **How many times what stands on a location was written other than by a draw recording it**
+## (`record()`): a beat her walk laid or gave back (`take_for_her_walk()`, `give_back()`), a plan a
+## phase or day 13's task assigned (`assign()`, `assign_to()`). A count that only rises, so two answers
+## that are equal say that nothing a unit's draw reads of the locations moved between them, a draw
+## recorded apart: its rows are the plans a kept draw of the unit already read (`UnitDraw`).
+func standing_writes() -> int:
+	return _standing_writes
 
 ## **Records the draw's `plan` at `location`**, or nothing there for the empty event. An event drawn
 ## into a section (it spans the street or drives its carriageway) takes the section's sidewalk
@@ -132,11 +143,13 @@ func _index_every_tile() -> void:
 ## spans the street over a taken sidewalk (`UnitRoom`, `MarbleDraw`), and day 13's swap replaces a
 ## section's whole content.
 func take_for_her_walk(location: Location, plan: EventPlan) -> void:
+	_standing_writes += 1
 	location.take_for_her_walk(plan)
 
 ## Gives `location` back where `plan` stands on it (`Location.give_back()`): a beat her walk has
 ## laid somewhere else.
 func give_back(location: Location, plan: EventPlan) -> void:
+	_standing_writes += 1
 	location.give_back(plan)
 
 ## **Records a fixed part on the location holding where it stands**, so no draw happens there (the
@@ -152,6 +165,7 @@ func hold_fixed_part(plan: EventPlan, tile: Vector2i, type: int) -> void:
 ## a section takes its two sidewalk locations with it, and a sidewalk closes its section to a draw
 ## (`StreetLocations.close_the_section_of()`).
 func assign_to(location: Location, plan: EventPlan) -> void:
+	_standing_writes += 1
 	if location.kind() == Location.Kind.SECTION and location.segment():
 		(_streets[location.segment().key()] as StreetLocations).take_section(location, plan)
 	else:
@@ -282,6 +296,7 @@ func sections_in(view: int) -> Array[Location]:
 func assign(section: Location, plan: EventPlan) -> void:
 	assert(plan.spans_the_street(),
 			"DayLocations.assign(): only an event that spans the street takes a section")
+	_standing_writes += 1
 	(_streets[section.segment().key()] as StreetLocations).take_section(section, plan)
 
 ## **The open section in `view` nearest along her paths**, for day 13's task when no roadblock is

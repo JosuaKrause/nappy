@@ -38,8 +38,6 @@ var _plan: EventPlan = null
 ## beat only while it is what stands here (`beat()`).
 var _beat: EventPlan = null
 var _kind := Kind.SECTION
-## How many times what stands here or whether it has drawn was written (`writes()`).
-var _writes := 0
 ## Whether a draw has filled it, with an event or with nothing (`record()`).
 var _drawn := false
 ## The tiles of the whole thing it is a part of, for a location of no street (`part_of()`).
@@ -107,7 +105,6 @@ func is_taken() -> bool:
 ## Puts `plan` here for the day, as a phase assigns it: by `StreetLocations` on a street, by
 ## `DayLocations` on the ground beyond the streets.
 func take(plan: EventPlan) -> void:
-	_writes += 1
 	_plan = plan
 
 ## **Whether a draw may still fill it**: available, nothing put here and not drawn yet. What a
@@ -147,7 +144,6 @@ func takes(type: int) -> bool:
 ## and remembers it as the beat: the location is the one place that says a beat stands on it, and
 ## the unit reads it from its locations (`PlacementUnit.beats()`).
 func take_for_her_walk(plan: EventPlan) -> void:
-	_writes += 1
 	_plan = plan
 	_beat = plan
 
@@ -164,18 +160,10 @@ func beat() -> EventPlan:
 ## drawn is open again, and one whose unit has is drawn with nothing on it (`MarbleDraw.draw()` left
 ## it drawn while the beat stood on it).
 func give_back(plan: EventPlan) -> void:
-	_writes += 1
 	if _plan == plan:
 		_plan = null
 	if _beat == plan:
 		_beat = null
-
-## **How many times what stands here, or whether it has drawn, was written** (`take()`,
-## `take_for_her_walk()`, `give_back()`, `record()`): a count that only rises, so two answers that
-## are equal say nothing about the location changed between them. What a reader of many locations
-## compares instead of reading each again (`PlacementUnit.writes()`).
-func writes() -> int:
-	return _writes
 
 ## Whether a draw has filled it yet, with an event or with nothing.
 func is_drawn() -> bool:
@@ -183,7 +171,6 @@ func is_drawn() -> bool:
 
 ## Records what the draw put here: `plan`, or nothing for the empty event.
 func record(plan: EventPlan) -> void:
-	_writes += 1
 	_drawn = true
 	if plan:
 		_plan = plan

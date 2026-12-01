@@ -128,15 +128,6 @@ func beats() -> Array[EventPlan]:
 			found.append(beat)
 	return found
 
-## **How many writes its locations have had** (`Location.writes()`, summed): a count that only
-## rises, so a draw that read the unit when it answered one number reads the same beats, rows and
-## open locations of it while it answers that number again (`UnitDraw`).
-func writes() -> int:
-	var total := 0
-	for location in _locations:
-		total += location.writes()
-	return total
-
 ## Records what the unit's draw placed (`UnitDraw`), once.
 func record_draw(plans: Array[EventPlan]) -> void:
 	assert(not _drawn, "PlacementUnit.record_draw(): %s has drawn already" % _name)
