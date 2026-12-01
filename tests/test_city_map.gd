@@ -221,8 +221,6 @@ func _test_what_one_map_is_handed_leaves_the_other_alone(t: TestRunner, original
 
 # ------------------------------------------------------------------- helpers ---
 
-## Paints, closes, holds, seals, stands a body on and replans a map, through its methods: every
-## kind of write a day makes.
 ## `tile_types()` is every tile's `tile_at()` answer, row by row, on a map answering as its own
 ## grid and on one answering as a stretch or a recipe's window.
 func _check_the_tile_types_are_what_tile_at_answers(t: TestRunner, map: CityMap, situation: String) -> void:
@@ -237,6 +235,8 @@ func _check_the_tile_types_are_what_tile_at_answers(t: TestRunner, map: CityMap,
 			"%s: the tile types are what `tile_at()` answers (%d of %d differ)"
 			% [situation, differing, size.x * size.y])
 
+## Paints, closes, holds, seals, stands a body on and replans a map, through its methods: every
+## kind of write a day makes.
 func _hand_a_day_to(map: CityMap) -> void:
 	var street := _a_street_tile(map)
 	map.set_tile(street + Vector2i.DOWN, GameEnums.TileType.BUILDING)

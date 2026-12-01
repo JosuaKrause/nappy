@@ -183,8 +183,8 @@ static func render(map: CityMap, closures: Array[RoadClosure] = [],
 
 ## The ground: one `SCALE`-square block of flat colour per tile. A colour is looked up once per tile
 ## type and written into an image of a pixel a tile, which is then enlarged by nearest neighbour, so
-## each block is the flat colour a `fill_rect` of it would leave and the image takes a third of the
-## time (a day's catch draws the dusk map on the tick that ends the day).
+## each block is the flat colour a `fill_rect` of it would leave, in far less time (a day's catch
+## draws the dusk map on the tick that ends the day).
 static func _ground(map: CityMap) -> Image:
 	var size := map.size_in_tiles()
 	var colours: Array[Color] = []

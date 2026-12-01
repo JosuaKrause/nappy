@@ -87,7 +87,6 @@ func _test_what_stands_inside_an_area(t: TestRunner) -> void:
 	t.check(walk.placed_within(Rect2(64, 64, 128, 128)) == ([inside] as Array[EventPlan]),
 			"what stands inside an area is the placed, unspent plans standing in it")
 
-## **The day's locations it was handed** (`locations()`), and none once it forgets the walk.
 ## The plans the set-off watch and the summon visit each tick are the walk's plans of those rows, in
 ## the walk's order, with every plan added since sorted too and a new walk sorted afresh.
 func _test_the_walk_sorts_the_plans_a_place_sets_off_and_the_ones_that_call_in(t: TestRunner) -> void:
@@ -117,6 +116,7 @@ func _test_the_walk_sorts_the_plans_a_place_sets_off_and_the_ones_that_call_in(t
 			and walk.plans_set_off_by_a_place().is_empty(),
 			"a cleared walk keeps nothing of the last one's sorting")
 
+## **The day's locations it was handed** (`locations()`), and none once it forgets the walk.
 func _test_the_walk_holds_the_days_locations(t: TestRunner) -> void:
 	var locations := DayLocations.new()
 	var walk := WalkEvents.new()

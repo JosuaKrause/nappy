@@ -80,10 +80,12 @@ func start_day(day: int, tree: RouteTree) -> void:
 	# on a day that has such a plan: the context grows a corridor, and a day with nothing left for
 	# her walk would pay for it and read none of it.
 	_siting = null
+	_prepared_siting = null
 	_day_tree = tree
 	for plan in _walk.plans():
 		if plan.is_sited_from_her_walk() and not plan.is_placed():
 			_siting_for(day, plan)
+	_prepare_for_what_a_unit_may_hand_her_walk(day)
 	# Day 1's tutorial route on the day whose spec walks it, which the director holds its bag on.
 	_director.use_tutorial_route(world.streets().tutorial_route() if world.streets() else null)
 	_director.start_day(day, _walk.plans(), world.run().calendar().day_rng(day, "ahead"),
@@ -96,9 +98,30 @@ func start_day(day: int, tree: RouteTree) -> void:
 ## left, at the walk's start, and for one a unit draws as she walks, as it is drawn. Answers it.
 func _siting_for(day: int, plan: EventPlan) -> WalkSiting:
 	if not _siting:
-		_siting = _a_siting(day, _day_tree)
+		_siting = _prepared_siting if _prepared_siting else _a_siting(day, _day_tree)
 	_siting.prepare(plan.row())
 	return _siting
+
+## **Does at the walk's start the scans the first row a unit hands to her walk would do** on the
+## tick it is drawn: the rows the day may hand (`EventDef.is_handed_to_her_walk()`, the poster
+## crew, in the shape the run's heat puts them in) are prepared (`WalkSiting.prepare()`), on the
+## siting the dawn's own left plans made where there is one. Where there is none the siting is made
+## here and **kept to itself** (`_prepared_siting`), never handed to the director: the first plan
+## handed to her walk takes it as its siting (`_siting_for()`), so the director is given a siting at
+## the same moment as without this. Every input of a siting is fixed once the day is dawned (the
+## map's closed and held tiles, the corridor, the calm areas' used set, the poster fronts), so
+## the siting made here is the one made then, and nothing here rolls or places: the day is the same
+## day whether or not this ran.
+func _prepare_for_what_a_unit_may_hand_her_walk(day: int) -> void:
+	if not world.rows() or not _sitings:
+		return
+	var heat := world.run().resistance().progress()
+	for def in world.rows().of_kind(GameEnums.EventKind.RECURRING, day, heat):
+		if not def.is_handed_to_her_walk() or def.spawn_mode_on(day) != EventDef.SpawnMode.MAP:
+			continue
+		if not _siting and not _prepared_siting:
+			_prepared_siting = _a_siting(day, _day_tree)
+		(_siting if _siting else _prepared_siting).prepare(def)
 
 ## **A placement context for the rows her walk sites ahead of her**, over `tree`: what the maker
 ## it was handed makes (`use_sitings()`) on the walk's ground (`_ground_of_the_walk()`). Nothing is
@@ -129,6 +152,7 @@ func _ground_of_the_walk() -> RowGround:
 ## answer for this walk rather than for whatever ran before it.
 func start_a_given_walk(day: int, tree: RouteTree = null) -> void:
 	_siting = null
+	_prepared_siting = null
 	_day_tree = tree
 	if _director:
 		_director.use_tutorial_route(null)
@@ -168,6 +192,10 @@ var _spawn_siting: SpawnSiting
 ## while she walks, and `light_what_she_never_met()` places off it at dusk on a day she never
 ## met what it was for.
 var _siting: WalkSiting = null
+## The siting made and prepared at the walk's start for the rows a unit may hand to her walk, on a
+## day with no plan left for her walk at dawn (`_prepare_for_what_a_unit_may_hand_her_walk()`): it
+## becomes `_siting` when the first row is handed over and is never handed to the director before.
+var _prepared_siting: WalkSiting = null
 ## What makes a siting (`SitingMaker`), handed in by the manager (`use_sitings()`): this class makes
 ## none itself, so a suite hands in a maker that answers a stand-in, or keeps what it made.
 var _sitings: SitingMaker

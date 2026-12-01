@@ -1,4 +1,4 @@
-# merry-walrus — The catch tick draws the dusk map in a sixth of the time, and the events' tick visits only the plans and instances it acts on · 2026-12-01
+# merry-walrus — The catch tick draws the dusk map in a sixth of the time, the events' tick visits only the plans and instances it acts on, and the poster crew's scans are done at the walk's start · 2026-12-01
 
 The player's ask is that the game is very laggy (speckled-elk #1811). Three lines of the entry's item `name-the-events-spikes.md`
 are answered here: the tick that catches her (37 to 47 ms), the steady per-tick costs of the events' tick against v0.29.2, and the
@@ -67,30 +67,46 @@ first unit that hands a poster crew to her walk is drawn: `_siting_for()` makes 
   (`GarbageSacks.alley_pile_tiles()`, every tile of the map asked) 10.6 ms. `RouteTree.corridor()` is now worked out once (it reads only
   the tree and the run's lattice) and the siting is handed that one; the piles are found by searching the byte array
   `CityMap.tile_types()` hands for the alley tiles. The dawn asks both too, and is shorter by them.
-- Not moved to the day's start: the siting reads the day's `CalmAreas.unused_ground()` and its rules read the map's open tiles when
-  they are first asked, both of which change during the walk, so a siting made at the start is a different siting from the one made
-  at the first handed plan. Placement would change with it, and that is a fork.
+- **The 53 ms is done at the walk's start.** Every input of a siting is fixed once the day is dawned: the map's closed and held
+  tiles are written only at dawn (`DayPlanner`'s holds, `close_streets()`, `repaint()`), `CityMap.is_open()` is those tiles and the
+  walkability, `CalmAreas` is a snapshot taken when it is made, the poster fronts are read once (`PosterWalls.setup()`) and the
+  route tree is grown once; `SitedGround.prepare()`'s own doc says the scan leaves "the day the same day whether or not this ran".
+  So the siting made at the start is the one made at the first handed plan, and the scans are the same scans. `EventsAhead.start_day()`
+  prepares (`WalkSiting.prepare()`: the crew's `RowGround` scan, the line rule's pieces, the crew's ground by cell) each row the day's
+  catalogue may hand to her walk (`EventDef.is_handed_to_her_walk()`, in the shape the run's heat puts it in), on the siting the
+  dawn's own left plan made (day 3's fire) where the day has one, else on a siting it makes and **keeps to itself**
+  (`EventsAhead._prepared_siting`): the director is handed a siting at the same moment as before, when the first plan is handed over,
+  and that is the prepared one (`_siting_for()`). Nothing in it rolls, places or reads a plan.
+- What it costs the start: `EventsAhead.start_day()` takes 65 to 72 ms where it took under 1 ms, in the dawn's load (the day's start
+  is about 2 s, behind the day's brief or the title), on every day whose catalogue has a row to hand, whether or not a unit hands one.
 
 ## Placement is main's
 
-`tests/probes/director_placement_fingerprint.gd` prints the same 2359 `DP` lines and `tests/probes/cordon_placement_fingerprint.gd`
-the same 21609 `CP` lines on main (`6f7c0656a`) and on the change. The run log of `--route mark,task,calm,home --invincible` walks of
-days 1, 8 and 12, seeds 777 and 4242, has the same lines on both trees (56 to 193 lines a walk, the clock-dependent lines left out)
-but the header's version, and the dawn and dusk map files are equal byte for byte. One line of day 12 seed 4242, `turn  doubled back 357°`
-against `356°`, differs between two runs of main as well.
+`tests/probes/director_placement_fingerprint.gd` prints the same 2359 `DP` lines, `tests/probes/cordon_placement_fingerprint.gd`
+the same 21609 `CP` lines and `tests/probes/unit_draw_fingerprint.gd` the same 21434 lines on main (`a7bf2c23b`) and on the change. The run
+log of `--route mark,task,calm,home --invincible --no-title` walks of days 1, 8 and 12, seeds 777 and 4242, has the same lines on
+both trees (53 to 189 lines a walk, the lines that carry a clock reading left out: timings, the frame lines, the readiness of a draw,
+the seconds a chase ran), and the dawn and dusk map files of the earlier cuts are equal byte for byte. The walker's own `turn` lines
+are left out too: two walks of main on day 8 seed 777 differ in them (89 lines), and a walk of main equals a walk of the change.
 
 ## Frames
 
-Headless, the walk above, main against the change in alternation, three rounds, machine load 0.31 to 0.50 per core (not quiet, read
-for size). The catch tick's `tell_hard_fail_triggered()`, and the largest `_take_what_was_drawn()` of the 21 calls of a walk:
+Headless, the walk above (`--route mark,task,calm,home --invincible --no-title --no-save`), main against the change in alternation,
+`tools/machine-quiet.py` read before and after each run. The catch tick's `tell_hard_fail_triggered()` was measured over three rounds with
+the machine at 0.31 to 0.50 load per core (not quiet, read for size); the laps below were measured with the machine quiet (under 0.25
+per core) before and after each run but main's first (0.27). A lap prints the ticks over 3 ms:
 
-| tick | main | change |
+| tick (ms) | main | change |
 |---|---|---|
-| the catch (ms) | 45.0, 44.8, 43.8 | 7.5, 7.6, 8.1 |
-| `_take_what_was_drawn()` (ms) | 72.5, 71.9, 72.8 | 52.9, 53.5, 52.9 |
+| the catch | 45.0, 44.8, 43.8 | 7.5, 7.6, 8.1 |
+| `_take_what_was_drawn()`, day 8 seed 777 | 72.4 | none over 3 |
+| `_take_what_was_drawn()`, day 8 seed 4242 | 89.1 | none over 3 |
+| `EventsAhead.start_day()`, day 8 seed 777 | 0.8 | 65.5 |
+| `EventsAhead.start_day()`, day 8 seed 4242 | 0.8 | 71.7 |
 
 ## Open to the player's overturn
 
 The cuts are only those that leave every answer as it was. What is left of the catch tick (7.5 ms: the ground's loop over 25 600
-bytes, the marks and the loss screen) and of the poster crew's first siting (53 ms) is the builder's stopping point, and moving the
-crew's siting to the day's start is the fork named above.
+bytes, the marks and the loss screen) is the builder's stopping point. The poster crew's scans are done at the start of every day whose
+catalogue has a row to hand, whether or not a unit hands one (65 to 72 ms of a start of about 2 s); the pick leaves the start's cost
+to the day that needs it and is open to overturn if the player would rather the start stay short.
