@@ -149,6 +149,7 @@ src/
 	reachability_grid.gd  the tile graph contracted into two-tile cells; is there a walkable path
 	road_closure.gd       one street shut for one day, and what shut it
 	closure_planner.gd    picks the day's closures; enforces the two-routes invariant
+	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
     closure_marker.gd     one barrier panel, sign or piece of wreckage

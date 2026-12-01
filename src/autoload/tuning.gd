@@ -1058,16 +1058,26 @@ const ACT_START_DAYS := [1, 4, 8, 12]
 ## The longest act, in days. What the calm-area floor is stated over.
 func longest_act_days() -> int:
 	var longest := 0
-	for i in ACT_START_DAYS.size():
-		var ends: int = ACT_START_DAYS[i + 1] if i + 1 < ACT_START_DAYS.size() \
-				else RUN_LENGTH_DAYS + 1
-		longest = maxi(longest, ends - ACT_START_DAYS[i])
+	for act in ACT_START_DAYS.size():
+		var span := act_days(act + 1)
+		longest = maxi(longest, span.y - span.x + 1)
 	return longest
 
 ## How many calm areas a city has to have: one per day of the longest act, plus one in reserve.
 ## `tests/test_tuning_fairness.gd` holds `CityGenerator.MIN_CALM_BLOCKS` to at least this.
 func calm_areas_needed() -> int:
 	return longest_act_days() + 1
+
+## The first and last day of the act `act` (1-based, inclusive), as `Vector2i(first, last)`: the last
+## act runs to the end of the run.
+func act_days(act: int) -> Vector2i:
+	var index := clampi(act - 1, 0, ACT_START_DAYS.size() - 1)
+	var first: int = ACT_START_DAYS[index]
+	var last := RUN_LENGTH_DAYS
+	if index + 1 < ACT_START_DAYS.size():
+		var next: int = ACT_START_DAYS[index + 1]
+		last = next - 1
+	return Vector2i(first, last)
 
 ## Returns the 1-based act number for a given 1-based day.
 func act_for_day(day: int) -> int:

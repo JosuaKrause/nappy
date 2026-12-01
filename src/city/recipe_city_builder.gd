@@ -282,7 +282,7 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 		return
 	var day := int(setup["day"])
 	var spec := DaySpec.for_day(day)
-	if pins.size() > ClosurePlanner.closures_wanted(spec):
+	if pins.size() > ClosurePlanner.closures_wanted(spec, map):
 		errors.append("closure.count: exceeds the ordinary day's closure budget")
 		return
 	var state := CityState.new()
