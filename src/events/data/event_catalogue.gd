@@ -2694,6 +2694,18 @@ func _checkpoint_hut() -> EventDef:
 			.again())
 	return row.build()
 
+## The lowered boom's body is the arm: a capsule laid across the street (`BodySpec.across_its_street()`),
+## its spine 20px either side of the gate's ground point and rounded by 12px. **Flat along the arm**:
+## her centre stands at most 18px off the street's middle between the two huts' bodies (each stands
+## 64px off and reaches 32, and her body is 14px), so every point she can press the arm at lies on its
+## straight side, where a 32px disc slid her round its edge toward the hut beside it. **Its reach is
+## 32px, the disc's**: the arm's ends are tangent to the huts' bodies as the disc was, every reach read
+## off the row (the planners' clearances, the rig's ground under the boom, how near the arm may be
+## to her before it stays up) is unchanged, and the two lane tiles the disc covered, whose centres lie
+## on the spine, stay covered. The drawn arm, post to post, is longer than the body (about 79px).
+const CHECKPOINT_BOOM_HALF_SPAN := 20.0
+const CHECKPOINT_BOOM_RADIUS := 12.0
+
 ## The boom over the roadway between a door's two huts. **It never inspects her**: a lowered boom is
 ## a wall across the carriageway, and a raised one is ground she may walk under
 ## (`BodySpec.SolidWhen.WHILE_LOWERED`), so its collision body follows the arm and the cars decide
@@ -2713,7 +2725,8 @@ func _checkpoint_gate() -> EventDef:
 	var row := EventDraft.new("checkpoint_gate")
 	row.scripted_on(0, 2)
 	row.look(LookSpec.of(EventDef.Look.CHECKPOINT_GATE))
-	row.body(BodySpec.solid(GroundShape.point(32.0))
+	row.body(BodySpec.solid(GroundShape.segment(CHECKPOINT_BOOM_HALF_SPAN, CHECKPOINT_BOOM_RADIUS))
+			.across_its_street()
 			.while_lowered()
 			.walked_round()
 			.parked())

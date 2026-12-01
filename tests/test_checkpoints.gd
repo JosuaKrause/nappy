@@ -99,6 +99,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t)
 	_test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t)
 	await _test_the_boom_never_inspects_her(t)
+	await _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t)
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
 	await _test_the_guard_who_warned_is_the_guard_who_comes(t)
@@ -2131,6 +2132,76 @@ func _test_the_boom_never_inspects_her(t: TestRunner) -> void:
 	await PhysicsTicks.pass_ticks(t, 1)
 	t.check(doors[0].is_chatting(), "while walking up the sidewalk to a hut is still its inspection")
 	_free_door_rig(rig)
+
+## **Pressing into the lowered boom off its centre line stops her flat**: the boom's body is the arm
+## (a capsule across the carriageway, `checkpoint_gate`'s own row), so walking straight up the
+## street into it at any lane offset she can stand at between the two huts' bodies stops her the same
+## distance from the arm, where a disc across the road stopped her nearer the further she stood from
+## its middle and turned her toward the hut. Walked on a real street's door, on each way a street
+## runs, so the arm lies across the street the way the game lays it; and a raised arm stops nobody.
+func _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t: TestRunner) -> void:
+	var tried: Dictionary[Vector2, bool] = {}
+	for pair: Array in _sampled_days():
+		var map: CityMap = pair[0]
+		for gate in _plan_for(map, pair[1]).door_plans():
+			if gate.row_id() != "checkpoint_gate" or tried.has(gate.faces()):
+				continue
+			tried[gate.faces()] = true
+			await _press_into_the_boom_of(t, map, gate)
+	t.check(tried.size() == 2, "a door on a street running each way was tried (%d)" % tried.size())
+
+## Walks her up the street from 70px short of a street door's boom into it, at lane offsets either
+## side of its middle (each inside the two huts' reach, so it is the arm she meets), and checks where
+## she stops, then the same walks with the arm raised.
+func _press_into_the_boom_of(t: TestRunner, map: CityMap, planned: EventPlan) -> void:
+	var along := planned.faces()
+	var across := Vector2(-along.y, along.x)
+	var at := planned.placed_at()
+	var state := GateState.new(at)
+	var manager := _manager(t, map)
+	var stroller := _real_stroller(t)
+	manager.use_player(stroller)
+	# Her own physics tick is not what is under test, and nothing moves her but the walk below.
+	stroller.set_physics_process(false)
+	var doors := _stand(manager, [
+		_door_plan("checkpoint_hut", at - across * 64.0, along),
+		_door_plan("checkpoint_gate", at, along, state),
+		_door_plan("checkpoint_hut", at + across * 64.0, along)] as Array[EventPlan])
+	var gate := doors[1]
+	var rests: Array[float] = []
+	var offsets: Array[float] = [-16.0, -8.0, 0.0, 8.0, 16.0]
+	for offset in offsets:
+		rests.append(await _walk_up_to_the_boom(t, stroller, at + across * offset - along * 70.0,
+				along, at, false))
+	for i in offsets.size():
+		t.check(absf(rests[i] - rests[2]) <= 1.0,
+				"walking up a street running %s into the lowered boom %.0fpx off its middle, she stops "
+				% [along, offsets[i]] + "as far from the arm as at its middle (%.1f against %.1f)"
+				% [rests[i], rests[2]])
+	state.set_boom_up(true)
+	await PhysicsTicks.pass_ticks(t, 1)
+	t.check(not gate.is_solid(), "the arm is up")
+	for offset in offsets:
+		var through := await _walk_up_to_the_boom(t, stroller,
+				at + across * offset - along * 70.0, along, at, true)
+		t.check(through > 20.0, "and walking up the street %.0fpx off its middle under the raised arm "
+				% offset + "she goes on past it (%.1f)" % through)
+	_free_door_rig({"manager": manager, "stroller": stroller})
+
+## Puts her at `from` facing `along` and walks her a pixel at a time, 140px at most, until something
+## stops her. Answers how far she is along `along` from `boom` where she stopped (negative short of
+## it), or where she got to with `passing`.
+func _walk_up_to_the_boom(t: TestRunner, stroller: Stroller, from: Vector2, along: Vector2,
+		boom: Vector2, passing: bool) -> float:
+	stroller.reset_at(from, along)
+	await PhysicsTicks.pass_ticks(t, 1)
+	var stopped := false
+	for step in 140:
+		if stroller.move_and_collide(along) != null:
+			stopped = true
+			break
+	t.check(stopped != passing, "she %s" % ["is not stopped" if passing else "is stopped"])
+	return (stroller.global_position - boom).dot(along)
 
 ## **The arm never comes down on her.** A raised boom's body goes back down with the arm, so an arm
 ## lowered with her rig beneath it would put a solid body around her. `Crowd._stop_for_gates()`
