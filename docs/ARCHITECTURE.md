@@ -520,6 +520,9 @@ src/
 	                         its city and run (`setup()`), the day's stream and length
 	                         (`start_day()`), her and her sight, and a calendar (`use_steps()`);
 	                         `contact()`, `read_mark()` and `rider()` name what it has out
+	neighbor_starts.gd      the tiles day 10's neighbor is drawn from: the band of the walk home, off
+	                         her screen, on ground a contact may stand on; the dawn asks the half of
+	                         that ground the day fixes ahead of the touch that draws the start
 	happenings.gd           what the story puts in the street that is not a task (the neighbor's
 	                         mornings, day 10's raid, day 11's market, day 12's park, day 13's
 	                         column); owned by the director, built and ticked on its own over a
