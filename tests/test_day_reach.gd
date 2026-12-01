@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_test_a_flood_a_draw_interrupts_is_begun_again(t)
 	_test_a_flood_under_way_is_finished_by_the_question(t)
 	_test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t)
+	_test_a_flood_under_way_at_a_draw_is_begun_again_over_random_draws(t)
 	_test_her_paths_over_a_circle_are_kept_until_more_is_shut(t)
 	_test_a_path_asked_towards_one_tile_answers_as_the_whole_walk_does(t)
 	_test_a_tile_no_walk_reaches_has_no_way_from_home(t)
@@ -348,8 +349,7 @@ func _test_a_flood_under_way_is_finished_by_the_question(t: TestRunner) -> void:
 ## the ground shut does**: the property of
 ## `_test_a_reach_told_of_more_answers_as_a_fresh_flood_does()` for the question's own flood, over
 ## the same random draws and the same random order of questions, with the steps a frame takes
-## between them: none, a few that leave a flood under way when the next draw arrives, or as many
-## as it needs.
+## between them: none, a few, or as many as it needs.
 func _test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t: TestRunner) -> void:
 	var map := _grid_of_streets()
 	var sidewalk := map.tiles_of_type(GameEnums.TileType.SIDEWALK)
@@ -367,13 +367,8 @@ func _test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t: TestRunner) ->
 				drawn.append(_on(map, sidewalk[rng.randi_range(0, sidewalk.size() - 1)]))
 			if seed_value == 3 and round_index == 1:
 				drawn.append(_on(map, map.home_tile()))
-			# A body across the street home opens onto, which a flood under way from the last draw has
-			# already gone past: only a flood begun again leaves what lies beyond it unreached.
-			if round_index > 0 and rng.randi_range(0, 2) == 0:
-				drawn.append(_on(map, Vector2i(rng.randi_range(2, 4), 5)))
 			plans.append_array(drawn)
 			told.shut_more(drawn)
-			# Budgets that leave a flood under way for the next draw to arrive in, as well as none and all.
 			var budgets: Array[int] = [0, 2, 3, 100]
 			told.flood_ahead(_a_budget_of(budgets[rng.randi_range(0, budgets.size() - 1)]))
 			var fresh := DayReach.of(map, plans)
@@ -386,6 +381,54 @@ func _test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t: TestRunner) ->
 					differing += 1
 	t.check(asked > 0 and differing == 0,
 			"over %d questions after a draw and a flood ahead, a reach answers as a fresh flood does (%d differ)"
+			% [asked, differing])
+
+## **A draw that arrives while a flood is under way has it begun again, over random draws**: on a
+## street long enough that a few asks leave a flood far from done (the city map's keys are few enough
+## for one step to finish it), each round draws bodies at random, the first far down the street and the later ones within what a flood a step or two in has reached, then gives the flood
+## a budget of none, a few asks or all it needs. A flood left under way over ground a later draw shuts
+## would keep reaching what lies beyond that draw, so the answers are held against a reach made over all
+## the ground shut, and the sweep must have met a flood under way at a draw.
+func _test_a_flood_under_way_at_a_draw_is_begun_again_over_random_draws(t: TestRunner) -> void:
+	var map := _long_street()
+	var asked := 0
+	var differing := 0
+	var met_under_way := 0
+	for seed_value in 12:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var plans: Array[EventPlan] = []
+		var grid := CountingGrid.new(ReachabilityGrid.build(map))
+		var told := DayReach.of(map, plans, grid)
+		told.keep_flooded_ahead()
+		var under_way := false
+		for _round in 2:
+			var drawn: Array[EventPlan] = []
+			for _k in rng.randi_range(1, 2):
+				# The first draw is far down the street; the later ones fall within what a flood a step
+				# or two in has reached.
+				drawn.append(_across(map, rng.randi_range(250, 400) if _round == 0 else rng.randi_range(20, 120)))
+			plans.append_array(drawn)
+			told.shut_more(drawn)
+			if under_way:
+				met_under_way += 1
+			# The first flood is left a step or two in; the second is given none, a few asks or all it needs.
+			var budgets: Array[int] = [0, 3, 100000]
+			var budget := 2 if _round == 0 else budgets[rng.randi_range(0, budgets.size() - 1)]
+			told.flood_ahead(_a_budget_of(budget))
+			under_way = _round == 0
+			# Not asked after the first round: a question finishes the flood under way.
+			if _round == 0:
+				continue
+			var fresh := DayReach.of(map, plans)
+			for x in range(0, 1200, 7):
+				for y: int in [5, 6]:
+					asked += 1
+					if told.reaches(Vector2i(x, y)) != fresh.reaches(Vector2i(x, y)):
+						differing += 1
+	t.check(met_under_way > 0, "a draw met a flood under way (%d times)" % met_under_way)
+	t.check(asked > 0 and differing == 0,
+			"over %d questions, a reach whose flood a draw interrupted answers as a fresh flood does (%d differ)"
 			% [asked, differing])
 
 ## **Her paths over one circle are walked once until more ground is shut**: the task's place and the
