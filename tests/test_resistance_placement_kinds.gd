@@ -127,11 +127,10 @@ func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void
 	director.free()
 
 ## The city of the cases that ride day 8's burnt shell to the door of the building behind it, the
-## sites of its scars picked on the same city they are ridden on. The arrow ends 32 to 96 px off the
-## door the building draws on some cities (6 of 32 tried), a defect the seed steps round, not a
-## property of those cities: queue entry coral-lemur, day 8's burnt-shell arrow ends off the door the
-## building draws.
-const BURNT_DOOR_CITY_SEED := 4243
+## sites of its scars picked on the same city they are ridden on. One of the seeds a review once
+## reported the arrow ending off the door on; every seed from 4242 to 4281 has the arrow on the drawn
+## door (`tests/test_front_way_in_door.gd`).
+const BURNT_DOOR_CITY_SEED := 4251
 
 ## Day 8's red arrow ends on the burnt building's door, and the task's contact stands there too:
 ## *"or better to the door but the acceptance radius centered at the door should have a large
