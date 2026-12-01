@@ -446,7 +446,9 @@ func _ready() -> void:
 	# The camera's own smoothing is the scene's, read once here, and a focus can switch it off
 	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
 	_scene_smoothing = _camera.position_smoothing_enabled
-	_apply_the_camera_mode()
+	_camera_smoothing_when_free = _scene_smoothing
+	if _camera_mode_handed:
+		_apply_the_camera_mode()
 
 ## The camera's smoothing as `scenes/player/stroller.tscn` sets it, which a drawn camera has.
 var _scene_smoothing := true
@@ -462,11 +464,15 @@ var _scene_smoothing := true
 ## `--steady-camera` asks for it; a suite that compares runs hands `true` itself.
 func use_a_steady_camera(steady: bool) -> void:
 	_steady_camera = steady
+	_camera_mode_handed = true
 	if is_node_ready():
 		_apply_the_camera_mode()
 
 ## Whether her camera is the steady one (`use_a_steady_camera()`), applied once she is ready.
 var _steady_camera := false
+## Whether a caller has handed the camera mode at all: a her nobody hands one keeps the camera as
+## the scene made it.
+var _camera_mode_handed := false
 
 func _apply_the_camera_mode() -> void:
 	_camera.position_smoothing_enabled = _scene_smoothing and not _steady_camera
