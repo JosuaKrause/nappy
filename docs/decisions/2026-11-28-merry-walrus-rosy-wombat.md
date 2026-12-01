@@ -80,7 +80,7 @@ play), ms:
 Reading, said plainly:
 
 - **The flood is gone from the touch**: day 11's falls from 20 to 22 ms to under 3, day 12 seed 67's from
-  24 to 25 to 8 to 9 (way confirmation's, which `spread-a-units-draw-over-frames.md` holds), and the
+  24 to 25 to 8 to 9 (way confirmation's, which the item's line on the units a way confirmation draws holds), and the
   16 ms touch of day 12 seed 12345 is not in the change's walk. The frame the player sees at seed 67's
   day-12 touch is 17 to 20 ms, not yet under the 16.7 ms line.
 - **Day 11 on seeds 4242 and 67 keeps a touch of 17 and 24 ms**: `_add_a_mast_near()` (above), not the
