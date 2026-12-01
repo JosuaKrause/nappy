@@ -103,7 +103,7 @@ func _test_a_refused_marble_does_not_come_up_again_in_the_draw_and_stays_for_the
 		var counts := {}
 		var cafes := 0
 		var marble := bag.come_up(_one)
-		while marble == "cafe":
+		while marble == "cafe" and cafes < 50:
 			cafes += 1
 			bag.refuse()
 			marble = bag.come_up(_one)
