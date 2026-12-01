@@ -18,11 +18,11 @@ extends RefCounted
 ## Enough seeds to catch a layout that only goes wrong in one arrangement, few enough that the
 ## suite stays quick. The work is per-day planning, not generation.
 const SEEDS := 6
-## The first of the seeds, each 31 on from the last: a run of six cities in which every route holds
-## the heading claims below. About one city in ten has a route whose cells ahead change with her
-## heading by a few cells (4 of 30 here, 2 of 30 on the cities before the tutorial's ground), so the
-## run is one with none.
+## The first of the seeds, each 31 on from the last.
 const BASE_SEED := 4681
+## The days the heading claim sweeps, as city seed and day: the three on which a route doubles back
+## inside the block it is read over. Only a tree is grown for each, so a case is cheap.
+const HEADING_CASES := [[4586, 5], [4834, 9], [4927, 14]]
 const DAYS := [1, 5, 9, 14]
 
 ## One planned day, kept whole so every test below asks about the same thing.
@@ -62,7 +62,7 @@ func run(t: TestRunner) -> void:
 	_test_the_cells_ahead_follow_a_route_the_way_she_heads(t)
 	_test_at_a_shared_cell_every_route_through_it_is_ahead(t)
 	_test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t)
-	_test_a_corner_does_not_turn_the_way_round(t)
+	_test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t)
 
 # ----------------------------------------------------------------- the branch ---
 
@@ -549,8 +549,12 @@ const AHEAD_LIMIT := 1500.0
 
 ## The longest route of the day's tree, from the calm area to the doorstep, or empty.
 func _longest_route_of(planned: Day) -> Array:
+	return _longest_route_in(planned.tree)
+
+## The longest route of any branch of `tree`.
+func _longest_route_in(tree: RouteTree) -> Array:
 	var best: Array = []
-	for branch in planned.tree.branches():
+	for branch in tree.branches():
 		for route: Array in branch.routes:
 			if route.size() > best.size():
 				best = route
@@ -560,8 +564,11 @@ func _longest_route_of(planned: Day) -> Array:
 ## block away on the side `step` names (-1 toward the calm area, +1 toward the doorstep), which is
 ## what the tree itself reads a direction of travel against.
 func _heading_along(planned: Day, route: Array, index: int, step: int) -> Vector2:
-	var here := planned.tree.cell_centre(route[index])
-	var toward := planned.tree.cell_centre(route[index + step * 8]) - here
+	return _heading_toward(planned.tree, route, index, step)
+
+func _heading_toward(tree: RouteTree, route: Array, index: int, step: int) -> Vector2:
+	var here := tree.cell_centre(route[index])
+	var toward := tree.cell_centre(route[index + step * 8]) - here
 	return toward.normalized()
 
 ## Every cell of every route that holds `cell`, as a set.
@@ -679,27 +686,66 @@ func _test_off_the_tree_nothing_is_ahead_and_a_place_counts_as_ahead(t: TestRunn
 				"seed %d day %d: and a place counts as ahead of her there" % [planned.map.city_seed(), planned.day])
 	t.check(asked > 0, "there was ground off the tree to stand on (%d)" % asked)
 
-## **A corner does not turn the way round**: a route turns every block or two, and her heading leaves
-## the line of the route by a good way at each turning, so the cells ahead are the same set whichever
-## way within 30 degrees of the route's own she is heading, and a place a block down it stays ahead.
-func _test_a_corner_does_not_turn_the_way_round(t: TestRunner) -> void:
+## **A corner turns the way round only where the route doubles back**: a route turns every block or
+## two, and her heading leaves the line of the route by a good way at each turning, yet the cells
+## ahead are the same set whichever way within 30 degrees of hers she heads, and a place a block down
+## the route stays ahead, wherever she is more than 60 degrees nearer one way of every route through
+## the cell than the other (`_is_decisive()`). **Not further than that, and no rule of the tree could
+## be**: where a route doubles back inside the block each way it is read over, its two ways are
+## fewer than 60 degrees apart, a heading 30 degrees off one way is as near the other, and "the way
+## she is going" there is the tree's pick of the nearer.
+func _test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t: TestRunner) -> void:
 	var asked := 0
-	for planned in _days:
-		var route := _longest_route_of(planned)
-		if route.size() < 40:
-			continue
-		var index := route.size() / 2
-		var at := planned.tree.cell_centre(route[index])
-		var square := _heading_along(planned, route, index, 1)
-		var ahead := planned.tree.cells_ahead(at, square, INF)
-		var place := planned.tree.cell_centre(route[index + 10])
-		asked += 1
-		for turn: float in [-30.0, -15.0, 15.0, 30.0]:
-			var heading := square.rotated(deg_to_rad(turn))
-			var label := "seed %d day %d, %.0f degrees off square" % [planned.map.city_seed(), planned.day, turn]
-			var turned := planned.tree.cells_ahead(at, heading, INF)
-			t.check(turned.size() == ahead.size() and turned.has(route[index + 10]),
-					"%s: the same cells are ahead (%d of %d)" % [label, turned.size(), ahead.size()])
-			t.check(planned.tree.is_ahead(at, heading, place),
-					"%s: and a place a block down the route is still ahead" % label)
-	t.check(asked > 0, "there were routes long enough to turn a corner on (%d)" % asked)
+	var doubling_back := 0
+	for heading_case: Array in HEADING_CASES:
+		var map := CityGenerator.generate(heading_case[0])
+		var day: int = heading_case[1]
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		map.repaint(state)
+		var tree := RouteTree.for_day(map, day, null)
+		var route := _longest_route_in(tree)
+		if route.size() >= 40:
+			for index in range(8, route.size() - 10, 4):
+				var at := tree.cell_centre(route[index])
+				var square := _heading_toward(tree, route, index, 1)
+				if not _is_decisive(tree, square, route[index]):
+					doubling_back += 1
+					continue
+				asked += 1
+				var ahead := tree.cells_ahead(at, square, INF)
+				var place := tree.cell_centre(route[index + 10])
+				for turn: float in [-30.0, -15.0, 15.0, 30.0]:
+					var heading := square.rotated(deg_to_rad(turn))
+					var label := "seed %d day %d, cell %d, %.0f degrees off square" \
+							% [map.city_seed(), day, index, turn]
+					var turned := tree.cells_ahead(at, heading, INF)
+					t.check(turned.size() == ahead.size() and turned.has(route[index + 10]),
+							"%s: the same cells are ahead (%d of %d)" % [label, turned.size(), ahead.size()])
+					t.check(tree.is_ahead(at, heading, place),
+							"%s: and a place a block down the route is still ahead" % label)
+	t.check(asked > 0, "there were cells to turn a corner on (%d)" % asked)
+	t.check(doubling_back > 0, "some route doubles back inside the block (%d cells)" % doubling_back)
+	t.check(asked > doubling_back * 4,
+			"most cells of a route are not where it doubles back (%d against %d)" % [asked, doubling_back])
+
+## Whether her heading `heading`, standing on `cell`, is more than 60 degrees nearer one way of every
+## route through it than the other, so that a turn of 30 degrees either side cannot change which way
+## it is: her heading's angle to each way moves by at most the turn, so two ways further apart than
+## twice the turn, in how near they are, keep their order. A route with one way (it begins or ends
+## at the cell) has nothing to be nearer.
+func _is_decisive(tree: RouteTree, heading: Vector2, cell: Vector2i) -> bool:
+	for branch in tree.branches():
+		for route: Array in branch.routes:
+			var index := route.find(cell)
+			if index < 0:
+				continue
+			var ways: Array[float] = []
+			for step: int in [-1, 1]:
+				var toward := tree.cell_centre(route[clampi(index + step * 8, 0, route.size() - 1)]) \
+						- tree.cell_centre(cell)
+				if toward.length_squared() >= 1.0:
+					ways.append(rad_to_deg(absf(heading.angle_to(toward))))
+			if ways.size() == 2 and absf(ways[0] - ways[1]) <= 61.0:
+				return false
+	return true
