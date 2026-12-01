@@ -1,0 +1,14 @@
+# web boot 2, host load average before launch: 11.0 12.8 11.0, WebGL renderer: ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)
+[Main] 10 atlas pages held from startup in 58 ms
+[Main] city generated in 999 ms (seed 4047570252)
+[Main] day 1 started in 2518 ms (act 1): 352 events (31 live, 26 ahead), 234 crowd, 210s | calm: 2 forest, 2 quiet_square, 3 courtyard, 3 park | closed: roadworks h(4,4)
+   0.0  texture  atlas page 'ui' loaded in the startup: 5.7 ms, 392 x 392
+   0.0  texture  atlas page 'stroller' loaded in the startup: 1.0 ms, 104 x 66
+   0.0  texture  atlas page 'buildings' loaded in the startup: 7.4 ms, 626 x 370
+   0.0  texture  atlas page 'street_kit' loaded in the startup: 3.7 ms, 436 x 260
+   0.0  texture  atlas page 'ground' loaded in the startup: 2.9 ms, 206 x 240
+   0.0  texture  atlas page 'decoration' loaded in the startup: 1.5 ms, 144 x 196
+   0.0  texture  atlas page 'crowd' loaded in the startup: 1.4 ms, 194 x 250
+   0.0  texture  atlas page 'events' loaded in the startup: 29.7 ms, 810 x 1127
+   0.0  texture  atlas page 'shadows' loaded in the startup: 0.8 ms, 100 x 100
+   0.0  texture  atlas page 'mother' loaded in the startup: 2.8 ms, 168 x 242
