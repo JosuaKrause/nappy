@@ -51,15 +51,17 @@ func _plan_uncached(map: CityMap, day: int) -> Array[RoadClosure]:
 ## hit would leave the map holding some other day's answer and the assertions below would be about
 ## nothing.
 ##
-## **Four maps, and that uncached re-plan is exactly why.** Every other sweep of every day of every
+## **Eight maps, and that uncached re-plan is exactly why.** Every other sweep of every day of every
 ## seed in this file is answered out of `_plan`'s cache; this one cannot be, so it is the only
-## place where a seed costs a full fourteen days of real planning a second time. Four is enough for
-## the guard at the bottom — some day across the sweep has to have felled a tree — many times over,
+## place where a seed costs a full fourteen days of real planning a second time. Eight is enough for
+## the guard at the bottom — some day across the sweep has to have felled a tree — (the kinds are
+## drawn from a bag, and a tree-lined street is a small share of the closures: the first four maps
+## of the sweep fell none, the first eight four),
 ## and what the loop is actually checking is a **gate** inside `_pick_kind`, asked once per
 ## closure: a weight rather than a gate would have shown up on the first map that felled one.
 func _test_a_fallen_tree_only_falls_where_a_tree_stood(t: TestRunner) -> void:
 	var felled := 0
-	for map: CityMap in _maps.slice(0, 4):
+	for map: CityMap in _maps.slice(0, 8):
 		var lined := StreetTrees.segment_keys_with_trees(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			for closure in _plan_uncached(map, day):
@@ -116,7 +118,7 @@ func _test_a_day_with_no_tree_lined_street_still_closes_its_quota(t: TestRunner)
 			if any_lined:
 				continue
 			bare_days += 1
-			var wanted := ClosurePlanner.closures_wanted(DaySpec.for_day(day))
+			var wanted := ClosurePlanner.closures_wanted(DaySpec.for_day(day), map)
 			t.check(closures.size() == wanted,
 					"seed %d day %d closed %d of its %d streets with no tree-lined one among them"
 					% [map.city_seed(), day, closures.size(), wanted])
