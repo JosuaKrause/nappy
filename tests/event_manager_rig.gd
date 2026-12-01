@@ -85,13 +85,15 @@ class Stage extends RefCounted:
 ## `test_event_manager.gd`'s `_test_an_event_waits_until_she_is_near_it`. `bus` is the bus the
 ## manager reports on where a test hands one of its own, the game's otherwise. `on` is the map it
 ## stands on where a case asks only a few drawn streets (`StreetMap.full()`), the seed's generated
-## city's otherwise.
-static func build_stage(t: TestRunner, bus: _BUS = null, on: CityMap = null) -> Stage:
+## city's otherwise. `trace` is where the manager writes its account of a decision, where a case
+## reads it (a `RecordingTrace`).
+static func build_stage(t: TestRunner, bus: _BUS = null, on: CityMap = null,
+		trace: RunTrace = null) -> Stage:
 	var run := RunState.new()
 	run.start_run(SEED)
 	var map := on if on else MapCache.of(SEED)
 	var streets := DayStreets.new()
-	var manager := StreetEvents.over(t, map, run, streets, INF)
+	var manager := StreetEvents.over(t, map, run, streets, INF, trace)
 	if bus:
 		manager.use_bus(bus)
 	return Stage.new(manager, map, run, streets)

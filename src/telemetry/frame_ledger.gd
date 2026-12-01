@@ -314,8 +314,10 @@ func readout_line(fits: Callable = Callable()) -> String:
 
 ## The record as one dictionary for a file: the rows, their column names, and a summary that
 ## answers the question the record exists for — in the slow frames, which system was largest, and
-## whether the scenery queue had run a job in them.
-func report() -> Dictionary:
+## whether the scenery queue had run a job in them; and, over every frame, how many spent more on
+## the units' draw than the budget it works ahead under (`unit_draw_budget_usec`, the caller's; none
+## are counted where it is zero) and the most one frame spent on it.
+func report(unit_draw_budget_usec := 0) -> Dictionary:
 	var kept := rows()
 	var lengths: Array[int] = []
 	var buckets := FrameRecord.BUCKET_NAMES.size()
@@ -328,10 +330,16 @@ func report() -> Dictionary:
 	var largest_without := {}
 	var with_count := 0
 	var without_count := 0
+	var unit_draw_over := 0
+	var unit_draw_most := 0
 	var json_rows: Array = []
 	for row in kept:
 		json_rows.append(Array(row))
 		lengths.append(row[FRAME])
+		var unit_draw: int = row[FIRST_BUCKET + FrameRecord.UNIT_DRAW]
+		unit_draw_most = maxi(unit_draw_most, unit_draw)
+		if unit_draw_budget_usec > 0 and unit_draw > unit_draw_budget_usec:
+			unit_draw_over += 1
 		for i in buckets:
 			all_spent[i] += row[FIRST_BUCKET + i]
 		if row[SLOW] != 1:
@@ -358,6 +366,8 @@ func report() -> Dictionary:
 		"mean_ms_per_frame": _means(all_spent, kept.size()),
 		"mean_ms_per_slow_frame": _means(_sum(with_spent, without_spent), with_count + without_count),
 		"largest_cost_in_slow_frames": largest,
+		"unit_draw_frames_over_budget": unit_draw_over,
+		"unit_draw_max_ms": unit_draw_most / 1000.0,
 		"slow_frames_with_scenery_jobs": with_count,
 		"mean_ms_per_slow_frame_with_scenery_jobs": _means(with_spent, with_count),
 		"largest_cost_in_slow_frames_with_scenery_jobs": largest_with,

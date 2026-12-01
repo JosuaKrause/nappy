@@ -133,6 +133,10 @@ func advance() -> void:
 func is_done() -> bool:
 	return _done
 
+## The unit whose draw it is.
+func unit() -> PlacementUnit:
+	return _unit
+
 ## **What it will record, in the order drawn**, a row handed to her walk among them unplaced. Only
 ## once the draw is worked out.
 func placed() -> Array[EventPlan]:

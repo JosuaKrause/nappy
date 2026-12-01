@@ -370,6 +370,48 @@ var _asked_at := Vector2i(-1, -1)
 ## Whether a unit was still wanted at the last ask.
 var _still_wanted := false
 
+## **How far beyond the draw-ahead band the draws worked out ahead of their turn reach** (`_work_ahead()`):
+## one period of the lattice, as the band is (`Tuning.EVENT_DRAW_AHEAD`). It sets when a draw is
+## paid and never what a day holds, so it is not a `Tuning` number.
+const WORK_AHEAD := Tuning.EVENT_DRAW_AHEAD
+## **The wall clock a frame works ahead for at most**, in microseconds, counted from the start of
+## `draw_what_comes_near()`, so the tick's own taking and drawing spend it first. Working ahead takes
+## a step where any is left and stops at the first step that ends past it, so a frame's `unit_draw`
+## is at most this and one step, or a unit drawn at once. The scenery queue's own figure
+## (`SceneryResidency.BUDGET_USEC`). A clock decides only whether a draw was ready, never what it is
+## or when it counts (`UnitDraw`), so the day is the same on every machine.
+const WORK_AHEAD_BUDGET_USEC := 2000
+
+## `() -> int`: the wall clock, in microseconds, and the process frame; the engine's own where none
+## is handed in (`use_clock()`).
+var _clock := Callable()
+var _frame := Callable()
+## The process frame of the last tick that was the first of its frame.
+var _last_frame := -1
+## Where she stood when a scan found nothing left to work out, and whether it did.
+var _scanned_at := Vector2i(-1, -1)
+var _nothing_to_work_out := false
+
+## Hands in the clock the budget is read on, `() -> int` microseconds, and the process frame,
+## `() -> int`, the engine's (`Time.get_ticks_usec`, `Engine.get_process_frames`) where none is
+## handed: a suite decides how many steps fit a frame, the way `ModeButton.use_clock()` lets a suite
+## move its clock.
+func use_clock(now_usec: Callable, process_frame: Callable) -> void:
+	_clock = now_usec
+	_frame = process_frame
+
+func _now_usec() -> int:
+	if _clock.is_valid():
+		var now: int = _clock.call()
+		return now
+	return Time.get_ticks_usec()
+
+func _process_frame() -> int:
+	if _frame.is_valid():
+		var frame: int = _frame.call()
+		return frame
+	return Engine.get_process_frames()
+
 ## **Draws what her place asks for** (the day's units, `WalkEvents.unit_draw()`): every undrawn
 ## unit any part of which lies within the stream radius (`EventStreaming.stream_radius()`, handed in by the manager) of `at`
 ## at once, each with every unit it waits for, so no row of it is missing when the streaming looks
@@ -377,7 +419,8 @@ var _still_wanted := false
 ## being wanted once any part of it lies within `Tuning.EVENT_DRAW_AHEAD` beyond the stream radius.
 ## Asked again only on a tick she stands on another tile than at the last ask, or a unit was still
 ## wanted then. A walk with no unit draw (the escape's, the building, a scene recipe's) draws
-## nothing.
+## nothing. **Then it works ahead** (`_work_ahead()`): the draws of the units still to come are
+## worked out over earlier ticks, so a unit's turn finds its draw ready.
 ##
 ## Neither number changes what a day holds: every unit's draw is the same whatever order the units
 ## are drawn in (`UnitDraw`); they set only when the work is paid. Most units draw in under a
@@ -392,10 +435,15 @@ func draw_what_comes_near(at: Vector2, stream_radius: float) -> void:
 	var draw := _walk.unit_draw()
 	if not draw:
 		return
+	var began := _now_usec()
 	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
-	if tile == _asked_at and not _still_wanted:
-		return
-	_asked_at = tile
+	if tile != _asked_at or _still_wanted:
+		_asked_at = tile
+		_draw_what_is_wanted(draw, at, stream_radius)
+	_work_ahead(draw, at, stream_radius, began)
+
+## The units her place asks for, as `draw_what_comes_near()` says.
+func _draw_what_is_wanted(draw: UnitDraw, at: Vector2, stream_radius: float) -> void:
 	var units := draw.units()
 	var inside := units.undrawn_within(at, stream_radius)
 	if not inside.is_empty():
@@ -404,9 +452,52 @@ func draw_what_comes_near(at: Vector2, stream_radius: float) -> void:
 	else:
 		var wanted := units.undrawn_within(at, stream_radius + Tuning.EVENT_DRAW_AHEAD)
 		if not wanted.is_empty():
+			_note_a_draw_not_worked_out(draw, wanted[0], at)
 			_take_what_was_drawn(draw.draw_one_towards(wanted[0]))
 	_still_wanted = not units.undrawn_within(at,
 			stream_radius + Tuning.EVENT_DRAW_AHEAD).is_empty()
+
+## **Works ahead**: the draws of the undrawn units within `WORK_AHEAD` beyond the draw-ahead band,
+## nearest first, each begun only once every touching unit of lower rank has drawn or is worked out,
+## and stepped until it is worked out or the frame's budget (`WORK_AHEAD_BUDGET_USEC` from `began`)
+## is spent: the first events tick of a process frame only, so a catch-up tick after a slow frame
+## adds nothing to the next, and none where the tick's own draws spent the budget. A draw a beat
+## made stale is dropped and worked out again (`UnitDraw.read_one_again()`). With nothing left to
+## work out it does not look again until she stands on another tile or a draw was dropped. It
+## places nothing and writes nothing of the day: a unit worked out is undrawn to everything else.
+func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) -> void:
+	var frame := _process_frame()
+	if frame == _last_frame:
+		return
+	_last_frame = frame
+	if _now_usec() - began >= WORK_AHEAD_BUDGET_USEC:
+		return
+	var dropped := draw.read_one_again()
+	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
+	if _nothing_to_work_out and tile == _scanned_at and not dropped:
+		return
+	var spent := func() -> bool:
+		return _now_usec() - began >= WORK_AHEAD_BUDGET_USEC
+	var reach := stream_radius + Tuning.EVENT_DRAW_AHEAD + WORK_AHEAD
+	for unit in draw.units().undrawn_within(at, reach):
+		while not draw.is_worked_out(unit):
+			if draw.work_ahead_towards(unit, spent):
+				_nothing_to_work_out = false
+				return
+	_scanned_at = tile
+	_nothing_to_work_out = true
+
+## **The run log's line for a unit drawn on a tick of the clock beyond the stream radius with its
+## draw not worked out**: the fallback of working ahead, which a walk's frame record shows as a
+## `unit_draw` of a whole draw. Which unit, how far from her, and whether its draw was under way or
+## not begun; no time, which the frame record holds. It depends on her walk, and no seed gives it.
+func _note_a_draw_not_worked_out(draw: UnitDraw, wanted: PlacementUnit, at: Vector2) -> void:
+	var next := draw.next_towards(wanted)
+	if next == null or draw.is_worked_out(next):
+		return
+	world.trace().note("ahead", "%s is drawn on a tick with its draw %s, %.0fpx from her at %s"
+			% [next.name(), "under way" if draw.is_working_on(next) else "not begun",
+			next.distance_from(at), RunTrace.tile(world.map().world_to_tile(at))])
 
 ## **Draws now every undrawn unit any part of which lies within `reach` of `at`**, each after every
 ## unit it waits for. Whatever needs the ground drawn before it acts on it calls it: the streaming

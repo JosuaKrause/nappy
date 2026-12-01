@@ -39,6 +39,7 @@ func run(t: TestRunner) -> void:
 	_test_the_flag_and_its_page_word(t)
 	_test_the_deferred_scenery_window(t)
 	_test_slow_frames_outside_callbacks_and_with_scenery(t)
+	_test_the_summary_counts_the_frames_the_units_draw_spends_over_its_budget(t)
 	await _test_a_timed_body_runs_once(t)
 
 ## One frame driven through every phase, with a timed system nested inside another: the inner
@@ -460,6 +461,26 @@ func _test_slow_frames_outside_callbacks_and_with_scenery(t: TestRunner) -> void
 			and without_jobs.get("crowd", 0) == 1,
 			"the summary names waiting frames apart and splits slow frames by scenery jobs")
 
+## The summary counts the frames that spent more on the units' draw (`unit_draw`) than the budget it
+## works ahead under, and gives the most one spent; given no budget it counts none.
+func _test_the_summary_counts_the_frames_the_units_draw_spends_over_its_budget(
+		t: TestRunner) -> void:
+	var ledger := FrameLedger.new(8, 16667)
+	_drive(ledger, 0, 20000, FrameRecord.UNIT_DRAW, 1500)
+	_drive(ledger, 20000, 20000, FrameRecord.UNIT_DRAW, 2500)
+	_drive(ledger, 40000, 20000, FrameRecord.UNIT_DRAW, 7000)
+	_drive(ledger, 60000, 20000, FrameRecord.CROWD, 9000)
+	ledger.process_start(80000)
+	var summary: Dictionary = ledger.report(2000).summary
+	t.check(summary.unit_draw_frames_over_budget == 2,
+			"two of the four frames spent more than the budget on the units' draw (%s)"
+			% summary.unit_draw_frames_over_budget)
+	t.check(is_equal_approx(summary.unit_draw_max_ms, 7.0),
+			"and the most one spent was 7 ms (%s)" % summary.unit_draw_max_ms)
+	var unbudgeted: Dictionary = ledger.report().summary
+	t.check(unbudgeted.unit_draw_frames_over_budget == 0 and is_equal_approx(unbudgeted.unit_draw_max_ms, 7.0),
+			"a summary asked with no budget counts no frame over it and still gives the most")
+
 ## A live event made with the record off is never timed, even once it is on; one made under it runs
 ## its drawn frame (its look's redraw) once a frame, inside `events`, and once the record stops, it
 ## still redraws and the record it ran under is not touched again. Its step times nothing of its
@@ -598,6 +619,9 @@ func _test_the_environment_carries_the_view_and_the_clock(t: TestRunner) -> void
 		# A headless window reports 0 by 0, so only the keys and the ratio are pinned.
 		t.check(environment.has(key), "the record's environment carries %s" % key)
 	t.check(environment["device_pixel_ratio"] > 0.0, "the ratio is never 0")
+	t.check(environment.has("unit_draw_budget_usec") and environment["unit_draw_budget_usec"] > 0,
+			"the budget the units' draw works ahead under is in the environment, for the summary's "
+			+ "count of the frames over it to be read against")
 	var step: float = environment["timer_resolution_usec"]
 	t.check(step >= 1 and step < 2000, "the clock's smallest step is measured (%.0fus)" % step)
 	t.check(environment["timer_pair_usec"] >= 0.0, "and so is what a timing pair costs")

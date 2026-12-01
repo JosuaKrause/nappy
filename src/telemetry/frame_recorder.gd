@@ -298,7 +298,7 @@ static func _fits_the_readout(line: String) -> bool:
 
 ## The whole record as the file's text.
 func _report_text() -> String:
-	var report := ledger.report()
+	var report := ledger.report(EventsAhead.WORK_AHEAD_BUDGET_USEC)
 	report["schema"] = "nappy-frame-record"
 	report["schema_version"] = 2
 	report["gpu_time"] = "not measured: a phone's browser offers no GPU timing, so draw_usec + " \
@@ -318,6 +318,7 @@ func _report_text() -> String:
 	metadata["run_seed"] = _run.header().run_seed()
 	metadata["ground_mode"] = int(_ground_mode)
 	metadata["scenery_budget_usec"] = SceneryResidency.BUDGET_USEC
+	metadata["unit_draw_budget_usec"] = EventsAhead.WORK_AHEAD_BUDGET_USEC
 	metadata["engine"] = Engine.get_version_info()
 	metadata["renderer"] = RenderingServer.get_current_rendering_method()
 	metadata["rendering_driver"] = RenderingServer.get_current_rendering_driver_name()
@@ -462,8 +463,10 @@ static func _bucket_notes() -> Dictionary:
 		"resistance": "the resistance's day: ResistanceDirector.start_day() (the dawn's first "
 			+ "contact), tick() and the touch of a mark (_on_contact_completed(), which places the "
 			+ "task it unlocks)",
-		"unit_draw": "the day's units drawn as she comes near them: EventsAhead.draw_what_comes_near(), "
-			+ "which the events' tick runs; its time is not in events",
+		"unit_draw": "the day's units drawn as she comes near them and the draws worked out ahead of "
+			+ "their turn, up to environment.unit_draw_budget_usec a frame: "
+			+ "EventsAhead.draw_what_comes_near(), which the events' tick runs; its time is not in "
+			+ "events",
 		"physics_tail": "after the last physics callback of a step until the next callback: the "
 			+ "deferred calls the callbacks queued, the _draw() callbacks they queued, and the "
 			+ "physics server's step",
