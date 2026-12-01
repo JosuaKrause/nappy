@@ -324,6 +324,11 @@ func _test_a_tear_and_its_pursuer_move_nothing_the_day_draws(t: TestRunner) -> v
 		var rig := _city_with_her(t, 6)
 		var city: City = rig[0]
 		var her: CharacterBody2D = rig[1]
+		# The two days are compared line for line, and a line that says a unit was drawn before its
+		# draw was worked out ahead (`EventsAhead`) depends on how many steps fit a frame's 2 ms:
+		# a clock that never spends the budget, one frame a physics tick, makes it the day's alone.
+		RunCity.events(city).use_clock(func() -> int: return 0,
+				func() -> int: return Engine.get_physics_frames())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%d:%d" % [SEED, 6])
 		var consumed: Array[String] = []
