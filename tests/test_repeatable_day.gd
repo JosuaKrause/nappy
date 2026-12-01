@@ -8,7 +8,11 @@ extends RefCounted
 ## **It combines modules on purpose, and says why**: the thing that made two runs part was the
 ## camera's own place (`Stroller`) read by the director that sends a thing in just out of her sight
 ## (`EventManager`) while the rig walked her (`RouteRig`), and no one of the three can show that
-## the three agree. A real city (`MapCache`'s, built from the seed) is the day's ground, as in
+## the three agree. **Her camera is the one a screen draws**, eased and physics-interpolated, so a
+## drawn frame overwrites its place with one between two ticks by the frame's wall-clock timing; the
+## second walk's frames are put out of step with the first's on purpose (a delay on every third frame)
+## and the suite holds that the drawn cameras part while the events do not, since the decisions read
+## the place her camera held on the tick (`StrollerViewFocus`). A real city (`MapCache`'s, built from the seed) is the day's ground, as in
 ## `tests/test_route_rig.gd`, whose fixture shape this follows.
 ##
 ## **What is compared**: her position and the sum of the positions of every live event instance
@@ -27,20 +31,40 @@ const TICKS := 200
 ## How much faster than real time the frames run.
 const FAST := 4.0
 
+## How long the second walk's every third frame is held, in milliseconds.
+const DELAY_MSEC := 15
+
 ## What one walk of the day saw: the samples of each tick and how many ticks added an event to the
-## street.
+## street, the drawn camera's place at the end of each tick, and how many ticks the events' view was
+## centred on the place her camera held on the tick before it (`behind`) and on the one held on
+## the tick itself (`ahead`).
 class Walk:
 	extends RefCounted
 	var ticks: Array[String] = []
+	var drawn: Array[Vector2] = []
 	var sent_in := 0
+	var behind := 0
+	var ahead := 0
 
 func run(t: TestRunner) -> void:
-	var first := await _walk_the_day(t)
-	var second := await _walk_the_day(t)
+	var first := await _walk_the_day(t, false)
+	var second := await _walk_the_day(t, true)
 	t.check(first.ticks.size() == TICKS and second.ticks.size() == TICKS,
 			"both walks ran %d ticks (%d, %d)" % [TICKS, first.ticks.size(), second.ticks.size()])
 	t.check(first.sent_in > 0,
 			"something was sent in while she walked, so the walks compare more than a still street")
+	t.check(t.get_tree().physics_interpolation, "the camera is physics-interpolated, as the game ships it")
+	var drawn_apart := 0
+	for at in range(SETTLE, mini(first.drawn.size(), second.drawn.size())):
+		if first.drawn[at] != second.drawn[at]:
+			drawn_apart += 1
+	t.check(drawn_apart > 0,
+			"the two walks' drawn cameras part (%d of %d ticks), so the walks were out of step" % [
+			drawn_apart, TICKS - SETTLE])
+	for walk: Walk in [first, second]:
+		t.check(walk.behind >= TICKS - SETTLE - 2 and walk.ahead == 0,
+				"the events look from the place her camera held on the tick before theirs, in the order the tick takes "
+				+ "(%d ticks behind, %d on the tick itself)" % [walk.behind, walk.ahead])
 	var part := _first_tick_apart(first.ticks, second.ticks)
 	t.check(part < 0, "two runs of day %d stand her and every event in the same place on every tick%s"
 			% [DAY, "" if part < 0 else " (they part at tick %d: %s against %s)"
@@ -53,8 +77,11 @@ func _first_tick_apart(one: Array[String], other: Array[String]) -> int:
 			return at
 	return -1
 
-## One walk of the day.
-func _walk_the_day(t: TestRunner) -> Walk:
+## Ticks left out of the camera's comparison: it starts at the world's origin and travels to her.
+const SETTLE := 40
+
+## One walk of the day; `out_of_step` holds every third frame for `DELAY_MSEC`.
+func _walk_the_day(t: TestRunner, out_of_step: bool) -> Walk:
 	# The engine's pace is set before anything is built, and the frame already under way is let go
 	# by: that frame was begun under the old pace and catches up with as many ticks as the wall
 	# clock says it is late, and the two walks would not start on the same tick.
@@ -77,9 +104,10 @@ func _walk_the_day(t: TestRunner) -> Walk:
 	var stroller: Stroller = STROLLER_SCENE.instantiate()
 	(stroller.get_node("Baby") as Baby).use_bus(EventBus)
 	t.add_child(stroller)
-	stroller.use_a_steady_camera(true)
+	(stroller.get_node("Camera2D") as Camera2D).make_current()
 	stroller.global_position = city.map().doorstep_world_position()
 	RunCity.events(city).use_player(stroller)
+	RunCity.events(city).use_view_focus(StrollerViewFocus.new(stroller))
 	RunCity.show_her_to_the_walls_and_the_blackout(city, stroller)
 	var resistance := ResistanceDirector.new()
 	t.add_child(resistance)
@@ -108,8 +136,20 @@ func _walk_the_day(t: TestRunner) -> Walk:
 	var walk := Walk.new()
 	var known := RunCity.events(city).instances().size()
 	while walk.ticks.size() < TICKS:
+		if out_of_step and walk.ticks.size() % 3 == 0:
+			OS.delay_msec(DELAY_MSEC)
 		await t.get_tree().physics_frame
+		# The drawn camera as the frame just drawn left it, read before the tick steps it.
+		walk.drawn.append((stroller.get_node("Camera2D") as Camera2D).get_screen_center_position())
+		var held_before := stroller.view_place_of_the_tick()
 		await t.get_tree().process_frame
+		var seen := RunCity.events(city).visible_view().camera_view().get_center()
+		var held_after := stroller.view_place_of_the_tick()
+		if walk.ticks.size() >= SETTLE:
+			if seen.is_equal_approx(held_before):
+				walk.behind += 1
+			elif seen.is_equal_approx(held_after):
+				walk.ahead += 1
 		var total := Vector2.ZERO
 		var instances := RunCity.events(city).instances()
 		for instance: EventInstance in instances:

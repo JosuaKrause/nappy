@@ -41,8 +41,8 @@ extends RefCounted
 ## a button moves what it covers and this class names no UI class or group.
 ##
 ## **The view is the world the camera shows**, `Tuning.VIEW_HALF_EXTENT` either side of where the
-## camera is drawing from (`Stroller.view_centre_of()`, which carries her look-ahead and the
-## camera's smoothing), and its corners are the design box's own whether or not a portrait touch
+## camera looked from on the tick (`ViewFocus`, which carries her look-ahead and the
+## camera's smoothing; the drawn camera stands off it by `margin_after()` of the camera's travel), and its corners are the design box's own whether or not a portrait touch
 ## window presents the game rotated: `main._apply_orientation()` turns the world through the camera
 ## and every layer of screen furniture through the same quarter turn, so the controls stay over the
 ## same corner of the world the camera shows and the world box is the same 640x360 either way. That
@@ -60,6 +60,9 @@ extends RefCounted
 ## The world the camera shows, as `look()` was last told. Empty until it has been told, and then
 ## nothing is in sight.
 var _view := Rect2()
+## How far the drawn camera can stand past `_view` on each side, in world px, as `look()` was last
+## told: what `placement_view()` grows it by.
+var _margin := 0.0
 ## Whether the joystick scheme's controls cover the view's bottom corners, as `look()` was last told.
 var _joystick := false
 ## The two covered corners laid onto the view, while `_joystick` holds.
@@ -80,6 +83,18 @@ func use_cover(covering: ScreenCover) -> void:
 func camera_view() -> Rect2:
 	return _view
 
+## **The view a thing is placed out of sight of, or asked to be on the view of**: the camera's view
+## grown by the most the drawn camera can stand from the place the view was told it looks from. The
+## decisions read the camera's place on the tick (`look_from()`, `ViewFocus`) and the picture draws
+## the camera on the line through the last two ticks' places, up to about 1.45 ticks of its travel
+## past the earlier one, so the drawn view reaches past `camera_view()` by a margin that follows how
+## fast the camera is travelling (`margin_after()`), and a thing placed just outside the tick's view
+## would show at the edge of the drawn one. A view a rig chose (`look()`, `around()`) is the
+## picture's own and carries no margin. Empty where it has
+## not been looked through, since growing nothing would make an area.
+func placement_view() -> Rect2:
+	return _view.grow(_margin) if _view.has_area() else _view
+
 ## What the on-screen controls cover and whether their scheme is in force, as handed in
 ## (`use_cover()`); `null` where nothing built them.
 func screen_cover() -> ScreenCover:
@@ -95,20 +110,43 @@ static func around(centre: Vector2, covering: ScreenCover) -> VisibleView:
 
 ## Sets the view and the corners for this frame, and lays the covered corners onto it: `covering` is
 ## what the controls cover, which counts only while their scheme is in force (`ScreenCover.is_in_force()`);
-## `null` or a cover not in force is the whole view (tap).
-func look(at_view: Rect2, covering: ScreenCover) -> void:
+## `null` or a cover not in force is the whole view (tap). `margin` is how far the drawn camera can stand
+## past the view (`placement_view()`).
+func look(at_view: Rect2, covering: ScreenCover, margin := 0.0) -> void:
 	_view = at_view
+	_margin = margin
 	_joystick = covering != null and covering.is_in_force()
 	if _joystick:
 		var scale := _view.size / covering.design_box()
 		_left = _onto(covering.left_corner(), _view, scale)
 		_right = _onto(covering.right_corner(), _view, scale)
 
-## Sets this frame's view from the point the camera is drawing from, `centre` (what
-## `Stroller.view_centre_of()` answers): `Tuning.VIEW_HALF_EXTENT` about it, and the corners from the
-## controls handed in `use_cover()`, while their scheme is in force.
-func look_from(centre: Vector2) -> void:
-	look(Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), _controls)
+## Sets this tick's view from the point the camera looked from on the tick, `centre` (what a
+## `ViewFocus` answers), with the margin `margin` the drawn camera can stand off it
+## (`ViewFocus.margin()`): `Tuning.VIEW_HALF_EXTENT` about it,
+## and the corners from the controls handed in `use_cover()`, while their scheme is in force.
+func look_from(centre: Vector2, margin := 0.0) -> void:
+	look(Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), _controls, margin)
+
+## **How far the drawn camera can stand from the place a tick's decisions read**, per side, in world
+## px, for a camera that travelled `travel` px on its last tick. Measured with every drawn frame
+## sampled (`tests/test_camera_view_gap.gd`): the drawn camera sits on the line through the last two
+## tick places, up to about `TRAVEL_FACTOR` ticks of travel past the earlier one, which a decision
+## made before the next tick reads. A camera that speeds up travels further on the next tick than on the
+## last, so `growth` (how much further the last tick went than the one before), `GROWTH_WEIGHT` times
+## over, is added to the travel the factor is taken of. `TRAVEL_FACTOR` carries that lead with room over
+## the worst measured walk, and `MARGIN_FLOOR` what a standing camera still shifts by.
+static func margin_after(travel: float, growth := 0.0) -> float:
+	return (travel + maxf(growth, 0.0) * GROWTH_WEIGHT) * TRAVEL_FACTOR + MARGIN_FLOOR
+
+const TRAVEL_FACTOR := 1.5
+## How many times the growth in travel counts: an ease speeds up as a square of its time, so the
+## travel of its next tick is the last tick's and twice the growth beyond it, not the growth once.
+const GROWTH_WEIGHT := 2.0
+## What a camera at rest can still move by on its next tick: the look-ahead's first step toward its
+## lead (`Stroller.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second on a 30 Hz tick, 4.6 px) when
+## it comes back onto her after an ease, which no earlier travel foretells.
+const MARGIN_FLOOR := 5.0
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:

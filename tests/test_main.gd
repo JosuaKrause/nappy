@@ -611,6 +611,10 @@ func _test_a_placed_player_keeps_room_limits(t: TestRunner) -> void:
 	camera.force_update_scroll()
 	t.check(camera.limit_left == 1000 and camera.limit_bottom == 2200,
 			"a placed interior player keeps the room's camera limits")
+	player.reset_at(Vector2(1010, 1010))
+	var held := player.view_place_of_the_tick()
+	t.check(held.is_equal_approx(camera.get_screen_center_position()) and held.x > 1010.0 + 200.0,
+			"set down beside the room's wall, the place the decisions read is the camera's own, kept inside its limits (%s)" % held)
 	player.clear_camera_limits()
 	t.check(camera.limit_left < 0 and camera.limit_right > 100000,
 			"returning outdoors removes the interior's camera limits")

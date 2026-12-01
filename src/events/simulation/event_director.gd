@@ -1132,7 +1132,7 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 ## **Lesson (3)'s dog walker, the one handout on the tutorial route while it is held**
 ## (`_holds_the_tutorial_route()`): the rig's first dog walker (`_rig_day_one()`) sent toward her on
 ## lesson (3)'s street on her way to the park, and the second on that street again on her walk home,
-## rather than on the clock's turn, each asked again every `SENT_RETRY` of walking while it has no
+## rather than on the clock's turn, each asked again every `LESSON_SEND_RETRY` of walking while it has no
 ## room; answered as `due()` answers, and created on the path answered
 ## (`EventsAhead._send_down_her_line()`), so it is counted as sent only on a path it is created on.
 ## On the street it is sent down her line as any is (`_sited()`). Where that has no room, and from
@@ -1163,7 +1163,7 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	if (sited[0] as PackedVector2Array).is_empty():
 		sited = [_down_the_lessons_street(next, at, view, homeward), 0.0, null]
 	if (sited[0] as PackedVector2Array).is_empty():
-		_lessons_dog_walker_retry = SENT_RETRY
+		_lessons_dog_walker_retry = LESSON_SEND_RETRY
 		return []
 	if homeward:
 		_homeward_dog_walker_sent = true
@@ -1203,10 +1203,22 @@ static func _lesson_walker_reach() -> float:
 	return Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
 
 ## **How soon a turn of the clock that sent nothing is asked again**: a second of her walking, the
-## cadence every siting that waits for ground is asked again on. A turn sends nothing where only rows
+## cadence every siting that waits for ground is asked again on, lesson (3)'s dog walker excepted
+## (`LESSON_SEND_RETRY`). A turn sends nothing where only rows
 ## waiting for room are owed (`_sent_waiting`) and none has any, or where the marble it drew is a row
 ## sent ahead of her with no room, which then waits; the turn goes to the next marble a second later.
 const SENT_RETRY := 1.0
+
+## **How soon lesson (3)'s dog walker is asked again after a try that found it no room**, in seconds
+## of walking: a fifth of a second, so that the ask comes round inside the window it has to send in
+## at a run too. The window is the stretch of her approach on which the street's far end is beyond
+## the view the siting keeps it out of (grown by the margin the drawn camera can stand off it,
+## `VisibleView.placement_view()`) and not further than `_lesson_walker_reach()` from the view's centre:
+## about a hundred px minus the margin, which she crosses at `Tuning.RUN_SPEED` in well under the
+## `SENT_RETRY` of a second, so a send asked once a second can miss it whole and the walker is met
+## elsewhere (`tests/test_tutorial_dog_walkers.gd` walks and runs the route and fails 12 seeds of
+## its running walk with this at `SENT_RETRY`).
+const LESSON_SEND_RETRY := 0.2
 
 ## The rows sent ahead of her whose marbles were drawn while she had no room for them (no
 ## carriageway beside her, no sidewalk ahead, a placed plan's room in the way), in the order they

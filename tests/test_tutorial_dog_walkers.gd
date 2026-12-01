@@ -1,5 +1,5 @@
 extends RefCounted
-## **Day 1's dog-walker decision is made twice before her door, on the tutorial route**
+## **Day 1's dog-walker decision is made twice before her door, on the tutorial route, whether she walks or runs it**
 ## *(PLAYTEST-05 6: the dog-walker decision has to be made at least twice on day one)*: she walks
 ## the route to the tutorial park and back, and meets lesson (3)'s dog walker on its street on her
 ## way out, and the rig's second on her walk home, each close enough to pass (`within_its_reach()`),
@@ -19,8 +19,15 @@ const Rig := preload("res://tests/tutorial_walk_rig.gd")
 func run(t: TestRunner) -> void:
 	var walked := 0
 	var reach := within_its_reach()
+	for pace: Array in [["walks", Tuning.WALK_SPEED], ["runs", Tuning.RUN_SPEED]]:
+		walked += _walk_the_seeds(t, str(pace[0]), float(pace[1]), reach)
+	t.check(walked > 0, "there were tutorial routes to walk (%d)" % walked)
+
+## Every seed's walk at `speed`: the number of seeds that had a route.
+func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) -> int:
+	var walked := 0
 	for seed_value in Rig.seeds():
-		var met := Rig.walk(t, seed_value)
+		var met := Rig.walk(t, seed_value, Rig.AS_IN_PLAY, speed)
 		if met.is_empty():
 			continue
 		walked += 1
@@ -35,12 +42,12 @@ func run(t: TestRunner) -> void:
 			elif seen["where"] == Rig.HOME:
 				home = minf(home, nearest)
 		t.check(out_on_three <= reach,
-				"seed %d: she meets lesson (3)'s dog walker, sent, on its street on her way to the park (%s)"
-				% [seed_value, met])
+				"seed %d, she %s: she meets lesson (3)'s dog walker, sent, on its street on her way to the park (%s)"
+				% [seed_value, pace, met])
 		t.check(home <= reach,
-				"seed %d: she meets a second sent dog walker on her walk home, before her door (%s)"
-				% [seed_value, met])
-	t.check(walked > 0, "there were tutorial routes to walk (%d)" % walked)
+				"seed %d, she %s: she meets a second sent dog walker on her walk home, before her door (%s)"
+				% [seed_value, pace, met])
+	return walked
 
 ## **How near a dog walker comes for her to have met it**: inside its field
 ## (`EventDef.field_reach()`), where passing it is a decision rather than scenery across the street.
