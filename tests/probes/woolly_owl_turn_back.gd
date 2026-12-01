@@ -45,8 +45,9 @@ extends RefCounted
 ##   open stretch to the box (each arrow points to the box she came from, and in that box the bubble is over),
 ##   with another barrier before the box, and with a stop within `HEAD_ON_PIXELS` of the body's middle (the
 ##   bubble with no arrow). **Over all of them**: arrows that point along a shut street, arrows that cannot be
-##   followed (her body walked straight that way over the day's solids reaches the next junction box without
-##   being held off) and arrows where none is true, each asserted nought, the shut streets read from what the
+##   followed (her body walked straight that way over the day's solids, or along another lane of the box or of
+##   the street, reaches the next junction box without being held off; a body whose hold she already stands in
+##   holds her only where a step takes her nearer its centre, so walking away from the body she presses is free) and arrows where none is true, each asserted nought, the shut streets read from what the
 ##   planners returned, never from `WayBack`.
 ## - **park fence**: for days `FENCE_DAYS`, presses against the fenced park's closed ground from open ground.
 ## - **table**: for every case above, the presses, the ones `main`'s watcher asks on, the ones this watcher asks on
@@ -448,9 +449,14 @@ class _Day:
 	var body_tiles := {}
 	## Every solid piece of the day's bodies.
 	var solids: Array[WalkGround.Solid] = []
+	## The seed and the day this dawn was made for, named by a case the probe prints.
+	var seed_value := 0
+	var day_number := 0
 
 func _dawn(seed_value: int, day: int) -> _Day:
 	var dawn := _Day.new()
+	dawn.seed_value = seed_value
+	dawn.day_number = day
 	var map := CityGenerator.generate(seed_value)
 	dawn.map = map
 	var spec := DaySpec.for_day(day)
@@ -556,12 +562,17 @@ func _count_the_ways(t: TestRunner) -> void:
 	var counts := {"stands": 0, "open_walks": 0, "open_arrow": 0, "detours": 0, "detour_arrow": 0,
 			"begun_shut": 0, "unexpected_arrows": 0, "seal_ends": 0, "seal_open": 0, "seal_asks": 0,
 			"seal_arrow": 0, "seal_over": 0, "seal_boxed": 0, "shut_arrows": 0, "unfollowable": 0,
-			"no_open_arm": 0, "standing_after_walking_away": 0}
+			"no_open_arm": 0, "standing_after_walking_away": 0, "into_a_body": 0, "held_into_a_body": 0}
 	for day_number in WAYS_DAYS:
 		for seed_value in SEEDS:
 			var day := _dawn(seed_value, day_number)
 			_the_boxes(day, counts)
 			_the_seals(day, counts)
+			if not day.solids.is_empty():
+				counts.into_a_body += 1
+				var body := day.solids[0]
+				if not _the_hold(day, body.centre + Vector2(Tuning.TILE_SIZE * 2.0, 0.0), Vector2i.LEFT).begins_with("nothing"):
+					counts.held_into_a_body += 1
 			day.events.free()
 	print("TURN_BACK_WAYS %d stands at a box's barrier (%d with no open street off the box); %d bodies stand on the first row of an arm, against the box (counted with the boxes); %d seal and wall ends met in their street"
 			% [counts.stands, counts.no_open_arm, counts.seal_boxed, counts.seal_ends])
@@ -572,6 +583,8 @@ func _count_the_ways(t: TestRunner) -> void:
 	t.check(counts.standing_after_walking_away == 0,
 			"no box press's bubble stands once she has walked out along an open arm (%d ticks)" % counts.standing_after_walking_away)
 	t.check(counts.shut_arrows == 0, "no arrow points along a shut street (%d)" % counts.shut_arrows)
+	t.check(counts.into_a_body > 0 and counts.held_into_a_body == counts.into_a_body,
+			"the walk that follows an arrow is held off by a body it walks straight into (%d of %d)" % [counts.held_into_a_body, counts.into_a_body])
 	t.check(counts.unfollowable == 0, "every arrow can be followed to the next junction box without being held off (%d)" % counts.unfollowable)
 	t.check(counts.unexpected_arrows == 0, "no arrow stands where no direction is true: a walk begun in a shut street, a stand with no walk, a barrier with another between her and the box, a grazed body (%d)" % counts.unexpected_arrows)
 	t.check(counts.open_arrow == counts.open_walks,
@@ -678,6 +691,7 @@ func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed:
 		counts.shut_arrows += 1
 	if not _walks_to_the_next_box(day, stand, arrow, origin):
 		counts.unfollowable += 1
+		print("TURN_BACK_UNFOLLOWABLE seed %d day %d box %s stand %s tile %s pressed %s arrow %s case '%s': %s" % [day.seed_value, day.day_number, origin, stand, tile, pressed, arrow, case, _the_hold(day, stand, arrow)])
 
 ## Whether her body, from the box at `origin`, can walk straight along `arrow` on the line through `stand` or on the
 ## line of any other lane of the box, out onto the arm and on to the next junction box without a solid piece or
@@ -695,34 +709,94 @@ func _walks_to_the_next_box(day: _Day, stand: Vector2, arrow: Vector2i, origin: 
 func _walks_the_line(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
 	var at := stand
 	var left := false
+	var free := _pieces_she_stands_in(day, stand)
 	for i in 2 * CityMap.period() * Tuning.TILE_SIZE:
 		at += Vector2(arrow)
 		var tile := day.map.world_to_tile(at)
-		if day.map.is_closed(tile):
+		if day.map.is_closed(tile) or _held_off_at(day, at, arrow, free) != null:
 			return false
-		for solid in day.solids:
-			if solid.stops_her_at(at):
-				return false
 		if not _in_a_box(day.map, tile):
 			left = true
 		elif left:
 			return true
 	return false
 
+## What holds her body off on the line from `stand` along `arrow`, for the probe's printout: the first closed tile
+## or solid piece (and the plan whose body it is), with the px walked to it, or that nothing does.
+func _the_hold(day: _Day, stand: Vector2, arrow: Vector2i) -> String:
+	var at := stand
+	var free := _pieces_she_stands_in(day, stand)
+	for i in 12 * Tuning.TILE_SIZE:
+		at += Vector2(arrow)
+		var tile := day.map.world_to_tile(at)
+		if day.map.is_closed(tile):
+			return "closed tile %s after %d px" % [tile, i + 1]
+		var solid := _held_off_at(day, at, arrow, free)
+		if solid != null:
+			return "%s's solid at %s after %d px, at tile %s" % [_owner_of(day, solid), solid.centre, i + 1, tile]
+	return "nothing holds her within 12 tiles"
+
+## The pieces whose hold her centre at `at` already stands in: the walk starts inside them, as a stand pressed
+## against a body does, and they hold her off only where a step takes her deeper in.
+func _pieces_she_stands_in(day: _Day, at: Vector2) -> Array[WalkGround.Solid]:
+	var inside: Array[WalkGround.Solid] = []
+	for solid in day.solids:
+		if solid.stops_her_at(at):
+			inside.append(solid)
+	return inside
+
+## The piece that holds her centre off at `at`, the step before it having been one along `arrow`, or null. A piece
+## in `free` (the ones she began inside, `_pieces_she_stands_in()`) holds her only while the step takes her nearer its
+## centre; walking out of its reach frees her of it for good, so `free` is read and shortened.
+func _held_off_at(day: _Day, at: Vector2, arrow: Vector2i, free: Array[WalkGround.Solid]) -> WalkGround.Solid:
+	for solid in day.solids:
+		if not solid.stops_her_at(at):
+			free.erase(solid)
+			continue
+		if free.has(solid) and at.distance_to(solid.centre) > (at - Vector2(arrow)).distance_to(solid.centre):
+			continue
+		return solid
+	return null
+
+## Whether her body, held off on the line through `stop` along `arrow` in the street holding `tile`, can walk
+## the line of another lane of that street to the next junction box: a body standing against a barrier on one lane
+## leaves the other lanes to walk, as `_walks_to_the_next_box()` reads a box's arms.
+func _walks_a_lane_of_the_street(day: _Day, tile: Vector2i, stop: Vector2, arrow: Vector2i) -> bool:
+	var offsets := day.map.corridor_offsets(tile)
+	for across in Tuning.STREET_WIDTH:
+		var start := stop
+		if arrow.x != 0:
+			start.y = float((tile.y - offsets.y + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
+		else:
+			start.x = float((tile.x - offsets.x + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
+		if _walks_to_the_box(day, start, arrow):
+			return true
+	return false
+
+## The row and tile of the plan whose body `solid` is a piece of.
+func _owner_of(day: _Day, solid: WalkGround.Solid) -> String:
+	var plans: Array[EventPlan] = []
+	plans.append_array(day.seals)
+	plans.append_array(day.walls)
+	for plan in plans:
+		for candidate in day.ground.solids_of(plan):
+			if candidate.centre != solid.centre:
+				continue
+			return "%s at %s" % [plan.row_id(), day.map.world_to_tile(BodyStance.of_plan(day.map, plan).center())]
+	return "no plan"
+
 ## Whether her body walked straight along `arrow` from `stand`, on a street, reaches a junction box
 ## without a solid piece or a closed tile holding her off.
 func _walks_to_the_box(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
 	var at := stand
+	var free := _pieces_she_stands_in(day, stand)
 	for i in 12 * Tuning.TILE_SIZE:
 		at += Vector2(arrow)
 		var tile := day.map.world_to_tile(at)
 		if _in_a_box(day.map, tile):
 			return true
-		if day.map.is_closed(tile):
+		if day.map.is_closed(tile) or _held_off_at(day, at, arrow, free) != null:
 			return false
-		for solid in day.solids:
-			if solid.stops_her_at(at):
-				return false
 	return false
 
 ## Every seal and wall body that shuts its street, met head-on in its street from each end.
@@ -773,8 +847,9 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 			twin.here.shown()
 			if arrow == came_from:
 				counts.seal_arrow += 1
-			if not _walks_to_the_box(day, stop, arrow):
+			if not _walks_to_the_box(day, stop, arrow) and not _walks_a_lane_of_the_street(day, tile, stop, arrow):
 				counts.unfollowable += 1
+				print("TURN_BACK_UNFOLLOWABLE seed %d day %d seal %s at %s stop %s arrow %s: %s" % [day.seed_value, day.day_number, plan.row_id(), tile, stop, arrow, _the_hold(day, stop, arrow)])
 			var box := tile
 			while _street_axis(map, box) != Vector2i.ZERO:
 				box += came_from

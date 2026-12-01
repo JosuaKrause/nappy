@@ -94,9 +94,35 @@ class TestOnlyTests(unittest.TestCase):
         both["src/ui/hud.gd"] = "func f(b):\n\tb.bump()\n"
         self.assertEqual(only(both, reads), set())
 
-    def test_the_reflecting_suites_are_skipped(self) -> None:
+    def test_the_reflecting_suite_is_skipped(self) -> None:
         src = {THING: "class_name Thing\nfunc bump() -> void:\n\tpass\n"}
         self.assertEqual(only(src, {"tests/shared_state.gd": "func f(t):\n\tt.bump()\n"}), set())
+
+    def test_the_prediction_reuse_suite_reads_like_any_other(self) -> None:
+        # It calls public members as any suite does; skipping it hid the statics it alone called.
+        src = {THING: "class_name Thing\nfunc bump() -> void:\n\tpass\n"}
+        reads = {"tests/test_prediction_reuse.gd": "func f(t: Thing):\n\tt.bump()\n"}
+        self.assertEqual(only(src, reads), {(THING, "bump")})
+
+    def test_a_static_called_on_the_class_name_by_a_test_alone_is_test_only(self) -> None:
+        static = "class_name Thing\nstatic func count(h: float) -> int:\n\treturn int(h)\n"
+        src = {THING: static + "func go() -> int:\n\treturn count(1.0)\n"}
+        for suite in ("tests/test_thing.gd", "tests/test_prediction_reuse.gd"):
+            reads = {suite: "func f() -> void:\n\tvar n := Thing.count(2.0)\n"}
+            self.assertEqual(only(src, reads), {(THING, "count")}, suite)
+
+    def test_a_static_called_on_the_class_name_from_src_is_a_game_use(self) -> None:
+        src = {
+            THING: "class_name Thing\nstatic func count(h: float) -> int:\n\treturn int(h)\n",
+            "src/ui/hud.gd": "func f() -> int:\n\treturn Thing.count(2.0)\n",
+        }
+        reads = {"tests/test_thing.gd": "func f() -> void:\n\tThing.count(2.0)\n"}
+        self.assertEqual(only(src, reads), set())
+
+    def test_a_static_called_through_an_instance_is_no_read(self) -> None:
+        src = {THING: "class_name Thing\nstatic func count(h: float) -> int:\n\treturn int(h)\n"}
+        reads = {"tests/test_thing.gd": "func f(t: Thing) -> void:\n\tt.count(2.0)\n"}
+        self.assertEqual(only(src, reads), set())
 
 
 class CollisionTests(unittest.TestCase):
