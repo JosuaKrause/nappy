@@ -44,6 +44,8 @@ const OBLIQUE_Y := 0.7
 const FACING_TURN_SPEED := 12.0
 ## How far the camera leads the player, in px.
 const CAMERA_LOOK_AHEAD := 46.0
+## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
+const CAMERA_LOOK_AHEAD_EASE := 3.0
 
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
@@ -811,6 +813,7 @@ func focus_camera_on(point: Vector2) -> void:
 	_camera_focused = true
 	_camera_focus_point = point
 	_camera_easing_back = false
+	_tick_place.expect_a_step(_first_ease_step(drawn_from.distance_to(point)))
 
 ## Eases the camera back onto her — the other half of `focus_camera_on()`. The target is her *own*
 ## `global_position`, read fresh every frame in `_update_camera()` rather than captured here, so a
@@ -821,6 +824,13 @@ func release_camera_focus() -> void:
 	_camera_ease_elapsed = 0.0
 	_camera_focused = false
 	_camera_easing_back = true
+	_tick_place.expect_a_step(_first_ease_step(_camera_ease_from.distance_to(global_position)))
+
+## How far the camera travels on the first tick of an ease over `distance` px (`_update_camera()`'s
+## smoothstep of one tick of `CAMERA_EASE_SECONDS`).
+func _first_ease_step(distance: float) -> float:
+	var share := 1.0 / (float(Engine.physics_ticks_per_second) * CAMERA_EASE_SECONDS)
+	return distance * smoothstep(0.0, 1.0, share)
 
 ## Whether the baby is awake right now — for anything that has to price itself differently by her
 ## state without ever writing to her meters. `true` with no baby at all, which is what a test rig
@@ -1045,7 +1055,7 @@ func _update_camera(delta: float) -> void:
 	# The shake rides on the look-ahead and is taken off again before the next lerp, so it never
 	# drags the follow.
 	var shake := _shake.step(delta)
-	var follow := (_camera.offset - _shaken_by).lerp(lead, clampf(delta * 3.0, 0.0, 1.0))
+	var follow := (_camera.offset - _shaken_by).lerp(lead, clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0))
 	_camera.offset = follow + shake
 	_shaken_by = shake
 
@@ -1090,7 +1100,10 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 		# The tick's place is where the camera now stands, limits and look-ahead as the camera applies
 		# them (it is asked to work its place out now), not where it was before she was put down.
 		_camera.force_update_scroll()
-		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera))
+		# The camera moves on its first tick by the look-ahead's first step toward the lead she faces.
+		var first_step := Vector2(_facing.x, _facing.y * OBLIQUE_Y).length() * CAMERA_LOOK_AHEAD \
+				* CAMERA_LOOK_AHEAD_EASE / float(Engine.physics_ticks_per_second)
+		_tick_place.hold_at(CameraTickPlace.screen_centre_of(_camera), first_step)
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
 	_view_direction = _nearest_view_direction()

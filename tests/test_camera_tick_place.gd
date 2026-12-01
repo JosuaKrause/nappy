@@ -79,18 +79,20 @@ func _test_the_held_place_is_the_cameras_after_its_step_and_no_drawn_frame_moves
 	while after.held.size() < TICKS:
 		await t.get_tree().physics_frame
 		await t.get_tree().process_frame
-		if after.held.size() < 3:
+		if after.held.size() < 4:
 			continue
 		held_unmoved = held_unmoved and node.where() == after.cameras[-1]
+		var travel: float = after.held[-1].distance_to(after.held[-2])
+		var before_that: float = after.held[-2].distance_to(after.held[-3])
 		margin_follows = margin_follows and is_equal_approx(node.margin(),
-				VisibleView.margin_after(after.held[-1].distance_to(after.held[-2])))
+				VisibleView.margin_after(travel, travel - before_that))
 		if not camera.get_screen_center_position().is_equal_approx(after.cameras[-1]):
 			drawn_apart += 1
 	t.check(after.held == after.cameras,
 			"on every tick the held place is what the camera's own step left, read after it")
 	t.check(drawn_apart > 0, "the drawn frame does overwrite the camera's own place (%d ticks)" % drawn_apart)
 	t.check(held_unmoved, "and the held place is still the tick's after every drawn frame")
-	t.check(margin_follows, "the margin is the one the camera's travel on the last tick gives, on every tick")
+	t.check(margin_follows, "the margin is the one the camera's travel on the last tick and its growth give, on every tick")
 	(rig[0] as Node).free()
 
 ## A reader that runs before the body in the tick, as the day's events do, gets the place the node
@@ -126,9 +128,14 @@ func _test_a_camera_put_down_outright_is_held_where_it_stands(t: TestRunner) -> 
 		await t.get_tree().physics_frame
 	var before_the_move := node.where()
 	var put := before_the_move + Vector2(5000.0, 0.0)
+	node.hold_at(put, 4.0)
+	t.check(node.where() == put and is_equal_approx(node.margin(), VisibleView.margin_after(4.0, 4.0)),
+			"hold_at() holds the place it is given, with the first step the camera is to make from there")
 	node.hold_at(put)
-	t.check(node.where() == put and is_equal_approx(node.margin(), VisibleView.margin_after(0.0)),
-			"hold_at() holds the place it is given, with no travel")
+	node.expect_a_step(6.0)
+	t.check(is_equal_approx(node.margin(), VisibleView.margin_after(6.0, 6.0)),
+			"a step the camera is about to make from standstill is in the margin before it has made it")
+	node.hold_at(put)
 	while (rig[2] as Reader).held.size() < 5:
 		await t.get_tree().physics_frame
 	t.check(node.where() != put, "and the next tick holds the camera's own place again")

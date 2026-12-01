@@ -1367,9 +1367,13 @@ drawn on the line through the last two ticks' places, up to about one and a half
 travel past the earlier one. So the view a decision read stands that far from the picture, and placing a
 thing out of sight and asking whether a point is on the view grow the view by a margin that follows how
 far the camera travelled on its last tick (`ViewFocus.margin()`, `VisibleView.margin_after()`,
-`VisibleView.placement_view()`): 1.5 times the travel and 2 px, measured on every drawn frame of a walk, a run,
-a reversal, dodges and the camera's ease onto a hut (`tests/test_camera_view_gap.gd`, which fails a margin the
-camera outruns). The events run before her in the tick, so the decisions read the
+`VisibleView.placement_view()`): 1.5 times that travel plus twice how much it grew on the tick (a camera that
+speeds up outruns the last tick's travel), and 5 px, the look-ahead's first step from rest; an ease onto a
+hut or off it, which starts from standstill, is told to the held place ahead (`CameraTickPlace.expect_a_step()`).
+A walk's margin is about 12 px, a run's about 15 and an ease's several times that. It is measured on every drawn
+frame of a walk, a run, a reversal, dodges every nine and every three ticks, the ease onto a hut and the release
+from huts of two sizes with her standing and running, and a day's start (`tests/test_camera_view_gap.gd`,
+which fails a margin the camera outruns). The events run before her in the tick, so the decisions read the
 place the camera held on the tick before. Two runs of a day compare equal on every tick with their
 drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 

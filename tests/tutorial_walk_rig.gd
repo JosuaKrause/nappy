@@ -8,8 +8,8 @@ extends RefCounted
 ## `EventManager.start_day()`, so the director holds its bag on the route). She walks from the
 ## doorstep along the day's branch to the tutorial park (the tree grows it on the line,
 ## `TutorialRoute.line_ground()`), steps into the park, and walks the same way back to the doorstep,
-## at `Tuning.WALK_SPEED`, running each `STEP` what the manager's tick runs for her walk and for the
-## encounters (`EventManager.step_what_is_ahead()`, `step_the_encounters()`). No crowd and no meter:
+## at `Tuning.WALK_SPEED` or the `speed` `walk()` is given (the suite walks and runs it), running each
+## `STEP` what the manager's tick runs for her walk and for the encounters (`EventManager.step_what_is_ahead()`, `step_the_encounters()`). No crowd and no meter:
 ## what is walked is what the director sends and where she meets it.
 ##
 ## **Her camera is where the game's would be** (`FollowCamera`): leading her along her facing by the
@@ -53,7 +53,8 @@ static func seeds() -> Array[int]:
 ## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent}`;
 ## empty with no route to walk. Her camera leads her as in play, or by `ahead` px along her facing
 ## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is).
-static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY) -> Array[Dictionary]:
+static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
+		speed := Tuning.WALK_SPEED) -> Array[Dictionary]:
 	var met: Array[Dictionary] = []
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
@@ -85,6 +86,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY) -> Array[D
 	var focus := FakeViewFocus.new()
 	RunCity.events(city).use_view_focus(focus)
 	var last_centre := [Vector2.INF]
+	var last_travel := [0.0]
 	var path := _to_the_park(city, route)
 	if route and path.size() >= 2:
 		player.global_position = city.map().doorstep_world_position()
@@ -102,7 +104,9 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY) -> Array[D
 			var travel: float = 0.0 if last_centre[0] == Vector2.INF else looked_from.distance_to(last_centre[0])
 			last_centre[0] = looked_from
 			# A tick of the game's is 1/30 s; the rig steps `STEP`, so its travel is scaled to the game's tick.
-			focus.move_to(looked_from, VisibleView.margin_after(travel / (STEP * float(Engine.physics_ticks_per_second))))
+			var per_tick: float = travel / (STEP * float(Engine.physics_ticks_per_second))
+			focus.move_to(looked_from, VisibleView.margin_after(per_tick, per_tick - float(last_travel[0])))
+			last_travel[0] = per_tick
 			events.step_what_is_ahead(STEP)
 			var sent_now := events.owed_ahead() < owed_before
 			events.step_the_encounters(STEP)
@@ -137,14 +141,14 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY) -> Array[D
 								city.map().world_to_tile(her)) else OUT_ELSEWHERE
 					entry["where"] = where
 					entry["nearest"] = gap
-		_along(player, path, tick, follow)
+		_along(player, path, tick, follow, speed)
 		if not stood_in_park[0]:
 			met.append({"where": NEVER_IN_THE_PARK, "nearest": INF})
 		phase[0] = HOME
 		var back := path.duplicate()
 		back.reverse()
 		back.append(city.map().doorstep_world_position())
-		_along(player, back, tick, follow)
+		_along(player, back, tick, follow, speed)
 	player.free()
 	city.free()
 	return met
@@ -181,12 +185,12 @@ static func _to_the_park(city: City, route: TutorialRoute) -> Array[Vector2]:
 	return points
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
-		follow: FollowCamera) -> void:
+		follow: FollowCamera, speed: float) -> void:
 	for point in points:
 		while player.global_position.distance_to(point) > 1.0:
 			var toward := point - player.global_position
-			var stride := minf(toward.length(), Tuning.WALK_SPEED * STEP)
-			player.velocity = toward.normalized() * Tuning.WALK_SPEED
+			var stride := minf(toward.length(), speed * STEP)
+			player.velocity = toward.normalized() * speed
 			tick.call()
 			follow.carry(player, toward.normalized(), stride, STEP)
 

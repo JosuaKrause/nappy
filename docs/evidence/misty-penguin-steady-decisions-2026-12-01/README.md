@@ -52,37 +52,59 @@ No pair parts on any tick, in the view, her place, any event's place or the run 
 
 The probe above samples one frame a tick, which cannot see the largest gap: the drawn camera is not between the
 last two tick places but on the line through them, about 0.45 of a tick *ahead* of the later, so up to about 1.45
-ticks of travel past the place a tick's decisions read (the review of this pull request at f141f915 measured 8.1 px
-on a steady run, 9 to 9.7 px reversing, 10.9 px dodging and 17.6 to 21 px in the camera's ease onto a hut, against
-a margin of 8 px). The margin is now `VisibleView.margin_after()` of the camera's travel on its last tick
-(`CameraTickPlace.margin()`): 1.5 times it and 2 px. `tests/test_camera_view_gap.gd` drives the stroller scene
-(no city) through a walk, a run, a run reversed, a run turned a quarter, dodges every nine ticks and the ease onto
-a hut and back, a reader before her in the tree reading the focus once a tick as the events do, and checks the
-camera's rendered place on every drawn frame (about 286 frames over 60 ticks a walk) against the place read plus the
-margin read with it. Rerun: `tools/test.sh test_camera_view_gap.gd` (`GAP` lines). Machine: `top CPU: Godot [godot] 100%, Godot [godot] 99%, uv 8%, claude 6%, WindowServer 4% | Godot processes in the top: 199% CPU together | BUSY: CPU load 3.82 on 8 cores is 0.48 per core, above 0.25; memory pressure is warning (level 2), above level 1`
-(other agents' Godot processes were running: places and not times are measured).
+ticks of travel past the place a tick's decisions read (the first review of this pull request, at f141f915, measured
+8.1 px on a steady run, 9 to 9.7 px reversing, 10.9 px dodging and 17.6 to 21 px in the camera's ease onto a hut,
+against a margin of 8 px). The second review, at f42c91c7, found a margin of the last tick's travel alone lagged a
+camera that speeds up: the release of an ease from huts 200 x 120 and 450 x 260 px off by 0.7 to 3.6 px, the first
+ticks after a day's start by 0.9 to 1.2 px. The margin is now `VisibleView.margin_after(travel, growth)` of the
+camera's last tick (`CameraTickPlace.margin()`): 1.5 times the travel plus twice how much it grew on the tick, and
+5 px (the look-ahead's first step from rest, 4.6 px); an ease's first step from standstill is told to the held place
+ahead (`Stroller.focus_camera_on()`, `release_camera_focus()`), and a day's start holds the look-ahead's first step
+as its travel (`Stroller.reset_at()`).
+
+`tests/test_camera_view_gap.gd` drives the stroller scene (no city) through thirteen walks, a reader before her in the
+tree reading the focus once a tick as the events do, and checks the camera's rendered place on every drawn frame
+(about 286 frames over 60 ticks a walk) against the place read plus the margin read with it: a steady walk and run, a
+run reversed and turned a quarter, dodges every nine and every three ticks, the ease onto a hut 200 x 120 px off
+with her walking on, the release from huts 200 x 120 and 450 x 260 px off with her standing and running, and a day's
+start with her standing and running (counted from the tick after the reset, since the reset tick's own decisions came
+before it). Rerun: `tools/test.sh test_camera_view_gap.gd` (`GAP` lines). Machine at the run:
+`top CPU: Godot [godot] 31%, backupd 19%, dasd 15%, python3 11%, cfprefsd 7% | BUSY: CPU load 4.46 on 8 cores is 0.56 per core, above 0.25`
+(other processes were running: places and not times are measured).
 
 ```
-GAP walk | worst 5.95 px with a travel of 4.75 px (a factor of 0.83), margin 9.13 px there | frames 286 over 60 ticks
-GAP run | worst 9.27 px with a travel of 6.90 px (a factor of 1.09), margin 12.35 px there | frames 286 over 60 ticks
-GAP reversal | worst 9.83 px with a travel of 7.53 px (a factor of 1.08), margin 13.29 px there | frames 286 over 60 ticks
-GAP turn | worst 9.27 px with a travel of 6.90 px (a factor of 1.08), margin 12.35 px there | frames 260 over 60 ticks
-GAP dodges | worst 9.99 px with a travel of 8.04 px (a factor of 1.14), margin 14.06 px there | frames 270 over 60 ticks
-GAP ease | worst 16.48 px with a travel of 20.01 px (a factor of 1.21), margin 32.02 px there | frames 286 over 60 ticks
+GAP walk | worst 5.95 px with a travel of 4.75 px (a factor of 0.20 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP run | worst 9.27 px with a travel of 6.90 px (a factor of 0.62 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP reversal | worst 9.83 px with a travel of 7.53 px (a factor of 0.64 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP turn | worst 9.27 px with a travel of 6.90 px (a factor of 0.62 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP dodges | worst 9.99 px with a travel of 8.04 px (a factor of 0.62 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP dodges_quick | worst 3.86 px with a travel of 2.61 px (a factor of 0.00 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP ease | worst 16.48 px with a travel of 20.01 px (a factor of 0.61 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP release_small_standing | worst 19.97 px with a travel of 22.87 px (a factor of 0.73 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP release_small_running | worst 16.93 px with a travel of 20.37 px (a factor of 0.66 of travel, 0.00 of growth beyond it) | frames 287 over 60 ticks
+GAP release_big_standing | worst 44.93 px with a travel of 50.97 px (a factor of 1.68 of travel, 0.18 of growth beyond it) | frames 286 over 60 ticks
+GAP release_big_running | worst 41.89 px with a travel of 48.41 px (a factor of 1.18 of travel, 0.00 of growth beyond it) | frames 286 over 60 ticks
+GAP reset_standing | worst 4.60 px with a travel of 2200.55 px (a factor of 0.00 of travel, 0.00 of growth beyond it) | frames 283 over 60 ticks
+GAP reset_running | worst 9.27 px with a travel of 6.90 px (a factor of 0.62 of travel, 0.00 of growth beyond it) | frames 281 over 60 ticks
 ```
 
-`a factor of` is the largest, over every frame with a travel of a px or more, of (the gap less the 2 px floor) over
-the last tick's travel; the law uses 1.5, a quarter to a half more than any walk needed (0.8 to 1.2). With the
-factor at 0.5 the suite fails every walk (1.6 to 4.8 px past the margin). A walk's margin is 7 to 9 px at the start
-(her look-ahead easing in) and about 7 px steadily; a run about 10 px; the ease about 32 px, so for that half
-second nothing is placed near the edge.
+`a factor of` is the largest, over every frame with a travel of a px or more, of (the gap less the 5 px floor) over the
+last tick's travel; `of growth beyond it` is the largest of (the gap less the floor and 1.5 times the travel) over the
+growth in travel. The law's 1.5 times the travel and twice the growth, with the floor, holds every frame of every walk
+(no `FAIL` line). Where the check failed along the way: with the floor at 2 px and the growth not counted, the
+releases and the first ticks after a reset; with the floor at 5 and the ease's first step not told ahead, 5.2 and
+5.7 px gaps against 2 to 3 px margins on the first tick of the ease and of the release from the far hut; with the
+growth counted once, 0.4 px past the margin on the ease's second tick. A walk's margin is about 12 px, a run's about
+15, the ease's several times that, so for the half second of an ease nothing is placed near the edge.
 
-**Lesson (3)'s dog walker** is sent from the far end of its street only while that end is out of sight. A constant
-margin of 10 px or more closes that window on twelve of `tests/test_tutorial_dog_walkers.gd`'s seeds (the review
-measured 10, 11 and 12 px; widening `EventDirector._lesson_walker_reach()` by the margin does not open it, the
-tutorial street's far end standing within 9 to 10 px of the tick view's edge). A margin that follows the camera's
-travel is the walk's, and the suite passes: its rig hands the events a view focus whose margin is
-`margin_after()` of the follow camera's travel in the game's ticks (`tests/tutorial_walk_rig.gd`).
+**Lesson (3)'s dog walker** is sent from the far end of its street only while that end is out of sight, a window about
+a hundred px wide less the margin on her approach. After a try that found no room it was asked again every second,
+which she crosses at a run (168 px/s) inside: `tests/test_tutorial_dog_walkers.gd`, which now walks the route at
+both paces (`tests/tutorial_walk_rig.gd`, its `speed`), failed twelve seeds of its running walk (4555, 5150, 5163, 5176,
+5189, 5202, 5215, 5228, 5280, 5293, 71717 and 72172) at the second review's margin and again at this head's law with the
+retry still a second: the walker was met on the way out but not on lesson (3)'s street. The send has its own retry,
+`EventDirector.LESSON_SEND_RETRY`, a fifth of a second of walking, and the suite passes at both paces (97 checks, 0 failures).
+The rig's focus hands the events `margin_after()` of the follow camera's travel and growth in the game's ticks.
 
 Not measured: a slow machine that draws one frame after several ticks (the walks take a frame whenever the engine
 draws one, ticks at the game's own 30 a second, so frames come faster than ticks here, not slower).
@@ -91,8 +113,8 @@ draws one, ticks at the game's own 30 a second, so frames come faster than ticks
 
 A headless run plays the steady camera (smoothing and interpolation off), whose place at the top of a tick is the
 place it held after the last tick's step, so the decisions read the same place as before. What differs from main
-in the game is the margin: the view the focus tells is placed against grown by the camera's margin (about 7 px
-walking, 10 px running), so a thing sent in just out of sight stands that much further out than on main. The rigs
+in the game is the margin: the view the focus tells is placed against grown by the camera's margin (about 12 px
+walking, 15 px running), so a thing sent in just out of sight stands that much further out than on main. The rigs
 that hand no view focus (`tests/test_route_rig.gd` among them) read the margin 0 they always had: its golden walk
 is main's. `tests/tutorial_walk_rig.gd` hands a focus with the follow camera's margin, and
 `tests/test_tutorial_dog_walkers.gd` passes.
@@ -105,7 +127,11 @@ is main's. `tests/tutorial_walk_rig.gd` hands a focus with the follow camera's m
 - Headless route runs (`godot --headless --path . -- --seed 4242 --day N --route mark,task,calm,home --day-length 90`)
   on days 6 and 10, base against the change at f141f915 (a margin of a constant 8 px): the run logs, less the header
   line and the texture timing lines, are equal (11 and 15 lines; the rig's wall-clock limit ends the run early, so
-  the logs are short and say little). Not rerun at this head.
+  the logs are short and say little). The margin has changed twice since;
+  the same two runs at this head (f42c91c75 plus this change's working tree, a margin of 1.5 times the travel plus twice
+  its growth and 5 px, against main at 879b455fb, both with the rig's own wall-clock limit of 105 s ending the run) give
+  run logs equal to main's, less the header line: 10 lines on day 6 and 14 on day 10. They are short, so they say
+  little: the limit is the wall clock's, and a run that ends early reaches few of the places a thing is sent in.
 
 A windowed run reads a different place than before (the tick's, not the drawn camera's), so a decision near the
 view's edge can fall a tick apart from main. Windowed walks cannot be compared line for line against main: main's own

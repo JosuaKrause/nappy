@@ -132,13 +132,21 @@ func look_from(centre: Vector2, margin := 0.0) -> void:
 ## px, for a camera that travelled `travel` px on its last tick. Measured with every drawn frame
 ## sampled (`tests/test_camera_view_gap.gd`): the drawn camera sits on the line through the last two
 ## tick places, up to about `TRAVEL_FACTOR` ticks of travel past the earlier one, which a decision
-## made before the next tick reads. `TRAVEL_FACTOR` carries that lead with room over the worst
-## measured walk, and `MARGIN_FLOOR` the first tick of a start.
-static func margin_after(travel: float) -> float:
-	return travel * TRAVEL_FACTOR + MARGIN_FLOOR
+## made before the next tick reads. A camera that speeds up travels further on the next tick than on the
+## last, so `growth` (how much further the last tick went than the one before), `GROWTH_WEIGHT` times
+## over, is added to the travel the factor is taken of. `TRAVEL_FACTOR` carries that lead with room over
+## the worst measured walk, and `MARGIN_FLOOR` what a standing camera still shifts by.
+static func margin_after(travel: float, growth := 0.0) -> float:
+	return (travel + maxf(growth, 0.0) * GROWTH_WEIGHT) * TRAVEL_FACTOR + MARGIN_FLOOR
 
 const TRAVEL_FACTOR := 1.5
-const MARGIN_FLOOR := 2.0
+## How many times the growth in travel counts: an ease speeds up as a square of its time, so the
+## travel of its next tick is the last tick's and twice the growth beyond it, not the growth once.
+const GROWTH_WEIGHT := 2.0
+## What a camera at rest can still move by on its next tick: the look-ahead's first step toward its
+## lead (`Stroller.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second on a 30 Hz tick, 4.6 px) when
+## it comes back onto her after an ease, which no earlier travel foretells.
+const MARGIN_FLOOR := 5.0
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:
