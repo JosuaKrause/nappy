@@ -7,7 +7,7 @@ extends RefCounted
 ## (`MarbleBag`, PLAYTEST-125). Each unit draws from its own, one bag of the fill of the unit's view
 ## and kind of ground, which `UnitFills.bag_for()` makes it (`UnitDraw`).
 ##
-## **A draw considers only what the unit drawing accepts** (`draw()`): a row the unit's earlier
+## **A draw considers only what the unit drawing accepts** (`come_up()`, `take()`, `refuse()`): a row the unit's earlier
 ## draws or its locations' own ground leave invalid is not considered, and stays in the bag for the
 ## next draw (inbox #1185 in gentle-owl: "the bag itself doesn't change just that the invalid events
 ## don't get considered when drawing"; `MarbleDraw`). And **each row's share is scaled by its weight
@@ -25,6 +25,15 @@ const EMPTY := ""
 var _fill := {}
 var _left := {}
 var _rng := RandomNumberGenerator.new()
+## Whether a draw is under way: begun at a `come_up()`, ended by a `take()` or by `EMPTY` coming up.
+var _under_way := false
+## Which fill the draw under way is on: 0 for the first, 1 once a second was added.
+var _round := 0
+## The marbles refused in the draw under way.
+var _refused := {}
+## The marble that is up, where `_is_up`.
+var _up := ""
+var _is_up := false
 
 ## A bag of `fill` (a marble -> how many of it one fill holds, `EMPTY` among them) on its own stream
 ## off `seed_value`.
@@ -33,31 +42,55 @@ func _init(fill: Dictionary, seed_value: int) -> void:
 	_left = fill.duplicate()
 	_rng.seed = seed_value
 
-## **Draws one marble** among those `accepts` (the marble) answers true for, each weighed by how many
-## of it are left and by `scale` (the marble, a weight; 1 for the empty event), takes it out, and
-## answers it. The empty event is always accepted. `accepts` is asked of a marble only once it comes
-## up, and once per marble at most: one it refuses is not considered again in this draw, which draws
-## exactly as weighing only the accepted ones from the start would. A bag with nothing it accepts
-## left is given a second fill beside what it still holds, so the marbles refused here stay for the
-## draws after it; `EMPTY` where even that holds nothing accepted.
-func draw(accepts: Callable, scale: Callable) -> String:
-	if _total() <= 0:
-		_left = _fill.duplicate()
-	var refused := {}
-	for _round in 2:
-		while true:
-			var pick: Variant = _weighed(refused, scale)
-			if pick == null:
-				break
-			var marble: String = pick
-			if marble == EMPTY or accepts.call(marble):
-				_left[marble] = int(_left[marble]) - 1
-				return marble
-			refused[marble] = true
-		if _round == 0:
-			for marble: String in _fill:
-				_left[marble] = int(_left.get(marble, 0)) + int(_fill[marble])
+## **The next marble to come up in the draw under way**, a draw begun where none is: the bag is
+## filled again where it holds nothing and nothing is refused yet. Each marble is weighed by how
+## many of it are left and by `scale` (the marble, a weight; 1 for the empty event), and rolled for
+## once. A row's marble then waits for `take()` or `refuse()`, so the caller asks what it accepts
+## between the two, and the draw can stop there. **`EMPTY` ends the draw**: taken where the empty
+## event itself came up (always accepted), and nothing taken where two fills hold nothing accepted.
+## A bag with nothing accepted left is given a second fill beside what it still holds, so the
+## marbles refused stay for the draws after it.
+func come_up(scale: Callable) -> String:
+	assert(not _is_up, "ViewBag.come_up(): the marble that is up is taken or refused first")
+	if not _under_way:
+		if _total() <= 0:
+			_left = _fill.duplicate()
+		_refused = {}
+		_round = 0
+		_under_way = true
+	while true:
+		var pick: Variant = _weighed(_refused, scale)
+		if pick == null:
+			if _round == 0:
+				_round = 1
+				for marble: String in _fill:
+					_left[marble] = int(_left.get(marble, 0)) + int(_fill[marble])
+				continue
+			_under_way = false
+			return EMPTY
+		var marble: String = pick
+		if marble == EMPTY:
+			_left[marble] = int(_left[marble]) - 1
+			_under_way = false
+			return EMPTY
+		_up = marble
+		_is_up = true
+		return marble
 	return EMPTY
+
+## **Takes the marble that is up out of the bag**, which ends the draw.
+func take() -> void:
+	assert(_is_up, "ViewBag.take(): no marble is up")
+	_left[_up] = int(_left[_up]) - 1
+	_is_up = false
+	_under_way = false
+
+## **Refuses the marble that is up**: it is not considered again in this draw and stays in the bag
+## for the next. The draw goes on at the next `come_up()`.
+func refuse() -> void:
+	assert(_is_up, "ViewBag.refuse(): no marble is up")
+	_refused[_up] = true
+	_is_up = false
 
 ## One marble left, weighed by its count and its scale, none refused, or null where none is.
 func _weighed(refused: Dictionary, scale: Callable) -> Variant:

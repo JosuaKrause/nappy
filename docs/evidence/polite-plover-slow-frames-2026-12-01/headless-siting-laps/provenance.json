@@ -1,0 +1,64 @@
+{
+  "command": [
+    "<checkout>/docs/evidence/polite-plover-slow-frames-2026-12-01/measure.py",
+    "--root",
+    "<instrumented-checkout>",
+    "--output",
+    "/private/tmp/slowframes.VBjEn9/headless-siting",
+    "--mode",
+    "headless",
+    "--plan",
+    "8:4242",
+    "12:4242",
+    "14:4242",
+    "8:67",
+    "8:1234",
+    "--repeats",
+    "1",
+    "--godot",
+    "<godot>"
+  ],
+  "revision": "d2351433d18b320f4bea75eae76ee317d9aa7b42",
+  "tracked_changes": "M src/crowd/crowd.gd\n M src/crowd/lane_mover.gd\n M src/events/model/unit_draw.gd\n M src/events/simulation/event_director.gd\n M src/events/simulation/event_manager.gd\n M src/events/simulation/events_ahead.gd\n M src/resistance/resistance_director.gd",
+  "godot": "<godot>",
+  "mode": "headless",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        8,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        12,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        14,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        8,
+        67
+      ],
+      "r1"
+    ],
+    [
+      [
+        8,
+        1234
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-01T01:55:01"
+}

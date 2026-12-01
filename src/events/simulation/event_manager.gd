@@ -615,6 +615,12 @@ func step_the_doors(delta: float) -> void:
 	_checkpoints.watch_the_door_lines(delta)
 	_checkpoints.check_detentions()
 
+## Hands the director's unit draw the clock its working ahead is budgeted on and the process frame it is
+## fenced by (`EventsAhead.use_clock()`): `() -> int` microseconds and `() -> int`, the engine's where none is
+## handed. A suite hands its own so that it decides how many steps fit a frame.
+func use_clock(now_usec: Callable, process_frame: Callable) -> void:
+	_ahead.use_clock(now_usec, process_frame)
+
 ## **What the director puts in front of her, in the order the tick takes it**: the tick's whole
 ## stretch from her camera's view to what is owed, and nothing else of the tick, with her in the
 ## world (with none it returns at once). The view is set first, so everything after asks the

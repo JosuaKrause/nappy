@@ -86,11 +86,18 @@ func _init(day: int, base: int, map: CityMap, standing: Array[EventPlan], corrid
 	for tile in GarbageSacks.alley_pile_tiles(map, day):
 		_piles[tile] = true
 
-## Overrides LocationGround.offer.
-func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
+## Overrides LocationGround.begin_offer.
+##
+## A pair the ground alone refuses (`_nowhere`) is answered at once, with no step to take; any other
+## is one step, the whole of the offer.
+func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
 	var nowhere: Dictionary = _nowhere.get(def, {})
 	if nowhere.has(location):
-		return null
+		return LocationOffer.answered(null)
+	return LocationOffer.in_one_step(func() -> EventPlan: return _offered(def, location, among))
+
+## The whole of an offer, which is the one step of the offer `begin_offer()` answers.
+func _offered(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
 	var fits := _fit.tiles(def, location)
 	if fits.is_empty():
 		return null
@@ -104,6 +111,7 @@ func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventP
 		fits = _beside_a_pile_first(fits)
 	var offered := _first_valid(def, location, fits, among, rng)
 	if offered == null and _ground_alone_refused:
+		var nowhere: Dictionary = _nowhere.get(def, {})
 		nowhere[location] = true
 		_nowhere[def] = nowhere
 	return offered

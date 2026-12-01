@@ -64,10 +64,12 @@ const RIG := 11
 ## `ResistanceDirector._on_contact_completed()` (the touch of a mark, which places the task it
 ## unlocks).
 const RESISTANCE := 12
-## The day's units drawn as she comes near them: `EventsAhead.draw_what_comes_near()`, which
-## `EventManager.step_what_is_ahead()` runs once a tick. A unit's draw is the day's placement made
-## a unit at a time as she walks (`UnitDraw`), so a tick that draws a big unit (a park, a long
-## street) is a frame of tens of milliseconds. Units drawn anywhere else land in the bucket of
+## The day's units drawn as she comes near them, and the draws worked out ahead of their turn:
+## `EventsAhead.draw_what_comes_near()`, which `EventManager.step_what_is_ahead()` runs once a tick.
+## A unit's draw is the day's placement made a unit at a time as she walks (`UnitDraw`), so a tick
+## that draws a big unit whose draw is not ready (a park, a long street) is a frame of tens of
+## milliseconds; the work ahead, at most `EventsAhead.WORK_AHEAD_BUDGET_USEC` and a step of a frame,
+## is in the bucket too. Units drawn anywhere else land in the bucket of
 ## whoever asks: round a beat the director sites (`WalkSiting`), the ground drawn before the
 ## streaming looks at it at a walk's start and wherever she is put down
 ## (`EventManager.stream_around()`), a take-away's ground, the resistance's sends.

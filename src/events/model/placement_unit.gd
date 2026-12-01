@@ -61,6 +61,12 @@ func kind() -> PlacementGround.Kind:
 func name() -> String:
 	return _name
 
+## How far `at` is from the unit's ground, zero within its bounds.
+func distance_from(at: Vector2) -> float:
+	var nearest := Vector2(clampf(at.x, _bounds.position.x, _bounds.end.x),
+			clampf(at.y, _bounds.position.y, _bounds.end.y))
+	return at.distance_to(nearest)
+
 ## The tiles the unit is.
 func tiles() -> Rect2i:
 	return _tiles
