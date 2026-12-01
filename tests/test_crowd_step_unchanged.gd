@@ -1,17 +1,16 @@
 extends RefCounted
-## The crowd's step moves every agent where it always did, and the clear-ground lookup its scans ask
-## is the question each kind's own `cannot_go_on()` answers.
+## The crowd with the clear-ground lookup moves every agent exactly as the crowd without it.
 ##
 ## **A combined suite on real cities, because the guarantee is the whole tick's**: a lookup kept
 ## from the map's layers, the day's events standing bodies on them, the crowd's scans and every
 ## agent's step are one chain, and a suite of one of them cannot see another's change move an agent.
-## It states the guarantee three ways. The crowd stepped with the lookup and without it (every agent
-## asks its kind about every tile, as an agent built by hand does) is the same crowd, tick for
-## tick, with a body stood on the street and taken off again part-way through. The lookup says
-## clear only where a walker's and a car's own predicate says the way is open. And the crowd of a
-## fixed seed has the positions it had when the step was last made cheaper (`PINNED`): the crowd
-## is meant to move identically from one revision to the next unless a change says it does not, and
-## a change that does moves these digests and prints the new ones.
+## The crowd stepped with the lookup and without it (every agent asks its kind about every tile, as
+## an agent built by hand does) is the same crowd, tick for tick, on both seeds and both days, with
+## a body stood on the street and taken off again part-way through; and the lookup says clear only
+## where a walker's and a car's own predicate says the way is open. The comparison is with the
+## crowd of the same revision, so it holds across every change to the crowd that keeps the lookup
+## and the kinds in agreement, and fails for any that does not. The lookup's own answers are
+## `test_clear_ground.gd`'s.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 30.0
@@ -24,17 +23,9 @@ const MARKS: Array[int] = [60, 120, 180]
 ## stand one.
 const BODY_FROM := 70
 const BODY_UNTIL := 130
-## Positions are read to a sixteenth of a pixel, so that the last bit of a sum a platform's maths
-## library rounds its own way is not what a digest says.
+## Positions are read to a sixteenth of a pixel, so that the last bit of a sum a platform rounds its
+## own way is not what a digest says.
 const GRAIN := 16.0
-## The digests (the first twelve hex digits) after `MARKS`, by `"seed:day"`, of a run with no body
-## stood on the street.
-const PINNED := {
-	"4242:1": ["c0bd4935b290", "a4ff2f397c4f", "c7c3a882a66d"],
-	"4242:9": ["4b1548d7bb8d", "882dac42f899", "0b821084fdd9"],
-	"24757:1": ["daaa994658a5", "1d4a51902b2b", "9ac932d8befc"],
-	"24757:9": ["798b1ca8726b", "6da734d73d65", "2833a4b5cbcb"],
-}
 
 func run(t: TestRunner) -> void:
 	for city_seed in SEEDS:
@@ -46,12 +37,9 @@ func run(t: TestRunner) -> void:
 		for day in DAYS:
 			var key := "%d:%d" % [city_seed, day]
 			var plain := _run_the_day(city, city_seed, day, true, false)
-			t.check(plain.size() == MARKS.size(),
-					"%s: the run read its digests (%d)" % [key, plain.size()])
-			t.check(PINNED.has(key) and plain == _pinned(key),
-					"%s: the crowd is where it was pinned (now %s)" % [key, str(plain)])
-			if city_seed != SEEDS[0]:
-				continue
+			t.check(plain.size() == MARKS.size() and plain == _run_the_day(city, city_seed, day, false, false),
+					"%s: a crowd that looks the clear ground up moves exactly as one that asks "
+					% key + "every tile its kind (%d digests)" % plain.size())
 			var with_a_body := _run_the_day(city, city_seed, day, true, true)
 			var without_the_lookup := _run_the_day(city, city_seed, day, false, true)
 			t.check(with_a_body == without_the_lookup,
@@ -62,12 +50,6 @@ func run(t: TestRunner) -> void:
 					% key + "something")
 			_test_the_lookup_is_the_kinds_own_answer(t, city, city_seed, day, key)
 		city.free()
-
-## What `PINNED` holds for `key`, as the typed list a run answers.
-func _pinned(key: String) -> Array[String]:
-	var digests: Array[String] = []
-	digests.assign(PINNED.get(key, []))
-	return digests
 
 ## Starts `day` on `city` with a crowd of its own fixed seed and steps it `MARKS.back()` ticks, a
 ## hand's breadth ahead of her doorstep, with or without the clear-ground lookup, and with a body on

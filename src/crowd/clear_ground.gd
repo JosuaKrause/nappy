@@ -18,7 +18,10 @@ extends RefCounted
 ## closures or soft seals (`WorldMap.day_record_version()`) or the ground under the bodies
 ## (`WorldMap.obstruction_version()`) changed, which forgets every tile. `Crowd` refreshes it once a
 ## tick, beside the pockets, so a body stood down under a crowd that is already walking reaches its
-## scans on the next tick, as it reaches the pockets.
+## scans on the next tick, as it reaches the pockets. **Only a write that moves one of the two
+## versions is seen**: every writer of the day's records bumps `day_record_version()` (a new day's
+## `CityMap.repaint()` included), and the posts, the street kinds, the stretch and the map's size are
+## fixed while a crowd steps.
 
 ## A walker may be on the tile.
 const WALKER := 1

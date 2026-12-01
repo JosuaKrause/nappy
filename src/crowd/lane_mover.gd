@@ -992,8 +992,7 @@ func distance_to_junction() -> float:
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.
 func heading() -> Vector2:
-	# `_is_in_the_arc()` written out: every walker's tick asks this a few times and a walker never has a turn.
-	if _turn != null and _turn_run_up <= 0.0:
+	if _is_in_the_arc():
 		return _turn.heading_at(_turn.distance_travelled())
 	return Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)
 
