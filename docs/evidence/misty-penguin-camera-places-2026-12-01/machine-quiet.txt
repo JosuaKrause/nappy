@@ -1,0 +1,53 @@
+== free-frames
+machine-quiet: WARNING: the machine is busy (CPU load 2.73 on 8 cores is 0.34 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 2.73 on 8 cores (0.34 per core); memory pressure normal, 77% free
+top CPU: Godot [godot] 79%, claude 11%, WindowServer 5%, uv 3%, zsh 3%
+Godot processes in the top: 79% CPU together
+BUSY: CPU load 2.73 on 8 cores is 0.34 per core, above 0.25
+
+== fixed-frame-delta
+machine-quiet: WARNING: the machine is busy (CPU load 3.08 on 8 cores is 0.38 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 3.08 on 8 cores (0.38 per core); memory pressure normal, 77% free
+top CPU: Godot [godot] 99%, claude 7%, zsh 3%, WindowServer 3%, uv 2%
+Godot processes in the top: 99% CPU together
+BUSY: CPU load 3.08 on 8 cores is 0.38 per core, above 0.25
+
+== real-time-pace
+machine-quiet: WARNING: the machine is busy (CPU load 2.24 on 8 cores is 0.28 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 2.24 on 8 cores (0.28 per core); memory pressure normal, 77% free
+top CPU: claude 6%, zsh 3%, uv 1%, WhatsApp 1%, WindowServer 1%
+BUSY: CPU load 2.24 on 8 cores is 0.28 per core, above 0.25
+
+== two-frames-a-tick
+machine-quiet: WARNING: the machine is busy (CPU load 2.27 on 8 cores is 0.28 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 2.27 on 8 cores (0.28 per core); memory pressure normal, 75% free
+top CPU: WindowServer 10%, dasd 10%, claude 9%, mdworker_shared 7%, uv 7%
+BUSY: CPU load 2.27 on 8 cores is 0.28 per core, above 0.25
+
+== before-the-tree-free-frames
+machine-quiet: WARNING: the machine is busy (CPU load 3.89 on 8 cores is 0.49 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 3.89 on 8 cores (0.49 per core); memory pressure normal, 75% free
+top CPU: launchd 51%, claude 14%, WindowServer 8%, Terminal 4%, zsh 3%
+BUSY: CPU load 3.89 on 8 cores is 0.49 per core, above 0.25
+
+== before-the-tree-real-tick
+machine-quiet: WARNING: the machine is busy (CPU load 2.37 on 8 cores is 0.30 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 2.37 on 8 cores (0.30 per core); memory pressure normal, 78% free
+top CPU: Godot [godot] 36%, claude 6%, WhatsApp 1%, WindowServer 0%, opendirectoryd 0%
+Godot processes in the top: 36% CPU together
+BUSY: CPU load 2.37 on 8 cores is 0.30 per core, above 0.25
+
+== interpolation-on-real-tick
+machine-quiet: WARNING: the machine is busy (CPU load 2.21 on 8 cores is 0.28 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 2.21 on 8 cores (0.28 per core); memory pressure normal, 76% free
+top CPU: Godot [godot] 43%, claude 6%, WindowServer 5%, uv 3%, zsh 3%
+Godot processes in the top: 43% CPU together
+BUSY: CPU load 2.21 on 8 cores is 0.28 per core, above 0.25
+
+== interpolation-on-real-tick-fixed-delta
+machine-quiet: WARNING: the machine is busy (CPU load 2.57 on 8 cores is 0.32 per core, above 0.25); a measurement taken now is not comparable with one taken quiet
+load 2.57 on 8 cores (0.32 per core); memory pressure normal, 78% free
+top CPU: Godot [godot] 37%, python3 8%, claude 7%, uv 3%, zsh 3%
+Godot processes in the top: 37% CPU together
+BUSY: CPU load 2.57 on 8 cores is 0.32 per core, above 0.25
+
