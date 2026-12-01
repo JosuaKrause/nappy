@@ -443,8 +443,41 @@ func _ready() -> void:
 		_cast_shadows()
 	if _pram_collision:
 		_pram_collision.disabled = _carrying
-	# Read off the scene rather than written down here, so the camera's own smoothing stays a
-	# property of the camera and a focus can switch it off without owning the default.
+	# The camera's own smoothing is the scene's, read once here, and a focus can switch it off
+	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
+	_scene_smoothing = _camera.position_smoothing_enabled
+	_camera_smoothing_when_free = _scene_smoothing
+	if _camera_mode_handed:
+		_apply_the_camera_mode()
+
+## The camera's smoothing as `scenes/player/stroller.tscn` sets it, which a drawn camera has.
+var _scene_smoothing := true
+
+## **Whether her camera sits exactly on where the tick put it, or eases and interpolates the way a
+## drawn picture wants.** The drawn camera (the default, the scene's smoothing and physics
+## interpolation) sits between two ticks by how far into the next one the frame is, so where it
+## looks from at the top of a tick is a fact of the frame's wall-clock timing. What she can see is
+## read from that place (`view_centre_of()`), so two runs of one day can decide near the edge of her
+## view on different ticks. The steady camera (smoothing and interpolation off) looks from the
+## tick's own place, and two runs of one day stand every event where the other does. `main` hands
+## the answer of `RunConfig` and the platform: steady where no screen is drawn, or where
+## `--steady-camera` asks for it; a suite that compares runs hands `true` itself.
+func use_a_steady_camera(steady: bool) -> void:
+	_steady_camera = steady
+	_camera_mode_handed = true
+	if is_node_ready():
+		_apply_the_camera_mode()
+
+## Whether her camera is the steady one (`use_a_steady_camera()`), applied once she is ready.
+var _steady_camera := false
+## Whether a caller has handed the camera mode at all: a her nobody hands one keeps the camera as
+## the scene made it.
+var _camera_mode_handed := false
+
+func _apply_the_camera_mode() -> void:
+	_camera.position_smoothing_enabled = _scene_smoothing and not _steady_camera
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if _steady_camera \
+			else Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	_camera_smoothing_when_free = _camera.position_smoothing_enabled
 
 ## Hands all three of her groups back — the other half of `_enter_tree()`'s own acquire. **A
