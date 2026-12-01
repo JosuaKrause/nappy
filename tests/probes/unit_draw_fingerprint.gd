@@ -15,6 +15,11 @@ extends RefCounted
 ## (`SETS`, the city index each starts at) so a seed that suits the change by luck is not the
 ## only one read; the draw is the same whatever order the units are asked in (`UnitDraw`), so one
 ## order is asked. Nothing here reads a clock: the lines are equal run to run and machine to machine.
+##
+## **A second pass per day draws it in steps** (`PlacementProbeDay.placements_worked_ahead()`): every
+## unit's draw worked out ahead one step a call in one order and then taken in another, and prints
+## the same lines under `UW` (`grep '^UW ' | sed 's/^UW/UF/'` equals the `UF` lines of the same run
+## in sorted order) and fails where the two passes differ as sets of lines.
 
 const CITIES := 3
 ## The index of the first city of each set of cities (`PlacementProbeDay.prepared()`'s `i`).
@@ -27,17 +32,35 @@ func run(t: TestRunner) -> void:
 			for day in range(1, 15):
 				printed += _a_day(t, i, day)
 	print("UF_TOTAL %d placements" % printed)
+	print("UW_TOTAL %d placements, %d steps, %d draws worked out at their turn"
+			% [_stepped_placements, _stepped_steps, _stepped_ready])
 	t.check(printed > 0, "there were placements to print (%d)" % printed)
+
+var _stepped_placements := 0
+var _stepped_steps := 0
+var _stepped_ready := 0
 
 func _a_day(t: TestRunner, i: int, day: int) -> int:
 	var the_day := PlacementProbeDay.prepared(day, i, "unit_draw_fingerprint", t)
-	var map := the_day.map
 	var plans := the_day.placements()
+	var whole: Array[String] = []
 	for index in plans.size():
-		var plan := plans[index]
-		var tile := map.world_to_tile(plan.placed_at()) if plan.is_placed() else Vector2i(-1, -1)
-		print("UF city %d day %d | %d | %s | tile %s | at %s | facing %s | role %d | path %s"
-				% [i, day, index, plan.row_id(), tile, plan.placed_at(), plan.faces(), plan.role(),
-				plan.walks()])
+		var line := the_day.fingerprint_of(plans[index])
+		whole.append(line)
+		print("UF city %d day %d | %d | %s" % [i, day, index, line])
 	the_day.city.free()
+	var again := PlacementProbeDay.prepared(day, i, "unit_draw_fingerprint", t)
+	var stepped := again.placements_worked_ahead(hash("%d:%d" % [i, day]))
+	var in_steps: Array[String] = []
+	for index in stepped.size():
+		var line := again.fingerprint_of(stepped[index])
+		in_steps.append(line)
+		print("UW city %d day %d | %d | %s" % [i, day, index, line])
+	_stepped_placements += stepped.size()
+	_stepped_steps += again.steps
+	_stepped_ready += again.worked_ahead
+	again.city.free()
+	whole.sort()
+	in_steps.sort()
+	t.check(whole == in_steps, "city %d day %d: drawn in steps places what it places whole" % [i, day])
 	return plans.size()

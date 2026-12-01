@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
 	_test_an_offer_is_taken_one_tiles_judging_a_step(t)
 	_test_an_offer_stepped_answers_what_the_whole_offer_answers(t)
+	_test_an_offer_takes_the_rules_ask_of_a_candidate_a_step_at_a_time(t)
 	_test_an_offer_builds_each_candidate_once_whatever_is_asked_between_steps(t)
 	_test_an_offer_announces_its_list_again_only_where_another_was_announced(t)
 	_test_the_ground_alone_memo_is_told_at_the_end_of_an_offer(t)
@@ -63,34 +64,59 @@ class _Fit extends LocationFit:
 		bounds.append(within)
 		return EventPlan.new(def, Vector2(tile) * Tuning.TILE_SIZE)
 
+## A rules' ask that takes `steps` steps before it answers `answer`, as the line rule's does.
+class _SlowAsk extends RoomAsk:
+	var _steps_left: int
+	var _answer: float
+
+	func _init(steps: int, answer: float) -> void:
+		super([] as Array[StreetRule], null, Vector2i.ZERO, [] as Array[EventPlan],
+				[] as Array[EventPlan], Callable(), Callable())
+		_steps_left = steps
+		_answer = answer
+
+	## Overrides RoomAsk.advance.
+	func advance() -> void:
+		_steps_left = maxi(_steps_left - 1, 0)
+
+	## Overrides RoomAsk.is_done.
+	func is_done() -> bool:
+		return _steps_left <= 0
+
+	## Overrides RoomAsk.room.
+	func room() -> float:
+		return _answer
+
+	## Overrides RoomAsk.was_refused_by_the_ground_alone.
+	func was_refused_by_the_ground_alone() -> bool:
+		return false
+
 class _Rules extends StreetInvalidation:
 	## Tile -> its room, `-INF` for one a rule refuses.
 	var rooms := {}
 	## The tiles whose refusal is the ground's alone, which no plan judged among changes.
 	var by_the_ground_alone := {}
-	var _last_tile := Vector2i.ZERO
 	## The tiles asked, in the order asked, and how many lists were announced.
 	var asked: Array[Vector2i] = []
 	var announcements := 0
+	## How many steps the rules' ask of a candidate takes (0: answered at once).
+	var steps_a_room := 0
 
 	func _init() -> void:
 		super(null, null, [] as Array[Rect2], PackedVector2Array(), null)
 
-	## Overrides StreetInvalidation.room.
-	func room(_candidate: EventPlan, _role: GameEnums.BlockerRole, tile: Vector2i,
-			_placed: Array[EventPlan], _around: Array[EventPlan]) -> float:
-		_last_tile = tile
+	## Overrides StreetInvalidation.begin_room.
+	func begin_room(_candidate: EventPlan, _role: GameEnums.BlockerRole, tile: Vector2i,
+			_placed: Array[EventPlan], _around: Array[EventPlan]) -> RoomAsk:
 		asked.append(tile)
-		return float(rooms[tile])
+		if steps_a_room > 0:
+			return _SlowAsk.new(steps_a_room, float(rooms[tile]))
+		return RoomAsk.answered(float(rooms[tile]), by_the_ground_alone.has(tile))
 
 	## Overrides StreetInvalidation.reads_among.
 	func reads_among(around: Array[EventPlan]) -> void:
 		announcements += 1
 		super(around)
-
-	## Overrides StreetInvalidation.last_refusal_reads_no_plan.
-	func last_refusal_reads_no_plan() -> bool:
-		return by_the_ground_alone.has(_last_tile)
 
 class _Map extends CityMap:
 	## Overrides CityMap.street_kind_at.
@@ -302,6 +328,33 @@ func _test_an_offer_is_taken_one_tiles_judging_a_step(t: TestRunner) -> void:
 	first.advance()
 	t.check(first.is_done() and first.plan() != null and rules.asked.size() == 1,
 			"with roomiest off the offer is over at the first tile no rule refuses")
+
+## **A step of an offer is a step of its candidate's rules' ask**: a candidate whose ask takes three
+## steps is built once, and the offer is not over until the third; the next candidate is built only
+## once the ask of the first is over; and a candidate no rule refuses ends the offer in its own step.
+func _test_an_offer_takes_the_rules_ask_of_a_candidate_a_step_at_a_time(t: TestRunner) -> void:
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var tiles: Array[Vector2i] = [Vector2i(20, 14), Vector2i(21, 14)]
+	var rules := _Rules.new()
+	rules.steps_a_room = 3
+	rules.rooms = {tiles[0]: -INF, tiles[1]: ROOMY}
+	var fit := _Fit.new()
+	fit.offered = tiles.duplicate()
+	var offer := _judge(fit, rules, true).begin_offer(cafe, _location(), NONE)
+	offer.advance()
+	offer.advance()
+	t.check(fit.built.size() == 1 and rules.asked.size() == 1 and not offer.is_done(),
+			"two steps of a three-step ask build one candidate, ask the rules of it once, and end nothing")
+	offer.advance()
+	t.check(fit.built.size() == 1 and not offer.is_done(),
+			"the third step ends the first candidate's ask, which refused it: the offer goes on")
+	offer.advance()
+	t.check(fit.built.size() == 2 and rules.asked.size() == 2 and not offer.is_done(),
+			"the next step builds the next candidate")
+	offer.advance()
+	offer.advance()
+	t.check(offer.is_done() and offer.plan() != null and _tile_of(offer.plan()) == tiles[1],
+			"and its ask's third step ends the offer with it")
 
 ## **A stepped offer answers what the whole offer answers**, whatever the rooms and under both
 ## settings: the offer is the one object, and `offer()` is it finished.

@@ -17,7 +17,12 @@ manager's tick). **The day's start draws more than that before its clock runs**:
 `EventsAhead.START_DRAW_AHEAD` (896px) beyond the stream radius of where she is put down
 (`EventManager.draw_round_her_start()`, asked by `DayDirector`), so no unit round her door draws on a
 frame of the clock; a draw is one frame wherever it starts, and the one-unit-a-tick drain beyond the
-stream radius is where a hitch of 20 to 48 ms came from. A beat her walk lays near her door therefore
+stream radius is where a hitch of 20 to 48 ms came from. **A unit's draw is work taken in steps** (`SteppedWork`:
+`MarbleDrawJob`, an offer of a row at a location, the rules' ask of a candidate a rule at a time, the line rule's
+a route piece at a time), the whole draw being the same object finished in one call; it is worked out ahead of its
+turn under a budget a frame (`EventsAhead`) and used at its turn only where its unit reads exactly what it read
+(`MarbleDrawJob.was_begun_among()`), so the day is main's day tick for tick and the clock decides only whether a
+draw was ready. A beat her walk lays near her door therefore
 stands on a location a drawn unit left empty, or in the first undrawn unit beyond that ground. What
 streams is the *instantiation*.
 

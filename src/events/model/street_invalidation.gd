@@ -15,16 +15,16 @@ extends RefCounted
 ##
 ## `room()` answers what a placement weighs a candidate by: `-INF` where a rule refuses it, else the
 ## room round it among what the walk has placed (`room_around()`, `INF` where it
-## clears every spacing). Model: no node.
+## clears every spacing). **It is `begin_room()`'s ask finished**: the ask stops after a rule, so a
+## caller that can stop between two questions (a draw worked out ahead of its turn) is never held
+## for more than one rule's answer, or one step of a rule that answers in steps (`RouteLineRule`'s,
+## a piece). Model: no node.
 
 var _map: CityMap
 var _corridor: Corridor
 var _rules: Array[StreetRule] = []
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
 var _refusals := {}
-## Whether the candidate `room()` last refused was refused by something that reads no plan
-## (`last_refusal_reads_no_plan()`).
-var _last_refusal_reads_no_plan := false
 
 ## The rules for a walk on `map` routed by `corridor` (null for a walk with no route tree, which
 ## asks none of the route rules): `leave_alone` the calm ground she
@@ -88,28 +88,28 @@ func is_reading_among(around: Array[EventPlan]) -> bool:
 ## is what the walk has placed, `around` that with what stands for the day besides.
 func room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2i,
 		placed: Array[EventPlan], around: Array[EventPlan]) -> float:
+	var ask := begin_room(candidate, role, tile, placed, around)
+	ask.finish()
+	return ask.room()
+
+## **The candidate's room as an ask to take the steps of** (`RoomAsk`), the candidate given its role
+## as `room()` gives it (a pacing beat that walls a route's sidewalk a wall's, and answered refused
+## at once where a route runs along it): one rule's answer a step, the first refusal ending it.
+## `placed` and `around` are kept as they are until the ask is done.
+func begin_room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2i,
+		placed: Array[EventPlan], around: Array[EventPlan]) -> RoomAsk:
 	candidate.give_role(role)
-	_last_refusal_reads_no_plan = false
 	if _a_pacing_beat_walls_a_sidewalk(candidate, _map):
 		candidate.give_role(GameEnums.BlockerRole.WALL)
 		if _corridor and _corridor.carries_a_route(tile):
-			_last_refusal_reads_no_plan = true
-			return -INF
-	for rule in _rules:
-		if not rule.allows(candidate, tile, placed, around):
-			_last_refusal_reads_no_plan = not rule.reads_the_plans()
-			var script: Script = rule.get_script()
-			var name := String(script.get_global_name())
-			_refusals[name] = int(_refusals.get(name, 0)) + 1
-			return -INF
-	return room_around(candidate, placed)
+			return RoomAsk.answered(-INF, true)
+	return RoomAsk.new(_rules, candidate, tile, placed, around, room_around, _count_a_refusal)
 
-## **Whether the candidate `room()` refused last was refused without a plan read**: by the ground
-## alone (a pacing beat that walls a route's sidewalk, the calm ground, the doors), so it is refused
-## among any plans, and a caller asking the same candidate again among others can leave it out.
-## Meaningful only straight after a `room()` that answered `-INF`.
-func last_refusal_reads_no_plan() -> bool:
-	return _last_refusal_reads_no_plan
+## A rule refused a candidate: counted by its class name (`refusals()`).
+func _count_a_refusal(rule: StreetRule) -> void:
+	var script: Script = rule.get_script()
+	var name := String(script.get_global_name())
+	_refusals[name] = int(_refusals.get(name, 0)) + 1
 
 ## **How many times each rule has refused a candidate**, by the rule's class name, counted since
 ## the rules were made: the first rule to refuse a candidate counts it, and a candidate asked again

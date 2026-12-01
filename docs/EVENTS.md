@@ -1640,7 +1640,8 @@ Each item quotes the code on this branch.
    out and groups them into units (`DayUnits`: a street, a junction box, an alley, a park or a
    square); two units touch when they share a junction box or border the same alley, park or
    square. Each unit draws all its locations in one go, on its own stream, from one fresh bag, of
-   its most permissive view (`UnitDraw`, `MarbleDraw`, `DawnDraw`), as she comes near it
+   its most permissive view (`UnitDraw`, `MarbleDraw`, `DawnDraw`; a draw may be worked out ahead of its turn in
+   steps and is used at its turn only where the unit reads what the draw read), as she comes near it
    (`EventsAhead`; the units round where she is put down, out to `EventsAhead.START_DRAW_AHEAD` beyond
    the stream radius, draw as the day starts, before its clock runs), and before a unit
    draws, every undrawn touching unit of lower rank (a fixed rank, from the day's seed and the unit)

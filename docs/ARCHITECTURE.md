@@ -338,7 +338,8 @@ src/
 	  stepped_work.gd       work a caller takes a step of, asks whether it is over, and finishes:
 	                        the base of a unit's draw and of an offer
 	  location_offer.gd     an offer of a row at a location, answered already, or taking steps: the
-	                        day's own judges one tile a step
+	                        day's own builds a tile's candidate once, in order, and asks it of the
+	                        rules a rule a step
 	  location_ground.gd    what the dawn draw and her walk's siting ask of the day: a row's event at a
 	                        location if valid among the plans it is handed (on a tile of the draw's
 	                        choosing or a tile the siting brings), the location's own weight; the
@@ -351,7 +352,12 @@ src/
 	  location_fit.gd       a location's own ground for a row: the tiles it takes that are the row's
 	                        ground on the day, and the candidate built on one
 	  street_rule.gd        one of the day's placement rules, as the invalidation: whether a candidate
-	                        may stand, given what the walk placed and what stands round it
+	                        may stand, given what the walk placed and what stands round it, answered
+	                        whole or, for a rule of many questions, as an ask taken in steps
+	  rule_ask.gd           one rule's answer for one candidate under way, that can stop after a piece
+	                        of the rule's work: the line rule's, a route piece a step
+	  room_ask.gd           the day's rules asked of one candidate under way, a rule's answer a step:
+	                        the room it has, or that a rule refused it and whether only the ground did
 	  street_rules/         one file per rule: the unused calm, a door's clear ground, her line from a
 	                        route's junction box onto the sidewalks she walks, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
@@ -359,7 +365,7 @@ src/
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
 	  street_invalidation.gd the rules a walk composes from its spec, asked of a candidate: no room
-	                        where one refuses, else the room round it
+	                        where one refuses, else the room round it, whole or as an ask in steps
 	  roadblock_ground.gd   what the roadblock phase asks of the day: route tiles, a section's roadblock
 	                        if valid, the route tiles one is close by, standing one; the day's own is
 	                        `RuledRoadblockGround`

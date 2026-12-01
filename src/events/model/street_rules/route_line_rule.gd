@@ -89,6 +89,64 @@ class _Reading extends RefCounted:
 class _Mouth extends RefCounted:
 	var tiles: Array[Vector2i] = []
 
+## **Her line asked of one candidate, a route piece a step** (`begin_ask()`): each step asks the
+## next piece the candidate's reach touches, what the plans round it stand for there
+## (`_standing_among()`) and whether her line survives it (`_survives()`), and a piece her line
+## does not survive ends the ask refused. The pieces are fetched in the first step (the rule's first
+## ask of the day works them out, `prepare()` having done it before), so making the ask does no
+## judging. A list announced between two steps is read where it stands: the answer is the same, only
+## the cost differs.
+class _Ask extends RuleAsk:
+	var _rule: RouteLineRule
+	var _candidate: EventPlan
+	var _around: Array[EventPlan]
+	var _reach: float
+	var _pieces: Array[_Piece] = []
+	var _fetched := false
+	## The next piece to ask: the next that the candidate's reach touches.
+	var _index := 0
+	var _over := false
+
+	func _init(rule: RouteLineRule, candidate: EventPlan, around: Array[EventPlan]) -> void:
+		_rule = rule
+		_candidate = candidate
+		_around = around
+		_reach = candidate.line_reach()
+
+	## Overrides SteppedWork.advance.
+	##
+	## One piece's question at most.
+	func advance() -> void:
+		if _over:
+			return
+		if not _fetched:
+			_pieces = _rule._route_pieces()
+			_fetched = true
+			_index = _next_touched(0)
+		if _index >= _pieces.size():
+			_over = true
+			return
+		var piece := _pieces[_index]
+		var others := _rule._standing_among(_around, _index, piece, _candidate)
+		if not _rule._survives(_index, piece, _candidate, others):
+			_allowed = false
+			_over = true
+			return
+		_index = _next_touched(_index + 1)
+		_over = _index >= _pieces.size()
+
+	## Overrides SteppedWork.is_done.
+	func is_done() -> bool:
+		return _over
+
+	## The index of the first piece from `from` on that the candidate's reach touches, else the
+	## number of pieces.
+	func _next_touched(from: int) -> int:
+		var at := from
+		while at < _pieces.size() and not _candidate.reach_touches(_pieces[at].world, _reach):
+			at += 1
+		return at
+
 func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
@@ -102,21 +160,26 @@ func prepare() -> void:
 	if _corridor:
 		_route_pieces()
 
-## Overrides StreetRule.allows.
-func allows(candidate: EventPlan, _tile: Vector2i,
-		_placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
+## Overrides StreetRule.begin_ask.
+##
+## Her line asked a piece at a time (`_Ask`); null for a candidate that does not count against the
+## line, which the rule lets stand without a question.
+func begin_ask(candidate: EventPlan, _tile: Vector2i, _placed: Array[EventPlan],
+		around: Array[EventPlan]) -> RuleAsk:
 	if not _corridor or not candidate.counts_against_the_line():
+		return null
+	return _Ask.new(self, candidate, around)
+
+## Overrides StreetRule.allows.
+##
+## The ask of `begin_ask()` finished.
+func allows(candidate: EventPlan, tile: Vector2i,
+		placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
+	var ask := begin_ask(candidate, tile, placed, around)
+	if ask == null:
 		return true
-	var reach := candidate.line_reach()
-	var pieces := _route_pieces()
-	for index in pieces.size():
-		var piece := pieces[index]
-		if not candidate.reach_touches(piece.world, reach):
-			continue
-		var others := _standing_among(around, index, piece, candidate)
-		if not _survives(index, piece, candidate, others):
-			return false
-	return true
+	ask.finish()
+	return ask.allowed()
 
 ## **Whether her line still runs through the piece at `index`** (`_her_line_survives()`), kept by
 ## what the answer is a function of: the piece, the candidate's row and where it stands and runs,
