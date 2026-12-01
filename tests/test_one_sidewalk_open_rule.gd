@@ -48,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_only_her_routes_streets_are_asked(t)
 	_test_a_kept_street_keeps_a_sidewalk(t)
 	_test_a_body_is_read_where_it_stands(t)
+	_test_a_plan_read_ahead_answers_as_one_read_cold_does(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
 
 ## The rule keeps what it read of each plan standing round a candidate, so a plan moved after it was
@@ -64,6 +65,24 @@ func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
 	north.stand_where(_standing("market_stall", Vector2i(10, 10)))
 	t.check(rule.allows(_standing("market_stall", across), across, first, first),
 			"once that stall stands far from the street the second one stands")
+
+## **Plans read ahead of the ask** (`StreetRule.read_ahead()`) answer as the rule asked cold does:
+## the stall on the north sidewalk, read before any ask, shuts the street with the one across from it,
+## and once it moves far off, after it was read, the street is open again.
+func _test_a_plan_read_ahead_answers_as_one_read_cold_does(t: TestRunner) -> void:
+	var ahead := _rule()
+	var cold := _rule()
+	var north := _standing("market_stall", NORTH_SIDE)
+	var plans: Array[EventPlan] = [north]
+	ahead.read_ahead(plans)
+	var across := Vector2i(51, SOUTH_ROW)
+	t.check(not ahead.allows(_standing("market_stall", across), across, plans, plans)
+			and not cold.allows(_standing("market_stall", across), across, plans, plans),
+			"a stall read ahead shuts the street with the one across from it, as one read cold does")
+	north.stand_where(_standing("market_stall", Vector2i(10, 10)))
+	t.check(ahead.allows(_standing("market_stall", across), across, plans, plans)
+			and cold.allows(_standing("market_stall", across), across, plans, plans),
+			"and once it has moved far off the street is open to both")
 
 ## `id` standing at the middle of `tile`.
 func _standing(id: String, tile: Vector2i) -> EventPlan:

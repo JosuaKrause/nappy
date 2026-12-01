@@ -91,6 +91,11 @@ func _init(map: CityMap, corridor: Corridor,
 	for street in kept:
 		_kept[street.key()] = true
 
+## Overrides StreetRule.read_ahead.
+func read_ahead(plans: Array[EventPlan]) -> void:
+	for plan in plans:
+		_body_of(plan)
+
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
 		_placed: Array[EventPlan], around: Array[EventPlan]) -> bool:

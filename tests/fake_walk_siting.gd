@@ -16,6 +16,8 @@ var asked: Array[EventPlan] = []
 var calls: Array[String] = []
 ## Every row `prepare()` was asked of, in order.
 var prepared: Array[EventDef] = []
+## How many times `read_the_walk_ahead()` was asked.
+var walk_reads := 0
 
 var _places := {}
 var _still_ahead := true
@@ -37,6 +39,10 @@ func set_still_ahead(still_ahead: bool) -> FakeWalkSiting:
 ## Overrides WalkSiting.prepare.
 func prepare(def: EventDef) -> void:
 	prepared.append(def)
+
+## Overrides WalkSiting.read_the_walk_ahead.
+func read_the_walk_ahead() -> void:
+	walk_reads += 1
 
 ## Overrides WalkSiting.begin_look.
 func begin_look(at: Vector2, heading: Vector2) -> void:

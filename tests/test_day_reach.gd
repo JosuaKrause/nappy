@@ -261,7 +261,8 @@ func _long_street() -> CityMap:
 	map.lay_home(Rect2i(0, 5, 1, 1))
 	return map
 
-## A `spent` that lets `steps` steps be taken and then says the time is gone.
+## A `spent` that says the time is there for `steps` asks: the one that decides whether a flood is
+## begun, then a step each.
 func _a_budget_of(steps: int) -> Callable:
 	var left := [steps]
 	return func() -> bool:
@@ -309,7 +310,7 @@ func _test_a_flood_a_draw_interrupts_is_begun_again(t: TestRunner) -> void:
 	var first := _across(map, 300)
 	plans.append(first)
 	reach.shut_more([first] as Array[EventPlan])
-	reach.flood_ahead(_a_budget_of(1))
+	reach.flood_ahead(_a_budget_of(2))
 	t.check(grid.floods_begun() == 1, "a flood is begun, and a step of it taken")
 	var second := _across(map, 100)
 	plans.append(second)
@@ -337,7 +338,7 @@ func _test_a_flood_under_way_is_finished_by_the_question(t: TestRunner) -> void:
 	var body := _across(map, 600)
 	plans.append(body)
 	reach.shut_more([body] as Array[EventPlan])
-	reach.flood_ahead(_a_budget_of(1))
+	reach.flood_ahead(_a_budget_of(2))
 	t.check(reach.reaches(Vector2i(20, 5)) and not reach.reaches(Vector2i(900, 5)),
 			"a flood begun and left short is finished by the question, whose answers are the ground's")
 	t.check(grid.floods_begun() == 1 and grid.floods() == 1,
@@ -347,7 +348,8 @@ func _test_a_flood_under_way_is_finished_by_the_question(t: TestRunner) -> void:
 ## the ground shut does**: the property of
 ## `_test_a_reach_told_of_more_answers_as_a_fresh_flood_does()` for the question's own flood, over
 ## the same random draws and the same random order of questions, with the steps a frame takes
-## between them: none, or as many as it needs.
+## between them: none, a few that leave a flood under way when the next draw arrives, or as many
+## as it needs.
 func _test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t: TestRunner) -> void:
 	var map := _grid_of_streets()
 	var sidewalk := map.tiles_of_type(GameEnums.TileType.SIDEWALK)
@@ -365,9 +367,15 @@ func _test_a_reach_flooded_ahead_answers_as_a_fresh_flood_does(t: TestRunner) ->
 				drawn.append(_on(map, sidewalk[rng.randi_range(0, sidewalk.size() - 1)]))
 			if seed_value == 3 and round_index == 1:
 				drawn.append(_on(map, map.home_tile()))
+			# A body across the street home opens onto, which a flood under way from the last draw has
+			# already gone past: only a flood begun again leaves what lies beyond it unreached.
+			if round_index > 0 and rng.randi_range(0, 2) == 0:
+				drawn.append(_on(map, Vector2i(rng.randi_range(2, 4), 5)))
 			plans.append_array(drawn)
 			told.shut_more(drawn)
-			told.flood_ahead(_a_budget_of(rng.randi_range(0, 1) * 100))
+			# Budgets that leave a flood under way for the next draw to arrive in, as well as none and all.
+			var budgets: Array[int] = [0, 2, 3, 100]
+			told.flood_ahead(_a_budget_of(budgets[rng.randi_range(0, budgets.size() - 1)]))
 			var fresh := DayReach.of(map, plans)
 			var tiles: Array[Vector2i] = sidewalk.duplicate()
 			tiles.shuffle()

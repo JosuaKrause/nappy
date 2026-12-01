@@ -113,12 +113,15 @@ func _flood() -> void:
 
 ## **Says the day's task will ask this reach where she is**, so a flood it owes is made ahead
 ## (`flood_ahead()`) rather than in the tick that asks. The director says it at the dawn of a day
-## with a mark and a task.
+## with a mark and a task. **It stays said once the task is placed**: a draw after it that shuts more
+## ground has the reach flooded ahead again, which no tick waits on, in the time the events' work
+## ahead has over.
 func keep_flooded_ahead() -> void:
 	_kept_flooded = true
 
 ## **Takes steps of the flood a stale reach owes**, until `spent` (`func() -> bool`) says the time
-## given is: the events' work ahead hands it what its own work leaves of a frame. The flood is the
+## given is: the events' work ahead hands it what its own work leaves of a frame, asked before a
+## flood is begun as well as between its steps, so a frame with no time left begins nothing. The flood is the
 ## one a question would make (`_flood()`), over the ground as it stands, so the answers after it
 ## are what a flood made in the tick that asked would have given; a draw that shuts more ground
 ## drops it and the next step begins again. Nothing for a reach that is current or that no task
@@ -127,6 +130,8 @@ func flood_ahead(spent: Callable) -> void:
 	if not _stale or not _kept_flooded:
 		return
 	if not _flooding:
+		if spent.call():
+			return
 		_flooding = _grid.begin_flood([_map.home_tile()], _shut)
 	while not _flooding.is_done() and not spent.call():
 		_flooding.advance()
