@@ -45,6 +45,10 @@ const MORNING_CITIES := [4242, 4246, 4248, 4250, 4258, 4259]
 ## How long a morning is watched: past the second every car placed at speed has crossed its box.
 const MORNING_FRAMES := 120
 
+## The cities the spine's kerb case is asked on: ones whose first cars on the spine have a leader
+## close ahead (4243, 4244, 4246) and one whose do not (4242).
+const SPINE_CITIES := [4242, 4243, 4244, 4246]
+
 var _city: City
 var _rig: RIG = RIG.new()
 ## How many car samples the last `_spine_traffic()` took.
@@ -1130,11 +1134,27 @@ func _test_a_main_road_is_kept_by_its_lights(t: TestRunner) -> void:
 	# them. It is stated over the car's own give-way probe rather than by walking one, because the
 	# thing being asserted is that the probe never fires at all.
 	#
-	# **Focused on the spine to find one.** *(Playtest 14.)* The crowd is a population of the box
-	# around her, and this used to open the day with no focus at all — which parks the box on the
-	# middle of the map. That found cars on the spine only for as long as the spine *was* the
-	# middle corridor; the day it started moving, there were none in the box to test. Same defect
-	# M46 found in the floor test, in the test next door to it.
+	# **Asked on several cities, because which car a city puts first on the spine is chance.** A
+	# car with another close ahead is held back by the car-following rule (it keeps
+	# `CAR_HEADWAY_TIME` of road), which is a leader and not the zebra, so only a car with a free
+	# road to its cruising speed says anything about the zebra.
+	_city.free()
+	for city_seed: int in SPINE_CITIES:
+		_stand_in_a_city(t, city_seed)
+		var tested := _spine_cars_ignore_the_kerb(t)
+		t.check(tested > 0, "city %d had a car on the spine with a zebra ahead and a free road (%d)"
+				% [city_seed, tested])
+		_city.free()
+	_stand_in_a_city(t, SEED)
+
+## How many cars of this city's spine were put to the kerb question, each checked: somebody
+## waiting at the zebra ahead does not slow it.
+##
+## **Focused on the spine to find one.** *(Playtest 14.)* The crowd is a population of the box
+## around her, and a day opened with no focus parks the box on the middle of the map, which found
+## cars on the spine only for as long as the spine *was* the middle corridor. A car with a leader
+## inside its following distance is not asked: the leader slows it whatever stands at the kerb.
+func _spine_cars_ignore_the_kerb(t: TestRunner) -> int:
 	RunCity.crowd(_city).use_focus(null)
 	RunCity.crowd(_city).start_day(1, _rng(1), CrowdLanes.arterial_pavement(_city.map()))
 	var tested := 0
@@ -1146,19 +1166,18 @@ func _test_a_main_road_is_kept_by_its_lights(t: TestRunner) -> void:
 		var crossing := _crossing_ahead_of(agent)
 		if crossing == Vector2.INF:
 			continue
+		var cruising := agent.speed()
+		if (agent.lane().gap_ahead() - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME < cruising:
+			continue
 		tested += 1
 		RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(agent.global_position))
 		agent.lane().find_no_junction_to_hold_at()
 		agent.lane().see_a_pedestrian_at(crossing)
-		var cruising := agent.speed()
 		_step(agent, 2.0)
-		# Holds on `SEED`'s city only: on the others tried the car drops to a stop within the two
-		# seconds. Queue entry misty-beaver, a car on the spine gives way to somebody at the kerb on
-		# one city only.
 		t.check(agent.speed() > cruising * 0.9,
 				"a car on the spine does not give way to somebody at the kerb (%.0f to %.0f)"
 				% [cruising, agent.speed()])
-	t.check(tested > 0, "at least one car on the spine had a zebra ahead of it")
+	return tested
 
 ## The contract the light replaces the courtesy with. Stated over the **side** street's green,
 ## because that is what is running while the main road is stopped and she is on the paint.
