@@ -25,6 +25,7 @@ class Source extends EventManager:
 class Coming extends EventInstance:
 	var _row: EventDef
 	var _box: Rect2
+	var _row_asks := 0
 
 	func _init(the_row: EventDef, box: Rect2) -> void:
 		super()
@@ -38,7 +39,12 @@ class Coming extends EventInstance:
 
 	## Overrides EventInstance.row.
 	func row() -> EventDef:
+		_row_asks += 1
 		return _row
+
+	## How many times the edge asked this event for its row, which it does to take its measure.
+	func times_asked_for_its_row() -> int:
+		return _row_asks
 
 	## Overrides EventInstance.logged_name.
 	func logged_name() -> String:
