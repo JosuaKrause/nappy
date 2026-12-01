@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_a_perform_contact_sees_its_rider_finish(t)
 	await _test_touching_a_tasks_body_from_any_side_completes_it(t)
 	_test_touching_the_mark_activates_the_same_days_task(t)
+	_test_the_dawn_asks_for_the_ground_of_the_row_the_touch_rigs(t)
 	_test_placement_is_deterministic(t)
 	_test_the_retry_meets_the_same_mark_in_the_same_alley(t)
 	_test_the_dawn_draws_ignore_where_the_last_attempt_left_her(t)
@@ -491,6 +492,26 @@ func _test_touching_the_mark_activates_the_same_days_task(t: TestRunner) -> void
 			"touching it activates the yeller perform the same day")
 	t.check(director.contact_position() != Vector2.INF,
 			"and it rides on a live instance rather than a bare tile")
+	director.free()
+
+## **The dawn asks ahead for the ground of the row the mark's touch rigs onto her route**
+## (`EventManager.prepare_her_route_for()`), so the tick that reads the mark scans nothing: the
+## man shouting for day 6's task, the loudspeaker mast for day 11's whatever its row, and nothing for
+## a day whose task rigs nothing (day 8's burnt building).
+func _test_the_dawn_asks_for_the_ground_of_the_row_the_touch_rigs(t: TestRunner) -> void:
+	_build_the_least_in_a_new_run(t)
+	var director := _director_on_the_least(t)
+	director.start_day(6, _rng(6, "resistance"), 300.0)
+	var yeller: Array[Array] = [["homeless_yeller"]]
+	t.check(_least_events.prepared_routes == yeller,
+			"day 6's dawn asks for the man shouting's ground (%s)" % [_least_events.prepared_routes])
+	director.start_day(11, _rng(11, "resistance"), 300.0)
+	var mast: Array[Array] = [["homeless_yeller"], [Shipped.rows().mast().id()]]
+	t.check(_least_events.prepared_routes == mast,
+			"day 11's dawn asks for the mast's (%s)" % [_least_events.prepared_routes])
+	director.start_day(8, _rng(8, "resistance"), 300.0)
+	t.check(_least_events.prepared_routes == mast,
+			"day 8's task rigs nothing, so the dawn asks for nothing (%s)" % [_least_events.prepared_routes])
 	director.free()
 
 ## The half a test of the run alone cannot see: that the *director* re-offers what the restored

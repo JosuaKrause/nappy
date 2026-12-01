@@ -184,6 +184,15 @@ func recipe_locations() -> DayLocations:
 func recipe_routes() -> Array[Dictionary]:
 	return _fake_routes
 
+## The ids of each `prepare_her_route_for()` ask, in order.
+var prepared_routes: Array[Array] = []
+
+## Records the ask and scans nothing: no walk is planned here, so there is no ground to scan.
+##
+## Overrides EventManager.prepare_her_route_for.
+func prepare_her_route_for(ids: Array[String]) -> void:
+	prepared_routes.append(ids.duplicate())
+
 ## Answers that nothing was rigged: no walk is planned here, so there is no bag whose next marbles to
 ## set, which is what the real manager answers for a rig that started no day.
 ##

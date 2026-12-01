@@ -470,6 +470,10 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 		_map.tiles_of_type(GameEnums.TileType.ROAD)
 	if task and _walk.ground() and _stands_on_a_front(task):
 		_fronts_a_fire_catches_on()
+	# The row the touch rigs onto her route is asked for its ground now (`_rig_her_route_for()`).
+	if task and _events and _rigged_row_of(task) != "":
+		var ids: Array[String] = [_rigged_row_of(task)]
+		_events.prepare_her_route_for(ids)
 
 ## Whether `step`'s contact is placed on a front day 3's fire could have caught on
 ## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
@@ -3642,10 +3646,8 @@ func _rig_her_route_for(task: ResistanceSteps.Step) -> void:
 		return
 	if task.rigs_within <= 0:
 		return
-	var row := _rows.mast().id() if task.target_kind == ResistanceSteps.TargetKind.MAST \
-			else task.task_event_id
 	var size := task.rigs_within
-	var ids: Array[String] = [row]
+	var ids: Array[String] = [_rigged_row_of(task)]
 	var rigged := _events.rig_her_route(ids, size, task.lays_its_rigged_row_just_ahead())
 	if rigged.is_empty():
 		return
@@ -3656,6 +3658,14 @@ func _rig_her_route_for(task: ResistanceSteps.Step) -> void:
 		names.append(str(marble))
 	_trace.note("roll", "the next %d on her route are drawn from a rigged bag: %s"
 			% [rigged.size(), ", ".join(names)])
+
+## The id of the row `task` rigs onto her route (`_rig_her_route_for()`): the loudspeaker mast for day
+## 11's task, whatever its own row, and the task's row otherwise; empty for a task that rigs nothing.
+func _rigged_row_of(task: ResistanceSteps.Step) -> String:
+	if task.rigs_within <= 0:
+		return ""
+	return _rows.mast().id() if task.target_kind == ResistanceSteps.TargetKind.MAST \
+			else task.task_event_id
 
 func _clear() -> void:
 	if _contact and is_instance_valid(_contact):

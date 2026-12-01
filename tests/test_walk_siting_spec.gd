@@ -29,6 +29,7 @@ const SEED := 4242
 func run(t: TestRunner) -> void:
 	_test_the_director_reads_the_rule_off_the_walks_spec(t)
 	_test_the_events_ask_the_maker_they_are_handed_for_every_siting(t)
+	_test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t)
 	_test_a_walk_hands_the_director_what_its_spec_lets_it_send(t)
 	_test_a_given_walk_sites_over_the_tree_it_is_handed(t)
 	_test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(t, MapCache.of(SEED))
@@ -96,6 +97,51 @@ func _test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(
 	t.check(pursuers.values().max() == 1 and pursuers.values().min() == 0,
 			"where a day's spec does send one, so the pursuer's absence is the spec's (%s)"
 			% [pursuers.values()])
+
+## **The scans a rigged route asks of its row are done ahead** (`EventsAhead.prepare_her_route_for()`,
+## asked at the dawn of the day whose mark unlocks the task that rigs): the day's siting is asked to
+## prepare the row's ground, a row her route's bag is sent ahead by itself has none to scan, and a
+## day with no siting makes none for it, since the context grows a corridor a day with nothing left
+## for her walk never reads. The siting is a stand-in that records the rows it was asked to prepare,
+## handed in through the maker as the game hands the real one.
+func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t: TestRunner) -> void:
+	var map: CityMap = MapCache.of(SEED)
+	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
+			.in_the_city(map))
+	world.use_run(RunState.new())
+	var board := WarningBoard.new(world)
+	var spawner := EventSpawner.new(world, board)
+	var streaming := EventStreaming.new(world, spawner, WalkEvents.new())
+	var tree := FakeRouteTree.new(map)
+	var walk := FakeWalkEvents.new()
+	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("burning_building"), Vector2.INF)]
+	walk.set_plans(plans)
+	var siting := FakeWalkSiting.new()
+	var maker := FakeSitingMaker.new(siting)
+	var ahead := EventsAhead.new(world, streaming, spawner, board, walk)
+	ahead.use_director(EventDirector.new(Shipped.rows(), map, world.navigator()), null)
+	ahead.use_sitings(maker)
+	ahead.use_the_walk_of(_spec_that(true))
+	ahead.start_day(DAY, tree)
+	var mast := Shipped.rows().mast()
+	var ids: Array[String] = [mast.id()]
+	var before := siting.prepared.size()
+	ahead.prepare_her_route_for(ids)
+	t.check(siting.prepared.size() == before + 1 and siting.prepared.back() == mast,
+			"a day with a siting has its row's ground prepared ahead (%d rows, %d before)"
+			% [siting.prepared.size(), before])
+	var sent: Array[String] = ["dog_walker"]
+	t.check(Shipped.rows().by_id("dog_walker").is_sent_ahead(), "the dog walker is a row sent ahead")
+	ahead.prepare_her_route_for(sent)
+	t.check(siting.prepared.size() == before + 1,
+			"a row the director sends by itself has no ground to prepare")
+	walk.set_plans([] as Array[EventPlan])
+	ahead.start_day(DAY, tree)
+	var made := maker.made.size()
+	before = siting.prepared.size()
+	ahead.prepare_her_route_for(ids)
+	t.check(maker.made.size() == made and siting.prepared.size() == before,
+			"a day with none leaves it to the rigging: no siting is made, nothing prepared")
 
 ## **Every siting `EventsAhead` needs is asked of the maker it is handed**, with the walk's ground:
 ## at the day's start when a plan is left for her walk, on a rigged route (`rig_her_route()`) and for
