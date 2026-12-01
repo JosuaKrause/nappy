@@ -130,12 +130,8 @@ func _test_the_scans_a_rigging_asks_are_done_ahead_where_the_day_has_a_siting(t:
 	t.check(siting.prepared.size() == before + 1 and siting.prepared.back() == mast,
 			"a day with a siting has its row's ground prepared ahead (%d rows, %d before)"
 			% [siting.prepared.size(), before])
-	var sent_row: EventDef = null
-	for row in Shipped.rows().all():
-		if row.is_sent_ahead():
-			sent_row = row
-			break
-	t.check(sent_row != null, "the catalogue has a row the director sends ahead")
+	var sent_row := Shipped.rows().by_id("dog_walker")
+	t.check(sent_row.is_sent_ahead(), "the row asked about is one the director sends ahead")
 	var sent: Array[String] = [sent_row.id()]
 	ahead.prepare_her_route_for(sent)
 	t.check(siting.prepared.size() == before + 1,
