@@ -751,10 +751,11 @@ const ENTRY_PICTURE_ROOM := 2.0 * Tuning.TILE_SIZE
 ## around the home block) and neither of the two carve-outs the day's holds name (`HeldStreets`).
 ## A region door is a crossing anybody may still enter — a car brakes and queues for the gate
 ## rather than turning away, and so does a walker unless its own answer is to turn back. The home
-## block's own bordering streets are held only so no catalogue row lands there, never because a body stands
-## across one — she walks out onto one of them every morning, and the home is a notch with one exit,
-## so sealing it would seal her in. Nothing is held outside a real day (a rig with no city, or
-## before the wall itself stands), which is a harmless no-op.
+## block's own bordering streets are held only so no catalogue row lands there, not because a body
+## stands across one — she walks out onto one of them every morning, and the home is a notch with
+## one exit, so sealing it would seal her in. A closure, a wall or a hard seal that also stands on
+## one shuts it like any other street (`HeldStreets.is_crossable()`). Nothing is held outside a
+## real day (a rig with no city, or before the wall itself stands), which is a harmless no-op.
 ##
 ## Whether a hold shuts the street is the kind's (`LaneStrategy.shut_by_a_hold`): a car is turned
 ## away a junction before the body that stands across it, a walker walks up to the body itself. A
@@ -766,10 +767,10 @@ func _segment_is_shut(tile: Vector2i) -> bool:
 	if segment == null:
 		return _strategy.is_shut_by_a_hold()
 	var key := segment.key()
-	if _map.held_streets().is_for(key, HeldStreets.Why.HOME):
+	if _map.held_streets().is_crossable(key):
+		if _map.held_streets().is_for(key, HeldStreets.Why.DOOR):
+			return _strategy.door_is_shut(key)
 		return false
-	if _map.held_streets().is_for(key, HeldStreets.Why.DOOR):
-		return _strategy.door_is_shut(key)
 	return _strategy.is_shut_by_a_hold()
 
 ## What this agent counts its draws to (`CrowdAgent._draw()`), handed in by the `Crowd` that makes

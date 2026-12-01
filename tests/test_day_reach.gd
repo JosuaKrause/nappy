@@ -1,7 +1,8 @@
 extends RefCounted
 ## `DayReach`, where she can get to from home: what shuts the way and what does not, what a unit
 ## draws later shutting more, and a shortest way from home, checked here once on a street laid out by hand — a sidewalk two tiles wide and forty
-## long, home at its west end — with rows built by hand. Everything that asks whether a place can be
+## long, home at its west end, and a grid of such streets with a way round wherever one is cut
+## (`_street()`, `_grid_of_streets()`) — with rows built by hand. Everything that asks whether a place can be
 ## reached (the resistance's placements, the park cordon's last gap) is handed the object.
 
 ## The sidewalk's tile column a body stands across, and one beyond it.
@@ -18,6 +19,25 @@ func run(t: TestRunner) -> void:
 	_test_the_way_from_home_walks_the_open_ground(t)
 	_test_the_way_from_home_goes_round_by_the_shortest(t)
 	_test_a_tile_found_by_a_longer_walk_is_walked_to_by_the_shorter(t)
+	_test_a_reach_told_of_more_answers_as_a_fresh_flood_does(t)
+	_test_the_first_question_after_a_draw_does_not_flood(t)
+	_test_her_paths_over_a_circle_are_kept_until_more_is_shut(t)
+
+## A grid of sidewalks two tiles wide, every fourteen tiles, over buildings, home at the west end of
+## the first row: ground with a way round wherever one street is cut.
+func _grid_of_streets() -> CityMap:
+	var map := CityMap.new(Vector2i(48, 32))
+	map.fill_rect(Rect2i(0, 0, 48, 32), GameEnums.TileType.BUILDING)
+	for k in 3:
+		map.fill_rect(Rect2i(0, 5 + k * 12, 48, 2), GameEnums.TileType.SIDEWALK)
+		map.fill_rect(Rect2i(5 + k * 14, 0, 2, 32), GameEnums.TileType.SIDEWALK)
+	map.lay_home(Rect2i(0, 5, 1, 1))
+	return map
+
+## A barricade standing on `tile`.
+func _on(map: CityMap, tile: Vector2i) -> EventPlan:
+	return EventPlan.new(Shipped.rows().by_id("barricade"),
+			map.tile_to_world(tile) + Vector2(0, Tuning.TILE_SIZE * 0.5))
 
 func _street() -> CityMap:
 	var map := CityMap.new(Vector2i(40, 12))
@@ -172,3 +192,100 @@ func _test_a_tile_found_by_a_longer_walk_is_walked_to_by_the_shorter(t: TestRunn
 	t.check(way.size() == 4 + 2 + 1 and way.has(Vector2i(2, 2)),
 			"a tile first found by a walk of five steps is walked to by the walk of three, and the "
 			+ "way through it is the shortest (%d tiles of 7)" % way.size())
+
+## **A reach told of more ground shut answers as a reach made over all of it does**
+## (`shut_more()`, then `reaches()`): over the same questions asked in a random order, so the
+## searches that answer one and the flood that answers the rest interleave, a barricade on home
+## included.
+func _test_a_reach_told_of_more_answers_as_a_fresh_flood_does(t: TestRunner) -> void:
+	var map := _grid_of_streets()
+	var sidewalk := map.tiles_of_type(GameEnums.TileType.SIDEWALK)
+	var asked := 0
+	var differing := 0
+	for seed_value in 8:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var plans: Array[EventPlan] = []
+		var told := DayReach.of(map, plans)
+		for round_index in 4:
+			var drawn: Array[EventPlan] = []
+			for _k in rng.randi_range(1, 3):
+				drawn.append(_on(map, sidewalk[rng.randi_range(0, sidewalk.size() - 1)]))
+			if seed_value == 3 and round_index == 1:
+				drawn.append(_on(map, map.home_tile()))
+			plans.append_array(drawn)
+			told.shut_more(drawn)
+			var fresh := DayReach.of(map, plans)
+			var tiles: Array[Vector2i] = sidewalk.duplicate()
+			tiles.shuffle()
+			for k in mini(200, tiles.size()):
+				var tile := tiles[k]
+				asked += 1
+				if told.reaches(tile) != fresh.reaches(tile):
+					differing += 1
+	t.check(asked > 0 and differing == 0,
+			"over %d questions after a draw, a told reach answers as a fresh flood does (%d differ)"
+			% [asked, differing])
+
+## **The first question after a draw is answered without making the flood again** where a short walk
+## from home answers it, and the flood is made again once the searches have taken up what a flood
+## costs, whatever is asked. Counted by the floods a counting stand-in for the tile graph is asked.
+func _test_the_first_question_after_a_draw_does_not_flood(t: TestRunner) -> void:
+	var map := _street()
+	var grid := CountingGrid.new(ReachabilityGrid.build(map))
+	var reach := DayReach.of(map, [] as Array[EventPlan], grid)
+	t.check(grid.floods() == 1, "a reach floods once when it is made")
+	reach.shut_more([_across(map, ACROSS)] as Array[EventPlan])
+	t.check(reach.reaches(Vector2i(4, 5)) and grid.floods() == 1,
+			"told of a body far down the street, a tile a few steps from home is answered with no flood")
+	t.check(not reach.reaches(BEYOND), "and the ground beyond the body is not reached, as before")
+	t.check(grid.floods() == 2, "a far tile took up what a flood costs in searching, so the flood is made again")
+	var answers_hold := true
+	for _k in 40:
+		answers_hold = answers_hold and reach.reaches(Vector2i(15, 6))
+	t.check(answers_hold and grid.floods() == 2,
+			"and the flood made again answers every question after it")
+
+## **Her paths over one circle are walked once until more ground is shut**: the task's place and the
+## door's frontage ask for the same circle, and a draw that shuts ground the circle covers asks it again.
+func _test_her_paths_over_a_circle_are_kept_until_more_is_shut(t: TestRunner) -> void:
+	var map := _street()
+	var reach := DayReach.of(map, [] as Array[EventPlan])
+	var from: Array[Vector2i] = [Vector2i(5, 5)]
+	var centre := map.tile_to_world(from[0])
+	var radius := Tuning.TILE_SIZE * 9.5
+	var first := reach.paths_within(map, from, centre, radius)
+	var again := reach.paths_within(map, from, centre, radius)
+	t.check(is_same(first, again), "the same circle asked twice is walked once")
+	t.check(first.has(Vector2i(14, 5)), "and the walk reaches nine tiles east")
+	var other := reach.paths_within(map, from, centre, radius * 0.5)
+	t.check(not is_same(first, other) and other.size() < first.size(), "a smaller circle is its own walk")
+	reach.shut_more([_across(map, 8)] as Array[EventPlan])
+	var after := reach.paths_within(map, from, centre, radius)
+	t.check(not is_same(first, after) and not after.has(Vector2i(14, 5)),
+			"a draw that shuts ground across the circle has it walked again, short of the body")
+
+## What a reach floods through, counted: the tile graph `inner` answers every question, and the
+## floods it is asked are the cost the reach is held to.
+class CountingGrid extends ReachabilityGrid:
+	var _inner: ReachabilityGrid
+	var _floods := 0
+
+	func _init(inner: ReachabilityGrid) -> void:
+		_inner = inner
+
+	func floods() -> int:
+		return _floods
+
+	## Overrides ReachabilityGrid.flood.
+	func flood(sources: Array, blocked: Dictionary = {}) -> Dictionary:
+		_floods += 1
+		return _inner.flood(sources, blocked)
+
+	## Overrides ReachabilityGrid.reaches.
+	func reaches(tile: Vector2i, blocked: Dictionary, reached: Dictionary) -> bool:
+		return _inner.reaches(tile, blocked, reached)
+
+	## Overrides ReachabilityGrid.node_at.
+	func node_at(tile: Vector2i) -> int:
+		return _inner.node_at(tile)

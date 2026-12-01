@@ -6,6 +6,7 @@ const Rig := preload("res://tests/crowd_closures_rig.gd")
 
 func run(t: TestRunner) -> void:
 	var rig := Rig.new()
-	var scenarios: Array[int] = [14, 17]
+	var scenarios: Array[int] = [14, 17, 18]
 	rig.run_scenarios(t, scenarios)
 	rig.run_day_start(t)
+	rig.run_home_pockets(t)

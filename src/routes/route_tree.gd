@@ -1212,6 +1212,13 @@ const _ONWARD_LOOKAHEAD := 8
 ## from one direction to the other at every wiggle, so a place would read as ahead of her on one
 ## frame and behind her on the next. Looking a block down each way asks the question the walk is
 ## actually about — which end of this route is she heading for.
+##
+## **The nearer of the two ways, so a turn of her heading changes the answer only where the route
+## doubles back.** Her heading's angle to each way moves by at most the turn she makes, so a
+## heading more than 60 degrees nearer one way than the other keeps its answer through any turn of
+## 30 degrees either side. Where the route doubles back inside the block each way is read over, its
+## two ways are fewer than 60 degrees apart and a heading 30 degrees off one is as near the other:
+## no answer could hold for both. A cell two routes share answers each route by its own two ways.
 func _onward_from(route: Array, index: int, heading: Vector2) -> int:
 	var here := cell_centre(route[index])
 	var step := 0

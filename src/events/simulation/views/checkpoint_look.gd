@@ -21,6 +21,34 @@ func _draw_figure(canvas: CanvasItem) -> void:
 							else EventPictures.GUARD_STANDING,
 					EventPictures.GUARD_ANCHOR)
 
+## **A raised arm casts the 32px oval it has always cast, not the band its lowered body casts.** The
+## lowered arm's shadow is its body's own capsule laid along the arm, across the carriageway; raised, the
+## arm stands up beside its post and a band across the road under the empty carriageway would be a
+## shadow of nothing. The oval is the disc the boom's body was, at the body's reach, so the pole's
+## ground reads as before and the debug shadow layer (`shadow_outlines()`) agrees with what is drawn.
+func _is_a_raised_boom() -> bool:
+	return _look.picture() == EventDef.Look.CHECKPOINT_GATE and event.is_raised()
+
+## Overrides EventLook.shadow_outlines.
+func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if not _is_a_raised_boom() or not _look.casts_a_shadow():
+		return super(origin)
+	var outlines: Array[PackedVector2Array] = [GroundShape.point(event.solid_reach()).shadow_outline(origin)]
+	return outlines
+
+## Overrides EventLook.shadow_ovals.
+func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
+	if not _is_a_raised_boom() or not _look.casts_a_shadow():
+		return super(origin)
+	return GroundShape.point(event.solid_reach()).shadow_ovals(origin)
+
+## Overrides EventLook.shadow_polygons.
+func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if not _is_a_raised_boom():
+		return super(origin)
+	var none: Array[PackedVector2Array] = []
+	return none
+
 ## The hut's own doorway direction (`EventFootprints.hut_doorway()`), facing the carriageway.
 func _hut_doorway() -> Vector2i:
 	return EventFootprints.hut_doorway(event.world_map(), event.global_position)

@@ -232,9 +232,12 @@ static func lies_vertically_at(map: WorldMap, at: Vector2) -> bool:
 	var on_an_east_west_street := offsets.y >= 0
 	return on_an_east_west_street and not on_a_north_south_street
 
-## Whether a stationary vehicle is seen side-on at this point. The moving van faces along the
-## street and the burnt car lies across it (`BodySpec.lies()`). A junction or ground outside the
-## lattice has no single street axis, so the vehicle's own facing supplies the coherent default.
+## Whether a stationary vehicle is seen side-on at this point, which is also which way its body's
+## spine lies. The moving van faces along the street and the burnt car lies across it
+## (`BodySpec.lies()`), and so does a door's boom, whose arm is a capsule across the carriageway.
+## A junction or ground outside the lattice has no single street axis, so the body's own facing
+## supplies the coherent default: for a boom, whose facing is its street's along-axis, that lays the
+## arm along the road, which is why a boom stands only on a street.
 static func _stands_side_on(body: BodySpec, map: WorldMap, at: Vector2, face: Vector2) -> bool:
 	var offsets := map.corridor_offsets(map.world_to_tile(at))
 	var on_a_north_south_street := offsets.x >= 0

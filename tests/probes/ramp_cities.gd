@@ -1,6 +1,6 @@
 extends RefCounted
-## Measurement probe: `tests/test_events_costs.gd`'s ramp check (non-ambient rows
-## placed on day 14 against day 1, its bar a fifth more) planned the same way, `GameDawn` on a fresh
+## Measurement probe: the non-ambient rows placed on day 14 against day 1, no bar, planned the way
+## the scheduler suite plans a day, `GameDawn` on a fresh
 ## city with the suite's rng formula on the city's seed, on the suite's city (4242) and nine others.
 ## Run with `tools/test.sh probes/ramp_cities.gd`. Prints
 ## `RAMP city <seed> day1 <placed> day14 <placed> ratio <day 14 over day 1>`.

@@ -42,6 +42,11 @@ extends "res://tests/events_shared_city.gd"
 ## (`_the_act_walk()`), which the calm-left-alone case and the city's memory case both read. The
 ## dawn writes nothing a later dawn reads, so no case needs a plan of its own for a run's later day.
 ##
+## **The route check builds cities of its own** (`_test_the_late_days_put_the_top_rungs_hunters_on_her_route`): what it
+## asks, which rows stand on her route in act IV against act I, is a fact of whole generated cities and of
+## what several of them add up to (one city's route holds too few events in an act to read it), so it plans
+## the days of five generated cities, the shared one among them.
+##
 ## **Day 1 grows the ordinary tree in every case but one**, deliberately: `GameDawn` handed no walk
 ## grows the tree with no tutorial route, and what those cases ask holds of any day's tree. The
 ## one, `_test_day_one_on_the_tutorial_tree`, hands day 1 the tree the game grows it, along the
@@ -90,6 +95,7 @@ func run(t: TestRunner) -> void:
 	_test_a_park_stays_reachable_every_day(t)
 	_test_day_one_on_the_tutorial_tree(t)
 	_test_a_day_has_enough_in_it_to_meet(t)
+	_test_the_late_days_put_the_top_rungs_hunters_on_her_route(t)
 	_test_danger_arrives_before_act_three(t)
 	_test_the_named_decisions_arrive(t)
 	_test_the_city_remembers_where_she_went(t)
@@ -236,10 +242,7 @@ func _test_the_dawn_draws_no_unit(t: TestRunner) -> void:
 func _the_days_plan_of_the_run(run_seed: int, day: int) -> Array[EventPlan]:
 	if run_seed == SEED:
 		return _planned(day)
-	if not _other_cities.has(run_seed):
-		var map := CityGenerator.generate(run_seed)
-		_other_cities[run_seed] = [map, _sites_of(map)]
-	var city: Array = _other_cities[run_seed]
+	var city := _city_of(run_seed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d" % [run_seed, day])
 	var consumed: Array[String] = []
@@ -1297,20 +1300,89 @@ func _test_a_day_has_enough_in_it_to_meet(t: TestRunner) -> void:
 		t.check(real >= blocks * 4 / 5,
 				"day %d puts %d events across %d blocks — about one each"
 				% [day, real, blocks])
-	var early := 0
-	var late := 0
-	for plan in _planned(1):
-		if not plan.row().is_ambient() and plan.is_placed():
-			early += 1
-	for plan in _planned(14):
-		if not plan.row().is_ambient() and plan.is_placed():
-			late += 1
-	# A fifth more, not half again: what day 14 places is under half again what day 1 places, before
-	# the bags as after (`tests/probes/placement_view_mix.gd`), so a bar of half again on what is
-	# placed holds no day. A fifth keeps it a check on the ramp and not only on its direction.
-	t.check(late * 5 > early * 6,
-			"and a late day is markedly denser than an early one, a fifth more and over (%d placed on day 14, %d on day 1)"
-			% [late, early])
+
+## **The late days put the top rung's hunters on her route, and place no fewer events.** The count is
+## not where the later days ramp, so the old bar on it (a fifth more on one city) is a floor: pooled over
+## the cities below, the last day places no fewer events than the first. What does ramp is what stands on
+## the streets of every route of the day's route tree (`RouteDifficulty`), the ground the route decision
+## meets: act IV's days (12 to 14) hold a larger share of rows that turn into hunters at the top heat (the
+## roadblock's guard and the two vans, `EventDef.hunts_for_her()`, ordinary places at every lower heat)
+## than act I's days (1 to 3), by at least `_SHARE_RISE`.
+##
+## **What this holds, and what it does not.** It holds *which rows are on her route*, not how hard an
+## event is to pass: no row that ends the day or pursues her is placed on her route in either act, so the
+## whole of the share is the hunters, a fact of which rows the acts offer. The price of a pass, the other
+## half of "events are also more difficult to deal with" (inbox #1464 in silky-lemur), is not asserted:
+## its rise is small against what a scheduler no harder in the late days draws, so no bar on it tells the
+## two apart (`tests/probes/round_yak_route_difficulty.gd` prints it, and the evidence of the record
+## round-yak holds it). The share is read off the rows' own answers, a ceiling for a heat the suite does
+## not plan at, and is a claim about act IV against act I and not a ramp through the acts.
+##
+## Several cities are added together because a single city's route holds too few events in an act to read
+## it. The bar and the cities come from `tests/probes/round_yak_route_difficulty.gd`, run over ten cities
+## (`tools/test.sh probes/round_yak_route_difficulty.gd`); the bar sits under the least city's gap.
+## The orchestrator's pick on the board question `difficulty-test-on-her-route`, open to the player's
+## overturn: her route judges the later days, not the whole city.
+const _DIFFICULTY_CITIES: Array[int] = [4242, 77, 1301, 90210, 90241]
+const _DIFFICULTY_EARLY_DAYS: Array[int] = [1, 2, 3]
+const _DIFFICULTY_LATE_DAYS: Array[int] = [12, 13, 14]
+const _SHARE_RISE := 0.05
+
+func _test_the_late_days_put_the_top_rungs_hunters_on_her_route(t: TestRunner) -> void:
+	var early := RouteDifficulty.Reading.new()
+	var late := RouteDifficulty.Reading.new()
+	var first_day := 0
+	var last_day := 0
+	for city_seed: int in _DIFFICULTY_CITIES:
+		var city := _city_of(city_seed)
+		for day: int in _DIFFICULTY_EARLY_DAYS + _DIFFICULTY_LATE_DAYS:
+			var dawn := _dawn(day) if city_seed == SEED else _dawn_on(city_seed, day)
+			var events := dawn.events().placements()
+			var read := _difficulty.reading(events, city[0] as CityMap, dawn.corridor())
+			if day in _DIFFICULTY_EARLY_DAYS:
+				early = early.plus(read)
+			else:
+				late = late.plus(read)
+			if day == 1 or day == 14:
+				var placed := 0
+				for plan in events:
+					if not plan.row().is_ambient() and plan.is_placed():
+						placed += 1
+				first_day += placed if day == 1 else 0
+				last_day += placed if day == 14 else 0
+	t.check(early.placed() > 0 and late.placed() > 0,
+			"there were events on her route to read (%d early, %d late)"
+			% [early.placed(), late.placed()])
+	t.check(late.share_that_hunts() >= early.share_that_hunts() + _SHARE_RISE,
+			"and a larger share of them are the top rung's hunters on days 12 to 14 than on days 1 to 3 (%.1f%% against %.1f%%, at least %.0f points more)"
+			% [late.share_that_hunts() * 100.0, early.share_that_hunts() * 100.0,
+			_SHARE_RISE * 100.0])
+	t.check(last_day >= first_day,
+			"and the last day places no fewer events than the first (%d against %d, over %d cities)"
+			% [last_day, first_day, _DIFFICULTY_CITIES.size()])
+
+## What reads the events on her route (`_test_the_late_days_put_the_top_rungs_hunters_on_her_route`).
+var _difficulty := RouteDifficulty.new()
+
+## The city of `city_seed` and its mast sites, generated once: the shared city for its own seed.
+func _city_of(city_seed: int) -> Array:
+	if city_seed == SEED:
+		return [_map(), _sites()]
+	if not _other_cities.has(city_seed):
+		var map := CityGenerator.generate(city_seed)
+		_other_cities[city_seed] = [map, _sites_of(map)]
+	return _other_cities[city_seed] as Array
+
+## Day `day` of the city of `city_seed`, planned cold the way the shared city's days are: the
+## suite's stream of the city's seed (`_rng()`'s formula), the city's own mast sites, nothing
+## spent.
+func _dawn_on(city_seed: int, day: int) -> DawnContext:
+	var city := _city_of(city_seed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%d" % [city_seed, day])
+	var consumed: Array[String] = []
+	return GameDawn.of(DaySpec.for_day(day), rng, city[0] as CityMap) \
+			.masts(city[1] as Array[MastSites.Site]).spent(consumed).planned()
 
 ## Playtest 05, finding 5: *"day two doesn't feel more difficult than day one. Having day one
 ## relatively easy is okay if the difficulty increases. But right now there is never any

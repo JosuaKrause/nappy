@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "name": "Pressing into the lowered boom off its middle",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    3478,
+    2798
+   ]
+  },
+  "gate": {
+   "world": [
+    3568,
+    2720
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 13,
+  "parent": "father",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "background": {
+   "crowd": false
+  },
+  "gates": [
+   {
+    "segment": [
+     7,
+     6,
+     0
+    ]
+   }
+  ]
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "3.0e",
+  "smooth": false,
+  "duration": 3,
+  "capture_at": 2.6,
+  "observations": []
+ }
+}
