@@ -1,6 +1,6 @@
 extends RefCounted
 ## `DebugLayers` (M104, "the debug view") and the two pieces of it that sit outside that one class:
-## `GroundShape.shadow_outline()`, which `draw_shadow()` now draws from directly, and
+## `GroundShape.shadow_outline()`, which an object that fills its own shadow fills, and
 ## `_layers()`, the `--layers`/`?layers=` parsing.
 ##
 ## The tree-presence and key-toggle tests build a `DebugReadout` the way `tests/test_main.gd` does
@@ -60,7 +60,7 @@ func _test_shadow_outline_matches_a_points_ellipse(t: TestRunner) -> void:
 	var bounds := _bounds(shape.shadow_outline(Vector2(40.0, 20.0)))
 	t.close_to(bounds.size.x, 20.0, "a point's shadow is as wide as its own diameter", 0.5)
 	t.close_to(bounds.size.y, 20.0 * GroundShape.SHADOW_SQUASH,
-			"and squashed on Y by SHADOW_SQUASH, the same foreshortening draw_shadow() always drew",
+			"and squashed on Y by SHADOW_SQUASH, the same foreshortening every shadow has",
 			0.5)
 	t.close_to(bounds.get_center().x, 40.0, "centred on the position it was asked to draw at", 0.5)
 	t.close_to(bounds.get_center().y, 20.0, "on both axes", 0.5)

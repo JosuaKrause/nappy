@@ -29,6 +29,15 @@ var _passes := {}
 ## `EventScenery.draw_through()` in place of the one the real drawer hands; null to keep that one.
 var scenery_drawer: SceneryDrawer = null
 
+## The outlines the look filled as shadows instead of casting them to a node (`fill_shadow()`), in
+## order.
+var filled: Array[PackedVector2Array] = []
+
+## The shadow nodes this drawer has built, in the order built (`shadow_under()`).
+var _shadows: Array[GroundShadow] = []
+
+const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
+
 func _init(atlas: AtlasLibrary = null) -> void:
 	super(atlas)
 
@@ -69,6 +78,30 @@ class InertScenery extends EventScenery:
 	## Overrides EventScenery._ready.
 	func _ready() -> void:
 		pass
+
+## Overrides EventDrawer.fill_shadow.
+func fill_shadow(_canvas: CanvasItem, outline: PackedVector2Array) -> void:
+	filled.append(outline)
+
+## Builds the owner's shadow as a recording node (`tests/recording_ground_shadow.gd`), on the same
+## terms as the real drawer: none for a drawer with no atlas and none where the library draws
+## shadows as polygons.
+##
+## Overrides EventDrawer.shadow_under.
+func shadow_under(owner: Node2D) -> GroundShadow:
+	if _atlas == null or _atlas.draws_shadows_as_polygons():
+		return null
+	var shadow: GroundShadow = RecordingGroundShadow.new(_atlas)
+	owner.add_child(shadow)
+	_shadows.append(shadow)
+	return shadow
+
+## The shadow node built for `owner`, or null where it has none.
+func shadow_of(owner: Node) -> GroundShadow:
+	for shadow in _shadows:
+		if is_instance_valid(shadow) and shadow.get_parent() == owner:
+			return shadow
+	return null
 
 ## The scenery's drawer is this one's `scenery_drawer` when a test hands one, handed through the
 ## same `EventScenery.draw_through()` call the real drawer makes.

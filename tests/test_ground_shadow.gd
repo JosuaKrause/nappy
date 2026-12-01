@@ -11,6 +11,8 @@ func run(t: TestRunner) -> void:
 	_test_it_is_drawn_on_the_shadow_layer(t)
 	_test_it_holds_the_shadow_page_while_in_the_tree(t)
 	await _test_it_redraws_only_when_its_cast_changes(t)
+	_test_a_shadow_is_built_under_its_owner_unless_the_library_draws_polygons(t)
+	await _test_a_cast_of_several_parts_is_one_shadow(t)
 
 func _test_it_is_drawn_on_the_shadow_layer(t: TestRunner) -> void:
 	var standing := Node2D.new()
@@ -62,4 +64,49 @@ func _test_it_redraws_only_when_its_cast_changes(t: TestRunner) -> void:
 	shadow.cast(pair)
 	await t.get_tree().process_frame
 	t.check(drawn[0] == first + 2, "and so does a second oval")
+	shadow.free()
+
+## `GroundShadow.under()` is how every object but her, the pram and the crowd builds its shadow: a
+## child of its owner, and none where the library draws shadows as polygons (`--polygon-shadows`) or
+## there is no library.
+func _test_a_shadow_is_built_under_its_owner_unless_the_library_draws_polygons(t: TestRunner) -> void:
+	var owner := Node2D.new()
+	var shadow := GroundShadow.under(owner, AtlasLibrary.new())
+	t.check(shadow != null and shadow.get_parent() == owner, "a shadow is a child of its owner")
+	var polygons := AtlasLibrary.new()
+	polygons.use_polygon_shadows(true)
+	t.check(GroundShadow.under(owner, polygons) == null, "none while the library draws polygons")
+	polygons.use_polygon_shadows(false)
+	t.check(GroundShadow.under(owner, polygons) != null, "and one again when it does not")
+	t.check(GroundShadow.under(owner, null) == null, "none with no library")
+	owner.free()
+
+## An object that puts a shadow down in several places in one drawing casts them between
+## `begin_cast()` and `end_cast()`: the same casts again draw nothing, and a drawing that casts one
+## less is a change.
+func _test_a_cast_of_several_parts_is_one_shadow(t: TestRunner) -> void:
+	var shadow := GroundShadow.new(AtlasLibrary.new())
+	var drawn: Array[int] = [0]
+	shadow.draw.connect(func() -> void: drawn[0] += 1)
+	t.add_child(shadow)
+	var body: Array[Rect2] = [Rect2(-7.0, -3.0, 14.0, 6.0)]
+	var dog: Array[Rect2] = [Rect2(20.0, -3.0, 18.0, 7.0)]
+	shadow.begin_cast()
+	shadow.cast_more(body)
+	shadow.cast_more(dog)
+	shadow.end_cast()
+	await t.get_tree().process_frame
+	var first := drawn[0]
+	t.check(first >= 1, "a shadow of two parts is drawn")
+	shadow.begin_cast()
+	shadow.cast_more(body)
+	shadow.cast_more(dog)
+	shadow.end_cast()
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first, "the same two parts again draw nothing")
+	shadow.begin_cast()
+	shadow.cast_more(body)
+	shadow.end_cast()
+	await t.get_tree().process_frame
+	t.check(drawn[0] == first + 1, "a drawing that leaves a part out draws it again")
 	shadow.free()

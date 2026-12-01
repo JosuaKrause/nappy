@@ -9,9 +9,9 @@ anything faster is the phone's to say, and the phone was not measured.
 as well as the desktop's; the player dropped only the USB browser trace ("the frame record is enough",
 tiny-lark #931), so the phone's frame record stays asked for. The comparison is made on one build, so
 that nothing but the shadow page differs: `/rc/` (`main`) carries a switch, `polygonshadows`, that draws
-her shadow, the pram's and the crowd's the old way, as polygons inside each one's own drawing. On the
+every shadow the page draws (hers, the pram's, the crowd's, the props', the signal heads', the closure causes', the cordon officers' and the events') the old way, as polygons inside each one's own drawing. On the
 phone open `/rc/?debug=1&framerecord=1&seed=4242&day=2`, walk a stretch (the arterial, north, a little
 over a minute) and press `save frames`; then open `/rc/?debug=1&framerecord=1&polygonshadows=1&seed=4242&day=2`,
 walk the same stretch and press `save frames` again. Two records, one per reading, the same build,
 seed, day and walk. Does the `draw` and `render` time of a drawn frame fall without the switch, and do
-the draw calls fall by about the desktop's fifty? It can be made at any time once this has merged.
+the draw calls fall by about the desktop's fifty to sixty (the arterial walk's saving; a park holds about twenty more)? It can be made at any time once this has merged.

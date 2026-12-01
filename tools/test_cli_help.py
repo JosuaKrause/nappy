@@ -36,6 +36,8 @@ PROJECT_ROOT = TOOLS.parent
 # standard library's job rather than this repository's.
 ENTRY_POINTS = (
     "agent-identity.py",
+    "art-defect-check.py",
+    "art-rulers.py",
     "clip.py",
     "reference.py",
     "remove-checkerboard.py",
@@ -76,6 +78,7 @@ ENTRY_POINTS = (
     "compare-placement-rows.py",
     "dead_code.py",
     "machine-quiet.py",
+    "music_theory.py",
 )
 
 SOUND_FILES = (

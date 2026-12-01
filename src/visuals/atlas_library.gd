@@ -113,6 +113,13 @@ class Page extends RefCounted:
 	## The region names handed out over this page (`AtlasLibrary._textures`), dropped with it.
 	var handed_out: Array[StringName] = []
 
+## `--polygon-shadows`: whether the objects drawing from this library fill their shadows as polygons
+## inside their own drawing instead of drawing them from the shadow page (`GroundShadow.under()`
+## answers no node while this is set). Handed by `main` each boot (`use_polygon_shadows()`), a
+## per-boot choice of the same standing as the trace's note: one library reaches every object that
+## casts a shadow, so none is handed the flag on its own.
+var _polygon_shadows := false
+
 ## A library over the baked region table, with nothing acquired and no moments claimed.
 func _init() -> void:
 	_table = AtlasTableScript.baked()
@@ -509,6 +516,16 @@ func acquire(group: StringName) -> void:
 ## trace's `note`, or an empty one for nowhere.
 func use_trace_note(note_to: Callable) -> void:
 	_trace_note = note_to
+
+## `--polygon-shadows`: the objects drawing from this library fill their shadows as polygons from
+## now on (`draws_shadows_as_polygons()`), or draw them from the shadow page again.
+func use_polygon_shadows(now: bool) -> void:
+	_polygon_shadows = now
+
+## Whether the objects drawing from this library fill their shadows as polygons inside their own
+## drawing (`--polygon-shadows`) rather than build a `GroundShadow` each.
+func draws_shadows_as_polygons() -> bool:
+	return _polygon_shadows
 
 ## One line about the textures in the run log, written where `use_trace_note()` says: the library's
 ## own page lines, and the composed ground's (`GroundLayers`, which builds it from this library's

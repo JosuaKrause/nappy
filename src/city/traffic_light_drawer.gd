@@ -16,11 +16,9 @@ func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
 ## Stands the head's `picture` (`TrafficLight.HEAD`, `HEAD_SIDE` or `HEAD_BACK`) on `canvas` with
-## its foot at the canvas's origin and its shadow under it, mirrored when `mirrored`.
+## its foot at the canvas's origin, mirrored when `mirrored`. Its shadow is the head's own
+## (`TrafficLight`'s `GroundShadow`).
 func draw_head(canvas: CanvasItem, picture: StringName, mirrored: bool) -> void:
-	# The 5.0 here is the signal head's own shape, a point — small enough that a `GroundShape`
-	# instance bought nothing over the literal `Sprites.draw_shadow` already took.
-	Sprites.draw_shadow(canvas, Vector2.ZERO, 5.0)
 	Sprites.draw_standing(canvas, _atlas.region(picture), Vector2.ZERO, Vector2.ZERO, mirrored)
 
 ## Paints lamp `lamp` (0 red, 1 amber, 2 green) lit on a head drawn face-on, or on an edge-on one
