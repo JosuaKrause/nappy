@@ -9,7 +9,9 @@ extends RefCounted
 ## built with its posts and closures, off held streets, off the home block, off a walled alley) is
 ## fixed at the dawn, so `prime()` asks it of the band the dawn's field offers and keeps each answer
 ## for the day (`forget()` ends it); the tick that reads the mark then asks it of a tile only where
-## the day's draws moved the band. `OPEN_TO_IT` (no body or soft seal stands on the tile) is the
+## the day's draws moved the band. **The kept answers stand while the map's day record is the one
+## they were asked under** (`WorldMap.day_record_version()`: a closure or a held street added during
+## the walk changes it), and a start asked after it changed is asked of the rules afresh. `OPEN_TO_IT` (no body or soft seal stands on the tile) is the
 ## day's draws' to change, so it is asked of every tile in the band at the start's own tick.
 ##
 ## **The band is tested over the field's own array**, one read a sidewalk tile, and everything else
@@ -30,6 +32,9 @@ var _width: int
 ## A tile's flat index (`y * width + x`) -> whether `LEGAL_GROUND` holds there, once `prime()` has
 ## asked; empty before, when every tile is asked afresh.
 var _legal := PackedByteArray()
+## The map's `day_record_version()` the kept answers were asked under, or -1 before `prime()` and
+## after `forget()`, when nothing is kept.
+var _primed_under := -1
 
 ## `map` is the city, `siting` the rules a start is held to, `band` the tiles of walk either side of
 ## the walk asked for a start may be, `clear_of_her` how far from her it has to be.
@@ -44,8 +49,7 @@ func _init(map: CityMap, siting: SpawnSiting, band: int, clear_of_her: float) ->
 ## tick that draws the start: at the dawn, where the work is part of a load and not a frame of the
 ## walk. `ground` is `SpawnSiting.ask_of_ground()`. Places nothing and rolls nothing.
 func prime(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask) -> void:
-	_legal = PackedByteArray()
-	_legal.resize(_width * _map.size_in_tiles().y)
+	_keep_afresh()
 	for tile: Vector2i in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
 		var walk := field[tile.y * _width + tile.x]
 		if walk >= 0 and absi(walk - wanted) <= _band:
@@ -54,6 +58,7 @@ func prime(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask) -> voi
 ## Drops what `prime()` kept: the next day's ground is its own.
 func forget() -> void:
 	_legal = PackedByteArray()
+	_primed_under = -1
 
 ## **Every tile the draw chooses among**, in `CityMap.tiles_of_type()`'s order: a sidewalk tile
 ## whose walk over `field` is within the band of `wanted`, at least `clear_of_her` px from `her`
@@ -85,9 +90,17 @@ func _stands_on(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
 	return _is_legal(tile, ground) \
 			and _siting.allows(SpawnSiting.Rule.OPEN_TO_IT, ground, _map.tile_to_world(tile))
 
+## Starts keeping answers under the day record as it stands, none asked yet.
+func _keep_afresh() -> void:
+	_primed_under = _map.day_record_version()
+	_legal = PackedByteArray()
+	_legal.resize(_width * _map.size_in_tiles().y)
+
 func _is_legal(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
-	if _legal.is_empty():
+	if _primed_under < 0:
 		return _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground, _map.tile_to_world(tile))
+	if _primed_under != _map.day_record_version():
+		_keep_afresh()
 	var at := tile.y * _width + tile.x
 	if _legal[at] == _UNKNOWN:
 		_legal[at] = _LEGAL if _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground,

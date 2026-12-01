@@ -1091,9 +1091,15 @@ func _test_the_row_her_route_would_have_is_the_row_the_rigging_keeps(t: TestRunn
 	rng.seed = 5
 	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var mast := Shipped.rows().mast()
+	var next: Variant = director.route_bag().peek()
+	var left := director.route_bag().left()
+	var made := director.route_bag().draws_made()
 	var ahead := director.routed_row(mast.id(), 0)
 	t.check(ahead != null and ahead != mast and ahead.id() == mast.id(),
 			"a mast's row for her route is a copy of its own")
+	t.check(director.route_bag().peek() == next and director.route_bag().left() == left
+			and director.route_bag().draws_made() == made,
+			"and asking for it leaves the bag as it was: the same next marble, none drawn or spent")
 	t.check(ahead.ground_kinds().size() == 2, "offered the sidewalk and the square")
 	t.check(director.route_row(mast.id()) == null, "and asking for it keeps nothing in the bag")
 	t.check(director.routed_row(mast.id(), 0) == ahead, "asked again, it is the same object")

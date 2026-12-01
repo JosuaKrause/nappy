@@ -456,7 +456,8 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 	_ask_ahead_for_the_task_ground(step)
 
 ## **Asks at the dawn what the task behind the day's mark will ask of the whole city when she reads
-## it**: day 8's task, on a run that recorded no scar, is placed on a front day 3's fire could have
+## it** (and has the walk's reach flooded ahead where the draws shut more ground, which every
+## task's placement asks of it): day 8's task, on a run that recorded no scar, is placed on a front day 3's fire could have
 ## caught on (`_fronts_a_fire_catches_on()`), the day's ground scanning every sidewalk tile of the
 ## city the first time that is asked, a hitch in the tick that reads the mark. The day's ground
 ## keeps its answer for the rest of the day (`RowGround.tiles_for()`) and what the scan reads (the
@@ -469,6 +470,11 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	if not mark_step or not mark_step.is_pickup:
 		return
+	# The touch places the task, asking the reach where it can be got to from home; the units drawn
+	# as she walks shut more ground, so the reach is flooded ahead of the touch (`DayReach`).
+	var reach := _walk.reach()
+	if reach:
+		reach.keep_flooded_ahead()
 	var task := ResistanceSteps.by_index(mark_step.index + 1, _steps)
 	# The neighbor's walk is laid over the carriageways as well (`_send_the_neighbor_home()`), and
 	# the map lists a tile type's tiles by scanning the city the first time one is asked.

@@ -150,6 +150,8 @@ src/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
 	                      an instance per city map, read through the map it is handed
 	reachability_grid.gd  the tile graph contracted into two-tile cells; is there a walkable path
+	reachability_flood.gd one flood of that grid taken a few keys at a time, so a flood owed to a
+	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it
 	closure_planner.gd    picks the day's closures; enforces the two-routes invariant
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
@@ -274,7 +276,8 @@ src/
 	                        doors, the calm areas, the reach, the day's locations, its ground and its
 	                        units' draw
 	  day_reach.gd          where she can get to from home: the ground the walk's plan shuts and the
-	                        flood over it, made as the walk starts and told what each unit draws; a
+	                        flood over it, made as the walk starts and told what each unit draws, and
+	                        flooded ahead of the question where the day's task will ask it; a
 	                        shortest walk from home to a tile; and the walk her paths take within a
 	                        circle, the measure of close by
 	  way_confirmation.gd   whether she can be sent to a place, by where it stands: inside the ground

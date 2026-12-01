@@ -468,6 +468,7 @@ func _draw_what_is_wanted(draw: UnitDraw, at: Vector2, stream_radius: float) -> 
 ## made stale is dropped and worked out again (`UnitDraw.read_one_again()`). With nothing left to
 ## work out it does not look again until she stands on another tile or a draw was dropped. It
 ## places nothing and writes nothing of the day: a unit worked out is undrawn to everything else.
+## **What the draws leave of the budget goes to the walk's reach** (`_work_the_reach_ahead()`).
 func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) -> void:
 	var frame := _process_frame()
 	if frame == _last_frame:
@@ -475,6 +476,11 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) 
 	_last_frame = frame
 	if _now_usec() - began >= WORK_AHEAD_BUDGET_USEC:
 		return
+	_work_the_units_ahead(draw, at, stream_radius, began)
+	_work_the_reach_ahead(began)
+
+## **Works the units' draws ahead** (`_work_ahead()`), nearest first.
+func _work_the_units_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) -> void:
 	var dropped := draw.read_one_again()
 	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
 	if _nothing_to_work_out and tile == _scanned_at and not dropped:
@@ -489,6 +495,15 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) 
 				return
 	_scanned_at = tile
 	_nothing_to_work_out = true
+
+## **Floods the walk's reach ahead where the draws left it stale** (`DayReach.flood_ahead()`), with
+## what the frame's budget has left after the draws: the flood the resistance's next placement
+## would otherwise make in the tick that touches its mark. It places nothing and answers what a
+## flood made then would.
+func _work_the_reach_ahead(began: int) -> void:
+	var reach := _walk.reach()
+	if reach:
+		reach.flood_ahead(func() -> bool: return _now_usec() - began >= WORK_AHEAD_BUDGET_USEC)
 
 ## **The run log's line for a unit drawn on a tick of the clock beyond the stream radius with its
 ## draw not ready**: the fallback of working ahead, which a walk's frame record shows as a

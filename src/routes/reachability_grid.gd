@@ -51,7 +51,7 @@ const NONE := -1
 ## returns — see `reaches()`. Below every real key `reached` otherwise carries (a node id or a
 ## `_TILE_KEY_OFFSET`-based tile key, both `>= 0`), so it can never collide with one.
 const _DIRTY_KEY := -2
-## The four axis steps `_neighbours_of_key()` walks a dirty tile's neighbours by — a `const` so the
+## The four axis steps `neighbour_keys()` walks a dirty tile's neighbours by — a `const` so the
 ## array is built once rather than as a fresh literal on every call.
 const _NEIGHBOUR_STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
 
@@ -232,7 +232,9 @@ func _key_of(tile: Vector2i, blocked: Dictionary, dirty: Dictionary) -> int:
 		return _TILE_KEY_OFFSET + tile.y * _map_size.x + tile.x
 	return node
 
-func _neighbours_of_key(key: int, blocked: Dictionary, dirty: Dictionary) -> Array[int]:
+## The query keys beside `key` that `blocked` leaves open, `dirty` being the cells it touches
+## (`flood()`'s own). What a flood walks by (`ReachabilityFlood`).
+func neighbour_keys(key: int, blocked: Dictionary, dirty: Dictionary) -> Array[int]:
 	var found: Array[int] = []
 	if key >= _TILE_KEY_OFFSET:
 		var flat := key - _TILE_KEY_OFFSET
@@ -263,22 +265,26 @@ func _neighbours_of_key(key: int, blocked: Dictionary, dirty: Dictionary) -> Arr
 ## `EventScheduler`) loops it with the exact `blocked` set already given here. `_DIRTY_KEY` is
 ## negative, so it can never collide with a real node id or tile key, both of which are `>= 0`.
 func flood(sources: Array, blocked: Dictionary = {}) -> Dictionary:
+	var taken := begin_flood(sources, blocked)
+	taken.finish()
+	return taken.reached()
+
+## **The flood `flood()` makes, not yet taken a step of** (`ReachabilityFlood`): the same keys
+## reached over the same `blocked` tiles whichever way it is run, whole or a few keys at a time.
+## `blocked` is read as it stands at each step, so the caller leaves it as it is until the flood is
+## done or dropped.
+func begin_flood(sources: Array, blocked: Dictionary = {}) -> ReachabilityFlood:
 	var dirty := _dirty_cells(blocked)
-	var reached := {}
-	var queue: Array[int] = []
+	var seeds: Array[int] = []
 	for source: Vector2i in sources:
 		var key := _key_of(source, blocked, dirty)
-		if key != NONE and not reached.has(key):
-			reached[key] = true
-			queue.append(key)
-	var head := 0
-	while head < queue.size():
-		var key: int = queue[head]
-		head += 1
-		for neighbour in _neighbours_of_key(key, blocked, dirty):
-			if not reached.has(neighbour):
-				reached[neighbour] = true
-				queue.append(neighbour)
+		if key != NONE:
+			seeds.append(key)
+	return ReachabilityFlood.new(self, blocked, dirty, seeds)
+
+## `reached`, a flood's keys, with the dirty cells it was made over stashed beside them
+## (`_DIRTY_KEY`): what `reaches()` reads. Answers `reached` itself.
+func sealed(reached: Dictionary, dirty: Dictionary) -> Dictionary:
 	reached[_DIRTY_KEY] = dirty
 	return reached
 
