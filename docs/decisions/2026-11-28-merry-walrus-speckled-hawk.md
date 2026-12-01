@@ -24,7 +24,7 @@ say what came before; `merry-walrus-teal-pelican` built `RouteLineRule.prepare()
 - **The days.** `tests/test_unit_draw_in_steps.gd` draws two cities' days 1, 8 and 12 whole and in steps (every unit's draw worked
   out ahead one step a call in one order, then taken in another) and holds every placement's row, tile, point, facing, role and
   route equal, with guards that draws took more than one step and kept draws were used, and prints the distribution of a step's
-  time (the 99th percentile is held under twice the work-ahead budget where `CI` is set). `probes/unit_draw_fingerprint.gd`
+  time as information (no wall-clock bound is held, since a slow runner would fail a test while placement is right). `probes/unit_draw_fingerprint.gd`
   gains the same second pass (`UW` lines) and fails where the two passes differ.
 - **The docs.** `docs/ARCHITECTURE.md`'s listing, the events skill's `references/plan-and-excitement.md` and `docs/EVENTS.md`
   say a draw is work in steps. No hand-in is new, so `tools/test_only_members.txt` is unchanged.
@@ -73,7 +73,9 @@ Reading, said plainly:
 - **The walk's `unit_draw` in all does not move beyond run-to-run noise** (4242/1 123 to 140 ms on main against 125 to 140; 67/12 189 to 256 against 195 to 248): the same work,
   cut finer. The day's start does not move (1.2 to 1.6 s on both trees). Frames over 16.7 ms a minute (frame less rig) do not separate the trees at this machine's noise.
 - **A step's time** (`tests/test_unit_draw_in_steps.gd`, 28173 steps of the twelve days, a busy machine): median 33 us, 99th percentile 1.3 ms, 99.9th percentile 2.2 ms,
-  worst 24.9 ms (the line rule's first ask of a day in a probe's fresh rule, which works out its route pieces once).
+  worst 24.9 ms (the line rule's first ask of a day in a probe's fresh rule, which works out its route pieces once). **CI's reading** (shard 4 of this
+  pull request's run, 28173 steps): median 31 us, 99th percentile 1159 us, 99.9th percentile 1863 us, worst 23440 us. The suite prints the line and holds no bound
+  (freckled-moose #914, tests that are not flaky); a bound, if one is wanted, is set from several CI runs, in a probe or here.
 - **Not measured windowed**: no frame of the walks is a visible change, the machine was busy, and the brief asked for headless first; the windowed minutes of the earlier records stand.
 
 ## Mutations shown failing
@@ -95,4 +97,4 @@ two rule suites hold them, as the design says.
 
 - **The steps are cut at a rule and at a route piece**, the design's finest cut (open point 4): a finer cut inside a piece is a change inside one class.
 - **The days' suite stands on real cities** (`PlacementProbeDay`), for the reason in its header: the guarantee spans the unit draw, the judge, the rules and their memos.
-- **Open, the player's to judge** (carried from the deleted item): whether the start's draw may shrink from two periods to one (`EventsAhead.START_DRAW_AHEAD`) now that the work is smooth. It moves where a beat near her door stands, which is the player's to judge by playing.
+- **Open, the player's to judge**: whether the start's draw may shrink from two periods to one (`EventsAhead.START_DRAW_AHEAD`) now that the work is smooth. It moves where a beat near her door stands; the review item `docs/review/2026-11-28-merry-walrus.md` asks it of a run, after the pick of `merry-walrus-sunny-yak`.

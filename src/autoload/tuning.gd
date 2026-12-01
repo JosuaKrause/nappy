@@ -697,6 +697,8 @@ const EVENT_STREAM_HYSTERESIS := 260.0
 ## from home too, for a place the resistance sends her to beyond the ground already drawn round
 ## her, `WayConfirmation`): wider than the widest reach a placement rule asks (a lethal field of
 ## 270px), so no unit drawn later can conflict with what was sited there.
+## The same distance is how far beyond that band a draw is worked out ahead of its turn
+## (`EventsAhead.WORK_AHEAD`), so changing it moves the band and the work ahead together.
 ## It changes when a draw is paid, never what a day holds: every unit draws the same whatever order
 ## the units are drawn in.
 const EVENT_DRAW_AHEAD := float((BLOCK_SIZE + STREET_WIDTH) * TILE_SIZE)

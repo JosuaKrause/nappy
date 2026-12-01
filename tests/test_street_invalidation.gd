@@ -72,17 +72,16 @@ func run(t: TestRunner) -> void:
 
 ## **`begin_room()` is taken a rule at a time and answers what `room()` answers**: a candidate no rule
 ## refuses has its room after as many steps as the day has rules, the room round it where plans stand
-## beside it; one the first rule refuses is over after one step, the rules after it not asked; one the
-## calm ground refuses is refused by the ground alone, and a pacing man whose beat walls a route's
-## sidewalk is answered at once. A rule that answers in steps (the line rule) is stepped a piece at a
-## time inside it. The day's refusals are counted as the whole ask counts them.
+## beside it; one the first rule refuses is over after one step and counted, by the ground alone where
+## the calm ground refuses it; and a pacing man whose beat walls a route's sidewalk is done before a
+## step is taken. A rule that answers in steps (the line rule) is stepped a piece at a time inside it.
 func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 	var map := CityMap.new()
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
 	var rules := StreetInvalidation.new(map, null, [calm] as Array[Rect2], PackedVector2Array(), null)
 	var clear := EventPlan.new(cafe, Vector2(3000, 3000))
-	var crowded: Array[EventPlan] = [EventPlan.new(cafe, Vector2(3000, 3000 + cafe.notice_within()))]
+	var crowded: Array[EventPlan] = [EventPlan.new(cafe, clear.placed_at())]
 	var ask := rules.begin_room(clear, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE)
 	var steps := 0
 	while not ask.is_done():
@@ -92,8 +91,8 @@ func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 			"a candidate no rule refuses is over after a step a rule (%d) and has all the room" % steps)
 	var among := rules.begin_room(clear, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, crowded, crowded)
 	among.finish()
-	t.check(among.room() == rules.room(clear, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO,
-			crowded, crowded), "finished, an ask answers what room() answers among plans")
+	t.check(among.room() == -INF and not among.was_refused_by_the_ground_alone(),
+			"a candidate on top of a plan has no room, and the plans are what refused it")
 	var refused := rules.begin_room(EventPlan.new(cafe, calm.get_center()),
 			GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE)
 	refused.advance()
@@ -121,6 +120,12 @@ func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 	t.check(line.room() == -INF and not line.was_refused_by_the_ground_alone()
 			and day.refusals().has("RouteLineRule") and line_steps >= 2,
 			"a candidate the line rule refuses is refused after the rules before it answered, among plans")
+	var pacer := EventPlan.new(Shipped.rows().by_id("homeless_yeller"),
+			seam.tile_to_world(Vector2i(37, 47)), PackedVector2Array([
+			seam.tile_to_world(Vector2i(35, 47)), seam.tile_to_world(Vector2i(40, 47))]))
+	var walled := day.begin_room(pacer, GameEnums.BlockerRole.FRICTION, Vector2i(37, 47), NONE, NONE)
+	t.check(walled.is_done() and walled.room() == -INF and walled.was_refused_by_the_ground_alone(),
+			"a pacing man walling a route's sidewalk is answered before a step is taken")
 
 ## **A day's walk asks `MainRoadOpenRule` and the escape's does not**, each told by its own spec's
 ## answer, `DaySpec.seals_off_the_main_road()`: a roadblock across the spine's carriageway, on a

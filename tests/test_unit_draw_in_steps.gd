@@ -14,10 +14,11 @@ extends RefCounted
 ## and route is equal, as sets of lines, and the stepped pass took more steps than it drew units and
 ## used the kept draws, so it was not a whole draw in disguise.
 ##
-## **The time of a step** is measured over every step of that pass: the distribution is printed, and
-## where `CI` is set the 99th percentile is held under twice the budget a frame of work ahead has
-## (`EventsAhead.WORK_AHEAD_BUDGET_USEC`), since a step the budget cannot stop in is a frame it
-## cannot keep.
+## **The time of a step** is measured over every step of that pass and printed (`STEP_TIMES`) as
+## information, never held: a wall-clock bound would fail a slow runner while placement is right.
+## What bounds a step is where the steps are cut, which the rule suites hold by count (one rule a
+## step, one piece a step), and what one costs in play is read in the frame record's `unit_draw`
+## bucket.
 
 const CITIES: Array[int] = [0, 20]
 const DAYS: Array[int] = [1, 8, 12]
@@ -67,6 +68,3 @@ func _the_time_of_a_step(t: TestRunner, durations: Array[int]) -> void:
 	print("STEP_TIMES %d steps: p50 %d us, p99 %d us, p99.9 %d us, worst %d us" % [durations.size(),
 			p50, p99, durations[mini(durations.size() - 1, int(durations.size() * 0.999))],
 			durations.back()])
-	if OS.get_environment("CI") != "":
-		t.check(p99 < 2 * EventsAhead.WORK_AHEAD_BUDGET_USEC,
-				"the 99th percentile of a step (%d us) is under twice the budget" % p99)

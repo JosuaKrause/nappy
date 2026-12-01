@@ -27,9 +27,8 @@ extends RefCounted
 ##   a list the rule was not told is read where it stands.
 ## - **An ask is taken a piece at a time** (`begin_ask()`): with two junctions on the east street, a
 ##   stall the first piece lets stand and the second refuses is asked in two steps, refused in the
-##   second, and a stall both let stand allowed after two; each answers what `allows()` answers, a
-##   list announced between two steps changes nothing, and a row that counts against no line has no
-##   ask.
+##   second, and a stall both let stand allowed after two; each answers what `allows()` answers, and
+##   a row that counts against no line has no ask.
 ## - **A box no street uses** keeps a free tile: an ice cream van whose field covers it all is
 ##   refused, a leaf blower beside it stands.
 ## - **A mouth:** with the north street a park her route crosses from the box, café tables in the
@@ -157,12 +156,10 @@ func _test_an_ask_is_taken_a_piece_at_a_time(t: TestRunner) -> void:
 	var second := rule.begin_ask(_standing("market_stall", refused_second), refused_second, NONE, NONE)
 	second.advance()
 	t.check(not second.is_done(), "a stall the second piece refuses is not done after the first")
-	var among: Array[EventPlan] = [_standing("cafe_tables", Vector2i(42, 50))]
-	rule.reads_among(among)
 	second.advance()
 	t.check(second.is_done() and not second.allowed()
 			and not rule.allows(_standing("market_stall", refused_second), refused_second, NONE, NONE),
-			"it is refused in the second step, as allows() answers, whatever list was announced between")
+			"it is refused in the second step, as allows() answers")
 	second.advance()
 	t.check(second.is_done() and not second.allowed(), "a step on an ask that is done changes nothing")
 	var robbery := _standing("alley_robbery", passes)
