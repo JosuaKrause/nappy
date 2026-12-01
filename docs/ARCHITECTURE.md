@@ -719,7 +719,7 @@ src/
 	debug_layers.gd       the fields, shadows and bounding-box overlays, one number key apiece
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
-  sprites.gd              feet-anchored draw helpers (standing sprite, contact shadow)
+  sprites.gd              feet-anchored draw helpers (standing sprite, caret)
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
 art/                      the authoring pictures, behind a .gdignore: the engine imports none
                           of them, keeps no .import sidecar beside them and exports nothing
@@ -1392,8 +1392,10 @@ one figure a slice, a wide scene one
   of assets therefore covers every building colour.
 - The player's `position` is the *feet*, and drawing is offset upward from there. This
   keeps y-sort and collision consistent. `Sprites.draw_standing()` is the single place that
-  rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page (her, the pram, the
-  crowd) or the polygon `GroundShape.draw_shadow()` fills inside its own drawing (everything else).
+  rule is written down; everything that stands on the ground goes through it, and its contact shadow is a `GroundShadow` child drawn from the shadow page wherever it is a level oval (her,
+  the pram, the crowd, the props, the signal heads, the cordon officers, the closure cause lying across the street, the events) or the polygon
+  `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
+  rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
   look-ahead in the movement direction.
 

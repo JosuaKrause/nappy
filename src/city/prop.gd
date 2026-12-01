@@ -56,6 +56,11 @@ func scale_factor() -> float:
 ## only — see `GarbageSacks`' own class doc for why a pile is not yet an obstruction.
 var _shape: GroundShape
 
+## The prop's shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
+## library draws shadows as polygons (`--polygon-shadows`) and the prop fills its own. A prop's
+## shadow never changes, so it is cast once.
+var _shadow: GroundShadow = null
+
 ## The post's body, once `_ready()` has made it; null for every other prop.
 var _body: StaticBody2D
 
@@ -68,6 +73,9 @@ func _ready() -> void:
 	_shape = _compute_shape()
 	if _kind == Kind.BOLLARD:
 		_add_bollard_body()
+	_shadow = GroundShadow.under(self, atlas)
+	if _shadow != null:
+		_shadow.cast(_shadow_ovals(Vector2.ZERO))
 
 ## **The one prop with a body: a precinct's post.** A `StaticBody2D` holding `_shape`'s own
 ## collision resource, so the post's body is the ground contact its shadow is drawn from (one shape
@@ -129,11 +137,24 @@ func _draw() -> void:
 		Kind.STREET_TREE:
 			_draw_street_tree()
 
-## Fills this prop's shadow where it stands: the one place every kind of prop draws its shadow
-## through, so the drawing and the debug view's trace (`shadow_outlines()`) read one thing.
+## Fills this prop's shadow where it stands when it has no node of its own for it
+## (`--polygon-shadows`): the one place every kind of prop draws a shadow through, so the drawing and
+## the debug view's trace (`shadow_outlines()`) read one thing.
 func _draw_shadow() -> void:
+	if _shadow != null:
+		return
 	for outline in shadow_outlines(Vector2.ZERO):
 		draw_colored_polygon(outline, Palette.SHADOW)
+
+## The level ovals this prop's shadow is with it standing at `at`, what its `GroundShadow` draws:
+## the ones `shadow_outlines()` traces, so the picture and the debug view's trace are one datum.
+func _shadow_ovals(at: Vector2) -> Array[Rect2]:
+	if _shape == null or not _shape.casts_a_shadow():
+		var none: Array[Rect2] = []
+		return none
+	if _kind == Kind.PLAYGROUND_FRAME:
+		return _shape.paired_shadow_ovals(at, Vector2.RIGHT, 0.0)
+	return _shape.shadow_ovals(at)
 
 ## The ground this prop's shadow covers standing at `at`, what `_draw()` fills and the debug view's
 ## shadow layer (`DebugLayers`, `--layers 2`) traces: one oval under each A-frame of the swing

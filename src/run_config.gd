@@ -123,7 +123,7 @@ var _follow_target := ""
 var _spikes_requested := false
 var _frame_trace_requested := false
 var _frame_record_requested := false
-## `--polygon-shadows`: her, the pram's and the crowd's shadows drawn as polygons, not from the shadow page.
+## `--polygon-shadows`: every shadow the shadow page draws is drawn as a polygon instead.
 var _polygon_shadows_requested := false
 
 # ---------------------------------------------------------------------- rigs ---
@@ -457,8 +457,8 @@ func asks_for_a_frame_trace() -> bool:
 func asks_for_a_frame_record() -> bool:
 	return _frame_record_requested
 
-## Whether `--polygon-shadows` asked for her, the pram's and the crowd's shadows to be drawn as
-## polygons inside their own drawing.
+## Whether `--polygon-shadows` asked for every shadow the shadow page draws to be drawn as a
+## polygon inside its object's own drawing.
 func draws_shadows_as_polygons() -> bool:
 	return _polygon_shadows_requested
 

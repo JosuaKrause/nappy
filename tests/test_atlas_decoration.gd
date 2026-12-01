@@ -9,7 +9,10 @@ extends RefCounted
 ## stands (read once, released when the city is freed) is a fact about `City` and is
 ## `tests/test_city_atlas_holds.gd`'s.
 
+const ShadowChildren := preload("res://tests/shadow_children.gd")
+
 func run(t: TestRunner) -> void:
+	await _test_a_props_shadow_is_drawn_from_the_shadow_page(t)
 	_test_shadow_sizes_read_the_region_table(t)
 	_test_the_street_tree_footprint_covers_every_picture(t)
 
@@ -123,3 +126,25 @@ func _bounds(outline: PackedVector2Array) -> Rect2:
 	for point in outline:
 		box = box.expand(point)
 	return box
+
+## **A prop's shadow is a node of its own on the shadow page**: one for each kind that casts one,
+## drawn once with the baked oval, and none under `--polygon-shadows`, where the prop fills its own.
+func _test_a_props_shadow_is_drawn_from_the_shadow_page(t: TestRunner) -> void:
+	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE, Prop.Kind.PLAYGROUND_FRAME,
+			Prop.Kind.BOLLARD, Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+		for polygons: bool in [false, true]:
+			var library := ShadowChildren.library(polygons)
+			library.acquire(&"decoration")
+			var prop := Prop.new()
+			prop.dress(library, kind)
+			t.add_child(prop)
+			await t.get_tree().process_frame
+			var shadows := ShadowChildren.of(prop)
+			if polygons:
+				t.check(shadows.is_empty(), "Prop.Kind %d drawn as polygons has no shadow node" % kind)
+			else:
+				t.check(shadows.size() == 1, "Prop.Kind %d has one shadow node (%d)" % [kind, shadows.size()])
+				t.check(library.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
+						"Prop.Kind %d's node draws the baked oval" % kind)
+			prop.free()
+			library.release(&"decoration")

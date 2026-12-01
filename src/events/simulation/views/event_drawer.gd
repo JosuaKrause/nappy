@@ -65,6 +65,17 @@ func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
 func _scenery_drawer() -> SceneryDrawer:
 	return _scenery
 
+## Fills a shadow's `outline` on `canvas`, in `canvas`'s own space, in the shadow's colour: what
+## an object that draws its own shadow (`--polygon-shadows`, a capsule, a rectangle, a drawing on a
+## node that is not the event's own canvas) puts down instead of a node's picture.
+func fill_shadow(canvas: CanvasItem, outline: PackedVector2Array) -> void:
+	canvas.draw_colored_polygon(outline, Palette.SHADOW)
+
+## The shadow of `owner`, a child of it drawn from the shadow page (`GroundShadow.under()`), or null
+## where the library draws shadows as polygons (`--polygon-shadows`) or this drawer has no atlas.
+func shadow_under(owner: Node2D) -> GroundShadow:
+	return GroundShadow.under(owner, _atlas)
+
 ## Draws one danger caret (`Sprites.draw_caret()`) on `canvas`: its tip at `at`, `width` across,
 ## in `colour`. The look calls it once for a costly mark and twice, stacked, for a lethal one.
 func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color) -> void:

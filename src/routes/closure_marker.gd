@@ -97,6 +97,18 @@ func cover_slice(width: float, rise: float) -> void:
 ## _enter_tree()`'s own doc for why this is paired with `_exit_tree()` rather than folded into
 ## `_ready()`. `AtlasLibrary` reference-counts, so `CityEdge`, `TrafficLight` and this class
 ## acquiring the same group independently is still one page load.
+func _ready() -> void:
+	if _piece == Piece.CAUSE and _across and cause_picture(_kind, _across) != &"":
+		_shadow = GroundShadow.under(self, _atlas)
+		if _shadow != null:
+			_shadow.cast(_cause_shape().shadow_ovals(Vector2.ZERO))
+
+## The cause's shadow when it lies across the screen, drawn from the shadow page
+## (`GroundShadow`) as a child: one oval. Null for every other piece, for a cause lying down the
+## screen (its shadow is a capsule, which no picture on the page is) and while the library draws
+## shadows as polygons (`--polygon-shadows`).
+var _shadow: GroundShadow = null
+
 func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
@@ -137,16 +149,21 @@ func _draw_cause() -> void:
 	if name == &"":
 		return
 	var texture := _atlas.region(name)
-	# `x * 0.32` is a cause's own point shape's radius, read off its own picture the same way a
-	# tree's is.
-	var radius := texture.get_size().x * 0.32
-	if _across:
-		Sprites.draw_shadow(self, Vector2.ZERO, radius)
-	else:
-		var lie := float(AtlasTable.baked().native_size(CAUSES[_kind]).x)
-		GroundShape.segment(maxf(0.0, lie * 0.32 - radius), radius) \
-				.draw_shadow(self, Vector2.ZERO, Vector2.DOWN)
+	if _shadow == null:
+		var shape := _cause_shape()
+		if shape.casts_a_shadow():
+			draw_colored_polygon(shape.shadow_outline(Vector2.ZERO, Vector2.DOWN), Palette.SHADOW)
 	_stand(texture, cause_feet(_kind, _across))
+
+## The ground shape of what closed the street: a point lying across the screen, a segment down the
+## road lying along it. `x * 0.32` is a cause's own point shape's radius, read off its own picture
+## the same way a tree's is.
+func _cause_shape() -> GroundShape:
+	var radius := float(AtlasTable.baked().native_size(cause_picture(_kind, _across)).x) * 0.32
+	if _across:
+		return GroundShape.point(radius)
+	var lie := float(AtlasTable.baked().native_size(CAUSES[_kind]).x)
+	return GroundShape.segment(maxf(0.0, lie * 0.32 - radius), radius)
 
 ## The picture a cause is drawn with: its `CAUSES` one lying across the screen, its
 ## `CAUSES_VERTICAL` one lying down it, and `&""` for a kind that leaves nothing in the road.

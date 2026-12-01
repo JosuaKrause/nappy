@@ -374,6 +374,7 @@ func _ready() -> void:
 	_run.use_trace(_session.trace())
 	_save.use_trace(_session.trace())
 	_sitting.atlas().use_trace_note(_session.trace().note)
+	_sitting.atlas().use_polygon_shadows(config.draws_shadows_as_polygons())
 	# Esc has to work even while the summary has the tree paused, so this node keeps running
 	# through a pause. Everything under it that *is* the game is put back to pausable as it is
 	# created — see `_pauses_with_the_game()`. A child left on the default INHERIT inherits
@@ -870,7 +871,6 @@ func _add_trailer_rigs() -> void:
 func _make_player() -> Stroller:
 	var player: Stroller = STROLLER.instantiate()
 	player.use_atlas(_sitting.atlas())
-	player.draw_shadows_as_polygons(config.draws_shadows_as_polygons())
 	player.draw_as_father(_run.header().parent_is_father())
 	var baby := player.get_node("Baby") as Baby
 	baby.use_bus(EventBus)
@@ -923,8 +923,6 @@ func _simulation_builder() -> SimulationBuilder:
 			FrameRecordTiming.new(_sitting.kept_frame_timing()))
 	_simulations.leave_out(config.leaves_out_the_events(), config.leaves_out_the_crowd(),
 			config.leaves_out_the_motion())
-	if config.draws_shadows_as_polygons():
-		_simulations.draw_shadows_as_polygons()
 	if config.draws_cyclists_as_the_pelican():
 		_simulations.make_every_cyclist_a_pelican()
 	_simulations.force_a_row(config.forced_row(), config.forced_interval())
