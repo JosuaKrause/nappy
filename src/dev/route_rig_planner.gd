@@ -533,11 +533,13 @@ func body_clear_tiles() -> Dictionary:
 	for plan in _fixed_body_plans():
 		if not plan.is_in_the_world() and plan.is_placed() and not plan.is_spent():
 			bodies.append(plan.get_instance_id())
+			bodies.append(plan.line_version())
 			parts.append(_planned_body_tiles(plan))
 	var standing := {}
 	for instance: EventInstance in _events.instances():
 		if _is_standing_body(instance):
 			bodies.append(instance.get_instance_id())
+			bodies.append(-1)
 			parts.append(_live_body_tiles(instance, standing))
 	_live_clear = standing
 	if bodies != _clear_bodies:
@@ -564,10 +566,10 @@ func _fixed_body_plans() -> Array[EventPlan]:
 	_plans_looked_at = plans.size()
 	return _fixed_plans
 
-## The union `body_clear_tiles()` answered last, and the bodies (the ids of the plans and instances,
-## in the order asked) it is the union of: asked again with the same bodies standing where they
-## stood, the answer is the same dictionary, which a caller reads and never writes. Cleared in
-## `start_day()`.
+## The union `body_clear_tiles()` answered last, and the bodies (the id and `line_version()` of each plan, the
+## id of each instance, in the order asked) it is the union of: asked again with the same bodies
+## standing where they stood, the answer is the same dictionary, which a caller reads and never
+## writes. Cleared in `start_day()`.
 var _clear_union := {}
 var _clear_bodies := PackedInt64Array()
 
@@ -590,15 +592,17 @@ func _live_body_tiles(instance: EventInstance, standing: Dictionary) -> Dictiona
 	var tiles: Dictionary = known[2]
 	return tiles
 
-## `body_clear_tiles()`'s answer for one plan, worked out once a day — a planned body never moves.
-## Cleared in `start_day()`.
+## `body_clear_tiles()`'s answer for one plan, with the `EventPlan.line_version()` it was worked out at:
+## a plan the walk's siting stands elsewhere (`EventPlan.stand_where()`) keeps its identity and takes a
+## new version, and is worked out again. Cleared in `start_day()`.
 var _planned_clear := {}
 
 func _planned_body_tiles(plan: EventPlan) -> Dictionary:
-	if _planned_clear.has(plan):
-		return _planned_clear[plan]
-	var tiles := _tiles_near_pieces(_planned_pieces(plan), _BODY_CLEARANCE)
-	_planned_clear[plan] = tiles
+	var known: Array = _planned_clear.get(plan, [])
+	if known.is_empty() or known[0] != plan.line_version():
+		known = [plan.line_version(), _tiles_near_pieces(_planned_pieces(plan), _BODY_CLEARANCE)]
+		_planned_clear[plan] = known
+	var tiles: Dictionary = known[1]
 	return tiles
 
 ## A placed plan's solid pieces as its instance will stand (`BodyStance.pieces()`, the layout the
@@ -981,7 +985,7 @@ func _cheapest(from_tile: Vector2i, to_tile: Vector2i, keep_off: Dictionary = {}
 	blocked.erase(from_tile)
 	var extra := costs.duplicate()
 	extra.erase(to_tile)
-	var field := _weighted_field(from_tile, blocked, extra, to_tile)
+	var field := _weighted_field().sweep(from_tile, blocked, extra, to_tile)
 	if _map.distance_at(field, to_tile) < 0:
 		return []
 	var reversed: Array[Vector2i] = [to_tile]
@@ -995,81 +999,13 @@ func _cheapest(from_tile: Vector2i, to_tile: Vector2i, keep_off: Dictionary = {}
 	reversed.reverse()
 	return reversed
 
-## `CityMap.walk_field()` with a cost per step: `_base_steps()`, plus `extra[tile]` for stepping
-## onto a tile it names. The same flat grid and the same `UNREACHED`/`BLOCKED` values, so
-## `distance_at()` and `_smaller_neighbour()` read it unchanged — the smallest neighbour of any
-## reached tile is a cheapest way back toward `from`, since no neighbour can be cheaper than the
-## tile's own cost less the step onto it. **The sweep ends once `until` is settled**, since the walk back
-## from it reads nothing farther than itself. A bucket queue rather than a heap: every step costs at
-## least 1 and at most the dearest road tile inside a door's reach, so a ring of one more bucket
-## than that holds every distance still to be settled. The four neighbour steps are written out,
-## as `walk_field()`'s are, for its reason.
-func _weighted_field(from: Vector2i, blocked: Dictionary, extra: Dictionary,
-		until: Vector2i) -> PackedInt32Array:
-	var map := _map
-	var width := map.size_in_tiles().x
-	var cells := width * map.size_in_tiles().y
-	var field := PackedInt32Array()
-	field.resize(cells)
-	field.fill(CityMap.UNREACHED)
-	for tile: Vector2i in blocked:
-		if map.in_bounds(tile):
-			field[tile.y * width + tile.x] = CityMap.BLOCKED
-	var walkable := _walkable_cells()
-	if not map.in_bounds(from) or walkable[from.y * width + from.x] == 0:
-		return field
-	var step := _base_steps().duplicate()
-	for tile: Vector2i in extra:
-		if map.in_bounds(tile):
-			step[tile.y * width + tile.x] += int(extra[tile])
-	var ring := _DOOR_STEP_COST + _ROAD_STEP_COST + 2
-	var buckets: Array[Array] = []
-	for slot in ring:
-		buckets.append([])
-	var start := from.y * width + from.x
-	field[start] = 0
-	buckets[0].append(start)
-	var pending := 1
-	var distance := 0
-	var target := until.y * width + until.x if map.in_bounds(until) else -1
-	while pending > 0:
-		# `until` is settled once the sweep reaches its own distance: every tile nearer than it is
-		# final, and a path back from it only ever steps to a nearer one (`_smaller_neighbour()`).
-		if target >= 0 and field[target] >= 0 and field[target] <= distance:
-			break
-		var slot := distance % ring
-		var bucket: Array = buckets[slot]
-		buckets[slot] = []
-		pending -= bucket.size()
-		for index: int in bucket:
-			if field[index] != distance:
-				continue
-			var x := index % width
-			if x > 0:
-				pending += _relax(field, buckets, walkable, step, index - 1, distance, ring)
-			if x < width - 1:
-				pending += _relax(field, buckets, walkable, step, index + 1, distance, ring)
-			if index >= width:
-				pending += _relax(field, buckets, walkable, step, index - width, distance, ring)
-			if index + width < cells:
-				pending += _relax(field, buckets, walkable, step, index + width, distance, ring)
-		distance += 1
-	return field
-
-## One step of `_weighted_field()` onto `to`: answers 1 when it queued `to` at a new cost, else 0.
-func _relax(field: PackedInt32Array, buckets: Array[Array], walkable: PackedByteArray,
-		step: PackedInt32Array, to: int, distance: int, ring: int) -> int:
-	if walkable[to] == 0:
-		return 0
-	var known := field[to]
-	if known == CityMap.BLOCKED:
-		return 0
-	var reach := distance + step[to]
-	if known != CityMap.UNREACHED and reach >= known:
-		return 0
-	field[to] = reach
-	buckets[reach % ring].append(to)
-	return 1
+## The sweep over the map's ground: its walkable cells and what a step onto each costs, the
+## dearest step being a road tile inside a door's reach (`_DOOR_STEP_COST` and `_ROAD_STEP_COST`
+## on it) and the ring one more bucket than that.
+func _weighted_field() -> WeightedField:
+	var size := _map.size_in_tiles()
+	return WeightedField.new(size.x, size.y, _walkable_cells(), _base_steps(),
+			_DOOR_STEP_COST + _ROAD_STEP_COST + 2)
 
 ## Which cells are walkable ground at all, by `CityMap.is_walkable()`, and what a step onto each
 ## costs before anything the day has put there — 1, and `_ROAD_STEP_COST` more on a plain `ROAD`

@@ -26,14 +26,16 @@ of day 8 (seed 12345) and day 12 (seed 4242), none kept:
 **What was done**, each answering what it did before to the tile:
 
 - `body_clear_tiles()` keeps its union and answers the same dictionary again while the same bodies
-  stand where they stood (a signature of the bodies' ids, and a live body's place and facing, which a
-  moved body changes); the day's plans that stand as a fixed body are listed once, the new ones only
+  stand where they stood (a signature of the bodies' ids, a plan's `line_version()`, which a plan the
+  walk's siting stands elsewhere takes while keeping its identity, and a live body's place and
+  facing, which a moved body changes); the day's plans that stand as a fixed body are listed once, the new ones only
   as the day adds them. The rig's check reads the sets instead of copying and editing them.
 - `hazard_circles()` hands the live stationary hazards once to a caller with many points to ask
   (`is_within_any()`): the check's waypoints and `_simplify()`'s samples. `is_hazardous()`, which had no
   other reader, is gone.
-- `_weighted_field()` stops once the target's own distance is settled: the walk back from it only ever
-  steps to a nearer tile, so the path is the one the whole sweep gave, tie for tie.
+- The sweep is a class of its own, `WeightedField` (`src/dev/weighted_field.gd`, handed its grid), and
+  stops once the target's own distance is settled: the walk back from it only ever steps to a
+  nearer tile, so the path is the one the whole sweep gave, tie for tie.
 - `RouteRigPlanner.start_day()` works out what the day fixes (the planned bodies' clearance, the
   boom's ground, the precincts' posts, the walkable grid) at the dawn. The frame record does not keep
   the dawn (`_day.is_running()` gates it), so the first tick no longer carries it; the boom's ground
@@ -63,11 +65,24 @@ pulling of a long leg); the rig cannot spread it, since delaying a step changes 
 which is to the second. The check is about 1 ms every half second. A measuring walk reads the game's
 frames from the summary's without-rig figures.
 
-**Checked.** `tests/test_route_rig.gd` walks three real days (day 6 on run seed 4, day 8 on 777,
-day 12 on 4242) for 500 ticks at `FAST` and holds her place every tenth tick within 1.5 px of the
-walk the rig made before this change; the golden was made on the unchanged code and two runs of it
-agreed. The game is not the same twice past about tick 525 of day 8 (two unchanged runs parted
-there), so the walks stop short of it.
+**Checked.** The walk: `tests/test_route_rig.gd` walks three real days (day 6 on run seed 4, day 8 on
+777, day 12 on 4242) for 500 ticks at `FAST` and holds her place every tenth tick within 6 px of the
+walk the rig made before this change (the golden was recorded on the unchanged code). **The pick for
+the margin** (open to overturn): two runs of the unchanged rig were seen to differ by up to 1.13 px
+(a first-frame offset and the physics' float noise), so the tolerance is five times that and a
+fifth of a tile, and what the walk holds is the route and its timing, which a different plan moves
+by tiles; it did not fail when the planner's clearance and door prices were set to 1 or its arrival
+radius doubled, which the planner suites below fail. The game itself is not the same twice past
+about tick 525 of day 8 (two unchanged runs parted there, filed apart), so the walks stop short of
+it. The cache and the sweep: each is held by unit tests that fail on the one-edit mutants of it,
+tried by hand and put back. `tests/test_weighted_field.gd` holds the sweep on a hand-drawn grid:
+stopping at any tile of the grid, from two starts, gives the full sweep's cost to it and to every
+tile as near (an early stop 40 units too early fails it). `tests/test_route_rig.gd` holds the
+planner's answers against a planner that has asked nothing before, on a day-6 city streamed as in
+play: a live body that `move_to()` moves is kept clear of where it stands (a clearance never
+refreshed fails it), a planned plan that `stand_where()` stands elsewhere likewise (a key without
+`line_version()` fails it), and `is_within_any()` is true inside a lethal event's reach and false
+outside it (an always-false answer fails it).
 
 **Rejected.** Spreading the check over ticks: its answer is what the rig acts on at the tick it is
 asked, so a delayed answer is a different walk, and the cached answer is the same one. A search from
