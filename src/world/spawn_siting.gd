@@ -239,8 +239,24 @@ func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
 ## pop-in *(the same note: "I don't want any pop in")*. `false` where there is no view, or it has
 ## not been looked through.
 func on_the_view(at: Vector2) -> bool:
+	return _whole_view().has_point(at)
+
+## **The one rect every question about the camera's whole view reads** (`on_the_view()`,
+## `draws_on_the_view()` and its prefilter): the camera's view as it was last looked through, or an
+## empty rect, which holds no point, where there is no view.
+func _whole_view() -> Rect2:
 	var view: VisibleView = _view.call() if _view.is_valid() else null
-	return view != null and view.camera_view().has_point(at)
+	return view.camera_view() if view != null else Rect2()
+
+## Whether the square of half-size `half` about `centre`, which holds every point
+## `draws_on_the_view()` asks, can have one in `whole`: false only where it cannot, so the five
+## asks that would all answer no are not made. A point of the square is no more than a pixel past
+## the rect's edge on the side it misses by.
+static func _bounds_may_touch(whole: Rect2, centre: Vector2, half: Vector2) -> bool:
+	var low := whole.position - Vector2.ONE
+	var high := whole.end + Vector2.ONE
+	return centre.x + half.x >= low.x and centre.x - half.x <= high.x \
+			and centre.y + half.y >= low.y and centre.y - half.y <= high.y
 
 ## Whether any part of a drawing of `box` about its feet, standing at `at`, is in the camera's whole
 ## view right now, the covered corners included: the box's centre and its four corners
@@ -251,11 +267,14 @@ func on_the_view(at: Vector2) -> bool:
 func draws_on_the_view(box: Rect2, at: Vector2) -> bool:
 	if not box.has_area():
 		return on_the_view(at)
+	var whole := _whole_view()
 	var centre := at + box.get_center()
 	var half := box.size * 0.5
+	if not _bounds_may_touch(whole, centre, half):
+		return false
 	for corner: Vector2 in [centre, centre + half, centre - half,
 			centre + Vector2(half.x, -half.y), centre + Vector2(-half.x, half.y)]:
-		if on_the_view(corner):
+		if whole.has_point(corner):
 			return true
 	return false
 

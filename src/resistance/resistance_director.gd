@@ -295,6 +295,8 @@ func use_bus(bus: _BUS) -> void:
 ## rig's, which places on a map no walk was started over. Built the first time it is asked, and
 ## cleared in `start_day()`.
 var _own_reach: DayReach = null
+## The starts day 10's neighbor may be drawn from (`_send_the_neighbor_home()`), made by `setup()`.
+var _neighbor_starts: NeighborStarts
 ## **The ground she is sent to for the place being fixed**: the tile she stands on to touch the
 ## contact, named by whichever search fixed the place (the tile a pick was made on, the tile
 ## beside a mast's foot, the tile a roadblock is touched from, the frontage below a door, the
@@ -354,6 +356,8 @@ func setup(rows: EventCatalogue, map: CityMap, run: RunState, events: EventManag
 	# the day's events are handed the question rather than looking the director up.
 	if events:
 		events.use_protest_target(_pointable_objective)
+	_neighbor_starts = NeighborStarts.new(map, _spawn_siting, NEIGHBOR_WALK_BAND_TILES,
+			NEIGHBOR_CLEAR_OF_HER)
 	_mark_drawn = _spawn_siting.ask_of_drawing(MARK_BOX)
 	_guard_drawn = _spawn_siting.ask_of_drawing(GUARD_BOX)
 	_task_drawn = _spawn_siting.ask_of_drawing(TASK_BOX)
@@ -438,6 +442,8 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 	_approaches = {}
 	_taken_neighbor = null
 	_own_reach = null
+	if _neighbor_starts:
+		_neighbor_starts.forget()
 	_cleared = {}
 	# A fresh attempt at the day starts without the package, whether this is the first try
 	# or a retry after a nerve — see _run.resistance().is_carrying_package().
@@ -468,6 +474,7 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	# the map lists a tile type's tiles by scanning the city the first time one is asked.
 	if task and task.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
 		_map.tiles_of_type(GameEnums.TileType.ROAD)
+		_ask_ahead_for_the_neighbors_ground()
 	if task and _walk.ground() and _stands_on_a_front(task):
 		_fronts_a_fire_catches_on()
 	# The row the touch rigs onto her route is asked for its ground now (`_rig_her_route_for()`).
@@ -2574,7 +2581,7 @@ func _send_the_neighbor_home() -> EventInstance:
 		return null
 	var def := _rows.neighbor_heading_home()
 	var door := _map.world_to_tile(_map.doorstep_world_position())
-	var wanted := roundi(NEIGHBOR_WALK_HOME_SECONDS * def.speed() / Tuning.TILE_SIZE)
+	var wanted := _neighbor_walk_asked_for()
 	var ground := _spawn_siting.ask_of_ground()
 	var kept := NO_TILE
 	# What each of the two walks was laid over by the pass before (`on_foot`, then `shut`): a pass
@@ -2583,11 +2590,8 @@ func _send_the_neighbor_home() -> EventInstance:
 	var laid_over: Array[Dictionary] = [{}, {}]
 	var laid_field: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
 	for pass_index in WayConfirmation.PASSES:
-		var shut := _reach().shut()
-		shut.merge(_bodies_standing_but_the_door())
-		var on_foot := shut.duplicate()
-		for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
-			on_foot[tile] = true
+		var shut := _neighbor_walk_shut()
+		var on_foot := _neighbor_walk_on_foot(shut)
 		var laid_again := false
 		for which in 2:
 			var blocked := on_foot if which == 0 else shut
@@ -2618,6 +2622,37 @@ func _send_the_neighbor_home() -> EventInstance:
 				"sidewalk tile centre %d±%d tiles of walk from home, %.0fpx or more from her")
 				% [_pinned_neighbor, wanted, NEIGHBOR_WALK_BAND_TILES, NEIGHBOR_CLEAR_OF_HER])
 	return null
+
+## How many tiles of walk from her door the neighbor's start is asked for: `NEIGHBOR_WALK_HOME_SECONDS`
+## of their own walk.
+func _neighbor_walk_asked_for() -> int:
+	return roundi(NEIGHBOR_WALK_HOME_SECONDS * _rows.neighbor_heading_home().speed() / Tuning.TILE_SIZE)
+
+## What the neighbor's walk home is laid round as the day stands: the ground the reach shuts and
+## every body standing but the doorstep's own (`_bodies_standing_but_the_door()`). A copy.
+func _neighbor_walk_shut() -> Dictionary:
+	var shut := _reach().shut()
+	shut.merge(_bodies_standing_but_the_door())
+	return shut
+
+## `shut` and the carriageways as well: what the neighbor's walk is laid round where it goes over
+## sidewalks and crossings alone.
+func _neighbor_walk_on_foot(shut: Dictionary) -> Dictionary:
+	var on_foot := shut.duplicate()
+	for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
+		on_foot[tile] = true
+	return on_foot
+
+## **Asks at the dawn of the day whose task is the neighbor's** the half of the start's ground the
+## dawn fixes, over the band the dawn's walk field offers (`NeighborStarts.prime()`), so the tick
+## that reads the mark asks it only of the tiles the day's draws moved into the band. Places
+## nothing and rolls nothing.
+func _ask_ahead_for_the_neighbors_ground() -> void:
+	if not _events:
+		return
+	var door := _map.world_to_tile(_map.doorstep_world_position())
+	var field := _map.walk_field(door, _neighbor_walk_on_foot(_neighbor_walk_shut()))
+	_neighbor_starts.prime(field, _neighbor_walk_asked_for(), _spawn_siting.ask_of_ground())
 
 ## **Every tile a solid body stands on** (`CityMap.obstructed_tiles()`), but the doorstep's own, which
 ## the walk is flooded from. A body that leaves a way round it shuts nothing in `DayReach`, yet stops
@@ -2669,10 +2704,7 @@ func _draw_the_ground_along(walk: PackedVector2Array) -> bool:
 ## the day's RNG — or `NO_TILE`.
 func _a_neighbor_start(field: PackedInt32Array, wanted: int,
 		ground: SpawnSiting.Ask) -> Vector2i:
-	var offered: Array[Vector2i] = []
-	for tile in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
-		if _is_a_neighbor_start(field, wanted, tile, ground):
-			offered.append(tile)
+	var offered := _neighbor_starts.offered(field, wanted, ground, _player_position())
 	if _pinned_neighbor != Vector2.INF:
 		# A scene's pin (`start_recipe_task()`): one of the starts the draw below chooses among, or
 		# none — never the nearest one standing in for it.
@@ -2690,13 +2722,7 @@ func _is_a_neighbor_start(field: PackedInt32Array, wanted: int, tile: Vector2i,
 		ground: SpawnSiting.Ask) -> bool:
 	if tile == NO_TILE:
 		return false
-	var walk := _map.distance_at(field, tile)
-	if walk < 0 or absi(walk - wanted) > NEIGHBOR_WALK_BAND_TILES:
-		return false
-	var her := _player.global_position if _player and is_instance_valid(_player) else Vector2.INF
-	if her != Vector2.INF and _map.tile_to_world(tile).distance_to(her) < NEIGHBOR_CLEAR_OF_HER:
-		return false
-	return _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, ground, _map.tile_to_world(tile))
+	return _neighbor_starts.is_offered(field, wanted, tile, ground, _player_position())
 
 ## The walk from `start` down `field` to the doorstep, as the corners of it: each step goes to a
 ## neighbor one tile nearer home, keeping the heading it already has where that is one of them, so
