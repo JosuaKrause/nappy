@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
+	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
 const FIRE_DAY := 3
 ## Her tile, heading east.
@@ -88,6 +89,15 @@ class _Judge extends LocationGround:
 	var refuses_everything := false
 	## Each ask, as `[row id, location, tiles, among]`.
 	var asks: Array[Array] = []
+	var _prepared := 0
+
+	## How many times it was told to do ahead what its first ask would do.
+	func times_prepared() -> int:
+		return _prepared
+
+	## Overrides LocationGround.prepare.
+	func prepare() -> void:
+		_prepared += 1
 
 	## Overrides LocationGround.offer_on.
 	func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
@@ -198,6 +208,15 @@ func _test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_pa
 			"the first the judge answers for is taken for the day, the others not")
 	t.check(fire.placed_at().is_equal_approx(Vector2(60, ROW_Y) * float(Tuning.TILE_SIZE)),
 			"on the first tile of it the walk offered")
+
+## Preparing a row at a day's start has the judge do what its first ask would do mid-walk (the
+## line rule's junction boxes), and asks it of no location.
+func _test_a_days_start_has_the_judge_do_what_its_first_ask_would(t: TestRunner) -> void:
+	var rig := _rig(24, 50)
+	rig.siting.prepare(Shipped.rows().by_id("poster_crew"))
+	t.check(rig.judge.times_prepared() == 1,
+			"preparing a row has the judge prepare (%d)" % rig.judge.times_prepared())
+	t.check(rig.judge.asks.is_empty(), "and asks it of no location")
 
 ## What is never offered: a location taken, one unavailable, a tile the tree does not carry, a tile
 ## nearer than the stream radius and its hysteresis.

@@ -71,6 +71,7 @@ func run(t: TestRunner) -> void:
 	_test_a_box_no_street_uses_keeps_a_free_tile(t)
 	_test_the_box_keeps_its_way_into_a_mouth(t)
 	_test_the_home_street_is_part_of_her_line(t)
+	_test_a_rule_prepared_ahead_answers_as_one_asked_cold(t)
 	_test_the_home_streets_two_sidewalks_do_not_join_the_box(t)
 
 ## `id` standing at the middle of `tile`, walking a beat to `to` where one is given.
@@ -112,6 +113,26 @@ func _test_a_wide_field_that_cuts_the_seam_is_refused(t: TestRunner) -> void:
 	var middle := Vector2i(46, 51)
 	t.check(not rule.allows(_standing("market_stall", middle), middle, NONE, NONE),
 			"a stall closing the walked sidewalk between the box and its far end is refused")
+
+## A rule told to do its first ask's work at a day's start (`prepare()`) answers every ask as one
+## never told: refusals and passes alike, among nothing and among a plan.
+func _test_a_rule_prepared_ahead_answers_as_one_asked_cold(t: TestRunner) -> void:
+	var cold := _west_to_south()
+	var ahead := _west_to_south()
+	ahead.prepare()
+	var tables: Array[EventPlan] = [_standing("cafe_tables", Vector2i(42, 50))]
+	var asked := 0
+	var same := true
+	for case: Array in [["leaf_blower", Vector2i(51, 46)], ["leaf_blower", Vector2i(52, 46)],
+			["market_stall", Vector2i(46, 51)], ["homeless_yeller", Vector2i(47, 54)]]:
+		var at: Vector2i = case[1]
+		for among: Array[EventPlan] in [NONE, tables]:
+			var candidate := _standing(case[0], at)
+			same = same and cold.allows(candidate, at, among, among) == ahead.allows(candidate, at, among, among)
+			asked += 1
+	t.check(asked == 8 and same, "a rule prepared ahead answers as one asked cold (%d asks)" % asked)
+	t.check(not ahead.allows(_standing("leaf_blower", Vector2i(51, 46)), Vector2i(51, 46), NONE, NONE),
+			"and it still refuses what cuts the seam")
 
 func _test_a_beat_on_another_street_over_the_seam_is_refused(t: TestRunner) -> void:
 	var rule := _west_to_south()

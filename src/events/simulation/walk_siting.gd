@@ -112,8 +112,14 @@ func _init(map: CityMap, tree: RouteTree, walk: WalkEvents, locations: DayLocati
 	_judge = judge
 	_ground = ground
 
-## Does at a day's start the scan the first ask for `def` would do mid-walk (`SitedGround.prepare()`).
+## Does the scan the first ask for `def` would do (`SitedGround.prepare()`), and the judge's own
+## (`LocationGround.prepare()`: the junction boxes the line rule floods, which the siting's own rules
+## would build on their first ask), on the tick this is called: where `EventsAhead._siting_for()` is
+## first asked for a row of her walk, which is usually the start's draw, before the clock runs, and
+## can be a tick of the walk (a unit drawn as she walks, the resistance's sends, day 13's swap, a
+## mark's touch rigging her route). Whichever tick that is pays once, and the first ask does not.
 func prepare(def: EventDef) -> void:
+	_judge.prepare()
 	_ground.prepare(def)
 	_ground_by_cell(def)
 
