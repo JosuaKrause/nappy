@@ -91,6 +91,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_real_leg_walks_her_there_and_reports_it(t)
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
+	for walk: Array in WALKS:
+		await _test_a_rig_walk_goes_where_it_always_went(t, walk)
 	var doors := _build_day_with_doors(t)
 	_test_a_door_between_two_lanes_opens_both_as_its_crossing(t, doors)
 	_test_a_plan_never_goes_through_the_boom(t, doors)
@@ -1382,6 +1384,110 @@ func _test_a_real_leg_walks_her_there_and_reports_it(t: TestRunner) -> void:
 			"she actually stands on HOME ground once the leg reports done")
 	_end_rig(rig, day)
 	_stroller.reset_at(_city.map().doorstep_world_position())
+
+# ------------------------------------------------------------ the walk ---
+
+## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
+## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
+## within `WALK_TOLERANCE` pixels. **The golden is the walk the rig made before its planning was made
+## cheap**: the route it takes and the second it takes each step are the walk's, so a plan that
+## differs by a tile, or a re-plan a half second off, carries her tiles from the golden within a few
+## samples. The tolerance is the physics' own float noise between machines, not slack for a route.
+## The ticks stop short of where the game itself stops being the same twice (the scenery queue's
+## budget is a wall clock): two runs of one build agree on every tick before it.
+const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
+const WALK_TICKS := 500
+const WALK_SAMPLE := 10
+const WALK_TOLERANCE := 1.5
+const WALKS: Array[Array] = [
+	[6, 4, [
+		Vector2(2498.5, 2704.0), Vector2(2416.0, 2658.7), Vector2(2416.0, 2536.0), Vector2(2416.0, 2413.3),
+		Vector2(2416.0, 2290.7), Vector2(2416.0, 2168.0), Vector2(2416.0, 2045.3), Vector2(2416.0, 1922.7),
+		Vector2(2384.0, 1840.2), Vector2(2288.6, 1808.0), Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8),
+		Vector2(2288.2, 1774.8), Vector2(2288.2, 1774.8), Vector2(2288.0, 1664.4), Vector2(2288.0, 1541.7),
+		Vector2(2288.0, 1419.1), Vector2(2288.0, 1296.4), Vector2(2267.1, 1196.0), Vector2(2225.3, 1117.6),
+		Vector2(2261.0, 1031.5), Vector2(2256.0, 909.4), Vector2(2256.0, 786.7), Vector2(2256.0, 664.0),
+		Vector2(2256.0, 541.4), Vector2(2302.1, 464.0), Vector2(2384.2, 417.7), Vector2(2352.0, 330.2),
+		Vector2(2385.3, 237.3), Vector2(2349.9, 143.7), Vector2(2227.3, 144.0), Vector2(2148.6, 111.9),
+		Vector2(2064.1, 144.7), Vector2(1947.0, 144.0), Vector2(1824.3, 144.0), Vector2(1734.5, 107.2),
+		Vector2(1618.8, 111.5), Vector2(1616.0, 232.5), Vector2(1616.1, 178.8), Vector2(1534.4, 144.0),
+		Vector2(1411.8, 144.0), Vector2(1297.1, 134.5), Vector2(1207.4, 105.1), Vector2(1146.2, 175.4),
+		Vector2(1072.1, 221.5), Vector2(1026.3, 271.9), Vector2(1008.0, 379.7), Vector2(1039.9, 470.8),
+		Vector2(1040.0, 593.5), Vector2(1040.0, 716.2),
+	]],
+	[8, 777, [
+		Vector2(2658.1, 2704.0), Vector2(2704.0, 2621.9), Vector2(2704.0, 2499.2), Vector2(2704.0, 2376.6),
+		Vector2(2704.0, 2253.9), Vector2(2704.0, 2131.2), Vector2(2704.0, 2008.6), Vector2(2704.0, 1885.9),
+		Vector2(2704.0, 1763.2), Vector2(2704.0, 1640.6), Vector2(2704.0, 1517.9), Vector2(2585.7, 1520.0),
+		Vector2(2463.0, 1520.0), Vector2(2340.4, 1520.0), Vector2(2217.7, 1520.0), Vector2(2095.0, 1520.0),
+		Vector2(1972.4, 1520.0), Vector2(1849.7, 1520.0), Vector2(1727.0, 1520.0), Vector2(1604.4, 1520.0),
+		Vector2(1520.1, 1552.6), Vector2(1520.0, 1675.3), Vector2(1520.0, 1798.0), Vector2(1520.0, 1920.6),
+		Vector2(1520.0, 2043.3), Vector2(1520.0, 2166.0), Vector2(1520.0, 2288.6), Vector2(1520.0, 2411.3),
+		Vector2(1400.2, 2416.0), Vector2(1277.5, 2416.0), Vector2(1154.9, 2416.0), Vector2(1032.2, 2416.0),
+		Vector2(909.5, 2416.0), Vector2(786.9, 2416.0), Vector2(664.2, 2416.0), Vector2(541.5, 2416.0),
+		Vector2(418.9, 2416.0), Vector2(304.4, 2425.4), Vector2(302.4, 2443.0), Vector2(361.0, 2384.0),
+		Vector2(463.7, 2362.3), Vector2(485.9, 2257.6), Vector2(608.5, 2256.0), Vector2(731.1, 2256.0),
+		Vector2(829.3, 2256.0), Vector2(715.5, 2264.6), Vector2(816.0, 2288.0), Vector2(914.6, 2308.5),
+		Vector2(866.2, 2383.9), Vector2(743.5, 2384.0),
+	]],
+	[12, 4242, [
+		Vector2(2576.0, 2786.9), Vector2(2622.1, 2864.0), Vector2(2704.2, 2910.3), Vector2(2704.0, 3033.0),
+		Vector2(2704.0, 3155.6), Vector2(2704.0, 3278.3), Vector2(2704.0, 3401.0), Vector2(2704.0, 3523.6),
+		Vector2(2749.9, 3600.0), Vector2(2872.6, 3600.0), Vector2(2995.3, 3600.0), Vector2(3117.9, 3600.0),
+		Vector2(3240.6, 3600.0), Vector2(3363.3, 3600.0), Vector2(3485.9, 3600.0), Vector2(3608.6, 3600.0),
+		Vector2(3731.3, 3600.0), Vector2(3853.9, 3600.0), Vector2(3976.6, 3600.0), Vector2(4099.3, 3600.0),
+		Vector2(4172.9, 3600.0), Vector2(4172.9, 3600.0), Vector2(4362.0, 3600.0), Vector2(4484.7, 3600.0),
+		Vector2(4496.0, 3493.6), Vector2(4496.0, 3370.9), Vector2(4496.0, 3248.3), Vector2(4496.0, 3125.6),
+		Vector2(4474.5, 3023.8), Vector2(4490.8, 3066.0), Vector2(4496.0, 3187.4), Vector2(4496.0, 3310.1),
+		Vector2(4496.0, 3432.7), Vector2(4496.0, 3555.4), Vector2(4496.0, 3678.1), Vector2(4425.9, 3728.0),
+		Vector2(4315.5, 3728.0), Vector2(4315.5, 3728.0), Vector2(4103.2, 3728.0), Vector2(4016.0, 3760.0),
+		Vector2(3897.9, 3760.0), Vector2(3775.3, 3760.0), Vector2(3760.0, 3867.3), Vector2(3760.0, 3990.0),
+		Vector2(3728.0, 4072.3), Vector2(3608.1, 4080.0), Vector2(3485.4, 4080.0), Vector2(3362.7, 4080.0),
+		Vector2(3240.1, 4080.0), Vector2(3117.4, 4080.0),
+	]],
+]
+
+## A real day in a run of its own, with her handed to the events as in play, and the rig walking
+## it, `--invincible` as the measuring walks are, so no event ends the day under it. Its own
+## fixture: a walk moves the day's resistance and the events along.
+func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> void:
+	var day_number: int = walk[0]
+	var run_seed: int = walk[1]
+	var golden: Array = walk[2]
+	var fixture := _build_fixture(t, day_number, 0, true, run_seed)
+	var city: City = fixture["city"]
+	var stroller: Stroller = fixture["stroller"]
+	var resistance: ResistanceDirector = fixture["resistance"]
+	var run: RunState = fixture["run"]
+	var day := _started_day(t, city, stroller, run)
+	day.set_invincible(true)
+	var rig := _started_rig(t, city, stroller, resistance, day, run, WALK_TARGETS)
+	var ticks := [0]
+	var places: Array[Vector2] = []
+	var first_difference := -1
+	await _real_frames(t, WALK_TICKS, func(_at: float) -> bool:
+		ticks[0] += 1
+		if ticks[0] % WALK_SAMPLE != 0:
+			return false
+		var sample := places.size()
+		places.append(stroller.global_position)
+		if sample < golden.size() and first_difference == -1:
+			var expected: Vector2 = golden[sample]
+			if expected.distance_to(stroller.global_position) > WALK_TOLERANCE:
+				first_difference = sample
+		return false)
+	t.check(places.size() == golden.size() and first_difference == -1,
+			"day %d on run seed %d: her place every %d ticks is the golden's (%d samples of %d, first one off: %d)"
+			% [day_number, run_seed, WALK_SAMPLE, places.size(), golden.size(), first_difference])
+	if places.size() != golden.size() or first_difference != -1:
+		var literal: Array[String] = []
+		for place in places:
+			literal.append("Vector2(%.1f, %.1f)" % [place.x, place.y])
+		print("WALK GOLDEN day %d seed %d [%s]" % [day_number, run_seed, ", ".join(literal)])
+	t.check(stroller.global_position.distance_to(city.map().doorstep_world_position()) > 100.0,
+			"day %d on run seed %d: the walk took her somewhere" % [day_number, run_seed])
+	_end_rig(rig, day)
+	_free_fixture(fixture)
 
 # ---------------------------------------------------------------- doors ---
 
