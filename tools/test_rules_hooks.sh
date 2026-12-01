@@ -1010,6 +1010,15 @@ assert_first_edit "src/autoload/telemetry.gd -> telemetry" \
     "telemetry,godot,designing-classes,orchestrating," "src/autoload/telemetry.gd"
 assert_first_edit "tools/synthesize-sfx.py -> Python + sound-effects + cli" \
     "python-tooling,sound-effects,cli-tools," "tools/synthesize-sfx.py"
+# The sound lab's runner and its pass list are edited as the generator is: the skill that says how a
+# pass is recorded and verified arrives with them.
+assert_sound_lab_files_load_sound_effects() {
+    assert_first_edit "tools/sound-lab.sh -> sound-effects + cli" \
+        "sound-effects,cli-tools," "tools/sound-lab.sh"
+    assert_first_edit "tools/sound-lab/passes.json -> sound-effects + cli" \
+        "sound-effects,cli-tools," "tools/sound-lab/passes.json"
+}
+assert_sound_lab_files_load_sound_effects
 assert_first_edit "tools/reference.sh -> reference-photos + cli" \
     "reference-photos,cli-tools," "tools/reference.sh"
 assert_first_edit "tools/reference.py -> Python + reference-photos + cli" \
