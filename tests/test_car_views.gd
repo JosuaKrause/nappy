@@ -559,8 +559,8 @@ func _turn_at(degrees: float) -> CarTurn:
 ## **A redraw gate is a promise about everything the drawing reads.** `_draw()` is retained and
 ## moving a `Node2D` does not invalidate its draw list, so `CrowdAgent.end_the_frame()` is
 ## what decides when a car's picture is rebuilt — and a car's picture is not only its sector and its
-## mirror: `CarLook.body_anchor()` registers it off the **live** heading and `CrowdAgent.draw_shadow()`
-## sweeps the capsule along the same one. Keyed on the quantised half alone, a car that has come
+## mirror: `CarLook.body_anchor()` registers it off the **live** heading and the car's shadow
+## ovals follow the same one. Keyed on the quantised half alone, a car that has come
 ## round an arc keeps the anchor it had at the last sector boundary, up to 22.5 degrees back, and
 ## keeps it for the rest of its run in that lane because nothing quantised ever changes again — its
 ## picture sits south of its own strike box while `EntityHalo`, which re-traces every frame, draws
@@ -825,7 +825,7 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 
 ## **A car's shadow lies where its wheels meet the ground, never above its roof** (minty-hedgehog 1).
 ## At every sector, cardinal and diagonal, every point of the shadow the car's look casts
-## (`CarLook.shadow_outlines()`, what `CrowdAgent.draw_shadow()` fills) lies below the top of the
+## (`CarLook.shadow_outlines()`, what the car's shadow node draws as ovals) lies below the top of the
 ## picture it is drawn under, stood where `CarLook.body_anchor()` stands it; the capsule the shadow
 ## used to be reached past the roof of the end-on views.
 func _test_the_shadow_never_reaches_above_the_roof(t: TestRunner) -> void:

@@ -28,6 +28,7 @@ extends RefCounted
 const Boot := preload("res://tests/booted_main.gd")
 const MapCache := preload("res://tests/city_map_cache.gd")
 const Seat := preload("res://tests/seat.gd")
+const ShadowChildren := preload("res://tests/shadow_children.gd")
 ## The save every boot is handed, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_boot_handing_scratch.json"
 ## Real frames let pass behind the title, for the crowd to tick in.
@@ -42,6 +43,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_crowd_does_not_meet_her_behind_the_title(t)
 	await _test_the_escapes_city_is_handed_the_controls_cover(t)
 	await _test_the_day_director_is_handed_the_spawn_target_and_the_meters(t)
+	await _test_polygon_shadows_reaches_the_library_every_shadow_is_built_from(t)
 
 ## A boot of a run made for it (`tests/seat.gd`): the seat holds the run the game plays and the node
 ## its sitting is parked in, and `booted` is the boot over it. Freed by `end()`.
@@ -139,3 +141,16 @@ func _test_the_day_director_is_handed_the_spawn_target_and_the_meters(t: TestRun
 			"and the baby starts on the bars --meters gave (sleepiness %.1f, excitement %.1f)"
 			% [baby.sleepiness_level(), baby.excitement_level()])
 	played.end()
+
+## `--polygon-shadows` reaches what draws shadows: `main` hands it to the sitting's library, so her
+## shadow and the pram's, which she builds from it, are children of her in an ordinary boot and are
+## gone in one given the switch (a boot that never hands the library the switch leaves them).
+func _test_polygon_shadows_reaches_the_library_every_shadow_is_built_from(t: TestRunner) -> void:
+	var ordinary := await _boot(t, Callable(), ["--seed", str(SEED)])
+	t.check(ShadowChildren.of(Boot.player(ordinary.booted.main)).size() == 2,
+			"an ordinary boot gives her her shadow and the pram's")
+	ordinary.end()
+	var polygons := await _boot(t, Callable(), ["--seed", str(SEED), "--polygon-shadows"])
+	t.check(ShadowChildren.of(Boot.player(polygons.booted.main)).is_empty(),
+			"a boot given --polygon-shadows leaves her no shadow node")
+	polygons.end()

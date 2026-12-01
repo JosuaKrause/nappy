@@ -323,16 +323,15 @@ func collision_shape() -> Shape2D:
 
 ## The ground-plane squash every point contact shadow in the game already draws with: the oblique
 ## view's own foreshortening of a shadow lying flat on the ground, not a per-object choice —
-## `Sprites.draw_shadow`'s point ellipse (`radius` wide, `radius * SHADOW_SQUASH` tall) is this
-## same number, unchanged from before this shape existed.
+## a point's ellipse is `radius` wide and `radius * SHADOW_SQUASH` tall.
 const SHADOW_SQUASH := 0.4
 
 const _ELLIPSE_SAMPLES := 28
 
-## The polygon `draw_shadow()` fills, at `at` in `canvas`'s own coordinates — pulled out so the
-## debug view's shadow layer (`DebugLayers`, see docs/TODO.md, M104) can trace exactly the ground
-## extent a shadow is drawn over, from the same call `draw_shadow()` itself now makes, rather than
-## a second copy of this geometry the two could drift apart from.
+## The polygon this shape's shadow is, at `at`: what an object fills inside its own drawing
+## (`--polygon-shadows`, and a capsule or a rectangle, which no picture on the shadow page is) and
+## what the debug view's shadow layer (`DebugLayers`) traces, one geometry for both so the two
+## cannot drift apart. A shadow narrower than a pixel has none to fill (`casts_a_shadow()`).
 ##
 ## For a point this is exactly the contact-shadow ellipse every point object in the game already
 ## casts, so every point shadow is visually unchanged by this shape existing. For a segment, the
@@ -357,15 +356,6 @@ func shadow_outline(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> PackedVector2
 			points.append_array(_ellipse_points(at + along * _half_length))
 			points.append_array(_ellipse_points(at - along * _half_length))
 			return Geometry2D.convex_hull(points)
-
-## Draws this shape's shadow at `at`, in `canvas`'s own coordinates — the filled polygon
-## `shadow_outline()` traces, so the layer and the shadow cannot disagree about what shape it is.
-##
-## A shadow narrower than a pixel is not drawn at all (`casts_a_shadow()`).
-func draw_shadow(canvas: CanvasItem, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> void:
-	if not casts_a_shadow():
-		return
-	canvas.draw_colored_polygon(shadow_outline(at, axis), Palette.SHADOW)
 
 ## Whether this shape's shadow covers a pixel at all. A radius that has shrunk toward zero — a
 ## bird's contact shadow fading as it climbs to `BIRD_SHADOW_CEILING`, anything else that scales a
@@ -473,7 +463,7 @@ static func _oval(centre: Vector2, half: Vector2) -> Rect2:
 	return Rect2(centre - half, half * 2.0)
 
 ## The polygon of a level oval (`_oval()`'s rectangle): the ellipse sampled at `_ELLIPSE_SAMPLES`
-## points, what `draw_shadow()` fills and the debug view traces.
+## points, what an object fills when it draws its own shadow and the debug view traces.
 static func oval_outline(oval: Rect2) -> PackedVector2Array:
 	var centre := oval.get_center()
 	var half := oval.size * 0.5
@@ -508,8 +498,8 @@ const _PICTURE_SUPERSAMPLES := 4
 
 ## The level ovals this shape's shadow is with the shape at `at`, for a shape whose shadow is one
 ## oval (a point), empty for a shape too small to cast one (`casts_a_shadow()`) and for a capsule or
-## a rectangle, whose shadows are polygons (`shadow_outline()`) until a picture of their own joins
-## the page. A vehicle's ovals are `paired_shadow_ovals()`.
+## a rectangle, whose shadows are polygons (`shadow_outline()`) that no picture on the shadow page
+## draws (a capsule's length and a rectangle's corners are turned to any axis). A vehicle's ovals are `paired_shadow_ovals()`.
 func shadow_ovals(at: Vector2) -> Array[Rect2]:
 	var ovals: Array[Rect2] = []
 	if _kind == Kind.POINT and casts_a_shadow():
@@ -539,7 +529,7 @@ static func shadow_oval_image() -> Image:
 	return image
 
 ## The rectangle's four corners, rotated by `axis` about `at` and then squashed on Y — see
-## `draw_shadow()`'s own docstring for why the squash comes after the rotation rather than before
+## `shadow_outline()`'s own docstring for why the squash comes after the rotation rather than before
 ## it. Wound consistently (not by nested sign loops, which would cross the two diagonals into a
 ## bowtie) so `draw_colored_polygon` fills the quad rather than half of it twice.
 func _rect_points(at: Vector2, axis: Vector2) -> PackedVector2Array:

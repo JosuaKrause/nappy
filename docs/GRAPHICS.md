@@ -30,8 +30,7 @@ and rejected archive. They do not count as accepted catalogue conversions.
 
 `src/sprites.gd` owns the ground-plane contract used by the player, crowd, events and props:
 `draw_standing()` puts the bottom centre of a texture at the node's world position and mirrors
-about that point, while `draw_shadow()` draws the contact-shadow ellipse of every point-shaped object not drawn
-from the shadow page (below). `GroundShape` (`src/ground_shape.gd`) shapes point shadows as vertically squashed circles,
+about that point. `GroundShape` (`src/ground_shape.gd`) shapes point shadows as vertically squashed circles,
 segment shadows as capsules with circular ends along the ground axis, and building rectangles
 with vertical squash after rotation. A car or other vehicle casts one squashed oval per wheel
 pair instead (`GroundShape.paired_shadow_ovals()` and the same ovals as polygons,
@@ -39,15 +38,21 @@ pair instead (`GroundShape.paired_shadow_ovals()` and the same ovals as polygons
 the nearer pair on the bottom of its picture, so its shadow lies under its tyres and never above
 its roof; the riot van and the moving van, whose ground shapes are the scene round them, lay theirs
 under a body read off the length their side picture is drawn. The playground swing frame casts one
-oval under each of its two A-frames the same way (`Prop.shadow_outlines()`). Her, the pram's, the
-crowd's walkers' and the crowd's cars' shadows are pictures: every one is a level oval, a point's
-or a wheel pair's, so the atlas bake draws one circle onto the `shadows` page
+oval under each of its two A-frames the same way (`Prop.shadow_outlines()`). Every shadow that is a level
+oval, a point's or a wheel pair's, is a picture: hers, the pram's, the crowd's walkers' and cars',
+the props' (trees, the swing frame, a post, sacks), the signal heads', the cordon officers', the
+cause of a closure lying across the screen and the events' (a figure, the dog a walker leads, a
+guard, a bird, a vehicle's wheel pairs). The atlas bake draws one circle onto the `shadows` page
 (`GroundShape.shadow_oval_image()`) and each oval is that circle drawn into the oval's own
 rectangle, by a `GroundShadow` child of its object on the shadow draw layer
 (`DrawLayer.Layer.SHADOWS`), under every figure standing on the ground, so the shadows are drawn
-one after another from one texture. Every other shadow is still the filled polygon
-`GroundShape.draw_shadow()` draws inside its object's own drawing, and so are hers, the pram's and
-the crowd's under `--polygon-shadows`, the switch that reads the same build both ways. The generic
+one after another from one texture. A shadow that is no oval, a capsule
+(a cause of a closure lying down the screen, a barrier) or a rectangle, is the filled polygon
+`GroundShape.shadow_outline()` gives, inside its object's own drawing, since both are turned to any
+axis and no picture on the page is; so is every shadow under `--polygon-shadows`, the switch that
+reads the same build both ways (`AtlasLibrary.draws_shadows_as_polygons()`, which `GroundShadow.under()`
+asks). A shadow node is cast between `begin_cast()` and `end_cast()`, so an event that puts down
+several shadows in one drawing (a walker and his dog) casts them as one, redrawn only when they change. The generic
 shadow SVG is absent; the car-accident scenes
 retain their authored ground-contact shadow textures. Unless a row below says otherwise, an actor
 or prop SVG is bottom-centre anchored by `draw_standing()`.

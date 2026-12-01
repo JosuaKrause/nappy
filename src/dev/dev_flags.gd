@@ -819,11 +819,11 @@ func frame_record_requested() -> bool:
 	return _switch_given(active_args(), "--frame-record", _query, "framerecord",
 			live_debug_requested())
 
-## `--polygon-shadows` (or `?polygonshadows=1` in the open bundle): her shadow, the pram's and the
-## crowd's are drawn the way every other object's still is, as a filled polygon inside the object's
-## own drawing (`GroundShape.draw_shadow()`), instead of from the shadow page. One build can then be
-## read both ways on the same seed and stretch, a frame record each, which is how a phone says what
-## the shadow page buys.
+## `--polygon-shadows` (or `?polygonshadows=1` in the open bundle): every shadow that is drawn from the
+## shadow page (hers, the pram's, the crowd's, the props', the signal heads', the closure causes', the
+## cordon officers' and the events') is drawn the old way instead, as a filled polygon inside the
+## object's own drawing (`GroundShape.shadow_outline()`). One build can then be read both ways on the
+## same seed and stretch, a frame record each, which is how a phone says what the shadow page buys.
 func polygon_shadows_requested() -> bool:
 	return _switch_given(active_args(), "--polygon-shadows", _query, "polygonshadows",
 			live_debug_requested())
