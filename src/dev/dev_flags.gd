@@ -69,6 +69,7 @@ extends RefCounted
 ##   --press         2*
 ##   --tap           2
 ##   --touch         0
+##   --steady-camera 0
 ##   --web           0
 ##   --title         0
 ##   --no-title      0
@@ -867,6 +868,11 @@ const _QUIT_WHEN_STILL_DEFAULT := 1.0
 ## so a touch-only screen can be photographed on a machine with no touchscreen.
 func touch_forced() -> bool:
 	return "--touch" in active_args()
+
+## `--steady-camera` has her camera look from the tick's own place instead of the eased, interpolated
+## one a screen draws (`Stroller.use_a_steady_camera()`), so a window shows what a headless run plays.
+func steady_camera_forced() -> bool:
+	return "--steady-camera" in active_args()
 
 ## `--web` answers the quit question as the web export does (`QuitOption.available()`) on a debug
 ## build, so the hidden-`Q` shape can be looked at without exporting. It changes what a screen

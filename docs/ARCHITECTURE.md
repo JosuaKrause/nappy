@@ -1338,6 +1338,21 @@ and day index produces the identical event set — required for the "learn the r
 Cosmetic-only randomness (leaf flutter, NPC idle animation) may use the global RNG, and is
 kept strictly out of anything that touches the meters.
 
+**Which events a street holds, and where, is the seed's; some yes-or-no decisions about when
+something comes follow the drawn camera.** The dawn's plan, a unit's draw as she comes near and the
+streaming read her position and no camera. But the fire counted as seen, a vehicle stopping and its
+men's raised hands, a charger's warning, the checkpoint guard stepping out, a pursuer setting off,
+the director sending or holding a row, lesson 3's dog walker, day 13's task guard, the chalk mark
+noticed and the poster crews are decided against `VisibleView`, set each tick from the drawn
+camera's place (`Stroller.view_centre_of()`), which is eased and physics-interpolated by the
+frame's wall-clock timing. Near the edge of her view such a decision can fall on a different tick
+from one run to the next, and the director's sited-or-waits split can change which row comes
+next; on the measured walk (700 ticks of day 8) no arrival or removal tick moved, but nothing in
+the code holds a played game to that, and a slow machine widens the gap. A run that draws nothing
+has no picture to agree with, so `main` hands her a steady camera there (`Stroller.use_a_steady_camera()`,
+`--steady-camera` asks for it on a screen), and two runs of a day compare equal on every tick
+(`tests/test_repeatable_day.gd`).
+
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
@@ -1412,7 +1427,10 @@ one figure a slice, a wide scene one
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
-  look-ahead in the movement direction.
+  look-ahead in the movement direction. A run with no screen, or one given `--steady-camera`,
+  has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
+  handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
+  back, since its observations read the picture.
 
 ## Testing
 
@@ -1449,6 +1467,8 @@ field with its value before and after (`tests/shared_state.gd`).
   field's core.
 - `test_events_scheduler.gd` — the dawn's plan on a real city: determinism, one-shot
   consumption, the usable-park rule and what a planned day holds.
+- `test_repeatable_day.gd` — day 8 walked twice on real frames by the route rig: her place and
+  every event's place agree on every tick, through the first thing sent in while she walks.
 - `test_events_placement.gd` — placement by role: walls off the routes, friction on them, and a
   route's junctions and own sidewalk left clear.
 - `test_events_fire.gd` — day 3's fire, sited by the director from her walk.
