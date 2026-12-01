@@ -18,8 +18,10 @@ sample of one run stood one tick (her first accelerating step, 0.78 px, then ful
 than the other's. Measured with a probe printing `Engine.get_physics_frames()` at each sample:
 the two runs' counters started one apart. The fix is the harness's: set the pace before anything
 is built and let the frame already under way go by (`await process_frame`), as
-`tests/test_repeatable_day.gd` does. `_real_frames()` in `tests/test_route_rig.gd` is the
-same shape and is the route-rig agent's to carry the same two lines.
+`tests/test_repeatable_day.gd` does. `_real_frames()` in `tests/test_route_rig.gd` has the
+same two lines; the three golden walks, which had started one tick (12.3 px, the same route) earlier, are re-recorded, and
+three unchanged runs then agree with them and with each other. The walk's 400-tick cut is no longer needed (two runs of 700 ticks gave
+the same samples on all three days); it is left as it is.
 
 **2. The camera's own place is read by the director that sends a thing in just out of her sight
 (game, bounded).** `EventManager` tells `VisibleView` at the top of each tick where her camera looks
@@ -73,7 +75,4 @@ no one of the three shows that the three agree.
 
 ## Left open
 
-- `tests/test_route_rig.gd`'s `_real_frames()` still sets the pace inside the frame already
-  running, so its first sample can stand a tick apart between two runs whatever the camera does.
-  It was not changed or measured here: the file belongs to the route-rig pull request.
 - A windowed run is not repeatable and is not claimed to be.
