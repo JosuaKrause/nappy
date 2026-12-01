@@ -11,6 +11,12 @@ extends RefCounted
 ## count the samplings really run. No game path changes one input of a source alone, and a
 ## cache over the projection has to notice exactly that, so the writes are what the suite
 ## proves; a suite that reached only what the game reaches would never test the cache's key.
+## The skip's window (`ExcitementSource._sample_window()`, `_sample_count()` and
+## `_never_closes_within()`, static and private) is read at a horizon of 4.88 s, which no game path
+## reaches: the game's horizon is the tuned one, a whole number of steps, where the window and the
+## horizon agree. A horizon between two steps is the one case that tells the window from the
+## horizon, so the suite asks the helpers directly.
+##
 ## The reference (`tests/fixtures/prediction_reference.gd`) works out its reach from the tuning
 ## and what the body answers publicly, so a wrong reach in the source fails the parity.
 
@@ -135,6 +141,8 @@ func run(t: TestRunner) -> void:
 	_test_a_crowd_body_is_projected_out_to_the_reach_its_kind_has(t)
 	_test_a_body_heading_towards_her_is_projected_out_to_its_grown_reach(t)
 	_test_a_startled_body_is_projected_out_to_its_jolt_reach(t)
+	_test_a_pair_that_never_closes_is_not_projected(t)
+	_test_the_skip_looks_as_far_as_the_last_sample(t)
 	_test_live_net_and_skipped_work(t)
 	_test_consumer_order(t)
 	await _test_halo_and_removal(t)
@@ -543,6 +551,67 @@ func _test_a_startled_body_is_projected_out_to_its_jolt_reach(t: TestRunner) -> 
 			"her end point lies in the jolt of kind %d" % kind)
 		_crowd_parity(t, source, at, "crowd startled, kind %d" % kind)
 		source.free()
+
+## **A body she is walking away from, or passing wide of, is not projected at all.** The reach every
+## body is asked first only says how far the pair could close in the horizon, so a body inside it
+## whose closest approach stays beyond the distance its field is zero past has every sample zero,
+## and the projection is skipped. A ring of positions about a body at each of her courses, out to
+## where the reach alone would still project, answers the reference's gross to the bit at every one
+## (a skipped sample that would have been above zero fails), and a position the reach does not
+## skip but the closest approach does is asked without a sampling run, which the reach alone
+## would have run. The sweep reaches positions that do sample too, so it cannot pass on a body that
+## never projects.
+func _test_a_pair_that_never_closes_is_not_projected(t: TestRunner) -> void:
+	var skipped := 0
+	var sampled := 0
+	for kind: LaneMover.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
+		var outer := Tuning.CAR_OUTER_RADIUS if kind == CrowdAgent.Kind.CAR \
+				else Tuning.PEDESTRIAN_OUTER_RADIUS
+		var source := CountedCrowd.new(kind)
+		source.lane().ease_speed_toward(50.0, 1000.0)
+		var told := source.mood() as ToldCrowdSource
+		for her: Vector2 in [Vector2(92.0, 0.0), Vector2(-92.0, 0.0), Vector2(0.0, 92.0),
+				Vector2(40.0, -40.0)]:
+			source.mood().set_her_motion(her)
+			var closing := (her - source.velocity()).length()
+			for share: float in [0.3, 0.7, 1.0]:
+				var distance := closing * Tuning.EXPECTED_IMPACT_HORIZON + outer * share
+				for step in 16:
+					var at := Vector2.from_angle(float(step) * TAU / 16.0) * distance
+					var expected := Reference.crowd_gross(source, at, told.told_velocity,
+							told.told_sensitivity)
+					var runs := source.sampling_runs
+					t.check(_same_bits(source.mood().expected_gross_at(at), expected),
+							"crowd kind %d at %s, her course %s, matches reference" % [kind, at, her])
+					if source.sampling_runs > runs:
+						sampled += 1
+					elif _same_bits(expected, 0.0):
+						skipped += 1
+		source.free()
+	t.check(skipped > 0, "positions the reach alone projects are skipped by the closest approach (%d)"
+			% skipped)
+	t.check(sampled > 0, "and others in the same sweep are still projected (%d)" % sampled)
+
+## **The skip's window ends where the last sample is**, not at the horizon: a horizon that is not a
+## whole number of steps (4.88 s, which rounds to twenty steps, the last at 5 s) has a sample past
+## it. A pair that only comes within the silent distance by that last sample is not skipped; with
+## the window cut at the horizon the same pair is, and the sample there is above zero.
+func _test_the_skip_looks_as_far_as_the_last_sample(t: TestRunner) -> void:
+	var horizon := 4.88
+	var window := ExcitementSource._sample_window(horizon)
+	t.check(is_equal_approx(window, float(ExcitementSource._sample_count(horizon))
+			* ExcitementSource.SAMPLE_STEP) and window > horizon,
+			"a horizon between two steps has its last sample past it (%s)" % window)
+	var silent_squared := 50.0 * 50.0
+	# Dead ahead at 100 px, closing at 10 px/s: 51.2 px away at the horizon, 50 px at the last sample.
+	var offset := Vector2(100.0, 0.0)
+	var closing := Vector2(-10.0, 0.0)
+	t.check(not ExcitementSource._never_closes_within(offset, closing, silent_squared, window),
+			"a pair inside the silent distance only at the last sample is projected")
+	t.check(ExcitementSource._never_closes_within(offset, closing, silent_squared, horizon),
+			"and is skipped by a window cut at the horizon, which is the case the window rules out")
+	t.check(ExcitementSource._never_closes_within(Vector2(200.0, 0.0), closing, silent_squared, window),
+			"a pair that stays far off is skipped")
 
 ## Asks a source for its projection at `at`, runs `mutate`, asks again at `then_at`, and checks the
 ## second ask sampled afresh: a key term the mutation changes is what makes it, so a key without
