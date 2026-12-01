@@ -29,6 +29,11 @@ extends RefCounted
 ## `lane_key -> PackedFloat32Array` of the queue positions in that lane.
 var _lanes: Dictionary = {}
 
+## `junction -> axes` of the boxes cars hold, as `Crowd._give_way_at_junctions()` counts them: 1 for a
+## car on the north-south arm, 2 for one on the east-west arm, 3 for a car in a turn (it holds both).
+## A car holds a box when its body is inside it or it is too close to stop short of it.
+var _boxes: Dictionary = {}
+
 ## Replaces the whole index. Called once a frame; nothing incremental, because a car changes lane
 ## and the old entry would have to be found to remove it.
 func rebuild(lanes: Dictionary) -> void:
@@ -45,6 +50,23 @@ func room_at(key: int, at: float, clearance: float) -> bool:
 		if absf(other - at) < clearance:
 			return false
 	return true
+
+## Replaces the boxes held, once a frame, with the ones the junction negotiation has just counted
+## (`junction -> axes`). A copy, so a claim made later in the frame never reaches the negotiation's
+## own tally.
+func rebuild_boxes(held: Dictionary) -> void:
+	_boxes = held.duplicate()
+
+## Whether a car on `axis` (1 north-south, 2 east-west) would be placed in a box that cars on the
+## crossing arm hold: the pair that cannot be in one box without being inside each other, which no
+## brake can undo once it is placed (`Crowd._collide_in_the_box()`).
+func box_is_held_across(junction: Vector2i, axis: int) -> bool:
+	return (int(_boxes.get(junction, 0)) & (3 - axis)) != 0
+
+## Records that a car on `axis` now holds a box, between one rebuild and the next: the mirror of
+## `claim()` for a box, so two placements in one frame (the whole morning is one) see each other.
+func hold_box(junction: Vector2i, axis: int) -> void:
+	_boxes[junction] = int(_boxes.get(junction, 0)) | axis
 
 ## Records that somebody has taken a place in a lane, between one rebuild and the next.
 ##

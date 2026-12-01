@@ -17,6 +17,13 @@ choosing an arm of a junction has to look before it commits:
 - **Two placements in the same frame cannot see each other**, and that is not a rare case —
   recycling is what happens to every car that leaves the box, and they all aim at the same entry
   band. `TrafficIndex.claim()` is the smallest thing that closes it.
+- **A placement looks at the box as well as the lane.** The morning's draw does not consult the cars
+  already placed and a recycle lands where it rolls, so either can put a car inside a box (or within
+  its braking distance of one) that a crossing car holds, and from there the commit rule drives the
+  two through each other. `CarStrategy.is_clear_of_crossing_traffic()` refuses such a roll and
+  `hold_the_box_here()` records the one taken in `TrafficIndex` (the boxes `Crowd._give_way_at_junctions()`
+  counted this frame, plus the ones placed since), so `_test_cars_do_not_enter_a_junction_they_cannot_leave`
+  holds on every city rather than on the ones whose junctions the draw happened to miss.
 - **A retry is not a guarantee.** Re-rolls into a busy lane still all miss now and then.
   `CarStrategy.join_the_back_of_the_queue()` is the fallback, because behind the last car is the one
   place in a lane that is free by construction.

@@ -647,7 +647,11 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 			# true edge on the very first morning. See `_entry_picture_clearance()`.
 			if not _within_the_map_with_room_for_its_picture():
 				continue
-			if not _strategy.is_in_a_pocket():
+			# **A morning's car looks at the box too**: the draw does not consult the cars already
+			# placed, and two cars put into one box from crossing arms are inside each other from the
+			# first frame (`CarStrategy.is_clear_of_crossing_traffic()`). A roll refused for that is
+			# kept as the fallback the way a pocket is.
+			if not _strategy.is_in_a_pocket() and _strategy.is_clear_of_crossing_traffic():
 				placed = true
 				break
 			if pocketed.is_empty():
@@ -661,6 +665,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	if not placed and not pocketed.is_empty():
 		_take_the_placement(pocketed)
 	_settle_junction()
+	_strategy.hold_the_box_here()
 	_dress()
 
 ## Marks the junction this agent is standing in, if it is standing in one, so that it does not
@@ -1407,7 +1412,8 @@ func _recycle() -> void:
 		_set_cross(_lane_centre)
 		if not _entry_band_fits() or not _stands_on_a_street():
 			continue
-		if not _strategy.is_in_a_pocket() and _strategy.has_room_here():
+		if not _strategy.is_in_a_pocket() and _strategy.has_room_here() \
+				and _strategy.is_clear_of_crossing_traffic():
 			legal = []
 			break
 		if legal.is_empty():
@@ -1417,6 +1423,7 @@ func _recycle() -> void:
 	_strategy.join_the_back_of_the_queue()
 	_settle_junction()
 	_strategy.claim_the_road_here()
+	_strategy.hold_the_box_here()
 	_gap_ahead = INF
 	junction_hold = INF
 	gate_hold = INF

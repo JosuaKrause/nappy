@@ -548,6 +548,7 @@ func clear() -> void:
 	# lane, and "the same day and seed rebuild the same crowd in the same places" stops being true.
 	# The index is state about a frame, not about a run.
 	_traffic.rebuild({})
+	_traffic.rebuild_boxes({})
 	# Does not touch `ATLAS_GROUP` — a page every day's crowd draws is never released between two
 	# days, since a release only buys back a reload, and `AtlasLibrary.acquire()`'s `load()` is a
 	# blocking call in a played moment (PLAYTEST-109, "don't unload anything that might be needed
@@ -908,6 +909,11 @@ func _give_way_at_junctions() -> void:
 			distances[junction] = arriving_from
 		arriving.append(agent)
 		arriving_from.append(distance)
+
+	# The boxes held now, for every placement this frame to look at: a car recycled or put down
+	# is a placement, and one that lands in a box the crossing arm holds is inside a car the
+	# negotiation below can do nothing about (see `CarStrategy.is_clear_of_crossing_traffic()`).
+	_traffic.rebuild_boxes(occupied)
 
 	for junction: Vector2i in inside_the_box:
 		if int(occupied.get(junction, 0)) == 3:

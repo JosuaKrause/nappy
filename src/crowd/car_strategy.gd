@@ -1147,6 +1147,50 @@ func claim_the_road_here() -> void:
 		return
 	_traffic.claim(_mover.lane_key(), _mover.queue_position())
 
+## The junction box this car holds where it stands, or `(-1, -1)`: the one its body is inside, or
+## the one it is too close to stop short of. The same two cases `Crowd._give_way_at_junctions()`
+## counts as occupying a box, so a placement and the negotiation agree on who is in one.
+func _box_held_here() -> Vector2i:
+	var inside := _mover.junction_occupied()
+	if inside.x >= 0:
+		return inside
+	if _mover.distance_to_junction() < braking_distance(_mover.speed()):
+		return _mover.junction_ahead()
+	return Vector2i(-1, -1)
+
+## The axis this car holds a box on, as `TrafficIndex` counts them: 1 north-south, 2 east-west.
+func _axis_held() -> int:
+	return 1 if _mover.travelling_vertically() else 2
+
+## Tells the index this car holds the box it stands in or cannot stop short of, so that the next car
+## placed on the crossing arm in the same frame sees it. See `TrafficIndex.hold_box()`.
+##
+## Overrides LaneStrategy.hold_the_box_here.
+func hold_the_box_here() -> void:
+	if not _traffic:
+		return
+	var box := _box_held_here()
+	if box.x >= 0:
+		_traffic.hold_box(box, _axis_held())
+
+## Whether this car, placed where it stands, is clear of a box the crossing arm holds.
+##
+## **A placement that is not clear is two cars inside each other from its first frame**: the box rule
+## keeps a car out of a box it cannot leave by braking it, and a car put down inside the box, or
+## within its own braking distance of it, is past the point where a brake helps, so the pair is
+## counted as already in the box and drives through each other (the commit rule, which is for a car
+## that *drove* there). Measured over twenty cities, nine in ten overlapping frames of a minute of
+## the arterial were a car put into a box a crossing car held, by the morning's draw or by a
+## recycle, and almost none a car that drove in. Both placements look here, the way they look at
+## the lane (`has_room_here()`).
+##
+## Overrides LaneStrategy.is_clear_of_crossing_traffic.
+func is_clear_of_crossing_traffic() -> bool:
+	if not _traffic:
+		return true
+	var box := _box_held_here()
+	return box.x < 0 or not _traffic.box_is_held_across(box, _axis_held())
+
 ## Whether this car is standing in a piece of its own lane that no other car is in.
 ##
 ## Overrides LaneStrategy.has_room_here.
