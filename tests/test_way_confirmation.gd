@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_a_place_with_no_way_is_refused_and_nothing_draws(t)
 	_test_a_draw_that_never_settles_is_given_up(t)
 	_test_a_place_a_drawn_unit_stands_on_is_refused(t)
+	_test_a_pass_draws_round_the_ground_round_names(t)
 
 ## The units of a day, by hand: asked to draw round a point, it draws each undrawn unit within the
 ## reach of it (a body standing across the loop at the unit's own point), tells the walk's reach,
@@ -238,3 +239,22 @@ func _test_a_place_a_drawn_unit_stands_on_is_refused(t: TestRunner) -> void:
 	t.check(not stands and draw.tables == [PLACE] and draw.reach.reaches(PLACE),
 			"a place a unit drawn round it stood its tables on is refused, though the way to it "
 			+ "is open")
+
+## **The ground a pass draws round is `ground_round()`'s**: home and every `STEP`th tile of the way, and
+## the place at its end, which is what the events' work ahead draws out before the touch.
+func _test_a_pass_draws_round_the_ground_round_names(t: TestRunner) -> void:
+	var map := _loop()
+	var draw := _draw(map, [] as Array[EventPlan])
+	draw.undrawn_tables = [HER + Vector2i(0, 2)]
+	var way := draw.reach.way_from_home(PLACE)
+	var points := WayConfirmation.ground_round(way, map)
+	t.check(points.size() == (way.size() + WayConfirmation.STEP - 1) / WayConfirmation.STEP + 1
+			and points[0] == map.tile_to_world(map.home_tile())
+			and points[points.size() - 1] == map.tile_to_world(PLACE)
+			and points[1] == map.tile_to_world(way[WayConfirmation.STEP]),
+			"the ground round a way is home, every %dth tile of it and the place (%d points)"
+			% [WayConfirmation.STEP, points.size()])
+	_confirmation(map, draw).a_way_stands(PLACE, map.tile_to_world(HER), draw.leaves_free)
+	t.check(draw.asked.size() >= points.size() and draw.asked.slice(0, points.size()) == Array(points),
+			"and the first pass asks the units round those points, in that order")
+	t.check(WayConfirmation.ground_round([] as Array[Vector2i], map).is_empty(), "a way with none has no ground")

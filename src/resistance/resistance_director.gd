@@ -491,6 +491,12 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	# A mast put up near the mark (`_add_a_mast_near()`) asks where a region door could stand.
 	if task and task.target_kind == ResistanceSteps.TargetKind.MAST:
 		_doors_a_mast_keeps_clear_of()
+	# A task with one place to be sent to has a way from home to it confirmed in the touch's tick
+	# (`_she_can_be_sent_to()`), the units along it drawn there: the work ahead draws them out first.
+	if task and reach and task.target_kind == ResistanceSteps.TargetKind.PARK_SWING:
+		var places := NarrowTargetPool.tiles(task, _map, null)
+		if places.size() == 1:
+			reach.keep_a_way_ahead_to(places[0])
 
 ## Whether `step`'s contact is placed on a front day 3's fire could have caught on
 ## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
@@ -2301,6 +2307,7 @@ func _place_at_a_swing(rng: RandomNumberGenerator, her := Vector2.INF) -> Vector
 		return Vector2.INF
 	var tile := _pick_reachable(NarrowTargetPool.tiles(
 			_step_of_kind(ResistanceSteps.TargetKind.PARK_SWING), _map, null), rng, false, her)
+	_reach().keep_no_way_ahead()
 	if tile == Vector2.INF:
 		return Vector2.INF
 	var layout: BlockLayout = _map.layout_of(CityGenerator.swing_park(_map))

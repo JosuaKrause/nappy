@@ -31,6 +31,7 @@ static func _refused_by_the_ground_alone(rules: StreetInvalidation, candidate: E
 	return ask.was_refused_by_the_ground_alone()
 
 func run(t: TestRunner) -> void:
+	_test_the_room_among_the_plans_near_is_the_room_among_every_plan(t)
 	var map := CityMap.new()
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
@@ -200,3 +201,61 @@ func _test_a_day_and_the_escape_compose_their_rules(t: TestRunner) -> void:
 			and _refused_by_the_ground_alone(day, pacer, GameEnums.BlockerRole.FRICTION,
 			Vector2i(37, 47), NONE, NONE),
 			"a man pacing a walked sidewalk with no way out of his beat walls it and is refused by the ground alone")
+
+## **The room round a candidate, asked only of the plans a box round it could reach, is the room
+## asked of every plan** (`StreetInvalidation.room_around()` with its boxes and without), over plans of
+## every row of the catalogue scattered over a field as dense as a day's, stationary and on a route,
+## candidates of every row at random places, and at places a whisker either side of each distance a
+## line of the answer reads (the spacings, a plan's field, the candidate's own); and again after plans
+## move. The answers are `-INF` for some, `INF` for some and a finite room for some.
+func _test_the_room_among_the_plans_near_is_the_room_among_every_plan(t: TestRunner) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 505
+	var field := 4000.0
+	var plans: Array[EventPlan] = []
+	for def in CatalogueRows.every():
+		for k in 3:
+			var at := Vector2(rng.randf_range(0.0, field), rng.randf_range(0.0, field))
+			if k == 2:
+				var to := at + Vector2(rng.randf_range(-500.0, 500.0), rng.randf_range(-500.0, 500.0))
+				plans.append(EventPlan.new(def, at, PackedVector2Array([at, to])))
+			else:
+				plans.append(EventPlan.new(def, at))
+	plans.append(EventPlan.new(Shipped.rows().by_id("barricade"), Vector2.INF))
+	var boxes := PlanBoxes.new()
+	var refused := 0
+	var free := 0
+	var roomy := 0
+	var differing := 0
+	var asked := 0
+	for round_of in 2:
+		var candidates: Array[EventPlan] = []
+		for def in CatalogueRows.every():
+			var at := Vector2(rng.randf_range(0.0, field), rng.randf_range(0.0, field))
+			candidates.append(EventPlan.new(def, at))
+			var plan := plans[rng.randi_range(0, plans.size() - 2)]
+			for distance: float in [EventScheduler.EVENT_SPACING_ANY, EventScheduler.EVENT_SPACING_SAME,
+					plan.field_reach(), def.field_reach()]:
+				for whisker: float in [-0.3, 0.3]:
+					candidates.append(EventPlan.new(def, plan.body_at()
+							+ Vector2.from_angle(rng.randf() * TAU) * (distance + whisker)))
+		for candidate in candidates:
+			var every := StreetInvalidation.room_around(candidate, plans)
+			var near := StreetInvalidation.room_around(candidate, plans, boxes)
+			asked += 1
+			if every != near:
+				differing += 1
+			if every == -INF:
+				refused += 1
+			elif every == INF:
+				free += 1
+			else:
+				roomy += 1
+		for plan in plans:
+			if plan.is_placed() and rng.randi() % 3 == 0:
+				plan.came_at(plan.placed_at() + Vector2(rng.randf_range(-400.0, 400.0),
+						rng.randf_range(-400.0, 400.0)))
+	t.check(differing == 0, "the room among the plans near a candidate is the room among every plan, "
+			+ "%d candidates asked, %d differ" % [asked, differing])
+	t.check(refused > 20 and free > 20 and roomy > 5, "over candidates refused (%d), with all the room "
+			% refused + "there is (%d) and with a room that bends (%d)" % [free, roomy])

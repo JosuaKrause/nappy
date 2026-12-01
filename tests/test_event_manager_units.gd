@@ -54,6 +54,7 @@ func run(t: TestRunner) -> void:
 		_test_a_unit_beyond_the_band_is_worked_out_before_its_turn,
 		_test_the_budget_decides_how_many_steps_fit_a_frame,
 		_test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round,
+		_test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead,
 		_test_a_day_started_again_with_a_draw_under_way_starts_clean,
 	]
 	for test in tests:
@@ -888,3 +889,57 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 	events.draw_the_ground_round(Vector2.ZERO, INF)
 	t.check(Rig.what_the_units_drew(_stage.map(), again) == _whole and _whole != "",
 			"and drawn whole it draws what the day drawn whole does")
+
+## **The units along the way a task will have confirmed are worked out ahead** (`EventsAhead`, the
+## way `DayReach.keep_a_way_ahead_to()` is told of): put down at her door under a clock that never
+## spends the budget, the unit of a row far beyond what her own place asks for (and what the units it
+## waits for ask) is worked out where a way to a reached tile beside it is kept, and not where none
+## is; and the day drawn after, whole, is the day drawn whole without it, the kept draws used only
+## where their units read the same.
+func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: TestRunner) -> void:
+	var events := _stage.events()
+	var well_beyond := Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD * 2.0 + 1500.0
+	var far_row := _a_far_row(_the_day_drawn_whole(), func(one: _Drew, k: int) -> bool:
+		return one.places[k].distance_to(_home()) > well_beyond, _home())
+	t.check(not far_row.is_empty(), "the day drawn whole holds a row far from her door")
+	if far_row.is_empty():
+		return
+	var far_unit: String = (far_row[0] as _Drew).name
+	var far := _stage.map().world_to_tile((far_row[0] as _Drew).places[far_row[1]])
+	var worked_far := {}
+	var same_day := {}
+	for says: bool in [false, true]:
+		var kept := _start()
+		var ticks: Array[int] = [0]
+		_hand_in_the_clock(Clock.NEVER_SPENT, ticks)
+		var reach := events.walk_events().reach()
+		var place := Vector2i(-1, -1)
+		var nearest := 1000000
+		for dx in range(-20, 21):
+			for dy in range(-20, 21):
+				var at := far + Vector2i(dx, dy)
+				if absi(dx) + absi(dy) < nearest and reach.reaches(at):
+					nearest = absi(dx) + absi(dy)
+					place = at
+		t.check(place != Vector2i(-1, -1), "a tile is reached near the far row (%s, %d tiles)" % [place, nearest])
+		if says:
+			reach.keep_flooded_ahead()
+			reach.keep_a_way_ahead_to(place)
+		var draw := events.walk_events().unit_draw()
+		var rig := Rig.walker(t, _stage, _home())
+		var each := func(n: int) -> void:
+			ticks[0] = n
+		await PhysicsTicks.pass_ticks(t, 120, each)
+		worked_far[says] = false
+		for unit in kept:
+			if unit.name() == far_unit:
+				worked_far[says] = not unit.is_drawn() and draw.is_worked_out(unit)
+		events.draw_the_ground_round(Vector2.ZERO, INF)
+		same_day[says] = Rig.what_the_units_drew(_stage.map(), kept)
+		events.use_player(null)
+		rig.free()
+	events.use_clock(Callable(), Callable())
+	t.check(not worked_far[false], "with no way kept, the far row's unit is not worked out")
+	t.check(worked_far[true], "with a way kept to a tile beside the far row, its unit is worked out ahead")
+	t.check(same_day[true] == same_day[false] and same_day[true] == _whole,
+			"and the day drawn after is the day drawn whole, with the way kept or not")

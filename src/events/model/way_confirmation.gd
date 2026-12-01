@@ -90,6 +90,17 @@ func _her_own_way_stands(tile: Vector2i, her: Vector2) -> bool:
 	var from: Array[Vector2i] = [her_tile]
 	return _reach.path_reaches_within(_map, from, her, drawn - CLEAR, tile)
 
+## **The points a pass draws the units round**, each out to `Tuning.EVENT_DRAW_AHEAD`: every `STEP`th
+## tile of `way`, home first, and the place at its end. What the events' work ahead works the draws out
+## round before the touch (`EventsAhead`), so it is the pass's own list.
+static func ground_round(way: Array[Vector2i], map: CityMap) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for k in range(0, way.size(), STEP):
+		points.append(map.tile_to_world(way[k]))
+	if not way.is_empty():
+		points.append(map.tile_to_world(way[way.size() - 1]))
+	return points
+
 ## Whether a way from home to the place at `tile` stands once the ground along it has drawn: the
 ## passes of the class comment, and `still_stands` asked after the one that drew nothing.
 func _a_way_from_home_stands(tile: Vector2i, still_stands: Callable) -> bool:
@@ -98,9 +109,8 @@ func _a_way_from_home_stands(tile: Vector2i, still_stands: Callable) -> bool:
 		if way.is_empty():
 			return false
 		var drew := false
-		for k in range(0, way.size(), STEP):
-			drew = _draws_round.call(_map.tile_to_world(way[k]), Tuning.EVENT_DRAW_AHEAD) or drew
-		drew = _draws_round.call(_map.tile_to_world(tile), Tuning.EVENT_DRAW_AHEAD) or drew
+		for point in ground_round(way, _map):
+			drew = _draws_round.call(point, Tuning.EVENT_DRAW_AHEAD) or drew
 		if not drew:
 			return still_stands.call(tile)
 	return false

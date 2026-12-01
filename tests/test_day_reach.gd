@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_her_paths_over_a_circle_are_kept_until_more_is_shut(t)
 	_test_a_path_asked_towards_one_tile_answers_as_the_whole_walk_does(t)
 	_test_a_tile_no_walk_reaches_has_no_way_from_home(t)
+	_test_a_way_kept_ahead_is_the_way_from_home(t)
 
 ## A grid of sidewalks two tiles wide, every fourteen tiles, over buildings, home at the west end of
 ## the first row: ground with a way round wherever one street is cut.
@@ -526,6 +527,41 @@ func _walked_from_home(map: CityMap, reach: DayReach) -> Dictionary:
 
 ## What a reach floods through, counted: the tile graph `inner` answers every question, and the
 ## floods it is asked are the cost the reach is held to.
+## **A way a task will have confirmed is found ahead, and stands in for the search**
+## (`keep_a_way_ahead_to()`, `way_kept_ahead()`): none until it is said, none where no time is given
+## to make it, the way `way_from_home()` finds where there is, kept for the question while the ground
+## is the same and made again once a draw has shut more, none while the reach is stale, and none
+## once the task is placed.
+func _test_a_way_kept_ahead_is_the_way_from_home(t: TestRunner) -> void:
+	var map := _grid_of_streets()
+	var far := Vector2i(47, 17)
+	var reach := DayReach.of(map, [] as Array[EventPlan])
+	reach.keep_flooded_ahead()
+	var no_time := func() -> bool: return true
+	t.check(reach.way_kept_ahead(_a_budget_of(5)).is_empty(), "no way is kept ahead until a task says")
+	reach.keep_a_way_ahead_to(far)
+	t.check(reach.way_kept_ahead(no_time).is_empty(), "and none is made where no time is given")
+	var fresh := DayReach.of(map, [] as Array[EventPlan]).way_from_home(far)
+	var kept := reach.way_kept_ahead(_a_budget_of(5))
+	t.check(not kept.is_empty() and kept == fresh, "the way kept ahead is the way a fresh reach finds")
+	var asked := reach.way_from_home(far)
+	t.check(asked == fresh, "and the question finds the same way, a copy of it")
+	asked.clear()
+	t.check(reach.way_from_home(far) == fresh, "which no caller can change")
+	var body := _on(map, kept[kept.size() / 2])
+	reach.shut_more([body] as Array[EventPlan])
+	t.check(reach.way_kept_ahead(_a_budget_of(5)).is_empty(),
+			"a draw that shuts more leaves no way while the flood it owes is not made")
+	reach.flood_ahead(_a_budget_of(100))
+	var again := reach.way_kept_ahead(_a_budget_of(5))
+	var over_all := DayReach.of(map, [body] as Array[EventPlan]).way_from_home(far)
+	t.check(not again.is_empty() and again == over_all and again != kept,
+			"and the way is made again over the ground as it stands, as a reach over all of it finds")
+	t.check(reach.way_from_home(far) == over_all, "which the question finds too")
+	reach.keep_no_way_ahead()
+	t.check(reach.way_kept_ahead(_a_budget_of(5)).is_empty() and reach.way_from_home(far) == over_all,
+			"a task placed keeps no way ahead, and the question still finds one")
+
 class CountingGrid extends ReachabilityGrid:
 	var _inner: ReachabilityGrid
 	var _floods := 0

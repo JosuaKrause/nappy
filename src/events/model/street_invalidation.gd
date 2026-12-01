@@ -23,6 +23,8 @@ extends RefCounted
 var _map: CityMap
 var _corridor: Corridor
 var _rules: Array[StreetRule] = []
+## The box round each plan the room is weighed among (`room_around()`).
+var _boxes := PlanBoxes.new()
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
 var _refusals := {}
 
@@ -66,6 +68,7 @@ func prepare() -> void:
 ## caller picks: the readings a rule keeps by plan are made before the ask that would make them. Said
 ## as often as the caller likes, a plan read being read again only where it has changed.
 func read_ahead(plans: Array[EventPlan]) -> void:
+	_boxes.read_ahead(plans)
 	for rule in _rules:
 		rule.read_ahead(plans)
 
@@ -110,7 +113,11 @@ func begin_room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2
 		candidate.give_role(GameEnums.BlockerRole.WALL)
 		if _corridor and _corridor.carries_a_route(tile):
 			return RoomAsk.answered(-INF, true)
-	return RoomAsk.new(_rules, candidate, tile, placed, around, room_around, _count_a_refusal)
+	return RoomAsk.new(_rules, candidate, tile, placed, around, _weigh_the_room, _count_a_refusal)
+
+## The room round `candidate` among `placed`, as `room_around()` weighs it, over the boxes this keeps.
+func _weigh_the_room(candidate: EventPlan, placed: Array[EventPlan]) -> float:
+	return room_around(candidate, placed, _boxes)
 
 ## A rule refused a candidate: counted by its class name (`refusals()`).
 func _count_a_refusal(rule: StreetRule) -> void:
@@ -196,6 +203,32 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 	return RouteGroundRule.is_ground_off_the_street(map, at) \
 			and RouteGroundRule.is_ground_off_the_street(map, at + inward)
 
+## **The plans among `already` that are placed and whose box is nearer the candidate's than a gap can
+## matter at** (`room_around()`), in their order.
+static func _those_near(candidate: EventPlan, already: Array[EventPlan],
+		boxes: PlanBoxes) -> Array[EventPlan]:
+	var box := candidate.bounds()
+	var asked := maxf(EventScheduler.EVENT_SPACING_ANY, EventScheduler.EVENT_SPACING_SAME)
+	if candidate.keeps_its_field_clear():
+		asked = maxf(asked, candidate.field_reach())
+	var near: Array[EventPlan] = []
+	for plan in already:
+		var entry := boxes.entry_of(plan)
+		if entry[PlanBoxes.PLACED] == 0.0:
+			continue
+		var reach := maxf(asked, entry[PlanBoxes.FIELD_REACH]) + BOX_SLACK
+		var across := maxf(maxf(entry[PlanBoxes.LEFT] - box.end.x,
+				box.position.x - entry[PlanBoxes.RIGHT]), 0.0)
+		var down := maxf(maxf(entry[PlanBoxes.TOP] - box.end.y,
+				box.position.y - entry[PlanBoxes.BOTTOM]), 0.0)
+		if across * across + down * down < reach * reach:
+			near.append(plan)
+	return near
+
+## Slack on the comparison of a box's gap with a reach, in px, so a rounding of a distance the plan
+## itself works out never leaves a plan out that `gap_to()` would have counted (`NearbyPlans.SLACK`).
+const BOX_SLACK := 0.5
+
 ## How much room a candidate has. `INF` means it satisfies every rule and can be taken at once;
 ## `-INF` means it is illegal at any price; anything between is how far it got towards
 ## `EventScheduler.EVENT_SPACING_SAME`, which is the only rule that bends.
@@ -217,9 +250,22 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 ## - `EventScheduler.EVENT_SPACING_SAME` — a second dog walker a few pixels from the first reads as a
 ##   duplicated sprite rather than a second incident. This one bends, because on a full map the
 ##   honest answer is the roomiest spot left rather than no event.
-static func room_around(candidate: EventPlan, already: Array[EventPlan]) -> float:
+##
+## **Where `boxes` is handed, only the plans a box round the candidate could reach are asked its
+## gap**, as `NearbyPlans` asks the director's sweeps of the few near a route: a gap enters the answer
+## only below the largest distance any line of it reads, `EVENT_SPACING_ANY`, `EVENT_SPACING_SAME`, the
+## candidate's own field reach and the plan's, and a plan's gap to the candidate is at least the gap
+## between their boxes (`EventPlan.bounds()` holds every point either measures a distance from), so
+## a plan whose box is that far from the candidate's cannot refuse it nor lower its room, and is not
+## asked: **the answer is the one asking every plan gives** (the answer without `boxes`). A candidate
+## with no place has no box and is asked of every plan.
+static func room_around(candidate: EventPlan, already: Array[EventPlan],
+		boxes: PlanBoxes = null) -> float:
+	var among := already
+	if boxes and candidate.is_placed():
+		among = _those_near(candidate, already, boxes)
 	var room_same := INF
-	for plan in already:
+	for plan in among:
 		if not plan.is_placed():
 			continue
 		var gap := candidate.gap_to(plan)
