@@ -15,12 +15,17 @@ the days' tests and the probe's second pass, the docs) stay in the item
   assigned, so `DayLocations` counts those writes (`standing_writes()`: `take_for_her_walk()`,
   `give_back()`, `assign()`, `assign_to()`; a draw's own recording is left out, since the rows a kept
   draw read are the plans the recording writes) and `UnitDraw` keeps, for each kept draw, the count it was
-  last known to read what its unit reads at. The list is read in full only where the count moved, and on
-  every 16th ask whatever it says (`UnitDraw.EXACT_READ_EVERY`), since a plan her walk changes in place
-  (`EventPlan.line_version()`) is no write of a location. A change neither finds is found at the draw's
-  turn, which reads the list in full as before, so the count decides how soon a stale draw is worked out
-  again and never whether one is used. `UnitDraw` is handed the day's locations (`DawnDraw` hands them); with none,
-  every re-read is in full.
+  last known to read what its unit reads at. The list is read in full only where the count moved, or where a
+  kept draw the unit read was dropped or drawn afresh (that erases the stamps of the units touching it, which
+  no write of a location counts). A change neither finds is found at the draw's turn, which reads the list in
+  full as before, so the count decides how soon a stale draw is worked out again and never whether one is used.
+  `UnitDraw` is handed the day's locations (`DawnDraw` hands them; it is a required argument).
+  **No exact read every N asks.** A first cut read a kept draw in full every 16th ask for a plan changed in
+  place (`EventPlan.line_version()`); the review found it steps in lockstep with the round robin (one slot
+  of 2, 4, 8 or 16 kept draws) and found no in-walk change it catches: `stand_where()` sits between a counted
+  give-back and a counted take, `stand_as_a_mast()` follows a counted take, `came_at()` and
+  `lay_off_her_path()` are a walk drawn whole or after the day. The turn's full read is the safety net for
+  any such change.
 - **An offer in steps.** `RuledLocationGround.begin_offer()` answers an `_Offer` that keeps what
   `_first_valid()` kept in locals; one `advance()` builds the next tile's candidate and asks the day's
   rules of it once. `offer_on()` (a beat's siting) and `offer()` run the same object to its end.
@@ -136,7 +141,8 @@ over 8 ms 1 and 1 against 0 and 0, the walk's `unit_draw` 169 and 176 ms against
 Each applied alone, the named suite failed: an offer that builds a candidate again on resuming (design
 mutation 7: `test_ruled_location_ground`, eight checks); `is_reading_among()` answering always no or always
 yes; the ground-alone memo not told at the end; a standing write not counted in `take_for_her_walk()` or
-in `give_back()`; the exact read left out; the drop in `work_ahead_towards()` left out (the review's untested
+in `give_back()`; a dropped draw not erasing its neighbours' stamps (the higher unit read first and last by the round robin);
+an offer that makes its stream again on resuming; the drop in `work_ahead_towards()` left out (the review's untested
 branch); `readiness()` not naming a dropped draw stale; the count taken as always equal.
 
 ## Turned down
@@ -148,6 +154,6 @@ branch); `readiness()` not naming a dropped draw stale; the count taken as alway
 
 ## Open to the player's overturn
 
-The count's grain (the day's one, not a unit's) and the 16th-ask exact read, and that `DayLocations`
+The count's grain (the day's one, not a unit's) and that `DayLocations`
 counts the writes (a model class counting for another), are the builder's picks where the player's words
 leave the way open (inbox #1831 in dotted-raven).

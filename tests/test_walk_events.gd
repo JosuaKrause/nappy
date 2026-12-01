@@ -43,7 +43,7 @@ func _test_clearing_forgets_the_walk(t: TestRunner) -> void:
 	var walk := WalkEvents.new()
 	var draw := UnitDraw.new(DayUnits.of([] as Array[Location], 1), null,
 			UnitFills.new({}, 1, 1.0, RowGround.Weights.of(1, 1, 1, 1, 1), Callable()),
-			[] as Array[EventPlan])
+			[] as Array[EventPlan], DayLocations.new())
 	walk.take([_row("busker", Vector2(64, 64))] as Array[EventPlan], CalmAreas.new(),
 			PackedVector2Array([Vector2(640, 64)]), null, null, null, draw)
 	walk.clear()

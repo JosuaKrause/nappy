@@ -43,6 +43,8 @@ class _Fit extends LocationFit:
 	## handed.
 	var built: Array[Vector2i] = []
 	var built_for: Array[String] = []
+	## What each build drew from the stream it was handed, in the order built.
+	var drawn: Array[int] = []
 	var bounds: Array[Rect2i] = []
 
 	func _init() -> void:
@@ -53,8 +55,9 @@ class _Fit extends LocationFit:
 		return offered.duplicate()
 
 	## Overrides LocationFit.build.
-	func build(def: EventDef, tile: Vector2i, _rng: RandomNumberGenerator,
+	func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			within := Rect2i()) -> EventPlan:
+		drawn.append(rng.randi())
 		built.append(tile)
 		built_for.append(def.id())
 		bounds.append(within)
@@ -323,6 +326,7 @@ func _test_an_offer_stepped_answers_what_the_whole_offer_answers(t: TestRunner) 
 			fit.offered = tiles.duplicate()
 			var whole := _judge(fit, rules, roomiest).offer(cafe, _location(), NONE)
 			var built_whole := fit.built.duplicate()
+			var drawn_whole := fit.drawn.duplicate()
 			var other_fit := _Fit.new()
 			other_fit.offered = tiles.duplicate()
 			var stepped := _judge(other_fit, rules, roomiest).begin_offer(cafe, _location(), NONE)
@@ -330,7 +334,7 @@ func _test_an_offer_stepped_answers_what_the_whole_offer_answers(t: TestRunner) 
 				stepped.advance()
 			var same := (whole == null) == (stepped.plan() == null) \
 					and (whole == null or _tile_of(whole) == _tile_of(stepped.plan())) \
-					and other_fit.built == built_whole
+					and other_fit.built == built_whole and other_fit.drawn == drawn_whole
 			agree = agree and same
 			if not same:
 				seen = "%s roomiest %s" % [table, roomiest]
@@ -350,8 +354,10 @@ func _test_an_offer_builds_each_candidate_once_whatever_is_asked_between_steps(t
 	var judge := _judge(fit, rules, true)
 	judge.offer(cafe, _location(), NONE)
 	var whole := fit.built.duplicate()
+	var drawn_whole := fit.drawn.duplicate()
 	fit.built.clear()
 	fit.built_for.clear()
+	fit.drawn.clear()
 	var offer := judge.begin_offer(cafe, _location(), NONE)
 	var other: Array[EventPlan] = [EventPlan.new(stall, Vector2(3000, 3000))]
 	while not offer.is_done():
@@ -359,9 +365,13 @@ func _test_an_offer_builds_each_candidate_once_whatever_is_asked_between_steps(t
 		judge.offer(stall, _section(), other)
 		rules.reads_among(other)
 	var of_the_cafe: Array[Vector2i] = []
+	var drawn_of_the_cafe: Array[int] = []
 	for i in fit.built.size():
 		if fit.built_for[i] == cafe.id():
 			of_the_cafe.append(fit.built[i])
+			drawn_of_the_cafe.append(fit.drawn[i])
+	t.check(drawn_of_the_cafe == drawn_whole,
+			"and each is built on the offer's own stream at the point the whole offer builds it")
 	t.check(of_the_cafe == whole and of_the_cafe.size() == 3,
 			"each tile's candidate is built once and in the order the whole offer builds them, "
 			+ "with other offers and announcements between the steps (%s against %s)"
