@@ -49,6 +49,19 @@ func run(t: TestRunner) -> void:
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
+	_test_a_new_day_moves_the_day_record(t)
+
+## A new day repaints the map, which replaces the day's records with no closure to write them, so
+## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)
+## reads them again.
+func _test_a_new_day_moves_the_day_record(t: TestRunner) -> void:
+	var map := CityGenerator.generate(SEEDS[0])
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), 1)
+	var before := map.day_record_version()
+	map.repaint(state)
+	t.check(map.day_record_version() != before,
+			"repainting the map for a day moves the day record")
 
 ## A generated map, and its copy, capture the same facts, and the map restored from them captures
 ## them again: a fact `capture()` names and `restored()` drops, or reads under another name, fails

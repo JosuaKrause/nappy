@@ -4,7 +4,7 @@ Evidence for the polite-plover entry's build (the crowd's step on the full-crowd
 tables of two measurements of one change, `ClearGround` and its small cuts (`tools/decisions.sh
 polite-plover`).
 
-**Claim.** The agents' own steps cost about a quarter less (24 to 28 percent on every day measured)
+**Claim.** The agents' own steps cost about a quarter less (23 to 28 percent on every day measured)
 with every agent where it was on every tick; in the game's own windowed run the crowd bucket of a tick
 frame is 10 to 13 percent lower on days 1 and 3, and the counts of frames over 16.7 and 25 ms do not
 show a change that is larger than the run-to-run spread.

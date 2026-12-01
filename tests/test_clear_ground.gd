@@ -10,8 +10,6 @@ extends RefCounted
 ## stretch and the map's edge each end a run for the kinds they stop. The whole tick on real cities is
 ## `test_crowd_step_unchanged.gd`'s.
 
-const MapCache := preload("res://tests/city_map_cache.gd")
-
 ## One tile of an ordinary vertical street's footway, well inside a segment, with the street going
 ## on down from it for a few rows.
 func _tile() -> Vector2i:
@@ -26,7 +24,6 @@ func run(t: TestRunner) -> void:
 	_test_a_precinct_is_a_street_to_a_walker_and_a_wall_to_a_car(t)
 	_test_the_void_round_a_stretch_ends_a_run(t)
 	_test_the_map_edge_ends_a_run(t)
-	_test_a_new_day_moves_the_day_record(t)
 
 ## Whether `kind` is clear on `tile`, asked as a scan does: the run of one from the tile before it.
 func _clear(ground: ClearGround, kind: int, tile: Vector2i) -> bool:
@@ -163,13 +160,3 @@ func _test_the_map_edge_ends_a_run(t: TestRunner) -> void:
 			"the first tile off the map's east edge is clear to nobody")
 	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, Vector2i(CityMap.period() + 1, 0),
 			Vector2i.UP, 3) == 0, "nor the first tile off its north edge")
-
-## A new day repaints the map, which replaces the day's records without a closure to write them.
-func _test_a_new_day_moves_the_day_record(t: TestRunner) -> void:
-	var map: CityMap = MapCache.of(4242)
-	var state := CityState.new()
-	state.begin_day(map.plans_by_block(), 1)
-	var before := map.day_record_version()
-	map.repaint(state)
-	t.check(map.day_record_version() != before,
-			"repainting the map for a day moves the day record, so what kept it reads it again")
