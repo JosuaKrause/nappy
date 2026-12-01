@@ -1474,15 +1474,18 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 
 ## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
 ## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
-## within `WALK_TOLERANCE` pixels: five times the most two runs of the unchanged rig have been seen to
-## differ (1.13 px, the physics' float noise and a first-frame offset), and a fifth of a tile. **The golden is the walk the rig made before its planning was made
+## within `WALK_TOLERANCE` pixels: over five times the most two runs of the unchanged rig have been seen to
+## differ (1.13 px, a first-frame offset; seven unchanged runs of the suite agreed to 0.1 px, the golden's
+## rounding), half a sample's walking and an eighth of a tile. **The golden is the walk the rig made before its planning was made
 ## cheap**: the route it takes and the second it takes each step are the walk's, so a plan that
-## differs by a tile, or a re-plan a half second off, carries her tiles from the golden within a few
-## samples. The tolerance is that noise and no more, not slack for a route.
-## The ticks stop short of where the game itself stops being the same twice (the scenery queue's
-## budget is a wall clock): two runs of one build agree on every tick before it.
+## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
+## (the golden's first sample off is 18 of 40 on day 6) carries her tiles from the golden. The
+## tolerance is that noise and no more, not slack for a route.
+## The ticks stop short of where two runs of one build part (about tick 450 on day 8 under load, a
+## 0.78 px first-callback offset that decays and a wall-clock scenery budget; filed apart): the runs
+## agree on every tick before it.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
-const WALK_TICKS := 500
+const WALK_TICKS := 400
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
@@ -1497,9 +1500,6 @@ const WALKS: Array[Array] = [
 		Vector2(2385.3, 237.3), Vector2(2349.9, 143.7), Vector2(2227.3, 144.0), Vector2(2148.6, 111.9),
 		Vector2(2064.1, 144.7), Vector2(1947.0, 144.0), Vector2(1824.3, 144.0), Vector2(1734.5, 107.2),
 		Vector2(1618.8, 111.5), Vector2(1616.0, 232.5), Vector2(1616.1, 178.8), Vector2(1534.4, 144.0),
-		Vector2(1411.8, 144.0), Vector2(1297.1, 134.5), Vector2(1207.4, 105.1), Vector2(1146.2, 175.4),
-		Vector2(1072.1, 221.5), Vector2(1026.3, 271.9), Vector2(1008.0, 379.7), Vector2(1039.9, 470.8),
-		Vector2(1040.0, 593.5), Vector2(1040.0, 716.2),
 	]],
 	[8, 777, [
 		Vector2(2658.1, 2704.0), Vector2(2704.0, 2621.9), Vector2(2704.0, 2499.2), Vector2(2704.0, 2376.6),
@@ -1512,9 +1512,6 @@ const WALKS: Array[Array] = [
 		Vector2(1400.2, 2416.0), Vector2(1277.5, 2416.0), Vector2(1154.9, 2416.0), Vector2(1032.2, 2416.0),
 		Vector2(909.5, 2416.0), Vector2(786.9, 2416.0), Vector2(664.2, 2416.0), Vector2(541.5, 2416.0),
 		Vector2(418.9, 2416.0), Vector2(304.4, 2425.4), Vector2(302.4, 2443.0), Vector2(361.0, 2384.0),
-		Vector2(463.7, 2362.3), Vector2(485.9, 2257.6), Vector2(608.5, 2256.0), Vector2(731.1, 2256.0),
-		Vector2(829.3, 2256.0), Vector2(715.5, 2264.6), Vector2(816.0, 2288.0), Vector2(914.6, 2308.5),
-		Vector2(866.2, 2383.9), Vector2(743.5, 2384.0),
 	]],
 	[12, 4242, [
 		Vector2(2576.0, 2786.9), Vector2(2622.1, 2864.0), Vector2(2704.2, 2910.3), Vector2(2704.0, 3033.0),
@@ -1527,9 +1524,6 @@ const WALKS: Array[Array] = [
 		Vector2(4474.5, 3023.8), Vector2(4490.8, 3066.0), Vector2(4496.0, 3187.4), Vector2(4496.0, 3310.1),
 		Vector2(4496.0, 3432.7), Vector2(4496.0, 3555.4), Vector2(4496.0, 3678.1), Vector2(4425.9, 3728.0),
 		Vector2(4315.5, 3728.0), Vector2(4315.5, 3728.0), Vector2(4103.2, 3728.0), Vector2(4016.0, 3760.0),
-		Vector2(3897.9, 3760.0), Vector2(3775.3, 3760.0), Vector2(3760.0, 3867.3), Vector2(3760.0, 3990.0),
-		Vector2(3728.0, 4072.3), Vector2(3608.1, 4080.0), Vector2(3485.4, 4080.0), Vector2(3362.7, 4080.0),
-		Vector2(3240.1, 4080.0), Vector2(3117.4, 4080.0),
 	]],
 ]
 
@@ -1550,22 +1544,22 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	var rig := _started_rig(t, city, stroller, resistance, day, run, WALK_TARGETS)
 	var ticks := [0]
 	var places: Array[Vector2] = []
-	var first_difference := -1
+	var first_difference := [-1]
 	await _real_frames(t, WALK_TICKS, func(_at: float) -> bool:
 		ticks[0] += 1
 		if ticks[0] % WALK_SAMPLE != 0:
 			return false
 		var sample := places.size()
 		places.append(stroller.global_position)
-		if sample < golden.size() and first_difference == -1:
+		if sample < golden.size():
 			var expected: Vector2 = golden[sample]
-			if expected.distance_to(stroller.global_position) > WALK_TOLERANCE:
-				first_difference = sample
+			if first_difference[0] == -1 and expected.distance_to(stroller.global_position) > WALK_TOLERANCE:
+				first_difference[0] = sample
 		return false)
-	t.check(places.size() == golden.size() and first_difference == -1,
+	t.check(places.size() == golden.size() and first_difference[0] == -1,
 			"day %d on run seed %d: her place every %d ticks is the golden's (%d samples of %d, first one off: %d)"
-			% [day_number, run_seed, WALK_SAMPLE, places.size(), golden.size(), first_difference])
-	if places.size() != golden.size() or first_difference != -1:
+			% [day_number, run_seed, WALK_SAMPLE, places.size(), golden.size(), first_difference[0]])
+	if places.size() != golden.size() or first_difference[0] != -1:
 		var literal: Array[String] = []
 		for place in places:
 			literal.append("Vector2(%.1f, %.1f)" % [place.x, place.y])
