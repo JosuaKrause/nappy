@@ -78,6 +78,7 @@ ENTRY_POINTS = (
     "compare-placement-rows.py",
     "dead_code.py",
     "machine-quiet.py",
+    "music_theory.py",
 )
 
 SOUND_FILES = (

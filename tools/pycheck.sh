@@ -96,6 +96,7 @@ run uv run python tools/test_art_rulers.py
 run uv run python tools/test_field_answers.py
 run uv run python tools/test_field_to_method.py
 run uv run python tools/test_dead_code.py
+run uv run python tools/test_music_theory.py
 
 if [[ $status -ne 0 ]]; then
     echo
