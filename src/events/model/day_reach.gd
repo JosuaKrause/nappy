@@ -22,25 +22,50 @@ extends RefCounted
 ## never added: a body put up later (day 11's added mast, day 13's roadblock) must not shut the
 ## ground its own task stands on, and a body that leaves only gives ground back. **Never saved**: a
 ## load starts the walk again from the run's saved inputs.
+##
+## **What a unit's draw costs a question is kept small**, since the questions are asked in the tick
+## she reads a mark. Ground only ever gets shut, so what the flood from home reached before a draw
+## bounds what it reaches after: a tile the old flood did not reach is not reached, and a tile it
+## did is searched for from home (`_search_from_home()`), a few tiles where a way stands, until the
+## searches have spent what a flood costs, when the flood is made again and answers from then on.
+## The answers are the flood's own, whichever way a question is answered. The ground her paths
+## walk over a circle (`paths_within()`) is kept until the next draw shuts more.
 
 ## The four steps a walk takes from a tile.
 const _STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+## What `_search_from_home()` answers when it has spent the searches' allowance before it knew.
+const _NOT_KNOWN := -1
+const _NO := 0
+const _YES := 1
+## The circles whose paths `paths_within()` keeps answers for before the memory is emptied.
+const _KEPT_CIRCLES := 4
 
 var _map: CityMap
 var _grid: ReachabilityGrid
 var _shut := {}
 var _reached := {}
-## Whether `_shut` grew since `_reached` was flooded (`shut_more()`): the next question floods
-## again.
+## Whether `_shut` grew since `_reached` was flooded (`shut_more()`): `_reached` is then what
+## was reached before, a superset of what is reached now.
 var _stale := false
+## How many tiles the searches that answer a question while `_stale` may still take up before the
+## flood is made again: what the flood that went before them reached, which is about what the
+## next one costs.
+var _search_left := 0
+## The paths `paths_within()` has walked over the ground as it stands: `[seeds, centre, radius]` to
+## the dictionary it answered.
+var _paths := {}
 
 ## **The reach of `plans` on `map`**, read as `map` stands now: its closures and its soft seals.
-static func of(map: CityMap, plans: Array[EventPlan]) -> DayReach:
+## `grid` is the map's tile graph (`ReachabilityGrid.build()`): a seam for a test to hand in a
+## stand-in that counts the floods it is asked; no caller in the game passes one, and it is built
+## here.
+static func of(map: CityMap, plans: Array[EventPlan], grid: ReachabilityGrid = null) -> DayReach:
 	var reach := DayReach.new()
 	reach._map = map
-	reach._grid = ReachabilityGrid.build(map)
+	reach._grid = grid if grid else ReachabilityGrid.build(map)
 	reach._shut = shut_by(map, plans)
-	reach._reached = reach._grid.flood([map.home_tile()], reach._shut)
+	reach._flood()
 	return reach
 
 ## **The ground `plans` shut on `map`** (`tile -> true`), as `map` stands now: the disc of every plan
@@ -59,9 +84,60 @@ static func shut_by(map: CityMap, plans: Array[EventPlan]) -> Dictionary:
 ## Whether `tile` is reached from home over the ground left open.
 func reaches(tile: Vector2i) -> bool:
 	if _stale:
-		_reached = _grid.flood([_map.home_tile()], _shut)
-		_stale = false
+		var known := _answer_without_the_flood(tile)
+		if known != _NOT_KNOWN:
+			return known == _YES
+		_flood()
 	return _grid.reaches(tile, _shut, _reached)
+
+## Floods from home over the ground left open, which `_reached` is then the answer of.
+func _flood() -> void:
+	_reached = _grid.flood([_map.home_tile()], _shut)
+	_stale = false
+
+## **What the flood would answer for `tile` while `_reached` is from before ground was shut**, or
+## `_NOT_KNOWN` where only the flood can say within the searches' allowance. Shut ground is not
+## reached, and neither is any tile the earlier flood did not reach or one the flood from a shut
+## home leaves out; for the rest, a search from home answers.
+func _answer_without_the_flood(tile: Vector2i) -> int:
+	var home := _map.home_tile()
+	if _shut.has(tile) or _shut.has(home) or not _grid.reaches(tile, _shut, _reached):
+		return _NO
+	return _search_from_home(tile, home)
+
+## **Whether a walk from `home` reaches `tile` over the ground left open**, over the same ground
+## the flood walks (the tile graph's walkable tiles, less what is shut), searched towards the tile
+## as `way_from_home()` is: the tile with the fewest steps taken plus steps a straight walk would
+## still take first, the nearest to the tile of those last. `_NOT_KNOWN` when the allowance
+## (`_search_left`) runs out before the tile is found or the ground it can be walked to from is
+## all searched.
+func _search_from_home(tile: Vector2i, home: Vector2i) -> int:
+	if tile == home:
+		return _YES
+	var seen := {home: true}
+	var front: Array[Vector2i] = [home]
+	var beyond: Array[Vector2i] = []
+	while not front.is_empty() or not beyond.is_empty():
+		if front.is_empty():
+			front = beyond
+			beyond = []
+		var at: Vector2i = front.pop_back()
+		_search_left -= 1
+		if _search_left < 0:
+			return _NOT_KNOWN
+		var left := absi(tile.x - at.x) + absi(tile.y - at.y)
+		for step in _STEPS:
+			var next := at + step
+			if seen.has(next) or _shut.has(next) or _grid.node_at(next) < 0:
+				continue
+			if next == tile:
+				return _YES
+			seen[next] = true
+			if absi(tile.x - next.x) + absi(tile.y - next.y) < left:
+				front.append(next)
+			else:
+				beyond.append(next)
+	return _NO
 
 ## **Shuts what the obstructing plans among `plans` stand on as well** (`EventPlan.obstructs()`,
 ## their discs as `of()` paints them), the next question flooding again: what a unit's draw placed
@@ -75,7 +151,10 @@ func shut_more(plans: Array[EventPlan]) -> void:
 	if blockers.is_empty():
 		return
 	_shut.merge(EventScheduler.blocked_by(_map, blockers))
-	_stale = true
+	if not _stale:
+		_stale = true
+		_search_left = _reached.size()
+	_paths.clear()
 
 ## **A shortest walk from home to `tile`** over the ground left open, home first and `tile` last, a
 ## tile a step; empty where none reaches it. It walks the ground the flood floods (what the
@@ -145,8 +224,20 @@ func shut() -> Dictionary:
 ## walked tile by tile over walkable ground the reach leaves open, going on only from a tile inside
 ## the circle: `tile -> its distance from centre`, the seeds among them. How close by is measured for
 ## day 13's task (`ResistanceDirector._place_the_roadblock_near()`), from where she read the mark.
+##
+## **Kept until a unit's draw shuts more ground** (`shut_more()`): the task's place and the door's
+## frontage ask for the same circle one after the other, and the answer is the same. The dictionary
+## is the one kept, and read-only.
 func paths_within(map: CityMap, seeds: Array[Vector2i], centre: Vector2, radius: float) -> Dictionary:
-	return paths_over(map, _shut, seeds, centre, radius)
+	var asked := [map, seeds, centre, radius]
+	if _paths.has(asked):
+		return _paths[asked]
+	if _paths.size() >= _KEPT_CIRCLES:
+		_paths.clear()
+	var found := paths_over(map, _shut, seeds, centre, radius)
+	found.make_read_only()
+	_paths[asked] = found
+	return found
 
 ## `paths_within()` over `shut` rather than a reach's own: the one walk both the task's measure and
 ## dawn's (`DawnRoadblocks`) take, so the two measure close by alike.
@@ -170,7 +261,7 @@ static func paths_over(map: CityMap, shut: Dictionary, seeds: Array[Vector2i], c
 	while head < queue.size():
 		var tile: Vector2i = queue[head]
 		head += 1
-		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		for step in _STEPS:
 			var next := tile + step
 			if found.has(next) or not map.is_walkable(next) or shut.has(next):
 				continue
