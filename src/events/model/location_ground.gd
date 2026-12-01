@@ -4,18 +4,27 @@ extends RefCounted
 ## a location, if the row fits there and the day's rules leave it valid, and how much the location
 ## weighs the row. The draw decides what each location holds; this answers for the day's ground, so
 ## the draw is handed it (dependency injection) and a test hands a stand-in holding the answers it
-## sets. The day's own is `RuledLocationGround`. Every method is to be overridden.
+## sets. The day's own is `RuledLocationGround`. Every method but `offer()` is to be overridden.
 ##
 ## **The judge is a function of what it is handed**: it keeps no plan and stands none. The caller
 ## hands the plans a candidate is judged among and keeps the list it hands in, adding what it
 ## accepts.
 
-## The event `def` would be at `location`, stood on a tile of the location it fits on, or null where
-## it fits nowhere there or the day's rules leave it invalid among `among`, the day's plans placed
-## so far (the judge also reads the bodies the day stands as sealed ground, which it was made with).
-func offer(_def: EventDef, _location: Location, _among: Array[EventPlan]) -> EventPlan:
-	assert(false, "LocationGround.offer() is overridden by every implementation")
+## **Begins the offer of `def` at `location`**: the event it would be there, stood on a tile of the
+## location it fits on, or null where it fits nowhere there or the day's rules leave it invalid among
+## `among`, the day's plans placed so far (the judge also reads the bodies the day stands as sealed
+## ground, which it was made with). A caller that can stop between two questions takes the steps of
+## the offer it answers (`MarbleDrawJob`); one that cannot asks `offer()`.
+func begin_offer(_def: EventDef, _location: Location, _among: Array[EventPlan]) -> LocationOffer:
+	assert(false, "LocationGround.begin_offer() is overridden by every implementation")
 	return null
+
+## **The event `def` would be at `location`**, the offer begun by `begin_offer()` taken to its end:
+## null where it fits nowhere there or the day's rules leave it invalid among `among`.
+func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
+	var begun := begin_offer(def, location, among)
+	begun.finish()
+	return begun.plan()
 
 ## **The event `def` would be at `location` on the first of `tiles` the day's rules leave valid** among
 ## `among`, in the order handed, or null where none is: for a caller that brings the tiles, a beat

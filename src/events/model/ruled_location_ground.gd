@@ -86,8 +86,12 @@ func _init(day: int, base: int, map: CityMap, standing: Array[EventPlan], corrid
 	for tile in GarbageSacks.alley_pile_tiles(map, day):
 		_piles[tile] = true
 
-## Overrides LocationGround.offer.
-func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
+## Overrides LocationGround.begin_offer.
+func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
+	return LocationOffer.in_one_step(func() -> EventPlan: return _offered(def, location, among))
+
+## The whole of an offer, which is the one step of the offer `begin_offer()` answers.
+func _offered(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
 	var nowhere: Dictionary = _nowhere.get(def, {})
 	if nowhere.has(location):
 		return null

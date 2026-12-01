@@ -107,7 +107,7 @@ class _Drawing extends MarbleDraw:
 			seen.append(str(unit_of.get(plan.placed_at(), "dawn")))
 			rows.append(plan.row_id())
 		var name := unit.name()
-		var marble := bag.draw(func(_id: String) -> bool: return true,
+		var marble := OneDraw.from(bag, func(_id: String) -> bool: return true,
 				func(_id: String) -> float: return 1.0)
 		calls.append([name, seen, marble, rows])
 		var plan := EventPlan.new(cafe, unit.locations()[0].centre())
