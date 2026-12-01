@@ -1,7 +1,7 @@
 extends RefCounted
 ## `HeldStreets` (`src/city/held_streets.gd`): which street segments are held and why, and that the
 ## crowd's carve-outs (a region door, a street bordering the home block) are answered from the
-## reasons rather than from lists of their own. Built by hand, with no city.
+## reasons rather than from lists of their own, and end where a body stands across the street. Built by hand, with no city.
 
 const A := Vector3i(1, 2, 0)
 const B := Vector3i(3, 4, 1)
@@ -33,7 +33,18 @@ func _test_only_a_door_or_a_home_street_is_crossable(t: TestRunner) -> void:
 	t.check(held.is_crossable(A) and held.is_crossable(B), "a door and a home street are crossable")
 	t.check(not held.is_crossable(C), "a closure is not")
 	held.hold(C, HeldStreets.Why.HOME)
-	t.check(held.is_crossable(C), "a segment that is also a home street is")
+	t.check(not held.is_crossable(C), "nor is a closure that is also a home street")
+	var wall := Vector3i(2, 2, 0)
+	var seal := Vector3i(4, 4, 0)
+	var door_seal := Vector3i(6, 6, 0)
+	held.hold(wall, HeldStreets.Why.HOME)
+	held.hold(wall, HeldStreets.Why.WALL)
+	held.hold(seal, HeldStreets.Why.HOME)
+	held.hold(seal, HeldStreets.Why.SEAL)
+	held.hold(door_seal, HeldStreets.Why.DOOR)
+	held.hold(door_seal, HeldStreets.Why.SEAL)
+	t.check(not held.is_crossable(wall) and not held.is_crossable(seal) and not held.is_crossable(door_seal),
+			"a home street or a door with a wall or a hard seal on it is shut like any other")
 
 ## A closure, a wall and a hard seal have a body across the street, whatever else holds the segment;
 ## a door and a home street do not.

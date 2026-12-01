@@ -58,6 +58,7 @@ func scenarios() -> Array[Callable]:
 		_test_nobody_enters_across_a_plain_edge,
 		_test_the_entry_roll_is_kept_inside_its_own_room,
 		_test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture,
+		_test_a_home_street_with_a_seal_or_a_wall_is_shut_to_a_car,
 	]
 
 ## The scenarios of `scenarios()` at `indices`, in the order given.
@@ -76,6 +77,128 @@ func run_scenarios(t: TestRunner, indices: Array[int]) -> void:
 		RunCity.build(_city, run, MapCache.of(city_seed))
 		scenario.call(t)
 		_city.free()
+
+## A street round the home block that a hard seal or a region wall also holds turns a car away a
+## junction short of it, as any shut street does; held for the home block alone it stays open. Read
+## off a car's own answer (`LaneStrategy.cannot_go_on()`) over the street's open carriageway, so
+## the seal's bodies, which would stop a car anyway, are not stood there.
+func _test_a_home_street_with_a_seal_or_a_wall_is_shut_to_a_car(t: TestRunner) -> void:
+	var segment: StreetNetwork.Segment = null
+	for candidate in _city.map().street_network().around_blocks(
+			Rect2i(_city.map().home_block_coordinate(), Vector2i.ONE)):
+		if _city.map().has_street(candidate.key()):
+			segment = candidate
+			break
+	t.check(segment != null, "the home block has a street round it")
+	if not segment:
+		return
+	_city.map().clear_day_holds()
+	_city.map().clear_day_obstructions()
+	RunCity.crowd(_city).start_day(1, _rng(1), _city.map().tile_rect_to_world(segment.tile_rect()).get_center())
+	var car: CrowdAgent = null
+	for agent: CrowdAgent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR:
+			car = agent
+			break
+	t.check(car != null, "there is a car to ask")
+	if not car:
+		return
+	var open: Array[Vector2i] = []
+	var vertical := false
+	var orientations: Array[bool] = [true, false]
+	for orientation in orientations:
+		open.clear()
+		var rect := segment.tile_rect()
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				if not car.lane().strategy().cannot_go_on(orientation, Vector2i(x, y)):
+					open.append(Vector2i(x, y))
+		if not open.is_empty():
+			vertical = orientation
+			break
+	t.check(not open.is_empty(), "the street has carriageway open to a car (%d tiles)" % open.size())
+	_city.map().hold_segment(segment.key(), HeldStreets.Why.HOME)
+	t.check(_still_open(car, vertical, open) == open.size(),
+			"held for the home block alone it stays open to a car")
+	var reasons: Array[HeldStreets.Why] = [HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
+	for reason in reasons:
+		_city.map().hold_segment(segment.key(), reason)
+		t.check(_still_open(car, vertical, open) == 0,
+				"held for the home block and for reason %d it is shut to a car" % reason)
+		_city.map().clear_day_holds()
+		_city.map().hold_segment(segment.key(), HeldStreets.Why.HOME)
+	_city.map().clear_day_holds()
+
+func _still_open(car: CrowdAgent, vertical: bool, tiles: Array[Vector2i]) -> int:
+	var open := 0
+	for tile in tiles:
+		if not car.lane().strategy().cannot_go_on(vertical, tile):
+			open += 1
+	return open
+
+## A pocket is walled by a street round the home block that a closure, a wall or a hard seal also
+## holds, and not by one held for the home block alone, over several seeds' cities: a junction at
+## the home block with every arm held, the home block's own arms held for the home block as well.
+func run_home_pockets(t: TestRunner) -> void:
+	var seeds: Array[int] = [1, 2, 3, 4, POCKET_CITY_SEED]
+	for city_seed in seeds:
+		var map := MapCache.of(city_seed)
+		var home := {}
+		for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
+			home[segment.key()] = true
+		var found := _a_junction_at_home(map, home)
+		t.check(not found.is_empty(), "seed %d has a plain four-armed junction at the home block" % city_seed)
+		if found.is_empty():
+			continue
+		var arms: Array[StreetNetwork.Segment] = []
+		arms.assign(found["arms"])
+		var centre: Vector2i = found["centre"]
+		var reasons: Array[HeldStreets.Why] = [
+				HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
+		for reason in reasons:
+			map.clear_day_holds()
+			var on_home := 0
+			for arm in arms:
+				map.hold_segment(arm.key(), reason)
+				if home.has(arm.key()):
+					map.hold_segment(arm.key(), HeldStreets.Why.HOME)
+					on_home += 1
+			var pockets := CrowdPockets.new()
+			pockets.refresh(map)
+			t.check(on_home > 0 and pockets.holds(centre),
+					"seed %d: arms held for reason %d, %d of them round the home block too, make a pocket"
+					% [city_seed, reason, on_home])
+		map.clear_day_holds()
+		for arm in arms:
+			map.hold_segment(arm.key(), HeldStreets.Why.HOME if home.has(arm.key()) else HeldStreets.Why.SEAL)
+		var open_pockets := CrowdPockets.new()
+		open_pockets.refresh(map)
+		t.check(not open_pockets.holds(centre),
+				"seed %d: arms round the home block held for it alone stay open, so no pocket" % city_seed)
+		map.clear_day_holds()
+
+## A junction with four arms, a drive-through centre and at least one arm round the home block:
+## `{"arms", "centre"}`, or empty.
+func _a_junction_at_home(map: CityMap, home: Dictionary) -> Dictionary:
+	var count := StreetNetwork.junction_count()
+	for y in range(1, count.y - 1):
+		for x in range(1, count.x - 1):
+			var junction := Vector2i(x, y)
+			if junction.x == map.main_road_corridor():
+				continue
+			var arms := map.street_network().at_junction(junction)
+			if arms.size() != 4:
+				continue
+			var ordinary := true
+			var at_home := false
+			for arm in arms:
+				ordinary = ordinary and map.has_street(arm.key())
+				at_home = at_home or home.has(arm.key())
+			var rect := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+			var centre := rect.get_center()
+			if ordinary and at_home and map.is_street(centre) and map.is_driveable_at(true, centre):
+				return {"arms": arms, "centre": centre}
+	return {}
 
 func run_region_wall(t: TestRunner) -> void:
 	_test_a_region_wall_is_shut_and_a_door_is_carved_out(t)
@@ -149,7 +272,6 @@ func _test_a_hard_seal_shuts_its_street_to_the_crowd(t: TestRunner) -> void:
 	t.check(segment != null, "this city has an ordinary street to seal")
 	if not segment:
 		return
-
 	_city.map().clear_day_holds()
 	_city.map().clear_day_obstructions()
 	_city.map().hold_segment(segment.key(), HeldStreets.Why.SEAL)
