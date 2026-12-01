@@ -1058,10 +1058,9 @@ const ACT_START_DAYS := [1, 4, 8, 12]
 ## The longest act, in days. What the calm-area floor is stated over.
 func longest_act_days() -> int:
 	var longest := 0
-	for i in ACT_START_DAYS.size():
-		var ends: int = ACT_START_DAYS[i + 1] if i + 1 < ACT_START_DAYS.size() \
-				else RUN_LENGTH_DAYS + 1
-		longest = maxi(longest, ends - ACT_START_DAYS[i])
+	for act in ACT_START_DAYS.size():
+		var span := act_days(act + 1)
+		longest = maxi(longest, span.y - span.x + 1)
 	return longest
 
 ## How many calm areas a city has to have: one per day of the longest act, plus one in reserve.

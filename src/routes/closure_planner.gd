@@ -34,8 +34,8 @@ extends RefCounted
 ## The other half of *"wall or event"*, and it is the **impassable** half: an event in a gap makes
 ## switching strands expensive and a closure makes it impossible, which is why having both is
 ## variety rather than two names for the same thing. A day closes a handful of streets at most
-## (`ClosurePlanner.closures_wanted()`: the act's `Tuning.CLOSURES_PER_ACT` drawn from a bag, and on a
-## day the region wall stands `GATEHOUSE_DAY_CLOSURE_SHARE` of it), so this can be strong without closing many gaps — the
+## (`ClosurePlanner.closures_wanted()`: the act's `Tuning.CLOSURES_PER_ACT` drawn from a bag, thinned
+## on a day the region wall stands), so this can be strong without closing many gaps — the
 ## quota is the limit.
 const CLOSURE_GAP_BIAS := 4.0
 ## How much likelier a closure is to land on a turning off the day's corridor than on a street
@@ -50,9 +50,6 @@ const CLOSURE_GAP_BIAS := 4.0
 ## see from the route prunes nothing, so the far corner of the map is what this weight exists to
 ## avoid.
 const CLOSURE_WALL_BIAS := 5.0
-## The share of `closures_for_day()` that `ClosurePlanner` still closes, rounded to the nearest
-## street, a half up (`ClosurePlanner.closures_wanted`).
-const GATEHOUSE_DAY_CLOSURE_SHARE := 0.5
 ## The day-level invariant, and the whole reason the planner is allowed to close anything:
 ## **at least this many calm areas are still reachable.** Two areas, because a choice of
 ## destination is what makes a choice of route mean anything — and because one of them may be the
@@ -144,7 +141,8 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	if not home or areas.size() < MIN_CALM_AREAS_REACHABLE:
 		return chosen
 
-	var kinds := ClosureKindBag.new(RoadClosure.kinds_on(day))
+	var kinds := ClosureDraw.kinds_for(day, map.city_seed())
+	var reached := RoadClosure.kinds_on(day)
 	var corridor := tree
 	var regions := region_plan if region_plan else RegionPlanner.plan_day(rows, map, spec,
 			corridor)
@@ -170,7 +168,7 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 			continue
 		today_closed[segment.key()] = true
 		if _invariant_holds(map, grid, areas, today_closed, places):
-			var kind := _pick_kind(kinds, rng, tree_segments.has(segment.key())) as RoadClosure.Kind
+			var kind := _pick_kind(kinds, reached, rng, tree_segments.has(segment.key())) as RoadClosure.Kind
 			chosen.append(RoadClosure.new(kind, segment))
 			if kind == RoadClosure.Kind.FALLEN_TREE:
 				# The tree that fell is the one that is missing. Which pit is this planner's, and
@@ -193,10 +191,10 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	map.set_closure_tree_pits(emptied)
 	return chosen
 
-## How many streets the day `spec` describes closes in `map`'s city: the count its act's bag gives the
-## day (`ClosureCountBag.count_on()`, whose act mean is `Tuning.closures_for_day()`), and on a day the
-## region wall stands (`DaySpec.region_wall_stands()`) only `GATEHOUSE_DAY_CLOSURE_SHARE` of that,
-## rounded to the nearest street. *(azure-puffin, point 4: "when the guard houses are set up the
+## How many streets the day `spec` describes closes in `map`'s city: its marble of its act's bag
+## (`ClosureDraw.count_on()`), whose total over the act is the quota's, on a day the region wall stands
+## (`DaySpec.region_wall_stands()`) only `ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE` of it, rounded to the
+## nearest street. *(azure-puffin, point 4: "when the guard houses are set up the
 ## city gets much harder to navigate let's loosen the density of the hard blocking events in that
 ## case"; "fewer of all three".)* A closure is one of the three hard blockers off the tree, with the
 ## seals and the wall-role catalogue rows, and the region wall dividing the city is what made the
@@ -206,10 +204,7 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## ever a barrier — so the invariant below is no harder to keep with a smaller quota, and the day's
 ## candidate order is unchanged: the same streets are tried first, and the quota stops sooner.
 static func closures_wanted(spec: DaySpec, map: CityMap) -> int:
-	var wanted := ClosureCountBag.count_on(spec.day_number(), map.city_seed())
-	if spec.region_wall_stands():
-		wanted = roundi(wanted * GATEHOUSE_DAY_CLOSURE_SHARE)
-	return wanted
+	return ClosureDraw.count_on(spec.day_number(), map.city_seed())
 
 ## The street the front door opens onto. Never closable — the home is a notch in a block with
 ## one exit, so sealing it seals the player in. docs/CITY.md states that exemption; this is where
@@ -594,22 +589,40 @@ static func _pick_weighted(weights: Array[float], rng: RandomNumberGenerator) ->
 			return index
 	return weights.size() - 1
 
-## What closed this street, drawn from the day's bag of kind marbles (`ClosureKindBag`): the kinds the
-## day has reached, so act I closes a street by accident and act IV closes it by bringing the building
-## down, each taken out of the bag as it is drawn.
+## What closed this street, taken out of the day's hand of kinds (`ClosureDraw.kinds_for()`, the day's
+## marbles of its act's bag, so a kind does not come again before the act's marbles of it have run out):
+## act I closes a street by accident and act IV by bringing the building down.
 ##
 ## **`FALLEN_TREE` is offered only where a tree stood** — *(2026-09-11, the player: "fallen trees
 ## should only be possible on streets with trees and one spot should be empty (the fallen tree's
-## spot)")*. A street with no trees on it drops the kind from the draw entirely rather than
-## weighting it down, which is what makes the empty pit beside the wreck a promise rather than a
-## coincidence. `RoadClosure.KINDS` always leaves `ROADWORKS` and `CRASH` available from day 1, so
-## dropping this one can never leave a street with nothing to have happened to it.
-static func _pick_kind(bag: ClosureKindBag, rng: RandomNumberGenerator,
+## spot)")*. A street with no trees on it is offered no fallen tree out of the hand, which stays in it
+## for a street with trees, where it weighs `_FALLEN_TREE_STREET_BIAS` times its marbles: the gate is
+## what the player asked for and the weight is what keeps the kind visible, tree-lined streets being a
+## small fraction of the city. A hand with nothing a street may have (only fallen trees, on a street
+## with none) is closed by a kind weighted by `RoadClosure.KINDS` among those the day has reached
+## (`reached`), as the street would have been before the bag: the fallen tree's marble stood for a kind
+## the street cannot have.
+static func _pick_kind(hand: Array[int], reached: Array[int], rng: RandomNumberGenerator,
 		street_has_trees: bool) -> int:
-	var offered := bag.offered(street_has_trees)
+	var offered: Array[int] = []
 	var weights: Array[float] = []
-	for kind in offered:
-		weights.append(bag.weight_of(kind, street_has_trees))
-	var kind := offered[_pick_weighted(weights, rng)]
-	bag.take(kind)
-	return kind
+	for kind in hand:
+		if offered.has(kind) or (kind == RoadClosure.Kind.FALLEN_TREE and not street_has_trees):
+			continue
+		var weight := float(hand.count(kind))
+		if kind == RoadClosure.Kind.FALLEN_TREE:
+			weight *= _FALLEN_TREE_STREET_BIAS
+		offered.append(kind)
+		weights.append(weight)
+	if offered.is_empty():
+		for kind in reached:
+			if kind != RoadClosure.Kind.FALLEN_TREE:
+				offered.append(kind)
+				weights.append(float(RoadClosure.KINDS[kind]["weight"]))
+		return offered[_pick_weighted(weights, rng)]
+	var picked := offered[_pick_weighted(weights, rng)]
+	hand.erase(picked)
+	return picked
+
+## What a fallen tree's marbles are multiplied by on a street `StreetTrees` planted.
+const _FALLEN_TREE_STREET_BIAS := 6.0

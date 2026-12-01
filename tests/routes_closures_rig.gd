@@ -110,8 +110,8 @@ func case_closure_counts_follow_the_act(t: TestRunner) -> void:
 					% [map.city_seed(), day, wanted])
 			if spec.region_wall_stands() and Tuning.closures_for_day(day) > 1:
 				thinned_days += 1
-				t.check(closures.size() < Tuning.closures_for_day(day),
-						("seed %d day %d, with the region wall, shuts fewer than the act's %d " +
+				t.check(closures.size() <= Tuning.closures_for_day(day),
+						("seed %d day %d, with the region wall, shuts no more than the act's %d " +
 						"streets (%d)")
 						% [map.city_seed(), day, Tuning.closures_for_day(day), closures.size()])
 			for closure in closures:
@@ -121,6 +121,52 @@ func case_closure_counts_follow_the_act(t: TestRunner) -> void:
 	t.check(thinned_days > 0,
 			"the sweep had days with the region wall and an act quota above one (%d)"
 			% thinned_days)
+
+## **Each act shuts exactly its quota's streets, thinned on the days the wall stands, in every city**:
+## the bag moves a street from one day to another and neither makes nor loses one. The thinning is
+## written out here as the rule the days ask the quota through (a half of it, rounded, from the day the
+## wall stands) rather than read back from the planner.
+func case_an_act_shuts_its_quota_in_every_city(t: TestRunner) -> void:
+	for map in _maps:
+		for act in range(1, Tuning.ACT_START_DAYS.size() + 1):
+			var span := Tuning.act_days(act)
+			var shut := 0
+			var owed := 0
+			for day in range(span.x, span.y + 1):
+				for closure in _plan(map, day):
+					if closure.kind() != RoadClosure.Kind.PARK:
+						shut += 1
+				var quota := Tuning.closures_for_day(day)
+				owed += roundi(quota * 0.5) if DaySpec.for_day(day).region_wall_stands() else quota
+			t.check(shut == owed, "seed %d act %d shuts %d streets, its quota's share is %d"
+					% [map.city_seed(), act, shut, owed])
+
+## **The planner closes by the kinds the bag drew the day**: a closure's kind is one of the day's hand
+## (`ClosureDraw.kinds_for()`) as often as the hand holds it, but for the streets a fallen tree's marble
+## could not close (no tree stood there), which are closed by another kind: so the streets closed by
+## more of a kind than the hand holds are no more than the fallen trees the hand holds and the day did not
+## fell. A planner that rolled its own kinds would put cordons and accidents where the hand holds none.
+func case_the_planner_closes_by_the_days_hand_of_kinds(t: TestRunner) -> void:
+	var checked := 0
+	for map in _maps:
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			var hand := ClosureDraw.kinds_for(day, map.city_seed())
+			var used := {}
+			for closure in _plan(map, day):
+				var kind := closure.kind()
+				if kind == RoadClosure.Kind.PARK:
+					continue
+				used[kind] = int(used.get(kind, 0)) + 1
+			var excess := 0
+			for kind: int in used:
+				excess += maxi(0, int(used[kind]) - hand.count(kind))
+			var spare := hand.count(RoadClosure.Kind.FALLEN_TREE) \
+					- int(used.get(RoadClosure.Kind.FALLEN_TREE, 0))
+			checked += 1
+			t.check(excess <= spare,
+					"seed %d day %d closes %d streets by a kind its hand %s does not hold, with %d fallen trees unused"
+					% [map.city_seed(), day, excess, hand, spare])
+	t.check(checked > 0, "the sweep had days to check against their hands (%d)" % checked)
 
 ## Both mouths always come out, and nothing a closure marks closed ever stops being walkable —
 ## `close_streets` narrows *how much* of a street is unreachable, never whether the ground itself
