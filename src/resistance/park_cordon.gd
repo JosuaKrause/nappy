@@ -295,6 +295,15 @@ var _bus: _BUS
 func use_bus(bus: _BUS) -> void:
 	_bus = bus
 
+## The ground outside the park, which the last gap is chosen from (`_ground_outside()`): the
+## happenings' own, asked ahead as she nears the park, handed on as it is built (`use_ground()`);
+## the cordon makes one for itself where it is handed none.
+var _ground: ParkCordonGround
+
+## Hands the cordon the ground outside the park, made ahead where it could be.
+func use_ground(ground: ParkCordonGround) -> void:
+	_ground = ground
+
 ## Starts closing `block`'s park: the line, its stretches and which of them need tape. Nothing is
 ## placed until the first `tick()`, which knows where she is and what the camera sees. `blocked` is
 ## the day's obstruction the last gap is checked under (`DayReach.shut()`, as the director hands it).
@@ -544,10 +553,9 @@ func _point_outside(stretch: Stretch) -> Vector2:
 ## Walking distance from home over the day's obstruction with the park's own ground blocked, as the
 ## cordon leaves it.
 func _ground_outside() -> PackedInt32Array:
-	var blocked := _blocked.duplicate()
-	for tile in _map.rect_tiles(_rect):
-		blocked[tile] = true
-	return _map.walk_field(_map.home_tile_rect().position, blocked)
+	if not _ground:
+		_ground = ParkCordonGround.new(_map)
+	return _ground.outside(_rect, _blocked)
 
 ## The edge tile the way out crosses the line on at `point`, a gap's point: the one it stands in.
 func _crossing_tile(point: Vector2) -> Vector2i:

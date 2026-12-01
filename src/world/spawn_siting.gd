@@ -242,6 +242,20 @@ func on_the_view(at: Vector2) -> bool:
 	var view: VisibleView = _view.call() if _view.is_valid() else null
 	return view != null and view.camera_view().has_point(at)
 
+## Whether the square of half-size `half` about `centre`, which holds every point
+## `draws_on_the_view()` asks, can have one in the camera's whole view: false only where it cannot,
+## so the five asks that would all answer no are not made. A point of the square is no more than a
+## pixel past the view's edge on the side it misses by.
+func _bounds_may_touch_the_view(centre: Vector2, half: Vector2) -> bool:
+	var view: VisibleView = _view.call() if _view.is_valid() else null
+	if view == null:
+		return false
+	var whole := view.camera_view()
+	var low := whole.position - Vector2.ONE
+	var high := whole.end + Vector2.ONE
+	return centre.x + half.x >= low.x and centre.x - half.x <= high.x \
+			and centre.y + half.y >= low.y and centre.y - half.y <= high.y
+
 ## Whether any part of a drawing of `box` about its feet, standing at `at`, is in the camera's whole
 ## view right now, the covered corners included: the box's centre and its four corners
 ## (`on_the_view()`). The screen is a rectangle far larger than the box and the same world box
@@ -253,6 +267,8 @@ func draws_on_the_view(box: Rect2, at: Vector2) -> bool:
 		return on_the_view(at)
 	var centre := at + box.get_center()
 	var half := box.size * 0.5
+	if not _bounds_may_touch_the_view(centre, half):
+		return false
 	for corner: Vector2 in [centre, centre + half, centre - half,
 			centre + Vector2(half.x, -half.y), centre + Vector2(-half.x, half.y)]:
 		if on_the_view(corner):
