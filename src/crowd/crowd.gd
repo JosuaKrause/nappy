@@ -262,8 +262,9 @@ var _striker: CrowdAgent = null
 var _skip_motion := false
 ## `--skip crowd`, handed in the same way: every agent this makes skips its own drawing.
 var _skip_agent_drawing := false
-## Today's checkpoint gates — `GateState`, set once a day by `DayDirector.start()` from
-## `DayStreets.region_plan().gate_states()`. Empty on any day before the wall stands, or in a rig with no
+## Today's checkpoint gates that hold cars — `GateState`, set once a day by `DayDirector.start()`
+## from `DayStreets.region_plan().gate_states()`, less every gate whose boom stays up for the
+## traffic (`GateState.holds_cars()`, the main road's). Empty on any day before the wall stands, or in a rig with no
 ## city behind it. See `_stop_for_gates()`.
 var _gates: Array[GateState] = []
 
@@ -278,11 +279,16 @@ var _pockets := CrowdPockets.new()
 ## `_hold_walkers_at_doors()`, and `WalkerDoorHold` for what a hut's own state actually is.
 var _door_holds: Array[WalkerDoorHold] = []
 
-## Told which gates today's cars have to stop for. See `_gates`'s own doc for where the day's list
-## comes from — `main.gd` is the wiring, not this class, since a `Crowd` has no route to the
-## gates' state other than the region plan it already has through `setup()`.
+## Told today's gates, and keeps the ones the cars have to stop for. See `_gates`'s own doc for where
+## the day's list comes from — `main.gd` is the wiring, not this class, since a `Crowd` has no
+## route to the gates' state other than the region plan it already has through `setup()`. **A gate
+## that does not hold cars is never the crowd's**: `_stop_for_gates()` never sees it, so no car is
+## ever held at it and its boom, up from the morning, is never lowered.
 func set_gates(gates: Array[GateState]) -> void:
-	_gates = gates
+	_gates = []
+	for gate in gates:
+		if gate.holds_cars():
+			_gates.append(gate)
 
 ## How near a boom's own ground point her centre may come and still have some of her rig under it:
 ## the boom's body (`checkpoint_gate`'s own shape, read off the row rather than copied here) plus

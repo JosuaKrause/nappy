@@ -23,7 +23,8 @@ func latest() -> WalkSiting:
 	return made.back() if not made.is_empty() else null
 
 ## Overrides SitingMaker.make.
-func make(day: int, tree: RouteTree, ground: RowGround) -> WalkSiting:
-	var siting := super(day, tree, ground)
+func make(day: int, tree: RouteTree, ground: RowGround,
+		keeps_the_main_road_open: bool) -> WalkSiting:
+	var siting := super(day, tree, ground, keeps_the_main_road_open)
 	made.append(siting)
 	return siting

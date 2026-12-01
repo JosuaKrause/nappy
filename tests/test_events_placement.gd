@@ -78,6 +78,7 @@ func run(t: TestRunner) -> void:
 	_test_the_square_poster_crew_only_ever_stands_on_a_square(t)
 	_test_a_placement_asks_the_ground_it_is_handed(t)
 	_test_a_recipes_drawn_row_keeps_its_route_on_its_run(t)
+	_test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t)
 	_test_a_pacing_row_on_the_routes_sidewalk_can_be_left(t)
 	_test_a_routes_junctions_stay_clear(t)
 	_test_nothing_takes_the_routes_own_sidewalk(t)
@@ -383,6 +384,45 @@ func _repainted_city(day: int) -> CityMap:
 	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)
 	return map
+
+## **A recipe's placement is told whether the walk keeps the main road open**: a row that closes
+## ground, offered a tile of the main road's carriageway by the day's ground, is placed when told the
+## walk is the escape's and refused when told it is an ordinary day's (`MainRoadOpenRule`), the answer
+## a scene recipe takes from its walk's own spec (`SceneRecipeRuntime`). Asked of the rows the
+## catalogue's rows are, on the first tile of the spine that takes one.
+func _test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t: TestRunner) -> void:
+	var day := 11
+	var map := _repainted_city(day)
+	var corridor := Corridor.of(null)
+	var no_doors := PackedVector2Array()
+	var nothing_down: Array[EventPlan] = []
+	var standing: Array[EventPlan] = []
+	var calm := CalmAreas.of(map)
+	var locations := DayLocations.lay_out(map, corridor)
+	var ground := EventScheduler.row_ground(map, corridor)
+	var found := 0
+	var left := map.main_road_corridor() * CityMap.period() - 3
+	for def in CatalogueRows.every():
+		if found > 0 or not def.available_on(day):
+			continue
+		for tile in ground.tiles_for(def.for_day(day)):
+			if tile.x < left or tile.x >= left + Tuning.STREET_WIDTH + 6:
+				continue
+			var at := map.tile_to_world(tile)
+			var escape := EventScheduler.recipe_placement(def, day, map, GamePlanBuilder.over(map),
+					at, 1, nothing_down, corridor, ground, no_doors, calm, standing, locations,
+					[] as Array[String], false)
+			if escape == null or not escape.obstructs() \
+					or not map.main_road_covered_by(escape.body_at(), escape.blocking_radius()):
+				continue
+			found += 1
+			var ordinary := EventScheduler.recipe_placement(def, day, map,
+					GamePlanBuilder.over(map), at, 1, nothing_down, corridor, ground, no_doors, calm,
+					standing, locations)
+			t.check(ordinary == null, "%s across the main road is refused when the walk keeps it open"
+					% def.id())
+			break
+	t.check(found > 0, "some row that closes ground is offered the main road's carriageway (%d)" % found)
 
 ## The role the scheduler gives `def` on `day`, read off the placement it makes on the first tile
 ## of the ground it offers that takes one (`EventScheduler.recipe_placement()`, which the scene

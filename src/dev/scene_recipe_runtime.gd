@@ -965,7 +965,7 @@ func _authored_seals(errors: Array[String]) -> Array[EventPlan]:
 			errors.append("setup.seals: candidate is unavailable on this day or street")
 			continue
 		var sited := SealPlanner.seal_street(_rows, map, segment, candidate, route, trees,
-				emptied)
+				emptied, not _walk_spec.seals_off_the_main_road())
 		plans.append_array(sited.bodies())
 		sited.stand_whole(map)
 	map.set_seal_tree_pits(emptied)
@@ -1047,7 +1047,7 @@ func _event_plans(player_at: Vector2, errors: Array[String], calm: CalmAreas,
 		else:
 			plan = EventScheduler.recipe_placement(def, _run.header().day(), map, builder, at,
 					int(entry.get("route_seed", 1)), plans, corridor, _ground, doors, calm,
-					standing, _locations, why)
+					standing, _locations, why, not _walk_spec.seals_off_the_main_road())
 		if not plan:
 			errors.append("event %s fails ordinary day/ground/route/spacing placement%s"
 					% [entry.name, (": " + "; ".join(why)) if not why.is_empty() else ""])

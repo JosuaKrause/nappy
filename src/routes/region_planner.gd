@@ -53,9 +53,23 @@ extends RefCounted
 ## the tree genuinely has to cross it to reach calm ground the milestone's own decree says a region
 ## edge may never affect — in which case the crossing is a door and the decree is why.
 ##
-## **The main road is ordinary ground to the partition.** Nothing here excludes it: a boundary may
-## cut it, and the checkpoint that results is the one place the milestone's gate over the roadway
-## means anything.
+## **The main road is never walled, and no gate holds its cars** *(inbox #1186 in gentle-owl, the
+## player's words: there should be no barricades on the main road ever, a quadrant line going through
+## it must become a guardhouse, and its traffic must always be able to go from the tunnel to the
+## bridge unhindered)*. A boundary may cut the main road like any other street, and every such
+## crossing is a door on every day, whether or not the tree uses it: two gatehouses on its sidewalks
+## and a boom over its carriageway that stays up for the cars (`GateState.holds_cars()`), so a
+## region line never holds the spine's traffic. Her side of the door is every door's: a gatehouse
+## takes her in from its own sidewalk, and walking under the boom sets the door's guard on her.
+## **The door stands `MAIN_ROAD_DOOR_INSET` tiles in from the junction** *(inbox #1186: "move it in
+## so she doesn't accidentally trigger it")*, so a gatehouse takes her in walking along the main
+## road's sidewalk past it and never at the junction, where her route crosses the main road at a
+## corner without meeting the door. Two tiles in is where a through-alley opens, so a body at an
+## alley's mouth beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_body_rect()`).
+## The tree runs along the spine only when its trunk search falls back to it, so a main-road door
+## usually decides no route; its sidewalks reach every region the spine crosses, at a toll. The
+## escape, the one walk that seals the main road (`DaySpec.seals_off_the_main_road()`, for
+## `SealPlanner`), plans no region wall and never runs this planner.
 
 ## The catalogue row the wall's bodies are hard seals of: `roadblock`, the barrier that closes a
 ## street outright — renamed from `checkpoint` once the milestone's own door structure took that
@@ -240,9 +254,9 @@ static func _dead_end_ground_region(map: CityMap, segment: StreetNetwork.Segment
 	var a_open := map.is_walkable(near_a)
 	var b_open := map.is_walkable(near_b)
 	if a_open and not b_open:
-		return region_of_junction(map, segment.a)
+		return _region_of_junction(map, segment.a)
 	if b_open and not a_open:
-		return region_of_junction(map, segment.b)
+		return _region_of_junction(map, segment.b)
 	return -1
 
 ## Which end of every boundary segment carries the wall, keyed by segment key: `true` for `a`.
@@ -257,8 +271,8 @@ static func _dead_end_ground_region(map: CityMap, segment: StreetNetwork.Segment
 static func _assign_wall_ends(map: CityMap) -> Dictionary:
 	var wall_at_a := {}
 	for segment in boundary_segments(map):
-		var ra := region_of_junction(map, segment.a)
-		var rb := region_of_junction(map, segment.b)
+		var ra := _region_of_junction(map, segment.a)
+		var rb := _region_of_junction(map, segment.b)
 		wall_at_a[segment.key()] = ra < rb
 	var demanded := {}
 	for rect in map.alley_lots():
@@ -281,8 +295,8 @@ static func _assign_wall_ends(map: CityMap) -> Dictionary:
 			# Both boundary segments: if their four ends share one region, that region is the
 			# alley's own side and both segments' ground is set to it, so the alley opens onto the
 			# same ground from either bordering street and is never a crossing.
-			var a_ends := [region_of_junction(map, segment_a.a), region_of_junction(map, segment_a.b)]
-			var b_ends := [region_of_junction(map, segment_b.a), region_of_junction(map, segment_b.b)]
+			var a_ends := [_region_of_junction(map, segment_a.a), _region_of_junction(map, segment_a.b)]
+			var b_ends := [_region_of_junction(map, segment_b.a), _region_of_junction(map, segment_b.b)]
 			var shared := -1
 			for r: int in a_ends:
 				if b_ends.has(r):
@@ -297,8 +311,8 @@ static func _assign_wall_ends(map: CityMap) -> Dictionary:
 		if wanted < 0:
 			continue   # a conflict was recorded; keep the default
 		var segment := map.street_network().by_key(key)
-		var ra := region_of_junction(map, segment.a)
-		var rb := region_of_junction(map, segment.b)
+		var ra := _region_of_junction(map, segment.a)
+		var rb := _region_of_junction(map, segment.b)
 		if ra == wanted:
 			wall_at_a[key] = false   # wall at b, ground (the far end) is a
 		elif rb == wanted:
@@ -472,7 +486,7 @@ static func _compute_region_has_calm(map: CityMap, region_of: PackedInt32Array) 
 
 ## The region a junction belongs to, or `-1` for one out of bounds or never claimed (no real
 ## segment touches it at all).
-static func region_of_junction(map: CityMap, junction: Vector2i) -> int:
+static func _region_of_junction(map: CityMap, junction: Vector2i) -> int:
 	if not StreetNetwork.in_bounds(junction):
 		return -1
 	var node := StreetNetwork.node_of(junction)
@@ -484,8 +498,8 @@ static func region_of_junction(map: CityMap, junction: Vector2i) -> int:
 static func _region_of_segment(map: CityMap, segment: StreetNetwork.Segment) -> int:
 	if not segment or not map.has_street(segment.key()):
 		return -1
-	var ra := region_of_junction(map, segment.a)
-	var rb := region_of_junction(map, segment.b)
+	var ra := _region_of_junction(map, segment.a)
+	var rb := _region_of_junction(map, segment.b)
 	return ra if ra == rb else -1
 
 ## The region a segment's whole **ground** belongs to — the question the wall's mouth placement
@@ -501,8 +515,8 @@ static func _region_of_segment(map: CityMap, segment: StreetNetwork.Segment) -> 
 static func ground_region_of(map: CityMap, segment: StreetNetwork.Segment) -> int:
 	if not segment or not map.has_street(segment.key()):
 		return -1
-	var ra := region_of_junction(map, segment.a)
-	var rb := region_of_junction(map, segment.b)
+	var ra := _region_of_junction(map, segment.a)
+	var rb := _region_of_junction(map, segment.b)
 	if ra == rb:
 		return ra
 	var wall_at_a: bool = map.wall_stands_at_a(segment.key(), ra < rb)
@@ -515,7 +529,7 @@ static func boundary_segments(map: CityMap) -> Array[StreetNetwork.Segment]:
 	for segment in map.street_network().segments():
 		if not map.has_street(segment.key()):
 			continue
-		if region_of_junction(map, segment.a) != region_of_junction(map, segment.b):
+		if _region_of_junction(map, segment.a) != _region_of_junction(map, segment.b):
 			found.append(segment)
 	return found
 
@@ -540,15 +554,18 @@ static func home_region(map: CityMap) -> int:
 ## but the milestone's own words are "checkpoints in the later acts" — returns an empty plan.
 ##
 ## **From it on, a boundary crossing — a segment or a crossing alley — is a door if the day's tree
-## uses it and wall otherwise. The tree wins, unconditionally, over anything the partition alone
-## would say.** Forcing a wall onto a calm-less region's own boundary regardless of the tree, on the
+## uses it and wall otherwise, and a crossing of the main road is a door whatever the tree says**
+## (the class doc, "The main road is never walled"). **The tree wins over anything the partition
+## alone would say.** Forcing a wall onto a calm-less region's own boundary regardless of the tree, on the
 ## reasoning that there is no reason to ever enter a region with nothing in it, breaks the
 ## milestone's own decree that a region edge may never affect a path — a segment the tree is
 ## actually using would turn into a wall it did not expect. **A region with no calm area still gets
-## no doors on every day its own boundary happens to be off the tree** — which is every day unless
+## no doors off the main road on every day its own boundary happens to be off the tree** — which is every day unless
 ## the tree has a genuine reason to cross it, and on that day the reason wins, because the decree
 ## that a region edge never affects a path is the stronger rule and this is what obeying it looks
-## like.
+## like. A region the main road crosses into has a door on the spine every day, calm or not, which
+## joins it to the regions beside it: the route tree still decides which crossings a route uses, and
+## a main-road door is one more crossing she may take, at its toll.
 ##
 ## No exemption for the home region is needed here either, for the same reason: home's own boundary
 ## was never a case the tree-wins rule could get wrong, since the tree door/wall answer only depends
@@ -561,7 +578,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	if not spec.region_wall_stands() or not tree:
 		return plan
 	for segment in boundary_segments(map):
-		if tree.is_on_the_tree(segment.key()):
+		if tree.is_on_the_tree(segment.key()) or map.is_main_road_segment(segment):
 			stand_door(rows, map, segment, plan)
 		else:
 			plan.add_wall(segment)
@@ -583,24 +600,28 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		else:
 			plan.add_walled_alley(rect)
 	for segment in plan.wall_segments():
-		var default_at_a := region_of_junction(map, segment.a) < region_of_junction(map, segment.b)
+		var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
 		var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
 		plan.add_wall_plans(SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a))
+	# The street doors' bodies, all stood by now: an alley's mouth body stands clear of them
+	# (`SealPlanner.alley_mouth_body_rect()`).
+	var street_doors := plan.door_plans().duplicate()
 	for rect in plan.walled_alleys():
 		var info := _alley_border_segments(map, rect)
 		if info.is_empty():
 			continue
 		var vertical: bool = info[2]
-		plan.add_wall_plan(_alley_mouth_wall_body(rows, map, rect, vertical, true))
-		plan.add_wall_plan(_alley_mouth_wall_body(rows, map, rect, vertical, false))
+		plan.add_wall_plan(_alley_mouth_wall_body(rows, map, rect, vertical, true, street_doors))
+		plan.add_wall_plan(_alley_mouth_wall_body(rows, map, rect, vertical, false, street_doors))
 	for rect in plan.door_alleys():
-		_add_alley_door_bodies(rows, map, rect, plan)
+		_add_alley_door_bodies(rows, map, rect, plan, street_doors)
 	return plan
 
 ## The wall's own body at one mouth of a crossing alley — `SealPlanner.alley_mouth_wall()`'s own
-## placement, with its def's shape then overridden to a point of half the alley's own width
-## (`Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE / 2.0`, 32px) rather than left at the catalogue
-## row's own 64px reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
+## placement, a tile deeper where a street door's body in `doors` stands beside the mouth
+## (`SealPlanner.alley_mouth_body_rect()`), with its def's shape then overridden to a point of half
+## the alley's own width (`SealPlanner.ALLEY_MOUTH_BODY_REACH`, 32px) rather than left at the
+## catalogue row's own 64px reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
 ## this touches nothing the catalogue or another instance shares.
 ##
 ## **The same reach `place_hard_on` already overrides, at the alley's own mouth this time.** The
@@ -621,13 +642,13 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 ## change to `RoadblockLook._draw_roadblock()`, which already draws one guard per name in the array
 ## rather than assuming two.
 static func _alley_mouth_wall_body(rows: EventCatalogue, map: CityMap, rect: Rect2i,
-		vertical: bool, at_start: bool) -> EventPlan:
+		vertical: bool, at_start: bool, doors: Array[EventPlan]) -> EventPlan:
 	var wall := rows.by_id(_WALL_DEF_ID)
 	var draft := SealPlanner.sealed_draft(wall, true)
 	draft.body(wall.body().reshaped(
-			GroundShape.point(Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE / 2.0)))
+			GroundShape.point(SealPlanner.ALLEY_MOUTH_BODY_REACH)))
 	draft.look(wall.look().guarded_on([_alley_mouth_street_side(at_start)] as Array[int]))
-	return SealPlanner.alley_mouth_wall(map, rect, vertical, at_start, draft.build())
+	return SealPlanner.alley_mouth_wall(map, rect, vertical, at_start, draft.build(), doors)
 
 ## Which side of a mouth body's own band is the street side, in `LookSpec.guard_sides()`'s own `-1`/
 ## `+1` reading of `EventFootprints.guard_post_offset()`'s `side` — the one this mouth's alone,
@@ -653,33 +674,62 @@ static func _along_axis(horizontal: bool) -> Vector2:
 	return Vector2.RIGHT if horizontal else Vector2.DOWN
 
 ## **A street door on `segment`, stood in `plan`**: the street joins the plan's doors and its
-## three bodies and its gate join the plan (`_add_door_bodies()`). The one entry `plan_day()` stands
-## each of the day's street doors through, and a scene recipe's authored checkpoint
-## (`SceneRecipeRuntime`), so an authored door stands where and as the day's would.
+## three bodies and its gate join the plan (`_add_door_bodies()`). On the main road the door stands
+## `MAIN_ROAD_DOOR_INSET` tiles in from the junction and its gate never lowers for the cars. The one
+## entry `plan_day()` stands each of the day's street doors through, and a scene recipe's authored
+## checkpoint (`SceneRecipeRuntime`), so an authored door stands where and as the day's would.
+##
+## No spec decides this: the escape, the one walk that seals the main road
+## (`DaySpec.seals_off_the_main_road()`), plans no region wall and so never runs this planner.
 static func stand_door(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		plan: RegionPlan) -> void:
 	plan.add_door(segment)
-	_add_door_bodies(rows, map, segment, plan)
+	_add_door_bodies(rows, map, segment, plan, not map.is_main_road_segment(segment))
 
-## The three bodies a street door stands at its mouth: a `checkpoint_hut` on each pavement lane and
-## a `checkpoint_gate` on the road between them — the same three positions `place_hard_on` would
-## give the wall, `SealPlanner.positions_across` at `Tuning.TILE_SIZE`, which comes out at three
-## across the street's own `STREET_WIDTH` (sidewalk, road, sidewalk, each exactly two tiles).
+## Tiles in from the junction a main-road door stands, so that its gatehouses' take-in
+## (`EventDef.detain_distance()`, 80px from a hut's centre) reaches the main road's sidewalk
+## walking past the door and none of the junction's own sidewalk, where her route crosses the main
+## road without meeting the door. At the segment's mouth tile the take-in covers 8 to 12 of the
+## junction box's 16 sidewalk tiles. Two tiles in puts the nearest box tile 96px from a hut's
+## centre. Doors off the main road stand on the mouth tile. The inset row is where a through-alley
+## opens on the street beside it, so an alley's mouth body there stands a tile deeper
+## (`SealPlanner.alley_mouth_body_rect()`).
+const MAIN_ROAD_DOOR_INSET := 2
+
+## The three points a street door on `segment` stands its bodies at, a hut on each sidewalk and the
+## gate between them, at the end its wall stands (`CityMap.wall_stands_at_a()`) and, on the main
+## road, `MAIN_ROAD_DOOR_INSET` tiles in from the junction. Day-independent, so `MastSites` keeps
+## its fields clear of the same points.
+static func door_positions(map: CityMap, segment: StreetNetwork.Segment) -> Array[Vector2]:
+	var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
+	var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
+	var mouth := segment.mouth_rect(at_a)
+	if map.is_main_road_segment(segment):
+		var inward := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+		mouth.position += inward * (MAIN_ROAD_DOOR_INSET if at_a else -MAIN_ROAD_DOOR_INSET)
+	return SealPlanner.positions_across(map.tile_rect_to_world(mouth), segment.horizontal,
+			Tuning.TILE_SIZE)
+
+## The three bodies a street door stands at `door_positions()`: a `checkpoint_hut` on each pavement
+## lane and a `checkpoint_gate` on the road between them, `SealPlanner.positions_across` at
+## `Tuning.TILE_SIZE`, which comes out at three across the street's own `STREET_WIDTH` (sidewalk,
+## road, sidewalk, each exactly two tiles). Off the main road they are the same three positions
+## `place_hard_on` would give the wall at the mouth; a main-road door's stand
+## `MAIN_ROAD_DOOR_INSET` tiles further in.
 ##
 ## `sealed_variant(..., true)` is what keeps `EventInstance.setup()`'s pavement auto-centring from
 ## re-deriving a position these three already sit exactly on — see that function's own doc on why a
 ## continuous, non-tile-aligned position disagrees with what the recentring assumes.
+##
+## `holds_cars` is the gate's (`GateState.holds_cars()`), false exactly for a main-road door.
 static func _add_door_bodies(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
-		plan: RegionPlan) -> void:
-	var default_at_a := region_of_junction(map, segment.a) < region_of_junction(map, segment.b)
-	var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
-	var world := map.tile_rect_to_world(segment.mouth_rect(at_a))
-	var positions := SealPlanner.positions_across(world, segment.horizontal, Tuning.TILE_SIZE)
+		plan: RegionPlan, holds_cars: bool) -> void:
+	var positions := door_positions(map, segment)
 	if positions.is_empty():
 		return
 	var axis := _along_axis(segment.horizontal)
 	var road_index := positions.size() / 2
-	var gate := GateState.new(positions[road_index])
+	var gate := GateState.new(positions[road_index], holds_cars)
 	plan.add_gate(gate)
 	for i in positions.size():
 		var def_id := "checkpoint_gate" if i == road_index else "checkpoint_hut"
@@ -692,15 +742,16 @@ static func _add_door_bodies(rows: EventCatalogue, map: CityMap, segment: Street
 		plan.add_door_plan(body)
 
 ## The two bodies an alley door stands, one `checkpoint_post` at each of its two mouths — the same
-## mouths `_seal_alley_mouths` would wall, read through the same `SealPlanner.alley_mouth_rect` a
-## wall's own crossing-alley bodies use.
+## mouths `_seal_alley_mouths` would wall, read through the same `SealPlanner.alley_mouth_body_rect`
+## a wall's own crossing-alley bodies use, so a post stands clear of the street doors' bodies
+## `street_doors` as a wall's mouth body does.
 static func _add_alley_door_bodies(rows: EventCatalogue, map: CityMap, rect: Rect2i,
-		plan: RegionPlan) -> void:
+		plan: RegionPlan, street_doors: Array[EventPlan]) -> void:
 	var vertical := rect.size.x < rect.size.y
 	var axis := _along_axis(not vertical)
 	var def := SealPlanner.sealed_variant(rows.by_id("checkpoint_post"), true)
 	for at_start: bool in [true, false]:
-		var mouth := SealPlanner.alley_mouth_rect(rect, vertical, at_start)
+		var mouth := SealPlanner.alley_mouth_body_rect(map, rect, vertical, at_start, street_doors)
 		var body := EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
 		body.face(axis)
 		body.stand_as_a_door()

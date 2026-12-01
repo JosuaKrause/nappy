@@ -23,6 +23,7 @@ extends RefCounted
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const LANE_KEYS := preload("res://tests/lane_key_search.gd")
+const DoorGround := preload("res://tests/door_ground.gd")
 const SEED := 4242
 const STEP := 1.0 / 60.0
 ## The rig of `test_crowd_bodies.gd`: agents placed on a straight stretch of this city's street through
@@ -2191,10 +2192,10 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 	if not door:
 		city.free()
 		return {}
-	var default_at_a := RegionPlanner.region_of_junction(map, door.a) \
-			< RegionPlanner.region_of_junction(map, door.b)
+	var default_at_a := map.region_of_node(StreetNetwork.node_of(door.a)) \
+			< map.region_of_node(StreetNetwork.node_of(door.b))
 	var at_a: bool = map.wall_stands_at_a(door.key(), default_at_a)
-	var mouth := map.tile_rect_to_world(door.mouth_rect(at_a))
+	var mouth := DoorGround.rect(map, door)
 	RunCity.crowd(city).use_focus(null)
 	RunCity.crowd(city).start_day(used_day, _rng(used_day), mouth.get_center())
 	RunCity.crowd(city).set_gates(city.streets().region_plan().gate_states())

@@ -17,6 +17,7 @@ extends RefCounted
 ## the same city `CityGenerator.generate()` builds for the seed.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
+const DoorGround := preload("res://tests/door_ground.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4244
 ## The city the pocket scenario stands in: its first plain crossroads has cars standing in it when
@@ -726,8 +727,8 @@ func _test_a_region_wall_is_shut_and_a_door_is_carved_out(t: TestRunner) -> void
 	# placement nothing in `setup()`'s own retry budget promises to solve and not the property this
 	# test is about. `_test_nothing_walks_into_a_hard_blocker` above stands at a dead end's own
 	# (much shorter) rect for the same reason and the same way.
-	var default_at_a := RegionPlanner.region_of_junction(map, wall_segment.a) \
-			< RegionPlanner.region_of_junction(map, wall_segment.b)
+	var default_at_a := map.region_of_node(StreetNetwork.node_of(wall_segment.a)) \
+			< map.region_of_node(StreetNetwork.node_of(wall_segment.b))
 	var at_a: bool = map.wall_stands_at_a(wall_segment.key(), default_at_a)
 	var mouth := wall_segment.mouth_rect(at_a)
 	var at := map.tile_rect_to_world(mouth).get_center()
@@ -817,10 +818,10 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 	if not door:
 		city.free()
 		return {}
-	var default_at_a := RegionPlanner.region_of_junction(map, door.a) \
-			< RegionPlanner.region_of_junction(map, door.b)
+	var default_at_a := map.region_of_node(StreetNetwork.node_of(door.a)) \
+			< map.region_of_node(StreetNetwork.node_of(door.b))
 	var at_a: bool = map.wall_stands_at_a(door.key(), default_at_a)
-	var mouth := map.tile_rect_to_world(door.mouth_rect(at_a))
+	var mouth := DoorGround.rect(map, door)
 	RunCity.crowd(city).use_focus(null)
 	RunCity.crowd(city).start_day(used_day, _rng(used_day), mouth.get_center())
 	RunCity.crowd(city).set_gates(city.streets().region_plan().gate_states())

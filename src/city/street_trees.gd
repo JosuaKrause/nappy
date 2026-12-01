@@ -24,7 +24,8 @@ extends RefCounted
 ## segment's wall or door structure always stands at one of its two one-tile-deep mouths
 ## (`RegionPlanner.boundary_segments`'s own doc: "the wall stands at a boundary crossing's mouth,
 ## one tile deep, never its midpoint" — fixed at generation, independent of which day makes it a
-## wall or a door), and a zebra crossing is painted at the same junction-adjacent tiles. A generic
+## wall or a door; the main road's door stands two tiles in, and no tree stands on the main road,
+## which is crossed rather than walked), and a zebra crossing is painted at the same junction-adjacent tiles. A generic
 ## one-tile buffer from both ends of *every* segment therefore already clears both without a
 ## special case for which segments are boundaries, and it holds inside a run exactly as it held
 ## when every qualifying street was planted.
@@ -226,6 +227,17 @@ static func footprint_tiles(map: CityMap) -> Dictionary:
 			for x in range(int(low.x), int(high.x) + 1):
 				tiles[Vector2i(x, y)] = true
 	return tiles
+
+## The pits on `segment_key`, the one nearest `to` first: which tree falls when the nearest pit's
+## fallen tree would stand where it may not (`SealPlanner._seal_along_tile()`).
+static func pits_nearest_first(map: CityMap, segment_key: Vector3i, to: Vector2) -> Array[Planted]:
+	var pits: Array[Planted] = []
+	for tree in planted(map):
+		if tree.segment_key == segment_key:
+			pits.append(tree)
+	pits.sort_custom(func(a: Planted, b: Planted) -> bool:
+		return a.position.distance_to(to) < b.position.distance_to(to))
+	return pits
 
 ## The pit on `segment_key` nearest `to`, or null when that street has none — how a planner picks
 ## which tree fell. Stated as "nearest the thing that felled it" rather than "the first one" so
