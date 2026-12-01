@@ -31,6 +31,12 @@ extends LocationGround
 ##   location's tiles beside a pile first (`_beside_a_pile_first()`), so it stands by the sacks
 ##   where the location reaches them.
 ##
+## **An offer takes its steps one tile's judging at a time** (`begin_offer()`, `_Offer`): the tiles
+## are laid out in an order of the location's own stream when it begins, and each step builds the next
+## candidate and asks the day's rules of it once, so a caller that can stop between two asks (the unit
+## draw, working ahead of its turn) is never held for more than one tile's judging. The whole offer is
+## the same object taken to its end (`offer()`, `offer_on()`).
+##
 ## Handed the day, the day's seed, the map, the bodies the day stands (the seals and the region
 ## wall's, `DayEvents.standing()`), the walk's corridor, the fit (`LocationFit`), the day's rules,
 ## the walk's ground, whose weights and whose reading of a wall it asks (`RowGround.weights()`,
@@ -44,6 +50,87 @@ extends LocationGround
 const _PILE_ADJACENCY := 1
 const _PILE_EXTRA_COPIES := 4
 
+## **One offer under way** (`RuledLocationGround.begin_offer()`): the candidates of the tiles it was
+## handed, in that order, one tile's judging a step. A step builds the next candidate on the offer's
+## own stream (so each is built once, in order, whatever was asked between two steps) and asks the
+## day's rules of it; the offer ends where a candidate is taken (the first with room all round, or
+## with `roomiest` off the first no rule refuses), or on the last tile with the roomiest a rule left
+## valid, else none. Where it ends with none and the ground alone refused every candidate, it tells
+## the ground (`_when_nowhere`).
+class _Offer extends LocationOffer:
+	var _def: EventDef
+	var _role: GameEnums.BlockerRole
+	var _fit: LocationFit
+	var _rules: StreetInvalidation
+	var _tiles: Array[Vector2i]
+	var _rng: RandomNumberGenerator
+	var _among: Array[EventPlan]
+	## What the rules read it among: `_among` and what the day stands besides.
+	var _reach_context: Array[EventPlan]
+	var _run: Rect2i
+	var _roomiest: bool
+	var _when_nowhere: Callable
+	## The next tile to judge.
+	var _at := 0
+	var _best: EventPlan = null
+	var _best_room := -INF
+	var _ground_alone_refused := true
+	var _over := false
+
+	func _init(def: EventDef, role: GameEnums.BlockerRole, fit: LocationFit,
+			rules: StreetInvalidation, tiles: Array[Vector2i], rng: RandomNumberGenerator,
+			among: Array[EventPlan], reach_context: Array[EventPlan], run: Rect2i, roomiest: bool,
+			when_nowhere: Callable) -> void:
+		_def = def
+		_role = role
+		_fit = fit
+		_rules = rules
+		_tiles = tiles
+		_rng = rng
+		_among = among
+		_reach_context = reach_context
+		_run = run
+		_roomiest = roomiest
+		_when_nowhere = when_nowhere
+
+	## Overrides LocationOffer.advance.
+	##
+	## One question to the rules at most: the next tile a candidate can be built on is judged.
+	func advance() -> void:
+		if _over:
+			return
+		if not _rules.is_reading_among(_reach_context):
+			_rules.reads_among(_reach_context)
+		while _at < _tiles.size():
+			var tile := _tiles[_at]
+			_at += 1
+			var candidate := _fit.build(_def, tile, _rng, _run)
+			if not candidate:
+				continue
+			var room := _rules.room(candidate, _role, tile, _among, _reach_context)
+			if room == -INF:
+				if not _rules.last_refusal_reads_no_plan():
+					_ground_alone_refused = false
+			elif room == INF or not _roomiest:
+				_end(candidate)
+			elif room > _best_room:
+				_best_room = room
+				_best = candidate
+			break
+		if not _over and _at >= _tiles.size():
+			_end(_best)
+
+	## Overrides LocationOffer.is_done.
+	func is_done() -> bool:
+		return _over
+
+	## The offer is over with `plan`.
+	func _end(plan: EventPlan) -> void:
+		_plan = plan
+		_over = true
+		if plan == null and _ground_alone_refused and _when_nowhere.is_valid():
+			_when_nowhere.call()
+
 var _day := 0
 var _base := 0
 var _map: CityMap
@@ -55,16 +142,15 @@ var _ground: RowGround
 var _roomiest := true
 var _keeps_routes_on_the_run := false
 var _piles := {}
+
 ## Row -> the locations it stands nowhere in whatever else is placed: every tile it fits there was
 ## refused by the ground alone (`StreetInvalidation.last_refusal_reads_no_plan()`), which no plan
-## judged among changes, so `offer()` answers null for the pair without building a candidate. Exact
+## judged among changes, so `begin_offer()` answers null for the pair without building a candidate. Exact
 ## because the ground-only rules read only what the day's rules were built over (the calm rects as
 ## `CalmAreas.unused_ground()` answered at the dawn, the doors, the corridor and the map after the
 ## dawn's closures), and the stream a pair is built on is its own (`_stream_of()`), so skipping the
 ## ask moves no other draw.
 var _nowhere := {}
-## Whether the last `_first_valid()` answered null with every candidate refused by the ground alone.
-var _ground_alone_refused := false
 
 ## `ground` is the walk's ground (`RowGround`), the one `fit` is made over. The settings:
 ## `roomiest`, where no tile has room all round, take the roomiest a rule leaves valid (else the
@@ -89,18 +175,14 @@ func _init(day: int, base: int, map: CityMap, standing: Array[EventPlan], corrid
 ## Overrides LocationGround.begin_offer.
 ##
 ## A pair the ground alone refuses (`_nowhere`) is answered at once, with no step to take; any other
-## is one step, the whole of the offer.
+## is an offer over the location's tiles in an order of its own stream, one tile's judging a step.
 func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
 	var nowhere: Dictionary = _nowhere.get(def, {})
 	if nowhere.has(location):
 		return LocationOffer.answered(null)
-	return LocationOffer.in_one_step(func() -> EventPlan: return _offered(def, location, among))
-
-## The whole of an offer, which is the one step of the offer `begin_offer()` answers.
-func _offered(def: EventDef, location: Location, among: Array[EventPlan]) -> EventPlan:
 	var fits := _fit.tiles(def, location)
 	if fits.is_empty():
-		return null
+		return LocationOffer.answered(null)
 	var rng := _stream_of(def, location)
 	for i in range(fits.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -109,19 +191,16 @@ func _offered(def: EventDef, location: Location, among: Array[EventPlan]) -> Eve
 		fits[j] = kept
 	if def.is_drawn_to_sack_piles():
 		fits = _beside_a_pile_first(fits)
-	var offered := _first_valid(def, location, fits, among, rng)
-	if offered == null and _ground_alone_refused:
-		var nowhere: Dictionary = _nowhere.get(def, {})
-		nowhere[location] = true
-		_nowhere[def] = nowhere
-	return offered
+	return _offer_over(def, location, fits, among, rng, _tell_nowhere.bind(def, location))
 
 ## Overrides LocationGround.offer_on.
 func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
 		among: Array[EventPlan]) -> EventPlan:
 	if tiles.is_empty():
 		return null
-	return _first_valid(def, location, tiles, among, _stream_of(def, location))
+	var offer := _offer_over(def, location, tiles, among, _stream_of(def, location), Callable())
+	offer.finish()
+	return offer.plan()
 
 ## The stream a location's candidates for `def` are built on: seeded by the day, the location and the
 ## row alone, so the same row at the same location has the same route and facing whenever it is
@@ -131,35 +210,24 @@ func _stream_of(def: EventDef, location: Location) -> RandomNumberGenerator:
 	rng.seed = hash("%d:%s:%s" % [_base, location.tiles(), def.id()])
 	return rng
 
-## **The event `def` would be at `location`**: a candidate built on each of `fits` in the order
-## handed, on `rng`, asked of the day's rules among `among` (and what the day stands); the first with
-## room all round, or with `roomiest` off the first no rule refuses, else the roomiest a rule leaves
-## valid, else null.
-func _first_valid(def: EventDef, location: Location, fits: Array[Vector2i],
-		among: Array[EventPlan], rng: RandomNumberGenerator) -> EventPlan:
-	var role := EventScheduler.role_for(def, _day)
+## **The event `def` would be at `location`, as an offer to take the steps of**: a candidate built on
+## each of `tiles` in the order handed, on `rng`, asked of the day's rules among `among` (and what the
+## day stands); the first with room all round, or with `roomiest` off the first no rule refuses,
+## else the roomiest a rule leaves valid, else none. `when_nowhere` (invalid for none) is called
+## where it ends with none and the ground alone refused every candidate.
+func _offer_over(def: EventDef, location: Location, tiles: Array[Vector2i],
+		among: Array[EventPlan], rng: RandomNumberGenerator, when_nowhere: Callable) -> _Offer:
 	var reach_context := among.duplicate()
 	reach_context.append_array(_standing)
-	_rules.reads_among(reach_context)
 	var run := location.run() if _keeps_routes_on_the_run else Rect2i()
-	var best: EventPlan = null
-	var best_room := -INF
-	_ground_alone_refused = true
-	for tile in fits:
-		var candidate := _fit.build(def, tile, rng, run)
-		if not candidate:
-			continue
-		var room := _rules.room(candidate, role, tile, among, reach_context)
-		if room == -INF:
-			if not _rules.last_refusal_reads_no_plan():
-				_ground_alone_refused = false
-			continue
-		if room == INF or not _roomiest:
-			return candidate
-		if room > best_room:
-			best_room = room
-			best = candidate
-	return best
+	return _Offer.new(def, EventScheduler.role_for(def, _day), _fit, _rules, tiles, rng, among,
+			reach_context, run, _roomiest, when_nowhere)
+
+## Notes that `def` stands nowhere in `location` whatever else is placed (`_nowhere`).
+func _tell_nowhere(def: EventDef, location: Location) -> void:
+	var nowhere: Dictionary = _nowhere.get(def, {})
+	nowhere[location] = true
+	_nowhere[def] = nowhere
 
 ## Overrides LocationGround.scale.
 func scale(def: EventDef, location: Location) -> float:

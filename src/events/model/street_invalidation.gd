@@ -64,6 +64,16 @@ func reads_among(around: Array[EventPlan]) -> void:
 	for rule in _rules:
 		rule.reads_among(around)
 
+## **Whether `around` is the list the rules were told last** (`reads_among()`): an ask that stops
+## between two candidates and goes on after another ask announced its own list tells the rules its
+## list again where this answers no. A rule handed a list it was not told reads it where it stands,
+## so the answer to an ask is the same either way and only its cost differs.
+func is_reading_among(around: Array[EventPlan]) -> bool:
+	for rule in _rules:
+		if not rule.is_announced(around):
+			return false
+	return true
+
 ## **The candidate's room, or `-INF` where a rule refuses it**, having given it its role: `role`,
 ## or a wall's where a pacing beat walls its sidewalk. What makes a man walking a beat passable is
 ## where the beat runs, not what he emits: one whose beat reaches no junction and no side route

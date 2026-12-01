@@ -6,15 +6,12 @@ extends SteppedWork
 ## draw can stop between two questions (`MarbleDrawJob`); `LocationGround.offer()` is one finished
 ## in a call.
 ##
-## Two ways to have one, both configurations of this class: **answered already**
-## (`answered()`: a stand-in ground's, and the judge's own quick answers), and **answered in one step**
-## (`in_one_step()`: the work is done by the first `advance()`, which is what the day's own judge
-## does). Model: no node.
+## This class is an offer **answered already** (`answered()`): a stand-in ground's, and the judge's
+## own quick answers, with no step to take. An offer that takes steps extends it and overrides
+## `advance()` and `is_done()` (the day's judge's, `RuledLocationGround`: one tile's judging a
+## step). Model: no node.
 
 var _plan: EventPlan = null
-## What answers the offer in its one step; invalid where the offer is answered already.
-var _work := Callable()
-var _done := true
 
 ## An offer whose answer is `plan` (null for none) already.
 static func answered(plan: EventPlan) -> LocationOffer:
@@ -22,26 +19,15 @@ static func answered(plan: EventPlan) -> LocationOffer:
 	offer._plan = plan
 	return offer
 
-## An offer answered by `work`, `() -> EventPlan`, called once, by the first `advance()`.
-static func in_one_step(work: Callable) -> LocationOffer:
-	var offer := LocationOffer.new()
-	offer._work = work
-	offer._done = false
-	return offer
-
 ## Overrides SteppedWork.advance.
 func advance() -> void:
-	if _done:
-		return
-	_plan = _work.call()
-	_work = Callable()
-	_done = true
+	pass
 
 ## Overrides SteppedWork.is_done.
 func is_done() -> bool:
-	return _done
+	return true
 
 ## The event the row would be at the location, null for none. Only once the offer is done.
 func plan() -> EventPlan:
-	assert(_done, "LocationOffer.plan(): the offer is not done")
+	assert(is_done(), "LocationOffer.plan(): the offer is not done")
 	return _plan

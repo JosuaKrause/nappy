@@ -657,7 +657,7 @@ func _walk_and_read(t: TestRunner, ticks: Array[int]) -> String:
 			and crews.size() < CREWS_COMPARED:
 		var ready: Array[PlacementUnit] = []
 		for unit in kept:
-			if not unit.is_drawn() and draw.is_worked_out(unit) and draw.readiness(unit) == UnitDraw.Readiness.READY:
+			if not unit.is_drawn() and draw.readiness(unit) == UnitDraw.Readiness.READY:
 				ready.append(unit)
 		await PhysicsTicks.pass_ticks_faster(t, 1, PhysicsTicks.FASTER, Callable(), Rig.WALK_SCALE)
 		for unit in ready:

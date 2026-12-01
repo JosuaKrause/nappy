@@ -53,7 +53,18 @@ extends RefCounted
 ## unit or beside it, above all, makes the draw stale, and the unit draws afresh, with a fresh bag.
 ## A unit is worked on only after every touching unit of lower rank has drawn or been worked out,
 ## and reads those units' kept rows (`_among_of()`), the very plans they will record. One draw is
-## worked on at a time. Model: no node.
+## worked on at a time.
+##
+## **A kept draw is read again cheaply** (`read_one_again()`): what a draw reads of the day moves only
+## through a location's writes (a beat her walk laid or gave back, a unit's draw recorded) and
+## through `UnitDraw`'s own taking of a kept draw out of the day, so one number, the writes of the
+## unit's locations and its touching units' and how many kept draws of the lower ones were taken out
+## (`_reads_of()`), says whether any of it moved since the draw was last known to read what the unit
+## reads. The list is read in full only where that number moved, and on every
+## `EXACT_READ_EVERY`th ask whatever it says, since a plan her walk changes in place
+## (`EventPlan.line_version()`) is no write of a location. A change neither finds is found at the
+## draw's turn (`_draw_alone()`), which reads the list in full: the number only decides how soon a
+## stale draw is worked out again, never whether it is used. Model: no node.
 
 var _units: DayUnits
 var _drawing: MarbleDraw
@@ -63,8 +74,20 @@ var _dawn: Array[EventPlan] = []
 var _kept := {}
 ## The unit whose draw is under way, or null: one at a time.
 var _working: PlacementUnit = null
-## Where `read_one_again()` is among the kept draws.
+## Where `read_one_again()` is among the kept draws, and how often it has been asked.
 var _read_at := 0
+var _asked := 0
+## Unit name -> what its kept draw was last known to read, as `_reads_of()` counts it.
+var _stamps := {}
+## Unit name -> how many times a kept draw of it was taken out of the day (`_forget()`).
+var _replaced := {}
+## Unit names whose worked-out draw was dropped for reading something else (`_drop()`) and not begun
+## again, so a turn that finds none says why (`readiness()`).
+var _dropped := {}
+
+## Every this many asks, `read_one_again()` reads a kept draw's list in full, whatever
+## `_reads_of()` says.
+const EXACT_READ_EVERY := 16
 
 ## `units` the day's units; `drawing` draws one unit (`MarbleDraw`); `bags` what answers a
 ## unit's bag (`UnitBags`: on a day, `UnitFills`); `dawn` the plans the dawn placed, copied, a
@@ -184,7 +207,11 @@ func _draw_among(unit: PlacementUnit, among: Array[EventPlan]) -> Array[EventPla
 ## unit it was under way for is no longer worked on.
 func _forget(unit: PlacementUnit) -> MarbleDrawJob:
 	var job: MarbleDrawJob = _kept.get(unit.name())
+	if job != null:
+		var taken: int = _replaced.get(unit.name(), 0)
+		_replaced[unit.name()] = taken + 1
 	_kept.erase(unit.name())
+	_stamps.erase(unit.name())
 	if _working == unit:
 		_working = null
 	return job
@@ -201,11 +228,14 @@ enum Readiness { READY, NOT_BEGUN, UNDER_WAY, STALE }
 
 ## **Whether `unit`'s turn would begin a draw, and why**: `NOT_BEGUN` where there is no kept draw,
 ## `UNDER_WAY` where it is not worked out, `STALE` where it is worked out and `unit` would now read
-## something else than it read (a beat laid in or beside it, a dawn plan her walk moved), so that the
-## turn draws whole again, and `READY` where the kept draw is used. Reads, writes nothing.
+## something else than it read (a beat laid in or beside it, a dawn plan her walk moved), or was
+## dropped for that before its turn and not begun again, so that the turn draws whole again, and
+## `READY` where the kept draw is used. Reads, writes nothing.
 func readiness(unit: PlacementUnit) -> Readiness:
 	var job: MarbleDrawJob = _kept.get(unit.name())
 	if job == null:
+		if _dropped.has(unit.name()):
+			return Readiness.STALE
 		return Readiness.NOT_BEGUN
 	if not job.is_done():
 		return Readiness.UNDER_WAY
@@ -227,8 +257,8 @@ func readiness(unit: PlacementUnit) -> Readiness:
 func work_ahead_towards(unit: PlacementUnit, spent: Callable) -> bool:
 	if _working != null:
 		var under_way: MarbleDrawJob = _kept[_working.name()]
-		if not under_way.was_begun_among(_among_of(_working)):
-			_forget(_working)
+		if not _still_reads(_working, under_way, false):
+			_drop(_working)
 	var job: MarbleDrawJob
 	if _working == null:
 		var next := _to_work_on_towards(unit)
@@ -252,6 +282,8 @@ func work_ahead_towards(unit: PlacementUnit, spent: Callable) -> bool:
 func _begin_working_on(unit: PlacementUnit) -> MarbleDrawJob:
 	var job := _drawing.begin(unit, _bags.bag_for(unit), _among_of(unit))
 	_kept[unit.name()] = job
+	_stamps[unit.name()] = _reads_of(unit)
+	_dropped.erase(unit.name())
 	_working = unit
 	return job
 
@@ -277,14 +309,51 @@ func _lowest_to_work_on_before(unit: PlacementUnit) -> PlacementUnit:
 
 ## **Reads one kept, worked-out draw again**, round robin, and drops it where its unit would now
 ## read something else (a beat laid in the unit or beside it), so that a draw a beat made stale is
-## worked out again before its turn and not found stale at it. Answers whether it dropped one.
+## worked out again before its turn and not found stale at it. Cheap where nothing moved
+## (`_still_reads()`: one number, the list read in full only where it changed and on every
+## `EXACT_READ_EVERY`th ask). Answers whether it dropped one.
 func read_one_again() -> bool:
 	if _kept.is_empty():
 		return false
 	_read_at = _read_at % _kept.size()
 	var job: MarbleDrawJob = _kept.values()[_read_at]
 	_read_at += 1
-	if not job.is_done() or job.was_begun_among(_among_of(job.unit())):
+	_asked += 1
+	if not job.is_done() or _still_reads(job.unit(), job, _asked % EXACT_READ_EVERY == 0):
 		return false
-	_kept.erase(job.unit().name())
+	_drop(job.unit())
 	return true
+
+## **Whether `job`, the kept draw of `unit`, would read what `unit` reads now**: yes without reading
+## the list where `_reads_of()` is the number it was last known to read at and `exact` is false, else
+## by the job's own test (`MarbleDrawJob.was_begun_among()`), a draw found to read the same noting
+## the number it was found at.
+func _still_reads(unit: PlacementUnit, job: MarbleDrawJob, exact: bool) -> bool:
+	var reads := _reads_of(unit)
+	var known: int = _stamps.get(unit.name(), -1)
+	if reads == known and not exact:
+		return true
+	if not job.was_begun_among(_among_of(unit)):
+		return false
+	_stamps[unit.name()] = reads
+	return true
+
+## **What `unit`'s draw reads of the day, as one number that only rises**: the writes of its own
+## locations and of every unit touching it, and for those that draw before it how many times their
+## kept draw was taken out of the day (the rows `_among_of()` reads from it are replaced then). Two
+## equal numbers say that no beat was laid or given back, no draw recorded and no kept draw it reads
+## replaced between them. What it does not see is a plan changed in place (`EventPlan.line_version()`).
+func _reads_of(unit: PlacementUnit) -> int:
+	var total := unit.writes()
+	for other in _units.touching(unit):
+		total += other.writes()
+		if other.draws_before(unit):
+			var taken: int = _replaced.get(other.name(), 0)
+			total += taken
+	return total
+
+## Takes the kept draw of `unit` out of the day for reading something else than its unit now reads,
+## and remembers that it was dropped (`readiness()`).
+func _drop(unit: PlacementUnit) -> void:
+	_forget(unit)
+	_dropped[unit.name()] = true
