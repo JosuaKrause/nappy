@@ -26,9 +26,9 @@ func offer(def: EventDef, location: Location, among: Array[EventPlan]) -> EventP
 	begun.finish()
 	return begun.plan()
 
-## **Does at a day's start what the first ask would do mid-walk** (the rules' facts about the day's
-## ground), for a caller whose asks come one a frame (`WalkSiting`), so no frame of the walk pays
-## for them. Nothing by default; an implementation that keeps such facts overrides it.
+## **Does now what the first ask would do later** (the rules' facts about the day's ground), for a
+## caller whose asks come one a tick (`WalkSiting`), at a moment the caller picks instead of on the
+## tick of the first ask. Nothing by default; an implementation that keeps such facts overrides it.
 func prepare() -> void:
 	pass
 

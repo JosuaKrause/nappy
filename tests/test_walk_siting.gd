@@ -89,12 +89,15 @@ class _Judge extends LocationGround:
 	var refuses_everything := false
 	## Each ask, as `[row id, location, tiles, among]`.
 	var asks: Array[Array] = []
+	var _prepared := 0
+
 	## How many times it was told to do ahead what its first ask would do.
-	var prepared := 0
+	func times_prepared() -> int:
+		return _prepared
 
 	## Overrides LocationGround.prepare.
 	func prepare() -> void:
-		prepared += 1
+		_prepared += 1
 
 	## Overrides LocationGround.offer_on.
 	func offer_on(def: EventDef, location: Location, tiles: Array[Vector2i],
@@ -211,7 +214,8 @@ func _test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_pa
 func _test_a_days_start_has_the_judge_do_what_its_first_ask_would(t: TestRunner) -> void:
 	var rig := _rig(24, 50)
 	rig.siting.prepare(Shipped.rows().by_id("poster_crew"))
-	t.check(rig.judge.prepared == 1, "preparing a row has the judge prepare (%d)" % rig.judge.prepared)
+	t.check(rig.judge.times_prepared() == 1,
+			"preparing a row has the judge prepare (%d)" % rig.judge.times_prepared())
 	t.check(rig.judge.asks.is_empty(), "and asks it of no location")
 
 ## What is never offered: a location taken, one unavailable, a tile the tree does not carry, a tile

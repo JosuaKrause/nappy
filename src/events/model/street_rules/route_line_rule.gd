@@ -99,7 +99,8 @@ func _read_afresh() -> void:
 
 ## Overrides StreetRule.prepare.
 func prepare() -> void:
-	_route_pieces()
+	if _corridor:
+		_route_pieces()
 
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,

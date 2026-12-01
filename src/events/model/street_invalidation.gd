@@ -56,8 +56,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
 
-## **Has every rule do at a day's start what its first ask would do mid-walk**
-## (`StreetRule.prepare()`). Said as often as the caller likes: a rule keeps what it worked out.
+## **Has every rule do now what its first ask would do later** (`StreetRule.prepare()`), at a moment
+## the caller picks. Said as often as the caller likes: a rule keeps what it worked out.
 func prepare() -> void:
 	for rule in _rules:
 		rule.prepare()
