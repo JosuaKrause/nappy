@@ -1,0 +1,28 @@
+diff --git i/src/events/simulation/event_director.gd w/src/events/simulation/event_director.gd
+index 341d11553..55b678a0e 100644
+--- i/src/events/simulation/event_director.gd
++++ w/src/events/simulation/event_director.gd
+@@ -1087,8 +1087,10 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
+ 			and not next.is_sent_ahead():
+ 		_place_on_her_route(next)
+ 		return []
++	var lap_s := SpikeLap.now()
+ 	var sited := _sited(next, at, heading, view)
+ 	var path: PackedVector2Array = sited[0]
++	SpikeLap.since("due.sited", lap_s, "%s empty=%s" % [next._id, path.is_empty()])
+ 	if path.is_empty():
+ 		# **A marble of her route sent ahead of her that has no room never holds the route**: its
+ 		# slot and its marble are spent, and it waits for room (`_send_what_waited()`), as a place
+diff --git i/src/spike_lap.gd w/src/spike_lap.gd
+new file mode 100644
+index 000000000..2040b6693
+--- /dev/null
++++ w/src/spike_lap.gd
+@@ -0,0 +1,7 @@
++class_name SpikeLap
++extends RefCounted
++static func now() -> int:
++	return Time.get_ticks_usec()
++static func since(label: String, from: int, detail: String = "") -> void:
++	var spent := Time.get_ticks_usec() - from
++	print("[SPIKE] %s %d us tick=%d %s" % [label, spent, Engine.get_physics_frames(), detail])

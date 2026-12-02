@@ -87,6 +87,7 @@ func run(t: TestRunner) -> void:
 	_test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(t)
 	_test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(t)
 	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
+	_test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
 	_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
@@ -403,6 +404,34 @@ func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_pla
 	t.check(without_a_route == 0,
 			"wherever he is sited, a route holds for every tile she may walk to, the side street's "
 			+ "included (%d without)" % without_a_route)
+
+## **A cyclist refused where she stood is answered where she stands now as a director asked for the
+## first time answers** (`EventDirector._has_a_route_while_its_badge_is_up()` starts with the spot
+## that refused him the ask before): one director asked at every tile of her walk east past the
+## side street, and a fresh one asked at the same tile, agree on every tile, the tiles he is refused
+## at and the tiles he is sited at alike.
+func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: TestRunner) -> void:
+	var map := _side_street()
+	var asked_again := _director(map, "cyclist", _no_plans())
+	var sited := 0
+	var refused := 0
+	var disagreed := 0
+	for column in range(6, LENGTH - 24):
+		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var velocity := Vector2.RIGHT * Tuning.WALK_SPEED
+		var again := asked_again.due(10.0, her, velocity).size() >= 2
+		var first := _director(map, "cyclist", _no_plans()).due(10.0, her, velocity).size() >= 2
+		if again != first:
+			disagreed += 1
+		if first:
+			sited += 1
+		else:
+			refused += 1
+	t.check(sited > 0 and refused > 0,
+			"the walk has tiles where he is sited (%d) and tiles where he is refused (%d)"
+			% [sited, refused])
+	t.check(disagreed == 0,
+			"asked again at every tile he is answered as at a first ask (%d tiles differ)" % disagreed)
 
 ## Her street running east on a square map, and a side street of the same width leaving it to the
 ## south at `SIDE_STREET_COLUMN`, buildings elsewhere.

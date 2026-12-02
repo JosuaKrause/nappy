@@ -1,4 +1,4 @@
-# Cut the events' tick spikes that are left: the cyclist's siting and the poster crew's (up to 28 ms)
+# Cut the events' tick spikes that are left: the poster crew's siting and the cyclist's sending ask (up to 28 ms)
 
 **Named.** The events' tick (`EventManager._tick_the_events()`, the frame record's `events` bucket) has a median of 1.3 to 1.6 ms on
 days 8 to 14 and, in each run of a day and seed, a few frames of 17 to 28 ms that come back at the same tick every run
@@ -7,17 +7,14 @@ core, and headless laps of the same ticks, `rank.py --laps`). None of the 42 run
 over 4.6 ms after the day's first second, so what is left is two calls of the siting.
 
 **Left:**
-- **The cyclist's siting, refused and asked again once a second: 4 to 19 ms an ask, a frame of 17 to 28 ms** (day 10 seeds 4242
-  and 67, day 11 seed 67, day 14 seed 4242; day 12 seed 4242 late in the day, 3 to 10 ms). The `cyclist` row is a `TOWARD_PLAYER` row and is
-  not sent ahead (`is_sent_ahead()` is false), so it is not the `_sent_waiting` path (`_send_what_waited()`): `EventDirector.due()` peeks the
-  row at the head of the route bag, `_sited()` (`_toward_her()` then `clear_to_send()`) finds no path, and `due()` takes its "Nowhere to put it"
-  branch (`_next_in = 1.0`, no `_hand_out()`). The row stays at the head of the bag, is asked again a second later (laps 31 to 41 ticks apart),
-  and nothing else of the bag is sent until it fits. The two largest, day 10 seed 67 ticks 888 and 968 (19 ms an ask, frames of 27.7 and 25.0,
-  26.0 and 24.6 ms), are the largest events frames of the 42 runs. What inside `_sited()` takes the time is not lapped. A cut keeps a refusal
-  until something that can change it has changed, which has to be said as a state: `due()` runs only while she walks, so "she moved" is always
-  true; the candidates are the tile she stands on, a plan placed or freed near her way, and the visible view. A cut that changes when the
-  cyclist arrives is a gameplay change and goes back as a fork; one that keeps every placement is shown by the run log's `ahead` entries and
-  `tests/probes/director_placement_fingerprint.gd` before and after. The next lap is inside `_sited()`.
+- **The ask that sends the cyclist: 11 to 17 ms, once a cyclist** (day 11 seed 67 tick 713, a windowed frame of 19.8 and 21.8 ms at 703). The `cyclist` row's
+  badge check (`EventDirector._has_a_route_while_its_badge_is_up()`) asks a place down her line and a two-point route of each of the 88 to 97 spots she
+  may stand on while the badge is up, about 0.1 ms a spot, and sends him only when every spot has both, so the ask that sends him asks them all. A refused ask costs
+  under a millisecond (the doors first, then the spots one at a time from the one that refused last). What is left is the price of a spot:
+  `PendingWarning._down_her_line()` builds a view round her at each spot (`SpawnSiting.ask_in_sight()`). A cheaper spot that answers the same is a cut;
+  a send spread over ticks changes when he arrives and goes back as a fork.
+- **The first refusal by the badge's ground check after a stretch with none: 8.6 to 8.9 ms** (day 14 seed 4242, tick 1163, headless), a scan to the spot that
+  refuses, which the next ask starts with.
 - **The poster crew's first siting, `WalkSiting.lay_ahead()`: 10 to 18 ms headless, a frame of 18.5 to 25 ms**, once a crew at a fixed tick
   (day 8 seeds 4242 and 1234 at ticks 736 and 706, day 10 seeds 4242 and 67 at 1121 and 1155, day 12 seeds 4242 and 1234 at 1169 and 2235, day 14
   seed 4242 at 967; day 8 seed 67's crew is sited at tick 990 headless and a frame of 20 and 21 ms at 773 in the windowed walks is not
