@@ -10,6 +10,9 @@
 # of a replacement started into it without its `agent:` line being updated (see the orchestrating
 # skill's "An agent that died mid-task is replaced in its own worktree") -- and when the same
 # branch is checked out in more than one clone, since that is two hosts possibly working one PR.
+# Cost: each clone's transcripts directory (thousands of files) is listed once and its meta files
+# read by one `jq`, and every branch's pull request is fetched up front, a few calls at a time,
+# so a survey of dozens of worktrees takes seconds, not minutes; nothing is walked per worktree.
 # Read-only apart from a `git fetch` in each clone surveyed -- see the orchestrating skill's
 # "Recovering from an interruption", whose first step this script is.
 #
@@ -98,6 +101,13 @@ done
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "not a git repository" >&2; exit 1; }
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 1
+
+# Everything this survey looks up more than once -- a clone's transcript index, its meta map, a
+# pull request's rollup -- is computed once into this directory, never once per worktree: the
+# transcripts directory holds thousands of files and a per-worktree walk of it was the survey's
+# whole cost.
+cache_dir="$(mktemp -d)" || exit 1
+trap 'rm -rf "$cache_dir"' EXIT
 
 # Claude Code's own prompt cache lasts 60 minutes from an agent's last request; the orchestrating
 # skill resumes only with 5 minutes to spare ("Resume only with five minutes to spare"), so 55 is
@@ -388,46 +398,84 @@ projects_dir_for() {
     printf '%s' "$HOME/.claude/projects/$slug"
 }
 
-# The agent-<id>.meta.json next to a transcript carries "worktreePath" only for a worktree-isolated
-# spawn; a replacement agent started without isolation has none. $1 is the clone, $2 the
-# worktree's own realpath.
+# One `find` per clone lists every sub-agent file under its transcripts directory --
+# `agent-<id>.jsonl` transcripts and `agent-<id>.meta.json` files alike, in `find`'s own order --
+# cached in $cache_dir. $1 is the clone; prints the index file's path.
+transcript_index_for() {
+    local clone="$1" idx pdir
+    idx="$cache_dir/index-${clone//\//-}"
+    if [[ ! -f "$idx" ]]; then
+        pdir="$(projects_dir_for "$clone")"
+        : > "$idx"
+        [[ -d "$pdir" ]] && find "$pdir" -mindepth 3 -maxdepth 3 -type f \
+            \( -name 'agent-*.meta.json' -o -name 'agent-*.jsonl' \) -path '*/subagents/*' \
+            > "$idx" 2>/dev/null
+    fi
+    printf '%s' "$idx"
+}
+
+# "meta file<TAB>realpath of its worktreePath" lines, in the index's order, for every
+# agent-<id>.meta.json of clone $1 that names a worktreePath that exists -- read by one `jq` over
+# all the files and resolved once per distinct path, not once per file per worktree. The
+# agent-<id>.meta.json next to a transcript carries "worktreePath" only for a worktree-isolated
+# spawn; a replacement agent started without isolation has none.
+meta_map_for() {
+    local clone="$1" map idx metas mp real
+    map="$cache_dir/meta-${clone//\//-}"
+    if [[ ! -f "$map" ]]; then
+        idx="$(transcript_index_for "$clone")"
+        metas="$map.files"
+        grep -a '\.meta\.json$' "$idx" | tr '\n' '\0' > "$metas"
+        : > "$map.raw"
+        if [[ -s "$metas" ]]; then
+            xargs -0 jq -rR 'fromjson? | select(type == "object") | (.worktreePath // empty)
+                | select(type == "string" and . != "") | [input_filename, .] | @tsv' \
+                < "$metas" > "$map.raw" 2>/dev/null
+        fi
+        : > "$map.real"
+        while IFS= read -r mp; do
+            [[ -z "$mp" ]] && continue
+            real="$(cd "$mp" 2>/dev/null && pwd -P)"
+            [[ -n "$real" ]] && printf '%s\t%s\n' "$mp" "$real" >> "$map.real"
+        done < <(cut -f2 "$map.raw" | sort -u)
+        awk -F'\t' 'NR == FNR { r[$1] = $2; next } ($2 in r) { print $1 "\t" r[$2] }' \
+            "$map.real" "$map.raw" > "$map"
+    fi
+    printf '%s' "$map"
+}
+
+# The id of the agent whose agent-<id>.meta.json names worktree $2 (its own realpath) of clone
+# $1, the newest meta file winning (the first in index order on a tie).
 agent_id_from_meta() {
-    local clone="$1" wt="$2" best_id="" best_mtime=-1 pdir
-    pdir="$(projects_dir_for "$clone")"
-    [[ -d "$pdir" ]] || return 0
-    local meta
+    local clone="$1" wt="$2" best_id="" best_mtime=-1 map meta m
+    map="$(meta_map_for "$clone")"
     while IFS= read -r meta; do
-        local mp
-        mp="$(jq -r '.worktreePath // empty' "$meta" 2>/dev/null)"
-        [[ -z "$mp" ]] && continue
-        local mp_real
-        mp_real="$(cd "$mp" 2>/dev/null && pwd -P)"
-        [[ "$mp_real" == "$wt" ]] || continue
-        local m
-        m="$(mtime_of "$meta")"
+        [[ -z "$meta" ]] && continue
+        m="$(mtime_of "$meta")" || continue
         if [[ "$m" -gt "$best_mtime" ]]; then
             best_mtime="$m"
             best_id="$(basename "$meta")"
             best_id="${best_id#agent-}"
             best_id="${best_id%.meta.json}"
         fi
-    done < <(find "$pdir" -mindepth 3 -maxdepth 3 -type f -name 'agent-*.meta.json' -path '*/subagents/*' 2>/dev/null)
+    done < <(awk -F'\t' -v k="$wt" '$2 == k { print $1 }' "$map")
     printf '%s' "$best_id"
 }
 
-# $1 is the clone, $2 the agent id.
+# $1 is the clone, $2 the agent id; prints the first matching transcript's path.
 transcript_for_id() {
-    local clone="$1" id="$2" pdir
-    pdir="$(projects_dir_for "$clone")"
-    [[ -z "$id" || ! -d "$pdir" ]] && return 0
-    find "$pdir" -mindepth 3 -maxdepth 3 -type f -name "agent-$id.jsonl" -path '*/subagents/*' 2>/dev/null | head -1
+    local clone="$1" id="$2"
+    [[ -z "$id" ]] && return 0
+    awk -v s="/agent-$id.jsonl" 'length($0) >= length(s) && substr($0, length($0) - length(s) + 1) == s { print; exit }' \
+        "$(transcript_index_for "$clone")"
 }
 
 # The newest of HEAD's committer time and the mtimes of its uncommitted files (deleted paths
 # skipped -- they have none to read) -- the last moment anything in the worktree changed, a
-# commit or an edit alike. $1 is the worktree's own path.
+# commit or an edit alike. $1 is the worktree's own path, $2 its `git status --porcelain` text
+# (read once per block, not twice).
 worktree_activity_epoch() {
-    local wt="$1" newest ct line status_code rest fpath fmtime
+    local wt="$1" status_text="$2" newest ct line status_code rest fpath fmtime
     ct="$(git -C "$wt" log -1 --format=%ct 2>/dev/null)"
     newest="${ct:-0}"
     while IFS= read -r line; do
@@ -444,7 +492,7 @@ worktree_activity_epoch() {
         [[ -e "$fpath" ]] || continue
         fmtime="$(mtime_of "$fpath" 2>/dev/null)" || continue
         [[ -n "$fmtime" && "$fmtime" -gt "$newest" ]] && newest="$fmtime"
-    done < <(git -C "$wt" status --porcelain 2>/dev/null)
+    done <<<"$status_text"
     printf '%s' "$newest"
 }
 
@@ -501,8 +549,10 @@ clone_has_codex_sessions() {
         esac
     done < <(codex_hit_worktrees)
     [[ -d "$codex_sessions_dir" ]] && command -v rg >/dev/null 2>&1 || return 1
-    codex_any_worker_file "$(rg -l --fixed-strings "\"cwd\":\"$clone\"" "$codex_sessions_dir" 2>/dev/null)" && return 0
-    codex_any_worker_file "$(rg -l --fixed-strings "\"cwd\":\"file://$clone\"" "$codex_sessions_dir" 2>/dev/null)"
+    # One pass over the sessions for both spellings: a worker among either list is a worker among
+    # their union.
+    codex_any_worker_file "$(rg -l --fixed-strings -e "\"cwd\":\"$clone\"" -e "\"cwd\":\"file://$clone\"" \
+        "$codex_sessions_dir" 2>/dev/null)"
 }
 
 # ---------------------------------------------------------------------------- collect entries ---
@@ -564,6 +614,20 @@ if [[ "${#all_entries[@]}" -eq 0 ]]; then
     echo "no agent worktrees"
     exit 0
 fi
+
+# Every branch's pull request read at once, PR_PARALLEL `gh pr view` calls at a time, into
+# $cache_dir/pr/<branch> (absent for a branch with no PR). One `gh pr list` carrying every
+# rollup is too heavy for GitHub's GraphQL endpoint (a 502), so the per-branch call stays and only
+# its waiting is overlapped.
+PR_PARALLEL=6
+mkdir -p "$cache_dir/pr"
+for entry in "${all_entries[@]}"; do
+    IFS=$'\t' read -r clone path branch <<<"$entry"
+    [[ "$branch" == "(detached)" ]] || printf '%s\0' "$branch"
+done | sort -zu | xargs -0 -n1 -P "$PR_PARALLEL" bash -c '
+    gh pr view "$1" --json number,state,isDraft,statusCheckRollup > "$0/${1//\//__}.tmp" 2>/dev/null \
+        && mv "$0/${1//\//__}.tmp" "$0/${1//\//__}"
+' "$cache_dir/pr" 2>/dev/null
 for entry in "${all_entries[@]}"; do
     IFS=$'\t' read -r clone path branch <<<"$entry"
 
@@ -572,7 +636,9 @@ for entry in "${all_entries[@]}"; do
     echo "clone:       $clone — $(clone_label_for "$clone")"
     echo "branch:      $branch"
 
-    uncommitted="$(git -C "$path" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    status_text="$(git -C "$path" status --porcelain 2>/dev/null)"
+    uncommitted=0
+    [[ -n "$status_text" ]] && uncommitted="$(printf '%s\n' "$status_text" | wc -l | tr -d ' ')"
     echo "uncommitted: $uncommitted file(s)"
 
     if git -C "$path" rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
@@ -584,7 +650,7 @@ for entry in "${all_entries[@]}"; do
 
     if [[ "$branch" == "(detached)" ]]; then
         echo "PR:          no PR"
-    elif pr_json="$(gh pr view "$branch" --json number,state,isDraft,statusCheckRollup 2>/dev/null)"; then
+    elif [[ -s "$cache_dir/pr/${branch//\//__}" ]] && pr_json="$(cat "$cache_dir/pr/${branch//\//__}")"; then
         IFS=$'\t' read -r pr_number pr_state pr_draft pr_ci < <(printf '%s' "$pr_json" | jq -r "$PR_JQ")
         draft_note=""
         [[ "$pr_draft" == "true" ]] && draft_note=", draft"
@@ -655,7 +721,7 @@ for entry in "${all_entries[@]}"; do
     # Stale ownership: the worktree kept changing well after the credited agent's last write (or
     # nobody is credited at all while it keeps changing) -- the shape a replacement started into
     # this worktree without its `agent:` line being appended leaves behind, for either host.
-    activity_epoch="$(worktree_activity_epoch "$path")"
+    activity_epoch="$(worktree_activity_epoch "$path" "$status_text")"
     if [[ -n "$credit_mtime" ]]; then
         drift_min=$(( (activity_epoch - credit_mtime) / 60 ))
         if [[ "$drift_min" -gt "$STALE_MARGIN_MINUTES" ]]; then
