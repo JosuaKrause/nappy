@@ -152,6 +152,15 @@ class _Offer extends LocationOffer:
 var _day := 0
 var _base := 0
 var _map: CityMap
+## Location -> what the location alone puts into a row's weight (`scale()`): `[precinct, gap]`, the
+## precinct's copies (1.0 where it is none) and whether the location is a gap street's. The map, the
+## corridor and the piles are the day's, fixed for the ground.
+var _location_weights := {}
+## Location -> whether a sack pile is beside its tiles, asked of the locations a row drawn to the piles
+## weighs.
+var _beside_piles := {}
+## Row -> whether a gap street weighs it `Weights.gap()` times over (`scale()`), asked of the row once.
+var _gap_rows := {}
 var _standing: Array[EventPlan] = []
 var _corridor: Corridor
 var _fit: LocationFit
@@ -257,19 +266,46 @@ func _tell_nowhere(def: EventDef, location: Location) -> void:
 
 ## Overrides LocationGround.scale.
 func scale(def: EventDef, location: Location) -> float:
-	var times := 1.0
-	var segment := location.segment()
-	var middle := _map.world_to_tile(location.centre())
-	if segment and (_map.street_kind_at(true, middle) == GameEnums.StreetKind.PEDESTRIAN
-			or _map.street_kind_at(false, middle) == GameEnums.StreetKind.PEDESTRIAN):
-		times *= float(_ground.weights().precinct())
-	if segment and _ground.is_a_wall_by_cost(def) and not def.ends_the_day() \
-			and EventScheduler.role_for(def, _day) == GameEnums.BlockerRole.WALL \
-			and _corridor != null and _corridor.is_in_a_gap(middle):
+	var of_location := _weights_of(location)
+	var times: float = of_location[0]
+	if _is_weighed_by_the_gap(def) and of_location[1]:
 		times *= float(_ground.weights().gap())
-	if def.is_drawn_to_sack_piles() and _beside_a_pile(location.tiles()):
+	if def.is_drawn_to_sack_piles() and _is_beside_a_pile(location):
 		times *= float(_PILE_EXTRA_COPIES + 1)
 	return times
+
+## What `location` alone puts into a row's weight, worked out the first time it is asked: the
+## precinct's copies of a street on a precinct and whether it is a street in a gap between two strands
+## of the routes. Every row asks the same of a location.
+func _weights_of(location: Location) -> Array:
+	if not _location_weights.has(location):
+		var precinct := 1.0
+		var in_a_gap := false
+		if location.segment():
+			var middle := _map.world_to_tile(location.centre())
+			if _map.street_kind_at(true, middle) == GameEnums.StreetKind.PEDESTRIAN \
+					or _map.street_kind_at(false, middle) == GameEnums.StreetKind.PEDESTRIAN:
+				precinct = float(_ground.weights().precinct())
+			in_a_gap = _corridor != null and _corridor.is_in_a_gap(middle)
+		_location_weights[location] = [precinct, in_a_gap]
+	var kept: Array = _location_weights[location]
+	return kept
+
+## Whether a sack pile is beside the tiles of `location`, asked once.
+func _is_beside_a_pile(location: Location) -> bool:
+	if not _beside_piles.has(location):
+		_beside_piles[location] = _beside_a_pile(location.tiles())
+	var beside: bool = _beside_piles[location]
+	return beside
+
+## Whether a street in a gap weighs `def` `Weights.gap()` times over: a wall by what it costs that
+## does not end the day, placed as a wall. Asked of the row once.
+func _is_weighed_by_the_gap(def: EventDef) -> bool:
+	if not _gap_rows.has(def):
+		_gap_rows[def] = _ground.is_a_wall_by_cost(def) and not def.ends_the_day() \
+				and EventScheduler.role_for(def, _day) == GameEnums.BlockerRole.WALL
+	var weighed: bool = _gap_rows[def]
+	return weighed
 
 ## `tiles` with those within `_PILE_ADJACENCY` of a sack pile first, each half in the order
 ## it was handed.
