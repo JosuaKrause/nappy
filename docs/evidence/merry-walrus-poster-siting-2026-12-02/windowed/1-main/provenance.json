@@ -1,0 +1,50 @@
+{
+  "command": [
+    "measure.py",
+    "--root",
+    "/Users/krause/workspace/nappy-claude/.claude/worktrees/poster-siting-base",
+    "--output",
+    "/tmp/ps-win/1-main",
+    "--godot",
+    "/Applications/Godot.app/Contents/MacOS/Godot",
+    "--mode",
+    "windowed",
+    "--plan",
+    "8:4242",
+    "8:1234",
+    "12:4242",
+    "--repeats",
+    "1",
+    "--after",
+    "75"
+  ],
+  "revision": "23d6b4d2f54cea5d1e9c4a5a0e1e541bb0c600fd",
+  "tracked_changes": "",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "mode": "windowed",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        8,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        8,
+        1234
+      ],
+      "r1"
+    ],
+    [
+      [
+        12,
+        4242
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-02T08:06:45"
+}

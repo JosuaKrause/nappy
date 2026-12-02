@@ -69,6 +69,7 @@ func run(t: TestRunner) -> void:
 	_test_a_beat_on_her_own_street_is_passed_on_its_far_sidewalk(t)
 	_test_a_box_split_in_two_is_refused(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
+	_test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t)
 	_test_an_announced_list_answers_as_one_not_announced(t)
 	_test_an_answer_kept_is_asked_again_once_what_it_was_asked_among_changes(t)
 	_test_three_route_streets_stay_joined(t)
@@ -213,6 +214,33 @@ func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
 	top.stand_where(_standing("barricade", Vector2i(10, 10)))
 	t.check(rule.allows(bottom, Vector2i(44, 46), with_top, with_top),
 			"once the top barricade stands far from the box the bottom one stands")
+
+## **A rule told to read the plans ahead (`read_ahead()`) answers as one that read nothing**: the top
+## barricade read ahead at the box refuses the bottom one beside it, read ahead far from the box it
+## lets the bottom one stand, and it is read again at each place it is moved to.
+func _test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t: TestRunner) -> void:
+	var rule := _rule([WEST, EAST] as Array[Vector3i],
+			[WEST_SOUTH_SIDE, EAST_SOUTH_SIDE] as Array[Rect2i])
+	rule.prepare()
+	var top := _standing("barricade", Vector2i(44, 43))
+	var bottom := _standing("barricade", Vector2i(44, 46))
+	var list: Array[EventPlan] = [top]
+	rule.read_ahead(list)
+	rule.reads_among(list)
+	t.check(not rule.allows(bottom, Vector2i(44, 46), list, list),
+			"the top barricade, read ahead at the box, refuses the bottom one")
+	top.stand_where(_standing("barricade", Vector2i(10, 10)))
+	rule.reads_among(list)
+	t.check(rule.allows(bottom, Vector2i(44, 46), list, list),
+			"it lets the bottom one stand once it has moved far from the box, read again")
+	rule.read_ahead(list)
+	rule.reads_among(list)
+	t.check(rule.allows(bottom, Vector2i(44, 46), list, list),
+			"and read ahead there it still does")
+	top.stand_where(_standing("barricade", Vector2i(44, 43)))
+	rule.reads_among(list)
+	t.check(not rule.allows(bottom, Vector2i(44, 46), list, list),
+			"and refuses it again once it is moved back to the box")
 
 ## A list the rule is told it judges among is read once a piece, and every candidate asked among it
 ## is answered as when the rule was told nothing: the bottom barricade is refused beside the top one

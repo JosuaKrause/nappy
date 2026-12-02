@@ -1,0 +1,17 @@
+python3 analyze.py windowed/1-main windowed/2-change windowed/3-change windowed/4-main   (taken in this order: main, change, change, main)
+"dawn ms" is the log line "day N started in X ms"; the crew tick is the headless lap's; the frame is the one with the most events within 40 ticks of it.
+
+| run | label | load/core | dawn ms | crew tick | events at it (ms) | frame at it (ms) | top events frames: tick, events ms, frame ms |
+|---|---|---:|---:|---:|---:|---:|---|
+| 1-main | 00-windowed-day8-seed4242-r1 | 0.247 | 1632 | 736 | 17.5 | 23.5 | 736, 17.5, 23.5; 1401, 3.6, 10.2; 613, 3.4, 9.9 |
+| 1-main | 01-windowed-day8-seed1234-r1 | 0.311 | 1684 | 706 | 15.6 | 21.2 | 706, 15.6, 21.2; 423, 3.7, 12.2; 1176, 2.4, 10.8 |
+| 1-main | 02-windowed-day12-seed4242-r1 | 0.552 | 1171 | 1169 | 11.7 | 18.7 | 1169, 11.7, 18.7; 2106, 3.4, 11.1; 1547, 2.6, 27.6 |
+| 2-change | 00-windowed-day8-seed4242-r1 | 0.35 | 1663 | 736 | 9.6 | 16.6 | 736, 9.6, 16.6; 1401, 3.5, 9.8; 613, 3.3, 11.0 |
+| 2-change | 01-windowed-day8-seed1234-r1 | 0.347 | 1702 | 706 | 8.5 | 14.3 | 706, 8.5, 14.3; 1261, 4.1, 14.9; 423, 3.4, 11.3 |
+| 2-change | 02-windowed-day12-seed4242-r1 | 0.329 | 1175 | 1169 | 6.7 | 14.5 | 1169, 6.7, 14.5; 2106, 3.2, 9.9; 1547, 2.5, 11.8 |
+| 3-change | 00-windowed-day8-seed4242-r1 | 0.292 | 1650 | 736 | 9.7 | 18.0 | 736, 9.7, 18.0; 1401, 3.4, 11.9; 613, 3.3, 12.0 |
+| 3-change | 01-windowed-day8-seed1234-r1 | 0.278 | 1707 | 706 | 8.5 | 14.8 | 706, 8.5, 14.8; 423, 3.2, 10.9; 1178, 2.4, 11.2 |
+| 3-change | 02-windowed-day12-seed4242-r1 | 0.443 | 1186 | 1169 | 7.0 | 15.2 | 1169, 7.0, 15.2; 2106, 3.4, 10.3; 1547, 2.6, 11.1 |
+| 4-main | 00-windowed-day8-seed4242-r1 | 0.393 | 1680 | 736 | 17.4 | 24.7 | 736, 17.4, 24.7; 1401, 3.6, 10.1; 613, 3.5, 11.2 |
+| 4-main | 01-windowed-day8-seed1234-r1 | 0.313 | 1677 | 706 | 14.9 | 21.0 | 706, 14.9, 21.0; 423, 3.0, 13.2; 110, 2.6, 10.4 |
+| 4-main | 02-windowed-day12-seed4242-r1 | 0.39 | 1170 | 1169 | 11.7 | 18.9 | 1169, 11.7, 18.9; 2106, 3.2, 9.8; 1547, 2.6, 11.1 |

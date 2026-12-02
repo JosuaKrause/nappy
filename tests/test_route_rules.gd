@@ -52,6 +52,7 @@ func run(t: TestRunner) -> void:
 	_corridor = Corridor.of(_tree)
 	_test_a_body_closing_a_route_sidewalk_is_refused(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
+	_test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t)
 	_test_a_body_closing_a_beats_opening_is_refused(t)
 	_test_a_body_on_a_routes_ground_off_the_streets_is_refused(t)
 	_test_a_body_on_a_routes_street_is_refused_where_the_streets_count(t)
@@ -119,6 +120,40 @@ func _test_a_plan_read_once_is_read_again_once_it_moves(t: TestRunner) -> void:
 			"a rule built after the move refuses it, the two vans closing the sidewalk")
 	t.check(not kept.allows(candidate, tile, list, list),
 			"and so does the rule that read the other van before it moved")
+
+## **A rule told to read the plans ahead (`read_ahead()`) answers as one that read nothing**: with the
+## second van beside the first the sidewalk is closed and the first is refused, and with it far from
+## every route it stands; the plan read far away is read again once it moves beside, and read again
+## once it moves back.
+func _test_a_rule_that_read_the_walk_ahead_answers_as_one_asked_cold(t: TestRunner) -> void:
+	var found := _two_vans_that_close_a_walked_sidewalk()
+	if found.size() != 2:
+		t.check(false, "a pair of tiles on a walked sidewalk where two vans close it")
+		return
+	var candidate := _at("delivery_van", found[0])
+	var other := _at("delivery_van", _far_from_the_routes())
+	var beside := _at("delivery_van", found[1])
+	var tile: Vector2i = found[0]
+	var rule := RouteSidewalkRule.new(_map, _corridor)
+	rule.prepare()
+	var with_beside: Array[EventPlan] = [beside]
+	rule.read_ahead(with_beside)
+	rule.reads_among(with_beside)
+	t.check(not rule.allows(candidate, tile, with_beside, with_beside),
+			"the van beside the first, read ahead, still closes the sidewalk with it")
+	var list: Array[EventPlan] = [other]
+	rule.read_ahead(list)
+	rule.reads_among(list)
+	t.check(rule.allows(candidate, tile, list, list),
+			"the van far from every route, read ahead, leaves it standing")
+	other.stand_where(beside)
+	rule.reads_among(list)
+	t.check(not rule.allows(candidate, tile, list, list),
+			"it closes the sidewalk once it has moved beside it, read again at its new place")
+	other.stand_where(_at("delivery_van", _far_from_the_routes()))
+	rule.reads_among(list)
+	t.check(rule.allows(candidate, tile, list, list),
+			"and leaves it standing once it has moved back")
 
 ## Two tiles of a walked sidewalk where a delivery van stands alone and is refused beside another.
 func _two_vans_that_close_a_walked_sidewalk() -> Array[Vector2i]:

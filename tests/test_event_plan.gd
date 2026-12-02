@@ -19,6 +19,8 @@ func run(t: TestRunner) -> void:
 	_test_a_plan_stands_where_a_candidate_was_judged(t)
 	_test_a_plan_turns_to_face(t)
 	_test_the_box_round_what_it_measures_from(t)
+	_test_the_box_a_reach_touches_is_inside(t)
+	_test_the_reach_box_starts_where_the_body_stands(t)
 
 ## A body of the row `id` as the region planner stands it, at `at`.
 func _sealed(id: String, at := Vector2(320, 320)) -> EventPlan:
@@ -300,3 +302,50 @@ func _test_the_box_round_what_it_measures_from(t: TestRunner) -> void:
 	var going := EventPlan.new(def, route[0], route)
 	t.check(going.bounds() == Rect2(Vector2(100, 160), Vector2(160, 240)),
 			"a plan on a route is boxed round its points: %s" % going.bounds())
+
+## **The box a reach is grown into holds every rect `reach_touches()` answers true for**: swept over
+## rects round a plan that walks a route, none it touches lies outside `reach_box()`, and some it
+## does not touch lie outside it as well, so the box is not the whole map.
+func _test_the_box_a_reach_touches_is_inside(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("military_convoy")
+	var route := PackedVector2Array([Vector2(100, 400), Vector2(100, 160), Vector2(260, 160)])
+	var going := EventPlan.new(def, route[0], route)
+	var reach := 50.0
+	var box := going.reach_box(reach)
+	var touched := 0
+	var outside := 0
+	var untouched_outside := 0
+	for y in range(0, 60):
+		for x in range(0, 45):
+			var rect := Rect2(Vector2(x, y) * 10.0, Vector2(20.0, 20.0))
+			if going.reach_touches(rect, reach):
+				touched += 1
+				if not box.intersects(rect, true):
+					outside += 1
+			elif not box.intersects(rect, true):
+				untouched_outside += 1
+	t.check(touched > 50, "the sweep has rects the reach touches (%d)" % touched)
+	t.check(outside == 0, "none the reach touches lies outside the box (%d do)" % outside)
+	t.check(untouched_outside > 50, "and the box leaves out most of what is not touched (%d)" % untouched_outside)
+
+## **The reach box starts where the body stands, not where the plan was placed**: a roadblock put
+## in a carriageway lane stands on the kerb beside it, and `reach_touches()` reaches from there, so
+## the rects it touches on the far side of the kerb lie outside a box grown from the placed point.
+func _test_the_reach_box_starts_where_the_body_stands(t: TestRunner) -> void:
+	var tile := float(Tuning.TILE_SIZE)
+	var lane := Vector2((Tuning.SIDEWALK_WIDTH + 0.5) * tile, (Tuning.STREET_WIDTH + 3.5) * tile)
+	var block := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
+	t.check(block.body_at() != block.placed_at(), "the roadblock's body stands off the point it was placed at")
+	var reach := 40.0
+	var box := block.reach_box(reach)
+	var touched := 0
+	var outside := 0
+	for y in range(-25, 26):
+		for x in range(-25, 26):
+			var rect := Rect2(lane + Vector2(x, y) * 10.0, Vector2(6.0, 6.0))
+			if block.reach_touches(rect, reach):
+				touched += 1
+				if not box.intersects(rect, true):
+					outside += 1
+	t.check(touched > 50, "the sweep has rects the roadblock's reach touches (%d)" % touched)
+	t.check(outside == 0, "none of them lies outside the box (%d do)" % outside)
