@@ -6,22 +6,26 @@ the way, so she can cross paths with him at any point along it. The player's sta
 to build on the orchestrator's picks and judge the stable game (inbox #1831 in dotted-raven; inbox
 #1869 in misty-chipmunk).
 
-**The entry's two open questions, settled by picks open to overturn.** Both are named so in the pull
-request and asked of the player, with what each answer costs, in the review item `breezy-hawk`.
+**The entry's two open questions, and a third the build raised, are settled by picks the player
+confirmed** (inbox #1919 in fluffy-sparrow): no guarantee of a way to the station, day 10 unchanged, and an
+alley door's guard never holding him, as it holds no walker.
 
-1. *Should there always be a path to the power plant so he can follow it without disruption?* Pick:
-   **no new city guarantee.** A guaranteed path would constrain the closures, which are checked before
+1. *Should there always be a path to the power plant so he can follow it without disruption?*
+   **No new city guarantee.** A guaranteed path would constrain the closures, which are checked before
    they are accepted, for the sake of a figure who is scenery. He walks the walkers' way to the
    station's front door (`CityMap.power_station_door_tiles()`) over the ground as closures, seals and
    bodies leave it, and is given a way again from where he stands where ground shuts on his own.
-   **A checkpoint's hut holds him as it holds a walker**, the brief's pick: he queues in the line
+   **A checkpoint's hut holds him as it holds a walker**: he queues in the line
    behind the walkers, is let in one at a time, is not drawn for the walkers' inspection time and comes
    out the far side (`EventDoorQueue`, over the crowd's own `WalkerDoorHold`). Where a walker's
    answer is rolled (held, passes, turns back) he is always held, and he never refuses a long line.
    Where no way reaches the door he walks as far as the way reaches and leaves as a route that ran out
    leaves.
-2. *What happens on the day he goes home?* Pick: **day 10 is unchanged**: he walks home from
-   `NEIGHBOR_WALK_HOME_SECONDS` (55 s of his walk) away.
+2. *What happens on the day he goes home?* **Day 10 is unchanged**: he walks home from
+   `NEIGHBOR_WALK_HOME_SECONDS` (55 s of his walk) away, off her screen, whatever the morning route
+   was.
+3. *Does a guard at an alley door hold him?* **Never**, as walkers: he queues at a checkpoint hut only
+   where a walker would, a hut in a corridor across his line.
 
 **What was built.**
 - **`StationWay`** (`src/resistance/station_way.gd`, a `WayIn`): one weighted search, a carriageway
