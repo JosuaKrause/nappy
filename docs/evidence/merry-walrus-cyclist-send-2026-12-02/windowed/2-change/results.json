@@ -1,0 +1,171 @@
+[
+  {
+    "label": "00-windowed-day11-seed67-r1",
+    "order": 0,
+    "day": 11,
+    "seed": 67,
+    "trial": "r1",
+    "mode": "windowed",
+    "started": "2026-12-02T10:05:35",
+    "seconds": 73.6,
+    "status": 0,
+    "machine_before": {
+      "load_1min": 2.6943359375,
+      "load_per_core": 0.337,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 2.69 on 8 cores is 0.34 per core, above 0.25"
+      ]
+    },
+    "machine_after": {
+      "load_1min": 2.46142578125,
+      "load_per_core": 0.308,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 2.46 on 8 cores is 0.31 per core, above 0.25"
+      ]
+    },
+    "other_engines_seen": [
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path /Users/krause/workspace/nappy-claude/.claude/worktrees/review-1932c",
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/krause/workspace/nappy-claude/.claude/worktrees/review-1932c --script tools/bake_atlases.gd --",
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/krause/workspace/nappy-claude/.claude/worktrees/review-1932c res://tests/tests.tscn -- test_event_trail.gd test_event_views.gd",
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --quit-after 60 --path /Users/krause/workspace/nappy-claude/.claude/worktrees/review-1932c"
+    ],
+    "other_windowed_seen": false,
+    "route_lines": [
+      "   0.0  plan     regions: 37 boundary, 25 wall, 12 door, calm by region: [1, 1, 1, 1]",
+      "   0.0  plan     closed: roadworks v(1,0), accident v(1,2)",
+      "   0.0  plan     calm: 1 forest, 3 quiet_square",
+      "   0.0  plan     events: abduction x8, alley_mouse, alley_robbery x4, burnt_out_car x16, burst_water_main x12, busker x3, cafe_tables x11, car_accident x7, cat_dash x2, charging_dog x3, chatting_mother x2, checkpoint_gate x12, checkpoint_hut x24, collapsed_frontage x11, construction x21, cyclist x2,",
+      "   0.0  route    day 11: re-planned to 'mark' (5.2s, 108 waypoints)",
+      "   0.0  route    day 11: 'mark' moved to (105,94), re-planning",
+      "   0.0  route    day 11: re-planned to 'mark' (7.6s, 18 waypoints)",
+      "   0.0  route    day 11: reached 'mark' at 13.1s (day time), 844px walked",
+      "   0.0  route    day 11: reached 'task' at 21.1s (day time), 619px walked",
+      "   0.0  route    day 11: re-planned to 'calm' (22.1s, 39 waypoints)",
+      "   0.0  route    day 11: re-planned to 'calm' (22.6s, 38 waypoints)",
+      "   0.0  ahead    cyclist comes at her from 298px in front of her at (102,82), its warning over",
+      "   0.0  route    day 11: reached 'calm' at 35.6s (day time), 1037px walked",
+      "   0.0  route    day 11: baby settled at 'calm', 43.7s (day time)",
+      "   0.0  route    day 11: re-planned to 'home' (46.2s, 50 waypoints)",
+      "   0.0  ahead    police_patrol comes at her from 407px in front of her at (123,85)",
+      "   0.0  route    day 11: re-planned to 'home' (48.6s, 43 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (51.1s, 36 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (53.0s, 31 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (53.5s, 45 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (54.0s, 44 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (55.0s, 40 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (55.5s, 40 waypoints)",
+      "   0.0  route    day 11: re-planned to 'home' (64.9s, 14 waypoints)",
+      "   0.0  home     WON, 180.0s to spare",
+      "   0.0  route    day 11: day won at 69.1s (day time), still walking to 'home'"
+    ],
+    "rejected": false,
+    "reasons": [],
+    "command": [
+      "/Applications/Godot.app/Contents/MacOS/Godot",
+      "--resolution",
+      "1280x720",
+      "--path",
+      "/Users/krause/workspace/nappy-claude/.claude/worktrees/cyclist-send",
+      "--",
+      "--seed",
+      "67",
+      "--day",
+      "11",
+      "--route",
+      "mark,task,calm,home",
+      "--invincible",
+      "--no-title",
+      "--no-focus-pause",
+      "--no-save",
+      "--frame-record",
+      "--player-view",
+      "--after",
+      "75"
+    ]
+  },
+  {
+    "label": "01-windowed-day14-seed4242-r1",
+    "order": 1,
+    "day": 14,
+    "seed": 4242,
+    "trial": "r1",
+    "mode": "windowed",
+    "started": "2026-12-02T10:06:50",
+    "seconds": 71.1,
+    "status": 0,
+    "machine_before": {
+      "load_1min": 2.46142578125,
+      "load_per_core": 0.308,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 2.46 on 8 cores is 0.31 per core, above 0.25"
+      ]
+    },
+    "machine_after": {
+      "load_1min": 2.7060546875,
+      "load_per_core": 0.338,
+      "cores": 8,
+      "memory_level": 1,
+      "quiet": false,
+      "busy_reasons": [
+        "CPU load 2.71 on 8 cores is 0.34 per core, above 0.25"
+      ]
+    },
+    "other_engines_seen": [
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path /Users/krause/workspace/nappy-claude/.claude/worktrees/review-1932c",
+      "headless: /Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/krause/workspace/nappy-claude/.claude/worktrees/review-1932c res://tests/tests.tscn -- test_event_trail.gd test_event_views.gd"
+    ],
+    "other_windowed_seen": false,
+    "route_lines": [
+      "   0.0  plan     regions: 44 boundary, 31 wall, 13 door, calm by region: [1, 1, 1, 1]",
+      "   0.0  plan     closed: cordoned off h(6,9), collapsed v(9,9), collapsed h(5,1)",
+      "   0.0  plan     calm: 1 park, 2 courtyard, 2 forest",
+      "   0.0  plan     events: abduction x7, alley_mouse x3, alley_robbery x2, barricade x16, burnt_out_car x36, burst_water_main x3, busker x3, cafe_tables x16, car_accident x8, cat_dash x8, charging_dog x5, chatting_mother x2, checkpoint_gate x13, checkpoint_hut x26, collapsed_frontage x5, construction ",
+      "   0.0  route    day 14: 'mark' unavailable, skipping",
+      "   0.0  route    day 14: 'task' unavailable, skipping",
+      "   0.0  route    day 14: re-planned to 'calm' (11.0s, 66 waypoints)",
+      "   0.0  route    day 14: re-planned to 'calm' (18.4s, 46 waypoints)",
+      "   0.0  route    day 14: re-planned to 'calm' (26.2s, 25 waypoints)",
+      "   0.0  ahead    poster_crew is sited 1183px ahead of her at (118,28), north of where she is at (84,43)",
+      "   0.0  route    day 14: reached 'calm' at 34.7s (day time), 1414px walked",
+      "   0.0  route    day 14: baby settled at 'calm', 40.9s (day time)",
+      "   0.0  route    day 14: re-planned to 'home' (49.8s, 49 waypoints)",
+      "   0.0  route    day 14: re-planned to 'home' (57.9s, 28 waypoints)",
+      "   0.0  ahead    cat_dash crosses 332px in front of her at (81,88)",
+      "   0.0  home     WON, 180.0s to spare",
+      "   0.0  route    day 14: day won at 66.7s (day time), still walking to 'home'"
+    ],
+    "rejected": false,
+    "reasons": [],
+    "command": [
+      "/Applications/Godot.app/Contents/MacOS/Godot",
+      "--resolution",
+      "1280x720",
+      "--path",
+      "/Users/krause/workspace/nappy-claude/.claude/worktrees/cyclist-send",
+      "--",
+      "--seed",
+      "4242",
+      "--day",
+      "14",
+      "--route",
+      "mark,task,calm,home",
+      "--invincible",
+      "--no-title",
+      "--no-focus-pause",
+      "--no-save",
+      "--frame-record",
+      "--player-view",
+      "--after",
+      "75"
+    ]
+  }
+]

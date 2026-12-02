@@ -20,9 +20,13 @@ func run(t: TestRunner) -> void:
 ## phase each rotor shows is the picture it stands, read off the scenery drawer the real roof drawer
 ## hands every rotor (`tests/recording_scenery_drawer.gd`), as the city hands its own. Its body is
 ## the collision shape it stands, which the physics engine reads. Time is the engine's
-## `time_scale`, which scales the delta the building's process frame is given: a frame at a
-## hundredth of its length cannot reach the interval, and one at a hundred thousand times its length
-## always crosses it, so no check depends on how long a frame takes.
+## `time_scale`, which scales the delta the building's process frame is given and is read when the
+## frame starts, so the frame already running when it is set still carries the old delta. The scale
+## is therefore zero for the whole body, set before one burn frame that absorbs that frame (the
+## building may turn once in it, which the phase read after it allows for); every frame after takes
+## a delta of zero and turns nothing. The one turn is a frame given a huge delta (the scale set in
+## the frame before it, back to zero in the frame that carries it), which crosses the interval once.
+## No check depends on how long a frame takes.
 func _test_roof_rotors(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
@@ -50,8 +54,10 @@ func _test_roof_rotors(t: TestRunner) -> void:
 	var rotors := _rotors(drawer)
 	t.check(building.is_processing(), "a roof with a vent takes its process frames")
 	var clock := Engine.time_scale
-	Engine.time_scale = 0.01
-	# The rotors are drawn on the frame they were stood up in.
+	Engine.time_scale = 0.0
+	# The burn frame: it was started at the old scale and may turn the rotors once, so no phase is
+	# read before it. The frame after it is the first of zero delta, and draws what was stood up.
+	await t.get_tree().process_frame
 	await t.get_tree().process_frame
 	var first_phase := _picture_on(scenery, rotors[0]) == _rotor_picture(atlas, true)
 	for frame in 3:
@@ -60,12 +66,11 @@ func _test_roof_rotors(t: TestRunner) -> void:
 		for rotor in _rotors(drawer):
 			t.check(_picture_on(scenery, rotor) == _rotor_picture(atlas, first_phase),
 					"a rotor stands the picture of its first phase until the existing interval")
-	Engine.time_scale = clock
-	# The frame after this one is given a delta a hundred thousand times its length, so it crosses
-	# the interval once; the scale is back before the frame after that.
+	# The next frame carries a delta far beyond the interval, which turns the rotors once; the scale
+	# is back to zero in that frame, before the one after it starts.
 	Engine.time_scale = 100000.0
 	await t.get_tree().process_frame
-	Engine.time_scale = clock
+	Engine.time_scale = 0.0
 	await t.get_tree().process_frame
 	var turned := _rotors(drawer)
 	t.check(_picture_on(scenery, turned[0]) == _rotor_picture(atlas, not first_phase),
@@ -113,16 +118,14 @@ func _test_roof_rotors(t: TestRunner) -> void:
 			building.height())
 	t.check(_rotors(drawer).is_empty() and not building.is_processing(),
 			"a roof without vents releases them and stops its animation callback")
+	Engine.time_scale = clock
 	building.free()
 	pages.stop()
 
-## One process frame at a hundredth of its length, which no rotor's interval fits in, so what was
-## stood up before it is drawn and nothing turns while it passes.
+## One engine frame at a delta of zero (the scale is zero throughout), so what was stood up before
+## it is drawn and nothing turns while it passes.
 func _a_still_frame(t: TestRunner) -> void:
-	var clock := Engine.time_scale
-	Engine.time_scale = 0.01
 	await t.get_tree().process_frame
-	Engine.time_scale = clock
 
 ## The shape of `building`'s body as the physics engine reads it, its collision child's.
 func _collision_shape(building: Building) -> Shape2D:
