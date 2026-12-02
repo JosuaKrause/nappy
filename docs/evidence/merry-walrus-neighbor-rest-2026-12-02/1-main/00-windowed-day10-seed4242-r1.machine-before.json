@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.42041015625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 72,
+  "processes": [
+    {
+      "cpu_percent": 100.0,
+      "pid": 32069,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 21.3,
+      "pid": 32937,
+      "name": "uv",
+      "godot": false
+    },
+    {
+      "cpu_percent": 7.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.7,
+      "pid": 346,
+      "name": "fseventsd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.1,
+      "pid": 32933,
+      "name": "python3",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796253925.851029,
+  "load_per_core": 0.303,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.42 on 8 cores is 0.30 per core, above 0.25"
+  ]
+}

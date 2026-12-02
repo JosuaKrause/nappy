@@ -59,8 +59,10 @@ func _init(map: CityMap, siting: SpawnSiting, band: int, clear_of_her: float) ->
 
 ## **Asks the day-fixed half of the ground of every tile the band of `field` offers**, ahead of the
 ## tick that draws the start: at the dawn, where the work is part of a load and not a frame of the
-## walk. `ground` is `SpawnSiting.ask_of_ground()`. Places nothing and rolls nothing.
+## walk. `ground` is `SpawnSiting.ask_of_ground()`. It lists the sidewalk the start is offered over
+## (`offered()`) as well. Places nothing and rolls nothing.
 func prime(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask) -> void:
+	_list_the_sidewalk()
 	_keep_afresh()
 	for tile: Vector2i in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
 		var walk := field[tile.y * _width + tile.x]
@@ -77,9 +79,7 @@ func forget() -> void:
 ## (`Vector2.INF` for no one) and on ground a contact may stand on (`ground`).
 func offered(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask,
 		her: Vector2) -> Array[Vector2i]:
-	var sidewalk := _map.tiles_of_type(GameEnums.TileType.SIDEWALK)
-	if not is_same(sidewalk, _sidewalk_tiles):
-		_list_the_sidewalk(sidewalk)
+	_list_the_sidewalk()
 	var nearest := wanted - _band
 	var farthest := wanted + _band
 	var kept := _keeps_answers()
@@ -133,8 +133,12 @@ func _keep_afresh() -> void:
 func _is_legal(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
 	return _is_legal_under(_keeps_answers(), tile, ground)
 
-## Lists `sidewalk`, the map's sidewalk tiles, and their flat indices.
-func _list_the_sidewalk(sidewalk: Array[Vector2i]) -> void:
+## Lists the map's sidewalk tiles and their flat indices, unless that is done for the list the map
+## holds now (a repaint makes the map's list again).
+func _list_the_sidewalk() -> void:
+	var sidewalk := _map.tiles_of_type(GameEnums.TileType.SIDEWALK)
+	if is_same(sidewalk, _sidewalk_tiles):
+		return
 	_sidewalk_tiles = sidewalk
 	_sidewalk_cells.resize(_sidewalk_tiles.size())
 	_sidewalk_centres.resize(_sidewalk_tiles.size())

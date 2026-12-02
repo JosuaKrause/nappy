@@ -49,6 +49,16 @@ class _Siting:
 class _RepaintedMap:
 	extends CityMap
 	var _sidewalk: Array[Vector2i] = []
+	var _centres_made := 0
+
+	## How many tile centres the map has been asked for.
+	func centres_made() -> int:
+		return _centres_made
+
+	## Overrides WorldMap.tile_to_world.
+	func tile_to_world(tile: Vector2i) -> Vector2:
+		_centres_made += 1
+		return super(tile)
 
 	func _init(size: Vector2i) -> void:
 		super(size)
@@ -76,9 +86,13 @@ func run(t: TestRunner) -> void:
 	_test_a_day_record_written_after_the_dawn_asks_the_ground_again(t)
 	_test_a_start_a_pixel_either_side_of_her_distance_is_decided_as_the_distance_asks(t)
 	_test_a_sidewalk_made_after_an_offer_is_in_the_next(t)
+	_test_the_dawns_prime_lists_the_sidewalk_so_the_tick_that_draws_the_start_does_not(t)
 
 func _street() -> CityMap:
-	var map := CityMap.new(Vector2i(40, 12))
+	return _laid_out(CityMap.new(Vector2i(40, 12)))
+
+## `map`, 40 tiles by 12, laid out as the street.
+func _laid_out(map: CityMap) -> CityMap:
 	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
 	map.lay_home(Rect2i(0, 5, 1, 1))
@@ -261,9 +275,7 @@ func _test_a_start_a_pixel_either_side_of_her_distance_is_decided_as_the_distanc
 ## new list's order, and a list kept from before would miss it.
 func _test_a_sidewalk_made_after_an_offer_is_in_the_next(t: TestRunner) -> void:
 	var map := _RepaintedMap.new(Vector2i(40, 12))
-	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
-	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
-	map.lay_home(Rect2i(0, 5, 1, 1))
+	_laid_out(map)
 	map.list_the_sidewalk()
 	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
 	starts.offered(_field(map), WANTED, SpawnSiting.Ask.new(), Vector2.INF)
@@ -276,3 +288,22 @@ func _test_a_sidewalk_made_after_an_offer_is_in_the_next(t: TestRunner) -> void:
 			% offered.size())
 	t.check(not offered.is_empty() and offered[0] == added,
 			"and first, being on the row above the street, as the new list has it")
+
+## **The sidewalk is listed at the dawn** (`prime()`), with the centre of each tile, so the tick that
+## draws the start makes no tile's centre of the thousands the map holds: it reads the list.
+func _test_the_dawns_prime_lists_the_sidewalk_so_the_tick_that_draws_the_start_does_not(t: TestRunner) -> void:
+	var map := _RepaintedMap.new(Vector2i(40, 12))
+	_laid_out(map)
+	map.list_the_sidewalk()
+	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
+	var field := _field(map)
+	var ask := SpawnSiting.Ask.new()
+	var before_prime := map.centres_made()
+	starts.prime(field, WANTED, ask)
+	t.check(map.centres_made() - before_prime >= 2 * 40,
+			"the dawn makes the centre of each of the street's 80 tiles (%d made)"
+			% (map.centres_made() - before_prime))
+	var before := map.centres_made()
+	starts.offered(field, WANTED, ask, Vector2.INF)
+	t.check(map.centres_made() == before,
+			"the tick that draws the start makes none (%d made)" % (map.centres_made() - before))
