@@ -880,7 +880,8 @@ func steady_camera_forced() -> bool:
 func web_preview() -> bool:
 	return "--web" in active_args()
 
-## `--title` photographs the title screen; `--no-title` skips it for a run that drives nothing.
+## `--title` photographs the title screen; `--no-title` skips it for a run that drives nothing
+## (a screenshot rig and a `--route` walk skip it without being asked).
 func title_requested() -> bool:
 	return "--title" in active_args()
 

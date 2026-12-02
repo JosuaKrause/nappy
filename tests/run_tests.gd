@@ -38,7 +38,8 @@ extends Node
 ##
 ## Suites report with `check()` / `close_to()`. A probe under `tests/probes/`, and the
 ## negative fixtures under `tests/runner_fixtures/` (`engine_error.gd`, which proves the engine-error
-## scan; `quits_the_tree.gd`, which proves the missing-closing-line check; and `unparseable_suite.gd`
+## scan; `quits_the_tree.gd`, which proves the missing-closing-line check; `leaks_at_exit.gd`, which
+## proves the scan for the engine's leak report at exit; and `unparseable_suite.gd`
 ## once `tools/test.sh` has staged it from its committed `.gd.src` — see that file's own header),
 ## run only when named by path — see `_discover`.
 ##
@@ -283,7 +284,8 @@ func _exit_tree() -> void:
 ## `tests/runner_fixtures/` holds the same kind of exception the other way round: a script whose
 ## job is to fail a real check on the runner itself, named the same way:
 ## `tools/test.sh runner_fixtures/engine_error.gd` (a Godot engine diagnostic, not a bad assertion)
-## or `runner_fixtures/quits_the_tree.gd` (the process ends before the closing line prints).
+## `runner_fixtures/quits_the_tree.gd` (the process ends before the closing line prints) or
+## `runner_fixtures/leaks_at_exit.gd` (the engine reports a leaked RID as the process ends).
 func _discover(filters: PackedStringArray) -> Array[String]:
 	var paths: Array[String] = []
 	var dir := DirAccess.open("res://tests")

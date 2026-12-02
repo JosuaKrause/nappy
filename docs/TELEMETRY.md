@@ -589,8 +589,13 @@ overturning the flag's own first build the same evening, [PLAYTEST-57](playtests
 "when invincible the timer should never go down and excitement should never go up. this is just
 noisy flashing of alarms and the day gets dark.")* The day header notes the flag itself the same
 way it notes the seed, appended once when the day opens rather than as a per-frame entry —
-`day 6  act 2  run seed 4242  city seed 4242  length 180.0s  invincible` — so a log from an
-invincible day is recognisable without reading a single `lost` or `nerve` line that never comes.
+`day 6  act 2  run seed 4242  city seed 4242  length 180.0s  invincible, clock stands still (every line
+reads 0.0)` — so a log from an invincible day is recognisable without reading a single `lost` or
+`nerve` line that never comes. **The time column of such a log reads 0.0 on every line, a `--route` walk's
+included**: the log's clock is a mirror of the day's (`Telemetry.set_clock()`, fed by `TelemetryObserver`),
+there is one clock in the game, and under the flag it never moves, so the column carries no time and
+the order of the lines is all there is. A `route` line's own `(day time)` figure is the rig's clock and
+does move (`RouteRig._elapsed()`).
 The HUD's own debug header (`hud.gd`'s `_refresh_header()`) appends `INVINCIBLE` for the same
 reason, so no capture from such a run is mistaken for one where a loss meant anything.
 

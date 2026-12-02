@@ -505,6 +505,36 @@ jobs:
           fi
           echo "OK: the quitting fixture failed the gate as required"
 
+      # tests/runner_fixtures/leaks_at_exit.gd opens a rendering-server item and never frees it; the
+      # engine prints `WARNING: 1 RID of type "CanvasItem" was leaked.` as the process ends, after the
+      # runner's closing line, and exits 0 over it. The gate must fail that run and print the line.
+      - name: Leaking fixture must fail the gate
+        run: |
+          set +e
+          GODOT="$HOME/godot/godot-bin" ./tools/test.sh runner_fixtures/leaks_at_exit.gd \
+            > leak_fixture.log 2>&1
+          status=$?
+          set -e
+          cat leak_fixture.log
+          if [[ $status -eq 0 ]]; then
+            echo "FAILED: runner_fixtures/leaks_at_exit.gd exited 0 -- a leak at exit passed the gate" >&2
+            exit 1
+          fi
+          if ! grep -qE '^[0-9]+ checks, 0 failures$' leak_fixture.log; then
+            echo "FAILED: the runner's own count was not clean -- the gate failed for the wrong reason" >&2
+            exit 1
+          fi
+          if ! grep -qF "the engine reported a leak at exit" leak_fixture.log \
+              || ! grep -qE '^    WARNING: .*leaked' leak_fixture.log; then
+            echo "FAILED: the gate did not name the engine's leak line" >&2
+            exit 1
+          fi
+          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" leak_fixture.log; then
+            echo "FAILED: an engine error is in the log -- the gate failed for the wrong reason" >&2
+            exit 1
+          fi
+          echo "OK: the leaking fixture failed the gate as required"
+
       # tests/runner_fixtures/unparseable_suite.gd.src holds a fixture whose GDScript text does
       # not parse -- kept off its real .gd name because an unparseable .gd anywhere in the tree
       # can break the atlas bake's own engine boot when the class-name cache is cold (see the
