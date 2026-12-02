@@ -1,0 +1,9 @@
+[LAP] resolve tick 11 0.00 ms word=mark
+[LAP] begin_leg plan tick 11 3.84 ms word=mark
+[LAP] rig tick 11 3.89 ms resolving=false waiting=false
+[LAP] resolve tick 91 0.01 ms word=task
+[LAP] begin_leg plan tick 91 9.91 ms word=task
+[LAP] rig tick 91 10.00 ms resolving=false waiting=false
+[LAP] resolve tick 624 17.80 ms word=calm
+[LAP] begin_leg plan tick 624 10.91 ms word=calm
+[LAP] rig tick 624 28.79 ms resolving=false waiting=false
