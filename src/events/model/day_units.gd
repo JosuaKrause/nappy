@@ -109,8 +109,6 @@ func undrawn_within(at: Vector2, radius: float) -> Array[PlacementUnit]:
 func _near(at: Vector2, radius: float) -> Array[PlacementUnit]:
 	if is_inf(radius):
 		return _order
-	if radius < 0.0:
-		return []
 	if _buckets == null:
 		var bounds: Array[Rect2] = []
 		for unit in _order:

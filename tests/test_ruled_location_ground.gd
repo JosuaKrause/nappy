@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 	_test_a_route_is_built_inside_its_run(t)
 	_test_a_locations_weight_is_its_grounds_alone(t)
 	_test_a_costly_wall_is_weighed_with_no_corridor(t)
+	_test_a_locations_weight_is_the_same_whichever_row_asks_first(t)
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
 	_test_an_offer_is_taken_one_tiles_judging_a_step(t)
@@ -122,6 +123,18 @@ class _Map extends CityMap:
 	## Overrides CityMap.street_kind_at.
 	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
+
+## A map every street of which is a precinct.
+class _PrecinctMap extends CityMap:
+	## Overrides CityMap.street_kind_at.
+	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
+		return GameEnums.StreetKind.PEDESTRIAN
+
+## A corridor every street of which is a gap between two strands of the routes.
+class _GapCorridor extends Corridor:
+	## Overrides Corridor.is_in_a_gap.
+	func is_in_a_gap(_tile: Vector2i) -> bool:
+		return true
 
 static func _location() -> Location:
 	var segment := StreetNetwork.Segment.new(Vector2i(1, 1), true)
@@ -231,6 +244,45 @@ func _test_a_costly_wall_is_weighed_with_no_corridor(t: TestRunner) -> void:
 	t.check(judge.scale(truck, section) == 1.0,
 			"at a section of the carriageway, where the truck stands, it weighs the location's own "
 			+ "ground alone, the gap's weight skipped (%.2f)" % judge.scale(truck, section))
+
+## **A location's weight is the same whichever row asks first**: what the location alone puts into
+## it (the precinct's copies, whether it is a gap street) and what the row alone asks of it (whether
+## a gap street weighs it) are each worked out once, so a row that asks first leaves a mark on the
+## other's answer if either is kept under the wrong key. On a street of precincts in a gap a wall by
+## cost weighs the precinct's copies and the gap's, a row that is none the precinct's alone, and a
+## location with no street the weight of one, whoever asked before.
+func _test_a_locations_weight_is_the_same_whichever_row_asks_first(t: TestRunner) -> void:
+	var truck := Shipped.rows().by_id("military_convoy")
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var day := DaySpec.CITY_DAY
+	var weights := RowGround.Weights.of(4, 1, 1, 6, 1)
+	var by_cost := func(def: EventDef) -> bool: return def == truck
+	var ground := RowGround.new(null, null, true, weights, by_cost)
+	var standing: Array[EventPlan] = []
+	var judge := RuledLocationGround.new(day, 7, _PrecinctMap.new(), standing, _GapCorridor.new(),
+			_Fit.new(), _Rules.new(), ground, false, false)
+	var section := _section()
+	var street_less := Location.new(null, 0, section.tiles(), section.centre(),
+			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	t.check(EventScheduler.role_for(truck, day) == GameEnums.BlockerRole.WALL and not truck.ends_the_day()
+			and by_cost.call(truck) and not by_cost.call(cafe),
+			"the army truck is a wall by cost that does not end the day and the cafe is not one")
+	var truck_first := judge.scale(truck, section)
+	var cafe_after := judge.scale(cafe, section)
+	t.check(truck_first == 24.0 and cafe_after == 4.0,
+			"a wall by cost weighs a precinct's copies and a gap's (%.1f), and the cafe asking after it "
+			% truck_first + "the precinct's alone (%.1f)" % cafe_after)
+	var other := RuledLocationGround.new(day, 7, _PrecinctMap.new(), standing, _GapCorridor.new(),
+			_Fit.new(), _Rules.new(), ground, false, false)
+	var cafe_first := other.scale(cafe, section)
+	var truck_after := other.scale(truck, section)
+	t.check(cafe_first == 4.0 and truck_after == 24.0,
+			"and the same asked the other way round (%.1f, %.1f)" % [cafe_first, truck_after])
+	t.check(other.scale(truck, street_less) == 1.0 and other.scale(cafe, street_less) == 1.0
+			and judge.scale(truck, street_less) == 1.0,
+			"a location with no street weighs one whichever row asks, the precinct and the gap are a street's")
+	t.check(judge.scale(truck, section) == 24.0 and judge.scale(cafe, section) == 4.0,
+			"and asked again the answers stand")
 
 ## **Tiles a caller brings are asked in the order it hands them** (`offer_on()`, for a beat her walk
 ## lays): the first the rules leave valid answers whatever the rooms of the ones after it, no tile
