@@ -114,6 +114,7 @@ func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 	]
 	names.append_array(ClosureMarker.CAUSES.values())
 	names.append_array(ClosureMarker.CAUSES_VERTICAL.values())
+	names.append_array(ClosureMarker.TOWERS.values())
 	_check_regions(t, names, &"street_kit", "the street kit")
 	t.check(AtlasTable.baked().group_of(CityEdge.MOUNTAIN) == &"ground",
 			"the city edge's mountain tile is on the ground page, not street_kit")

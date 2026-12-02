@@ -1,0 +1,61 @@
+<!-- The crane closure's tower (`RoadClosure.Kind.CRANE`), which stands on the mast section of
+     `crane_vertical.svg` in the middle of a closed east-west street and rises over the roofs of the
+     block to its north, so the closed street can be read from the next street up. A red open-lattice
+     mast, the slewing ring with the operator's cab under the jib, a long jib to the east with its
+     trolley, cable and hook block, a short counter-jib to the west carrying its concrete ballast, and
+     the tower head with the tie bars to both. Open lattice, so the roofs show through it. Anchored at
+     the bottom centre of the mast, which is the middle of the canvas's bottom edge; `ClosureMarker`
+     stands it there on the base's mast top and draws no shadow for it. 220 wide so it stays inside
+     the strip of building lots `RoadClosure.takes_a_crane()` asks for, 290 tall so its top stays
+     inside that block. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="290" viewBox="0 0 220 290" shape-rendering="geometricPrecision" stroke="#2a2226" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The tie bars from the tower head to the jib and to the counter-jib's end. -->
+  <path d="M110 12 L196 47 M110 12 L56 51" fill="none" stroke="#2a2226" stroke-width="0.9"/>
+  <!-- The mast: two chords lit on the left and shaded on the right, battens and diagonals. -->
+  <path d="M104 290 L116 272 M116 272 L104 254 M104 254 L116 236 M116 236 L104 218 M104 218 L116 200 M116 200 L104 182 M104 182 L116 164 M116 164 L104 146 M104 146 L116 128 M116 128 L104 110 M104 110 L116 92 M116 92 L104 74 M104 74 L116 72" fill="none" stroke="#2a2226" stroke-width="1.8"/>
+  <path d="M104 290 L116 272 M116 272 L104 254 M104 254 L116 236 M116 236 L104 218 M104 218 L116 200 M116 200 L104 182 M104 182 L116 164 M116 164 L104 146 M104 146 L116 128 M116 128 L104 110 M104 110 L116 92 M116 92 L104 74 M104 74 L116 72" fill="none" stroke="#c23b32" stroke-width="0.8"/>
+  <path d="M104 272 L116 272 M104 254 L116 254 M104 236 L116 236 M104 218 L116 218 M104 200 L116 200 M104 182 L116 182 M104 164 L116 164 M104 146 L116 146 M104 128 L116 128 M104 110 L116 110 M104 92 L116 92 M104 74 L116 74 M104 72 L116 72" fill="none" stroke="#2a2226" stroke-width="1.8"/>
+  <path d="M104 272 L116 272 M104 254 L116 254 M104 236 L116 236 M104 218 L116 218 M104 200 L116 200 M104 182 L116 182 M104 164 L116 164 M104 146 L116 146 M104 128 L116 128 M104 110 L116 110 M104 92 L116 92 M104 74 L116 74 M104 72 L116 72" fill="none" stroke="#c23b32" stroke-width="0.8"/>
+  <path d="M104 290 L104 72" fill="none" stroke="#2a2226" stroke-width="3"/>
+  <path d="M104 290 L104 72" fill="none" stroke="#d96a52" stroke-width="1.6"/>
+  <path d="M116 290 L116 72" fill="none" stroke="#2a2226" stroke-width="3"/>
+  <path d="M116 290 L116 72" fill="none" stroke="#8a2019" stroke-width="1.6"/>
+  <!-- The counter-jib to the west, and its ballast: three concrete slabs hung at its end. -->
+  <path d="M52 57 L60 51 M60 51 L68 57 M68 57 L76 51 M76 51 L84 57 M84 57 L92 51 M92 51 L100 57 M100 57 L104 51" fill="none" stroke="#2a2226" stroke-width="1.6"/>
+  <path d="M52 57 L60 51 M60 51 L68 57 M68 57 L76 51 M76 51 L84 57 M84 57 L92 51 M92 51 L100 57 M100 57 L104 51" fill="none" stroke="#c23b32" stroke-width="0.7"/>
+  <path d="M56 51 L104 51" fill="none" stroke="#2a2226" stroke-width="2.6"/>
+  <path d="M56 51 L104 51" fill="none" stroke="#d96a52" stroke-width="1.3"/>
+  <path d="M52 57 L104 57" fill="none" stroke="#2a2226" stroke-width="2.6"/>
+  <path d="M52 57 L104 57" fill="none" stroke="#8a2019" stroke-width="1.3"/>
+  <path d="M54 57 L76 57 L76 72 L54 72 Z" fill="#9a948a"/>
+  <path d="M54 62 L76 62 M54 67 L76 67" fill="none" stroke-width="0.8"/>
+  <path d="M72 57.6 L75.4 57.6 L75.4 71.4 L72 71.4 Z" fill="#6f6a62" stroke="none"/>
+  <path d="M55.2 58.4 L70 58.4" fill="none" stroke="#c9c3b8" stroke-width="0.8"/>
+  <!-- The jib to the east: a lattice girder narrowing to its tip. -->
+  <path d="M116 57 L125 47.4 M125 47.4 L134 57 M134 57 L143 48.2 M143 48.2 L152 57 M152 57 L161 49 M161 49 L170 57 M170 57 L179 49.8 M179 49.8 L188 57 M188 57 L197 50.6 M197 50.6 L206 57" fill="none" stroke="#2a2226" stroke-width="1.6"/>
+  <path d="M116 57 L125 47.4 M125 47.4 L134 57 M134 57 L143 48.2 M143 48.2 L152 57 M152 57 L161 49 M161 49 L170 57 M170 57 L179 49.8 M179 49.8 L188 57 M188 57 L197 50.6 M197 50.6 L206 57" fill="none" stroke="#c23b32" stroke-width="0.7"/>
+  <path d="M116 47 L206 51 L216 57" fill="none" stroke="#2a2226" stroke-width="2.6"/>
+  <path d="M116 47 L206 51 L216 57" fill="none" stroke="#d96a52" stroke-width="1.3"/>
+  <path d="M104 57 L216 57" fill="none" stroke="#2a2226" stroke-width="2.6"/>
+  <path d="M104 57 L216 57" fill="none" stroke="#8a2019" stroke-width="1.3"/>
+  <!-- The tower head over the slewing ring, where the tie bars meet. -->
+  <path d="M104 57 L110 12 L116 57" fill="none" stroke="#2a2226" stroke-width="3"/>
+  <path d="M104 57 L110 12 L116 57" fill="none" stroke="#c23b32" stroke-width="1.6"/>
+  <path d="M105.6 45 L114.4 45 M107.3 32 L112.7 32 M105.6 45 L112.7 32" fill="none" stroke="#2a2226" stroke-width="1.8"/>
+  <path d="M105.6 45 L114.4 45 M107.3 32 L112.7 32 M105.6 45 L112.7 32" fill="none" stroke="#c23b32" stroke-width="0.8"/>
+  <!-- The slewing ring the top turns on, and the operator's cab hung under the jib, its window
+       facing along it. -->
+  <path d="M99 64 L121 64 L121 72 L99 72 Z" fill="#3a3436"/>
+  <path d="M100 65.4 L120 65.4" fill="none" stroke="#6b6357" stroke-width="1"/>
+  <path d="M119 58 L133 58 Q134 58 134 59 L134 74 L119 74 Z" fill="#e9e4d8"/>
+  <path d="M125 61 L132 61 L132 68 L125 68 Z" fill="#8b99a1" stroke-width="0.8"/>
+  <path d="M126 62 L128.6 62" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.7"/>
+  <path d="M131.6 59 L133 59 L133 73 L131.6 73 Z" fill="#a39b8e" stroke="none"/>
+  <!-- The trolley on the jib's bottom chord, the hoist cable and the hook block hanging from it. -->
+  <path d="M166 57 L178 57 L178 61 L166 61 Z" fill="#3a3436" stroke-width="0.9"/>
+  <path d="M169.4 61 L169.4 114 M174.6 61 L174.6 114" fill="none" stroke="#2a2226" stroke-width="0.7"/>
+  <path d="M166 114 L178 114 L178 124 L166 124 Z" fill="#e0862a"/>
+  <path d="M175.4 114.8 L177.4 114.8 L177.4 123.4 L175.4 123.4 Z" fill="#3b2410" fill-opacity="0.24" stroke="none"/>
+  <path d="M172 124 L172 128.6 Q172 131.6 169.4 131.6 Q167.4 131.6 167.2 129.6" fill="none" stroke="#2a2226" stroke-width="2.2"/>
+  <path d="M172 124 L172 128.6 Q172 131.6 169.4 131.6 Q167.4 131.6 167.2 129.6" fill="none" stroke="#8b99a1" stroke-width="0.9"/>
+</svg>

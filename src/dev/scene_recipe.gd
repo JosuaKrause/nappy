@@ -156,7 +156,7 @@ static func validate(data: Dictionary) -> Array[String]:
 					errors.append("city.dead_ends: requires segment [x,y,axis] and end a or b")
 			else:
 				_keys(pin, ["segment", "kind"], "city.closures", errors)
-				if not tuple(pin.get("segment"), 3, true) or pin.get("kind") not in ["roadworks", "fallen_tree", "crash", "cordon", "rubble"]:
+				if not tuple(pin.get("segment"), 3, true) or pin.get("kind") not in _street_closure_words():
 					errors.append("city.closures: requires segment [x,y,axis] and an ordinary street closure kind")
 			var key: String = str(pin.get("block", pin.get("segment")))
 			if seen.has(key):
@@ -285,6 +285,16 @@ static func _validate_stretch(stretch: Dictionary, errors: Array[String]) -> voi
 		if not tuple(crack, 4, true) or int(crack[2]) < 0 or int(crack[2]) > 2 \
 				or int(crack[3]) < 0 or int(crack[3]) > 1:
 			errors.append("stretch.cracks: a crack is [x, y, level 0-2, pattern 0-1]")
+
+## **The words a recipe may pin a street closure as**: every `RoadClosure.Kind` but `PARK`, which
+## closes no street, in lower case (`RecipeCityBuilder` reads a word back as `RoadClosure.Kind`
+## upper-cased), so a kind added to the enum can be pinned without a second list to keep in step.
+static func _street_closure_words() -> Array[String]:
+	var words: Array[String] = []
+	for word: String in RoadClosure.Kind.keys():
+		if RoadClosure.Kind[word] != RoadClosure.Kind.PARK:
+			words.append(word.to_lower())
+	return words
 
 static func integer(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) == floor(float(value))
