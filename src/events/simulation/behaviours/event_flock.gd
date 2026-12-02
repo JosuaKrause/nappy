@@ -122,6 +122,10 @@ func build() -> void:
 		bird.turn = (1.2 + 1.4 * _roll(i, 4)) * (1.0 if i % 2 == 0 else -1.0)
 		bird.ceiling = 20.0 + 34.0 * _roll(i, 5)
 		bird.climb = 34.0 + 40.0 * _roll(i, 6)
+		if _flock.keeps_to_the_ground():
+			# An animal that runs never lifts: no height to reach and nothing to climb at.
+			bird.ceiling = 0.0
+			bird.climb = 0.0
 		bird.beat = 6.0 + 5.0 * _roll(i, 7)
 		bird.flap_to(TAU * _roll(i, 8))
 		_birds.append(bird)
@@ -150,6 +154,9 @@ func _roll(index: int, salt: int) -> float:
 ## which is the frozen-flock bug with a longer fuse.
 func _fly(delta: float) -> void:
 	if _birds.is_empty():
+		return
+	if _flock.keeps_to_the_ground():
+		_run(delta)
 		return
 	var grounded: bool = _figure.is_waiting() or _figure.is_telegraphing()
 	for bird in _birds:
@@ -191,6 +198,57 @@ func _fly(delta: float) -> void:
 			# reaches exactly as far as the event was validated to. Steering from half way out means
 			# it shaves a pixel or two when it fires at all, so nothing visible rides on it.
 			bird.place(bird.at().normalized() * _flock.spread())
+
+## **A flock kept to the ground** (`FlockSpec.keeps_to_the_ground()`, the squirrels): the birds' three
+## phases with the air taken out. **Foraging** through the wait and the alert, shuffling about inside
+## the spread as birds peck; **standing** through the active beat, the moment between sitting up and
+## bolting; and **away** once its event leaves, each animal falling into a loose file behind the
+## group's moving middle (`_slot()`), which the departure carries off away from her
+## (`EventDeparture`), instead of a heading of its own. Each faces the way the group runs.
+##
+## **Every animal stays inside the spread in all three**, leaving included, which is the one way this
+## differs from a bird: the middle walks a way planned round whatever is solid, so an animal clamped
+## to it is never drawn inside a wall the middle is walking beside.
+func _run(delta: float) -> void:
+	var leaving: bool = _figure.is_on_its_way_out()
+	var foraging: bool = _figure.is_waiting() or _figure.is_telegraphing()
+	for i in _birds.size():
+		var animal := _birds[i]
+		animal.rise_to(0.0)
+		if leaving:
+			animal.face(_figure.heading())
+			animal.speed = 0.0
+			animal.place(animal.at().move_toward(_slot(i), FILE_CLOSING_SPEED * delta))
+		elif foraging:
+			animal.speed = GROUND_SPEED
+			animal.face(animal.heading().rotated(animal.turn * 0.5 * delta))
+			animal.place(animal.at()
+					+ animal.heading() * animal.speed * Vector2(1.0, GROUND_SQUASH) * delta)
+		else:
+			animal.speed = 0.0
+		if animal.at().length() > _flock.spread():
+			animal.place(animal.at().normalized() * _flock.spread())
+
+## **Where animal `index` runs in the file behind the group's middle**, as an offset from it on the
+## ground plane: `FILE_FIRST + FILE_GAP * index` px back along the way the group runs, and a little
+## to one side, alternately, up to `FILE_SIDE`. Worked out from the index alone, so a flock streamed
+## out and back in keeps its file without saving it. A slot past the spread is pulled in to it by the
+## clamp in `_run()`.
+func _slot(index: int) -> Vector2:
+	var back := -_figure.heading()
+	var side := Vector2(-back.y, back.x)
+	var aside := FILE_SIDE * (0.5 + 0.25 * float(index % 3)) * (1.0 if index % 2 == 0 else -1.0)
+	return (back * (FILE_FIRST + FILE_GAP * float(index)) + side * aside) \
+			* Vector2(1.0, GROUND_SQUASH)
+
+## How far behind the group's middle the first animal of its file runs, how much further back each
+## next one runs, and how far to a side at most, in px.
+const FILE_FIRST := 10.0
+const FILE_GAP := 14.0
+const FILE_SIDE := 6.0
+## How fast an animal closes on its place in the file, in px a second relative to the group's
+## middle: enough that the file has formed within its first bound or two.
+const FILE_CLOSING_SPEED := 90.0
 
 ## Turns `heading` toward `wanted` at up to `rate` radians a second.
 ##

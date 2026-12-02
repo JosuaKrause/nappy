@@ -1,0 +1,40 @@
+<!-- A squirrel sitting up on its haunches, side view, one of SQUIRREL_SITTING_BY_VIEW: foraging and
+     alert alike, forepaws at the chest, the tail a plume curled up behind it, as tall as its body.
+     Russet with a pale belly and cheek, drawn in the cat's idiom (outlined, shaded body, outlined
+     limbs). Facing EAST like every family with a front; FlockLook mirrors it for a westward heading.
+     Canvas 18x18, ground anchor bottom centre (9,18), the hind foot on the bottom edge. Also the
+     badge silhouette (EventPictures.icon_for()). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" shape-rendering="geometricPrecision" stroke="#2a2226" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <clipPath id="sq-tail"><path d="M7.6 16.9 C4.4 16.7 2.0 14.6 1.6 11.4 C1.2 8.2 1.6 4.8 4.0 3.0 C5.8 1.7 8.4 1.8 9.3 3.5 C9.8 4.6 9.0 5.6 7.9 5.2 C6.7 4.8 5.9 5.8 5.7 7.6 C5.5 9.8 6.1 12.6 8.7 14.6 Z"/></clipPath>
+  <path d="M7.6 16.9 C4.4 16.7 2.0 14.6 1.6 11.4 C1.2 8.2 1.6 4.8 4.0 3.0 C5.8 1.7 8.4 1.8 9.3 3.5 C9.8 4.6 9.0 5.6 7.9 5.2 C6.7 4.8 5.9 5.8 5.7 7.6 C5.5 9.8 6.1 12.6 8.7 14.6 Z" fill="#a5613b" stroke="none"/>
+  <g clip-path="url(#sq-tail)" stroke="none">
+    <path d="M0 6 C2 4 4 2.4 6 1.6 L1 0 Z" fill="#c58b5f"/>
+    <path d="M0.5 9 C1 13 3.6 16 7.6 17 L0 18 Z" fill="#c58b5f"/>
+    <path d="M5.4 6.6 C5.2 9.6 6 12.6 8.6 14.6 L9 9 Z" fill="#7d4529"/>
+  </g>
+  <path d="M7.6 16.9 C4.4 16.7 2.0 14.6 1.6 11.4 C1.2 8.2 1.6 4.8 4.0 3.0 C5.8 1.7 8.4 1.8 9.3 3.5 C9.8 4.6 9.0 5.6 7.9 5.2 C6.7 4.8 5.9 5.8 5.7 7.6 C5.5 9.8 6.1 12.6 8.7 14.6 Z" fill="none"/>
+  <path d="M8.4 17.0 L12.8 17.1" fill="none" stroke-width="1.9"/>
+  <path d="M8.4 17.0 L12.8 17.1" fill="none" stroke="#763f26" stroke-width="1.15"/>
+  <clipPath id="sq-body"><path d="M6.6 16.9 C5.8 14.2 6.4 10.8 8.6 9.2 C10.2 8.0 12.4 8.4 13.4 10.0 C14.2 11.4 14.0 13.6 13.4 15.2 C13.0 16.4 12.6 17.2 11.6 17.4 L7.8 17.4 C7.2 17.4 6.8 17.2 6.6 16.9 Z"/></clipPath>
+  <path d="M6.6 16.9 C5.8 14.2 6.4 10.8 8.6 9.2 C10.2 8.0 12.4 8.4 13.4 10.0 C14.2 11.4 14.0 13.6 13.4 15.2 C13.0 16.4 12.6 17.2 11.6 17.4 L7.8 17.4 C7.2 17.4 6.8 17.2 6.6 16.9 Z" fill="#9c5a36" stroke="none"/>
+  <g clip-path="url(#sq-body)" stroke="none">
+    <path d="M5 15.4 C7.4 16.4 10 16.2 12 15.6 L12 19 L5 19 Z" fill="#763f26"/>
+    <path d="M6 11.6 C7.6 9.6 9.6 9 11.4 9.2 L11 7 L6 7 Z" fill="#b8754c"/>
+    <path d="M11.4 10.2 C13.2 10.8 14 13.2 13.4 15.6 L11.8 17.6 C12.4 15 12.2 12.6 11.4 10.2 Z" fill="#e0cdb2"/>
+  </g>
+  <path d="M6.6 16.9 C5.8 14.2 6.4 10.8 8.6 9.2 C10.2 8.0 12.4 8.4 13.4 10.0 C14.2 11.4 14.0 13.6 13.4 15.2 C13.0 16.4 12.6 17.2 11.6 17.4 L7.8 17.4 C7.2 17.4 6.8 17.2 6.6 16.9 Z" fill="none"/>
+  <path d="M12.4 10.8 L14.2 11.8" fill="none" stroke-width="1.7"/>
+  <path d="M12.4 10.8 L14.2 11.8" fill="none" stroke="#9c5a36" stroke-width="1"/>
+  <clipPath id="sq-head"><path d="M10.6 7.6 C10.4 5.8 11.6 4.6 13.2 4.6 C14.6 4.6 15.4 5.6 15.7 6.6 L16.7 7.4 C16.9 8.0 16.5 8.6 15.9 8.6 C15.2 9.4 14.2 9.8 13.2 9.8 C11.8 9.8 10.8 9.0 10.6 7.6 Z"/></clipPath>
+  <path d="M10.6 7.6 C10.4 5.8 11.6 4.6 13.2 4.6 C14.6 4.6 15.4 5.6 15.7 6.6 L16.7 7.4 C16.9 8.0 16.5 8.6 15.9 8.6 C15.2 9.4 14.2 9.8 13.2 9.8 C11.8 9.8 10.8 9.0 10.6 7.6 Z" fill="#9c5a36" stroke="none"/>
+  <g clip-path="url(#sq-head)" stroke="none">
+    <path d="M10 6.8 C11.2 5.2 13.4 4.8 15.4 5.8 L15.4 3 L10 3 Z" fill="#b8754c"/>
+    <path d="M13.4 8.2 C14.6 8.0 15.8 8.0 17 8.2 L17 11 L12.4 11 Z" fill="#e0cdb2"/>
+  </g>
+  <path d="M10.6 7.6 C10.4 5.8 11.6 4.6 13.2 4.6 C14.6 4.6 15.4 5.6 15.7 6.6 L16.7 7.4 C16.9 8.0 16.5 8.6 15.9 8.6 C15.2 9.4 14.2 9.8 13.2 9.8 C11.8 9.8 10.8 9.0 10.6 7.6 Z" fill="none"/>
+  <path d="M11.5 5.6 L11.2 2.6 L13.1 4.7 Z" fill="#9c5a36"/>
+  <path d="M11.8 5.0 L11.7 3.6 L12.6 4.6 Z" fill="#c98a86" stroke="none"/>
+  <circle cx="14.1" cy="6.6" r="0.62" fill="#221f28" stroke="none"/>
+  <circle cx="14.25" cy="6.42" r="0.2" fill="#e8e2d6" stroke="none"/>
+  <path d="M16.3 7.2 L16.95 7.5 L16.5 8.0 Z" fill="#4a3a38" stroke="none"/>
+</svg>

@@ -469,8 +469,9 @@ func _test_one_park_stays_usable(t: TestRunner) -> void:
 ## Walked over a whole run rather than over a list of days, because the used set is what the rule is
 ## stated against and it only exists as a run: it grows through an act, empties at the boundary, and
 ## the day after it empties is the day the rule protects the most ground. The exemptions are named
-## rather than inferred — an `AMBIENT` event is a permanent feature of the map and a scar already
-## burnt, and both are why a park can still be *contested*.
+## rather than inferred — an `AMBIENT` event stands where its own source puts it rather than where
+## the day draws (a playground, which is why a park can still be *contested*, and the squirrels,
+## which charge nothing), and a scar is already burnt.
 ##
 ## **One seed, the run whole.** The run is the unit for the same reason the docstring above gives —
 ## the used set only exists as a run — while the seed is not: the rule is a refusal inside
@@ -1067,10 +1068,15 @@ func _keep_streets_to(map: CityMap, to: Vector2i, keep: Dictionary) -> bool:
 ## **The fixed parts hold their locations** (the design's fixed parts' phases: a mast's location
 ## holds its mast on a day with one, and nothing is drawn where a fixed part stands): on every day
 ## of the shared city, each mast the day stands takes the location holding it, and no other placed
-## row stands inside that location (a playground's ground is in no location, so it holds none). Before the masts' first day, a mast's
-## location holds nothing and is drawn like any other, so the days asked span it.
+## row stands inside that location (a playground's ground is in no location, so it holds none). Before
+## the masts' first day, a mast's location holds nothing and is drawn like any other, so the days
+## asked span it. **An ambient row that takes no ground** (`EventDef.takes_its_ground()` false, the
+## squirrels on a park's lawn) **holds none**: the location under it stays free, since nothing else
+## is drawn in a park she has not used, so recording a group on its location (which would take it
+## out of the draw and move what lands round it) fails here.
 func _test_the_fixed_parts_hold_their_locations(t: TestRunner) -> void:
 	var asked := 0
+	var asked_free := 0
 	for day: int in [3, 5, 8, 11, 14]:
 		var dawn := _dawn(day)
 		var events := dawn.events()
@@ -1083,6 +1089,11 @@ func _test_the_fixed_parts_hold_their_locations(t: TestRunner) -> void:
 			var location := locations.holding(tile, map.tile_at(tile))
 			if location == null:
 				continue
+			if part.row().is_ambient() and not part.row().takes_its_ground():
+				asked_free += 1
+				t.check(not location.is_taken(), "day %d: the location under %s at %s stays free"
+						% [day, part.row_id(), RunTrace.tile(tile)])
+				continue
 			asked += 1
 			t.check(location.is_taken(), "day %d: the location under %s at %s is taken"
 					% [day, part.row_id(), RunTrace.tile(tile)])
@@ -1093,6 +1104,8 @@ func _test_the_fixed_parts_hold_their_locations(t: TestRunner) -> void:
 						"day %d: nothing drawn stands in the location of %s at %s (found %s)"
 						% [day, part.row_id(), RunTrace.tile(tile), other.row_id()])
 	t.check(asked > 0, "the days asked stood fixed parts on locations (%d)" % asked)
+	t.check(asked_free > 0, "the days asked stood ambient rows that take no ground on locations (%d)"
+			% asked_free)
 
 ## **A scripted row takes a location of its own at dawn** (`ScriptedPhase`): on the days a scripted
 ## row is placed (day 10's night raid, day 13's firefight), it stands inside a location that is

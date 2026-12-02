@@ -7,7 +7,8 @@ entry's six (its section 4) took the second reading: **the crane is a seventh ki
 closure** (`RoadClosure.Kind.CRANE`), not a catalogue row. That is the design's pick, built here,
 and open to the player's overturn; it overturns the entry's "each a row of its own" for this one
 event, since the player's words ask for a crane blocking a street and name no mechanism. The other
-five stay rows, in the entry.
+five stay rows: the squirrels in the park, built as the record cozy-raven, and four left in the
+entry (the schoolchildren, the robber chase, the food cart and the repair van).
 
 ## What was built
 

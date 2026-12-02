@@ -17,6 +17,11 @@ var _count := 0
 ## see the shape of is a flock she can walk round.
 var _spread := 0.0
 
+## Whether its creatures keep to the ground (`on_the_ground()`): animals that never lift, which
+## stand through the beat a flock of birds spends up and wheeling, and run off in a loose file
+## behind the group's middle rather than each flying a heading of its own.
+var _on_the_ground := false
+
 ## A row that is one body.
 static func none() -> FlockSpec:
 	return FlockSpec.new()
@@ -28,6 +33,20 @@ static func of(count: int, spread: float) -> FlockSpec:
 	spec._count = count
 	spec._spread = spread
 	return spec
+
+## **The same flock kept to the ground**: animals that run rather than fly (the squirrels). A new
+## value; this one is unchanged.
+func on_the_ground() -> FlockSpec:
+	var spec := FlockSpec.new()
+	spec._count = _count
+	spec._spread = _spread
+	spec._on_the_ground = true
+	return spec
+
+## Whether its creatures keep to the ground (`on_the_ground()`): no lift, no climb, standing
+## through the event's beat and leaving in a file behind the group's middle.
+func keeps_to_the_ground() -> bool:
+	return _on_the_ground
 
 ## Whether it is a flock of bodies wheeling over one place.
 func is_a_flock() -> bool:

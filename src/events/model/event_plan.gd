@@ -307,7 +307,8 @@ func reaches(rect: Rect2) -> bool:
 ## **An `AMBIENT` row does not spoil.** A playground is a permanent feature of the map, not
 ## something that went wrong today: it makes a park *contested*, which is the point, and it
 ## leaves the far side of the block calm. Counting it would strip a playground out of one
-## park every day.
+## park every day. The squirrels, the other ambient row, charge nothing, so they have nothing to
+## spoil a park with.
 ##
 ## **Nor does a permanent body.** A scar is world history for the same reason: stripping it
 ## would make a burnt-out building that has stood on that corner since day 3 vanish for one
@@ -603,8 +604,8 @@ func ground_shape() -> GroundShape:
 func solid_reach() -> float:
 	return _def.solid_reach()
 
-## Whether its row is a permanent feature of a fixed map (`EventDef.is_ambient()`), which never
-## appears: the dev rig's `--spawn event` passes over it.
+## Whether its row stands from dawn where its ambient source puts it (`EventDef.is_ambient()`),
+## never appearing: the dev rig's `--spawn event` passes over it.
 func is_ambient() -> bool:
 	return _def.is_ambient()
 

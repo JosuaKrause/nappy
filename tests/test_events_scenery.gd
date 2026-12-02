@@ -1,7 +1,7 @@
 extends RefCounted
 ## Events that move on their own rather than waiting for her: a flock of birds (as birds, not one
-## sprite drawn often), a mobile row that follows its own path, and a crouching row that holds
-## still until it bolts.
+## sprite drawn often), the squirrels that run off as she comes, a mobile row that follows its own
+## path, and a crouching row that holds still until it bolts.
 ##
 ## The suite stands on bare `EventInstance`s it steps by hand (`_instance()`) and builds no city; what the scheduler plans
 ## for a flock is asked in `tests/test_events_scheduler.gd`.
@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_a_flock_is_birds_rather_than_one_bird_drawn_often(t)
 	_test_a_flock_goes_up_when_she_reaches_the_birds(t)
 	_test_a_flock_walked_through_stays_in_relation_to_what_else_she_meets(t)
+	_test_squirrels_run_off_before_she_reaches_them(t)
 	_test_mobile_follows_its_path(t)
 	_test_a_crouching_event_holds_still_until_it_bolts(t)
 
@@ -207,6 +208,70 @@ func _test_a_flock_walked_through_stays_in_relation_to_what_else_she_meets(t: Te
 	t.check(skirted < through * 0.5,
 			"skirting one costs %.1f, far less than the %.1f of walking through it"
 			% [skirted, through])
+
+## **The squirrels sit until she is near, sit up, and are gone before she is among them, and none of
+## it costs her anything.** *(minty-hedgehog 13.)* Walked straight at from 300px at
+## `Tuning.WALK_SPEED`, telling the instance where she is every tick the way the world does:
+##
+## - **they wait until she is inside their notice** and not a frame before;
+## - **they sit up for the alert, then run**, and they are on their way out while she is still
+##   outside the group and her own body, so she never walks among them;
+## - **nothing they do charges her**: `contribution_at()` is 0 where she walks at every tick, and
+##   also where she would be among them, at the group's middle and at each animal, through the wait
+##   and the alert (her line never comes within an animal's own reach before they bolt, so her own
+##   place alone could not catch a cost); being free is what lets the row stand in a park she has
+##   not used;
+## - **and they end**: off out of sight, the instance is gone, which is what lets streaming spend its
+##   plan (`tests/test_event_manager.gd` walks that half).
+func _test_squirrels_run_off_before_she_reaches_them(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("squirrels")
+	var where := WhereSheIs.nowhere()
+	var instance := _instance(t, def, Vector2.ZERO, PackedVector2Array(), where)
+	var her := Vector2(-300.0, 0.0)
+	var noticed_at := INF
+	var left_at := INF
+	var alert := false
+	var waited_inside := false
+	var charged := 0.0
+	var gone := false
+	for _i in int(ceil(20.0 / STEP)):
+		where.tell(her)
+		instance.step(STEP)
+		if instance.is_gone():
+			gone = true
+			break
+		var gap := her.distance_to(instance.position)
+		charged = maxf(charged, absf(instance.source().contribution_at(her)))
+		if instance.is_waiting() or instance.is_telegraphing():
+			var among_them: Array[Vector2] = [instance.global_position]
+			for animal in instance.birds():
+				among_them.append(instance.global_position + animal.at())
+			for point in among_them:
+				charged = maxf(charged, absf(instance.source().contribution_at(point)))
+		if instance.is_waiting() and gap < def.notice_within() - Tuning.WALK_SPEED * STEP * 2.0:
+			waited_inside = true
+		if is_inf(noticed_at) and not instance.is_waiting():
+			noticed_at = gap
+		if instance.is_telegraphing():
+			alert = true
+		if is_inf(left_at) and instance.is_on_its_way_out():
+			left_at = gap
+		her.x += Tuning.WALK_SPEED * STEP
+	t.check(not waited_inside, "they wait for her only while she is outside their notice")
+	t.close_to(noticed_at, def.notice_within(),
+			"they notice her as she comes inside %.0fpx (at %.0fpx)" % [def.notice_within(), noticed_at],
+			Tuning.WALK_SPEED * STEP * 2.0)
+	t.check(alert, "they sit up for the alert before they run")
+	var among := def.flock().spread() + Tuning.PLAYER_BODY_RADIUS
+	t.check(left_at > among,
+			"they are running %.0fpx from her, before she is among them (%.0fpx)" % [left_at, among])
+	t.check(charged == 0.0,
+			"nothing they do charges her at any tick, where she walks or among them (most %.2f/s)"
+			% charged)
+	t.check(gone, "and off out of sight they are gone")
+	if is_instance_valid(instance):
+		instance.free()
+
 
 func _test_mobile_follows_its_path(t: TestRunner) -> void:
 	# `military_convoy` rather than the fire engine: this is about the generic path-following

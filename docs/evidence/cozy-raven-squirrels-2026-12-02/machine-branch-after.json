@@ -1,0 +1,47 @@
+{
+  "load_1min": 5.24951171875,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 49,
+  "processes": [
+    {
+      "cpu_percent": 100.0,
+      "pid": 42243,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 24.7,
+      "pid": 60259,
+      "name": "xargs",
+      "godot": false
+    },
+    {
+      "cpu_percent": 15.0,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.3,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+    },
+    {
+      "cpu_percent": 10.3,
+      "pid": 55134,
+      "name": "bash",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796190062.477441,
+  "load_per_core": 0.656,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 5.25 on 8 cores is 0.66 per core, above 0.25",
+    "memory pressure is warning (level 2), above level 1"
+  ]
+}

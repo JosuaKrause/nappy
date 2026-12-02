@@ -1,0 +1,32 @@
+<!-- The same squirrel mid-bound, back view, the second of the two running frames
+     (SQUIRREL_RUNNING_BY_VIEW_B): gathered, the hind feet swung forward under it and nearly hidden,
+     the rump higher, the tail streaming up over its back. Canvas 16x16, ground anchor bottom centre
+     (8,16). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="geometricPrecision" stroke="#2a2226" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4.8 5.8 L4.2 2.8 L6.6 4.4 Z" fill="#9c5a36"/>
+  <path d="M11.2 5.8 L11.8 2.8 L9.4 4.4 Z" fill="#9c5a36"/>
+  <clipPath id="sq-head"><path d="M4.8 6.6 C4.8 5.0 6.2 4.0 8.0 4.0 C9.8 4.0 11.2 5.0 11.2 6.6 C11.2 8.0 9.8 8.8 8.0 8.8 C6.2 8.8 4.8 8.0 4.8 6.6 Z"/></clipPath>
+  <path d="M4.8 6.6 C4.8 5.0 6.2 4.0 8.0 4.0 C9.8 4.0 11.2 5.0 11.2 6.6 C11.2 8.0 9.8 8.8 8.0 8.8 C6.2 8.8 4.8 8.0 4.8 6.6 Z" fill="#9c5a36" stroke="none"/>
+  <g clip-path="url(#sq-head)" stroke="none">
+    <path d="M4.4 5.8 C6 4.4 10 4.4 11.6 5.8 L11.6 3 L4.4 3 Z" fill="#b8754c"/>
+  </g>
+  <path d="M4.8 6.6 C4.8 5.0 6.2 4.0 8.0 4.0 C9.8 4.0 11.2 5.0 11.2 6.6 C11.2 8.0 9.8 8.8 8.0 8.8 C6.2 8.8 4.8 8.0 4.8 6.6 Z" fill="none"/>
+  <path d="M5.2 11.0 L4.4 12.8" fill="none" stroke-width="1.9"/>
+  <path d="M5.2 11.0 L4.4 12.8" fill="none" stroke="#763f26" stroke-width="1.15"/>
+  <path d="M10.8 11.0 L11.6 12.8" fill="none" stroke-width="1.9"/>
+  <path d="M10.8 11.0 L11.6 12.8" fill="none" stroke="#763f26" stroke-width="1.15"/>
+  <clipPath id="sq-body"><path d="M3.8 9.4 C3.8 7.2 5.8 6.2 8.0 6.2 C10.2 6.2 12.2 7.2 12.2 9.4 C12.2 11.6 10.4 12.6 8.0 12.6 C5.6 12.6 3.8 11.6 3.8 9.4 Z"/></clipPath>
+  <path d="M3.8 9.4 C3.8 7.2 5.8 6.2 8.0 6.2 C10.2 6.2 12.2 7.2 12.2 9.4 C12.2 11.6 10.4 12.6 8.0 12.6 C5.6 12.6 3.8 11.6 3.8 9.4 Z" fill="#9c5a36" stroke="none"/>
+  <g clip-path="url(#sq-body)" stroke="none">
+    <path d="M3 8.6 C5 7.0 11 7.0 13 8.6 L13 6 L3 6 Z" fill="#b8754c"/>
+    <path d="M3 11.6 C5 13.2 11 13.2 13 11.6 L13 14 L3 14 Z" fill="#763f26"/>
+  </g>
+  <path d="M3.8 9.4 C3.8 7.2 5.8 6.2 8.0 6.2 C10.2 6.2 12.2 7.2 12.2 9.4 C12.2 11.6 10.4 12.6 8.0 12.6 C5.6 12.6 3.8 11.6 3.8 9.4 Z" fill="none"/>
+  <clipPath id="sq-tail"><path d="M8.20 11.60 C6.40 10.60 5.20 8.40 5.40 6.20 C5.40 2.80 7.80 0.40 10.80 0.60 C12.80 0.80 13.60 2.40 12.80 3.40 C12.20 4.00 11.20 3.60 10.80 4.20 C10.60 6.60 10.60 9.40 8.20 11.60 Z"/></clipPath>
+  <path d="M8.20 11.60 C6.40 10.60 5.20 8.40 5.40 6.20 C5.40 2.80 7.80 0.40 10.80 0.60 C12.80 0.80 13.60 2.40 12.80 3.40 C12.20 4.00 11.20 3.60 10.80 4.20 C10.60 6.60 10.60 9.40 8.20 11.60 Z" fill="#a5613b" stroke="none"/>
+  <g clip-path="url(#sq-tail)" stroke="none">
+    <path d="M4.80 5.50 C5.40 2.70 7.40 0.50 10.00 -0.10 L4.00 -0.50 Z" fill="#c58b5f"/>
+    <path d="M10.40 4.50 C10.60 7.10 10.40 9.10 9.60 11.10 L12.00 11.50 L12.00 4.50 Z" fill="#7d4529"/>
+  </g>
+  <path d="M8.20 11.60 C6.40 10.60 5.20 8.40 5.40 6.20 C5.40 2.80 7.80 0.40 10.80 0.60 C12.80 0.80 13.60 2.40 12.80 3.40 C12.20 4.00 11.20 3.60 10.80 4.20 C10.60 6.60 10.60 9.40 8.20 11.60 Z" fill="none"/>
+</svg>

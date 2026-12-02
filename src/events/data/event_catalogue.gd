@@ -411,6 +411,7 @@ func _build() -> Array[EventDef]:
 	return [
 		# Act I - a nice neighbourhood.
 		_playground(),
+		_squirrels(),
 		_cat_dash(),
 		_alley_mouse(),
 		_dog_walker(),
@@ -566,6 +567,54 @@ func _playground() -> EventDef:
 	# Free. See the note above.
 	row.field(FieldSpec.of(0.0, 40.0, 150.0).pulsing_every(9.0))
 	row.warning(WarningSpec.lasting(0.0))
+	return row.build()
+
+## **Squirrels on the lawn of a park she has not used this act, which sit up as she comes and are
+## gone before she arrives** *(minty-hedgehog 13: "squirrels in the park (that run away when
+## arriving)")*. The one thing in the city the pram startles, rather than the other way round.
+##
+## **Free, and that is what lets them stand where nothing else may.** A park she has not settled in
+## is kept clear of anything that charges the meter (`UnusedCalmRule`), and an ambient row is
+## placed by its own dawn phase (`DawnAmbient`, `EventDef.AmbientSource.PARK_LAWN`) and never asked
+## that rule; a squirrel that startled the baby would be a park spoiler, and the rule would then
+## keep it out of every park she has not used. So squirrels on the grass are a true tell: nothing has
+## been put in this park today. A clean park can be without them; a park with them is never spoiled.
+##
+## **One group of three in each such park, days 1 to 11.** In act IV the parks are fenced and the
+## city is under smoke. In no bag and no moment count, so it writes no weight and no cap, and
+## `EventScheduler.role_for()` answers `NONE` for it as for every ambient row.
+##
+## **A flock kept to the ground** (`FlockSpec.on_the_ground()`): three animals inside 36px of the
+## group's middle, each its own body with its own heading and its own small shadow, sitting up while
+## they forage and while they are alert, standing through the short active beat, then bounding off
+## across the ground in a loose file behind the group's middle (`EventFlock`). A flock is exempt from
+## the solid-body rule and `validate()` refuses one that obstructs, so the body is a nominal point,
+## carried only so a row with a look has a shape.
+##
+## **The field is a formality**: peak 0, its radii wider than the spread, as a flock's arithmetic asks
+## (`EventFlock.bird_outer()`: the outer radius less the spread). It notices her at 120px, inside the
+## view's short half (`Tuning.VIEW_HALF_EXTENT.y`, 180px), so she sees them sit up, and far enough
+## that they are gone before she is among them; the alert lasts under half a second, the beat after it
+## a fifth of one, and they leave at 170px/s, faster than her run (`Tuning.RUN_SPEED`, 168), so she
+## never catches one. No badge: nothing comes toward her (`WarningSpec.unannounced()`).
+##
+## *Picks, each open to the player's overturn* (inbox #1831 in dotted-raven): free rather than a small
+## startle like the alley mouse's; only in parks she has not used, rather than every park; days 1 to
+## 11 rather than the whole run; running off across the ground rather than up the nearest tree (the
+## park's trees are planted while the scene is dressed and are no map data); one group of three a
+## park.
+func _squirrels() -> EventDef:
+	var row := EventDraft.new("squirrels")
+	row.ambient(EventDef.AmbientSource.PARK_LAWN)
+	row.until_day(11)
+	row.look(LookSpec.of(EventDef.Look.SQUIRRELS).casting_no_shadow())
+	row.body(BodySpec.footprint(GroundShape.point(3.0)).walked_through().going_on())
+	row.field(FieldSpec.of(0.0, 12.0, 60.0))
+	row.flock(FlockSpec.of(3, 36.0).on_the_ground())
+	row.notice(NoticeSpec.at(120.0).quietly())
+	row.warning(WarningSpec.lasting(0.45).unannounced())
+	row.lasts(0.2)
+	row.leaves_at(170.0)
 	return row.build()
 
 ## The tutorial obstacle: visible crouching before it bolts, sharp while it crosses, gone a second

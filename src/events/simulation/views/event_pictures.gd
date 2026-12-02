@@ -615,6 +615,33 @@ const PIGEON_DOWN_BY_VIEW := {
 	"front_diagonal": "events/pigeon_down_front_diagonal",
 	"back_diagonal": "events/pigeon_down_back_diagonal",
 }
+## A squirrel up on its haunches, tail curled up behind, east-facing like every family with a front:
+## foraging and alert alike (`FlockLook._draw_squirrels()`). Also `icon_for()`'s badge silhouette.
+const SQUIRREL_SITTING := "events/squirrel_sitting"
+const SQUIRREL_SITTING_BY_VIEW := {
+	"front": "events/squirrel_sitting_front",
+	"back": "events/squirrel_sitting_back",
+	"side": SQUIRREL_SITTING,
+	"front_diagonal": "events/squirrel_sitting_front_diagonal",
+	"back_diagonal": "events/squirrel_sitting_back_diagonal",
+}
+## A squirrel mid-bound, stretched out, tail streaming: the first of its two running frames, the
+## second (`SQUIRREL_RUNNING_BY_VIEW_B`) the same body gathered, swapped by the ground covered.
+const SQUIRREL_RUNNING_BY_VIEW := {
+	"front": "events/squirrel_running_front",
+	"back": "events/squirrel_running_back",
+	"side": "events/squirrel_running",
+	"front_diagonal": "events/squirrel_running_front_diagonal",
+	"back_diagonal": "events/squirrel_running_back_diagonal",
+}
+## See `SQUIRREL_RUNNING_BY_VIEW`.
+const SQUIRREL_RUNNING_BY_VIEW_B := {
+	"front": "events/squirrel_running_front_b",
+	"back": "events/squirrel_running_back_b",
+	"side": "events/squirrel_running_b",
+	"front_diagonal": "events/squirrel_running_front_diagonal_b",
+	"back_diagonal": "events/squirrel_running_back_diagonal_b",
+}
 ## The vehicle-scale families below share the same five-view shape as every family above, but not
 ## all of them share its mirror convention: `docs/evidence/svg-vehicles-2026-09-10/README.md` — "the
 ## existing delivery van, fire engine, unmarked van, riot van, army truck and moving van side
@@ -908,6 +935,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.STALL: return STALL
 		EventDef.Look.LEAF_BLOWER: return LEAF_BLOWER
 		EventDef.Look.BIRDS: return PIGEON
+		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
 		EventDef.Look.CYCLIST: return CYCLIST
 		EventDef.Look.ICE_CREAM_VAN: return ICE_CREAM_VAN
 		EventDef.Look.LORRY: return LORRY
@@ -1177,6 +1205,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [LEAF_BLOWER_BY_VIEW, LEAF_BLOWER_BY_VIEW_B])
 		EventDef.Look.BIRDS:
 			_collect_views(sources, [PIGEON_BY_VIEW, PIGEON_DOWN_BY_VIEW])
+		EventDef.Look.SQUIRRELS:
+			_collect_views(sources, [SQUIRREL_SITTING_BY_VIEW, SQUIRREL_RUNNING_BY_VIEW,
+					SQUIRREL_RUNNING_BY_VIEW_B])
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
