@@ -53,9 +53,9 @@ first sweep was the second of the same ground less the 54 to 72 tiles the draws 
 - `probes/director_placement_fingerprint.gd` (`tests/probes/`, 2359 `DP` lines: every placement entry point of the resistance and the events' director half, seeds 4242, 77
   and 90210, days 1 to 14) prints the same lines on `main` and on the change (`diff` empty). 27 of the lines are the neighbor's.
 - The run log's `contact`, `roll` and `ahead` lines of each windowed run are in `lines/`: five of the six pairs of runs are the same lines, including the neighbor's start
-  ("the neighbor is 87 tiles of walk from home at (116,135)" on seed 1234). **The sixth** (seed 1234, second round) differs in one number of one line
-  at 0.0 s, the loose dog's "from 434px in front of her" against "433px" (`lines/`, `diff` of the two files): the dawn's loose dog, before any mark is touched, and the headless runs of the same seed,
-  twice on `main` and twice on the change, give the same lines for every one of them. It is a windowed run's first-frame position of her and the camera, not what a placement draws, and is reported as it came.
+  ("the neighbor is 87 tiles of walk from home at (116,135)" on seed 1234). **The sixth** (seed 1234, second round) differs in one number of one line,
+  the loose dog's "from 434px in front of her" against "433px" (`lines/`, `diff` of the two files; line 178 of the seed-1234 logs, after "step 10 completed" and after the neighbor's start; the `0.0` is a time column that reads 0.0 on every line). A windowed run varies from run to run:
+  a reviewer's reruns gave 433 in two of three runs of the change and 434 in one, and 434 in two of two on `main`. Headless, `main` and the change print identical lines (two runs each here), and the placement fingerprint is identical on both over five seeds, so no placement moved.
 
 ## Limits
 
