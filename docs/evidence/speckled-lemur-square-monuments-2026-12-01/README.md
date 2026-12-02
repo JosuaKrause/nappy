@@ -13,11 +13,27 @@ the base's own ground circle, and the two by two tiles the map records as solid
   yellow the four tiles round the square's centre; the centre stands on a tile corner as it does on
   every square.
 
-**Limits.** Both pictures are source renders composed on the paving tile, not gameplay frames: they
-show the drawings and where the footing lies on them, not the game's lighting, the crowd, or her
-walking round a base. Whether the drawings read right is the player's to judge.
+- `in-game-statue-seed73.png` and `in-game-fountain-seed73.png`: gameplay stills on seed 73,
+  day 1, of the city's two quiet squares, one with each, cropped to the square from the 1280x720
+  frame (x 380 to 900, y 100 to 660). She was stood just north of each and walked south into the
+  base for a second: the pram rests against the base's north side, and the figure and the jet are
+  drawn over her, since she stands behind them.
 
-**How they were made.** At the branch's commit cd969a7bf and after:
+**Limits.** The sheet's two pictures are source renders composed on the paving tile, not gameplay frames: they
+show the drawings and where the footing lies on them, not the game's lighting, the crowd, or her
+walking round a base. A still shows one frame: it proves where she stood and what was drawn over her then, not how
+walking round a base feels. Whether the drawings read right is the player's to judge.
+
+**How they were made.** The stills, at the branch's commit c0342c87d, with no other windowed Godot
+running, each then cropped as above:
+
+```sh
+tools/shot.sh /tmp/still-statue.png 4 --seed 73 --spawn statue --walk 1s --invincible
+tools/shot.sh /tmp/still-fountain.png 4 --seed 73 --spawn fountain --walk 1s --invincible
+```
+
+`--invincible` keeps the day running for the capture and puts `INVINCIBLE` on the HUD, outside
+the crop. The sheet, at the branch's commit cd969a7bf and after:
 
 ```sh
 tools/svg-preview.sh --out /tmp/sheet --scale 1 --scale 3 art/props/statue.svg \
