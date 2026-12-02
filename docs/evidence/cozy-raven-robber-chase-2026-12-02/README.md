@@ -4,7 +4,7 @@ What the build of the street chase, the robber chased by a policeman (the record
 cozy-raven-tawny-beaver, `tools/decisions.sh cozy-raven-tawny-beaver`), was checked with. Branch
 `feature-cozy-raven-robber-chase`; measured at e0f2802 (the branch's f288adb8f with main's 5afab8140
 merged in) against main at 5afab8140. Everything here is headless but the review sheet, which is a
-render of the SVGs.
+render of the SVGs, and the burst, which is a windowed run.
 
 ## The drawings
 
@@ -16,6 +16,36 @@ policeman's existing running set (`policeman_lunging_*`), which the chase draws 
 and which nothing in this branch changes. Rendered from the SVGs by Godot's own SVG parser, not from
 the game. It shows the drawings, not how they read in play; the review item cozy-raven-amber-magpie
 asks that of a run.
+
+## The chase coming and passing, in play
+
+`chase-coming-frames-16-21.png` and `chase-passing-frames-24-29.png` are six frames each of one
+windowed burst. Each frame is cut to the 320px-wide strip round her (x 480 to 800, the whole
+1280×720 height), so the debug readout is left out. `burst.json` is the burst's own timing: the
+frames are 1.25s to 1.68s and 1.92s to 2.34s into the 3.0s burst, about 0.08s apart.
+
+Command, on the branch at df38fa78b:
+
+```
+tools/shot.sh /tmp/claude-chase-shot/end.png 6 --seed 4242 --day 3 --spawn arterial --walk north \
+    --force street_chase 2 --press snapshot_burst 1.4 --invincible
+```
+
+`--force` makes the director hand out nothing but the street chase, one every 2s, so the pair is met
+within seconds of the start rather than once a day. The end screenshot failed (its folder did not
+exist); the burst it pressed for was written whole, 36 frames. What the frames show is one seed:
+- **Coming:** she walks north up the arterial's sidewalk with the pram. The robber runs down the same
+  sidewalk toward her in the front view, the red handbag under his arm, traced by the halo; the
+  policeman comes in at the top edge of her view a frame later, running after him in his own front
+  view.
+- **Passing:** the robber runs through her and on south, and the policeman after him, over the pram
+  and on; the robber runs on onto the crossing at the junction behind her, as a row sent down her
+  line runs on along the way it came.
+
+They show how the pair reads at the game's scale. They do not show what the pass costs, which
+`docs/COSTS.md` holds, nor a turn, which `tests/test_event_views.gd` holds; the red chevron the
+burst's other frames show stands on the road at the crosswalk to her left, outside the strip, and is
+not the chase's.
 
 ## On how many days 3 she meets it, and when
 

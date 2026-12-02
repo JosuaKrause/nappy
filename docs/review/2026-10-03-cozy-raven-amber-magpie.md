@@ -14,7 +14,8 @@ blue tunic of the one a torn poster sends later runs after him, a little behind,
 ground, and follows him round a corner. No badge comes first, nothing is red, and the halo traces the
 robber. The pair run past her and are gone. The drawings are in
 `docs/evidence/cozy-raven-robber-chase-2026-12-02/robber-chase-review-sheet.png`, beside a walker for
-scale and the policeman's running set.
+scale and the policeman's running set, and one forced pass in play is in the same folder's
+`chase-coming-frames-16-21.png` and `chase-passing-frames-24-29.png`.
 
 **The question a run answers.** Does it read as a thief being chased, and the policeman as the one
 dealing with him rather than a second threat? Is it noticed at all in the rush of day 3, beside the

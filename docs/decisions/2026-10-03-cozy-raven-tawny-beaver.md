@@ -88,6 +88,10 @@ All in `docs/evidence/cozy-raven-robber-chase-2026-12-02/`.
   but charging dogs met after the lesson fall from 1.39 a day to 1.18 over 120 cities. **The design
   expected them as they were.** The bag keeps its two dog marbles; one of the day's handouts is now
   the chase, and the ordinary bag is one marble longer.
+- **In play**: one windowed burst of seed 4242 on day 3, with the row forced, shows the robber
+  running down her sidewalk at her in the front view, the halo on him, the policeman coming in at the
+  top of her view a frame later, and the pair running through her and on behind her. The frames are
+  in the evidence folder.
 - **Every new test fails under a mutation**, each listed in the evidence folder's README.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
