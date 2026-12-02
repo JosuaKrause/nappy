@@ -106,6 +106,9 @@ evidence folder's `fingerprints.txt`.
   her line) and draws no marble, so a new marble in her bag cannot move it. The design expected it
   to move.
 - `excitement_fingerprint`, `placement_rows`, `placement_cells`: equal.
+- The run log `tests/test_observers.gd` pins (`tests/fixtures/observed_run_log.txt`) moves the same
+  way, on one line: day 2's plan now holds four packs, and the cat, the cyclist and the loose dog
+  give up one, one and two. The line is re-recorded; every other line is equal.
 - `olive_badger_route_mix`: days 1, 8 and later and the return patrols are equal. Over 12 seeds of
   its days, she meets the schoolchildren 54 times against 50.3 intended, and met a day is 9.8 on
   main and 9.7 on the branch. Met on main and on the branch:
