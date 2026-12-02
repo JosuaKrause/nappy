@@ -7,11 +7,18 @@ lapped first (a throwaway timing of the pieces, never committed) and measured as
 `tools/machine-quiet.py` beside each run. The sizes are those of `docs/evidence/merry-walrus-what-is-left-2026-12-01/` (windowed `--route` walks on seeds 4242, 67
 and 1234, two runs each, and headless laps of the same ticks).
 
-- **Every mark's touch is followed by 6.9 to 10.4 ms of `physics_tail`** (the deferred calls the callbacks queued and the physics server's step, after the last
-  physics callback of the tick): 24 of 24 touches on days 8, 10, 11 and 12, on every seed, in the tick of the touch; it is 0.2 to 2.0 ms at the same ticks in the headless records (`headless-touch-rows.md`), so it is a windowed
-  cost. Every touch frame counts 5 `draws_other` against a median of 2, and `physics_tail` includes the `_draw()` callbacks the physics step queued, which is where the lap starts. It puts a touch whose `resistance` is 2 to 8 ms (days 8, 11 and 12) into a frame of 16 to 29 ms (three of them over 25 ms: day 11 seed 1234, day 12
-  seeds 67 and 1234, each in one run). Which deferred call it is is not known; the next lap is windowed, a count of the nodes the touch adds and frees and the time of each
-  deferred call of the tick.
+- **Every mark's touch is followed by 6.9 to 10.4 ms of `physics_tail` in a windowed run (0.2 to 2.0 ms at the same ticks headless, `headless-touch-rows.md`), and it is the first draw
+  of the words the touch puts on screen** (a lap of six windowed touches on days 8, 10 and 11, seeds 4242 and 67, `docs/evidence/merry-walrus-touch-tail-2026-12-01/`): the touch's
+  `Hud._on_resistance_step_completed()` puts the mark's long message on the `Teach` label (a `RichTextLabel`, font size 38, outline 12) and its `_begin_step()` puts the task's line ("out
+  there: ...") in the resistance label (size 12, outline 5), and the draws the physics step's flush runs rasterize the glyphs the font cache has not seen and upload their pages: the `Teach`
+  draw takes 4.6 to 5.8 ms and the resistance label's 2.0 to 2.9 ms, 91 to 97 percent of a tail of 7.5 to 8.8 ms, the nodes the touch adds, their draws and the physics server's step the other 0.2
+  to 0.7. It puts a touch whose `resistance` is 2 to 8 ms (days 8, 11 and 12) into a frame of 16 to 29 ms (three of them over 25 ms: day 11 seed 1234, day 12 seeds 67 and 1234, each in one run).
+  **The cut** (no placement change): the dawn draws both lines once through the fallback font into a throwaway canvas item (`Font.draw_string()` and `draw_string_outline()` on a
+  `RenderingServer.canvas_item_create()` item, freed at once), so the touch finds the glyphs cached; the same six touches then have a tail of 0.4 to 1.0 ms (6.4 to 8.4 ms less
+  `physics_tail` in the frame record) and the dawn takes 7.8 to 9.3 ms once, in `start_day()` before the clock runs. It is built in the HUD, the layer that owns both lines
+  (`Hud._on_contact_available()` for a pickup with a `brief`, drawing the pickup's `brief` with `_teach`'s font, size and outline read from its theme and the next step's `_task_text()` with
+  `_resistance_label`'s), in a small ui class that draws a string once, not in the resistance director. A walk that boots at the day has no glyph cached; a played campaign has some
+  (day 1's lessons, the earlier marks), so the touch there costs less than a walk's, by a share not measured; days 6, 7, 9, 12 and 13 are not lapped and go through the same two calls.
 - **Day 10's neighbor start is 33 to 38 ms on seeds 4242 and 1234 and 15 to 23 ms on seed 67** (`_begin_step()` of the task, headless lap; a frame of 49 to 55 ms and
   29 to 32 ms, the largest frames of the 42 windowed runs): of the seed 12345 walk, as last lapped, the walk field 5.9 ms (`_map.walk_field()` over the shut ground,
   laid again at the touch since the draws since the dawn shut more), `OPEN_TO_IT` asked of the 1250 tiles in the band 3.7 ms (a body or a soft seal on the tile, which

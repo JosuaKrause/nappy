@@ -1,0 +1,26 @@
+headless, the same patch_tail.py checkout, day 8 seed 4242, first touch (a window draws the same lines in 7.45 ms of tail: tail-blocks-plain.txt)
+[TAIL] ---- TOUCH step 5 no 1, physics tick 168 : tail 1.548 ms, 24 events, callbacks before it ran 5.944 ms
+[TAIL]      -5.944 ms  TOUCH step 5 no 1, physics tick 168
+[TAIL]      -0.169 ms  add EventInstance @Node2D@1456 in Entities
+[TAIL]      -0.141 ms  add GroundShadow Shadow in @Node2D@1456
+[TAIL]      -0.089 ms  add ContactPoint @Node2D@1457 in GroundMarksLayer
+[TAIL]      -0.040 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.001 ms  deferred probe 1
+[TAIL]      +0.009 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.017 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.044 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.065 ms  draw CrowdAgent @Node2D@1210 in Entities
+[TAIL]      +0.086 ms  draw CrowdAgent @Node2D@1234 in Entities
+[TAIL]      +0.810 ms  draw HelpText Teach in Root
+[TAIL]      +0.972 ms  draw EventInstance @Node2D@1456 in Entities
+[TAIL]      +1.000 ms  draw GroundShadow Shadow in @Node2D@1456
+[TAIL]      +1.009 ms  draw Building @StaticBody2D@171 in Buildings
+[TAIL]      +1.240 ms  draw ContactPoint @Node2D@1457 in GroundMarksLayer
+[TAIL]      +1.385 ms  draw Label Resistance in Meters
+[TAIL]      +1.393 ms  draw ContactPoint @Node2D@1187 in GroundMarksLayer
+[TAIL]      +1.403 ms  deferred probe 2
+[TAIL]      +1.410 ms  deferred probe 3
+[TAIL]      +1.411 ms  deferred probe 4
+[TAIL]      +1.413 ms  deferred probe 5
+[TAIL]      +1.548 ms  NEXT CALLBACK
