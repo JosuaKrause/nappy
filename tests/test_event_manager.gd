@@ -45,6 +45,7 @@ func run(t: TestRunner) -> void:
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
 		_test_an_event_that_has_run_does_not_run_again,
+		_test_an_ambient_row_that_has_run_stays_spent,
 		_test_a_running_event_comes_back_where_it_got_to,
 		_test_a_streamed_pursuer_resumes_the_chase,
 		_test_a_walk_starts_with_nobody_told_where_she_is,
@@ -694,6 +695,37 @@ func _test_an_event_that_has_run_does_not_run_again(t: TestRunner) -> void:
 	_stage.events().stream_around(plan.placed_at() + Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0))
 	_stage.events().stream_around(plan.placed_at())
 	t.check(not plan.is_in_the_world(), "and coming back does not start it over")
+	_stage.events().stream_within(INF)
+
+## **An ambient row that has run its course is spent like any other, and walking back past its place
+## does not start it again.** The squirrels are the one ambient row that ends: the dawn stands them
+## outside every bag as one of the city's fixed parts (`DawnAmbient`), and they leave when she comes.
+## Whether their plan is spent is the streaming's (`EventStreaming.retire_finished()`), which asks
+## nothing about a row's kind, so a group she scattered stays scattered for the rest of the day. Laid
+## by hand on a sidewalk of the drawn streets, she stands inside its notice until it has gone.
+func _test_an_ambient_row_that_has_run_stays_spent(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("squirrels")
+	var plan := EventPlan.new(def, CrowdLanes.arterial_pavement(_stage.map()))
+	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
+	_stage.events().start_recipe([plan] as Array[EventPlan], DaySpec.for_day(1), 1,
+			plan.placed_at())
+	t.check(plan.is_in_the_world(), "a group laid by hand streams in like any other plan")
+	if not _live(plan):
+		return
+	var her := plan.placed_at() + Vector2(def.notice_within() - 10.0, 0.0)
+	var live := _live(plan)
+	for _i in int(ceil(20.0 / STEP)):
+		_stage.events().world.where_she_is().tell(her)
+		live.step(STEP)
+		if live.is_gone():
+			break
+	t.check(live.is_gone(), "noticing her, the group runs off and is gone")
+	await PhysicsTicks.pass_ticks(t, 1)
+	t.check(plan.is_spent() and not plan.is_in_the_world(), "and its plan is spent")
+	_stage.events().stream_around(plan.placed_at()
+			+ Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0))
+	_stage.events().stream_around(plan.placed_at())
+	t.check(not plan.is_in_the_world(), "streamed out and back in, it does not come again")
 	_stage.events().stream_within(INF)
 
 ## The third case, and the one that was actually wrong. *(M31.)* An event that is still
