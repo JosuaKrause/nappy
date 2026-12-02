@@ -6,7 +6,8 @@ extends RefCounted
 ## **It does not see the item freed in a check.** The server answers no question about a canvas item an
 ## RID names (a freed one answers with an engine error, which fails the run rather than a check). A
 ## `close()` that frees nothing leaves a leak warning at exit (`WARNING: 2 RIDs of type "CanvasItem"
-## were leaked.`), and `tools/test.sh` fails the run on it, naming the line. A headless run draws no glyphs either, so what a window caches is measured in
+## were leaked.`), and `tools/test.sh` fails the run on it, naming the line. A headless run
+## draws no glyphs either, so what a window caches is measured in
 ## `docs/evidence/merry-walrus-touch-text-2026-12-02/`, not asserted. That `GlyphWarmUp` closes
 ## every item it opens is held in `tests/test_glyph_warm_up.gd`, through a recording canvas.
 

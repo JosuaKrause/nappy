@@ -327,21 +327,21 @@ LEAK_AT_EXIT_RE='^(WARNING|ERROR): .*(leaked|still in use at exit|exist at exit)
 ## Prints, on stderr, the leak reports in the log named by $1 and the suites that could own them,
 ## and returns 0; returns 1, printing nothing, when the log carries none. The engine reports a leak
 ## once, as the process ends, and does not say which suite left it, so what is named is every suite
-## the process ran, from its `-- test_*.gd` timing lines: one suite is the owner, several are
+## the process ran, from its `-- <name>.gd` timing lines (a fixture's included): one suite is the owner, several are
 ## found by running them alone (`tools/test.sh test_x.gd`) or by halves.
 report_exit_leaks() {
 	local log="$1" label="$2" lines suites count
 	lines="$(grep -E "$LEAK_AT_EXIT_RE" "$log")" || return 1
-	suites="$(grep -E '^(-- |pass [0-9]+/[0-9]+ \| )test_' "$log" | sed -E 's/^(-- |pass [0-9]+\/[0-9]+ \| )//' | awk '{print $1}' | sort -u)"
+	suites="$(grep -E '^(-- |pass [0-9]+/[0-9]+ \| )[A-Za-z0-9_]+\.gd' "$log" | sed -E 's/^(-- |pass [0-9]+\/[0-9]+ \| )//' | awk '{print $1}' | sort -u)"
 	count="$(printf '%s\n' "$suites" | grep -c . || true)"
 	echo "tools/test.sh: the engine reported a leak at exit in $label -- a retain bug in one of its suites:" >&2
 	printf '%s\n' "$lines" | sed 's/^/    /' >&2
 	if [[ "$count" -eq 0 ]]; then
-		echo "  no suite timing line printed: what was named on the command line (a fixture or a probe) left it" >&2
+		echo "  no `-- <name>.gd` timing line printed, so the engine's own start-up or what the command line named left it" >&2
 	elif [[ "$count" -eq 1 ]]; then
 		echo "  the one suite that ran, and so the one that leaked: $suites" >&2
 	else
-		echo "  the engine does not say which of the $count suites that ran left it (their timing lines are above); run them alone to find it: tools/test.sh <suite>.gd" >&2
+		echo "  the engine does not say which of the $count suites that ran left it: $(printf '%s\n' "$suites" | paste -sd' ' -); run them alone to find it: tools/test.sh <suite>.gd" >&2
 	fi
 	return 0
 }
