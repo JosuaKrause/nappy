@@ -309,7 +309,7 @@ func _test_rows_with_one_weight_key_weigh_every_location_alike(t: TestRunner) ->
 			var judge := RuledLocationGround.new(day, 7, map, standing, corridor, _Fit.new(),
 					_Rules.new(), ground, false, false)
 			var first_of := {}
-			for def in Shipped.rows().all():
+			for def in CatalogueRows.every():
 				var key: Variant = judge.weight_key(def)
 				keys[key] = true
 				if not first_of.has(key):
