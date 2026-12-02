@@ -14,7 +14,8 @@ extends RefCounted
 ##
 ## Run with stand-ins for what it is handed: the fit (`_Fit`, whose tiles a check sets and which
 ## records each build and its bound), the day's rules (`_Rules`, the room of each tile set by
-## hand) and, for a location's weight, the map (`_Map`, every street an ordinary one); the
+## hand) and, for a location's weight, the map (`_Map`, every street an ordinary one, `_PrecinctMap`,
+## every street a precinct, and `_AlleyMap`, a square of alleys with sack piles); the
 ## location is real (`Location`, state), on a street made by hand on the lattice's numbers, and so
 ## is the walk's ground the weight asks (`RowGround`, its weights and its reading of a wall handed
 ## to it, plain data).
@@ -24,6 +25,8 @@ func run(t: TestRunner) -> void:
 	_test_a_route_is_built_inside_its_run(t)
 	_test_a_locations_weight_is_its_grounds_alone(t)
 	_test_a_costly_wall_is_weighed_with_no_corridor(t)
+	_test_a_locations_weight_is_the_same_whichever_row_asks_first(t)
+	_test_rows_with_one_weight_key_weigh_every_location_alike(t)
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
 	_test_an_offer_is_taken_one_tiles_judging_a_step(t)
@@ -122,6 +125,47 @@ class _Map extends CityMap:
 	## Overrides CityMap.street_kind_at.
 	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
+
+## A map every street of which is a precinct.
+class _PrecinctMap extends CityMap:
+	## Overrides CityMap.street_kind_at.
+	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
+		return GameEnums.StreetKind.PEDESTRIAN
+
+## A map of alley tiles alone, `ALLEYS` square: every tile of it is one a sack may stand on
+## (`GarbageSacks.alley_pile_tiles()`), and its city seed is fixed, so which tiles hold a pile is the same
+## on every run. No street of it is a precinct.
+class _AlleyMap extends CityMap:
+	const ALLEYS := 16
+
+	## Overrides WorldMap.size_in_tiles.
+	func size_in_tiles() -> Vector2i:
+		return Vector2i(ALLEYS, ALLEYS)
+
+	## Overrides CityMap.tile_types.
+	func tile_types() -> PackedByteArray:
+		var types := PackedByteArray()
+		types.resize(ALLEYS * ALLEYS)
+		types.fill(GameEnums.TileType.ALLEY)
+		return types
+
+	## Overrides CityMap.tile_at.
+	func tile_at(_tile: Vector2i) -> GameEnums.TileType:
+		return GameEnums.TileType.ALLEY
+
+	## Overrides CityMap.city_seed.
+	func city_seed() -> int:
+		return 11
+
+	## Overrides CityMap.street_kind_at.
+	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
+		return GameEnums.StreetKind.ORDINARY
+
+## A corridor every street of which is a gap between two strands of the routes.
+class _GapCorridor extends Corridor:
+	## Overrides Corridor.is_in_a_gap.
+	func is_in_a_gap(_tile: Vector2i) -> bool:
+		return true
 
 static func _location() -> Location:
 	var segment := StreetNetwork.Segment.new(Vector2i(1, 1), true)
@@ -231,6 +275,122 @@ func _test_a_costly_wall_is_weighed_with_no_corridor(t: TestRunner) -> void:
 	t.check(judge.scale(truck, section) == 1.0,
 			"at a section of the carriageway, where the truck stands, it weighs the location's own "
 			+ "ground alone, the gap's weight skipped (%.2f)" % judge.scale(truck, section))
+
+## **A location's weight is the same whichever row asks first**: what the location alone puts into
+## it (the precinct's copies, whether it is a gap street) and what the row alone asks of it (whether
+## a gap street weighs it) are each worked out once, so a row that asks first leaves a mark on the
+## other's answer if either is kept under the wrong key. On a street of precincts in a gap a wall by
+## cost weighs the precinct's copies and the gap's, a row that is none the precinct's alone, and a
+## location with no street the weight of one, whoever asked before.
+func _test_a_locations_weight_is_the_same_whichever_row_asks_first(t: TestRunner) -> void:
+	var truck := Shipped.rows().by_id("military_convoy")
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var day := DaySpec.CITY_DAY
+	var weights := RowGround.Weights.of(4, 1, 1, 6, 1)
+	var by_cost := func(def: EventDef) -> bool: return def == truck
+	var ground := RowGround.new(null, null, true, weights, by_cost)
+	var standing: Array[EventPlan] = []
+	var judge := RuledLocationGround.new(day, 7, _PrecinctMap.new(), standing, _GapCorridor.new(),
+			_Fit.new(), _Rules.new(), ground, false, false)
+	var section := _section()
+	var street_less := Location.new(null, 0, section.tiles(), section.centre(),
+			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	t.check(EventScheduler.role_for(truck, day) == GameEnums.BlockerRole.WALL and not truck.ends_the_day()
+			and by_cost.call(truck) and not by_cost.call(cafe),
+			"the army truck is a wall by cost that does not end the day and the cafe is not one")
+	var truck_first := judge.scale(truck, section)
+	var cafe_after := judge.scale(cafe, section)
+	t.check(truck_first == 24.0 and cafe_after == 4.0,
+			"a wall by cost weighs a precinct's copies and a gap's (%.1f), and the cafe asking after it "
+			% truck_first + "the precinct's alone (%.1f)" % cafe_after)
+	var other := RuledLocationGround.new(day, 7, _PrecinctMap.new(), standing, _GapCorridor.new(),
+			_Fit.new(), _Rules.new(), ground, false, false)
+	var cafe_first := other.scale(cafe, section)
+	var truck_after := other.scale(truck, section)
+	t.check(cafe_first == 4.0 and truck_after == 24.0,
+			"and the same asked the other way round (%.1f, %.1f)" % [cafe_first, truck_after])
+	t.check(other.scale(truck, street_less) == 1.0 and other.scale(cafe, street_less) == 1.0
+			and judge.scale(truck, street_less) == 1.0,
+			"a location with no street weighs one whichever row asks, the precinct and the gap are a street's")
+	t.check(judge.scale(truck, section) == 24.0 and judge.scale(cafe, section) == 4.0,
+			"and asked again the answers stand")
+
+## **Rows with one weight key weigh every location alike** (`weight_key()`): over every row of the
+## catalogue, on streets that are precincts or ordinary, in a gap or not, on a day the walls of a
+## costly kind are drawn, whichever of a key's rows is asked, a location weighs them the same, and the
+## keys tell the rows apart that weigh a gap street differently.
+func _test_rows_with_one_weight_key_weigh_every_location_alike(t: TestRunner) -> void:
+	var day := DaySpec.CITY_DAY
+	var weights := RowGround.Weights.of(4, 1, 1, 6, 1)
+	var by_cost := func(def: EventDef) -> bool: return hash(def.id()) % 2 == 0
+	var ground := RowGround.new(null, null, true, weights, by_cost)
+	var section := _section()
+	var street_less := Location.new(null, 0, section.tiles(), section.centre(),
+			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	var locations: Array[Location] = [section, street_less]
+	var maps: Array[CityMap] = [_Map.new(), _PrecinctMap.new()]
+	var corridors: Array[Corridor] = [null, _GapCorridor.new()]
+	var keys := {}
+	var alike := true
+	var compared := 0
+	var standing: Array[EventPlan] = []
+	# A map of alleys with sack piles on a day that has them, a location beside the first pile and one
+	# beside none: the weight a pile gives is a pile's side of a location, so rows of one key must weigh
+	# both alike.
+	var run_day := Tuning.RUN_LENGTH_DAYS
+	var city := _AlleyMap.new()
+	var piles := GarbageSacks.alley_pile_tiles(city, run_day)
+	t.check(piles.size() > 2 and piles.size() < _AlleyMap.ALLEYS * _AlleyMap.ALLEYS / 2,
+			"the alley map has some sack piles on the last day and some tiles without (%d)" % piles.size())
+	var pile := piles[0]
+	var bare := Vector2i(-1, -1)
+	for y in _AlleyMap.ALLEYS - 2:
+		for x in _AlleyMap.ALLEYS - 2:
+			var block := Rect2i(x, y, 3, 3).grow(1)
+			var holds := false
+			for other in piles:
+				holds = holds or block.has_point(other)
+			if not holds and bare.x < 0:
+				bare = Vector2i(x, y)
+	t.check(bare.x >= 0, "and a block of them with no pile within reach")
+	var beside := Location.new(null, 0, Rect2i(pile - Vector2i.ONE, Vector2i(3, 3)),
+			Vector2(pile) * Tuning.TILE_SIZE, PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	var far := Location.new(null, 0, Rect2i(bare, Vector2i(3, 3)), Vector2(bare) * Tuning.TILE_SIZE,
+			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	var pile_locations: Array[Location] = [section, beside, far]
+	var cases := []
+	for map in maps:
+		for corridor in corridors:
+			cases.append([RuledLocationGround.new(day, 7, map, standing, corridor, _Fit.new(),
+					_Rules.new(), ground, false, false), locations])
+	for corridor in corridors:
+		cases.append([RuledLocationGround.new(run_day, 7, city, standing, corridor, _Fit.new(),
+				_Rules.new(), ground, false, false), pile_locations])
+	for one: Array in cases:
+		var judge: RuledLocationGround = one[0]
+		var where: Array[Location] = one[1]
+		var first_of := {}
+		for def in CatalogueRows.every():
+			var key: Variant = judge.weight_key(def)
+			keys[key] = true
+			if not first_of.has(key):
+				first_of[key] = def
+				continue
+			var first: EventDef = first_of[key]
+			for location in where:
+				compared += 1
+				alike = alike and judge.scale(def, location) == judge.scale(first, location)
+	var mouse := Shipped.rows().by_id("alley_mouse")
+	var piled := RuledLocationGround.new(run_day, 7, city, standing, null, _Fit.new(), _Rules.new(),
+			ground, false, false)
+	t.check(piled.scale(mouse, beside) == 5.0 and piled.scale(mouse, far) == 1.0,
+			"the mouse weighs a location beside a pile five times over and one far from it once (%.1f, %.1f)"
+			% [piled.scale(mouse, beside), piled.scale(mouse, far)])
+	t.check(compared > 100 and alike,
+			"rows of one key weigh every location alike, over %d comparisons" % compared)
+	t.check(keys.size() == 3,
+			"and the keys tell apart a plain row, a wall the gap weighs and a row drawn to the piles (%d keys)"
+			% keys.size())
 
 ## **Tiles a caller brings are asked in the order it hands them** (`offer_on()`, for a beat her walk
 ## lays): the first the rules leave valid answers whatever the rooms of the ones after it, no tile

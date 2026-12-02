@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.2265625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 10.9,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 7.8,
+      "pid": 94965,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.2,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.5,
+      "pid": 94995,
+      "name": "uv",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796242630.934585,
+  "load_per_core": 0.278,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.23 on 8 cores is 0.28 per core, above 0.25"
+  ]
+}

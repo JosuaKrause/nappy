@@ -1,0 +1,15 @@
+   0.0  contact  step 9 on offer at (9,77)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  contact  step 9 moved to (79,91): never seen at (9,77)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  contact  walked within 127px of the chalk mark at (79,91)
+   0.0  contact  step 9 seen at (79,91) after 1.0s within 150px
+   0.0  contact  step 9 completed
+   0.0  contact  the neighbor is 81 tiles of walk from home at (127,50)
+   0.0  contact  step 10 on offer at (127,50)
+   0.0  contact  step 10 stands 2020px from the mark it was read at
+   0.0  contact  the raid is at her building: 2 vans and a patrol
+   0.0  contact  step 10 completed
+   0.0  contact  the neighbor is warned and runs
+   0.0  ahead    poster_crew is sited 2829px ahead of her at (54,28), west of where she is at (132,69)
+   0.0  ahead    loose_dog comes at her from 296px in front of her at (85,88), unannounced

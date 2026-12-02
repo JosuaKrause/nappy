@@ -1,0 +1,22 @@
+LAPD street:(76, 84, 8, 6) 141604 us { "weight": 29425, "n_weight": 496, "come_up": 32633, "begin_offer": 9649, "n_offers": 806, "advance": 63899, "n_adv": 1649 }
+LAPD street:(76, 70, 8, 6) 1264 us { "weight": 15, "n_weight": 6, "come_up": 38, "begin_offer": 219, "n_offers": 1, "advance": 737, "n_adv": 22 }
+LAPD alley:(62, 66, 8, 2) 39667 us { "weight": 8624, "n_weight": 329, "come_up": 10481, "begin_offer": 1810, "n_offers": 20, "advance": 22167, "n_adv": 242 }
+LAPD street:(70, 104, 6, 8) 58402 us { "weight": 8747, "n_weight": 317, "come_up": 10559, "begin_offer": 1927, "n_offers": 29, "advance": 40816, "n_adv": 343 }
+LAPD junction:(98, 98, 6, 6) 26057 us { "weight": 3818, "n_weight": 138, "come_up": 4640, "begin_offer": 1142, "n_offers": 12, "advance": 17270, "n_adv": 148 }
+LAPD street:(90, 56, 8, 6) 32819 us { "weight": 7373, "n_weight": 239, "come_up": 8837, "begin_offer": 2130, "n_offers": 27, "advance": 18897, "n_adv": 171 }
+LAPD junction:(70, 112, 6, 6) 1798 us { "weight": 62, "n_weight": 24, "come_up": 121, "begin_offer": 318, "n_offers": 1, "advance": 770, "n_adv": 32 }
+LAPD street:(14, 62, 6, 8) 4753 us { "weight": 527, "n_weight": 20, "come_up": 647, "begin_offer": 190, "n_offers": 2, "advance": 3622, "n_adv": 19 }
+LAPD junction:(14, 84, 6, 6) 40686 us { "weight": 518, "n_weight": 20, "come_up": 645, "begin_offer": 703, "n_offers": 8, "advance": 38725, "n_adv": 219 }
+LAPD street:(6, 70, 8, 6) 13078 us { "weight": 516, "n_weight": 20, "come_up": 650, "begin_offer": 636, "n_offers": 12, "advance": 11445, "n_adv": 83 }
+LAPD street:(112, 76, 6, 8) 3119 us { "weight": 2088, "n_weight": 76, "come_up": 2516 }
+LAPD junction:(98, 112, 6, 6) 1681 us { "weight": 1099, "n_weight": 42, "come_up": 1319 }
+LAPD junction:(84, 42, 6, 6) 3442 us { "weight": 1572, "n_weight": 49, "come_up": 1884, "begin_offer": 439, "n_offers": 2, "advance": 678, "n_adv": 20 }
+LAPD street:(42, 104, 6, 8) 19645 us { "weight": 4840, "n_weight": 170, "come_up": 5881, "begin_offer": 1533, "n_offers": 27, "advance": 9560, "n_adv": 122 }
+LAPD street:(98, 118, 6, 8) 2204 us { "weight": 538, "n_weight": 15, "come_up": 629, "begin_offer": 169, "n_offers": 2, "advance": 1069, "n_adv": 16 }
+LAPD street:(42, 118, 6, 8) 13975 us { "weight": 1049, "n_weight": 41, "come_up": 1300, "begin_offer": 483, "n_offers": 5, "advance": 11268, "n_adv": 140 }
+LAPD junction:(126, 70, 6, 6) 9640 us { "weight": 4215, "n_weight": 163, "come_up": 5113, "begin_offer": 429, "n_offers": 2, "advance": 2306, "n_adv": 31 }
+LAPD street:(118, 112, 8, 6) 24654 us { "weight": 4341, "n_weight": 148, "come_up": 5279, "begin_offer": 1140, "n_offers": 15, "advance": 15924, "n_adv": 207 }
+LAPD street:(42, 34, 6, 8) 8691 us { "weight": 1167, "n_weight": 56, "come_up": 1453, "begin_offer": 574, "n_offers": 5, "advance": 5531, "n_adv": 27 }
+LAPD alley:(132, 50, 8, 2) 11825 us { "weight": 4978, "n_weight": 180, "come_up": 6014, "begin_offer": 776, "n_offers": 9, "advance": 2264, "n_adv": 30 }
+LAPALONG 12619 us, drew true, 3 corners
+LAPALONG 710 us, drew false, 3 corners

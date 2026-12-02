@@ -1,0 +1,8 @@
+Placement probes: what each printed, main 4d663007e against the change at 3f359cb3f (the head before the merge of main 6b44cefeb; the merge changes no file the cut touches).
+
+Each probe was run as `tools/test.sh probes/<name>.gd > <file>` in the checkout of each tree (the file holds stdout and stderr merged, with the harness's header and its timing lines, which differ from run to run). What is hashed is only the lines the probe prints with a given prefix, in the order printed: `grep -E '<pattern>' <file> | wc -l` is the count and `grep -E '<pattern>' <file> | shasum -a 256 | cut -c1-16` the first 16 hex digits of the hash.
+
+probe                                  pattern    main                       change
+director_placement_fingerprint.gd      '^DP '     3164 lines 186dff249fa97406   3164 lines 186dff249fa97406   (two runs of the change, both the same)
+unit_draw_fingerprint.gd               '^UF'      10848 lines 2538d77761734eb0  10848 lines 2538d77761734eb0  (three runs of the change, all the same; the pattern takes the `UF_TOTAL` line too)
+placement_fingerprint.gd               '^FP'      15091 lines 0dbafb8dea80a933  15091 lines 0dbafb8dea80a933  (takes the `FP_WALK` and `FP_TOTAL` lines too)
