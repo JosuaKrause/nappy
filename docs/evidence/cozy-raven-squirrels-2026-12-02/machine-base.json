@@ -1,0 +1,46 @@
+{
+  "load_1min": 8.15625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 63,
+  "processes": [
+    {
+      "cpu_percent": 27.4,
+      "pid": 57979,
+      "name": "uv",
+      "godot": false
+    },
+    {
+      "cpu_percent": 16.6,
+      "pid": 57974,
+      "name": "bash",
+      "godot": false
+    },
+    {
+      "cpu_percent": 15.0,
+      "pid": 57868,
+      "name": "(bash)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.2,
+      "pid": 58115,
+      "name": "python",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.1,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796186900.069844,
+  "load_per_core": 1.02,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 8.16 on 8 cores is 1.02 per core, above 0.25"
+  ]
+}
