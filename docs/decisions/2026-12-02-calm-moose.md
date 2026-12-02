@@ -11,19 +11,21 @@ orchestrator had posted the written rethink that **pr-review** asks for after th
 ## What was decided
 
 `.claude/skills/pr-review/SKILL.md`, "Three verdicts of *not ready* mean the approach is
-rethought", now counts a *not ready* verdict toward the three only when it has a finding on the code
-or the tests. A verdict whose findings are all wrong text (a code or test comment, the description,
-a record, a queue entry or review item, evidence prose, a doc sentence) does not count; one finding
-on the code or the tests beside text findings makes it count as before. The verdict still blocks
-the merge until the text is right. The reason: a wrong sentence is fixed by rewriting it, while the
-rethink asks whether the approach is right, which a wrong sentence says nothing about.
+rethought", counts a *not ready* verdict toward the three unless its findings are all wrong text
+that describes work done in code or tests, which holds (a code or test comment, the description, the
+pull request's record, its evidence prose, a doc sentence its change left false). On a pull request
+whose work is text (a queue update, a skill, `CLAUDE.md`, a doc) a finding on that text is a finding
+on the work and counts, or such a pull request could never reach a rethought approach. A comment
+wrong because the code under it is wrong is a finding on the code and counts. The verdict still
+blocks the merge until the text is right. The reason: a wrong sentence is fixed by rewriting it,
+while the rethink asks whether the approach is right, which a wrong sentence says nothing about.
 
 The skill's one-line summary and its index line state the same. A search of `.claude/skills`,
 `CLAUDE.md` and `tools/` found no other place that states the three-verdict rule.
 
-## Open reading
+## The filer's readings
 
-"Text" is read as everything that says something without running: comments included, the test's
-assertions and the code excluded. A finding that a comment is wrong because the code under it is
-wrong is a finding on the code and counts. This line is the filer's reading, open to the player's
-correction.
+The player's words name comments and descriptions next to "the code part". That the rule also
+covers records, evidence prose and doc sentences, that it applies only on a pull request whose work
+is code or tests, and that a comment wrong because of its code counts as a code finding, are the
+filer's readings, open to the player's correction.
