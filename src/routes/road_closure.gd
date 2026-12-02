@@ -50,7 +50,8 @@ const KINDS := {
 
 ## How often a street that `takes_a_crane()` is said to be closed by one, once the planner has
 ## accepted it and its kind is not a fallen tree. Set so that about half of runs see a crane in act I,
-## which closes one street a day (`tests/probes/closure_kinds.gd` prints the share).
+## which closes one street a day; the share measured is in the record
+## `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`.
 const CRANE_OFFER := 0.6
 ## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
 ## lots whole: the width its tower may take (`ClosureMarker`'s tower picture is no wider), centred on
@@ -79,7 +80,7 @@ static func offered_by_street(closure_kind: int) -> bool:
 	return bool(KINDS[closure_kind]["offered_by_street"])
 
 ## **Whether `street` can take a crane**: it runs east to west, and every tile of the strip of the
-## block to its north that the tower stands over (`crane_ground()`) is a building's lot, with no
+## block to its north that the tower stands over (`_crane_ground()`) is a building's lot, with no
 ## alley, court, park or edge of the map in it. On such a street the tower rises up the screen over
 ## roofs only, so nothing of it is drawn over ground she, a walker or a car can stand on; on a
 ## north-south street it would rise over the street's own length and on over the junction box.
@@ -88,7 +89,7 @@ static func offered_by_street(closure_kind: int) -> bool:
 static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 	if not street.horizontal:
 		return false
-	var ground := crane_ground(street)
+	var ground := _crane_ground(street)
 	if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(ground):
 		return false
 	for tile in map.rect_tiles(ground):
@@ -99,7 +100,7 @@ static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 ## The tiles the tower of a crane on the east-west `street` stands over: the whole depth of the
 ## block to its north, across every tile a strip `CRANE_REACH_TILES` wide centred on the street's
 ## middle touches.
-static func crane_ground(street: StreetNetwork.Segment) -> Rect2i:
+static func _crane_ground(street: StreetNetwork.Segment) -> Rect2i:
 	var rect := street.tile_rect()
 	var middle := rect.position.x + rect.size.x * 0.5
 	var from := floori(middle - CRANE_REACH_TILES * 0.5)

@@ -15,7 +15,11 @@ extends RefCounted
 ##   leaves every street where it was and moves a kind only to "crane";
 ## - `CS ...`: the cranes a run stands, the share of runs with one in act I, and the share of the
 ##   closed streets that could take one (`RoadClosure.takes_a_crane()`), which is what
-##   `RoadClosure.CRANE_OFFER` is set against.
+##   `RoadClosure.CRANE_OFFER` is set against;
+## - `CW seed day reachable`: how many calm areas can still be walked to from home past every
+##   closure the day planned, the invariant `routes_closures_rig.gd`'s
+##   `case_every_planned_day_keeps_the_invariant` holds (`ClosurePlanner.MIN_CALM_AREAS_REACHABLE`),
+##   and a `CS` count of the days that keep it: the sweep that every day stays winnable.
 
 const SEEDS := 18
 const BASE := 90210
@@ -26,6 +30,8 @@ func run(t: TestRunner) -> void:
 	var runs_with_one_in_act_one := 0
 	var closed := 0
 	var could := 0
+	var winnable := 0
+	var days := 0
 	for i in SEEDS:
 		var map := CityGenerator.generate(BASE + i * STEP)
 		var crane_in_act_one := false
@@ -53,6 +59,19 @@ func run(t: TestRunner) -> void:
 					if Tuning.act_for_day(day) == 1:
 						crane_in_act_one = true
 			print("CK %d %d %s" % [i, day, ", ".join(words)])
+			var shut := {}
+			for closure in closures:
+				shut[closure.street_key()] = true
+			var blocked := map.blocked_segments(shut)
+			var home := ClosurePlanner.home_street(map)
+			var reachable := 0
+			for area in ClosurePlanner.calm_areas(map):
+				if map.street_network().route_count(home, area.access, blocked, 1) >= 1:
+					reachable += 1
+			print("CW %d %d %d" % [i, day, reachable])
+			days += 1
+			if reachable >= ClosurePlanner.MIN_CALM_AREAS_REACHABLE:
+				winnable += 1
 		if crane_in_act_one:
 			runs_with_one_in_act_one += 1
 	print("CS cranes a run %.2f" % (float(cranes) / SEEDS))
@@ -62,4 +81,6 @@ func run(t: TestRunner) -> void:
 			% [could, closed, 100.0 * could / maxi(1, closed)])
 	print("CS cranes among the closed streets %d of %d (%.0f%%)"
 			% [cranes, closed, 100.0 * cranes / maxi(1, closed)])
+	print("CS days with at least %d calm areas walkable to from home %d of %d"
+			% [ClosurePlanner.MIN_CALM_AREAS_REACHABLE, winnable, days])
 	t.check(closed > 0, "the probe planned closures (%d)" % closed)

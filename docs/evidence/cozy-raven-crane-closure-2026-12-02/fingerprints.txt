@@ -1,0 +1,13 @@
+# probe  compared-lines  lines-main  lines-branch  sha256-main  sha256-branch  verdict
+row_fingerprint  '^RF'  72981  72981  eb86a32fe0803041  eb86a32fe0803041  identical
+look_fingerprint  '^LK '  66303  66303  2bf97f44cdc4a393  2bf97f44cdc4a393  identical
+unit_draw_fingerprint  '^UF'  10718  10718  99d785a4538a1e44  99d785a4538a1e44  identical
+placement_fingerprint  '^FP'  15079  15079  7dcb9a999106f5e3  7dcb9a999106f5e3  identical
+director_placement_fingerprint  '^DP'  2360  2360  15bff2ebc4cdbf90  15bff2ebc4cdbf90  identical
+excitement_fingerprint  '^XF '  11868  11868  ed2c91942c96468e  ed2c91942c96468e  identical
+placement_rows  '^(RD|RV|RK) '  972  972  e0895e0cc38d331e  e0895e0cc38d331e  identical
+placement_cells  '^(CL|CE|CP) '  1173  1173  d9c8dad1dcb48335  d9c8dad1dcb48335  identical
+
+# A diff of each whole log, main against branch, differs only in timing: every probe's runner
+# line (the seconds the probe took), 2 LK_COST lines in look_fingerprint and 18 XF_COST lines in
+# excitement_fingerprint (microseconds spent).
