@@ -8,11 +8,12 @@ priority: later
 > is then overturned in the next act), red construction crane blocking the whole street, food cart,
 > sewer/cable/electricity repair van with orange cones and manhole"
 
-[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Four events remain, each a row of its own**, under the **events**
+[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Three events remain, each a row of its own**, under the **events**
 skill's fairness contracts; the squirrels in the park that run away as she arrives are built (the
-record cozy-raven, `tools/decisions.sh cozy-raven`), and the crane is a closure (below):
+record cozy-raven, `tools/decisions.sh cozy-raven`), so is the group of schoolchildren, as a pack
+running down her sidewalk at her (the record cozy-raven-frosty-badger), and the crane is a closure
+(below):
 
-- **A group of schoolchildren** running along the street.
 - **A robber chased by the police**: not lethal, in act I only, probably late in it, so the police
   read as helpers before act II turns them (NARRATIVE.md brings patrols in on day 4) — new story the
   PR checks against NARRATIVE.md.
@@ -28,4 +29,4 @@ The nearest rows today are `alley_robbery`, `police_patrol`, `construction` and 
 olive-badger (the marble bag) changes how rows are drawn.
 
 **Proposed, not asked for:** one item per event, built in the order above where the drawing allows;
-the schoolchildren on the sidewalk; the repair van one row with three looks.
+the repair van one row with three looks.
