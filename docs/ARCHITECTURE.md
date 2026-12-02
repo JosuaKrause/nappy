@@ -138,6 +138,8 @@ src/
 	ground_tiles.gd       which ground tile a cell gets
 	tile.gd               TileType enum + per-tile metadata
 	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends
+	quay_rail.gd          the guard rail along the southern bulkhead, one run each side of the bridge
+	quay_lantern.gd       one lantern on the southern bulkhead, standing in the rail's line
 	city_exit.gd          the two ways out of the city, the tunnel or the bridge, as a value (data:
 	                      the texts, the day's spec and the finale key on it)
 	prop.gd               small scenery, feet-anchored so it y-sorts against the player

@@ -1,0 +1,12 @@
+<!-- Option B for the review sheet: a mooring bollard every four bulkhead cells, in place of the
+     guard rail. Squat cast iron in the city's 2.5D projection, standing on the coping's seaward
+     edge, lit from the west. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="32" viewBox="0 0 128 32" shape-rendering="geometricPrecision" stroke="#221f28" stroke-width="0.8" stroke-linejoin="round">
+  <ellipse cx="17" cy="18.4" rx="6.4" ry="2.2" fill="#221f28" fill-opacity="0.3" stroke="none"/>
+  <path d="M11.5 17.5 V12 A4.5 1.8 0 0 1 20.5 12 V17.5 A4.5 1.8 0 0 1 11.5 17.5 Z" fill="#2e3236"/>
+  <path d="M13 10.5 V7.5 A3 1.2 0 0 1 19 7.5 V10.5 Z" fill="#2e3236"/>
+  <ellipse cx="16" cy="11.6" rx="5.6" ry="2" fill="#3a3f45"/>
+  <ellipse cx="16" cy="7" rx="4.2" ry="1.7" fill="#4a5056"/>
+  <path d="M12.6 7 A3.4 1.2 0 0 1 15.4 5.7" fill="none" stroke="#8a8f94" stroke-width="0.6"/>
+  <path d="M12.6 12.5 V16.6" fill="none" stroke="#6b6f74" stroke-width="0.6"/>
+</svg>

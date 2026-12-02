@@ -1,0 +1,27 @@
+<!-- A lantern on the southern bulkhead, standing in the line of the guard rail
+     (art/props/quay_rail.svg) in place of one of its posts. The city's 2.5D projection: the ground
+     seen from above and the lantern upright, rising from its foot toward the top of the picture, as
+     the statue and a building's front do. Its foot is the plinth's base at (9, 74), on the rail posts'
+     foot line; the picture's bottom edge is 2 units below it, and that bottom-centre point, (9, 76),
+     is the anchor. A plinth and a collar under a slim iron post with a ring, and a four-paned lantern
+     under a pointed cap. The glass is drawn unlit: the city is walked by day, and a lamp that never
+     goes out would argue with the blackout that puts out every light on the last night. Painted iron
+     in the street bollard's metal, lit from the west, its shadow falling east. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="76" viewBox="0 0 18 76" shape-rendering="geometricPrecision" stroke="#221f28" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="10.4" cy="74" rx="6.6" ry="1.9" fill="#221f28" fill-opacity="0.3" stroke="none"/>
+  <path d="M5 74 V69 H13 V74 Z" fill="#3a3f45"/>
+  <path d="M5.6 73.4 V69.6" fill="none" stroke="#6b6f74" stroke-width="0.6"/>
+  <path d="M6 69 L7 65 H11 L12 69 Z" fill="#4a5056"/>
+  <path d="M7.6 65 V24 H10.4 V65 Z" fill="#3a3f45"/>
+  <path d="M8.1 64 V25" fill="none" stroke="#6b6f74" stroke-width="0.6"/>
+  <path d="M6.6 30 H11.4 V32 H6.6 Z" fill="#4a5056"/>
+  <path d="M5.5 24 H12.5 L11.5 21 H6.5 Z" fill="#3a3f45"/>
+  <path d="M5 21 H13 V9 H5 Z" fill="#d6d1c0"/>
+  <path d="M6 20 H8.4 V10 H6 Z" fill="#ece7d8" stroke="none"/>
+  <path d="M9 21 V9" fill="none" stroke="#3a3f45" stroke-width="0.7"/>
+  <path d="M5 21 H13 V9 H5 Z" fill="none" stroke="#3a3f45" stroke-width="1"/>
+  <path d="M3.6 9 H14.4 L9 3 Z" fill="#3a3f45"/>
+  <path d="M3.6 9 H9 V3 Z" fill="#4a5056" stroke="none"/>
+  <path d="M3.6 9 H14.4 L9 3 Z" fill="none"/>
+  <circle cx="9" cy="2.2" r="1.2" fill="#4a5056"/>
+</svg>

@@ -1,0 +1,24 @@
+# jolly-panda — Choose the rail or the bollards, and judge the waterfront · 2026-12-01
+
+**What to do.** Look at the southern waterfront, where the promenade meets the water: a guard rail
+now runs along the bulkhead (the course of stone the city's south side ends at) with lanterns
+standing in its line. `tools/run.sh --seed 4242 --spawn edge:s --invincible` stands her at the
+bridge with the promenade both sides of it, and `--spawn corner:sw` at the south-west corner, where
+the rail carries on past the end of the map under the fence and the grass. Walk the promenade east
+and west, and walk to a corner, watching the rail and the lanterns at the screen's edge as they come
+into view.
+
+**Where to look.** The review sheet
+`docs/evidence/jolly-panda-waterfront-edge-2026-12-01/review-sheet-rail-or-bollards.png` holds
+today's edge, A (the guard rail, built) and B (mooring bollards every four cells, not built), each
+with the same lanterns, in the same frame. In play: whether the rail reads as a rail and the edge as
+a quay; the lanterns' height against her and the walkers in front of them; where the rail stops at
+the bridge; and whether anything along the edge appears late or breaks at the screen's edge.
+
+**The question a run answers.** A or B: a guard rail or mooring bollards along the bulkhead? And,
+once the game is stable, do the rail and the lanterns look right, or should anything about them
+(their height, their colour, the lanterns' spacing, the glass unlit) change?
+
+**Proposed, not asked for, each open to the player's overturn:** the rail as the built option; the
+lanterns unlit; one lantern opposite every street's axis and every block's middle; the rail and
+lanterns carrying on past each end of the map.
