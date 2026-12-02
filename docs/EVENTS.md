@@ -72,7 +72,9 @@ entire excitement model a pure query with nothing pushing values at the baby.
 
 ### Kinds
 
-- **`AMBIENT`** — permanently present, part of the map (playground, busy road).
+- **`AMBIENT`** — part of the map, standing where its own source puts it rather than drawn from a
+  bag: permanently (playground, busy road), or from dawn until she comes (the squirrels on the lawn
+  of a park she has not used).
 - **`RECURRING`** — can be rolled on any eligible day, possibly many times in a run.
 - **`ONE_SHOT`** — fires on exactly one day in the run, then never again (burning building).
 - **`SCRIPTED`** — the scheduler is told exactly which day it fires (story beats).
@@ -1696,7 +1698,8 @@ Each item quotes the code on this branch.
    section, so nothing that spans the street is drawn or stood over it
    (`StreetLocations.close_the_section_of()`), as any event a dawn phase puts on a sidewalk does.
    The ambient rows stand where their planners put them; a playground's ground is in no location,
-   so it holds none. The spoilers
+   so it holds none, and a row that takes no ground (`EventDef.takes_its_ground()`: no body that
+   closes ground and nothing charged, the squirrels) holds none wherever it stands. The spoilers
    in a park she used go through their own grid, a spoiler whose body would cover a tile a route
    runs along standing on the nearest tile of its cell that covers none, and the run's scars stand
    where they happened, each left out where a body of it would cover a route tile or the street she
@@ -1742,8 +1745,8 @@ EventScheduler.build_day(context):
     1. the day's locations (DayLocations, laid out by the context the first time a phase asks), each
        told its view; no phase does it
     2. add all AMBIENT events for the current act, the scars, the masts at the run's sites;
-       the region wall's bodies (standing), the masts and the ambient rows each hold the
-       location under it; the seals stand, and hold none
+       the region wall's bodies (standing), the masts and the ambient rows that take their
+       ground each hold the location under it; the seals stand, and hold none
        (DawnAmbient, DawnScars, DawnMasts, DawnWallBodies)
     3. day 13: the roadblock phase (DawnRoadblocks, which runs RoadblockPhase)
     4. the SCRIPTED events whose day == day_index, each drawing a location
@@ -2436,6 +2439,7 @@ All implemented.
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |
 | `playground` | AMBIENT | 1 | Free — intensity 0. The swing frame in every park is `map.playground_rects()`' own prop, drawn whether or not this row costs anything; a one-block park has no ground left to settle her on once anything standing in the middle of it costs, so nothing here does. |
+| `squirrels` | AMBIENT | 1 | Free — intensity 0, no body to close ground with, nothing lethal: three squirrels on the lawn of each park she has not settled in this act, days 1 to 11, which makes a group a tell that a park is still clean *(minty-hedgehog 13)*. `DawnAmbient` stands one group a park on a tile drawn on its own stream from the park's open grass at least `SQUIRRELS_INSET_TILES` (3) inside every edge of its calm ground, and none where no tile is left: a one-block park's two-by-two lawn that far in is where its swing frame stands, so it has none; a group three tiles in puts the whole of `EventScheduler.EVENT_SPACING_ANY` round it inside ground the unused-calm rule already refuses, so it refuses nothing, and taking no ground (`EventDef.takes_its_ground()`) it holds no location. A flock kept to the ground (`FlockSpec.on_the_ground()`): the animals forage inside 36px while they wait, notice her at 120px, sit up for 0.45s with no badge and no caret, stand for 0.2s and bolt at 170px/s, faster than her run, in a loose file behind the group's middle, away from her by the ordinary departure; at her walk they are running before she is among them. The picks (free, unused parks only, days 1 to 11, running off across the ground rather than up a tree, one group of three a park) are open to overturn. |
 | `cat_dash` | RECURRING (`AHEAD_OF_PLAYER`) | 1 | Crouches, then bolts across the traffic. It does not telegraph its coming (see "What telegraphs"): no badge; its in-world telegraph still meets the fairness contract. Intensity 17, tiny radius, 1.8s duration — long enough to carry it the whole way across the street it starts at the edge of, and raised from 15 for a sharper startle spike once the barrier fields it used to be judged against went quiet. Its dash, driven straight at a standing player, still projects under `Tuning.EXPECTED_IMPACT_POINTS`, so the crouch's own silhouette carries the warning rather than a caret. Sited at `EventDef.ahead_of_player_lead()` rather than the flat `AHEAD_LEAD_DISTANCE`, which prices in the ground she covers while it holds its crouch, so it crosses where she actually is by the time it moves rather than behind her. The tutorial obstacle. |
 | `alley_mouse` | RECURRING | 1 | The cat's shape, `MAP`-placed on `ALLEY` tiles instead of director-sited — an alley she is routed through is already ground she is about to walk, unlike a `ROAD` tile that could be anywhere in the city. Intensity 21 on a 60/15px field (the cat's 4:1 ratio) and half its cap (4), on top of the alley's own `Baby.EXCITEMENT_FROM_ALLEY` (+3.0/s) ambient dread. **Priced above the cat on each row's own ground**, which is not the same ground — *(2026-09-12: "alley mouse is a bit above charging cat"; "consider that the mouse is in the alley but the cat is usually not")*. A cat is met on a street that gives back 6.0/s; a mouse only ever in an alley, which gives back 3.5/s and is charging the dread as well, so the alley hands this row most of the gap before its intensity is touched. It walks to **+19.9 in an alley** against the cat's **+17.6 on a street**. The field is only 60px across, so the crossing is a second and a third and the spike has to be bought in intensity — there is no `impulse` field. No body, nothing lethal. Waits unclocked (a `EventDef.notice_within()` of 150px, and it does not pursue, `EventDef.pursues()`) until she is close, so a `MAP` placement streamed in from `EVENT_STREAM_RADIUS` does not telegraph and finish off screen before she arrives — see `EventDef.notice_within()` and `EventNoticeRun`. Its two-point dash is read off `CityMap.alley_lots()` and laid across whichever side of the alley is narrower — always the width, since she can only be walking the length — so it crosses her path rather than running down it (`EventInstance._alley_crossing_path()`). `EventDef.stands_only_in_alleys()`, stated over `def.ground_kinds() == [ALLEY]` and shared with `alley_robbery`, keeps it off alleys she has no way around. It does not telegraph its coming (see "What telegraphs"): no badge; its in-world telegraph still meets the fairness contract. |
 | `dog_walker` | RECURRING, sent ahead of her | 1 | Mobile along the sidewalk at 32px/s — slower than walking, so the ordinary band rule applies. Sent down her own sidewalk toward her by the director (see "The dog walker, the patrol and the convoy are sent ahead of her"), and two of the first three events handed out on day one. Intensity 33 on a tight radius, barking on a 3.5s pulse: it owns the pavement it is on, so walking straight through it is never the cheap option. **The measure is a pass, not standing beside it**: she and the dog walker going different ways at `Tuning.WALK_SPEED`, the row moving as the game moves it. What a pass nets, and the walk-through cost that has to stay under `EventScheduler.WALL_WORTH_OF_COST` for this row to be met on her route, are its line in [COSTS.md](COSTS.md). Deliberately given no `obstructs_within()` — a moving wall on a two-tile pavement pins the player against a building. |
@@ -3010,7 +3014,10 @@ where they are created, so their second is the whole of their warning.
 **`AMBIENT` events are exempt**, and have to be: they are permanent features of a fixed
 map, so there is no moment at which they appear and nothing to warn about. The player
 learns where the playgrounds are on day 1 and that knowledge holds for the whole run, which
-is the point of a city that does not change.
+is the point of a city that does not change. The squirrels are the one ambient row that ends,
+and they are exempt on the same ground: they stand from dawn and never appear, and they charge,
+obstruct and end nothing. What binds them is that nothing vanishes while she is looking at it:
+they leave by the ordinary departure, away from her and out of sight.
 
 **The contract is stated over the spine-measured band and the row's own forward reach**, which is
 larger than the catalogued outer radius for anything that moves. `outer radius − inner radius` is
