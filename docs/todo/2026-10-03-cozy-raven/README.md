@@ -8,14 +8,15 @@ priority: later
 > is then overturned in the next act), red construction crane blocking the whole street, food cart,
 > sewer/cable/electricity repair van with orange cones and manhole"
 
-[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Two events remain, each a row of its own**, under the **events**
+[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **One event remains, a row of its own**, under the **events**
 skill's fairness contracts; the squirrels in the park that run away as she arrives are built (the
 record cozy-raven, `tools/decisions.sh cozy-raven`), so is the group of schoolchildren, as a pack
 running down her sidewalk at her (the record cozy-raven-frosty-badger), so is the robber chased by
 the police, as a robber with a policeman behind him running down her sidewalk at her on day 3 (the
-record cozy-raven-tawny-beaver), and the crane is a closure (below):
+record cozy-raven-tawny-beaver), so is the food cart, as a cart at the kerb of her sidewalk that
+leaves her a lane past it (the record cozy-raven-freckled-dolphin), and the crane is a closure
+(below):
 
-- **A food cart.**
 - **A sewer, cable or electricity repair van** with orange cones and a manhole.
 
 The red construction crane closing the whole street is a kind of road closure rather than a row

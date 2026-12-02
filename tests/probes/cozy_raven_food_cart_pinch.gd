@@ -92,17 +92,9 @@ func _on_bump(at: Vector2) -> void:
 	_bumps += 1
 	_bumped_at.append(at)
 
-## The cart as the design writes it: a 14px solid body at the kerb, walked round, and its field.
-## Drawn here in an existing picture, since what is measured is the crowd at it, not the look.
+## The shipped row, `food_cart`: a 14px solid body at the kerb, walked round, and its field.
 func _cart() -> EventDef:
-	var row := EventDraft.new("food_cart_pinch_rig")
-	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN))
-	row.body(BodySpec.solid(GroundShape.point(14.0)).walked_round().parked())
-	row.ground([GameEnums.TileType.SIDEWALK])
-	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
-	row.field(FieldSpec.of(10.0, 16.0, 38.0))
-	row.warning(WarningSpec.lasting(1.0))
-	return row.build()
+	return Shipped.rows().by_id("food_cart")
 
 func _a_day(t: TestRunner, city: City, run: RunState, cart: EventDef, seed_value: int,
 		day: int) -> int:
