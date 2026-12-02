@@ -24,10 +24,9 @@ landed on compaction, so the refusal and the hook's refusal of an automatically 
 the same event. A reassessment at 500k could never fire, because an agent was compacted before it
 reached it. A task scoped to 300k left only 100k between its end and the compaction.
 
-**The values are the orchestrator's pick, open to overturn**: the player's words say to lower the
-numbers (inbox #1917 in feathery-pelican), not to what. 250k, 300k and 350k keep each 50k apart and
-the largest 50k under the compaction, so a reassessment can fire before the summary replaces what
-the agent knew.
+**The values are the player's**: the orchestrator proposed 250k, 300k and 350k, each 50k apart and
+the largest 50k under the compaction so that a reassessment can fire before the summary replaces
+what the agent knew, and the player approved them (inbox #1917 in feathery-pelican).
 
 The resume guard's existing refusal of an automatically compacted agent stays. Codex's adapter
 (`tools/codex-hooks.py`) is frozen and carries none of these numbers.

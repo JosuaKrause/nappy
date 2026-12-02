@@ -508,7 +508,7 @@ to the player's correction:
   (inbox #1291 in grassy-trout) is the distance between the limit a task is scoped to and the size a resume is
   refused at, and a resend to an agent near 350k tokens waits for its reassessment (inbox #1298 in merry-badger; inbox #1917 in feathery-pelican).
 - **What the reassessment of a sub-agent at about 350k tokens adds to the player's words** ("What
-  the orchestrator keeps"). The player's are the three questions, that there are
+  the orchestrator keeps"). The player's are the number (250k, 300k, 350k for the three limits, inbox #1917 in feathery-pelican), the three questions, that there are
   exceptions, the script that says which agents to reassess, and the new brief at a change of
   model (inbox #1298 in merry-badger). The filer's: that it is a judgement and not a stop, so a
   running agent goes on meanwhile and one found fine goes on after it; when it happens, once the
@@ -520,7 +520,6 @@ to the player's correction:
   where the session that reviewed the usage proposed three: an agent whose context is mostly the
   output of runs (measuring, capturing), one that finished its change cleanly, and one already on
   Fable.
-- **That the three context numbers are 250k, 300k and 350k** ("Sizing the task" in `references/writing-a-brief.md`): the player's words are that the numbers are lowered for the harness's 400k autocompact (inbox #1917 in feathery-pelican); the three values, keeping the order limit, resume refusal, reassessment, all under the compaction, are the orchestrator's pick, open to overturn.
 - **That the change of model is a clause of the reassessment and not a rule of its own** ("What
   the orchestrator keeps"): the orchestrator's answer to the player's question whether it is
   relevant at all (inbox #1303 in grassy-trout). A resume cannot change an agent's model, so the words decide only
