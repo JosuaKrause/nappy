@@ -1,0 +1,6 @@
+Placement probes: the lines each prints (count, first 16 hex digits of the sha256), main 4d663007e against the change at 3f359cb3f (the head before the merge of main 6b44cefeb; the merge changes no file the cut touches).
+Lines counted are those starting DP, UF or FP; the probes print other lines (header, timings) that differ from run to run.
+
+tests/probes/director_placement_fingerprint.gd  main 3164 lines 186dff249fa97406   change 3164 lines 186dff249fa97406   (two runs of the change, both the same)
+tests/probes/unit_draw_fingerprint.gd           main 10848 lines 2538d77761734eb0  change 10848 lines 2538d77761734eb0  (three runs of the change, all the same)
+tests/probes/placement_fingerprint.gd           main 15091 lines 0dbafb8dea80a933  change 15091 lines 0dbafb8dea80a933
