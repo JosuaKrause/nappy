@@ -14,8 +14,8 @@ round the cart into hers. The meter as she passes: the cart charges a little onl
 **The question a run answers.** Does the cart read as a food cart, told apart from the ice-cream van
 and the market stall, and from far enough down the street to plan for? Does it feel like a pinch
 worth a choice (squeeze past with whoever is coming, wait for the lane to clear, or cross), or like a
-picture with no toll? The build measured the toll as small, a fraction of a contact and about a point
-more a pass on a crowded act I or act II sidewalk (the record cozy-raven-freckled-dolphin,
-`tools/decisions.sh cozy-raven-freckled-dolphin`, has the numbers). Every pick there is open to overturn: a pinch that
+picture with no toll? Judge it by whether she ever chooses to wait or cross at a cart, or walks
+past it as if it were scenery; what the build measured of the toll is in the record
+cozy-raven-freckled-dolphin (`tools/decisions.sh cozy-raven-freckled-dolphin`). Every pick there is open to overturn: a pinch that
 is friction rather than a wall, at the kerb on sidewalks only, days 2 to 7, a still picture with no
 line of customers.

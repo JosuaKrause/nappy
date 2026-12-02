@@ -1480,11 +1480,15 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
 ## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
 ## within `WALK_TOLERANCE` pixels: half a sample's walking and an eighth of a tile, well above the
-## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the rig made before its planning was made
-## cheap**: the route it takes and the second it takes each step are the walk's, so a plan that
+## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the
+## rig makes on the day as the catalogue now places it**, recorded from the rig and the same on every
+## run: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
 ## (the golden's first sample off is 14 of 40 on day 6) carries her tiles from the golden. The
-## tolerance is that noise and no more, not slack for a route.
+## tolerance is that noise and no more, not slack for a route. **Day 6's golden carries a stall**:
+## from its 33rd sample she stands at about (1683, 98), wedged between two moving vans with the
+## charging dog on her, which the rig's own planning reaches on the code before the food cart too. It
+## is the rig's walk, recorded as it is, not a walk the rig is meant to make.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick

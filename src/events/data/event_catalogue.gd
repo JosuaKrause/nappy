@@ -1620,9 +1620,9 @@ func _ice_cream_van() -> EventDef:
 ## - **by what it charges for**: it out-emits the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`)
 ##   to `EventDef.line_reach()`, about 30px, short of the far lane's 32px; a peak of about 12.7 at
 ##   these radii would reach it, so the peak and the radii move together or not at all;
-## - **by cost**: walking through its middle nets about two points (`docs/COSTS.md`), far under
-##   `EventScheduler.WALL_WORTH_OF_COST` and over the nothing that "nothing is cheaper to walk
-##   through than around" asks.
+## - **by cost**: walking through its middle has to cost more than walking round it, which "nothing
+##   is cheaper to walk through than around" asks, and stay under
+##   `EventScheduler.WALL_WORTH_OF_COST`; what it costs is its line in `docs/COSTS.md`.
 ##
 ## **The vendor and the grill are heard at the cart and not across the street**: at the middle of the
 ## open lane, 32px from its centre, it charges under the walking decay, so a careful pass nets

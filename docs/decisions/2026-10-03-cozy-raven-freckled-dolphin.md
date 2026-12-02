@@ -79,10 +79,15 @@ All in `docs/evidence/cozy-raven-food-cart-2026-12-02/`.
   design writes it, a second guard.
 - **Two recorded baselines move with the day's plan, and are re-recorded**: the observers' run log
   (`tests/fixtures/observed_run_log.txt`), whose line listing the rows day 2 plans now holds four
-  carts and the counts of the rows they displaced; and the route rig's day-6 walk on run seed 4
-  (`tests/test_route_rig.gd`), which on main stood still for four samples a third of the way in and
-  on the branch walks on, the day's plan having moved. The new walk repeats across runs (two runs, 154
-  checks each). Its comment's figure for a re-plan every second, the first sample off, is now 14 of 40
+  carts, and fewer of some rows and more of others: `construction` 53 to 52, `delivery_van` 50 to 47,
+  `ice_cream_van` 5 to 3, `pigeon_flock` 4 to 3, while `homeless_yeller` rose 9 to 11 and
+  `market_stall` 47 to 50; and the route rig's day-6 walk on run seed 4 (`tests/test_route_rig.gd`).
+  On main that walk stood still for four samples a third of the way in for the chatting mother's
+  designed five-second chat at tile (71, 54); on the branch, the day's plan moved by the carts, she
+  walks on there. The new walk carries a stall of its own: from its 33rd sample she
+  stands at about (1683, 98), wedged between two moving vans with the charging dog on her, which the
+  rig's own planning reaches on main's code too, so it is the rig's, not the cart's (the review of
+  #1940). The new walk repeats across runs (two runs, 154 checks each). Its comment's figure for a re-plan every second, the first sample off, is now 14 of 40
   rather than 18, measured with that mutation.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
