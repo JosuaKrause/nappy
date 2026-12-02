@@ -174,6 +174,11 @@ enum Look {
 	              ## glancing back, and the policeman a torn poster sends later running after him
 	              ## in his own pictures, along the ground the robber ran. Badged by the robber's
 	              ## side view.
+	# ---- the food cart at the kerb of her sidewalk ----
+	FOOD_CART,    ## A dark green two-wheeled cart with a steaming pan and the vendor behind it,
+	              ## under a yellow and green striped umbrella: its side on an east-west street, its
+	              ## end on a north-south one, its long side along the kerb either way. Badged by the
+	              ## side view.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.

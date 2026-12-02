@@ -450,6 +450,7 @@ func _build() -> Array[EventDef]:
 		_pigeon_flock(),
 		_cyclist(),
 		_ice_cream_van(),
+		_food_cart(),
 		_reversing_lorry(),
 		_charging_dog(),
 		_chatting_mother(),
@@ -1597,6 +1598,50 @@ func _ice_cream_van() -> EventDef:
 	row.warning(WarningSpec.lasting(2.2))
 	# `ice_cream_van.svg` is 50px across.
 	row.drawn(1.5, 5)
+	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
+	# density, and why it is a declared table"):
+	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
+	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
+	return row.build()
+
+## **A food cart at the kerb, the vendor at the grill under a striped umbrella** *(minty-hedgehog 13:
+## "food cart")*: a pinch, not a wall. Every other thing that stands on a sidewalk either takes the
+## whole of it (the café, the market stall, the parked van) or stands against the building and is
+## nearly free (the poster crew); the cart stands in the kerb lane and leaves the frontage lane open,
+## so it is friction, weighted onto her routes, and she meets it on her own sidewalk. What it costs
+## is that lane: the walkers of the kerb lane step into the open one at the cart, where she is, so
+## she squeezes past with whoever comes the other way, waits for the lane to clear, or crosses. Gone
+## with act III's emptied streets.
+##
+## **Three numbers keep it friction, and `tests/test_events_catalogue.gd` reads each off the row**:
+## - **by fit**: pinned `AT_THE_KERB`, 16px in from the kerb edge, its 14px body leaves
+##   64 - (16 + 14) = 34px to the frontage, over the 28px she needs
+##   (`RouteSidewalkRule.HER_LANE_CLEARANCE`); a body over 20px would be a wall, like the van's;
+## - **by what it charges for**: it out-emits the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`)
+##   to `EventDef.line_reach()`, about 30px, short of the far lane's 32px; a peak of about 12.7 at
+##   these radii would reach it, so the peak and the radii move together or not at all;
+## - **by cost**: walking through its middle nets about two points (`docs/COSTS.md`), far under
+##   `EventScheduler.WALL_WORTH_OF_COST` and over the nothing that "nothing is cheaper to walk
+##   through than around" asks.
+##
+## **The vendor and the grill are heard at the cart and not across the street**: at the middle of the
+## open lane, 32px from its centre, it charges under the walking decay, so a careful pass nets
+## recovery. Constant: a grill does not come and go.
+func _food_cart() -> EventDef:
+	var row := EventDraft.new("food_cart")
+	row.look(LookSpec.of(EventDef.Look.FOOD_CART))
+	# Half the drawn cart's 28px where it meets the ground (`food_cart.svg`).
+	row.body(BodySpec.solid(GroundShape.point(14.0)).walked_round().parked())
+	row.from_day(2)
+	row.until_day(7)
+	row.ground([GameEnums.TileType.SIDEWALK])
+	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	row.field(FieldSpec.of(10.0, 16.0, 38.0))
+	# Stationary and not lethal: (38 - 16) / 92 = 0.24s, and a second is generous.
+	row.warning(WarningSpec.lasting(1.0))
+	# Under the parked van's 2.0 and the café's 4.0: a cart is a sight on a street, not its
+	# furniture.
+	row.drawn(1.2, 8)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
