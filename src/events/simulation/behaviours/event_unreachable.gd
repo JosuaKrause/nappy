@@ -4,7 +4,7 @@ extends EventBehaviour
 ## (sunny-hedgehog): the loose dog. The director sends it ahead of her, but she may turn round or
 ## run (`RUN_SPEED` 168 against its 132), and a dog behind her that is not gaining never arrives.
 ## Once it is more than its row's `EventDef.out_of_sight_beyond()` from her — nothing it draws on
-## screen, a pack's last child included — and has not closed on
+## screen, a pack's last child and the policeman behind the robber included — and has not closed on
 ## her for `GIVES_UP` seconds, it is finished where it stands; nothing is seen to go. A dog that is
 ## closing, even slowly after a walker going away, runs on and passes her.
 

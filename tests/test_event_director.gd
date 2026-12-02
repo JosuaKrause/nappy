@@ -22,7 +22,8 @@ extends RefCounted
 ## handed a tutorial route (`use_tutorial_route()`, a fake whose answers the test sets), only
 ## lesson (3)'s dog walker is sent on the route before the park, the second dog walker first after
 ## it, and an ordinary day 1 is not held; and the schoolchildren are a row of her route's bag on days
-## 2 to 7 and on no other.
+## 2 to 7 and on no other; and the street chase is rigged into her route's bag on day 3, behind day
+## 3's lesson, and on no other day, nor under `--force`.
 ##
 ## On a hand-drawn map, one street running the whole length of the map (`_street()`, north-south or
 ## the same map turned; `_crossroads()` adds a street crossing it at the box ahead of her), with
@@ -118,6 +119,8 @@ func run(t: TestRunner) -> void:
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
 	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
+	_test_the_street_chase_is_rigged_on_day_3_alone(t)
+	_test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chases_bag(t)
 
 ## One street a period wide running north-south: its west sidewalk, its carriageway and its east
 ## sidewalk (`CityMap.corridor_offset()` 0 to 5), and building east of it. Turned where `vertical`
@@ -1272,6 +1275,35 @@ func _test_a_walk_that_sends_nothing_has_nothing_to_hand_out(t: TestRunner) -> v
 				"an ordinary day %d owes her something on some seed, so there was one to refuse (%d)"
 				% [day, ordinary_owed[day]])
 
+## **Nothing owed as itself comes between day 3's lesson and the street chase's bag**
+## (`EventDirector._teach_the_run()`'s `behind`): the lesson's bag of one goes in front of the chase's
+## bag of `CHASE_WITHIN`, so the next `1 + CHASE_WITHIN` events handed out must all be the route bag's
+## draws, or the chase's marble can fall past them. A day 3 owing the lesson's dog, a row owed as
+## itself (the convoy, which is no row of day 3's route bag) and route marbles after it, in that
+## order: walking north from her tile, none of the first `1 + CHASE_WITHIN` handed out is the convoy.
+func _test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chases_bag(
+		t: TestRunner) -> void:
+	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("charging_dog"), Vector2.INF),
+			EventPlan.new(Shipped.rows().by_id("military_convoy"), Vector2.INF)]
+	for _i in 8:
+		plans.append(EventPlan.new(Shipped.rows().by_id("dog_walker"), Vector2.INF))
+	var director := EventDirector.new(Shipped.rows(), _street())
+	director.use_way_on(FakeWayOn.new())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	director.start_day(3, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	var handed: Array[String] = []
+	var walked := 0.0
+	while handed.size() < 1 + EventDirector.CHASE_WITHIN and walked < 400.0:
+		var due := director.due(0.1, _her(), Vector2.UP * Tuning.WALK_SPEED)
+		if not due.is_empty():
+			handed.append((due[0] as EventDef).id())
+		walked += 0.1
+	t.check(handed.size() == 1 + EventDirector.CHASE_WITHIN and handed[0] == "charging_dog_tutorial"
+			and not handed.has("military_convoy"),
+			"the lesson's dog first, and the %d after it all drawn from her route's bag (%s)"
+			% [EventDirector.CHASE_WITHIN, handed])
+
 ## A director on the street with no plans, its day `day` started on a stream of `seed_value`, as
 ## `spec` says what it may send.
 static func _walked_director(day: int, seed_value: int, spec: DaySpec) -> EventDirector:
@@ -1465,3 +1497,36 @@ func _test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t: TestRunne
 			wrong.append(day)
 	t.check(wrong.is_empty(), "her route's bag holds the schoolchildren on days 2 to 7 and no other"
 			+ ("" if wrong.is_empty() else " (wrong on days %s)" % str(wrong)))
+
+## **The street chase is rigged on day 3 alone** *(minty-hedgehog 13; `EventDirector._rig_the_chase()`)*:
+## on day 3 the bag behind the lesson's bag of one is the street chase's, `CHASE_WITHIN` marbles
+## holding it; on every other day of the run no bag holds it, and under `--force`, which hands
+## out the forced row and nothing else, nothing is rigged on day 3 either.
+func _test_the_street_chase_is_rigged_on_day_3_alone(t: TestRunner) -> void:
+	var wrong: Array[String] = []
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var director := EventDirector.new(Shipped.rows(), _street())
+		director.use_way_on(FakeWayOn.new())
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		director.start_day(day, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+		var bag := director.route_bag()
+		if bag.left() > 0 and bag.bag_in_front() == ["charging_dog"]:
+			bag.skip(1)
+		var behind := bag.bag_in_front() if bag.left() > 0 else []
+		# The rig may also take the ordinary bag's own street chase marble among its others.
+		var rigged := behind.count("street_chase") >= 1 \
+				and behind.size() == EventDirector.CHASE_WITHIN
+		if rigged != (day == 3):
+			wrong.append("day %d: %s" % [day, behind])
+	t.check(wrong.is_empty(), "the street chase's bag stands behind the lesson on day 3 and nowhere "
+			+ "else" + ("" if wrong.is_empty() else " (%s)" % "; ".join(wrong)))
+	var forced := _director(_street(), "cyclist", _no_plans())
+	var forced_three := EventDirector.new(Shipped.rows(), _street())
+	forced_three.use_way_on(FakeWayOn.new())
+	forced_three.force("cyclist", 1.0)
+	var rng_three := RandomNumberGenerator.new()
+	rng_three.seed = 5
+	forced_three.start_day(3, _no_plans(), rng_three, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	t.check(forced_three.route_bag().left() == 0 and forced.route_bag().left() == 0,
+			"under --force nothing is rigged into her route's bag, day 3 included")

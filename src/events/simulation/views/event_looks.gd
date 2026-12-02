@@ -10,7 +10,8 @@ extends RefCounted
 ## gated by (`drawn_view`), none of which changes under it, the van's the abduction part its row
 ## takes a victim by (`abduction`, null for a row that takes nobody), and the roadblock's the
 ## barrier post its guards stand at (`barrier_post`, none for a row with no post), and the ground
-## the event covered (`trail`, which the schoolchildren stand along; none for a row whose
+## the event covered (`trail`, which the schoolchildren and the policeman chasing the robber stand
+## along; none for a row whose
 ## look trails nothing along its heading).
 static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 		abduction: AbductionSpec, drawer: EventDrawer, skip_draw: bool,
@@ -22,7 +23,7 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 				EventDef.Look.CHATTING_MOTHER, EventDef.Look.POSTER_CREW, \
 				EventDef.Look.POSTER_CREW_SQUARE, EventDef.Look.SKIP, EventDef.Look.IMPACT_CRATER, \
 				EventDef.Look.LANE_CRATER, EventDef.Look.STEAM, EventDef.Look.LOUDSPEAKER_MAST, \
-				EventDef.Look.SCHOOLCHILDREN:
+				EventDef.Look.SCHOOLCHILDREN, EventDef.Look.STREET_CHASE:
 			return FigureLook.new(event, look, body, drawer, skip_draw, drawn_view, trail)
 		EventDef.Look.DELIVERY_VAN, EventDef.Look.FIRE_ENGINE, EventDef.Look.ICE_CREAM_VAN, \
 				EventDef.Look.LORRY, EventDef.Look.POLICE_CAR, EventDef.Look.UNMARKED_VAN, \

@@ -39,8 +39,9 @@ var _warning_picture := WarningPicture.GUARD_ALERT
 var _casts_a_shadow := true
 
 ## **How far behind its body, in px, it draws something it trails**, 0 for a look that trails
-## nothing: the loose dog's slack lead (`EventCatalogue.LOOSE_LEAD_REACH`) and the schoolchildren
-## strung out behind their leader (`EventCatalogue.SCHOOLCHILDREN_TRAIL`). One value for both,
+## nothing: the loose dog's slack lead (`EventCatalogue.LOOSE_LEAD_REACH`), the schoolchildren
+## strung out behind their leader (`EventCatalogue.SCHOOLCHILDREN_TRAIL`) and the policeman running
+## after the robber (`EventCatalogue.CHASE_TRAIL`). One value for all three,
 ## since what everything else asks of it is a distance: everything the row can put on the screen
 ## includes it (`EventFootprints.footprint_of()`), and the row is out of her sight only once its
 ## place is that much further than `Tuning.OUT_OF_SIGHT` from her (`EventDef.out_of_sight_beyond()`).

@@ -3,7 +3,8 @@ extends RefCounted
 ## gives (`WayOn.leg_to_leave_by()`), asked again from each leg's end the way it then faces, and is
 ## held to her sight, so `EventDeparture.LEAVING_GIVES_UP` never ends it beside her; a row told none
 ## leaves as every row does, and the backstop ends it. A pack of schoolchildren, drawn strung out
-## behind its leader, is not gone while its last child could be in her view.
+## behind its leader, is not gone while its last child could be in her view, nor the street chase
+## while the policeman behind the robber could be.
 ##
 ## The departure is a behaviour an event is composed of (`EventBehaviours.compose()`), handed its
 ## figure, so it is driven through an `EventInstance` out of the tree on open ground, stepped by hand,
@@ -105,9 +106,17 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 ## from her toward the far corner of her view passes `Tuning.OUT_OF_SIGHT`, the corner, with its last
 ## child still inside it, and is gone only once that child is past it too. Sent ahead of her and
 ## told a way on, as the director sends it, with her standing where its route began. Fails with the
-## departure asking `Tuning.OUT_OF_SIGHT` alone.
+## departure asking `Tuning.OUT_OF_SIGHT` alone. The street chase is held the same way, its policeman
+## running `EventCatalogue.CHASE_TRAIL` behind the robber.
 func _test_a_pack_is_gone_only_once_its_last_child_is_out_of_her_sight(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("schoolchildren")
+	for id: String in ["schoolchildren", "street_chase"]:
+		_gone_only_once_the_last_figure_is_out_of_her_sight(t, id)
+
+## Whether the row `id`, drawn strung out behind the figure where the instance is, is gone only
+## once the figure furthest back is out of her sight, as `_test_a_pack_is_gone_only_once_its_last_
+## child_is_out_of_her_sight()` says.
+func _gone_only_once_the_last_figure_is_out_of_her_sight(t: TestRunner, id: String) -> void:
+	var def := Shipped.rows().by_id(id)
 	var trail := def.look().trails_behind()
 	var way := Vector2(640.0, 360.0).normalized()
 	var where := WhereSheIs.new()
@@ -132,11 +141,11 @@ func _test_a_pack_is_gone_only_once_its_last_child_is_out_of_her_sight(t: TestRu
 			break
 		live_past_the_corner = live_past_the_corner or out > Tuning.OUT_OF_SIGHT
 	t.check(trail > 0.0 and live_past_the_corner,
-			"its leader passes the corner of her view, %.0fpx out, and the pack is still there"
-			% Tuning.OUT_OF_SIGHT)
+			"'%s': its first figure passes the corner of her view, %.0fpx out, and it is still there"
+			% [id, Tuning.OUT_OF_SIGHT])
 	t.check(gone_at > 0.0 and not gone_with_a_child_inside,
-			"gone only once its last child, %.0fpx behind the leader, is past it too (the leader %.0fpx out)"
-			% [trail, gone_at])
+			"'%s': gone only once its last figure, %.0fpx behind the first, is past it too (the first %.0fpx out)"
+			% [id, trail, gone_at])
 	instance.free()
 
 ## Told a way on, it walks the leg it is given, turning a quarter turn onto it, and asks for the next

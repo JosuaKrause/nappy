@@ -6,7 +6,7 @@ extends RefCounted
 ## unmarked, walking toward one earns a caret, the caret follows the pulse and agrees with the halo
 ## past its horizon, two sources share the decay the way the halo does, a cat dashing at her is
 ## unmarked, a pack of schoolchildren is marked as its projection says on her line and not across the
-## street, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
+## street, the street chase running straight through a standing player is never red, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
 ## not, the mark still breathes, and a figure drawn as layers of its own carries it over them. The danger vocabulary's other half (the crowd's marks, the cue
 ## over the player, the screen edge and the pram) is `test_danger.gd`'s.
 ##
@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_two_sources_share_the_decay_the_way_the_halo_does(t)
 	await _test_a_cat_dashing_at_her_is_unmarked(t)
 	await _test_schoolchildren_are_marked_as_their_projection_says(t)
+	await _test_the_street_chase_running_at_her_is_never_red(t)
 	await _test_a_cyclist_on_course_is_red_one_passing_wide_is_not(t)
 	await _test_a_telegraphing_lethal_thing_on_course_is_still_red(t)
 	await _test_the_mark_still_breathes(t)
@@ -319,6 +320,40 @@ func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> 
 			"on her line its caret is drawn exactly as its projection says (%.1f against %.0f: %s)"
 			% [impacts[0], Tuning.EXPECTED_IMPACT_POINTS, "marked" if marked[0] else "unmarked"])
 	t.check(not marked[1], "and on the far sidewalk it carries no caret at all")
+
+## **The robber and the policeman running straight at a standing player are never marked red**
+## *(minty-hedgehog 13: "not lethal")*: from where a row sent down her line is created
+## (`SpawnSiting.least_distance()`) until the pair is past her, nothing about it reaches a radius
+## that ends the day (`will_be_lethal()`), no frame draws a chevron in the lethal colour, and the
+## amber caret it may carry is drawn exactly as its projection says, over the robber, where its field
+## stands.
+func _test_the_street_chase_running_at_her_is_never_red(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("street_chase")
+	var where := WhereSheIs.nowhere()
+	var instance := _instance(def, PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]), where)
+	instance.arrive_from_its_warning()
+	instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+	_advance(instance, STEP)
+	var her := instance.global_position + Vector2(SpawnSiting.least_distance(), 0.0)
+	where.tell(her)
+	var lethal := false
+	var red := false
+	var as_projected := true
+	var frames := 0
+	while instance.global_position.x < her.x + def.heard_within() and frames < 400:
+		lethal = lethal or instance.source().will_be_lethal(her)
+		var carets := await _carets(t, instance)
+		red = red or carets.any(func(each: Dictionary) -> bool:
+				return each["colour"] == Palette.MARK_LETHAL)
+		as_projected = as_projected and (carets.is_empty()
+				== (instance.source().expected_impact_at(her) < Tuning.EXPECTED_IMPACT_POINTS))
+		_advance(instance, STEP * 6.0)
+		frames += 1
+	instance.free()
+	t.check(frames > 10, "the pair ran from where it is made to past her (%d frames)" % frames)
+	t.check(not lethal, "nothing about the pair ever reaches a radius that ends the day")
+	t.check(not red, "and no frame draws a chevron in the lethal colour")
+	t.check(as_projected, "its caret is drawn exactly as its projection says, every frame")
 
 ## The doubled caret's own question, on the row the vocabulary keeps the doubling for: a hard-fail
 ## row on a course that reaches her lethal radius is red, and the same row on a course that misses

@@ -300,7 +300,9 @@ func start_day(day: int, plans: Array[EventPlan],
 	_next_in = _roll_interval()
 	if _forced:
 		return
-	_teach_the_run(day, lesson)
+	# The chase's bag goes in first, so the lesson's bag of one goes in front of it.
+	var chase_rigged := _rig_the_chase(heat)
+	_teach_the_run(day, lesson, chase_rigged)
 	_rig_day_one(day, heat)
 
 ## **The sent-ahead rows a walk's own plan left for the director**
@@ -332,6 +334,31 @@ const DAY_ONE_DOG_WALKERS := 2
 const DAY_ONE_DOG_WALKERS_WITHIN := 3
 ## The row day one's rigged bag holds (`_rig_day_one()`).
 const DAY_ONE_DOG_WALKER := "dog_walker"
+
+## The row the street chase's rig ensures (`_rig_the_chase()`).
+const STREET_CHASE := "street_chase"
+## **Among how many of her route's handouts the street chase comes** (`_rig_the_chase()`), counted
+## after day 3's lesson: at `AHEAD_INTERVAL`'s 11 to 26 walking seconds between handouts, in the
+## first couple of minutes of walking and well before the day runs out.
+const CHASE_WITHIN := 4
+
+## **The robber chased by a policeman comes by construction** on a day whose route rows hold it:
+## its marble is among the next `CHASE_WITHIN` handouts on her route. *(minty-hedgehog 13: "a robber
+## being chased by the police ... is used to establish law enforcement as helpers which is then
+## overturned in the next act"; inbox #561 in coral-bunny, the player's own tool for a guarantee
+## about her route, a rigged bag.)* A story beat that is only likely is not one. Keyed on the row
+## being among the day's route rows, which the row's own days decide (day 3), never on the day's
+## number. It takes one of the events the bag already owes her route, so the day is no denser for it;
+## one drawn where she has no sidewalk ahead waits for room (`_sent_waiting`) and is met after an
+## event behind it, the narrowing the player accepted for a rigged marble (inbox #650 in
+## mossy-beaver). **Rigged before day 3's lesson**, whose bag of one then goes in front of this one
+## (`MarbleBag.rig()` puts each rigged bag at the head of the queue), so the lesson stays first
+## (inbox #566 in feathery-stork). Answers how many handouts it rigged: `CHASE_WITHIN`, or 0.
+func _rig_the_chase(heat: int) -> int:
+	if not _route_rows.has(STREET_CHASE):
+		return 0
+	var ids: Array[String] = [STREET_CHASE]
+	return rig_her_route(ids, CHASE_WITHIN, heat).size()
 
 ## Day 1's tutorial route on the day whose spec walks it (`use_tutorial_route()`), else null.
 var _tutorial: TutorialRoute = null
@@ -438,6 +465,10 @@ func _take_the_forced_row() -> void:
 ## drawn from it. The ordinary bag after it keeps every dog marble it was filled with
 ## (`ROUTE_BAG_SHARE_OF`).
 ##
+## `behind` is how many handouts a rig already put at the head of her route's bag (the street
+## chase's, `_rig_the_chase()`), which the lesson's bag goes in front of: the next `1 + behind`
+## events handed out are then the bag's next draws, so the rig behind the lesson keeps its guarantee.
+##
 ## It is *not* a scripted event, and that is deliberate: it is one of the day's own owed
 ## `AHEAD_OF_PLAYER` plans, so teaching the run cannot quietly make day 3 denser than the day's
 ## count of moments says. If the day happened to owe none, there is nothing to teach and nothing happens.
@@ -446,14 +477,14 @@ func _take_the_forced_row() -> void:
 ## dog's is `charging_dog_tutorial`), the first of `lesson`'s row `due()` hands out, so its
 ## GoatCounter counts are its own. A dog forced with `--force` is not the lesson: the forced day
 ## teaches nothing.
-func _teach_the_run(day: int, lesson: EventDef) -> void:
+func _teach_the_run(day: int, lesson: EventDef, behind := 0) -> void:
 	if day != Tuning.RUN_TAUGHT_DAY or not lesson:
 		return
 	if _route_rows.has(lesson.id()):
 		if not _owed.has(null):
 			return
 		_route.rig([lesson.id()], 1)
-		_bag_the_next(1)
+		_bag_the_next(1 + behind)
 	else:
 		var at := _owed.find(lesson)
 		if at < 0:
