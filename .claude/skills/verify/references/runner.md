@@ -73,6 +73,20 @@ value: `JSON.new().parse()` rather than the static `JSON.parse_string()`, which 
 `tests/runner_fixtures/engine_error.gd` raises one on purpose, runs only when named, and CI
 requires it to go red.
 
+## A leak at exit is a failed run, whatever the checks say
+
+**`tools/test.sh` exits non-zero when Godot's output carries one of the engine's shutdown leak
+reports** (a line starting `WARNING:` or `ERROR:` that says `leaked`, `still in use at exit` or
+`exist at exit`: a RID never freed, ObjectDB instances, a resource or an allocator page still held),
+in every kind of run alike, and prints the lines. The engine prints them after the runner's closing
+line and exits 0, so the closing line and the check count never see them. The engine names no suite
+(the report comes once, as the process ends), so `tools/test.sh` names the suites the process ran, from
+their timing lines, and the one that leaked is found by running them alone or by halves. A leak is a
+retain bug in a suite or in the code it drives, and is fixed there: a node a test builds is freed, an
+RID it opens is released, an untyped `Array` is not handed to an `Array[T]` parameter. There is no
+allow-list. `tests/runner_fixtures/leaks_at_exit.gd` opens a rendering-server item and never frees
+it, runs only when named, and CI requires it to go red.
+
 ## `check.sh` puts back what its import pass rewrites
 
 **The import pass rewrites two files that have nothing to do with the check.** It turns runs of
