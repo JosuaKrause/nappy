@@ -217,7 +217,8 @@ walkers' hold and drawn again on its far side, as a walker is, because it is hel
 An event that is over **leaves** (`EventInstance._be_done()`): it emits nothing, cannot end the day,
 carries no cue, and moves until it is out of her sight before it is deleted: past
 `EventDef.out_of_sight_beyond()`, which is `Tuning.OUT_OF_SIGHT` and as much again as what the row
-draws trailing behind it (the loose dog's lead, the schoolchildren behind their leader). **It is over
+draws trailing behind it (the loose dog's lead, the schoolchildren behind their leader, the policeman
+behind the robber in the street chase). **It is over
 the moment it starts leaving.** What never leaves, the one thing that leaves and is not deleted (the
 guard who set off from a barrier), and how streaming treats a departure are `docs/EVENTS.md`, "Going
 away". Three things a coder must not miss:

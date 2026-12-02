@@ -1,0 +1,131 @@
+# cozy-raven robber chase: evidence · 2026-12-02
+
+What the build of the street chase, the robber chased by a policeman (the record
+cozy-raven-tawny-beaver, `tools/decisions.sh cozy-raven-tawny-beaver`), was checked with. Branch
+`feature-cozy-raven-robber-chase`; measured at e0f2802 (the branch's f288adb8f with main's 5afab8140
+merged in) against main at 5afab8140. Everything here is headless but the review sheet, which is a
+render of the SVGs.
+
+## The drawings
+
+`robber-chase-review-sheet.png` (914×632): the ten SVGs under `art/events/robber_fleeing*.svg`
+rendered at 4× with `tools/svg-preview.sh --scale 4`, the long stride on the top row and its `_b`
+passing stride below, each row running side, front, back, front diagonal and back diagonal, with a
+crowd walker (`person_side`, `person_front`) at the right for scale. The bottom row is the
+policeman's existing running set (`policeman_lunging_*`), which the chase draws behind the robber
+and which nothing in this branch changes. Rendered from the SVGs by Godot's own SVG parser, not from
+the game. It shows the drawings, not how they read in play; the review item cozy-raven-amber-magpie
+asks that of a run.
+
+## On how many days 3 she meets it, and when
+
+`tests/probes/cozy_raven_street_chase_met.gd` (`tools/test.sh
+probes/cozy_raven_street_chase_met.gd`), 24 cities, days 2, 3 and 4, a whole day of walking down the
+arterial's sidewalk each, the director asked every tick and every chase it hands out stood as a real
+instance on the day's map. Lines `CM seed handed-at met-at` (walking seconds) for day 3, and `CD
+day handed met live-max screen-max mean-screen-seconds` per day:
+
+```
+CD 2 0 0 0 0 0.00
+CM 772041 84.1 84.7
+CM 772072 46.1 46.8
+CM 772103 65.5 66.2
+CM 772134 31.2 32.0
+CM 772165 62.7 63.4
+CM 772196 28.9 29.6
+CM 772227 24.6 25.2
+CM 772258 20.6 21.2
+CM 772289 31.6 32.3
+CM 772320 28.4 29.2
+CM 772351 87.3 87.9
+CM 772382 28.8 29.6
+CM 772413 87.3 87.9
+CM 772444 60.3 61.0
+CM 772475 56.1 56.8
+CM 772506 23.6 24.2
+CM 772537 23.9 24.8
+CM 772568 41.7 42.4
+CM 772599 43.6 44.3
+CM 772630 64.3 65.0
+CM 772661 47.9 48.6
+CM 772692 68.5 69.3
+CM 772723 29.1 29.9
+CM 772754 18.6 19.2
+CD 3 24 24 1 1 2.24
+CD 4 0 0 0 0 0.00
+```
+
+- **Met on 24 of 24 days 3**, handed out between 18.6 and 87.3 walking seconds into the day (the
+  median 42.7), and met 0.6 to 0.9 seconds after it is handed out. Met is the robber within the row's
+  outer radius, 110px, of her.
+- **Never more than one live or on screen at once**, each on screen about 2.2 seconds ("on screen" is
+  against her view without the camera's look-ahead).
+- **Days 2 and 4 hand out none.**
+
+The walk never leaves the sidewalk, so no handout waits for room; a walk through a park can carry
+the chase past the four handouts after the lesson (the record says so), which this probe does not
+show.
+
+## Each new test, failing under a mutation
+
+Each mutation was made in `src/` by replacing one line, the suites named were run with
+`tools/test.sh`, and the file was written back after each run. Every check below failed under its
+mutation and passes on the branch.
+
+| Mutation | Suite | Check that failed |
+|---|---|---|
+| No rig (`_rig_the_chase()` not called) | `test_route_bag.gd`, `test_event_director.gd` | the street chase's bag stands behind the lesson on day 3; on both recorded days the chase's bag of 4 waits behind the lesson; the lesson's dog first and the street chase once among the 4 after it (seed 90210: not handed out) |
+| The chase rigged after the lesson, not before | `test_route_bag.gd` | the lesson is a bag of one dog in front of the route's bag (the chase's bag in front of it); the chase's bag waits behind it |
+| The lesson's bag moves only its own handout to the head of what she is owed (`_bag_the_next(1)`, not `1 + behind`) | `test_event_director.gd` | the lesson's dog first and the 4 after it all drawn from her route's bag (the convoy, owed as itself, handed out fifth) |
+| The policeman at half the trail | `test_event_views.gd` | the robber where the instance is, the policeman 64px back along the ground run |
+| The policeman straight back of the heading, not along the trail | `test_event_views.gd` | round a quarter turn, a half turn and a turning it leaves by, no figure moves more than three frames' run (88.8px, 125.5px and 91.6px against 7.5px) |
+| The row lethal at its core (`LethalSpec.at_its_core()`) | `test_event_carets.gd`, `test_events_catalogue.gd` | nothing about the pair reaches a radius that ends the day; no frame draws a lethal chevron; its caret drawn as projected; it comes down her sidewalk and never ends the day; it never ends the day and chases nobody |
+| The departure asks `Tuning.OUT_OF_SIGHT` alone (`out_of_sight_beyond()` returning it) | `test_event_departure.gd` | 'street_chase': its first figure passes the corner of her view and it is still there; gone only once its last figure, 64px behind, is past it too (and the same two for the schoolchildren) |
+| The chase not trailing along its heading (`trails_along_its_heading()` the schoolchildren's alone) | `test_event_behaviours.gd`, `test_event_views.gd` | the street chase is composed of the robber's trail, which ticks last; both inside what the look says it puts on the screen; round the three turns no figure moves more than three frames' run |
+| `until_day(4)` | `test_events_catalogue.gd`, `test_event_director.gd` | available on day 3 alone ([3, 4]); the chase's bag on day 3 and nowhere else (day 4 holds one) |
+| The policeman ahead of the robber (`-_ground_back()`) | `test_event_views.gd` | the robber where the instance is, the policeman 64px back along the ground run |
+| The footprint not grown by the chase's trail (`EventFootprints` growing the schoolchildren's alone) | `test_no_pop_in.gd` | nothing an arrival draws is in view on its first frame: open ground, real cities, the turned window ('street_chase') |
+
+Three of the first round's mutations missed their target, not the test, and were run again: the
+lethal row's first anchor matched nothing, `until_day(4)` first replaced an earlier day-3 row's
+lines in the catalogue, and the first "not trailing" mutation replaced the badge's arm in
+`EventPictures` rather than `trails_along_its_heading()`. The lesson's `_bag_the_next(1)` passed
+every case the first round had, since on both recorded days the next thing owed after the rigged
+marbles is a marble too; the director case that owes the convoy right behind them was written for it.
+The footprint mutation is the only one `tests/test_no_pop_in.gd` can see: it checks what the look
+says it draws, so a policeman drawn in the wrong place is the views suite's to catch.
+
+## The pass
+
+`docs/COSTS.md`, regenerated with `tools/cost-table.sh`: a pass at `Tuning.WALK_SPEED` nets 8.1
+points awake on its line (7.8 at 8px, 6.5 at 16, 1.5 at 32, 0 at 64) and 2.0 asleep. The design asked
+for 6 to 10 at its starting intensity of 20, so the intensity did not move. The loose dog's pass is
+24.3 awake, the schoolchildren's 14.0.
+
+## Fingerprints, main against branch
+
+`fingerprints.txt` holds the comparison: each probe run with `tools/test.sh probes/<name>.gd` on a
+checkout of main and on the branch, one after the other. Raw outputs are not kept (up to several MB
+each).
+
+- `row_fingerprint` and `look_fingerprint`: equal but for the new row's own lines and the totals.
+- `unit_draw_fingerprint`: every placed row equal on every day; nine owed moments on day 3, with no
+  tile and no place, are named differently on four of the probe's cities, one of them now the
+  street chase. **The design expected it equal**: the dawn names each owed moment by weight among the
+  rows the director sites that day, which on day 3 now include this one.
+- `placement_fingerprint`, `placement_cells`, `excitement_fingerprint`: equal (the last but its
+  times).
+- `director_placement_fingerprint`: equal. It sends fixed rows and draws no marble, so a rig cannot
+  move it. **The design expected it to move.**
+- `placement_rows`: equal but day 3's count of owed moments over 18 cities, 469 on main and 470 on
+  the branch; every placed row equal.
+- `olive_badger_route_mix`: every day but 3 equal. On day 3 over 12 seeds she meets the street chase
+  12 times, once a day, 1st to 4th after the lesson's dog; the cat gives up the most (177 to 166).
+- `olive_badger_day3_dogs`: route events met a day unchanged (11.4); charging dogs met after the
+  lesson 1.39 a day on main and 1.18 on the branch. The lesson is first on both, and day 3's bag keeps
+  its two dog marbles; one of the day's handouts is now the chase, and the bag is one marble longer.
+  **The design expected the dogs as they were**; the record leaves it open.
+
+`tests/test_observers.gd`'s recorded run log is unchanged, and so is `tests/fixtures/route_bag_moments.gd`,
+whose day-3 moments are a mock of the director's input recorded off the dawn: a moment the dawn now
+names `street_chase` would be a marble of the same bag, and the cases that stand on it pass.
