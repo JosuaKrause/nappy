@@ -304,21 +304,51 @@ func _test_rows_with_one_weight_key_weigh_every_location_alike(t: TestRunner) ->
 	var alike := true
 	var compared := 0
 	var standing: Array[EventPlan] = []
+	# A city with a sack pile on a day that has them, and a location beside it and one far from it:
+	# the weight a pile gives is a pile's side of a location, so rows of one key must weigh both alike.
+	var run_day := Tuning.RUN_LENGTH_DAYS
+	var city: CityMap = null
+	var pile := Vector2i(-100, -100)
+	for seed in range(1, 40):
+		city = CityGenerator.generate(seed)
+		var piles := GarbageSacks.alley_pile_tiles(city, run_day)
+		if not piles.is_empty():
+			pile = piles[0]
+			break
+	t.check(pile != Vector2i(-100, -100), "a generated city has a sack pile on the last day to weigh by")
+	var beside := Location.new(null, 0, Rect2i(pile - Vector2i.ONE, Vector2i(3, 3)),
+			Vector2(pile) * Tuning.TILE_SIZE, PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	var far := Location.new(null, 0, Rect2i(Vector2i(0, 0), Vector2i(2, 2)), Vector2.ZERO,
+			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	var pile_locations: Array[Location] = [section, beside, far]
+	var cases := []
 	for map in maps:
 		for corridor in corridors:
-			var judge := RuledLocationGround.new(day, 7, map, standing, corridor, _Fit.new(),
-					_Rules.new(), ground, false, false)
-			var first_of := {}
-			for def in CatalogueRows.every():
-				var key: Variant = judge.weight_key(def)
-				keys[key] = true
-				if not first_of.has(key):
-					first_of[key] = def
-					continue
-				var first: EventDef = first_of[key]
-				for location in locations:
-					compared += 1
-					alike = alike and judge.scale(def, location) == judge.scale(first, location)
+			cases.append([RuledLocationGround.new(day, 7, map, standing, corridor, _Fit.new(),
+					_Rules.new(), ground, false, false), locations])
+	for corridor in corridors:
+		cases.append([RuledLocationGround.new(run_day, 7, city, standing, corridor, _Fit.new(),
+				_Rules.new(), ground, false, false), pile_locations])
+	for one: Array in cases:
+		var judge: RuledLocationGround = one[0]
+		var where: Array[Location] = one[1]
+		var first_of := {}
+		for def in CatalogueRows.every():
+			var key: Variant = judge.weight_key(def)
+			keys[key] = true
+			if not first_of.has(key):
+				first_of[key] = def
+				continue
+			var first: EventDef = first_of[key]
+			for location in where:
+				compared += 1
+				alike = alike and judge.scale(def, location) == judge.scale(first, location)
+	var mouse := Shipped.rows().by_id("alley_mouse")
+	var piled := RuledLocationGround.new(run_day, 7, city, standing, null, _Fit.new(), _Rules.new(),
+			ground, false, false)
+	t.check(piled.scale(mouse, beside) == 5.0 and piled.scale(mouse, far) == 1.0,
+			"the mouse weighs a location beside a pile five times over and one far from it once (%.1f, %.1f)"
+			% [piled.scale(mouse, beside), piled.scale(mouse, far)])
 	t.check(compared > 100 and alike,
 			"rows of one key weigh every location alike, over %d comparisons" % compared)
 	t.check(keys.size() == 3,

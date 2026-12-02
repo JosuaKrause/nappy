@@ -51,6 +51,10 @@ extends LocationGround
 const _PILE_ADJACENCY := 1
 const _PILE_EXTRA_COPIES := 4
 
+## The facts of a row `scale()` weighs a location by, the bits of `_facts_of()` and so of `weight_key()`.
+const _WEIGHED_BY_THE_GAP := 1
+const _DRAWN_TO_PILES := 2
+
 ## **One offer under way** (`RuledLocationGround.begin_offer()`): the candidates of the tiles it was
 ## handed, in that order, one tile's judging a step. A step builds the next candidate on the offer's
 ## own stream (so each is built once, in order, whatever was asked between two steps) and asks the
@@ -265,12 +269,16 @@ func _tell_nowhere(def: EventDef, location: Location) -> void:
 	_nowhere[def] = nowhere
 
 ## Overrides LocationGround.scale.
+##
+## **A row reaches the weight only through its `weight_key()`**: the facts below are read off `_facts_of()`
+## and nothing else of `def`, so a fact that weighs a location is a bit of the key.
 func scale(def: EventDef, location: Location) -> float:
 	var of_location := _weights_of(location)
+	var facts := _facts_of(def)
 	var times: float = of_location[0]
-	if _is_weighed_by_the_gap(def) and of_location[1]:
+	if facts & _WEIGHED_BY_THE_GAP and of_location[1]:
 		times *= float(_ground.weights().gap())
-	if def.is_drawn_to_sack_piles() and _is_beside_a_pile(location):
+	if facts & _DRAWN_TO_PILES and _is_beside_a_pile(location):
 		times *= float(_PILE_EXTRA_COPIES + 1)
 	return times
 
@@ -300,10 +308,20 @@ func _is_beside_a_pile(location: Location) -> bool:
 
 ## Overrides LocationGround.weight_key.
 ##
-## A row weighs a location by the location (`_weights_of()`) and by two things of the row alone: whether
-## a gap street weighs it and whether it is drawn to sack piles.
+## A row weighs a location by the location (`_weights_of()`) and by the facts of the row `_facts_of()`
+## names, which `scale()` reads of a row and nothing else: the key is those facts.
 func weight_key(def: EventDef) -> Variant:
-	return int(_is_weighed_by_the_gap(def)) * 2 + int(def.is_drawn_to_sack_piles())
+	return _facts_of(def)
+
+## The facts of `def` that `scale()` weighs a location by, as bits: the one place a row's weight reads the
+## row, so `weight_key()` and `scale()` cannot differ in what they read.
+func _facts_of(def: EventDef) -> int:
+	var facts := 0
+	if _is_weighed_by_the_gap(def):
+		facts |= _WEIGHED_BY_THE_GAP
+	if def.is_drawn_to_sack_piles():
+		facts |= _DRAWN_TO_PILES
+	return facts
 
 ## Whether a street in a gap weighs `def` `Weights.gap()` times over: a wall by what it costs that
 ## does not end the day, placed as a wall. Asked of the row once.
