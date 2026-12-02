@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_another_door_or_another_days_record_is_swept_afresh(t)
 	_test_the_ground_it_was_made_with_is_shut_in_every_sweep(t)
 	_test_a_tile_off_the_map_shuts_nothing(t)
+	_test_a_forgotten_field_is_swept_afresh(t)
 
 func _lattice() -> _Map:
 	var map := _Map.new(Vector2i(WIDTH, HEIGHT))
@@ -120,6 +121,23 @@ func _test_the_ground_it_was_made_with_is_shut_in_every_sweep(t: TestRunner) -> 
 	both[Vector2i(11, 5)] = true
 	t.check(kept.lay(_door(map), shut) == map.walk_field(_door(map), both),
 			"and ground shut since is made over with it")
+
+## A field given up is not held for the next ask, even for ground that is the same or shut more.
+func _test_a_forgotten_field_is_swept_afresh(t: TestRunner) -> void:
+	var map := _lattice()
+	var kept := KeptWalkField.new(map, {})
+	var shut := _shut([Vector2i(6, 2)])
+	kept.lay(_door(map), shut)
+	kept.forget()
+	map.sweeps = 0
+	var same := kept.lay(_door(map), shut)
+	t.check(map.sweeps == 1 and same == map.walk_field(_door(map), shut),
+			"the same ground asked after the field was forgotten is swept")
+	kept.forget()
+	shut[Vector2i(11, 5)] = true
+	map.sweeps = 0
+	t.check(kept.lay(_door(map), shut) == map.walk_field(_door(map), shut) and map.sweeps == 2,
+			"and so is ground shut more, which would have been made over from the field forgotten")
 
 func _test_a_tile_off_the_map_shuts_nothing(t: TestRunner) -> void:
 	var map := _lattice()

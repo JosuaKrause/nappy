@@ -1941,6 +1941,17 @@ func walk_field_from(sources: Array, blocked: Dictionary = {}) -> PackedInt32Arr
 func reaches(field: PackedInt32Array, tile: Vector2i) -> bool:
 	return in_bounds(tile) and field[tile.y * _size.x + tile.x] >= 0
 
+## Whether a sweep reached a calm tile outside `besides`: the same as asking `reaches()` of each of
+## `calm_tiles()` that `besides` does not hold, without listing them, so the scan ends at the first
+## calm tile reached.
+func reaches_calm_outside(field: PackedInt32Array, besides: Rect2i) -> bool:
+	var width := _size.x
+	for index in _tiles.size():
+		if _CALM[_tiles[index]] == 1 and field[index] >= 0 \
+				and not besides.has_point(Vector2i(index % width, index / width)):
+			return true
+	return false
+
 ## How far a sweep had to walk to a tile, or -1 if it never got there.
 func distance_at(field: PackedInt32Array, tile: Vector2i) -> int:
 	if not in_bounds(tile):

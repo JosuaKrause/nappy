@@ -500,11 +500,7 @@ func _choose_the_gap(her: Vector2) -> int:
 			break
 	if best < 0:
 		return 0
-	var other_calm_reached := false
-	for tile in _map.calm_tiles():
-		if not _rect.has_point(tile) and _map.reaches(ground, tile):
-			other_calm_reached = true
-			break
+	var other_calm_reached := _map.reaches_calm_outside(ground, _rect)
 	if best_rank > 0:
 		_trace.note("contact", "no stretch of the park's edge opens onto ground that reaches "
 				+ "home clear of the day's events: the last gap is the best of them (reaches home: "
@@ -520,13 +516,14 @@ func _choose_the_gap(her: Vector2) -> int:
 ## each stretch of its gap, so the nearest one that qualifies is found without asking the rest.
 func _candidates_nearest_first(her: Vector2) -> Array[int]:
 	var found: Array[int] = []
+	var away := PackedFloat64Array()
+	away.resize(_stretches.size())
 	for k in _stretches.size():
 		if _stretches[k].needed:
 			found.append(k)
+			away[k] = her.distance_to(_gap_point(k))
 	found.sort_custom(func(a: int, b: int) -> bool:
-		var from_a := her.distance_to(_gap_point(a))
-		var from_b := her.distance_to(_gap_point(b))
-		return a < b if from_a == from_b else from_a < from_b)
+		return a < b if away[a] == away[b] else away[a] < away[b])
 	return found
 
 ## The stretches a gap at stretch `k` is: `k`, and the stretch before it when that one needs tape
@@ -818,17 +815,28 @@ func _lay(from: Vector2, points: PackedVector2Array, avoid: Rect2i,
 				to = _standing_point(point, inner)
 		var way := PackedVector2Array()
 		if not _walks_whole(at, to):
-			way = _navigator.path(at, to, _officer_walks, avoid)
-			if inner != avoid:
-				var by_the_edge := _navigator.path(at, to, _officer_walks, inner)
-				if not by_the_edge.is_empty() and (way.is_empty() or _length_of(way)
-						> _length_of(by_the_edge) + EDGE_ROW_SLACK):
-					way = by_the_edge
+			way = _way_round(at, to, avoid, inner)
 		if way.is_empty():
 			way.append(to)
 		laid.append_array(way)
 		at = to
 	return laid
+
+## **The navigator's way from `from` to `to` outside `avoid`, or along the park's edge row** (`inner`,
+## `avoid` less its outer ring) where that is shorter by more than `EDGE_ROW_SLACK`, or the only way.
+## The edge row's way is asked first and the way outside only as far as it could still be the one
+## taken (`Navigator.path_within()`): the search outside a whole park costs a thousand tiles where the
+## search along its edge costs a few, and a way outside that is longer than the edge row's by that much
+## is never walked.
+func _way_round(from: Vector2, to: Vector2, avoid: Rect2i, inner: Rect2i) -> PackedVector2Array:
+	if inner == avoid:
+		return _navigator.path(from, to, _officer_walks, avoid)
+	var by_the_edge := _navigator.path(from, to, _officer_walks, inner)
+	if by_the_edge.is_empty():
+		return _navigator.path(from, to, _officer_walks, avoid)
+	var longest := _length_of(by_the_edge) + EDGE_ROW_SLACK
+	var outside := _navigator.path_within(from, to, _officer_walks, avoid, longest)
+	return by_the_edge if outside.is_empty() or _length_of(outside) > longest else outside
 
 ## Whether an officer walks the whole straight line from `from` to `to`.
 func _walks_whole(from: Vector2, to: Vector2) -> bool:

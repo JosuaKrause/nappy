@@ -267,6 +267,12 @@ func role() -> GameEnums.BlockerRole:
 	return _role
 
 
+## Whether this event keeps any ground clear of it (`clearance()` above zero for a figure of any
+## width): it has a body that stands in the way or it ends the day. The row's own answer, so it is the
+## same for the plan's life.
+func keeps_ground_clear_of_it() -> bool:
+	return _def.obstructs_within() > 0.0 or _def.ends_the_day()
+
 ## **How far from this event a point has to be to stand clear of it**, for a figure `her_reach`
 ## across: its body and her whole shape, the field it carries where it carries one (a car
 ## crash's, there to stop her walking past it), and a hard fail's catch, measured to her centre as
@@ -274,7 +280,7 @@ func role() -> GameEnums.BlockerRole:
 ## that neither stands in the way nor ends the day. What the park cordon's last gap is kept
 ## clear of (`ParkCordon._clear_of_the_day()`).
 func clearance(her_reach: float) -> float:
-	if _def.obstructs_within() <= 0.0 and not _def.ends_the_day():
+	if not keeps_ground_clear_of_it():
 		return 0.0
 	var reach := _def.obstructs_within() + her_reach
 	if _def.has_a_field():

@@ -1,84 +1,110 @@
 extends RefCounted
 ## `ParkCordonGround`, the sweep of the ground outside day 12's park that the cordon's first tick
-## chooses its last gap from and that is asked ahead: it is made once for a park and an obstruction
-## and made again for any other, and what it sweeps is the obstruction with the park's own ground
-## shut.
+## chooses its last gap from and that is made over as she nears the park: what it asks the held walk
+## field (`KeptWalkField`, whose own suite holds that the field is the sweep over what was asked) is
+## the home's door and the day's obstruction with the park's own ground shut, and what it gives back
+## is the field's answer.
 ##
-## The map is a bare one that counts the sweeps it is asked for and answers a field of its own, so
-## nothing here depends on a generated city.
+## The held field is a stand-in that writes down what it is asked, so nothing here depends on a
+## generated city. One case builds the real held field over a lattice drawn by hand, since what the
+## cordon chooses from is the sweep itself: the field the dawn laid and the asks that followed made
+## over must be the sweep over everything shut at the end (the stand-in cannot say that).
 
-## A map that records each sweep from home it is asked for, and answers a one-tile field.
-class CountingMap extends CityMap:
-	var sweeps := 0
-	var last_shut: Dictionary = {}
+const WIDTH := 24
+const HEIGHT := 16
 
-	## Overrides CityMap.walk_field.
-	func walk_field(_from: Vector2i, blocked: Dictionary = {}) -> PackedInt32Array:
-		sweeps += 1
-		last_shut = blocked.duplicate()
-		return PackedInt32Array([sweeps])
+## A held field that writes down each ask and each forgetting, and answers a one-tile field numbered
+## by the asks so far.
+class RecordingKept extends KeptWalkField:
+	var doors: Array[Vector2i] = []
+	var shuts: Array[Dictionary] = []
+	var forgotten := 0
+
+	func _init(map: CityMap) -> void:
+		super(map, {})
+
+	## Overrides KeptWalkField.lay.
+	func lay(door: Vector2i, shut: Dictionary) -> PackedInt32Array:
+		doors.append(door)
+		shuts.append(shut.duplicate())
+		return PackedInt32Array([doors.size()])
+
+	## Overrides KeptWalkField.forget.
+	func forget() -> void:
+		forgotten += 1
 
 func run(t: TestRunner) -> void:
-	_test_the_same_park_and_obstruction_are_swept_once(t)
-	_test_a_larger_obstruction_or_another_park_is_swept_again(t)
-	_test_the_park_and_the_obstruction_are_both_shut_in_the_sweep(t)
-	_test_a_changed_obstruction_of_the_same_size_or_a_smaller_one_is_swept_again(t)
-	_test_a_forgotten_sweep_is_made_again(t)
+	_test_the_park_and_the_obstruction_are_both_shut_from_the_home(t)
+	_test_every_ask_goes_to_the_held_field_and_answers_what_it_says(t)
+	_test_a_forgotten_sweep_is_the_held_fields_to_forget(t)
+	_test_the_dawn_and_what_was_made_over_since_are_the_sweep_over_all_of_it(t)
 
-func _test_the_same_park_and_obstruction_are_swept_once(t: TestRunner) -> void:
-	var map := CountingMap.new()
-	var ground := ParkCordonGround.new(map)
-	var rect := Rect2i(4, 4, 3, 3)
-	var first := ground.outside(rect, {Vector2i(1, 1): true})
-	# An equal obstruction in a dictionary of its own is the same obstruction.
-	var again := ground.outside(rect, {Vector2i(1, 1): true})
-	t.check(map.sweeps == 1, "an ask for the park and obstruction already swept makes no sweep (%d)"
-			% map.sweeps)
-	t.check(first == again, "and answers the sweep it kept")
-
-func _test_a_larger_obstruction_or_another_park_is_swept_again(t: TestRunner) -> void:
-	var map := CountingMap.new()
-	var ground := ParkCordonGround.new(map)
-	var rect := Rect2i(4, 4, 3, 3)
-	ground.outside(rect, {Vector2i(1, 1): true})
-	ground.outside(rect, {Vector2i(1, 1): true, Vector2i(2, 2): true})
-	t.check(map.sweeps == 2, "an obstruction that grew since is swept again (%d)" % map.sweeps)
-	ground.outside(Rect2i(9, 9, 3, 3), {Vector2i(1, 1): true, Vector2i(2, 2): true})
-	t.check(map.sweeps == 3, "another park is swept again (%d)" % map.sweeps)
-
-func _test_the_park_and_the_obstruction_are_both_shut_in_the_sweep(t: TestRunner) -> void:
-	var map := CountingMap.new()
-	var ground := ParkCordonGround.new(map)
+func _test_the_park_and_the_obstruction_are_both_shut_from_the_home(t: TestRunner) -> void:
+	var map := CityMap.new()
+	var kept := RecordingKept.new(map)
+	var ground := ParkCordonGround.new(map, kept)
 	var blocked := {Vector2i(1, 1): true}
 	ground.outside(Rect2i(4, 4, 2, 2), blocked)
-	t.check(map.last_shut.has(Vector2i(1, 1)), "the day's obstruction is shut")
+	t.check(kept.doors == ([map.home_tile_rect().position] as Array[Vector2i]),
+			"the sweep is from home")
+	var shut := kept.shuts[0]
+	t.check(shut.has(Vector2i(1, 1)), "the day's obstruction is shut")
 	for tile: Vector2i in [Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5)]:
-		t.check(map.last_shut.has(tile), "the park's tile %s is shut" % tile)
-	t.check(map.last_shut.size() == 5, "and nothing else (%d)" % map.last_shut.size())
+		t.check(shut.has(tile), "the park's tile %s is shut" % tile)
+	t.check(shut.size() == 5, "and nothing else (%d)" % shut.size())
 	t.check(blocked.size() == 1, "the obstruction asked under is left as it was")
 
-func _test_a_forgotten_sweep_is_made_again(t: TestRunner) -> void:
-	var map := CountingMap.new()
-	var ground := ParkCordonGround.new(map)
+func _test_every_ask_goes_to_the_held_field_and_answers_what_it_says(t: TestRunner) -> void:
+	var map := CityMap.new()
+	var kept := RecordingKept.new(map)
+	var ground := ParkCordonGround.new(map, kept)
 	var rect := Rect2i(4, 4, 3, 3)
-	ground.outside(rect, {})
-	ground.forget()
-	ground.outside(rect, {})
-	t.check(map.sweeps == 2, "a sweep given up is made again for the same ask (%d)" % map.sweeps)
+	var first := ground.outside(rect, {Vector2i(1, 1): true})
+	var grown := ground.outside(rect, {Vector2i(1, 1): true, Vector2i(2, 2): true})
+	t.check(kept.doors.size() == 2 and first == PackedInt32Array([1])
+			and grown == PackedInt32Array([2]),
+			"each ask is the held field's to answer (%d asks), and what it answers is given back"
+			% kept.doors.size())
+	t.check(kept.shuts[1].has(Vector2i(2, 2)) and kept.shuts[1].size() == 11,
+			"under the obstruction as it grew, the park's nine tiles shut with it")
 
-## Equality decides, not growth or size: a body swapped for another of the same footprint and a body
-## that left each give the cordon a sweep of the ground as it now stands.
-func _test_a_changed_obstruction_of_the_same_size_or_a_smaller_one_is_swept_again(t: TestRunner) -> void:
-	var map := CountingMap.new()
+func _test_a_forgotten_sweep_is_the_held_fields_to_forget(t: TestRunner) -> void:
+	var map := CityMap.new()
+	var kept := RecordingKept.new(map)
+	var ground := ParkCordonGround.new(map, kept)
+	ground.outside(Rect2i(4, 4, 3, 3), {})
+	ground.forget()
+	t.check(kept.forgotten == 1, "a sweep given up is the held field's given up")
+
+## The lattice `KeptWalkField`'s suite sweeps, with a park block set in it.
+func _lattice() -> CityMap:
+	var map := CityMap.new(Vector2i(WIDTH, HEIGHT))
+	map.fill_rect(Rect2i(0, 0, WIDTH, HEIGHT), GameEnums.TileType.BUILDING)
+	for y: int in [2, 7, 12]:
+		map.fill_rect(Rect2i(0, y, WIDTH, 1), GameEnums.TileType.SIDEWALK)
+	for x: int in [3, 11, 19]:
+		map.fill_rect(Rect2i(x, 0, 1, HEIGHT), GameEnums.TileType.SIDEWALK)
+	map.lay_home(Rect2i(0, 1, 1, 1))
+	return map
+
+func _test_the_dawn_and_what_was_made_over_since_are_the_sweep_over_all_of_it(t: TestRunner) -> void:
+	var map := _lattice()
 	var ground := ParkCordonGround.new(map)
-	var rect := Rect2i(4, 4, 3, 3)
-	ground.outside(rect, {Vector2i(1, 1): true})
-	ground.outside(rect, {Vector2i(2, 2): true})
-	t.check(map.sweeps == 2, "an obstruction of the same size on another tile is swept again (%d)"
-			% map.sweeps)
-	t.check(map.last_shut.has(Vector2i(2, 2)) and not map.last_shut.has(Vector2i(1, 1)),
-			"under the tile it now holds")
-	ground.outside(rect, {Vector2i(1, 1): true, Vector2i(2, 2): true})
-	ground.outside(rect, {Vector2i(1, 1): true})
-	t.check(map.sweeps == 4, "an obstruction that shrank is swept again (%d)" % map.sweeps)
-	t.check(not map.last_shut.has(Vector2i(2, 2)), "without the tile that left")
+	var park := Rect2i(12, 3, 6, 3)
+	var door := map.home_tile_rect().position
+	var dawn := {Vector2i(15, 7): true}
+	var swept := func(shut: Dictionary) -> PackedInt32Array:
+		var all := shut.duplicate()
+		for tile in map.rect_tiles(park):
+			all[tile] = true
+		return map.walk_field(door, all)
+	t.check(ground.outside(park, dawn) == swept.call(dawn), "the dawn's ground is the sweep over it")
+	var drawn := dawn.duplicate()
+	drawn[Vector2i(11, 9)] = true
+	drawn[Vector2i(3, 4)] = true
+	t.check(ground.outside(park, drawn) == swept.call(drawn),
+			"made over for the ground a unit drawn since shut, it is the sweep over all of it")
+	t.check(not map.reaches(ground.outside(park, drawn), Vector2i(3, 4)),
+			"the tile a unit's body stands on is not reached")
+	t.check(ground.outside(park, dawn) == swept.call(dawn),
+			"and a body that left gives its ground back: the sweep over what is shut now")
