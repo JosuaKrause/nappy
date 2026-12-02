@@ -9,6 +9,10 @@ extends RefCounted
 ## stays is what drawing a string leaves in the font: the glyphs rasterized and their texture
 ## pages uploaded.
 
+## The engine's own default justification of a string, which a draw with an oversampling has to
+## restate since the parameters before it have no way to be skipped.
+const _JUSTIFICATION := TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_WORD_BOUND
+
 ## A new canvas item to draw into.
 func open() -> RID:
 	return RenderingServer.canvas_item_create()
@@ -21,11 +25,11 @@ func open() -> RID:
 func write(item: RID, font: Font, text: String, font_size: int, outline_size: int,
 		oversampling: float) -> void:
 	font.draw_string(item, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size,
-			Color.WHITE, TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_WORD_BOUND, TextServer.DIRECTION_AUTO,
+			Color.WHITE, _JUSTIFICATION, TextServer.DIRECTION_AUTO,
 			TextServer.ORIENTATION_HORIZONTAL, oversampling)
 	if outline_size > 0:
 		font.draw_string_outline(item, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
-				font_size, outline_size, Color.WHITE, TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_WORD_BOUND, TextServer.DIRECTION_AUTO,
+				font_size, outline_size, Color.WHITE, _JUSTIFICATION, TextServer.DIRECTION_AUTO,
 				TextServer.ORIENTATION_HORIZONTAL, oversampling)
 
 ## Frees `item` and what was drawn into it.

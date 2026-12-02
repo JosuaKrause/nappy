@@ -9,10 +9,10 @@ font, size 38, outline 12, and the line the touch will put in the resistance lab
 outline 5, through `GlyphWarmUp` into a `ScratchCanvas` item freed at once (`src/ui/glyph_warm_up.gd`, `src/ui/scratch_canvas.gd`). Both draw at the HUD's viewport's
 oversampling (`Viewport.get_oversampling()`).
 
-**Claim.** In windowed `--route` walks of days 8, 10 and 11 on seeds 4242 and 67 at 1280x720, the `physics_tail` of the mark's touch fell from 7.2 to 7.8 ms to 0.3 to 0.7 ms, and
+**Claim.** In windowed `--route` walks of days 8, 10 and 11 on seeds 4242 and 67 at 1280x720, the `physics_tail` of the mark's touch fell from 7.2 to 7.8 ms to 0.4 to 0.7 ms (the first build, which drew at oversampling 1.0, read 0.3 to 0.7 at 1280x720), and
 the touch's frame by 5.7 to 9.2 ms (`touch-frames.md`: the frame falls by less than the tail only where the walk differs between runs). The warm-up costs 6.6 to 7.8 ms once when the mark is offered,
 in `start_day()` before the clock runs (the `[WARMUP]` lines: the day's mark is offered at the dawn); the perform step's offer after the touch draws nothing (0.00 ms). The largest
-`physics_tail` elsewhere in a run is unchanged (0.8 to 1.6 ms). Nothing placed changed: `tests/probes/director_placement_fingerprint.gd` prints the same 2359 `DP` lines on main and
+`physics_tail` elsewhere in a run is 0.8 to 1.6 ms on main and 0.8 to 1.6 ms on the change; it moved by 0.2 ms in two walks (8 / 67: 0.8 to 1.0, 11 / 67: 1.4 to 1.6), which is run-to-run noise at this load. Nothing placed changed: `tests/probes/director_placement_fingerprint.gd` prints the same 2359 `DP` lines on main and
 on the change (`diff` finds none).
 
 **The other window size, lapped once** (the brief's question): at **1920x1080** (the project stretches its canvas, so the content scale is 1.5) **a draw at the default oversampling
@@ -24,7 +24,7 @@ read at the offer, so a window resized after the dawn warms the glyphs at the si
 
 **Limits.**
 - One machine, the fanless MacBook Air (`Mac14,2`, Apple M2, 8 cores), Godot 4.7.2-stable, OpenGL compatibility over Metal, 60 Hz display, the project's VSync setting. One run of each walk and
-  build: a tail of 7 to 8 ms against 0.3 to 0.7 is not a difference a load of 0.24 to 0.53 per core moves, and a frame time of the touch (`touch-frames.md`'s `frame ms`) is read as noise of a few ms.
+  build: a tail of 7 to 8 ms against 0.4 to 0.7 is not a difference a load of 0.24 to 0.53 per core moves, and a frame time of the touch (`touch-frames.md`'s `frame ms`) is read as noise of a few ms.
 - **The walks boot at the day**, so the font cache holds none of the day's glyphs before the dawn. A player who reaches day 8 through the earlier days has some of them cached (day 1's lessons at the
   Teach label's size, the earlier marks' words), so a touch there costs less than the walk's by a share not measured, and the warm-up's draw costs less than 6.6 to 7.8 ms by the same share.
 - The release HUD (`--player-view`) draws the task as "out there: ..." only. A debug build's line is "resistance ***..   out there: ...", whose extra glyphs (the dots and the stars) are not drawn
