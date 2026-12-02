@@ -1220,6 +1220,11 @@ func _test_the_day_header_notes_the_invincible_flag_once_per_day(t: TestRunner) 
 	t.check(not off_lines[off_lines.size() - 1].contains("invincible"),
 		"and says nothing on a day played with the flag off (got '%s')"
 		% off_lines[off_lines.size() - 1])
+	# The column is frozen at 0.0 for the whole day because the day's clock it mirrors is, and the
+	# header is where a reader learns it.
+	t.check(on_lines[on_lines.size() - 1].contains("clock stands still"),
+		"the header under the flag says the time column is frozen (got '%s')"
+		% on_lines[on_lines.size() - 1])
 
 ## The run log's own burst refuses in a headless run, where its screen draws nothing; the refusal
 ## starts nothing, so a second request is refused the same way and not as an overlap.

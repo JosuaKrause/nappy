@@ -44,6 +44,10 @@ const DIRECTORY := "user://telemetry"
 ## The name `main` gives the sitting's log, and what the next boot looks for under the sitting.
 const NODE_NAME := "RunLog"
 
+## What a day's header says after its figures under `--invincible`: that the flag is on and that the
+## time column therefore reads 0.0 on every line, since the day's clock it mirrors stands still.
+const INVINCIBLE_HEADER_NOTE := "  invincible, clock stands still (every line reads 0.0)"
+
 ## Where this log's day folders go: `DIRECTORY` for the game's, a scratch folder for the run log's
 ## own suite.
 var _directory := DIRECTORY
@@ -217,8 +221,11 @@ func _open_a_day(day: int, line: String) -> void:
 	_log.header("")
 	# Noted the same way the seed is, once per day rather than as a per-frame entry, so a log
 	# from an --invincible day cannot be mistaken for one where a loss actually meant anything.
+	# It also says why every line of the day is stamped 0.0: the log's clock mirrors the day's
+	# (`set_clock()`), and `--invincible` stands the day's clock still, so a reader is not left
+	# taking a frozen column for a log that was written all at the day's start.
 	if _invincible():
-		line += "  invincible"
+		line += INVINCIBLE_HEADER_NOTE
 	_log.header(line)
 
 ## Closes a day's section. The clock stops here, so the between-days screen — during which the
