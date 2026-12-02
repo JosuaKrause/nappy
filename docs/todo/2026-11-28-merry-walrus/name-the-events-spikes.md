@@ -1,7 +1,7 @@
 # Cut the events' tick spikes that are left: the poster crew's siting and the cyclist's sending ask (up to 28 ms)
 
 **Named.** The events' tick (`EventManager._tick_the_events()`, the frame record's `events` bucket) has a median of 1.3 to 1.6 ms on
-days 8 to 14 and, in each run of a day and seed, a few frames of 14 to 28 ms that come back at the same tick every run
+days 8 to 14 and, in each run of a day and seed, a few frames of 17 to 28 ms that come back at the same tick every run
 (`docs/evidence/merry-walrus-what-is-left-2026-12-01/`, `README.md`: windowed `--route` walks on seeds 4242, 67 and 1234, load 0.26 to 0.69 per
 core, and headless laps of the same ticks, `rank.py --laps`). None of the 42 runs has a frame of the units' draw (`UnitDraw`, the `unit_draw` bucket)
 over 4.6 ms after the day's first second, so what is left is two calls of the siting.
