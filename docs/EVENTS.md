@@ -184,9 +184,9 @@ unseen (`EventUnreachable`).
 biker should be on the same side of the road not the other side".)* Sited along her literal heading,
 a lead past the edge of the view drifts across the road from a heading only a little off the
 corridor's own axis, landing the row on the far sidewalk, where it reads as scenery rather than as a lane she
-has to answer for. Where she is standing on a plain sidewalk edge, `EventDirector._toward_her()`
-straightens the siting heading onto the corridor's own axis first — `CityMap.pavement_inward()`
-names which side of the corridor she is on, and zeroing the heading's component on that axis keeps
+has to answer for. Where she is standing on a plain sidewalk edge, `EventDirector._sited()`
+straightens the siting heading onto the corridor's own axis (`_onto_her_side()`) before it asks
+`_toward_her()` — `CityMap.pavement_inward()` names which side of the corridor she is on, and zeroing the heading's component on that axis keeps
 the row on her side for its whole approach. **A preference, not a requirement**: off a plain
 sidewalk edge — the carriageway, a junction, open ground — or heading straight across the street
 with no along-corridor component to send it down, the literal heading is used exactly as before.
