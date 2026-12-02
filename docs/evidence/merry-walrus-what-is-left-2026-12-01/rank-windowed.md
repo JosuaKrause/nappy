@@ -2,29 +2,52 @@
 
 **Over 16.7 ms**
 
-| day | frames | over | % | renderer-held | script work | largest excess (count) |
-|---|---:|---:|---:|---:|---:|---|
-| 1 | 31577 | 368 | 1.17 | 368 | 0 | render 368 |
-| 3 | 35821 | 478 | 1.33 | 475 | 3 | render 459, unit_draw 10, physics_tail 3, events 3 |
-| 8 | 38572 | 45 | 0.12 | 36 | 9 | render 32, physics_tail 6, events 6, unit_draw 1 |
-| 10 | 55590 | 93 | 0.17 | 79 | 14 | render 73, events 14, resistance 6 |
-| 11 | 44294 | 78 | 0.18 | 69 | 9 | render 68, physics_tail 5, events 4, resistance 1 |
-| 12 | 71925 | 603 | 0.84 | 594 | 9 | render 577, unit_draw 8, resistance 6, events 5 |
-| 14 | 34922 | 78 | 0.22 | 74 | 4 | render 72, events 6 |
-| all | 312701 | 1743 | 0.56 | 1695 | 48 | render 1649, events 38, unit_draw 19, physics_tail 18, resistance 13 |
+| day | frames | over | % | swap wait | short work, no swap wait | script work | largest excess (count) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | 31577 | 368 | 1.17 | 265 | 103 | 0 | render 368 |
+| 3 | 35821 | 478 | 1.33 | 342 | 133 | 3 | render 459, unit_draw 10, physics_tail 3, events 3 |
+| 8 | 38572 | 45 | 0.12 | 26 | 10 | 9 | render 32, physics_tail 6, events 6, unit_draw 1 |
+| 10 | 55590 | 93 | 0.17 | 54 | 25 | 14 | render 73, events 14, resistance 6 |
+| 11 | 44294 | 78 | 0.18 | 64 | 5 | 9 | render 68, physics_tail 5, events 4, resistance 1 |
+| 12 | 71925 | 603 | 0.84 | 471 | 123 | 9 | render 577, unit_draw 8, resistance 6, events 5 |
+| 14 | 34922 | 78 | 0.22 | 56 | 18 | 4 | render 72, events 6 |
+| all | 312701 | 1743 | 0.56 | 1278 | 417 | 48 | render 1649, events 38, unit_draw 19, physics_tail 18, resistance 13 |
 
 **Over 25 ms**
 
-| day | frames | over | % | renderer-held | script work | largest excess (count) |
-|---|---:|---:|---:|---:|---:|---|
-| 1 | 31577 | 191 | 0.60 | 191 | 0 | render 191 |
-| 3 | 35821 | 246 | 0.69 | 246 | 0 | render 246 |
-| 8 | 38572 | 10 | 0.03 | 10 | 0 | render 10 |
-| 10 | 55590 | 27 | 0.05 | 18 | 9 | render 18, resistance 6, events 3 |
-| 11 | 44294 | 9 | 0.02 | 8 | 1 | render 8, physics_tail 1 |
-| 12 | 71925 | 388 | 0.54 | 386 | 2 | render 386, physics_tail 2 |
-| 14 | 34922 | 38 | 0.11 | 38 | 0 | render 38 |
-| all | 312701 | 909 | 0.29 | 897 | 12 | render 897, resistance 6, physics_tail 3, events 3 |
+| day | frames | over | % | swap wait | short work, no swap wait | script work | largest excess (count) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | 31577 | 191 | 0.60 | 189 | 2 | 0 | render 191 |
+| 3 | 35821 | 246 | 0.69 | 244 | 2 | 0 | render 246 |
+| 8 | 38572 | 10 | 0.03 | 10 | 0 | 0 | render 10 |
+| 10 | 55590 | 27 | 0.05 | 17 | 1 | 9 | render 18, resistance 6, events 3 |
+| 11 | 44294 | 9 | 0.02 | 8 | 0 | 1 | render 8, physics_tail 1 |
+| 12 | 71925 | 388 | 0.54 | 384 | 2 | 2 | render 386, physics_tail 2 |
+| 14 | 34922 | 38 | 0.11 | 38 | 0 | 0 | render 38 |
+| all | 312701 | 909 | 0.29 | 890 | 7 | 12 | render 897, resistance 6, physics_tail 3, events 3 |
+
+Of the 890 swap-wait frames over 25 ms, the render's own CPU time (`render_cpu_usec`) has a median of 1.1 ms; `render - render_cpu` has a median of 17.3 ms (10th to 90th percentile 17.0 to 17.6), one 60 Hz refresh.
+
+### By seed and the machine's load (the larger of before and after, per core)
+
+**seed and load**
+
+| group | runs | run order | frames | over 16.7 ms | % | swap wait | script work | over 25 ms | % | swap wait | script work |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| seed 1234, load 0.65 or more | 2 | 40 to 41 | 15083 | 305 | 2.02 | 232 | 2 | 187 | 1.24 | 184 | 1 |
+| seed 1234, load under 0.65 | 12 | 15 to 39 | 79343 | 769 | 0.97 | 532 | 9 | 409 | 0.52 | 401 | 3 |
+| seed 4242, load under 0.65 | 14 | 1 to 42 | 109845 | 221 | 0.20 | 157 | 19 | 79 | 0.07 | 77 | 2 |
+| seed 67, load 0.65 or more | 2 | 32 to 33 | 22222 | 334 | 1.50 | 280 | 3 | 204 | 0.92 | 203 | 1 |
+| seed 67, load under 0.65 | 12 | 8 to 34 | 86208 | 114 | 0.13 | 77 | 15 | 30 | 0.03 | 25 | 5 |
+
+### By whether another engine was seen beside the run (`other_engines_seen`), with the runs' order
+
+**another engine**
+
+| group | runs | run order | frames | over 16.7 ms | % | swap wait | script work | over 25 ms | % | swap wait | script work |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| another engine seen | 25 | 18 to 42 | 184628 | 1611 | 0.87 | 1189 | 27 | 897 | 0.49 | 882 | 8 |
+| none seen | 17 | 1 to 17 | 128073 | 132 | 0.10 | 89 | 21 | 12 | 0.01 | 8 | 4 |
 
 ### Frames over 16.7 ms with 4 ms or more of script excess in one bucket, and whether the other run of the day and seed has one at the same tick (within 1)
 

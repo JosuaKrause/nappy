@@ -4,12 +4,18 @@ that holds their excess and by the tick they come back at.
 Reads the results.json of measure.py output folders (through analyze.load_runs, so a frame's length leaves out
 the route rig and the rig's frames and the three after a long one, and each day's first second, are left out).
 For every frame over a line it names the bucket with the largest excess over the median of an ordinary frame of
-the same day and kind (analyze.py's own reference), and whether the frame is renderer-held (its work, the length
-less render and wait, is under one refresh) or holds script work. Then it lists the frames whose script work
+the same day and kind (analyze.py's own reference), and puts it in one of three classes by its work (the length
+less render and wait) and by the record's own `render_cpu_usec` (the engine's measured CPU time for the render):
+a **swap wait** (work under 16.7 ms and `render - render_cpu` of 16.7 ms or more: the buffer swap or present
+waited a refresh, whatever the cause, which these records cannot tell apart), **short work, no swap wait** (work
+under 16.7 ms and the swap under a refresh), or **script work** (work of 16.7 ms or more).
+The line is 16 700 us here; lines.py uses 16 667 us, so a count at "16.7 ms" differs by a few frames between them. Then it lists the frames whose script work
 is the cause (not render) and which of them come back at the same tick, within one, in a second run of the same
 day and seed.
 
-  python3 rank.py RESULTS_DIR [RESULTS_DIR ...] [--days 1,3,8,...] [--laps LAP_RESULTS_DIR ...]
+  python3 rank.py RESULTS_DIR [RESULTS_DIR ...] [--days 1,3,8,...] [--laps LAP_RESULTS_DIR ...] [--no-frames]
+
+--no-frames leaves out the list of single frames and the attribution (the committed polite-plover file is that).
 
 With --laps (the results folders of headless runs on a throwaway-instrumented checkout, whose logs hold
 `[SPIKE] <call> <ms>ms tick=<n> <detail>` lines) it ends with a table that gives each such frame, joined by day and
@@ -21,6 +27,7 @@ import argparse
 import gzip
 import json
 import re
+import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -37,10 +44,12 @@ def main():
     parser.add_argument("folders", nargs="+")
     parser.add_argument("--days", help="comma list of days to keep")
     parser.add_argument("--laps", nargs="*", default=[], help="results folders of lap runs (headless)")
+    parser.add_argument("--no-frames", action="store_true", help="print the summary tables only")
     parser.add_argument("--min-script-ms", type=float, default=4.0,
                         help="a script frame is one whose non-render excess in one bucket is this much or more")
     args = parser.parse_args()
     runs = analyze.load_runs(args.folders, "windowed")
+    attach_render_cpu(runs, args.folders)
     keep = {int(d) for d in args.days.split(",")} if args.days else None
     runs = [r for r in runs if keep is None or r["entry"]["day"] in keep]
     for run in runs:
@@ -51,8 +60,13 @@ def main():
     count = {(line, day): defaultdict(int) for line in LINES for day in days}
     frames_of = defaultdict(int)
     script_frames = []
+    swap_cpu = []
+    swap_wait = []
+    per_run = []
     for run in runs:
         entry = run["entry"]
+        stat = defaultdict(int)
+        per_run.append((run, stat))
         for frame in run["frames"]:
             if frame["rigged"] or frame["tick"] <= 30:
                 continue
@@ -63,9 +77,16 @@ def main():
             top = max(excess, key=lambda b: excess[b])
             top_script = max(SCRIPT, key=lambda b: excess[b])
             work = frame["length"] - frame["render"] - frame["wait"]
+            swap = frame["render"] - frame["render_cpu"]
+            stat["frames"] += 1
             for line in LINES:
                 if frame["length"] > line:
-                    kind = "renderer-held" if work < 16700 else "script work"
+                    kind = "script work" if work >= 16700 else ("swap wait" if swap >= 16700 else "short work")
+                    if line == 25000 and kind == "swap wait":
+                        swap_cpu.append(frame["render_cpu"])
+                        swap_wait.append(swap)
+                    stat[f"over{line}"] += 1
+                    stat[f"{kind}{line}"] += 1
                     count[(line, entry["day"])][f"{kind}"] += 1
                     count[(line, entry["day"])]["top:" + top] += 1
                     count[(line, entry["day"])]["n"] += 1
@@ -75,8 +96,8 @@ def main():
     print("### Frames over a line, by day: how many, renderer-held or script work, and the largest-excess bucket\n")
     for line in LINES:
         print(f"**Over {line / 1000:g} ms**\n")
-        print("| day | frames | over | % | renderer-held | script work | largest excess (count) |")
-        print("|---|---:|---:|---:|---:|---:|---|")
+        print("| day | frames | over | % | swap wait | short work, no swap wait | script work | largest excess (count) |")
+        print("|---|---:|---:|---:|---:|---:|---:|---|")
         pooled = defaultdict(int)
         for day in days:
             c = count[(line, day)]
@@ -84,11 +105,21 @@ def main():
                 pooled[key] += value
             tops = sorted(((v, k[4:]) for k, v in c.items() if k.startswith("top:")), reverse=True)[:4]
             n = c["n"]
-            print(f"| {day} | {frames_of[day]} | {n} | {100 * n / frames_of[day]:.2f} | {c['renderer-held']} | "
-                  f"{c['script work']} | {', '.join(f'{k} {v}' for v, k in tops)} |")
+            print(f"| {day} | {frames_of[day]} | {n} | {100 * n / frames_of[day]:.2f} | {c['swap wait']} | "
+                  f"{c['short work']} | {c['script work']} | {', '.join(f'{k} {v}' for v, k in tops)} |")
         tops = sorted(((v, k[4:]) for k, v in pooled.items() if k.startswith("top:")), reverse=True)[:5]
         print(f"| all | {total['all']} | {pooled['n']} | {100 * pooled['n'] / total['all']:.2f} | "
-              f"{pooled['renderer-held']} | {pooled['script work']} | {', '.join(f'{k} {v}' for v, k in tops)} |\n")
+              f"{pooled['swap wait']} | {pooled['short work']} | {pooled['script work']} | "
+              f"{', '.join(f'{k} {v}' for v, k in tops)} |\n")
+    if swap_wait:
+        cuts = statistics.quantiles(swap_wait, n=10)
+        print(f"Of the {len(swap_wait)} swap-wait frames over 25 ms, the render's own CPU time (`render_cpu_usec`) has a median of "
+              f"{statistics.median(swap_cpu) / 1000:.1f} ms; `render - render_cpu` has a median of "
+              f"{statistics.median(swap_wait) / 1000:.1f} ms (10th to 90th percentile {cuts[0] / 1000:.1f} to {cuts[-1] / 1000:.1f}), "
+              "one 60 Hz refresh.\n")
+    print_groups(per_run)
+    if args.no_frames:
+        return
     print(f"### Frames over 16.7 ms with {args.min_script_ms:g} ms or more of script excess in one bucket, "
           "and whether the other run of the day and seed has one at the same tick (within 1)\n")
     print("| day | seed | trial | tick | frame ms | bucket | its excess ms | render ms | steps | at the same tick in another run |")
@@ -101,6 +132,46 @@ def main():
               f"{render / 1000:.1f} | {steps} | {twin} |")
     if args.laps:
         print_attribution(script_frames, args.laps, keep)
+
+
+def attach_render_cpu(runs, folders):
+    """Gives every frame of every run its `render_cpu` (the record's render_cpu_usec), read again from the record."""
+    for run in runs:
+        name = f"{run['entry']['label']}.record.json.gz"
+        path = next(Path(f) / name for f in folders if (Path(f) / name).exists())
+        data = json.loads(gzip.decompress(path.read_bytes()))
+        index = data["columns"].index("render_cpu_usec")
+        for frame, row in zip(run["frames"], data["rows"], strict=True):
+            frame["render_cpu"] = row[index]
+
+
+def print_groups(per_run):
+    """Frames over the two lines by seed and load, and by whether another engine was seen beside the run."""
+    def group_rows(title, keyfn):
+        groups = defaultdict(lambda: defaultdict(int))
+        orders = defaultdict(list)
+        for run, stat in per_run:
+            key = keyfn(run)
+            orders[key].append(run["entry"]["order"])
+            groups[key]["runs"] += 1
+            for name, value in stat.items():
+                groups[key][name] += value
+        print(f"**{title}**\n")
+        print("| group | runs | run order | frames | over 16.7 ms | % | swap wait | script work | over 25 ms | % | swap wait | script work |")
+        print("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for key in sorted(groups):
+            g = groups[key]
+            order = f"{min(orders[key])} to {max(orders[key])}"
+            f = g["frames"]
+            print(f"| {key} | {g['runs']} | {order} | {f} | {g['over16700']} | {100 * g['over16700'] / f:.2f} | "
+                  f"{g['swap wait16700']} | {g['script work16700']} | {g['over25000']} | "
+                  f"{100 * g['over25000'] / f:.2f} | {g['swap wait25000']} | {g['script work25000']} |")
+        print()
+
+    print("### By seed and the machine's load (the larger of before and after, per core)\n")
+    group_rows("seed and load", lambda r: f"seed {r['entry']['seed']}, load " + ("under 0.65" if analyze.run_load(r) < 0.65 else "0.65 or more"))
+    print("### By whether another engine was seen beside the run (`other_engines_seen`), with the runs' order\n")
+    group_rows("another engine", lambda r: "another engine seen" if r["entry"]["other_engines_seen"] else "none seen")
 
 
 # The laps that wrap another lap, or that fire on every tick, are left out of the attribution.

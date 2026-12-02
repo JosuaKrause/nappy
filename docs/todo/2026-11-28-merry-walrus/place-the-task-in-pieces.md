@@ -8,8 +8,8 @@ lapped first (a throwaway timing of the pieces, never committed) and measured as
 and 1234, two runs each, and headless laps of the same ticks).
 
 - **Every mark's touch is followed by 6.9 to 10.4 ms of `physics_tail`** (the deferred calls the callbacks queued and the physics server's step, after the last
-  physics callback of the tick): 24 of 24 touches on days 8, 10, 11 and 12, on every seed, in the tick of the touch; it is in no headless record, so it is a windowed
-  cost. It puts a touch whose `resistance` is 2 to 8 ms (days 8, 11 and 12) into a frame of 16 to 29 ms (three of them over 25 ms: day 11 seed 1234, day 12
+  physics callback of the tick): 24 of 24 touches on days 8, 10, 11 and 12, on every seed, in the tick of the touch; it is 0.2 to 2.0 ms at the same ticks in the headless records (`headless-touch-rows.md`), so it is a windowed
+  cost. Every touch frame counts 5 `draws_other` against a median of 2, and `physics_tail` includes the `_draw()` callbacks the physics step queued, which is where the lap starts. It puts a touch whose `resistance` is 2 to 8 ms (days 8, 11 and 12) into a frame of 16 to 29 ms (three of them over 25 ms: day 11 seed 1234, day 12
   seeds 67 and 1234, each in one run). Which deferred call it is is not known; the next lap is windowed, a count of the nodes the touch adds and frees and the time of each
   deferred call of the tick.
 - **Day 10's neighbor start is 33 to 38 ms on seeds 4242 and 1234 and 15 to 23 ms on seed 67** (`_begin_step()` of the task, headless lap; a frame of 49 to 55 ms and
