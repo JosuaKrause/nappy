@@ -1,0 +1,38 @@
+<!-- A quiet square's statue, in the city's 2.5D projection: the ground is seen from directly
+     above and an upright face rises from its footprint toward the top of the picture, as a
+     building's front does. Its footing is the lower step's ground circle, 26 units in radius,
+     centred at (30, 70), which is the circle her body is stopped by
+     (Prop.MONUMENT_FOOTING_RADIUS); the picture's bottom edge stands 2 units below that circle's
+     south point, so the ground anchor is (30, 98) and the footing's centre is 28 units above it.
+     Two round stone steps carry a square pedestal with a plaque on its south face, and on top a
+     bronze figure gone green, one arm raised. Lit from the west, like the civic portico. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="98" viewBox="0 0 60 98" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="30.6" cy="71" r="27.4" fill="#221f28" fill-opacity="0.28" stroke="none"/>
+  <path d="M4 65 V70 A26 26 0 0 0 56 70 V65 Z" fill="#a39a89"/>
+  <path d="M4 65 V70 A26 26 0 0 0 12 88.76 V83.76 A26 26 0 0 1 4 65 Z" fill="#b7ae9d" stroke="none"/>
+  <circle cx="30" cy="65" r="26" fill="#d8d1c3"/>
+  <path d="M6.2 60 A24.5 24.5 0 0 1 25 40.6" fill="none" stroke="#efe9dd" stroke-width="1.2"/>
+  <path d="M11 60 V65 A19 19 0 0 0 49 65 V60 Z" fill="#a39a89"/>
+  <path d="M11 60 V65 A19 19 0 0 0 17 78.86 V73.86 A19 19 0 0 1 11 60 Z" fill="#b7ae9d" stroke="none"/>
+  <circle cx="30" cy="60" r="19" fill="#cfc7b7"/>
+  <path d="M12.6 55.6 A17.6 17.6 0 0 1 26 42.6" fill="none" stroke="#e6e0d3" stroke-width="1"/>
+  <path d="M22 44 H38 V68 H22 Z" fill="#bfb6a4"/>
+  <path d="M22 44 H26 V68 H22 Z" fill="#cfc7b7" stroke="none"/>
+  <path d="M35 44 H38 V68 H35 Z" fill="#a39a89" stroke="none"/>
+  <path d="M22 44 H38 V68 H22 Z" fill="none"/>
+  <path d="M22 28 H38 V44 H22 Z" fill="#e6e0d3"/>
+  <path d="M22.6 28.8 H37.4" fill="none" stroke="#efe9dd" stroke-width="0.6"/>
+  <path d="M25.5 52 H34.5 V58 H25.5 Z" fill="#6b5a3e" stroke-width="0.6"/>
+  <path d="M27 54 H33 M27 56 H32" fill="none" stroke="#b39a62" stroke-width="0.5"/>
+  <path d="M25.5 38 H34.5 V36 H25.5 Z" fill="#456b5f" stroke-width="0.6"/>
+  <path d="M27.4 36 L28.2 31 H31.8 L32.6 36 Z" fill="#456b5f" stroke-width="0.6"/>
+  <path d="M26 32 L27.6 14.6 H32.4 L34 32 Z" fill="#5d8b7c"/>
+  <path d="M26 32 L27.6 14.6 H29 L28.2 32 Z" fill="#86b3a2" stroke="none"/>
+  <path d="M31.4 14.6 H32.4 L34 32 H32.2 Z" fill="#456b5f" stroke="none"/>
+  <path d="M26 32 L27.6 14.6 H32.4 L34 32 Z" fill="none"/>
+  <path d="M27.8 15.6 L25.6 24.6 L27 25 L28.8 17" fill="#5d8b7c" stroke-width="0.6"/>
+  <path d="M32 15.4 L36.2 9.6 L38.4 4.2 L39.6 4.8 L37.8 10.6 L33.2 17" fill="#5d8b7c" stroke-width="0.6"/>
+  <path d="M28.6 14.6 V12.6 H31.4 V14.6" fill="#456b5f" stroke-width="0.6"/>
+  <circle cx="30" cy="9.6" r="3.4" fill="#5d8b7c"/>
+  <path d="M27.6 8.6 A2.6 2.6 0 0 1 30 6.6" fill="none" stroke="#86b3a2" stroke-width="0.8"/>
+</svg>

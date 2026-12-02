@@ -58,6 +58,7 @@ func run(t: TestRunner) -> void:
 	_test_a_precincts_end_is_a_t_junction(t)
 	_test_bollards_stand_where_the_paving_begins(t)
 	_test_an_alley_is_exactly_one_cell_wide(t)
+	_test_a_quiet_square_has_its_monument_at_its_centre(t)
 	_test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t)
 	_test_the_second_opinion_sees_a_tutorial_street_gone(t)
 
@@ -71,6 +72,54 @@ func run(t: TestRunner) -> void:
 ## the home's notch in the middle of the south edge leaves three. A block a big building spans
 ## into its neighbour is left to `_test_a_big_building_joins_two_blocks`. Every piece lies inside the lot,
 ## clear of every hole, and the pieces and holes together are the lot's whole area.
+## **A quiet square has a statue or a fountain at its centre, and she walks round its footing**
+## (minty-hedgehog 11): across a sweep of seeds every quiet square has one, its footing the middle
+## `CityGenerator.MONUMENT_FOOTING_TILES` square of the lot, on no tile anybody can stand on, and the
+## rest of the square all reached from her doorstep, so the square stays crossable and the footing
+## takes nothing from the way to it. No other open calm lot has one, and the seed gives both kinds.
+## Whether the city's guarantees hold with the footings standing is
+## `_test_guarantees_hold_across_seeds()`'s, since the generator raises them in every city.
+func _test_a_quiet_square_has_its_monument_at_its_centre(t: TestRunner) -> void:
+	var squares := 0
+	var kinds := {}
+	for i in 24:
+		var map := _map(i)
+		var from_home := map.walk_field(map.world_to_tile(map.doorstep_world_position()))
+		for block: Vector2i in map.blocks_with_plans():
+			var layout: BlockLayout = map.layout_of(block)
+			if not layout.has_open_ground():
+				continue
+			var lot := layout.open_ground()
+			var square := map.tile_at(lot.position) == GameEnums.TileType.QUIET_SQUARE
+			t.check(layout.has_monument() == square,
+					"seed %d lot %s: a %s has %s" % [_seed(i), block,
+					"quiet square" if square else "calm lot of another kind",
+					"a statue or a fountain" if layout.has_monument() else "none"])
+			if not square:
+				continue
+			squares += 1
+			kinds[layout.monument()] = true
+			var footing := layout.monument_rect()
+			t.check(footing.size == Vector2i.ONE * CityGenerator.MONUMENT_FOOTING_TILES
+					and Rect2(footing).get_center() == Rect2(lot).get_center(),
+					"seed %d lot %s: the footing %s stands at the centre of the square %s"
+					% [_seed(i), block, footing, lot])
+			var solid := 0
+			var reached := 0
+			var open := 0
+			for tile in map.rect_tiles(lot):
+				if footing.has_point(tile):
+					solid += int(not map.is_walkable(tile))
+				else:
+					open += 1
+					reached += int(map.reaches(from_home, tile))
+			t.check(solid == footing.get_area() and reached == open,
+					"seed %d lot %s: %d of the footing's %d tiles are solid, and %d of the square's other %d are reached from her doorstep"
+					% [_seed(i), block, solid, footing.get_area(), reached, open])
+	t.check(squares > 0, "the sweep had quiet squares to ask (%d)" % squares)
+	t.check(kinds.has(BlockLayout.Monument.STATUE) and kinds.has(BlockLayout.Monument.FOUNTAIN),
+			"the seed gives both a statue and a fountain across the sweep (%s)" % [kinds.keys()])
+
 func _test_a_blocks_buildings_are_what_its_holes_leave(t: TestRunner) -> void:
 	var seen := {"plain": 0, "alley": 0, "corner": 0, "home": 0, "court": 0}
 	for i in 40:
@@ -349,11 +398,14 @@ func _test_calm_zones_are_one_lot_of_one_thing(t: TestRunner) -> void:
 			if footprint.size == Vector2i.ONE * Tuning.CALM_ZONE_BLOCKS:
 				squares += 1
 
-			# One piece of ground: every tile of the lot, streets between the blocks included.
+			# One piece of ground: every tile of the lot, streets between the blocks included, but a
+			# quiet square's statue or fountain footing, which is solid ground she walks round
+			# (`_test_a_quiet_square_has_its_monument_at_its_centre()`).
 			var kinds := {}
+			var footing := map.layout_of(anchor).monument_rect()
 			for tile in map.rect_tiles(map.lot_rect(anchor)):
 				kinds[map.tile_at(tile)] = true
-				t.check(map.is_walkable(tile),
+				t.check(map.is_walkable(tile) or footing.has_point(tile),
 						"seed %d: zone %s is walkable throughout, at %s" % [_seed(i), anchor, tile])
 			for kind: GameEnums.TileType in kinds:
 				t.check(kind == GameEnums.TileType.PLAYGROUND or Tile.is_calm(kind),

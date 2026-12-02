@@ -10,6 +10,9 @@ extends RefCounted
 ##
 ## Empty rects mean "this block has none of that".
 
+## What stands at a quiet square's centre (`_monument_kind`): nothing, a statue or a fountain.
+enum Monument { NONE, STATUE, FOUNTAIN }
+
 ## The block's open ground: the whole lot for a park, a forest or a quiet square; the court
 ## for a courtyard block; empty for a plain built one. This is the rect whose tile type
 ## follows the purpose.
@@ -27,6 +30,13 @@ var _alley := Rect2i()
 ## it on every seed. It is paved as an alley on purpose: reaching hidden calm costs a few
 ## seconds of somewhere you would rather not be.
 var _passage := Rect2i()
+## The footing of the statue or the fountain at a quiet square's centre: the tiles its base stands
+## on, solid for the whole run (`CityMap.index_posts()` records them with the precincts' posts).
+## Only a quiet square has one, and it stays when the square is requisitioned: the lattice is fixed,
+## and no purpose change moves a walkable tile.
+var _monument := Rect2i()
+## Which of the two stands on `_monument`; `Monument.NONE` where the block has no footing.
+var _monument_kind := Monument.NONE
 
 ## The same carves as a layout of its own (`CityMap.copy()`).
 func copy() -> BlockLayout:
@@ -36,6 +46,8 @@ func copy() -> BlockLayout:
 	twin._square = _square
 	twin._alley = _alley
 	twin._passage = _passage
+	twin._monument = _monument
+	twin._monument_kind = _monument_kind
 	return twin
 
 ## The block's open ground (`_open_rect`), empty for a plain built block.
@@ -98,14 +110,34 @@ func has_passage() -> bool:
 func carve_passage(rect: Rect2i) -> void:
 	_passage = rect
 
+## The footing of the statue or the fountain at a quiet square's centre (`_monument`), empty on any
+## other block.
+func monument_rect() -> Rect2i:
+	return _monument
+
+## Whether the block has a statue or a fountain.
+func has_monument() -> bool:
+	return _has(_monument)
+
+## Which of the two stands on the footing (`_monument_kind`), `Monument.NONE` where there is none.
+func monument() -> Monument:
+	return _monument_kind
+
+## Carves the footing of `kind` out of the quiet square at generation.
+func carve_monument(rect: Rect2i, kind: Monument) -> void:
+	_monument = rect
+	_monument_kind = kind
+
 ## The carves by name, each a tile rect, empty where the block has none: `open_rect`, `playground`,
-## `square`, `alley` and `passage`. What an authored scene saves of the block (`CityMap.capture()`)
-## and `restored()` makes the same layout from.
+## `square`, `alley`, `passage` and `monument`, with `monument_kind` the `Monument` standing on
+## the last. What an authored scene saves of the block (`CityMap.capture()`) and `restored()` makes
+## the same layout from.
 func capture() -> Dictionary:
 	return {"open_rect": _open_rect, "playground": _playground, "square": _square, "alley": _alley,
-			"passage": _passage}
+			"passage": _passage, "monument": _monument, "monument_kind": _monument_kind}
 
-## The layout `carves` describes, as `capture()` names them.
+## The layout `carves` describes, as `capture()` names them. A saved scene from before the squares had
+## monuments names no `monument`, and its layout has none.
 static func restored(carves: Dictionary) -> BlockLayout:
 	var layout := BlockLayout.new()
 	layout._open_rect = carves["open_rect"]
@@ -113,6 +145,8 @@ static func restored(carves: Dictionary) -> BlockLayout:
 	layout._square = carves["square"]
 	layout._alley = carves["alley"]
 	layout._passage = carves["passage"]
+	layout._monument = carves.get("monument", Rect2i())
+	layout._monument_kind = int(carves.get("monument_kind", Monument.NONE)) as Monument
 	return layout
 
 ## Whether `rect` is a carve at all: an empty rect means the block has none of that.
