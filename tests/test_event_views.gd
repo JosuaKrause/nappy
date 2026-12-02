@@ -22,7 +22,7 @@ extends RefCounted
 ##
 ## It also holds the rows drawn as several figures behind one, the schoolchildren's pack and the
 ## policeman behind the robber in the street chase, which of its two pictures the food cart lies in on
-## each axis of street, and
+## each axis of street, which crew's picture a repair van is drawn in by the tile it stands on, and
 ## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
