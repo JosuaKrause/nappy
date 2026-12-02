@@ -1,0 +1,36 @@
+<!-- The crane closure's base (`RoadClosure.Kind.CRANE`), lying across an east-west street: a
+     cross-shaped steel base frame on timber mats, two stacks of concrete ballast blocks either side
+     of the mast, the first section of the red lattice mast rising from the frame's middle, and a
+     panel of mesh site fence at each side of its near end. Feet-anchored at the bottom centre; the
+     frame lies along the bottom 64px of the canvas, the same length of road `roadworks.svg` spans
+     across a north-south street, and `ClosureMarker` stands it half that below the street's
+     middle so it is centred there, with its own ground shadow under it; none is drawn here. The
+     mast section runs to the middle of the canvas's top edge, where `crane_tower.svg` stands on
+     it. There is no picture across a north-south street: a crane closes only an east-west one. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="70" viewBox="0 0 56 70" shape-rendering="geometricPrecision" stroke="#2a2226" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Timber mats under the frame's four ends, plank lines across them. -->
+  <path d="M21 7 L35 7 L35 14 L21 14 Z M21 62 L35 62 L35 69 L21 69 Z M1.4 34 L9 34 L9 42 L1.4 42 Z M47 34 L54.6 34 L54.6 42 L47 42 Z" fill="#9a7552" stroke-width="0.9"/>
+  <path d="M21 9.4 L35 9.4 M21 11.8 L35 11.8 M21 64.4 L35 64.4 M21 66.8 L35 66.8 M3.6 34 L3.6 42 M6.4 34 L6.4 42 M49.6 34 L49.6 42 M52.4 34 L52.4 42" fill="none" stroke="#7a5a40" stroke-width="0.7"/>
+  <!-- The cross-shaped base frame, steel lying on the mats, its top edges lit. -->
+  <path d="M25 9 L31 9 L31 35 L53 35 L53 41 L31 41 L31 67 L25 67 L25 41 L3 41 L3 35 L25 35 Z" fill="#5c5654"/>
+  <path d="M25.8 9.8 L30.2 9.8 M3.8 35.8 L24.4 35.8 M31.6 35.8 L52.2 35.8" fill="none" stroke="#8a8280" stroke-width="0.8"/>
+  <!-- The ballast: two concrete blocks stacked on each arm, standing up from the frame, tops lit. -->
+  <path d="M9 30 L21 30 L21 44 L9 44 Z M35 30 L47 30 L47 44 L35 44 Z" fill="#9a948a"/>
+  <path d="M9 37 L21 37 M35 37 L47 37" fill="none" stroke-width="0.8"/>
+  <path d="M9 26 L21 26 L21 30 L9 30 Z M35 26 L47 26 L47 30 L35 30 Z" fill="#b3ada3"/>
+  <path d="M18.4 30.6 L20.4 30.6 L20.4 43.4 L18.4 43.4 Z M44.4 30.6 L46.4 30.6 L46.4 43.4 L44.4 43.4 Z" fill="#6f6a62" stroke="none"/>
+  <!-- The first section of the mast, rising from the frame's middle to the top edge, where the
+       tower stands. -->
+  <path d="M22 40 L34 20 M34 20 L22 0" fill="none" stroke="#2a2226" stroke-width="1.8"/>
+  <path d="M22 40 L34 20 M34 20 L22 0" fill="none" stroke="#c23b32" stroke-width="0.8"/>
+  <path d="M22 20 L34 20" fill="none" stroke="#2a2226" stroke-width="1.8"/>
+  <path d="M22 20 L34 20" fill="none" stroke="#c23b32" stroke-width="0.8"/>
+  <path d="M22 40 L22 0" fill="none" stroke="#2a2226" stroke-width="3"/>
+  <path d="M22 40 L22 0" fill="none" stroke="#d96a52" stroke-width="1.6"/>
+  <path d="M34 40 L34 0" fill="none" stroke="#2a2226" stroke-width="3"/>
+  <path d="M34 40 L34 0" fill="none" stroke="#8a2019" stroke-width="1.6"/>
+  <!-- The mesh site fence either side of the near end: a tube frame, the mesh, a concrete foot. -->
+  <path d="M1.4 50 L19 50 L19 66 L1.4 66 Z M37 50 L54.6 50 L54.6 66 L37 66 Z" fill="#8a8280" fill-opacity="0.18" stroke="#6b6357" stroke-width="1.2"/>
+  <path d="M5.5 50 L5.5 66 M10 50 L10 66 M14.5 50 L14.5 66 M1 54 L19 54 M1 58 L19 58 M1 62 L19 62 M41.5 50 L41.5 66 M46 50 L46 66 M50.5 50 L50.5 66 M37 54 L55 54 M37 58 L55 58 M37 62 L55 62" fill="none" stroke="#b9bcc0" stroke-width="0.5"/>
+  <path d="M0.6 66 L4 66 L4 69 L0.6 69 Z M16 66 L20 66 L20 69 L16 69 Z M36 66 L40 66 L40 69 L36 69 Z M52 66 L55.4 66 L55.4 69 L52 69 Z" fill="#9a948a" stroke-width="0.8"/>
+</svg>

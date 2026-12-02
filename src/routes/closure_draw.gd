@@ -21,8 +21,9 @@ extends RefCounted
 ##
 ## **The kinds.** One bag for an act, of `MARBLES_PER_WEIGHT` marbles for each point of a kind's weight in
 ## `RoadClosure.KINDS` (a whole number each, held by `tests/test_closure_draw.gd`), the kinds the act
-## has reached **but the fallen tree**, which is no marble: it is offered only on a street with a tree, at
-## its own odds (`ClosurePlanner._pick_kind()`); the act's days draw from it in order, so no kind comes again before the act's marbles of
+## has reached **but those a street offers** (`RoadClosure.offered_by_street()`: the fallen tree and the
+## crane), which are no marbles: each is offered only on a street that fits it, at its own odds
+## (`ClosurePlanner._pick_kind()`); the act's days draw from it in order, so no kind comes again before the act's marbles of
 ## it have run out, and it is filled again if the act draws more than it holds. `kinds_for()` is the
 ## day's own draw, taken after the marbles the act's earlier days drew (their counts). What the
 ## planner may do with it is its own.
@@ -57,7 +58,7 @@ static func kinds_for(day: int, city_seed: int) -> Array[int]:
 	var span := Tuning.act_days(act)
 	var weights := {}
 	for kind: int in RoadClosure.kinds_on(span.x):
-		if kind != RoadClosure.Kind.FALLEN_TREE:
+		if not RoadClosure.offered_by_street(kind):
 			weights[kind] = float(RoadClosure.KINDS[kind]["weight"])
 	var bag := MarbleBag.new([], MarbleBag.in_proportion(weights, MARBLES_PER_WEIGHT),
 			hash("closure-kinds:%d:%d" % [city_seed, act]))

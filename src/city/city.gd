@@ -1356,13 +1356,22 @@ func _spawn_closure(closure: RoadClosure) -> void:
 		_add_closure_node(post, true)
 	for mouth in closure.mouth_centres(_map):
 		_spawn_barrier(closure, mouth)
-	if ClosureMarker.CAUSES.has(closure.kind()):
-		var cause := ClosureMarker.new()
-		cause.use_atlas(_atlas)
-		cause.draw_through(_scenery_drawer)
-		cause.stand_as(ClosureMarker.Piece.CAUSE, closure.kind(), closure.barrier_runs_across())
-		cause.position = closure.cause_centre(_map)
-		_add_closure_node(cause, true)
+	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
+	# middle, so the tower sorts with its base among everything standing on the ground.
+	var across := closure.barrier_runs_across()
+	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
+		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
+	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
+		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+
+## Stands one `piece` of what closed the street on the street's middle.
+func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
+	var marker := ClosureMarker.new()
+	marker.use_atlas(_atlas)
+	marker.draw_through(_scenery_drawer)
+	marker.stand_as(piece, closure.kind(), closure.barrier_runs_across())
+	marker.position = closure.cause_centre(_map)
+	_add_closure_node(marker, true)
 
 ## A line of barrier panels across the mouth, with the sign on the middle one, and one static
 ## body behind the whole line. The panels are the line's slices (`DrawLayer.add_slices()`), each

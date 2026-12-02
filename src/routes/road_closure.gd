@@ -21,20 +21,41 @@ extends RefCounted
 ## `PARK` is the one kind that closes no street: it is the fence of a calm area she has already
 ## used, shut today (`ParkClosure`). Like `CORDON` it leaves nothing lying anywhere, so the barriers
 ## are the whole of it, and it is never rolled for a street (`kinds_on()`).
-enum Kind { ROADWORKS, FALLEN_TREE, CRASH, CORDON, RUBBLE, PARK }
+##
+## `CRANE` is the one kind seen from somewhere other than its mouths: its tower stands over the roofs
+## of the block to its north, so the street reads as shut from the next street up, a block before
+## she reaches it (`takes_a_crane()`). It is appended after `PARK`, so no stored value moves.
+enum Kind { ROADWORKS, FALLEN_TREE, CRASH, CORDON, RUBBLE, PARK, CRANE }
 
-## Name, the first day it can happen, and how likely it is against the others available.
+## Name, the first day it can happen, how likely it is against the others available, and whether
+## its street offers it rather than the day's bag.
 ##
 ## The escalation is the point of the table: act I closes streets by accident, act II closes
 ## them by order, and act IV closes them by bringing the building down.
+##
+## **A kind its street offers** (`offered_by_street()`) fits only some streets, so it is no marble of
+## the act's bag (`ClosureDraw.kinds_for()`) and takes a street the planner has already accepted, at
+## odds of its own (`ClosurePlanner._pick_kind()`): the fallen tree on a street with trees, at its
+## weight against the others', and the crane on a street that `takes_a_crane()`, at `CRANE_OFFER`,
+## its weight being none.
 const KINDS := {
-	Kind.ROADWORKS: {"name": "Roadworks", "first_day": 1, "weight": 1.0},
-	Kind.FALLEN_TREE: {"name": "Fallen tree", "first_day": 1, "weight": 0.6},
-	Kind.CRASH: {"name": "Accident", "first_day": 1, "weight": 0.8},
-	Kind.CORDON: {"name": "Cordoned off", "first_day": 4, "weight": 1.4},
-	Kind.RUBBLE: {"name": "Collapsed", "first_day": 12, "weight": 1.6},
-	Kind.PARK: {"name": "Park closed", "first_day": 1, "weight": 0.0},
+	Kind.ROADWORKS: {"name": "Roadworks", "first_day": 1, "weight": 1.0, "offered_by_street": false},
+	Kind.FALLEN_TREE: {"name": "Fallen tree", "first_day": 1, "weight": 0.6, "offered_by_street": true},
+	Kind.CRASH: {"name": "Accident", "first_day": 1, "weight": 0.8, "offered_by_street": false},
+	Kind.CORDON: {"name": "Cordoned off", "first_day": 4, "weight": 1.4, "offered_by_street": false},
+	Kind.RUBBLE: {"name": "Collapsed", "first_day": 12, "weight": 1.6, "offered_by_street": false},
+	Kind.PARK: {"name": "Park closed", "first_day": 1, "weight": 0.0, "offered_by_street": false},
+	Kind.CRANE: {"name": "Crane", "first_day": 1, "weight": 0.0, "offered_by_street": true},
 }
+
+## How often a street that `takes_a_crane()` is said to be closed by one, once the planner has
+## accepted it and its kind is not a fallen tree. Set so that about half of runs see a crane in act I,
+## which closes one street a day (`tests/probes/closure_kinds.gd` prints the share).
+const CRANE_OFFER := 0.6
+## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
+## lots whole: the width its tower may take (`ClosureMarker`'s tower picture is no wider), centred on
+## the street's middle.
+const CRANE_REACH_TILES := 7
 
 var _kind := Kind.ROADWORKS
 ## The street closed. Every reader outside this file asks the methods below.
@@ -51,6 +72,40 @@ func kind() -> Kind:
 
 static func display_name(closure_kind: Kind) -> String:
 	return String(KINDS[closure_kind]["name"])
+
+## Whether `closure_kind` is offered by the street it closes rather than drawn from the act's bag
+## (`KINDS`, "offered_by_street").
+static func offered_by_street(closure_kind: int) -> bool:
+	return bool(KINDS[closure_kind]["offered_by_street"])
+
+## **Whether `street` can take a crane**: it runs east to west, and every tile of the strip of the
+## block to its north that the tower stands over (`crane_ground()`) is a building's lot, with no
+## alley, court, park or edge of the map in it. On such a street the tower rises up the screen over
+## roofs only, so nothing of it is drawn over ground she, a walker or a car can stand on; on a
+## north-south street it would rise over the street's own length and on over the junction box.
+## Lots are fixed for the run (no purpose change moves a walkable tile), so the answer is the same on
+## every day.
+static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
+	if not street.horizontal:
+		return false
+	var ground := crane_ground(street)
+	if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(ground):
+		return false
+	for tile in map.rect_tiles(ground):
+		if map.tile_at(tile) != GameEnums.TileType.BUILDING or not map.lot_at(tile).has_area():
+			return false
+	return true
+
+## The tiles the tower of a crane on the east-west `street` stands over: the whole depth of the
+## block to its north, across every tile a strip `CRANE_REACH_TILES` wide centred on the street's
+## middle touches.
+static func crane_ground(street: StreetNetwork.Segment) -> Rect2i:
+	var rect := street.tile_rect()
+	var middle := rect.position.x + rect.size.x * 0.5
+	var from := floori(middle - CRANE_REACH_TILES * 0.5)
+	var to := ceili(middle + CRANE_REACH_TILES * 0.5)
+	return Rect2i(Vector2i(from, rect.position.y - Tuning.BLOCK_SIZE),
+			Vector2i(to - from, Tuning.BLOCK_SIZE))
 
 ## The kinds that can close a **street** on a given day. `Array[int]` rather than `Array[Kind]`
 ## because an enum is not a legal array element type — the values are `Kind` all the same. `PARK`

@@ -11,6 +11,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_cause_across_the_street_draws_its_shadow_from_the_shadow_page(t)
 	_test_each_street_axis_has_its_own_picture(t)
 	_test_a_cause_is_centred_on_the_street_it_closes(t)
+	_test_a_crane_lies_down_the_screen_only_and_its_tower_fits_its_block(t)
+	await _test_a_crane_tower_casts_no_shadow(t)
 
 ## Across a north-south street a cause lies left to right, across an east-west one it lies down
 ## the screen, and the two are different pictures rather than one drawn for both.
@@ -76,4 +78,56 @@ func _test_a_cause_across_the_street_draws_its_shadow_from_the_shadow_page(t: Te
 		if case[3] as int == 1:
 			t.check(library.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
 					"which draws the baked oval")
+		marker.free()
+
+## **A crane closes only an east-west street**, so it has a base lying down the screen and nothing
+## lying across; its base is centred on the street over the roadworks' length of road, whose footprint
+## it keeps. **Its tower fits the ground behind the street**: no wider than the strip of building lots
+## the planner asks for (`RoadClosure.CRANE_REACH_TILES`), its top no further up the screen than the
+## far edge of the block north of the street, which is half the street's corridor and a block from
+## the street's middle, and it stands on the base rather than below the street's middle. No other kind
+## has a tower, and none lies across.
+func _test_a_crane_lies_down_the_screen_only_and_its_tower_fits_its_block(t: TestRunner) -> void:
+	var crane := RoadClosure.Kind.CRANE
+	var base := ClosureMarker.cause_picture(crane, false)
+	t.check(base != &"" and ClosureMarker.cause_picture(crane, true) == &"",
+			"a crane has a base lying down the screen (%s) and nothing lying across" % base)
+	var lie := float(AtlasTable.baked().native_size(
+			ClosureMarker.cause_picture(RoadClosure.Kind.ROADWORKS, true)).x)
+	var base_size := AtlasTable.baked().native_size(base)
+	t.check(float(base_size.y) >= lie,
+			"the crane's base (%dpx tall) holds the %.0fpx of road it lies along" % [base_size.y, lie])
+	t.check(is_zero_approx(ClosureMarker.cause_feet(crane, false).y - lie * 0.5),
+			"the crane's base is centred on the street over the roadworks' length of road")
+	var tower := ClosureMarker.tower_rect(crane)
+	var strip := float(RoadClosure.CRANE_REACH_TILES * Tuning.TILE_SIZE)
+	t.check(tower.has_area() and tower.size.x <= strip,
+			"the tower (%.0fpx wide) is no wider than the strip of lots behind it (%.0fpx)"
+			% [tower.size.x, strip])
+	var block_top := -float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE) * 0.5 \
+			- float(Tuning.BLOCK_SIZE * Tuning.TILE_SIZE)
+	t.check(tower.position.y >= block_top,
+			"the tower's top (%.0f) stays inside the block north of the street (%.0f)"
+			% [tower.position.y, block_top])
+	t.check(tower.end.y < 0.0 and is_zero_approx(tower.get_center().x),
+			"the tower stands up from the street's middle, above it (%s)" % tower)
+	t.check(ClosureMarker.tower_picture(crane, true) == &"",
+			"a crane has no tower lying across the screen")
+	for kind: int in ClosureMarker.CAUSES:
+		t.check(ClosureMarker.tower_picture(kind, false) == &"",
+				"%s has no tower" % RoadClosure.display_name(kind))
+
+## **The tower never sizes a shadow**: it is a piece of its own, standing in the air over the roofs,
+## and casts none; the base keeps its cause's shadow, read off the base's own picture.
+func _test_a_crane_tower_casts_no_shadow(t: TestRunner) -> void:
+	for polygons: bool in [false, true]:
+		var library := ShadowChildren.library(polygons)
+		var marker := ClosureMarker.new()
+		marker.stand_as(ClosureMarker.Piece.TOWER, RoadClosure.Kind.CRANE, false)
+		marker.use_atlas(library)
+		t.add_child(marker)
+		for i in 2:
+			await t.get_tree().process_frame
+		t.check(ShadowChildren.of(marker).is_empty(),
+				"a crane's tower has no shadow node (polygon shadows %s)" % polygons)
 		marker.free()

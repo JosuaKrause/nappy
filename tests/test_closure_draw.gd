@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_a_hand_is_one_answer_for_a_seed_and_a_day(t)
 	_a_gatehouse_day_closes_fewer_than_a_day_before_the_wall(t)
 	_a_kinds_weight_is_a_whole_number_of_marbles(t)
+	_no_hand_holds_a_kind_its_street_offers(t)
 
 ## What a day plans before the bag: the quota, and half of it from the day the wall stands.
 func _planned(day: int) -> int:
@@ -74,7 +75,7 @@ func _the_hands_of_an_act_take_marbles_without_replacement(t: TestRunner) -> voi
 		var span := Tuning.act_days(act)
 		var weights := {}
 		for kind: int in RoadClosure.kinds_on(span.x):
-			if kind != RoadClosure.Kind.FALLEN_TREE:
+			if not RoadClosure.offered_by_street(kind):
 				weights[kind] = float(RoadClosure.KINDS[kind]["weight"])
 		var held := MarbleBag.in_proportion(weights, ClosureDraw.MARBLES_PER_WEIGHT)
 		for seed_number in range(0, SEEDS, 4):
@@ -108,12 +109,27 @@ func _a_hand_is_one_answer_for_a_seed_and_a_day(t: TestRunner) -> void:
 			t.check(hand.size() == ClosureDraw.count_on(day, seed_number),
 					"seed %d day %d's hand holds a kind for each street it plans" % [seed_number, day])
 
-## The fallen tree is no marble. `MarbleBag.in_proportion()` rounds a weight's marbles, so a weight that is not a whole number of
+## The kinds a street offers (the fallen tree, the crane) are no marbles. `MarbleBag.in_proportion()` rounds a weight's marbles, so a weight that is not a whole number of
 ## marbles would be drawn at a share other than its weight's.
 func _a_kinds_weight_is_a_whole_number_of_marbles(t: TestRunner) -> void:
 	for kind: int in RoadClosure.KINDS:
-		if kind == RoadClosure.Kind.PARK or kind == RoadClosure.Kind.FALLEN_TREE:
+		if kind == RoadClosure.Kind.PARK or RoadClosure.offered_by_street(kind):
 			continue
 		var marbles := float(RoadClosure.KINDS[kind]["weight"]) * ClosureDraw.MARBLES_PER_WEIGHT
 		t.check(is_equal_approx(marbles, roundf(marbles)),
 				"%s's weight is %f marbles, not a whole number" % [RoadClosure.display_name(kind), marbles])
+
+## **A kind its street offers is no marble** (`RoadClosure.offered_by_street()`): the fallen tree and
+## the crane each fit only some streets and take a street the planner has accepted at odds of their
+## own, so no day's hand deals either. A crane in the bag would also take a marble from every other
+## kind of its act, moving which kinds the days deal.
+func _no_hand_holds_a_kind_its_street_offers(t: TestRunner) -> void:
+	var dealt := 0
+	for seed_number in range(0, SEEDS, 5):
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			for kind in ClosureDraw.kinds_for(day, seed_number):
+				dealt += 1
+				t.check(not RoadClosure.offered_by_street(kind),
+						"seed %d day %d deals %s, which its street offers"
+						% [seed_number, day, RoadClosure.display_name(kind)])
+	t.check(dealt > 0, "the hands dealt kinds to look at (%d)" % dealt)
