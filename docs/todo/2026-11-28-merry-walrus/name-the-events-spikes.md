@@ -1,10 +1,34 @@
-# Cut what is left of the events' unit draw frames (up to 22 ms)
+# Cut the events' tick spikes that are left: the cyclist's siting and the poster crew's (up to 28 ms)
 
-**Named.** The events' tick spikes are `EventsAhead.draw_what_comes_near()`: the day's units drawn as she comes near them (`UnitDraw`, `MarbleDraw`), charged to the frame record's `unit_draw` bucket. A unit's draw is the judge's offers of a row at a location (`RuledLocationGround.offer()`), most of it `RouteLineRule` floods (0.15 to 0.35 ms an ask, tens of asks to a unit) and, in a park, one first ask per (row, location) pair (about 60 µs, 794 of them in a 36-location park). `RowGround` answers the tiles of a location alone, and `RouteSidewalkRule` and `RouteLineRule` read a plan once and keep an answer asked again.
+**Named.** The events' tick (`EventManager._tick_the_events()`, the frame record's `events` bucket) has a median of 1.3 to 1.6 ms on
+days 8 to 14 and, in each run of a day and seed, a few frames of 17 to 28 ms that come back at the same tick every run
+(`docs/evidence/merry-walrus-what-is-left-2026-12-01/`, `README.md`: windowed `--route` walks on seeds 4242, 67 and 1234, load 0.26 to 0.69 per
+core, and headless laps of the same ticks, `rank.py --laps`). None of the 42 runs has a frame of the units' draw (`UnitDraw`, the `unit_draw` bucket)
+over 4.6 ms after the day's first second, so what is left is two calls of the siting.
 
 **Left:**
-- The largest frames of the unit draw, headless `--route` walks, load 0.3 per core, with the units round her door drawn before the clock runs: 21 to 22 ms (day 1 seed 4242, a draw beyond that ground), under 5 ms on day 8 seed 777, day 3 seed 12345 and day 12 seed 4242. Each is one unit drawn by the one-unit-a-tick drain beyond the start's ground; spreading one draw over ticks takes these off a frame (the draw worked out ahead of its turn, `tools/decisions.sh merry-walrus-tawny-koala`).
-- Frames of the events' tick of 12 to 18 ms with no unit drawn in them: the first siting of a poster crew the walk lays, once a day at a fixed tick (day 8 seeds 4242, 67 and 1234, and days 12 and 14 of seed 4242; headless, a frame of 18 to 22 ms). The judge's own line rule built its 83 junction boxes on that first ask (22 ms, now done at the day's start by `WalkSiting.prepare()`); what is left is every rule's first reading of the walk's 422 plans, kept afterwards: `RouteLineRule` 4.3 ms, `OneSidewalkOpenRule` 4.4, `RouteSidewalkRule` 2.3, `StreetInvalidation.room_around()` 0.4 (asked of the plans near the candidate) and `WalkSiting._on_her_branch()`'s `RouteTree.cells_ahead()` 2.7. A build leaves where each plan stands and which plans were moved as they were (the run log's "ahead" entries and `tests/probes/director_placement_fingerprint.gd`); a cheaper search that places a crew somewhere else is a gameplay change and goes back as a fork.
-- A cheaper `RouteLineRule._her_line_survives()`: it builds the free ground of every piece it is asked about for each candidate and floods it; the ground and the plans' denial of it are the same for every candidate of a unit. It is under a millisecond in the crew's siting (0.9 ms in all), so the unit's draw is where it matters.
-- The steady per-tick costs on day 8 seed 777 after the cuts (`tools/decisions.sh merry-walrus-gentle-magpie`): `stream_around` 0.37 ms (418 plans' distance questions) and `_step_them` 0.46 ms (43 live instances' own steps), against 0.12 ms and (charged elsewhere) in v0.29.2; a cut of either has to answer from a cache of where every plan or instance is.
-- What is left of the catch tick (7.5 ms, down from 40 to 45): the dusk map's ground loop over 25 600 tiles (about 5 ms), its marks and the loss screen's first call.
+- **The cyclist's siting, refused and asked again once a second: 4 to 19 ms an ask, a frame of 17 to 28 ms** (day 10 seeds 4242
+  and 67, day 11 seed 67, day 14 seed 4242; day 12 seed 4242 late in the day, 3 to 10 ms). The `cyclist` row is a `TOWARD_PLAYER` row and is
+  not sent ahead (`is_sent_ahead()` is false), so it is not the `_sent_waiting` path (`_send_what_waited()`): `EventDirector.due()` peeks the
+  row at the head of the route bag, `_sited()` (`_toward_her()` then `clear_to_send()`) finds no path, and `due()` takes its "Nowhere to put it"
+  branch (`_next_in = 1.0`, no `_hand_out()`). The row stays at the head of the bag, is asked again a second later (laps 31 to 41 ticks apart),
+  and nothing else of the bag is sent until it fits. The two largest, day 10 seed 67 ticks 888 and 968 (19 ms an ask, frames of 27.7 and 25.0,
+  26.0 and 24.6 ms), are the largest events frames of the 42 runs. What inside `_sited()` takes the time is not lapped. A cut keeps a refusal
+  until something that can change it has changed, which has to be said as a state: `due()` runs only while she walks, so "she moved" is always
+  true; the candidates are the tile she stands on, a plan placed or freed near her way, and the visible view. A cut that changes when the
+  cyclist arrives is a gameplay change and goes back as a fork; one that keeps every placement is shown by the run log's `ahead` entries and
+  `tests/probes/director_placement_fingerprint.gd` before and after. The next lap is inside `_sited()`.
+- **The poster crew's first siting, `WalkSiting.lay_ahead()`: 10 to 18 ms headless, a frame of 18.5 to 25 ms**, once a crew at a fixed tick
+  (day 8 seeds 4242 and 1234 at ticks 736 and 706, day 10 seeds 4242 and 67 at 1121 and 1155, day 12 seeds 4242 and 1234 at 1169 and 2235, day 14
+  seed 4242 at 967; day 8 seed 67's crew is sited at tick 990 headless and a frame of 20 and 21 ms at 773 in the windowed walks is not
+  named). The judge's own line rule builds its 83 junction boxes at the day's start (`WalkSiting.prepare()`); what is left is every rule's first
+  reading of the walk's plans, kept afterwards, as last lapped: `RouteLineRule` 4.3 ms, `OneSidewalkOpenRule` 4.4, `RouteSidewalkRule` 2.3,
+  `StreetInvalidation.room_around()` 0.4 (asked of the plans near the candidate) and `WalkSiting._on_her_branch()`'s `RouteTree.cells_ahead()` 2.7.
+  A build leaves where each plan stands and which plans were moved as they were (the run log's "ahead" entries and
+  `tests/probes/director_placement_fingerprint.gd`); a cheaper search that places a crew somewhere else is a gameplay change and goes back as a fork.
+- **The mast's siting on day 11, `lay_ahead()` of the loudspeaker row: 4 to 8 ms** (seed 4242 ticks 924 and 1113, headless; no windowed frame over 16.7 ms).
+- **The steady per-tick costs** (day 8 seed 777, as last lapped: `stream_around` 0.37 ms for 418 plans' distance questions and `_step_them`
+  0.46 ms for 43 live instances' own steps; the events' tick as a whole is 1.0 to 1.6 ms at the median on days 8 to 14); a cut of either has to
+  answer from a cache of where every plan or instance is.
+- **What is left of the catch tick** (7.5 ms; a `--route` walk is invincible and has none, so it is not measured here): the dusk
+  map's ground loop over 25 600 tiles (about 5 ms), its marks and the loss screen's first call.

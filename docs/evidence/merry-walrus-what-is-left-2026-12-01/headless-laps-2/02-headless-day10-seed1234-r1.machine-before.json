@@ -1,0 +1,46 @@
+{
+  "load_1min": 6.00390625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 99.9,
+      "pid": 87929,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 52.7,
+      "pid": 85003,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.4,
+      "pid": 3879,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.1,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.7,
+      "pid": 395,
+      "name": "dasd",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176441.0711958,
+  "load_per_core": 0.75,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 6.00 on 8 cores is 0.75 per core, above 0.25"
+  ]
+}

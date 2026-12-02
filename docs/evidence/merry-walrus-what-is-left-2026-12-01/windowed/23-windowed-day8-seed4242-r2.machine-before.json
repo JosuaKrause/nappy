@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.3974609375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 69.7,
+      "pid": 7201,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 36.5,
+      "pid": 3879,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 34.8,
+      "pid": 35235,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 27.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 15.0,
+      "pid": 19643,
+      "name": "BiomeAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796173173.440395,
+  "load_per_core": 0.425,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.40 on 8 cores is 0.42 per core, above 0.25"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.86865234375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 47.0,
+      "pid": 35235,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 26.0,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 19.7,
+      "pid": 27803,
+      "name": "PerfPowerServicesExtended",
+      "godot": false
+    },
+    {
+      "cpu_percent": 16.8,
+      "pid": 19643,
+      "name": "BiomeAgent",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.4,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796171819.807104,
+  "load_per_core": 0.359,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.87 on 8 cores is 0.36 per core, above 0.25"
+  ]
+}

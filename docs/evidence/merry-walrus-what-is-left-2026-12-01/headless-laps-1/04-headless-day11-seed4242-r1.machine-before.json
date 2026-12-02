@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.3994140625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 78,
+  "processes": [
+    {
+      "cpu_percent": 88.5,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    },
+    {
+      "cpu_percent": 75.2,
+      "pid": 42553,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 12.1,
+      "pid": 607,
+      "name": "cfprefsd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.3,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796175047.6541052,
+  "load_per_core": 0.425,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.40 on 8 cores is 0.42 per core, above 0.25"
+  ]
+}

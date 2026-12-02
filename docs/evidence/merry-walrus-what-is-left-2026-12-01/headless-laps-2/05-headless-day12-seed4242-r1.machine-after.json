@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.349609375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 6.2,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.2,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 0.7,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+    },
+    {
+      "cpu_percent": 0.4,
+      "pid": 418,
+      "name": "loginwindow",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176747.405756,
+  "load_per_core": 0.294,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.35 on 8 cores is 0.29 per core, above 0.25"
+  ]
+}

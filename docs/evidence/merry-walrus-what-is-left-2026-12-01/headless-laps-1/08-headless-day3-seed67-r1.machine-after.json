@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.828125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 3.3,
+      "pid": 57318,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.3,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.1,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 0.8,
+      "pid": 472,
+      "name": "airportd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 0.6,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796175389.911841,
+  "load_per_core": 0.229,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}
