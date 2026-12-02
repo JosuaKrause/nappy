@@ -1,0 +1,433 @@
+==== 00-windowed-day8-seed4242-r1
+[WARM] 7.79 ms for step 5
+[TAIL] ---- TOUCH step 5 no 1, physics tick 170 : tail 0.808 ms, 24 events, callbacks before it ran 5.658 ms
+[TAIL]      -5.658 ms  TOUCH step 5 no 1, physics tick 170
+[TAIL]      -0.163 ms  add EventInstance @Node2D@1456 in Entities
+[TAIL]      -0.135 ms  add GroundShadow Shadow in @Node2D@1456
+[TAIL]      -0.090 ms  add ContactPoint @Node2D@1457 in GroundMarksLayer
+[TAIL]      -0.033 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.009 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.017 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.047 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.069 ms  draw CrowdAgent @Node2D@1210 in Entities
+[TAIL]      +0.089 ms  draw CrowdAgent @Node2D@1234 in Entities
+[TAIL]      +0.224 ms  draw HelpText Teach in Root
+[TAIL]      +0.375 ms  draw EventInstance @Node2D@1456 in Entities
+[TAIL]      +0.403 ms  draw GroundShadow Shadow in @Node2D@1456
+[TAIL]      +0.408 ms  draw Building @StaticBody2D@171 in Buildings
+[TAIL]      +0.630 ms  draw ContactPoint @Node2D@1457 in GroundMarksLayer
+[TAIL]      +0.679 ms  draw Label Resistance in Meters
+[TAIL]      +0.685 ms  draw ContactPoint @Node2D@1187 in GroundMarksLayer
+[TAIL]      +0.693 ms  deferred probe 2
+[TAIL]      +0.703 ms  deferred probe 3
+[TAIL]      +0.704 ms  deferred probe 4
+[TAIL]      +0.705 ms  deferred probe 5
+[TAIL]      +0.808 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 2, physics tick 290 : tail 0.148 ms, 14 events, callbacks before it ran 5.505 ms
+[TAIL]      -5.505 ms  CONTROL (an ordinary tick) no 2, physics tick 290
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.014 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.024 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.053 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.081 ms  draw CrowdAgent @Node2D@1235 in Entities
+[TAIL]      +0.108 ms  draw CrowdAgent @Node2D@1238 in Entities
+[TAIL]      +0.126 ms  draw ContactPoint @Node2D@1457 in GroundMarksLayer
+[TAIL]      +0.128 ms  deferred probe 2
+[TAIL]      +0.130 ms  deferred probe 3
+[TAIL]      +0.131 ms  deferred probe 4
+[TAIL]      +0.132 ms  deferred probe 5
+[TAIL]      +0.148 ms  NEXT CALLBACK
+[TAIL] ---- TOUCH step 6 no 3, physics tick 393 : tail 0.262 ms, 17 events, callbacks before it ran 3.459 ms
+[TAIL]      -3.459 ms  TOUCH step 6 no 3, physics tick 393
+[TAIL]      -0.046 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.001 ms  deferred probe 1
+[TAIL]      +0.012 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.021 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.047 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.070 ms  draw CrowdAgent @Node2D@1197 in Entities
+[TAIL]      +0.094 ms  draw CrowdAgent @Node2D@1207 in Entities
+[TAIL]      +0.107 ms  draw CrowdAgent @Node2D@1233 in Entities
+[TAIL]      +0.183 ms  draw Label Resistance in Meters
+[TAIL]      +0.193 ms  draw ContactPoint @Node2D@1457 in GroundMarksLayer
+[TAIL]      +0.196 ms  deferred probe 2
+[TAIL]      +0.203 ms  deferred probe 3
+[TAIL]      +0.205 ms  deferred probe 4
+[TAIL]      +0.206 ms  deferred probe 5
+[TAIL]      +0.262 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 4, physics tick 513 : tail 0.131 ms, 13 events, callbacks before it ran 4.949 ms
+[TAIL]      -4.949 ms  CONTROL (an ordinary tick) no 4, physics tick 513
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.015 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.025 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.053 ms  draw CrowdAgent @Node2D@1193 in Entities
+[TAIL]      +0.087 ms  draw CrowdAgent @Node2D@1197 in Entities
+[TAIL]      +0.101 ms  draw CrowdAgent @Node2D@1205 in Entities
+[TAIL]      +0.111 ms  deferred probe 2
+[TAIL]      +0.112 ms  deferred probe 3
+[TAIL]      +0.114 ms  deferred probe 4
+[TAIL]      +0.115 ms  deferred probe 5
+[TAIL]      +0.131 ms  NEXT CALLBACK
+==== 01-windowed-day10-seed4242-r1
+[WARM] 8.86 ms for step 9
+[TAIL] ---- TOUCH step 9 no 1, physics tick 91 : tail 0.727 ms, 21 events, callbacks before it ran 41.216 ms
+[TAIL]     -41.216 ms  TOUCH step 9 no 1, physics tick 91
+[TAIL]      -2.586 ms  add EventInstance @Node2D@1560 in Entities
+[TAIL]      -2.554 ms  add GroundShadow Shadow in @Node2D@1560
+[TAIL]      -0.097 ms  add ContactPoint @Node2D@1561 in GroundMarksLayer
+[TAIL]      -0.038 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.011 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.020 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.053 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.304 ms  draw HelpText Teach in Root
+[TAIL]      +0.486 ms  draw EventInstance @Node2D@1560 in Entities
+[TAIL]      +0.572 ms  draw GroundShadow Shadow in @Node2D@1560
+[TAIL]      +0.577 ms  draw ContactPoint @Node2D@1561 in GroundMarksLayer
+[TAIL]      +0.634 ms  draw Label Resistance in Meters
+[TAIL]      +0.641 ms  draw ContactPoint @Node2D@1357 in GroundMarksLayer
+[TAIL]      +0.650 ms  deferred probe 2
+[TAIL]      +0.657 ms  deferred probe 3
+[TAIL]      +0.658 ms  deferred probe 4
+[TAIL]      +0.660 ms  deferred probe 5
+[TAIL]      +0.727 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 2, physics tick 211 : tail 0.185 ms, 15 events, callbacks before it ran 6.825 ms
+[TAIL]      -6.825 ms  CONTROL (an ordinary tick) no 2, physics tick 211
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.014 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.025 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.058 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.089 ms  draw CrowdAgent @Node2D@1359 in Entities
+[TAIL]      +0.133 ms  draw CrowdAgent @Node2D@1393 in Entities
+[TAIL]      +0.146 ms  draw CrowdAgent @Node2D@1394 in Entities
+[TAIL]      +0.162 ms  draw ContactPoint @Node2D@1561 in GroundMarksLayer
+[TAIL]      +0.165 ms  deferred probe 2
+[TAIL]      +0.167 ms  deferred probe 3
+[TAIL]      +0.168 ms  deferred probe 4
+[TAIL]      +0.169 ms  deferred probe 5
+[TAIL]      +0.185 ms  NEXT CALLBACK
+[TAIL] ---- TOUCH step 10 no 3, physics tick 814 : tail 0.266 ms, 15 events, callbacks before it ran 3.089 ms
+[TAIL]      -3.089 ms  TOUCH step 10 no 3, physics tick 814
+[TAIL]      -0.041 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.013 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.023 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.055 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.075 ms  draw CrowdAgent @Node2D@1366 in Entities
+[TAIL]      +0.155 ms  draw Label Resistance in Meters
+[TAIL]      +0.165 ms  draw ContactPoint @Node2D@1561 in GroundMarksLayer
+[TAIL]      +0.168 ms  deferred probe 2
+[TAIL]      +0.176 ms  deferred probe 3
+[TAIL]      +0.177 ms  deferred probe 4
+[TAIL]      +0.179 ms  deferred probe 5
+[TAIL]      +0.266 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 4, physics tick 934 : tail 0.167 ms, 11 events, callbacks before it ran 6.516 ms
+[TAIL]      -6.516 ms  CONTROL (an ordinary tick) no 4, physics tick 934
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.023 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.054 ms  draw CrowdAgent @Node2D@1367 in Entities
+[TAIL]      +0.077 ms  draw CrowdAgent @Node2D@1405 in Entities
+[TAIL]      +0.100 ms  deferred probe 2
+[TAIL]      +0.102 ms  deferred probe 3
+[TAIL]      +0.103 ms  deferred probe 4
+[TAIL]      +0.105 ms  deferred probe 5
+[TAIL]      +0.167 ms  NEXT CALLBACK
+==== 02-windowed-day11-seed4242-r1
+[WARM] 8.63 ms for step 11
+[TAIL] ---- TOUCH step 11 no 1, physics tick 92 : tail 0.452 ms, 20 events, callbacks before it ran 8.975 ms
+[TAIL]      -8.975 ms  TOUCH step 11 no 1, physics tick 92
+[TAIL]      -0.137 ms  add ContactPoint @Node2D@1445 in GroundMarksLayer
+[TAIL]      -0.031 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.010 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.018 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.048 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.182 ms  draw CrowdAgent @Node2D@1316 in Entities
+[TAIL]      +0.204 ms  draw CrowdAgent @Node2D@1346 in Entities
+[TAIL]      +0.215 ms  draw CrowdAgent @Node2D@1361 in Entities
+[TAIL]      +0.325 ms  draw HelpText Teach in Root
+[TAIL]      +0.333 ms  draw ContactPoint @Node2D@1445 in GroundMarksLayer
+[TAIL]      +0.370 ms  draw Label Resistance in Meters
+[TAIL]      +0.375 ms  draw ContactPoint @Node2D@1314 in GroundMarksLayer
+[TAIL]      +0.389 ms  deferred probe 2
+[TAIL]      +0.396 ms  deferred probe 3
+[TAIL]      +0.397 ms  deferred probe 4
+[TAIL]      +0.398 ms  deferred probe 5
+[TAIL]      +0.452 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 2, physics tick 212 : tail 0.187 ms, 13 events, callbacks before it ran 5.765 ms
+[TAIL]      -5.765 ms  CONTROL (an ordinary tick) no 2, physics tick 212
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.003 ms  deferred probe 1
+[TAIL]      +0.014 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.024 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.055 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.082 ms  draw CrowdAgent @Node2D@1337 in Entities
+[TAIL]      +0.103 ms  draw ContactPoint @Node2D@1445 in GroundMarksLayer
+[TAIL]      +0.105 ms  deferred probe 2
+[TAIL]      +0.107 ms  deferred probe 3
+[TAIL]      +0.108 ms  deferred probe 4
+[TAIL]      +0.110 ms  deferred probe 5
+[TAIL]      +0.187 ms  NEXT CALLBACK
+[TAIL] ---- TOUCH step 12 no 3, physics tick 333 : tail 0.263 ms, 17 events, callbacks before it ran 3.000 ms
+[TAIL]      -3.000 ms  TOUCH step 12 no 3, physics tick 333
+[TAIL]      -0.042 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.013 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.022 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.054 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.078 ms  draw CrowdAgent @Node2D@1353 in Entities
+[TAIL]      +0.101 ms  draw CrowdAgent @Node2D@1360 in Entities
+[TAIL]      +0.128 ms  draw GroundShadow Shadow in @Node2D@1360
+[TAIL]      +0.182 ms  draw Label Resistance in Meters
+[TAIL]      +0.192 ms  draw ContactPoint @Node2D@1445 in GroundMarksLayer
+[TAIL]      +0.194 ms  deferred probe 2
+[TAIL]      +0.201 ms  deferred probe 3
+[TAIL]      +0.203 ms  deferred probe 4
+[TAIL]      +0.204 ms  deferred probe 5
+[TAIL]      +0.263 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 4, physics tick 453 : tail 0.159 ms, 12 events, callbacks before it ran 6.107 ms
+[TAIL]      -6.107 ms  CONTROL (an ordinary tick) no 4, physics tick 453
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.013 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.022 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.047 ms  draw CrowdAgent @Node2D@1344 in Entities
+[TAIL]      +0.068 ms  draw CrowdAgent @Node2D@1359 in Entities
+[TAIL]      +0.139 ms  deferred probe 2
+[TAIL]      +0.141 ms  deferred probe 3
+[TAIL]      +0.142 ms  deferred probe 4
+[TAIL]      +0.144 ms  deferred probe 5
+[TAIL]      +0.159 ms  NEXT CALLBACK
+==== 03-windowed-day8-seed67-r1
+[WARM] 8.63 ms for step 5
+[TAIL] ---- TOUCH step 5 no 1, physics tick 375 : tail 1.030 ms, 23 events, callbacks before it ran 7.295 ms
+[TAIL]      -7.295 ms  TOUCH step 5 no 1, physics tick 375
+[TAIL]      -0.215 ms  add EventInstance @Node2D@1495 in Entities
+[TAIL]      -0.178 ms  add GroundShadow Shadow in @Node2D@1495
+[TAIL]      -0.105 ms  add ContactPoint @Node2D@1496 in GroundMarksLayer
+[TAIL]      -0.045 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.013 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.025 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.069 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.106 ms  draw CrowdAgent @Node2D@1120 in Entities
+[TAIL]      +0.266 ms  draw HelpText Teach in Root
+[TAIL]      +0.446 ms  draw EventInstance @Node2D@1495 in Entities
+[TAIL]      +0.496 ms  draw GroundShadow Shadow in @Node2D@1495
+[TAIL]      +0.505 ms  draw Building @StaticBody2D@207 in Buildings
+[TAIL]      +0.807 ms  draw ContactPoint @Node2D@1496 in GroundMarksLayer
+[TAIL]      +0.872 ms  draw Label Resistance in Meters
+[TAIL]      +0.880 ms  draw ContactPoint @Node2D@1097 in GroundMarksLayer
+[TAIL]      +0.892 ms  deferred probe 2
+[TAIL]      +0.901 ms  deferred probe 3
+[TAIL]      +0.903 ms  deferred probe 4
+[TAIL]      +0.904 ms  deferred probe 5
+[TAIL]      +1.030 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 2, physics tick 495 : tail 0.236 ms, 13 events, callbacks before it ran 5.817 ms
+[TAIL]      -5.817 ms  CONTROL (an ordinary tick) no 2, physics tick 495
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.016 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.027 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.065 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.091 ms  draw CrowdAgent @Node2D@1120 in Entities
+[TAIL]      +0.118 ms  draw ContactPoint @Node2D@1496 in GroundMarksLayer
+[TAIL]      +0.121 ms  deferred probe 2
+[TAIL]      +0.124 ms  deferred probe 3
+[TAIL]      +0.126 ms  deferred probe 4
+[TAIL]      +0.127 ms  deferred probe 5
+[TAIL]      +0.236 ms  NEXT CALLBACK
+[TAIL] ---- TOUCH step 6 no 3, physics tick 584 : tail 0.385 ms, 17 events, callbacks before it ran 4.272 ms
+[TAIL]      -4.272 ms  TOUCH step 6 no 3, physics tick 584
+[TAIL]      -0.060 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.016 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.027 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.060 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.085 ms  draw CrowdAgent @Node2D@1141 in Entities
+[TAIL]      +0.123 ms  draw GroundShadow Shadow in @Node2D@1141
+[TAIL]      +0.129 ms  draw CrowdAgent @Node2D@1143 in Entities
+[TAIL]      +0.211 ms  draw Label Resistance in Meters
+[TAIL]      +0.223 ms  draw ContactPoint @Node2D@1496 in GroundMarksLayer
+[TAIL]      +0.227 ms  deferred probe 2
+[TAIL]      +0.235 ms  deferred probe 3
+[TAIL]      +0.237 ms  deferred probe 4
+[TAIL]      +0.239 ms  deferred probe 5
+[TAIL]      +0.385 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 4, physics tick 704 : tail 0.161 ms, 12 events, callbacks before it ran 9.154 ms
+[TAIL]      -9.154 ms  CONTROL (an ordinary tick) no 4, physics tick 704
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.019 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.031 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.078 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.113 ms  draw CrowdAgent @Node2D@1120 in Entities
+[TAIL]      +0.136 ms  deferred probe 2
+[TAIL]      +0.139 ms  deferred probe 3
+[TAIL]      +0.140 ms  deferred probe 4
+[TAIL]      +0.142 ms  deferred probe 5
+[TAIL]      +0.161 ms  NEXT CALLBACK
+==== 04-windowed-day10-seed67-r1
+[WARM] 9.04 ms for step 9
+[TAIL] ---- TOUCH step 9 no 1, physics tick 409 : tail 0.787 ms, 24 events, callbacks before it ran 21.024 ms
+[TAIL]     -21.024 ms  TOUCH step 9 no 1, physics tick 409
+[TAIL]      -0.602 ms  add EventInstance @Node2D@1457 in Entities
+[TAIL]      -0.567 ms  add GroundShadow Shadow in @Node2D@1457
+[TAIL]      -0.093 ms  add ContactPoint @Node2D@1458 in GroundMarksLayer
+[TAIL]      -0.038 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.010 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.019 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.055 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.087 ms  draw CrowdAgent @Node2D@1233 in Entities
+[TAIL]      +0.123 ms  draw CrowdAgent @Node2D@1234 in Entities
+[TAIL]      +0.151 ms  draw GroundShadow Shadow in @Node2D@1234
+[TAIL]      +0.284 ms  draw HelpText Teach in Root
+[TAIL]      +0.470 ms  draw EventInstance @Node2D@1457 in Entities
+[TAIL]      +0.555 ms  draw GroundShadow Shadow in @Node2D@1457
+[TAIL]      +0.560 ms  draw ContactPoint @Node2D@1458 in GroundMarksLayer
+[TAIL]      +0.623 ms  draw Label Resistance in Meters
+[TAIL]      +0.630 ms  draw ContactPoint @Node2D@1188 in GroundMarksLayer
+[TAIL]      +0.641 ms  deferred probe 2
+[TAIL]      +0.648 ms  deferred probe 3
+[TAIL]      +0.649 ms  deferred probe 4
+[TAIL]      +0.651 ms  deferred probe 5
+[TAIL]      +0.787 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 2, physics tick 529 : tail 0.223 ms, 18 events, callbacks before it ran 6.303 ms
+[TAIL]      -6.303 ms  CONTROL (an ordinary tick) no 2, physics tick 529
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.003 ms  deferred probe 1
+[TAIL]      +0.015 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.027 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.062 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.090 ms  draw CrowdAgent @Node2D@1191 in Entities
+[TAIL]      +0.112 ms  draw CrowdAgent @Node2D@1194 in Entities
+[TAIL]      +0.125 ms  draw CrowdAgent @Node2D@1216 in Entities
+[TAIL]      +0.141 ms  draw CrowdAgent @Node2D@1229 in Entities
+[TAIL]      +0.156 ms  draw CrowdAgent @Node2D@1235 in Entities
+[TAIL]      +0.179 ms  draw CrowdAgent @Node2D@1236 in Entities
+[TAIL]      +0.197 ms  draw ContactPoint @Node2D@1458 in GroundMarksLayer
+[TAIL]      +0.200 ms  deferred probe 2
+[TAIL]      +0.202 ms  deferred probe 3
+[TAIL]      +0.204 ms  deferred probe 4
+[TAIL]      +0.205 ms  deferred probe 5
+[TAIL]      +0.223 ms  NEXT CALLBACK
+[TAIL] ---- TOUCH step 10 no 3, physics tick 859 : tail 0.684 ms, 23 events, callbacks before it ran 2.934 ms
+[TAIL]      -2.934 ms  TOUCH step 10 no 3, physics tick 859
+[TAIL]      -0.041 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.014 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.051 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.219 ms  draw EventInstance @Node2D@1563 in Entities
+[TAIL]      +0.260 ms  draw StaticBody2D @StaticBody2D@1565 in @Node2D@1563
+[TAIL]      +0.264 ms  draw CollisionShape2D @CollisionShape2D@1564 in @StaticBody2D@1565
+[TAIL]      +0.285 ms  add Node2D @Node2D@1566 in Entities
+[TAIL]      +0.299 ms  add Node2D @Node2D@1567 in Entities
+[TAIL]      +0.308 ms  add Node2D @Node2D@1568 in Entities
+[TAIL]      +0.320 ms  draw GroundShadow Shadow in @Node2D@1563
+[TAIL]      +0.373 ms  draw Label Resistance in Meters
+[TAIL]      +0.383 ms  draw ContactPoint @Node2D@1458 in GroundMarksLayer
+[TAIL]      +0.386 ms  deferred probe 2
+[TAIL]      +0.476 ms  draw Node2D @Node2D@1566 in Entities
+[TAIL]      +0.590 ms  draw Node2D @Node2D@1567 in Entities
+[TAIL]      +0.622 ms  draw Node2D @Node2D@1568 in Entities
+[TAIL]      +0.655 ms  deferred probe 3
+[TAIL]      +0.657 ms  deferred probe 4
+[TAIL]      +0.658 ms  deferred probe 5
+[TAIL]      +0.684 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 4, physics tick 979 : tail 0.145 ms, 11 events, callbacks before it ran 5.655 ms
+[TAIL]      -5.655 ms  CONTROL (an ordinary tick) no 4, physics tick 979
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.003 ms  deferred probe 1
+[TAIL]      +0.015 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.025 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.060 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.124 ms  deferred probe 2
+[TAIL]      +0.126 ms  deferred probe 3
+[TAIL]      +0.128 ms  deferred probe 4
+[TAIL]      +0.129 ms  deferred probe 5
+[TAIL]      +0.145 ms  NEXT CALLBACK
+==== 05-windowed-day11-seed67-r1
+[WARM] 9.26 ms for step 11
+[TAIL] ---- TOUCH step 11 no 1, physics tick 405 : tail 0.442 ms, 19 events, callbacks before it ran 10.139 ms
+[TAIL]     -10.139 ms  TOUCH step 11 no 1, physics tick 405
+[TAIL]      -0.167 ms  add ContactPoint @Node2D@1592 in GroundMarksLayer
+[TAIL]      -0.040 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.024 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.037 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.077 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.106 ms  draw CrowdAgent @Node2D@1315 in Entities
+[TAIL]      +0.134 ms  draw CrowdAgent @Node2D@1327 in Entities
+[TAIL]      +0.299 ms  draw HelpText Teach in Root
+[TAIL]      +0.308 ms  draw ContactPoint @Node2D@1592 in GroundMarksLayer
+[TAIL]      +0.365 ms  draw Label Resistance in Meters
+[TAIL]      +0.371 ms  draw ContactPoint @Node2D@1283 in GroundMarksLayer
+[TAIL]      +0.389 ms  deferred probe 2
+[TAIL]      +0.396 ms  deferred probe 3
+[TAIL]      +0.397 ms  deferred probe 4
+[TAIL]      +0.399 ms  deferred probe 5
+[TAIL]      +0.442 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 2, physics tick 525 : tail 0.271 ms, 13 events, callbacks before it ran 6.181 ms
+[TAIL]      -6.181 ms  CONTROL (an ordinary tick) no 2, physics tick 525
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.016 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.028 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.063 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.094 ms  draw CrowdAgent @Node2D@1325 in Entities
+[TAIL]      +0.119 ms  draw ContactPoint @Node2D@1592 in GroundMarksLayer
+[TAIL]      +0.122 ms  deferred probe 2
+[TAIL]      +0.124 ms  deferred probe 3
+[TAIL]      +0.125 ms  deferred probe 4
+[TAIL]      +0.127 ms  deferred probe 5
+[TAIL]      +0.271 ms  NEXT CALLBACK
+[TAIL] ---- TOUCH step 12 no 3, physics tick 645 : tail 0.255 ms, 17 events, callbacks before it ran 3.039 ms
+[TAIL]      -3.039 ms  TOUCH step 12 no 3, physics tick 645
+[TAIL]      -0.040 ms  touch call returned
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.002 ms  deferred probe 1
+[TAIL]      +0.013 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.023 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.058 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.085 ms  draw CrowdAgent @Node2D@1297 in Entities
+[TAIL]      +0.109 ms  draw CrowdAgent @Node2D@1313 in Entities
+[TAIL]      +0.122 ms  draw CrowdAgent @Node2D@1333 in Entities
+[TAIL]      +0.216 ms  draw Label Resistance in Meters
+[TAIL]      +0.226 ms  draw ContactPoint @Node2D@1592 in GroundMarksLayer
+[TAIL]      +0.229 ms  deferred probe 2
+[TAIL]      +0.236 ms  deferred probe 3
+[TAIL]      +0.238 ms  deferred probe 4
+[TAIL]      +0.239 ms  deferred probe 5
+[TAIL]      +0.255 ms  NEXT CALLBACK
+[TAIL] ---- CONTROL (an ordinary tick) no 4, physics tick 765 : tail 0.175 ms, 15 events, callbacks before it ran 5.331 ms
+[TAIL]      -5.331 ms  CONTROL (an ordinary tick) no 4, physics tick 765
+[TAIL]      +0.000 ms  PHYSICS END
+[TAIL]      +0.003 ms  deferred probe 1
+[TAIL]      +0.015 ms  draw GroundShadow PramShadow in Stroller
+[TAIL]      +0.024 ms  draw Stroller Stroller in Entities
+[TAIL]      +0.054 ms  draw MeterBar Sleepiness in Meters
+[TAIL]      +0.085 ms  draw CrowdAgent @Node2D@1285 in Entities
+[TAIL]      +0.108 ms  draw CrowdAgent @Node2D@1302 in Entities
+[TAIL]      +0.122 ms  draw CrowdAgent @Node2D@1304 in Entities
+[TAIL]      +0.133 ms  draw CrowdAgent @Node2D@1328 in Entities
+[TAIL]      +0.154 ms  deferred probe 2
+[TAIL]      +0.156 ms  deferred probe 3
+[TAIL]      +0.157 ms  deferred probe 4
+[TAIL]      +0.159 ms  deferred probe 5
+[TAIL]      +0.175 ms  NEXT CALLBACK

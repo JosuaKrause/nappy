@@ -35,6 +35,33 @@ var _inside: Node2D = null
 ## queue nobody could have decided against in time.
 var queue: Array[Node2D] = []
 
+## **How far a hut may stand off a body's line and still be on it**, in px: what makes a door's two
+## huts one each rather than both belonging to everybody, and leaves the boom to the cars.
+const LANE_TOLERANCE := 32.0
+
+## **How far ahead of `place` this hut stands as the hut in front of a body walking along `forward`**,
+## or `INF` where it is not in front: behind it, past `reach`, further than `LANE_TOLERANCE` off its
+## line, or not in a corridor. `vertical` says the body travels north or south, so which coordinate
+## is across its line. **The one place the question is answered**, for a crowd walker and for an event
+## figure that queues as a walker does.
+##
+## **The hut has to stand in a corridor** (`CityMap.corridor_offset()` of the tile across the body's
+## line). An alley door's guards stand at the alley's two mouths, inside the block rather than on the
+## street, a tile past the corridor's own edge, which is also about a tile from the nearest sidewalk
+## lane: without this test a guard at an alley mouth stops the people walking past it on the street
+## outside, who are not crossing anything.
+func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float) -> float:
+	var offset := position - place
+	var along := offset.dot(forward)
+	if along < 0.0 or along > reach:
+		return INF
+	if (offset - forward * along).length() > LANE_TOLERANCE:
+		return INF
+	var across := position.x if vertical else position.y
+	if CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE))) < 0:
+		return INF
+	return along
+
 ## Where the hut stands, in world space.
 func stands_at() -> Vector2:
 	return position
