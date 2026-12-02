@@ -49,6 +49,15 @@ func go_on_by(way_on: WayOn) -> void:
 		_composed.route().go_on_by(way_on)
 	_composed.departure().go_on_by(way_on)
 
+## **Makes it a figure going to a door** (`EventRouteWalk.go_in_at()`): where its route ends at a place
+## `is_the_door` (`func(at: Vector2) -> bool`) answers true of it goes in and is gone
+## (`Figure.goes_in()`), and where ground shuts on the way it is walking it is given a way from where
+## it stands by `find_way` (`func(from: Vector2) -> PackedVector2Array`). Told by whoever sends it,
+## after `setup()`.
+func go_in_at(is_the_door: Callable, find_way: Callable) -> void:
+	if _composed.route() != null:
+		_composed.route().go_in_at(is_the_door, find_way)
+
 ## **What this event does**, composed per catalogue row (`EventBehaviours.compose()`): each an
 ## `EventBehaviour` owning its own state, ticked in this order. The composer hands them back as
 ## one value at setup, which answers for each by name (null for a behaviour the row is not
@@ -2130,6 +2139,15 @@ class Figure:
 	func walk_further(leg: PackedVector2Array) -> void:
 		for i in range(1, leg.size()):
 			_of._path.append(leg[i])
+
+	## Its route is `way` from here on: the distance it has travelled starts again down it.
+	func walk_anew(way: PackedVector2Array) -> void:
+		_of._path = way
+		_of._path_travelled = 0.0
+
+	## It went in at a door at the end of its route: gone where it stands, not leaving.
+	func goes_in() -> void:
+		_of.end_now()
 
 	## It stepped by `delta` in world space.
 	func step_by(delta: Vector2) -> void:

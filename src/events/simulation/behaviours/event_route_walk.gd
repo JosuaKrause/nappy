@@ -21,6 +21,17 @@ var _mover: Mover
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
+## **Where it goes in** (`go_in_at()`): what says whether a place is its door, and what gives it a way
+## from where it stands. Invalid callables for a row that goes in nowhere.
+var _is_the_door := Callable()
+var _find_way := Callable()
+## How many times it has been given a way again.
+var _reroutes := 0
+
+## How many times a figure going to a door is given a way again, at most: a way is only asked
+## again where ground shut on the one it had, so a figure stopped over and over where the search
+## finds ground open is not asked for ever.
+const REROUTES := 8
 
 ## Handed, as its event is set up, the figure it moves, where she is, its row, how it travels, and
 ## how it moves over the ground.
@@ -79,6 +90,8 @@ func advance(delta: float) -> void:
 		return
 	if _course.paces_a_beat():
 		return
+	if _has_gone_in():
+		return
 	if _goes_on():
 		return
 	# A mobile event that has driven off the end of its route is done, whatever its
@@ -97,9 +110,37 @@ func _keep_to(on_the_route: Vector2) -> bool:
 	_figure.arrive_at(reached)
 	if reached == on_the_route:
 		return true
-	if not _course.paces_a_beat():
+	if not _course.paces_a_beat() and not _is_given_a_way_again():
 		_figure.end_its_route()
 	return false
+
+## **Makes this figure one that goes in at a door**, where `is_the_door` (`func(at: Vector2) -> bool`)
+## answers true of the place its route ends at, and that is given a way again by `find_way`
+## (`func(from: Vector2) -> PackedVector2Array`) where ground shuts on the one it walks
+## (`EventInstance.go_in_at()`).
+func go_in_at(is_the_door: Callable, find_way: Callable) -> void:
+	_is_the_door = is_the_door
+	_find_way = find_way
+
+## Whether the figure has come to its door and gone in: gone where it stands, not leaving.
+func _has_gone_in() -> bool:
+	if not _is_the_door.is_valid() or not bool(_is_the_door.call(_figure.place())):
+		return false
+	_figure.goes_in()
+	return true
+
+## **Whether a figure stopped on its way is given another from where it stands**: only one that
+## goes in at a door, whose way is asked again of the ground as it is now, a bounded number of
+## times (`REROUTES`). Where no way is found it ends its route, as every route cut short does.
+func _is_given_a_way_again() -> bool:
+	if not _find_way.is_valid() or _reroutes >= REROUTES:
+		return false
+	_reroutes += 1
+	var way: PackedVector2Array = _find_way.call(_figure.place())
+	if way.size() < 2:
+		return false
+	_figure.walk_anew(way)
+	return true
 
 ## **Makes its route one worked out as it goes** (`WayOn`), told by whoever sends its row ahead of her
 ## (`EventInstance.go_on_by()`).

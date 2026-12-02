@@ -3,7 +3,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, east along her street
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: roadworks v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
 0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34
@@ -18,7 +18,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, east along her street
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: roadworks v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
 0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34
@@ -31,7 +31,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, east along her street
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: roadworks v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
 0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34
@@ -44,7 +44,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, east along her street
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: roadworks v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
 0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34
@@ -57,7 +57,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, east along her street
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: roadworks v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
 0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34
@@ -66,7 +66,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 home WON, 210.0s to spare
 begin_day 2 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 contact the neighbor leaves for work, east along her street
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: accident v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
 0.0 plan events: burst_water_main x20, busker x3, cafe_tables x68, car_accident x13, cat_dash x8, chatting_mother x3, construction x53, cyclist x5, delivery_van x50, dog_walker x8, fallen_tree, homeless_yeller x9, ice_cream_van x5, leaf_blower x6, loose_dog x5, market_stall x47, moving_van x35, pigeon_flock x4, playground x3, scaffolding x13, skip x13
