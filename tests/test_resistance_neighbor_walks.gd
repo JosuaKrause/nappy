@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_door(t)
 	_test_where_only_the_carriageway_joins_he_crosses_it_at_the_fewest_tiles(t)
 	_test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t)
+	_test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t)
 	_test_he_steps_into_the_doorway_and_is_gone(t)
 	_free_city()
 
@@ -367,32 +368,85 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 	t.check(went_through.is_empty(), "and does not pass it while that body is inside (did in %s)" % [went_through])
 	t.check(never_inside.is_empty(), "is let in once it is out, and not drawn while inside (never in %s)" % [never_inside])
 	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door (not in %s)" % [not_in])
-	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door (not in %s)" % [not_in])
 
-## **He steps into the doorway and is gone there**: once he has come to the door's pavement he is
-## still in the world, walking toward the building's tile beside it, and is gone only on reaching the
-## doorway, a step later, not on the tick he came to the pavement.
+## **A real day-9 door holds him only where it holds a walker**: the huts of the day's region plan,
+## made as the crowd makes them (a hut for each door body that detains, an alley door's guards at the
+## alley mouths among them), are handed in, and wherever he is hidden for a hold the hut stands in a
+## corridor across his line, as the crowd's walkers' own test asks. A guard at an alley mouth, which
+## stops nobody walking past it on the street outside, never holds him; and he still goes in at the
+## station's door. Seeds 3, 15, 19, 25, 28 and 30 have such guards beside his way.
+func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestRunner) -> void:
+	var at_a_mouth: Array[int] = []
+	var not_in: Array[int] = []
+	var held_at_a_corridor_hut := 0
+	for seed_value: int in [3, 15, 19, 25, 28, 30]:
+		var walker := _morning_neighbor(t, 9, seed_value)
+		if walker == null:
+			_free_the_directors()
+			continue
+		var huts := _the_days_huts()
+		RunCity.events(_city).door_holds().use(func() -> Array[WalkerDoorHold]: return huts)
+		var time := 0.0
+		var was_hidden := false
+		while time < LONGEST_WALK and not walker.is_gone():
+			walker.step(0.1)
+			time += 0.1
+			var hidden := not walker.visible
+			if hidden and not was_hidden:
+				var heading := walker.facing_now()
+				var vertical := absf(heading.y) > absf(heading.x)
+				var across := walker.global_position.x if vertical else walker.global_position.y
+				if CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE))) < 0:
+					at_a_mouth.append(seed_value)
+				else:
+					held_at_a_corridor_hut += 1
+			was_hidden = hidden
+		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
+			not_in.append(seed_value)
+		_free_the_directors()
+	t.check(at_a_mouth.is_empty(), "no hut he is held in stands outside a corridor, as an alley mouth's guard does (held at one in %s)" % [at_a_mouth])
+	t.check(held_at_a_corridor_hut > 0, "a hut in a corridor on his way does hold him (held %d times)" % held_at_a_corridor_hut)
+	t.check(not_in.is_empty(), "and he goes in at the station's door all the same (not in %s)" % [not_in])
+
+## The huts the crowd makes of the day's region plan: one for each door body that detains her.
+func _the_days_huts() -> Array[WalkerDoorHold]:
+	var huts: Array[WalkerDoorHold] = []
+	var plan := _city.streets().region_plan()
+	if plan == null:
+		return huts
+	for body in plan.door_plans():
+		if body.detains_her():
+			var hold := WalkerDoorHold.new()
+			hold.stand_at(body.placed_at())
+			huts.append(hold)
+	return huts
+
+## **He steps into the doorway and is gone there**: his route ends at the middle of the door's
+## pavement tile, and he is gone half a tile further on, in the doorway toward the building's tile
+## beside it (`StationWay.into_the_door()`), never on the pavement where his route ended. A figure
+## handed no step is gone within one tick's walk of the route's last corner, which this fails.
 func _test_he_steps_into_the_doorway_and_is_gone(t: TestRunner) -> void:
 	var blinked: Array[int] = []
-	var wrong_place: Array[int] = []
+	var not_toward_the_building: Array[int] = []
+	var not_in: Array[int] = []
 	for seed_value in range(1, 4):
 		var walker := _morning_neighbor(t, 5, seed_value)
 		if walker == null:
 			_free_the_directors()
 			continue
 		var map := _city.map()
-		var door := map.power_station_door_tiles()
-		var on_the_pavement := 0
-		var time := 0.0
-		while time < LONGEST_WALK and not walker.is_gone():
-			walker.step(0.1)
-			time += 0.1
-			if door.has_point(map.world_to_tile(walker.global_position)):
-				on_the_pavement += 1
-		if on_the_pavement < 2:
+		var gone_at := _walk_until_it_is_over(walker)
+		var last_corner := walker.walks()[walker.walks().size() - 1]
+		if not walker.is_gone() or not _is_at_the_station_door(gone_at):
+			not_in.append(seed_value)
+		elif gone_at.distance_to(last_corner) < Tuning.TILE_SIZE * 0.5 - 1.0:
 			blinked.append(seed_value)
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
-			wrong_place.append(seed_value)
+		else:
+			var past := map.world_to_tile(last_corner + (gone_at - last_corner).normalized() * Tuning.TILE_SIZE)
+			if map.tile_at(past) != GameEnums.TileType.BUILDING:
+				not_toward_the_building.append(seed_value)
 		_free_the_directors()
-	t.check(blinked.is_empty(), "he is on the door's pavement for more than a tick before he is gone (not in %s)" % [blinked])
-	t.check(wrong_place.is_empty(), "and is gone in the doorway, beside the pavement (not in %s)" % [wrong_place])
+	t.check(not_in.is_empty(), "he goes in at the station's door (not in %s)" % [not_in])
+	t.check(blinked.is_empty(), "and is gone half a tile past his route's last corner, not on it (gone on it in %s)" % [blinked])
+	t.check(not_toward_the_building.is_empty(),
+			"in the doorway, toward the building's tile beside the pavement (not so in %s)" % [not_toward_the_building])

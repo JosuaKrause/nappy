@@ -15,8 +15,9 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A new row owes a drawing of its own.** No two rows share a picture or a badge silhouette.
 - **Whether a row telegraphs its coming is the rule's question**, never switched to pass a contract.
 - **Nothing appears in her view and nothing vanishes while she is looking at it**, but for a figure
-  going in at a door, drawn as stepping into the doorway (`EventInstance.go_in_at()`, the morning
-  neighbor at the station; minty-hedgehog #449).
+  going in at a door, drawn as stepping into the doorway, and for that figure hidden in a checkpoint
+  hut for its hold, as a walker is (`EventInstance.go_in_at()`, the morning neighbor at the station;
+  minty-hedgehog #449).
 - **A charger is off screen or on screen** (velvet-marten #699, #705; bouncy-owl #1774): off screen,
   a badge and then her view entered already charging; on screen, no badge ever, and a warning in
   her view before any charge.
@@ -209,7 +210,9 @@ The price is the body: anything mobile is exempt from the solidity rule, so maki
 
 **The one exception is a figure given a door** (`EventInstance.go_in_at()`): it walks to the door's
 pavement, steps into the doorway and is gone there, because the door explains it and the player
-asked for it (minty-hedgehog #449). Nothing else ends in her view.
+asked for it (minty-hedgehog #449). That figure is also hidden inside a checkpoint hut for the
+walkers' hold and drawn again on its far side, as a walker is, because it is held as a walker is
+(`EventDoorQueue`): the one other vanishing in her view. Nothing else ends in her view.
 
 An event that is over **leaves** (`EventInstance._be_done()`): it emits nothing, cannot end the day,
 carries no cue, and moves until it is past `Tuning.OUT_OF_SIGHT` before it is deleted. **It is over

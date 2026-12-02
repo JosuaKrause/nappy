@@ -1381,7 +1381,10 @@ the game is where they always are. The rule:
 to the door's pavement, steps into the doorway and is gone there, in her view if she is looking:
 the door explains it, and it is what the player asked the neighbor to do (minty-hedgehog #449). Only
 the step into the doorway is a blink-free ending; a figure that comes to the end of any other route
-still leaves as below, and no event is gone on a tile that is not a door.
+still leaves as below, and no event is gone on a tile that is not a door. **The same figure is
+hidden inside a checkpoint hut for its hold**, as a walker is (`WalkerStrategy.WALKER_DOOR_HOLD_SECONDS`),
+and drawn again on the hut's far side, in her view if she is looking: it queues as a walker does, so
+it vanishes into the hut as a walker does, and that is the one other vanishing in her view.
 
 An event that is over enters a **leaving** phase: it stops emitting, it cannot end the day, it
 carries no cue, and it moves until it is more than `Tuning.OUT_OF_SIGHT` from the player — 420px,

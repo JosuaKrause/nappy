@@ -16,8 +16,9 @@ extends RefCounted
 ## hut left occupied by a figure no longer there never takes anybody again (the **crowd-traffic**
 ## skill).
 ##
-## A hut is in front of him as it is in front of a walker: within the lookahead along his heading and
-## within `Crowd.WALKER_DOOR_LANE_TOLERANCE` of his line.
+## A hut is in front of him as it is in front of a walker, by the one question both ask
+## (`WalkerDoorHold.in_front_of()`): within the lookahead along his heading, near his line, and in a
+## corridor, so the guard at an alley mouth he only walks past never holds him.
 
 enum State { WALKING, WAITING, INSIDE, EMERGING }
 
@@ -102,14 +103,12 @@ func _leave_the_hut_behind() -> void:
 ## The nearest hut in front of him: ahead within the lookahead, near his line.
 func _hut_ahead() -> WalkerDoorHold:
 	var heading := _heading()
+	var vertical := absf(heading.y) > absf(heading.x)
 	var found: WalkerDoorHold = null
 	var nearest := LaneMover.LOOKAHEAD
 	for hut in _holds.huts():
-		var offset := hut.stands_at() - _figure.place()
-		var along := offset.dot(heading)
-		if along < 0.0 or along > nearest:
-			continue
-		if (offset - heading * along).length() > Crowd.WALKER_DOOR_LANE_TOLERANCE:
+		var along := hut.in_front_of(_figure.place(), heading, vertical, nearest)
+		if along == INF:
 			continue
 		nearest = along
 		found = hut

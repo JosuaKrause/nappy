@@ -82,7 +82,7 @@ const GATE_LANE_TOLERANCE := 40.0
 ## out the hut on the walker's own sidewalk and nothing else. The car's own equivalent is
 ## `GATE_LANE_TOLERANCE`, which is wide where this is narrow, because a carriageway is one lane of
 ## traffic and a sidewalk has a door structure standing across it.
-const WALKER_DOOR_LANE_TOLERANCE := 32.0
+const WALKER_DOOR_LANE_TOLERANCE := WalkerDoorHold.LANE_TOLERANCE
 
 const BUMP_INNER_RADIUS := 30.0
 
@@ -1097,7 +1097,8 @@ func _near_a_line(lines: Array[Dictionary], count: int, forward: Vector2, here: 
 ## are the walker's own** — see `WalkerStrategy.advance_the_door_hold()` — and what is decided here is
 ## only the two facts a walker cannot work out for itself: which hut is its, and how far away.
 ##
-## Two clauses in the filter below are load-bearing:
+## Two clauses in the filter, `WalkerDoorHold.in_front_of()` (which an event figure that queues as a walker
+## does asks too), are load-bearing:
 ##
 ## - **A hut has to be on the walker's own line**, within `WALKER_DOOR_LANE_TOLERANCE` of
 ##   it. That is what makes a door's two huts one each rather than both belonging to everybody, and
@@ -1150,16 +1151,10 @@ func _find_the_hut_in_front_of(agent: CrowdAgent, lines: Array[Dictionary]) -> v
 ## first, which across two of them is not that order).
 func _consider_the_hut(agent: CrowdAgent, forward: Vector2, vertical: bool, index: int) -> void:
 	var hold := _door_holds[index]
-	var offset: Vector2 = hold.stands_at() - agent.global_position
-	var along := offset.dot(forward)
-	if along < 0.0 or along > CrowdAgent.LOOKAHEAD or along > agent.lane().door_ahead_along():
+	var along := hold.in_front_of(agent.global_position, forward, vertical, CrowdAgent.LOOKAHEAD)
+	if along == INF or along > agent.lane().door_ahead_along():
 		return
 	if along == agent.lane().door_ahead_along() and _door_holds.find(agent.lane().door_ahead()) < index:
-		return
-	if (offset - forward * along).length() > WALKER_DOOR_LANE_TOLERANCE:
-		return
-	var across_coordinate: float = hold.stands_at().x if vertical else hold.stands_at().y
-	if CityMap.corridor_offset(floori(across_coordinate / float(Tuning.TILE_SIZE))) < 0:
 		return
 	agent.lane().see_a_door_ahead(hold, along)
 

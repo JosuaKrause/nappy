@@ -393,6 +393,11 @@ src/
 	  way_on.gd             the next leg of a sent row's route, worked out as it goes: a car from
 	                        junction box to junction box by the walk's through roads, a walker
 	                        straight on; made once a walk and handed to the director
+	  way_in.gd             the way a figure takes to a door it goes in at and what the door is: the
+	                        ground in front of it, a way to it asked again where ground shuts, the
+	                        step into the doorway; handed to the figure by `EventInstance.go_in_at()`
+	  door_holds.gd         today's checkpoint huts as the crowd holds them, asked for through the
+	                        provider the builder hands in, for a figure that queues as a walker does
 	  nearby_plans.gd       the placed plans a run of questions about routes in one stretch of ground
 	                        has to ask of, chosen once for the stretch (the director's convoy sweep)
 	  junction_boxes.gd     where the junction boxes lie along a street: the lattice's arithmetic,
