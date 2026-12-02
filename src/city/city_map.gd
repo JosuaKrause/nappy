@@ -1356,9 +1356,10 @@ func ground_for(mover: Mover) -> PackedInt32Array:
 ## for `is_walkable()`'s three. A recipe's exterior and a stretch's void still go through
 ## `tile_at()`.
 ##
-## **It deliberately ignores the precinct posts** (`post_tiles()`): `wall_between()` asks whether a
-## segment is *seen* across, and a bollard blocks a body but not that sight, so a post tile is open
-## here though no step or flood may enter it. `clear_line()`, the pursuers' notice and lunge line,
+## **It deliberately ignores the posts** (`post_tiles()`), the precincts' bollards and a quiet
+## square's statue or fountain footing alike: `wall_between()` asks whether a segment is *seen*
+## across, and a bollard or a footing blocks a body but not that sight, so a post tile is open here
+## though no step or flood may enter it. `clear_line()`, the pursuers' notice and lunge line,
 ## asks `passable()` instead and is blocked by a post.
 ##
 ## Overrides WorldMap._open.

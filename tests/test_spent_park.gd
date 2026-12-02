@@ -469,6 +469,7 @@ func _test_a_never_used_park_is_unaffected(t: TestRunner) -> void:
 func _test_the_day_spoils_every_shut_area_but_the_fenced_one(t: TestRunner) -> void:
 	var offered := 0
 	var spoiled := 0
+	var in_a_square := 0
 	for map in _maps:
 		var fenced := Vector2i(-1, -1)
 		var fenced_act := 0
@@ -490,13 +491,17 @@ func _test_the_day_spoils_every_shut_area_but_the_fenced_one(t: TestRunner) -> v
 					.calm(calm).spent(no_one_shots).scars(no_scars).on(tree).plan()
 			var planned := events.placements()
 			var footings := {}
+			var squares := {}
 			for block: Vector2i in map.blocks_with_plans():
 				var layout: BlockLayout = map.layout_of(block)
 				if layout != null and layout.has_monument():
 					for tile in map.rect_tiles(layout.monument_rect()):
 						footings[tile] = true
+					for tile in map.rect_tiles(layout.open_ground()):
+						squares[tile] = true
 			for plan in planned:
 				if plan.is_placed():
+					in_a_square += int(squares.has(map.world_to_tile(plan.placed_at())))
 					t.check(not footings.has(map.world_to_tile(plan.placed_at())),
 							"seed %d day %d: '%s' does not stand on a square's statue or fountain"
 							% [map.city_seed(), day, plan.row_id()])
@@ -528,6 +533,9 @@ func _test_the_day_spoils_every_shut_area_but_the_fenced_one(t: TestRunner) -> v
 			t.check(clean >= 1, "seed %d day %d leaves an open calm area clean"
 					% [map.city_seed(), day])
 	t.check(offered > 0, "the sweep had used, open areas to spoil (%d)" % offered)
+	t.check(in_a_square > 0,
+			"the sweep put plans in a square with a statue or a fountain, so the footing check asked something (%d)"
+			% in_a_square)
 	print("  spent parks: %d of %d used-and-open areas were spoiled with events" % [spoiled, offered])
 
 ## Whether a plan that spoils `block`'s lot (`EventPlan.spoils()`: not a playground, not a scar) stands

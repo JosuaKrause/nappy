@@ -70,8 +70,9 @@ script are `docs/evidence/speckled-lemur-square-monuments-2026-12-01/`.
   tile; the trees' clearance; and the two drawings.
 - **A stretch scene saved before this** restores with no monument, footing or prop alike, so the
   authored task scenes show their quiet squares bare until one is drafted again.
-- **Crowd walkers have no bodies**, as with the precinct posts, so one whose lane crossed a base
-  would walk through it; that is left as it is unless it reads wrong.
+- **No crowd walker reaches a base**: a walker stands only on street tiles and turns back from any
+  other (`WalkerStrategy` asks `CityMap.is_street()` of every tile it steps to), so a square's
+  middle never has one; the review's probe found none on a square in 1,123,200 positions.
 
 ## How it is held
 
