@@ -1,0 +1,42 @@
+{
+  "command": [
+    "measure.py",
+    "--root",
+    "/Users/krause/workspace/nappy-claude/.claude/worktrees/neighbor-units",
+    "--output",
+    "/var/folders/ff/zrdw3xx56dd1w9xbl6x_yl0c0000gn/T/tmp.OddgrAj8am/windowed/2-change",
+    "--mode",
+    "windowed",
+    "--plan",
+    "10:4242",
+    "10:1234",
+    "--repeats",
+    "1",
+    "--after",
+    "80",
+    "--godot",
+    "/Applications/Godot.app/Contents/MacOS/Godot"
+  ],
+  "revision": "3f359cb3f3b81f20cac5facdcee4bc7610400f1a",
+  "tracked_changes": "",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "mode": "windowed",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        10,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        10,
+        1234
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-02T15:19:49"
+}

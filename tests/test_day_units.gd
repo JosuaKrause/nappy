@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	_test_a_street_touches_its_boxes_and_the_streets_meeting_there(t)
 	_test_a_lot_touches_the_ground_round_its_block(t)
 	_test_the_undrawn_units_nearest_first(t)
+	_test_the_undrawn_units_within_a_reach_are_the_ones_a_scan_finds(t)
 	_test_a_reach_widens_what_touches(t)
 	_test_the_units_are_answered_in_the_order_first_met(t)
 	_test_every_location_is_grouped_into_one_unit(t)
@@ -189,6 +190,53 @@ func _test_the_undrawn_units_nearest_first(t: TestRunner) -> void:
 	for unit in units.undrawn_within(at, INF):
 		unit.record_draw(none)
 	t.check(is_inf(units.drawn_round(at)), "and without end once every unit has drawn")
+
+## **The units within a reach are the ones a scan of every unit finds**, in the same order, wherever the
+## point stands against the cells the answer is looked up by (`RectBuckets.CELL` px): a unit that
+## lies in the next cell over is found at exactly its distance and not one pixel under, whichever side
+## of it the point is on, and a reach of nothing finds the unit the point stands in. A drawn unit is
+## left out and a reach below zero finds none.
+func _test_the_undrawn_units_within_a_reach_are_the_ones_a_scan_finds(t: TestRunner) -> void:
+	var units := DayUnits.of(_city(true), 1)
+	var every := units.undrawn_within(Vector2.ZERO, INF)
+	var matches := true
+	var asked := 0
+	var across_a_cell := 0
+	var reaches: Array[float] = [0.0, 1.0, 255.0, 300.0, 512.0, 700.0, 1500.0]
+	for unit in every:
+		var bounds := unit.bounds()
+		var points: Array[Vector2] = [bounds.get_center(), bounds.position - Vector2(300.0, 40.0),
+				Vector2(bounds.end.x + 300.0, bounds.get_center().y),
+				Vector2(bounds.get_center().x, bounds.end.y + 300.0),
+				Vector2(-90.0, -90.0)]
+		for at in points:
+			var from_at := units.undrawn_within(at, INF)
+			for reach in reaches:
+				var expected: Array[PlacementUnit] = []
+				for other in from_at:
+					if _distance(at, other) <= reach:
+						expected.append(other)
+						if Vector2i((at / RectBuckets.CELL).floor()) \
+								!= Vector2i((other.bounds().position / RectBuckets.CELL).floor()):
+							across_a_cell += 1
+				asked += 1
+				matches = matches and units.undrawn_within(at, reach) == expected
+	t.check(asked > 0 and across_a_cell > 100 and matches,
+			"within a reach are the units a scan of every unit finds, nearest first, over %d asks of "
+			% asked + "which %d found a unit in another cell than the point's" % across_a_cell)
+	var street := _unit_named(units, _street_name(Vector2i(1, 1), true))
+	var bounds := street.bounds()
+	var beside := Vector2(bounds.end.x + 300.0, bounds.get_center().y)
+	t.check(_distance(beside, street) == 300.0 and units.undrawn_within(beside, 300.0).has(street)
+			and not units.undrawn_within(beside, 299.0).has(street),
+			"a unit is found at exactly its distance and not a pixel under it")
+	var inside := bounds.get_center()
+	t.check(units.undrawn_within(inside, 0.0).has(street) and units.undrawn_within(inside, -1.0).is_empty(),
+			"a reach of nothing finds the unit the point stands in and a reach below zero finds none")
+	var none: Array[EventPlan] = []
+	street.record_draw(none)
+	t.check(not units.undrawn_within(inside, 300.0).has(street),
+			"and a unit that has drawn is left out of a reach too")
 
 static func _distance(at: Vector2, unit: PlacementUnit) -> float:
 	var bounds := unit.bounds()

@@ -32,6 +32,8 @@ var _order: Array[PlacementUnit] = []
 var _touching := {}
 ## Unit name -> the units it touches in rank order, worked out on the first ask.
 var _touching_in_order := {}
+## Which units' bounds a box can meet (`undrawn_within()`), made over `_order` on the first ask.
+var _buckets: RectBuckets = null
 
 ## **Groups `locations` (`DayLocations.all()`) into units** by kind and what each is a part of
 ## (`Location.part_of()`), in the order first met, and works out which touch which. `day_seed` is
@@ -86,7 +88,7 @@ func touching(unit: PlacementUnit) -> Array[PlacementUnit]:
 ## INF.
 func undrawn_within(at: Vector2, radius: float) -> Array[PlacementUnit]:
 	var ranked: Array = []
-	for unit in _order:
+	for unit in _near(at, radius):
 		if unit.is_drawn():
 			continue
 		var distance := unit.distance_from(at)
@@ -99,6 +101,23 @@ func undrawn_within(at: Vector2, radius: float) -> Array[PlacementUnit]:
 	var found: Array[PlacementUnit] = []
 	for entry: Array in ranked:
 		found.append(entry[1])
+	return found
+
+## **The units whose bounds may lie within `radius` of `at`**, in the order of `_order`: every unit that
+## does and, for a finite `radius`, only the ones sharing a cell of the buckets with the square round
+## `at` that reaches `radius` each way. Every unit for an infinite one.
+func _near(at: Vector2, radius: float) -> Array[PlacementUnit]:
+	if is_inf(radius):
+		return _order
+	if _buckets == null:
+		var bounds: Array[Rect2] = []
+		for unit in _order:
+			bounds.append(unit.bounds())
+		_buckets = RectBuckets.new(bounds)
+	var box := Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+	var found: Array[PlacementUnit] = []
+	for index in _buckets.near(box):
+		found.append(_order[index])
 	return found
 
 ## **How far round `at` the day's ground has drawn**: the distance from `at` to the bounds of the

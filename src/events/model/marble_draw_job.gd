@@ -75,6 +75,12 @@ var _room: UnitRoom
 ## Row -> location -> its weight, asked once a draw (`_scale()`); marble -> its weight in the unit.
 var _scales := {}
 var _weights := {}
+## What a row taking a share may stand in with nothing laid yet: share -> the open locations
+## `_may_hold()` lets it, in the order of `_open` (`_holders()`).
+var _holders_of := {}
+## Share -> the ground's weight key of a row (`LocationGround.weight_key()`) -> the weight of the rows
+## of that key that take the share, asked of the first (`_weight()`).
+var _weights_alike := {}
 ## The rows drawn, the layout they stand in (where `_drawn` stood), and the marbles made.
 var _drawn: Array[EventDef] = []
 var _laid: Array[_Placing] = []
@@ -313,11 +319,29 @@ func _weight_of(id: String) -> float:
 ## yet), zero where there is none, so the bag never rolls it.
 func _weight(def: EventDef) -> float:
 	var share := _share_of(def, _street)
-	var best := 0.0
-	for location in _open:
-		if _may_hold(share, location, _unit, _open, {}):
+	if not _weights_alike.has(share):
+		_weights_alike[share] = {}
+	var alike: Dictionary = _weights_alike[share]
+	var key: Variant = _ground.weight_key(def)
+	if not alike.has(key):
+		var best := 0.0
+		for location in _holders(share):
 			best = maxf(best, _scale(def, location))
-	return best
+		alike[key] = best
+	var weight: float = alike[key]
+	return weight
+
+## The open locations a row taking `share` may stand in with nothing laid yet, in the order of
+## `_open`: the same for every row that takes the share, so asked once a draw.
+func _holders(share: EventDef.StreetShare) -> Array[Location]:
+	if not _holders_of.has(share):
+		var holders: Array[Location] = []
+		for location in _open:
+			if _may_hold(share, location, _unit, _open, {}):
+				holders.append(location)
+		_holders_of[share] = holders
+	var kept: Array[Location] = _holders_of[share]
+	return kept
 
 ## How many times over `location` weighs `def` (`LocationGround.scale()`), asked once a draw.
 func _scale(def: EventDef, location: Location) -> float:
