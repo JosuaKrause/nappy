@@ -32,7 +32,7 @@ before act II starts), on a day the crane has reached, that `takes_a_crane()`, i
 on a roll under `CRANE_OFFER` (0.6) from a stream of its own,
 `hash("closure-crane:<city seed>:<day>:<street>")` (`ClosurePlanner._crane_offered()`). **A crane
 never stands in for a cordon or a collapse**, the escalation `docs/CITY.md` calls the point of the
-kinds (act II closing streets by order, act IV by bringing the building down); that is the review's
+kinds (act II closing streets by order, act IV by bringing the building down); that is the orchestrator's
 pick, open to the player's overturn. The first build let a crane take any kind but the fallen tree,
 and over the probe's 18 cities 48 of its 95 cranes stood in for act II's cordons (41) and act IV's
 collapses (7). The marble the street drew stays drawn. So every closure keeps its street, and every closure no crane takes

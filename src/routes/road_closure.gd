@@ -74,8 +74,6 @@ func kind() -> Kind:
 static func display_name(closure_kind: Kind) -> String:
 	return String(KINDS[closure_kind]["name"])
 
-## Whether `closure_kind` is offered by the street it closes rather than drawn from the act's bag
-## (`KINDS`, "offered_by_street").
 ## **Whether a crane may close a street in place of `closure_kind`**, the kind the day's hand named
 ## it: only a kind act I's bag can name (one of the bag's, first met before act II starts). The
 ## cordons of act II and the collapses of act IV are the escalation this table is for, and a crane
@@ -84,6 +82,8 @@ static func a_crane_may_take(closure_kind: int) -> bool:
 	return not offered_by_street(closure_kind) and closure_kind != Kind.PARK \
 			and int(KINDS[closure_kind]["first_day"]) < int(Tuning.ACT_START_DAYS[1])
 
+## Whether `closure_kind` is offered by the street it closes rather than drawn from the act's bag
+## (`KINDS`, "offered_by_street").
 static func offered_by_street(closure_kind: int) -> bool:
 	return bool(KINDS[closure_kind]["offered_by_street"])
 
