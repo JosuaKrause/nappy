@@ -1488,6 +1488,9 @@ field with its value before and after (`tests/shared_state.gd`).
   hall lit only on the last night.
 - `test_precinct_posts.gd` — a generated map's precinct posts: every gap in a row narrower than her
   body, and a post's tile closed to a pursuer's step, the walk field and the reachability grid.
+- `test_monument_footing.gd` — a quiet square's statue or fountain: its body is its base's footing
+  circle, covers exactly the footing tiles the map records, and stops her real rig from every side
+  while she walks past beside it.
 - `test_ground_floor.gd` — the ground floor of a multi-story building is shops or blank wall,
   never windows, except hers: fixtures per district plus a spread of generated cities, the
   `_build_windows()`/`_build_front()` RNG streams pinned unchanged, and `Building.

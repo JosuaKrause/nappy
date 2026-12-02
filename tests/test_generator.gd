@@ -398,11 +398,14 @@ func _test_calm_zones_are_one_lot_of_one_thing(t: TestRunner) -> void:
 			if footprint.size == Vector2i.ONE * Tuning.CALM_ZONE_BLOCKS:
 				squares += 1
 
-			# One piece of ground: every tile of the lot, streets between the blocks included.
+			# One piece of ground: every tile of the lot, streets between the blocks included, but a
+			# quiet square's statue or fountain footing, which is solid ground she walks round
+			# (`_test_a_quiet_square_has_its_monument_at_its_centre()`).
 			var kinds := {}
+			var footing := map.layout_of(anchor).monument_rect()
 			for tile in map.rect_tiles(map.lot_rect(anchor)):
 				kinds[map.tile_at(tile)] = true
-				t.check(map.is_walkable(tile),
+				t.check(map.is_walkable(tile) or footing.has_point(tile),
 						"seed %d: zone %s is walkable throughout, at %s" % [_seed(i), anchor, tile])
 			for kind: GameEnums.TileType in kinds:
 				t.check(kind == GameEnums.TileType.PLAYGROUND or Tile.is_calm(kind),
