@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.56982421875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 50.4,
+      "pid": 35235,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 28.1,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.1,
+      "pid": 66125,
+      "name": "talagentd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 13.2,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 9.7,
+      "pid": 43491,
+      "name": "python3",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796172097.56081,
+  "load_per_core": 0.321,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.57 on 8 cores is 0.32 per core, above 0.25"
+  ]
+}

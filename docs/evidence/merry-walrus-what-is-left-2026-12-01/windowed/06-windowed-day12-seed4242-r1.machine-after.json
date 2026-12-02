@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.56982421875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 24.6,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 21.7,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 19.0,
+      "pid": 418,
+      "name": "loginwindow",
+      "godot": false
+    },
+    {
+      "cpu_percent": 10.3,
+      "pid": 750,
+      "name": "CursorUIViewService",
+      "godot": false
+    },
+    {
+      "cpu_percent": 8.5,
+      "pid": 674,
+      "name": "Siri AI",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796172097.174988,
+  "load_per_core": 0.321,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.57 on 8 cores is 0.32 per core, above 0.25"
+  ]
+}

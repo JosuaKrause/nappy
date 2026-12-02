@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.62451171875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 100.0,
+      "pid": 87929,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 34.7,
+      "pid": 1142,
+      "name": "Mail",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.6,
+      "pid": 90021,
+      "name": "uv",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.0,
+      "pid": 553,
+      "name": "com.apple.DriverKit-AppleBCMWLAN",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.2,
+      "pid": 90022,
+      "name": "python3",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176512.9832919,
+  "load_per_core": 0.453,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.62 on 8 cores is 0.45 per core, above 0.25"
+  ]
+}

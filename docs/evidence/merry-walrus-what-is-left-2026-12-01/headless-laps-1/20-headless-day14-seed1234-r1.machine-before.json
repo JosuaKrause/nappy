@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.5791015625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 100.1,
+      "pid": 82315,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 68.4,
+      "pid": 42553,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 8.2,
+      "pid": 82330,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.5,
+      "pid": 82225,
+      "name": "mdworker_shared",
+      "godot": false
+    },
+    {
+      "cpu_percent": 5.8,
+      "pid": 82323,
+      "name": "mdworker_shared",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176166.670391,
+  "load_per_core": 0.197,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

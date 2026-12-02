@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.724609375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 5.8,
+      "pid": 70544,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.8,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.8,
+      "pid": 70543,
+      "name": "uv",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.4,
+      "pid": 624,
+      "name": "WindowManager",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796175585.812997,
+  "load_per_core": 0.216,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}
