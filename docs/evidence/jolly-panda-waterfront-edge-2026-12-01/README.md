@@ -14,6 +14,12 @@ same frame with mooring bollards in place of the rail, for the player's choice b
 | `review-sheet-rail-or-bollards.png` | Today, A (the rail, built) and B (the bollards), the same crop of each seed-4242 still, lettered. |
 | `compose-review-sheet.py` | Composes the review sheet from the three seed-4242 stills; its docstring gives the usage and the crop. |
 
+**Source revision.** The `rail-*` stills are of the tree committed as c7a036659 on
+`feature-jolly-panda-waterfront-edge`: they were taken from the worktree before that commit, and
+every file they draw from (the two pictures, `assets/atlases/membership.json`, `src/city/`) went
+into it unchanged. `bollards-4242.png` is that same tree with the one picture swapped, as below.
+The `before` stills are `main` at 7d097b625.
+
 **Commands.** Each still is `tools/shot.sh <out>.png 3 --seed <seed> --spawn edge:s --invincible`
 (`--spawn corner:sw` for the corner), taken from the worktree of
 `feature-jolly-panda-waterfront-edge`. The `before` stills come from the same worktree before any

@@ -15,9 +15,19 @@ with the same lanterns, in the same frame. In play: whether the rail reads as a 
 a quay; the lanterns' height against her and the walkers in front of them; where the rail stops at
 the bridge; and whether anything along the edge appears late or breaks at the screen's edge.
 
-**The question a run answers.** A or B: a guard rail or mooring bollards along the bulkhead? And,
-once the game is stable, do the rail and the lanterns look right, or should anything about them
-(their height, their colour, the lanterns' spacing, the glass unlit) change?
+**The question a run answers.** A or B: a guard rail or mooring bollards along the bulkhead? You
+offered either (minty-hedgehog 14), and neither changes play: both are drawn in the bulkhead row
+outside the map with no body, the map is the same tile for tile, and the boundary wall at the map's
+edge is what stops her either way. The rail is the built pick because it is the one that shows
+that wall: a continuous rail reads as *the edge, no further*, where a row of bollards with stone
+between them looks like a gap she could step through and cannot. Switching to bollards is small:
+the bollard picture already drawn for the sheet
+(`docs/evidence/jolly-panda-waterfront-edge-2026-12-01/option-b-mooring-bollards.svg`, one bollard
+in a 128px segment) moves to `art/props/` in place of `quay_rail.svg`, `QuayRail` lays it as it lays
+the rail, and the docs that name the rail are reworded; no other code changes and nothing about a
+route moves. I would keep A, the rail, for the reason above. And, once the game is stable, do the
+rail and the lanterns look right, or should anything about them (their height, their colour, the
+lanterns' spacing, the glass unlit) change?
 
 **Proposed, not asked for, each open to the player's overturn:** the rail as the built option; the
 lanterns unlit; one lantern opposite every street's axis and every block's middle; the rail and

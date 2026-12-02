@@ -20,8 +20,9 @@ are, so it is drawn end to end or not at all. It is drawn under the entities, as
 because all of it lies south of every pixel anybody can stand on.
 
 **Lanterns in the rail's line.** `art/props/quay_lantern.svg` (18×76, anchor at its bottom centre)
-is a lamp post on a plinth with a four-paned lantern under a pointed cap, about 1.6 times her
-height. `QuayLantern` stands one opposite the axis of every street and the middle of every block,
+is a lamp post on a plinth with a four-paned lantern under a pointed cap, 74px from the
+plinth's foot to the cap, about 1.6 times her height (the mother's sprite is 45px tall, about 1.4 tiles,
+the figure `Stroller.FIGURE_HEIGHT` bounds at 46px for both parents). `QuayLantern` stands one opposite the axis of every street and the middle of every block,
 half a lattice period apart, in place of a rail post; the spine's axis is the bridge and has none.
 It is in the y-sorted entities, anchored on its foot 21.5px into the bulkhead row
 (`QuayLantern.ANCHOR_BELOW_EDGE`), so it sorts in front of every walker on the promenade it
@@ -48,8 +49,8 @@ lanterns are the only objects on it and why they change nothing.
   have cost the stone its illustrated look. A PNG of the railed tile needs an image generator.
 - **A rail seen from directly above**, as the east and west fence is drawn: mocked into a still at
   play scale, it read as a row of beads along the stone rather than as a rail.
-- **Lanterns inside the bulkhead's 32px row**: knee-high against her, since she is about two tiles
-  tall.
+- **Lanterns inside the bulkhead's 32px row**: at most 32px tall, under three quarters of her
+  45px figure (about 1.4 tiles), so a lamp post shorter than she is.
 - **Lit lanterns**: the city dims toward dusk, and on the last night the blackout puts out every
   light, so a lamp that never went out would argue with it. The glass is drawn unlit, as a street
   lamp is by day.
