@@ -9,6 +9,11 @@ extends RefCounted
 ##
 ## A playground is not drawn as the generator records one (`CityMap.playground_rects()` stays
 ## empty), so the playground source stands nothing here and every plan read back is a group.
+##
+## **One real collaborator besides the phase, the unused-calm rule** (`UnusedCalmRule`, built over
+## the stand-in's unused ground): the guarantee a group's inset exists for spans the two, since the
+## inset is only right if the ground round a group is ground the calm rule already refuses, and a
+## fake rule would hold the answer the test is asking for.
 
 ## The squirrels row, the one row with this source.
 const ROW := "squirrels"
@@ -149,11 +154,18 @@ static func _wide_tile(map: CityMap, used: Array[Vector2i], seed_value: int) -> 
 			return map.world_to_tile(group.placed_at())
 	return CalmAreas.NONE
 
-## **No placement of another row is refused because a group stands there.** The day's ground
-## refuses a candidate within `EventScheduler.EVENT_SPACING_ANY` of a plan it is judged among, so
-## every tile that close to a group is offered to every row of the day that charges a field, and
-## each is refused by the unused-calm rule alone (`UnusedCalmRule`, judged with no plan at all): the
-## ground was closed before the group stood on it.
+## **No placement of another row is refused because a group stands there**, which is what the
+## inset holds. The day's ground refuses a candidate within `EventScheduler.EVENT_SPACING_ANY` of a
+## plan it is judged among, so every tile that close to a group:
+##
+## - **lies inside the unused calm ground itself**, so the unused-calm rule refuses a candidate
+##   there by its point alone (`EventPlan.reaches()` counts the point at a reach of 0), whatever
+##   field its row has; a group standing nearer the edge of its calm ground than the spacing fails
+##   this;
+## - **and is refused to every one-shot and recurring row of the day** by that rule alone
+##   (`UnusedCalmRule`, judged with no plan at all): the ground was closed before the group stood
+##   on it. Every such row reaches into a park from at least 64px outside it, so this half holds
+##   for today's rows at any inset, and the first half is the one a smaller inset breaks.
 func _test_no_other_placement_is_refused_for_a_group(t: TestRunner) -> void:
 	var map := _map()
 	var used: Array[Vector2i] = [USED]
@@ -165,9 +177,10 @@ func _test_no_other_placement_is_refused_for_a_group(t: TestRunner) -> void:
 			GameEnums.EventKind.RECURRING]
 	for kind in kinds:
 		for def in Shipped.rows().of_kind(kind, DAY, 0):
-			if def.field_reach() > 0.0:
-				rows.append(def)
-	t.check(not rows.is_empty(), "the day has rows with a field to offer (%d)" % rows.size())
+			rows.append(def)
+	t.check(not rows.is_empty(), "the day has rows to offer (%d)" % rows.size())
+	var unused := calm.unused_ground()
+	var outside: Array[String] = []
 	var asked := 0
 	var allowed: Array[String] = []
 	var reach := EventScheduler.EVENT_SPACING_ANY
@@ -180,11 +193,16 @@ func _test_no_other_placement_is_refused_for_a_group(t: TestRunner) -> void:
 				var at := map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()
 				if at.distance_to(group.placed_at()) > reach:
 					continue
+				if not unused.any(func(ground: Rect2) -> bool: return ground.has_point(at)):
+					outside.append("%s" % tile)
 				for def in rows:
 					asked += 1
 					if rule.allows(EventPlan.new(def, at), tile, nothing, nothing):
 						allowed.append("%s at %s" % [def.id(), tile])
 	t.check(asked > 0, "there were candidates to offer near the groups (%d)" % asked)
+	t.check(outside.is_empty(),
+			"every tile within %.0fpx of a group lies inside unused calm ground (outside: %s)"
+			% [reach, outside.slice(0, 5)])
 	t.check(allowed.is_empty(),
 			"every candidate within %.0fpx of a group is refused by the calm rule alone (allowed: %s)"
 			% [reach, allowed.slice(0, 5)])

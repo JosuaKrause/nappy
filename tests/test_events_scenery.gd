@@ -216,8 +216,11 @@ func _test_a_flock_walked_through_stays_in_relation_to_what_else_she_meets(t: Te
 ## - **they wait until she is inside their notice** and not a frame before;
 ## - **they sit up for the alert, then run**, and they are on their way out while she is still
 ##   outside the group and her own body, so she never walks among them;
-## - **nothing they do charges her** (`contribution_at()` is 0 at every tick), which is what keeps
-##   the row out of the calm rule's reach;
+## - **nothing they do charges her**: `contribution_at()` is 0 where she walks at every tick, and
+##   also where she would be among them, at the group's middle and at each animal, through the wait
+##   and the alert (her line never comes within an animal's own reach before they bolt, so her own
+##   place alone could not catch a cost); being free is what lets the row stand in a park she has
+##   not used;
 ## - **and they end**: off out of sight, the instance is gone, which is what lets streaming spend its
 ##   plan (`tests/test_event_manager.gd` walks that half).
 func _test_squirrels_run_off_before_she_reaches_them(t: TestRunner) -> void:
@@ -239,6 +242,12 @@ func _test_squirrels_run_off_before_she_reaches_them(t: TestRunner) -> void:
 			break
 		var gap := her.distance_to(instance.position)
 		charged = maxf(charged, absf(instance.source().contribution_at(her)))
+		if instance.is_waiting() or instance.is_telegraphing():
+			var among_them: Array[Vector2] = [instance.global_position]
+			for animal in instance.birds():
+				among_them.append(instance.global_position + animal.at())
+			for point in among_them:
+				charged = maxf(charged, absf(instance.source().contribution_at(point)))
 		if instance.is_waiting() and gap < def.notice_within() - Tuning.WALK_SPEED * STEP * 2.0:
 			waited_inside = true
 		if is_inf(noticed_at) and not instance.is_waiting():
@@ -256,7 +265,9 @@ func _test_squirrels_run_off_before_she_reaches_them(t: TestRunner) -> void:
 	var among := def.flock().spread() + Tuning.PLAYER_BODY_RADIUS
 	t.check(left_at > among,
 			"they are running %.0fpx from her, before she is among them (%.0fpx)" % [left_at, among])
-	t.check(charged == 0.0, "nothing they do charges her at any tick (most %.2f/s)" % charged)
+	t.check(charged == 0.0,
+			"nothing they do charges her at any tick, where she walks or among them (most %.2f/s)"
+			% charged)
 	t.check(gone, "and off out of sight they are gone")
 	if is_instance_valid(instance):
 		instance.free()

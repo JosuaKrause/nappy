@@ -2361,7 +2361,8 @@ func walks_straight_away() -> bool:
 func drives() -> bool:
 	return _def.drives()
 
-## Whether it is a permanent feature of a fixed map that never appears (`EventDef.is_ambient()`).
+## Whether it stands from dawn where its ambient source puts it, never appearing
+## (`EventDef.is_ambient()`).
 func is_ambient() -> bool:
 	return _def.is_ambient()
 

@@ -37,7 +37,9 @@ nothing of a row's kind, and streamed out and back in it does not come again
 Walked straight at from 300px at her walk (92px/s), on a bare instance: the group waits until she is
 119px away, is alert until 76px, stands, and bolts at 58px, before she is among them (its 36px spread
 and her 14px body, 50px); it is gone 4.65s later, 420px clear of her. `contribution_at()` is 0 at
-every tick.
+every tick. At her run (168px/s, from day 3) the same 0.65s of alert and beat carries her about
+109px of the 120 from where they notice her to their middle, so she is among them while they still
+sit; the review item asks whether that is fine.
 
 Groups a day (`tests/probes/cozy_raven_squirrel_groups.gd`, eight seeds, no park used): **17
 groups in 21 parks.** Every park left without one is a one-block park whose two-by-two lawn three

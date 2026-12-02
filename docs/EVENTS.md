@@ -3021,8 +3021,8 @@ all through the badge. The cyclist's second of badge is then 0.57s from 180px ou
 at 257px/s of closing; the fire engine's field and the column's already reach her
 where they are created, so their second is the whole of their warning.
 
-**`AMBIENT` events are exempt**, and have to be: they are permanent features of a fixed
-map, so there is no moment at which they appear and nothing to warn about. The player
+**`AMBIENT` events are exempt**, and have to be: each stands from dawn where its own source puts
+it, never drawn from a bag, so there is no moment at which it appears and nothing to warn about. The player
 learns where the playgrounds are on day 1 and that knowledge holds for the whole run, which
 is the point of a city that does not change. The squirrels are the one ambient row that ends,
 and they are exempt on the same ground: they stand from dawn and never appear, and they charge,
@@ -3619,8 +3619,10 @@ Three rules run while a day is planned, and none after it:
 
 - **Nothing is placed near calm she has not used this act.** The calm ground of every area she has
   not settled in is refused to every row at every location (`UnusedCalmRule`, through the dawn
-  draw's ground), so the events that would have landed there go somewhere else. Ambient events and scars are exempt — a playground is a permanent, free feature of the map
-  rather than something today placed there, and a scar is something that already burnt.
+  draw's ground), so the events that would have landed there go somewhere else. Ambient events and scars are exempt — an ambient row stands where its own source puts it
+  rather than where today's draw would (a playground is a free feature of the map, and the squirrels
+  charge nothing and stand only in a park she has not used), and a scar is something that already
+  burnt.
 
   **It is a refusal rather than a repair**, which is the rule about checking before accepting: a day
   planned in full and then stripped of whatever landed on the calm places its events twice, and

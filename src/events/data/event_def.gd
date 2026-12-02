@@ -1122,8 +1122,8 @@ func available_on(day: int) -> bool:
 
 ## Checks the telegraph fairness contract from docs/EVENTS.md.
 ##
-## AMBIENT events are exempt: they are permanent features of a fixed map, so there is no moment they
-## appear and nothing to warn about.
+## AMBIENT events are exempt: each stands from dawn where its ambient source puts it, never drawn
+## from a bag, so there is no moment it appears and nothing to warn about.
 func validate() -> bool:
 	# **A row that comes again comes from a plan**: a repeat is kept on its plan's clock, and only a
 	# `MAP` row has a plan.
@@ -1971,8 +1971,9 @@ func core_within() -> float:
 func ends_the_day() -> bool:
 	return _lethal.ends_the_day()
 
-## Whether it is a permanent feature of a fixed map (`GameEnums.EventKind.AMBIENT`), which never
-## appears: the fairness contract exempts it, and nothing marks it.
+## Whether it stands from dawn where its ambient source puts it (`GameEnums.EventKind.AMBIENT`),
+## never drawn from a bag and never appearing: the fairness contract exempts it, and nothing marks
+## it. A playground stays all day; the squirrels leave as she comes.
 func is_ambient() -> bool:
 	return _kind == GameEnums.EventKind.AMBIENT
 

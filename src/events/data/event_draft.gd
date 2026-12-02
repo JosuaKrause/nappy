@@ -161,7 +161,7 @@ func scripted_on(day: int, act: int) -> void:
 	_act_tag = act
 
 
-## A permanent feature of a fixed map, which `source` makes (`EventDef.AmbientSource`).
+## Stands from dawn where `source` puts it (`EventDef.AmbientSource`), never drawn from a bag.
 func ambient(source: EventDef.AmbientSource) -> void:
 	_kind = GameEnums.EventKind.AMBIENT
 	_ambient_source = source

@@ -12,8 +12,11 @@ later day of the same act walk back through it: it has none.
 squirrels, russet with a plume of a tail, and not as the alley's grey mouse? Sitting up while they
 forage, then running off: does the bound read as a squirrel's, and do they leave in a way that looks
 like being startled, not like a thing sliding away? They notice her at about a third of the screen's
-height and are gone before she reaches them; is that too early to see them at all, or too late to
-read as her doing? A one-block park (the ones with a swing frame in the middle) never has them,
+height and, at her walk, are gone before she reaches them; is that too early to see them at all, or
+too late to read as her doing? At her run (taught on day 3) she reaches them while they still sit:
+their alert and the beat before they bolt take 0.65s, in which she runs about 109px of the 120
+from where they notice her to their middle, so she is among them before they move. Is running into a sitting group fine, or should a
+running pram startle them sooner? A one-block park (the ones with a swing frame in the middle) never has them,
 since its lawn three tiles in is the swing frame's sand: is a clean park with no squirrels a
 problem?
 
