@@ -12,7 +12,7 @@ description: How every pull request is reviewed before it may merge — adversar
 - **The review posts as the reviewer identity, which alone approves, and never as the player.**
 - **The reviewer never edits the branch and never merges.**
 - **A review thread is resolved only by whoever opened it.**
-- **Three *not ready* verdicts on one pull request mean the approach is rethought.**
+- **Three *not ready* verdicts on one pull request mean the approach is rethought**; a verdict whose findings are all on wrong text describing code or tests does not count.
 - **A queue update is reviewed for faithfulness to the player's words, and merged first.**
 
 **Every pull request goes through an adversarial review before it is ready to merge**
@@ -200,7 +200,7 @@ findings live.
 
 When a pull request's reviews have come back *not ready* three times (woolly-penguin #759), the
 approach is rethought, including whether the chosen solution is the right way at all. The count is
-per pull request.
+per pull request, and a verdict counts unless its findings are all on wrong text that describes code or tests ("What counts").
 
 **Who writes it is decided case by case** (inbox #842 in minty-dolphin). The orchestrating session asks the
 builder for the rethink when it judges the builder has the context and the capability for it, and
@@ -209,8 +209,19 @@ otherwise writes it itself or starts a fresh planning agent for it; a builder on
 
 How the rethink runs:
 
-- **What counts:** every *not ready* verdict, full reviews and reviews of a delta alike, a queue
-  update included. The count starts again after a rethink is written down.
+- **What counts:** every *not ready* verdict with a finding on the work itself, full reviews and
+  reviews of a delta alike, a queue update included. The work is the code and the tests on a pull
+  request that changes them, and the text itself on one whose work is text (a queue update, a skill,
+  `CLAUDE.md`, a doc): a finding on that text is a finding on the work and counts. The count starts
+  again after a rethink is written down.
+- **What does not count:** a *not ready* verdict whose findings are all wrong text that describes
+  work done in code or tests, which holds: a code or test comment, the pull request's description,
+  its record, its evidence prose, a doc sentence its change left false, each saying what is not so
+  (inbox #1921 in cozy-tapir). A wrong sentence is fixed by rewriting it, and the rethink asks
+  whether the approach is right, which a wrong sentence says nothing about. The verdict still blocks
+  the merge until the text is right; it only adds nothing to the three. A comment that is wrong
+  because the code under it is wrong is a finding on the code and counts, and so does a verdict with
+  even one finding on the code or the tests beside its text findings.
 - **What else the rethink asks:** whether the brief asked for the right thing, whether the design or
   the reading of the player's words is wrong, and whether the work should be split, restarted or put
   to the player. It decides *how* the open findings get fixed, never whether: the pull request still
@@ -301,9 +312,12 @@ proposes it:
   correctness first", the defect question): the filer's addition to the rule of silky-lemur #1450.
 - **A refused reviewer spawn or review post is reported to the player and never worked around**
   ("The findings go on the PR"; curly-rabbit #1094).
-- **How the rethink after three *not ready* verdicts runs**: what counts, what else it asks, who
-  writes it with no orchestrator, that a builder's rethink is checked, and where it goes ("Three
-  verdicts of *not ready* mean the approach is rethought"; woolly-penguin #759).
+- **How the rethink after three *not ready* verdicts runs**: what counts and what does not, what
+  else it asks, who writes it with no orchestrator, that a builder's rethink is checked, and where
+  it goes ("Three verdicts of *not ready* mean the approach is rethought"; woolly-penguin #759;
+  that a verdict on wrong comments or descriptions alone does not count is the player's, inbox #1921
+  in cozy-tapir; which other text is wrong text, and that a text pull request's own findings count,
+  are the filer's reading, calm-moose).
 - **A queue update merges ahead of work on how the project is worked on** ("A queue update is
   reviewed for faithfulness and merged first"): both are to go first (woolly-finch 35;
   inbox #1305 in grassy-trout), and the order between them is the filer's, since a brief for either is written from the
