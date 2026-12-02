@@ -31,7 +31,9 @@ extends RefCounted
 ##   (`let_the_officers_out()`).
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
-const SEEDS: Array[int] = [4242, 77, 90210]
+## The seeds the sweep runs: a different set is a change to this list. 67 is the one whose day 7 stands
+## a hunting van beside a roadblock, the case `MenLetOut` has to read men off without mistaking.
+const SEEDS: Array[int] = [4242, 77, 90210, 67]
 const DAYS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 ## How many spread tiles the sweeps stand her on, per seed and day.
 const SPOTS := 4
