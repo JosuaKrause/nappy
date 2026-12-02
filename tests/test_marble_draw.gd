@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_one_of_a_row_in_a_unit(t)
 	_test_a_rows_weight_is_the_largest_of_its_locations(t)
 	_test_rows_the_ground_weighs_alike_are_weighed_once(t)
+	_test_a_ground_with_no_keys_weighs_each_row_alone(t)
 	_test_a_row_handed_to_her_walk_is_recorded_unplaced(t)
 	_test_a_row_handed_to_the_director_is_recorded_unplaced(t)
 	_test_a_row_that_travels_a_sidewalk_takes_one_location(t)
@@ -109,6 +110,8 @@ class _Ground extends LocationGround:
 
 	## Overrides LocationGround.weight_key.
 	func weight_key(def: EventDef) -> Variant:
+		if keys.is_empty():
+			return super(def)
 		return keys.get(def.id(), def)
 
 	## The asks for `id`.
@@ -442,6 +445,19 @@ func _test_rows_the_ground_weighs_alike_are_weighed_once(t: TestRunner) -> void:
 	t.check(is_equal_approx(float(bag.weighed.get("roadblock", 0.0)), 4.0),
 			"and a row of the same key that takes a section is weighed on the open sections (%s)"
 			% bag.weighed.get("roadblock"))
+
+## **A ground that says nothing of its rows' keys weighs each row on its own**: two rows weighed
+## differently at a location are each weighed as the ground weighs them.
+func _test_a_ground_with_no_keys_weighs_each_row_alone(t: TestRunner) -> void:
+	var street := _street()
+	var at := street.locations()
+	var ground := _Ground.new()
+	ground.weights = {"cafe_tables": {at[3]: 3.0}, "busker": {at[3]: 5.0}}
+	var bag := _Bag.new(["cafe_tables", "busker"] as Array[String])
+	_drawn(street, bag, ground, _Locations.new())
+	t.check(is_equal_approx(float(bag.weighed.get("cafe_tables", 0.0)), 3.0)
+			and is_equal_approx(float(bag.weighed.get("busker", 0.0)), 5.0),
+			"a ground with no keys weighs each row on its own (%s)" % [bag.weighed])
 
 ## A poster crew, a row her walk sites, then a cafe: the crew is answered and recorded with no
 ## position, and the cafe is judged among no placed crew.
