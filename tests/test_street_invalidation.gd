@@ -7,7 +7,9 @@ extends RefCounted
 ## (`StreetMap.full()`) under a fake corridor that names the routes, and with a fake walk's ground
 ## that keeps nothing (the escape's own rule, `WalkGround`, has its suite): a day with a corridor
 ## asks the line rule and the one-sidewalk rule, each naming itself among the refusals, and a walk
-## kept open asks the one-sidewalk rule nowhere.
+## kept open asks the one-sidewalk rule nowhere. **A real `PlanBoxes` is built in the room's own case**,
+## since what it holds is that `room_around()` with boxes answers what it answers without them, a
+## guarantee that spans the two objects and that a stand-in box keeper would not hold.
 
 ## A walk's ground that keeps nothing, so only the rules round it refuse.
 class _OpenWalk extends WalkGround:
@@ -32,6 +34,7 @@ static func _refused_by_the_ground_alone(rules: StreetInvalidation, candidate: E
 
 func run(t: TestRunner) -> void:
 	_test_the_room_among_the_plans_near_is_the_room_among_every_plan(t)
+	_test_a_candidates_own_field_is_kept_clear_past_every_spacing(t)
 	var map := CityMap.new()
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
@@ -259,3 +262,29 @@ func _test_the_room_among_the_plans_near_is_the_room_among_every_plan(t: TestRun
 			+ "%d candidates asked, %d differ" % [asked, differing])
 	t.check(refused > 20 and free > 20 and roomy > 5, "over candidates refused (%d), with all the room "
 			% refused + "there is (%d) and with a room that bends (%d)" % [free, roomy])
+
+## **A candidate whose own field reaches past both spacings and the plan's field** is refused by a
+## plan inside that field and not by one beyond it, with the boxes and without: the one line of the
+## bound that no row of the catalogue puts to the test, since none reaches further than the same-row
+## spacing (`EVENT_SPACING_SAME`) and the fields of the plans.
+func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner) -> void:
+	var bare := EventDraft.new("lethal_by_hand").build()
+	var draft := bare.redraft()
+	draft.lethal(LethalSpec.at_its_core())
+	draft.field(bare.field().holding_to(30.0).reaching(500.0))
+	var lethal := draft.build()
+	var other := EventDraft.new("quiet_by_hand").build()
+	var boxes := PlanBoxes.new()
+	var plans: Array[EventPlan] = [EventPlan.new(other, Vector2(3000, 3000))]
+	var candidate := EventPlan.new(lethal, Vector2(3000, 3000 - 480.0))
+	t.check(candidate.keeps_its_field_clear() and candidate.field_reach() > 480.0
+			and candidate.field_reach() > EventScheduler.EVENT_SPACING_SAME,
+			"the candidate keeps a field clear that reaches past the same-row spacing")
+	t.check(StreetInvalidation.room_around(candidate, plans) == -INF
+			and StreetInvalidation.room_around(candidate, plans, boxes) == -INF,
+			"a plan 480px off, inside it and beyond every spacing and the plan's own field, refuses it, "
+			+ "asked of every plan and asked of the plans near")
+	var beyond := EventPlan.new(lethal, Vector2(3000, 3000 - candidate.field_reach() - 10.0))
+	t.check(StreetInvalidation.room_around(beyond, plans) == INF
+			and StreetInvalidation.room_around(beyond, plans, boxes) == INF,
+			"and one just outside the field leaves all the room there is")

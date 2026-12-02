@@ -22,10 +22,13 @@ Throwaway timings (headless `--route mark,task,calm,home`, never committed), mai
 
 ## What was built
 
-- **`PlanBoxes`** (`src/events/model`): for each plan the box round what it measures a distance from, the reach of its
-  field and whether it is placed, kept by the plan's `line_version()` (which moves wherever a plan's place or route does:
-  `stand_where()`, `came_at()`). `StreetInvalidation` holds one, makes the entries of the plans at the dawn's read ahead
-  (`read_ahead()`) and weighs the room among them (`room_around(candidate, already, boxes)`).
+- **`PlanBoxes`** (`src/events/model`) answers "which of these plans could matter to this box" (`near()`): for each
+  plan the box round what it measures a distance from, the reach of its field and whether it is placed, kept by the
+  plan's `line_version()` (which moves wherever a plan's place or route does: `stand_where()`, `came_at()`) in a packed
+  entry whose layout is its own, and the one slack and gap arithmetic. `StreetInvalidation` holds one, makes the entries
+  of the plans at the dawn's read ahead (`read_ahead()`) and weighs the room among them (`room_around(candidate,
+  already, boxes)`); **`NearbyPlans` builds on it too** (its boxes and its gap were the same derivation written a
+  second time, and are `PlanBoxes`' now), a change that moves no sweep's answer (the director's fingerprint).
 - **`room_around()` asks the gap only of the plans whose box is within the largest distance a line of the answer reads**.
   The proof: the answer reads a gap in four places, `gap < EVENT_SPACING_ANY` (64), `plan.keeps_its_field_clear() and
   gap < plan.field_reach()`, `candidate.keeps_its_field_clear() and gap < candidate.field_reach()`, and the minimum over
@@ -33,8 +36,7 @@ Throwaway timings (headless `--route mark,task,calm,home`, never committed), mai
   whose gap is at least the largest of those distances can set no `-INF` and cannot lower the minimum below the value the
   rest give, or below 256, so it can be left out. A plan's gap to the candidate is at least the gap between their boxes
   (`bounds()` holds the route's points, or the one place, that `distance_from()` and `gap_to()` measure from, and a route's
-  segments lie inside the box of their points), so a plan whose box is at least that distance away (plus 0.5 px of slack
-  for a rounding, `NearbyPlans.SLACK`'s) is left out. The answer without `boxes` is the answer asking every plan, and
+  segments lie inside the box of their points), so a plan whose box is at least that distance away (plus `PlanBoxes.SLACK`, 0.5 px, for a rounding) is left out. The answer without `boxes` is the answer asking every plan, and
   the suite compares the two (below). A candidate with no place has no box and is asked of every plan.
 - **A way a task will have confirmed is kept ahead** (`DayReach.keep_a_way_ahead_to()`, `way_kept_ahead()`,
   `keep_no_way_ahead()`): the reach finds the way from home to the tile with the search `way_from_home()` makes, when no
@@ -47,8 +49,9 @@ Throwaway timings (headless `--route mark,task,calm,home`, never committed), mai
   place). The touch takes those units in the same order on the same tick as before, and a kept draw serves a unit's turn
   only where the unit reads what the draw read (`UnitDraw`), so a draw made for a way that is not the one confirmed, or one a
   beat made stale, costs the work and nothing else.
-- **The director says it at the dawn** (`_ask_ahead_for_the_task_ground()`): a day whose task is the swing, a pool of
-  one place (`NarrowTargetPool.tiles()`), and it says no more once the task is placed (`_place_at_a_swing()`).
+- **The director says it at the dawn** (`_ask_ahead_for_the_task_ground()`): a day whose task has a pool of one place
+  known at the dawn (`NarrowTargetPool.tiles()` answers one tile: today the swing), and it says no more once the task step
+  is placed (`_begin_step()`, after the confirmation, so the touch's own ask still finds the kept way).
 
 ## Placement is main's
 
@@ -57,7 +60,7 @@ Throwaway timings (headless `--route mark,task,calm,home`, never committed), mai
 log's `contact`, `roll` and `ahead` lines of a `--route` walk (the lines that say a draw was not worked out left out: they
 depend on the clock) are equal on both trees on days 10, 11 and 12 of seeds 12345, 4242 and 67 (14 to 21 lines a walk,
 every run of both trees equal). `tests/test_street_invalidation.gd` compares `room_around()` with and without its boxes over
-1046 candidates (every catalogue row, and places a whisker either side of each distance the answer reads), plans moved
+1044 candidates (every catalogue row, and places a whisker either side of each distance the answer reads), plans moved
 between rounds; `tests/test_event_manager_units.gd` walks a day with a way kept and draws it whole after: the units' draws
 equal the day drawn whole's.
 
@@ -97,6 +100,14 @@ Reading, said plainly:
 - **The swing's touch of seed 67's day 12 (9.0 to 9.4 ms on the change, 6.4 to 9.6 on main) is the park cordon's first tick**,
   not what this changes.
 
+## Does the swing's way hold up the units near her?
+
+`UnitDraw` works on one draw at a time, so a far unit's draw begun when the budget ran out stays under way across frames
+while her own nearer units wait behind it. Counted: the run log's "is drawn on a tick with its draw not begun, under way or
+stale" lines of `--route mark,task,calm,home` walks, main (`a7bf2c23b`) against this change, days 11 and 12 of seeds 4242
+and 67: **0 on every walk of both trees**. The walker is a fast one and the machine was busy, so the figure says the way's
+work is not seen to hold up a draw at her pace, not that it cannot.
+
 ## What is left
 
 Day 10's neighbor start (the walk field, `OPEN_TO_IT` over the band, 17 to 33 ms) is not lapped further here: a cut that is
@@ -122,6 +133,6 @@ Built on the builder's pick, named in the pull request:
 
 - **The way is kept by the reach** (`DayReach`), because the reach is what the director and the events' work ahead already
   share (`keep_flooded_ahead()`) and `EventManager`, the other way to hand it over, is another live agent's file.
-- **Only the swing says it.** The station's door and the doors have pools of several tiles.
+- **The rule is the pool of one tile, not the swing by name**: the station's door and the doors have pools of several tiles (or none at the dawn) and keep no way ahead.
 - **A way the touch finds current is the kept one**: `way_from_home()` answers a copy of the way kept ahead, which is the
   search it would make.

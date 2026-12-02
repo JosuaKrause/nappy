@@ -203,32 +203,6 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 	return RouteGroundRule.is_ground_off_the_street(map, at) \
 			and RouteGroundRule.is_ground_off_the_street(map, at + inward)
 
-## **The plans among `already` that are placed and whose box is nearer the candidate's than a gap can
-## matter at** (`room_around()`), in their order.
-static func _those_near(candidate: EventPlan, already: Array[EventPlan],
-		boxes: PlanBoxes) -> Array[EventPlan]:
-	var box := candidate.bounds()
-	var asked := maxf(EventScheduler.EVENT_SPACING_ANY, EventScheduler.EVENT_SPACING_SAME)
-	if candidate.keeps_its_field_clear():
-		asked = maxf(asked, candidate.field_reach())
-	var near: Array[EventPlan] = []
-	for plan in already:
-		var entry := boxes.entry_of(plan)
-		if entry[PlanBoxes.PLACED] == 0.0:
-			continue
-		var reach := maxf(asked, entry[PlanBoxes.FIELD_REACH]) + BOX_SLACK
-		var across := maxf(maxf(entry[PlanBoxes.LEFT] - box.end.x,
-				box.position.x - entry[PlanBoxes.RIGHT]), 0.0)
-		var down := maxf(maxf(entry[PlanBoxes.TOP] - box.end.y,
-				box.position.y - entry[PlanBoxes.BOTTOM]), 0.0)
-		if across * across + down * down < reach * reach:
-			near.append(plan)
-	return near
-
-## Slack on the comparison of a box's gap with a reach, in px, so a rounding of a distance the plan
-## itself works out never leaves a plan out that `gap_to()` would have counted (`NearbyPlans.SLACK`).
-const BOX_SLACK := 0.5
-
 ## How much room a candidate has. `INF` means it satisfies every rule and can be taken at once;
 ## `-INF` means it is illegal at any price; anything between is how far it got towards
 ## `EventScheduler.EVENT_SPACING_SAME`, which is the only rule that bends.
@@ -252,18 +226,19 @@ const BOX_SLACK := 0.5
 ##   honest answer is the roomiest spot left rather than no event.
 ##
 ## **Where `boxes` is handed, only the plans a box round the candidate could reach are asked its
-## gap**, as `NearbyPlans` asks the director's sweeps of the few near a route: a gap enters the answer
-## only below the largest distance any line of it reads, `EVENT_SPACING_ANY`, `EVENT_SPACING_SAME`, the
-## candidate's own field reach and the plan's, and a plan's gap to the candidate is at least the gap
-## between their boxes (`EventPlan.bounds()` holds every point either measures a distance from), so
-## a plan whose box is that far from the candidate's cannot refuse it nor lower its room, and is not
-## asked: **the answer is the one asking every plan gives** (the answer without `boxes`). A candidate
-## with no place has no box and is asked of every plan.
+## gap** (`PlanBoxes.near()`): a gap enters the answer only below the largest distance any line of
+## it reads, `EVENT_SPACING_ANY`, `EVENT_SPACING_SAME`, the candidate's own field reach and the
+## plan's, so a plan whose box is that far from the candidate's cannot refuse it nor lower its
+## room, and is not asked: **the answer is the one asking every plan gives** (the answer without
+## `boxes`). A candidate with no place has no box and is asked of every plan.
 static func room_around(candidate: EventPlan, already: Array[EventPlan],
 		boxes: PlanBoxes = null) -> float:
 	var among := already
 	if boxes and candidate.is_placed():
-		among = _those_near(candidate, already, boxes)
+		var asked := maxf(EventScheduler.EVENT_SPACING_ANY, EventScheduler.EVENT_SPACING_SAME)
+		if candidate.keeps_its_field_clear():
+			asked = maxf(asked, candidate.field_reach())
+		among = boxes.near(candidate.bounds(), asked, already)
 	var room_same := INF
 	for plan in among:
 		if not plan.is_placed():
