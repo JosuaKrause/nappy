@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.33642578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 79,
+  "processes": [
+    {
+      "cpu_percent": 19.4,
+      "pid": 552,
+      "name": "mds_stores",
+      "godot": false
+    },
+    {
+      "cpu_percent": 13.0,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 11.3,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 8.5,
+      "pid": 14030,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.8,
+      "pid": 13091,
+      "name": "mdworker_shared",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796217200.152956,
+  "load_per_core": 0.292,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.34 on 8 cores is 0.29 per core, above 0.25"
+  ]
+}
