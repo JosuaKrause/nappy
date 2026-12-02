@@ -45,6 +45,10 @@ const TURN_HOLD_TIME := 0.4
 ## How fast the committed heading follows a gradual change of direction. Slow enough that a
 ## deliberate about-turn still registers, fast enough that walking a curve never does.
 const TURN_FOLLOW_RATE := 1.5
+## The observer's place in each physics tick: after the walk's tick (`main`'s, which counts the day's
+## clock) and after her step, which both run at the default priority, so the turn watch reads the
+## velocity and the clock of the tick that has just been stepped, however the tree is ordered.
+const PHYSICS_PRIORITY := 100
 
 ## How close to a barrier counts as having seen it. A street is six tiles wide, so this is
 ## roughly "standing at the junction it is visible from", which is where a closure is meant
@@ -257,6 +261,7 @@ var _badges := {}
 func _init(run_log: Telemetry) -> void:
 	_log = run_log
 	_frames = FrameWatch.new(run_log.note)
+	process_physics_priority = PHYSICS_PRIORITY
 
 ## What every walk of the boot is watched with, handed once: the run, the day's clock, which times
 ## and gates a section exactly as it does a day, so `_process()` and every duration below read a
@@ -418,7 +423,7 @@ func _won_line() -> String:
 func _process(delta: float) -> void:
 	if not _day or not _day.is_running():
 		return
-	_log.set_clock(_day.seconds_total() - _day.seconds_left())
+	_mirror_the_day_clock()
 	var here := _player.global_position
 	_watch_the_corridor(here)
 	_watch_the_ground(here, delta)
@@ -427,7 +432,6 @@ func _process(delta: float) -> void:
 	_watch_running()
 	_watch_idling(delta)
 	_watch_blocked(here)
-	_watch_direction(delta)
 	_watch_what_is_near(here)
 	_watch_the_chase(here, delta)
 	_watch_closures(here)
@@ -435,6 +439,22 @@ func _process(delta: float) -> void:
 	_watch_the_trail(here)
 	_watch_met_events(here)
 	_frames.watch(delta, _spikes_on, _spike_scene)
+
+## **What depends only on her ticked movement is watched once a physics tick**, never once a drawn
+## frame: the tick is the walk's own step (the same fixed length on every machine, counted by the day's
+## clock), so two runs that differ only in how many frames were drawn between ticks write the same
+## lines, and two runs of one day can be compared line for line. Doubling back is the one such watch
+## here; the others read a frame's sample of where she stands (a hold, a crossing, what is near) and
+## keep to the frame.
+func _physics_process(delta: float) -> void:
+	if not _day or not _day.is_running():
+		return
+	_mirror_the_day_clock()
+	_watch_direction(delta)
+
+## The run log's clock, put on the day's: seconds of play since dawn, which only a tick moves.
+func _mirror_the_day_clock() -> void:
+	_log.set_clock(_day.seconds_total() - _day.seconds_left())
 
 ## Her tile and the live event count this frame: what a `--spikes` frame's line says changed since
 ## the frame before (`FrameWatch.watch()`), read off what every other line already reads — `_tile_of()`
@@ -833,7 +853,9 @@ func _watch_running() -> void:
 		duration, _run_excitement, _baby.excitement_level(), _run_nearest])
 
 ## Doubling back. Not every turn — a lap of a block is four corners and no decision, whereas
-## walking back the way you came means something in front of you changed the plan.
+## walking back the way you came means something in front of you changed the plan. Asked once a
+## physics tick (`_physics_process()`) with the tick's own length, so the line, its second and its
+## bearing are the ticks' and not the frames'.
 func _watch_direction(delta: float) -> void:
 	if _player.is_idle():
 		return
