@@ -20,9 +20,10 @@ func run(t: TestRunner) -> void:
 ## phase each rotor shows is the picture it stands, read off the scenery drawer the real roof drawer
 ## hands every rotor (`tests/recording_scenery_drawer.gd`), as the city hands its own. Its body is
 ## the collision shape it stands, which the physics engine reads. Time is the engine's
-## `time_scale`, which scales the delta the building's process frame is given: a frame at a
-## hundredth of its length cannot reach the interval, and one at a hundred thousand times its length
-## always crosses it, so no check depends on how long a frame takes.
+## the delta handed to the building's own process step (`Building._process`), which the test calls
+## itself with a fixed delta while the engine's own process frames for the building are switched off
+## (`_hold`): a step of zero cannot reach the interval and a step of the interval always crosses
+## it, so no check depends on how long a frame takes.
 func _test_roof_rotors(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
@@ -49,8 +50,7 @@ func _test_roof_rotors(t: TestRunner) -> void:
 		objects.append(entry.object)
 	var rotors := _rotors(drawer)
 	t.check(building.is_processing(), "a roof with a vent takes its process frames")
-	var clock := Engine.time_scale
-	Engine.time_scale = 0.01
+	_hold(building)
 	# The rotors are drawn on the frame they were stood up in.
 	await t.get_tree().process_frame
 	var first_phase := _picture_on(scenery, rotors[0]) == _rotor_picture(atlas, true)
@@ -60,12 +60,8 @@ func _test_roof_rotors(t: TestRunner) -> void:
 		for rotor in _rotors(drawer):
 			t.check(_picture_on(scenery, rotor) == _rotor_picture(atlas, first_phase),
 					"a rotor stands the picture of its first phase until the existing interval")
-	Engine.time_scale = clock
-	# The frame after this one is given a delta a hundred thousand times its length, so it crosses
-	# the interval once; the scale is back before the frame after that.
-	Engine.time_scale = 100000.0
-	await t.get_tree().process_frame
-	Engine.time_scale = clock
+	# One process step of exactly the interval crosses it once.
+	building._process(Building.VENT_FRAME_INTERVAL)
 	await t.get_tree().process_frame
 	var turned := _rotors(drawer)
 	t.check(_picture_on(scenery, turned[0]) == _rotor_picture(atlas, not first_phase),
@@ -85,6 +81,7 @@ func _test_roof_rotors(t: TestRunner) -> void:
 	# A rebuild from the facts the city hands a building: the lot, the size, the look and the height.
 	building.stand_on(building.lot_rect(), Vector2(256, 256), building.look_variant(), building.district(),
 			building.height())
+	_hold(building)
 	for object in objects:
 		t.check(not is_instance_valid(object), "rebuild releases every superseded roof object")
 	t.check(drawer.standing().size() == objects.size()
@@ -104,6 +101,7 @@ func _test_roof_rotors(t: TestRunner) -> void:
 	if not pages.held(&"buildings"):
 		t.check(old_rotor.get_ref() == null, "the last building retains no atlas texture after exit")
 	t.add_child(building)
+	_hold(building)
 	var reentered := _rotors(drawer)
 	await _a_still_frame(t)
 	t.check(not reentered.is_empty()
@@ -116,13 +114,16 @@ func _test_roof_rotors(t: TestRunner) -> void:
 	building.free()
 	pages.stop()
 
-## One process frame at a hundredth of its length, which no rotor's interval fits in, so what was
-## stood up before it is drawn and nothing turns while it passes.
+## One engine frame in which the building takes no process step, so what was stood up before it is
+## drawn and nothing turns while it passes.
 func _a_still_frame(t: TestRunner) -> void:
-	var clock := Engine.time_scale
-	Engine.time_scale = 0.01
 	await t.get_tree().process_frame
-	Engine.time_scale = clock
+
+## Switches the engine's own process frames off for `building`, so only the steps the test hands it
+## advance its rotors. A rebuild or a re-entry switches them back on, so it is called straight after
+## each, before any frame runs.
+func _hold(building: Building) -> void:
+	building.set_process(false)
 
 ## The shape of `building`'s body as the physics engine reads it, its collision child's.
 func _collision_shape(building: Building) -> Shape2D:
