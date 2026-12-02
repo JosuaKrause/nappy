@@ -112,8 +112,9 @@ func _the_days_siting(day: int) -> WalkSiting:
 
 ## **Does at the walk's start the scans the first row a unit hands to her walk would do** on the
 ## tick it is drawn: the rows the day may hand (`EventDef.is_handed_to_her_walk()`, the poster
-## crew, in the shape the run's heat puts them in) are prepared (`WalkSiting.prepare()`), on the
-## siting the dawn's own left plans made where there is one. Where there is none the siting is made
+## crew, in the shape the run's heat puts them in) are prepared (`WalkSiting.prepare()`), and the
+## readings the day's rules make of the walk's plans are made (`WalkSiting.read_the_walk_ahead()`),
+## on the siting the dawn's own left plans made where there is one. Where there is none the siting is made
 ## here and **kept to itself** (`_prepared_siting`), never handed to the director by this: whatever
 ## first needs the day's siting, a plan handed to her walk (`_siting_for()`) or a rigged route
 ## (`rig_her_route()`), takes it (`_the_days_siting()`), so the director is given a siting at the
@@ -125,12 +126,19 @@ func _prepare_for_what_a_unit_may_hand_her_walk(day: int) -> void:
 	if not world.rows() or not _sitings:
 		return
 	var heat := world.run().resistance().progress()
+	var prepared := false
 	for def in world.rows().of_kind(GameEnums.EventKind.RECURRING, day, heat):
 		if not def.is_handed_to_her_walk() or def.spawn_mode_on(day) != EventDef.SpawnMode.MAP:
 			continue
 		if not _siting and not _prepared_siting:
 			_prepared_siting = _a_siting(day, _day_tree)
 		(_siting if _siting else _prepared_siting).prepare(def)
+		prepared = true
+	# The first crew a unit hands her walk is judged among the walk's plans, hundreds, which the
+	# day's rules read the first time a candidate is judged among them: read now, at the walk's
+	# start, the crew's tick finds them read. Plans drawn since are read as the crew is asked.
+	if prepared:
+		(_siting if _siting else _prepared_siting).read_the_walk_ahead()
 
 ## **A placement context for the rows her walk sites ahead of her**, over `tree`: what the maker
 ## it was handed makes (`use_sitings()`) on the walk's ground (`_ground_of_the_walk()`). Nothing is

@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.97998046875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 78,
+  "processes": [
+    {
+      "cpu_percent": 9.0,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.5,
+      "pid": 6544,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.9,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.6,
+      "pid": 6550,
+      "name": "uv",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796216805.437172,
+  "load_per_core": 0.247,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

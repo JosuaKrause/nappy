@@ -494,6 +494,17 @@ func reach_touches(rect: Rect2, reach: float) -> bool:
 			return true
 	return false
 
+## **A box every rect `reach_touches()` answers true for meets**: the box round where it stands and
+## each corner of its route, grown by `reach` and a pixel (the edge a point on it counts or does not
+## count by). A rect that does not meet it is not touched, so a caller with many rects asks
+## `reach_touches()` of only the rects that do (`RectBuckets`), and the answers are the ones
+## asking every rect gives.
+func reach_box(reach: float) -> Rect2:
+	var box := Rect2(body_at(), Vector2.ZERO)
+	for point in _path:
+		box = box.expand(point)
+	return box.grow(reach + 1.0)
+
 ## Whether the clearance rule is about this placement: a lethal event with nothing else inside
 ## its whole field — `EventDef.field_reach()`, not `outer radius` alone, since a segment's field
 ## reaches `half_length` further along its own spine than a disc's would.

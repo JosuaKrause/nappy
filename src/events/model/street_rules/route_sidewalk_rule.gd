@@ -15,12 +15,18 @@ var _near_by_sidewalk := {}
 ## against and reaches, so a plan is read once a sidewalk however many lists it stands in.
 var _readings := {}
 const _MOST_READINGS := 4096
+## Which walked sidewalks a box can meet (`RectBuckets`), and the list of them it was made over.
+var _sidewalk_buckets: RectBuckets
+var _bucketed: Array
 
 ## **What this rule has read of one plan**: for each walked sidewalk asked, whether the plan counts
 ## against it and reaches it, as of the plan's version (`EventPlan.line_version()`).
 class _Reading extends RefCounted:
 	var version := 0
 	var near := {}
+	## Whether every sidewalk the plan counts against and reaches is in `near` (`read_ahead()`), so
+	## one not in it is one it does not.
+	var is_whole := false
 
 	func _init(of_version: int) -> void:
 		version = of_version
@@ -32,6 +38,43 @@ func _init(map: CityMap, corridor: Corridor) -> void:
 ## Overrides StreetRule._read_afresh.
 func _read_afresh() -> void:
 	_near_by_sidewalk = {}
+
+## Overrides StreetRule.prepare.
+func prepare() -> void:
+	if _corridor:
+		_buckets_of(_corridor.walked_sidewalks(_map))
+
+## Overrides StreetRule.read_ahead.
+##
+## Every plan's reading is made whole: which walked sidewalks it counts against and reaches, found
+## by asking only the sidewalks its reach box can meet (`EventPlan.reach_box()`), so the first
+## candidate judged among the plans finds each plan read at every sidewalk it asks.
+func read_ahead(plans: Array[EventPlan]) -> void:
+	if not _corridor:
+		return
+	var entries := _corridor.walked_sidewalks(_map)
+	var buckets := _buckets_of(entries)
+	for plan in plans:
+		var reading := _reading_of(plan)
+		if reading.is_whole:
+			continue
+		if not plan.paces_a_beat() and plan.counts_against_the_line():
+			var reach := _cumulative_lane_reach_of(plan.row())
+			for index in buckets.near(plan.reach_box(reach)):
+				var entry: Array = entries[index]
+				_is_near(plan, index, entry[2])
+		reading.is_whole = true
+
+## The buckets of the walked sidewalks `entries` (`Corridor.walked_sidewalks()`), made once for
+## the list the corridor keeps.
+func _buckets_of(entries: Array) -> RectBuckets:
+	if not is_same(entries, _bucketed):
+		var worlds: Array[Rect2] = []
+		for entry: Array in entries:
+			worlds.append(entry[2])
+		_sidewalk_buckets = RectBuckets.new(worlds)
+		_bucketed = entries
+	return _sidewalk_buckets
 
 ## Overrides StreetRule.allows.
 func allows(candidate: EventPlan, _tile: Vector2i,
@@ -139,17 +182,25 @@ func _read_near(already: Array[EventPlan], index: int, world: Rect2) -> Array[Ev
 ## `index`, read once a plan and sidewalk. The plans a draw tries and drops pass through here too,
 ## so the readings are kept only while they stay few.
 func _is_near(plan: EventPlan, index: int, world: Rect2) -> bool:
+	var reading: _Reading = _reading_of(plan)
+	if not reading.near.has(index):
+		if reading.is_whole:
+			return false
+		reading.near[index] = not plan.paces_a_beat() and plan.counts_against_the_line() \
+				and plan.reach_touches(world, _cumulative_lane_reach_of(plan.row()))
+	var near: bool = reading.near[index]
+	return near
+
+## What this rule has read of `plan` as of its version: the one kept, or a new one where the plan
+## has changed since.
+func _reading_of(plan: EventPlan) -> _Reading:
 	var reading: _Reading = _readings.get(plan)
 	if reading == null or reading.version != plan.line_version():
 		if _readings.size() >= _MOST_READINGS:
 			_readings.clear()
 		reading = _Reading.new(plan.line_version())
 		_readings[plan] = reading
-	if not reading.near.has(index):
-		reading.near[index] = not plan.paces_a_beat() and plan.counts_against_the_line() \
-				and plan.reach_touches(world, _cumulative_lane_reach_of(plan.row()))
-	var near: bool = reading.near[index]
-	return near
+	return reading
 
 ## The reach `_leaves_the_routes_sidewalk_open` filters candidates by: the greater of
 ## `EventDef.line_reach()`'s cost-based reach and the physical standoff a solid body needs
