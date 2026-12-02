@@ -161,12 +161,17 @@ enum Look {
 	LANE_CRATER, ## The hole an off-screen burst leaves in the road, one lane wide: `IMPACT_CRATER`'s
 	             ## ground drawn a tile across, flat, centred and unshadowed like it, so a car
 	             ## comes past it in the street's other lane.
+	# ---- the squirrels on the lawn of a park she has not used ----
+	SQUIRRELS,   ## Three russet squirrels on the grass, sitting up on their haunches while they
+	             ## forage and when they see her come, and bounding off across the ground once
+	             ## they go, tails streaming. Badged by the sitting side view.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.
 enum AmbientSource {
 	NONE,
 	PLAYGROUND,  ## One per playground.
+	PARK_LAWN,   ## One group on the lawn of each park she has not settled in this act.
 }
 
 ## Where an instance comes from.
@@ -311,6 +316,13 @@ func ground_shape() -> GroundShape:
 ## a figure she walks up to or a picture flat on the ground.
 func has_a_body() -> bool:
 	return _body.has_a_body()
+
+## **Whether it takes the ground it stands on**: a body that closes it, or a field that charges
+## anywhere near it. A fixed part that takes none (the squirrels on a lawn: no body, a field of
+## peak 0) is held on no location (`DawnAmbient`), so the draw is not kept off ground that nothing
+## of it closes or prices.
+func takes_its_ground() -> bool:
+	return has_a_body() or peak() > 0.0 or core_rate() > 0.0
 
 ## The furthest any actual body of this row reaches from its own centre (`BodySpec.solid_reach()`):
 ## where her centre comes to rest, which is less than `obstructs_within()` for a row solid in pieces.

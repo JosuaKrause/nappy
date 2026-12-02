@@ -30,10 +30,11 @@ var _picture := EventDef.Look.NONE
 ## The picture a row standing in its warning is drawn in.
 var _warning_picture := WarningPicture.GUARD_ALERT
 
-## Whether a shadow is put down under its body. `true` for every row but three: `burst_water_main`
-## is a crater sunk into the road, and `burning_building` and `burnt_shell` are drawn on the
-## building they stand against. **The body and the collision are untouched**; this governs the
-## shadow patch alone.
+## Whether a shadow is put down under its body. `true` for most rows; each that writes
+## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
+## `burning_building` and `burnt_shell` are drawn on the building they stand against, and the
+## `squirrels` are a flock whose animals each put down a shadow of their own. **The body and the
+## collision are untouched**; this governs the shadow patch alone.
 var _casts_a_shadow := true
 
 ## **Whether it trails a slack lead behind it**: the loose dog, whose lead reaches

@@ -2,17 +2,37 @@ class_name DawnAmbient
 extends DawnPhase
 ## **The ambient rows' dawn phase**, the first of the city's fixed parts (the design's "the
 ## city's fixed parts have phases of their own", `docs/EVENTS.md`, "The three views and the
-## placement order"): every ambient row of the day stands where its source is, one plan for each
-## playground (`EventDef.AmbientSource.PLAYGROUND`), at the playground's middle. Nothing is
-## rolled, and each plan is recorded on the location holding it
-## (`DawnContext.hold_fixed_part()`), so the draw passes over it. Model: no node.
+## placement order"): every ambient row of the day stands where its source is. Nothing is rolled
+## into a bag; each source says where its row stands:
+##
+## - `EventDef.AmbientSource.PLAYGROUND`: one plan for each playground, at the playground's middle.
+## - `EventDef.AmbientSource.PARK_LAWN`: one plan in each park she has not settled in this act
+##   (`CalmAreas.used()`), on a lawn tile chosen on this phase's own stream (`_on_the_lawns()`).
+##
+## **A part that takes its ground is recorded on the location holding it**
+## (`DawnContext.hold_fixed_part()`), so the draw passes over it. One that takes none
+## (`EventDef.takes_its_ground()`: no body, nothing charged, the squirrels) is held on nothing: it
+## closes no ground and prices none, so keeping the draw off its location would move every
+## placement round it for nothing. Model: no node.
+
+## This phase's stream salt off the day's seed (`DawnContext.stream()`), one no other phase uses.
+const SALT := 9
+
+## **How far inside every edge of a park's calm ground a group of squirrels stands**, in tiles
+## (`CalmAreas.rect_of()`). It is what keeps every other placement where it was: the day's ground
+## refuses any candidate within `EventScheduler.EVENT_SPACING_ANY` (64px) of a plan it is judged
+## among, and a group's middle three tiles in (112px from the edge at the tile's centre) puts that
+## whole disc inside the calm ground the unused-calm rule already refuses to every row, so a
+## group refuses nothing that was not refused. A park too small for it has none.
+const SQUIRRELS_INSET_TILES := 3
 
 ## Overrides DawnPhase.run.
 func run(context: DawnContext) -> void:
 	var planned := _plans(context)
 	context.events().add_all(planned)
 	for part in planned:
-		context.hold_fixed_part(part)
+		if part.row().takes_its_ground():
+			context.hold_fixed_part(part)
 
 ## The day's ambient plans, one for each source of each ambient row.
 static func _plans(context: DawnContext) -> Array[EventPlan]:
@@ -23,6 +43,44 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 			EventDef.AmbientSource.PLAYGROUND:
 				for rect in map.playground_rects():
 					planned.append(EventPlan.new(def, map.tile_rect_to_world(rect).get_center()))
+			EventDef.AmbientSource.PARK_LAWN:
+				planned.append_array(_on_the_lawns(def, context))
 			_:
 				pass
 	return planned
+
+## **One plan of `def` on the lawn of each park she has not settled in this act**, at the middle of
+## a tile drawn from the park's lawn (`_lawn_of()`). **One draw for every calm area, in the order
+## the areas come, used or not and lawn or not**, so where a park's group stands depends on the day
+## and the park and never on which other parks she has settled in. A park with no lawn tile has
+## none; a courtyard, a forest or a quiet square has no park grass, so none either.
+static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPlan]:
+	var map := context.map()
+	var calm := context.calm()
+	var used := calm.used()
+	var rng := context.stream(SALT)
+	var planned: Array[EventPlan] = []
+	for block in calm.blocks():
+		var roll := rng.randf()
+		if used.has(block):
+			continue
+		var lawn := _lawn_of(map, calm.rect_of(block))
+		if lawn.is_empty():
+			continue
+		var tile := lawn[mini(int(roll * lawn.size()), lawn.size() - 1)]
+		planned.append(EventPlan.new(def,
+				map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()))
+	return planned
+
+## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
+## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so neither a
+## playground nor a path, at least `SQUIRRELS_INSET_TILES` inside every edge of the calm ground.
+static func _lawn_of(map: CityMap, calm_ground: Rect2i) -> Array[Vector2i]:
+	var lawn: Array[Vector2i] = []
+	var inset := calm_ground.grow(-SQUIRRELS_INSET_TILES)
+	if inset.size.x <= 0 or inset.size.y <= 0:
+		return lawn
+	for tile in map.rect_tiles(inset):
+		if map.tile_at(tile) == GameEnums.TileType.PARK and map.is_open(tile):
+			lawn.append(tile)
+	return lawn

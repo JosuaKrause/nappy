@@ -1,12 +1,15 @@
 class_name FlockLook
 extends EventLook
-## The pigeons: every bird of the flock drawn where it is, on its own wingbeat.
+## A flock, every creature of it drawn where it is: the pigeons on their own wingbeats, and the
+## squirrels sitting up or bounding off.
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
 		EventDef.Look.BIRDS:
 			_draw_birds(canvas)
+		EventDef.Look.SQUIRRELS:
+			_draw_squirrels(canvas)
 
 ## Every bird, drawn where it actually is.
 ##
@@ -45,6 +48,37 @@ func _draw_birds(canvas: CanvasItem) -> void:
 			wings = EventPictures.PIGEON_DOWN_BY_VIEW[view]
 		_drawer.stand(canvas, wings, bird.at() - Vector2(0.0, bird.lift()),
 				Vector2.ZERO, mirror)
+
+## **Every squirrel, drawn where it actually is** (`EventFlock` moves them), back to front, each in its
+## own held view with a small shadow under it: **sitting up** while its event waits, warns and holds
+## its beat, which is both the foraging and the alert, and **bounding** once it leaves, its two frames
+## swapped by the ground the group has covered (`gait_is_stepping()`), never by time, every other
+## animal on the opposite frame so the three do not bound in step.
+func _draw_squirrels(canvas: CanvasItem) -> void:
+	var animals := event.birds()
+	_see_every_bird(animals)
+	var order: Array[int] = []
+	for i in animals.size():
+		order.append(i)
+	order.sort_custom(func(a: int,
+			b: int) -> bool: return animals[a].at().y < animals[b].at().y)
+	var running := event.is_on_its_way_out()
+	var stepping := gait_is_stepping()
+	for i in order:
+		var animal := animals[i]
+		_draw_shadow(canvas, animal.at(), SQUIRREL_SHADOW_RADIUS)
+		_held_sectors[i] = EightDirection.update(_held_sectors[i], animal.heading())
+		var view: String = EventPictures.EIGHT_VIEW_BY_SECTOR[_held_sectors[i]]
+		var picture: String = EventPictures.SQUIRREL_SITTING_BY_VIEW[view]
+		if running:
+			var by_view := EventPictures.SQUIRREL_RUNNING_BY_VIEW_B if stepping != (i % 2 == 1) \
+					else EventPictures.SQUIRREL_RUNNING_BY_VIEW
+			picture = by_view[view]
+		_drawer.stand(canvas, picture, animal.at(), Vector2.ZERO,
+				EightDirection.is_mirrored(_held_sectors[i]))
+
+## The radius of the shadow under each squirrel, in px: the animal is about 14px long at the ground.
+const SQUIRREL_SHADOW_RADIUS := 3.0
 
 ## The eight-view sector each bird is held at, parallel to the flock's birds: one per bird rather
 ## than the one sector the look holds for a single body (`_view_sector`), since a flock is eleven
