@@ -55,7 +55,7 @@ first sweep was the second of the same ground less the 54 to 72 tiles the draws 
 - The run log's `contact`, `roll` and `ahead` lines of each windowed run are in `lines/`: five of the six pairs of runs are the same lines, including the neighbor's start
   ("the neighbor is 87 tiles of walk from home at (116,135)" on seed 1234). **The sixth** (seed 1234, second round) differs in one number of one line,
   the loose dog's "from 434px in front of her" against "433px" (`lines/`, `diff` of the two files; line 178 of the seed-1234 logs, after "step 10 completed" and after the neighbor's start; the `0.0` is a time column that reads 0.0 on every line). A windowed run varies from run to run:
-  a reviewer's reruns gave 433 in two of three runs of the change and 434 in one, and 434 in two of two on `main`. Headless, `main` and the change print identical lines (two runs each here), and the placement fingerprint is identical on both over five seeds, so no placement moved.
+  of the three windowed runs of the change (this record's two and one review rerun) two gave 433 and one 434, and main's two gave 434. Headless, `main` and the change print identical lines (two runs each here), and the placement fingerprint is identical on both over five seeds, so no placement moved.
 
 ## Limits
 
