@@ -195,9 +195,34 @@ func path(from: Vector2, to: Vector2, mover: Mover, avoid := Rect2i(),
 ## on past the tiles such a way could reach: a way of `n` tiles is at least `n - 2` tile steps long,
 ## so no tile more than `longest / TILE_SIZE + 3` steps from `from` is gone on from (the last step
 ## is room for the rounding of the lengths).
-func path_within(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i,
+func _path_within(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i,
 		longest: float) -> PackedVector2Array:
 	return _path_to(from, to, mover, avoid, 0.0, floori(longest / Tuning.TILE_SIZE) + 3)
+
+## **The way from `from` to `to` outside `avoid`, or along `inner`** (`avoid` less its outer ring, so
+## the ring is ground the second way may use) where that is shorter by more than `slack` px or the
+## only way. The way along `inner` is asked first and the way outside only as far as it could still
+## be the one taken (`_path_within()`): a way outside that is longer than the other by more than
+## `slack` is never given. A way exactly `slack` longer is the way outside. `inner` the same as
+## `avoid` asks the way outside alone. What a walker that must keep off a rect, but may cut along its
+## edge where going round is far longer, is laid by (`ParkCordon._lay()`).
+func path_round(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i, inner: Rect2i,
+		slack: float) -> PackedVector2Array:
+	if inner == avoid:
+		return path(from, to, mover, avoid)
+	var by_the_edge := path(from, to, mover, inner)
+	if by_the_edge.is_empty():
+		return path(from, to, mover, avoid)
+	var longest := _length_of(by_the_edge) + slack
+	var outside := _path_within(from, to, mover, avoid, longest)
+	return by_the_edge if outside.is_empty() or _length_of(outside) > longest else outside
+
+## The sum of the legs of `points`, in px.
+static func _length_of(points: PackedVector2Array) -> float:
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += points[i - 1].distance_to(points[i])
+	return total
 
 ## `path()`, its search going no deeper than `deepest` tile steps from `from` (none for a negative
 ## one).

@@ -296,8 +296,9 @@ func use_bus(bus: _BUS) -> void:
 	_bus = bus
 
 ## The ground outside the park, which the last gap is chosen from (`_ground_outside()`): the
-## happenings' own, asked ahead as she nears the park, handed on as it is built (`use_ground()`);
-## the cordon makes one for itself where it is handed none.
+## happenings' own, swept at the dawn and made over as she nears the park where a unit's draw has shut
+## more ground since, handed on as it is built (`use_ground()`); the cordon makes one for itself where
+## it is handed none.
 var _ground: ParkCordonGround
 
 ## Hands the cordon the ground outside the park, made ahead where it could be.
@@ -815,28 +816,12 @@ func _lay(from: Vector2, points: PackedVector2Array, avoid: Rect2i,
 				to = _standing_point(point, inner)
 		var way := PackedVector2Array()
 		if not _walks_whole(at, to):
-			way = _way_round(at, to, avoid, inner)
+			way = _navigator.path_round(at, to, _officer_walks, avoid, inner, EDGE_ROW_SLACK)
 		if way.is_empty():
 			way.append(to)
 		laid.append_array(way)
 		at = to
 	return laid
-
-## **The navigator's way from `from` to `to` outside `avoid`, or along the park's edge row** (`inner`,
-## `avoid` less its outer ring) where that is shorter by more than `EDGE_ROW_SLACK`, or the only way.
-## The edge row's way is asked first and the way outside only as far as it could still be the one
-## taken (`Navigator.path_within()`): the search outside a whole park costs a thousand tiles where the
-## search along its edge costs a few, and a way outside that is longer than the edge row's by that much
-## is never walked.
-func _way_round(from: Vector2, to: Vector2, avoid: Rect2i, inner: Rect2i) -> PackedVector2Array:
-	if inner == avoid:
-		return _navigator.path(from, to, _officer_walks, avoid)
-	var by_the_edge := _navigator.path(from, to, _officer_walks, inner)
-	if by_the_edge.is_empty():
-		return _navigator.path(from, to, _officer_walks, avoid)
-	var longest := _length_of(by_the_edge) + EDGE_ROW_SLACK
-	var outside := _navigator.path_within(from, to, _officer_walks, avoid, longest)
-	return by_the_edge if outside.is_empty() or _length_of(outside) > longest else outside
 
 ## Whether an officer walks the whole straight line from `from` to `to`.
 func _walks_whole(from: Vector2, to: Vector2) -> bool:
