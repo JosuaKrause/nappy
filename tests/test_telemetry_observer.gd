@@ -206,6 +206,7 @@ func run(t: TestRunner) -> void:
 	await _test_met_means_entering_the_outer_radius_not_merely_being_streamed_in(t)
 	await _test_the_trail_and_the_met_events_scan_do_not_touch_gameplay(t)
 	await _test_the_observer_watches_its_frames_on_real_frames(t)
+	await _test_the_turn_lines_follow_the_tick_and_not_the_frame(t)
 	await _test_a_badge_it_is_handed_is_written_as_it_goes_up_and_comes_down(t)
 	await _test_the_log_names_the_patrol_for_its_mark(t)
 	for made in _made:
@@ -366,8 +367,12 @@ func _hold_against_a_wall(rig: Rig, action: String, here: Vector2, hold: float) 
 	Input.action_release(action)
 
 func _blocked_lines() -> Array[String]:
+	return _lines_after_the_run("blocked")
+
+## The lines of `kind` once the run is over.
+func _lines_after_the_run(kind: String) -> Array[String]:
 	_log.end_run()
-	return _lines_of("blocked")
+	return _lines_of(kind)
 
 ## Held for a couple of seconds against a wall that never gives: one line, not one a frame, and
 ## it is not written until the hold has actually run past `BLOCKED_HOLD_TIME`.
@@ -639,6 +644,85 @@ func _test_the_observer_watches_its_frames_on_real_frames(t: TestRunner) -> void
 	t.check(framed, "the observer's frames write the frame line once a second of them has passed")
 	_log.end_run()
 	rig.free_all()
+
+## One scripted walk, stepped on the physics tick by a node of its own that runs before the observer in
+## each: she heads east for `EAST_TICKS` (longer than `TelemetryObserver.TURN_COMMIT_TIME`), then
+## doubles back, her heading swinging on from due west by `SWING_DEGREES` a tick (so the bearing a
+## `turn` line names says which instant the line was written on), and each tick moves the day's clock by
+## its own length, as `main` does.
+class WalkScript extends Node:
+	const EAST_TICKS := 75
+	const BACK_TICKS := 24
+	const SWING_DEGREES := 3.0
+	var ticks := 0
+	var clock: DayController
+	var player: Stroller
+
+	func _init(a_clock: DayController, a_player: Stroller) -> void:
+		clock = a_clock
+		player = a_player
+		process_physics_priority = -10
+
+	func is_over() -> bool:
+		return ticks >= EAST_TICKS + BACK_TICKS
+
+	func _physics_process(delta: float) -> void:
+		var heading := Vector2.RIGHT
+		if ticks >= EAST_TICKS:
+			heading = Vector2.LEFT.rotated(deg_to_rad(SWING_DEGREES) * (ticks - EAST_TICKS))
+		player.velocity = heading * Tuning.WALK_SPEED
+		clock.tick(delta)
+		ticks += 1
+
+## How much faster than real time the scripted walk runs (`Engine.physics_ticks_per_second` and
+## `Engine.time_scale` both multiplied by it, so a tick is the same length of game time).
+const WALK_FASTER := 8
+## How long each frame of a hitching run is held up, in milliseconds, one run for each: at
+## `WALK_FASTER` times the engine's tick rate, several ticks run in each frame the engine then
+## catches up on. Three sizes, so that no line falls on a frame's last tick by luck in all of them.
+const HITCH_MSECS: Array[int] = [15, 25, 45]
+
+## The `turn` lines the log holds after the scripted walk, whose frames are each held up by
+## `hitch_msec` milliseconds: the same ticks, a frame to every few of them.
+func _turn_lines_of_a_walk(t: TestRunner, hitch_msec: int) -> Array[String]:
+	_fresh_log()
+	var rig := Rig.new(t, _log, CityMap.new())
+	rig.player.global_position = Vector2(100.0, 100.0)
+	_log.begin_run(0)
+	_log.begin_day(1, 1, 1, 1, Rig.LENGTH)
+	var walk := WalkScript.new(rig.clock, rig.player)
+	t.add_child(walk)
+	var rate := Engine.physics_ticks_per_second
+	var clock := Engine.time_scale
+	Engine.physics_ticks_per_second = rate * WALK_FASTER
+	Engine.time_scale = clock * WALK_FASTER
+	var frames := 0
+	while not walk.is_over() and frames < 10000:
+		await t.get_tree().process_frame
+		frames += 1
+		if hitch_msec > 0:
+			OS.delay_msec(hitch_msec)
+	Engine.physics_ticks_per_second = rate
+	Engine.time_scale = clock
+	walk.free()
+	var lines := _lines_after_the_run("turn")
+	rig.free_all()
+	return lines
+
+## **The `turn` lines are the ticks' and not the frames'**: she walks the same ticks in two runs, one of
+## which has its frames held up so that the engine takes several ticks in each, and the log reads the
+## same in both, line for line and bearing for bearing. Before the turn watch ran on the physics tick
+## it sampled her heading once a frame, so the held-up run wrote its line on a later instant of the
+## swing and two runs of one day differed in the `turn` lines alone.
+func _test_the_turn_lines_follow_the_tick_and_not_the_frame(t: TestRunner) -> void:
+	await PhysicsTicks.settle(t)
+	var even := await _turn_lines_of_a_walk(t, 0)
+	t.check(even.size() == 1, "the scripted walk doubles back once (got %d: %s)" % [
+			even.size(), even])
+	for msec in HITCH_MSECS:
+		var hitching := await _turn_lines_of_a_walk(t, msec)
+		t.check(hitching == even, "a run with %d ms frames writes the same turn lines (%s, then %s)"
+				% [msec, even, hitching])
 
 ## **The screen-edge badges it is handed are written when one goes up and when it comes down**
 ## (`setup()`'s `EdgeBadges`, the edge's badge model in the game, which `main` hands on through
