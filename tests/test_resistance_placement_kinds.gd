@@ -46,7 +46,6 @@ func run(t: TestRunner) -> void:
 	_test_the_mast_task_favors_the_near_mast(t)
 	_test_the_neighbor_leaves_for_work_until_the_raid(t)
 	_test_day_ten_sends_her_to_the_neighbor_walking_home(t)
-	_test_the_morning_neighbors_way_is_over_drawn_ground(t)
 	_test_the_neighbors_walk_home_is_over_drawn_ground(t)
 	_test_the_market_is_found_gone(t)
 	await _test_the_column_comes_down_the_main_road(t)
@@ -894,7 +893,10 @@ func _test_the_neighbor_leaves_for_work_until_the_raid(t: TestRunner) -> void:
 					"day %d: out of her own door, beside her" % day)
 			t.check(neighbor.walks().size() >= 2 and neighbor.walks()[neighbor.walks().size() - 1]
 					.distance_to(door) > 4.0 * Tuning.TILE_SIZE,
-					"day %d: and walking off along her street" % day)
+					"day %d: and walking away from her door" % day)
+			t.check(_city.map().power_station_door_tiles().has_point(_city.map().world_to_tile(
+					neighbor.walks()[neighbor.walks().size() - 1])),
+					"day %d: to the pavement in front of the power station's door" % day)
 			t.check(director.red_arrow_target() == Vector2.INF,
 					"day %d: and nothing points at them" % day)
 			RunCity.events(_city).retire(neighbor)
@@ -906,51 +908,6 @@ func _test_the_neighbor_leaves_for_work_until_the_raid(t: TestRunner) -> void:
 		t.check(_new_one("neighbor", before) == null,
 				"day %d: no neighbor leaves for work" % day)
 		director.free()
-
-## A city whose street stands no body at its first junction on day 5, so the neighbor's way runs on
-## past the stream radius (most cities end the way short of it, 13 tiles out, at day 5's first
-## body on that street; about a third run on).
-const CITY_WHERE_THE_WAY_RUNS_ON := 15
-
-## **The units along the morning neighbor's way have drawn before it is measured**
-## (`ResistanceHappenings._send_the_neighbor_to_work()`): the way runs along her street past the
-## ground drawn round her door, so it is measured against what the units along it stand there. Day
-## 5 planned and started at her door at a played day's stream radius: no undrawn unit lies within
-## `Tuning.EVENT_DRAW_AHEAD` of the way, asked every `WayConfirmation.STEP` tiles of it, the way
-## runs on beyond the stream radius of her door, and the rest of the day has not drawn.
-func _test_the_morning_neighbors_way_is_over_drawn_ground(t: TestRunner) -> void:
-	_build_city_in_a_new_run(t, CITY_WHERE_THE_WAY_RUNS_ON)
-	var day := 5
-	var door := _city.map().doorstep_world_position()
-	var state := CityState.new()
-	state.begin_day(_city.map().plans_by_block(), day)
-	_city.start_day(state, day, _rng(day, "closures"))
-	RunCity.events(_city).start_day(DaySpec.for_day(day), _rng(day, "events"), [], door)
-	var director := _director(t)
-	var before := _live("neighbor")
-	director.start_day(day, _rng(day, "resistance"), 300.0)
-	var neighbor := _new_one("neighbor", before)
-	t.check(neighbor != null and neighbor.walks().size() == 2,
-			"day %d: the neighbor leaves for work along her street" % day)
-	if neighbor:
-		var units := RunCity.events(_city).walk_events().unit_draw().units()
-		var from := neighbor.walks()[0]
-		var to := neighbor.walks()[1]
-		var undrawn := 0
-		var along := 0.0
-		while along <= from.distance_to(to):
-			undrawn += units.undrawn_within(from.move_toward(to, along),
-					Tuning.EVENT_DRAW_AHEAD).size()
-			along += WayConfirmation.STEP * Tuning.TILE_SIZE
-		t.check(to.distance_to(door) > Tuning.EVENT_STREAM_RADIUS,
-				"the way runs on past the ground drawn round her door (%.0fpx)"
-				% to.distance_to(door))
-		t.check(undrawn == 0, "no undrawn unit lies within %.0fpx of it (%d do)"
-				% [Tuning.EVENT_DRAW_AHEAD, undrawn])
-		t.check(not units.undrawn_within(Vector2.ZERO, INF).is_empty(),
-				"while the day's other units are still to draw")
-		RunCity.events(_city).retire(neighbor)
-	director.free()
 
 ## Day 10: the red arrow points at the neighbor, out in the city and walking home along a real walk
 ## that ends at her doorstep, about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` of their walk away. Reached

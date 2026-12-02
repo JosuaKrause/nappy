@@ -87,6 +87,7 @@ func run(t: TestRunner) -> void:
 	_test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(t)
 	_test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(t)
 	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
+	_test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t)
 	_test_the_convoys_leg_crosses_the_box_behind_her_from_short_of_it(t)
 	_test_the_convoy_sets_off_further_up_its_lane_where_its_place_cannot_be_driven(t)
 	_test_the_convoy_comes_down_the_crossing_street_where_her_lane_has_no_room(t)
@@ -403,6 +404,64 @@ func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_pla
 	t.check(without_a_route == 0,
 			"wherever he is sited, a route holds for every tile she may walk to, the side street's "
 			+ "included (%d without)" % without_a_route)
+
+## **A cyclist refused where she stood is answered where she stands now as a director asked for the
+## first time answers** (`EventDirector._has_a_route_while_its_badge_is_up()` asks first the spot
+## that refused him the ask before, which is among this ask's spots only where her tile has moved by
+## an even sum of tiles and the spot is still within the badge's reach): one director kept across her
+## walk east past the side street, two tiles at a time (the stride that keeps the spots' chessboard
+## colour), and a fresh one asked at the same tile with the same heading, agree on every ask. Each tile
+## is asked three times, heading east, west and east again: a spot that refused her heading one way
+## has a place and a route heading the other, so a kept answer read from the remembered spot (or the
+## remembered spot dropped unasked) is answered differently from a fresh ask, the ask at the same
+## tile and at the tile two on alike. The walk has tiles where only the heading turns a refusal into
+## a siting and tiles where it turns a siting into a refusal. (Only the cyclist reaches the ground
+## check: the loose dog's badge is never up, so no other row asks it.)
+func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: TestRunner) -> void:
+	var map := _side_street()
+	var kept := _director(map, "cyclist", _no_plans())
+	var sited := 0
+	var refused := 0
+	var turned_the_answer := 0
+	var disagreed := 0
+	for column in range(6, LENGTH - 24, 2):
+		var her := (Vector2(column, SIDE_STREET_ROW) + Vector2(0.5, 0.5)) * TILE
+		var answers: Array[bool] = []
+		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT]:
+			var again := _due_at_heading(_restarted(kept), her, heading).size() >= 2
+			var first := _due_at_heading(_director(map, "cyclist", _no_plans()), her, heading).size() >= 2
+			if again != first:
+				disagreed += 1
+			answers.append(first)
+			if first:
+				sited += 1
+			else:
+				refused += 1
+		if answers[0] != answers[1]:
+			turned_the_answer += 1
+	t.check(sited > 0 and refused > 0,
+			"the walk has asks where he is sited (%d) and asks where he is refused (%d)"
+			% [sited, refused])
+	t.check(turned_the_answer > 0,
+			"the walk has tiles where turning her heading turns the answer round (%d)"
+			% turned_the_answer)
+	t.check(disagreed == 0,
+			"asked again, he is answered as at a first ask on every tile and heading (%d differ)"
+			% disagreed)
+
+## `director`'s day started over on the same stream, as the next day's start does it for the one
+## director the game keeps: the cyclist owed again, and the spot that refused last kept, since the
+## day's start does not reset it, which is what lets this case catch the memory read as an answer.
+static func _restarted(director: EventDirector) -> EventDirector:
+	director.force("cyclist", 1.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	return director
+
+## What `director` hands out with her at `her` walking along `heading`.
+static func _due_at_heading(director: EventDirector, her: Vector2, heading: Vector2) -> Array:
+	return director.due(10.0, her, heading * Tuning.WALK_SPEED)
 
 ## Her street running east on a square map, and a side street of the same width leaving it to the
 ## south at `SIDE_STREET_COLUMN`, buildings elsewhere.

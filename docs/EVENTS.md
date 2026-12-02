@@ -186,9 +186,9 @@ unseen (`EventUnreachable`).
 biker should be on the same side of the road not the other side".)* Sited along her literal heading,
 a lead past the edge of the view drifts across the road from a heading only a little off the
 corridor's own axis, landing the row on the far sidewalk, where it reads as scenery rather than as a lane she
-has to answer for. Where she is standing on a plain sidewalk edge, `EventDirector._toward_her()`
-straightens the siting heading onto the corridor's own axis first — `CityMap.pavement_inward()`
-names which side of the corridor she is on, and zeroing the heading's component on that axis keeps
+has to answer for. Where she is standing on a plain sidewalk edge, `EventDirector._sited()`
+straightens the siting heading onto the corridor's own axis (`_onto_her_side()`) before it asks
+`_toward_her()` — `CityMap.pavement_inward()` names which side of the corridor she is on, and zeroing the heading's component on that axis keeps
 the row on her side for its whole approach. **A preference, not a requirement**: off a plain
 sidewalk edge — the carriageway, a junction, open ground — or heading straight across the street
 with no along-corridor component to send it down, the literal heading is used exactly as before.
@@ -1378,6 +1378,16 @@ the game is where they always are. The rule:
 
 > **Nothing vanishes while you are looking at it.**
 
+**The one exception is a figure going in at a door, drawn as going in.** A figure given a door
+(`EventInstance.go_in_at()`, today the morning neighbor at the power station's front door) walks
+to the door's pavement, steps into the doorway and is gone there, in her view if she is looking:
+the door explains it, and it is what the player asked the neighbor to do (minty-hedgehog #449). Only
+the step into the doorway is a blink-free ending; a figure that comes to the end of any other route
+still leaves as below, and no event is gone on a tile that is not a door. **The same figure is
+hidden inside a checkpoint hut for its hold**, as a walker is (`WalkerStrategy.WALKER_DOOR_HOLD_SECONDS`),
+and drawn again on the hut's far side, in her view if she is looking: it queues as a walker does, so
+it vanishes into the hut as a walker does, and that is the one other vanishing in her view.
+
 An event that is over enters a **leaving** phase: it stops emitting, it cannot end the day, it
 carries no cue, and it moves until it is more than `Tuning.OUT_OF_SIGHT` from the player — 420px,
 which is the far corner of a 640x360 view with the camera's look-ahead on top of it. Then it is
@@ -2531,7 +2541,7 @@ One row the ordinary roll never reaches (`SCRIPTED`, `scripted_day` 0): the resi
 
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |
-| `neighbor` | SCRIPTED | day 1 | The neighbor down the hall, who works at the power station (`docs/NARRATIVE.md`, "What the tasks are for"): a figure in work clothes — steel-blue coveralls, a reflective band, a dark work cap — drawn in the passer-by's own five views and feet-passing frames. **Scenery, not a cost**: intensity 0 on a formal field drawn tight round the figure, mobile and therefore bodiless, walking at `EventCatalogue.NEIGHBOR_WALK_SPEED` (46px/s, half hers). On every morning before day 10, `ResistanceHappenings` walks it out of her building beside her and off along her street, away from her, until the street runs out or a closure stops it, and it leaves the ordinary way; nothing points at it. **On day 10 it is walking home**: once her mark is touched, `ResistanceDirector._send_the_neighbor_home()` spawns `EventCatalogue.neighbor_heading_home()` — the same row with a route that parks where it arrives — on a sidewalk about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` (55s) of its own walk from her door and off screen from her, and hands it the walk home over the day's open ground as its path; the red arrow rides it. Reached first, it runs, away from her, at `departs_at` `EventCatalogue.NEIGHBOR_RUN_SPEED` (150px/s); reaching the door first, it stands there, the task is lost, and it is taken away with the raid once it is off screen. From day 11 it never appears. |
+| `neighbor` | SCRIPTED | day 1 | The neighbor down the hall, who works at the power station (`docs/NARRATIVE.md`, "What the tasks are for"): a figure in work clothes — steel-blue coveralls, a reflective band, a dark work cap — drawn in the passer-by's own five views and feet-passing frames. **Scenery, not a cost**: intensity 0 on a formal field drawn tight round the figure, mobile and therefore bodiless, walking at `EventCatalogue.NEIGHBOR_WALK_SPEED` (46px/s, half hers). On every morning before day 10, `ResistanceHappenings` walks it out of her building beside her and along the walkers' way to the power station's front door (`StationWay`, laid at the dawn: one weighted search in which a carriageway tile costs 24 and any other walkable tile 1, so it keeps to sidewalks, crossings and open ground and crosses a street with no crossing at its fewest carriageway tiles; a figure on the carriageway holds the cars behind it, since only the crowd moves round an event figure), where it steps into the doorway and is gone (`EventInstance.go_in_at()`, "Going away"); it is sent outside the streaming (`EventManager.spawn_extra()`), so it is never unloaded on the way and she can cross its path anywhere along it. No guarantee of a way to the station is made for it: ground that shuts on its way has it given a way again from where it stands, an A* guided by the dawn's search and bounded to `StationWay.REPLAN_EXPANSIONS` tiles, at most eight times, and where none is found, or none reaches the door, it walks as far as the way reaches and leaves the ordinary way a route that ran out leaves. **A checkpoint's hut holds it as it holds a walker** (`EventDoorQueue` over the crowd's own `WalkerDoorHold`): it stops in the line behind the walkers already committed, is let in when it is at the front and nobody is inside, is not drawn for `WalkerStrategy.WALKER_DOOR_HOLD_SECONDS`, and comes out the far side; it is always held where a walker's answer is rolled, and never refuses a long line. A guard at an alley door never holds it, as none holds a walker, since it queues only at a hut a walker would. Nothing points at it. **On day 10 it is walking home**: once her mark is touched, `ResistanceDirector._send_the_neighbor_home()` spawns `EventCatalogue.neighbor_heading_home()` — the same row with a route that parks where it arrives — on a sidewalk about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` (55s) of its own walk from her door and off screen from her, and hands it the walk home over the day's open ground as its path; the red arrow rides it. Reached first, it runs, away from her, at `departs_at` `EventCatalogue.NEIGHBOR_RUN_SPEED` (150px/s); reaching the door first, it stands there, the task is lost, and it is taken away with the raid once it is off screen. From day 11 it never appears. |
 
 ### The resistance's trap — the robber and the guard sent after her
 

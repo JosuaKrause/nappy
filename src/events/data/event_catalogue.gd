@@ -507,8 +507,8 @@ func _build() -> Array[EventDef]:
 ## bodiless, never rolled (`scripted_day` 0, the seal pictures' own sentinel).
 ##
 ## **Two walks, one figure.** On the mornings before day 10 the neighbor leaves her building as she
-## does and walks off along her street (`ResistanceHappenings`), at this row's own walking pace,
-## and leaves once the route runs out; nothing points at them. On day 10 the director spawns
+## does and walks to the power station's door, where they go in (`ResistanceHappenings`), at this
+## row's own walking pace; nothing points at them. On day 10 the director spawns
 ## `neighbor_heading_home()`, the same figure walking home from out in the city.
 ##
 ## **Mobile, so bodiless** (`docs/EVENTS.md`, "Solid things are solid": a moving body pins her),

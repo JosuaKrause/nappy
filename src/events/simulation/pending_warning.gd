@@ -136,18 +136,17 @@ static func down_her_line(map: CityMap, row: EventDef, her: Vector2, direction: 
 	return _down_her_line(SpawnSiting.over(map, in_view), map, row, EventFootprints.footprint_of(row),
 			EventInstance.mover_for(row), her, direction)
 
-## `down_her_line()` for her standing at each of `spots` in turn, no camera's view given: the place
-## for each, `Vector2.INF` where there is none. What a check over many places asks, the row's
-## footprint and mover and the siting made once rather than at every spot.
-static func down_her_line_from_each(map: CityMap, row: EventDef, spots: Array[Vector2],
-		direction: Vector2) -> Array[Vector2]:
+## `down_her_line()` for her standing at a spot of its asker's choosing, no camera's view given: a
+## `func(her: Vector2) -> Vector2` that answers the place for her standing at `her`,
+## `Vector2.INF` where there is none. What a check over many places asks, one at a time and so
+## stopped at the first that refuses, the row's footprint and mover and the siting made once
+## rather than at every spot.
+static func down_her_line_from_each_spot(map: CityMap, row: EventDef, direction: Vector2) -> Callable:
 	var siting := SpawnSiting.over(map, null)
 	var footprint := EventFootprints.footprint_of(row)
 	var mover := EventInstance.mover_for(row)
-	var places: Array[Vector2] = []
-	for her in spots:
-		places.append(_down_her_line(siting, map, row, footprint, mover, her, direction))
-	return places
+	return func(her: Vector2) -> Vector2:
+		return _down_her_line(siting, map, row, footprint, mover, her, direction)
 
 static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, footprint: Rect2,
 		mover: Mover, her: Vector2, direction: Vector2) -> Vector2:
