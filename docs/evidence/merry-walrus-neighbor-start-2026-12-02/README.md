@@ -5,8 +5,8 @@ second bullet: `ResistanceDirector._begin_step()` placing day 10's neighbor star
 15 to 23 ms on seed 67.
 
 **Claim.** The touch's `resistance` bucket on day 10 is 12 to 13 ms smaller on seeds 4242 and 1234 and 8.5 ms smaller on seed 67 in
-a windowed `--route` walk, and the frame that holds it 11 to 14 ms smaller (one of the six pairs, 1234 round 2, 3 ms short of that
-by its swap wait), **with every placement kept**. What is left of the 20 ms is the units drawn along the walk (about 12 ms on seeds 4242 and 1234),
+a windowed `--route` walk, and the frame that holds it 14 to 15 ms smaller on seed 4242, 12 ms (and 4 ms in the second round, whose frame carries a
+swap wait the bucket does not) on seed 1234 and 8 to 9 ms on seed 67, **with every placement kept**. What is left of the 20 ms is the units drawn along the walk (about 12 ms on seeds 4242 and 1234),
 which cannot move to the dawn because the walk is only known once the start is drawn.
 
 | windowed, day 10, touch frame | seed 4242 | seed 1234 | seed 67 |
@@ -41,7 +41,7 @@ first sweep was the second of the same ground less the 54 to 72 tiles the draws 
    against a fresh sweep at each of the three lays on the three seeds: equal every time (a temporary assertion, not committed).
 2. **`OPEN_TO_IT` of a tile `LEGAL_GROUND` already passed is read off the day's record alone** (`SpawnSiting.is_open_where_legal()`, `WorldMap.is_clear_today()`): the
    benchmark of the 10820 sidewalk tiles of seed 4242 (one throwaway probe) is 2.63 us a tile through `allows(OPEN_TO_IT)`, 1.40 us through `passable()`, 0.11 us read off the
-   soft seals and bodies; the band's 1500 tiles cost 4.9 to 6.4 ms and now 0.4 to 0.6.
+   soft seals and bodies; the band's 1500 tiles cost 4.9 to 6.4 ms, which that rate puts at about 0.2 ms (not lapped again on its own: the headless totals below hold it).
 
 **The dawn's cost is unchanged** (`_ask_ahead_for_the_task_ground()` laid over `main` and the change, headless, one lap per seed): 24.8, 25.1 and 24.7 ms on `main`, 25.2,
 25.5 and 25.2 ms on the change (the tiles of the carriageways are listed once instead of at each lay; the dawn's lay is a sweep and a copy of the shut set).
