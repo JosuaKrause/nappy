@@ -14,7 +14,8 @@ extends RefCounted
 ##
 ## Run with stand-ins for what it is handed: the fit (`_Fit`, whose tiles a check sets and which
 ## records each build and its bound), the day's rules (`_Rules`, the room of each tile set by
-## hand) and, for a location's weight, the map (`_Map`, every street an ordinary one); the
+## hand) and, for a location's weight, the map (`_Map`, every street an ordinary one, `_PrecinctMap`,
+## every street a precinct, and `_AlleyMap`, a square of alleys with sack piles); the
 ## location is real (`Location`, state), on a street made by hand on the lattice's numbers, and so
 ## is the walk's ground the weight asks (`RowGround`, its weights and its reading of a wall handed
 ## to it, plain data).
@@ -130,6 +131,35 @@ class _PrecinctMap extends CityMap:
 	## Overrides CityMap.street_kind_at.
 	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.PEDESTRIAN
+
+## A map of alley tiles alone, `ALLEYS` square: every tile of it is one a sack may stand on
+## (`GarbageSacks.alley_pile_tiles()`), and its city seed is fixed, so which tiles hold a pile is the same
+## on every run. No street of it is a precinct.
+class _AlleyMap extends CityMap:
+	const ALLEYS := 16
+
+	## Overrides WorldMap.size_in_tiles.
+	func size_in_tiles() -> Vector2i:
+		return Vector2i(ALLEYS, ALLEYS)
+
+	## Overrides CityMap.tile_types.
+	func tile_types() -> PackedByteArray:
+		var types := PackedByteArray()
+		types.resize(ALLEYS * ALLEYS)
+		types.fill(GameEnums.TileType.ALLEY)
+		return types
+
+	## Overrides CityMap.tile_at.
+	func tile_at(_tile: Vector2i) -> GameEnums.TileType:
+		return GameEnums.TileType.ALLEY
+
+	## Overrides CityMap.city_seed.
+	func city_seed() -> int:
+		return 11
+
+	## Overrides CityMap.street_kind_at.
+	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
+		return GameEnums.StreetKind.ORDINARY
 
 ## A corridor every street of which is a gap between two strands of the routes.
 class _GapCorridor extends Corridor:
@@ -304,21 +334,28 @@ func _test_rows_with_one_weight_key_weigh_every_location_alike(t: TestRunner) ->
 	var alike := true
 	var compared := 0
 	var standing: Array[EventPlan] = []
-	# A city with a sack pile on a day that has them, and a location beside it and one far from it:
-	# the weight a pile gives is a pile's side of a location, so rows of one key must weigh both alike.
+	# A map of alleys with sack piles on a day that has them, a location beside the first pile and one
+	# beside none: the weight a pile gives is a pile's side of a location, so rows of one key must weigh
+	# both alike.
 	var run_day := Tuning.RUN_LENGTH_DAYS
-	var city: CityMap = null
-	var pile := Vector2i(-100, -100)
-	for seed in range(1, 40):
-		city = CityGenerator.generate(seed)
-		var piles := GarbageSacks.alley_pile_tiles(city, run_day)
-		if not piles.is_empty():
-			pile = piles[0]
-			break
-	t.check(pile != Vector2i(-100, -100), "a generated city has a sack pile on the last day to weigh by")
+	var city := _AlleyMap.new()
+	var piles := GarbageSacks.alley_pile_tiles(city, run_day)
+	t.check(piles.size() > 2 and piles.size() < _AlleyMap.ALLEYS * _AlleyMap.ALLEYS / 2,
+			"the alley map has some sack piles on the last day and some tiles without (%d)" % piles.size())
+	var pile := piles[0]
+	var bare := Vector2i(-1, -1)
+	for y in _AlleyMap.ALLEYS - 2:
+		for x in _AlleyMap.ALLEYS - 2:
+			var block := Rect2i(x, y, 3, 3).grow(1)
+			var holds := false
+			for other in piles:
+				holds = holds or block.has_point(other)
+			if not holds and bare.x < 0:
+				bare = Vector2i(x, y)
+	t.check(bare.x >= 0, "and a block of them with no pile within reach")
 	var beside := Location.new(null, 0, Rect2i(pile - Vector2i.ONE, Vector2i(3, 3)),
 			Vector2(pile) * Tuning.TILE_SIZE, PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
-	var far := Location.new(null, 0, Rect2i(Vector2i(0, 0), Vector2i(2, 2)), Vector2.ZERO,
+	var far := Location.new(null, 0, Rect2i(bare, Vector2i(3, 3)), Vector2(bare) * Tuning.TILE_SIZE,
 			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
 	var pile_locations: Array[Location] = [section, beside, far]
 	var cases := []

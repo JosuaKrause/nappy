@@ -35,7 +35,7 @@ Headless laps (throwaway timing of `_draw_the_ground_along()` per pass; `laps/` 
 
 ## Placement kept
 
-`placement_checksums.txt`: the three placement probes print the same lines on main and on the change. The run logs' `contact`, `roll` and `ahead` lines (`run-log-lines/`) are the same in all four runs of a seed: 15 lines on seed 4242 (sha256 a54356906c31...) and 16 on seed 1234 (093a82c8dd80...); the walker's moment still differs by a few ticks (the touch is at tick 274 to 282 on seed 4242), which the lines do not carry.
+`placement_checksums.txt`: the three placement probes print the same lines on main and on the change; the file says which prefix of each probe's output was hashed (`^DP `, `^UF`, `^FP`), by which command, and the counts and hashes. The run logs' `contact`, `roll` and `ahead` lines (`run-log-lines/`) are the same in all four runs of a seed: 15 lines on seed 4242 (sha256 a54356906c31...) and 16 on seed 1234 (093a82c8dd80...); the walker's moment still differs by a few ticks (the touch is at tick 274 to 282 on seed 4242), which the lines do not carry.
 
 ## Rerun from a fresh checkout
 
