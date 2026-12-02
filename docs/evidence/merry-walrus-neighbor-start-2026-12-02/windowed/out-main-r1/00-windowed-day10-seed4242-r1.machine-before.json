@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.94677734375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 81,
+  "processes": [
+    {
+      "cpu_percent": 18.7,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 7.4,
+      "pid": 33041,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.2,
+      "pid": 5611,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.1,
+      "pid": 1197,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    },
+    {
+      "cpu_percent": 5.5,
+      "pid": 17944,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796201787.4440389,
+  "load_per_core": 0.243,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

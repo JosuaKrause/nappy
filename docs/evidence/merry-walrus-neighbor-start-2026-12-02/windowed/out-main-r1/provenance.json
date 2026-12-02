@@ -1,0 +1,48 @@
+{
+  "command": [
+    "measure.py",
+    "--root",
+    "/Users/krause/workspace/nappy-claude/.claude/worktrees/neighbor-start-main",
+    "--output",
+    "/tmp/ns-scratch/out-main-r1",
+    "--mode",
+    "windowed",
+    "--plan",
+    "10:4242",
+    "10:1234",
+    "10:67",
+    "--repeats",
+    "1",
+    "--godot",
+    "/Applications/Godot.app/Contents/MacOS/Godot"
+  ],
+  "revision": "6768609f0f6defa2dea789538d42a59e33cd24cb",
+  "tracked_changes": "",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "mode": "windowed",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        10,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        10,
+        1234
+      ],
+      "r1"
+    ],
+    [
+      [
+        10,
+        67
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-02T03:56:27"
+}

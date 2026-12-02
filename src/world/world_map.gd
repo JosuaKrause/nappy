@@ -158,6 +158,13 @@ func passable(tile: Vector2i, mover: Mover) -> bool:
 	var layers := mover.layers_blocked()
 	return _ground_lets(tile, layers) and not _blocked.blocks(tile, layers & Mover.TODAY)
 
+## Whether nothing the day lays down that stops `mover` stands on `tile`: its closures, its soft
+## seals and its stationary bodies, as far as the mover is stopped by each. `passable()` less the
+## ground's own type and the posts, so for a tile the ground lets the mover onto the two are the
+## same answer, and this one reads the blocked record alone.
+func is_clear_today(tile: Vector2i, mover: Mover) -> bool:
+	return not _blocked.blocks(tile, mover.layers_blocked() & Mover.TODAY)
+
 ## Tiles a stationary solid body stands on today, as tile -> how many bodies stand there
 ## (`BlockedLayer.todays_body_tiles()`).
 func obstructed_tiles() -> Dictionary:

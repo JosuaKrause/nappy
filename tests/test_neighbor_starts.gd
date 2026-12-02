@@ -31,6 +31,11 @@ class _Siting:
 		open_asked.append(tile)
 		return not not_open.has(tile)
 
+	## Overrides SpawnSiting.is_open_where_legal.
+	func is_open_where_legal(_asked: Ask, tile: Vector2i) -> bool:
+		open_asked.append(tile)
+		return not not_open.has(tile)
+
 func run(t: TestRunner) -> void:
 	_test_the_band_of_the_walk_is_offered_in_the_order_of_the_sidewalk(t)
 	_test_a_tile_near_her_or_refused_by_either_half_of_the_ground_is_left_out(t)

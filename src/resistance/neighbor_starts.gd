@@ -11,7 +11,7 @@ extends RefCounted
 ## for the day (`forget()` ends it); the tick that reads the mark then asks it of a tile only where
 ## the day's draws moved the band. **The kept answers stand while the map's day record is the one
 ## they were asked under** (`WorldMap.day_record_version()`: a closure or a held street added during
-## the walk changes it), and a start asked after it changed is asked of the rules afresh. `OPEN_TO_IT` (no body or soft seal stands on the tile) is the
+## the walk changes it), and a start asked after it changed is asked of the rules afresh. `OPEN_TO_IT` (no body or soft seal stands on the tile, asked as `SpawnSiting.is_open_where_legal()` asks it of a tile that is legal ground) is the
 ## day's draws' to change, so it is asked of every tile in the band at the start's own tick.
 ##
 ## **The band is tested over the field's own array**, one read a sidewalk tile, and everything else
@@ -87,8 +87,7 @@ func _is_clear_of(tile: Vector2i, her: Vector2) -> bool:
 
 ## `SpawnSiting.CONTACT_GROUND`: legal ground, then open to the mover.
 func _stands_on(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
-	return _is_legal(tile, ground) \
-			and _siting.allows(SpawnSiting.Rule.OPEN_TO_IT, ground, _map.tile_to_world(tile))
+	return _is_legal(tile, ground) and _siting.is_open_where_legal(ground, tile)
 
 ## Starts keeping answers under the day record as it stands, none asked yet.
 func _keep_afresh() -> void:

@@ -227,6 +227,19 @@ func allows(rule: Rule, asked: Ask, at: Vector2) -> bool:
 						return runs_through(from, to, asked.centres, asked.radii))
 	return false
 
+## **`OPEN_TO_IT` of a tile `LEGAL_GROUND` has already passed**, asked of what the day lays down
+## alone (`WorldMap.is_clear_today()`): the same answer as `allows(OPEN_TO_IT)` there, since the
+## ground's own type, the posts and the closures are what `LEGAL_GROUND` asked, and about a third
+## of the cost, which is what a search over a band of a thousand tiles asks. A mover kept to street
+## ground (`Mover.STREETS`) is asked as `OPEN_TO_IT` is, since street ground is not legal ground's
+## question.
+func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
+	if _map == null:
+		return true
+	if asked.mover.is_blocked_by(Mover.STREETS):
+		return allows(Rule.OPEN_TO_IT, asked, _map.tile_to_world(tile))
+	return _map.is_clear_today(tile, asked.mover)
+
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
 	for rule in rules:
