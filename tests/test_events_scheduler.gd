@@ -1067,7 +1067,8 @@ func _keep_streets_to(map: CityMap, to: Vector2i, keep: Dictionary) -> bool:
 ## **The fixed parts hold their locations** (the design's fixed parts' phases: a mast's location
 ## holds its mast on a day with one, and nothing is drawn where a fixed part stands): on every day
 ## of the shared city, each mast the day stands takes the location holding it, and no other placed
-## row stands inside that location (a playground's ground is in no location, so it holds none). Before the masts' first day, a mast's
+## row stands inside that location (a playground's ground is in no location, so it holds none, and an ambient row that
+## takes no ground, `EventDef.takes_its_ground()` false as the squirrels, holds none either). Before the masts' first day, a mast's
 ## location holds nothing and is drawn like any other, so the days asked span it.
 func _test_the_fixed_parts_hold_their_locations(t: TestRunner) -> void:
 	var asked := 0
@@ -1077,7 +1078,7 @@ func _test_the_fixed_parts_hold_their_locations(t: TestRunner) -> void:
 		var locations := dawn.locations()
 		var map := _map()
 		for part in events.placements():
-			if not part.row().is_a_mast() and not part.row().is_ambient():
+			if not part.row().is_a_mast() and not (part.row().is_ambient() and part.row().takes_its_ground()):
 				continue
 			var tile := map.world_to_tile(part.placed_at())
 			var location := locations.holding(tile, map.tile_at(tile))
