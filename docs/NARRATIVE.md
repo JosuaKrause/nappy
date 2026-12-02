@@ -49,8 +49,10 @@ are *pleasant* things — a busker, a cat, a friendly neighbour. The only genuin
 unpleasant thing is a man yelling on a corner, and everyone walks around him.
 
 Every morning, as she comes out, a neighbor in work clothes — coveralls, a reflective band, a
-work cap — leaves the same building and walks off down the street. Nothing points at them. It is
-the neighbor down the hall, and it is every morning until day 10.
+work cap — leaves the same building and walks to the power station, where they work, and goes in
+at its door. They are never taken off the street on the way, so she can cross their path anywhere
+along it. Nothing points at them. It is the neighbor down the hall, and it is every morning until
+day 10.
 
 On day 3 the fire meets her on her way. It is on whatever street she takes, the engine comes
 and parks across from it, and between them the street is shut for the rest of the day, so she

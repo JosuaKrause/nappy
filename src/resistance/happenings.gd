@@ -575,25 +575,27 @@ func _bring_the_column(def: EventDef, place: Vector2, lane_x: float, going: floa
 		Tuning.COLUMN_TRUCKS, "south" if going > 0.0 else "north"])
 	return brought
 
-## The neighbor, leaving for work as she does: out of the same door and along the same sidewalk,
-## away from her, until the street runs out or something closes it, then off the ordinary way a
-## route that ran out leaves (`EventInstance._be_done()`). **Nothing points at them** — no arrow,
-## no field, no line of text — so the neighbor is a figure she may notice and never a task.
+## The neighbor, going to work: out of the same door as she leaves by, beside her, then the walkers' way
+## to the power station's front door (`StationWay`), where he steps into the doorway and is gone
+## (`EventInstance.go_in_at()`). He is never unloaded on the way (`spawn_extra()` is outside the
+## streaming), so she can cross his path anywhere along it. **Nothing points at them** — no arrow, no
+## field, no line of text — so the neighbor is a figure she may notice and never a task.
 ##
-## The way is a coin flip between the two directions along her street, each taken as far as the
-## plan builder's `PlanBuilder.room_along()` allows and stopped short of anything that stops a
-## figure on foot (`CityMap.passable()`: a closure, a seal, a body), the same shape every route along a street is
-## given; the longer one when only one fits a block. A figure walking half
-## her pace down her own street is out of sight long before the route runs out, whichever way she
-## goes, so the departure at its end is one nobody sees.
+## **The way is laid at the dawn**, whose cost is part of the load, and **no guarantee of a way to the
+## station is made for him**: a closure or a body shut on his way has him given a way again from where
+## he stands, over the ground as it is then and at a bounded cost (`StationWay.way_from()`); where
+## none reaches the door he walks as far as the way reaches and leaves as a route that ran out leaves
+## (`EventInstance._be_done()`). He keeps off the carriageway wherever a sidewalk or crossing way
+## exists, and he queues at a checkpoint's hut as a walker does (`EventDoorQueue`).
 ##
-## **The units along the way draw before it is measured** (`EventManager.draw_the_ground_round()`,
-## round every `WayConfirmation.STEP`th tile of it out to `Tuning.EVENT_DRAW_AHEAD`, as far as the
-## way goes): the street runs on past the ground drawn round her door, and a unit draws only as
-## she comes near it, so the way stops short of a body any unit along it stands there, and none
-## drawn later stands on it.
+## **Which side of her door he comes out on** is the coin flip between the two directions along her
+## street the happenings' stream has always drawn here, and **the units along that street draw as they
+## always did**, as far as the street stays open to him. Both are kept because the placements that
+## follow read them: a later draw of the stream (the market's, the column's) and the ground the day's
+## other figures are placed over (`probes/director_placement_fingerprint.gd` prints the day's
+## neighbor start differently without them). Nothing else of the street is read.
 func _send_the_neighbor_to_work() -> EventInstance:
-	if not _events or not _map or not _builder:
+	if not _events or not _map or not _builder or not _map.has_power_station():
 		return null
 	var def := _rows.by_id("neighbor")
 	if not def:
@@ -605,22 +607,25 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	var along := Vector2i.RIGHT if east >= west else Vector2i.LEFT
 	if mini(east, west) >= CityMap.period() and _rng.randf() < 0.5:
 		along = -along
-	var room := maxi(east, west)
-	var length := 0
 	var mover := EventInstance.mover_for(def)
-	for step in range(1, room + 1):
+	for step in range(1, maxi(east, west) + 1):
 		if (step - 1) % WayConfirmation.STEP == 0:
 			_events.draw_the_ground_round(_map.tile_to_world(tile + along * step),
 					Tuning.EVENT_DRAW_AHEAD)
 		if not _map.passable(tile + along * step, mover):
 			break
-		length = step
-	if length < 2:
-		return null
 	var start := door + Vector2(along) * NEIGHBOR_BESIDE_HER
-	var finish := _map.tile_to_world(tile + along * length)
-	finish.y = start.y
-	var path := PackedVector2Array([start, finish])
-	trace.note("contact", "the neighbor leaves for work, %s along her street"
-			% ("east" if along.x > 0 else "west"))
-	return _events.spawn_extra(def, start, path)
+	var station_way := StationWay.new(_map, EventInstance.mover_for(def))
+	var way := station_way.lay_the_way(start)
+	if way.size() < 2:
+		return null
+	var instance := _events.spawn_extra(def, start, way)
+	instance.go_in_at(station_way, _events.door_holds())
+	var walk := 0.0
+	for k in way.size() - 1:
+		walk += way[k].distance_to(way[k + 1])
+	trace.note("contact", "the neighbor leaves for work, %d tiles of walk %s" % [
+			roundi(walk / float(Tuning.TILE_SIZE)),
+			"to the station door" if station_way.reaches_the_door() \
+			else "ending short of the station door"])
+	return instance
