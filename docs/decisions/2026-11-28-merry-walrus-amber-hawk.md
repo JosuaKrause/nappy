@@ -27,7 +27,9 @@ some (day 1's lessons, the earlier marks), so the cost in play is lower by a sha
 read from its theme (`normal_font`, `normal_font_size`, `outline_size`) and the next step's `_task_text()` with `_resistance_label`'s (`font`, `font_size`, `outline_size`). The experiment made the same two draws from the
 director's `_start_the_day()` with the constants.
 
-**Rejected or left out.** (1) *Cutting the touch's deferred calls or nodes*: the nodes' adds and draws are under 0.7 ms with the physics server's step and nothing else deferred is long. (2) *Moving the label's text change out of the touch's tick*:
+**Not shown.** The cache hit is shown only at a 1280x720 window; a throwaway canvas item may not fill the labels' glyph key at another content scale (resized, full screen, hiDPI), so the built cut is lapped once at another window size before it is trusted.
+
+**Rejected or left out.** (0) *Warming a fixed character set instead of the exact strings*: it would cover every mark's text with one call and no per-step lookup, but it draws far more glyphs (both sizes and outlines, whole alphabet and punctuation) at every dawn, most of which no touch uses, and it needs the set kept in step with the texts; the exact strings cost 7.8 to 9.3 ms and cannot drift. Not measured. (1) *Cutting the touch's deferred calls or nodes*: the nodes' adds and draws are under 0.7 ms with the physics server's step and nothing else deferred is long. (2) *Moving the label's text change out of the touch's tick*:
 the player sees the mark's words the instant it is touched (the HUD's `_say()`), and the glyphs are the cost, not the tick, so a later draw pays them just the same. (3) *A headless lap*: the glyph pages are what a window adds (0.7 ms against 4.8 for the same draw).
 (4) *Days 6, 7, 9, 12 and 13, seed 1234 and a played campaign's cache* are not lapped; the two calls are the same for every mark. (5) The 12 windowed runs are not interleaved (the six plain, then the six warm, the load rising through them, which works against the warm
 runs); each pair differs by 20 to 60 times in the two draws, which a load of this size does not move.
