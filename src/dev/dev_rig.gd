@@ -65,7 +65,7 @@ func update_follow_camera(events: EventManager) -> void:
 ## WorldContext answers can be checked without walking across the city to find one. The targets are
 ## `park`, `alley`, `square`, `playground`, `arterial`, `closure[:n]`, `zone[:n]`, `landmark`,
 ## `power_station`, `signal`, `edge[:s|e|w]`, `precinct`, `corner[:nw|ne|sw|se]`, `contact`,
-## `door[:n]` and `event[:id]`; "" is the doorstep, and anything else warns and starts her there —
+## `door[:n]`, `statue`, `fountain` and `event[:id]`; "" is the doorstep, and anything else warns and starts her there —
 ## this is the one list, one branch per target. `header` is the run's, whose day a warning names.
 static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		streets: DayStreets, resistance: ResistanceDirector, header: RunHeader,
@@ -110,6 +110,19 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var anchor: Vector2i = keys[which]
 		var corner := CityMap.blocks_tile_rect(map.zone_footprint(anchor)).position
 		return _nearest_walkable(map, map.tile_to_world(corner - Vector2i.ONE * 2))
+	# Just north of the first quiet square's statue or fountain, past its footing and her own body,
+	# so the picture stands in front of her and is drawn over her: the one view that shows both its
+	# solid base and the rest of it standing above her.
+	if target == "statue" or target == "fountain":
+		var kind := BlockLayout.Monument.STATUE if target == "statue" else BlockLayout.Monument.FOUNTAIN
+		for block: Vector2i in map.blocks_with_plans():
+			var layout: BlockLayout = map.layout_of(block)
+			if layout.has_monument() and layout.monument() == kind:
+				var centre := map.tile_rect_to_world(layout.monument_rect()).get_center()
+				return centre + Vector2.UP * (Prop.MONUMENT_FOOTING_RADIUS
+						+ Tuning.PLAYER_BODY_RADIUS + 10.0)
+		push_warning("no quiet square with a %s in this city" % target)
+		return map.home_world_position()
 	# A big building, stood on the street running along the joined side of it, level with the
 	# street it was built over. The whole claim of a landmark is that it reads as **one mass**
 	# rather than as two blocks with the road missing between them, and this flag is the only way

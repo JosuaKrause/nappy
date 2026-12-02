@@ -72,7 +72,8 @@ every facing. *(2026-10-10, the player: "it will make the middle of the road imp
 from street to pedestrian road. that's okay. this is intended".)* The way from the street into the
 precinct is the pavement either side, so the row is a detour inside the junction box, never a cut. Every
 reader that asks where she or a pursuer can stand or step, and every flood that guarantees the
-city stays walkable, sees a post's tile as blocked (`CityMap.post_tiles()`, folded into
+city stays walkable, sees a post's tile as blocked (`CityMap.post_tiles()`, which holds a quiet
+square's statue or fountain footing too, "Block purposes"; folded into
 `is_walkable()`, `is_open()`, `walk_field()`, `ReachabilityGrid` and the red arrow's ground), so a
 pursuer goes round by the pavement as she does and a winnability check counts the row as shut.
 The tile's type stays paving, so the ground and the crowd read it as before. The one exception is
@@ -2023,12 +2024,30 @@ in one place instead of leaving the scheduler to rescue each day.
 | --- | --- | --- |
 | `PARK` | yes | Grass, trees, a playground. Contested calm: a day spoils it with events once she has settled there — fenced instead, at most once a run and only in act III or later — though never with its own free swings. |
 | `FOREST` | yes | Denser trees, darker floor, no playground. The quietest ground there is. |
-| `QUIET_SQUARE` | yes | Paved and empty. Calm without being green. |
+| `QUIET_SQUARE` | yes | Paved, with a statue or a fountain at its centre. Calm without being green. |
 | `COURTYARD` | yes | A court cut inside a residential block, reached by an archway. Hidden calm. |
 | `RESIDENTIAL` `COMMERCIAL` `INDUSTRIAL` `CIVIC` | no | Built over: the ordinary city. |
 | `REQUISITIONED` | **no** | Calm ground taken by the regime. The same ground, churned; no longer calm. |
 | `BOARDED_UP` | no | A commercial block gone dark. Every window shuttered and unlit, every storefront shuttered — see "The city degrades". |
 | `BURNT_OUT` | no | A built block that burned and stayed burnt. |
+
+**A quiet square has a statue or a fountain at its centre** (minty-hedgehog 11). The generator
+raises one on every quiet square (`CityGenerator._raise_the_monument()`), its footing the middle two
+by two tiles of the lot (`CityGenerator.MONUMENT_FOOTING_TILES`), whose shared corner is the lot's
+centre on every lot a square has; which of the two is rolled from the city's seed on a stream of its
+own, so a square keeps its monument every run of the seed. **Its footing is solid and she walks round
+it**: the map records the footing's tiles with the precincts' posts (`CityMap.index_posts()`), so
+every reader that asks where she or a pursuer can stand or step, every flood and the spoilers a dawn
+stands in a used calm area (`DawnSpoilers`) see them as blocked, and the prop stands a body on them, the base's own ground circle of
+`Prop.MONUMENT_FOOTING_RADIUS` (26px), which covers the middle of each of the four tiles. What stands
+above the base is drawn over her as she passes behind it: the prop sorts against her at the footing's
+centre. **It is checked before it is accepted**: a footing that would touch the lot's edge ring, where
+every way in arrives, or split the rest of the square into pieces is not raised. No route a day needs
+runs across a square's middle, since the routes travel the lattice and a zone's absorbed streets are
+absent from it. The monument stays when the square is requisitioned, standing on the churned ground,
+since no purpose change moves a walkable tile. *Proposed, not asked for:* one per square at its
+centre and which of the two by the seed (the entry's proposal), and the footing's size, its staying
+through a requisition and the two drawings (the builder's picks), all open to the player's overturn.
 
 A step is taken when its **cause** fires: `SCHEDULED` (the day arrived — requisitions and
 boardings), `FIRE` (something burned there), `MILITARY` (the army came down this street), or

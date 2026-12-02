@@ -1255,18 +1255,28 @@ func is_walkable(tile: Vector2i) -> bool:
 ## `ReachabilityGrid`, the red arrow's ground), sees these as blocked: the row is a detour by the
 ## pavement beside it, never a cut, and nothing walks through it that she could not. The tile's
 ## type stays `PEDESTRIAN`, so the ground, the street kinds and the crowd (which has no body) read
-## it as paving. Built by `index_posts()`, which whatever fills `_precinct_spans` (the generator, a
-## recipe's saved context) calls once the spans are final; `is_walkable()` is the hottest question
+## it as paving. The footing of a quiet square's statue or fountain is in the same record, for the
+## same readers: its base is solid and she walks round it *(minty-hedgehog 11: "fountain and statue
+## should block at their footing")*. Built by `index_posts()`, which whatever fills
+## `_precinct_spans` and the block layouts (the generator, a recipe's saved context) calls once they
+## are final; `is_walkable()` is the hottest question
 ## the map answers, so the posts are a record and not worked out per call; this answers a copy of
 ## it, which nobody writes into.
 func post_tiles() -> Dictionary:
 	return _blocked.tiles_of(Mover.POSTS)
 
-## Records the post tiles from `_precinct_spans`. Call it again whenever the spans change.
+## Records the post tiles: the precincts' posts from `_precinct_spans` (`post_positions()`), and the
+## footing of every quiet square's statue or fountain (`BlockLayout.monument_rect()`), which is solid
+## ground she walks round for the whole run as a row of posts is. Call it again whenever the spans or
+## the layouts change.
 func index_posts() -> void:
 	var tiles: Array[Vector2i] = []
 	for at in post_positions():
 		tiles.append(world_to_tile(at))
+	for block: Vector2i in _block_layouts:
+		var layout: BlockLayout = _block_layouts[block]
+		if layout.has_monument():
+			tiles.append_array(rect_tiles(layout.monument_rect()))
 	_blocked.lay_posts(tiles)
 
 ## Where each of a precinct's posts stands, in world space: a row of them across the carriageway
@@ -1346,9 +1356,10 @@ func ground_for(mover: Mover) -> PackedInt32Array:
 ## for `is_walkable()`'s three. A recipe's exterior and a stretch's void still go through
 ## `tile_at()`.
 ##
-## **It deliberately ignores the precinct posts** (`post_tiles()`): `wall_between()` asks whether a
-## segment is *seen* across, and a bollard blocks a body but not that sight, so a post tile is open
-## here though no step or flood may enter it. `clear_line()`, the pursuers' notice and lunge line,
+## **It deliberately ignores the posts** (`post_tiles()`), the precincts' bollards and a quiet
+## square's statue or fountain footing alike: `wall_between()` asks whether a segment is *seen*
+## across, and a bollard or a footing blocks a body but not that sight, so a post tile is open here
+## though no step or flood may enter it. `clear_line()`, the pursuers' notice and lunge line,
 ## asks `passable()` instead and is blocked by a post.
 ##
 ## Overrides WorldMap._open.
