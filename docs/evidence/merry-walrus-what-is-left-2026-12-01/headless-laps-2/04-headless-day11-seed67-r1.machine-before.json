@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.72900390625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 99.4,
+      "pid": 87929,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 64.7,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    },
+    {
+      "cpu_percent": 48.6,
+      "pid": 85003,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.8,
+      "pid": 607,
+      "name": "cfprefsd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 5.6,
+      "pid": 418,
+      "name": "loginwindow",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176580.617823,
+  "load_per_core": 0.341,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.73 on 8 cores is 0.34 per core, above 0.25"
+  ]
+}

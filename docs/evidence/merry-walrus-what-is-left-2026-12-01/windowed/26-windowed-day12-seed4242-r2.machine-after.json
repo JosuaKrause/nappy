@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.27001953125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 98.6,
+      "pid": 74633,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 29.1,
+      "pid": 418,
+      "name": "loginwindow",
+      "godot": false
+    },
+    {
+      "cpu_percent": 24.4,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 19.3,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 15.9,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796173512.745107,
+  "load_per_core": 0.409,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.27 on 8 cores is 0.41 per core, above 0.25"
+  ]
+}

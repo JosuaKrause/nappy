@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.27001953125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 98.8,
+      "pid": 74633,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 52.5,
+      "pid": 35235,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 27.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 19.8,
+      "pid": 552,
+      "name": "mds_stores",
+      "godot": false
+    },
+    {
+      "cpu_percent": 17.5,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796173513.1443698,
+  "load_per_core": 0.409,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.27 on 8 cores is 0.41 per core, above 0.25"
+  ]
+}

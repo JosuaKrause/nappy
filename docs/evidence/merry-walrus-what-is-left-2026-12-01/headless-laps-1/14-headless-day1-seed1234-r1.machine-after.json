@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.658203125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 3.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.4,
+      "pid": 74582,
+      "name": "uv",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.4,
+      "pid": 943,
+      "name": "DropboxFileProvider",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.3,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.2,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796175817.996184,
+  "load_per_core": 0.207,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

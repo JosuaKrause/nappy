@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.62060546875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 9.7,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 5.8,
+      "pid": 73569,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.4,
+      "pid": 73568,
+      "name": "uv",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.5,
+      "pid": 418,
+      "name": "loginwindow",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.7,
+      "pid": 1022,
+      "name": "Terminal",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796175760.8618119,
+  "load_per_core": 0.203,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

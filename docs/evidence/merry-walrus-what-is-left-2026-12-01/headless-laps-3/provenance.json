@@ -1,0 +1,40 @@
+{
+  "command": [
+    "<main-checkout>/docs/evidence/polite-plover-slow-frames-2026-12-01/measure.py",
+    "--root",
+    "<instrumented-checkout>",
+    "--output",
+    "<scratch>/headless-laps3",
+    "--mode",
+    "headless",
+    "--plan",
+    "14:4242",
+    "10:67",
+    "--repeats",
+    "1",
+    "--godot",
+    "<godot>"
+  ],
+  "revision": "0643b9d167f0014def51df5df683273441274ccb",
+  "tracked_changes": "M src/events/simulation/event_director.gd\n M src/events/simulation/event_manager.gd\n M src/events/simulation/events_ahead.gd\n M src/resistance/resistance_director.gd",
+  "godot": "<godot>",
+  "mode": "headless",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        14,
+        4242
+      ],
+      "r1"
+    ],
+    [
+      [
+        10,
+        67
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-01T21:05:18"
+}

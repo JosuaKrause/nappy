@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.728515625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 4.7,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.3,
+      "pid": 391,
+      "name": "locationd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.7,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 2.1,
+      "pid": 78434,
+      "name": "ssh",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.7,
+      "pid": 21101,
+      "name": "ssh-agent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176001.611327,
+  "load_per_core": 0.216,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

@@ -1,0 +1,46 @@
+{
+  "load_1min": 4.3603515625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 98.2,
+      "pid": 84687,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 40.2,
+      "pid": 35235,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 28.2,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 13.8,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 12.3,
+      "pid": 19643,
+      "name": "BiomeAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796173639.929523,
+  "load_per_core": 0.545,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 4.36 on 8 cores is 0.55 per core, above 0.25"
+  ]
+}

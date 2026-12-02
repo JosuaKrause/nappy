@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.50146484375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 95.3,
+      "pid": 71575,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 23.5,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 22.6,
+      "pid": 418,
+      "name": "loginwindow",
+      "godot": false
+    },
+    {
+      "cpu_percent": 20.6,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 9.2,
+      "pid": 750,
+      "name": "CursorUIViewService",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796173421.23078,
+  "load_per_core": 0.438,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.50 on 8 cores is 0.44 per core, above 0.25"
+  ]
+}

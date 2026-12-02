@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.8671875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 76,
+  "processes": [
+    {
+      "cpu_percent": 99.3,
+      "pid": 87036,
+      "name": "Godot",
+      "godot": true
+    },
+    {
+      "cpu_percent": 2.1,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.5,
+      "pid": 87094,
+      "name": "mdworker_shared",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.4,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 0.8,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796176379.7047691,
+  "load_per_core": 0.233,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

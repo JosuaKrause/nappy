@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.658203125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 43.8,
+      "pid": 42553,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.6,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.2,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.0,
+      "pid": 640,
+      "name": "Finder",
+      "godot": false
+    },
+    {
+      "cpu_percent": 0.7,
+      "pid": 1028,
+      "name": "Google Chrome",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796175818.281918,
+  "load_per_core": 0.207,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}
