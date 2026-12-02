@@ -149,11 +149,11 @@ class AgentsToReassessTests(unittest.TestCase):
         self.assertEqual(self.line(self.run_tool().stdout, "abc").split()[2], "80k")
 
     def test_size_is_flagged_at_the_players_number_and_not_below_it(self) -> None:
-        self.agent("at", working(2, 500_000))
-        self.agent("below", working(2, 499_999))
+        self.agent("at", working(2, 350_000))
+        self.agent("below", working(2, 349_999))
         out = self.run_tool().stdout
-        self.assertIn("REASSESS: size (500k >= 500k); note: past-guide (500k > 300k)", self.line(out, "at"))
-        self.assertTrue(self.line(out, "below").endswith("note: past-guide (499k > 300k)"))
+        self.assertIn("REASSESS: size (350k >= 350k); note: past-guide (350k > 250k)", self.line(out, "at"))
+        self.assertTrue(self.line(out, "below").endswith("note: past-guide (349k > 250k)"))
         self.assertIn("1 to reassess", out)
 
     def test_past_the_guide_is_a_note_for_context_alone(self) -> None:
@@ -214,7 +214,7 @@ class AgentsToReassessTests(unittest.TestCase):
     def test_quiet_flag_keeps_only_flagged_and_noted_agents(self) -> None:
         self.agent("plain", working(2))
         self.agent("big", working(2, 600_000))
-        self.agent("noted", working(2, 400_000))
+        self.agent("noted", working(2, 300_000))
         out = self.run_tool("--quiet").stdout
         self.assertNotIn("plain", out)
         self.line(out, "big")

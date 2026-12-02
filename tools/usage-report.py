@@ -64,7 +64,7 @@ REWRITE_GAP_SECONDS = 300  # a pause this long lets the prompt cache expire
 REWRITE_SHARE = 0.5  # a rewrite writes more than this share of its context
 REWRITE_MIN_CONTEXT = 20000
 LONG_TURNS = 150
-LONG_CONTEXT = 300_000
+LONG_CONTEXT = 250_000  # the size a task is scoped to (writing-a-brief.md, "Sizing the task")
 REVIEW_PATTERN = re.compile(r"review|verdict|re-review|delta", re.IGNORECASE)
 MAX_COMPACTIONS_SHOWN = 25
 
