@@ -28,7 +28,10 @@ rigged before day 3's lesson, so the lesson's bag of one goes in front of it (`M
 each rigged bag at the head of the queue). The lesson then moves `1 + 4` of what she is owed to the
 head of the list (`_teach_the_run()`'s new `behind`), so nothing owed as itself comes between the
 lesson and the chase's four. A rig takes one of the events the bag already owes her route, so the day
-is no denser for it. **It never waits behind another event**: the row is not sent ahead of her
+is no denser for it, and **the chase's rig is only as large as what the day owes beyond the lesson's
+marble**, `CHASE_WITHIN` at most: `rig_her_route()` tops the owed list up to a rig's size, which on
+a day 3 owing fewer than five moments would add events, and on a day owing only the lesson would add
+dogs to the teaching day that owes exactly one. A real day 3 owes about eleven. **It never waits behind another event**: the row is not sent ahead of her
 (`EventDef.is_sent_ahead()`), so where she has no sidewalk ahead `EventDirector.due()` keeps its
 marble at the head of the queue and asks again a second later, and nothing behind it is handed out
 first. So the chase is one of the four handouts after the lesson unless her day ends first; what can
@@ -175,5 +178,8 @@ The builder's, where the design was silent:
 - **The chase's rig moving `1 + 4` handouts to the head itself, after the lesson**: the lesson's
   `_bag_the_next(1)` would then be undone or doubled depending on the order, and the lesson would no
   longer be the bag in front.
+- **A rig of `CHASE_WITHIN` whatever the day owes**, the first build: on a day 3 owing fewer than five
+  moments it topped the day up, so a teaching day owing only its lesson owed five, and
+  `tests/test_tutorial_dog.gd`'s "exactly its one guaranteed dog" failed on every seed in CI.
 - **The policeman laid straight back behind the robber's current heading**: round a quarter turn he
   jumps 88.8px in a frame, 125.5px round a half turn (the views test's mutation).

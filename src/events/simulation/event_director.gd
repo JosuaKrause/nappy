@@ -301,7 +301,7 @@ func start_day(day: int, plans: Array[EventPlan],
 	if _forced:
 		return
 	# The chase's bag goes in first, so the lesson's bag of one goes in front of it.
-	var chase_rigged := _rig_the_chase(heat)
+	var chase_rigged := _rig_the_chase(heat, 1 if _teaches_from_the_bag(day, lesson) else 0)
 	_teach_the_run(day, lesson, chase_rigged)
 	_rig_day_one(day, heat)
 
@@ -356,12 +356,19 @@ const CHASE_WITHIN := 4
 ## met after it is a row sent ahead of her, drawn before it, that waited for room (`_sent_waiting`).
 ## **Rigged before day 3's lesson**, whose bag of one then goes in front of this one
 ## (`MarbleBag.rig()` puts each rigged bag at the head of the queue), so the lesson stays first
-## (inbox #566 in feathery-stork). Answers how many handouts it rigged: `CHASE_WITHIN`, or 0.
-func _rig_the_chase(heat: int) -> int:
+## (inbox #566 in feathery-stork). **Never denser**: `rig_her_route()` tops the owed list up to a
+## rig's size, so the bag is only as large as the marbles the day owes beyond the `ahead_of_it` the
+## lesson takes, `CHASE_WITHIN` at most; a day owing nothing beyond the lesson rigs nothing, and a
+## teaching day owes exactly its one guaranteed dog however few moments it has. Answers how many
+## handouts it rigged.
+func _rig_the_chase(heat: int, ahead_of_it: int) -> int:
 	if not _route_rows.has(STREET_CHASE):
 		return 0
+	var within := mini(CHASE_WITHIN, _owed.count(null) - ahead_of_it)
+	if within <= 0:
+		return 0
 	var ids: Array[String] = [STREET_CHASE]
-	return rig_her_route(ids, CHASE_WITHIN, heat).size()
+	return rig_her_route(ids, within, heat).size()
 
 ## Day 1's tutorial route on the day whose spec walks it (`use_tutorial_route()`), else null.
 var _tutorial: TutorialRoute = null
@@ -484,7 +491,7 @@ func _teach_the_run(day: int, lesson: EventDef, behind := 0) -> void:
 	if day != Tuning.RUN_TAUGHT_DAY or not lesson:
 		return
 	if _route_rows.has(lesson.id()):
-		if not _owed.has(null):
+		if not _teaches_from_the_bag(day, lesson):
 			return
 		_route.rig([lesson.id()], 1)
 		_bag_the_next(1 + behind)
@@ -496,6 +503,13 @@ func _teach_the_run(day: int, lesson: EventDef, behind := 0) -> void:
 		_owed.push_front(lesson)
 	_next_in = LESSON_DELAY
 	_lesson = lesson
+
+## Whether `_teach_the_run()` rigs day `day`'s `lesson` as a bag of one in front of her route's bag,
+## which takes one of the marbles the day owes her route: on the teaching day, its lesson a row of the
+## route's bag and a marble owed.
+func _teaches_from_the_bag(day: int, lesson: EventDef) -> bool:
+	return day == Tuning.RUN_TAUGHT_DAY and lesson != null and _route_rows.has(lesson.id()) \
+			and _owed.has(null)
 
 ## The row `_teach_the_run()` put first today, until `due()` has handed it out as the lesson's own
 ## row; null on every other day and after.

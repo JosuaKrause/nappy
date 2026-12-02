@@ -136,6 +136,7 @@ mutation and passes on the branch.
 | The chase not trailing along its heading (`trails_along_its_heading()` the schoolchildren's alone) | `test_event_behaviours.gd`, `test_event_views.gd` | the street chase is composed of the robber's trail, which ticks last; both inside what the look says it puts on the screen; round the three turns no figure moves more than three frames' run |
 | `until_day(4)` | `test_events_catalogue.gd`, `test_event_director.gd` | available on day 3 alone ([3, 4]); the chase's bag on day 3 and nowhere else (day 4 holds one) |
 | The policeman ahead of the robber (`-_ground_back()`) | `test_event_views.gd` | the robber where the instance is, the policeman 64px back along the ground run |
+| The chase's rig of `CHASE_WITHIN` whatever the day owes (`mini()` dropped) | `test_event_director.gd`, `test_tutorial_dog.gd` | a day 3 owing 1, 2 or 3 moments owes that many once started (each owed 5) and hands out that many; the teaching day owes exactly its one guaranteed dog (every seed) |
 | The footprint not grown by the chase's trail (`EventFootprints` growing the schoolchildren's alone) | `test_no_pop_in.gd` | nothing an arrival draws is in view on its first frame: open ground, real cities, the turned window ('street_chase') |
 
 Three of the first round's mutations missed their target, not the test, and were run again: the
