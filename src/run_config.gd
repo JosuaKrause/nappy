@@ -564,11 +564,13 @@ func screenshot_rig() -> bool:
 
 ## Whether the boot goes straight into the day rather than opening the title: a recipe, which is
 ## one authored day, or a rig photographing or driving that day, unless `--title` asks for the
-## title itself.
+## title itself. A `--route` walk is one: the rig steers only while the day is running, and a
+## title in front of it would leave the run standing there until its wall-clock limit.
 func skips_the_title() -> bool:
 	if _recipe_path != "":
 		return true
-	return (screenshot_rig() or _no_title_requested) and not _title_requested
+	return (screenshot_rig() or _no_title_requested or not _route_targets.is_empty()) \
+			and not _title_requested
 
 ## Whether the boot warms the canvas shaders before the first frame. A recipe does not: its scene
 ## is installed and begun in the boot's own frame, with no awaited frame before it.

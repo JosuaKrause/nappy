@@ -245,6 +245,12 @@ func _test_the_title_is_skipped_by_a_rig_or_a_recipe(t: TestRunner) -> void:
 			"so does a timed frame record")
 	t.check(RunConfig.parse(_words(["--recipe", "x.json", "--title"]), "", true).skips_the_title(),
 			"and a recipe, which is one authored day, always does")
+	t.check(RunConfig.parse(_words(["--route", "mark,home"]), "", true).skips_the_title(),
+			"a --route walk needs the day running, so it never waits on the title")
+	t.check(not RunConfig.parse(_words(["--route", "mark,home", "--title"]), "", true)
+			.skips_the_title(), "unless --title asks for the title itself")
+	t.check(not RunConfig.parse(_words(["--route", "mark,home"]), "", false).skips_the_title(),
+			"and a release build's title is its front door whatever the command line says")
 
 ## A world as loud everywhere as a live row standing on her, for asking whether a baby's meter can
 ## rise at all: one source of `NOISE` points a second, standing on the world itself.
