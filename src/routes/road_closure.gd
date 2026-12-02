@@ -35,9 +35,9 @@ enum Kind { ROADWORKS, FALLEN_TREE, CRASH, CORDON, RUBBLE, PARK, CRANE }
 ##
 ## **A kind its street offers** (`offered_by_street()`) fits only some streets, so it is no marble of
 ## the act's bag (`ClosureDraw.kinds_for()`) and takes a street the planner has already accepted, at
-## odds of its own (`ClosurePlanner._pick_kind()`): the fallen tree on a street with trees, at its
+## odds of its own (`ClosurePlanner.name_kind()`): the fallen tree on a street with trees, at its
 ## weight against the others', and the crane on a street that `takes_a_crane()`, at `CRANE_OFFER`,
-## its weight being none.
+## its weight being none, and only in place of a kind of act I's (`a_crane_may_take()`).
 const KINDS := {
 	Kind.ROADWORKS: {"name": "Roadworks", "first_day": 1, "weight": 1.0, "offered_by_street": false},
 	Kind.FALLEN_TREE: {"name": "Fallen tree", "first_day": 1, "weight": 0.6, "offered_by_street": true},
@@ -76,6 +76,14 @@ static func display_name(closure_kind: Kind) -> String:
 
 ## Whether `closure_kind` is offered by the street it closes rather than drawn from the act's bag
 ## (`KINDS`, "offered_by_street").
+## **Whether a crane may close a street in place of `closure_kind`**, the kind the day's hand named
+## it: only a kind act I's bag can name (one of the bag's, first met before act II starts). The
+## cordons of act II and the collapses of act IV are the escalation this table is for, and a crane
+## never stands in for one.
+static func a_crane_may_take(closure_kind: int) -> bool:
+	return not offered_by_street(closure_kind) and closure_kind != Kind.PARK \
+			and int(KINDS[closure_kind]["first_day"]) < int(Tuning.ACT_START_DAYS[1])
+
 static func offered_by_street(closure_kind: int) -> bool:
 	return bool(KINDS[closure_kind]["offered_by_street"])
 

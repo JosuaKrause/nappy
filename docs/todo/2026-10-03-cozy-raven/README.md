@@ -20,7 +20,9 @@ fairness contracts:
 - **A sewer, cable or electricity repair van** with orange cones and a manhole.
 
 The red construction crane closing the whole street is a kind of road closure rather than a row
-(`RoadClosure.Kind.CRANE`, `docs/CITY.md`, "What closes a street"); its record says why.
+(`RoadClosure.Kind.CRANE`, `docs/CITY.md`, "What closes a street"): the design's pick, which
+overturns this entry's "each a row of its own" for that one event and is open to the player's
+overturn; its record says why, and what the row would cost instead.
 
 The nearest rows today are `alley_robbery`, `police_patrol`, `construction` and `delivery_van`;
 olive-badger (the marble bag) changes how rows are drawn.

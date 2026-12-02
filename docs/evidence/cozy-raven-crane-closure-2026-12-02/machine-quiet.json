@@ -880,5 +880,143 @@
   "busy_reasons": [
    "CPU load 5.00 on 8 cores is 0.62 per core, above 0.25"
   ]
+ },
+ "closure_kinds.branch-act-one-rule": {
+  "load_1min": 2.767578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 84,
+  "processes": [
+   {
+    "cpu_percent": 94.8,
+    "pid": 19731,
+    "name": "spotlightknowledged.updater",
+    "godot": false
+   },
+   {
+    "cpu_percent": 30.4,
+    "pid": 472,
+    "name": "airportd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13,
+    "pid": 607,
+    "name": "cfprefsd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.2,
+    "pid": 34592,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7.2,
+    "pid": 855,
+    "name": "WiFiAgent",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796196842.5105019,
+  "load_per_core": 0.346,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 2.77 on 8 cores is 0.35 per core, above 0.25"
+  ]
+ },
+ "placement_fingerprint.branch-act-one-rule": {
+  "load_1min": 2.6669921875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 82,
+  "processes": [
+   {
+    "cpu_percent": 94.1,
+    "pid": 19731,
+    "name": "spotlightknowledged.updater",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13.7,
+    "pid": 607,
+    "name": "cfprefsd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.3,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.1,
+    "pid": 36312,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 4,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796196938.2753139,
+  "load_per_core": 0.333,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 2.67 on 8 cores is 0.33 per core, above 0.25"
+  ]
+ },
+ "row_fingerprint.branch-act-one-rule": {
+  "load_1min": 2.96728515625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 84,
+  "processes": [
+   {
+    "cpu_percent": 90.6,
+    "pid": 19731,
+    "name": "spotlightknowledged.updater",
+    "godot": false
+   },
+   {
+    "cpu_percent": 31.6,
+    "pid": 552,
+    "name": "mds_stores",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13.9,
+    "pid": 607,
+    "name": "cfprefsd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13.8,
+    "pid": 36307,
+    "name": "mdworker_shared",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.4,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796196975.357716,
+  "load_per_core": 0.371,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 2.97 on 8 cores is 0.37 per core, above 0.25"
+  ]
  }
 }

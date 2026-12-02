@@ -168,7 +168,7 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 			continue
 		today_closed[segment.key()] = true
 		if _invariant_holds(map, grid, areas, today_closed, places):
-			var kind := _pick_kind(kinds, reached, rng, tree_segments.has(segment.key()),
+			var kind := name_kind(kinds, reached, rng, tree_segments.has(segment.key()),
 					_crane_offered(map, day, segment, reached)) as RoadClosure.Kind
 			chosen.append(RoadClosure.new(kind, segment))
 			if kind == RoadClosure.Kind.FALLEN_TREE:
@@ -604,13 +604,14 @@ static func _pick_weighted(weights: Array[float], rng: RandomNumberGenerator) ->
 ## streets the day closes.
 ##
 ## **Then a crane may take the street** (`crane_offered`, `_crane_offered()`), when the marble is
-## drawn and the street was not taken by a fallen tree: the marble stays drawn, and the planner's
-## `rng` is read the same number of times in the same order as on a street no crane can take. So
-## every closure keeps its street whatever the cranes do, and every closure no crane takes keeps its
-## kind. The kinds a street offers (`RoadClosure.offered_by_street()`) are left out of the weights
+## drawn, the street was not taken by a fallen tree and the marble is one a crane may replace
+## (`RoadClosure.a_crane_may_take()`: a kind of act I's, never the cordons and collapses of the later
+## acts' escalation): the marble stays drawn, and the planner's `rng` is read the same number of
+## times in the same order as on a street no crane can take. So every closure keeps its street
+## whatever the cranes do, and every closure no crane takes keeps its kind. The kinds a street offers (`RoadClosure.offered_by_street()`) are left out of the weights
 ## the fallen tree's odds are taken against, the crane among them, so those odds are the fallen
 ## tree's against the bag's kinds.
-static func _pick_kind(hand: Array[int], reached: Array[int], rng: RandomNumberGenerator,
+static func name_kind(hand: Array[int], reached: Array[int], rng: RandomNumberGenerator,
 		street_has_trees: bool, crane_offered: bool) -> int:
 	if street_has_trees:
 		var fallen := float(RoadClosure.KINDS[RoadClosure.Kind.FALLEN_TREE]["weight"]) \
@@ -624,7 +625,7 @@ static func _pick_kind(hand: Array[int], reached: Array[int], rng: RandomNumberG
 	var at := rng.randi_range(0, hand.size() - 1)
 	var picked := hand[at]
 	hand.remove_at(at)
-	return RoadClosure.Kind.CRANE if crane_offered else picked
+	return RoadClosure.Kind.CRANE if crane_offered and RoadClosure.a_crane_may_take(picked) else picked
 
 ## **Whether a crane is offered the accepted `street` on `day`**: the day has reached the crane's
 ## first day (`reached`, `RoadClosure.kinds_on()`), the street can take one

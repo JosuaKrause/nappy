@@ -170,6 +170,52 @@ func case_the_planner_closes_by_the_days_hand_of_kinds(t: TestRunner) -> void:
 						hand.count(kind)])
 	t.check(checked > 0, "the sweep had days to check against their hands (%d)" % checked)
 
+## **A crane names a street's kind without reading the planner's stream** (`ClosurePlanner.name_kind()`,
+## the step the planner names each accepted street's kind with). From the same state of the planner's
+## `rng` and the same hand, naming a street with a crane offered and naming it without one leave the
+## `rng` in the same state and the hand holding the same marbles, and name the same kind, but for a
+## crane in place of a kind of act I's (`RoadClosure.a_crane_may_take()`): a cordon or a collapse stays
+## itself. That is what keeps every closure's street, and every closure no crane takes its kind,
+## whatever the cranes do; a crane that read the planner's stream would move every street picked after
+## it. Real hands (`ClosureDraw.kinds_for()`) over every day, on streets with trees and without.
+func case_a_crane_names_a_kind_without_reading_the_planners_stream(t: TestRunner) -> void:
+	var cranes := 0
+	var kept := 0
+	for index in RULE_SEEDS:
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			var reached := RoadClosure.kinds_on(day)
+			for street_has_trees: bool in [false, true]:
+				var plain := RandomNumberGenerator.new()
+				plain.seed = hash("name kind:%d:%d:%s" % [index, day, street_has_trees])
+				var offered := RandomNumberGenerator.new()
+				offered.seed = plain.seed
+				var plain_hand := ClosureDraw.kinds_for(day, BASE_SEED + index * 13)
+				var offered_hand: Array[int] = plain_hand.duplicate()
+				var streets := 0
+				while not plain_hand.is_empty() and streets < 64:
+					streets += 1
+					var label := "seed %d day %d street %d (trees %s)" % [index, day, streets,
+							street_has_trees]
+					var named := ClosurePlanner.name_kind(plain_hand, reached, plain, street_has_trees,
+							false)
+					var with_crane := ClosurePlanner.name_kind(offered_hand, reached, offered,
+							street_has_trees, true)
+					t.check(offered.state == plain.state and offered_hand == plain_hand,
+							"%s: a crane offered leaves the planner's stream and hand as they are without"
+							% label)
+					var expected := RoadClosure.Kind.CRANE if RoadClosure.a_crane_may_take(named) \
+							else named
+					t.check(with_crane == expected, "%s: offered a crane, %s is named %s (expected %s)"
+							% [label, RoadClosure.display_name(named), RoadClosure.display_name(with_crane),
+							RoadClosure.display_name(expected)])
+					if with_crane == RoadClosure.Kind.CRANE:
+						cranes += 1
+					elif named == RoadClosure.Kind.CORDON or named == RoadClosure.Kind.RUBBLE:
+						kept += 1
+	t.check(cranes > 0 and kept > 0,
+			"the sweep named cranes (%d) and kept cordons and collapses offered a crane (%d)"
+			% [cranes, kept])
+
 ## **A crane stands only where one can, and its tower stands over nothing she can walk on.** Every
 ## crane the planner stands over the sweep is on a street that takes one (`RoadClosure.
 ## takes_a_crane()`), which is an east-west street, and every tile under the tower's drawn rectangle

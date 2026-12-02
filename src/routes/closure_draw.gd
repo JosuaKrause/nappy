@@ -23,7 +23,7 @@ extends RefCounted
 ## `RoadClosure.KINDS` (a whole number each, held by `tests/test_closure_draw.gd`), the kinds the act
 ## has reached **but those a street offers** (`RoadClosure.offered_by_street()`: the fallen tree and the
 ## crane), which are no marbles: each is offered only on a street that fits it, at its own odds
-## (`ClosurePlanner._pick_kind()`); the act's days draw from it in order, so no kind comes again before the act's marbles of
+## (`ClosurePlanner.name_kind()`); the act's days draw from it in order, so no kind comes again before the act's marbles of
 ## it have run out, and it is filled again if the act draws more than it holds. `kinds_for()` is the
 ## day's own draw, taken after the marbles the act's earlier days drew (their counts). What the
 ## planner may do with it is its own.

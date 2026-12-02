@@ -18,11 +18,17 @@ shows from the north.
 beyond is shut, early enough to pick her turn there? Does it read as a construction crane, and is it
 the right size over the roofs? And is a crane right as a kind of road closure (one street shut for
 one day, behind barriers at both mouths, never on a street the day needs), or would you rather have
-it as an event of its own, met more often on the streets off her routes?
+it as an event of its own, met more often on the streets off her routes? The two cost different
+things. As a closure it takes the place of about a tenth of the streets the days close (47 of 468
+over 18 runs of 14 days), each of them one the day would have shut with roadworks or an accident:
+never a cordon or a collapse, which are what make act II and act IV close streets differently. It is
+met only where a closed street lies near her way. As an event it would be met more often, and would
+take a few percent of the places the other events off her routes get.
 
 **Proposed, not asked for:** the crane is a kind of road closure rather than an event row; it stands
-only on east-west streets with buildings behind it, so its tower rises over roofs and never over
-ground anybody walks; it is tall enough to show from the next street north; it comes from day 1 and
-in every act; it stays one day; and about half of runs see one in act I. The alternative to the
+only on east-west streets with buildings behind it, so its tower rises over roofs, and over nothing
+walkable but the shut street's own north sidewalk; it is tall enough to show from the next street
+north; it comes from day 1 and in every act, but only in place of roadworks or an accident; it
+stays one day; and about half of runs see one in act I. The alternative to the
 first, buildable later, is a row `construction_crane` drawn off her routes, which is met more often
 and costs the other rows there a few percent of their places.

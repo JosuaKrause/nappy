@@ -1557,7 +1557,7 @@ leaves nothing lying in the road, so it never appears in
 
 **`FALLEN_TREE` only happens where a tree stood, and the tree that fell is the one that is
 missing.** *(2026-09-11, the player: "fallen trees should only be possible on streets with trees
-and one spot should be empty (the fallen tree's spot)".)* `ClosurePlanner._pick_kind` drops the
+and one spot should be empty (the fallen tree's spot)".)* `ClosurePlanner.name_kind` drops the
 kind from the draw entirely on a street `StreetTrees` never planted — a gate, not a preference —
 and weights it up on one it did, since tree-lined streets are a small fraction of the city and a
 day closes between one and three of them. The closure then takes one of that street's own pits,
@@ -1578,10 +1578,13 @@ on; on a north-south street it would rise over the street's own length and the j
 the fallen tree it is offered by its street and is no marble of the act's bag
 (`RoadClosure.offered_by_street()`). **It changes what closed a street, never which streets
 close**: once the planner has accepted a street and named its kind as it always does
-(`ClosurePlanner._pick_kind()`, the planner's own stream read exactly as on a street no crane can
-take), a crane takes it, when the kind is not a fallen tree, on a roll under
-`RoadClosure.CRANE_OFFER` (0.6) drawn from a stream of its own, seeded by the city, the day and the
-street. The marble the street drew stays drawn. So every closure keeps its street, and every closure
+(`ClosurePlanner.name_kind()`, the planner's own stream read exactly as on a street no crane can
+take), a crane takes it, when the kind is one of act I's (`RoadClosure.a_crane_may_take()`: roadworks
+or an accident), on a roll under `RoadClosure.CRANE_OFFER` (0.6) drawn from a stream of its own,
+seeded by the city, the day and the street. **A crane never stands in for a cordon or a collapse**:
+those are the escalation below, act II closing streets by order and act IV by bringing the building
+down, so in the later acts a crane is a building site the city has not cleared, met where the
+day's hand named roadworks or an accident. The marble the street drew stays drawn. So every closure keeps its street, and every closure
 no crane takes keeps its kind. A crane is one day's, like every closure, and has no last day. The tower
 is a piece of its own (`ClosureMarker.Piece.TOWER`), sorted at its base's feet among everything
 standing on the ground, which draws over the buildings, so it shows over the roofs with no layer

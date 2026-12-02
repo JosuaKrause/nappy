@@ -11,3 +11,8 @@ placement_cells  '^(CL|CE|CP) '  1173  1173  d9c8dad1dcb48335  d9c8dad1dcb48335 
 # A diff of each whole log, main against branch, differs only in timing: every probe's runner
 # line (the seconds the probe took), 2 LK_COST lines in look_fingerprint and 18 XF_COST lines in
 # excitement_fingerprint (microseconds spent).
+
+# Rerun on the branch once a crane stands only in place of an act I kind (roadworks or an
+# accident), against the main hashes above:
+# placement_fingerprint  15079 lines  7dcb9a999106f5e3  identical
+# row_fingerprint        72981 lines  eb86a32fe0803041  identical
