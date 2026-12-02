@@ -144,7 +144,7 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 		made._hold = EventHold.new(figure, row.hold())
 		out.append(made._hold)
 	if row.comes_down_her_line() and not row.telegraphs_its_coming():
-		out.append(EventUnreachable.new(figure, where))
+		out.append(EventUnreachable.new(figure, where, row.out_of_sight_beyond()))
 	if row.takes_a_victim_by() != null:
 		made._abduction = EventAbduction.new(figure, where, row, row.takes_a_victim_by(), trace)
 		out.append(made._abduction)

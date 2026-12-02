@@ -3,7 +3,8 @@ extends EventBehaviour
 ## **A row sent down her line that cannot reach her is retired, not left to run on out of sight**
 ## (sunny-hedgehog): the loose dog. The director sends it ahead of her, but she may turn round or
 ## run (`RUN_SPEED` 168 against its 132), and a dog behind her that is not gaining never arrives.
-## Once it is more than `Tuning.OUT_OF_SIGHT` from her — nothing on screen — and has not closed on
+## Once it is more than its row's `EventDef.out_of_sight_beyond()` from her — nothing it draws on
+## screen, a pack's last child included — and has not closed on
 ## her for `GIVES_UP` seconds, it is finished where it stands; nothing is seen to go. A dog that is
 ## closing, even slowly after a walker going away, runs on and passes her.
 
@@ -18,18 +19,23 @@ const CLOSING_AT_LEAST := 10.0
 var _gap_looked_at := INF
 var _look_clock := 0.0
 var _not_closing_for := 0.0
+## How far from her it has to be before nothing it draws is in her view
+## (`EventDef.out_of_sight_beyond()`).
+var _out_of_sight := Tuning.OUT_OF_SIGHT
 
-## Handed, as its event is set up, the figure it moves and where she is.
-func _init(figure: EventInstance.Figure, where: WhereSheIs) -> void:
+## Handed, as its event is set up, the figure it moves, where she is, and how far from her its row
+## is out of her sight.
+func _init(figure: EventInstance.Figure, where: WhereSheIs, out_of_sight: float) -> void:
 	_figure = figure
 	_where = where
+	_out_of_sight = out_of_sight
 
 ## Overrides EventBehaviour.step.
 func step(delta: float) -> void:
 	if _figure.is_gone() or _figure.is_on_its_way_out() or _where.at() == Vector2.INF:
 		return
 	var gap: float = _figure.place().distance_to(_where.at())
-	if gap <= Tuning.OUT_OF_SIGHT:
+	if gap <= _out_of_sight:
 		_gap_looked_at = INF
 		_look_clock = 0.0
 		_not_closing_for = 0.0

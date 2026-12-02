@@ -274,7 +274,8 @@ func stream_in(plan: EventPlan) -> void:
 	world.take_in(live)
 
 ## **Whether `instance` is near enough to `at` for her to be watching it** — within
-## `Tuning.OUT_OF_SIGHT`, the distance beyond which nothing can be seen. A plan is streamed out by
+## `EventInstance.out_of_sight_beyond()`, the distance beyond which nothing it draws can be seen
+## (`Tuning.OUT_OF_SIGHT`, and what it trails behind it). A plan is streamed out by
 ## how far she is from its *route* (`EventPlan.distance_from()`), but an instance that
 ## is leaving carries on past the route's end, and a car she follows out of its street is a long way
 ## from the route while she is a few paces behind it. Streaming that one out would delete it in
@@ -283,7 +284,7 @@ func stream_in(plan: EventPlan) -> void:
 ## (`EventDeparture.leave()`).
 func _could_be_watched(instance: EventInstance, at: Vector2) -> bool:
 	return is_instance_valid(instance) \
-			and instance.global_position.distance_to(at) <= Tuning.OUT_OF_SIGHT
+			and instance.global_position.distance_to(at) <= instance.out_of_sight_beyond()
 
 func stream_out(plan: EventPlan) -> void:
 	var entry: StreamedPlan = _state[plan]

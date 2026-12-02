@@ -177,7 +177,9 @@ const SWELL_STEPS := 128.0
 ## victim slides from her standing offset to the van over `AbductionSpec.taken_over()` seconds.
 ## Every one of them is a handful of instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
-## are redrawn on every drawn frame (`RankLook._update_scenery()`).
+## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
+## with the ground it covers in a way no key can name adds itself in its override (`FigureLook`'s
+## schoolchildren while they run).
 func _picture_never_settles() -> bool:
 	if not event.birds().is_empty():
 		return true
@@ -610,9 +612,12 @@ func drawn_rect_now() -> Rect2:
 	if _look.casts_a_shadow() and shape != null:
 		var r := _body.obstructs_within() if _body.has_a_body() else shape.rounding_radius()
 		rect = rect.merge(Rect2(-r, -r, r * 2.0, r * 2.0))
-	if _look.picture() == EventDef.Look.LOOSE_DOG:
-		var behind := EventFootprints.LOOSE_LEAD_REACH if _heading_is_west() \
-				else -EventFootprints.LOOSE_LEAD_REACH
+	var trail := _look.trails_behind()
+	if trail > 0.0 and EventPictures.trails_along_its_heading(_look.picture()):
+		# Figures strung out behind it any way round: the box any of them can stand in.
+		rect = rect.grow(trail)
+	elif trail > 0.0:
+		var behind := trail if _heading_is_west() else -trail
 		rect = rect.merge(Rect2(Vector2(minf(behind, 0.0), -8.0),
 				Vector2(absf(behind), 6.0)).grow(1.0))
 	rect.position.y += current_bob()

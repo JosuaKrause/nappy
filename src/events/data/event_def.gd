@@ -165,6 +165,10 @@ enum Look {
 	SQUIRRELS,   ## Three russet squirrels on the grass, sitting up on their haunches while they
 	             ## forage and when they see her come, and bounding off across the ground once
 	             ## they go, tails streaming. Badged by the sitting side view.
+	# ---- the schoolchildren running down her sidewalk ----
+	SCHOOLCHILDREN, ## Five children running in a loose pack, smaller than a walker, each with a
+	                ## bright satchel bouncing on the back, two pictures alternating down the
+	                ## pack. Badged by the first child's side view.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.
@@ -268,7 +272,7 @@ func is_of_kind(kind: GameEnums.EventKind) -> bool:
 	return _kind == kind
 
 ## **How it is drawn** (`LookSpec`): its picture, the picture it warns in, whether it casts a
-## shadow, whether it trails a lead, whether its hold hides all of it, whether a rider of it may be
+## shadow, how far behind it what it trails reaches, whether its hold hides all of it, whether a rider of it may be
 ## the pelican and the sides its guards stand on. Written by the draft (`EventDraft.look()`); asked
 ## through `look()` and the questions below. Every visible row states its own picture;
 ## `tests/test_events_catalogue.gd` names the two that are legitimately invisible.
@@ -2020,6 +2024,15 @@ func scar_id() -> String:
 ## (`EventPictures.icon_for()`; `LookSpec.picture()`).
 func picture() -> Look:
 	return _look.picture()
+
+## **How far from her its own place has to be before nothing it draws can be in her view**:
+## `Tuning.OUT_OF_SIGHT`, and as much again as what it trails reaches behind it
+## (`LookSpec.trails_behind()`), since a figure drawn that far back toward her is that much nearer.
+## Where a departure ends (`EventDeparture.leave()`), how near her the streaming keeps a live one in
+## the world (`EventStreaming`), and how far off a row sent down her line may be retired
+## (`EventUnreachable`), each asked of the row rather than worked out from its look.
+func out_of_sight_beyond() -> float:
+	return Tuning.OUT_OF_SIGHT + _look.trails_behind()
 
 ## Whether it is a flock of bodies wheeling over one place (`FlockSpec.is_a_flock()`).
 func is_a_flock() -> bool:

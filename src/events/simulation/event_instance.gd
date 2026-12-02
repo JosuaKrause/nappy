@@ -2267,6 +2267,11 @@ class Figure:
 # The questions a caller outside the events asks a live event, so it never reaches through it to
 # its row or its behaviours. Each answers for the row where the question is the row's.
 
+## How far from her its own place has to be before nothing it draws can be in her view
+## (`EventDef.out_of_sight_beyond()`): what the streaming keeps it in the world within.
+func out_of_sight_beyond() -> float:
+	return _def.out_of_sight_beyond()
+
 ## The row this is a live one of, for the caller that passes the row on (the badge's drawing);
 ## a caller asking something of it asks this event instead.
 func row() -> EventDef:

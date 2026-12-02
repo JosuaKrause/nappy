@@ -2,8 +2,25 @@ class_name FigureLook
 extends EventLook
 ## A row drawn as one figure: the people and animals who walk, stand or sit by themselves (the
 ## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the leaf blower, the
-## cyclist, the charging dog, the chatting mother, the busker, the poster crews), and the single
-## pictures that stand on a spot (a skip, a vent's steam, a crater, a loudspeaker mast).
+## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
+## running as one pack behind their leader, and the single pictures that stand on a spot (a skip, a
+## vent's steam, a crater, a loudspeaker mast).
+
+## **Where each child of the schoolchildren's pack runs**, in the frame of the leader's heading:
+## `(along, across)` px from the leader, the leader first. The furthest, weave included, is inside
+## the look's `LookSpec.trails_behind()`, which `tests/test_event_views.gd` holds.
+const PACK_SLOTS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(-14.0, 10.0), Vector2(-22.0, -9.0),
+		Vector2(-38.0, 4.0), Vector2(-50.0, -12.0)]
+## The most a child behind the leader weaves across the pack, in px, and the ground one weave
+## takes; the leader runs its own line, where its field is.
+const PACK_WEAVE := 3.0
+const PACK_WEAVE_EVERY := 40.0
+## How much ground a child covers on one of its two running frames, in px, and how far apart down
+## the pack the children's steps fall, as a share of one, so no two run in step.
+const PACK_STEP := 16.0
+const PACK_STEP_APART := 0.37
+## The radius of the shadow each child puts down, in px.
+const PACK_SHADOW := 4.0
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -25,6 +42,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_busker(canvas)
 		EventDef.Look.LOOSE_DOG:
 			_draw_loose_dog(canvas)
+		EventDef.Look.SCHOOLCHILDREN:
+			_draw_schoolchildren(canvas)
 		EventDef.Look.LEAF_BLOWER:
 			_draw_eight_view(EventPictures.LEAF_BLOWER_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.LEAF_BLOWER_BY_VIEW_B)
@@ -88,8 +107,8 @@ func _charging_dog_pictures() -> Array[Dictionary]:
 ## the span it owns and the reason to cross the street. Here the same lead trails on the ground
 ## behind one body, and the difference between the two pictures is the whole event.
 func _draw_loose_dog(canvas: CanvasItem) -> void:
-	var behind := Vector2(EventFootprints.LOOSE_LEAD_REACH if _heading_is_west()
-			else -EventFootprints.LOOSE_LEAD_REACH, 0.0)
+	var behind := Vector2(_look.trails_behind() if _heading_is_west()
+			else -_look.trails_behind(), 0.0)
 	_draw_body_shadow(canvas)
 	# On the ground and slack, not held up at hip height. Nobody is holding it. The lead's own
 	# offset stays a plain east/west span — a composite the picture underneath it does not own,
@@ -99,6 +118,67 @@ func _draw_loose_dog(canvas: CanvasItem) -> void:
 	var dog := EventPictures.dog_picture(view, gait_is_stepping(), gait_is_second_half())
 	_drawer.stand(canvas, dog, Vector2.ZERO, Vector2.ZERO,
 			is_mirrored())
+
+## **The schoolchildren: five children strung out behind the leader** at `PACK_SLOTS`, laid in the
+## frame of its heading, each child weaving across by the ground covered and its place down the pack,
+## each on its own running frame by the same, the two children's pictures alternating down the
+## slots, a shadow under each, painted back to front. Every child is drawn in the view of the heading.
+## **Everything is a function of the ground covered** (`EventInstance.path_travelled()`), so a pack
+## that has stopped is still, and the same ground draws the same pictures at the same places.
+## **The halo traces the leader alone**, where the field it is charging for stands.
+func _draw_schoolchildren(canvas: CanvasItem) -> void:
+	var view := select_view(event.facing_now())
+	var mirror := is_mirrored()
+	var covered := event.path_travelled()
+	var places := _pack_places(covered)
+	if canvas == event.rim():
+		_drawer.stand(canvas, _pack_picture(0, view, covered), places[0], Vector2.ZERO, mirror)
+		return
+	var order: Array[int] = []
+	for i in places.size():
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return places[a].y < places[b].y or (places[a].y == places[b].y and a > b))
+	for i in order:
+		_draw_shadow(canvas, places[i], PACK_SHADOW)
+	for i in order:
+		_drawer.stand(canvas, _pack_picture(i, view, covered), places[i], Vector2.ZERO, mirror)
+
+## Where each child of the pack stands, in the event's own space, once it has covered `covered` px.
+func _pack_places(covered: float) -> Array[Vector2]:
+	var along := event.facing_now()
+	var across := along.orthogonal()
+	var places: Array[Vector2] = []
+	for i in PACK_SLOTS.size():
+		var slot := PACK_SLOTS[i]
+		var weave := 0.0
+		if i > 0:
+			weave = PACK_WEAVE * sin(TAU * covered / PACK_WEAVE_EVERY + float(i) * 1.7)
+		places.append(along * slot.x + across * (slot.y + weave))
+	return places
+
+## The picture child `index` of the pack is drawn in for `view`: the first child on the even slots
+## and the second on the odd, each on the running frame its own step has reached.
+func _pack_picture(index: int, view: String, covered: float) -> String:
+	var second_frame := posmod(floori(covered / PACK_STEP + float(index) * PACK_STEP_APART), 2) == 1
+	var by_view: Dictionary
+	if index % 2 == 0:
+		by_view = EventPictures.SCHOOLCHILD_A_BY_VIEW_B if second_frame \
+				else EventPictures.SCHOOLCHILD_A_BY_VIEW
+	else:
+		by_view = EventPictures.SCHOOLCHILD_B_BY_VIEW_B if second_frame \
+				else EventPictures.SCHOOLCHILD_B_BY_VIEW
+	return by_view[view]
+
+## **A pack that is covering ground is redrawn every drawn frame**: each child's weave and frame are
+## functions of the ground covered with a phase of their own, which no bit of the key can name. It
+## settles the moment it stops.
+##
+## Overrides EventLook._picture_never_settles.
+func _picture_never_settles() -> bool:
+	if _look.picture() == EventDef.Look.SCHOOLCHILDREN and event.gait_is_moving():
+		return true
+	return super()
 
 func _draw_cat(canvas: CanvasItem) -> void:
 	# Crouched while telegraphing, stretched out once it bolts. The crouch *is* the
