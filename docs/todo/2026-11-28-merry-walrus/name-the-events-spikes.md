@@ -8,7 +8,7 @@ over 4.6 ms after the day's first second, so what is left is the poster crew's s
 
 **Left:**
 - **What is left of the ask that sends the cyclist: 4.0 to 5.9 ms in the events' bucket, a frame of 10.9 to 11.9 ms** (day 11 seed 67 tick 703 and day 14
-  seed 4242 tick 1153, windowed; `docs/evidence/merry-walrus-cyclist-ask-2026-12-02/`). The `cyclist` row's badge check
+  seed 4242 tick 1153, windowed; `docs/evidence/merry-walrus-cyclist-send-2026-12-02/`). The `cyclist` row's badge check
   (`EventDirector._has_a_route_while_its_badge_is_up()`) asks a place down her line and a route of two points of each of the spots she may stand on
   while the badge is up (69 and 34 in the two asks lapped), and sends him only when every spot has both, so the ask that sends him asks them all, and the
   first refusal after a stretch with none asks the scan to the spot that refuses. What is left is the lap's 2.6 to 3.1 ms: the places' search
