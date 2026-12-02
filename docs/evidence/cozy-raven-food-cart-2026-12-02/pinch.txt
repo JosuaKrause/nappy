@@ -1,0 +1,72 @@
+cozy-raven food cart: the pinch (tests/probes/cozy_raven_food_cart_pinch.gd), three runs.
+
+Columns, as the probe's header gives them:
+  PINCH day cart way passes bumps bumps_per_pass crowd_points_per_pass bumps_near bumps_near_per_pass points_near_per_pass
+  WALKERS day cart came went_round clipped turned_back waited_s
+"cart" true is the walk with the cart stood at the kerb tile, false the same walk on the same crowd
+seed without it. "near" is within 96px of the cart along the street.
+
+Run 3, the committed probe, on the shipped row (Shipped.rows().by_id("food_cart")), seeds 4242 1 7 99
+13 2024, days 3 5 9, two sites a day, 5 passes each way a site, at commit 1bdf9d493 with the probe's
+edit to read the shipped row:
+PINCH 3 true east_or_south 60 110 1.833 17.27 71 1.183 10.46
+PINCH 3 true west_or_north 60 122 2.033 17.88 83 1.383 10.99
+PINCH 3 false east_or_south 60 98 1.633 15.85 60 1.000 9.24
+PINCH 3 false west_or_north 60 115 1.917 17.23 77 1.283 10.39
+PINCH 5 true east_or_south 60 91 1.517 13.81 64 1.067 8.70
+PINCH 5 true west_or_north 60 95 1.583 14.16 69 1.150 9.61
+PINCH 5 false east_or_south 60 85 1.417 13.16 57 0.950 7.87
+PINCH 5 false west_or_north 60 84 1.400 12.71 58 0.967 8.14
+PINCH 9 true east_or_south 60 19 0.317 3.67 11 0.183 2.04
+PINCH 9 true west_or_north 60 10 0.167 2.28 7 0.117 1.46
+PINCH 9 false east_or_south 60 18 0.300 3.60 10 0.167 1.95
+PINCH 9 false west_or_north 60 10 0.167 2.25 7 0.117 1.44
+WALKERS 3 true 51 50 0 0 0.0
+WALKERS 3 false 50 0 50 0 0.0
+WALKERS 5 true 38 37 0 0 0.0
+WALKERS 5 false 36 0 36 0 0.0
+WALKERS 9 true 6 6 0 0 0.0
+WALKERS 9 false 6 0 6 0 0.0
+
+Run 2, before the row existed: a rig row of the design's numbers (body 14px solid at the kerb, field
+10 over 16 to 38px), drawn in the delivery van's picture; otherwise as run 3. The city then had no
+carts in its own day, so its sites and crowds differ from run 3's on days 3 and 5:
+PINCH 3 true east_or_south 60 116 1.933 15.74 77 1.283 9.81
+PINCH 3 true west_or_north 60 97 1.617 14.67 68 1.133 9.13
+PINCH 3 false east_or_south 60 100 1.667 14.06 62 1.033 8.31
+PINCH 3 false west_or_north 60 92 1.533 14.16 64 1.067 8.74
+PINCH 5 true east_or_south 60 70 1.167 10.58 54 0.900 7.30
+PINCH 5 true west_or_north 60 62 1.033 9.59 47 0.783 6.49
+PINCH 5 false east_or_south 60 58 0.967 9.15 42 0.700 5.88
+PINCH 5 false west_or_north 60 53 0.883 8.50 38 0.633 5.41
+PINCH 9 true east_or_south 60 19 0.317 3.67 11 0.183 2.04
+PINCH 9 true west_or_north 60 10 0.167 2.28 7 0.117 1.46
+PINCH 9 false east_or_south 60 18 0.300 3.60 10 0.167 1.95
+PINCH 9 false west_or_north 60 10 0.167 2.25 7 0.117 1.44
+WALKERS 3 true 55 54 0 0 0.0
+WALKERS 3 false 54 0 54 0 0.0
+WALKERS 5 true 43 41 0 0 0.0
+WALKERS 5 false 42 0 42 0 0.0
+WALKERS 9 true 6 6 0 0 0.0
+WALKERS 9 false 6 0 6 0 0.0
+
+Run 1, the first version of the probe: the rig row, seeds 4242 1 7 99, 40 passes each way a day, no
+near-the-cart columns:
+PINCH 3 true east_or_south 40 84 2.100 16.84
+PINCH 3 true west_or_north 40 69 1.725 15.48
+PINCH 3 false east_or_south 40 76 1.900 15.77
+PINCH 3 false west_or_north 40 65 1.625 14.91
+PINCH 5 true east_or_south 40 52 1.300 10.60
+PINCH 5 true west_or_north 40 42 1.050 10.01
+PINCH 5 false east_or_south 40 42 1.050 8.95
+PINCH 5 false west_or_north 40 33 0.825 8.38
+PINCH 9 true east_or_south 40 15 0.375 3.82
+PINCH 9 true west_or_north 40 6 0.150 2.25
+PINCH 9 false east_or_south 40 14 0.350 3.72
+PINCH 9 false west_or_north 40 7 0.175 2.34
+WALKERS 3 true 37 36 0 0 0.0
+WALKERS 3 false 36 0 36 0 0.0
+WALKERS 5 true 34 32 0 0 0.0
+WALKERS 5 false 33 0 33 0 0.0
+WALKERS 9 true 3 3 0 0 0.0
+WALKERS 9 false 3 0 3 0 0.0

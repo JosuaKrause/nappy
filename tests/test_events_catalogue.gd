@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_a_warning_first_is_owed_a_flat_minimum(t)
 	_test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t)
 	_test_the_street_chase_is_day_3s_and_harms_nobody(t)
+	_test_the_food_cart_is_a_pinch_she_can_squeeze_past(t)
 	_test_a_row_says_whether_its_coming_is_announced_and_how_fast(t)
 	_test_as_warned_first_keeps_the_pieces_too(t)
 	_test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t)
@@ -439,6 +440,29 @@ func _test_the_street_chase_is_day_3s_and_harms_nobody(t: TestRunner) -> void:
 	t.check(days == [3], "the street chase is available on day 3 alone (%s)" % str(days))
 	t.check(not row.ends_the_day() and not row.pursues(),
 			"it never ends the day and chases nobody")
+
+## **The food cart is a pinch she can squeeze past, never a wall** *(minty-hedgehog 13: "food
+## cart")*: on every day it stands it is placed as friction (`EventScheduler.role_for()`), so the day
+## puts it on the sidewalks her routes run along, and a line past it is left on the sidewalk it
+## stands on (`EventScheduler.leaves_no_line_along_a_sidewalk()`): its body at the kerb leaves her the
+## frontage lane, and what it charges for stops short of that lane. Asked of the row's own answers
+## rather than its numbers, so a bigger body or a louder grill that closed the lane fails here.
+func _test_the_food_cart_is_a_pinch_she_can_squeeze_past(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("food_cart")
+	var days := 0
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if not row.available_on(day):
+			continue
+		days += 1
+		var role := EventScheduler.role_for(row.for_day(day), day)
+		t.check(role == GameEnums.BlockerRole.FRICTION,
+				"day %d: the food cart is placed as friction (role %d; %.1f points to walk through it, "
+				% [day, role, row.walk_through_cost()]
+				+ "where %.1f makes a wall)" % EventScheduler.WALL_WORTH_OF_COST)
+	t.check(days > 0, "the food cart stands on some day of the run (%d)" % days)
+	t.check(not EventScheduler.leaves_no_line_along_a_sidewalk(row),
+			"a line past the food cart is left on its sidewalk (it denies %.1fpx of it, with %.0fpx "
+			% [row.line_reach(), row.obstructs_within()] + "of body at the kerb)")
 
 ## **What a row says of its coming** (`EventDef.announces_its_coming()`), the screen-edge badge's
 ## rule, checked here once: a badge for anything lethal, and otherwise only for what comes faster

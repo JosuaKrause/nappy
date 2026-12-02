@@ -1,0 +1,41 @@
+<!-- The food cart, side on, for an east-west street, its long side along the kerb: a dark green
+     two-wheeled cart with a steaming pan on its plank top, the vendor standing behind it, under a
+     yellow and green striped umbrella. Read against the ice cream van (pale blue, a cone on its
+     roof) and the market stall (a red and cream awning on a crate counter): the umbrella on a pole
+     is the tell, visible the length of a street. It meets the ground inside 28px, twice the cart's
+     14px body (the wheel and the front leg); only the umbrella overhangs above. Feet-anchored at
+     the bottom centre; the row's own shadow is drawn by the code. Still: no part of it moves. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The vendor behind the cart: cream shirt, cap, face toward the street. -->
+  <rect x="21" y="18" width="9" height="8" fill="#e8ddc8"/>
+  <path d="M21 21 L30 21" fill="none" stroke="#b8ab92" stroke-width="0.6"/>
+  <circle cx="25.5" cy="15.2" r="3.3" fill="#d9a878"/>
+  <path d="M22.2 14.6 A3.3 3.3 0 0 1 28.8 14.6 L30 14.6 Z" fill="#42775a"/>
+  <!-- The umbrella's pole. -->
+  <path d="M18 9 L18 24" fill="none" stroke="#58524d" stroke-width="1.6"/>
+  <!-- Steam off the pan, still. -->
+  <path d="M8.6 20.6 Q7.6 18.6 9 17 Q10.2 15.6 9.2 14.2 M12 20.6 Q11 18.4 12.4 16.8 Q13.4 15.6 12.6 14.4" fill="none" stroke="#e8ddc8" stroke-width="1.2"/>
+  <!-- The pan on the plank top. -->
+  <path d="M6.4 21.2 L15 21.2 L14.2 23.2 L7.2 23.2 Z" fill="#221f28"/>
+  <path d="M15 21.6 L17 21" fill="none" stroke="#221f28" stroke-width="0.9"/>
+  <!-- The plank top and the cart's body, a lettered band along it. -->
+  <rect x="4" y="23" width="28" height="2.4" fill="#8a6440"/>
+  <rect x="5" y="25.4" width="26" height="10" fill="#4f8f6b"/>
+  <rect x="5" y="27.4" width="26" height="3.6" fill="#e8ddc8"/>
+  <path d="M8 29.2 L12 29.2 M14 29.2 L20 29.2 M22 29.2 L27 29.2" fill="none" stroke="#c4503c" stroke-width="1"/>
+  <rect x="5" y="33" width="26" height="2.4" fill="#42775a"/>
+  <!-- The push bar and the front leg. -->
+  <path d="M31 27 L34.6 25.2" fill="none" stroke="#58524d" stroke-width="1.4"/>
+  <path d="M28 35.4 L28 43" fill="none" stroke="#58524d" stroke-width="1.8"/>
+  <path d="M26.6 43 L29.4 43" fill="none" stroke="#221f28" stroke-width="1.2"/>
+  <!-- The near wheel. -->
+  <circle cx="12" cy="37.6" r="5.6" fill="#221f28"/>
+  <circle cx="12" cy="37.6" r="2" fill="#58524d"/>
+  <!-- The umbrella, its stripes yellow and green, its scalloped rim. -->
+  <g stroke="none">
+    <path d="M18 2 L2 11 L7.4 11 Z M18 2 L12.8 11 L23.2 11 Z M18 2 L28.6 11 L34 11 Z" fill="#e8b64a"/>
+    <path d="M18 2 L7.4 11 L12.8 11 Z M18 2 L23.2 11 L28.6 11 Z" fill="#4f8f6b"/>
+  </g>
+  <path d="M2 11 Q4.7 13.6 7.4 11 Q10.1 13.6 12.8 11 Q15.5 13.6 18 11 Q20.6 13.6 23.2 11 Q25.9 13.6 28.6 11 Q31.3 13.6 34 11" fill="none" stroke-width="0.9"/>
+  <path d="M18 2 Q8 4 2 11 L34 11 Q28 4 18 2 Z" fill="none" stroke-width="1"/>
+</svg>

@@ -127,6 +127,10 @@ const FALLEN_TREE := "events/fallen_tree"
 const CAR_ACCIDENT := "events/car_accident"
 const CAR_ACCIDENT_SHADOW := "events/car_accident_shadow"
 const SKIP := "events/skip"
+## The food cart: its side, laid on an east-west street, and its end, laid on a north-south one, so
+## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
+const FOOD_CART := "events/food_cart"
+const FOOD_CART_END := "events/food_cart_end"
 const SCAFFOLDING := "events/scaffolding"
 const BURST_MAIN := "events/burst_water_main"
 const MOVING_VAN := "events/moving_van"
@@ -999,6 +1003,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
 		EventDef.Look.SCHOOLCHILDREN: return SCHOOLCHILD_A
 		EventDef.Look.STREET_CHASE: return ROBBER_FLEEING
+		EventDef.Look.FOOD_CART: return FOOD_CART
 		EventDef.Look.CYCLIST: return CYCLIST
 		EventDef.Look.ICE_CREAM_VAN: return ICE_CREAM_VAN
 		EventDef.Look.LORRY: return LORRY
@@ -1344,6 +1349,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [SCAFFOLDING])
 		EventDef.Look.SKIP:
 			_collect(sources, [SKIP])
+		EventDef.Look.FOOD_CART:
+			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.MOVING_VAN:
 			_collect(sources, [MOVING_VAN, MOVING_VAN_VERTICAL])
 		EventDef.Look.BURNT_OUT_CAR:
