@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t)
 	_test_the_street_chase_is_day_3s_and_harms_nobody(t)
 	_test_the_food_cart_is_a_pinch_she_can_squeeze_past(t)
+	_test_the_repair_van_is_a_wall_by_fit_and_not_by_cost(t)
 	_test_a_row_says_whether_its_coming_is_announced_and_how_fast(t)
 	_test_as_warned_first_keeps_the_pieces_too(t)
 	_test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t)
@@ -464,6 +465,32 @@ func _test_the_food_cart_is_a_pinch_she_can_squeeze_past(t: TestRunner) -> void:
 			"a line past the food cart is left on its sidewalk (it denies %.1fpx of it, with %.0fpx "
 			% [row.line_reach(), row.obstructs_within()] + "of body at the kerb)")
 
+## **The repair van is a wall by fit and by nothing else** *(minty-hedgehog 13: "sewer/cable/electricity
+## repair van with orange cones and manhole")*: on every day it stands it is placed as a wall
+## (`EventScheduler.role_for()`), since its body at the kerb leaves no line along the sidewalk it
+## stands on (`EventScheduler.leaves_no_line_along_a_sidewalk()`); and not by cost, since it does not
+## end the day, walking through it costs under `EventScheduler.WALL_WORTH_OF_COST`, and what it
+## charges for reaches no far lane (`EventDef.reaches_the_far_lane()`). So the day spreads it along
+## streets as it spreads the parked van, rather than pulling it to the junction rims. Asked of the
+## row's own answers, so a smaller body that left her a lane, or a noisy site, fails here.
+func _test_the_repair_van_is_a_wall_by_fit_and_not_by_cost(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("repair_van")
+	var days := 0
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if not row.available_on(day):
+			continue
+		days += 1
+		var role := EventScheduler.role_for(row.for_day(day), day)
+		t.check(role == GameEnums.BlockerRole.WALL,
+				"day %d: the repair van is placed as a wall (role %d)" % [day, role])
+	t.check(days > 0, "the repair van stands on some day of the run (%d)" % days)
+	t.check(EventScheduler.leaves_no_line_along_a_sidewalk(row),
+			"its %.0fpx body at the kerb leaves no line along its sidewalk" % row.obstructs_within())
+	t.check(not row.ends_the_day() and not row.reaches_the_far_lane()
+			and row.walk_through_cost() < EventScheduler.WALL_WORTH_OF_COST,
+			"and it is no wall by cost (%.1f points to walk through it, where %.1f makes a wall)"
+			% [row.walk_through_cost(), EventScheduler.WALL_WORTH_OF_COST])
+
 ## **What a row says of its coming** (`EventDef.announces_its_coming()`), the screen-edge badge's
 ## rule, checked here once: a badge for anything lethal, and otherwise only for what comes faster
 ## than she walks; nothing for a row that does not telegraph. How fast a row comes
@@ -718,29 +745,33 @@ func _solid_across(shape: GroundShape, stands: Vector2, axis: Vector2, placed: V
 	var spine := Vector2(local.dot(axis), local.dot(axis.orthogonal()))
 	return shape.distance_to_spine(spine) <= shape.rounding_radius()
 
-## Stationary seal vehicles have a side picture and an end picture of their own. Side art fits the
-## circular body's diameter, while end art keeps the narrower projection instead of stretching into
-## a square. Which of the two a vehicle shows on its street is `tests/test_body_stance.gd`'s.
+## Stationary vehicles have a side picture and an end picture of their own, and a vehicle drawn in
+## several pictures of the same thing (the repair van's three crews, `LookSpec.variants()`) has
+## both for each, none shared with another. Side art fits the circular body's diameter, while end
+## art keeps the narrower projection instead of stretching into a square. Which of the two a vehicle
+## shows on its street is `tests/test_body_stance.gd`'s, and which crew a repair van is drawn as
+## is `tests/test_event_views.gd`'s.
 func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> void:
-	var vehicle_looks: Array[EventDef.Look] = [
-		EventDef.Look.MOVING_VAN,
-		EventDef.Look.BURNT_OUT_CAR,
-	]
-	for look in vehicle_looks:
-		var id := "moving_van" if look == EventDef.Look.MOVING_VAN else "burnt_out_car"
+	for id: String in ["moving_van", "burnt_out_car", "repair_van"]:
 		var def := Shipped.rows().by_id(id)
-		var side := EventPictures.stationary_vehicle_texture(look, true)
-		var end := EventPictures.stationary_vehicle_texture(look, false)
-		var side_extent := EventPictures.stationary_vehicle_extent(
-				side, true, def.obstructs_within() * 2.0)
-		var end_extent := EventPictures.stationary_vehicle_extent(
-				end, false, def.obstructs_within() * 2.0)
-		t.check(side != end, "'%s' has distinct side and end artwork" % def.id())
-		t.check(is_equal_approx(side_extent.x, def.obstructs_within() * 2.0),
-				"'%s' side view fits the diameter of its solid body" % def.id())
-		t.check(end_extent.is_equal_approx(EventPictures.native_size(end))
-				and end_extent.x < side_extent.x,
-				"'%s' end view keeps its narrower authored projection" % def.id())
+		var drawn: Array[String] = []
+		for variant in def.look().variants():
+			var side := EventPictures.stationary_vehicle_texture(def.picture(), true, variant)
+			var end := EventPictures.stationary_vehicle_texture(def.picture(), false, variant)
+			var side_extent := EventPictures.stationary_vehicle_extent(
+					side, true, def.obstructs_within() * 2.0)
+			var end_extent := EventPictures.stationary_vehicle_extent(
+					end, false, def.obstructs_within() * 2.0)
+			t.check(side != end, "'%s' (%d) has distinct side and end artwork" % [def.id(), variant])
+			t.check(is_equal_approx(side_extent.x, def.obstructs_within() * 2.0),
+					"'%s' (%d) side view fits the diameter of its solid body" % [def.id(), variant])
+			t.check(end_extent.is_equal_approx(EventPictures.native_size(end))
+					and end_extent.x < side_extent.x,
+					"'%s' (%d) end view keeps its narrower authored projection" % [def.id(), variant])
+			for picture: String in [side, end]:
+				t.check(not drawn.has(picture),
+						"'%s' (%d) draws %s in no other of its pictures" % [def.id(), variant, picture])
+				drawn.append(picture)
 
 ## **A whole-scene hard seal has to use a distinct authored picture on either axis.**
 ## `EventPictures.wide_scene_texture` is the pure selector this pins: on an east-west street

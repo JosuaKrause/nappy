@@ -87,6 +87,7 @@ func run(t: TestRunner) -> void:
 	_test_a_lethal_rows_line_reach_is_its_whole_field(t)
 	_test_a_parked_van_is_at_the_kerb(t)
 	_test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t)
+	_test_a_repair_van_never_stands_on_her_route(t)
 	_test_a_lorry_has_a_wall_to_back_into(t)
 	_test_nothing_stands_on_the_doorstep_street(t)
 	_test_nothing_the_catalogue_places_stands_on_held_ground(t)
@@ -1304,6 +1305,35 @@ func _test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t: TestRunne
 	t.check(placed > 0, "the days the food cart stands place some (%d)" % placed)
 	t.check(on_her_sidewalk > 0,
 			"and some stand on sidewalks her routes run along (%d of %d)" % [on_her_sidewalk, placed])
+
+## **A repair van never stands on a sidewalk her routes run along, nor in a junction box**: it is a
+## wall by fit (its body at the kerb leaves her no lane), so the day stands it across the street
+## from her routes and on the streets beside them, and its weight in a junction box is none. Over a
+## day of each act it stands in (2, 5, 9 and 14) on seed 4242's city planned on each day's routes
+## (`_planned_on_the_route()`), with the vans counted so the case cannot pass having asked nothing.
+func _test_a_repair_van_never_stands_on_her_route(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var sites := _sites_of(map)
+	var row := Shipped.rows().by_id("repair_van")
+	var placed := 0
+	for day: int in [2, 5, 9, 14]:
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		map.repaint(state)
+		var tree := RouteTree.for_day(map, day, null)
+		var corridor := Corridor.of(tree)
+		for plan in _planned_on_the_route(map, sites, day, tree):
+			if plan.row_id() != row.id():
+				continue
+			placed += 1
+			var tile := map.world_to_tile(plan.placed_at())
+			var offsets := map.corridor_offsets(tile)
+			t.check(offsets.x < 0 or offsets.y < 0,
+					"day %d: the repair van at %s stands outside every junction box" % [day, tile])
+			t.check(not corridor.carries_a_route(tile),
+					"day %d: the repair van at %s stands on no sidewalk a route runs along"
+					% [day, tile])
+	t.check(placed > 0, "the days sampled place repair vans (%d)" % placed)
 
 ## Playtest 07, finding 15: *"the backing out lorry does not connect to the building making it
 ## hard to visually read."* The danger is the gap behind a wall of metal, so there has to be a

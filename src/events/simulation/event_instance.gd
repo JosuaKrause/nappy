@@ -1802,7 +1802,8 @@ func _advance_gait(moved: float) -> void:
 ## streaming an instance out and back in must not draw from one twice; a hash of where the day
 ## placed it answers the same way every time the same plan places the same instance.
 func _position_roll(salt: int) -> float:
-	return _roll_at(int(position.x), int(position.y), salt)
+	var mixed := int(position.x) * 73856093 + int(position.y) * 19349663 + salt * 2971215073
+	return float(absi(mixed) % 4096) / 4096.0
 
 ## **Which of `look`'s pictures a placement standing here is drawn in**: a number from 0 to one
 ## under `LookSpec.variants()`, from the tile it stands on (`WorldMap.tile_of()`) rather than the
@@ -1812,14 +1813,18 @@ func _variant_where_it_stands(look: LookSpec) -> int:
 	var count := look.variants()
 	if count <= 1:
 		return 0
-	var tile := WorldMap.tile_of(position)
-	return mini(floori(_roll_at(tile.x, tile.y, 103) * float(count)), count - 1)
+	return _tile_hash(WorldMap.tile_of(position)) % count
 
-## A deterministic 0..1 from two whole numbers and a salt: the hash the flock's scatter is drawn
-## with, read by every roll an instance draws from where it stands.
-static func _roll_at(x: int, y: int, salt: int) -> float:
-	var mixed := x * 73856093 + y * 19349663 + salt * 2971215073
-	return float(absi(mixed) % 4096) / 4096.0
+## **A deterministic whole number from a tile, spread so that neighbouring tiles differ**: the
+## flock's spatial hash (`_position_roll()`'s two multipliers), then a 32-bit finalizer. The
+## multipliers alone change slowly down a north-south street (each tile south moves the roll by a
+## twenty-sixth), so neighbouring tiles there would draw the same picture. Kept to 32 bits at every
+## step, so no product leaves a 64-bit int.
+static func _tile_hash(tile: Vector2i) -> int:
+	var mixed := (tile.x * 73856093 ^ tile.y * 19349663) & 0xFFFFFFFF
+	for i in 2:
+		mixed = ((mixed ^ (mixed >> 16)) * 0x45d9f3b) & 0xFFFFFFFF
+	return mixed ^ (mixed >> 16)
 
 # ------------------------------------------------------------------ the halo ---
 # The ring itself is `EntityHalo`'s, shared with `CrowdAgent` — see that class for the offsets, the
