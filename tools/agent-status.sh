@@ -10,9 +10,10 @@
 # of a replacement started into it without its `agent:` line being updated (see the orchestrating
 # skill's "An agent that died mid-task is replaced in its own worktree") -- and when the same
 # branch is checked out in more than one clone, since that is two hosts possibly working one PR.
-# Cost: each clone's transcripts directory (thousands of files) is listed once and its meta files
-# read by one `jq`, and every branch's pull request is fetched up front, a few calls at a time,
-# so a survey of dozens of worktrees takes seconds, not minutes; nothing is walked per worktree.
+# Cost: each clone's transcripts directory (thousands of files) is listed once, the few meta files
+# that name a worktree are each read by their own `jq`, and every branch's pull request is
+# fetched up front, a few calls at a time, so a survey of dozens of worktrees takes seconds and
+# nothing is walked per worktree.
 # Read-only apart from a `git fetch` in each clone surveyed -- see the orchestrating skill's
 # "Recovering from an interruption", whose first step this script is.
 #
@@ -104,8 +105,7 @@ cd "$root" || exit 1
 
 # Everything this survey looks up more than once -- a clone's transcript index, its meta map, a
 # pull request's rollup -- is computed once into this directory, never once per worktree: the
-# transcripts directory holds thousands of files and a per-worktree walk of it was the survey's
-# whole cost.
+# transcripts directory holds thousands of files, so nothing walks it once per worktree.
 cache_dir="$(mktemp -d)" || exit 1
 trap 'rm -rf "$cache_dir"' EXIT
 
@@ -415,8 +415,9 @@ transcript_index_for() {
 }
 
 # "meta file<TAB>realpath of its worktreePath" lines, in the index's order, for every
-# agent-<id>.meta.json of clone $1 that names a worktreePath that exists -- read by one `jq` over
-# all the files and resolved once per distinct path, not once per file per worktree. The
+# agent-<id>.meta.json of clone $1 that names a worktreePath that exists -- each file holding the
+# key read by its own `jq` (a file has one line and no trailing newline, so a `jq -R` over several
+# at once would join them), each distinct path resolved once, not once per file per worktree. The
 # agent-<id>.meta.json next to a transcript carries "worktreePath" only for a worktree-isolated
 # spawn; a replacement agent started without isolation has none.
 meta_map_for() {
@@ -428,9 +429,10 @@ meta_map_for() {
         grep -a '\.meta\.json$' "$idx" | tr '\n' '\0' > "$metas"
         : > "$map.raw"
         if [[ -s "$metas" ]]; then
-            xargs -0 jq -rR 'fromjson? | select(type == "object") | (.worktreePath // empty)
-                | select(type == "string" and . != "") | [input_filename, .] | @tsv' \
-                < "$metas" > "$map.raw" 2>/dev/null
+            xargs -0 -r grep -l --null -a '"worktreePath"' < "$metas" 2>/dev/null \
+                | xargs -0 -r -n1 jq -r 'select(type == "object") | (.worktreePath // empty)
+                    | select(type == "string" and . != "") | [input_filename, .] | join("\t")' \
+                    > "$map.raw" 2>/dev/null
         fi
         : > "$map.real"
         while IFS= read -r mp; do
@@ -458,7 +460,7 @@ agent_id_from_meta() {
             best_id="${best_id#agent-}"
             best_id="${best_id%.meta.json}"
         fi
-    done < <(awk -F'\t' -v k="$wt" '$2 == k { print $1 }' "$map")
+    done < <(AGENT_STATUS_WT="$wt" awk -F'\t' '$2 == ENVIRON["AGENT_STATUS_WT"] { print $1 }' "$map")
     printf '%s' "$best_id"
 }
 
@@ -466,7 +468,9 @@ agent_id_from_meta() {
 transcript_for_id() {
     local clone="$1" id="$2"
     [[ -z "$id" ]] && return 0
-    awk -v s="/agent-$id.jsonl" 'length($0) >= length(s) && substr($0, length($0) - length(s) + 1) == s { print; exit }' \
+    AGENT_STATUS_SUFFIX="/agent-$id.jsonl" awk '
+        BEGIN { s = ENVIRON["AGENT_STATUS_SUFFIX"] }
+        length($0) >= length(s) && substr($0, length($0) - length(s) + 1) == s { print; exit }' \
         "$(transcript_index_for "$clone")"
 }
 

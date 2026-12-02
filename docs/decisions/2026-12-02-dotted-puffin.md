@@ -16,9 +16,9 @@ twice per worktree (0.3 s), one `rg` over the 3.1 GB of Codex sessions for the w
 
 - One `find` per clone lists every sub-agent file once; the transcript lookup is a match on that
   list.
-- One `jq` reads every meta file's `worktreePath` (`-R` with `fromjson?`, so a malformed file is
-  skipped alone, as before), each distinct path is resolved once, and a worktree's lookup is a
-  join on that map. Ties between equally new meta files still go to the first in `find`'s order.
+- A `grep` picks the meta files that hold a `worktreePath` (212 of 3,538), each is read by its own
+  `jq` (a malformed one fails alone), each distinct path is resolved once, and a worktree's
+  lookup is a join on that map. Ties between equally new meta files still go to the first in `find`'s order.
 - Every branch's pull request is read up front, 6 `gh pr view` calls at a time, into a cache
   directory; the block loop reads the cache. The output is the same as the per-branch call's.
 - `git status --porcelain` is read once per block and serves both the uncommitted count and the
@@ -33,6 +33,11 @@ removed); the other blocks are identical.
 
 ## Tried and rejected
 
+- One `jq -rR 'fromjson? ...'` over all the meta files: each file is one line with no trailing
+  newline, so `-R` joins the last line of one file to the first of the next, `fromjson?` drops
+  the joined text and the map is empty. `tools/test_agent_status.sh` holds two such files.
+- `awk -v` for a worktree's path: it expands backslashes, so a path holding one never matches;
+  the path goes through `ENVIRON`.
 - One `gh pr list --state all --json ...,statusCheckRollup` for every branch: GitHub's GraphQL
   endpoint answered 502 after 20 s for 400 pull requests, so the per-branch read stays and only
   its waiting is overlapped.
