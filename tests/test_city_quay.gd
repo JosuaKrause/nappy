@@ -1,0 +1,88 @@
+extends RefCounted
+## The guard rail and the lanterns the city stands on its southern bulkhead (`QuayRail`,
+## `QuayLantern`, put there by `City._fit_out_the_bulkhead()`), and what they leave alone: each
+## stands on the sea wall the ground paints in the bulkhead row, outside the map, with no body, and
+## the map the city was built on is still the generated one tile for tile, so the route decision is
+## the one it was. The rail runs the whole shore as far as anything can be seen from her and stops
+## only where the bridge leaves.
+##
+## **This is a direct test of the city's south edge**, so the real city is built, from a cached map
+## (`tests/city_map_cache.gd`), as `tests/test_city_ground_water.gd` builds it for the water.
+
+const MapCache := preload("res://tests/city_map_cache.gd")
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const QUAY_SEED := 4242
+
+func run(t: TestRunner) -> void:
+	var run := RunCity.started_run(QUAY_SEED)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run, MapCache.of(QUAY_SEED))
+	var rails: Array[QuayRail] = []
+	var lanterns: Array[QuayLantern] = []
+	var pending: Array[Node] = [city]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node is QuayRail:
+			rails.append(node as QuayRail)
+		elif node is QuayLantern:
+			lanterns.append(node as QuayLantern)
+		pending.append_array(node.get_children())
+	_test_lanterns_stand_on_the_sea_wall(t, city, lanterns)
+	_test_the_rail_runs_the_shore(t, city, rails)
+	var fittings: Array[Node2D] = []
+	fittings.append_array(rails)
+	fittings.append_array(lanterns)
+	for fitting in fittings:
+		t.check(not fitting is CollisionObject2D and fitting.get_child_count() == 0,
+				"a fitting on the bulkhead has no body, so nothing about the edge stops her differently")
+	_test_no_tile_changed(t, city)
+	city.free()
+
+func _test_lanterns_stand_on_the_sea_wall(t: TestRunner, city: City,
+		lanterns: Array[QuayLantern]) -> void:
+	t.check(lanterns.size() > 1, "the bulkhead carries lanterns (%d)" % lanterns.size())
+	var size := city.map().size_in_tiles()
+	for lantern in lanterns:
+		var foot := city.map().world_to_tile(lantern.position)
+		t.check(lantern.position.y > city.map().world_size().y and foot.y == size.y,
+				"a lantern's foot is in the bulkhead row, outside the walkable map (%s)" % foot)
+		t.check(city.scenery_ground_source(foot) == GroundTiles.BULKHEAD,
+				"a lantern stands on the sea wall the ground paints, never in the water or on the "
+				+ "bridge (%s)" % foot)
+
+func _test_the_rail_runs_the_shore(t: TestRunner, city: City, rails: Array[QuayRail]) -> void:
+	t.check(not rails.is_empty(), "the bulkhead carries a rail")
+	if rails.is_empty():
+		return
+	var edge := city.map().world_size()
+	var spans: Array[Rect2] = []
+	for rail in rails:
+		var span := rail.residence().bounds()
+		t.check(span.position.y >= edge.y and span.end.y <= edge.y + Tuning.TILE_SIZE,
+				"a rail run lies wholly in the bulkhead row, outside the walkable map")
+		spans.append(span)
+	spans.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
+	t.check(spans[0].position.x <= -Tuning.OUT_OF_SIGHT
+			and spans[spans.size() - 1].end.x >= edge.x + Tuning.OUT_OF_SIGHT,
+			"the rail runs past both ends of the map as far as anything can be seen from her")
+	var bridge_x := city.bridge_world_position().x
+	var corridor := Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE)
+	for i in range(1, spans.size()):
+		var gap_from := spans[i - 1].end.x
+		var gap_to := spans[i].position.x
+		t.check(gap_from <= bridge_x and bridge_x <= gap_to and gap_to - gap_from <= corridor,
+				"the rail stops only where the bridge leaves, for no more than its corridor")
+
+## The map the city was built on, compared with the generated one tile for tile: what the fittings
+## stand on is outside it, and nothing was written into it for them.
+func _test_no_tile_changed(t: TestRunner, city: City) -> void:
+	var generated := MapCache.of(QUAY_SEED)
+	var size := generated.size_in_tiles()
+	var changed := 0
+	for y in size.y:
+		for x in size.x:
+			if city.map().tile_at(Vector2i(x, y)) != generated.tile_at(Vector2i(x, y)):
+				changed += 1
+	t.check(city.map().size_in_tiles() == size and changed == 0,
+			"the fittings change no tile of the map (%d changed)" % changed)
