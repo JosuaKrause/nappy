@@ -1281,6 +1281,9 @@ func _test_a_walk_that_sends_nothing_has_nothing_to_hand_out(t: TestRunner) -> v
 ## draws, or the chase's marble can fall past them. A day 3 owing the lesson's dog, a row owed as
 ## itself (the convoy, which is no row of day 3's route bag) and route marbles after it, in that
 ## order: walking north from her tile, none of the first `1 + CHASE_WITHIN` handed out is the convoy.
+## **No real day 3 reaches this today**: nothing on it is owed as itself (the sprinkled dog is owed only
+## after the lesson's day, and every director-sent day-3 row is owed as a marble), and the convoy is no
+## day-3 row. It guards `behind` for the day something on day 3 is owed as itself.
 func _test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chases_bag(
 		t: TestRunner) -> void:
 	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("charging_dog"), Vector2.INF),

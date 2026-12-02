@@ -15,7 +15,7 @@ ground, and follows him round a corner. No badge comes first, nothing is red, an
 robber. The pair run past her and are gone. The drawings are in
 `docs/evidence/cozy-raven-robber-chase-2026-12-02/robber-chase-review-sheet.png`, beside a walker for
 scale and the policeman's running set, and one forced pass in play is in the same folder's
-`chase-coming-frames-16-21.png` and `chase-passing-frames-24-29.png`.
+`chase-coming-frames-16-21.png`, `chase-passing-frames-24-29.png` and `chase-gone-frames-4-10.png`.
 
 **The question a run answers.** Does it read as a thief being chased, and the policeman as the one
 dealing with him rather than a second threat? Is it noticed at all in the rush of day 3, beside the
@@ -30,3 +30,9 @@ running at her and past rather than across in front of her; about 8 points a pas
 policeman in the torn-poster policeman's own pictures and the robber in the alley robber's figure;
 one policeman on foot rather than a patrol car. The alternatives are days 2 and 3 with no guarantee,
 a crossing in front of her, a free row, a policeman drawn for this alone, and a car.
+
+**Proposed, not asked for: day 3's fewer dogs, accepted.** Day 3 now meets about 1.2 charging dogs
+after the lesson rather than 1.4, because the chase takes one of the day's handouts. Built: accept
+it, the lesson still first. The two other choices: raise the dogs' share of day 3's bag, which brings
+them back and overturns your own count of dogs in the bag (inbox #566 in feathery-stork); or owe the
+chase on top of the day's moments, which keeps the dogs and makes day 3 one event denser.

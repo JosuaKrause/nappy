@@ -348,10 +348,13 @@ const CHASE_WITHIN := 4
 ## overturned in the next act"; inbox #561 in coral-bunny, the player's own tool for a guarantee
 ## about her route, a rigged bag.)* A story beat that is only likely is not one. Keyed on the row
 ## being among the day's route rows, which the row's own days decide (day 3), never on the day's
-## number. It takes one of the events the bag already owes her route, so the day is no denser for it;
-## one drawn where she has no sidewalk ahead waits for room (`_sent_waiting`) and is met after an
-## event behind it, the narrowing the player accepted for a rigged marble (inbox #650 in
-## mossy-beaver). **Rigged before day 3's lesson**, whose bag of one then goes in front of this one
+## number. It takes one of the events the bag already owes her route, so the day is no denser for it.
+## **It never waits behind another event**: the row is not sent ahead of her
+## (`EventDef.is_sent_ahead()`), so where she has no sidewalk ahead `due()` keeps its marble at the
+## head of the queue and asks again a second later, and nothing behind it is handed out first. So it
+## is one of the `CHASE_WITHIN` handouts after the lesson unless her day ends first; what can still be
+## met after it is a row sent ahead of her, drawn before it, that waited for room (`_sent_waiting`).
+## **Rigged before day 3's lesson**, whose bag of one then goes in front of this one
 ## (`MarbleBag.rig()` puts each rigged bag at the head of the queue), so the lesson stays first
 ## (inbox #566 in feathery-stork). Answers how many handouts it rigged: `CHASE_WITHIN`, or 0.
 func _rig_the_chase(heat: int) -> int:

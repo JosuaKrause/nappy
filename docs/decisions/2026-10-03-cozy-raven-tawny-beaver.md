@@ -28,10 +28,14 @@ rigged before day 3's lesson, so the lesson's bag of one goes in front of it (`M
 each rigged bag at the head of the queue). The lesson then moves `1 + 4` of what she is owed to the
 head of the list (`_teach_the_run()`'s new `behind`), so nothing owed as itself comes between the
 lesson and the chase's four. A rig takes one of the events the bag already owes her route, so the day
-is no denser for it; a marble drawn where she has no sidewalk ahead waits for room and is met after an
-event behind it, the narrowing the player accepted for a rigged marble (inbox #650 in mossy-beaver).
-The rig's other three marbles are taken at random out of the ordinary bag, which may hold the chase's
-own marble too; one taken with them is skipped once the first is handed out (`most_in_a_day()`).
+is no denser for it. **It never waits behind another event**: the row is not sent ahead of her
+(`EventDef.is_sent_ahead()`), so where she has no sidewalk ahead `EventDirector.due()` keeps its
+marble at the head of the queue and asks again a second later, and nothing behind it is handed out
+first. So the chase is one of the four handouts after the lesson unless her day ends first; what can
+still be met after it is a row sent ahead of her, drawn before it, that waited for room
+(`_sent_waiting`). The rig's other three marbles are taken at random out of the ordinary bag, which
+may hold the chase's own marble too; one taken with them is skipped once the first is handed out
+(`most_in_a_day()`), without spending a handout.
 
 **One instance drawn as two figures** (`FigureLook._draw_street_chase()`): one field and one source
 to the baby, so `docs/COSTS.md` prices it like any mover. The robber stands where the instance is, in
@@ -84,14 +88,20 @@ All in `docs/evidence/cozy-raven-robber-chase-2026-12-02/`.
   and draws no marble, and is equal.
 - **The route mix on day 3**: met once a day on all 12 seeds, 1st to 4th after the lesson's dog; met
   a day unchanged; the cat gives up the most (177 to 166 over the 12).
-- **Day 3's dogs**: the lesson first on every city, and route events met a day unchanged at 11.4,
-  but charging dogs met after the lesson fall from 1.39 a day to 1.18 over 120 cities. **The design
-  expected them as they were.** The bag keeps its two dog marbles; one of the day's handouts is now
-  the chase, and the ordinary bag is one marble longer.
+- **Day 3's dogs**: route events met a day unchanged at 11.4, but charging dogs met after the lesson
+  fall from 1.39 a day to 1.18 over the same 120 cities, a paired difference of 0.21 a day with a
+  standard error of 0.09. **The cause is the rig's own handout**: one of the about ten route handouts
+  after the lesson is now the chase, which alone predicts about 1.39 × 9.4 / 10.4 ≈ 1.26, within one
+  standard error of what was measured. The bag keeps its two dog marbles, and its marble of the chase
+  changes nothing she meets: once the chase is met it is skipped without spending a handout
+  (`_next_on_the_route()`). **Section 3 of the design was wrong to expect the dogs as they were**: its
+  own rig takes one of the events the day already owes, and on day 3 about one in eight of those is a
+  charging dog.
 - **In play**: one windowed burst of seed 4242 on day 3, with the row forced, shows the robber
   running down her sidewalk at her in the front view, the halo on him, the policeman coming in at the
-  top of her view a frame later, and the pair running through her and on behind her. The frames are
-  in the evidence folder.
+  top of her view a frame later, and the pair running through her and on behind her. A second burst,
+  with the chases 8s apart, shows the policeman running out at the bottom of her view and, half a
+  second later, a frame with neither of them on her screen. The frames are in the evidence folder.
 - **Every new test fails under a mutation**, each listed in the evidence folder's README.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
@@ -120,8 +130,12 @@ The builder's, where the design was silent:
   front, so it is the one that knows how many draws stand behind it.
 - **The rig is keyed on the row being in the day's route rows**, so moving the row's days moves the rig
   with it and no day number is written twice.
-- **The ordinary bag keeps the row's own marble** (the design's weight 0.5), so a rigged marble that
-  waited for room has an ordinary one behind it on a long day; a second is skipped by the cap.
+- **The ordinary bag keeps the row's own marble**, at the design's weight of 0.5. It ensures nothing
+  and adds no meeting: on day 3 it is either skipped once the chase is met, which costs no handout,
+  or taken into the rig's bag of four in place of a random marble, where one of the two chases is
+  then skipped. It is kept because the weight is the design's; its one effect found is on the dawn,
+  which names day 3's owed moments by weight among the rows the director sends that day (the nine
+  renamed moments in the fingerprints).
 - **The numbers of the drawing**: the policeman's facing read 24px either side of him, a running frame
   every 18px, the policeman half a stride out of step, a shadow under each.
 - **The drawing itself**: the red handbag and its strap and clasp, the glance back, the two strides.
@@ -135,12 +149,24 @@ The builder's, where the design was silent:
 
 ## Left open
 
-- **Day 3's charging dogs**: about 0.2 fewer met a day after the lesson (1.39 to 1.18), because the
-  chase takes one of the day's handouts. If the dogs should stay as they were, the ways are to raise
-  the dogs' share of day 3's bag, or to leave the chase's own marble out of the ordinary bag (the rig
-  alone would ensure it); both are the player's.
-- **The robber's figure shared with the alley robber's**: whether the player reads the two as one
-  man, which the story wants and the vocabulary's rule warns against, is a question for a run.
+- **Day 3's charging dogs: the drop is accepted**, the orchestrator's pick, built and open to the
+  player's overturn (inbox #1831 in dotted-raven). About 0.2 fewer are met a day after the lesson
+  (1.39 to 1.18), because the chase takes one of the day's handouts. The three choices and what each
+  costs:
+  - **Accept the drop** (built): day 3 meets about 1.2 charging dogs after the lesson rather than
+    1.4, the lesson still first.
+  - **Raise the dogs' share of day 3's bag**: brings them back, and overturns the player's own count
+    of dogs in the bag (`ROUTE_BAG_SHARE_OF`, inbox #566 in feathery-stork).
+  - **Owe the chase on top of the day's moments**, as the sprinkled dog is owed: the dogs stay as
+    they were, and day 3 is one event denser, against the design's "no denser for it".
+
+  Leaving the chase's own marble out of the ordinary bag is not one of them: that marble is skipped
+  without spending a handout, so the dogs would not come back.
+- **The figures shared**: the robber's ten drawings are new but draw the alley robber's figure, and
+  the policeman is drawn in exactly the pictures of the policeman a torn poster sends
+  (`policeman_giving_chase`). Whether the player reads each pair as one man, which the story wants
+  and the reason the visual vocabulary gives for one picture per row warns against, is a question for
+  a run. No stated rule is broken: the row's look and badge silhouette are its own.
 
 ## Rejected
 

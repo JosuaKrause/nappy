@@ -56,4 +56,9 @@ olive_badger_day3_dogs     120 cities of day 3, a whole day of walking each:
     branch: dogs met/day 1.18: the lesson 0.00, after it 1.18; route events met/day 11.4
   Route events met a day are unchanged; charging dogs met after the lesson fall by 0.21 a day.
   Day 3's bag still holds its two dog marbles (tests/test_route_bag.gd); what moves is that one
-  of the day's handouts is now the street chase and the ordinary bag holds one more marble.
+  of the day's handouts after the lesson is now the street chase, which alone predicts about 1.26.
+  Per city (a copy of the probe printing each city's count, not committed): paired difference
+  -0.208 a day, standard error 0.093; route events met 11.43 / 11.41; the chase met on 120 of 120.
+  The ordinary bag's marble of the chase is skipped once the chase is met, without spending a
+  handout, so it moves nothing here. "the lesson 0.00" on both: the lesson is handed out as
+  charging_dog_tutorial, which the probe does not count.

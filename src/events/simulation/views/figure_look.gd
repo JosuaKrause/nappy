@@ -280,15 +280,15 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 static func _on_the_second_frame(covered: float, apart: float) -> bool:
 	return posmod(floori(covered / CHASE_STEP + apart), 2) == 1
 
-## **A pack, or a chase, that is covering ground is redrawn every drawn frame**: each child's weave
-## and frame, and each of the chase's pair's frames and the policeman's place along the trail, are
-## functions of the ground covered with a phase of their own, which no bit of the key can name. It
-## settles the moment it stops.
+## **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
+## (`EventPictures.trails_along_its_heading()`, the pack and the chase): each child's weave and frame,
+## and each of the chase's pair's frames and the policeman's place along the trail, are functions of
+## the ground covered with a phase of their own, which no bit of the key can name. It settles the
+## moment it stops.
 ##
 ## Overrides EventLook._picture_never_settles.
 func _picture_never_settles() -> bool:
-	if _look.picture() in [EventDef.Look.SCHOOLCHILDREN, EventDef.Look.STREET_CHASE] \
-			and event.gait_is_moving():
+	if EventPictures.trails_along_its_heading(_look.picture()) and event.gait_is_moving():
 		return true
 	return super()
 

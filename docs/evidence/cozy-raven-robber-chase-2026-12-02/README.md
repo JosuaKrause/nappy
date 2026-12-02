@@ -4,7 +4,7 @@ What the build of the street chase, the robber chased by a policeman (the record
 cozy-raven-tawny-beaver, `tools/decisions.sh cozy-raven-tawny-beaver`), was checked with. Branch
 `feature-cozy-raven-robber-chase`; measured at e0f2802 (the branch's f288adb8f with main's 5afab8140
 merged in) against main at 5afab8140. Everything here is headless but the review sheet, which is a
-render of the SVGs, and the burst, which is a windowed run.
+render of the SVGs, and the two bursts, which are windowed runs.
 
 ## The drawings
 
@@ -46,6 +46,27 @@ They show how the pair reads at the game's scale. They do not show what the pass
 `docs/COSTS.md` holds, nor a turn, which `tests/test_event_views.gd` holds; the red chevron the
 burst's other frames show stands on the road at the crosswalk to her left, outside the strip, and is
 not the chase's.
+
+## The pair gone
+
+`chase-gone-frames-4-10.png` is two whole 1280×720 frames of a second windowed burst, and
+`burst-gone.json` is its timing: frame 4 is 0.26s into the burst and frame 10 is 0.76s in. Command, on
+the branch at d1965af8f:
+
+```
+tools/shot.sh /tmp/claude-chase-shot/gone-end2.png 14 --seed 4242 --day 3 --spawn arterial --walk north \
+    --force street_chase 8 --press snapshot_burst 10.4 --invincible
+```
+
+The forced chases are handed out 8s apart, so one pair is off her screen before the next comes, and
+the burst starts at 10.4s, after the first pair has run through her. Frame 4 shows the policeman
+running out at the bottom of her view; frame 10 shows neither the robber nor the policeman anywhere
+on her screen, with her still on it, near its top edge: in this run the view lags behind her as she
+walks north. It shows the pair gone from her screen on one seed; that the row is gone only once the
+policeman is out of sight is `tests/test_event_departure.gd`'s.
+
+Two tries before it are not kept: a burst from 3.5s with the same spacing ran before the first
+chase was handed out, and the end still of a run at 13s had her off her own screen.
 
 ## On how many days 3 she meets it, and when
 
@@ -92,9 +113,10 @@ CD 4 0 0 0 0 0.00
   against her view without the camera's look-ahead).
 - **Days 2 and 4 hand out none.**
 
-The walk never leaves the sidewalk, so no handout waits for room; a walk through a park can carry
-the chase past the four handouts after the lesson (the record says so), which this probe does not
-show.
+The walk never leaves the sidewalk, so the chase never finds itself without room here. Where she
+has none, a park or a square, it would not fall behind another event: the row is not sent ahead of
+her, so `EventDirector.due()` keeps its marble at the head of the queue and asks again a second
+later, and nothing is handed out until she has room.
 
 ## Each new test, failing under a mutation
 
@@ -152,9 +174,16 @@ each).
 - `olive_badger_route_mix`: every day but 3 equal. On day 3 over 12 seeds she meets the street chase
   12 times, once a day, 1st to 4th after the lesson's dog; the cat gives up the most (177 to 166).
 - `olive_badger_day3_dogs`: route events met a day unchanged (11.4); charging dogs met after the
-  lesson 1.39 a day on main and 1.18 on the branch. The lesson is first on both, and day 3's bag keeps
-  its two dog marbles; one of the day's handouts is now the chase, and the bag is one marble longer.
-  **The design expected the dogs as they were**; the record leaves it open.
+  lesson 1.39 a day on main and 1.18 on the branch. Its "the lesson" column reads 0.00 on both
+  because the lesson is handed out as its own row, `charging_dog_tutorial`, which the probe does not
+  count; that the lesson comes first is `tests/test_route_bag.gd`'s. A copy of the probe printing
+  each city's count, run on both and not committed, gives a paired difference of 0.21 a day with a
+  standard error of 0.09 over the same 120 cities, and the chase met on all 120. **The cause is the
+  rig's own handout**: one of the about ten route handouts after the lesson is now the chase, which
+  alone predicts about 1.26 dogs a day, within one standard error of the 1.18 measured. Day 3's bag
+  keeps its two dog marbles, and its marble of the chase changes nothing she meets, since it is
+  skipped once the chase is met without spending a handout. **The design expected the dogs as they
+  were**, which its own rig rules out; the drop is accepted, open to overturn (the record).
 
 `tests/test_observers.gd`'s recorded run log is unchanged, and so is `tests/fixtures/route_bag_moments.gd`,
 whose day-3 moments are a mock of the director's input recorded off the dawn: a moment the dawn now
