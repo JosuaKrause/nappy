@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.91455078125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 65.7,
+      "pid": 19259,
+      "name": "suggestd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 27.5,
+      "pid": 19292,
+      "name": "contactsd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 20.7,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 16.4,
+      "pid": 19643,
+      "name": "BiomeAgent",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.3,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796224229.194834,
+  "load_per_core": 0.364,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.91 on 8 cores is 0.36 per core, above 0.25"
+  ]
+}

@@ -1492,9 +1492,10 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## takes the place off the map, and across it, where she turns into a cross street and the place has
 ## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
 ## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
-## tiles wide holds some), are each asked for a place down her line and a trimmed route of two points,
-## what the arrival asks, so a row is refused at siting, before any badge goes up, where any of them
-## has none. A badge is never raised for a thing that cannot come: "a badge shouldn't disappear
+## tiles wide holds some), are each asked for a place down her line and a route of two points that
+## `Navigator.keeps_a_leg()` keeps, what the arrival asks of its trim, so a row is refused at siting,
+## before any badge goes up, where any of them has none. A badge is never raised for a thing that
+## cannot come: "a badge shouldn't disappear
 ## before the entity is visible" (minty-dolphin #852). Ground within that distance but a building
 ## away is asked too, which can refuse a cyclist he would not need to be. Only the ground is asked:
 ## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn here
@@ -1532,8 +1533,8 @@ func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: V
 	var mover := EventInstance.mover_for(def)
 	for spot in spots:
 		var place: Vector2 = place_from.call(spot)
-		if place == Vector2.INF or _navigator.trim(
-				PendingWarning.route_down_her_line(_map, place, spot, direction), mover).size() < 2:
+		if place == Vector2.INF or not _navigator.keeps_a_leg(
+				PendingWarning.route_down_her_line(_map, place, spot, direction), mover):
 			_badge_found_no_ground_at = spot
 			return false
 	return true

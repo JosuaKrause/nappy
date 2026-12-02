@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.8095703125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 15.8,
+      "pid": 21908,
+      "name": "claude",
+      "godot": false
+    },
+    {
+      "cpu_percent": 7.8,
+      "pid": 46541,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.3,
+      "pid": 44774,
+      "name": "mdworker_shared",
+      "godot": false
+    },
+    {
+      "cpu_percent": 4.9,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 3.3,
+      "pid": 1122,
+      "name": "Google Chrome Helper (Aperitif Renderer)",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796224084.0139918,
+  "load_per_core": 0.351,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.81 on 8 cores is 0.35 per core, above 0.25"
+  ]
+}

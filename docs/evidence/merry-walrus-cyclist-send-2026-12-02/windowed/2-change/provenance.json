@@ -1,0 +1,42 @@
+{
+  "command": [
+    "measure.py",
+    "--root",
+    "/Users/krause/workspace/nappy-claude/.claude/worktrees/cyclist-send",
+    "--output",
+    "/tmp/cyclist-windowed/2-change",
+    "--mode",
+    "windowed",
+    "--plan",
+    "11:67",
+    "14:4242",
+    "--repeats",
+    "1",
+    "--after",
+    "75",
+    "--godot",
+    "/Applications/Godot.app/Contents/MacOS/Godot"
+  ],
+  "revision": "c83b480fab54ade30a70010fd7f26a497a55e8fe",
+  "tracked_changes": "M src/events/simulation/event_director.gd\n M src/world/navigator.gd\n M tests/test_world_passability.gd",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "mode": "windowed",
+  "route": "mark,task,calm,home",
+  "schedule": [
+    [
+      [
+        11,
+        67
+      ],
+      "r1"
+    ],
+    [
+      [
+        14,
+        4242
+      ],
+      "r1"
+    ]
+  ],
+  "started": "2026-12-02T10:05:35"
+}
