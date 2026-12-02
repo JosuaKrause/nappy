@@ -202,8 +202,9 @@ func will_be_lethal(player_position: Vector2) -> bool:
 func _caret_key() -> Variant:
 	return [_event.age(), _where.at()]
 
-## A permanent feature of a fixed map never appears, so there is no moment to mark — the reason the
-## fairness contract exempts an `AMBIENT` row — and nothing finished or leaving is marked.
+## An ambient row stands from dawn where its source puts it and never appears, so there is no moment
+## to mark — the reason the fairness contract exempts an `AMBIENT` row — and nothing finished or
+## leaving is marked.
 ##
 ## Overrides ExcitementSource._may_mark.
 func _may_mark() -> bool:

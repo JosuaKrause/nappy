@@ -8,10 +8,10 @@ priority: later
 > is then overturned in the next act), red construction crane blocking the whole street, food cart,
 > sewer/cable/electricity repair van with orange cones and manhole"
 
-[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Six events, each a row of its own**, under the **events** skill's
-fairness contracts:
+[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Five events remain, each a row of its own**, under the **events**
+skill's fairness contracts; the sixth, the squirrels in the park that run away as she arrives, is
+built (the record cozy-raven, `tools/decisions.sh cozy-raven`):
 
-- **Squirrels in the park** that run away as she arrives.
 - **A group of schoolchildren** running along the street.
 - **A robber chased by the police**: not lethal, in act I only, probably late in it, so the police
   read as helpers before act II turns them (NARRATIVE.md brings patrols in on day 4) — new story the

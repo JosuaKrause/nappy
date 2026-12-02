@@ -1,0 +1,32 @@
+Fingerprint probes, base against branch (cozy-raven squirrels)
+
+Base: a8600956aaedfcb0542938f5f1884f44706f75bf (origin/main, the branch's merge base), in a worktree of its own.
+Branch: feature-cozy-raven-squirrels; src/ as of c289ab553 (unchanged by every later commit of the branch).
+Each probe: tools/test.sh probes/<name>.gd > <side>-<name>.log, one at a time on each side.
+Compared: the probe's own lines (an upper-case tag first), the plan index field ("| 12 |") blanked,
+since a squirrels plan added ahead of others renumbers them; lines naming a squirrel set aside and
+counted. Timing lines (LK_COST, XF_COST) are read as information only.
+
+probe                           base exit/time  branch exit/time  result
+row_fingerprint                 0  145s         0  120s           RF: every row's lines equal but for 13 added on each
+                                                                  (12 flock lines for on_the_ground, plus takes_its_ground());
+                                                                  RFV: all 1678 digests move, each with a line count exactly 13 higher;
+                                                                  RFP: all 282 lines keep seed, day and row, hash moves;
+                                                                  RF_DONE rows 58 -> 59; 1256 squirrels lines.
+                                                                  takes_its_ground() false: neighbor, playground, burning_building (and squirrels).
+look_fingerprint                0   50s         0   63s           equal but for 2729 squirrels lines and the totals (pictures seen 129 -> 136)
+unit_draw_fingerprint           0  315s         0  356s           equal but for 130 squirrels lines each on UF and UW; UW_TOTAL placements
+                                                                  10717 -> 10847, steps 317696 and draws 7728 unchanged
+placement_fingerprint           0   49s         0   45s           equal but for 12 squirrels lines (FP_TOTAL 15045 -> 15057)
+director_placement_fingerprint  0   80s         0   73s           equal
+excitement_fingerprint          0   44s         0   36s           her place and every XF and XF_BABY line equal; 12 XF_WHERE lines count one
+                                                                  more live event; no line names a squirrel; no walk's line changed
+placement_rows                  0  393s         0  420s           equal but for RD placed totals, up by the groups:
+                                                                  days 1-7 +39 each, day 8 +36, day 9 +34, days 10-11 +30 (18 seeds summed)
+placement_cells                 0  572s         0  430s           equal
+olive_badger_route_mix          0  219s         0  201s           equal
+
+tests/probes/cozy_raven_squirrel_groups.gd (branch), day 1, no park used:
+  seed 4242 parks 3 groups 3; 77: 1/0; 1: 2/2; 9001: 2/2; 23: 3/2; 5: 4/3; 31337: 3/3; 4216201080: 3/2
+  total: 21 parks, 17 groups. Each park with none: a one-block park (8 x 8 calm ground, 55 tiles grass)
+  whose 2 x 2 lawn three tiles in is all PLAYGROUND (the swing frame).

@@ -31,7 +31,7 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 				EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.POLICEMAN_GIVING_CHASE:
 			return PursuerLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.BIRDS:
+		EventDef.Look.BIRDS, EventDef.Look.SQUIRRELS:
 			return FlockLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.BARRICADE, \
 				EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.SCAFFOLDING, \

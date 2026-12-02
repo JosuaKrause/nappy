@@ -1,0 +1,35 @@
+<!-- The squirrel sitting up, back diagonal view (facing north-east, away from her and to the right),
+     one of SQUIRREL_SITTING_BY_VIEW: turned three-quarters away, its russet back, the back of its
+     head and both ear tufts toward her, the tail a plume rising from the ground at its near side and
+     curling over at the top. The same russet squirrel as squirrel_sitting.svg; FlockLook mirrors it
+     for north-west. Canvas 18x18, ground anchor bottom centre (9,18). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" shape-rendering="geometricPrecision" stroke="#2a2226" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M11.4 17.1 L13.0 16.9" fill="none" stroke-width="1.9"/>
+  <path d="M11.4 17.1 L13.0 16.9" fill="none" stroke="#763f26" stroke-width="1.15"/>
+  <clipPath id="sq-body"><path d="M7.2 15.6 C6.6 12.6 8.0 9.4 10.8 9.0 C13.4 9.2 14.8 11.8 14.4 14.6 C14.2 16.4 13.0 17.4 11.0 17.4 C9.0 17.4 7.6 16.8 7.2 15.6 Z"/></clipPath>
+  <path d="M7.2 15.6 C6.6 12.6 8.0 9.4 10.8 9.0 C13.4 9.2 14.8 11.8 14.4 14.6 C14.2 16.4 13.0 17.4 11.0 17.4 C9.0 17.4 7.6 16.8 7.2 15.6 Z" fill="#9c5a36" stroke="none"/>
+  <g clip-path="url(#sq-body)" stroke="none">
+    <path d="M6 15 C8 16.6 13 16.6 15 14.8 L15 19 L6 19 Z" fill="#763f26"/>
+    <path d="M6.8 11.6 C8.6 9.6 12.2 9.4 14.6 11.4 L14.6 8 L6.8 8 Z" fill="#b8754c"/>
+  </g>
+  <path d="M7.2 15.6 C6.6 12.6 8.0 9.4 10.8 9.0 C13.4 9.2 14.8 11.8 14.4 14.6 C14.2 16.4 13.0 17.4 11.0 17.4 C9.0 17.4 7.6 16.8 7.2 15.6 Z" fill="none"/>
+  <path d="M9.6 5.2 L9.2 2.0 L11.4 3.8 Z" fill="#9c5a36"/>
+  <path d="M13.8 5.2 L14.8 2.2 L12.4 3.8 Z" fill="#9c5a36"/>
+  <clipPath id="sq-head"><path d="M9.0 6.8 C9.0 4.8 10.4 3.6 12.0 3.6 C13.6 3.6 15.0 4.8 15.0 6.6 C15.0 8.4 13.8 9.8 12.0 9.8 C10.2 9.8 9.0 8.6 9.0 6.8 Z"/></clipPath>
+  <path d="M9.0 6.8 C9.0 4.8 10.4 3.6 12.0 3.6 C13.6 3.6 15.0 4.8 15.0 6.6 C15.0 8.4 13.8 9.8 12.0 9.8 C10.2 9.8 9.0 8.6 9.0 6.8 Z" fill="#9c5a36" stroke="none"/>
+  <g clip-path="url(#sq-head)" stroke="none">
+    <path d="M8.6 5.8 C10.2 4.0 13.6 4.0 15.4 5.6 L15.4 3 L8.6 3 Z" fill="#b8754c"/>
+    <path d="M8.6 8.6 C10.2 10 13.8 10 15.4 8.4 L15.4 11 L8.6 11 Z" fill="#763f26"/>
+  </g>
+  <path d="M9.0 6.8 C9.0 4.8 10.4 3.6 12.0 3.6 C13.6 3.6 15.0 4.8 15.0 6.6 C15.0 8.4 13.8 9.8 12.0 9.8 C10.2 9.8 9.0 8.6 9.0 6.8 Z" fill="none"/>
+  <clipPath id="sq-tail"><path d="M9.4 17.4 C5.8 17.4 3.0 15.0 2.4 11.6 C1.8 8.4 2.4 4.8 4.6 3.0 C6.2 1.7 8.6 1.8 9.2 3.4 C9.6 4.5 8.7 5.3 7.7 4.9 C6.6 4.5 5.8 5.6 5.7 7.4 C5.6 10.0 6.4 13.0 8.8 14.8 C9.8 15.6 10.4 16.8 9.4 17.4 Z"/></clipPath>
+  <path d="M9.4 17.4 C5.8 17.4 3.0 15.0 2.4 11.6 C1.8 8.4 2.4 4.8 4.6 3.0 C6.2 1.7 8.6 1.8 9.2 3.4 C9.6 4.5 8.7 5.3 7.7 4.9 C6.6 4.5 5.8 5.6 5.7 7.4 C5.6 10.0 6.4 13.0 8.8 14.8 C9.8 15.6 10.4 16.8 9.4 17.4 Z" fill="#a5613b" stroke="none"/>
+  <g clip-path="url(#sq-tail)" stroke="none">
+    <path d="M1 6 C2.4 4 4.2 2.2 6.4 1.6 L1 0 Z" fill="#c58b5f"/>
+    <path d="M1.4 11 C2 14.6 4.8 17.2 9.4 17.6 L1 18 Z" fill="#c58b5f"/>
+    <path d="M5.6 7.2 C5.6 10.2 6.6 13.2 8.8 14.8 L10 9 Z" fill="#7d4529"/>
+  </g>
+  <path d="M9.4 17.4 C5.8 17.4 3.0 15.0 2.4 11.6 C1.8 8.4 2.4 4.8 4.6 3.0 C6.2 1.7 8.6 1.8 9.2 3.4 C9.6 4.5 8.7 5.3 7.7 4.9 C6.6 4.5 5.8 5.6 5.7 7.4 C5.6 10.0 6.4 13.0 8.8 14.8 C9.8 15.6 10.4 16.8 9.4 17.4 Z" fill="none"/>
+  <path d="M7.8 17.0 L9.4 17.1" fill="none" stroke-width="1.9"/>
+  <path d="M7.8 17.0 L9.4 17.1" fill="none" stroke="#763f26" stroke-width="1.15"/>
+</svg>

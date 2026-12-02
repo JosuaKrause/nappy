@@ -1,0 +1,216 @@
+extends RefCounted
+## `DawnAmbient`'s park-lawn source (`EventDef.AmbientSource.PARK_LAWN`, the squirrels): where the
+## dawn stands a group, and where it stands none. Run on a hand-drawn map, each park painted to the
+## case, with the day's calm areas a stand-in (`FakeCalmAreas`) that answers each park's calm
+## ground and whether she settled in it this act; the context is built as the game builds it, from
+## the catalogue's rows, the day's spec and seed, and a walk that is no walk (`RouteSource`), since
+## the phase reads only the map and the calm areas. Which calm areas a real city has, and which she
+## has used, is `tests/test_calm_areas.gd`'s.
+##
+## A playground is not drawn as the generator records one (`CityMap.playground_rects()` stays
+## empty), so the playground source stands nothing here and every plan read back is a group.
+##
+## **One real collaborator besides the phase, the unused-calm rule** (`UnusedCalmRule`, built over
+## the stand-in's unused ground): the guarantee a group's inset exists for spans the two, since the
+## inset is only right if the ground round a group is ground the calm rule already refuses, and a
+## fake rule would hold the answer the test is asking for.
+
+## The squirrels row, the one row with this source.
+const ROW := "squirrels"
+const SEED := 4242
+## A day the squirrels stand on.
+const DAY := 3
+
+## The parks of the hand map: a two-by-two park she has not used (`WIDE`), a one-block park she
+## has used (`USED`), a one-block park whose calm ground is too small for the inset (`SMALL`), a
+## courtyard (`COURT`), and a one-block park whose lawn is all playground but one tile (`PLAY`).
+const WIDE := Vector2i(1, 1)
+const USED := Vector2i(4, 1)
+const SMALL := Vector2i(6, 1)
+const COURT := Vector2i(1, 4)
+const PLAY := Vector2i(4, 4)
+## The one tile of `PLAY`'s inset lawn left as grass: inside its calm ground by the inset.
+const PLAY_GRASS := Vector2i(1, 0)
+
+func run(t: TestRunner) -> void:
+	_test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t)
+	_test_where_a_group_stands_is_the_days_and_the_parks_alone(t)
+	_test_no_other_placement_is_refused_for_a_group(t)
+	_test_a_day_past_the_rows_days_has_none(t)
+
+## The hand map: every park and the courtyard painted on bare ground.
+static func _map() -> CityMap:
+	var map := CityMap.new()
+	map.fill_rect(CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
+	var one_block: Array[Vector2i] = [USED, SMALL, PLAY]
+	for park in one_block:
+		map.fill_rect(CityMap.block_rect(park), GameEnums.TileType.PARK)
+	map.fill_rect(CityMap.block_rect(COURT), GameEnums.TileType.COURTYARD)
+	var lawn := CityMap.block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
+	map.fill_rect(lawn, GameEnums.TileType.PLAYGROUND)
+	map.set_tile(lawn.position + PLAY_GRASS, GameEnums.TileType.PARK)
+	return map
+
+## Each calm area's ground as the real `CalmAreas` answers it: the park's tiles in world space.
+## `SMALL`'s is a six-tile square inside its block, too small for the inset on either axis.
+static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
+	var calm := FakeCalmAreas.new()
+	var small := Rect2i(CityMap.block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
+	var rects := {
+		WIDE: CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))),
+		USED: CityMap.block_rect(USED),
+		SMALL: small,
+		COURT: CityMap.block_rect(COURT),
+		PLAY: CityMap.block_rect(PLAY),
+	}
+	for block: Vector2i in rects:
+		var rect: Rect2i = rects[block]
+		calm.set_area(block, map.tile_rect_to_world(rect), used.has(block))
+	return calm
+
+## The groups the phase stands on `map` for `day` and `seed_value`, she having settled in
+## `used` this act.
+static func _groups(map: CityMap, used: Array[Vector2i], day := DAY,
+		seed_value := SEED) -> Array[EventPlan]:
+	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(day), seed_value, map,
+			RouteSource.new(), _calm(map, used), null, Callable())
+	context.use_the_run([], [], 0)
+	DawnAmbient.new().run(context)
+	var groups: Array[EventPlan] = []
+	for plan in context.events().placements():
+		if plan.row_id() == ROW:
+			groups.append(plan)
+	return groups
+
+## The calm area whose ground holds `at`, or `CalmAreas.NONE`.
+static func _area_at(map: CityMap, calm: FakeCalmAreas, at: Vector2) -> Vector2i:
+	for block in calm.blocks():
+		if calm.rect_of(block).has_point(map.world_to_tile(at)):
+			return block
+	return CalmAreas.NONE
+
+## **A park she has not settled in this act has one group, at least the inset inside its calm ground,
+## on park grass; a used park, a courtyard and a park too small for the inset have none.**
+## *(minty-hedgehog 13.)* The playground park's lawn is all playground but one tile, so its group
+## standing anywhere but that tile is a group on a playground.
+func _test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t: TestRunner) -> void:
+	var map := _map()
+	var used: Array[Vector2i] = [USED]
+	var calm := _calm(map, used)
+	var groups := _groups(map, used)
+	var by_area := {}
+	for group in groups:
+		var area := _area_at(map, calm, group.placed_at())
+		by_area[area] = int(by_area.get(area, 0)) + 1
+	t.check(groups.size() == 2, "two parks she has not used have room on grass, so two groups (%d)"
+			% groups.size())
+	t.check(by_area.get(WIDE, 0) == 1 and by_area.get(PLAY, 0) == 1,
+			"one group in the wide park and one in the playground park (%s)" % [by_area])
+	t.check(not by_area.has(USED), "none in the park she settled in this act")
+	t.check(not by_area.has(SMALL), "none in a park too small for the inset")
+	t.check(not by_area.has(COURT), "none in a courtyard")
+	for group in groups:
+		var tile := map.world_to_tile(group.placed_at())
+		var area := _area_at(map, calm, group.placed_at())
+		var inset := calm.rect_of(area).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
+		t.check(inset.has_point(tile),
+				"the group in %s stands at least the inset inside its calm ground (%s in %s)"
+				% [area, tile, inset])
+		t.check(map.tile_at(tile) == GameEnums.TileType.PARK,
+				"and on park grass, never a playground (%s)" % tile)
+		t.check(group.placed_at() == map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center(),
+				"at the middle of its tile")
+	var grass := CityMap.block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES).position \
+			+ PLAY_GRASS
+	for group in groups:
+		if _area_at(map, calm, group.placed_at()) == PLAY:
+			t.check(map.world_to_tile(group.placed_at()) == grass,
+					"the playground park's group stands on its one tile of grass")
+
+## **The same day and seed stand the same group on the same tile, whichever other parks she has
+## used, and another seed may stand it elsewhere.** The phase draws once for every calm area in
+## order, used or not, so settling in one park moves no other park's group. Over several seeds the
+## wide park's group stands on more than one tile, or the draw would be no draw.
+func _test_where_a_group_stands_is_the_days_and_the_parks_alone(t: TestRunner) -> void:
+	var map := _map()
+	var none: Array[Vector2i] = []
+	var used: Array[Vector2i] = [USED]
+	var first := _wide_tile(map, none, SEED)
+	t.check(first != CalmAreas.NONE, "the wide park has a group to place")
+	t.check(_wide_tile(map, none, SEED) == first, "the same day and seed stand it on the same tile")
+	t.check(_wide_tile(map, used, SEED) == first,
+			"and settling in another park moves it nowhere (%s)" % first)
+	var tiles := {}
+	for seed_value in range(1, 9):
+		tiles[_wide_tile(map, none, seed_value)] = true
+	t.check(tiles.size() > 1, "other seeds stand it on other tiles (%d tiles over 8 seeds)"
+			% tiles.size())
+
+## The tile of the wide park's group on `map`, she having used `used`; `CalmAreas.NONE` for none.
+static func _wide_tile(map: CityMap, used: Array[Vector2i], seed_value: int) -> Vector2i:
+	var calm := _calm(map, used)
+	for group in _groups(map, used, DAY, seed_value):
+		if _area_at(map, calm, group.placed_at()) == WIDE:
+			return map.world_to_tile(group.placed_at())
+	return CalmAreas.NONE
+
+## **No placement of another row is refused because a group stands there**, which is what the
+## inset holds. The day's ground refuses a candidate within `EventScheduler.EVENT_SPACING_ANY` of a
+## plan it is judged among, so every tile that close to a group:
+##
+## - **lies inside the unused calm ground itself**, so the unused-calm rule refuses a candidate
+##   there by its point alone (`EventPlan.reaches()` counts the point at a reach of 0), whatever
+##   field its row has; a group standing nearer the edge of its calm ground than the spacing fails
+##   this;
+## - **and is refused to every one-shot and recurring row of the day** by that rule alone
+##   (`UnusedCalmRule`, judged with no plan at all): the ground was closed before the group stood
+##   on it. Every such row reaches into a park from at least 64px outside it, so this half holds
+##   for today's rows at any inset, and the first half is the one a smaller inset breaks.
+func _test_no_other_placement_is_refused_for_a_group(t: TestRunner) -> void:
+	var map := _map()
+	var used: Array[Vector2i] = [USED]
+	var calm := _calm(map, used)
+	var rule := UnusedCalmRule.new(calm.unused_ground())
+	var nothing: Array[EventPlan] = []
+	var rows: Array[EventDef] = []
+	var kinds: Array[GameEnums.EventKind] = [GameEnums.EventKind.ONE_SHOT,
+			GameEnums.EventKind.RECURRING]
+	for kind in kinds:
+		for def in Shipped.rows().of_kind(kind, DAY, 0):
+			rows.append(def)
+	t.check(not rows.is_empty(), "the day has rows to offer (%d)" % rows.size())
+	var unused := calm.unused_ground()
+	var outside: Array[String] = []
+	var asked := 0
+	var allowed: Array[String] = []
+	var reach := EventScheduler.EVENT_SPACING_ANY
+	for group in _groups(map, used):
+		var middle := map.world_to_tile(group.placed_at())
+		var span := int(ceil(reach / Tuning.TILE_SIZE))
+		for dy in range(-span, span + 1):
+			for dx in range(-span, span + 1):
+				var tile := middle + Vector2i(dx, dy)
+				var at := map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()
+				if at.distance_to(group.placed_at()) > reach:
+					continue
+				if not unused.any(func(ground: Rect2) -> bool: return ground.has_point(at)):
+					outside.append("%s" % tile)
+				for def in rows:
+					asked += 1
+					if rule.allows(EventPlan.new(def, at), tile, nothing, nothing):
+						allowed.append("%s at %s" % [def.id(), tile])
+	t.check(asked > 0, "there were candidates to offer near the groups (%d)" % asked)
+	t.check(outside.is_empty(),
+			"every tile within %.0fpx of a group lies inside unused calm ground (outside: %s)"
+			% [reach, outside.slice(0, 5)])
+	t.check(allowed.is_empty(),
+			"every candidate within %.0fpx of a group is refused by the calm rule alone (allowed: %s)"
+			% [reach, allowed.slice(0, 5)])
+
+## **A day past the row's last day stands no group**: the phase stands the rows the catalogue
+## hands the day (`DawnContext.catalogue_rows()`) and no other.
+func _test_a_day_past_the_rows_days_has_none(t: TestRunner) -> void:
+	var map := _map()
+	var none: Array[Vector2i] = []
+	t.check(not _groups(map, none).is_empty(), "day %d has groups" % DAY)
+	t.check(_groups(map, none, 12).is_empty(), "day 12 has none")

@@ -2,8 +2,8 @@ class_name FakeCalmAreas
 extends CalmAreas
 ## A stand-in for the day's calm areas whose answers a check sets: handed to what is handed
 ## `CalmAreas` (`DayEvents.over()`) in place of the real one, so the check builds no city. It
-## answers what that asks: the areas, each one's calm ground, the ground of those she has not
-## used, and the one set aside (none). Its values are copied from what `CalmAreas.of()` answers for
+## answers what that asks: the areas, each one's calm ground in world space and in tiles, the areas
+## she has used and the ground of those she has not, and the one set aside (none). Its values are copied from what `CalmAreas.of()` answers for
 ## a real city; the real object's own logic is checked once, in `tests/test_calm_areas.gd`. A
 ## helper, not a suite: the runner loads only `test_*.gd`.
 
@@ -27,6 +27,18 @@ func blocks() -> Array[Vector2i]:
 ## Overrides CalmAreas.ground_of.
 func ground_of(block: Vector2i) -> Rect2:
 	return _fake_grounds.get(block, Rect2())
+
+## The tiles under the ground `set_area()` was handed.
+##
+## Overrides CalmAreas.rect_of.
+func rect_of(block: Vector2i) -> Rect2i:
+	var ground: Rect2 = _fake_grounds.get(block, Rect2())
+	return Rect2i(Vector2i((ground.position / Tuning.TILE_SIZE).round()),
+			Vector2i((ground.size / Tuning.TILE_SIZE).round()))
+
+## Overrides CalmAreas.used.
+func used() -> Array[Vector2i]:
+	return _fake_used.duplicate()
 
 ## Overrides CalmAreas.unused_ground.
 func unused_ground() -> Array[Rect2]:
