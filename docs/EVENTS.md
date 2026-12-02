@@ -291,11 +291,13 @@ stand:
   (`EventDirector.CHASE_WITHIN`, `_rig_the_chase()`): the robber chased by the police is a story
   beat of act I (minty-hedgehog 13), and a beat left to a weight is not one. Keyed on the row being
   among the day's route rows, it is rigged before the lesson's bag of one, which then goes in front
-  of it, and the lesson moves `1 + CHASE_WITHIN` of what she is owed to the head of the list
+  of it, and the lesson moves 1 and the rig's size of what she is owed to the head of the list
   (`_teach_the_run()`'s `behind`), so nothing owed as itself comes between them. The rig is only as
-  large as what the day owes beyond the lesson's marble, so a day owing fewer than five moments is
-  not topped up for it, and a teaching day owes exactly its one guaranteed dog however few moments it
-  has (`tests/test_tutorial_dog.gd`); a real day 3 owes about eleven. The chase is not
+  large as what the day owes beyond the lesson's marble, so no day is topped up for it: a day 3
+  owing more than five moments, as a real one does, has the chase among the four after the lesson;
+  one owing two to four has it among everything owed after the lesson; one owing only the lesson has
+  no rig and no chase, and a teaching day owes exactly its one guaranteed dog however few moments it
+  has (`tests/test_tutorial_dog.gd`). The chase is not
   sent ahead of her (`EventDef.is_sent_ahead()`), so it never waits behind another event: where she
   has no sidewalk ahead its marble keeps the head of the queue and is asked again a second later
   (`EventDirector.due()`), and nothing is handed out until she has. Its ordinary marble (weight 0.5)

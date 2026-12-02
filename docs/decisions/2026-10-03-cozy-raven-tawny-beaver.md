@@ -25,16 +25,20 @@ row, which its own days make day 3, `rig_her_route()` puts its marble among the 
 (4) handouts. Keyed on the row being among the day's route rows, never on the day's number, and not
 rigged under `--force`. **The lesson stays first** (inbox #566 in feathery-stork): the chase's bag is
 rigged before day 3's lesson, so the lesson's bag of one goes in front of it (`MarbleBag.rig()` puts
-each rigged bag at the head of the queue). The lesson then moves `1 + 4` of what she is owed to the
-head of the list (`_teach_the_run()`'s new `behind`), so nothing owed as itself comes between the
-lesson and the chase's four. A rig takes one of the events the bag already owes her route, so the day
+each rigged bag at the head of the queue). The lesson then moves 1 and the rig's size of what she is
+owed to the head of the list (`_teach_the_run()`'s new `behind`), so nothing owed as itself comes
+between the lesson and the chase's bag. A rig takes one of the events the bag already owes her route, so the day
 is no denser for it, and **the chase's rig is only as large as what the day owes beyond the lesson's
 marble**, `CHASE_WITHIN` at most: `rig_her_route()` tops the owed list up to a rig's size, which on
 a day 3 owing fewer than five moments would add events, and on a day owing only the lesson would add
-dogs to the teaching day that owes exactly one. A real day 3 owes about eleven. **It never waits behind another event**: the row is not sent ahead of her
+dogs to the teaching day that owes exactly one. A real day 3 owes far more than five moments once
+started, so there the bag is the full four; a day 3 owing two to four has the chase among everything
+owed after the lesson, and one owing only the lesson has no rig and no chase. **It never waits
+behind another event**: the row is not sent ahead of her
 (`EventDef.is_sent_ahead()`), so where she has no sidewalk ahead `EventDirector.due()` keeps its
 marble at the head of the queue and asks again a second later, and nothing behind it is handed out
-first. So the chase is one of the four handouts after the lesson unless her day ends first; what can
+first. So the chase is one of the rig's handouts after the lesson, four on a real day 3, unless her
+day ends first; what can
 still be met after it is a row sent ahead of her, drawn before it, that waited for room
 (`_sent_waiting`). The rig's other three marbles are taken at random out of the ordinary bag, which
 may hold the chase's own marble too; one taken with them is skipped once the first is handed out
