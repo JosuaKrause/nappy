@@ -437,6 +437,7 @@ func _build() -> Array[EventDef]:
 		_homeless_yeller(),
 		_busker(),
 		_construction(),
+		_repair_van(),
 		_fire_truck(),
 		_burning_building(),
 		_burnt_shell(),
@@ -1022,6 +1023,46 @@ func _construction() -> EventDef:
 	# `SIDEWALK_SPREAD_MAX`: the widest silhouette that reads as roadworks is 2px over the full
 	# sidewalk band `EventInstance.setup()` centres it on.
 	row.drawn(1.5, 15)
+	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
+	# density, and why it is a declared table"):
+	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.
+	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
+	return row.build()
+
+## **A utility crew at work at the kerb: their van, an open manhole in a yellow guard frame, a worker
+## in it and orange cones** *(minty-hedgehog 13: "sewer/cable/electricity repair van with orange
+## cones and manhole")*. A wall picture and nothing new for the route: the site takes its sidewalk
+## whole, so the street it stands on is one she walks the far side of, as with the parked van and
+## the roadworks. What it adds is faces for the far sidewalk: one row drawn as a sewer, a cable or a
+## power crew (`LookSpec.in_variants()`), the trade picked from where it stands
+## (`EventInstance.picture_variant()`), so the same site is the same crew every time it streams in.
+##
+## **A wall by fit alone**, read off the row by `EventScheduler.role_for()`: pinned `AT_THE_KERB`,
+## 16px in from the kerb edge, its 24px body leaves 64 - (16 + 24) = 24px to the frontage, under the
+## 28px she needs (`RouteSidewalkRule.HER_LANE_CLEARANCE`), while walking through it costs nothing.
+## So it is spread along streets as friction is and not pulled to the junction rims, as the parked
+## van is (`EventScheduler._is_a_wall_by_cost()`'s note).
+##
+## **One disc**, half the 48px the drawn site meets the ground across, so every reader of a body (the
+## flood that asks what a day closes, the crowd, the seals) sees a shape it already knows; the site
+## is drawn to fit the disc. **Silent**: a static blockage does not raise excitement, and its body
+## already prices the detour.
+func _repair_van() -> EventDef:
+	var row := EventDraft.new("repair_van")
+	# Its contact shadows are drawn in its pictures, under the van, the frame and each cone: one
+	# shadow under the body would lay the van's wheel ovals across the manhole.
+	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).in_variants(3).casting_no_shadow())
+	# Half the drawn site's 48px where it meets the ground (`repair_van_*.svg`).
+	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked())
+	row.from_day(2)
+	row.ground([GameEnums.TileType.SIDEWALK])
+	row.in_the_lane(EventDef.Pavement.AT_THE_KERB)
+	# The parked van's formal radii at a peak of nothing.
+	row.field(FieldSpec.of(0.0, 40.0, 150.0))
+	row.warning(WarningSpec.lasting(1.3))
+	# Half the parked van's weight: its three crews between them are seen about as often as two of
+	# the van.
+	row.drawn(1.0, 9)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
 	# - a junction box, 0: a box's ground never takes it, though its tiles lie there.

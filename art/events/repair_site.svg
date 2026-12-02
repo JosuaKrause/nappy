@@ -1,0 +1,20 @@
+<!-- The repair van's badge silhouette (`EventPictures.icon_for()`): the yellow guard frame over the open manhole, the cover lifted and leaning on it, and two orange cones; not a van, since every van silhouette is another row's. Feet-anchored at the bottom centre. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="24" viewBox="0 0 30 24" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The site: the open manhole, the worker waist-deep in it, the yellow guard frame round it. -->
+  <ellipse cx="15" cy="21.6" rx="8.4" ry="1.6" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M8.799999999999999 12.5 L21.2 12.5" fill="none" stroke="#e8b64a" stroke-width="1.3"/>
+  <ellipse cx="15" cy="20.4" rx="5.800000000000001" ry="2.3" fill="#141419"/>
+  <path d="M7.6 22.6 L7.6 13.4 M22.4 22.6 L22.4 13.4" fill="none" stroke="#3b2d32" stroke-width="2.2"/>
+  <path d="M7.6 22.6 L7.6 13.4 M22.4 22.6 L22.4 13.4" fill="none" stroke="#e8b64a" stroke-width="1.2"/>
+  <path d="M7.6 14.2 L22.4 14.2 M7.6 18.6 L22.4 18.6" fill="none" stroke="#3b2d32" stroke-width="2.2"/>
+  <path d="M7.6 14.2 L22.4 14.2 M7.6 18.6 L22.4 18.6" fill="none" stroke="#e8b64a" stroke-width="1.2"/>
+  <path d="M10.1 14.2 L12.1 18.6 M14 14.2 L16 18.6 M17.9 14.2 L19.9 18.6" fill="none" stroke="#c4503c" stroke-width="1" stroke-linecap="butt"/>
+  <ellipse cx="4.2" cy="22.8" rx="3.6" ry="1" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M0.8 23 L7.6 23 L7.6 21.8 L0.8 21.8 Z" fill="#e0843a"/>
+  <path d="M2.0 21.8 L3.6 14 L4.8 14 L6.4 21.8 Z" fill="#e0843a"/>
+  <path d="M2.4 18.9 L6.0 18.9 L5.5 17.4 L2.9 17.4 Z" fill="#e8ddc8" stroke="none"/>
+  <ellipse cx="25.8" cy="22.8" rx="3.6" ry="1" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M22.4 23 L29.2 23 L29.2 21.8 L22.4 21.8 Z" fill="#e0843a"/>
+  <path d="M23.6 21.8 L25.2 14 L26.4 14 L28.0 21.8 Z" fill="#e0843a"/>
+  <path d="M24.0 18.9 L27.6 18.9 L27.1 17.4 L24.5 17.4 Z" fill="#e8ddc8" stroke="none"/>
+</svg>

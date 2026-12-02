@@ -28,7 +28,7 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 		EventDef.Look.DELIVERY_VAN, EventDef.Look.FIRE_ENGINE, EventDef.Look.ICE_CREAM_VAN, \
 				EventDef.Look.LORRY, EventDef.Look.POLICE_CAR, EventDef.Look.UNMARKED_VAN, \
 				EventDef.Look.RIOT_VAN, EventDef.Look.ARMY_TRUCK, EventDef.Look.MOVING_VAN, \
-				EventDef.Look.BURNT_OUT_CAR:
+				EventDef.Look.BURNT_OUT_CAR, EventDef.Look.REPAIR_VAN:
 			return EventVehicleLook.new(event, look, body, abduction, drawer, skip_draw,
 					drawn_view)
 		EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE, EventDef.Look.MASKED_PURSUER, \

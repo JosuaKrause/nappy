@@ -86,6 +86,8 @@ var solid_direction := Vector2.RIGHT
 var spread_direction := Vector2.RIGHT
 var spread_points: Dictionary[float, Vector2] = {}
 var side_on := false
+## Which of its look's pictures it is drawn in (`picture_variant()`): the first until set.
+var variant := 0
 ## How far a victim has been walked (`how_long_its_victim_has_walked()`) and whether it is
 ## taking one (`is_taking_a_victim()`).
 var victim_walked := 0.0
@@ -170,6 +172,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.solid_direction = instance.solid_axis()
 	fake.spread_direction = instance.spread_axis()
 	fake.side_on = instance.stands_side_on()
+	fake.variant = instance.picture_variant()
 	fake.victim_walked = instance.how_long_its_victim_has_walked()
 	fake.taking_a_victim = instance.is_taking_a_victim()
 	fake.guard_warning = instance.is_its_guard_warning()
@@ -378,6 +381,10 @@ func spread_at(offset: float) -> Vector2:
 ## Overrides EventInstance.stands_side_on.
 func stands_side_on() -> bool:
 	return side_on
+
+## Overrides EventInstance.picture_variant.
+func picture_variant() -> int:
+	return variant
 
 ## Overrides EventInstance.how_long_its_victim_has_walked.
 func how_long_its_victim_has_walked() -> float:

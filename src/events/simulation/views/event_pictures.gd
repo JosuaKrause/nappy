@@ -137,6 +137,14 @@ const MOVING_VAN := "events/moving_van"
 const MOVING_VAN_VERTICAL := "events/moving_van_vertical"
 const BURNT_OUT_CAR := "events/burnt_out_car"
 const BURNT_OUT_CAR_VERTICAL := "events/burnt_out_car_vertical"
+## The repair van's three crews, each a side picture for an east-west street and an end picture
+## for a north-south one, in the order of `EventInstance.picture_variant()` (sewer, cable,
+## power), and its badge: the guard frame over the manhole with two cones, no van.
+const REPAIR_VAN_SIDES: Array[String] = ["events/repair_van_sewer", "events/repair_van_cable",
+		"events/repair_van_power"]
+const REPAIR_VAN_ENDS: Array[String] = ["events/repair_van_sewer_end",
+		"events/repair_van_cable_end", "events/repair_van_power_end"]
+const REPAIR_SITE := "events/repair_site"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
 const WORKS_FENCE := "events/works_fence"
 ## Directional siblings for the four whole-street scenes. Vehicles and upright props are authored
@@ -1028,6 +1036,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.BURST_MAIN: return BURST_MAIN
 		EventDef.Look.MOVING_VAN: return MOVING_VAN
 		EventDef.Look.BURNT_OUT_CAR: return BURNT_OUT_CAR
+		EventDef.Look.REPAIR_VAN: return REPAIR_SITE
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.CHECKPOINT_HUT: return HUT_SOUTH
@@ -1127,13 +1136,19 @@ static func wide_scene_shadow(picture: String) -> String:
 	return ""
 
 ## The selected picture for a stationary vehicle. The row keeps one look because both files
-## depict the same vehicle rather than two catalogue entries.
-static func stationary_vehicle_texture(look: EventDef.Look, side_view: bool) -> String:
+## depict the same vehicle rather than two catalogue entries. `variant` is which of the look's
+## pictures it is drawn in (`EventInstance.picture_variant()`): the repair van's crew, 0 for a
+## look with one picture.
+static func stationary_vehicle_texture(look: EventDef.Look, side_view: bool,
+		variant := 0) -> String:
 	match look:
 		EventDef.Look.MOVING_VAN:
 			return MOVING_VAN if side_view else MOVING_VAN_VERTICAL
 		EventDef.Look.BURNT_OUT_CAR:
 			return BURNT_OUT_CAR if side_view else BURNT_OUT_CAR_VERTICAL
+		EventDef.Look.REPAIR_VAN:
+			var crews := REPAIR_VAN_SIDES if side_view else REPAIR_VAN_ENDS
+			return crews[clampi(variant, 0, crews.size() - 1)]
 		_:
 			return ""
 
@@ -1355,6 +1370,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [MOVING_VAN, MOVING_VAN_VERTICAL])
 		EventDef.Look.BURNT_OUT_CAR:
 			_collect(sources, [BURNT_OUT_CAR, BURNT_OUT_CAR_VERTICAL])
+		EventDef.Look.REPAIR_VAN:
+			_collect(sources, REPAIR_VAN_SIDES)
+			_collect(sources, REPAIR_VAN_ENDS)
 		EventDef.Look.CHECKPOINT_HUT:
 			_collect(sources, [HUT_NORTH, HUT_SOUTH, HUT_EAST, HUT_WEST, GUARD_STANDING,
 					GUARD_ALERT_BY_VIEW["front"]])

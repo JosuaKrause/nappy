@@ -3,9 +3,9 @@ extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
 ## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
 ## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
-## pelican, and which sides of its band a guard stands on. A row holds one (`EventDef.look()`);
-## nothing changes it once it exists (a refinement returns a new value), so a row's copies share it
-## by reference. `none()` is a row with no picture of its own.
+## pelican, which sides of its band a guard stands on, and how many pictures of it there are. A row
+## holds one (`EventDef.look()`); nothing changes it once it exists (a refinement returns a new
+## value), so a row's copies share it by reference. `none()` is a row with no picture of its own.
 ##
 ## **One look per row, and every look is a thing rather than a category.** A picture names one
 ## look (`EventDef.Look`); the looks (`EventLooks.for_row()`) are handed this value and ask the live
@@ -89,6 +89,13 @@ var _flashes := false
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
 
+## **How many pictures of the same thing the look is drawn in**: 1 for every look but the repair
+## van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## event is drawn in is the event's to answer (`EventInstance.picture_variant()`, from where it
+## stands), so the same van is the same trade every time it streams in; the row keeps one look and
+## one badge silhouette whatever it is drawn in.
+var _variants := 1
+
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
 	return LookSpec.new()
@@ -149,6 +156,13 @@ func drawn_only_in_its_badge() -> LookSpec:
 	spec._only_in_its_badge = true
 	return spec
 
+## The same look, drawn in one of `count` pictures of the same thing.
+func in_variants(count: int) -> LookSpec:
+	assert(count >= 1, "a look is drawn in at least one picture")
+	var spec := _copy()
+	spec._variants = count
+	return spec
+
 ## The same look posting a guard on `sides` of its band (`-1`/`+1`), and on none for an empty list.
 func guarded_on(sides: Array[int]) -> LookSpec:
 	var spec := _copy()
@@ -194,6 +208,10 @@ func may_be_drawn_as_a_pelican() -> bool:
 func flashes_as_it_goes_off() -> bool:
 	return _flashes
 
+## How many pictures of the same thing it is drawn in: 1 for every look but the repair van's.
+func variants() -> int:
+	return _variants
+
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
 	return _guard_sides.duplicate()
@@ -209,4 +227,5 @@ func _copy() -> LookSpec:
 	spec._guard_sides = _guard_sides.duplicate()
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
+	spec._variants = _variants
 	return spec

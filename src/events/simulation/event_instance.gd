@@ -235,6 +235,10 @@ var _gait_moving := false
 ## sitters' and the busker's own idle timer (`EventLook.idle_is_stepping()`) so two of either kind
 ## placed on the same day do not lean or strum in lockstep.
 var _idle_phase_offset := 0.0
+## **Which of its look's pictures it is drawn in** (`LookSpec.variants()`), from 0: drawn once, in
+## `setup()`, from the tile it stands on with the same hash, so the same placement is the same
+## picture every time it streams in and nothing is saved for it. 0 for a look with one picture.
+var _picture_variant := 0
 
 ## **The map of the world this instance stands in** (`WorldMap`), handed in by the manager that makes
 ## it: the questions about the ground that are not about moving over it — where a body stands on a
@@ -346,6 +350,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_gait_phase = 0.0
 	_gait_moving = false
 	_idle_phase_offset = _position_roll(101)
+	_picture_variant = _variant_where_it_stands(definition.look())
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -1188,6 +1193,7 @@ func move_to(at: Vector2) -> void:
 	_body.land_at(stance)
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
+	_picture_variant = _variant_where_it_stands(_def.look())
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()
@@ -1796,7 +1802,23 @@ func _advance_gait(moved: float) -> void:
 ## streaming an instance out and back in must not draw from one twice; a hash of where the day
 ## placed it answers the same way every time the same plan places the same instance.
 func _position_roll(salt: int) -> float:
-	var mixed := int(position.x) * 73856093 + int(position.y) * 19349663 + salt * 2971215073
+	return _roll_at(int(position.x), int(position.y), salt)
+
+## **Which of `look`'s pictures a placement standing here is drawn in**: a number from 0 to one
+## under `LookSpec.variants()`, from the tile it stands on (`WorldMap.tile_of()`) rather than the
+## pixel, so where its body is stood inside its tile does not change the picture. 0 for a look with
+## one picture, and no hash is asked for it.
+func _variant_where_it_stands(look: LookSpec) -> int:
+	var count := look.variants()
+	if count <= 1:
+		return 0
+	var tile := WorldMap.tile_of(position)
+	return mini(floori(_roll_at(tile.x, tile.y, 103) * float(count)), count - 1)
+
+## A deterministic 0..1 from two whole numbers and a salt: the hash the flock's scatter is drawn
+## with, read by every roll an instance draws from where it stands.
+static func _roll_at(x: int, y: int, salt: int) -> float:
+	var mixed := x * 73856093 + y * 19349663 + salt * 2971215073
 	return float(absi(mixed) % 4096) / 4096.0
 
 # ------------------------------------------------------------------ the halo ---
@@ -1984,6 +2006,12 @@ func clock() -> float:
 ## in lockstep.
 func idle_offset() -> float:
 	return _idle_phase_offset
+
+## **Which of its look's pictures it is drawn in**, from 0 (`LookSpec.variants()`): the repair
+## van's crew, picked from the tile it stands on, the same however often it is asked and every time
+## the same placement streams in. 0 for every look with one picture.
+func picture_variant() -> int:
+	return _picture_variant
 
 ## The map it stands on.
 func world_map() -> WorldMap:
