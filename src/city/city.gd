@@ -1454,12 +1454,23 @@ static func condition_for(purpose: GameEnums.BlockPurpose) -> Building.Condition
 		_:
 			return Building.Condition.LIVED_IN
 
-## Trees and swings, placed from the *city* seed rather than the day's, so a park looks the
-## same every morning. A fixed city the player can learn has to include its trees.
+## Trees, swings and a quiet square's statue or fountain, placed from the *city* seed rather than
+## the day's, so a park looks the same every morning. A fixed city the player can learn has to include
+## its trees. The statue or the fountain stands wherever the layout carved its footing, whatever the
+## block is today: its footing is solid for the whole run (`CityMap.index_posts()`), so a requisitioned
+## square keeps it standing on the churned ground.
 func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	var layout: BlockLayout = _map.layout_of(block)
 	if not layout or not layout.has_open_ground():
 		return
+	var monument_at := Vector2.INF
+	if layout.has_monument():
+		monument_at = _map.tile_rect_to_world(layout.monument_rect()).get_center()
+		var monument := Prop.new()
+		monument.dress(_atlas, Prop.Kind.FOUNTAIN
+				if layout.monument() == BlockLayout.Monument.FOUNTAIN else Prop.Kind.STATUE)
+		monument.position = monument_at
+		_add_prop(monument)
 	if purpose == GameEnums.BlockPurpose.PARK and layout.has_playground():
 		var playground := _map.tile_rect_to_world(layout.playground_rect())
 		var frame := Prop.new()
@@ -1507,6 +1518,10 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		if _map.tile_type_at_world(at) == GameEnums.TileType.PLAYGROUND:
 			continue
 		if _too_close_to_a_planted_tree(at, planted, spacing):
+			continue
+		# Clear of the statue or the fountain by a whole canopy past its base, so no tree stands
+		# in front of it or grows out of it: rejected before it is planted, like the two above.
+		if at.distance_to(monument_at) < Prop.MONUMENT_FOOTING_RADIUS + spacing:
 			continue
 		var tree := Prop.new()
 		tree.dress(_atlas, Prop.Kind.TREE, rng.randi(),

@@ -100,7 +100,7 @@ enum StreetKind {
 enum BlockPurpose {
 	PARK,          ## Grass, trees, a playground. Contested calm.
 	FOREST,        ## Denser trees, no playground. The quietest ground in the city.
-	QUIET_SQUARE,  ## Paved, benched, empty. Calm without being green.
+	QUIET_SQUARE,  ## Paved, with a statue or a fountain at its centre. Calm without being green.
 	COURTYARD,     ## A calm court inside a residential block. Hidden calm.
 	RESIDENTIAL,
 	COMMERCIAL,

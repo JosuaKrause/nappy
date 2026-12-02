@@ -127,9 +127,11 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 	var events := context.events()
 	var calm := context.calm()
 	var lot := calm.rect_of(block)
+	# Open ground only: not a closed street, and not a quiet square's statue or fountain, whose
+	# footing is solid all run (`CityMap.is_open()` asks both), so no spoiler stands inside one.
 	var open: Array[Vector2i] = []
 	for tile in map.rect_tiles(lot):
-		if not map.is_closed(tile):
+		if map.is_open(tile):
 			open.append(tile)
 	if open.is_empty():
 		return

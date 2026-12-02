@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_a_courtyard_can_be_reached(t)
 	_test_the_same_seed_plans_the_same_arcs(t)
 	_test_park_trees_keep_their_distance(t)
+	_test_a_quiet_square_is_dressed_with_its_monument(t)
 	_test_tree_runs_are_straight_runs_of_three_to_five(t)
 	_test_tree_runs_are_fixed_for_the_seed(t)
 	_test_tree_lined_streets_stay_rare(t)
@@ -240,6 +241,81 @@ func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 							% [seed_value, anchor, apart, wider])
 		city.free()
 	t.check(checked_any_pair, "at least one lot across these seeds had more than one tree to check")
+
+## **A quiet square is dressed with its statue or fountain at its centre** (minty-hedgehog 11): the
+## real dressing (a built `City`, a real `start_day`) on the first two cities of the sweep that have a
+## square stands exactly one, of the kind the layout carved, at the middle of its footing, with no tree
+## within a canopy's width of its base; and a square the arc requisitions keeps it standing on the
+## churned ground, since its footing is solid all run and the dressing reads the layout, not the day's
+## purpose.
+func _test_a_quiet_square_is_dressed_with_its_monument(t: TestRunner) -> void:
+	var dressed := 0
+	var requisitioned := 0
+	var clearance := Prop.MONUMENT_FOOTING_RADIUS \
+			+ TreePictures.widest_canopy() * City.PARK_TREE_SCALES.y
+	for map in _maps:
+		var squares: Array[Vector2i] = []
+		for block: Vector2i in map.blocks_with_plans():
+			if map.layout_of(block).has_monument():
+				squares.append(block)
+		if squares.is_empty():
+			continue
+		var run := RunCity.started_run(BASE_SEED)
+		var city: City = RunCity.new_city(CITY_SCENE)
+		t.add_child(city)
+		RunCity.build(city, run, map)
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), 1)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("monuments:%d" % map.city_seed())
+		city.start_day(state, 1, rng)
+		for block in squares:
+			var layout: BlockLayout = map.layout_of(block)
+			var centre := map.tile_rect_to_world(layout.monument_rect()).get_center()
+			var wanted := Prop.Kind.FOUNTAIN if layout.monument() == BlockLayout.Monument.FOUNTAIN \
+					else Prop.Kind.STATUE
+			var standing := _monuments_at(city, centre)
+			t.check(standing.size() == 1 and standing[0] == wanted,
+					"seed %d square %s: one %s stands at its centre (%s)"
+					% [map.city_seed(), block, Prop.Kind.keys()[wanted], standing])
+			var nearest := INF
+			for node in city.props():
+				var prop := node as Prop
+				if prop.kind() == Prop.Kind.TREE:
+					nearest = minf(nearest, prop.position.distance_to(centre))
+			t.check(nearest >= clearance, "seed %d square %s: the nearest tree stands %.0fpx from it, past %.0fpx"
+					% [map.city_seed(), block, nearest, clearance])
+			dressed += 1
+		for block in squares:
+			var plan: BlockPlan = map.plans_by_block()[block]
+			for step in plan.steps_in_order():
+				if step.becomes() != GameEnums.BlockPurpose.REQUISITIONED:
+					continue
+				var later := CityState.new()
+				later.begin_day(map.plans_by_block(), step.earliest_day())
+				if later.purpose_of(map.plans_by_block(), block) != GameEnums.BlockPurpose.REQUISITIONED:
+					continue
+				city.start_day(later, step.earliest_day(), rng)
+				var centre := map.tile_rect_to_world(map.layout_of(block).monument_rect()).get_center()
+				t.check(_monuments_at(city, centre).size() == 1,
+						"seed %d square %s: requisitioned on day %d, it keeps its statue or fountain"
+						% [map.city_seed(), block, step.earliest_day()])
+				requisitioned += 1
+		city.free()
+		if dressed >= 2:
+			break
+	t.check(dressed > 0, "the sweep had quiet squares to dress (%d)" % dressed)
+	print("  quiet squares: %d dressed, %d asked again once requisitioned" % [dressed, requisitioned])
+
+## The kinds of the statues and fountains `city` stands within a pixel of `centre`.
+func _monuments_at(city: City, centre: Vector2) -> Array[Prop.Kind]:
+	var found: Array[Prop.Kind] = []
+	for node in city.props():
+		var prop := node as Prop
+		if prop.kind() in [Prop.Kind.STATUE, Prop.Kind.FOUNTAIN] \
+				and prop.position.distance_to(centre) < 1.0:
+			found.append(prop.kind())
+	return found
 
 # -------------------------------------------------------------- street trees ---
 

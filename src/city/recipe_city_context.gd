@@ -94,6 +94,14 @@ static func _blocks(plans: Dictionary, layouts: Dictionary) -> Array:
 			var carves: Dictionary = layouts[block]
 			for field: String in LAYOUT_RECTS:
 				layout[field] = box(carves[field])
+			# A quiet square's statue or fountain, saved only where the block has one, so a context
+			# saved before the squares had them still reads (`restore()` takes none for a block
+			# that names none).
+			var monument: Rect2i = carves.get("monument", Rect2i())
+			if monument.has_area():
+				var kind: int = carves["monument_kind"]
+				layout["monument"] = box(monument)
+				layout["monument_kind"] = str(BlockLayout.Monument.keys()[kind]).to_lower()
 		saved.append({"at": pair(block), "steps": steps, "forced_open_on": plan.forced_open_day(),
 				"layout": layout})
 	return saved
@@ -239,6 +247,9 @@ static func validate(data: Dictionary) -> Array[String]:
 		for field: String in LAYOUT_RECTS:
 			if not SceneRecipe.tuple(layout.get(field), 4, true):
 				errors.append("context.blocks.layout.%s: expected rectangle" % field)
+		if layout.has("monument") and (not SceneRecipe.tuple(layout.get("monument"), 4, true)
+				or not BlockLayout.Monument.has(str(layout.get("monument_kind")).to_upper())):
+			errors.append("context.blocks.layout.monument: expected rectangle and a monument_kind")
 	var rows: Array = data["tiles"]
 	if rows.size() != CityMap.map_tiles().y:
 		errors.append("context.tiles: missing rows")
@@ -310,6 +321,9 @@ static func restore(data: Dictionary) -> CityMap:
 		var carves := {}
 		for field: String in LAYOUT_RECTS:
 			carves[field] = SceneRecipe.rect(layout[field])
+		if layout.has("monument"):
+			carves["monument"] = SceneRecipe.rect(layout["monument"])
+			carves["monument_kind"] = BlockLayout.Monument[str(layout["monument_kind"]).to_upper()]
 		layouts[at] = carves
 	facts["block_plans"] = plans
 	facts["block_layouts"] = layouts

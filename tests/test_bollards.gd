@@ -28,7 +28,7 @@ const ROW_ACROSS_FIRST := 4996.0
 const ROW_POSTS := 5
 
 func run(t: TestRunner) -> void:
-	_test_only_the_bollard_has_a_body(t)
+	_test_trees_and_sacks_stay_bodiless(t)
 	_test_the_post_body_is_its_drawn_ground_contact(t)
 	_test_every_gap_is_narrower_than_her_body(t)
 	_test_the_row_stops_her_and_the_pavement_does_not(t)
@@ -42,11 +42,12 @@ func _prop(t: TestRunner, kind: Prop.Kind, at := Vector2.ZERO) -> Prop:
 	t.add_child(prop)
 	return prop
 
-func _test_only_the_bollard_has_a_body(t: TestRunner) -> void:
+## A tree, a street tree, a sack and a pile stay bodiless and a post has a body. A quiet square's
+## statue and fountain have one too, which `tests/test_monument_footing.gd` holds.
+func _test_trees_and_sacks_stay_bodiless(t: TestRunner) -> void:
 	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE, Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
 		var prop := _prop(t, kind)
-		t.check(prop.body_shape() == null,
-				"Prop.Kind %d stays bodiless (no prop but the post has one)" % kind)
+		t.check(prop.body_shape() == null, "Prop.Kind %d stays bodiless" % kind)
 		prop.free()
 	var post := _prop(t, Prop.Kind.BOLLARD)
 	t.check(post.body_shape() != null, "a bollard has a body")
