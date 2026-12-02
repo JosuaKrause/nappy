@@ -133,7 +133,9 @@ func _test_a_body_drawn_later_shuts_the_way_once_told(t: TestRunner) -> void:
 	reach.shut_more([EventPlan.new(Shipped.rows().by_id("barricade"), Vector2.INF)]
 			as Array[EventPlan])
 	t.check(reach.reaches(BEYOND), "a drawn row with no place shuts nothing")
+	t.check(reach.times_shut_more() == 0, "and is not a draw that shut more")
 	reach.shut_more([_across(map, ACROSS)] as Array[EventPlan])
+	t.check(reach.times_shut_more() == 1, "a draw that shut ground is counted")
 	t.check(not reach.reaches(BEYOND) and reach.is_shut(Vector2i(ACROSS, 5)),
 			"told of a barricade drawn across the street, the ground beyond it is cut off")
 	t.check(reach.reaches(Vector2i(10, 5)), "and home's side of it is still reached")

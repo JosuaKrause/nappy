@@ -27,6 +27,12 @@ func _init(map: CityMap, also: Dictionary) -> void:
 	_map = map
 	_also = also
 
+## Gives the held field up, so the next ask sweeps afresh: the next morning, or a retried day.
+func forget() -> void:
+	_field = PackedInt32Array()
+	_shut = {}
+	_version = -1
+
 ## The sweep from `door` over `shut` and the ground this was made with.
 func lay(door: Vector2i, shut: Dictionary) -> PackedInt32Array:
 	var version := _map.day_record_version()

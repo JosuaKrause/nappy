@@ -1,0 +1,20 @@
+   0.0  contact  the neighbor's window is boarded at column 3, row 3 (the third floor)
+   0.0  contact  step 13 on offer at (138,94)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  contact  step 13 moved to (79,91): never seen at (138,94)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  contact  walked within 128px of the chalk mark at (79,91)
+   0.0  contact  step 13 seen at (79,91) after 1.0s within 150px
+   0.0  contact  step 13 completed
+   0.0  contact  step 14 on offer at (67,128)
+   0.0  contact  step 14 stands 1252px from the mark it was read at
+   0.0  ahead    loose_dog comes at her from 397px in front of her at (70,128), unannounced
+   0.0  contact  step 14 completed
+   0.0  contact  the park at block (4, 8) is being taken: the police are sent to cordon it
+   0.0  contact  the police set out to cordon the park at block (4, 8): 84 stretches, the last gap at (1996.0, 4111.81), closing 21.6s after the swing
+   0.0  roll     task handed over: a robber sent after her from (68,123), 202px off (a clear run at her)
+   0.0  ahead    cat_dash crosses 332px in front of her at (45,140)
+   0.0  ahead    poster_crew is sited 5336px ahead of her at (152,28), west of where she is at (28,139)
+   0.0  contact  the park at block (4, 8) is cordoned off 21.6s after the swing, with her outside
+   0.0  ahead    cat_dash crosses 332px in front of her at (28,126)
+   0.0  ahead    loose_dog comes at her from 417px in front of her at (42,130), unannounced

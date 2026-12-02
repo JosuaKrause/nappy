@@ -1,0 +1,5 @@
+sha256 of the "CP " lines (21609) and "DP " lines (3164) of the probes, on main and on the change; each pair is equal
+cordon main   e9e31c3509bf0c0049609c0f0dd3a32a279615cdfdeb955685777fed2b7aa02d
+cordon change e9e31c3509bf0c0049609c0f0dd3a32a279615cdfdeb955685777fed2b7aa02d
+director main   186dff249fa9740623b122e249b9c6ef58e1a6dcb099f68e5568d09003c00d1a
+director change 186dff249fa9740623b122e249b9c6ef58e1a6dcb099f68e5568d09003c00d1a

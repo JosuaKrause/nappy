@@ -31,11 +31,17 @@ var _locations: DayLocations = null
 var _ground: RowGround = null
 var _unit_draw: UnitDraw = null
 ## What `_catch_up()` has sorted of the plans so far: the array it read (the walk's own, by identity),
-## how many of its plans, and the ones among them a place sets off and the ones that call a row in.
+## how many of its plans, and the ones among them a place sets off, the ones that call a row in and
+## the ones that keep ground clear of them (`is_clear_at()`).
 var _sorted_from: Array[EventPlan] = []
 var _sorted_count := 0
 var _set_off: Array[EventPlan] = []
 var _calling_in: Array[EventPlan] = []
+var _keeping_ground_clear: Array[EventPlan] = []
+## What `EventPlan.clearance()` answers for each of `_keeping_ground_clear`, for a figure
+## `_clearances_for` across (`is_clear_at()`): the row's own answer, worked out once for each plan.
+var _clearances := PackedFloat64Array()
+var _clearances_for := -1.0
 
 # ------------------------------------------------------------------- writes ---
 
@@ -96,6 +102,8 @@ func _forget_what_was_sorted() -> void:
 	_sorted_count = 0
 	_set_off.clear()
 	_calling_in.clear()
+	_keeping_ground_clear.clear()
+	_clearances = PackedFloat64Array()
 
 ## Sorts the plans added since the last call (or all of them, for a walk whose plans are another
 ## array or fewer than were sorted), each by what its row decides.
@@ -106,6 +114,8 @@ func _catch_up() -> void:
 		_sorted_count = 0
 		_set_off.clear()
 		_calling_in.clear()
+		_keeping_ground_clear.clear()
+		_clearances = PackedFloat64Array()
 	for at in range(_sorted_count, all.size()):
 		var plan := all[at]
 		if plan.row() == null:
@@ -114,6 +124,8 @@ func _catch_up() -> void:
 			_set_off.append(plan)
 		if plan.calls_in() != "":
 			_calling_in.append(plan)
+		if plan.keeps_ground_clear_of_it():
+			_keeping_ground_clear.append(plan)
 	_sorted_count = all.size()
 
 ## The walk's plans, sited and unsited, spent and unspent, in the order they stream: the store
@@ -138,11 +150,20 @@ func everything_but(besides: EventPlan = null) -> Array[EventPlan]:
 ## A plan placed inside `besides` is not asked: the park cordon's own park, whose people are being
 ## walked out (`ParkCordon._clear_of_the_day()`).
 func is_clear_at(point: Vector2, her_reach: float, besides := Rect2()) -> bool:
-	for plan in plans():
+	_catch_up()
+	if her_reach != _clearances_for or _clearances.size() > _keeping_ground_clear.size():
+		_clearances_for = her_reach
+		_clearances = PackedFloat64Array()
+	for at in range(_clearances.size(), _keeping_ground_clear.size()):
+		_clearances.append(_keeping_ground_clear[at].clearance(her_reach))
+	for at in _keeping_ground_clear.size():
+		var reach := _clearances[at]
+		if reach <= 0.0:
+			continue
+		var plan := _keeping_ground_clear[at]
 		if plan.is_spent() or not plan.is_placed() or besides.has_point(plan.placed_at()):
 			continue
-		var reach := plan.clearance(her_reach)
-		if reach > 0.0 and point.distance_to(plan.where_it_stands_now()) < reach:
+		if point.distance_to(plan.where_it_stands_now()) < reach:
 			return false
 	return true
 

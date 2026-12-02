@@ -48,6 +48,8 @@ const _KEPT_CIRCLES := 4
 var _map: CityMap
 var _grid: ReachabilityGrid
 var _shut := {}
+## How many draws have shut more ground since the walk started (`shut_more()`).
+var _times_shut_more := 0
 var _reached := {}
 ## Whether `_shut` grew since `_reached` was flooded (`shut_more()`): `_reached` is then what
 ## was reached before, a superset of what is reached now.
@@ -235,6 +237,7 @@ func shut_more(plans: Array[EventPlan]) -> void:
 	if blockers.is_empty():
 		return
 	_flooding = null
+	_times_shut_more += 1
 	_shut.merge(EventScheduler.blocked_by(_map, blockers))
 	if not _stale:
 		_stale = true
@@ -314,6 +317,12 @@ func _search_the_way(tile: Vector2i) -> Array[Vector2i]:
 ## Whether `tile` is shut.
 func is_shut(tile: Vector2i) -> bool:
 	return _shut.has(tile)
+
+## How many draws have shut more ground since the walk started: the shut ground (`shut()`) is what it
+## was when this answers the same, since ground is only ever shut more. For a caller that keeps an
+## answer made over the shut ground and makes it again only when this has moved.
+func times_shut_more() -> int:
+	return _times_shut_more
 
 ## The shut tiles (`tile -> true`), a copy: for a caller that shuts more on top of them and checks
 ## again (the park cordon's last gap).

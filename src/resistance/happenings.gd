@@ -45,11 +45,11 @@ const RAID_PATROL_REACH_TILES := 7
 ## `ResistanceSteps.swing_day()`'s, the day its task sends her to the swing.
 const MARKET_DAY := 11
 const COLUMN_DAY := 13
-## How far from the swing park's edge she is when its cordon's ground is worked out ahead
-## (`ParkCordonGround`): near enough that the day's units round the park have drawn as she came to
-## them, so the obstruction the ground is made under is the one the cordon is started under and the
-## sweep is not made again for each unit drawn on her way there, far enough that its few milliseconds
-## fall in a tick before the touch, with the walk across the park's edge to the swing still to go.
+## How far from the swing park's edge she is when its cordon's ground is made current
+## (`ParkCordonGround`, swept at the dawn): near enough that the day's units round the park have drawn
+## as she came to them, so the ground is made over once for the obstruction the cordon is started
+## under, far enough that the little that costs falls in a tick before the touch, with the walk across
+## the park's edge to the swing still to go.
 const PARK_GROUND_AHEAD := 5.0 * Tuning.TILE_SIZE
 
 var _map: CityMap
@@ -71,13 +71,18 @@ var _atlas: AtlasLibrary
 ## The map's navigator, handed in by `setup()`: what day 12's cordon officers walk by.
 var _navigator: Navigator
 var _day := 0
-## The ground outside day 12's park, asked ahead as she nears it (`_prepare_the_park()`) and handed
-## to the cordon (`take_the_park()`); null with no map.
+## The ground outside day 12's park, swept as the day starts (`_lay_the_park_ground_at_the_dawn()`),
+## made over as she nears the park (`_prepare_the_park()`) and handed to the cordon
+## (`take_the_park()`); null with no map.
 var _park_ground: ParkCordonGround
 ## The swing park and its tile rect on the park's day (`ResistanceSteps.swing_day()`), whatever the
 ## run's steps say of the swing's task, until the park is taken; none (-1, -1) on any other day.
 var _park_ahead := Vector2i(-1, -1)
 var _park_ahead_rect := Rect2i()
+## The reach the ground outside the park was last made current under, and how many times it had been
+## shut more then (`_make_the_park_ground_current()`); none before the first.
+var _park_ground_reach: DayReach = null
+var _park_ground_times := 0
 var _rng: RandomNumberGenerator
 ## The neighbor's morning figure, or null on a day that has none. Kept for the tests.
 var morning_neighbor: EventInstance
@@ -226,25 +231,47 @@ func tick(delta: float, her: Vector2, velocity: Vector2) -> void:
 ## worked out for an earlier day.
 func _look_for_the_park_ahead(day: int) -> void:
 	_park_ahead = Vector2i(-1, -1)
+	_park_ground_reach = null
 	if _park_ground:
 		_park_ground.forget()
 	if _map and day == ResistanceSteps.swing_day():
 		_park_ahead = CityGenerator.swing_park(_map)
 		if _park_ahead.x >= 0:
 			_park_ahead_rect = ClosurePlanner.calm_area_rect(_map, _park_ahead)
+			_lay_the_park_ground_at_the_dawn()
 
-## **Works out the ground outside the swing's park once she is near it**, under the day's obstruction
-## as it stands (`DayReach.shut()`, the answer the director hands `take_the_park()`), so the cordon's
-## first tick, the tick after she reads the swing, does not make it. Made again whenever the
-## obstruction has changed since (a unit drawn shuts more ground, a body leaving opens some), as the cordon would make it itself: it changes nothing the day
-## does, only which tick pays for it. None where the events have no reach (a rig with no walk).
+## **Works out the ground outside the swing's park as the day starts**, under the obstruction the
+## dawn left (`DayReach.shut()`) and with the park's own ground shut, which the asks that follow
+## (`_prepare_the_park()`, the cordon's first tick) make over for what a unit drawn since shut
+## (`ParkCordonGround`): the sweep of the city is made where no tick of the walk waits on it. None
+## where the events have no reach (a rig with no walk).
+func _lay_the_park_ground_at_the_dawn() -> void:
+	var reach := _events.walk_events().reach() if _events else null
+	if reach:
+		_make_the_park_ground_current(reach)
+
+## **Brings the ground outside the swing's park up to date once she is near it**, under the day's
+## obstruction as it stands (`DayReach.shut()`, the answer the director hands `take_the_park()`), so the
+## cordon's first tick, the tick after she reads the swing, finds it current. Ground a unit drawn since
+## shut is made over from the dawn's sweep; it is the ground the cordon would make itself, and changes
+## nothing the day does, only which tick pays for it. None where the events have no reach (a rig with
+## no walk).
 func _prepare_the_park(her: Vector2) -> void:
 	if her == Vector2.INF or not _events:
 		return
 	var reach := _events.walk_events().reach()
 	if not reach or not _map.tile_rect_to_world(_park_ahead_rect).grow(PARK_GROUND_AHEAD).has_point(her):
 		return
+	_make_the_park_ground_current(reach)
+
+## Makes the ground outside the park current under the obstruction `reach` has now, unless nothing has
+## shut more ground since it last was: a question of two integers each tick she is near the park.
+func _make_the_park_ground_current(reach: DayReach) -> void:
+	if reach == _park_ground_reach and reach.times_shut_more() == _park_ground_times:
+		return
 	_park_ground.outside(_park_ahead_rect, reach.shut())
+	_park_ground_reach = reach
+	_park_ground_times = reach.times_shut_more()
 
 # ------------------------------------------------------------------ the raid ---
 

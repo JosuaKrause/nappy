@@ -10,6 +10,7 @@ func run(t: TestRunner) -> void:
 	_test_everything_but_leaves_out_the_plan_being_placed(t)
 	_test_clearing_forgets_the_walk(t)
 	_test_a_point_is_clear_of_the_walk_past_each_plans_clearance(t)
+	_test_the_walk_asks_only_the_plans_that_keep_ground_clear_and_keeps_up_with_the_walk(t)
 	_test_what_stands_inside_an_area(t)
 	_test_the_walk_sorts_the_plans_a_place_sets_off_and_the_ones_that_call_in(t)
 	_test_the_walk_holds_the_days_locations(t)
@@ -73,6 +74,38 @@ func _test_a_point_is_clear_of_the_walk_past_each_plans_clearance(t: TestRunner)
 	var unplaced := _row("barricade", Vector2.INF)
 	walk.take([unplaced] as Array[EventPlan])
 	t.check(walk.is_clear_at(near, her), "nor one the day never placed")
+
+## **Only the plans that keep ground clear are asked, and the ones kept follow the walk**
+## (`is_clear_at()`): a plan placed while she walks is asked from the next question on, a new walk
+## asks only its own plans, a plan that keeps no ground clear is never in the way wherever it stands,
+## and a question for a figure of another width is answered for that width, not the one asked before.
+func _test_the_walk_asks_only_the_plans_that_keep_ground_clear_and_keeps_up_with_the_walk(
+		t: TestRunner) -> void:
+	var her := 14.0
+	var block := _row("barricade", Vector2(320, 320))
+	var singer := _row("cat_dash", Vector2(960, 320))
+	var walk := WalkEvents.new()
+	walk.take([singer] as Array[EventPlan])
+	var near_block := block.placed_at() + Vector2(block.clearance(her) * 0.5, 0)
+	t.check(singer.clearance(her) == 0.0 and walk.is_clear_at(near_block, her)
+			and walk.is_clear_at(singer.placed_at(), her),
+			"with only a cat that keeps no ground clear in the walk, every point is clear, its own among them")
+	walk.add(block)
+	t.check(not walk.is_clear_at(near_block, her),
+			"a barricade placed while she walks is asked from the next question on")
+	var just_past := block.placed_at() + Vector2(block.clearance(her) + 4.0, 0)
+	var wider := block.clearance(her + 40.0)
+	t.check(walk.is_clear_at(just_past, her) and not walk.is_clear_at(just_past, her + 40.0)
+			and wider > block.clearance(her), "a wider figure is asked its own clearance (%.0fpx)" % wider)
+	t.check(walk.is_clear_at(just_past, her), "and the narrower one is asked its own again")
+	var second := _row("barricade", Vector2(640, 320))
+	walk.add(second)
+	t.check(not walk.is_clear_at(second.placed_at(), her), "a second one is asked as well")
+	walk.take([second] as Array[EventPlan])
+	t.check(walk.is_clear_at(near_block, her) and not walk.is_clear_at(second.placed_at(), her),
+			"a new walk asks its own plans and none of the last one's")
+	walk.clear()
+	t.check(walk.is_clear_at(second.placed_at(), her), "and a cleared walk none")
 
 ## **What stands inside an area** (`placed_within()`, what a section holds for day 13's swap): the
 ## walk's placed, unspent plans standing in it, and not one outside it, one spent, or one never placed.
