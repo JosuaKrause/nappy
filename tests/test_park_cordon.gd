@@ -1146,10 +1146,10 @@ func _test_the_park_stays_taken_and_the_cordon_goes_with_the_day(t: TestRunner) 
 			% still_obstructed)
 	_end(fixture)
 
-## The ground outside the park is worked out as she comes near it and the cordon is handed that
-## ground, not one of its own: the happenings ask it under the obstruction the director hands the
-## cordon when the swing is reached, only once she is within reach of the park, and the cordon's
-## first tick asks the same ground under the same obstruction.
+## The ground outside the park is worked out as the day starts and made over as she comes near it, and
+## the cordon is handed that ground, not one of its own: the happenings ask it under the day's
+## obstruction at the dawn, again only once she is within reach of the park and a unit's draw has shut
+## more ground since, and the cordon's first tick asks the same ground under the same obstruction.
 func _test_the_ground_outside_the_park_is_worked_out_ahead_as_she_nears_it(t: TestRunner) -> void:
 	var made: Array[RecordingParkGround] = []
 	var fixture := _at_the_swing(t, Callable(), false, Callable(),
@@ -1160,20 +1160,37 @@ func _test_the_ground_outside_the_park_is_worked_out_ahead_as_she_nears_it(t: Te
 	var happenings: ResistanceHappenings = fixture.happenings
 	var park_rect := ClosurePlanner.calm_area_rect(_city.map(), fixture.park)
 	var park := _city.map().tile_rect_to_world(park_rect)
-	var far := park.get_center() + Vector2(ResistanceHappenings.PARK_GROUND_AHEAD * 4.0, 0.0)
-	_tick(happenings, far)
-	t.check(ground.rects.is_empty(), "nothing is worked out while she is far from the park")
-	_tick(happenings, park.position - Vector2(ResistanceHappenings.PARK_GROUND_AHEAD * 0.5, 0.0))
 	t.check(ground.rects.size() == 1 and ground.rects[0] == park_rect,
-			"it is worked out for the park's own ground once she is near (%d asks)"
+			"it is worked out for the park's own ground as the day starts (%d asks)"
 			% ground.rects.size())
 	var blocked: Dictionary = ResistanceReads.day_reachability(_city)[1]
 	t.check(ground.obstructions.size() == 1 and ground.obstructions[0] == blocked,
-			"under the obstruction the director hands the cordon")
+			"under the obstruction the dawn left")
+	var far := park.get_center() + Vector2(ResistanceHappenings.PARK_GROUND_AHEAD * 4.0, 0.0)
+	var near := park.position - Vector2(ResistanceHappenings.PARK_GROUND_AHEAD * 0.5, 0.0)
+	_tick(happenings, far)
+	_tick(happenings, near)
+	_tick(happenings, near)
+	t.check(ground.rects.size() == 1,
+			"nothing is asked again while no unit's draw has shut more ground (%d asks)"
+			% ground.rects.size())
+	var reach: DayReach = RunCity.events(_city).walk_events().reach()
+	var plan := EventPlan.new(Shipped.rows().by_id("barricade"), fixture.swing)
+	reach.shut_more([plan] as Array[EventPlan])
+	_tick(happenings, far)
+	t.check(ground.rects.size() == 1, "nor is it while she is far from the park, whatever was drawn")
+	_tick(happenings, near)
+	blocked = reach.shut()
+	t.check(ground.rects.size() == 2 and ground.rects[1] == park_rect
+			and ground.obstructions[1] == blocked and blocked.size() > ground.obstructions[0].size(),
+			"it is made over once she is near, under the ground the draw shut as well (%d asks, %d against %d tiles)"
+			% [ground.rects.size(), blocked.size(), ground.obstructions[0].size()])
+	_tick(happenings, near)
+	t.check(ground.rects.size() == 2, "and not again until another draw shuts more")
 	happenings.take_the_park(blocked)
 	_tick(happenings, fixture.swing)
 	var last := ground.rects.size() - 1
-	t.check(last >= 1 and ground.rects[last] == park_rect and ground.obstructions[last] == blocked,
+	t.check(last >= 2 and ground.rects[last] == park_rect and ground.obstructions[last] == blocked,
 			"and the cordon's first tick asks that ground for the same park and obstruction")
 	var asks := ground.rects.size()
 	_tick(happenings, fixture.swing)

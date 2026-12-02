@@ -1,0 +1,5 @@
+[Main] day 12 started in 1327 ms (act 4): 299 events (39 live, 32 ahead), 86 crowd, 180s | calm: 1 quiet_square, 2 forest, 2 park | closed: roadworks v(4,4), accident v(2,2), collapsed v(2,0)
+[LAP] prepare_the_park tick 1078 5.637
+[LAP] happenings tick 1078 5.705 cordon=false
+[LAP] set_out tick 1214 gap 3.444 lay 0.627 exit 0.967 escorts 0.252 close 0.03 total 5.699
+[LAP] happenings tick 1214 5.819 cordon=true

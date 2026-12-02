@@ -2126,7 +2126,7 @@ police cordon it off (`ParkCordon`): its ground stays grass, and its edge is tap
 time from the side opposite the last gap until only that gap is open. The gap is checked before it
 is accepted, as a closure is: of the edges whose outside ground still reaches home with the park
 blocked under the day's obstruction, and stands clear of every body and field, the one nearest
-where she stood. The ground that check reads, walked from home with the park blocked, is made as she nears the park (`ParkCordonGround`), so the cordon's first tick finds it made unless the day's obstruction has changed since, when it is made again. It closes `ParkCordon.PARK_CLOSING_SECONDS` after the touch, or later where the first
+where she stood. The ground that check reads, walked from home with the park blocked, is swept at the dawn with the park shut (`ParkCordonGround`) and made over, as she nears the park, only where a unit's draw has shut more ground since, so the cordon's first tick finds it made unless the day's obstruction has changed since, when it is made again. It closes `ParkCordon.PARK_CLOSING_SECONDS` after the touch, or later where the first
 officer would come into her view too late for her to walk to it with
 `ParkCordon.PARK_CLOSING_WARNING` to spare. A taped stretch is solid and obstructs its edge tiles; she
 is shut in, which ends the day, if she is still inside when the last gap closes. The

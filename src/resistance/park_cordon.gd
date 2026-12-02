@@ -296,8 +296,9 @@ func use_bus(bus: _BUS) -> void:
 	_bus = bus
 
 ## The ground outside the park, which the last gap is chosen from (`_ground_outside()`): the
-## happenings' own, asked ahead as she nears the park, handed on as it is built (`use_ground()`);
-## the cordon makes one for itself where it is handed none.
+## happenings' own, swept at the dawn and made over as she nears the park where a unit's draw has shut
+## more ground since, handed on as it is built (`use_ground()`); the cordon makes one for itself where
+## it is handed none.
 var _ground: ParkCordonGround
 
 ## Hands the cordon the ground outside the park, made ahead where it could be.
@@ -500,11 +501,7 @@ func _choose_the_gap(her: Vector2) -> int:
 			break
 	if best < 0:
 		return 0
-	var other_calm_reached := false
-	for tile in _map.calm_tiles():
-		if not _rect.has_point(tile) and _map.reaches(ground, tile):
-			other_calm_reached = true
-			break
+	var other_calm_reached := _map.reaches_calm_outside(ground, _rect)
 	if best_rank > 0:
 		_trace.note("contact", "no stretch of the park's edge opens onto ground that reaches "
 				+ "home clear of the day's events: the last gap is the best of them (reaches home: "
@@ -520,13 +517,14 @@ func _choose_the_gap(her: Vector2) -> int:
 ## each stretch of its gap, so the nearest one that qualifies is found without asking the rest.
 func _candidates_nearest_first(her: Vector2) -> Array[int]:
 	var found: Array[int] = []
+	var away := PackedFloat64Array()
+	away.resize(_stretches.size())
 	for k in _stretches.size():
 		if _stretches[k].needed:
 			found.append(k)
+			away[k] = her.distance_to(_gap_point(k))
 	found.sort_custom(func(a: int, b: int) -> bool:
-		var from_a := her.distance_to(_gap_point(a))
-		var from_b := her.distance_to(_gap_point(b))
-		return a < b if from_a == from_b else from_a < from_b)
+		return a < b if away[a] == away[b] else away[a] < away[b])
 	return found
 
 ## The stretches a gap at stretch `k` is: `k`, and the stretch before it when that one needs tape
@@ -818,12 +816,7 @@ func _lay(from: Vector2, points: PackedVector2Array, avoid: Rect2i,
 				to = _standing_point(point, inner)
 		var way := PackedVector2Array()
 		if not _walks_whole(at, to):
-			way = _navigator.path(at, to, _officer_walks, avoid)
-			if inner != avoid:
-				var by_the_edge := _navigator.path(at, to, _officer_walks, inner)
-				if not by_the_edge.is_empty() and (way.is_empty() or _length_of(way)
-						> _length_of(by_the_edge) + EDGE_ROW_SLACK):
-					way = by_the_edge
+			way = _navigator.path_round(at, to, _officer_walks, avoid, inner, EDGE_ROW_SLACK)
 		if way.is_empty():
 			way.append(to)
 		laid.append_array(way)

@@ -186,12 +186,55 @@ func _walked_short(walked: Walked, taken: Vector2) -> void:
 ## tile is already within `near`.
 func path(from: Vector2, to: Vector2, mover: Mover, avoid := Rect2i(),
 		near := 0.0) -> PackedVector2Array:
+	return _path_to(from, to, mover, avoid, near, -1)
+
+## **`path()` where it is no longer than `longest` px, searched no further than that**: the way
+## `path()` gives when its length (the sum of its legs) is at most `longest`; where it is longer, empty
+## or `path()`'s own way, which a caller that cares tells by its length. A caller that wants the way
+## only while it is shorter than another (`ParkCordon._lay()`) is answered without the search going
+## on past the tiles such a way could reach: a way of `n` tiles is at least `n - 2` tile steps long,
+## so no tile more than `longest / TILE_SIZE + 3` steps from `from` is gone on from (the last step
+## is room for the rounding of the lengths).
+func _path_within(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i,
+		longest: float) -> PackedVector2Array:
+	return _path_to(from, to, mover, avoid, 0.0, floori(longest / Tuning.TILE_SIZE) + 3)
+
+## **The way from `from` to `to` outside `avoid`, or along `inner`** (`avoid` less its outer ring, so
+## the ring is ground the second way may use) where that is shorter by more than `slack` px or the
+## only way. The way along `inner` is asked first and the way outside only as far as it could still
+## be the one taken (`_path_within()`): a way outside that is longer than the other by more than
+## `slack` is never given. A way exactly `slack` longer is the way outside. `inner` the same as
+## `avoid` asks the way outside alone. What a walker that must keep off a rect, but may cut along its
+## edge where going round is far longer, is laid by (`ParkCordon._lay()`).
+func path_round(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i, inner: Rect2i,
+		slack: float) -> PackedVector2Array:
+	if inner == avoid:
+		return path(from, to, mover, avoid)
+	var by_the_edge := path(from, to, mover, inner)
+	if by_the_edge.is_empty():
+		return path(from, to, mover, avoid)
+	var longest := _length_of(by_the_edge) + slack
+	var outside := _path_within(from, to, mover, avoid, longest)
+	return by_the_edge if outside.is_empty() or _length_of(outside) > longest else outside
+
+## The sum of the legs of `points`, in px.
+static func _length_of(points: PackedVector2Array) -> float:
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += points[i - 1].distance_to(points[i])
+	return total
+
+## `path()`, its search going no deeper than `deepest` tile steps from `from` (none for a negative
+## one).
+func _path_to(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i, near: float,
+		deepest: int) -> PackedVector2Array:
 	if not _map.has_ground():
 		return PackedVector2Array([to])
 	var goal := _map.world_to_tile(to)
 	var found := _search(_map.world_to_tile(from), mover, avoid,
 			func(tile: Vector2i) -> bool: return tile == goal \
-					or (near > 0.0 and _map.tile_to_world(tile).distance_to(to) <= near))
+					or (near > 0.0 and _map.tile_to_world(tile).distance_to(to) <= near),
+			deepest)
 	if found.is_empty():
 		return found
 	if _map.world_to_tile(found[found.size() - 1]) == goal:
@@ -212,12 +255,20 @@ func way_out(from: Vector2, her: Vector2, beyond: float, mover: Mover,
 ## The tile centres from `start` (not included) to the first tile `arrived` answers true for, by a
 ## breadth-first search over the tiles `mover` may stand on outside `avoid`; the start itself always
 ## counts as standing ground. Empty when none is found within `SEARCH_LIMIT` tiles, or when `start`
-## is already one.
-func _search(start: Vector2i, mover: Mover, avoid: Rect2i, arrived: Callable) -> PackedVector2Array:
+## is already one. **`deepest`** (none while negative) is how many steps from `start` a tile may be:
+## a tile that deep is asked `arrived` but not gone on from, so the search ends one ring sooner and the
+## way it finds, where it finds one, is the way the search without it finds.
+func _search(start: Vector2i, mover: Mover, avoid: Rect2i, arrived: Callable,
+		deepest := -1) -> PackedVector2Array:
 	var came_from: Dictionary[Vector2i, Vector2i] = {start: start}
 	var queue: Array[Vector2i] = [start]
 	var head := 0
+	var depth := 0
+	var ring_end := 1
 	while head < queue.size() and head < SEARCH_LIMIT:
+		if head == ring_end:
+			depth += 1
+			ring_end = queue.size()
 		var tile := queue[head]
 		head += 1
 		if arrived.call(tile):
@@ -226,6 +277,8 @@ func _search(start: Vector2i, mover: Mover, avoid: Rect2i, arrived: Callable) ->
 				way.insert(0, _map.tile_to_world(tile))
 				tile = came_from[tile]
 			return way
+		if deepest >= 0 and depth >= deepest:
+			continue
 		for offset: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 			var next := tile + offset
 			if not came_from.has(next) and _map.passable(next, mover) \
