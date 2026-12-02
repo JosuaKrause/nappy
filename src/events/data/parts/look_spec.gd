@@ -33,9 +33,10 @@ var _warning_picture := WarningPicture.GUARD_ALERT
 ## Whether a shadow is put down under its body. `true` for most rows; each that writes
 ## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
 ## `burning_building` and `burnt_shell` are drawn on the building they stand against, the
-## `squirrels` are a flock whose animals each put down a shadow of their own, and the
-## `schoolchildren` are a pack whose children each put down one. **The body and the
-## collision are untouched**; this governs the shadow patch alone.
+## `squirrels` are a flock whose animals each put down a shadow of their own, the
+## `schoolchildren` are a pack whose children each put down one, and the `repair_van`'s contact
+## shadows are in its pictures. **The body and the collision are untouched**; this governs the
+## shadow patch alone.
 var _casts_a_shadow := true
 
 ## **How far behind its body, in px, it draws something it trails**, 0 for a look that trails
