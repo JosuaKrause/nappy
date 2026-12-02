@@ -290,6 +290,9 @@ src/
 	  plan_boxes.gd         the box round what each placed plan measures a distance from, its field's
 	                        reach and whether it is placed, kept by the plan's version: what a
 	                        candidate's room is weighed among the plans near it by
+	  rect_buckets.gd       which of a fixed list of rects (the route's junction boxes, its walked
+	                        sidewalks) a box can meet, by the grid cells they overlap: what a rule reads
+	                        a plan's reach against at the walk's start without asking every rect
 	  walk_ground.gd        the walk kept open past everything standing on it: each street a
 	                        sidewalk, the walk joined — the rule a spec keeping its walk open asks
 	  body_stance.gd        how a body built at a point stands on its street, derived once and handed

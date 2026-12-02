@@ -34,6 +34,8 @@ var _corridor: Corridor
 ## worked out when the rule is first asked and kept for its life.
 var _pieces: Array[_Piece] = []
 var _pieces_are_known := false
+## Which pieces a box can meet (`RectBuckets`), made with the pieces.
+var _piece_buckets: RectBuckets
 ## What this rule has read of each plan it was asked among (`_reaches()`), by plan: which pieces the
 ## plan counts against the line at, so a plan is read once a piece however many candidates are
 ## judged among it. A reading is made again once the plan has changed (`EventPlan.line_version()`).
@@ -81,6 +83,9 @@ class _Standing extends RefCounted:
 class _Reading extends RefCounted:
 	var version := 0
 	var reaches := {}
+	## Whether every piece the plan reaches is in `reaches` (`read_ahead()`), so one not in it is
+	## one it does not reach.
+	var is_whole := false
 
 	func _init(of_version: int) -> void:
 		version = of_version
@@ -159,6 +164,24 @@ func _read_afresh() -> void:
 func prepare() -> void:
 	if _corridor:
 		_route_pieces()
+
+## Overrides StreetRule.read_ahead.
+##
+## Every plan's reading is made whole: which of the pieces it counts against the line at, found by
+## asking only the pieces its reach box can meet (`EventPlan.reach_box()`), so the first candidate
+## judged among the plans finds each plan read at every piece it asks.
+func read_ahead(plans: Array[EventPlan]) -> void:
+	if not _corridor:
+		return
+	var pieces := _route_pieces()
+	for plan in plans:
+		var reading := _reading_of(plan)
+		if reading.is_whole:
+			continue
+		if plan.counts_against_the_line():
+			for index in _piece_buckets.near(plan.reach_box(plan.line_reach())):
+				_reaches(plan, index, pieces[index])
+		reading.is_whole = true
 
 ## Overrides StreetRule.begin_ask.
 ##
@@ -302,6 +325,18 @@ func _her_line_survives(piece: _Piece, candidate: EventPlan, others: _Standing) 
 ## and a unit's draw asks the rule of every tile of every row it tries, so reading each plan again
 ## for each is most of what a draw costs.
 func _reaches(plan: EventPlan, index: int, piece: _Piece) -> bool:
+	var reading: _Reading = _reading_of(plan)
+	if not reading.reaches.has(index):
+		if reading.is_whole:
+			return false
+		reading.reaches[index] = plan.counts_against_the_line() \
+				and plan.reach_touches(piece.world, plan.line_reach())
+	var reaches: bool = reading.reaches[index]
+	return reaches
+
+## What this rule has read of `plan` as of its version: the one kept, or a new one where the plan
+## has changed since.
+func _reading_of(plan: EventPlan) -> _Reading:
 	var reading: _Reading = _readings.get(plan)
 	if reading == null or reading.version != plan.line_version():
 		# The plans a draw tries and drops pass through here too, so the readings are kept only
@@ -310,11 +345,7 @@ func _reaches(plan: EventPlan, index: int, piece: _Piece) -> bool:
 			_readings.clear()
 		reading = _Reading.new(plan.line_version())
 		_readings[plan] = reading
-	if not reading.reaches.has(index):
-		reading.reaches[index] = plan.counts_against_the_line() \
-				and plan.reach_touches(piece.world, plan.line_reach())
-	var reaches: bool = reading.reaches[index]
-	return reaches
+	return reading
 
 ## Whether a plan of `others` denies the tile at `at` (`EventPlan.denies()` at the plan's own line
 ## reach), asked of each tile once a reading.
@@ -386,6 +417,10 @@ func _route_pieces() -> Array[_Piece]:
 					junctions.append(junction)
 		for junction in junctions:
 			_pieces.append(_piece_at(junction, walked, home))
+		var worlds: Array[Rect2] = []
+		for piece in _pieces:
+			worlds.append(piece.world)
+		_piece_buckets = RectBuckets.new(worlds)
 		_pieces_are_known = true
 	return _pieces
 
