@@ -19,15 +19,52 @@ pass is under the heavy-hit line, a quarter of the meter.
 
 **One instance drawn as five children** (`FigureLook._draw_schoolchildren()`): one field and
 one source to the baby, so `docs/COSTS.md` prices it like any mover. It is not a `FlockSpec` flock,
-whose animals each emit. The children stand at five fixed slots behind the leader, in the frame of
-its heading (`PACK_SLOTS`, up to 50px back and 12px across). The two kinds alternate down the slots,
-and every child is drawn in the view of the heading. The four behind the leader weave up to 3px
+whose animals each emit. The children stand at five slots behind the leader (`PACK_SLOTS`, up to
+40px back and 12px across), each where the leader stood that much ground ago (`EventTrail`, below).
+The two kinds alternate down the slots. The leader is drawn in the view of its heading and each child
+in the view of the way it is running where it stands. The four behind the leader weave up to 3px
 across, once every 40px of ground. Each child is on its own running frame, the stride and its
 opposite every 16px, offset from the next child. Each puts down its own 4px shadow, since the row
 casts none. They are painted back to front. Everything is a function of the ground covered, so a
 stopped pack is still and the same ground draws the same pictures. The pack redraws every frame
 while it moves (`_picture_never_settles()`), since a gate that waits for a change of key would
 freeze the strides. The halo traces the leader alone, where the field stands.
+
+**The pack runs round a corner the way its leader ran it.** The review of the first head found the
+children laid in the frame of the leader's current heading, so a turn swung the whole pack round the
+leader in one frame. On a quarter turn the last child jumped about 73px; on a half turn they crossed
+to the far side; and on the way round they were drawn over the building inside the corner. A pack
+turns in her view where the director cuts its route short at a stall, a skip or scaffolding on her
+sidewalk, and leaves by a turning from there. That broke the player's rule that nothing pops in her
+view (olive-hedgehog #598).
+- **`EventTrail`, a behaviour**, keeps the places the leader stood, back twice what the row trails.
+  It is composed for a row whose look trails along its heading, and it ticks last of its event's
+  behaviours, so it keeps the place each tick ends at, whether its route or its departure moved it.
+  It saves with its plan, so a pack streamed back in comes back strung out along the ground it ran.
+  A move further than the ground it keeps starts it again, straight back behind the heading.
+- **`FigureLook` is handed the trail**, as the roadblock's look is handed its barrier post. Each child
+  stands at its distance back along the trail. Its place across is laid on the chord of the trail
+  `PACK_BEND` (24px) either side of it, scaled by the chord's length over the ground it spans, so on
+  a straight run it stands square to the heading and round a bend it turns, and closes in, with the
+  ground covered. On a half turn the chord shortens to nothing at the fold, so the child closes onto
+  the line and opens out on the far side rather than jumping across.
+- **The strides and the weave run on the trail's own ground covered**, which no new route starts again.
+  The distance along the route does start again when a departure hands the event a new way.
+- **The last child is 40px back, not 50.** Along a bent trail a child can stand as far from the
+  leader as its distance back and across together. At 50px that is 65px, past the 56px the row
+  trails, which the footprint, the drawn rectangle and the out-of-sight distance read; at 40px it is
+  55px.
+
+Measured: a real pack is walked down a route that turns a quarter and one that turns back on itself,
+drawn on every tick through a recording drawer. No child moves more than 2.9px between two ticks round
+the quarter turn and 2.8px round the half turn, where a frame's run is 2px. Laid in the frame of the
+heading, with the same slots, they move 42.7px and 44.3px. `tests/test_event_views.gd` holds a bound
+of three frames' run, 6px: a child's own run, what its weave carries it across and what the bend turns
+its place across, each under a frame's run. The parked probe `tests/probes/cozy_raven_pack_turn_tracks.gd`
+prints every child's drawn place on every tick, and `pack-turn-tracks.png` in the evidence folder
+plots both layouts. No windowed burst shows a pack turning in her view: a scene recipe cannot take a
+burst, and six forced runs of seed 4242's day 3, stood beside a skip and a market stall, gave packs
+that ran straight on.
 
 **What it trails is one number** (`LookSpec.trailing(reach)` and `trails_behind()`, replacing
 `trailing_a_lead()` and `drags_a_lead()`). The look, the footprint, the drawn rectangle and the
@@ -48,7 +85,9 @@ what the row trails). Three behaviours ask it:
 - the retirement of a row sent down her line that she turned away from (`EventUnreachable`, now
   handed the distance when it is composed).
 
-So a pack leaving away from her is not deleted while its last child could be in her view. **Two
+So a pack leaving away from her is not deleted while its last child could be in her view.
+`tests/test_loose_dog_arrives.gd` checks a retired dog against that rule (446px), though its far dog,
+outrun by her, is past both distances by the time it gives up, so the check cannot tell 446 from 420. **Two
 answers move with it, for the loose dog**: its departure and its retirement each end 26px further
 out than before. While it is in her view, nothing it draws or does changes.
 
@@ -143,8 +182,8 @@ which says what and where and nothing about how it is met:
 The builder's, where the design was silent:
 
 - **Which way a trail lies is a fact of the picture**, `EventPictures.trails_along_its_heading()`,
-  rather than a second setting on `LookSpec`. It keeps the dog's footprint, and with it every day's
-  fingerprint, unchanged.
+  rather than a second setting on `LookSpec`. It keeps the dog's footprint, and with it every placed
+  row of every day, unchanged.
 - **The retirement asks the same question as the departure** (`EventUnreachable` handed
   `out_of_sight_beyond()`). The design named only the departure and the streaming. So the loose
   dog's retirement also moves 26px out, beside its departure.
@@ -153,6 +192,14 @@ The builder's, where the design was silent:
 - **The numbers of the drawing**: the slots, a 3px weave every 40px, a stride every 16px offset
   0.37 of a stride from child to child, and a 4px shadow.
 - **The drawing itself**: the two children, their colours and satchels, the 14×30 canvas.
+- **Each child faces the way it is running where it stands**, rather than all in the view of the
+  leader's heading, so a child still coming up to a corner faces the way the leader went only once it
+  has turned it. The alternative is every child in the leader's view, which on a half turn draws the
+  children behind it running backwards for the third of a second they take to reach the turn.
+- **The numbers of the turn**: the chord read 24px either side of a child, the trail kept back twice
+  what the row trails, and the bound the test holds, three frames' run.
+- **The last child at 40px rather than 50**, so the pack stays inside its 56px trail round a bend.
+  The alternative is a longer trail for the row, which moves its footprint and how far out it leaves.
 - **The halo traces the leader alone**, which the design's "by the halo's own rule" read as the
   instance's own rim.
 - **Where the caret scenarios live**: in `tests/test_event_carets.gd`, whose suite holds the mark
@@ -170,6 +217,12 @@ player's. A peak of about 25 would project past the line, since the projection s
 peak, while keeping the pass under 16.
 
 ## Rejected
+
+- **Turning the formation's frame toward the new heading over the ground covered**, the review's
+  other way: the children would still cut the corner across the ground inside it, the building
+  included, where the trail keeps them on the ground the leader ran.
+- **Laying a child across the trail's direction at its own spot, unscaled**: on a half turn that
+  direction flips at the fold and the child jumps across the line.
 
 - **A `FlockSpec` flock of five**: each animal would emit, the pack would be five sources to the
   baby, and `docs/COSTS.md` could not walk its cost (the design's own rejection).

@@ -20,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_the_officer_round_trips(t)
 	_test_the_departure_round_trips(t)
 	_test_the_unreachable_dog_round_trips(t)
+	_test_the_pack_trail_round_trips(t)
 	_test_the_take_round_trips(t)
 	_test_the_barrier_post_round_trips(t)
 	_test_a_car_is_composed_of_its_vehicle(t)
@@ -73,6 +74,7 @@ func _round_trip(t: TestRunner, first: EventInstance, what: String, behaviour: S
 const STATEFUL := [
 	"EventPursuit", "EventNoticeRun", "EventHold", "EventFlock", "EventInvestigation",
 	"EventOfficer", "EventDeparture", "EventUnreachable", "EventAbduction", "EventBarrierPost",
+	"EventTrail",
 ]
 
 ## Whether `back` is `saved`: the same age, distance and notice, and the same state of every
@@ -248,6 +250,29 @@ func _test_the_unreachable_dog_round_trips(t: TestRunner) -> void:
 			"every field of its state survives the trip")
 	first.free()
 	second.free()
+
+## **A pack streamed out and back in comes back strung out along the ground it ran**: the
+## schoolchildren are composed of the ground their leader covered (`EventTrail`), last, so it keeps
+## where each tick ends; it comes back whole across a stream-out, and the loose dog, whose lead lies
+## east or west of it, keeps none.
+func _test_the_pack_trail_round_trips(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var where := WhereSheIs.nowhere()
+	var first := _instance(t, def, Vector2.ZERO,
+			PackedVector2Array([Vector2.ZERO, Vector2(60.0, 0.0), Vector2(60.0, 400.0)]), where)
+	where.tell(Vector2(60.0, 160.0))
+	first.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+	_advance(first, 1.0)
+	var composed := _composed_of(def, first)
+	var ticking := composed.in_tick_order()
+	t.check(composed.trail() != null and ticking[ticking.size() - 1] == composed.trail(),
+			"the schoolchildren are composed of their leader's trail, which ticks last")
+	var dog := _instance(t, Shipped.rows().by_id("loose_dog"))
+	t.check(_composed_of(dog.row(), dog).trail() == null, "and the loose dog keeps none")
+	var second := _round_trip(t, first, "the pack's trail", &"EventTrail", where)
+	first.free()
+	second.free()
+	dog.free()
 
 # ----------------------------------------------------------------------- take ---
 

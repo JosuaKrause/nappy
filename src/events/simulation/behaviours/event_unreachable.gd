@@ -21,7 +21,7 @@ var _look_clock := 0.0
 var _not_closing_for := 0.0
 ## How far from her it has to be before nothing it draws is in her view
 ## (`EventDef.out_of_sight_beyond()`).
-var _out_of_sight := Tuning.OUT_OF_SIGHT
+var _out_of_sight: float
 
 ## Handed, as its event is set up, the figure it moves, where she is, and how far from her its row
 ## is out of her sight.

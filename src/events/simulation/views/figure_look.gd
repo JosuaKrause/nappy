@@ -6,11 +6,19 @@ extends EventLook
 ## running as one pack behind their leader, and the single pictures that stand on a spot (a skip, a
 ## vent's steam, a crater, a loudspeaker mast).
 
-## **Where each child of the schoolchildren's pack runs**, in the frame of the leader's heading:
-## `(along, across)` px from the leader, the leader first. The furthest, weave included, is inside
-## the look's `LookSpec.trails_behind()`, which `tests/test_event_views.gd` holds.
-const PACK_SLOTS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(-14.0, 10.0), Vector2(-22.0, -9.0),
-		Vector2(-38.0, 4.0), Vector2(-50.0, -12.0)]
+## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
+## `-along` being how much of the ground the leader covered lies between it and the child
+## (`EventTrail.place_back()`) and `across` how far to its side. However that ground bends, a child
+## stands no further from the leader than `-along` and `across` and its weave together, which the
+## last child keeps inside the look's `LookSpec.trails_behind()` (56px), as
+## `tests/test_event_views.gd` holds.
+const PACK_SLOTS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(-13.0, 10.0), Vector2(-21.0, -9.0),
+		Vector2(-31.0, 4.0), Vector2(-40.0, -12.0)]
+## How far either side of a child, along the ground behind the leader, the way it runs is read,
+## in px: a child is laid across that chord, so the pack takes a corner over this much ground either
+## side of the corner rather than at its point, and a child on a half turn closes in onto the line
+## and opens out again on the other side rather than jumping across it.
+const PACK_BEND := 24.0
 ## The most a child behind the leader weaves across the pack, in px, and the ground one weave
 ## takes; the leader runs its own line, where its field is.
 const PACK_WEAVE := 3.0
@@ -21,6 +29,18 @@ const PACK_STEP := 16.0
 const PACK_STEP_APART := 0.37
 ## The radius of the shadow each child puts down, in px.
 const PACK_SHADOW := 4.0
+
+## The ground the event covered (`EventTrail`), which the schoolchildren stand along; null for
+## every other figure, and for a look made round a fake event, whose pack then stands straight
+## back behind its heading.
+var _trail: EventTrail
+
+## Handed, as its event is set up, what every look is handed and the ground the event covered, none
+## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
+func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
+		skip_draw: bool, drawn_view: DrawnView, trail: EventTrail) -> void:
+	super(owner, look, body, drawer, skip_draw, drawn_view)
+	_trail = trail
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -119,18 +139,23 @@ func _draw_loose_dog(canvas: CanvasItem) -> void:
 	_drawer.stand(canvas, dog, Vector2.ZERO, Vector2.ZERO,
 			is_mirrored())
 
-## **The schoolchildren: five children strung out behind the leader** at `PACK_SLOTS`, laid in the
-## frame of its heading, each child weaving across by the ground covered and its place down the pack,
-## each on its own running frame by the same, the two children's pictures alternating down the
-## slots, a shadow under each, painted back to front. Every child is drawn in the view of the heading.
-## **Everything is a function of the ground covered** (`EventInstance.path_travelled()`), so a pack
-## that has stopped is still, and the same ground draws the same pictures at the same places.
-## **The halo traces the leader alone**, where the field it is charging for stands.
+## **The schoolchildren: five children strung out behind the leader** at `PACK_SLOTS`, **each where
+## the leader stood** that much ground ago (`EventTrail`), so the pack runs round a corner the way the
+## leader ran it and never swings round the leader in one frame (olive-hedgehog #598). Each child
+## weaves across by the ground covered and its place down the pack, and is on its own running frame by
+## the same; the two children's pictures alternate down the slots, a shadow under each, painted back to
+## front. **The leader is drawn in the view of its heading and each child behind it in the view of the
+## way it is running there**, so a child still coming up to a corner faces the way the leader went
+## only once it has turned it. **Everything is a function of the ground covered**
+## (`EventTrail.ground_covered()`), so a pack that has stopped is still, and the same ground draws the
+## same pictures at the same places. **The halo traces the leader alone**, where the field it is
+## charging for stands.
 func _draw_schoolchildren(canvas: CanvasItem) -> void:
 	var view := select_view(event.facing_now())
 	var mirror := is_mirrored()
-	var covered := event.path_travelled()
-	var places := _pack_places(covered)
+	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
+	var ways: Array[Vector2] = []
+	var places := _pack_places(covered, ways)
 	if canvas == event.rim():
 		_drawer.stand(canvas, _pack_picture(0, view, covered), places[0], Vector2.ZERO, mirror)
 		return
@@ -142,20 +167,41 @@ func _draw_schoolchildren(canvas: CanvasItem) -> void:
 	for i in order:
 		_draw_shadow(canvas, places[i], PACK_SHADOW)
 	for i in order:
-		_drawer.stand(canvas, _pack_picture(i, view, covered), places[i], Vector2.ZERO, mirror)
+		var child_view := view
+		var child_mirror := mirror
+		if i > 0 and ways[i].length() >= 1.0:
+			var sector := EightDirection.nearest(ways[i])
+			child_view = EventPictures.EIGHT_VIEW_BY_SECTOR[sector]
+			child_mirror = EightDirection.is_mirrored(sector)
+		_drawer.stand(canvas, _pack_picture(i, child_view, covered), places[i], Vector2.ZERO,
+				child_mirror)
 
-## Where each child of the pack stands, in the event's own space, once it has covered `covered` px.
-func _pack_places(covered: float) -> Array[Vector2]:
-	var along := event.facing_now()
-	var across := along.orthogonal()
+## **Where each child of the pack stands**, in the event's own space, once it has covered `covered`
+## px, and in `ways` the way each runs there. A child stands at its distance back along the ground
+## the leader covered, laid across the chord of that ground `PACK_BEND` either side of it: on a
+## straight run the chord is the heading and as long as the ground it spans, so the child stands
+## square to it; round a bend the chord turns, and shortens, with the ground covered.
+func _pack_places(covered: float, ways: Array[Vector2]) -> Array[Vector2]:
 	var places: Array[Vector2] = []
 	for i in PACK_SLOTS.size():
 		var slot := PACK_SLOTS[i]
-		var weave := 0.0
+		var back := -slot.x
+		var across := slot.y
 		if i > 0:
-			weave = PACK_WEAVE * sin(TAU * covered / PACK_WEAVE_EVERY + float(i) * 1.7)
-		places.append(along * slot.x + across * (slot.y + weave))
+			across += PACK_WEAVE * sin(TAU * covered / PACK_WEAVE_EVERY + float(i) * 1.7)
+		var near := maxf(back - PACK_BEND, 0.0)
+		var far := back + PACK_BEND
+		var way := _ground_back(near) - _ground_back(far)
+		ways.append(way)
+		places.append(_ground_back(back) + way.orthogonal() / (far - near) * across)
 	return places
+
+## Where the leader stood `back` px of ground ago, in the event's own space: along the ground it
+## covered (`EventTrail.place_back()`), or straight back behind its heading with no trail.
+func _ground_back(back: float) -> Vector2:
+	if _trail == null:
+		return -event.facing_now() * back
+	return _trail.place_back(back) - event.global_position
 
 ## The picture child `index` of the pack is drawn in for `view`: the first child on the even slots
 ## and the second on the odd, each on the running frame its own step has reached.

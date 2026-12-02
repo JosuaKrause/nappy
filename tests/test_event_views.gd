@@ -157,6 +157,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
+	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
 	_test_kerb_parked_vans_keep_their_axis_chosen_view(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
@@ -965,6 +966,85 @@ func _drawn_rect_of(instance: EventInstance) -> Rect2:
 	var rect := fake.look_for(instance.row()).drawn_rect_now()
 	fake.free()
 	return rect
+
+## **The pack takes a corner the way its leader took it, and never swings round it in one frame**
+## *(olive-hedgehog #598)*: a pack turns in her view where the director cut its route short at a stall
+## or a skip, or where it leaves by a turning. A real pack is walked down a route that turns a quarter
+## and one that turns back on itself, drawn on every tick, and each frame's children are paired with
+## the last frame's, each kind of child with its own kind, so that none has moved further than it
+## can. That is three frames' run: its own run, what its weave carries it across in that run and
+## what the bend turns its place across by, each under a frame's run. The pairing is whichever moves
+## the furthest child least, so two children that pass each other on a half turn are not counted as
+## a jump. Round both turns no child is further from the leader than the row trails, either.
+func _test_the_pack_runs_round_a_turn_behind_its_leader(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var run := def.route().speed() * STEP
+	var kinds: Array[Array] = [
+		[EventPictures.SCHOOLCHILD_A_BY_VIEW, EventPictures.SCHOOLCHILD_A_BY_VIEW_B],
+		[EventPictures.SCHOOLCHILD_B_BY_VIEW, EventPictures.SCHOOLCHILD_B_BY_VIEW_B]]
+	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
+			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
+			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	var turns := {
+		"a quarter turn": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0), Vector2(120.0, 400.0)]),
+		"a half turn": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0), Vector2(-280.0, 0.0)]),
+	}
+	for turn: String in turns:
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, turns[turn], Vector2.RIGHT,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.set_physics_process(false)
+		var her := Vector2(60.0, 160.0)
+		var last: Array[Array] = []
+		var furthest_move := 0.0
+		var furthest_back := 0.0
+		var frames := 0
+		for i in int(round(2.6 / STEP)):
+			_hold(instance, where, her, STEP)
+			var laid := await _pack_drawn(t, instance, families)
+			var now: Array[Array] = [[], []]
+			for child: Dictionary in laid:
+				var foot: Vector2 = child["foot"]
+				furthest_back = maxf(furthest_back, foot.length())
+				for k in kinds.size():
+					if kinds[k].any(func(family: Dictionary) -> bool:
+							return child["picture"] in family.values()):
+						now[k].append(instance.position + foot)
+			if not last.is_empty():
+				for k in kinds.size():
+					furthest_move = maxf(furthest_move, _least_furthest_move(last[k], now[k]))
+				frames += 1
+			last = now
+		instance.free()
+		t.check(frames > 100 and furthest_move <= 3.0 * run,
+				"round %s, no child moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
+				% [turn, furthest_move, 3.0 * run, frames])
+		t.check(furthest_back <= def.look().trails_behind() + 0.01,
+				"and none is further from the leader than the %.0fpx the row trails (%.1fpx at most)"
+				% [def.look().trails_behind(), furthest_back])
+
+## The furthest any of `after` stands from the one of `before` it is paired with, under the pairing
+## that makes that least; INF when the two counts differ.
+func _least_furthest_move(before: Array, after: Array) -> float:
+	if before.size() != after.size():
+		return INF
+	if before.is_empty():
+		return 0.0
+	var best := INF
+	for i in after.size():
+		var rest := after.duplicate()
+		rest.remove_at(i)
+		var others := before.duplicate()
+		others.remove_at(0)
+		var here: float = (before[0] as Vector2).distance_to(after[i] as Vector2)
+		best = minf(best, maxf(here, _least_furthest_move(others, rest)))
+	return best
 
 ## **A man who arrives already charging never shows the warning**: the van's guard a task sends and
 ## the policeman or guardsman a torn poster sends come at her from their first frame, warned of by

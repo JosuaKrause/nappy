@@ -38,6 +38,25 @@ They show how the drawing reads at the game's scale. They do not show what the p
 `docs/COSTS.md` holds. The first burst of the same command, pressed at 2.2s, caught only the end of a
 pass and is not kept.
 
+## The pack round a turn
+
+`pack-turn-tracks.png` plots, tick by tick, where a real pack's children are drawn round a quarter
+turn and a half turn: the fix on the left, the children laid in the frame of the heading (the first
+head's layout, with the same slots) on the right. The grey line is the leader's path; the dots are
+the children's drawn feet, darker earlier; a red line joins a child that moved more than three
+frames' run (6px) in one tick, paired as `tests/test_event_views.gd` pairs them. The numbers in each
+panel's title are what the plot measured: 2.9px and 2.8px at most on the fix, 42.7px and 44.3px on the
+first head's layout.
+
+It is drawn from `tests/probes/cozy_raven_pack_turn_tracks.gd` (`tools/test.sh
+probes/cozy_raven_pack_turn_tracks.gd`), which walks the routes the test walks and prints every
+child's drawn place, run once as it stands and once with `FigureLook._ground_back()` answering
+straight back behind the heading. It shows where the recording drawer was told to stand each child,
+not a rendered frame. **No windowed burst of a turn is kept**: a scene recipe cannot take a burst
+(`--press` is refused beside `--recipe`), and six forced runs of seed 4242's day 3 (`--force
+schoolchildren 2`), stood beside the day's first skip and beside a market stall on the arterial,
+gave packs that ran straight on or were not sent at all. Their frames are not kept.
+
 ## Each new test, failing under a mutation
 
 Each mutation was made in `src/`, the suites named were run with `tools/test.sh`, and the tree was
@@ -57,6 +76,20 @@ passes on the branch.
 | The warning announced (no `unannounced()`) | `test_events_catalogue.gd` | does not telegraph: no warning first, no badge |
 | Peak 100 | `test_event_carets.gd`, `test_events_costs.gd` | the far sidewalk carries no caret; running past costs more than walking past |
 | Peak 2 | `test_events_costs.gd` | walking through costs more than walking around |
+| Children laid straight back behind the current heading (`FigureLook._ground_back()` ignoring the trail) | `test_event_views.gd` | round a quarter turn and a half turn no child moves more than three frames' run (42.7px and 44.3px) |
+| `EventTrail.save()` carries nothing | `test_event_behaviours.gd` | the pack's trail: there is state to carry |
+| The trail not composed | `test_event_behaviours.gd` | the schoolchildren are composed of their leader's trail, which ticks last; there is state to carry |
+| The trail composed first | `test_event_behaviours.gd` | the schoolchildren are composed of their leader's trail, which ticks last |
+| `place_back()` straight back behind the heading | `test_event_trail.gd` | 30, 60 and 90px back it stood down the second leg, at the corner and on the first leg |
+| A fresh trail read ahead of the heading | `test_event_trail.gd` | before its first tick, 40px back is straight behind its heading |
+| The ground covered not counted | `test_event_trail.gd` | the ground covered is the ground walked |
+| A stopped trail counting ground | `test_event_trail.gd` | half a second standing covers nothing and moves nothing back along it |
+| No restart on a move to other ground | `test_event_trail.gd` | moved 1000px off, 30px back is straight behind its heading |
+
+`tests/test_loose_dog_arrives.gd` now checks a retired dog against `out_of_sight_beyond()` (446px)
+rather than `Tuning.OUT_OF_SIGHT`. Handing the retirement the old 420px does not fail it: the far
+dog she runs from is past both by the time it gives up, so this check states the rule and cannot tell
+the two apart.
 
 ## The caret's projection
 

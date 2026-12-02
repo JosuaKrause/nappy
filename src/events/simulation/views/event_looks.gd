@@ -9,10 +9,12 @@ extends RefCounted
 ## whether nothing of it is drawn (`skip_draw`, `--skip events`) and the box its drawing is
 ## gated by (`drawn_view`), none of which changes under it, the van's the abduction part its row
 ## takes a victim by (`abduction`, null for a row that takes nobody), and the roadblock's the
-## barrier post its guards stand at (`barrier_post`, none for a row with no post).
+## barrier post its guards stand at (`barrier_post`, none for a row with no post), and the ground
+## the event covered (`trail`, which the schoolchildren stand along; none for a row whose
+## look trails nothing along its heading).
 static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 		abduction: AbductionSpec, drawer: EventDrawer, skip_draw: bool,
-		drawn_view: DrawnView, barrier_post: EventBarrierPost) -> EventLook:
+		drawn_view: DrawnView, barrier_post: EventBarrierPost, trail: EventTrail) -> EventLook:
 	match look.picture():
 		EventDef.Look.CAT, EventDef.Look.MOUSE, EventDef.Look.YELLER, EventDef.Look.NEIGHBOR, \
 				EventDef.Look.DOG_WALKER, EventDef.Look.BUSKER, EventDef.Look.LOOSE_DOG, \
@@ -21,7 +23,7 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 				EventDef.Look.POSTER_CREW_SQUARE, EventDef.Look.SKIP, EventDef.Look.IMPACT_CRATER, \
 				EventDef.Look.LANE_CRATER, EventDef.Look.STEAM, EventDef.Look.LOUDSPEAKER_MAST, \
 				EventDef.Look.SCHOOLCHILDREN:
-			return FigureLook.new(event, look, body, drawer, skip_draw, drawn_view)
+			return FigureLook.new(event, look, body, drawer, skip_draw, drawn_view, trail)
 		EventDef.Look.DELIVERY_VAN, EventDef.Look.FIRE_ENGINE, EventDef.Look.ICE_CREAM_VAN, \
 				EventDef.Look.LORRY, EventDef.Look.POLICE_CAR, EventDef.Look.UNMARKED_VAN, \
 				EventDef.Look.RIOT_VAN, EventDef.Look.ARMY_TRUCK, EventDef.Look.MOVING_VAN, \

@@ -11,7 +11,9 @@ comes a day.
 hair in a ponytail and a green coat with a red satchel), run out from just off screen down her own
 sidewalk toward her, a little faster than she walks, strung out behind the first child and weaving
 a little. No badge comes first and no caret marks them, even on her own line. The meter climbs as
-they pass and the halo traces the first child. The drawings are in
+they pass and the halo traces the first child. Where a pack's way is cut short by a stall or a skip on
+her sidewalk, it turns there to leave: the children run round the corner behind the first child,
+each facing the way it runs. The drawings are in
 `docs/evidence/cozy-raven-schoolchildren-2026-12-02/schoolchildren-review-sheet.png`, beside a
 walker for scale.
 
@@ -25,7 +27,8 @@ on day 6, or start on day 1?
 **Proposed, not asked for:** the pack runs on the sidewalk and squares, never the carriageway;
 from day 2 to day 7; about 14 points a pass, under the line where a thing must be warned of, so no
 badge; five children of two kinds; coming toward her, as the loose dog does, never from behind;
-about half the loose dog's share of what her route hands her; and the leader alone running a
-straight line, the four behind it weaving. The alternatives are the carriageway, the whole of act I
+about half the loose dog's share of what her route hands her; the leader alone running a
+straight line, the four behind it weaving; and each child facing the way it runs, rather than all
+the way the first child heads. The alternatives are the carriageway, the whole of act I
 and II or a stop at the curfew, a louder pack with a badge, more or fewer children, and a pack
 overtaking her from behind, which she could not see coming and which would need a cue of its own.
