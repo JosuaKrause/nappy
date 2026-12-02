@@ -450,8 +450,8 @@ func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: 
 			% disagreed)
 
 ## `director`'s day started over on the same stream, as the next day's start does it for the one
-## director the game keeps: the cyclist owed again, and nothing it has learnt about the ground
-## carried out of the day.
+## director the game keeps: the cyclist owed again, and the spot that refused last kept, since the
+## day's start does not reset it, which is what lets this case catch the memory read as an answer.
 static func _restarted(director: EventDirector) -> EventDirector:
 	director.force("cyclist", 1.0)
 	var rng := RandomNumberGenerator.new()

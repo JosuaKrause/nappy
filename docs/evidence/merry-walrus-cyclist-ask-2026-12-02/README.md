@@ -3,8 +3,8 @@
 Evidence for the queue entry merry-walrus (the game is laggy again; speckled-elk #1811), item `name-the-events-spikes.md`:
 the cyclist's siting (`EventDirector._sited()`), refused and asked again once a second, cost 4 to 19 ms an ask.
 
-**Claim.** On this machine, headless, the cyclist's refused asks cost 0.2 to 0.7 ms where they cost 4 to 19 ms, bar the first refusal
-after a stretch with none (day 14 seed 4242, 8.6 to 8.9 ms on head against 10.2 to 12.2 on main), and nothing else about the walk differs: the run
+**Claim.** On this machine, headless, the cyclist's refused asks cost 0.2 to about 1.6 ms where they cost 4 to 19 ms, after the first refusal
+of a stretch (the first refusal after a gap, day 14 seed 4242, is 8.6 to 8.9 ms on head against 10.2 to 12.2 on main), and nothing else about the walk differs: the run
 log's contact, roll and ahead lines are equal in all ten pairs of runs. The director placement fingerprint is equal too, but it does
 not reach this code (below). Where the ask is *answered* with a place (the cyclist is
 sent), its cost is unchanged.
