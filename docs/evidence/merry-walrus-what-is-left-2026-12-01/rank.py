@@ -93,7 +93,7 @@ def main():
             if frame["length"] > 16700 and excess[top_script] >= args.min_script_ms * 1000:
                 script_frames.append((entry["day"], entry["seed"], entry["trial"], frame["tick"], frame["length"],
                                       top_script, excess[top_script], frame["render"], frame["steps"], entry["label"]))
-    print("### Frames over a line, by day: how many, renderer-held or script work, and the largest-excess bucket\n")
+    print("### Frames over a line, by day: how many, swap wait, short work or script work, and the largest-excess bucket\n")
     for line in LINES:
         print(f"**Over {line / 1000:g} ms**\n")
         print("| day | frames | over | % | swap wait | short work, no swap wait | script work | largest excess (count) |")

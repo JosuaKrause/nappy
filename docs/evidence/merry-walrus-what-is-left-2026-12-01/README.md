@@ -99,7 +99,7 @@ and the three after one left out):
 | no other engine seen | 1 to 17 | 128073 | 132 (0.10 %), 21 with work over a refresh | 12 (0.009 %), 4 |
 | another engine seen | 18 to 42 | 184628 | 1611 (0.87 %), 27 | 897 (0.49 %), 8 |
 
-Four runs (day 12 seed 67 round 2, days 1, 3 and 12 of seed 1234 round 2, loads 0.53 to 0.69) hold 757 of the 909. Because the runs
+Four runs (day 12 seed 67 round 2, days 1, 3 and 12 of seed 1234 round 2, load 0.53 to 0.68 before the run) hold 741 of the 909. Because the runs
 without an engine are exactly the first 17, the table cannot say whether the engine, the heat of a fanless laptop or the round did it.
 **The next measurement for the swap waits is a controlled A/B before any Metal frame capture**: runs with and without a background
 headless engine interleaved, after a cool-down, reading `render - render_cpu`. If the waits vanish on a quiet, cool machine they are not

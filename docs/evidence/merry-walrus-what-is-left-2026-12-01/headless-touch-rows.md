@@ -20,4 +20,5 @@ Source: the frame records of the first lap run (`headless-laps-1`, headless, ins
 | 10 | 1234 | 9 | 186 | 1.1 | 37.0 | 44.3 | 7.7 |
 | 11 | 1234 | 11 | 187 | 1.1 | 8.4 | 16.7 | 6.7 |
 | 12 | 1234 | 13 | 163 | 1.0 | 2.0 | 11.2 | 2.7 |
-The windowed records have 6.9 to 10.4 ms of `physics_tail` at every mark's touch (`analysis-windowed.md` and `rank-windowed.md`); here it is 0.3 to 2.0 ms at every touch tick.
+
+The windowed records have 6.9 to 10.4 ms of `physics_tail` at every mark's touch (`analysis-windowed.md` and `rank-windowed.md`); here it is 0.2 to 2.0 ms at every touch tick.

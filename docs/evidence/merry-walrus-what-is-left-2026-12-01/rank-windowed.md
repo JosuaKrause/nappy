@@ -1,4 +1,4 @@
-### Frames over a line, by day: how many, renderer-held or script work, and the largest-excess bucket
+### Frames over a line, by day: how many, swap wait, short work or script work, and the largest-excess bucket
 
 **Over 16.7 ms**
 
