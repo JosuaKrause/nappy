@@ -301,11 +301,12 @@ func _test_a_route_is_cut_where_a_solid_stands(t: TestRunner) -> void:
 
 ## **`keeps_a_leg()` answers what `trim()` keeping two points does**, whatever the ground: a leg open
 ## whole, a leg cut at a solid, a leg a solid stands against from its first pixel, a start inside a
-## building, and a route of one point or none. The bound is tight where the shortest share the cut
-## tries is asked first: the start stood at each half pixel from a wall out past the body's reach
-## and the pixel the search ends on, down legs of every length a halving of one pixel ends at, so a
-## first sweep one step too long or too short, or a share not asked, answers differently from
-## `trim()` somewhere.
+## building, and a route of one point or none. The bound is tight where the shortest share, of at
+## most a pixel, is asked first: the start stood at each half pixel from a wall out past the body's
+## reach and that share, down legs of every length a halving down to one pixel ends at, so a
+## shortest share asked one step too long or too short, or left out, answers differently from
+## `trim()` somewhere. The other shares are asked only where the shortest is not open, which on real
+## ground is where the whole leg and every share is not, so no case here holds that they are asked.
 func _test_a_route_keeps_a_leg_exactly_where_trim_does(t: TestRunner) -> void:
 	var cat := Mover.on_foot(7.0)
 	var map := _yard()

@@ -1494,7 +1494,8 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
 ## tiles wide holds some), are each asked for a place down her line and a route of two points that
 ## `Navigator.keeps_a_leg()` keeps, what the arrival asks of its trim, so a row is refused at siting,
-## before any badge goes up, where any of them has none. A badge is never raised for a thing that cannot come: "a badge shouldn't disappear
+## before any badge goes up, where any of them has none. A badge is never raised for a thing that
+## cannot come: "a badge shouldn't disappear
 ## before the entity is visible" (minty-dolphin #852). Ground within that distance but a building
 ## away is asked too, which can refuse a cyclist he would not need to be. Only the ground is asked:
 ## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn here

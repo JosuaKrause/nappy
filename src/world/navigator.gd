@@ -305,8 +305,8 @@ func trim(route: PackedVector2Array, mover: Mover) -> PackedVector2Array:
 ## the leg whole where its whole sweep is open and otherwise cuts it at the largest share
 ## `_farthest_along()` finds open, keeping a leg only where that share is above zero, so the leg
 ## is kept exactly when the whole sweep or one of the shares that search tries in turn (a half, a
-## quarter, down to the last of under a pixel) is open. Asked here for the shortest share first,
-## a sweep of a pixel and the body's reach, which is open wherever the mover stands in the clear, so
+## quarter, down to the last of at most a pixel) is open. Asked here for the shortest share first,
+## a sweep of at most a pixel and the body's reach, which is open wherever the mover stands in the clear, so
 ## the answer is nearly always one short sweep rather than the leg's whole length and then the
 ## search's every step; where it is not open, each of the others is asked in turn, so the answer is
 ## `trim()`'s whatever the ground. A route of fewer than two points keeps none.
