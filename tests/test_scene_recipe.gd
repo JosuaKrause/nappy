@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	var map: CityMap = original.map
 	_test_station_pins(t)
 	_test_closures(t, map)
+	_test_a_crane_is_pinned_only_where_it_can_stand(t, map)
 	_test_a_closure_must_fit_a_bounded_window(t, map)
 	var pinned := _recipe()
 	pinned.city.dead_ends = [{"segment": [9, 1, 0], "end": "a"}]
@@ -182,6 +183,48 @@ func _test_closures(t: TestRunner, map: CityMap) -> void:
 	input.city.closures[0] = {"segment": [5, 6, 0], "kind": "roadworks"}
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"the home closure exclusion still rejects an exact recipe pin")
+
+## **A recipe pins a crane where one can stand, and is refused one where it cannot.** Of the streets
+## the planner closes on day 1 over a run of streams, one that `RoadClosure.takes_a_crane()` accepts
+## builds with a crane closing it, and a north-south one is refused as `closure.crane`, past every
+## check before it (the recipe's own list of kinds, the candidates, the day's kinds).
+func _test_a_crane_is_pinned_only_where_it_can_stand(t: TestRunner, map: CityMap) -> void:
+	var tree := RouteTree.for_day(map, 1, null)
+	var fits := Vector3i(-1, -1, -1)
+	var upright := Vector3i(-1, -1, -1)
+	for stream in 200:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = stream
+		for closure in ClosurePlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(1), rng, tree):
+			if closure is ParkClosure:
+				continue
+			var street := map.street_network().by_key(closure.street_key())
+			if RoadClosure.takes_a_crane(map, street):
+				fits = closure.street_key()
+			elif not street.horizontal:
+				upright = closure.street_key()
+		if fits.x >= 0 and upright.x >= 0:
+			break
+	t.check(fits.x >= 0 and upright.x >= 0,
+			"the planner closes a street that takes a crane (%s) and a north-south one (%s)"
+			% [fits, upright])
+	if fits.x < 0 or upright.x < 0:
+		return
+	var input := _recipe()
+	input.setup.day = 1
+	input.city.closures = [{"segment": [fits.x, fits.y, fits.z], "kind": "crane"}]
+	var accepted := RecipeCityBuilder.build(Shipped.rows(), input)
+	t.check(_errors(accepted).is_empty(), "a crane pinned on %s builds: %s" % [fits, accepted.errors])
+	if _errors(accepted).is_empty():
+		var built: CityMap = accepted.map
+		var kinds: Array[int] = []
+		for closure in built.recipe_road_closures():
+			kinds.append(closure.kind())
+		t.check(kinds == [RoadClosure.Kind.CRANE], "the pinned street is closed by a crane (%s)" % [kinds])
+	input.city.closures = [{"segment": [upright.x, upright.y, upright.z], "kind": "crane"}]
+	var refused := _errors(RecipeCityBuilder.build(Shipped.rows(), input))
+	t.check(refused.size() == 1 and refused[0].begins_with("closure.crane:"),
+			"a crane pinned on the north-south %s is refused as closure.crane: %s" % [upright, refused])
 
 ## A bounded scene shows a window of the map, and a closure it pins must lie wholly inside it: the
 ## same pin passes in a window that holds its street and is refused as `extent.closure` in one that

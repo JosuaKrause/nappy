@@ -321,6 +321,10 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 				errors.append("closure.tree: no standing tree supplies this fallen tree")
 				continue
 			emptied.append(pit.tile)
+		if kind == RoadClosure.Kind.CRANE and not RoadClosure.takes_a_crane(map, segment):
+			errors.append("closure.crane: %s is not an east-west street with building lots behind it"
+					% [key])
+			continue
 		closed[key] = true
 		if not ClosurePlanner._invariant_holds(map, grid, areas, closed, places):
 			errors.append("closure.reachability: %s" % [key])

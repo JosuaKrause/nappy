@@ -22,6 +22,7 @@ const Hud := preload("res://src/ui/hud.gd")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const UIScreens := preload("res://tests/ui_screens.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
+const RecordingScratchCanvas := preload("res://tests/recording_scratch_canvas.gd")
 
 ## How fast the long stands run (`Engine.time_scale` for the stretch, put back after it).
 const FAST_SCALE := 21.0
@@ -39,6 +40,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_release_hud_drops_the_header(t)
 	await _test_the_release_hud_drops_the_status_line_but_keeps_announcements(t)
 	await _test_the_first_mark_is_never_named_but_later_ones_are(t)
+	await _test_a_mark_on_offer_has_its_words_drawn_once_ahead_of_its_touch(t)
 	await _test_every_task_line_fits_on_one_line(t)
 	await _test_a_touched_marks_message_breaks_between_sentences(t)
 	await _test_every_perform_steps_header_names_the_instruction_not_the_title(t)
@@ -486,6 +488,45 @@ func _test_the_first_mark_is_never_named_but_later_ones_are(t: TestRunner) -> vo
 	_close_offers([2])
 	release.free()
 	debug.free()
+
+## The touch of a mark puts its long message on the teaching line and the task it unlocks on the
+## resistance line, and the first draw of a line rasterizes its glyphs. So when the mark is offered
+## (at the dawn) both lines are drawn once through the fonts their labels use, at each label's size
+## and outline; a perform step on offer has no touch to warm, and a mark offered again draws nothing
+## it has drawn.
+func _test_a_mark_on_offer_has_its_words_drawn_once_ahead_of_its_touch(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(6))
+	var canvas := RecordingScratchCanvas.new()
+	hud.use_scratch_canvas(canvas)
+	# A window scaled up from the design size draws its glyphs oversampled; the warm-up draws at the
+	# factor its viewport has, so the labels find the glyphs it rasterized.
+	var viewport := hud.get_viewport()
+	var override := viewport.get_oversampling_override()
+	viewport.set_oversampling_override(1.5)
+	var teach := _teach(hud)
+	var label := _label(hud, "Resistance")
+	var mark := ResistanceSteps.by_index(1)
+	var task := ResistanceSteps.by_index(2)
+
+	_offer(2)
+	t.check(canvas.written().is_empty(), "a perform step on offer warms nothing: it has no touch")
+
+	_offer(1)
+	var scale := viewport.get_oversampling()
+	t.check(is_equal_approx(scale, 1.5), "the viewport scales its glyphs by the factor it was given")
+	var brief_draw: Array = [mark.brief, teach.get_theme_font_size("normal_font_size"),
+			teach.get_theme_constant("outline_size"), scale]
+	var task_draw: Array = [Texts.TASK_LINE % task.header.to_lower(),
+			label.get_theme_font_size("font_size"), label.get_theme_constant("outline_size"), scale]
+	t.check(canvas.written() == [brief_draw, task_draw],
+			"a mark on offer has its message drawn as the Teach line draws it, and the task its "
+			+ "touch unlocks as the resistance line draws it")
+
+	_offer(1)
+	t.check(canvas.written().is_empty(), "the same mark offered again draws nothing twice")
+	viewport.set_oversampling_override(override)
+	_close_offers([1, 2])
+	hud.free()
 
 ## The small HUD task line is the short version and always one line: every step's own line fits
 ## the width the HUD gives the label (the Meters column, 280px) at its 12px font, so it never wraps.

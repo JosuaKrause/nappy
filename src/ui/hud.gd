@@ -56,6 +56,12 @@ var _run: RunState
 func use_run(run: RunState) -> void:
 	_run = run
 
+## Hands the HUD the canvas its words are drawn once through ahead of their labels
+## (`_warm_the_words_of_the_touch()`). The HUD makes its own; a suite hands one that writes down
+## what it is asked.
+func use_scratch_canvas(canvas: ScratchCanvas) -> void:
+	_glyphs = GlyphWarmUp.new(canvas)
+
 ## Hands the HUD's teaching line the baked atlas pages its symbols are drawn from (`AtlasLibrary`).
 ## Called by `main` before the HUD enters the tree, so the line acquires on it; a HUD built
 ## anywhere else leaves the line to make its own.
@@ -172,6 +178,9 @@ const TEACH_PAUSE_AFTER := 3.0
 const TEACH_RUN_SECONDS := 5.0
 
 var _teach_left := 0.0
+## Draws a string once through a label's font, size and outline, so the label's first draw of it
+## finds the glyphs cached.
+var _glyphs := GlyphWarmUp.new(ScratchCanvas.new())
 ## The rig, for the one question the pause hint needs: is she standing still. Found the same way
 ## `_baby` is, and for the same reason — it is a *state* of the player, and no signal carries it.
 var _rig: Stroller
@@ -413,7 +422,32 @@ func _on_day_time_changed(remaining: float, total: float) -> void:
 
 func _on_contact_available(step: int) -> void:
 	_contact_step = step
+	_warm_the_words_of_the_touch(ResistanceSteps.by_index(step))
 	_refresh_resistance()
+
+## **A mark's touch puts two lines on screen that no draw has shown yet, and the first draw of a
+## line rasterizes its glyphs in the physics step's flush: 6 to 10 ms in a window.** The touch puts
+## the mark's long message on the teaching line (`_on_resistance_step_completed()`) and the task it
+## unlocks on the resistance line (`_refresh_resistance()`), so both are drawn once here, when the
+## mark is offered at the dawn, through the font, size and outline each label draws with. Only a
+## mark has words to say at its touch (`Step.brief` is "" for every other step); a perform step's own line is shown the moment it is
+## offered, and is cached by then when its mark has warmed it.
+func _warm_the_words_of_the_touch(step: ResistanceSteps.Step) -> void:
+	if step == null or step.brief == "":
+		return
+	var oversampling := get_viewport().get_oversampling()
+	_glyphs.draw_once(_teach.get_theme_font("normal_font"),
+			step.brief, _teach.get_theme_font_size("normal_font_size"),
+			_teach.get_theme_constant("outline_size"), oversampling)
+	var task := ResistanceSteps.by_index(step.index + 1)
+	if task:
+		_glyphs.draw_once(_resistance_label.get_theme_font("font"), _task_text(_named(task)),
+				_resistance_label.get_theme_font_size("font_size"),
+				_resistance_label.get_theme_constant("outline_size"), oversampling)
+
+## What the resistance line calls `step`: its header, or its title where it has none.
+func _named(step: ResistanceSteps.Step) -> String:
+	return step.header if step.header != "" else step.title
 
 ## The task is announced at the mark and nowhere else (`docs/TODO.md`, M181, the resistance has a
 ## reason, and a task is one day). A completed pickup's own `brief` words flash on the same
@@ -469,7 +503,7 @@ func _refresh_resistance() -> void:
 		step = ResistanceSteps.by_index(_contact_step)
 	var named := ""
 	if step:
-		named = step.header if step.header != "" else step.title
+		named = _named(step)
 
 	if not _debug:
 		_resistance_label.text = _task_text(named) if step else ""

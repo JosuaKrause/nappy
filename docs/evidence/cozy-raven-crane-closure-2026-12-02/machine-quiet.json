@@ -1,0 +1,1022 @@
+{
+ "closure_kinds.base": {
+  "load_1min": 4.3388671875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 61,
+  "processes": [
+   {
+    "cpu_percent": 60.5,
+    "pid": 1122,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 38.9,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 11.9,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   },
+   {
+    "cpu_percent": 11.3,
+    "pid": 564,
+    "name": "coreaudiod",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.5,
+    "pid": 70430,
+    "name": "python3",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796191839.924494,
+  "load_per_core": 0.542,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.34 on 8 cores is 0.54 per core, above 0.25"
+  ]
+ },
+ "closure_kinds.branch": {
+  "load_1min": 5.27197265625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 58,
+  "processes": [
+   {
+    "cpu_percent": 94.5,
+    "pid": 61543,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 62.1,
+    "pid": 65440,
+    "name": "git",
+    "godot": false
+   },
+   {
+    "cpu_percent": 41,
+    "pid": 1122,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 31.5,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 29.9,
+    "pid": 17944,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189027.113152,
+  "load_per_core": 0.659,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.27 on 8 cores is 0.66 per core, above 0.25"
+  ]
+ },
+ "closure_kinds.branch2": {
+  "load_1min": 4.509765625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 61,
+  "processes": [
+   {
+    "cpu_percent": 46.2,
+    "pid": 1122,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 38.8,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 34.9,
+    "pid": 4319,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 12.5,
+    "pid": 564,
+    "name": "coreaudiod",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.8,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796192242.836011,
+  "load_per_core": 0.564,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.51 on 8 cores is 0.56 per core, above 0.25"
+  ]
+ },
+ "director_placement_fingerprint.base": {
+  "load_1min": 5.2294921875,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 50,
+  "processes": [
+   {
+    "cpu_percent": 25.3,
+    "pid": 1022,
+    "name": "Terminal",
+    "godot": false
+   },
+   {
+    "cpu_percent": 24.4,
+    "pid": 60259,
+    "name": "xargs",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.3,
+    "pid": 88039,
+    "name": "bash",
+    "godot": false
+   },
+   {
+    "cpu_percent": 8.2,
+    "pid": 552,
+    "name": "mds_stores",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7.5,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190066.65448,
+  "load_per_core": 0.654,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.23 on 8 cores is 0.65 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "director_placement_fingerprint.branch": {
+  "load_1min": 4.447265625,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 46,
+  "processes": [
+   {
+    "cpu_percent": 95.9,
+    "pid": 19442,
+    "name": "duetexpertd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 26.9,
+    "pid": 45583,
+    "name": "BackgroundShortcutRunner",
+    "godot": false
+   },
+   {
+    "cpu_percent": 25.7,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.3,
+    "pid": 45052,
+    "name": "bash",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7,
+    "pid": 45643,
+    "name": "uv",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190147.341084,
+  "load_per_core": 0.556,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.45 on 8 cores is 0.56 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "excitement_fingerprint.base": {
+  "load_1min": 4.48876953125,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 43,
+  "processes": [
+   {
+    "cpu_percent": 78.9,
+    "pid": 92681,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 45.8,
+    "pid": 37729,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 38,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   },
+   {
+    "cpu_percent": 35,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 27,
+    "pid": 17583,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190226.481035,
+  "load_per_core": 0.561,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.49 on 8 cores is 0.56 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "excitement_fingerprint.branch": {
+  "load_1min": 5.3017578125,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 46,
+  "processes": [
+   {
+    "cpu_percent": 100.1,
+    "pid": 13836,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 30.1,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 19.3,
+    "pid": 24258,
+    "name": "(bash)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 16.7,
+    "pid": 24262,
+    "name": "(bash)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.8,
+    "pid": 1142,
+    "name": "Mail",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190279.658669,
+  "load_per_core": 0.663,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.30 on 8 cores is 0.66 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "look_fingerprint.base": {
+  "load_1min": 4.517578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 61,
+  "processes": [
+   {
+    "cpu_percent": 99.5,
+    "pid": 61543,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 2.7,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 1.6,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   },
+   {
+    "cpu_percent": 1.1,
+    "pid": 5787,
+    "name": "WhatsApp",
+    "godot": false
+   },
+   {
+    "cpu_percent": 0.8,
+    "pid": 97944,
+    "name": "mdworker_shared",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189255.5319161,
+  "load_per_core": 0.565,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.52 on 8 cores is 0.56 per core, above 0.25"
+  ]
+ },
+ "look_fingerprint.branch": {
+  "load_1min": 3.419921875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 58,
+  "processes": [
+   {
+    "cpu_percent": 100,
+    "pid": 61543,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 13.7,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 12.2,
+    "pid": 98978,
+    "name": "python3",
+    "godot": false
+   },
+   {
+    "cpu_percent": 11.5,
+    "pid": 564,
+    "name": "coreaudiod",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189300.8489091,
+  "load_per_core": 0.427,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 3.42 on 8 cores is 0.43 per core, above 0.25"
+  ]
+ },
+ "placement_cells.base": {
+  "load_1min": 4.13037109375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 60,
+  "processes": [
+   {
+    "cpu_percent": 84.9,
+    "pid": 1122,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 42.9,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.4,
+    "pid": 564,
+    "name": "coreaudiod",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.3,
+    "pid": 58960,
+    "name": "python3",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.6,
+    "pid": 606,
+    "name": "Google Chrome Helper (Aperitif)",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796191159.038816,
+  "load_per_core": 0.516,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.13 on 8 cores is 0.52 per core, above 0.25"
+  ]
+ },
+ "placement_cells.branch": {
+  "load_1min": 4.32568359375,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 59,
+  "processes": [
+   {
+    "cpu_percent": 47.7,
+    "pid": 1122,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 41.6,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 12.2,
+    "pid": 564,
+    "name": "coreaudiod",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.4,
+    "pid": 606,
+    "name": "Google Chrome Helper (Aperitif)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7.9,
+    "pid": 796,
+    "name": "corespeechd",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796191497.1874108,
+  "load_per_core": 0.541,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.33 on 8 cores is 0.54 per core, above 0.25"
+  ]
+ },
+ "placement_fingerprint.base": {
+  "load_1min": 4.17822265625,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 47,
+  "processes": [
+   {
+    "cpu_percent": 95,
+    "pid": 27267,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 72.9,
+    "pid": 31183,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 60.8,
+    "pid": 1007,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 42.8,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 20.6,
+    "pid": 606,
+    "name": "Google Chrome Helper (Aperitif)",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189955.215214,
+  "load_per_core": 0.522,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.18 on 8 cores is 0.52 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "placement_fingerprint.branch": {
+  "load_1min": 5.89453125,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 43,
+  "processes": [
+   {
+    "cpu_percent": 100,
+    "pid": 27267,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 16.4,
+    "pid": 39441,
+    "name": "python3",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.7,
+    "pid": 39049,
+    "name": "bash",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7,
+    "pid": 39382,
+    "name": "uv",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.3,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190014.272545,
+  "load_per_core": 0.737,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.89 on 8 cores is 0.74 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "placement_rows.base": {
+  "load_1min": 5.302734375,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 44,
+  "processes": [
+   {
+    "cpu_percent": 98.3,
+    "pid": 33689,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 12.9,
+    "pid": 1142,
+    "name": "Mail",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.8,
+    "pid": 39864,
+    "name": "bash",
+    "godot": false
+   },
+   {
+    "cpu_percent": 4.5,
+    "pid": 1022,
+    "name": "Terminal",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190337.614047,
+  "load_per_core": 0.663,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.30 on 8 cores is 0.66 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "placement_rows.branch": {
+  "load_1min": 3.20068359375,
+  "cores": 8,
+  "memory_level": 2,
+  "memory_free_percent": 39,
+  "processes": [
+   {
+    "cpu_percent": 92.7,
+    "pid": 19442,
+    "name": "duetexpertd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 31.3,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 25.1,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   },
+   {
+    "cpu_percent": 17.3,
+    "pid": 10518,
+    "name": "mdworker_shared",
+    "godot": false
+   },
+   {
+    "cpu_percent": 12.9,
+    "pid": 10519,
+    "name": "python3",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796190782.245166,
+  "load_per_core": 0.4,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 3.20 on 8 cores is 0.40 per core, above 0.25",
+   "memory pressure is warning (level 2), above level 1"
+  ]
+ },
+ "row_fingerprint.base": {
+  "load_1min": 5.197265625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 60,
+  "processes": [
+   {
+    "cpu_percent": 100,
+    "pid": 61543,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 100,
+    "pid": 78558,
+    "name": "python3",
+    "godot": false
+   },
+   {
+    "cpu_percent": 97.9,
+    "pid": 82300,
+    "name": "python3",
+    "godot": false
+   },
+   {
+    "cpu_percent": 26.4,
+    "pid": 1,
+    "name": "launchd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 14.8,
+    "pid": 82319,
+    "name": "python3",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189123.2532961,
+  "load_per_core": 0.65,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.20 on 8 cores is 0.65 per core, above 0.25"
+  ]
+ },
+ "row_fingerprint.branch": {
+  "load_1min": 4.8095703125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 58,
+  "processes": [
+   {
+    "cpu_percent": 100,
+    "pid": 61543,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 23.8,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 12.2,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   },
+   {
+    "cpu_percent": 2.6,
+    "pid": 606,
+    "name": "Google Chrome Helper (Aperitif)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 2.3,
+    "pid": 87009,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189192.150969,
+  "load_per_core": 0.601,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 4.81 on 8 cores is 0.60 per core, above 0.25"
+  ]
+ },
+ "unit_draw_fingerprint.base": {
+  "load_1min": 3.1494140625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 59,
+  "processes": [
+   {
+    "cpu_percent": 99.4,
+    "pid": 61543,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 11.4,
+    "pid": 564,
+    "name": "coreaudiod",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.2,
+    "pid": 796,
+    "name": "corespeechd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 4.4,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 4,
+    "pid": 391,
+    "name": "locationd",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189345.2606132,
+  "load_per_core": 0.394,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 3.15 on 8 cores is 0.39 per core, above 0.25"
+  ]
+ },
+ "unit_draw_fingerprint.branch": {
+  "load_1min": 4.99658203125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 57,
+  "processes": [
+   {
+    "cpu_percent": 100,
+    "pid": 2301,
+    "name": "Godot",
+    "godot": true
+   },
+   {
+    "cpu_percent": 16.3,
+    "pid": 414,
+    "name": "WindowServer",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.1,
+    "pid": 15105,
+    "name": "python3",
+    "godot": false
+   },
+   {
+    "cpu_percent": 8.2,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7.3,
+    "pid": 76582,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796189629.3122501,
+  "load_per_core": 0.625,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 5.00 on 8 cores is 0.62 per core, above 0.25"
+  ]
+ },
+ "closure_kinds.branch-act-one-rule": {
+  "load_1min": 2.767578125,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 84,
+  "processes": [
+   {
+    "cpu_percent": 94.8,
+    "pid": 19731,
+    "name": "spotlightknowledged.updater",
+    "godot": false
+   },
+   {
+    "cpu_percent": 30.4,
+    "pid": 472,
+    "name": "airportd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13,
+    "pid": 607,
+    "name": "cfprefsd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 10.2,
+    "pid": 34592,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 7.2,
+    "pid": 855,
+    "name": "WiFiAgent",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796196842.5105019,
+  "load_per_core": 0.346,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 2.77 on 8 cores is 0.35 per core, above 0.25"
+  ]
+ },
+ "placement_fingerprint.branch-act-one-rule": {
+  "load_1min": 2.6669921875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 82,
+  "processes": [
+   {
+    "cpu_percent": 94.1,
+    "pid": 19731,
+    "name": "spotlightknowledged.updater",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13.7,
+    "pid": 607,
+    "name": "cfprefsd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.3,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   },
+   {
+    "cpu_percent": 6.1,
+    "pid": 36312,
+    "name": "Google Chrome Helper (Aperitif Renderer)",
+    "godot": false
+   },
+   {
+    "cpu_percent": 4,
+    "pid": 488,
+    "name": "Google Chrome",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796196938.2753139,
+  "load_per_core": 0.333,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 2.67 on 8 cores is 0.33 per core, above 0.25"
+  ]
+ },
+ "row_fingerprint.branch-act-one-rule": {
+  "load_1min": 2.96728515625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 84,
+  "processes": [
+   {
+    "cpu_percent": 90.6,
+    "pid": 19731,
+    "name": "spotlightknowledged.updater",
+    "godot": false
+   },
+   {
+    "cpu_percent": 31.6,
+    "pid": 552,
+    "name": "mds_stores",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13.9,
+    "pid": 607,
+    "name": "cfprefsd",
+    "godot": false
+   },
+   {
+    "cpu_percent": 13.8,
+    "pid": 36307,
+    "name": "mdworker_shared",
+    "godot": false
+   },
+   {
+    "cpu_percent": 9.4,
+    "pid": 21908,
+    "name": "claude",
+    "godot": false
+   }
+  ],
+  "taken_at": 1796196975.357716,
+  "load_per_core": 0.371,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+   "CPU load 2.97 on 8 cores is 0.37 per core, above 0.25"
+  ]
+ }
+}

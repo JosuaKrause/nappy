@@ -1,0 +1,509 @@
+CK 0 1 roadworks v(3,5)
+CW 0 1 7
+CK 0 2 accident v(9,0)
+CW 0 2 7
+CK 0 3 roadworks v(7,8)
+CW 0 3 7
+CK 0 4 roadworks h(0,8), accident v(2,2)
+CW 0 4 7
+CK 0 5 roadworks v(10,3), cordoned off h(6,6), accident v(1,5)
+CW 0 5 7
+CK 0 6 cordoned off h(0,8)
+CW 0 6 7
+CK 0 7 roadworks v(7,1), cordoned off v(8,4)
+CW 0 7 7
+CK 0 8 cordoned off v(5,9), cordoned off h(7,9), cordoned off v(8,5)
+CW 0 8 7
+CK 0 9 cordoned off h(0,2), accident v(1,4)
+CW 0 9 7
+CK 0 10 roadworks v(9,0), cordoned off h(5,11)
+CW 0 10 6
+CK 0 11 roadworks v(3,3), roadworks v(2,5)
+CW 0 11 6
+CK 0 12 cordoned off h(1,5), roadworks v(11,0), collapsed h(2,3)
+CW 0 12 6
+CK 0 13 crane h(2,5)
+CW 0 13 6
+CK 0 14 roadworks v(3,2), cordoned off h(5,1)
+CW 0 14 6
+CK 1 1 roadworks v(4,5)
+CW 1 1 8
+CK 1 2 crane h(8,7)
+CW 1 2 8
+CK 1 3 accident v(1,6)
+CW 1 3 8
+CK 1 4 roadworks h(3,2), roadworks v(10,10)
+CW 1 4 8
+CK 1 5 cordoned off v(4,0), crane h(4,7)
+CW 1 5 8
+CK 1 6 cordoned off h(0,2)
+CW 1 6 8
+CK 1 7 cordoned off v(2,3), crane h(10,9), accident h(6,10)
+CW 1 7 8
+CK 1 8 fallen tree h(5,2), crane h(10,8), cordoned off v(4,10)
+CW 1 8 6
+CK 1 9 accident v(2,3), cordoned off v(10,9)
+CW 1 9 6
+CK 1 10 crane h(3,6), cordoned off v(4,10)
+CW 1 10 6
+CK 1 11 roadworks v(0,7), cordoned off v(10,2)
+CW 1 11 6
+CK 1 12 cordoned off h(2,11)
+CW 1 12 6
+CK 1 13 cordoned off v(11,7), accident v(6,1), cordoned off v(9,8)
+CW 1 13 5
+CK 1 14 roadworks h(8,8), collapsed h(3,4)
+CW 1 14 5
+CK 2 1 crane h(6,6)
+CW 2 1 7
+CK 2 2 roadworks h(3,7)
+CW 2 2 7
+CK 2 3 accident h(10,7)
+CW 2 3 7
+CK 2 4 accident h(6,5), roadworks v(1,4)
+CW 2 4 7
+CK 2 5 cordoned off v(0,2), cordoned off h(8,8)
+CW 2 5 7
+CK 2 6 cordoned off v(1,1)
+CW 2 6 7
+CK 2 7 roadworks h(7,9), cordoned off v(1,5), crane h(2,4)
+CW 2 7 7
+CK 2 8 accident v(8,5), accident v(9,5), cordoned off v(8,1)
+CW 2 8 7
+CK 2 9 cordoned off v(2,4), cordoned off h(9,6)
+CW 2 9 6
+CK 2 10 accident v(10,5), cordoned off h(4,1)
+CW 2 10 5
+CK 2 11 cordoned off h(7,2), roadworks v(11,10)
+CW 2 11 5
+CK 2 12 cordoned off v(9,5), accident v(3,7)
+CW 2 12 5
+CK 2 13 roadworks v(9,5), cordoned off v(10,4), accident h(8,7)
+CW 2 13 4
+CK 2 14 collapsed h(9,6)
+CW 2 14 4
+CK 3 1 roadworks h(10,0)
+CW 3 1 9
+CK 3 2 accident h(7,5)
+CW 3 2 9
+CK 3 3 roadworks v(1,0)
+CW 3 3 9
+CK 3 4 accident v(7,3)
+CW 3 4 9
+CK 3 5 crane h(6,5), roadworks v(5,5), cordoned off v(7,7)
+CW 3 5 9
+CK 3 6 roadworks v(3,4), accident v(6,1)
+CW 3 6 9
+CK 3 7 fallen tree v(7,5), cordoned off h(5,10)
+CW 3 7 9
+CK 3 8 cordoned off v(9,8), cordoned off v(6,0), accident v(2,4)
+CW 3 8 9
+CK 3 9 crane h(8,1), cordoned off v(7,0)
+CW 3 9 9
+CK 3 10 accident v(7,8), crane h(10,7)
+CW 3 10 8
+CK 3 11 roadworks h(0,2), cordoned off h(10,6)
+CW 3 11 8
+CK 3 12 collapsed h(5,3), collapsed v(2,4), cordoned off h(5,4)
+CW 3 12 6
+CK 3 13 collapsed v(8,8), cordoned off v(7,7)
+CW 3 13 5
+CK 3 14 cordoned off h(6,7)
+CW 3 14 5
+CK 4 1 roadworks v(0,4)
+CW 4 1 9
+CK 4 2 crane h(3,10)
+CW 4 2 9
+CK 4 3 roadworks h(4,3)
+CW 4 3 9
+CK 4 4 accident v(0,3), roadworks h(4,0), crane h(4,2)
+CW 4 4 9
+CK 4 5 roadworks v(2,10), cordoned off h(5,5)
+CW 4 5 9
+CK 4 6 cordoned off h(4,6)
+CW 4 6 9
+CK 4 7 cordoned off v(6,0), crane h(10,9)
+CW 4 7 9
+CK 4 8 accident h(10,10), cordoned off h(3,9), cordoned off v(8,10)
+CW 4 8 9
+CK 4 9 accident h(2,1), crane h(3,4)
+CW 4 9 8
+CK 4 10 cordoned off h(3,0), roadworks h(4,7)
+CW 4 10 6
+CK 4 11 roadworks v(4,10), cordoned off h(4,0)
+CW 4 11 6
+CK 4 12 collapsed h(4,5), collapsed v(2,2), roadworks h(8,8)
+CW 4 12 5
+CK 4 13 roadworks h(4,3)
+CW 4 13 4
+CK 4 14 roadworks h(3,8), cordoned off v(1,7)
+CW 4 14 4
+CK 5 1 crane h(5,8)
+CW 5 1 10
+CK 5 2 accident h(7,3)
+CW 5 2 10
+CK 5 3 crane h(7,11)
+CW 5 3 10
+CK 5 4 roadworks v(0,9)
+CW 5 4 10
+CK 5 5 accident h(9,0), cordoned off v(2,0), accident v(8,10)
+CW 5 5 10
+CK 5 6 roadworks v(9,2), fallen tree v(1,3)
+CW 5 6 10
+CK 5 7 roadworks h(9,10), cordoned off v(0,1)
+CW 5 7 10
+CK 5 8 crane h(2,8), cordoned off h(9,7), cordoned off h(0,9)
+CW 5 8 9
+CK 5 9 cordoned off h(10,7), accident v(1,2)
+CW 5 9 8
+CK 5 10 roadworks v(5,10), roadworks v(2,10)
+CW 5 10 8
+CK 5 11 crane h(7,6), cordoned off h(8,7)
+CW 5 11 8
+CK 5 12 roadworks v(6,7), cordoned off h(3,1)
+CW 5 12 7
+CK 5 13 cordoned off v(5,0)
+CW 5 13 4
+CK 5 14 collapsed h(7,8), cordoned off v(8,9), accident h(7,3)
+CW 5 14 4
+CK 6 1 crane h(5,4)
+CW 6 1 9
+CK 6 2 accident h(6,6)
+CW 6 2 9
+CK 6 3 accident v(3,7)
+CW 6 3 9
+CK 6 4 roadworks v(4,4)
+CW 6 4 9
+CK 6 5 fallen tree v(5,1), accident v(6,3), cordoned off h(8,0)
+CW 6 5 9
+CK 6 6 crane h(5,5), cordoned off v(6,4)
+CW 6 6 9
+CK 6 7 cordoned off h(1,3), crane h(0,3)
+CW 6 7 9
+CK 6 8 accident h(10,1), crane h(6,11), accident h(0,7)
+CW 6 8 9
+CK 6 9 roadworks v(3,6), roadworks h(8,7)
+CW 6 9 8
+CK 6 10 cordoned off v(5,10), cordoned off v(8,5)
+CW 6 10 8
+CK 6 11 cordoned off v(9,2), cordoned off v(3,9)
+CW 6 11 7
+CK 6 12 cordoned off v(8,9), accident h(10,6)
+CW 6 12 8
+CK 6 13 collapsed v(2,3), collapsed h(10,9), cordoned off v(11,0)
+CW 6 13 6
+CK 6 14 fallen tree h(2,7)
+CW 6 14 6
+CK 7 1 roadworks h(1,9)
+CW 7 1 7
+CK 7 2 crane h(8,8)
+CW 7 2 7
+CK 7 3 roadworks h(1,2)
+CW 7 3 7
+CK 7 4 cordoned off v(10,7)
+CW 7 4 7
+CK 7 5 cordoned off h(0,10), cordoned off h(5,2)
+CW 7 5 7
+CK 7 6 cordoned off h(5,11), cordoned off v(4,6)
+CW 7 6 7
+CK 7 7 roadworks h(0,0), roadworks h(8,4), roadworks v(6,3)
+CW 7 7 7
+CK 7 8 cordoned off v(8,6), roadworks h(8,7), cordoned off v(8,3)
+CW 7 8 7
+CK 7 9 accident h(5,3), roadworks v(9,6)
+CW 7 9 7
+CK 7 10 accident v(1,1), crane h(8,11)
+CW 7 10 7
+CK 7 11 cordoned off v(10,4), fallen tree v(11,2)
+CW 7 11 7
+CK 7 12 accident h(7,5), roadworks v(3,4), cordoned off h(5,3)
+CW 7 12 6
+CK 7 13 collapsed v(0,1)
+CW 7 13 4
+CK 7 14 collapsed v(11,5), cordoned off v(8,3)
+CW 7 14 4
+CK 8 1 fallen tree h(10,6)
+CW 8 1 11
+CK 8 2 accident h(6,7)
+CW 8 2 11
+CK 8 3 roadworks h(3,3)
+CW 8 3 11
+CK 8 4 cordoned off h(3,4), roadworks h(0,7), accident v(11,0)
+CW 8 4 11
+CK 8 5 crane h(5,8), cordoned off h(1,4)
+CW 8 5 11
+CK 8 6 cordoned off h(5,4)
+CW 8 6 11
+CK 8 7 cordoned off h(0,9), cordoned off v(5,4)
+CW 8 7 11
+CK 8 8 accident h(7,6), cordoned off v(3,0), roadworks h(5,7)
+CW 8 8 10
+CK 8 9 roadworks h(5,5), cordoned off v(5,10)
+CW 8 9 10
+CK 8 10 crane h(8,8), crane h(3,5)
+CW 8 10 9
+CK 8 11 cordoned off h(4,1), roadworks v(6,1)
+CW 8 11 8
+CK 8 12 roadworks h(3,4)
+CW 8 12 6
+CK 8 13 fallen tree h(8,6), cordoned off h(8,5), collapsed h(9,7)
+CW 8 13 3
+CK 8 14 accident v(3,1), cordoned off v(0,4)
+CW 8 14 3
+CK 9 1 accident v(5,9)
+CW 9 1 11
+CK 9 2 accident h(2,3)
+CW 9 2 11
+CK 9 3 accident h(10,7)
+CW 9 3 11
+CK 9 4 cordoned off h(3,8), accident h(6,1)
+CW 9 4 11
+CK 9 5 cordoned off h(9,3)
+CW 9 5 11
+CK 9 6 accident h(6,4), roadworks v(7,0), crane h(0,7)
+CW 9 6 11
+CK 9 7 roadworks v(6,7), crane h(7,5)
+CW 9 7 11
+CK 9 8 cordoned off v(1,9), cordoned off h(6,5), cordoned off v(2,8)
+CW 9 8 10
+CK 9 9 accident h(3,9), roadworks v(8,1)
+CW 9 9 9
+CK 9 10 crane h(0,7), cordoned off v(9,5)
+CW 9 10 9
+CK 9 11 roadworks h(6,7), accident v(5,1)
+CW 9 11 9
+CK 9 12 collapsed v(11,1), collapsed v(7,1), roadworks v(5,1)
+CW 9 12 8
+CK 9 13 collapsed v(6,3)
+CW 9 13 7
+CK 9 14 fallen tree h(5,7), collapsed v(10,6)
+CW 9 14 7
+CK 10 1 roadworks h(1,5)
+CW 10 1 9
+CK 10 2 roadworks v(0,8)
+CW 10 2 9
+CK 10 3 accident h(9,6)
+CW 10 3 9
+CK 10 4 cordoned off h(4,5), cordoned off h(6,4)
+CW 10 4 9
+CK 10 5 cordoned off h(4,2), crane h(7,2), accident h(10,5)
+CW 10 5 9
+CK 10 6 roadworks h(0,8), crane h(1,1)
+CW 10 6 9
+CK 10 7 cordoned off h(0,3)
+CW 10 7 9
+CK 10 8 cordoned off v(6,6), cordoned off v(1,0), roadworks h(4,11)
+CW 10 8 9
+CK 10 9 accident h(0,2), accident v(6,7)
+CW 10 9 8
+CK 10 10 fallen tree v(10,10), cordoned off v(7,5)
+CW 10 10 7
+CK 10 11 roadworks h(1,5), roadworks v(6,3)
+CW 10 11 6
+CK 10 12 collapsed v(4,6), cordoned off h(6,8), collapsed v(6,5)
+CW 10 12 6
+CK 10 13 roadworks h(2,10), accident h(0,0)
+CW 10 13 4
+CK 10 14 collapsed h(0,2)
+CW 10 14 4
+CK 11 1 roadworks v(6,0)
+CW 11 1 8
+CK 11 2 crane h(10,5)
+CW 11 2 8
+CK 11 3 roadworks h(3,9)
+CW 11 3 8
+CK 11 4 cordoned off h(10,0), roadworks v(7,9)
+CW 11 4 8
+CK 11 5 cordoned off h(6,6)
+CW 11 5 8
+CK 11 6 accident v(5,7), cordoned off h(7,0)
+CW 11 6 8
+CK 11 7 roadworks v(10,10), cordoned off v(7,10), crane h(0,3)
+CW 11 7 8
+CK 11 8 cordoned off v(11,5), fallen tree h(5,8), cordoned off v(7,9)
+CW 11 8 6
+CK 11 9 cordoned off v(6,3), roadworks h(3,9)
+CW 11 9 6
+CK 11 10 roadworks h(7,7), crane h(4,11)
+CW 11 10 6
+CK 11 11 accident v(3,3), roadworks v(11,1)
+CW 11 11 6
+CK 11 12 roadworks v(10,2), cordoned off v(10,8)
+CW 11 12 6
+CK 11 13 roadworks h(9,9)
+CW 11 13 4
+CK 11 14 accident h(7,3), roadworks h(3,3), collapsed v(7,9)
+CW 11 14 4
+CK 12 1 roadworks h(5,11)
+CW 12 1 10
+CK 12 2 fallen tree h(5,5)
+CW 12 2 10
+CK 12 3 accident h(6,10)
+CW 12 3 10
+CK 12 4 accident h(6,7)
+CW 12 4 10
+CK 12 5 crane h(7,11), roadworks h(3,7), accident v(2,1)
+CW 12 5 10
+CK 12 6 accident v(0,10), roadworks h(9,1)
+CW 12 6 10
+CK 12 7 cordoned off v(10,9), accident v(1,7)
+CW 12 7 10
+CK 12 8 accident h(3,11), cordoned off h(10,5), roadworks h(7,4)
+CW 12 8 9
+CK 12 9 cordoned off v(4,7), cordoned off h(1,3)
+CW 12 9 8
+CK 12 10 cordoned off v(4,9), roadworks v(5,9)
+CW 12 10 8
+CK 12 11 cordoned off v(7,0), crane h(3,3)
+CW 12 11 8
+CK 12 12 cordoned off v(4,5)
+CW 12 12 9
+CK 12 13 cordoned off v(10,2), collapsed h(4,1), crane h(0,8)
+CW 12 13 8
+CK 12 14 cordoned off h(6,1), collapsed h(10,6)
+CW 12 14 8
+CK 13 1 roadworks h(10,3)
+CW 13 1 10
+CK 13 2 roadworks h(6,5)
+CW 13 2 10
+CK 13 3 roadworks h(1,2)
+CW 13 3 10
+CK 13 4 cordoned off v(2,2), cordoned off v(2,8)
+CW 13 4 10
+CK 13 5 cordoned off v(3,5)
+CW 13 5 10
+CK 13 6 cordoned off v(6,6), crane h(3,8), crane h(1,10)
+CW 13 6 10
+CK 13 7 cordoned off h(1,5), accident h(2,3)
+CW 13 7 10
+CK 13 8 crane h(10,8), cordoned off v(11,4), accident v(11,6)
+CW 13 8 7
+CK 13 9 crane h(6,11), cordoned off h(0,4)
+CW 13 9 7
+CK 13 10 accident v(1,9), cordoned off v(7,8)
+CW 13 10 5
+CK 13 11 cordoned off h(9,10), roadworks v(6,10)
+CW 13 11 5
+CK 13 12 collapsed v(2,2), collapsed v(0,9)
+CW 13 12 5
+CK 13 13 cordoned off h(4,1)
+CW 13 13 4
+CK 13 14 cordoned off h(7,3), collapsed h(7,10), accident v(8,0)
+CW 13 14 4
+CK 14 1 accident v(4,5)
+CW 14 1 9
+CK 14 2 accident v(3,6)
+CW 14 2 9
+CK 14 3 roadworks h(6,4)
+CW 14 3 9
+CK 14 4 cordoned off h(8,11), cordoned off v(1,1), roadworks v(3,1)
+CW 14 4 9
+CK 14 5 cordoned off h(2,0)
+CW 14 5 9
+CK 14 6 cordoned off v(5,4), accident h(5,8)
+CW 14 6 9
+CK 14 7 cordoned off v(7,9), accident v(2,4)
+CW 14 7 9
+CK 14 8 roadworks v(6,6), accident v(4,3), cordoned off h(5,10)
+CW 14 8 8
+CK 14 9 fallen tree v(11,5), crane h(6,7)
+CW 14 9 8
+CK 14 10 cordoned off v(7,6), roadworks v(0,6)
+CW 14 10 7
+CK 14 11 cordoned off v(7,7), cordoned off v(1,0)
+CW 14 11 7
+CK 14 12 collapsed v(11,9), cordoned off v(10,1)
+CW 14 12 5
+CK 14 13 roadworks v(5,7)
+CW 14 13 5
+CK 14 14 collapsed v(1,4), roadworks h(4,3), collapsed v(3,6)
+CW 14 14 5
+CK 15 1 accident v(7,3)
+CW 15 1 10
+CK 15 2 accident v(4,1)
+CW 15 2 10
+CK 15 3 roadworks v(6,10)
+CW 15 3 10
+CK 15 4 roadworks v(8,3), cordoned off v(8,6)
+CW 15 4 10
+CK 15 5 accident v(8,5)
+CW 15 5 10
+CK 15 6 roadworks h(10,2), cordoned off v(9,9), cordoned off v(10,5)
+CW 15 6 10
+CK 15 7 crane h(8,11), roadworks v(4,2)
+CW 15 7 10
+CK 15 8 cordoned off v(7,5), accident v(0,1), cordoned off v(6,10)
+CW 15 8 9
+CK 15 9 roadworks v(9,7), cordoned off h(7,9)
+CW 15 9 8
+CK 15 10 accident v(3,7), accident v(6,10)
+CW 15 10 8
+CK 15 11 roadworks v(4,1), accident v(8,6)
+CW 15 11 8
+CK 15 12 roadworks v(10,7), cordoned off h(7,7), cordoned off h(6,3)
+CW 15 12 6
+CK 15 13 accident v(9,9), collapsed v(3,7)
+CW 15 13 5
+CK 15 14 collapsed v(7,3)
+CW 15 14 5
+CK 16 1 roadworks h(10,2)
+CW 16 1 10
+CK 16 2 crane h(7,1)
+CW 16 2 10
+CK 16 3 roadworks v(7,1)
+CW 16 3 10
+CK 16 4 roadworks v(3,7), accident v(4,10)
+CW 16 4 10
+CK 16 5 roadworks h(0,7), cordoned off h(8,4)
+CW 16 5 10
+CK 16 6 cordoned off h(3,8), roadworks v(7,5), roadworks h(6,8)
+CW 16 6 10
+CK 16 7 roadworks h(0,2)
+CW 16 7 10
+CK 16 8 crane h(10,8), roadworks v(5,7), cordoned off h(3,6)
+CW 16 8 10
+CK 16 9 cordoned off v(9,2), cordoned off h(7,4)
+CW 16 9 9
+CK 16 10 roadworks v(7,7), roadworks h(10,5)
+CW 16 10 8
+CK 16 11 cordoned off v(9,10), cordoned off v(11,1)
+CW 16 11 8
+CK 16 12 cordoned off v(2,1), cordoned off v(6,5), collapsed h(9,9)
+CW 16 12 6
+CK 16 13 roadworks v(6,2)
+CW 16 13 4
+CK 16 14 collapsed v(6,3), cordoned off v(10,3)
+CW 16 14 4
+CK 17 1 roadworks v(4,10)
+CW 17 1 8
+CK 17 2 roadworks h(3,4)
+CW 17 2 8
+CK 17 3 roadworks v(1,6)
+CW 17 3 8
+CK 17 4 cordoned off h(0,5), roadworks v(1,9), roadworks v(7,0)
+CW 17 4 8
+CK 17 5 accident v(11,2)
+CW 17 5 8
+CK 17 6 cordoned off h(7,7), roadworks h(6,11)
+CW 17 6 8
+CK 17 7 cordoned off v(7,7), roadworks v(11,8)
+CW 17 7 8
+CK 17 8 fallen tree v(3,3), cordoned off h(8,5), roadworks v(4,10)
+CW 17 8 7
+CK 17 9 roadworks v(11,8), roadworks h(0,8)
+CW 17 9 7
+CK 17 10 cordoned off h(1,4), accident h(1,9)
+CW 17 10 6
+CK 17 11 fallen tree h(4,4), accident h(2,7)
+CW 17 11 6
+CK 17 12 cordoned off h(3,2), accident h(1,8), collapsed v(6,6)
+CW 17 12 6
+CK 17 13 cordoned off v(2,4), roadworks h(4,10)
+CW 17 13 4
+CK 17 14 accident v(4,5)
+CW 17 14 4
+CS cranes a run 2.61
+CS runs with a crane in act I 8 of 18 (44%)
+CS closed streets that could take a crane 157 of 468 (34%)
+CS cranes among the closed streets 47 of 468 (10%)
+CS days with at least 2 calm areas walkable to from home 252 of 252

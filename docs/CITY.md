@@ -725,7 +725,13 @@ area. One walker inside a gatehouse at a time, and the line behind it never grow
 busy turns back at the last junction instead of joining it, so a busy door never grows a queue down
 the sidewalk.
 
-What this does *not* give is planning-time legibility — knowing a street is shut before you
+**The crane is the one closure that reads further.** Its tower stands over the roofs of the block
+north of its street (`RoadClosure.takes_a_crane()` keeps that block solid lots), so from the near
+sidewalk of the next street north, and from the junction boxes at that street's ends, the top of a
+red tower and its jib show over the buildings: she can read *that street is shut* a block before
+its mouth and choose her turn while the choice is still cheap.
+
+What the rest do *not* give is planning-time legibility — knowing a street is shut before you
 are standing next to it. That would be a route map, which is backlogged; see `docs/TODO.md`.
 
 ### Guiding her to the calm — what the game actually does
@@ -1531,13 +1537,14 @@ Both ends of the journey are exempt from being charged for their own doorway:
 | `CRASH` | day 1 | Two cars that met. |
 | `CORDON` | day 4 | Barriers and an order. Act II closes streets on purpose. |
 | `RUBBLE` | day 12 | A facade in the road. |
+| `CRANE` | day 1 | A tower crane on its base in the road, its red tower standing over the roofs behind the street — only on an east-west street with building lots behind it. |
 
 The escalation is the point: act I closes a street by accident, act II by order, act IV by
 bringing the building down. Mechanically they are identical — a street you cannot walk down
 is a street you cannot walk down — and that is deliberate, because a closure that also had
 rules would be an event.
 
-**A sixth kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
+**One kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
 fenced_park`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
 park") — drawn with broadside barrier panels, dedicated end-on rails and the street closure's
 `closed` sign, plus one upright `park_post.svg` at each corner and unjoined end. **Where two sides'
@@ -1550,7 +1557,7 @@ leaves nothing lying in the road, so it never appears in
 
 **`FALLEN_TREE` only happens where a tree stood, and the tree that fell is the one that is
 missing.** *(2026-09-11, the player: "fallen trees should only be possible on streets with trees
-and one spot should be empty (the fallen tree's spot)".)* `ClosurePlanner._pick_kind` drops the
+and one spot should be empty (the fallen tree's spot)".)* `ClosurePlanner.name_kind` drops the
 kind from the draw entirely on a street `StreetTrees` never planted — a gate, not a preference —
 and weights it up on one it did, since tree-lined streets are a small fraction of the city and a
 day closes between one and three of them. The closure then takes one of that street's own pits,
@@ -1558,6 +1565,30 @@ day closes between one and three of them. The closure then takes one of that str
 `City.refresh_street_trees()` does not draw the tree there. A gap at the far end of the street
 would read as two different trees, which is why the choice is the planner's rather than the first
 pit it finds.
+
+**`CRANE` only happens where its tower stands over roofs, and it is the one closure seen from the
+next street.** *(minty-hedgehog 13: "red construction crane blocking the whole street".)* It is a
+kind of closure rather than a catalogue row, the design's pick and open to the player's overturn: a
+closure goes through `ClosurePlanner`'s checks by construction, keeps the barriers at both mouths,
+and moves no event density. A street takes one (`RoadClosure.takes_a_crane()`) when it runs east to
+west and every tile of the block to its north that the tower stands over — the block's whole depth,
+across a strip `RoadClosure.CRANE_REACH_TILES` (7) tiles wide centred on the street's middle — is a
+building's lot, so the tower rises up the screen over roofs and never over ground anybody can stand
+on; on a north-south street it would rise over the street's own length and the junction box. Like
+the fallen tree it is offered by its street and is no marble of the act's bag
+(`RoadClosure.offered_by_street()`). **It changes what closed a street, never which streets
+close**: once the planner has accepted a street and named its kind as it always does
+(`ClosurePlanner.name_kind()`, the planner's own stream read exactly as on a street no crane can
+take), a crane takes it, when the kind is one of act I's (`RoadClosure.a_crane_may_take()`: roadworks
+or an accident), on a roll under `RoadClosure.CRANE_OFFER` (0.6) drawn from a stream of its own,
+seeded by the city, the day and the street. **A crane never stands in for a cordon or a collapse**:
+those are the escalation below, act II closing streets by order and act IV by bringing the building
+down, so in the later acts a crane is a building site the city has not cleared, met where the
+day's hand named roadworks or an accident. The marble the street drew stays drawn. So every closure keeps its street, and every closure
+no crane takes keeps its kind. A crane is one day's, like every closure, and has no last day. The tower
+is a piece of its own (`ClosureMarker.Piece.TOWER`), sorted at its base's feet among everything
+standing on the ground, which draws over the buildings, so it shows over the roofs with no layer
+of its own.
 
 **`fallen_tree_seal` is the same rule in the other pass.** `SealPlanner` offers that picture only
 on a tree-lined street too, stands its whole-street scene on a pit rather than beside one, and
@@ -1572,7 +1603,7 @@ picture and the standing trees beside it can never be two different species.
 excitement meter: the noise of a street is the crowd on it and the danger of a street is the events
 on it, and a closure is the *shape* of the route and nothing else. A noisy roadworks already exists
 as the `construction` event, which emits and obstructs; keeping the two apart is what stops `City`
-growing a third thing to sum, and keeps "excitement is a pure query" true. All five kinds in the
+growing a third thing to sum, and keeps "excitement is a pure query" true. All six kinds in the
 table above are silent, `CRASH` included — the two cars it leaves in the road are a picture.
 
 **The one exception is the `car_accident` seal, and it is the player's own.** *(2026-09-12: "a car
@@ -1627,7 +1658,9 @@ weight in `RoadClosure.KINDS` (roadworks 5, accident 4, cordon 7, rubble 8, thos
 the act's days drawing from it in order, each a hand of as many marbles as it closes streets, so a kind
 does not come again before the act's marbles of it have run out. **The fallen tree is no marble**: a
 street with a tree on it is offered one at its old odds (its weight in `RoadClosure.KINDS` times 6 against
-the other kinds' weights), and every other street takes a marble from the hand. Which streets close is
+the bag's kinds' weights), and every other street takes a marble from the hand. **Nor is the crane**: a
+street that can take one is offered it after its marble is drawn (`RoadClosure.CRANE_OFFER`, on its
+own stream), so it leaves every hand and every other street's kind where they were. Which streets close is
 still the weighted shuffle below. An authored scene's pinned closures are held to the day's drawn count
 in the scene's own city.
 

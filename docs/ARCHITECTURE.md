@@ -159,7 +159,7 @@ src/
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
-    closure_marker.gd     one barrier panel, sign or piece of wreckage
+    closure_marker.gd     one barrier panel, sign, piece of wreckage or crane tower
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -784,7 +784,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate, guards
   interior/               the escape building's floor plan and stair parts
-  closures/               barriers, the sign, and what is lying in the road
+  closures/               barriers, the sign, what is lying in the road, and the crane
   crowd/                  walkers and cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
