@@ -49,14 +49,13 @@ func go_on_by(way_on: WayOn) -> void:
 		_composed.route().go_on_by(way_on)
 	_composed.departure().go_on_by(way_on)
 
-## **Makes it a figure going to a door** (`EventRouteWalk.go_in_at()`): where its route ends at a place
-## `is_the_door` (`func(at: Vector2) -> bool`) answers true of it goes in and is gone
-## (`Figure.goes_in()`), and where ground shuts on the way it is walking it is given a way from where
-## it stands by `find_way` (`func(from: Vector2) -> PackedVector2Array`). Told by whoever sends it,
-## after `setup()`.
-func go_in_at(is_the_door: Callable, find_way: Callable) -> void:
+## **Makes it a figure going to a door** (`EventRouteWalk.go_in_at()`): where its route ends on the
+## ground `way_in` calls the door's it steps into the doorway and is gone, and where ground shuts on
+## the way it is walking it is given a way from where it stands by `way_in`. `holds` are the huts it
+## queues at as a walker does (`EventDoorQueue`). Told by whoever sends it, after `setup()`.
+func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
 	if _composed.route() != null:
-		_composed.route().go_in_at(is_the_door, find_way)
+		_composed.route().go_in_at(way_in, holds)
 
 ## **What this event does**, composed per catalogue row (`EventBehaviours.compose()`): each an
 ## `EventBehaviour` owning its own state, ticked in this order. The composer hands them back as
@@ -1924,6 +1923,9 @@ func take_out() -> void:
 	queue_free()
 
 func _exit_tree() -> void:
+	# A hut it stood in the line of is given back on every way out (`WalkerDoorHold.release()`).
+	if _composed.route() != null:
+		_composed.route().let_go_of_the_hut()
 	if _map:
 		_map.unlist_move(_move)
 	_rim.band.forget()
@@ -2148,6 +2150,21 @@ class Figure:
 	## It went in at a door at the end of its route: gone where it stands, not leaving.
 	func goes_in() -> void:
 		_of.end_now()
+
+	## The node a hut's line holds it by (`WalkerDoorHold`, which knows a body by identity).
+	func as_node() -> Node2D:
+		return _of
+
+	## It is inside a hut: not drawn, standing on the hut's own point `at`.
+	func goes_inside(at: Vector2) -> void:
+		_of.visible = false
+		_of.global_position = at
+
+	## It is out of a hut at `at`, drawn again from there rather than eased out of the hut.
+	func comes_out(at: Vector2) -> void:
+		_of.global_position = at
+		_of.visible = true
+		_of.reset_physics_interpolation()
 
 	## It stepped by `delta` in world space.
 	func step_by(delta: Vector2) -> void:

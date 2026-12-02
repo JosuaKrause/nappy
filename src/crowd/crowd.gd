@@ -288,6 +288,11 @@ func use_clear_ground(ground: ClearGround) -> void:
 ## `_hold_walkers_at_doors()`, and `WalkerDoorHold` for what a hut's own state actually is.
 var _door_holds: Array[WalkerDoorHold] = []
 
+## Today's checkpoint huts (`_door_holds`), for an event figure that queues at them as a walker does
+## (`DoorHolds`); a new array every morning, so it is asked for each time and never kept.
+func door_holds() -> Array[WalkerDoorHold]:
+	return _door_holds
+
 ## Told today's gates, and keeps the ones the cars have to stop for. See `_gates`'s own doc for where
 ## the day's list comes from — `main.gd` is the wiring, not this class, since a `Crowd` has no
 ## route to the gates' state other than the region plan it already has through `setup()`. **A gate

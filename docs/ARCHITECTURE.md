@@ -540,9 +540,9 @@ src/
 	neighbor_starts.gd      the tiles day 10's neighbor is drawn from: the band of the walk home, off
 	                         her screen, on ground a contact may stand on; the dawn asks the half of
 	                         that ground the day fixes ahead of the touch that draws the start
-	neighbor_way.gd         the way a walker takes to the power station's door over the ground as it
-	                         stands (sidewalks and crossings first); the morning neighbor is given
-	                         it, and asked for it again where ground shuts on his own
+	station_way.gd          the walkers' way to the power station's door over the ground as it stands
+	                         (the carriageway costs far more than a sidewalk), laid at the dawn and
+	                         asked again, bounded, where ground shuts on the morning neighbor's own
 	happenings.gd           what the story puts in the street that is not a task (the neighbor's
 	                         mornings, day 10's raid, day 11's market, day 12's park, day 13's
 	                         column); owned by the director, built and ticked on its own over a

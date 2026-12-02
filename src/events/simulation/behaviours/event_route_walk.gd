@@ -21,10 +21,12 @@ var _mover: Mover
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
-## **Where it goes in** (`go_in_at()`): what says whether a place is its door, and what gives it a way
-## from where it stands. Invalid callables for a row that goes in nowhere.
-var _is_the_door := Callable()
-var _find_way := Callable()
+## **Where it goes in** (`go_in_at()`): what says whether a place is its door and gives it a way from
+## where it stands, null for a row that goes in nowhere; the hut queue it keeps as a walker does; and
+## the point in the doorway it is stepping to once it has come to the door, `INF` before.
+var _way_in: WayIn = null
+var _queue: EventDoorQueue = null
+var _into_the_doorway := Vector2.INF
 ## How many times it has been given a way again.
 var _reroutes := 0
 
@@ -55,6 +57,10 @@ func step(delta: float) -> void:
 
 ## Walks `delta` seconds of its route at its route's speed.
 func advance(delta: float) -> void:
+	if _steps_into_the_doorway(delta):
+		return
+	if _queue != null and _queue.holds_still(delta):
+		return
 	var path := _figure.walks()
 	# Movement starts when the telegraph does, so an approaching siren is audible and
 	# visible while it is still far away — which is what makes the warning usable.
@@ -90,7 +96,7 @@ func advance(delta: float) -> void:
 		return
 	if _course.paces_a_beat():
 		return
-	if _has_gone_in():
+	if _has_come_to_the_door():
 		return
 	if _goes_on():
 		return
@@ -114,29 +120,52 @@ func _keep_to(on_the_route: Vector2) -> bool:
 		_figure.end_its_route()
 	return false
 
-## **Makes this figure one that goes in at a door**, where `is_the_door` (`func(at: Vector2) -> bool`)
-## answers true of the place its route ends at, and that is given a way again by `find_way`
-## (`func(from: Vector2) -> PackedVector2Array`) where ground shuts on the one it walks
-## (`EventInstance.go_in_at()`).
-func go_in_at(is_the_door: Callable, find_way: Callable) -> void:
-	_is_the_door = is_the_door
-	_find_way = find_way
+## **Makes this figure one that goes in at a door** (`EventInstance.go_in_at()`): `way_in` says
+## which ground is the door and gives it a way again where ground shuts on the one it walks, and it
+## queues at `holds`' huts as a walker does.
+func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
+	_way_in = way_in
+	_queue = EventDoorQueue.new(_figure, holds)
 
-## Whether the figure has come to its door and gone in: gone where it stands, not leaving.
-func _has_gone_in() -> bool:
-	if not _is_the_door.is_valid() or not bool(_is_the_door.call(_figure.place())):
+## Gives back the hut it stands in the line of, if any: a way out of the world is one too.
+func let_go_of_the_hut() -> void:
+	if _queue != null:
+		_queue.let_go()
+
+## **Whether the figure has come to its door**: its route has ended on the door's ground, and it
+## starts to step into the doorway (or is gone at once, for a door with no step).
+func _has_come_to_the_door() -> bool:
+	if _way_in == null or not _way_in.is_at_the_door(_figure.place()):
 		return false
-	_figure.goes_in()
+	_into_the_doorway = _way_in.into_the_door(_figure.place())
+	if _into_the_doorway == Vector2.INF:
+		_figure.goes_in()
+	return true
+
+## **One tick of the step into the doorway**, by hand since the door's own tile is not ground it
+## walks on: toward the point in it at its walking pace, and gone on arriving there. Answers whether
+## it is stepping.
+func _steps_into_the_doorway(delta: float) -> bool:
+	if _into_the_doorway == Vector2.INF:
+		return false
+	var step := _course.speed() * delta
+	var here := _figure.place()
+	_figure.turn_to((_into_the_doorway - here).normalized())
+	_figure.walk_on(step)
+	var next := here.move_toward(_into_the_doorway, step)
+	_figure.arrive_at(next)
+	if next == _into_the_doorway:
+		_figure.goes_in()
 	return true
 
 ## **Whether a figure stopped on its way is given another from where it stands**: only one that
 ## goes in at a door, whose way is asked again of the ground as it is now, a bounded number of
 ## times (`REROUTES`). Where no way is found it ends its route, as every route cut short does.
 func _is_given_a_way_again() -> bool:
-	if not _find_way.is_valid() or _reroutes >= REROUTES:
+	if _way_in == null or _reroutes >= REROUTES:
 		return false
 	_reroutes += 1
-	var way: PackedVector2Array = _find_way.call(_figure.place())
+	var way := _way_in.way_from(_figure.place())
 	if way.size() < 2:
 		return false
 	_figure.walk_anew(way)
