@@ -516,6 +516,7 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) 
 		return
 	_work_the_units_ahead(draw, at, stream_radius, began)
 	_work_the_reach_ahead(began)
+	_work_the_way_ahead(draw, began)
 
 ## **Works the units' draws ahead** (`_work_ahead()`), nearest first.
 func _work_the_units_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) -> void:
@@ -542,6 +543,41 @@ func _work_the_reach_ahead(began: int) -> void:
 	var reach := _walk.reach()
 	if reach:
 		reach.flood_ahead(func() -> bool: return _now_usec() - began >= WORK_AHEAD_BUDGET_USEC)
+
+## The hash of the way the units worked ahead were chosen along, those units, and the day's units
+## they are of.
+var _way_worked_for := 0
+var _way_units: Array[PlacementUnit] = []
+var _way_units_of: DayUnits = null
+
+## **Works the draws of the units along the way a task will have confirmed** (`DayReach.keep_a_way_ahead_to()`)
+## out ahead, with what the frame's budget has left after her own units and the reach: the units
+## `WayConfirmation` draws in the tick that places the task, round the points of its way
+## (`WayConfirmation.ground_round()`, each out to `Tuning.EVENT_DRAW_AHEAD`). **They are taken in that
+## tick, on today's schedule, and a draw kept is used only where its unit reads what the draw read**
+## (`UnitDraw`): a draw worked out for a way that is not the one confirmed then, or one a beat made
+## stale, costs the work and nothing else. It places nothing and writes nothing of the day.
+func _work_the_way_ahead(draw: UnitDraw, began: int) -> void:
+	var reach := _walk.reach()
+	if not reach:
+		return
+	var spent := func() -> bool:
+		return _now_usec() - began >= WORK_AHEAD_BUDGET_USEC
+	var way := reach.way_kept_ahead(spent)
+	if way.is_empty():
+		return
+	if way.hash() != _way_worked_for or draw.units() != _way_units_of:
+		_way_worked_for = way.hash()
+		_way_units_of = draw.units()
+		_way_units = []
+		for point in WayConfirmation.ground_round(way, world.map()):
+			for unit in draw.units().undrawn_within(point, Tuning.EVENT_DRAW_AHEAD):
+				if unit not in _way_units:
+					_way_units.append(unit)
+	for unit in _way_units:
+		while not unit.is_drawn() and not draw.is_worked_out(unit):
+			if spent.call() or draw.work_ahead_towards(unit, spent):
+				return
 
 ## **The run log's line for a unit drawn on a tick of the clock beyond the stream radius with its
 ## draw not ready**: the fallback of working ahead, which a walk's frame record shows as a

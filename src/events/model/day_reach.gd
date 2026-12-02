@@ -55,6 +55,11 @@ var _stale := false
 ## Whether the day's task will ask the reach (`keep_flooded_ahead()`), so a stale reach is flooded
 ## ahead of the question.
 var _kept_flooded := false
+## The tile a task will have a way from home confirmed to (`keep_a_way_ahead_to()`), and the way
+## found to it over the ground as it stands, current until a draw shuts more (`_way_is_current`).
+var _way_tile := Vector2i(-1, -1)
+var _way: Array[Vector2i] = []
+var _way_is_current := false
 ## The flood `flood_ahead()` has begun over the ground as it stands, or null: dropped where a draw
 ## shuts more (`shut_more()`), since it is then over ground that is no longer the day's.
 var _flooding: ReachabilityFlood = null
@@ -138,6 +143,36 @@ func flood_ahead(spent: Callable) -> void:
 	if _flooding.is_done():
 		_adopt_the_flood()
 
+## **Says the day's task will have a way from home to `tile` confirmed** (`WayConfirmation`), the units
+## along it drawn in the tick that places the task: the events' work ahead asks for the way
+## (`way_kept_ahead()`) and works those units' draws out before then. The director says it at the dawn
+## of a day whose task has one place it can be sent to.
+func keep_a_way_ahead_to(tile: Vector2i) -> void:
+	_way_tile = tile
+	_way = []
+	_way_is_current = false
+
+## Says no way is kept ahead any longer: the task is placed.
+func keep_no_way_ahead() -> void:
+	_way_tile = Vector2i(-1, -1)
+	_way = []
+	_way_is_current = false
+
+## **The way from home to the tile a way is kept ahead for** (`keep_a_way_ahead_to()`), as
+## `way_from_home()` finds it over the ground as it stands: made here where a draw has shut more
+## since it was, unless `spent` (`func() -> bool`) says the time given is. Empty where no way is kept
+## ahead or the reach is stale and a flood is owed first (`flood_ahead()`): a search over a stale
+## reach would make the flood here. The way before the last draw stands where `spent` leaves no time
+## to make it again, and the way found stands in for `way_from_home()`'s own until a draw shuts
+## more, so the tick that confirms it does not search again.
+func way_kept_ahead(spent: Callable) -> Array[Vector2i]:
+	if _way_tile == Vector2i(-1, -1) or _stale:
+		return []
+	if not _way_is_current and not spent.call():
+		_way = _search_the_way(_way_tile)
+		_way_is_current = true
+	return _way
+
 ## Takes the flood that is done as the reach's own.
 func _adopt_the_flood() -> void:
 	_reached = _flooding.reached()
@@ -205,6 +240,7 @@ func shut_more(plans: Array[EventPlan]) -> void:
 		_stale = true
 		_search_left = _reached.size()
 	_paths.clear()
+	_way_is_current = false
 
 ## **A shortest walk from home to `tile`** over the ground left open, home first and `tile` last, a
 ## tile a step; empty where none reaches it. It walks the ground the flood floods (what the
@@ -224,6 +260,12 @@ func shut_more(plans: Array[EventPlan]) -> void:
 ## tile where a flood looks at the city as far out as the tile: the search is asked on the tick
 ## she reads a mark.
 func way_from_home(tile: Vector2i) -> Array[Vector2i]:
+	if tile == _way_tile and _way_is_current:
+		return _way.duplicate()
+	return _search_the_way(tile)
+
+## The search `way_from_home()` describes.
+func _search_the_way(tile: Vector2i) -> Array[Vector2i]:
 	var way: Array[Vector2i] = []
 	var home := _map.home_tile()
 	# **A tile no walk reaches is answered by `reaches()`, not by a search that walks every tile that is

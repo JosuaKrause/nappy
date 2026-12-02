@@ -23,6 +23,8 @@ extends RefCounted
 var _map: CityMap
 var _corridor: Corridor
 var _rules: Array[StreetRule] = []
+## The box round each plan the room is weighed among (`room_around()`).
+var _boxes := PlanBoxes.new()
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
 var _refusals := {}
 
@@ -66,6 +68,7 @@ func prepare() -> void:
 ## caller picks: the readings a rule keeps by plan are made before the ask that would make them. Said
 ## as often as the caller likes, a plan read being read again only where it has changed.
 func read_ahead(plans: Array[EventPlan]) -> void:
+	_boxes.read_ahead(plans)
 	for rule in _rules:
 		rule.read_ahead(plans)
 
@@ -110,7 +113,11 @@ func begin_room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2
 		candidate.give_role(GameEnums.BlockerRole.WALL)
 		if _corridor and _corridor.carries_a_route(tile):
 			return RoomAsk.answered(-INF, true)
-	return RoomAsk.new(_rules, candidate, tile, placed, around, room_around, _count_a_refusal)
+	return RoomAsk.new(_rules, candidate, tile, placed, around, _weigh_the_room, _count_a_refusal)
+
+## The room round `candidate` among `placed`, as `room_around()` weighs it, over the boxes this keeps.
+func _weigh_the_room(candidate: EventPlan, placed: Array[EventPlan]) -> float:
+	return room_around(candidate, placed, _boxes)
 
 ## A rule refused a candidate: counted by its class name (`refusals()`).
 func _count_a_refusal(rule: StreetRule) -> void:
@@ -217,9 +224,23 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 ## - `EventScheduler.EVENT_SPACING_SAME` — a second dog walker a few pixels from the first reads as a
 ##   duplicated sprite rather than a second incident. This one bends, because on a full map the
 ##   honest answer is the roomiest spot left rather than no event.
-static func room_around(candidate: EventPlan, already: Array[EventPlan]) -> float:
+##
+## **Where `boxes` is handed, only the plans a box round the candidate could reach are asked its
+## gap** (`PlanBoxes.near()`): a gap enters the answer only below the largest distance any line of
+## it reads, `EVENT_SPACING_ANY`, `EVENT_SPACING_SAME`, the candidate's own field reach and the
+## plan's, so a plan whose box is that far from the candidate's cannot refuse it nor lower its
+## room, and is not asked: **the answer is the one asking every plan gives** (the answer without
+## `boxes`). A candidate with no place has no box and is asked of every plan.
+static func room_around(candidate: EventPlan, already: Array[EventPlan],
+		boxes: PlanBoxes = null) -> float:
+	var among := already
+	if boxes and candidate.is_placed():
+		var asked := maxf(EventScheduler.EVENT_SPACING_ANY, EventScheduler.EVENT_SPACING_SAME)
+		if candidate.keeps_its_field_clear():
+			asked = maxf(asked, candidate.field_reach())
+		among = boxes.near(candidate.bounds(), asked, already)
 	var room_same := INF
-	for plan in already:
+	for plan in among:
 		if not plan.is_placed():
 			continue
 		var gap := candidate.gap_to(plan)

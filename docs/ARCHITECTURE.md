@@ -278,11 +278,16 @@ src/
 	  day_reach.gd          where she can get to from home: the ground the walk's plan shuts and the
 	                        flood over it, made as the walk starts and told what each unit draws, and
 	                        flooded ahead of the question where the day's task will ask it; a
-	                        shortest walk from home to a tile; and the walk her paths take within a
+	                        shortest walk from home to a tile, kept ahead where the day's task will
+	                        confirm one; and the walk her paths take within a
 	                        circle, the measure of close by
 	  way_confirmation.gd   whether she can be sent to a place, by where it stands: inside the ground
 	                        drawn round her as it is, beyond it once the units along a way from home
-	                        have drawn and a way stands that no undrawn unit lies near
+	                        have drawn and a way stands that no undrawn unit lies near; the points
+	                        a pass draws round, which the work ahead draws out before the touch
+	  plan_boxes.gd         the box round what each placed plan measures a distance from, its field's
+	                        reach and whether it is placed, kept by the plan's version: what a
+	                        candidate's room is weighed among the plans near it by
 	  walk_ground.gd        the walk kept open past everything standing on it: each street a
 	                        sidewalk, the walk joined — the rule a spec keeping its walk open asks
 	  body_stance.gd        how a body built at a point stands on its street, derived once and handed

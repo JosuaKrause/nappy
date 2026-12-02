@@ -491,6 +491,13 @@ func _ask_ahead_for_the_task_ground(mark_step: ResistanceSteps.Step) -> void:
 	# A mast put up near the mark (`_add_a_mast_near()`) asks where a region door could stand.
 	if task and task.target_kind == ResistanceSteps.TargetKind.MAST:
 		_doors_a_mast_keeps_clear_of()
+	# A task with one place to be sent to, known at the dawn (a narrow target whose pool is one tile),
+	# has a way from home to it confirmed in the touch's tick (`_she_can_be_sent_to()`), the units
+	# along it drawn there: the work ahead draws them out first.
+	if task and reach:
+		var places := NarrowTargetPool.tiles(task, _map, null)
+		if places.size() == 1:
+			reach.keep_a_way_ahead_to(places[0])
 
 ## Whether `step`'s contact is placed on a front day 3's fire could have caught on
 ## (`_fronts_a_fire_catches_on()`): a scar-riding step of a run that recorded no scar for it.
@@ -654,6 +661,9 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 				% [_step.index, "the place it was given" if _ground == NO_TILE
 				else RunTrace.tile(_ground)])
 		at = Vector2.INF
+	# The task is placed (or has nowhere to go): no way is kept ahead for it any longer.
+	if not _step.is_pickup and _walk.reach():
+		_walk.reach().keep_no_way_ahead()
 	if at == Vector2.INF:
 		if neighbor:
 			_events.retire(neighbor)
