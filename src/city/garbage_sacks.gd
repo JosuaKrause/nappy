@@ -54,14 +54,15 @@ static func alley_pile_tiles(map: CityMap, day: int) -> Array[Vector2i]:
 	var density := Tuning.degradation_for(day)
 	if density <= 0.0:
 		return tiles
-	for y in map.size_in_tiles().y:
-		for x in map.size_in_tiles().x:
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.ALLEY:
-				continue
-			var entry := _candidate(map, tile, day, density)
-			if entry and entry.pile:
-				tiles.append(tile)
+	var types := map.tile_types()
+	var width := map.size_in_tiles().x
+	var at := types.find(GameEnums.TileType.ALLEY)
+	while at != -1:
+		var tile := Vector2i(at % width, at / width)
+		var entry := _candidate(map, tile, day, density)
+		if entry and entry.pile:
+			tiles.append(tile)
+		at = types.find(GameEnums.TileType.ALLEY, at + 1)
 	return tiles
 
 static func _candidate(map: CityMap, tile: Vector2i, day: int, density: float) -> Placed:

@@ -54,7 +54,7 @@ static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteT
 		walk: WalkEvents,
 		builder: PlanBuilder, ground: RowGround, fronts: Dictionary, base: int,
 		keeps_the_main_road_open: bool, left_open: TutorialRoute = null) -> WalkSiting:
-	var corridor := Corridor.of(tree)
+	var corridor := tree.corridor() if tree else Corridor.of(null)
 	var calm := walk.calm()
 	var leave_alone: Array[Rect2] = calm.unused_ground() if calm else ([] as Array[Rect2])
 	var kept: Array[StreetNetwork.Segment] = left_open.lesson_streets() if left_open \

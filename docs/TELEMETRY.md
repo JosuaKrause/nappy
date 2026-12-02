@@ -1389,7 +1389,9 @@ from a list of tile coordinates is a thing nobody does twice.
 So a run writes `day<NN>-attempt<N>.png` into its own `maps/` folder: one four-pixel square per
 tile, coloured by tile type, with the home, the calm areas, the main road, today's closures, the
 day's corridor, every event the day placed and — at dusk — the trail she actually walked marked
-over it. `TelemetryMap` does the drawing.
+over it. `TelemetryMap` does the drawing, on the tick the day starts or ends (it reads the day's live
+plans and lists), and the PNG is encoded and written on a worker thread (`TelemetryPictureWriter`),
+as the stills are.
 
 **A day played twice writes two pictures.** A nerve retries a lost day without the calendar
 advancing — `RunCalendar.finish_day()` spends the nerve and gives the resistance's day back — so

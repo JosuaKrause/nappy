@@ -430,8 +430,9 @@ func write_map(map: CityMap, day: int, closures: Array[RoadClosure] = [],
 		return
 	var path := "%s/day%02d%s%s.png" % [_type_dir("maps"), day, _attempt_suffix(),
 			"-dusk" if at_dusk else ""]
-	if TelemetryMap.render(map, closures, tree, plans, trail, met).save_png(path) != OK:
-		push_warning("telemetry: could not write %s" % path)
+	# Drawn here, since it reads the day's live plans and lists, and encoded by the picture writer
+	# off the main thread: the dusk map is drawn on the tick that ends a lost day.
+	_pictures.write(TelemetryMap.render(map, closures, tree, plans, trail, met), path)
 
 ## The capture itself, split out because it is the only thing here that has to wait for a frame.
 ##

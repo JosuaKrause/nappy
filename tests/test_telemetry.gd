@@ -150,6 +150,8 @@ var _suite_log: Telemetry
 func _use_a_log_over(scratch: String) -> void:
 	_suite_log = _log
 	_log = Telemetry.new(scratch)
+	# The pictures a suite reads back are on disk when the call that took them returns.
+	_log.use_pictures(InlinePictureWriter.new())
 
 ## Frees the test's log and puts the suite's own back.
 func _put_back_the_suite_log() -> void:

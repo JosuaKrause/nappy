@@ -5,7 +5,8 @@ extends RefCounted
 ## touched or a day is lost, which is a moment she is walking: encoded on the main thread it is a
 ## frame as long as the encode, in the idle time after the draw, where a frame record shows it as
 ## `wait`. The readback of the viewport stays on the main thread, since only that thread may ask the
-## renderer; the encode and the file write run on the engine's worker pool. The Web build has no
+## renderer; the encode and the file write run on the engine's worker pool. A day's map (`Telemetry.write_map()`)
+## is drawn on the main thread and encoded here the same way. The Web build has no
 ## threads, so there the pool runs the task on the calling thread and the picture is written before
 ## `write()` returns.
 ##
