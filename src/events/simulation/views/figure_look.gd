@@ -4,8 +4,8 @@ extends EventLook
 ## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the leaf blower, the
 ## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
-## after him, and the single pictures that stand on a spot (a skip, a vent's steam, a crater, a
-## loudspeaker mast).
+## after him, and the single pictures that stand on a spot (a skip, a food cart, a vent's steam, a
+## crater, a loudspeaker mast).
 
 ## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
 ## `-along` being how much of the ground the leader covered lies between it and the child
@@ -104,6 +104,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.POSTER_CREW_SQUARE_BY_VIEW, event.facing_now(), canvas)
 		EventDef.Look.SKIP:
 			_draw_simple(EventPictures.SKIP, canvas)
+		EventDef.Look.FOOD_CART:
+			_draw_simple(_food_cart_picture(), canvas)
 		EventDef.Look.IMPACT_CRATER:
 			_draw_crater(canvas)
 		EventDef.Look.LANE_CRATER:
@@ -114,6 +116,13 @@ func _draw_figure(canvas: CanvasItem) -> void:
 							else EventPictures.STEAM, canvas)
 		EventDef.Look.LOUDSPEAKER_MAST:
 			_draw_mast(canvas)
+
+## **The food cart's picture for the street it stands on**, so its long side lies along the kerb: its
+## side on an east-west street, where its spread runs down the screen (`EventInstance.runs_vertically()`,
+## read off the street by `BodyStance.lies_vertically_at()`), its end on a north-south one. The row
+## never stands in a junction box, the one ground with no single street axis.
+func _food_cart_picture() -> String:
+	return EventPictures.FOOD_CART if event.runs_vertically() else EventPictures.FOOD_CART_END
 
 ## The two pedal frames a cyclist draws, `[by_view, by_view_b]`: the pelican's when the event is
 ## drawn as one (`is_drawn_as_a_pelican()`), the kid's otherwise. The one place the choice is read.

@@ -86,6 +86,7 @@ func run(t: TestRunner) -> void:
 	_test_a_flock_is_scenery(t)
 	_test_a_lethal_rows_line_reach_is_its_whole_field(t)
 	_test_a_parked_van_is_at_the_kerb(t)
+	_test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t)
 	_test_a_lorry_has_a_wall_to_back_into(t)
 	_test_nothing_stands_on_the_doorstep_street(t)
 	_test_nothing_the_catalogue_places_stands_on_held_ground(t)
@@ -1252,6 +1253,57 @@ func _test_a_parked_van_is_at_the_kerb(t: TestRunner) -> void:
 					"day %d: '%s' has the carriageway on the other side of it (%d)"
 					% [day, plan.row_id(), beside])
 	t.check(parked > 0, "and a run parks something (%d over 14 days)" % parked)
+
+## **A food cart on a sidewalk a route runs along leaves her the frontage lane, and none stands in a
+## junction box** *(minty-hedgehog 13: "food cart")*. The row is friction, so the day weights it onto
+## her routes' own sidewalks, and what keeps that fair is that its body, stood at the kerb where its
+## stance puts it (`BodyStance.of_plan()`), leaves at least `RouteSidewalkRule.HER_LANE_CLEARANCE`
+## between it and the frontage edge of the sidewalk: the lane she squeezes past it in. Measured off
+## where each planned body stands rather than off the numbers the row's role is read from, so a stance
+## that stood a kerb row anywhere else is caught. Its weight in a junction box is none, so no cart
+## stands where two streets cross. Over every day the row stands, on seed 4242's city planned on
+## each day's routes (`_planned_on_the_route()`), with the carts on route sidewalks counted so the
+## case cannot pass having asked nothing.
+func _test_a_food_cart_on_her_sidewalk_leaves_her_the_frontage_lane(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var sites := _sites_of(map)
+	var row := Shipped.rows().by_id("food_cart")
+	var placed := 0
+	var on_her_sidewalk := 0
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if not row.available_on(day):
+			continue
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		map.repaint(state)
+		var tree := RouteTree.for_day(map, day, null)
+		var corridor := Corridor.of(tree)
+		for plan in _planned_on_the_route(map, sites, day, tree):
+			if plan.row_id() != row.id():
+				continue
+			placed += 1
+			var tile := map.world_to_tile(plan.placed_at())
+			var offsets := map.corridor_offsets(tile)
+			t.check(offsets.x < 0 or offsets.y < 0,
+					"day %d: the food cart at %s stands outside every junction box" % [day, tile])
+			if not corridor.carries_a_route(tile):
+				continue
+			var inward := map.pavement_inward(tile)
+			t.check(inward != Vector2i.ZERO,
+					"day %d: the food cart at %s stands on a sidewalk with a frontage" % [day, tile])
+			if inward == Vector2i.ZERO:
+				continue
+			on_her_sidewalk += 1
+			var across := Vector2(inward)
+			var frontage := map.tile_to_world(tile + inward) + across * Tuning.TILE_SIZE * 0.5
+			var body := BodyStance.of_plan(map, plan).center()
+			var gap := absf((frontage - body).dot(across)) - row.obstructs_within()
+			t.check(gap >= RouteSidewalkRule.HER_LANE_CLEARANCE,
+					"day %d: the food cart at %s leaves %.1fpx to the frontage, where she needs %.0f"
+					% [day, tile, gap, RouteSidewalkRule.HER_LANE_CLEARANCE])
+	t.check(placed > 0, "the days the food cart stands place some (%d)" % placed)
+	t.check(on_her_sidewalk > 0,
+			"and some stand on sidewalks her routes run along (%d of %d)" % [on_her_sidewalk, placed])
 
 ## Playtest 07, finding 15: *"the backing out lorry does not connect to the building making it
 ## hard to visually read."* The danger is the gap behind a wall of metal, so there has to be a

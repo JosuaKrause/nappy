@@ -21,13 +21,16 @@ extends RefCounted
 ## what a test cannot judge."
 ##
 ## It also holds the rows drawn as several figures behind one, the schoolchildren's pack and the
-## policeman behind the robber in the street chase, and
+## policeman behind the robber in the street chase, which of its two pictures the food cart lies in on
+## each axis of street, and
 ## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
 const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const EastWestStreet := preload("res://tests/east_west_street.gd")
+const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 
 ## `EightDirection`'s own sector order (0 E .. 7 NE), and the view/mirror `docs/GRAPHICS.md`'s
 ## mirror convention says each one draws — identical to `WalkerLook.VIEW_BY_SECTOR` and
@@ -165,6 +168,7 @@ func run(t: TestRunner) -> void:
 	_test_kerb_parked_vans_keep_their_axis_chosen_view(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
+	await _test_the_food_cart_lies_along_its_kerb(t)
 	_test_burst_water_main_draws_no_body_shadow(t)
 	_test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t)
 	_test_every_moving_vehicle_has_wheels_on_its_own_canvas(t)
@@ -1321,6 +1325,49 @@ func _test_vehicle_views_are_grounded_at_the_canvas_bottom(t: TestRunner) -> voi
 			t.check(gap <= FOOTPRINT_TOLERANCE_PX,
 					"%s's %s view grounds within %dpx of its own canvas bottom (got %dpx)"
 					% [name, view, FOOTPRINT_TOLERANCE_PX, gap])
+
+## How far up from the bottom of a picture's ink counts as where it meets the ground, in px.
+const GROUND_ROWS_PX := 3.0
+
+## **The food cart lies with its long side along the kerb, and meets the ground inside its body**: on
+## an east-west street it is drawn in its side picture, on a north-south one in its end picture,
+## read off the street it stands on as a spread's axis is (`EventInstance.runs_vertically()`), each
+## stood through a recording drawer on a street of that axis. Each picture's ink in its bottom
+## `GROUND_ROWS_PX`, read off the baked page as the vehicles' grounding is, is no wider than twice
+## the row's body, the solid half-silhouette it obstructs as; the umbrella above may overhang.
+func _test_the_food_cart_lies_along_its_kerb(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("food_cart")
+	var page := AtlasLibrary.new().page_image(EventPictures.ATLAS_GROUP)
+	t.check(page != null, "the baked events page reads back as an image")
+	var streets: Array[Array] = [[EastWestStreet.new(), EventPictures.FOOD_CART, "an east-west"],
+			[NorthSouthStreet.new(), EventPictures.FOOD_CART_END, "a north-south"]]
+	for street in streets:
+		var map: WorldMap = street[0]
+		var expected: String = street[1]
+		var instance: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
+		var stood: Array[String] = []
+		for entry in DrawnEvent.shown(instance):
+			if entry.canvas == instance and entry.kind == &"stand" and not stood.has(entry.picture):
+				stood.append(entry.picture)
+		instance.free()
+		t.check(stood == [expected], "on %s street the food cart is drawn in %s (%s)"
+				% [street[2], expected, str(stood)])
+		if page == null:
+			continue
+		var image := page.get_region(AtlasTable.baked().region_rect(StringName(expected)))
+		var used := image.get_used_rect()
+		var scale := float(image.get_width()) / EventPictures.native_size(expected).x
+		var left := image.get_width()
+		var right := -1
+		for y in range(maxi(used.position.y, used.end.y - ceili(GROUND_ROWS_PX * scale)), used.end.y):
+			for x in image.get_width():
+				if image.get_pixel(x, y).a > 0.5:
+					left = mini(left, x)
+					right = maxi(right, x)
+		var width := float(right - left + 1) / scale
+		t.check(right >= left and width <= def.obstructs_within() * 2.0,
+				"%s meets the ground across %.1fpx, inside twice its %.0fpx body"
+				% [expected, width, def.obstructs_within()])
 
 ## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
 ## asked for no shadow under it — the row's look says whether a shadow goes under its body
