@@ -300,6 +300,35 @@ func trim(route: PackedVector2Array, mover: Mover) -> PackedVector2Array:
 		break
 	return kept
 
+## **Whether `trim()` keeps a first leg of `route`**: two points or more of what it hands back, which
+## is all a caller asking only whether a route can be walked at all reads of the cut. `trim()` keeps
+## the leg whole where its whole sweep is open and otherwise cuts it at the largest share
+## `_farthest_along()` finds open, keeping a leg only where that share is above zero, so the leg
+## is kept exactly when the whole sweep or one of the shares that search tries in turn (a half, a
+## quarter, down to the last of under a pixel) is open. Asked here for the shortest share first,
+## a sweep of a pixel and the body's reach, which is open wherever the mover stands in the clear, so
+## the answer is nearly always one short sweep rather than the leg's whole length and then the
+## search's every step; where it is not open, each of the others is asked in turn, so the answer is
+## `trim()`'s whatever the ground. A route of fewer than two points keeps none.
+func keeps_a_leg(route: PackedVector2Array, mover: Mover) -> bool:
+	if not _map.has_ground():
+		return route.size() >= 2
+	if route.size() < 2 or not passable_at(route[0], mover):
+		return false
+	var from := route[0]
+	var leg := route[1] - from
+	var length := leg.length()
+	var share := 1.0
+	while share * length > 1.0:
+		share *= 0.5
+	if _sweep_is_clear(from, leg * share, mover):
+		return true
+	while share < 1.0:
+		share *= 2.0
+		if _sweep_is_clear(from, leg * share, mover):
+			return true
+	return false
+
 ## The largest share of `leg` from `from` whose swept step is open to `mover`, to within a
 ## pixel: a shorter step down the same line asks a prefix of the same ground, so the open share is
 ## one interval from zero and a halving search finds its end.

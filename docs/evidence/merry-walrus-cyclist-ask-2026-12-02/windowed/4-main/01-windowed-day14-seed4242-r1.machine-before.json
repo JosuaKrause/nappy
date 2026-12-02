@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.83544921875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 77,
+  "processes": [
+    {
+      "cpu_percent": 56.7,
+      "pid": 50638,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 30.3,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 12.6,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 12.4,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.4,
+      "pid": 19643,
+      "name": "BiomeAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796224304.040122,
+  "load_per_core": 0.479,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.84 on 8 cores is 0.48 per core, above 0.25"
+  ]
+}
