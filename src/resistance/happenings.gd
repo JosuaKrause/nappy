@@ -45,11 +45,11 @@ const RAID_PATROL_REACH_TILES := 7
 ## `ResistanceSteps.swing_day()`'s, the day its task sends her to the swing.
 const MARKET_DAY := 11
 const COLUMN_DAY := 13
-## How far from the swing park's edge she is when its cordon's ground is worked out ahead
-## (`ParkCordonGround`): near enough that the day's units round the park have drawn as she came to
-## them, so the obstruction the ground is made under is the one the cordon is started under and the
-## sweep is not made again for each unit drawn on her way there, far enough that its few milliseconds
-## fall in a tick before the touch, with the walk across the park's edge to the swing still to go.
+## How far from the swing park's edge she is when its cordon's ground is made current
+## (`ParkCordonGround`, swept at the dawn): near enough that the day's units round the park have drawn
+## as she came to them, so the ground is made over once for the obstruction the cordon is started
+## under, far enough that the little that costs falls in a tick before the touch, with the walk across
+## the park's edge to the swing still to go.
 const PARK_GROUND_AHEAD := 5.0 * Tuning.TILE_SIZE
 
 var _map: CityMap
