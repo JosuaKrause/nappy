@@ -1226,6 +1226,11 @@ const LESSON_SEND_RETRY := 0.2
 ## room (`_send_what_waited()`). Emptied by `start_day()`.
 var _sent_waiting: Array[EventDef] = []
 
+## Where she may stand under a cyclist's badge and a row has no place down her line, the last time
+## `_has_a_route_while_its_badge_is_up()` refused one: the spot its next ask starts with. Where
+## the ask starts, nothing more; no answer is read from it.
+var _badge_found_no_ground_at := Vector2.INF
+
 ## **What waited for room takes the clock's turn** (`due()`, once its wait is over): the first row of
 ## `_sent_waiting` that has room now, asked in the order they were drawn, answered as `due()` answers
 ## and the next wait rolled; the empty array where none has, and the turn goes to the next marble.
@@ -1264,20 +1269,30 @@ func _sited(next: EventDef, at: Vector2, heading: Vector2, view: VisibleView) ->
 	var path: PackedVector2Array
 	var crouch := 0.0
 	var crossing_point: Variant = null
+	var straightened := Vector2.ZERO
+	var toward_her_on_foot := false
 	if next.is_warned_in_its_lane():
 		_begin_a_sweep()
 		path = _in_the_lane_beside_her(at, heading, next, view)
 		_end_the_sweep()
 	elif next.comes_toward_her():
-		path = _toward_her_on_the_road(at, heading, next, view) \
-				if next.keeps_to_the_carriageway() \
-				else _toward_her(at, heading, next, view)
+		if next.keeps_to_the_carriageway():
+			path = _toward_her_on_the_road(at, heading, next, view)
+		else:
+			toward_her_on_foot = true
+			straightened = _onto_her_side(at, heading)
+			path = _toward_her(at, straightened, next, view)
 	else:
 		var crossing := _crossing_with_its_crouch(at, heading, next)
 		path = crossing[0]
 		crouch = crossing[1]
 		crossing_point = crossing[2]
 	if not path.is_empty() and not clear_to_send(path, next):
+		path = PackedVector2Array()
+	# The dearest question last: a refusal the doors or a plan's room give is the cheaper one, and
+	# the row is refused whichever of the two says so.
+	if not path.is_empty() and toward_her_on_foot and next.warns_before_it_exists() \
+			and not _has_a_route_while_its_badge_is_up(next, at, straightened):
 		path = PackedVector2Array()
 	return [path, crouch, crossing_point]
 
@@ -1446,7 +1461,8 @@ func _crossing_with_its_crouch(at: Vector2, heading: Vector2, def: EventDef = nu
 ## along her literal heading, the lead drifts across the carriageway from a heading only a little off
 ## the corridor's own axis — a diagonal drag on the touch controls crosses a six-tile street before
 ## the lead reaches the edge of the view, landing the row on the far sidewalk, where it reads as
-## scenery rather than as a lane she has to answer for. `_onto_her_side()` below is the preference,
+## scenery rather than as a lane she has to answer for. `site_heading` is the heading
+## `_onto_her_side()` gives, which `_sited()` works out and hands in, and is the preference,
 ## not a requirement: where there is no pavement edge to prefer — the carriageway, a junction, open
 ## ground — or the heading has no along-corridor component to send it down, the literal heading is
 ## used exactly as before.
@@ -1457,17 +1473,14 @@ func _crossing_with_its_crouch(at: Vector2, heading: Vector2, def: EventDef = nu
 ##
 ## Empty when there is no sidewalk or square at the place, or the route would leave the map. The
 ## caller waits and asks again.
-func _toward_her(at: Vector2, heading: Vector2, def: EventDef,
+func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 		view: VisibleView = null) -> PackedVector2Array:
-	var site_heading := _onto_her_side(at, heading)
 	var place := PendingWarning.down_her_line(_map, def, at, site_heading, view)
 	if place == Vector2.INF:
 		return PackedVector2Array()
 	var path := _navigator.trim(PendingWarning.route_down_her_line(_map, place, at, site_heading),
 			EventInstance.mover_for(def))
 	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
-		return PackedVector2Array()
-	if def.warns_before_it_exists() and not _has_a_route_while_its_badge_is_up(def, at, site_heading):
 		return PackedVector2Array()
 	return path
 
@@ -1487,6 +1500,16 @@ func _toward_her(at: Vector2, heading: Vector2, def: EventDef,
 ## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn here
 ## (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
 ## are asked against the view round her, the camera not being where it will be.
+##
+## **Asked one spot at a time, stopping at the first that refuses**: the answer is that every spot has
+## a place and a route, so it does not depend on the order they are asked in, and a refusal ends the
+## question at the first spot that gives it. A row refused here is asked again every second while she
+## walks (`due()`). `_badge_found_no_ground_at`, the spot that refused last, is asked first, **but
+## only where it is among this ask's spots**: they are the tiles of one colour of a chessboard
+## anchored to her own tile, so her tile moved by an even sum of tiles and the spot still within the
+## badge's reach. After a step of one tile, or a spot out of reach, the ask starts where a fresh one
+## does. It is where the next ask starts and never what it answers, and the speed-up it gives is not
+## separated here from asking the doors first (`_sited()`) and the early stop.
 func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: Vector2) -> bool:
 	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
 	var reach := PendingWarning.reach_during_the_badge(def)
@@ -1501,14 +1524,17 @@ func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: V
 			var spot := _map.tile_to_world(tile)
 			if spot.distance_to(at) <= reach:
 				spots.append(spot)
-	var places := PendingWarning.down_her_line_from_each(_map, def, spots, direction)
+	var refused_before := spots.find(_badge_found_no_ground_at)
+	if refused_before > 0:
+		spots.remove_at(refused_before)
+		spots.push_front(_badge_found_no_ground_at)
+	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction)
 	var mover := EventInstance.mover_for(def)
-	for i in spots.size():
-		if places[i] == Vector2.INF:
-			return false
-		var path := _navigator.trim(PendingWarning.route_down_her_line(_map, places[i], spots[i],
-				direction), mover)
-		if path.size() < 2:
+	for spot in spots:
+		var place: Vector2 = place_from.call(spot)
+		if place == Vector2.INF or _navigator.trim(
+				PendingWarning.route_down_her_line(_map, place, spot, direction), mover).size() < 2:
+			_badge_found_no_ground_at = spot
 			return false
 	return true
 
