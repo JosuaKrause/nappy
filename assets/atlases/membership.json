@@ -892,6 +892,8 @@
         "src/routes/closure_marker.gd",
         "src/city/traffic_light.gd",
         "src/city/city_edge.gd",
+        "src/city/quay_lantern.gd",
+        "src/city/quay_rail.gd",
         "src/resistance/cordon_tape.gd"
       ],
       "members": [
@@ -914,6 +916,8 @@
         "art/closures/rubble_vertical.svg",
         "art/closures/sign_closed.svg",
         "art/props/bridge_deck.svg",
+        "art/props/quay_lantern.svg",
+        "art/props/quay_rail.svg",
         "art/props/signal_head.svg",
         "art/props/signal_head_back.svg",
         "art/props/signal_head_side.svg",
