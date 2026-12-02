@@ -57,7 +57,7 @@ func _plan_uncached(map: CityMap, day: int) -> Array[RoadClosure]:
 ## the guard at the bottom — some day across the sweep has to have felled a tree — (the kinds are
 ## drawn from a bag, and a tree-lined street is a small share of the closures: the first four maps
 ## of the sweep fell none, the first eight four),
-## and what the loop is actually checking is a **gate** inside `_pick_kind`, asked once per
+## and what the loop is actually checking is a **gate** inside `name_kind`, asked once per
 ## closure: a weight rather than a gate would have shown up on the first map that felled one.
 func _test_a_fallen_tree_only_falls_where_a_tree_stood(t: TestRunner) -> void:
 	var felled := 0

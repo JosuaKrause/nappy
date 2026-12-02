@@ -12,6 +12,8 @@ func run(t: TestRunner) -> void:
 	rig.case_closure_counts_follow_the_act(t)
 	rig.case_an_act_shuts_its_quota_in_every_city(t)
 	rig.case_the_planner_closes_by_the_days_hand_of_kinds(t)
+	rig.case_a_crane_stands_only_where_its_tower_fits(t)
+	rig.case_a_crane_names_a_kind_without_reading_the_planners_stream(t)
 	rig.case_most_of_a_closed_streets_ground_stays_closed(t)
 	rig.case_calm_ground_is_still_walkable_to(t)
 	rig.case_a_mid_segment_opening_stays_reachable_from_its_own_side(t)

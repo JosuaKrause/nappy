@@ -142,27 +142,115 @@ func case_an_act_shuts_its_quota_in_every_city(t: TestRunner) -> void:
 					% [map.city_seed(), act, shut, owed])
 
 ## **The planner closes by the kinds the bag drew the day**: a closure's kind is one of the day's hand
-## (`ClosureDraw.kinds_for()`) as often as the hand holds it, a fallen tree (which is no marble, and
-## comes on a tree-lined street at its own odds) apart. A planner that rolled its own kinds would put
-## cordons and accidents where the hand holds none.
+## (`ClosureDraw.kinds_for()`) as often as the hand holds it, the kinds a street offers apart: a fallen
+## tree is no marble and comes on a tree-lined street at its own odds, and a crane takes a street
+## whose marble was drawn, so a crane and the bag's kinds together are no more than the hand holds. A
+## planner that rolled its own kinds would put cordons and accidents where the hand holds none.
 func case_the_planner_closes_by_the_days_hand_of_kinds(t: TestRunner) -> void:
 	var checked := 0
 	for map in _maps:
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var hand := ClosureDraw.kinds_for(day, map.city_seed())
 			var used := {}
+			var drew := 0
 			for closure in _plan(map, day):
 				var kind := closure.kind()
 				if kind == RoadClosure.Kind.PARK or kind == RoadClosure.Kind.FALLEN_TREE:
 					continue
-				used[kind] = int(used.get(kind, 0)) + 1
+				drew += 1
+				if kind != RoadClosure.Kind.CRANE:
+					used[kind] = int(used.get(kind, 0)) + 1
 			checked += 1
+			t.check(drew <= hand.size(), "seed %d day %d draws %d marbles from a hand of %d"
+					% [map.city_seed(), day, drew, hand.size()])
 			for kind: int in used:
 				t.check(int(used[kind]) <= hand.count(kind),
 						"seed %d day %d closes %d streets as %s with %d in its hand"
 						% [map.city_seed(), day, int(used[kind]), RoadClosure.display_name(kind),
 						hand.count(kind)])
 	t.check(checked > 0, "the sweep had days to check against their hands (%d)" % checked)
+
+## **A crane names a street's kind without reading the planner's stream** (`ClosurePlanner.name_kind()`,
+## the step the planner names each accepted street's kind with). From the same state of the planner's
+## `rng` and the same hand, naming a street with a crane offered and naming it without one leave the
+## `rng` in the same state and the hand holding the same marbles, and name the same kind, but for a
+## crane in place of a kind of act I's (`RoadClosure.a_crane_may_take()`): a cordon or a collapse stays
+## itself. That is what keeps every closure's street, and every closure no crane takes its kind,
+## whatever the cranes do; a crane that read the planner's stream would move every street picked after
+## it. Real hands (`ClosureDraw.kinds_for()`) over every day, on streets with trees and without.
+func case_a_crane_names_a_kind_without_reading_the_planners_stream(t: TestRunner) -> void:
+	var cranes := 0
+	var kept := 0
+	for index in RULE_SEEDS:
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			var reached := RoadClosure.kinds_on(day)
+			for street_has_trees: bool in [false, true]:
+				var plain := RandomNumberGenerator.new()
+				plain.seed = hash("name kind:%d:%d:%s" % [index, day, street_has_trees])
+				var offered := RandomNumberGenerator.new()
+				offered.seed = plain.seed
+				var plain_hand := ClosureDraw.kinds_for(day, BASE_SEED + index * 13)
+				var offered_hand: Array[int] = plain_hand.duplicate()
+				var streets := 0
+				while not plain_hand.is_empty() and streets < 64:
+					streets += 1
+					var label := "seed %d day %d street %d (trees %s)" % [index, day, streets,
+							street_has_trees]
+					var named := ClosurePlanner.name_kind(plain_hand, reached, plain, street_has_trees,
+							false)
+					var with_crane := ClosurePlanner.name_kind(offered_hand, reached, offered,
+							street_has_trees, true)
+					t.check(offered.state == plain.state and offered_hand == plain_hand,
+							"%s: a crane offered leaves the planner's stream and hand as they are without"
+							% label)
+					var expected := RoadClosure.Kind.CRANE if RoadClosure.a_crane_may_take(named) \
+							else named
+					t.check(with_crane == expected, "%s: offered a crane, %s is named %s (expected %s)"
+							% [label, RoadClosure.display_name(named), RoadClosure.display_name(with_crane),
+							RoadClosure.display_name(expected)])
+					if with_crane == RoadClosure.Kind.CRANE:
+						cranes += 1
+					elif named == RoadClosure.Kind.CORDON or named == RoadClosure.Kind.RUBBLE:
+						kept += 1
+	t.check(cranes > 0 and kept > 0,
+			"the sweep named cranes (%d) and kept cordons and collapses offered a crane (%d)"
+			% [cranes, kept])
+
+## **A crane stands only where one can, and its tower stands over nothing she can walk on.** Every
+## crane the planner stands over the sweep is on a street that takes one (`RoadClosure.
+## takes_a_crane()`), which is an east-west street, and every tile under the tower's drawn rectangle
+## (`ClosureMarker.tower_rect()` about the street's middle) is ground of the closed street itself or
+## ground nobody can stand on; the tower's top stays inside the block north of the street. Asked of
+## the real plans rather than of a rule written again here, so a street the rule let through that a
+## tower would draw over a walkable tile fails.
+func case_a_crane_stands_only_where_its_tower_fits(t: TestRunner) -> void:
+	var cranes := 0
+	for map in _maps:
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			for closure in _plan(map, day):
+				if closure.kind() != RoadClosure.Kind.CRANE:
+					continue
+				cranes += 1
+				var label := "seed %d day %d crane %s" % [map.city_seed(), day, closure.street_words()]
+				var street := map.street_network().by_key(closure.street_key())
+				t.check(street.horizontal and RoadClosure.takes_a_crane(map, street),
+						"%s stands on an east-west street with building lots behind it" % label)
+				var drawn := ClosureMarker.tower_rect(closure.kind())
+				drawn.position += closure.cause_centre(map)
+				var block_top := float(street.tile_rect().position.y - Tuning.BLOCK_SIZE) \
+						* Tuning.TILE_SIZE
+				t.check(drawn.position.y >= block_top,
+						"%s's tower tops out inside the block north of its street (%.0f, the block %.0f)"
+						% [label, drawn.position.y, block_top])
+				var under := Rect2i(Vector2i((drawn.position / Tuning.TILE_SIZE).floor()),
+						Vector2i.ZERO)
+				under = under.expand(Vector2i((drawn.end / Tuning.TILE_SIZE).ceil()))
+				for tile in map.rect_tiles(under):
+					if closure.covers_tile(tile) or not map.is_walkable(tile):
+						continue
+					t.check(false, "%s's tower stands over walkable %s outside its street"
+							% [label, tile])
+	t.check(cranes > 0, "the sweep stood cranes to look at (%d)" % cranes)
 
 ## Both mouths always come out, and nothing a closure marks closed ever stops being walkable —
 ## `close_streets` narrows *how much* of a street is unreachable, never whether the ground itself
