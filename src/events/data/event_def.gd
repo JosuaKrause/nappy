@@ -886,7 +886,8 @@ var _vehicle: VehicleSpec
 ## than *in a traffic lane*, and a lorry reversing into a yard has to be backing into a building.
 enum Pavement {
 	ANY,
-	## Against the kerb, with the carriageway on the other side of it. Where a vehicle parks.
+	## Against the kerb, with the carriageway on the other side of it. Where a vehicle parks, and
+	## where a food cart stands, leaving her the frontage lane.
 	AT_THE_KERB,
 	## Against the frontage, with a building wall behind it. Where a lorry backs in.
 	AGAINST_THE_BUILDING,
