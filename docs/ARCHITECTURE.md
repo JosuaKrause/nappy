@@ -547,6 +547,9 @@ src/
 	neighbor_starts.gd      the tiles day 10's neighbor is drawn from: the band of the walk home, off
 	                         her screen, on ground a contact may stand on; the dawn asks the half of
 	                         that ground the day fixes ahead of the touch that draws the start
+	kept_walk_field.gd      day 10's neighbor's walk fields, swept at the dawn and made over as the
+	                         day's draws shut more ground, so the touch that lays the walk reads one
+	                         rather than sweeping the city again
 	station_way.gd          the walkers' way to the power station's door over the ground as it stands
 	                         (the carriageway costs far more than a sidewalk), laid at the dawn and
 	                         asked again, bounded, where ground shuts on the morning neighbor's own
@@ -630,6 +633,9 @@ src/
 	walk_field.gd         the walking-distance sweep over a map's ground, out from the places it is
 	                      begun from, a slice a frame: the red arrow's "closest by walking" and
 	                      the chase way's walk to her
+	walk_field_repair.gd  a city's walk field made over for ground that has shut since it was swept
+	                      (the tiles that walked through it lengthened or lost), exactly the
+	                      field a second sweep gives, without sweeping the city again
 	chase_way.gd          the way a chaser follows to her round the buildings between them: a sweep
 	                      out from her kept fresh as she moves, read a step at a time; made by
 	                      `Navigator.way_to()`, held by day 13's task guard and the posted roadblock

@@ -7,11 +7,10 @@ lapped first (a throwaway timing of the pieces, never committed) and measured as
 `tools/machine-quiet.py` beside each run. The sizes are those of `docs/evidence/merry-walrus-what-is-left-2026-12-01/` (windowed `--route` walks on seeds 4242, 67
 and 1234, two runs each, and headless laps of the same ticks).
 
-- **Day 10's neighbor start is 33 to 38 ms on seeds 4242 and 1234 and 15 to 23 ms on seed 67** (`_begin_step()` of the task, headless lap; a frame of 49 to 55 ms and
-  29 to 32 ms, the largest frames of the 42 windowed runs): of the seed 12345 walk, as last lapped, the walk field 5.9 ms (`_map.walk_field()` over the shut ground,
-  laid again at the touch since the draws since the dawn shut more), `OPEN_TO_IT` asked of the 1250 tiles in the band 3.7 ms (a body or a soft seal on the tile, which
-  the day's draws change: not read off the field, since `CityMap.passable()` answers more than the field's blocked tiles), the band test 2 ms and the walk laid and the
-  units along it drawn 1.3 ms. Seeds 4242, 1234 and 67 are not lapped in pieces.
+- **Day 10's neighbor start holds the units drawn along its walk, 12 to 13 ms on seeds 4242 and 1234 (1.6 to 2.3 ms on seed 67)**, in a touch whose `resistance` bucket is
+  19.5 to 21.6 ms (7.4 to 7.6 ms on seed 67; `ResistanceDirector._send_the_neighbor_home()`, `_draw_the_ground_along()`). They cannot move to the dawn: the walk is only known once
+  the start is drawn from the day's stream, and a unit drawn earlier or elsewhere changes what the draw places. A cut keeps the start, the walk and the units drawn
+  (`probes/director_placement_fingerprint.gd` prints the same lines on main and on the change).
 - **Day 12's park cordon has a tick of 12 ms on seed 4242 and ticks of 6 to 10 ms before it** (`ResistanceHappenings.tick()`, headless lap): tick 614 on seed 4242 is the tick
   after the swing's touch (12.4 and 11.9 ms; a frame of 20.1 and 18.5 ms), and the pieces, as last lapped (`ParkCordon._set_out()`): the officers' paths 6.5 ms
   (`_lay_the_round()`'s breadth-first searches through the navigator, about 1.5 ms each, one for each leg round the park whose straight line a body cuts), the last gap's choice 3 to 4 ms

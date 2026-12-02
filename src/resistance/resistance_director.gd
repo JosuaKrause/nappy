@@ -297,6 +297,11 @@ func use_bus(bus: _BUS) -> void:
 var _own_reach: DayReach = null
 ## The starts day 10's neighbor may be drawn from (`_send_the_neighbor_home()`), made by `setup()`.
 var _neighbor_starts: NeighborStarts
+## The two walk fields day 10's neighbor's walk is laid over (`_send_the_neighbor_home()`), kept as the
+## day's draws shut more ground: over the sidewalks and crossings alone (the carriageways shut as
+## well) and over every walkable tile. Made at the dawn that asks ahead for the neighbor's ground, or
+## by the first walk laid, and let go in `start_day()`.
+var _neighbor_walks: Array[KeptWalkField] = []
 ## **The ground she is sent to for the place being fixed**: the tile she stands on to touch the
 ## contact, named by whichever search fixed the place (the tile a pick was made on, the tile
 ## beside a mast's foot, the tile a roadblock is touched from, the frontage below a door, the
@@ -445,6 +450,7 @@ func _start_the_day(day: int, rng: RandomNumberGenerator, day_length: float) -> 
 	_own_reach = null
 	if _neighbor_starts:
 		_neighbor_starts.forget()
+	_neighbor_walks = []
 	_cleared = {}
 	# A fresh attempt at the day starts without the package, whether this is the first try
 	# or a retry after a nerve — see _run.resistance().is_carrying_package().
@@ -2639,21 +2645,16 @@ func _send_the_neighbor_home() -> EventInstance:
 	var wanted := _neighbor_walk_asked_for()
 	var ground := _spawn_siting.ask_of_ground()
 	var kept := NO_TILE
-	# What each of the two walks was laid over by the pass before (`on_foot`, then `shut`): a pass
-	# that drew nothing which shuts or stands on more ground lays it over the same ground, and the
-	# walk field over it is the one it had.
-	var laid_over: Array[Dictionary] = [{}, {}]
-	var laid_field: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
+	# The walk is laid over the sidewalks and crossings alone (`which` 0), then over every walkable
+	# tile (1). A field is kept (`_neighbor_walks`): the dawn's is the one a pass starts from, made
+	# over for the ground the draws since have shut, and a pass that drew nothing which shuts or stands
+	# on more ground gets the field the pass before had.
+	var walks := _the_neighbors_walks()
 	for pass_index in WayConfirmation.PASSES:
 		var shut := _neighbor_walk_shut()
-		var on_foot := _neighbor_walk_on_foot(shut)
 		var laid_again := false
 		for which in 2:
-			var blocked := on_foot if which == 0 else shut
-			if pass_index == 0 or blocked != laid_over[which]:
-				laid_over[which] = blocked
-				laid_field[which] = _map.walk_field(door, blocked)
-			var field := laid_field[which]
+			var field := walks[which].lay(door, shut)
 			var start := kept if _is_a_neighbor_start(field, wanted, kept, ground) \
 					else _a_neighbor_start(field, wanted, ground)
 			if start == NO_TILE:
@@ -2690,23 +2691,27 @@ func _neighbor_walk_shut() -> Dictionary:
 	shut.merge(_bodies_standing_but_the_door())
 	return shut
 
-## `shut` and the carriageways as well: what the neighbor's walk is laid round where it goes over
-## sidewalks and crossings alone.
-func _neighbor_walk_on_foot(shut: Dictionary) -> Dictionary:
-	var on_foot := shut.duplicate()
-	for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
-		on_foot[tile] = true
-	return on_foot
+## **The two walk fields the neighbor's walk is laid over**, made the first time they are asked for
+## the day: the first one's ground is the carriageways as well as what the day shuts, where the walk
+## goes over sidewalks and crossings alone, and the second's is only what the day shuts.
+func _the_neighbors_walks() -> Array[KeptWalkField]:
+	if _neighbor_walks.is_empty():
+		var carriageways := {}
+		for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
+			carriageways[tile] = true
+		_neighbor_walks = [KeptWalkField.new(_map, carriageways), KeptWalkField.new(_map, {})]
+	return _neighbor_walks
 
 ## **Asks at the dawn of the day whose task is the neighbor's** the half of the start's ground the
 ## dawn fixes, over the band the dawn's walk field offers (`NeighborStarts.prime()`), so the tick
 ## that reads the mark asks it only of the tiles the day's draws moved into the band. Places
-## nothing and rolls nothing.
+## nothing and rolls nothing. The field it lays is the one the touch's walk starts from (`KeptWalkField`),
+## made over there for the ground the day's draws shut since, not swept again.
 func _ask_ahead_for_the_neighbors_ground() -> void:
 	if not _events:
 		return
 	var door := _map.world_to_tile(_map.doorstep_world_position())
-	var field := _map.walk_field(door, _neighbor_walk_on_foot(_neighbor_walk_shut()))
+	var field := _the_neighbors_walks()[0].lay(door, _neighbor_walk_shut())
 	_neighbor_starts.prime(field, _neighbor_walk_asked_for(), _spawn_siting.ask_of_ground())
 
 ## **Every tile a solid body stands on** (`CityMap.obstructed_tiles()`), but the doorstep's own, which
