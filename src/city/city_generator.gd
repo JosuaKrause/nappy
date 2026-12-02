@@ -71,6 +71,13 @@ const ALLEY_CHANCE := {
 	GameEnums.BlockPurpose.BIG_BUILDING: 0.0,
 }
 
+## How many tiles a side the footing of a quiet square's statue or fountain covers: the middle two by
+## two of the lot, whose shared corner is the lot's centre on every lot a quiet square has (one block,
+## 8 tiles a side, or a zone of 22 by 8 or 22 by 22, all even). `Prop.MONUMENT_FOOTING_RADIUS` is the
+## circle on it that stops her body, drawn as the base's own ground circle, and it covers the middle of
+## each of the four tiles, so the tiles the map records as solid and the body she meets agree.
+const MONUMENT_FOOTING_TILES := 2
+
 ## A commercial block goes dark before anything else happens to it.
 const BOARDING_CHANCE := 0.5
 
@@ -196,6 +203,9 @@ static func _attempt(seed_value: int, choices: Dictionary = {}) -> CityMap:
 	StreetLayout.lay(map)
 	var purposes := _assign_purposes(map, rng, choices)
 	var block_rects := _build_blocks(map, purposes, rng, choices)
+	# **Again, now the blocks are built**: a quiet square's statue or fountain stands in the post
+	# record beside the precincts' posts, and its footing exists only once its block is carved.
+	map.index_posts()
 	_place_home(map, block_rects)
 	_plan_arcs(map, purposes, rng)
 	_plan_the_swing_park(map)
@@ -917,6 +927,76 @@ static func _build_blocks(map: CityMap, purposes: Dictionary,
 				block_rects[block] = _build_block(map, block, purposes[block], layout_rng)
 	return block_rects
 
+## **A statue or a fountain at the quiet square's centre** *(minty-hedgehog 11: "the parks with
+## concrete flooring need some variety. maybe statues or fountains in the center")*, its footing the
+## middle `MONUMENT_FOOTING_TILES` square of `lot`, solid ground she walks round ("fountain and statue
+## should block at their footing"). Which of the two is rolled from the city's seed on a stream of its
+## own, the same trick `_assign_street_kinds` uses, so a square keeps its monument every run of the
+## seed and adding it moves nothing else a seed already decided.
+##
+## **Checked before it is accepted**, never repaired afterwards (`_the_square_stays_crossable()`): a
+## footing that would leave the square uncrossable is not raised at all. No route the day needs runs
+## across a square's middle: the routes travel the lattice, and a zone's absorbed streets are absent
+## from it (`CityMap.blocked_segments()`), so the check that the square stays one piece of ground,
+## reached from every side, is the whole of what the footing can take from a day.
+##
+## *Proposed, not asked for:* one per square, at its centre, and which of the two by the seed
+## (the speckled-lemur entry's proposal), open to the player's overturn.
+static func _raise_the_monument(map: CityMap, block: Vector2i, lot: Rect2i,
+		layout: BlockLayout) -> void:
+	var side := Vector2i.ONE * MONUMENT_FOOTING_TILES
+	var footing := Rect2i(lot.position + (lot.size - side) / 2, side)
+	if not _the_square_stays_crossable(map, lot, footing):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("monument:%d:%d:%d" % [map.city_seed(), block.x, block.y])
+	layout.carve_monument(footing, BlockLayout.Monument.FOUNTAIN if rng.randf() < 0.5
+			else BlockLayout.Monument.STATUE)
+
+## Whether `footing` leaves the square `lot` crossable: it stands clear of the lot's edge ring, where
+## the square meets the streets round it and every way in arrives, and the rest of the lot's walkable
+## ground is one piece, so every way in still reaches every other and the whole square. A flood over
+## the lot's own tiles in a flat array (the **city** skill's `references/sweeps.md`), each marked
+## `_OPEN`, `_SHUT` or `_REACHED`.
+static func _the_square_stays_crossable(map: CityMap, lot: Rect2i, footing: Rect2i) -> bool:
+	if not lot.grow(-1).encloses(footing):
+		return false
+	var width := lot.size.x
+	var cells := PackedByteArray()
+	cells.resize(width * lot.size.y)
+	var open := 0
+	var start := -1
+	for y in lot.size.y:
+		for x in width:
+			var tile := lot.position + Vector2i(x, y)
+			if footing.has_point(tile) or not map.is_walkable(tile):
+				cells[y * width + x] = _SHUT
+				continue
+			cells[y * width + x] = _OPEN
+			open += 1
+			if start < 0:
+				start = y * width + x
+	if start < 0:
+		return false
+	var queue := PackedInt32Array([start])
+	cells[start] = _REACHED
+	var head := 0
+	while head < queue.size():
+		var index := queue[head]
+		head += 1
+		var x := index % width
+		for next: int in [index - 1 if x > 0 else -1, index + 1 if x < width - 1 else -1,
+				index - width, index + width]:
+			if next >= 0 and next < cells.size() and cells[next] == _OPEN:
+				cells[next] = _REACHED
+				queue.append(next)
+	return queue.size() == open
+
+## The marks `_the_square_stays_crossable()` floods with.
+const _OPEN := 0
+const _SHUT := 1
+const _REACHED := 2
+
 static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpose,
 		rng: RandomNumberGenerator) -> Array[Rect2i]:
 	# The whole lot, which for a four-block calm zone is 22 tiles square and takes in the
@@ -934,6 +1014,8 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		if purpose == GameEnums.BlockPurpose.PARK:
 			layout.carve_playground(_inset_rect(lot, 3, rng))
 			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
+		if purpose == GameEnums.BlockPurpose.QUIET_SQUARE:
+			_raise_the_monument(map, block, lot, layout)
 		return []
 
 	map.fill_rect(lot, GameEnums.TileType.BUILDING)

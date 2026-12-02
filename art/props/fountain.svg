@@ -1,0 +1,29 @@
+<!-- A quiet square's fountain, in the city's 2.5D projection: the ground is seen from directly
+     above and an upright face rises from its footprint toward the top of the picture, as a
+     building's front does. Its footing is the basin's ground circle, 26 units in radius, centred
+     at (30, 48), which is the circle her body is stopped by (Prop.MONUMENT_FOOTING_RADIUS); the
+     picture's bottom edge stands 2 units below that circle's south point, so the ground anchor
+     is (30, 76) and the footing's centre is 28 units above it. The basin's stone wall shows on
+     the south, the rim on top holds the water, and a column in the middle carries a small bowl
+     whose jet falls back into the basin. Lit from the west, like the civic portico. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="76" viewBox="0 0 60 76" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="30.6" cy="49" r="27.4" fill="#221f28" fill-opacity="0.28" stroke="none"/>
+  <path d="M4 41 V48 A26 26 0 0 0 56 48 V41 Z" fill="#a39a89"/>
+  <path d="M4 41 V48 A26 26 0 0 0 12 66.76 V59.76 A26 26 0 0 1 4 41 Z" fill="#b7ae9d" stroke="none"/>
+  <path d="M4.6 45.4 A26 26 0 0 0 55.4 45.4" fill="none" stroke="#9d968a" stroke-width="0.6"/>
+  <circle cx="30" cy="41" r="26" fill="#d8d1c3"/>
+  <path d="M6.2 36 A24.5 24.5 0 0 1 25 16.6" fill="none" stroke="#efe9dd" stroke-width="1.2"/>
+  <circle cx="30" cy="41" r="22" fill="#a39a89"/>
+  <circle cx="30" cy="42.6" r="20.4" fill="#2c6690" stroke="none"/>
+  <path d="M14 46 A16 6 0 0 0 46 46 M18 50.5 A12 4.5 0 0 0 42 50.5 M16 38 A14 5 0 0 1 44 38" fill="none" stroke="#9fd3ea" stroke-width="0.8" stroke-opacity="0.65"/>
+  <path d="M27 42 V24 H33 V42 Z" fill="#cfc7b7"/>
+  <path d="M31.4 42 V24 H33 V42 Z" fill="#a39a89" stroke="none"/>
+  <path d="M27 42 V24 H33 V42" fill="none"/>
+  <path d="M21 22 V25 A9 9 0 0 0 39 25 V22 Z" fill="#a39a89"/>
+  <circle cx="30" cy="22" r="9" fill="#d8d1c3"/>
+  <circle cx="30" cy="22.4" r="6.6" fill="#2c6690" stroke-width="0.6"/>
+  <path d="M30 22 V6.5" fill="none" stroke="#9fd3ea" stroke-width="2.2"/>
+  <path d="M30 7 C26 5.5 23.5 9 22 15 M30 7 C34 5.5 36.5 9 38 15" fill="none" stroke="#9fd3ea" stroke-width="1" stroke-opacity="0.85"/>
+  <path d="M21.6 25.4 C19 29 17.6 33 17 39 M38.4 25.4 C41 29 42.4 33 43 39" fill="none" stroke="#9fd3ea" stroke-width="1.2" stroke-opacity="0.8"/>
+  <path d="M15.5 40.5 h3 M41.5 40.5 h3 M28.5 44 h3" fill="none" stroke="#e8f6fb" stroke-width="0.8"/>
+</svg>

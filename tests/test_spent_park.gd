@@ -489,6 +489,17 @@ func _test_the_day_spoils_every_shut_area_but_the_fenced_one(t: TestRunner) -> v
 			var events := GameDawn.of(DaySpec.for_day(day), rng, map).masts(_masts_of(map)) \
 					.calm(calm).spent(no_one_shots).scars(no_scars).on(tree).plan()
 			var planned := events.placements()
+			var footings := {}
+			for block: Vector2i in map.blocks_with_plans():
+				var layout: BlockLayout = map.layout_of(block)
+				if layout != null and layout.has_monument():
+					for tile in map.rect_tiles(layout.monument_rect()):
+						footings[tile] = true
+			for plan in planned:
+				if plan.is_placed():
+					t.check(not footings.has(map.world_to_tile(plan.placed_at())),
+							"seed %d day %d: '%s' does not stand on a square's statue or fountain"
+							% [map.city_seed(), day, plan.row_id()])
 			if map.fenced_park_block().x >= 0:
 				var fenced_tiles := {}
 				for tile in map.rect_tiles(ClosurePlanner.calm_area_rect(map, map.fenced_park_block())):

@@ -3,7 +3,7 @@ extends ScenerySprite
 ## Small scenery. Feet-anchored like everything else, so it y-sorts against the player:
 ## she passes behind a tree's canopy and in front of its trunk.
 
-enum Kind { TREE, PLAYGROUND_FRAME, BOLLARD, STREET_TREE, SACK, SACK_PILE }
+enum Kind { TREE, PLAYGROUND_FRAME, BOLLARD, STREET_TREE, SACK, SACK_PILE, STATUE, FOUNTAIN }
 
 ## Region names in the "decoration" atlas group (`CityDecals.DECORATION_ATLAS`), whose lifetime
 ## is the city's: `City.build()` acquires the group on its library before any prop is spawned and
@@ -13,6 +13,21 @@ const SWING_FRAME := &"props/swing_frame"
 const BOLLARD := &"props/bollard"
 const SACK := &"props/garbage_sack"
 const SACK_PILE := &"props/garbage_sacks_pile"
+const STATUE := &"props/statue"
+const FOUNTAIN := &"props/fountain"
+
+## **The radius of the footing of a quiet square's statue or fountain**, in px round the point the prop
+## stands at, the square's centre: the base's own ground circle in both pictures (a basin's rim, a
+## statue's lower step), and the circle her body is stopped by *(minty-hedgehog 11: "fountain and statue
+## should block at their footing")*. Above 22.6px, the distance from the centre to the middle of each of
+## the four tiles round it, so the body covers the very tiles the map records as solid
+## (`CityGenerator.MONUMENT_FOOTING_TILES`, `GroundShape.tiles_under()`).
+const MONUMENT_FOOTING_RADIUS := 26.0
+## Where a statue's or a fountain's picture stands, from the footing's centre: its bottom edge 2px below
+## the footing's south point, the margin both pictures leave under the base so its outline is not cut.
+## The prop stands at the centre rather than at the picture's foot, so it sorts against her at the
+## middle of its base: she passes behind the statue north of it and in front of it south of it.
+const _MONUMENT_FOOT := Vector2(0.0, MONUMENT_FOOTING_RADIUS + 2.0)
 
 @export var _kind := Kind.TREE
 ## Deterministic per-prop variation, so a park does not shimmer between frames.
@@ -45,10 +60,11 @@ func scale_factor() -> float:
 
 ## This prop's own ground shape — a point for a tree, a street tree, the bollard, a sack or a
 ## sack pile, sized off the same texture fraction the shadow always used; a segment for the swing
-## frame, from one A-frame to the other (`_playground_frame_shape()`). Computed once `_ready()`
+## frame, from one A-frame to the other (`_playground_frame_shape()`); a point of
+## `MONUMENT_FOOTING_RADIUS` for a statue or a fountain. Computed once `_ready()`
 ## fires, by which point the prop has been dressed (`dress()`), and read for the shadow
 ## (`shadow_outlines()`). **No prop has a
-## body** except the bollard (`_add_bollard_body()`). A tree on a pavement is walked past exactly
+## body** except the bollard and a square's statue or fountain (`_add_body()`). A tree on a pavement is walked past exactly
 ## like a tree in a park *(2026-09-12, the
 ## player, PLAYTEST-58.md: "trees shouldn't have a hitbox at all. trees in parks don't why should
 ## the ones in the street be treated differently?")*; a sack or a pile carries none either, so the
@@ -61,33 +77,37 @@ var _shape: GroundShape
 ## shadow never changes, so it is cast once.
 var _shadow: GroundShadow = null
 
-## The post's body, once `_ready()` has made it; null for every other prop.
+## The body of a post, a statue or a fountain, once `_ready()` has made it; null for every other prop.
 var _body: StaticBody2D
 
-## The collision shape of the post's body, or null for a prop with none (every prop but a post): the circle its shadow is
-## drawn from.
+## The collision shape of the prop's body, or null for a prop with none (every prop but a post, a
+## statue and a fountain): the circle its ground contact is drawn as.
 func body_shape() -> Shape2D:
 	return null if _body == null else (_body.get_child(0) as CollisionShape2D).shape
 
 func _ready() -> void:
 	_shape = _compute_shape()
-	if _kind == Kind.BOLLARD:
-		_add_bollard_body()
+	if _kind in [Kind.BOLLARD, Kind.STATUE, Kind.FOUNTAIN]:
+		_add_body()
+	if _is_a_monument():
+		return
 	_shadow = GroundShadow.under(self, atlas)
 	if _shadow != null:
 		_shadow.cast(_shadow_ovals(Vector2.ZERO))
 
-## **The one prop with a body: a precinct's post.** A `StaticBody2D` holding `_shape`'s own
-## collision resource, so the post's body is the ground contact its shadow is drawn from (one shape
-## per object, M61) rather than a second number. A tree, a sack and a pile stay bodiless; a post
+## **The props with a body: a precinct's post, and a quiet square's statue or fountain.** A
+## `StaticBody2D` holding `_shape`'s own collision resource, so the body is the ground contact the
+## prop is drawn with (one shape per object, M61) rather than a second number: a post's shadow, and
+## the base's ground circle a statue or a fountain is drawn on (`MONUMENT_FOOTING_RADIUS`), which she
+## walks round while the rest of it is drawn over her as she passes behind. A tree, a sack and a pile stay bodiless; a post
 ## stops her *(2026-10-10, the player, azure-puffin, on the bollards: "it will make the middle of
 ## the road impassable when going from street to pedestrian road. that's okay. this is intended")*,
 ## and `CityMap.BOLLARD_SPACING` keeps every gap between posts narrower than her body, so a row of
 ## them shuts the carriageway band while the pavements beside it stay open. Open to overturn: the
 ## radius is the shadow's 0.4 of the 12px picture (4.8px), not the picture's 6px rim.
-func _add_bollard_body() -> void:
+func _add_body() -> void:
 	var body := StaticBody2D.new()
-	body.name = "BollardBody"
+	body.name = "BollardBody" if _kind == Kind.BOLLARD else "FootingBody"
 	_body = body
 	var collision := CollisionShape2D.new()
 	collision.shape = _shape.collision_shape()
@@ -113,6 +133,8 @@ func _compute_shape() -> GroundShape:
 			return GroundShape.point(AtlasTable.baked().native_size(SACK).x * 0.35)
 		Kind.SACK_PILE:
 			return GroundShape.point(AtlasTable.baked().native_size(SACK_PILE).x * 0.3)
+		Kind.STATUE, Kind.FOUNTAIN:
+			return GroundShape.point(MONUMENT_FOOTING_RADIUS)
 		_:
 			return GroundShape.point(0.0)
 
@@ -136,6 +158,16 @@ func _draw() -> void:
 			Sprites.draw_standing(self, atlas.region(SACK_PILE), Vector2.ZERO)
 		Kind.STREET_TREE:
 			_draw_street_tree()
+		Kind.STATUE:
+			Sprites.draw_standing(self, atlas.region(STATUE), _MONUMENT_FOOT)
+		Kind.FOUNTAIN:
+			Sprites.draw_standing(self, atlas.region(FOUNTAIN), _MONUMENT_FOOT)
+
+## Whether this is a quiet square's statue or fountain, whose picture draws its own shadow round its
+## base: the base's ground circle covers the whole of the oval a point of its radius would cast, so a
+## shadow node under it would draw nothing anybody sees.
+func _is_a_monument() -> bool:
+	return _kind == Kind.STATUE or _kind == Kind.FOUNTAIN
 
 ## Fills this prop's shadow where it stands when it has no node of its own for it
 ## (`--polygon-shadows`): the one place every kind of prop draws a shadow through, so the drawing and
@@ -149,7 +181,7 @@ func _draw_shadow() -> void:
 ## The level ovals this prop's shadow is with it standing at `at`, what its `GroundShadow` draws:
 ## the ones `shadow_outlines()` traces, so the picture and the debug view's trace are one datum.
 func _shadow_ovals(at: Vector2) -> Array[Rect2]:
-	if _shape == null or not _shape.casts_a_shadow():
+	if _shape == null or not _shape.casts_a_shadow() or _is_a_monument():
 		var none: Array[Rect2] = []
 		return none
 	if _kind == Kind.PLAYGROUND_FRAME:
@@ -165,7 +197,7 @@ func _shadow_ovals(at: Vector2) -> Array[Rect2]:
 ## (`GroundShape.casts_a_shadow()`).
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
-	if _shape == null or not _shape.casts_a_shadow():
+	if _shape == null or not _shape.casts_a_shadow() or _is_a_monument():
 		return outlines
 	if _kind == Kind.PLAYGROUND_FRAME:
 		return _shape.paired_shadow_outlines(at, Vector2.RIGHT, 0.0)
