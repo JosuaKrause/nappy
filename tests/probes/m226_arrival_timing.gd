@@ -176,7 +176,7 @@ static func drawing_parts(instance: EventInstance) -> Array[Rect2]:
 		EventDef.Look.LOOSE_DOG:
 			picture = EventPictures.dog_picture(view, look.gait_is_stepping(), look.gait_is_second_half())
 			# FigureLook._draw_loose_dog() draws this slack lead, 2px wide, trailing
-			# EventFootprints.LOOSE_LEAD_REACH (26px) behind the dog.
+			# EventCatalogue.LOOSE_LEAD_REACH (26px) behind the dog.
 			var behind := 26.0 if look._heading_is_west() else -26.0
 			parts.append(Rect2(minf(behind, 0.0) - 1.0, -9.0 + bob, absf(behind) + 2.0, 8.0))
 		EventDef.Look.FIRE_ENGINE:

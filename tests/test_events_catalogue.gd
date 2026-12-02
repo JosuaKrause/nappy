@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_is_weighed_only_on_ground_it_stands_on(t)
 	_test_every_copy_of_a_row_keeps_its_ground_weights(t)
 	_test_a_warning_first_is_owed_a_flat_minimum(t)
-	_test_the_loose_dog_and_the_cat_do_not_telegraph(t)
+	_test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t)
 	_test_a_row_says_whether_its_coming_is_announced_and_how_fast(t)
 	_test_as_warned_first_keeps_the_pieces_too(t)
 	_test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t)
@@ -397,11 +397,14 @@ func _route_at_another_speed(route: RouteSpec, speed: float) -> RouteSpec:
 ## things that go fast *and* are dangerous" · "go fast and towards the player" · "loose dog, cat
 ## don't need telegraphing"; inbox #598: "the telegraphing rule was about heavy penalty not *only*
 ## lethal" · "fire truck has heavy penalty".)* A thing telegraphs only if it goes fast, comes toward
-## her and carries a heavy penalty — it can end the day or hit her hard. Neither of these two does:
+## her and carries a heavy penalty — it can end the day or hit her hard. None of these three does:
 ## no screen-edge badge and no warning first; the cat still owes its in-world crouch, while the
-## fire engine, which can hit her hard, keeps its badge and its warning first.
-func _test_the_loose_dog_and_the_cat_do_not_telegraph(t: TestRunner) -> void:
-	for id: String in ["loose_dog", "cat_dash"]:
+## fire engine, which can hit her hard, keeps its badge and its warning first. The schoolchildren
+## running down her sidewalk (minty-hedgehog 13) are the loose dog's case by the same numbers: fast
+## and toward her, but a pass is under the heavy-hit line, a quarter of the meter, and never ends
+## the day, so they are created at once just out of sight down her line, as the dog is.
+func _test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t: TestRunner) -> void:
+	for id: String in ["loose_dog", "cat_dash", "schoolchildren"]:
 		var def := Shipped.rows().by_id(id)
 		t.check(not def.telegraphs_its_coming() and not def.warns_before_it_exists(),
 				"'%s' does not telegraph: no warning first, and so no screen-edge badge" % id)
@@ -412,8 +415,11 @@ func _test_the_loose_dog_and_the_cat_do_not_telegraph(t: TestRunner) -> void:
 		t.check(not row.telegraphs_its_coming() and row.warning_time() + 0.001 >= row.minimum_telegraph(),
 				"'%s' does not telegraph its coming, and its in-world telegraph (%.2fs) still clears "
 				% [id, row.warning_time()] + "the contract's %.2fs" % row.minimum_telegraph())
-	t.check(Shipped.rows().by_id("loose_dog").comes_down_her_line(),
-			"the loose dog still comes down her own sidewalk, created at once just out of sight")
+	for id: String in ["loose_dog", "schoolchildren"]:
+		var row := Shipped.rows().by_id(id)
+		t.check(row.comes_down_her_line() and not row.ends_the_day(),
+				"'%s' comes down her own sidewalk, created at once just out of sight, and never ends "
+				% id + "the day")
 	var truck := Shipped.rows().by_id("fire_truck")
 	t.check(truck.telegraphs_its_coming() and truck.warns_before_it_exists(),
 			"the fire engine, a heavy penalty, keeps its badge and its warning first")

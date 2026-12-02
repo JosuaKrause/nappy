@@ -69,8 +69,10 @@ func run(t: TestRunner) -> void:
 	t.check(far_run["over_at"] < 7.0,
 			"a dog she runs away from, sent from behind the furthest out, is retired within 7s (%.1fs)"
 			% far_run["over_at"])
-	t.check(far_run["gap_when_over"] > Tuning.OUT_OF_SIGHT,
-			"and out of sight, not on the screen (%.0fpx from her)" % far_run["gap_when_over"])
+	var out_of_sight := Shipped.rows().by_id("loose_dog").out_of_sight_beyond()
+	t.check(far_run["gap_when_over"] > out_of_sight,
+			"and out of sight, nothing it draws on the screen, its lead included (%.0fpx from her, past %.0fpx)"
+			% [far_run["gap_when_over"], out_of_sight])
 	t.check(far_run["distance_to_route_end"] > Tuning.TILE_SIZE,
 			"before it ran its route out")
 	_rig.free()

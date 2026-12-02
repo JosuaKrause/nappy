@@ -1,0 +1,25 @@
+<!-- Schoolchild A running, facing S: dark hair, a navy coat and a yellow satchel. Canvas 14x30, ground anchor (7,30). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="30" viewBox="0 0 14 30" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="2.2" y="9.6" width="9.6" height="7.2" rx="0.9" fill="#e8b64a"/>
+  <path d="M2.2 10.5 Q2.2 9.6 3.1 9.6 H10.9 Q11.8 9.6 11.8 10.5 V9.6 H2.2 Z" fill="#b27b4a"/>
+  <rect x="6.4" y="9.2" width="1.2" height="1.1" fill="#221f28" stroke="none"/>
+  <path d="M5.5 19.6 L5.3 23.2 L5.5 25.4" fill="none" stroke="#3b2d32" stroke-width="3.7"/>
+  <path d="M5.5 19.6 L5.3 23.2 L5.5 25.4" fill="none" stroke="#46506b" stroke-width="2.4"/>
+  <ellipse cx="5.5" cy="25.6" rx="1.5" ry="0.85" fill="#221f28"/>
+  <path d="M8.5 19.6 L8.7 24 L8.7 27.9" fill="none" stroke="#3b2d32" stroke-width="3.7"/>
+  <path d="M8.5 19.6 L8.7 24 L8.7 27.9" fill="none" stroke="#46506b" stroke-width="2.4"/>
+  <ellipse cx="8.7" cy="28.1" rx="1.5" ry="0.85" fill="#221f28"/>
+  <path d="M3.5 10.4 Q7 9.3 10.5 10.4 L10.9 19.9 Q7 21.1 3.1 19.9 Z" fill="#263a63"/>
+  <path d="M4.9 10.1 V15.8 M9.1 10.1 V15.8" fill="none" stroke="#e8b64a" stroke-width="1.1"/>
+  <path d="M3.4 11.3 L2.3 14.3 L3.5 15.7" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M3.4 11.3 L2.3 14.3 L3.5 15.7" fill="none" stroke="#263a63" stroke-width="2.1"/>
+  <circle cx="3.5" cy="15.7" r="0.95" fill="#d9a878"/>
+  <path d="M10.6 11.3 L11.8 14.6 L11.9 17.2" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M10.6 11.3 L11.8 14.6 L11.9 17.2" fill="none" stroke="#263a63" stroke-width="2.1"/>
+  <circle cx="11.9" cy="17.2" r="0.95" fill="#d9a878"/>
+  <circle cx="7" cy="6.2" r="4.3" fill="#d9a878"/>
+  <path d="M2.7 6.6 Q2.5 1.6 7 1.7 Q11.5 1.6 11.3 6.6 L10.3 4.2 Q7 5.5 3.7 4.2 Z" fill="#3a2b26"/>
+  <circle cx="5.5" cy="6.4" r="0.55" fill="#221f28" stroke="none"/>
+  <circle cx="8.5" cy="6.4" r="0.55" fill="#221f28" stroke="none"/>
+  <ellipse cx="7" cy="8.6" rx="0.9" ry="1" fill="#221f28" stroke="none"/>
+</svg>

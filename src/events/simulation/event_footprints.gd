@@ -13,10 +13,6 @@ extends RefCounted
 ## see `guard_post_offset()`.
 const _GUARD_POST_CLEARANCE := 2.0
 
-## How far the loose dog's slack lead trails behind it, in px — `FigureLook._draw_loose_dog()`'s own
-## reach.
-const LOOSE_LEAD_REACH := 26.0
-
 ## The box a row's own picture fills standing on its feet at the origin — `drawn_box_of()` before an
 ## instance exists, and without the run a spread covers, which only an instance's own street decides.
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
@@ -64,8 +60,9 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 ## faces: the union of every picture its look can draw (`EventPictures.family_sources()` — a cyclist
 ## coming down the screen draws its front view, not the side view its badge shows) wherever it can
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
-## shadow (a disc of its shape's radius at its feet), the loose dog's trailing lead, the bob and the
-## excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
+## shadow (a disc of its shape's radius at its feet), what it trails (`LookSpec.trails_behind()`: the
+## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader, any way
+## round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it
 ## shows on the frame it exists (inbox #598 in olive-hedgehog). And for a row that can be marked —
 ## anything with a field or a lethal reach — the danger caret above its feet at its tallest
@@ -101,8 +98,11 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	if row.look().casts_a_shadow() and row.ground_shape() != null:
 		var r := row.obstructs_within() if row.has_a_body() else row.ground_shape().rounding_radius()
 		box = box.merge(Rect2(-r, -r, r * 2.0, r * 2.0))
-	if row.look().drags_a_lead():
-		box = box.merge(Rect2(-LOOSE_LEAD_REACH, -8.0, LOOSE_LEAD_REACH * 2.0, 8.0))
+	var trail := row.look().trails_behind()
+	if trail > 0.0 and EventPictures.trails_along_its_heading(row.picture()):
+		box = box.grow(trail)
+	elif trail > 0.0:
+		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
 	box = box.grow(EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN)
 	if row.has_a_field() or row.ends_the_day():
 		box = box.merge(_with_the_drop(row,

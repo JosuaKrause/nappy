@@ -1,8 +1,8 @@
 class_name LookSpec
 extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
-## it stands in while it warns, whether a shadow is put down under its body, whether it trails a
-## slack lead, whether its own hold hides the whole of it, whether a rider of it may be the run's
+## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
+## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
 ## pelican, and which sides of its band a guard stands on. A row holds one (`EventDef.look()`);
 ## nothing changes it once it exists (a refinement returns a new value), so a row's copies share it
 ## by reference. `none()` is a row with no picture of its own.
@@ -32,15 +32,21 @@ var _warning_picture := WarningPicture.GUARD_ALERT
 
 ## Whether a shadow is put down under its body. `true` for most rows; each that writes
 ## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
-## `burning_building` and `burnt_shell` are drawn on the building they stand against, and the
-## `squirrels` are a flock whose animals each put down a shadow of their own. **The body and the
+## `burning_building` and `burnt_shell` are drawn on the building they stand against, the
+## `squirrels` are a flock whose animals each put down a shadow of their own, and the
+## `schoolchildren` are a pack whose children each put down one. **The body and the
 ## collision are untouched**; this governs the shadow patch alone.
 var _casts_a_shadow := true
 
-## **Whether it trails a slack lead behind it**: the loose dog, whose lead reaches
-## `EventFootprints.LOOSE_LEAD_REACH` behind it, which everything it can put on the screen includes
-## (`EventFootprints.footprint_of()`).
-var _drags_a_lead := false
+## **How far behind its body, in px, it draws something it trails**, 0 for a look that trails
+## nothing: the loose dog's slack lead (`EventCatalogue.LOOSE_LEAD_REACH`) and the schoolchildren
+## strung out behind their leader (`EventCatalogue.SCHOOLCHILDREN_TRAIL`). One value for both,
+## since what everything else asks of it is a distance: everything the row can put on the screen
+## includes it (`EventFootprints.footprint_of()`), and the row is out of her sight only once its
+## place is that much further than `Tuning.OUT_OF_SIGHT` from her (`EventDef.out_of_sight_beyond()`).
+## Whether what trails is a lead or figures, and which way it lies, is the picture's
+## (`EventPictures.trails_along_its_heading()`), drawn by the look the picture picks.
+var _trails_behind := 0.0
 
 ## **Whether its own hold hides the whole of it**: `checkpoint_post`, one guard at an alley mouth
 ## and nothing else, who goes in with her (`EventFootprints.hidden_by_its_hold()`). A hut or a
@@ -87,7 +93,7 @@ static func none() -> LookSpec:
 	return LookSpec.new()
 
 ## A row drawn as `picture`, casting a shadow, standing in the guard's raised hand while it warns,
-## trailing no lead, drawn through its hold, ridden by no pelican, posting a guard on both sides.
+## trailing nothing, drawn through its hold, ridden by no pelican, posting a guard on both sides.
 static func of(picture: EventDef.Look) -> LookSpec:
 	var spec := LookSpec.new()
 	spec._picture = picture
@@ -112,10 +118,10 @@ func casting_a_shadow() -> LookSpec:
 	spec._casts_a_shadow = true
 	return spec
 
-## The same look trailing a slack lead behind it.
-func trailing_a_lead() -> LookSpec:
+## The same look drawing something it trails up to `reach` px behind its body.
+func trailing(reach: float) -> LookSpec:
 	var spec := _copy()
-	spec._drags_a_lead = true
+	spec._trails_behind = reach
 	return spec
 
 ## The same look, its whole figure hidden while its hold has it.
@@ -170,9 +176,9 @@ func warning_picture() -> WarningPicture:
 func casts_a_shadow() -> bool:
 	return _casts_a_shadow
 
-## Whether it drags a slack lead behind it: the loose dog.
-func drags_a_lead() -> bool:
-	return _drags_a_lead
+## How far behind its body, in px, it draws something it trails: 0 for a look that trails nothing.
+func trails_behind() -> float:
+	return _trails_behind
 
 ## Whether its own hold hides the whole of it: one guard at an alley mouth.
 func vanishes_into_its_hold() -> bool:
@@ -196,7 +202,7 @@ func _copy() -> LookSpec:
 	spec._picture = _picture
 	spec._warning_picture = _warning_picture
 	spec._casts_a_shadow = _casts_a_shadow
-	spec._drags_a_lead = _drags_a_lead
+	spec._trails_behind = _trails_behind
 	spec._vanishes_into_its_hold = _vanishes_into_its_hold
 	spec._may_be_a_pelican = _may_be_a_pelican
 	spec._guard_sides = _guard_sides.duplicate()

@@ -1,0 +1,30 @@
+<!-- Schoolchild B running, facing SE: ginger hair in a ponytail, a green coat, grey shorts and a red satchel; the second running frame, legs and arms swapped and the satchel bounced up. Canvas 14x30, ground anchor (7,30). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="30" viewBox="0 0 14 30" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4.2 3.2 Q1 4.2 1.8 8.6 Q3 7.2 4.8 6.8 Z" fill="#b8754c"/>
+  <rect x="1.7" y="9.8" width="4.3" height="6.6" rx="0.9" fill="#c4503c"/>
+  <path d="M1.7 10.7 Q1.7 9.8 2.6 9.8 H5.1 Q6 9.8 6 10.7 V9.8 H1.7 Z" fill="#9c5a36"/>
+  <rect x="3.25" y="9.4" width="1.2" height="1.1" fill="#221f28" stroke="none"/>
+  <path d="M6.1 19.6 L7.8 23.4 L8.3 27.9" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M6.1 19.6 L7.8 23.4 L8.3 27.9" fill="none" stroke="#b58e66" stroke-width="2.1"/>
+  <path d="M6.1 19.6 L6.87 21.31" fill="none" stroke="#3b2d32" stroke-width="4.2"/>
+  <path d="M6.1 19.6 L6.87 21.31" fill="none" stroke="#4a464f" stroke-width="2.9"/>
+  <ellipse cx="8.9" cy="28.1" rx="1.5" ry="0.85" fill="#221f28"/>
+  <path d="M4.2 11.6 L2.8 14.3 L2.4 16.6" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M4.2 11.6 L2.8 14.3 L2.4 16.6" fill="none" stroke="#42775a" stroke-width="2.1"/>
+  <circle cx="2.4" cy="16.6" r="0.95" fill="#d9a878"/>
+  <path d="M3.9 10.5 Q7.5 9.3 10.6 10.7 L10.6 19.9 Q7.4 21.1 3.7 19.9 Z" fill="#4f8f6b"/>
+  <path d="M5.1 10.3 L6.1 16" fill="none" stroke="#c4503c" stroke-width="1.1"/>
+  <path d="M8.2 19.6 L6.7 23.5 L5.4 26.7" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M8.2 19.6 L6.7 23.5 L5.4 26.7" fill="none" stroke="#d9a878" stroke-width="2.1"/>
+  <path d="M8.2 19.6 L7.53 21.36" fill="none" stroke="#3b2d32" stroke-width="4.2"/>
+  <path d="M8.2 19.6 L7.53 21.36" fill="none" stroke="#4a464f" stroke-width="2.9"/>
+  <ellipse cx="5.6" cy="26.9" rx="1.5" ry="0.85" fill="#221f28"/>
+  <path d="M10.3 11.4 L11.9 13.8 L11.9 11.9" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M10.3 11.4 L11.9 13.8 L11.9 11.9" fill="none" stroke="#4f8f6b" stroke-width="2.1"/>
+  <circle cx="11.9" cy="11.9" r="0.95" fill="#d9a878"/>
+  <circle cx="7.6" cy="6.2" r="4.3" fill="#d9a878"/>
+  <path d="M3.4 7 Q3 1.6 8 1.7 Q11.9 1.8 11.9 5.2 L9.6 4.3 L7.3 5.6 L6 8.8 Z" fill="#b8754c"/>
+  <circle cx="8.7" cy="6.3" r="0.55" fill="#221f28" stroke="none"/>
+  <circle cx="10.9" cy="6.1" r="0.55" fill="#221f28" stroke="none"/>
+  <ellipse cx="10" cy="8.7" rx="0.85" ry="0.95" fill="#221f28" stroke="none"/>
+</svg>

@@ -203,7 +203,7 @@ func tick(delta: float, moved: float) -> void:
 func look_for(row: EventDef, drawer: EventDrawer = null, drawn_view: DrawnView = null) -> EventLook:
 	var made := EventLooks.for_row(self, row.look(), row.body(), row.takes_a_victim_by(),
 			drawer if drawer != null else EventDrawer.new(null), false,
-			drawn_view if drawn_view != null else DrawnView.new(), null)
+			drawn_view if drawn_view != null else DrawnView.new(), null, null)
 	made.face(heading)
 	of_row = row
 	return made

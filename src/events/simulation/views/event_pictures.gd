@@ -642,6 +642,43 @@ const SQUIRREL_RUNNING_BY_VIEW_B := {
 	"front_diagonal": "events/squirrel_running_front_diagonal_b",
 	"back_diagonal": "events/squirrel_running_back_diagonal_b",
 }
+## A schoolchild running, satchel bouncing on the back, east-facing like every family with a front:
+## the pack's first child (dark hair, a navy coat, a yellow satchel), drawn on its even slots
+## (`FigureLook._draw_schoolchildren()`). Also `icon_for()`'s badge silhouette. The `_B` table is
+## the same child on the other foot, the two swapped by the ground the pack covers.
+const SCHOOLCHILD_A := "events/schoolchild_a"
+const SCHOOLCHILD_A_BY_VIEW := {
+	"front": "events/schoolchild_a_front",
+	"back": "events/schoolchild_a_back",
+	"side": SCHOOLCHILD_A,
+	"front_diagonal": "events/schoolchild_a_front_diagonal",
+	"back_diagonal": "events/schoolchild_a_back_diagonal",
+}
+## See `SCHOOLCHILD_A_BY_VIEW`.
+const SCHOOLCHILD_A_BY_VIEW_B := {
+	"front": "events/schoolchild_a_front_b",
+	"back": "events/schoolchild_a_back_b",
+	"side": "events/schoolchild_a_b",
+	"front_diagonal": "events/schoolchild_a_front_diagonal_b",
+	"back_diagonal": "events/schoolchild_a_back_diagonal_b",
+}
+## The pack's second child (ginger hair in a ponytail, a green coat, grey shorts, a red satchel),
+## drawn on its odd slots, on the same canvas and anchor as the first.
+const SCHOOLCHILD_B_BY_VIEW := {
+	"front": "events/schoolchild_b_front",
+	"back": "events/schoolchild_b_back",
+	"side": "events/schoolchild_b",
+	"front_diagonal": "events/schoolchild_b_front_diagonal",
+	"back_diagonal": "events/schoolchild_b_back_diagonal",
+}
+## See `SCHOOLCHILD_B_BY_VIEW`.
+const SCHOOLCHILD_B_BY_VIEW_B := {
+	"front": "events/schoolchild_b_front_b",
+	"back": "events/schoolchild_b_back_b",
+	"side": "events/schoolchild_b_b",
+	"front_diagonal": "events/schoolchild_b_front_diagonal_b",
+	"back_diagonal": "events/schoolchild_b_back_diagonal_b",
+}
 ## The vehicle-scale families below share the same five-view shape as every family above, but not
 ## all of them share its mirror convention: `docs/evidence/svg-vehicles-2026-09-10/README.md` — "the
 ## existing delivery van, fire engine, unmarked van, riot van, army truck and moving van side
@@ -936,6 +973,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.LEAF_BLOWER: return LEAF_BLOWER
 		EventDef.Look.BIRDS: return PIGEON
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
+		EventDef.Look.SCHOOLCHILDREN: return SCHOOLCHILD_A
 		EventDef.Look.CYCLIST: return CYCLIST
 		EventDef.Look.ICE_CREAM_VAN: return ICE_CREAM_VAN
 		EventDef.Look.LORRY: return LORRY
@@ -1208,6 +1246,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.SQUIRRELS:
 			_collect_views(sources, [SQUIRREL_SITTING_BY_VIEW, SQUIRREL_RUNNING_BY_VIEW,
 					SQUIRREL_RUNNING_BY_VIEW_B])
+		EventDef.Look.SCHOOLCHILDREN:
+			_collect_views(sources, [SCHOOLCHILD_A_BY_VIEW, SCHOOLCHILD_A_BY_VIEW_B,
+					SCHOOLCHILD_B_BY_VIEW, SCHOOLCHILD_B_BY_VIEW_B])
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
@@ -1406,6 +1447,16 @@ static func canvas_margins(look: EventDef.Look) -> Dictionary:
 ## patrol car's and the fire engine's, the two looks of a car that drives (`EventDef.drives()`).
 static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE
+
+## **Whether what a look trails (`LookSpec.trails_behind()`) is strung out behind it along whichever
+## way it heads**: the schoolchildren's pack, whose children stand at slots in the frame of the
+## leader's heading (`FigureLook._draw_schoolchildren()`), so the pack can lie any way round the
+## leader and everything the row can put on the screen grows by the reach on every side
+## (`EventFootprints.footprint_of()`). Not the loose dog's lead, laid on the ground east or west of
+## the dog whichever way it faces. The picture table's own fact, as the two above are, since the
+## look the picture picks is what draws it.
+static func trails_along_its_heading(look: EventDef.Look) -> bool:
+	return look == EventDef.Look.SCHOOLCHILDREN
 
 ## The eight pointing poses, in the bearing order `protester_texture()` indexes into: north
 ## first, then clockwise. Kept beside the poses themselves rather than built in the function, so

@@ -54,8 +54,8 @@ row's own. There is no generic to borrow, and `tests/test_events_catalogue.gd` f
 share a picture or two looks share a silhouette.
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,
-whether a shadow goes under it, a trailing lead, whether its hold hides it, whether a rider of it
-may be drawn as the pelican and a roadblock's guard sides. The looks are handed that part and the
+whether a shadow goes under it, how far behind it what it trails reaches (a lead, a pack), whether
+its hold hides it, whether a rider of it may be drawn as the pelican and a roadblock's guard sides. The looks are handed that part and the
 row's body part when they are made and read their settings from them; what a picture needs of the
 live event's field or route is the event's to answer.
 
@@ -215,7 +215,9 @@ walkers' hold and drawn again on its far side, as a walker is, because it is hel
 (`EventDoorQueue`): the one other vanishing in her view. Nothing else ends in her view.
 
 An event that is over **leaves** (`EventInstance._be_done()`): it emits nothing, cannot end the day,
-carries no cue, and moves until it is past `Tuning.OUT_OF_SIGHT` before it is deleted. **It is over
+carries no cue, and moves until it is out of her sight before it is deleted: past
+`EventDef.out_of_sight_beyond()`, which is `Tuning.OUT_OF_SIGHT` and as much again as what the row
+draws trailing behind it (the loose dog's lead, the schoolchildren behind their leader). **It is over
 the moment it starts leaving.** What never leaves, the one thing that leaves and is not deleted (the
 guard who set off from a barrier), and how streaming treats a departure are `docs/EVENTS.md`, "Going
 away". Three things a coder must not miss:
@@ -229,7 +231,7 @@ away". Three things a coder must not miss:
 - **A plan streamed out while its guard is spent or leaving must carry that**
   (`EventBarrierPost.save()`), or the barrier comes back armed.
 - **Streaming is a way out too.** `EventManager.stream_around()` keeps any live instance within
-  `Tuning.OUT_OF_SIGHT` of her in the world however far its route is, or a car she follows out of
+  `EventDef.out_of_sight_beyond()` of her in the world however far its route is, or a car she follows out of
   its street is deleted in front of her; a leaving plan it does stream out is spent.
 
 ## Pursuits, flocks and moving pictures

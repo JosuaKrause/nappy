@@ -18,6 +18,7 @@ var _notice_run: EventNoticeRun = null
 var _on_foot: EventOfficer = null
 var _pursuit: EventPursuit = null
 var _route: EventRouteWalk = null
+var _trail: EventTrail = null
 
 ## The unmarked van's take of a bystander, null for a row that takes none.
 func abduction() -> EventAbduction:
@@ -59,6 +60,11 @@ func pursuit() -> EventPursuit:
 func route() -> EventRouteWalk:
 	return _route
 
+## The ground it covered, which what it trails stands along, null for a row whose look trails
+## nothing along its heading.
+func trail() -> EventTrail:
+	return _trail
+
 ## The behaviours in the order `step()` runs them each tick.
 func in_tick_order() -> Array[EventBehaviour]:
 	return _ticking
@@ -75,7 +81,9 @@ func in_tick_order() -> Array[EventBehaviour]:
 ##
 ## **The order is load-bearing**: a flock's birds move before its flush can put them up, a
 ## pursuer's chase runs before its man's stop is looked for, a row a place set off runs its line,
-## and a row that runs nothing else walks its route. A vehicle that investigates is never also a pursuer (`EventDef.validate()`).
+## and a row that runs nothing else walks its route. The trail of a row that trails along its
+## heading ticks last, so it keeps the place each tick ends at, whatever moved it. A vehicle that
+## investigates is never also a pursuer (`EventDef.validate()`).
 static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figure,
 		map: WorldMap, navigator: Navigator, mover: Mover, trace: RunTrace, lights: TrafficSignals,
 		move: MoveProposal) -> EventBehaviours:
@@ -144,9 +152,13 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 		made._hold = EventHold.new(figure, row.hold())
 		out.append(made._hold)
 	if row.comes_down_her_line() and not row.telegraphs_its_coming():
-		out.append(EventUnreachable.new(figure, where))
+		out.append(EventUnreachable.new(figure, where, row.out_of_sight_beyond()))
 	if row.takes_a_victim_by() != null:
 		made._abduction = EventAbduction.new(figure, where, row, row.takes_a_victim_by(), trace)
 		out.append(made._abduction)
+	if row.look().trails_behind() > 0.0 \
+			and EventPictures.trails_along_its_heading(row.look().picture()):
+		made._trail = EventTrail.new(figure, row.look().trails_behind())
+		out.append(made._trail)
 	made._ticking = out
 	return made

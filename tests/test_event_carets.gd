@@ -5,7 +5,8 @@ extends RefCounted
 ## present rate is. Which things get a mark and which do not: a stationary thing she stands in is
 ## unmarked, walking toward one earns a caret, the caret follows the pulse and agrees with the halo
 ## past its horizon, two sources share the decay the way the halo does, a cat dashing at her is
-## unmarked, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
+## unmarked, a pack of schoolchildren is marked as its projection says on her line and not across the
+## street, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
 ## not, the mark still breathes, and a figure drawn as layers of its own carries it over them. The danger vocabulary's other half (the crowd's marks, the cue
 ## over the player, the screen edge and the pram) is `test_danger.gd`'s.
 ##
@@ -30,6 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_the_caret_follows_a_pulse_across_its_horizon(t)
 	_test_two_sources_share_the_decay_the_way_the_halo_does(t)
 	await _test_a_cat_dashing_at_her_is_unmarked(t)
+	await _test_schoolchildren_are_marked_as_their_projection_says(t)
 	await _test_a_cyclist_on_course_is_red_one_passing_wide_is_not(t)
 	await _test_a_telegraphing_lethal_thing_on_course_is_still_red(t)
 	await _test_the_mark_still_breathes(t)
@@ -289,6 +291,34 @@ func _test_a_cat_dashing_at_her_is_unmarked(t: TestRunner) -> void:
 	t.check((await _carets(t, instance)).is_empty(),
 			"a cat driving straight at a standing player still lands under the line")
 	instance.free()
+
+## **A pack of schoolchildren carries the amber caret only as its projection says**, the cue the
+## design gives it (minty-hedgehog 13; it has no badge): coming down her line at a standing player,
+## from where a row sent down her line is created (`SpawnSiting.least_distance()`), its caret is
+## drawn exactly when what it projects reaches `Tuning.EXPECTED_IMPACT_POINTS`, and it projects more
+## there than on the far sidewalk's nearer lane, three tiles across, where it carries no caret at all.
+func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var impacts: Array[float] = []
+	var marked: Array[bool] = []
+	var across := float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE
+	for offset: float in [0.0, across]:
+		var where := WhereSheIs.nowhere()
+		var instance := _instance(def, PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]), where)
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		_advance(instance, STEP)
+		var her := instance.global_position + Vector2(SpawnSiting.least_distance(), offset)
+		where.tell(her)
+		impacts.append(instance.source().expected_impact_at(her))
+		marked.append(not (await _carets(t, instance)).is_empty())
+		instance.free()
+	t.check(impacts[0] > impacts[1] and impacts[0] > 0.0,
+			"on her line the pack projects more (%.1f) than on the far sidewalk (%.1f)" % impacts)
+	t.check(marked[0] == (impacts[0] >= Tuning.EXPECTED_IMPACT_POINTS),
+			"on her line its caret is drawn exactly as its projection says (%.1f against %.0f: %s)"
+			% [impacts[0], Tuning.EXPECTED_IMPACT_POINTS, "marked" if marked[0] else "unmarked"])
+	t.check(not marked[1], "and on the far sidewalk it carries no caret at all")
 
 ## The doubled caret's own question, on the row the vocabulary keeps the doubling for: a hard-fail
 ## row on a course that reaches her lethal radius is red, and the same row on a course that misses
