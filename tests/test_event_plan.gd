@@ -101,12 +101,17 @@ func _test_what_stands_clear_of_it(t: TestRunner) -> void:
 			"an event keeps ground clear of it by a body in the way or by ending the day")
 	var kept := 0
 	var free := 0
-	for row in Shipped.rows().all():
-		var plan := EventPlan.new(row, Vector2(320, 320))
-		t.check(plan.keeps_ground_clear_of_it() == (plan.clearance(her) > 0.0),
-				"%s keeps ground clear exactly where it asks a clearance" % row.id())
-		kept += int(plan.keeps_ground_clear_of_it())
-		free += int(not plan.keeps_ground_clear_of_it())
+	var seen: Dictionary[String, bool] = {}
+	for day in range(1, 15):
+		for row in Shipped.rows().available_on(day):
+			if seen.has(row.id()):
+				continue
+			seen[row.id()] = true
+			var plan := EventPlan.new(row, Vector2(320, 320))
+			t.check(plan.keeps_ground_clear_of_it() == (plan.clearance(her) > 0.0),
+					"%s keeps ground clear exactly where it asks a clearance" % row.id())
+			kept += int(plan.keeps_ground_clear_of_it())
+			free += int(not plan.keeps_ground_clear_of_it())
 	t.check(kept > 0 and free > 0, "rows of both kinds were asked (%d keep, %d do not)" % [kept, free])
 
 ## **The ground a deadly event shuts where it holds its place** (`EventDef.catch_shuts_within()`,

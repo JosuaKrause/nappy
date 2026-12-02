@@ -17,6 +17,10 @@ extends RefCounted
 ## made. Two cases are not covered by it and stand on a cached map in a bare world, with no city, no
 ## day and no events handed in: that the officers are placed by the siting the cordon is handed and
 ## that its figures ask the library it is handed. Their park is the swing's, drawn on that map.
+##
+## **One case reads the cordon's private `_lay()`, `_walks_whole()` and `_length_of()`**, the walk laid for an officer
+## before he walks it, since no seam the game uses shows a leg before it is walked: the case where
+## the edge row's slack decides which way is laid.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -71,6 +75,7 @@ func run(t: TestRunner) -> void:
 	_test_a_slow_person_leaving_alone_holds_the_gap_from_across_the_park(t)
 	_test_the_park_stays_taken_and_the_cordon_goes_with_the_day(t)
 	_test_the_ground_outside_the_park_is_worked_out_ahead_as_she_nears_it(t)
+	_test_a_way_outside_the_park_a_little_longer_than_the_edge_rows_is_the_one_laid(t)
 
 # ------------------------------------------------------------------ fixture ---
 
@@ -1196,3 +1201,48 @@ func _test_the_ground_outside_the_park_is_worked_out_ahead_as_she_nears_it(t: Te
 	_tick(happenings, fixture.swing)
 	t.check(ground.rects.size() == asks, "once the park is taken nothing is worked out ahead")
 	_end(fixture)
+
+## **The edge row's slack decides the way a taper's walk is laid**: two tiles of the ground beside the
+## park, one behind the other, shut by a solid body make the way round outside the park two steps out
+## and back, two tiles longer than the way along the park's edge row, which is within `ParkCordon.EDGE_ROW_SLACK`: the
+## walk laid is the way outside, not the edge row's. A walk whose way outside is longer than the slack
+## gives way to the edge row's. Each side of the park is tried with two tiles beside it shut,
+## on a copy of the suite's city, and the walks asked of `_lay()` are the pairs of points on the ring
+## three tiles to each side of the shut tile. **A private read, for a stated reason**: the way a walk
+## is laid is what the officers walk, and no seam the game uses shows a leg before it is walked.
+func _test_a_way_outside_the_park_a_little_longer_than_the_edge_rows_is_the_one_laid(t: TestRunner) -> void:
+	var within := 0
+	for side in 4:
+		var map := MapCache.of(SEED)
+		var world := WorldContext.new()
+		t.add_child(world)
+		var park := CityGenerator.swing_park(map)
+		var navigator := Navigator.new(map)
+		var view := VisibleView.new()
+		var siting := SpawnSiting.new(map, navigator, func() -> VisibleView: return view)
+		var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world, null, park, siting)
+		var rect := ClosurePlanner.calm_area_rect(map, park)
+		var ring := rect.grow(1)
+		var middle := ring.get_center()
+		var along := Vector2i.RIGHT if side < 2 else Vector2i.DOWN
+		var out := Vector2i(0, ring.position.y) if side == 0 else Vector2i(0, ring.end.y - 1) if side == 1 \
+				else Vector2i(ring.position.x, 0) if side == 2 else Vector2i(ring.end.x - 1, 0)
+		var shut := Vector2i(middle.x if side < 2 else out.x, out.y if side < 2 else middle.y)
+		var outward := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT][side] as Vector2i
+		map.obstruct_tiles(1, [shut, shut + outward] as Array[Vector2i])
+		var walker := Mover.on_foot()
+		var from := map.tile_to_world(shut - along * 3)
+		var to := map.tile_to_world(shut + along * 3)
+		var by_the_edge := navigator.path(from, to, walker, rect.grow(-1))
+		var outside := navigator.path(from, to, walker, rect)
+		if not by_the_edge.is_empty() and not outside.is_empty() and not cordon._walks_whole(from, to):
+			var extra := ParkCordon._length_of(outside) - ParkCordon._length_of(by_the_edge)
+			var laid := cordon._lay(from, PackedVector2Array([to]), rect, false)
+			if extra > 0.0 and extra <= ParkCordon.EDGE_ROW_SLACK:
+				within += 1
+				t.check(laid == outside, "side %d: a way outside only %.0fpx longer than the edge row's is the one laid" % [side, extra])
+			elif extra > ParkCordon.EDGE_ROW_SLACK:
+				t.check(laid == by_the_edge, "side %d: a way outside %.0fpx longer than the edge row's gives way to it" % [side, extra])
+		cordon.clear()
+		world.free()
+	t.check(within > 0, "two shut tiles beside the park leave a way outside a little longer than the edge row's (%d of 4 sides)" % within)

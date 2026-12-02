@@ -1,0 +1,46 @@
+{
+  "load_1min": 3.53515625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 74,
+  "processes": [
+    {
+      "cpu_percent": 18.3,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 10.8,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 5.5,
+      "pid": 796,
+      "name": "corespeechd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.5,
+      "pid": 5787,
+      "name": "WhatsApp",
+      "godot": false
+    },
+    {
+      "cpu_percent": 1.3,
+      "pid": 488,
+      "name": "Google Chrome",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796231785.676821,
+  "load_per_core": 0.442,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 3.54 on 8 cores is 0.44 per core, above 0.25"
+  ]
+}

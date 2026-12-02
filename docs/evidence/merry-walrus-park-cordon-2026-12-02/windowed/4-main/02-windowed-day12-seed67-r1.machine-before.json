@@ -1,0 +1,46 @@
+{
+  "load_1min": 2.80810546875,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 75,
+  "processes": [
+    {
+      "cpu_percent": 61.2,
+      "pid": 15038,
+      "name": "python3",
+      "godot": false
+    },
+    {
+      "cpu_percent": 26.9,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 26.9,
+      "pid": 18082,
+      "name": "com.apple.WebKit.WebContent.EnhancedSecurity",
+      "godot": false
+    },
+    {
+      "cpu_percent": 12.2,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 10.7,
+      "pid": 19482,
+      "name": "textunderstandingd",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796232425.427403,
+  "load_per_core": 0.351,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 2.81 on 8 cores is 0.35 per core, above 0.25"
+  ]
+}

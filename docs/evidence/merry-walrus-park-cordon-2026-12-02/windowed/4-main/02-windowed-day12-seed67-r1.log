@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M2
+
+[RunState] run started, seed=67
+[Telemetry] /Users/krause/Library/Application Support/Godot/app_userdata/Nappy/telemetry/2026-12-02/rig-122707-seed67-v0.30.0-rc.11-118-g5afab8140/run.log
+[Main] 10 atlas pages held from startup in 23 ms
+[Main] city generated in 352 ms (seed 67)
+[DebugLayers] keys:  1 fields   2 shadows   3 bounding boxes   4 readout   5 routes   6 frame graph   7 event routes
+[Main] day 12 started in 1123 ms (act 4): 337 events (38 live, 32 ahead), 86 crowd, 180s | calm: 1 forest, 1 park, 2 quiet_square | closed: cordoned off h(10,8)
+Frame record: /Users/krause/Library/Application Support/Godot/app_userdata/Nappy/frame-records/record-2026-12-02T12-28-24-seed67.json

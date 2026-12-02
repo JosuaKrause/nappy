@@ -1,0 +1,15 @@
+   0.0  contact  the neighbor's window is boarded at column 3, row 3 (the third floor)
+   0.0  contact  step 13 on offer at (147,65)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  ahead    loose_dog comes at her from 466px in front of her at (101,75), unannounced
+   0.0  contact  step 13 moved to (120,77): never seen at (147,65)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  contact  step 13 moved to (120,82): never seen at (120,77)
+   0.0  roll     chalk mark guarded (two-thirds in): robber 155px away
+   0.0  contact  walked within 128px of the chalk mark at (120,82)
+   0.0  contact  step 13 seen at (120,82) after 1.0s within 150px
+   0.0  contact  step 13 completed
+   0.0  contact  step 14 on offer at (38,136)
+   0.0  contact  step 14 stands 3146px from the mark it was read at
+   0.0  ahead    cat_dash crosses 332px in front of her at (102,131)
+   0.0  ahead    dog_walker comes at her from 395px in front of her at (51,131), unannounced
