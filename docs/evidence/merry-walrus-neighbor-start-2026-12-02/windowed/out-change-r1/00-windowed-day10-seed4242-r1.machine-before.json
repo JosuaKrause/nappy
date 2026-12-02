@@ -1,0 +1,44 @@
+{
+  "load_1min": 1.90869140625,
+  "cores": 8,
+  "memory_level": 1,
+  "memory_free_percent": 80,
+  "processes": [
+    {
+      "cpu_percent": 28.0,
+      "pid": 414,
+      "name": "WindowServer",
+      "godot": false
+    },
+    {
+      "cpu_percent": 14.1,
+      "pid": 564,
+      "name": "coreaudiod",
+      "godot": false
+    },
+    {
+      "cpu_percent": 11.2,
+      "pid": 688,
+      "name": "corespotlightd",
+      "godot": false
+    },
+    {
+      "cpu_percent": 11.0,
+      "pid": 19731,
+      "name": "spotlightknowledged.updater",
+      "godot": false
+    },
+    {
+      "cpu_percent": 10.2,
+      "pid": 19643,
+      "name": "BiomeAgent",
+      "godot": false
+    }
+  ],
+  "taken_at": 1796202039.422532,
+  "load_per_core": 0.239,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": true,
+  "busy_reasons": []
+}

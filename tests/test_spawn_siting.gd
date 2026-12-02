@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_the_boundary_refuses_a_start_even_as_the_fallback(t)
 	_test_across_the_street(t)
 	_test_the_ground_a_contact_stands_on(t)
+	_test_open_where_legal_is_open_to_it_on_legal_ground(t)
 	_test_a_drawing_is_off_the_view_as_a_whole(t)
 	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
 	_test_a_siting_over_a_fixed_view(t)
@@ -287,6 +288,36 @@ func _test_the_ground_a_contact_stands_on(t: TestRunner) -> void:
 			and not siting.allows(SpawnSiting.Rule.GROUND_EVEN_IF_HELD, ground, _centre(off))
 			and not siting.allows(SpawnSiting.Rule.OPEN_TO_IT, ground, _centre(off)),
 			"which is not ground a contact stands on, held or not")
+
+## `is_open_where_legal()` answers `OPEN_TO_IT` for a tile that is legal ground: a soft seal and a
+## body shut it to a figure on foot, a car (kept to the street, stopped by bodies and not by soft
+## seals) is asked as `OPEN_TO_IT` asks, and a siting over no map is open ground.
+func _test_open_where_legal_is_open_to_it_on_legal_ground(t: TestRunner) -> void:
+	var map := _yard()
+	var siting := _siting(map, _view_about(_centre(HER_TILE)))
+	var on_foot := siting.ask_of_ground(BOX)
+	var car := siting.ask_of_ground(BOX, Mover.vehicle())
+	var open := Vector2i(30, 30)
+	var sealed := Vector2i(31, 30)
+	var body := Vector2i(32, 30)
+	map.seal_soft_tile(sealed)
+	var covered: Array[Vector2i] = [body]
+	map.obstruct_tiles(1, covered)
+	var differ := 0
+	var tiles: Array[Vector2i] = [open, sealed, body]
+	for ask: SpawnSiting.Ask in [on_foot, car]:
+		for tile in tiles:
+			if siting.is_open_where_legal(ask, tile) \
+					!= siting.allows(SpawnSiting.Rule.OPEN_TO_IT, ask, _centre(tile)):
+				differ += 1
+	t.check(differ == 0, "the same answer as OPEN_TO_IT on an open tile, a soft-sealed one and a body's (%d differ)" % differ)
+	t.check(siting.is_open_where_legal(on_foot, open) and not siting.is_open_where_legal(on_foot, sealed)
+			and not siting.is_open_where_legal(on_foot, body),
+			"a figure on foot is shut out by a soft seal and by a body")
+	t.check(siting.is_open_where_legal(car, sealed) and not siting.is_open_where_legal(car, body),
+			"a car is shut out by a body and not by a soft seal")
+	t.check(SpawnSiting.over(null).is_open_where_legal(SpawnSiting.Ask.new(), open),
+			"a siting over no map is open ground")
 
 ## A drawing is off the view when no part of its box, standing there, is on it: a point a step past
 ## the view's edge is off the view, and a drawing standing there that reaches back over the edge is
