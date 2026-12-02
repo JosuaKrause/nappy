@@ -47,6 +47,8 @@ extends Node
 ## What every part works over: the world, the run, the player, what she can see and the live
 ## instances.
 var world: EventWorld
+## The crowd's checkpoint huts, for figures that queue at them (`door_holds()`).
+var _door_holds := DoorHolds.new()
 ## The walk's plans, read through one object (`walk_events()`).
 var _walk_events := WalkEvents.new()
 ## The live instances the walk's plans stream in as.
@@ -974,6 +976,11 @@ func send_a_pursuer() -> void:
 func start_recipe_route(marbles: Array, pre_bag: Array, owed: int, first_after: float) -> int:
 	_recipe_plan = false
 	return _ahead.start_recipe_route(marbles, pre_bag, owed, first_after)
+
+## The huts a figure sent through the street queues at (`DoorHolds`), the crowd's, handed in by the
+## builder (`DoorHolds.use()`); none for a rig with no crowd.
+func door_holds() -> DoorHolds:
+	return _door_holds
 
 ## Hands in who is told the ground a body placed after dawn stands on, the crowd's call that
 ## recycles a car standing there (`EventStreaming.use_body_listener()`).
