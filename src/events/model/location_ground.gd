@@ -52,3 +52,9 @@ func offer_on(_def: EventDef, _location: Location, _tiles: Array[Vector2i],
 func scale(_def: EventDef, _location: Location) -> float:
 	assert(false, "LocationGround.scale() is overridden by every implementation")
 	return 1.0
+
+## **What a row's weight in a location depends on in the row**: two rows with an equal key weigh every
+## location alike (`scale()`), so a caller that weighs many rows asks the weight of one row for each
+## key. Each row is its own key where an implementation says nothing of it.
+func weight_key(def: EventDef) -> Variant:
+	return def

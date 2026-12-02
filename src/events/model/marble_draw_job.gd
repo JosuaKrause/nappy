@@ -78,6 +78,9 @@ var _weights := {}
 ## What a row taking a share may stand in with nothing laid yet: share -> the open locations
 ## `_may_hold()` lets it, in the order of `_open` (`_holders()`).
 var _holders_of := {}
+## Share -> the ground's weight key of a row (`LocationGround.weight_key()`) -> the weight of the rows
+## of that key that take the share, asked of the first (`_weight()`).
+var _weights_alike := {}
 ## The rows drawn, the layout they stand in (where `_drawn` stood), and the marbles made.
 var _drawn: Array[EventDef] = []
 var _laid: Array[_Placing] = []
@@ -315,10 +318,18 @@ func _weight_of(id: String) -> float:
 ## (`LocationGround.scale()`, over the locations `_may_hold()` lets it stand on with nothing laid
 ## yet), zero where there is none, so the bag never rolls it.
 func _weight(def: EventDef) -> float:
-	var best := 0.0
-	for location in _holders(_share_of(def, _street)):
-		best = maxf(best, _scale(def, location))
-	return best
+	var share := _share_of(def, _street)
+	if not _weights_alike.has(share):
+		_weights_alike[share] = {}
+	var alike: Dictionary = _weights_alike[share]
+	var key: Variant = _ground.weight_key(def)
+	if not alike.has(key):
+		var best := 0.0
+		for location in _holders(share):
+			best = maxf(best, _scale(def, location))
+		alike[key] = best
+	var weight: float = alike[key]
+	return weight
 
 ## The open locations a row taking `share` may stand in with nothing laid yet, in the order of
 ## `_open`: the same for every row that takes the share, so asked once a draw.

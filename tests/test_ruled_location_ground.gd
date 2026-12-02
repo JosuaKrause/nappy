@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_test_a_locations_weight_is_its_grounds_alone(t)
 	_test_a_costly_wall_is_weighed_with_no_corridor(t)
 	_test_a_locations_weight_is_the_same_whichever_row_asks_first(t)
+	_test_rows_with_one_weight_key_weigh_every_location_alike(t)
 	_test_tiles_brought_are_asked_in_the_order_handed(t)
 	_test_a_row_only_the_ground_refuses_is_not_asked_again(t)
 	_test_an_offer_is_taken_one_tiles_judging_a_step(t)
@@ -283,6 +284,46 @@ func _test_a_locations_weight_is_the_same_whichever_row_asks_first(t: TestRunner
 			"a location with no street weighs one whichever row asks, the precinct and the gap are a street's")
 	t.check(judge.scale(truck, section) == 24.0 and judge.scale(cafe, section) == 4.0,
 			"and asked again the answers stand")
+
+## **Rows with one weight key weigh every location alike** (`weight_key()`): over every row of the
+## catalogue, on streets that are precincts or ordinary, in a gap or not, on a day the walls of a
+## costly kind are drawn, whichever of a key's rows is asked, a location weighs them the same, and the
+## keys tell the rows apart that weigh a gap street differently.
+func _test_rows_with_one_weight_key_weigh_every_location_alike(t: TestRunner) -> void:
+	var day := DaySpec.CITY_DAY
+	var weights := RowGround.Weights.of(4, 1, 1, 6, 1)
+	var by_cost := func(def: EventDef) -> bool: return hash(def.id()) % 2 == 0
+	var ground := RowGround.new(null, null, true, weights, by_cost)
+	var section := _section()
+	var street_less := Location.new(null, 0, section.tiles(), section.centre(),
+			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.OPEN)
+	var locations: Array[Location] = [section, street_less]
+	var maps: Array[CityMap] = [_Map.new(), _PrecinctMap.new()]
+	var corridors: Array[Corridor] = [null, _GapCorridor.new()]
+	var keys := {}
+	var alike := true
+	var compared := 0
+	var standing: Array[EventPlan] = []
+	for map in maps:
+		for corridor in corridors:
+			var judge := RuledLocationGround.new(day, 7, map, standing, corridor, _Fit.new(),
+					_Rules.new(), ground, false, false)
+			var first_of := {}
+			for def in Shipped.rows().all():
+				var key: Variant = judge.weight_key(def)
+				keys[key] = true
+				if not first_of.has(key):
+					first_of[key] = def
+					continue
+				var first: EventDef = first_of[key]
+				for location in locations:
+					compared += 1
+					alike = alike and judge.scale(def, location) == judge.scale(first, location)
+	t.check(compared > 100 and alike,
+			"rows of one key weigh every location alike, over %d comparisons" % compared)
+	t.check(keys.size() == 3,
+			"and the keys tell apart a plain row, a wall the gap weighs and a row drawn to the piles (%d keys)"
+			% keys.size())
 
 ## **Tiles a caller brings are asked in the order it hands them** (`offer_on()`, for a beat her walk
 ## lays): the first the rules leave valid answers whatever the rooms of the ones after it, no tile

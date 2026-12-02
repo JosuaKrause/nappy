@@ -298,6 +298,13 @@ func _is_beside_a_pile(location: Location) -> bool:
 	var beside: bool = _beside_piles[location]
 	return beside
 
+## Overrides LocationGround.weight_key.
+##
+## A row weighs a location by the location (`_weights_of()`) and by two things of the row alone: whether
+## a gap street weighs it and whether it is drawn to sack piles.
+func weight_key(def: EventDef) -> Variant:
+	return int(_is_weighed_by_the_gap(def)) * 2 + int(def.is_drawn_to_sack_piles())
+
 ## Whether a street in a gap weighs `def` `Weights.gap()` times over: a wall by what it costs that
 ## does not end the day, placed as a wall. Asked of the row once.
 func _is_weighed_by_the_gap(def: EventDef) -> bool:

@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_a_share_the_room_does_not_fit_is_refused_unasked(t)
 	_test_one_of_a_row_in_a_unit(t)
 	_test_a_rows_weight_is_the_largest_of_its_locations(t)
+	_test_rows_the_ground_weighs_alike_are_weighed_once(t)
 	_test_a_row_handed_to_her_walk_is_recorded_unplaced(t)
 	_test_a_row_handed_to_the_director_is_recorded_unplaced(t)
 	_test_a_row_that_travels_a_sidewalk_takes_one_location(t)
@@ -74,6 +75,8 @@ class _Ground extends LocationGround:
 	var refused_among := {}
 	## Row id -> {location -> its weight}; one where not set.
 	var weights := {}
+	## Row id -> the key its weight depends on, `LocationGround.weight_key()`; the row itself where not set.
+	var keys := {}
 	## `[row id, location, the plans judged among]` per ask, in the order asked.
 	var asked: Array = []
 	## How many steps an offer takes before it is answered: one is an answer already.
@@ -103,6 +106,10 @@ class _Ground extends LocationGround:
 	func scale(def: EventDef, location: Location) -> float:
 		var of_row: Dictionary = weights.get(def.id(), {})
 		return float(of_row.get(location, 1.0))
+
+	## Overrides LocationGround.weight_key.
+	func weight_key(def: EventDef) -> Variant:
+		return keys.get(def.id(), def)
 
 	## The asks for `id`.
 	func asks_for(id: String) -> Array:
@@ -406,6 +413,34 @@ func _test_a_rows_weight_is_the_largest_of_its_locations(t: TestRunner) -> void:
 			% bag.weighed.get("cafe_tables"))
 	t.check(is_equal_approx(float(bag.weighed.get("roadblock", 0.0)), 4.0),
 			"a row across the street the most an open section weighs it (%s)"
+			% bag.weighed.get("roadblock"))
+
+## **Rows the ground says weigh every location alike are weighed once** (`LocationGround.weight_key()`):
+## the weight of the first of them stands for the rest, however the rows asked after it would have
+## weighed, and a row with a key of its own, or the share a section takes against a sidewalk's, is
+## weighed on its own: the key is asked with the share.
+func _test_rows_the_ground_weighs_alike_are_weighed_once(t: TestRunner) -> void:
+	var street := _street()
+	var at := street.locations()
+	at[2].record(null)
+	var ground := _Ground.new()
+	ground.weights = {
+		"cafe_tables": {at[3]: 3.0, at[4]: 1.0},
+		"busker": {at[3]: 5.0, at[4]: 2.0},
+		"market_stall": {at[3]: 7.0},
+		"roadblock": {at[1]: 4.0, at[2]: 9.0},
+	}
+	ground.keys = {"cafe_tables": "plain", "busker": "plain", "roadblock": "plain"}
+	var bag := _Bag.new(["cafe_tables", "busker", "market_stall", "roadblock"] as Array[String])
+	_drawn(street, bag, ground, _Locations.new())
+	t.check(is_equal_approx(float(bag.weighed.get("cafe_tables", 0.0)), 3.0)
+			and is_equal_approx(float(bag.weighed.get("busker", 0.0)), 3.0),
+			"a sidewalk row weighs what the first row of its key weighs, however the ground would have "
+			+ "weighed it (%s)" % bag.weighed.get("busker"))
+	t.check(is_equal_approx(float(bag.weighed.get("market_stall", 0.0)), 7.0),
+			"a row with a key of its own is weighed by the ground (%s)" % bag.weighed.get("market_stall"))
+	t.check(is_equal_approx(float(bag.weighed.get("roadblock", 0.0)), 4.0),
+			"and a row of the same key that takes a section is weighed on the open sections (%s)"
 			% bag.weighed.get("roadblock"))
 
 ## A poster crew, a row her walk sites, then a cafe: the crew is answered and recorded with no
