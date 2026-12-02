@@ -2419,11 +2419,17 @@ interior street runs into it and stops. What makes that legible is what is drawn
 pavement — without it the boundary reads as a road with a void along one side, and the map stops at
 an invisible wall.
 
-- **The border is the land, and each side says why the city ends.** South a bulkhead and then open
-  water, no buildings; east and west a fence, then grass going into forest; north scree and then
-  mountainside. It is the land rather than a ring of frontages dressing the edge.
-  `City._paint_outside_the_map` is the whole of it — ground rather than objects, outside the map,
-  where no tile, route or event can reach. Water has its own surfaces, drawn from one live tile of drifting
+- **The border is the land, and each side says why the city ends.** South a bulkhead with a guard
+  rail along it and lanterns standing in the rail's line, and then open water, no buildings; east
+  and west a fence, then grass going into forest; north scree and then mountainside. It is the land
+  rather than a ring of frontages dressing the edge. `City._paint_outside_the_map` paints its
+  ground, outside the map, where no tile, route or event can reach. The rail and the lanterns
+  (`QuayRail`, `QuayLantern`, stood there by `City._fit_out_the_bulkhead`) are the only objects on
+  it: they stand in the bulkhead row with no body, so the walkable set is the same tile for tile and
+  the boundary wall is still what stops her, now with a rail to show where it is. The rail runs past
+  each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
+  where the bridge leaves; a lantern stands opposite the axis of every street and the middle of every
+  block. Water has its own surfaces, drawn from one live tile of drifting
   lines and absent from the static ground sheet and TileMap; the bulkhead and bridge remain in the
   static ground, and the water is drawn beneath the bulkhead row too, behind its sea wall.
 - **A band runs the full width of the map, and there is nothing at a corner.** North and south own
@@ -2431,7 +2437,8 @@ an invisible wall.
   and forest are what is left in between. **Giving a corner to whichever side it is further out of
   sounds reasonable and draws a diagonal**: the place where two distances are equal is a 45° line,
   which is not what a coastline or a mountain does. Deliberately no headland, no bay and no new
-  terrain, and `--spawn corner:nw|ne|sw|se` is how it is looked at.
+  terrain: the bulkhead's rail and lanterns run on across a southern corner with the rest of the
+  band, and `--spawn corner:nw|ne|sw|se` is how it is looked at.
 - **The camera may see past the boundary.** The city camera has no limits and keeps her centered,
   so the land past the edge is painted for whatever view asks (ground residency follows the view);
   stopping the camera at the last walkable tile would make the edge look like a wall.

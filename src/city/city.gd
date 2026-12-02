@@ -669,11 +669,58 @@ func start_the_signals(into_the_cycle: float, dark: bool) -> void:
 ## shape, and the boundary wall then has nothing to be.
 ##
 ## The land says it instead, and says something different on each side: water to the south, open
-## country east and west, a mountain to the north. See `_paint_outside_the_map`, which is the whole
-## of the border — it is ground rather than objects, so this function has nothing to do except put
-## the exits in.
+## country east and west, a mountain to the north. See `_paint_outside_the_map`, which paints that
+## ground. What stands on it is put in here: the exits, and the rail and lanterns on the bulkhead.
 func _spawn_the_edge_of_the_city() -> void:
 	_spawn_spine_exits()
+	_fit_out_the_bulkhead()
+
+## A guard rail along the bulkhead the south side ends at, and lanterns standing in its line, so the
+## promenade ends at a railed quay rather than at a bare course of stone and then water *(2026-10-03,
+## minty-hedgehog: "the water front just goes directly into a short wall and then water. it should
+## be improved")*.
+##
+## **Nothing here is walkable and nothing here is solid**: both stand in the bulkhead row, outside
+## the map, and `CityMap` is untouched, so the walkable set and every guarantee stated over it are
+## identical tile for tile and the route decision is the one it was. The boundary wall is still
+## what stops her; the rail is what shows it.
+##
+## **The rail runs as far as anything can be seen from her**: past each end of the map by
+## `Tuning.OUT_OF_SIGHT`, further than her camera looks from the corner of the promenade and
+## further than the border band `camera_bounds()` frames, so no view finds the rail stopping short.
+## It is laid in two runs, one each side of the spine's corridor, where the bridge deck and its
+## parapets stand in the bulkhead row instead.
+##
+## **A lantern stands opposite the axis of every street and the middle of every block**, half a
+## lattice period apart, so the ones opposite a street end line up with the street; the spine's own
+## axis is the bridge, and has none.
+func _fit_out_the_bulkhead() -> void:
+	var tile := float(Tuning.TILE_SIZE)
+	var edge := _map.world_size().y
+	var reach := ceili(Tuning.OUT_OF_SIGHT / tile)
+	var spine_west := _map.main_road_corridor() * CityMap.period()
+	var spine_east := spine_west + Tuning.STREET_WIDTH
+	var runs: Array[Vector2i] = [Vector2i(-reach, spine_west),
+		Vector2i(spine_east, _map.size_in_tiles().x + reach)]
+	for run in runs:
+		var rail := QuayRail.new()
+		rail.dress(_atlas, (run.y - run.x) * tile)
+		rail.position = Vector2(run.x * tile, edge)
+		add_entity(rail, DrawLayer.Layer.BUILDINGS)
+		scenery.register(rail.residence())
+	var spacing := CityMap.period() * 0.5
+	var axis := Tuning.STREET_WIDTH * 0.5
+	var first := ceili((-reach - axis) / spacing)
+	var last := floori((_map.size_in_tiles().x + reach - axis) / spacing)
+	for step in range(first, last + 1):
+		var x := (axis + step * spacing) * tile
+		if is_equal_approx(x, _spine_centre_x()):
+			continue
+		var lantern := QuayLantern.new()
+		lantern.dress(_atlas)
+		lantern.position = Vector2(x, edge + QuayLantern.ANCHOR_BELOW_EDGE)
+		add_entity(lantern)
+		scenery.register(lantern.residence())
 
 ## The two ways the spine leaves: a tunnel under the mountain to the north, a bridge over the water
 ## to the south.
@@ -1739,7 +1786,9 @@ func _composed_ground_tile_set() -> TileSet:
 ##
 ## - **South — a bulkhead, then open water.** The southern boundary street is already the *shore*
 ##   (`CityGenerator._place_precincts` puts a promenade there and says so), and this is the half of
-##   that sentence the ground was never told. No buildings: the one course of stone is the edge.
+##   that sentence the ground was never told. No buildings: the one course of stone is the edge,
+##   with a guard rail and lanterns standing on it (`_fit_out_the_bulkhead`), which this does not
+##   paint.
 ## - **East and west — a fence, then grass going into forest.** The city runs out into open
 ##   country rather than stopping at anything, which is why the fence is palings and not a wall:
 ##   it has to say *the city ends here* without saying *you are shut in*.
