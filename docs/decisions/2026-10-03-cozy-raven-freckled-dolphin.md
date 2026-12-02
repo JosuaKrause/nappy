@@ -77,6 +77,13 @@ All in `docs/evidence/cozy-raven-food-cart-2026-12-02/`.
   junction weight left out alone fails nothing, since the kerb lane already refuses every junction
   tile (`RowGround._wants_this_side()` refuses a tile with no kerb side). The weight is kept as the
   design writes it, a second guard.
+- **Two recorded baselines move with the day's plan, and are re-recorded**: the observers' run log
+  (`tests/fixtures/observed_run_log.txt`), whose line listing the rows day 2 plans now holds four
+  carts and the counts of the rows they displaced; and the route rig's day-6 walk on run seed 4
+  (`tests/test_route_rig.gd`), which on main stood still for four samples a third of the way in and
+  on the branch walks on, the day's plan having moved. The new walk repeats across runs (two runs, 154
+  checks each). Its comment's figure for a re-plan every second, the first sample off, is now 14 of 40
+  rather than 18, measured with that mutation.
 
 ## Picks, each open to the player's overturn (inbox #1831 in dotted-raven)
 
