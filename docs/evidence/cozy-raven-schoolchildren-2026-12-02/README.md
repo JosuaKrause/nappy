@@ -85,6 +85,7 @@ passes on the branch.
 | The ground covered not counted | `test_event_trail.gd` | the ground covered is the ground walked |
 | A stopped trail counting ground | `test_event_trail.gd` | half a second standing covers nothing and moves nothing back along it |
 | No restart on a move to other ground | `test_event_trail.gd` | moved 1000px off, 30px back is straight behind its heading |
+| `EventTrail.step_leaving()` keeps nothing | `test_event_trail.gd`, `test_event_views.gd` | leaving round a turning, 30, 60 and 90px back it stood down the leg it leaves by, at the corner and on its route; the ground covered leaving counts with the route's (60 against 120); round a turning it leaves by, none is further from the leader than the 56px the row trails (176.8px) |
 
 `tests/test_loose_dog_arrives.gd` now checks a retired dog against `out_of_sight_beyond()` (446px)
 rather than `Tuning.OUT_OF_SIGHT`. Handing the retirement the old 420px does not fail it: the far

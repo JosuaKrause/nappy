@@ -58,9 +58,11 @@ view (olive-hedgehog #598).
 Measured: a real pack is walked down a route that turns a quarter and one that turns back on itself,
 drawn on every tick through a recording drawer. No child moves more than 2.9px between two ticks round
 the quarter turn and 2.8px round the half turn, where a frame's run is 2px. Laid in the frame of the
-heading, with the same slots, they move 42.7px and 44.3px. `tests/test_event_views.gd` holds a bound
-of three frames' run, 6px: a child's own run, what its weave carries it across and what the bend turns
-its place across, each under a frame's run. The parked probe `tests/probes/cozy_raven_pack_turn_tracks.gd`
+heading, with the same slots, they move 42.7px and 44.3px. `tests/test_event_views.gd` walks a third
+pack that ends its route and leaves by a turning, and holds all three to a bound of three frames' run,
+6px, and to the row's trail; the leaving case is what fails if the trail is not kept while the pack
+leaves, with a child 176.8px from its leader. The bound of three frames' run is a child's own run,
+what its weave carries it across and what the bend turns its place across, each under a frame's run. The parked probe `tests/probes/cozy_raven_pack_turn_tracks.gd`
 prints every child's drawn place on every tick, and `pack-turn-tracks.png` in the evidence folder
 plots both layouts. No windowed burst shows a pack turning in her view: a scene recipe cannot take a
 burst, and six forced runs of seed 4242's day 3, stood beside a skip and a market stall, gave packs
