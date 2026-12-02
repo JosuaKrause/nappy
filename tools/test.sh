@@ -337,7 +337,7 @@ report_exit_leaks() {
 	echo "tools/test.sh: the engine reported a leak at exit in $label -- a retain bug in one of its suites:" >&2
 	printf '%s\n' "$lines" | sed 's/^/    /' >&2
 	if [[ "$count" -eq 0 ]]; then
-		echo "  no `-- <name>.gd` timing line printed, so the engine's own start-up or what the command line named left it" >&2
+		echo "  no '-- <name>.gd' timing line printed, so the engine's own start-up or what the command line named left it" >&2
 	elif [[ "$count" -eq 1 ]]; then
 		echo "  the one suite that ran, and so the one that leaked: $suites" >&2
 	else
