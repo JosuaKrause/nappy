@@ -409,6 +409,16 @@ class UsageReportTests(unittest.TestCase):
         skipped = self.run_cli(*base, "--no-prs")
         self.assertIn("n/a (skipped)", skipped.stdout)
 
+    def test_the_long_context_count_follows_the_scoping_sentence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            reference = Path(tmp) / "writing-a-brief.md"
+            reference.write_text("- The limit is about 123k tokens of\n  context, and no limit counts turns.\n")
+            self.assertEqual(ur.long_context(reference), 123_000)
+            reference.write_text("- The limit is reworded.\n")
+            with self.assertRaises(ur.UsageError):
+                ur.long_context(reference)
+        self.assertEqual(ur.long_context(), 250_000)
+
     def test_help_and_unknown_arguments(self) -> None:
         for flag in ("--help", "-h"):
             done = self.run_cli(flag)

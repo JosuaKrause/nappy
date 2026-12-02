@@ -303,8 +303,8 @@ class ResumeGuardTests(unittest.TestCase):
         copy = Path(shutil.copy(HOOK, hooks))
         contents = (
             None,
-            b"- The limit is about 300k tokens of context, and no limit counts turns.\n",
-            b"- The limit is about 150 turns or 300k tokens of context.\n",
+            b"- The limit is about 250k tokens of context, and no limit counts turns.\n",
+            b"- The limit is about 150 turns or 250k tokens of context.\n",
             b"A resume is refused once past 9k tokens of context \xff\xfe\n",
             b"A resume is refused once past 9k tokens of context. A resume is"
             b" refused once past 8k tokens of context.\n",

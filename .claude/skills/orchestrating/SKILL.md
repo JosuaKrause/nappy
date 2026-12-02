@@ -33,8 +33,8 @@ The rules the orchestrating session must not miss, one line each; the sections b
   fresh one is briefed. **A hook refuses, once, the resume of an agent that has grown too large**
   (inbox #1298 in merry-badger): a follow-up on its own pull request is sent again, new work goes
   to a fresh agent.
-- **A sub-agent whose context reaches about 500k tokens is reassessed** (inbox #1298 in
-  merry-badger): whether its model suits the work, whether it is stuck, whether it is looping. Work
+- **A sub-agent whose context reaches about 350k tokens is reassessed** (inbox #1298 in
+  merry-badger; inbox #1917 in feathery-pelican): whether its model suits the work, whether it is stuck, whether it is looping. Work
   that moves to another model starts from a new brief.
 - **After a report**: the queue move, a review under **pr-review**, the merge and the retirement
   under **committing**, and a grade in `tools/agent-stats.py`.
@@ -368,9 +368,9 @@ before spawning:
   again and the same message passes, since a job that short costs less on the agent that knows the
   pull request than on a fresh one. New work (the next step, the next pull request, another task)
   goes to a fresh agent briefed from the brief file and what this one left. The reassessment of an
-  agent near 500k tokens applies on top (inbox #1298 in merry-badger).
-- **A sub-agent whose context reaches about 500k tokens is reassessed** (inbox #1298 in
-  merry-badger): whether its model suits that kind of work, whether it is stuck, and whether it is
+  agent near 350k tokens applies on top (inbox #1298 in merry-badger; inbox #1917 in feathery-pelican).
+- **A sub-agent whose context reaches about 350k tokens is reassessed** (inbox #1298 in
+  merry-badger; inbox #1917 in feathery-pelican): whether its model suits that kind of work, whether it is stuck, and whether it is
   looping. There are exceptions. `tools/agents-to-reassess.py` flags such an agent, and the
   recurring check on the running agents (above) runs it; the agent is reassessed once it is
   flagged, and before it is sent anything more. The reassessment is a judgement and not a stop: a
@@ -497,7 +497,7 @@ to the player's correction:
   in teal-dolphin, inbox #1621 in teal-dolphin, inbox #1623 in dappled-bison).
 - **How the resume hook remembers and words its refusal** ("What the orchestrator keeps"): the
   filer's design. The player's are the hook itself, refusing the resume of an agent that has
-  compacted automatically or grown too large (inbox #1291 in grassy-trout), the size it refuses at, that nothing
+  compacted automatically or grown too large (inbox #1291 in grassy-trout), the size it refuses at (inbox #1917 in feathery-pelican), that nothing
   counts turns, and the question the refusal asks, with a follow-up sent again and new work given
   to a fresh agent (inbox #1298 in merry-badger). Proposed: that a refusal is remembered for one sender, one target
   and one message text, so that only the very same message passes when sent again; which jobs the
@@ -506,9 +506,9 @@ to the player's correction:
 - **How the player's other words on agent size bear on the refusal** ("What the orchestrator
   keeps"): the orchestrator's reading. Read as: the room to go a bit over now and then
   (inbox #1291 in grassy-trout) is the distance between the limit a task is scoped to and the size a resume is
-  refused at, and a resend to an agent near 500k tokens waits for its reassessment (inbox #1298 in merry-badger).
-- **What the reassessment of a sub-agent at about 500k tokens adds to the player's words** ("What
-  the orchestrator keeps"). The player's are the number, the three questions, that there are
+  refused at, and a resend to an agent near 350k tokens waits for its reassessment (inbox #1298 in merry-badger; inbox #1917 in feathery-pelican).
+- **What the reassessment of a sub-agent at about 350k tokens adds to the player's words** ("What
+  the orchestrator keeps"). The player's are the number (250k, 300k, 350k for the three limits, inbox #1917 in feathery-pelican), the three questions, that there are
   exceptions, the script that says which agents to reassess, and the new brief at a change of
   model (inbox #1298 in merry-badger). The filer's: that it is a judgement and not a stop, so a
   running agent goes on meanwhile and one found fine goes on after it; when it happens, once the
