@@ -64,7 +64,11 @@ REWRITE_GAP_SECONDS = 300  # a pause this long lets the prompt cache expire
 REWRITE_SHARE = 0.5  # a rewrite writes more than this share of its context
 REWRITE_MIN_CONTEXT = 20000
 LONG_TURNS = 150
-LONG_CONTEXT = 300_000
+# The sentence of "Sizing the task" that owns the limit a task is scoped to; the number is written nowhere else.
+REFERENCE = (
+    Path(__file__).resolve().parents[1] / ".claude" / "skills" / "orchestrating" / "references" / "writing-a-brief.md"
+)
+LIMIT_LINE = re.compile(r"The limit is about (\d[\d,]*)k tokens of context")
 REVIEW_PATTERN = re.compile(r"review|verdict|re-review|delta", re.IGNORECASE)
 MAX_COMPACTIONS_SHOWN = 25
 
@@ -459,14 +463,29 @@ def window_hours(window: Window, rows: list[Row], now: datetime) -> float:
     return max((hi - lo).total_seconds() / 3600, 1e-9)
 
 
+def long_context(reference: Path = REFERENCE) -> int:
+    """The context, in tokens, a task is scoped to, from the reference's own sentence."""
+    try:
+        found = LIMIT_LINE.search(" ".join(reference.read_text().split()))  # a wrapped sentence still matches
+    except OSError as e:
+        raise UsageError(f"cannot read the limit: {e}") from e
+    if not found:
+        raise UsageError(
+            f"no line of {reference} matches {LIMIT_LINE.pattern!r}: "
+            "the limit's sentence changed, so LIMIT_LINE in this tool changes with it"
+        )
+    return int(found.group(1).replace(",", "")) * 1000
+
+
 def describe_group(rows: list[Row], total: float) -> str:
+    limit = long_context()
     turns = [len(r.turns) for r in rows]
     return (
         f"n={len(rows):4d} share={sum(r.weighted for r in rows) / total:5.1%} ${sum(r.dollars for r in rows):>9,.2f} "
         f"turns med={statistics.median(turns):5.0f} p90={p90(turns):4d} max={max(turns):4d} "
         f"maxctx med={statistics.median(r.max_context for r in rows) / 1e3:4.0f}k "
         f">{LONG_TURNS}t={sum(t > LONG_TURNS for t in turns)} "
-        f">{LONG_CONTEXT // 1000}kctx={sum(r.max_context > LONG_CONTEXT for r in rows)} "
+        f">{limit // 1000}kctx={sum(r.max_context > limit for r in rows)} "
         f"per agent med={statistics.median(r.weighted for r in rows) / 1e6:.2f}M "
         f"${statistics.median(r.dollars for r in rows):.2f}"
     )
