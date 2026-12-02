@@ -1,10 +1,10 @@
 class_name EventTrail
 extends EventBehaviour
 ## **The ground its event has covered, as far back as what it trails behind it reaches**: the places
-## it stood, oldest first. So what follows it, the schoolchildren behind their leader, stands where
-## the leader stood rather than in the frame of where it heads now. The pack takes the corner the
-## leader took, and does not swing round it in one frame: a turn made at a stall or a junction in her
-## view pops nothing (olive-hedgehog #598).
+## it stood, oldest first. So what follows it, the schoolchildren behind their leader or the
+## policeman behind the robber, stands where the one it follows stood rather than in the frame of
+## where it heads now. What follows takes the corner the one ahead took, and does not swing round it
+## in one frame: a turn made at a stall or a junction in her view pops nothing (olive-hedgehog #598).
 ##
 ## Composed for a row whose look trails along its heading (`EventPictures.trails_along_its_heading()`),
 ## last of its event's behaviours, so it keeps the place each tick ends at, whatever moved it: its

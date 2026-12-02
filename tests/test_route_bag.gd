@@ -6,7 +6,8 @@ extends RefCounted
 ## (inbox #561 in coral-bunny: "you will be left with two initialized bags: 1 with x elements and one with n-x+1
 ## elements"), that an inner bag of n marbles gives n events and is gone, that a stretch of her
 ## route the length of a bag has the rows' own mix where nothing waits for room, that day 3's
-## lesson is still first and paid for by nothing in the bag, and that after day 6's and day 11's
+## lesson is still first and paid for by nothing in the bag, that day 3's street chase comes among
+## the handouts right after it, and that after day 6's and day 11's
 ## marks the task's row is one of the next events placed on her route, where she can reach it, and
 ## in the world once she walks on: day 11's mast ahead of her on the route band, day 6's man
 ## shouting on the street she walks (whose siting `tests/test_day6_yeller_met.gd` holds).
@@ -35,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_an_inner_bag_of_n_gives_n_events_and_is_gone(t)
 	_test_a_rig_over_a_bag_marble_keeps_its_ensured_marble_within_x(t)
 	_test_day_3s_lesson_is_first_and_a_bag_of_its_own(t)
+	_test_day_3s_street_chase_comes_among_the_handouts_after_the_lesson(t)
 	_test_day_3s_charging_dogs_keep_their_share(t)
 	_test_a_stretch_of_her_route_the_length_of_a_bag_has_its_mix(t)
 	_test_the_rows_sent_ahead_of_her_are_marbles_of_her_route(t)
@@ -352,10 +354,12 @@ func _test_day_one_hands_out_two_dog_walkers_among_the_first_three(t: TestRunner
 			seeds.size()] + "seeds%s" % ("" if short.is_empty() else ": " + "; ".join(short)))
 
 ## Day 3's lesson through the director: on a recorded day the dog is the first thing she meets,
-## at `LESSON_DELAY`, out of a rigged bag of one in front of the route's bag, and the ordinary bag
-## after it still holds every dog marble it was filled with. *(inbox #561 in coral-bunny: "keep it first" · inbox
+## at `LESSON_DELAY`, out of a rigged bag of one in front of the route's bag, and the bags after it
+## still hold every dog marble the ordinary bag was filled with. *(inbox #561 in coral-bunny: "keep it first" · inbox
 ## #566 in feathery-stork: "but the first dog is a rigged bag with only one entry that is separate from anything that
-## comes after" · "the lesson is not paid for".)*
+## comes after" · "the lesson is not paid for".)* Behind it waits the street chase's own rigged bag
+## (`EventDirector._rig_the_chase()`), which the lesson's bag goes in front of: the street chase and
+## `CHASE_WITHIN` marbles in all, taken out of the ordinary bag and not out of the lesson's.
 func _test_day_3s_lesson_is_first_and_a_bag_of_its_own(t: TestRunner) -> void:
 	var day := Tuning.RUN_TAUGHT_DAY
 	for seed_value: int in [4242, 90210]:
@@ -387,16 +391,61 @@ func _test_day_3s_lesson_is_first_and_a_bag_of_its_own(t: TestRunner) -> void:
 				% [seed_value, first])
 		t.close_to(first_at, EventDirector.LESSON_DELAY,
 				"seed %d: and she meets it at LESSON_DELAY of walking" % seed_value, STEP * 1.5)
-		t.check(bag.left() == 0,
-				"seed %d: once the lesson's dog is drawn, no second bag waits behind it" % seed_value)
-		# The next marble fills the ordinary bag: the lesson took none of it.
+		# The rig's other marbles are taken at random out of the ordinary bag, which holds the street
+		# chase's own marble too: one taken with them is skipped once the first is handed out.
+		var chase := bag.bag_in_front()
+		t.check(chase.size() == EventDirector.CHASE_WITHIN and chase.count("street_chase") >= 1,
+				"seed %d: once the lesson's dog is drawn, the street chase's bag of %d waits behind it (%s)"
+				% [seed_value, EventDirector.CHASE_WITHIN, chase])
+		bag.skip(chase.size())
+		# The next marble is the ordinary bag's: the lesson took none of it, and what the chase's bag
+		# took out of it is still to come in the chase's.
 		bag.peek()
 		var ordinary := bag.bag_in_front()
 		var dogs: int = EventDirector.ordinary_route_marbles(Shipped.rows(), day,
 				0).count("charging_dog")
-		t.check(ordinary.count("charging_dog") == dogs,
-				"seed %d: the ordinary bag after the lesson keeps all %d of its dog marbles (%d of %d)"
-				% [seed_value, dogs, ordinary.count("charging_dog"), ordinary.size()])
+		var kept := ordinary.count("charging_dog") + chase.count("charging_dog")
+		t.check(kept == dogs,
+				"seed %d: the bags after the lesson keep all %d of the ordinary bag's dog marbles (%d)"
+				% [seed_value, dogs, kept])
+
+## **Day 3's street chase comes by construction, right after the lesson** *(minty-hedgehog 13: "a
+## robber being chased by the police ... is used to establish law enforcement as helpers"; inbox #561
+## in coral-bunny, a rigged bag)*: walking a recorded day 3 down the arterial's sidewalk, where a row
+## sent down her line always has a sidewalk ahead of her to come down, the first event the director
+## hands out on her route is the lesson's dog and the street chase is among the
+## `EventDirector.CHASE_WITHIN` after it, on both recorded seeds, and is handed out once.
+func _test_day_3s_street_chase_comes_among_the_handouts_after_the_lesson(t: TestRunner) -> void:
+	var day := Tuning.RUN_TAUGHT_DAY
+	var wrong: Array[String] = []
+	for seed_value: int in [4242, 90210]:
+		var map := CityGenerator.generate(seed_value)
+		var director := EventDirector.new(Shipped.rows(), map)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("route-bag:lesson:ahead:%d" % seed_value)
+		director.start_day(day, RouteBagMoments.plans(day, seed_value), rng,
+				DaySpec.DirectorSends.THE_DAYS_ROWS)
+		var handed: Array[String] = []
+		var at := CrowdLanes.arterial_pavement(map)
+		at.y = map.world_size().y * 0.5
+		var velocity := Vector2(0.0, -Tuning.WALK_SPEED)
+		var y_max: float = map.world_size().y
+		var walked := 0.0
+		while handed.size() < 1 + EventDirector.CHASE_WITHIN and walked < 400.0:
+			var due := director.due(STEP, at, velocity)
+			if not due.is_empty():
+				handed.append((due[0] as EventDef).id())
+			at += velocity * STEP
+			if at.y < 0.0 or at.y > y_max:
+				velocity.y = -velocity.y
+				at.y = clampf(at.y, 0.0, y_max)
+			walked += STEP
+		if handed.size() < 1 + EventDirector.CHASE_WITHIN or handed[0] != "charging_dog_tutorial" \
+				or handed.count("street_chase") != 1:
+			wrong.append("seed %d: %s" % [seed_value, handed])
+	t.check(wrong.is_empty(), "on day 3 the lesson's dog comes first and the street chase once "
+			+ "among the %d after it" % EventDirector.CHASE_WITHIN
+			+ ("" if wrong.is_empty() else ": " + "; ".join(wrong)))
 
 ## **Day 3's charging dogs keep the share of her route's bag the player set**, as near as whole
 ## marbles come, whatever else the bag holds: within half a marble of

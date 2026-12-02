@@ -58,11 +58,16 @@ On day 3 the fire meets her on her way. It is on whatever street she takes, the 
 and parks across from it, and between them the street is shut for the rest of the day, so she
 turns round or goes another way. Still read as an accident.
 
+Also on day 3, somewhere on her walk, a man runs down the sidewalk at her with a handbag under his
+arm and a policeman running after him. They pass her and are gone. Nobody is hurt, nothing is asked
+of her, and it is the one time in the run the police are seen doing what police are for.
+
 ### Act II — "Notices" (days 4–7)
 
 Palette desaturates slightly. Posters go up. Loudspeaker masts are installed on day 5 and
-switch on with a test tone. Police patrols appear. On day 6 a curfew is announced and the
-day gets shorter.
+switch on with a test tone. Police patrols appear. The policeman who comes after her when she tears
+a poster is the figure she watched chase a thief on day 3, running the same way. On day 6 a curfew
+is announced and the day gets shorter.
 
 The building that burned on day 3 is still there, burnt, never repaired. Same building,
 every day, for the rest of the run.

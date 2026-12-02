@@ -8,15 +8,13 @@ priority: later
 > is then overturned in the next act), red construction crane blocking the whole street, food cart,
 > sewer/cable/electricity repair van with orange cones and manhole"
 
-[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Three events remain, each a row of its own**, under the **events**
+[minty-hedgehog](../../playtests/2026-10-03-minty-hedgehog.md), statement 13 (note #450). **Two events remain, each a row of its own**, under the **events**
 skill's fairness contracts; the squirrels in the park that run away as she arrives are built (the
 record cozy-raven, `tools/decisions.sh cozy-raven`), so is the group of schoolchildren, as a pack
-running down her sidewalk at her (the record cozy-raven-frosty-badger), and the crane is a closure
-(below):
+running down her sidewalk at her (the record cozy-raven-frosty-badger), so is the robber chased by
+the police, as a robber with a policeman behind him running down her sidewalk at her on day 3 (the
+record cozy-raven-tawny-beaver), and the crane is a closure (below):
 
-- **A robber chased by the police**: not lethal, in act I only, probably late in it, so the police
-  read as helpers before act II turns them (NARRATIVE.md brings patrols in on day 4) — new story the
-  PR checks against NARRATIVE.md.
 - **A food cart.**
 - **A sewer, cable or electricity repair van** with orange cones and a manhole.
 

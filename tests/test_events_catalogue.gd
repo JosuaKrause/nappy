@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_every_copy_of_a_row_keeps_its_ground_weights(t)
 	_test_a_warning_first_is_owed_a_flat_minimum(t)
 	_test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t)
+	_test_the_street_chase_is_day_3s_and_harms_nobody(t)
 	_test_a_row_says_whether_its_coming_is_announced_and_how_fast(t)
 	_test_as_warned_first_keeps_the_pieces_too(t)
 	_test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t)
@@ -402,9 +403,10 @@ func _route_at_another_speed(route: RouteSpec, speed: float) -> RouteSpec:
 ## fire engine, which can hit her hard, keeps its badge and its warning first. The schoolchildren
 ## running down her sidewalk (minty-hedgehog 13) are the loose dog's case by the same numbers: fast
 ## and toward her, but a pass is under the heavy-hit line, a quarter of the meter, and never ends
-## the day, so they are created at once just out of sight down her line, as the dog is.
+## the day, so they are created at once just out of sight down her line, as the dog is. So is the
+## robber chased by a policeman (minty-hedgehog 13), a pass of which hits her less again.
 func _test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t: TestRunner) -> void:
-	for id: String in ["loose_dog", "cat_dash", "schoolchildren"]:
+	for id: String in ["loose_dog", "cat_dash", "schoolchildren", "street_chase"]:
 		var def := Shipped.rows().by_id(id)
 		t.check(not def.telegraphs_its_coming() and not def.warns_before_it_exists(),
 				"'%s' does not telegraph: no warning first, and so no screen-edge badge" % id)
@@ -415,7 +417,7 @@ func _test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t: Test
 		t.check(not row.telegraphs_its_coming() and row.warning_time() + 0.001 >= row.minimum_telegraph(),
 				"'%s' does not telegraph its coming, and its in-world telegraph (%.2fs) still clears "
 				% [id, row.warning_time()] + "the contract's %.2fs" % row.minimum_telegraph())
-	for id: String in ["loose_dog", "schoolchildren"]:
+	for id: String in ["loose_dog", "schoolchildren", "street_chase"]:
 		var row := Shipped.rows().by_id(id)
 		t.check(row.comes_down_her_line() and not row.ends_the_day(),
 				"'%s' comes down her own sidewalk, created at once just out of sight, and never ends "
@@ -423,6 +425,20 @@ func _test_the_loose_dog_the_cat_and_the_schoolchildren_do_not_telegraph(t: Test
 	var truck := Shipped.rows().by_id("fire_truck")
 	t.check(truck.telegraphs_its_coming() and truck.warns_before_it_exists(),
 			"the fire engine, a heavy penalty, keeps its badge and its warning first")
+
+## **The robber chased by a policeman runs on day 3 alone, and harms nobody** *(minty-hedgehog 13:
+## act I only, probably late in it, and not lethal)*: available on day 3 and on no other day of the
+## run, it never ends the day and chases nobody, her included: the policeman is after the robber,
+## and both run past her.
+func _test_the_street_chase_is_day_3s_and_harms_nobody(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("street_chase")
+	var days: Array[int] = []
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if row.available_on(day):
+			days.append(day)
+	t.check(days == [3], "the street chase is available on day 3 alone (%s)" % str(days))
+	t.check(not row.ends_the_day() and not row.pursues(),
+			"it never ends the day and chases nobody")
 
 ## **What a row says of its coming** (`EventDef.announces_its_coming()`), the screen-edge badge's
 ## rule, checked here once: a badge for anything lethal, and otherwise only for what comes faster

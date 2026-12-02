@@ -200,6 +200,12 @@ const LOOSE_LEAD_REACH := 26.0
 ## its last child is out of her sight (`EventDef.out_of_sight_beyond()`).
 const SCHOOLCHILDREN_TRAIL := 56.0
 
+## How far behind the robber the policeman chasing him runs, in px (`LookSpec.trailing()`): where
+## `FigureLook` draws him, back along the ground the robber ran, so everything the pair can put on
+## the screen is inside the box the no-pop-in question uses, and the pair is gone only once the
+## policeman is out of her sight (`EventDef.out_of_sight_beyond()`).
+const CHASE_TRAIL := 64.0
+
 ## **How this catalogue plays every charger's warning and notice** (`ChargerTiming`): what every
 ## row below is built from, handed in when the catalogue is made.
 var _chargers: ChargerTiming
@@ -438,6 +444,7 @@ func _build() -> Array[EventDef]:
 		# Act I - the neighbourhood with things in it, and two that can end the day.
 		_loose_dog(),
 		_schoolchildren(),
+		_street_chase(),
 		_market_stall(),
 		_leaf_blower(),
 		_pigeon_flock(),
@@ -1241,6 +1248,55 @@ func _schoolchildren() -> EventDef:
 	# Half the loose dog's weight in her route's bag, so about one handout in eight on days 2 to 7.
 	# The cap bounds a moment: `max_per_day` still binds what the director hands out.
 	row.drawn(1.5, 6)
+	return row.build()
+
+## **A man runs down her sidewalk at her with a snatched handbag, and a policeman runs after him**
+## *(minty-hedgehog 13: "a robber being chased by the police (not lethal; should only happen in the
+## first act; probably later in the act; is used to establish law enforcement as helpers which is
+## then overturned in the next act)")*. The one time in the run the police are seen doing what
+## police are for: from day 4 the same man, in the same pictures and at the same run, comes after
+## her when she tears a poster (`EventPictures.POLICEMAN_LUNGING_BY_VIEW`).
+##
+## **Day 3 alone, the act's last day**, the day before the patrols appear: "probably later in the
+## act" read as its end. One marble of her route's bag at most once a day, and **ensured** by a rig
+## of the director's (`EventDirector.CHASE_WITHIN`), keyed on the row being among the day's route
+## rows, which these days decide, so a story beat is not left to chance.
+##
+## **It asks the loose dog's question once, cheaply**: a man running at her faster than she walks
+## (150px/s, over her walk's 92 and the 130 of the men who chase her later, under her run's 168), so
+## no place on that sidewalk is outside him, and the answer is a step across the street or into a
+## doorway's lane. **The field is the robber's alone**: what costs is the man running at her, never
+## the man chasing him, so the policeman adds nothing to the meter. One pass with her standing on
+## his line nets this row's line in `docs/COSTS.md`, about a third of the loose dog's.
+##
+## **Not lethal, not a pursuer**: nothing about the pair catches, nothing ends the day, and he runs a
+## line rather than coming after her, so neither the lethal-field rule nor the pursuit contract
+## applies, and the day the run is taught keeps the first pursuer (`tests/test_events_costs.gd`).
+##
+## **It does not telegraph its coming** (PLAYTEST-145 20; inbox #598 in olive-hedgehog): fast and
+## toward her, but a pass is far under the heavy hit (a quarter of the meter), so there is no
+## screen-edge badge and no warning first. Like the loose dog it is created at once just out of sight
+## down her sidewalk (`PendingWarning.down_her_line()`), its telegraph already spent, the policeman
+## `CHASE_TRAIL` behind the robber and so further out of sight still; one she turns away from is
+## retired out of sight (`EventUnreachable`).
+##
+## **One field, one instance, two drawn figures** (`FigureLook`): the policeman stands
+## `CHASE_TRAIL` back along the ground the robber ran (`EventTrail`), so at a turn he follows the
+## path rather than cutting through a building. No solid body, as every mover.
+func _street_chase() -> EventDef:
+	var row := EventDraft.new("street_chase")
+	row.look(LookSpec.of(EventDef.Look.STREET_CHASE).trailing(CHASE_TRAIL))
+	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
+	row.from_day(3)
+	row.until_day(3)
+	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
+	row.sited(EventDef.SpawnMode.TOWARD_PLAYER)
+	row.field(FieldSpec.of(20.0, 26.0, 110.0))
+	# Spent before it is ever met, as the loose dog's; it decides only where its run starts.
+	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).unannounced())
+	row.route(RouteSpec.at(150.0))
+	# One marble of day 3's route bag, at most one a day; the director's rig is what ensures it.
+	row.drawn(0.5, 1)
 	return row.build()
 
 ## A market trestle taking the sidewalk, and the second thing on day 1 she has to walk round.

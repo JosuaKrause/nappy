@@ -254,7 +254,8 @@ func _test_the_unreachable_dog_round_trips(t: TestRunner) -> void:
 ## **A pack streamed out and back in comes back strung out along the ground it ran**: the
 ## schoolchildren are composed of the ground their leader covered (`EventTrail`), last, so it keeps
 ## where each tick ends; it comes back whole across a stream-out, and the loose dog, whose lead lies
-## east or west of it, keeps none.
+## east or west of it, keeps none. The street chase, whose policeman runs down the ground the robber
+## ran, is composed of it the same way.
 func _test_the_pack_trail_round_trips(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("schoolchildren")
 	var where := WhereSheIs.nowhere()
@@ -269,6 +270,12 @@ func _test_the_pack_trail_round_trips(t: TestRunner) -> void:
 			"the schoolchildren are composed of their leader's trail, which ticks last")
 	var dog := _instance(t, Shipped.rows().by_id("loose_dog"))
 	t.check(_composed_of(dog.row(), dog).trail() == null, "and the loose dog keeps none")
+	var chase := _instance(t, Shipped.rows().by_id("street_chase"))
+	var chased := _composed_of(chase.row(), chase)
+	var chased_ticking := chased.in_tick_order()
+	t.check(chased.trail() != null and chased_ticking[chased_ticking.size() - 1] == chased.trail(),
+			"and the street chase is composed of the robber's trail, which ticks last")
+	chase.free()
 	var second := _round_trip(t, first, "the pack's trail", &"EventTrail", where)
 	first.free()
 	second.free()
