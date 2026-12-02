@@ -104,8 +104,7 @@ player's correction:
 
 - **Every line of "Sizing the task" that carries no citation**: the player asked that a task stay
   under the limit by construction (inbox #896 in plaid-raven), and how a task is sized to it is
-  proposed. Where the limit falls is the filer's number, which the player's answer on the resume
-  leaves standing; that no limit counts turns, and the size a resume is refused at, are the
-  player's (inbox #1298 in merry-badger).
+  proposed. Where the limit falls, that no limit counts turns, and the size a resume is refused at
+  are the player's (inbox #1298 in merry-badger; inbox #1917 in feathery-pelican).
 - **That a brief names the layer its work belongs to**, made in **designing-classes**
   (plush-kestrel).

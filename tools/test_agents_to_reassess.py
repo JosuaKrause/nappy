@@ -211,6 +211,11 @@ class AgentsToReassessTests(unittest.TestCase):
         for name in ("almost", "two-tools", "moved-on", "rewritten", "parallel"):
             self.assertEqual(self.line(out, name).split()[5:], ["running", "-"])
 
+    def test_help_states_the_reassess_size_from_the_constant(self) -> None:
+        out = self.run_tool("--help").stdout
+        self.assertIn(f"at or past {tool.REASSESS_CONTEXT // 1000}k tokens", out)
+        self.assertNotIn("{reassess}", out)
+
     def test_quiet_flag_keeps_only_flagged_and_noted_agents(self) -> None:
         self.agent("plain", working(2))
         self.agent("big", working(2, 600_000))

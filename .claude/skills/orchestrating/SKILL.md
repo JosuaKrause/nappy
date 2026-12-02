@@ -497,7 +497,7 @@ to the player's correction:
   in teal-dolphin, inbox #1621 in teal-dolphin, inbox #1623 in dappled-bison).
 - **How the resume hook remembers and words its refusal** ("What the orchestrator keeps"): the
   filer's design. The player's are the hook itself, refusing the resume of an agent that has
-  compacted automatically or grown too large (inbox #1291 in grassy-trout), the size it refuses at, that nothing
+  compacted automatically or grown too large (inbox #1291 in grassy-trout), the size it refuses at (inbox #1917 in feathery-pelican), that nothing
   counts turns, and the question the refusal asks, with a follow-up sent again and new work given
   to a fresh agent (inbox #1298 in merry-badger). Proposed: that a refusal is remembered for one sender, one target
   and one message text, so that only the very same message passes when sent again; which jobs the

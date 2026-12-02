@@ -30,7 +30,7 @@ What a transcript cannot say: an agent whose session was cut off in the middle o
 no marker, so it shows as running and is flagged quiet until another session is the one looked at.
 
 Reassess flags:
-  size            context at or past 350k tokens (inbox #1298 in merry-badger)
+  size            context at or past {reassess}k tokens (inbox #1917 in feathery-pelican)
   auto-compacted  the harness compacted the context itself (a compact_boundary whose trigger
                   is "auto"; one asked for by hand does not count)
   quiet           running and no write for 45 minutes, the interval at which the
@@ -320,7 +320,9 @@ def minutes(text: str) -> int:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="agents-to-reassess.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        prog="agents-to-reassess.py",
+        description=(__doc__ or "").replace("{reassess}", str(REASSESS_CONTEXT // 1000)),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("--session", metavar="ID", help="a session id or its unambiguous start; default: the newest")
     p.add_argument("--all", action="store_true", help="every sub-agent of the session, finished ones included")
