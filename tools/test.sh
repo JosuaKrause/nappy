@@ -315,6 +315,37 @@ fi
 ## set, `$!` right after backgrounding is Godot's own PID and not `tee`'s -- the watchdog has to
 ## kill the engine, not the thing copying its output to a file, and a bare `| tee` in the
 ## foreground gives no PID to kill at all.
+## Godot's own leak reports at shutdown, one regular expression for both places that read a log: a
+## RID the process never freed (`WARNING: 1 RID of type "CanvasItem" was leaked.`), ObjectDB
+## instances (`WARNING: ObjectDB instances leaked at exit`) and a resource or an allocator page
+## still held (`ERROR: N resources still in use at exit`, `Pages in use exist at exit`). The
+## engine prints them after the runner's closing line, so neither the closing line nor the check
+## count sees them, and it exits 0 over them. No suite is allowed one: it is a retain bug, and
+## there is no allow-list.
+LEAK_AT_EXIT_RE='^(WARNING|ERROR): .*(leaked|still in use at exit|exist at exit)'
+
+## Prints, on stderr, the leak reports in the log named by $1 and the suites that could own them,
+## and returns 0; returns 1, printing nothing, when the log carries none. The engine reports a leak
+## once, as the process ends, and does not say which suite left it, so what is named is every suite
+## the process ran, from its `-- test_*.gd` timing lines: one suite is the owner, several are
+## found by running them alone (`tools/test.sh test_x.gd`) or by halves.
+report_exit_leaks() {
+	local log="$1" label="$2" lines suites count
+	lines="$(grep -E "$LEAK_AT_EXIT_RE" "$log")" || return 1
+	suites="$(grep -E '^(-- |pass [0-9]+/[0-9]+ \| )test_' "$log" | sed -E 's/^(-- |pass [0-9]+\/[0-9]+ \| )//' | awk '{print $1}' | sort -u)"
+	count="$(printf '%s\n' "$suites" | grep -c . || true)"
+	echo "tools/test.sh: the engine reported a leak at exit in $label -- a retain bug in one of its suites:" >&2
+	printf '%s\n' "$lines" | sed 's/^/    /' >&2
+	if [[ "$count" -eq 0 ]]; then
+		echo "  no suite timing line printed: what was named on the command line (a fixture or a probe) left it" >&2
+	elif [[ "$count" -eq 1 ]]; then
+		echo "  the one suite that ran, and so the one that leaked: $suites" >&2
+	else
+		echo "  the engine does not say which of the $count suites that ran left it (their timing lines are above); run them alone to find it: tools/test.sh <suite>.gd" >&2
+	fi
+	return 0
+}
+
 run_one_process() {
 	local scratch status killed_marker=""
 	scratch="$(mktemp)"
@@ -360,6 +391,10 @@ run_one_process() {
 		status="${PIPESTATUS[0]}"
 	fi
 	if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" "$scratch"; then
+		status=1
+	fi
+	# A leak is printed by the engine as the process ends, after the closing line below.
+	if report_exit_leaks "$scratch" "this process"; then
 		status=1
 	fi
 	# The runner's closing line is the only proof every suite ran: a suite that quits the tree ends
@@ -617,6 +652,12 @@ for ((i = 0; i < SHARDS; i++)); do
 	if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" "$log"; then
 		echo "shard $i printed an engine error -- its own check count does not see this. Offending lines:" >&2
 		grep -E "SCRIPT ERROR|Parse Error|ERROR:" "$log" | sed 's/^/    /' >&2
+		status=1
+	fi
+
+	# The same leak report run_one_process made into the shard's log, which only the lines above
+	# are copied out of, so it is named here too.
+	if report_exit_leaks "$log" "shard $i"; then
 		status=1
 	fi
 

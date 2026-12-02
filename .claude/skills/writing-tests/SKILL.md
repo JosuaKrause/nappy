@@ -15,7 +15,7 @@ description: How a test is written — a suite tests the one module it is named 
 - **A test reads what it tests only through methods**, never another object's field.
 - **A test reaches the game the way the game does**: through methods and seams the game itself uses; a private read is a sign to look again.
 - **A hand-drawn map for one specific interaction; a generated map for a realistic walk or a measurement.**
-- **The suite exits clean**: a leak warning at shutdown is a real retain bug.
+- **The suite exits clean**: a leak warning at shutdown is a real retain bug, and `tools/test.sh` fails the run on it.
 
 Test what a screenshot cannot see, and screenshot what a test cannot judge. How a change is
 verified (the commands, CI's kinds of pull request, the dev flags, the rig traps) is **verify**'s;
@@ -231,7 +231,9 @@ the real build nor the step that read it off survives into the pull request.
   before writing a test, and if a suite holds it, extend that one.
 - **An identity is not the property.** Asserting a relationship that is *true* but is not the
   condition the sentence beside it claims pins nothing.
-- The suite must exit clean. **Leak warnings at shutdown mean a real retain bug.**
+- The suite must exit clean. **Leak warnings at shutdown mean a real retain bug**, and `tools/test.sh`
+  fails the run on one (the report names the process's suites, not the one that leaked: run them
+  alone to find it).
 
 ## Proposed, not asked for
 

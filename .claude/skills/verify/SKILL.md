@@ -11,7 +11,7 @@ description: How to verify a change in this project — the verification command
 - **A green suite says nothing about a run, the page or the picture**: play a minute and read the log back, open the screenshot.
 - **A time a test reports is read from CI's run of the pull request, not a local one; a test-time optimization is compared locally while written and proven by CI's timings.**
 - **Evidence about anything that moves is a burst, not a still.**
-- **A suite leaves the shared state as it found it and never quits the tree, and an engine error fails the run.**
+- **A suite leaves the shared state as it found it and never quits the tree, and an engine error or a leak at exit fails the run.**
 - **A check that compares a doc with the code is a `tools/` script in CI's `gates` job**, never an assertion in a suite.
 - **Evidence a doc points at is committed under `docs/evidence/`, and kept compact.**
 
@@ -199,7 +199,7 @@ work that is not on `main`*.
 tick after — assert on `velocity`, not on position.
 Its baby lookup is by child name, so a test's `Baby.new()` needs `name = "Baby"` set explicitly or
 the awake query silently answers its no-baby default. And hand-built nodes want explicit `.free()`
-calls, or the suite reports leaked instances under a green check count.
+calls, or the engine reports leaked instances at exit and the run fails.
 
 **A rig that steps the parts is not running the whole, and the gap is silent both ways.** When a rig
 drives a subsystem by hand, ask what the engine was doing around it — and if the answer is "keeping
@@ -242,6 +242,11 @@ How a test is written — what it builds, what it mocks, what it holds — is **
 - **An engine error is a failed run, whatever the checks say**: `tools/test.sh` exits non-zero on
   `ERROR:`, `SCRIPT ERROR` or `Parse Error` in Godot's output, so bad input fed on purpose goes
   through a path that reports by return value (`JSON.new().parse()`, not `JSON.parse_string()`).
+- **A leak at exit is a failed run too**: the engine prints `WARNING: N RID of type "CanvasItem" was
+  leaked.` or `ObjectDB instances leaked at exit` as the process ends, after the closing line and over
+  exit 0, and `tools/test.sh` exits non-zero on such a line and prints it. The engine does not say
+  which suite left it, so the report lists the suites the process ran and one is found by running
+  them alone. There is no allow-list: the suite that leaks frees what it took.
 - **A run is read through `tools/test.sh`'s verdict and from a file, never through `tail`**: an
   error in a suite's own `run()` counts no failure, and `tail` prints nothing until the end.
 - **`check.sh` puts back `docs/ARCHITECTURE.md` and `project.godot`** when its import pass rewrites
