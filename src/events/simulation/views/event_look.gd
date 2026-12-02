@@ -179,7 +179,7 @@ const SWELL_STEPS := 128.0
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
 ## with the ground it covers in a way no key can name adds itself in its override (`FigureLook`'s
-## schoolchildren while they run).
+## schoolchildren and street chase while they run).
 func _picture_never_settles() -> bool:
 	if not event.birds().is_empty():
 		return true

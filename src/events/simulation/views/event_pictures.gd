@@ -417,6 +417,30 @@ const POLICEMAN_LUNGING_BY_VIEW_B := {
 	"front_diagonal": "events/policeman_lunging_front_diagonal_b",
 	"back_diagonal": "events/policeman_lunging_back_diagonal_b",
 }
+## **The robber the street chase sends down her sidewalk** (`art/events/robber_fleeing*`): the alley
+## robber's own figure and clothes, so he is the man she meets in the alleys later, running upright
+## with a snatched red handbag clamped under one arm and glancing back over his shoulder in the side
+## and diagonal views. Not his lunge, which reaches for her. On the lunge's 34x44 canvas and
+## bottom-centre anchor, east-authored. The unsuffixed side view is the row's badge silhouette
+## (`icon_for()`); the `_B` table is the passing stride, alternated with the long one by the ground
+## he covers (`FigureLook._draw_street_chase()`). The policeman after him is drawn in
+## `POLICEMAN_LUNGING_BY_VIEW`, the man a torn poster sends.
+const ROBBER_FLEEING := "events/robber_fleeing"
+const ROBBER_FLEEING_BY_VIEW := {
+	"front": "events/robber_fleeing_front",
+	"back": "events/robber_fleeing_back",
+	"side": ROBBER_FLEEING,
+	"front_diagonal": "events/robber_fleeing_front_diagonal",
+	"back_diagonal": "events/robber_fleeing_back_diagonal",
+}
+## See `ROBBER_FLEEING_BY_VIEW`.
+const ROBBER_FLEEING_BY_VIEW_B := {
+	"front": "events/robber_fleeing_front_b",
+	"back": "events/robber_fleeing_back_b",
+	"side": "events/robber_fleeing_b",
+	"front_diagonal": "events/robber_fleeing_front_diagonal_b",
+	"back_diagonal": "events/robber_fleeing_back_diagonal_b",
+}
 const CHATTING_MOTHER_WALKING_BY_VIEW := {
 	"front": "events/chatting_mother_walking_front",
 	"back": "events/chatting_mother_walking_back",
@@ -974,6 +998,7 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.BIRDS: return PIGEON
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
 		EventDef.Look.SCHOOLCHILDREN: return SCHOOLCHILD_A
+		EventDef.Look.STREET_CHASE: return ROBBER_FLEEING
 		EventDef.Look.CYCLIST: return CYCLIST
 		EventDef.Look.ICE_CREAM_VAN: return ICE_CREAM_VAN
 		EventDef.Look.LORRY: return LORRY
@@ -1249,6 +1274,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.SCHOOLCHILDREN:
 			_collect_views(sources, [SCHOOLCHILD_A_BY_VIEW, SCHOOLCHILD_A_BY_VIEW_B,
 					SCHOOLCHILD_B_BY_VIEW, SCHOOLCHILD_B_BY_VIEW_B])
+		EventDef.Look.STREET_CHASE:
+			# The robber, and the policeman after him in the torn poster's man's own run.
+			_collect_views(sources, [ROBBER_FLEEING_BY_VIEW, ROBBER_FLEEING_BY_VIEW_B,
+					POLICEMAN_LUNGING_BY_VIEW, POLICEMAN_LUNGING_BY_VIEW_B])
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
@@ -1448,15 +1477,16 @@ static func canvas_margins(look: EventDef.Look) -> Dictionary:
 static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE
 
-## **Whether what a look trails (`LookSpec.trails_behind()`) is strung out behind it along whichever
-## way it heads**: the schoolchildren's pack, whose children stand at slots in the frame of the
-## leader's heading (`FigureLook._draw_schoolchildren()`), so the pack can lie any way round the
-## leader and everything the row can put on the screen grows by the reach on every side
-## (`EventFootprints.footprint_of()`). Not the loose dog's lead, laid on the ground east or west of
-## the dog whichever way it faces. The picture table's own fact, as the two above are, since the
-## look the picture picks is what draws it.
+## **Whether what a look trails (`LookSpec.trailing()`) is strung out behind it along whichever
+## way it heads**: the schoolchildren's pack, whose children stand back along the ground their leader
+## ran (`FigureLook._draw_schoolchildren()`), and the policeman chasing the robber, who runs back
+## along the ground the robber ran (`FigureLook._draw_street_chase()`), so what follows can lie any
+## way round the one it follows and everything the row can put on the screen grows by the reach on
+## every side (`EventFootprints.footprint_of()`). Not the loose dog's lead, laid on the ground east
+## or west of the dog whichever way it faces. The picture table's own fact, as the two above are,
+## since the look the picture picks is what draws it.
 static func trails_along_its_heading(look: EventDef.Look) -> bool:
-	return look == EventDef.Look.SCHOOLCHILDREN
+	return look == EventDef.Look.SCHOOLCHILDREN or look == EventDef.Look.STREET_CHASE
 
 ## The eight pointing poses, in the bearing order `protester_texture()` indexes into: north
 ## first, then clockwise. Kept beside the poses themselves rather than built in the function, so

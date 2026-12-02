@@ -20,7 +20,8 @@ extends RefCounted
 ## cannot — see the **writing-tests** skill, "test what a screenshot cannot see, screenshot
 ## what a test cannot judge."
 ##
-## It also holds the one row drawn as several figures behind one, the schoolchildren's pack, and
+## It also holds the rows drawn as several figures behind one, the schoolchildren's pack and the
+## policeman behind the robber in the street chase, and
 ## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
@@ -158,6 +159,8 @@ func run(t: TestRunner) -> void:
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
 	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
+	await _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t)
+	await _test_the_chase_runs_round_a_turn_without_a_jump(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
 	_test_kerb_parked_vans_keep_their_axis_chosen_view(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
@@ -969,26 +972,44 @@ func _drawn_rect_of(instance: EventInstance) -> Rect2:
 
 ## **The pack takes a corner the way its leader took it, and never swings round it in one frame**
 ## *(olive-hedgehog #598)*: a pack turns in her view where the director cut its route short at a stall
-## or a skip, or where it leaves by a turning. A real pack is walked down a route that turns a quarter,
-## one that turns back on itself, and one that ends and leaves by a way on that turns a quarter
-## (`_TurningWayOn`), its departure walking the turn and its trail kept while it leaves, drawn on
-## every tick, and each frame's children are paired with
-## the last frame's, each kind of child with its own kind, so that none has moved further than it
-## can. That is three frames' run: its own run, what its weave carries it across in that run and
-## what the bend turns its place across by, each under a frame's run. The pairing is whichever moves
-## the furthest child least, so two children that pass each other on a half turn are not counted as
-## a jump. Round every turn no child is further from the leader than the row trails, either, which
-## the leaving case fails with the trail not kept while the pack leaves (`EventTrail.step_leaving()`
-## doing nothing): the leader walks off from children left where its departure began.
+## or a skip, or where it leaves by a turning. Walked round the three turns `_round_the_turns()`
+## gives, each kind of child paired with its own kind.
 func _test_the_pack_runs_round_a_turn_behind_its_leader(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("schoolchildren")
-	var run := def.route().speed() * STEP
 	var kinds: Array[Array] = [
 		[EventPictures.SCHOOLCHILD_A_BY_VIEW, EventPictures.SCHOOLCHILD_A_BY_VIEW_B],
 		[EventPictures.SCHOOLCHILD_B_BY_VIEW, EventPictures.SCHOOLCHILD_B_BY_VIEW_B]]
-	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
-			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
-			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	await _round_the_turns(t, Shipped.rows().by_id("schoolchildren"), kinds, "child")
+
+## **The street chase takes a corner the way the robber took it, and the policeman never jumps round
+## it** *(minty-hedgehog 13; the lesson of cozy-raven's schoolchildren, a follower that jumped on a
+## turn)*: the policeman runs down the ground the robber ran, so where the robber turns a corner, turns
+## back, or leaves by a turning, the policeman follows him round it a frame's run at a time, never
+## further back than the row trails. Walked round the three turns `_round_the_turns()` gives, the
+## robber's pictures and the policeman's each paired with their own.
+func _test_the_chase_runs_round_a_turn_without_a_jump(t: TestRunner) -> void:
+	var kinds: Array[Array] = [
+		[EventPictures.ROBBER_FLEEING_BY_VIEW, EventPictures.ROBBER_FLEEING_BY_VIEW_B],
+		[EventPictures.POLICEMAN_LUNGING_BY_VIEW, EventPictures.POLICEMAN_LUNGING_BY_VIEW_B]]
+	await _round_the_turns(t, Shipped.rows().by_id("street_chase"), kinds, "figure")
+
+## A real instance of `def`, a row drawn as several figures standing along the ground it covered, is
+## walked down a route that turns a quarter, one that turns back on itself, and one that ends and
+## leaves by a way on that turns a quarter (`_TurningWayOn`), its departure walking the turn and its
+## trail kept while it leaves, drawn on every tick, and each frame's figures are paired with the last
+## frame's, each kind (`kinds`, the families each kind is drawn from) with its own kind, so that none
+## has moved further than it can. That is three frames' run: its own run, what a weave carries it
+## across in that run and what the bend turns its place across by, each under a frame's run. The
+## pairing is whichever moves the furthest figure least, so two figures that pass each other on a half
+## turn are not counted as a jump. Round every turn no figure is further from the first than the row
+## trails, either, which the leaving case fails with the trail not kept while it leaves
+## (`EventTrail.step_leaving()` doing nothing): the first walks off from the rest left where its
+## departure began. `noun` names one figure in the checks.
+func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: String) -> void:
+	var run := def.route().speed() * STEP
+	var families: Array[Dictionary] = []
+	for kind: Array in kinds:
+		for family: Dictionary in kind:
+			families.append(family)
 	var turns := {
 		"a quarter turn": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0), Vector2(120.0, 400.0)]),
 		"a half turn": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0), Vector2(-280.0, 0.0)]),
@@ -1021,13 +1042,15 @@ func _test_the_pack_runs_round_a_turn_behind_its_leader(t: TestRunner) -> void:
 			if instance.is_on_its_way_out() and leaving_from == Vector2.INF:
 				leaving_from = instance.position
 			var laid := await _pack_drawn(t, instance, families)
-			var now: Array[Array] = [[], []]
-			for child: Dictionary in laid:
-				var foot: Vector2 = child["foot"]
+			var now: Array[Array] = []
+			for k in kinds.size():
+				now.append([])
+			for figure: Dictionary in laid:
+				var foot: Vector2 = figure["foot"]
 				furthest_back = maxf(furthest_back, foot.length())
 				for k in kinds.size():
 					if kinds[k].any(func(family: Dictionary) -> bool:
-							return child["picture"] in family.values()):
+							return figure["picture"] in family.values()):
 						now[k].append(instance.position + foot)
 			if not last.is_empty():
 				for k in kinds.size():
@@ -1038,14 +1061,14 @@ func _test_the_pack_runs_round_a_turn_behind_its_leader(t: TestRunner) -> void:
 		instance.free()
 		if leaves:
 			t.check(turned_off != Vector2.INF and turned_off.y > def.look().trails_behind(),
-					"it leaves, and its departure walks the turn, %s from where it began to leave"
-					% str(turned_off))
+					"'%s' leaves, and its departure walks the turn, %s from where it began to leave"
+					% [def.id(), str(turned_off)])
 		t.check(frames > 100 and furthest_move <= 3.0 * run,
-				"round %s, no child moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
-				% [turn, furthest_move, 3.0 * run, frames])
+				"'%s' round %s, no %s moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
+				% [def.id(), turn, noun, furthest_move, 3.0 * run, frames])
 		t.check(furthest_back <= def.look().trails_behind() + 0.01,
-				"and none is further from the leader than the %.0fpx the row trails (%.1fpx at most)"
-				% [def.look().trails_behind(), furthest_back])
+				"and no %s is further from the first than the %.0fpx the row trails (%.1fpx at most)"
+				% [noun, def.look().trails_behind(), furthest_back])
 
 ## **A way on that gives no live leg** (`next_leg()`), so its row's route ends where it ends, **and a
 ## leg to leave by that turns**: a tile on the way it is asked about, then four tiles to that way's
@@ -1083,6 +1106,70 @@ func _least_furthest_move(before: Array, after: Array) -> float:
 		var here: float = (before[0] as Vector2).distance_to(after[i] as Vector2)
 		best = minf(best, maxf(here, _least_furthest_move(others, rest)))
 	return best
+
+## **The street chase is a robber running with a policeman behind him** *(minty-hedgehog 13)*: one
+## instance drawn as two figures (`FigureLook`), the robber with the handbag where the instance is and
+## the policeman `EventCatalogue.CHASE_TRAIL` back along the ground it ran, each in the view of the
+## chase's heading, each inside what the look says it puts on the screen (`drawn_rect_now()`, which
+## the placement that keeps it out of her view reads), and with no ground covered between two frames,
+## the same pictures at the same places. Driven along a straight route on each of the eight headings,
+## stepped by hand, and drawn through a recording drawer.
+func _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("street_chase")
+	var robber: Array[Dictionary] = [EventPictures.ROBBER_FLEEING_BY_VIEW,
+			EventPictures.ROBBER_FLEEING_BY_VIEW_B]
+	var policeman: Array[Dictionary] = [EventPictures.POLICEMAN_LUNGING_BY_VIEW,
+			EventPictures.POLICEMAN_LUNGING_BY_VIEW_B]
+	var families: Array[Dictionary] = robber + policeman
+	var two := true
+	var placed := true
+	var in_its_view := true
+	var inside_its_rect := true
+	var held := true
+	for sector in 8:
+		var heading := _heading_for_sector(sector)
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
+				heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.set_physics_process(false)
+		where.tell(heading * 3000.0)
+		_hold(instance, where, heading * 3000.0, 1.0)
+		var first := await _pack_drawn(t, instance, families)
+		var again := await _pack_drawn(t, instance, families)
+		var view: String = EXPECTED_VIEW[sector]
+		var rect := _drawn_rect_of(instance)
+		var robbers := first.filter(func(figure: Dictionary) -> bool:
+				return robber.any(func(family: Dictionary) -> bool:
+						return figure["picture"] in family.values()))
+		var policemen := first.filter(func(figure: Dictionary) -> bool:
+				return policeman.any(func(family: Dictionary) -> bool:
+						return figure["picture"] in family.values()))
+		two = two and first.size() == 2 and robbers.size() == 1 and policemen.size() == 1
+		if robbers.size() == 1 and policemen.size() == 1:
+			placed = placed and (robbers[0]["foot"] as Vector2).length() < 0.01 \
+					and (policemen[0]["foot"] as Vector2).distance_to(
+							-heading * def.look().trails_behind()) < 0.5
+		for figure: Dictionary in first:
+			in_its_view = in_its_view and families.any(func(family: Dictionary) -> bool:
+					return family[view] == figure["picture"])
+			inside_its_rect = inside_its_rect and rect.encloses(figure["rect"])
+		held = held and first.size() == again.size()
+		for i in mini(first.size(), again.size()):
+			held = held and first[i]["picture"] == again[i]["picture"] \
+					and (first[i]["foot"] as Vector2).is_equal_approx(again[i]["foot"])
+		instance.free()
+	t.check(two, "on every heading the chase is two figures, the robber and the policeman")
+	t.check(placed, "the robber where the instance is, the policeman %.0fpx back along the ground run"
+			% def.look().trails_behind())
+	t.check(in_its_view, "each drawn in the view of the chase's heading, on every heading")
+	t.check(inside_its_rect, "both inside what the look says it puts on the screen")
+	t.check(held, "with no ground covered between two frames, the same pictures at the same places")
 
 ## **A man who arrives already charging never shows the warning**: the van's guard a task sends and
 ## the policeman or guardsman a torn poster sends come at her from their first frame, warned of by

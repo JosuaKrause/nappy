@@ -61,8 +61,8 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 ## coming down the screen draws its front view, not the side view its badge shows) wherever it can
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
 ## shadow (a disc of its shape's radius at its feet), what it trails (`LookSpec.trails_behind()`: the
-## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader, any way
-## round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
+## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader or the
+## policeman behind the robber, any way round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it
 ## shows on the frame it exists (inbox #598 in olive-hedgehog). And for a row that can be marked —
 ## anything with a field or a lethal reach — the danger caret above its feet at its tallest

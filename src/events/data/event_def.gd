@@ -169,6 +169,11 @@ enum Look {
 	SCHOOLCHILDREN, ## Five children running in a loose pack, smaller than a walker, each with a
 	                ## bright satchel bouncing on the back, two pictures alternating down the
 	                ## pack. Badged by the first child's side view.
+	# ---- the robber chased by a policeman, down her sidewalk on day 3 ----
+	STREET_CHASE, ## The alley robber running upright with a snatched red handbag under one arm,
+	              ## glancing back, and the policeman a torn poster sends later running after him
+	              ## in his own pictures, along the ground the robber ran. Badged by the robber's
+	              ## side view.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.

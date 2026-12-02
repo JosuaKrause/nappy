@@ -1,0 +1,26 @@
+<!-- The alley robber running off with a snatched handbag, side, east-authored: upright, a red handbag clamped under his near arm and held up on the forearm, the far arm pumping, the hood turned back so he glances over his shoulder at who is after him. Frame b: the passing stride, the near foot lifted behind, the far arm forward, the body up a pixel. Ground anchor (17,44). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M15 30 L19 30 L19 41 L15 41Z" fill="#26262e"/>
+  <path d="M14 41 L22 41 L22.5 44 L14 44Z" fill="#17171c"/>
+  <path d="M13 30 L17 31 L16 36 L11 39 L9 37 L13 35Z" fill="#26262e"/>
+  <path d="M5 36 L10 37 L10 40 L5 39Z" fill="#17171c"/>
+  <g transform="translate(0 -1)">
+  <path d="M18 18 L23 21 L26 24 L24 26 L20 23Z" fill="#2b303a"/>
+  <circle cx="25.5" cy="25" r="1.7" fill="#d9a878"/>
+  <path d="M11 17 L18 14 L23 18 L22 32 L15 34 L10 31Z" fill="#353a46"/>
+  <path d="M11 17 L14 17 L15 33 L10 31Z" fill="#2b303a"/>
+  <path d="M10 28 L15 30 L22 28 L22 32 L15 34 L10 32Z" fill="#2b303a"/>
+  <path d="M14 17 L18 17 L17.5 26 L14.5 26Z" fill="#2b303a"/>
+  <path d="M15.5 20 L23.5 20 L24 27 L15 27Z" fill="#c4503c"/>
+  <path d="M15.5 20 L23.5 20 L23 23 L16 23Z" fill="#9c5a36"/>
+  <circle cx="19.5" cy="23" r="0.8" fill="#e8b64a"/>
+  <path d="M17 20 Q19.5 16 22 20" fill="none" stroke="#9c5a36" stroke-width="1.1"/>
+  <path d="M14 26 L24 27 L24 29 L14 28.5Z" fill="#2b303a"/>
+  <circle cx="24.4" cy="27.8" r="1.6" fill="#d9a878"/>
+  <g transform="translate(17 10)">
+  <ellipse cx="0" cy="0" rx="7" ry="7" fill="#2b303a"/>
+  <path d="M-3 -3 Q-8 -2 -7 2 L-4 5 L-2 3Z" fill="#141419"/>
+  <path d="M-6.6 0 Q-7.6 1.6 -6.4 3 L-5.2 2.4Z" fill="#d9a878"/>
+  </g>
+  </g>
+</svg>

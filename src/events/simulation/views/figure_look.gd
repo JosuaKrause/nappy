@@ -3,8 +3,9 @@ extends EventLook
 ## A row drawn as one figure: the people and animals who walk, stand or sit by themselves (the
 ## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the leaf blower, the
 ## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
-## running as one pack behind their leader, and the single pictures that stand on a spot (a skip, a
-## vent's steam, a crater, a loudspeaker mast).
+## running as one pack behind their leader, the robber running down her sidewalk with a policeman
+## after him, and the single pictures that stand on a spot (a skip, a vent's steam, a crater, a
+## loudspeaker mast).
 
 ## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
 ## `-along` being how much of the ground the leader covered lies between it and the child
@@ -30,9 +31,18 @@ const PACK_STEP_APART := 0.37
 ## The radius of the shadow each child puts down, in px.
 const PACK_SHADOW := 4.0
 
-## The ground the event covered (`EventTrail`), which the schoolchildren stand along; null for
-## every other figure, and for a look made round a fake event, whose pack then stands straight
-## back behind its heading.
+## **How far either side of the policeman chasing the robber, along the ground the robber ran, the
+## way he runs is read**, in px: he faces along that chord, so he takes a corner over this much
+## ground either side of it, as a child of the pack does (`PACK_BEND`).
+const CHASE_BEND := 24.0
+## How much ground each of the pair covers on one of his two running frames, in px, and how far out
+## of step the policeman runs from the robber, as a share of one, so the two never stride together.
+const CHASE_STEP := 18.0
+const CHASE_STEP_APART := 0.5
+
+## The ground the event covered (`EventTrail`), which the schoolchildren and the policeman chasing
+## the robber stand along; null for every other figure, and for a look made round a fake event,
+## whose followers then stand straight back behind its heading.
 var _trail: EventTrail
 
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
@@ -64,6 +74,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_loose_dog(canvas)
 		EventDef.Look.SCHOOLCHILDREN:
 			_draw_schoolchildren(canvas)
+		EventDef.Look.STREET_CHASE:
+			_draw_street_chase(canvas)
 		EventDef.Look.LEAF_BLOWER:
 			_draw_eight_view(EventPictures.LEAF_BLOWER_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.LEAF_BLOWER_BY_VIEW_B)
@@ -191,10 +203,16 @@ func _pack_places(covered: float, ways: Array[Vector2]) -> Array[Vector2]:
 			across += PACK_WEAVE * sin(TAU * covered / PACK_WEAVE_EVERY + float(i) * 1.7)
 		var near := maxf(back - PACK_BEND, 0.0)
 		var far := back + PACK_BEND
-		var way := _ground_back(near) - _ground_back(far)
+		var way := _way_back(back, PACK_BEND)
 		ways.append(way)
 		places.append(_ground_back(back) + way.orthogonal() / (far - near) * across)
 	return places
+
+## **The way a figure `back` px of ground behind the event runs there**: the chord of the ground the
+## event covered `bend` px either side of it (no nearer than where the event stands now), as long as
+## the ground it spans on a straight run and shorter round a bend.
+func _way_back(back: float, bend: float) -> Vector2:
+	return _ground_back(maxf(back - bend, 0.0)) - _ground_back(back + bend)
 
 ## Where the leader stood `back` px of ground ago, in the event's own space: along the ground it
 ## covered (`EventTrail.place_back()`), or straight back behind its heading with no trail.
@@ -216,13 +234,61 @@ func _pack_picture(index: int, view: String, covered: float) -> String:
 				else EventPictures.SCHOOLCHILD_B_BY_VIEW
 	return by_view[view]
 
-## **A pack that is covering ground is redrawn every drawn frame**: each child's weave and frame are
-## functions of the ground covered with a phase of their own, which no bit of the key can name. It
-## settles the moment it stops.
+## **The street chase: the robber, and the policeman running after him** *(minty-hedgehog 13: "a
+## robber being chased by the police")*. The robber stands at the event's place, where its field is,
+## drawn in the view of its heading. **The policeman stands `LookSpec.trails_behind()` back along
+## the ground the robber ran** (`EventTrail`), so at a turn he follows the path rather than a straight
+## line through a building and never swings round the robber in one frame (olive-hedgehog #598); before
+## the robber has run that far, back along the line he started on, which is further out of her
+## sight. The policeman faces the way he runs there, read along the trail `CHASE_BEND` either side
+## of him. **Each strides by the ground covered** (`EventTrail.ground_covered()`), the policeman
+## half a stride out of step, each over his own shadow, painted back to front. **The halo traces
+## the robber alone**: the field it is charging for is his, and the policeman costs nothing.
+func _draw_street_chase(canvas: CanvasItem) -> void:
+	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
+	var view := select_view(event.facing_now())
+	var mirror := is_mirrored()
+	var robber: String = (EventPictures.ROBBER_FLEEING_BY_VIEW_B if _on_the_second_frame(covered, 0.0)
+			else EventPictures.ROBBER_FLEEING_BY_VIEW)[view]
+	if canvas == event.rim():
+		_drawer.stand(canvas, robber, Vector2.ZERO, Vector2.ZERO, mirror)
+		return
+	var back := _look.trails_behind()
+	var policeman_at := _ground_back(back)
+	var way := _way_back(back, CHASE_BEND)
+	var policeman_view := view
+	var policeman_mirror := mirror
+	if way.length() >= 1.0:
+		var sector := EightDirection.nearest(way)
+		policeman_view = EventPictures.EIGHT_VIEW_BY_SECTOR[sector]
+		policeman_mirror = EightDirection.is_mirrored(sector)
+	var policeman: String = (EventPictures.POLICEMAN_LUNGING_BY_VIEW_B
+			if _on_the_second_frame(covered, CHASE_STEP_APART)
+			else EventPictures.POLICEMAN_LUNGING_BY_VIEW)[policeman_view]
+	_draw_body_shadow(canvas)
+	_draw_body_shadow(canvas, policeman_at)
+	# Back to front: the one further up the screen is painted first.
+	if policeman_at.y <= 0.0:
+		_drawer.stand(canvas, policeman, policeman_at, Vector2.ZERO, policeman_mirror)
+		_drawer.stand(canvas, robber, Vector2.ZERO, Vector2.ZERO, mirror)
+	else:
+		_drawer.stand(canvas, robber, Vector2.ZERO, Vector2.ZERO, mirror)
+		_drawer.stand(canvas, policeman, policeman_at, Vector2.ZERO, policeman_mirror)
+
+## Whether one of the street chase's pair is on his second running frame once `covered` px of ground
+## are covered, `apart` of a stride out of step with the robber.
+static func _on_the_second_frame(covered: float, apart: float) -> bool:
+	return posmod(floori(covered / CHASE_STEP + apart), 2) == 1
+
+## **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
+## (`EventPictures.trails_along_its_heading()`, the pack and the chase): each child's weave and frame,
+## and each of the chase's pair's frames and the policeman's place along the trail, are functions of
+## the ground covered with a phase of their own, which no bit of the key can name. It settles the
+## moment it stops.
 ##
 ## Overrides EventLook._picture_never_settles.
 func _picture_never_settles() -> bool:
-	if _look.picture() == EventDef.Look.SCHOOLCHILDREN and event.gait_is_moving():
+	if EventPictures.trails_along_its_heading(_look.picture()) and event.gait_is_moving():
 		return true
 	return super()
 
