@@ -179,7 +179,8 @@ func speed() -> float:
 	return _row.departure_speed()
 
 ## One tick of the departure. **It is gone once she could not be watching**: past
-## `Tuning.OUT_OF_SIGHT` from her, or — only for a departure not held to her sight, or with no
+## `EventDef.out_of_sight_beyond()` from her (`Tuning.OUT_OF_SIGHT`, and what it trails behind it,
+## so a figure drawn behind a row leaving away from her is out of sight too), or — only for a departure not held to her sight, or with no
 ## player to be out of sight of — after `LEAVING_GIVES_UP`. A guard leaving his barrier is not gone:
 ## his instance goes back to being the barrier (`EventBarrierPost.stand_as_the_barrier()`).
 func leave(delta: float) -> void:
@@ -203,7 +204,7 @@ func leave(delta: float) -> void:
 			_figure.step_by(moved)
 			_figure.walk_on(step if moved == wanted else moved.length())
 	var gone: bool = her != Vector2.INF \
-			and _figure.place().distance_to(her) > Tuning.OUT_OF_SIGHT
+			and _figure.place().distance_to(her) > _row.out_of_sight_beyond()
 	var may_give_up: bool = not _must_clear_sight or her == Vector2.INF or gone
 	if gone or (may_give_up and _leaving_for >= LEAVING_GIVES_UP):
 		if _barrier_post and _barrier_post.has_left_its_body():

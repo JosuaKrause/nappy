@@ -2,7 +2,8 @@ extends RefCounted
 ## **Nothing that arrives from off screen is ever drawn on the frame it exists.** *(Amendment 6 of
 ## M226, the player: "objects don't spawn \"at the edge of the screen\" they spawn *offscreen*" · "I
 ## don't want any pop in".)* Every place a thing arriving from off screen is created at —
-## `PendingWarning.down_her_line()` (the cyclist, the loose dog, the dog walker the director sends),
+## `PendingWarning.down_her_line()` (the cyclist, the loose dog, the schoolchildren and the dog walker
+## the director sends, the last child of the pack included),
 ## `along_her_heading()` (the day-3 dog), `on_its_route()` (the fire engine), `in_its_lane()` (day
 ## 13's column, and the convoy and the patrol the director sends) and
 ## `just_out_of_sight()` (the resistance's robber and guard) — puts the thing wholly outside the
@@ -44,6 +45,7 @@ func run(t: TestRunner) -> void:
 static func _rows() -> Array[EventDef]:
 	var rows: Array[EventDef] = [Shipped.rows().by_id("cyclist"),
 			Shipped.rows().by_id("loose_dog"),
+			Shipped.rows().by_id("schoolchildren"),
 			EventSpawner.as_warned(Shipped.rows().by_id("charging_dog")),
 			Shipped.rows().by_id("robber_giving_chase"), Shipped.rows() \
 			.by_id("van_guard_giving_chase"),
@@ -153,8 +155,8 @@ func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 			% [placed, marked] + "first frame%s" % ("" if popped.is_empty() else ": " + "; ".join(popped)))
 	t.check(marked > 0, "and some of them are marked, so the caret was measured (%d)" % marked)
 
-## Her own sidewalk on several real cities: the cyclist, the loose dog and the dog walker the
-## director sends (`EventDef.as_sent_ahead()`) sent down her line from points along the arterial,
+## Her own sidewalk on several real cities: the cyclist, the loose dog, the schoolchildren and the
+## dog walker the director sends (`EventDef.as_sent_ahead()`) sent down her line from points along the arterial,
 ## every way along it, through every camera — moved sideways or further onto their ground, never
 ## back into the view.
 func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
@@ -165,6 +167,7 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 		var start := CrowdLanes.arterial_pavement(map)
 		for row: EventDef in [Shipped.rows().by_id("cyclist"),
 				Shipped.rows().by_id("loose_dog"),
+				Shipped.rows().by_id("schoolchildren"),
 				Shipped.rows().by_id("dog_walker").as_sent_ahead()]:
 			for k in 12:
 				var her := start + Vector2(0.0, float(k) * Tuning.TILE_SIZE * 7.0)

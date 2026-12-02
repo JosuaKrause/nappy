@@ -1,0 +1,25 @@
+<!-- Schoolchild A running, facing SE: dark hair, a navy coat and a yellow satchel. Canvas 14x30, ground anchor (7,30). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="30" viewBox="0 0 14 30" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="1.7" y="10.6" width="4.3" height="6.6" rx="0.9" fill="#e8b64a"/>
+  <path d="M1.7 11.5 Q1.7 10.6 2.6 10.6 H5.1 Q6 10.6 6 11.5 V10.6 H1.7 Z" fill="#b27b4a"/>
+  <rect x="3.25" y="10.2" width="1.2" height="1.1" fill="#221f28" stroke="none"/>
+  <path d="M6.1 19.6 L4.6 23.5 L3.3 26.7" fill="none" stroke="#3b2d32" stroke-width="3.7"/>
+  <path d="M6.1 19.6 L4.6 23.5 L3.3 26.7" fill="none" stroke="#3d465f" stroke-width="2.4"/>
+  <ellipse cx="3.5" cy="26.9" rx="1.5" ry="0.85" fill="#221f28"/>
+  <path d="M3.9 10.5 Q7.5 9.3 10.6 10.7 L10.6 19.9 Q7.4 21.1 3.7 19.9 Z" fill="#263a63"/>
+  <path d="M5.1 10.3 L6.1 16" fill="none" stroke="#e8b64a" stroke-width="1.1"/>
+  <path d="M8.2 19.6 L9.9 23.4 L10.4 27.9" fill="none" stroke="#3b2d32" stroke-width="3.7"/>
+  <path d="M8.2 19.6 L9.9 23.4 L10.4 27.9" fill="none" stroke="#46506b" stroke-width="2.4"/>
+  <ellipse cx="11" cy="28.1" rx="1.5" ry="0.85" fill="#221f28"/>
+  <path d="M4.6 11.7 L6.5 14.6 L8.6 14.2" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M4.6 11.7 L6.5 14.6 L8.6 14.2" fill="none" stroke="#2b303a" stroke-width="2.1"/>
+  <circle cx="8.6" cy="14.2" r="0.95" fill="#d9a878"/>
+  <path d="M10.3 11.4 L11.6 14.4 L11.3 16.9" fill="none" stroke="#3b2d32" stroke-width="3.4"/>
+  <path d="M10.3 11.4 L11.6 14.4 L11.3 16.9" fill="none" stroke="#263a63" stroke-width="2.1"/>
+  <circle cx="11.3" cy="16.9" r="0.95" fill="#d9a878"/>
+  <circle cx="7.6" cy="6.2" r="4.3" fill="#d9a878"/>
+  <path d="M3.4 7 Q3 1.6 8 1.7 Q11.9 1.8 11.9 5.2 L9.6 4.3 L7.3 5.6 L6 8.8 Z" fill="#3a2b26"/>
+  <circle cx="8.7" cy="6.3" r="0.55" fill="#221f28" stroke="none"/>
+  <circle cx="10.9" cy="6.1" r="0.55" fill="#221f28" stroke="none"/>
+  <ellipse cx="10" cy="8.7" rx="0.85" ry="0.95" fill="#221f28" stroke="none"/>
+</svg>

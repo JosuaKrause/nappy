@@ -20,8 +20,8 @@ extends RefCounted
 ## cannot — see the **writing-tests** skill, "test what a screenshot cannot see, screenshot
 ## what a test cannot judge."
 ##
-## It also holds what a live row drawn through the recording drawer stands against what its row
-## obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
+## It also holds the one row drawn as several figures behind one, the schoolchildren's pack, and
+## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
 const STEP := 1.0 / 60.0
@@ -156,6 +156,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t)
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
+	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
+	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
 	_test_kerb_parked_vans_keep_their_axis_chosen_view(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
@@ -884,6 +886,203 @@ func _drawn_from(t: TestRunner, instance: EventInstance, families: Array) -> boo
 			if entry["picture"] in family.values():
 				return true
 	return false
+
+## **The schoolchildren run as one pack behind their leader** *(minty-hedgehog 13)*: one instance
+## drawn as five children (`FigureLook`), each in the view of the pack's heading, strung out behind
+## the leader by no more than what the row trails (`EventCatalogue.SCHOOLCHILDREN_TRAIL`), each inside
+## what the look says it puts on the screen (`drawn_rect_now()`, which the placement that keeps it out
+## of her view reads), and with no ground covered between two frames, the same pictures laid at the
+## same places, so a child's stride and weave follow the ground the pack covers and nothing else.
+## Driven along a route on each of the eight headings, stepped by hand, and drawn through a
+## recording drawer.
+func _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
+			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
+			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	var five := true
+	var close_behind := true
+	var in_its_view := true
+	var inside_its_rect := true
+	var held := true
+	var deepest := 0.0
+	for sector in 8:
+		var heading := _heading_for_sector(sector)
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
+				heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.set_physics_process(false)
+		where.tell(heading * 3000.0)
+		_hold(instance, where, heading * 3000.0, 0.5)
+		var first := await _pack_drawn(t, instance, families)
+		var again := await _pack_drawn(t, instance, families)
+		five = five and first.size() == 5
+		var view: String = EXPECTED_VIEW[sector]
+		var rect := _drawn_rect_of(instance)
+		for child: Dictionary in first:
+			var foot: Vector2 = child["foot"]
+			deepest = maxf(deepest, -foot.dot(heading))
+			close_behind = close_behind \
+					and -foot.dot(heading) <= def.look().trails_behind() + 0.01
+			in_its_view = in_its_view and families.any(func(family: Dictionary) -> bool:
+					return family[view] == child["picture"])
+			inside_its_rect = inside_its_rect and rect.encloses(child["rect"])
+		held = held and first.size() == again.size()
+		for i in mini(first.size(), again.size()):
+			held = held and first[i]["picture"] == again[i]["picture"] \
+					and (first[i]["foot"] as Vector2).is_equal_approx(again[i]["foot"])
+		instance.free()
+	t.check(five, "on every heading the pack is five children")
+	t.check(close_behind and deepest > 0.0,
+			"strung out behind the leader, the last %.0fpx back, never past the %.0fpx the row trails"
+			% [deepest, def.look().trails_behind()])
+	t.check(in_its_view, "each child drawn in the view of the pack's heading, on every heading")
+	t.check(inside_its_rect, "every child inside what the look says it puts on the screen")
+	t.check(held, "with no ground covered between two frames, the same pictures at the same places")
+
+## The children `instance` lays on its own canvas in one drawn frame, in the order laid: each
+## `{"picture", "foot", "rect"}` the recording drawer recorded of a picture of `families`.
+func _pack_drawn(t: TestRunner, instance: EventInstance, families: Array[Dictionary]) -> Array[Dictionary]:
+	instance.queue_redraw()
+	await t.get_tree().process_frame
+	var laid: Array[Dictionary] = []
+	for entry in DrawnEvent.shown(instance):
+		if entry["canvas"] != instance or entry["kind"] != &"stand":
+			continue
+		if families.any(func(family: Dictionary) -> bool: return entry["picture"] in family.values()):
+			laid.append({"picture": entry["picture"], "foot": entry["foot"], "rect": entry["rect"]})
+	return laid
+
+## What the look of `instance` says it puts on the screen on this frame (`drawn_rect_now()`), in the
+## instance's own space: asked of a look made round a fake answering as the instance does.
+func _drawn_rect_of(instance: EventInstance) -> Rect2:
+	var fake := FakeEvent.answering_as(instance)
+	var rect := fake.look_for(instance.row()).drawn_rect_now()
+	fake.free()
+	return rect
+
+## **The pack takes a corner the way its leader took it, and never swings round it in one frame**
+## *(olive-hedgehog #598)*: a pack turns in her view where the director cut its route short at a stall
+## or a skip, or where it leaves by a turning. A real pack is walked down a route that turns a quarter,
+## one that turns back on itself, and one that ends and leaves by a way on that turns a quarter
+## (`_TurningWayOn`), its departure walking the turn and its trail kept while it leaves, drawn on
+## every tick, and each frame's children are paired with
+## the last frame's, each kind of child with its own kind, so that none has moved further than it
+## can. That is three frames' run: its own run, what its weave carries it across in that run and
+## what the bend turns its place across by, each under a frame's run. The pairing is whichever moves
+## the furthest child least, so two children that pass each other on a half turn are not counted as
+## a jump. Round every turn no child is further from the leader than the row trails, either, which
+## the leaving case fails with the trail not kept while the pack leaves (`EventTrail.step_leaving()`
+## doing nothing): the leader walks off from children left where its departure began.
+func _test_the_pack_runs_round_a_turn_behind_its_leader(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var run := def.route().speed() * STEP
+	var kinds: Array[Array] = [
+		[EventPictures.SCHOOLCHILD_A_BY_VIEW, EventPictures.SCHOOLCHILD_A_BY_VIEW_B],
+		[EventPictures.SCHOOLCHILD_B_BY_VIEW, EventPictures.SCHOOLCHILD_B_BY_VIEW_B]]
+	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
+			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
+			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	var turns := {
+		"a quarter turn": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0), Vector2(120.0, 400.0)]),
+		"a half turn": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0), Vector2(-280.0, 0.0)]),
+		"a turning it leaves by": PackedVector2Array([Vector2.ZERO, Vector2(120.0, 0.0)]),
+	}
+	for turn: String in turns:
+		var leaves := turn == "a turning it leaves by"
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, turns[turn], Vector2.RIGHT,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		if leaves:
+			instance.go_on_by(_TurningWayOn.new())
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.set_physics_process(false)
+		var her := Vector2(60.0, -160.0) if leaves else Vector2(60.0, 160.0)
+		var last: Array[Array] = []
+		var furthest_move := 0.0
+		var furthest_back := 0.0
+		var frames := 0
+		var leaving_from := Vector2.INF
+		for i in int(round(2.6 / STEP)):
+			_hold(instance, where, her, STEP)
+			if instance.is_gone():
+				break
+			if instance.is_on_its_way_out() and leaving_from == Vector2.INF:
+				leaving_from = instance.position
+			var laid := await _pack_drawn(t, instance, families)
+			var now: Array[Array] = [[], []]
+			for child: Dictionary in laid:
+				var foot: Vector2 = child["foot"]
+				furthest_back = maxf(furthest_back, foot.length())
+				for k in kinds.size():
+					if kinds[k].any(func(family: Dictionary) -> bool:
+							return child["picture"] in family.values()):
+						now[k].append(instance.position + foot)
+			if not last.is_empty():
+				for k in kinds.size():
+					furthest_move = maxf(furthest_move, _least_furthest_move(last[k], now[k]))
+				frames += 1
+			last = now
+		var turned_off := Vector2.INF if leaving_from == Vector2.INF else instance.position - leaving_from
+		instance.free()
+		if leaves:
+			t.check(turned_off != Vector2.INF and turned_off.y > def.look().trails_behind(),
+					"it leaves, and its departure walks the turn, %s from where it began to leave"
+					% str(turned_off))
+		t.check(frames > 100 and furthest_move <= 3.0 * run,
+				"round %s, no child moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
+				% [turn, furthest_move, 3.0 * run, frames])
+		t.check(furthest_back <= def.look().trails_behind() + 0.01,
+				"and none is further from the leader than the %.0fpx the row trails (%.1fpx at most)"
+				% [def.look().trails_behind(), furthest_back])
+
+## **A way on that gives no live leg** (`next_leg()`), so its row's route ends where it ends, **and a
+## leg to leave by that turns**: a tile on the way it is asked about, then four tiles to that way's
+## right, so a departure that walks it turns a quarter turn. `tests/test_event_departure.gd`'s
+## `FakeWayOn`, without its record of what it was asked.
+class _TurningWayOn extends WayOn:
+	func _init() -> void:
+		super(null, null, null)
+
+	## Overrides WayOn.next_leg.
+	func next_leg(_row: EventDef, _at: Vector2, _heading: Vector2,
+			_her: Vector2) -> PackedVector2Array:
+		return PackedVector2Array()
+
+	## Overrides WayOn.leg_to_leave_by.
+	func leg_to_leave_by(_row: EventDef, at: Vector2, heading: Vector2,
+			_her: Vector2) -> PackedVector2Array:
+		var turn := heading.orthogonal() * -1.0
+		return PackedVector2Array([at, at + heading * Tuning.TILE_SIZE,
+				at + heading * Tuning.TILE_SIZE + turn * 4.0 * Tuning.TILE_SIZE])
+
+## The furthest any of `after` stands from the one of `before` it is paired with, under the pairing
+## that makes that least; INF when the two counts differ.
+func _least_furthest_move(before: Array, after: Array) -> float:
+	if before.size() != after.size():
+		return INF
+	if before.is_empty():
+		return 0.0
+	var best := INF
+	for i in after.size():
+		var rest := after.duplicate()
+		rest.remove_at(i)
+		var others := before.duplicate()
+		others.remove_at(0)
+		var here: float = (before[0] as Vector2).distance_to(after[i] as Vector2)
+		best = minf(best, maxf(here, _least_furthest_move(others, rest)))
+	return best
 
 ## **A man who arrives already charging never shows the warning**: the van's guard a task sends and
 ## the policeman or guardsman a torn poster sends come at her from their first frame, warned of by

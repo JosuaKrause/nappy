@@ -21,7 +21,8 @@ extends RefCounted
 ## count the scene says, and the marbles it puts in the bag first are drawn first; and, on day 1
 ## handed a tutorial route (`use_tutorial_route()`, a fake whose answers the test sets), only
 ## lesson (3)'s dog walker is sent on the route before the park, the second dog walker first after
-## it, and an ordinary day 1 is not held.
+## it, and an ordinary day 1 is not held; and the schoolchildren are a row of her route's bag on days
+## 2 to 7 and on no other.
 ##
 ## On a hand-drawn map, one street running the whole length of the map (`_street()`, north-south or
 ## the same map turned; `_crossroads()` adds a street crossing it at the box ahead of her), with
@@ -116,6 +117,7 @@ func run(t: TestRunner) -> void:
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
+	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
 
 ## One street a period wide running north-south: its west sidewalk, its carriageway and its east
 ## sidewalk (`CityMap.corridor_offset()` 0 to 5), and building east of it. Turned where `vertical`
@@ -1446,3 +1448,20 @@ func _test_an_ordinary_day_one_is_not_held(t: TestRunner) -> void:
 	var director := _day_one(_street(), null)
 	t.check(_handed_at(director, Vector2i(4, 70)) != "",
 			"a handout comes on the clock with no tutorial route")
+
+## **The schoolchildren run down her sidewalk from day 2 to day 7** *(minty-hedgehog 13)*: a row of
+## her route's bag on each of those days, and on neither side of them, day 1, when the streets have
+## only the first lessons, nor day 8, when the streets keep a fifth of their people.
+func _test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t: TestRunner) -> void:
+	var wrong: Array[int] = []
+	for day in range(1, 9):
+		var director := EventDirector.new(Shipped.rows(), _street())
+		director.use_way_on(FakeWayOn.new())
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		director.start_day(day, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+		var held := director.route_row("schoolchildren") != null
+		if held != (day >= 2 and day <= 7):
+			wrong.append(day)
+	t.check(wrong.is_empty(), "her route's bag holds the schoolchildren on days 2 to 7 and no other"
+			+ ("" if wrong.is_empty() else " (wrong on days %s)" % str(wrong)))

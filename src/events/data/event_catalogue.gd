@@ -189,6 +189,17 @@ const CLOSING_ROADBLOCK_REACH := Tuning.STREET_WIDTH * Tuning.TILE_SIZE * 0.5
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0
 
+## How far behind the loose dog its slack lead trails on the ground, in px
+## (`LookSpec.trailing()`): what `FigureLook._draw_loose_dog()` draws and everything the row can put
+## on the screen includes.
+const LOOSE_LEAD_REACH := 26.0
+
+## How far behind their leader the schoolchildren string out, in px (`LookSpec.trailing()`): the
+## furthest child's slot in `FigureLook`, weave included, is within it, so everything the pack can
+## put on the screen is inside the box the no-pop-in question uses, and the pack is gone only once
+## its last child is out of her sight (`EventDef.out_of_sight_beyond()`).
+const SCHOOLCHILDREN_TRAIL := 56.0
+
 ## **How this catalogue plays every charger's warning and notice** (`ChargerTiming`): what every
 ## row below is built from, handed in when the catalogue is made.
 var _chargers: ChargerTiming
@@ -426,6 +437,7 @@ func _build() -> Array[EventDef]:
 
 		# Act I - the neighbourhood with things in it, and two that can end the day.
 		_loose_dog(),
+		_schoolchildren(),
 		_market_stall(),
 		_leaf_blower(),
 		_pigeon_flock(),
@@ -1167,7 +1179,7 @@ func _burnt_shell() -> EventDef:
 ## the telegraph contract rather than exempted from it.
 func _loose_dog() -> EventDef:
 	var row := EventDraft.new("loose_dog")
-	row.look(LookSpec.of(EventDef.Look.LOOSE_DOG).trailing_a_lead())
+	row.look(LookSpec.of(EventDef.Look.LOOSE_DOG).trailing(LOOSE_LEAD_REACH))
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
 	row.sited(EventDef.SpawnMode.TOWARD_PLAYER)
@@ -1179,6 +1191,56 @@ func _loose_dog() -> EventDef:
 	# out of. Between them they are what "leaving the path should be lethal or very expensive" can
 	# be built from on the one day the game has nothing lethal in it at all.
 	row.drawn(3.0, 24)
+	return row.build()
+
+## **Five schoolchildren running down her sidewalk at her, a pack that takes both lanes of it for a few
+## seconds** *(minty-hedgehog 13: "group of school children running on the street")*. On the
+## sidewalk and on squares, not on the carriageway: the street's cars are lethal and know nothing of
+## an event's figures.
+##
+## **It asks the loose dog's question with a wide body**: a thing coming at her that she cannot
+## out-walk (120px/s, faster than her walk's 92, slower than her run's 168 and the dog's 132), so no
+## place on that sidewalk is outside it, and the answers are routes: cross before it arrives, turn
+## off into a side street or a park, or stand and take about half of what the dog costs. The cheap,
+## frequent member of that family, and gone with act III, when the streets keep a fifth of their
+## people.
+##
+## **The field reaches past the lanes and stops short of where it is made**: the inner 34px is more
+## than the 32px between a sidewalk's two lanes, so the far lane of her own sidewalk does not dodge
+## it (the cyclist's reasoning, PLAYTEST-25 7), and the outer 120px is under the 180px at which a row
+## sent down her line is created (`SpawnSiting.least_distance()`), which `validate()` requires. One
+## pass with her standing on its line nets this row's line in `docs/COSTS.md`, between the
+## cyclist's and the dog's, and running past costs more than walking past
+## (`tests/test_events_costs.gd`).
+##
+## **It does not telegraph its coming** (PLAYTEST-145 20; inbox #598 in olive-hedgehog): fast and
+## toward her, but a pass is under the heavy hit (a quarter of the meter), so there is no screen-edge
+## badge and no warning first. Like the loose dog it is created at once just out of sight down her
+## sidewalk (`PendingWarning.down_her_line()`), its telegraph already spent, its pack strung out
+## behind it further out of sight still; one she turns away from is retired out of sight
+## (`EventUnreachable`).
+##
+## **One field, one instance, five drawn figures** (`FigureLook`), strung out up to
+## `SCHOOLCHILDREN_TRAIL` behind the leader: the pack is one source to the baby, which is what lets
+## `docs/COSTS.md` price it like any mover, and not a flock, whose bodies each emit. No solid body, as
+## every mover (a moving wall on a two-tile sidewalk pins her against a building), and no shadow of
+## the row's own, since each child puts down one.
+func _schoolchildren() -> EventDef:
+	var row := EventDraft.new("schoolchildren")
+	row.look(LookSpec.of(EventDef.Look.SCHOOLCHILDREN).trailing(SCHOOLCHILDREN_TRAIL)
+			.casting_no_shadow())
+	row.body(BodySpec.footprint(GroundShape.point(8.0)).walked_through().going_on())
+	row.from_day(2)
+	row.until_day(7)
+	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
+	row.sited(EventDef.SpawnMode.TOWARD_PLAYER)
+	row.field(FieldSpec.of(24.0, 34.0, 120.0))
+	# Spent before it is ever met, as the loose dog's; it decides only where its run starts.
+	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).unannounced())
+	row.route(RouteSpec.at(120.0))
+	# Half the loose dog's weight in her route's bag, so about one handout in eight on days 2 to 7.
+	# The cap bounds a moment: `max_per_day` still binds what the director hands out.
+	row.drawn(1.5, 6)
 	return row.build()
 
 ## A market trestle taking the sidewalk, and the second thing on day 1 she has to walk round.
