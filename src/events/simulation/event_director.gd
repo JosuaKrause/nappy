@@ -1501,12 +1501,15 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
 ## are asked against the view round her, the camera not being where it will be.
 ##
-## **Asked one spot at a time, the spot that refused last time first**: the answer is that every
-## spot has a place and a route, so it does not depend on the order they are asked in, and a refusal
-## ends the question at the first spot that gives it. A row refused here is asked again every
-## second while she walks (`due()`), and the ground that refused it a second ago is, as a rule, the
-## ground that refuses it now, so `_badge_found_no_ground_at` is only where the next ask starts and
-## never what it answers.
+## **Asked one spot at a time, stopping at the first that refuses**: the answer is that every spot has
+## a place and a route, so it does not depend on the order they are asked in, and a refusal ends the
+## question at the first spot that gives it. A row refused here is asked again every second while she
+## walks (`due()`). `_badge_found_no_ground_at`, the spot that refused last, is asked first, **but
+## only where it is among this ask's spots**: they are the tiles of one colour of a chessboard
+## anchored to her own tile, so her tile moved by an even sum of tiles and the spot still within the
+## badge's reach. After a step of one tile, or a spot out of reach, the ask starts where a fresh one
+## does. It is where the next ask starts and never what it answers, and the speed-up it gives is not
+## separated here from asking the doors first (`_sited()`) and the early stop.
 func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: Vector2) -> bool:
 	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
 	var reach := PendingWarning.reach_during_the_badge(def)

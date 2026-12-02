@@ -3,17 +3,21 @@
 Evidence for the queue entry merry-walrus (the game is laggy again; speckled-elk #1811), item `name-the-events-spikes.md`:
 the cyclist's siting (`EventDirector._sited()`), refused and asked again once a second, cost 4 to 19 ms an ask.
 
-**Claim.** On this machine, headless, the cyclist's refused asks cost 0.2 to 0.7 ms where they cost 4 to 19 ms (one first refusal
-of day 14 stays at 8.6 to 8.9 ms), and nothing else about the walk differs: the director placement fingerprint is equal and the run
-log's contact, roll and ahead lines are equal in all ten pairs of runs. Where the ask is *answered* with a place (the cyclist is
+**Claim.** On this machine, headless, the cyclist's refused asks cost 0.2 to 0.7 ms where they cost 4 to 19 ms, bar the first refusal
+after a stretch with none (day 14 seed 4242, 8.6 to 8.9 ms on head against 10.2 to 12.2 on main), and nothing else about the walk differs: the run
+log's contact, roll and ahead lines are equal in all ten pairs of runs. The director placement fingerprint is equal too, but it does
+not reach this code (below). Where the ask is *answered* with a place (the cyclist is
 sent), its cost is unchanged.
 
 **What was cut.** A refused ask was one of three things, lapped on a throwaway checkout (`EventDirector.due()` at ticks 820 to 1055
 of day 10 seed 67): the doors' and plans' clearance (`clear_to_send()`, under 0.5 ms) refusing a cyclist whose ground check had
 first run to a yes (`_has_a_route_while_its_badge_is_up()`, 8.7 to 27.4 ms over 88 to 97 spots at about 0.1 ms a spot); that
 ground check refusing at some spot after all of them were asked (8 to 12 ms); and `down_her_line()` finding no place (under
-0.5 ms). The cut asks the cheap refusal first and the ground check one spot at a time, the spot that refused last time first. The
-answer is "every spot has a place and a route", so it does not depend on the order, and a placement is the same.
+0.5 ms). The cut asks the cheap refusal first and the ground check one spot at a time, stopping at the first refusal, with the spot that refused last
+asked first **only where it is among this ask's spots** (the spots are the tiles of one colour of a chessboard anchored to her tile: her tile
+moved by an even sum of tiles, the spot still within the badge's reach). The share of the speed-up that the remembered spot gives is not
+separated from the doors-first order and the early stop; no run was made with it removed. The answer is "every spot has a place and a route",
+a conjunction of pure questions, so it does not depend on the order, and a placement is the same.
 
 **Limits.**
 - One machine (the same fanless MacBook Air, Apple M2, 8 cores, Godot 4.7.2-stable) and **never quiet by `tools/machine-quiet.py`'s
@@ -31,7 +35,7 @@ answer is "every spot has a place and a route", so it does not depend on the ord
 
 **Source revisions.** main `9c50c70c099492196fdab1221f05a7284c39b885` (#1913); head `416c50d75f1cdef61f0ca88997e89f32d63d3d34` (the branch
 `feature-merry-walrus-cyclist-ask`, its first commit; the commit that adds the test, this evidence and the queue move changes nothing
-under `src/`). Both trees were detached, clean checkouts with `lap.patch` applied on top; the patch is a lap of one call and is never
+under `src/`; the review's later commit changes comments in `src/` only). Both trees were detached, clean checkouts with `lap.patch` applied on top; the patch is a lap of one call and is never
 committed to the game.
 
 **Rerun.**
@@ -49,8 +53,8 @@ first in each round; the order of the 20 runs is in `results.md`.
 
 ## Placement unchanged
 
-- `tools/test.sh probes/director_placement_fingerprint.gd`, lines starting `DP `: 2359 lines on each tree, `diff` empty, sha256
-  `400ff724406086aaa32a033536151c34bf9f95f45ac78b25e5a6044c200e9475` on both.
+- **The evidence is the run logs and the argument.** The siting holds only its map, navigator, view and region and writes nothing per spot,
+  so the answer "every spot has a place and a route" is the same whatever the order and wherever the early stop falls.
 - The run log's lines of kind `contact`, `roll` and `ahead` (the game clock and the text, wall-clock "ms" figures struck out), main against
   head, per day, seed and round (sha256 of the filtered lines, first 16 hexadecimal digits):
 
@@ -66,6 +70,11 @@ first in each round; the order of the 20 runs is in `results.md`.
 | 11 | 67 | 2 | 17 | 27092d381d506a8f | 27092d381d506a8f | equal |
 | 14 | 4242 | 2 | 3 | 62144e4b4682c882 | 62144e4b4682c882 | equal |
 | 12 | 4242 | 2 | 21 | c145e9f2b488ad90 | c145e9f2b488ad90 | equal |
+
+- `tools/test.sh probes/director_placement_fingerprint.gd`, lines starting `DP `: 2359 lines on each tree, `diff` empty, sha256
+  `400ff724406086aaa32a033536151c34bf9f95f45ac78b25e5a6044c200e9475` on both. **It holds nothing about this change**: the probe prints the
+  cyclist's and the loose dog's place by calling `PendingWarning.down_her_line()` directly, which is unchanged, and never calls `due()`,
+  `_sited()`, `clear_to_send()` or the ground check.
 
 ## Results
 

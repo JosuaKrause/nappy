@@ -9,8 +9,10 @@ over 4.6 ms after the day's first second, so what is left is two calls of the si
 **Left:**
 - **The ask that sends the cyclist: 11 to 17 ms, once a cyclist** (day 11 seed 67 tick 713, a windowed frame of 19.8 and 21.8 ms at 703). The `cyclist` row's
   badge check (`EventDirector._has_a_route_while_its_badge_is_up()`) asks a place down her line and a two-point route of each of the 88 to 97 spots she
-  may stand on while the badge is up, about 0.1 ms a spot, and sends him only when every spot has both, so the ask that sends him asks them all. A refused ask costs
-  under a millisecond (the doors first, then the spots one at a time from the one that refused last). What is left is the price of a spot:
+  may stand on while the badge is up, about 0.1 ms a spot, and sends him only when every spot has both, so the ask that sends him asks them all. A refused ask after the first
+  of a stretch costs 0.2 to 0.7 ms (the doors first, then the spots one at a time, the spot that refused last asked first only where
+  it is among this ask's spots: her tile moved by an even sum of tiles, the spot still in reach; its share is not separated
+  from the doors-first order and the early stop). What is left is the price of a spot:
   `PendingWarning._down_her_line()` builds a view round her at each spot (`SpawnSiting.ask_in_sight()`). A cheaper spot that answers the same is a cut;
   a send spread over ticks changes when he arrives and goes back as a fork.
 - **The first refusal by the badge's ground check after a stretch with none: 8.6 to 8.9 ms** (day 14 seed 4242, tick 1163, headless), a scan to the spot that
