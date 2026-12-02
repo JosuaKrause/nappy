@@ -240,6 +240,25 @@ func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
 		return allows(Rule.OPEN_TO_IT, asked, _map.tile_to_world(tile))
 	return _map.is_clear_today(tile, asked.mover)
 
+## **`is_open_where_legal()` of each of `tiles`**: the ones it passes, in their order. A caller that
+## asks it of a band of a thousand tiles has the day's blocked ground read once
+## (`WorldMap.tiles_shut_to()`) rather than asked of the map for each; a mover kept to street ground
+## is asked tile by tile, as the one ask does.
+func open_where_legal(asked: Ask, tiles: Array[Vector2i]) -> Array[Vector2i]:
+	if _map == null:
+		return tiles
+	var open: Array[Vector2i] = []
+	if asked.mover.is_blocked_by(Mover.STREETS):
+		for tile in tiles:
+			if is_open_where_legal(asked, tile):
+				open.append(tile)
+		return open
+	var shut := _map.tiles_shut_to(asked.mover.layers_blocked() & Mover.TODAY)
+	for tile in tiles:
+		if not shut.has(tile):
+			open.append(tile)
+	return open
+
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
 	for rule in rules:

@@ -36,6 +36,36 @@ class _Siting:
 		open_asked.append(tile)
 		return not not_open.has(tile)
 
+	## Overrides SpawnSiting.open_where_legal.
+	func open_where_legal(_asked: Ask, tiles: Array[Vector2i]) -> Array[Vector2i]:
+		var open: Array[Vector2i] = []
+		for tile in tiles:
+			open_asked.append(tile)
+			if not not_open.has(tile):
+				open.append(tile)
+		return open
+
+## A map whose sidewalk list is the test's to make again, as a repaint makes the map's own again.
+class _RepaintedMap:
+	extends CityMap
+	var _sidewalk: Array[Vector2i] = []
+
+	func _init(size: Vector2i) -> void:
+		super(size)
+
+	## Makes the list again, row by row, as `CityMap.tiles_of_type()` lists a type.
+	func list_the_sidewalk() -> void:
+		var listed: Array[Vector2i] = []
+		for y in size_in_tiles().y:
+			for x in size_in_tiles().x:
+				if tile_at(Vector2i(x, y)) == GameEnums.TileType.SIDEWALK:
+					listed.append(Vector2i(x, y))
+		_sidewalk = listed
+
+	## Overrides CityMap.tiles_of_type.
+	func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
+		return _sidewalk if type == GameEnums.TileType.SIDEWALK else super(type)
+
 func run(t: TestRunner) -> void:
 	_test_the_band_of_the_walk_is_offered_in_the_order_of_the_sidewalk(t)
 	_test_a_tile_near_her_or_refused_by_either_half_of_the_ground_is_left_out(t)
@@ -44,6 +74,8 @@ func run(t: TestRunner) -> void:
 	_test_what_the_day_shuts_after_the_dawn_is_still_asked(t)
 	_test_forgetting_asks_the_ground_again(t)
 	_test_a_day_record_written_after_the_dawn_asks_the_ground_again(t)
+	_test_a_start_a_pixel_either_side_of_her_distance_is_decided_as_the_distance_asks(t)
+	_test_a_sidewalk_made_after_an_offer_is_in_the_next(t)
 
 func _street() -> CityMap:
 	var map := CityMap.new(Vector2i(40, 12))
@@ -201,3 +233,46 @@ func _test_forgetting_asks_the_ground_again(t: TestRunner) -> void:
 	starts.offered(field, WANTED, ask, Vector2.INF)
 	t.check(siting.legal_asked.size() == _band_of(map).size(),
 			"the next day's ground is asked afresh (%d)" % siting.legal_asked.size())
+
+## **A start whose centre lies a fraction of a pixel either side of `CLEAR` from her is decided by
+## the distance itself**: `offered()` sorts the tiles far inside or outside by squares and asks the
+## ones near the distance as `is_offered()` does, so a tile 160.4px from her is offered and one
+## 159.6px from her is not, whichever way the squares round.
+func _test_a_start_a_pixel_either_side_of_her_distance_is_decided_as_the_distance_asks(t: TestRunner) -> void:
+	var map := _street()
+	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
+	var field := _field(map)
+	var ask := SpawnSiting.Ask.new()
+	var tile := _band_of(map)[3]
+	var agree := true
+	for beyond: float in [0.4, -0.4]:
+		var her := map.tile_to_world(tile) + Vector2(CLEAR + beyond, 0.0)
+		var offered := starts.offered(field, WANTED, ask, her)
+		t.check(offered.has(tile) == (beyond > 0.0),
+				"%.1fpx past %.0fpx from her, %s is %soffered" % [beyond, CLEAR, tile,
+				"" if beyond > 0.0 else "not "])
+		for other: Vector2i in map.tiles_of_type(GameEnums.TileType.SIDEWALK):
+			if starts.is_offered(field, WANTED, other, ask, her) != offered.has(other):
+				agree = false
+	t.check(agree, "and every tile is offered exactly where is_offered() says, at both")
+
+## **The sidewalk's tiles are listed again once the map's own list is made again** (`repaint()` at a
+## day's dawn makes it again over the same map): a tile in a new list is in the offer after it, in the
+## new list's order, and a list kept from before would miss it.
+func _test_a_sidewalk_made_after_an_offer_is_in_the_next(t: TestRunner) -> void:
+	var map := _RepaintedMap.new(Vector2i(40, 12))
+	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
+	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
+	map.lay_home(Rect2i(0, 5, 1, 1))
+	map.list_the_sidewalk()
+	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
+	starts.offered(_field(map), WANTED, SpawnSiting.Ask.new(), Vector2.INF)
+	var added := Vector2i(WANTED, 4)
+	map.set_tile(added, GameEnums.TileType.SIDEWALK)
+	map.list_the_sidewalk()
+	var offered := starts.offered(_field(map), WANTED, SpawnSiting.Ask.new(), Vector2.INF)
+	t.check(offered.has(added) and offered.size() == 2 * (2 * BAND + 1) + 1,
+			"a sidewalk tile laid in the band when the list was made again is offered (%d tiles)"
+			% offered.size())
+	t.check(not offered.is_empty() and offered[0] == added,
+			"and first, being on the row above the street, as the new list has it")

@@ -17,6 +17,10 @@ extends RefCounted
 ## **The band is tested over the field's own array**, one read a sidewalk tile, and everything else
 ## is asked only of the tiles that pass it.
 
+## How far either side of `clear_of_her` a tile's centre may lie for its distance to be decided by
+## squares: a pixel, far more than the rounding of a distance in single precision at the size of a map.
+const _EDGE := 1.0
+
 ## What a tile's kept answer of `LEGAL_GROUND` is.
 const _UNKNOWN := 0
 const _LEGAL := 1
@@ -32,6 +36,14 @@ var _width: int
 ## A tile's flat index (`y * width + x`) -> whether `LEGAL_GROUND` holds there, once `prime()` has
 ## asked; empty before, when every tile is asked afresh.
 var _legal := PackedByteArray()
+## Every sidewalk tile, in `CityMap.tiles_of_type()`'s order (the map's own list, kept for as long as the map
+## keeps it), and the flat index of each (`y * width + x`): what `offered()` finds the band over
+## without making a tile of the ones it leaves out, and the centre of each, so the distance from her
+## of most tiles is decided without a call.
+var _sidewalk_tiles: Array[Vector2i] = []
+var _sidewalk_cells := PackedInt32Array()
+## The world point of the centre of each of `_sidewalk_tiles`.
+var _sidewalk_centres := PackedVector2Array()
 ## The map's `day_record_version()` the kept answers were asked under, or -1 before `prime()` and
 ## after `forget()`, when nothing is kept.
 var _primed_under := -1
@@ -65,14 +77,37 @@ func forget() -> void:
 ## (`Vector2.INF` for no one) and on ground a contact may stand on (`ground`).
 func offered(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask,
 		her: Vector2) -> Array[Vector2i]:
-	var found: Array[Vector2i] = []
-	for tile: Vector2i in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
-		var walk := field[tile.y * _width + tile.x]
-		if walk < 0 or absi(walk - wanted) > _band:
+	var sidewalk := _map.tiles_of_type(GameEnums.TileType.SIDEWALK)
+	if not is_same(sidewalk, _sidewalk_tiles):
+		_list_the_sidewalk(sidewalk)
+	var nearest := wanted - _band
+	var farthest := wanted + _band
+	var kept := _keeps_answers()
+	var anywhere := her == Vector2.INF
+	var within := maxf(_clear_of_her - _EDGE, 0.0)
+	var beyond := _clear_of_her + _EDGE
+	var within_squared := within * within
+	var beyond_squared := beyond * beyond
+	var standing: Array[Vector2i] = []
+	for index in _sidewalk_cells.size():
+		var cell := _sidewalk_cells[index]
+		var walk := field[cell]
+		if walk < 0 or walk < nearest or walk > farthest:
 			continue
-		if _is_clear_of(tile, her) and _stands_on(tile, ground):
-			found.append(tile)
-	return found
+		# A centre well inside or outside the distance is decided by its square; one within `_EDGE`
+		# of it is asked as `_is_clear_of()` asks, so the answer is the one that gives.
+		if not anywhere:
+			var squared := _sidewalk_centres[index].distance_squared_to(her)
+			if squared < within_squared:
+				continue
+			if squared < beyond_squared and not _is_clear_of(_sidewalk_tiles[index], her):
+				continue
+		var legal := _legal[cell] if kept else _UNKNOWN
+		if legal == _NOT_LEGAL or (legal == _UNKNOWN \
+				and not _is_legal_under(kept, _sidewalk_tiles[index], ground)):
+			continue
+		standing.append(_sidewalk_tiles[index])
+	return _siting.open_where_legal(ground, standing)
 
 ## Whether `tile` is one `offered()` lists.
 func is_offered(field: PackedInt32Array, wanted: int, tile: Vector2i, ground: SpawnSiting.Ask,
@@ -96,10 +131,32 @@ func _keep_afresh() -> void:
 	_legal.resize(_width * _map.size_in_tiles().y)
 
 func _is_legal(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
+	return _is_legal_under(_keeps_answers(), tile, ground)
+
+## Lists `sidewalk`, the map's sidewalk tiles, and their flat indices.
+func _list_the_sidewalk(sidewalk: Array[Vector2i]) -> void:
+	_sidewalk_tiles = sidewalk
+	_sidewalk_cells.resize(_sidewalk_tiles.size())
+	_sidewalk_centres.resize(_sidewalk_tiles.size())
+	for index in _sidewalk_tiles.size():
+		var tile := _sidewalk_tiles[index]
+		_sidewalk_cells[index] = tile.y * _width + tile.x
+		_sidewalk_centres[index] = _map.tile_to_world(tile)
+
+## **Whether answers are kept** (`prime()` asked, and `forget()` has not ended it), under the day
+## record as it stands: a record written since `prime()` has the kept answers dropped first, so a
+## caller that asks of many tiles asks this once.
+func _keeps_answers() -> bool:
 	if _primed_under < 0:
-		return _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground, _map.tile_to_world(tile))
+		return false
 	if _primed_under != _map.day_record_version():
 		_keep_afresh()
+	return true
+
+## `LEGAL_GROUND` of `tile`: the kept answer where `kept` (`_keeps_answers()`), asked afresh where not.
+func _is_legal_under(kept: bool, tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
+	if not kept:
+		return _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground, _map.tile_to_world(tile))
 	var at := tile.y * _width + tile.x
 	if _legal[at] == _UNKNOWN:
 		_legal[at] = _LEGAL if _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground,
