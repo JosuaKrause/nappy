@@ -15,7 +15,7 @@ Every figure is on quiet sidewalk (ground multiplier 1.0) with nothing built bet
 
 **`The pass — awake`/`The pass — asleep`** are the net points from one real pass at `Tuning.WALK_SPEED` — she and the row's own instance going different directions, the row moving exactly as the game moves it (pacing, mobile, or held still), averaged over 8 samples of its own pulse phase except where the two paragraphs below say otherwise. `M174Pass.pass_net_averaged()` (`tests/probes/m174_pass.gd`) is the simulation, shared rather than duplicated — `tests/test_event_phase.gd`'s own relationship tests run the identical code. Dashed for a row that pursues or waits (`EventDef.pursues()` or `EventDef.waits_for_her()`: alley_mouse, pigeon_flock, squirrels, charging_dog, door_guard, alley_robbery, robber_giving_chase, van_guard_giving_chase, policeman_giving_chase, guardsman_giving_chase) — its notice and chase state is driven by where the player is, which the rig never tells it, so there is no pass to measure, the same reason `docs/EVENTS.md`'s own run-through column is empty for such a row. The 0px column is dashed for a row with a solid, still body (`obstructs_within() > 0.0`) — she cannot walk the same line as a thing she cannot walk through.
 
-**A row that comes at her is met the moment it is created, its telegraph already spent.** A `TOWARD_PLAYER` row (`loose_dog`, `cyclist`) is not on a tile: it is created just off screen down her own line, after its screen-edge warning when it telegraphs (the cyclist, `EventManager.spawn_warned()`) and at once when it does not (the loose dog, `EventsAhead._send_down_her_line()`), coming at her at its own intensity. So its pass is simulated from that creation, at the closest it can be made on any heading (`SpawnSiting.least_distance()`, the view's half height, so the figure does not depend on which way a walk was going), moving as it moves. Such a row is measured once rather than averaged over 8 pulse phases: it is created at the age that has it reach her, walking into it from where it is created closest, at the loud of its beat (`EventSpawner.age_when_warned()`), so how far through the beat it is when it reaches her is fixed, not a phase she happens to arrive on.
+**A row that comes at her is met the moment it is created, its telegraph already spent.** A `TOWARD_PLAYER` row (`loose_dog`, `schoolchildren`, `cyclist`) is not on a tile: it is created just off screen down her own line, after its screen-edge warning when it telegraphs (the cyclist, `EventManager.spawn_warned()`) and at once when it does not (the loose dog and the schoolchildren, `EventsAhead._send_down_her_line()`), coming at her at its own intensity. So its pass is simulated from that creation, at the closest it can be made on any heading (`SpawnSiting.least_distance()`, the view's half height, so the figure does not depend on which way a walk was going), moving as it moves. Such a row is measured once rather than averaged over 8 pulse phases: it is created at the age that has it reach her, walking into it from where it is created closest, at the loud of its beat (`EventSpawner.age_when_warned()`), so how far through the beat it is when it reaches her is fixed, not a phase she happens to arrive on.
 
 **Every other row is walked up to, and its telegraph is long over by then** — a `MAP` placement was made at dawn — so those passes start after the telegraph and nothing above changes what they say. The dog walker the director sends ahead of her down her line is priced the same: it is created past its telegraph at a point of its beat drawn on the director's stream (`EventDirector.age_it_is_sent_at()`), so the point that reaches her is as free as for one she walks up to, wherever it is created.
 
@@ -38,6 +38,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | burning_building     | set_piece |       0.0 |              — |           — |         60.0 |        260.0 |            — |            — |         — |             -33.9 |
 | burnt_shell          |  friction |       2.5 |              — |           — |         24.0 |         78.0 |            — |            — |         — |              -6.9 |
 | loose_dog            |      none |      39.0 |              — |           — |         30.0 |        140.0 |          2.2 |          9.8 |     132.0 |              69.3 |
+| schoolchildren       |      none |      24.0 |              — |           — |         34.0 |        120.0 |            — |            — |     120.0 |              32.0 |
 | market_stall         |      wall |      14.0 |              — |           — |         38.0 |         64.0 |          8.0 |          3.5 |         — |               8.5 |
 | leaf_blower          |      wall |      19.3 |           35.0 |        64.0 |         45.0 |        190.0 |          4.0 |          4.8 |         — |              52.9 |
 | pigeon_flock         |      none |      42.0 |              — |           — |         26.0 |        168.0 |            — |            — |         — |              44.9 |
@@ -102,6 +103,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | burning_building     |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burnt_shell          |      -3.5 |      -3.5 |      -4.1 |      -5.7 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | loose_dog            |      18.4 |      18.4 |      17.6 |      14.3 |       8.5 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| schoolchildren       |      18.0 |      18.0 |      17.2 |      12.5 |       3.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | market_stall         |       2.8 |       2.8 |       0.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | leaf_blower          |      15.9 |      15.9 |      14.4 |       5.5 |       4.3 |      -0.3 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | pigeon_flock         |      34.7 |      32.0 |      24.6 |      13.1 |       5.1 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -166,6 +168,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | burning_building     |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burnt_shell          |      -4.6 |      -4.6 |      -4.9 |      -5.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | loose_dog            |       7.4 |       7.4 |       7.0 |       5.2 |       2.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| schoolchildren       |       7.2 |       7.2 |       6.7 |       4.2 |      -0.6 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | market_stall         |      -1.2 |      -1.2 |      -2.2 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | leaf_blower          |       6.0 |       6.0 |       5.2 |       0.4 |      -0.3 |      -2.8 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | pigeon_flock         |      16.4 |      14.9 |      10.8 |       4.5 |       0.1 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -230,6 +233,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |
 | burnt_shell          |      -6.3 |      -6.3 |      -5.9 |       0.0 |       0.0 |
 | loose_dog            |      24.3 |      23.7 |      22.1 |      14.1 |       2.1 |
+| schoolchildren       |      14.0 |      13.4 |      12.1 |       5.0 |       0.0 |
 | market_stall         |         — |       2.5 |       1.3 |       0.0 |       0.0 |
 | leaf_blower          |         — |      22.6 |      18.7 |       7.1 |      -0.1 |
 | pigeon_flock         |         — |         — |         — |         — |         — |
@@ -294,6 +298,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |
 | burnt_shell          |      -8.0 |      -7.9 |      -7.2 |       0.0 |       0.0 |
 | loose_dog            |      10.0 |       9.7 |       8.9 |       5.0 |      -0.6 |
+| schoolchildren       |       4.6 |       4.4 |       3.8 |       0.5 |       0.0 |
 | market_stall         |         — |      -2.2 |      -2.2 |       0.0 |       0.0 |
 | leaf_blower          |         — |       1.3 |      -0.6 |      -6.2 |      -8.7 |
 | pigeon_flock         |         — |         — |         — |         — |         — |

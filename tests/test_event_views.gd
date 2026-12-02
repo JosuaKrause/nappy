@@ -20,8 +20,8 @@ extends RefCounted
 ## cannot — see the **writing-tests** skill, "test what a screenshot cannot see, screenshot
 ## what a test cannot judge."
 ##
-## It also holds what a live row drawn through the recording drawer stands against what its row
-## obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
+## It also holds the one row drawn as several figures behind one, the schoolchildren's pack, and
+## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
 const STEP := 1.0 / 60.0
@@ -156,6 +156,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t)
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
+	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
 	_test_kerb_parked_vans_keep_their_axis_chosen_view(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
@@ -884,6 +885,86 @@ func _drawn_from(t: TestRunner, instance: EventInstance, families: Array) -> boo
 			if entry["picture"] in family.values():
 				return true
 	return false
+
+## **The schoolchildren run as one pack behind their leader** *(minty-hedgehog 13)*: one instance
+## drawn as five children (`FigureLook`), each in the view of the pack's heading, strung out behind
+## the leader by no more than what the row trails (`EventCatalogue.SCHOOLCHILDREN_TRAIL`), each inside
+## what the look says it puts on the screen (`drawn_rect_now()`, which the placement that keeps it out
+## of her view reads), and with no ground covered between two frames, the same pictures laid at the
+## same places, so a child's stride and weave follow the ground the pack covers and nothing else.
+## Driven along a route on each of the eight headings, stepped by hand, and drawn through a
+## recording drawer.
+func _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
+			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
+			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	var five := true
+	var close_behind := true
+	var in_its_view := true
+	var inside_its_rect := true
+	var held := true
+	var deepest := 0.0
+	for sector in 8:
+		var heading := _heading_for_sector(sector)
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
+				heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.set_physics_process(false)
+		where.tell(heading * 3000.0)
+		_hold(instance, where, heading * 3000.0, 0.5)
+		var first := await _pack_drawn(t, instance, families)
+		var again := await _pack_drawn(t, instance, families)
+		five = five and first.size() == 5
+		var view: String = EXPECTED_VIEW[sector]
+		var rect := _drawn_rect_of(instance)
+		for child: Dictionary in first:
+			var foot: Vector2 = child["foot"]
+			deepest = maxf(deepest, -foot.dot(heading))
+			close_behind = close_behind \
+					and -foot.dot(heading) <= def.look().trails_behind() + 0.01
+			in_its_view = in_its_view and families.any(func(family: Dictionary) -> bool:
+					return family[view] == child["picture"])
+			inside_its_rect = inside_its_rect and rect.encloses(child["rect"])
+		held = held and first.size() == again.size()
+		for i in mini(first.size(), again.size()):
+			held = held and first[i]["picture"] == again[i]["picture"] \
+					and (first[i]["foot"] as Vector2).is_equal_approx(again[i]["foot"])
+		instance.free()
+	t.check(five, "on every heading the pack is five children")
+	t.check(close_behind and deepest > 0.0,
+			"strung out behind the leader, the last %.0fpx back, never past the %.0fpx the row trails"
+			% [deepest, def.look().trails_behind()])
+	t.check(in_its_view, "each child drawn in the view of the pack's heading, on every heading")
+	t.check(inside_its_rect, "every child inside what the look says it puts on the screen")
+	t.check(held, "with no ground covered between two frames, the same pictures at the same places")
+
+## The children `instance` lays on its own canvas in one drawn frame, in the order laid: each
+## `{"picture", "foot", "rect"}` the recording drawer recorded of a picture of `families`.
+func _pack_drawn(t: TestRunner, instance: EventInstance, families: Array[Dictionary]) -> Array[Dictionary]:
+	instance.queue_redraw()
+	await t.get_tree().process_frame
+	var laid: Array[Dictionary] = []
+	for entry in DrawnEvent.shown(instance):
+		if entry["canvas"] != instance or entry["kind"] != &"stand":
+			continue
+		if families.any(func(family: Dictionary) -> bool: return entry["picture"] in family.values()):
+			laid.append({"picture": entry["picture"], "foot": entry["foot"], "rect": entry["rect"]})
+	return laid
+
+## What the look of `instance` says it puts on the screen on this frame (`drawn_rect_now()`), in the
+## instance's own space: asked of a look made round a fake answering as the instance does.
+func _drawn_rect_of(instance: EventInstance) -> Rect2:
+	var fake := FakeEvent.answering_as(instance)
+	var rect := fake.look_for(instance.row()).drawn_rect_now()
+	fake.free()
+	return rect
 
 ## **A man who arrives already charging never shows the warning**: the van's guard a task sends and
 ## the policeman or guardsman a torn poster sends come at her from their first frame, warned of by

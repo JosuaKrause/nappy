@@ -2,7 +2,8 @@ extends RefCounted
 ## `EventDeparture` by legs: a row told a way on (`EventInstance.go_on_by()`) leaves by the legs it
 ## gives (`WayOn.leg_to_leave_by()`), asked again from each leg's end the way it then faces, and is
 ## held to her sight, so `EventDeparture.LEAVING_GIVES_UP` never ends it beside her; a row told none
-## leaves as every row does, and the backstop ends it.
+## leaves as every row does, and the backstop ends it. A pack of schoolchildren, drawn strung out
+## behind its leader, is not gone while its last child could be in her view.
 ##
 ## The departure is a behaviour an event is composed of (`EventBehaviours.compose()`), handed its
 ## figure, so it is driven through an `EventInstance` out of the tree on open ground, stepped by hand,
@@ -33,8 +34,25 @@ class FakeWayOn extends WayOn:
 		var turn := heading.orthogonal() * -1.0
 		return PackedVector2Array([at, at + heading * TILE, at + heading * TILE + turn * 4.0 * TILE])
 
+## **A way on that walks straight on**: a leg to leave by four tiles along the way it is asked about,
+## so a departure by legs runs on in a straight line.
+class StraightWayOn extends WayOn:
+	func _init() -> void:
+		super(null, null, null)
+
+	## Overrides WayOn.next_leg.
+	func next_leg(_row: EventDef, _at: Vector2, _heading: Vector2,
+			_her: Vector2) -> PackedVector2Array:
+		return PackedVector2Array()
+
+	## Overrides WayOn.leg_to_leave_by.
+	func leg_to_leave_by(_row: EventDef, at: Vector2, heading: Vector2,
+			_her: Vector2) -> PackedVector2Array:
+		return PackedVector2Array([at, at + heading * 4.0 * TILE])
+
 func run(t: TestRunner) -> void:
 	_test_by_legs_it_is_held_to_her_sight(t)
+	_test_a_pack_is_gone_only_once_its_last_child_is_out_of_her_sight(t)
 	_test_it_walks_the_legs_it_is_given(t)
 	_test_told_none_the_backstop_ends_it_beside_her(t)
 	_test_a_pacing_yeller_leaves_away_from_her_on_either_half_of_its_beat(t)
@@ -79,6 +97,46 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 	t.check(not gone_near_her and not instance.is_gone(),
 			"and %.0fs after, with her in sight of it all the while, it is still there"
 			% (clock - left))
+	instance.free()
+
+## **A pack of schoolchildren is not gone while its last child could be in her view** *(minty-hedgehog
+## 13)*: the children run strung out behind their leader, up to what the row trails
+## (`EventDef.out_of_sight_beyond()`, `Tuning.OUT_OF_SIGHT` and the trail), so a pack leaving away
+## from her toward the far corner of her view passes `Tuning.OUT_OF_SIGHT`, the corner, with its last
+## child still inside it, and is gone only once that child is past it too. Sent ahead of her and
+## told a way on, as the director sends it, with her standing where its route began. Fails with the
+## departure asking `Tuning.OUT_OF_SIGHT` alone.
+func _test_a_pack_is_gone_only_once_its_last_child_is_out_of_her_sight(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var trail := def.look().trails_behind()
+	var way := Vector2(640.0, 360.0).normalized()
+	var where := WhereSheIs.new()
+	var instance := EventInstance.new()
+	var path := PackedVector2Array([Vector2.ZERO, way * 2.0 * TILE])
+	instance.setup(def, path[0], path, way,
+			EventSurroundings.new().reading(Shipped.rows()).hearing(where))
+	instance.arrive_from_its_warning()
+	instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+	instance.go_on_by(StraightWayOn.new())
+	var her := Vector2.ZERO
+	var live_past_the_corner := false
+	var gone_with_a_child_inside := false
+	var gone_at := -1.0
+	for _i in int(20.0 / STEP):
+		where.tell(her)
+		instance.step(STEP)
+		var out := instance.position.distance_to(her)
+		if instance.is_gone():
+			gone_with_a_child_inside = out - trail <= Tuning.OUT_OF_SIGHT
+			gone_at = out
+			break
+		live_past_the_corner = live_past_the_corner or out > Tuning.OUT_OF_SIGHT
+	t.check(trail > 0.0 and live_past_the_corner,
+			"its leader passes the corner of her view, %.0fpx out, and the pack is still there"
+			% Tuning.OUT_OF_SIGHT)
+	t.check(gone_at > 0.0 and not gone_with_a_child_inside,
+			"gone only once its last child, %.0fpx behind the leader, is past it too (the leader %.0fpx out)"
+			% [trail, gone_at])
 	instance.free()
 
 ## Told a way on, it walks the leg it is given, turning a quarter turn onto it, and asks for the next

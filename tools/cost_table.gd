@@ -382,10 +382,12 @@ func _header_text() -> String:
 			"through.")
 	lines.append("")
 	lines.append("**A row that comes at her is met the moment it is created, its telegraph " +
-			"already spent.** A `TOWARD_PLAYER` row (`loose_dog`, `cyclist`) is not on a tile: it is " +
+			"already spent.** A `TOWARD_PLAYER` row (`loose_dog`, `schoolchildren`, `cyclist`) is not " +
+			"on a tile: it is " +
 			"created just off screen down her own line, after its screen-edge warning when it " +
 			"telegraphs (the cyclist, `EventManager.spawn_warned()`) and at once when it does not " +
-			"(the loose dog, `EventsAhead._send_down_her_line()`), coming at her at its own intensity. So its pass is " +
+			"(the loose dog and the schoolchildren, `EventsAhead._send_down_her_line()`), coming at " +
+			"her at its own intensity. So its pass is " +
 			"simulated from that creation, at the closest it can be made on any heading " +
 			"(`SpawnSiting.least_distance()`, the view's half height, so the figure " +
 			"does not depend on which way a walk was going), moving as it moves. Such a row is " +
