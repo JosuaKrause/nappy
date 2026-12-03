@@ -82,8 +82,8 @@ src/
 	  hint_signs.gd         which sign each hint carries beside its picture (a question mark, sound lines,
 	                        an arrow turned to a screen direction, or none); hint_sign.gd is the value, a
 	                        region of the ui page and the direction it points
-	  straight_walk.gd      the shortest straight walk over ground she may walk to a place, the one way
-	                        back to the route's arrow points
+	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
+	                        city's walk field from the route's ground), the one way the wrong-way arrow points
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
 	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper

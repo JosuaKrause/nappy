@@ -35,28 +35,39 @@ class _Ground extends CityMap:
 	func is_barred_at(tile: Vector2i) -> bool:
 		return _barred.has(tile)
 
-## A route that runs over the one tile column `x`, passes `junctions`, has its park at `park` and
-## answers that the ground of `touching` touches the park.
+## A route that runs over the three tile columns from `x` on, down from row 0 (a street three tiles
+## wide, flat across and counting its steps down it), passes `junctions`, has its park at `park`, is
+## beside the park on the ground of `beside`, and leads on down the column by `onward`.
 class _Route extends TutorialRoute:
+	const WIDTH := 3
 	var _x := 0
 	var _park := Rect2i()
-	var _touching := Rect2i()
+	var _beside := Rect2i()
+	var onward := Vector2i.DOWN
 
 	func _init(x: int, park: Rect2i, junctions: Array[Vector2i] = [], park_block := Vector2i.ZERO,
-			touching := Rect2i()) -> void:
+			beside := Rect2i()) -> void:
 		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
 				[] as Array[StreetNetwork.Segment], junctions, park_block, Rect2i())
 		_x = x
 		_park = park
-		_touching = touching
+		_beside = beside
 
-	## Overrides TutorialRoute.touches_its_park.
-	func touches_its_park(tile: Vector2i) -> bool:
-		return _touching.has_point(tile)
+	## Overrides TutorialRoute.is_beside_its_park.
+	func is_beside_its_park(tile: Vector2i) -> bool:
+		return _beside.has_point(tile)
 
 	## Overrides TutorialRoute.runs_over.
 	func runs_over(tile: Vector2i) -> bool:
-		return tile.x == _x
+		return _x >= 0 and tile.x >= _x and tile.x < _x + WIDTH and tile.y >= 0
+
+	## Overrides TutorialRoute.steps_along.
+	func steps_along(tile: Vector2i) -> int:
+		return tile.y if runs_over(tile) else -1
+
+	## Overrides TutorialRoute.way_on.
+	func way_on(tile: Vector2i) -> Vector2i:
+		return onward if runs_over(tile) else Vector2i.ZERO
 
 	## Overrides TutorialRoute.has_in_its_park.
 	func has_in_its_park(tile: Vector2i) -> bool:
@@ -110,21 +121,32 @@ class _Body extends FakeEvent:
 	func standing_pieces() -> Array[StandingPiece]:
 		return [_piece] as Array[StandingPiece]
 
-## A straight walk that answers the direction set on it, and keeps the tile, the place and the heading
-## it was last asked with.
-class _Walk extends StraightWalk:
+## A way to the route that answers what the case sets, and keeps what it was asked: the tile and
+## heading of its last `toward()`, how many tiles it was asked the distance of, and the route its walk
+## began with.
+class _WayIn extends WayToRoute:
 	var way := Vector2i.LEFT
+	var steps := 3
 	var from_tile := Vector2i.ZERO
-	var place := Callable()
 	var facing := Vector2.ZERO
+	var asked_steps := 0
+	var began_with: TutorialRoute = null
 
 	func _init() -> void:
 		super(null)
 
-	## Overrides StraightWalk.toward.
-	func toward(tile: Vector2i, reaches: Callable, heading: Vector2) -> Vector2i:
+	## Overrides WayToRoute.begin_walk.
+	func begin_walk(route: TutorialRoute) -> void:
+		began_with = route
+
+	## Overrides WayToRoute.steps_from.
+	func steps_from(_tile: Vector2i) -> int:
+		asked_steps += 1
+		return steps
+
+	## Overrides WayToRoute.toward.
+	func toward(tile: Vector2i, heading: Vector2) -> Vector2i:
 		from_tile = tile
-		place = reaches
 		facing = heading
 		return way
 
@@ -290,19 +312,25 @@ class _Sources extends ExcitementSources:
 		into.append_array(_sources)
 
 func run(t: TestRunner) -> void:
-	_test_back_to_the_route_asks_after_a_moment_off_it(t)
-	_test_back_to_the_route_asks_only_with_a_straight_way_back(t)
+	_test_walking_the_route_toward_the_park_asks_nothing(t)
+	_test_walking_the_route_backwards_asks_after_back_tiles(t)
+	_test_off_the_route_asks_after_a_moment_with_the_ways_direction(t)
+	_test_it_does_not_ask_while_she_walks_the_arrows_way(t)
 	_test_turn_back_points_the_way_back_answers(t)
 	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
 	_test_turn_back_comes_down_once_she_walks_away(t)
 	_test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the_arrow(t)
 	_test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t)
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
-	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
+	_test_one_bubble_a_time_she_goes_wrong(t)
+	_test_a_walk_back_that_steps_off_the_start_is_one_time(t)
+	_test_the_bubble_comes_down_early_when_its_moment_has_passed(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
-	_test_back_to_the_route_is_silent_on_ground_that_touches_the_park(t)
+	_test_beside_the_park_nothing_asks(t)
+	_test_the_watcher_hands_her_piece_her_tile_and_heading(t)
 	_test_no_route_no_bubble(t)
 	_test_the_zebra_asks_on_the_road_with_a_crossing_near(t)
+	_test_the_zebra_stays_down_off_the_route_before_the_park(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_walk_wide_asks_for_an_amber_caret_ahead(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
@@ -326,68 +354,183 @@ func run(t: TestRunner) -> void:
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
 	return HintFrame.new(Vector2(tile * Tuning.TILE_SIZE) + Vector2.ONE * 16.0, heading, seconds)
 
-func _back_to(route: TutorialRoute, walk: StraightWalk = null) -> BackToRouteWatcher:
-	var watcher := BackToRouteWatcher.new(_Ground.new(), walk if walk != null else _Walk.new())
+func _back_to(route: TutorialRoute, way: WayToRoute = null) -> BackToRouteWatcher:
+	var watcher := BackToRouteWatcher.new(_Ground.new(), way if way != null else _WayIn.new())
 	watcher.begin_walk(route)
 	return watcher
 
-## **Back to the route carries a straight arrow, true or none**: it asks only with a straight walk to
-## the route's ground, points the way the walk goes, is asked for her own tile, the route's ground and
-## her heading, and is over when she is back on the route or no straight walk remains.
-func _test_back_to_the_route_asks_only_with_a_straight_way_back(t: TestRunner) -> void:
-	var walk := _Walk.new()
-	var watcher := _back_to(_Route.new(10, Rect2i()), walk)
-	t.check(watcher.asks(_frame_at(Vector2i(13, 4), 1.0, Vector2.UP)), "off the route with a way back, it asks")
-	t.check(watcher.direction() == Vector2i.LEFT, "the arrow points the way the straight walk goes")
-	t.check(walk.from_tile == Vector2i(13, 4) and walk.facing == Vector2.UP,
-			"the walk is asked from her own tile, with the way she faces to break a tie")
-	t.check(walk.place.call(Vector2i(10, 9)) and not walk.place.call(Vector2i(11, 9)),
-			"and for the route's own ground")
-	t.check(not watcher.is_over(_frame_at(Vector2i(13, 4))), "while the way remains the bubble stays")
-	walk.way = Vector2i.UP
-	watcher.asks(_frame_at(Vector2i(13, 4)))
-	t.check(watcher.direction() == Vector2i.UP, "a way back that changes is followed, read each tick")
-	walk.way = Vector2i.ZERO
-	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 1.0)) and watcher.is_over(_frame_at(Vector2i(13, 4))),
-			"with no straight walk left she has turned a corner: no ask, and a bubble up comes down")
-	t.check(watcher.direction() == Vector2i.ZERO, "and there is no arrow")
-	walk.way = Vector2i.LEFT
-	t.check(watcher.is_over(_frame_at(Vector2i(10, 4))), "back on the route the moment is over")
-	watcher.asks(_frame_at(Vector2i(10, 4)))
-	t.check(watcher.direction() == Vector2i.ZERO, "and on the route it points nowhere")
-	var stuck := _Walk.new()
-	stuck.way = Vector2i.ZERO
-	var lost := _back_to(_Route.new(10, Rect2i()), stuck)
-	t.check(not lost.asks(_frame_at(Vector2i(13, 4), 5.0)),
-			"with no straight walk from the start, however long she is off the route, nothing asks")
+## A tick at `tile` of `seconds`, facing `heading`: the order `HintWatch` runs a watcher in, `asks()`
+## then `is_over()`, the answer `asks()` gave.
+func _tick(watcher: BackToRouteWatcher, tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> bool:
+	var frame := _frame_at(tile, seconds, heading)
+	var asked := watcher.asks(frame)
+	watcher.is_over(frame)
+	return asked
 
-func _test_back_to_the_route_asks_after_a_moment_off_it(t: TestRunner) -> void:
+## **Walking the route toward the park asks nothing** (speckled-elk #1811, for the watcher's own
+## rule): every row of the route in order, each facing the four ways for a long tick, and stepping
+## sideways across the street and back. Fails if any state on the route asks without being behind.
+func _test_walking_the_route_toward_the_park_asks_nothing(t: TestRunner) -> void:
 	var watcher := _back_to(_Route.new(10, Rect2i()))
-	t.check(not watcher.asks(_frame_at(Vector2i(10, 4))), "on the route it does not ask")
-	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 0.2)), "a step off the route is no leaving")
-	t.check(watcher.asks(_frame_at(Vector2i(13, 4), 1.0)), "off it for a moment, it asks")
+	var asked := 0
+	var silent := true
+	for y in range(0, 40):
+		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			silent = silent and not _tick(watcher, Vector2i(11, y), 1.0, heading)
+			asked += 1
+		for x: int in [10, 12, 10]:
+			silent = silent and not _tick(watcher, Vector2i(x, y), 1.0, Vector2.LEFT)
+			asked += 1
+	t.check(asked > 100 and silent, "walking the route toward the park, turning, waiting and crossing, nothing asks (%d ticks)" % asked)
+
+## **Walking the route backwards is `BACK_TILES` behind her furthest point**: one step short asks
+## nothing, held a long tick facing back; the step that completes it asks, with the route's way on.
+func _test_walking_the_route_backwards_asks_after_back_tiles(t: TestRunner) -> void:
+	var watcher := _back_to(_Route.new(10, Rect2i()))
+	for y in range(0, 21):
+		_tick(watcher, Vector2i(11, y))
+	var short := 20 - (BackToRouteWatcher.BACK_TILES - 1)
+	t.check(not _tick(watcher, Vector2i(11, short), 1.0, Vector2.UP),
+			"BACK_TILES less one steps behind her furthest point asks nothing, however long she stands")
+	t.check(_tick(watcher, Vector2i(11, short - 1), 0.1, Vector2.UP)
+			and watcher.direction() == Vector2i.DOWN,
+			"one step more asks, the arrow the route's way on")
+
+## **Off the route**: nothing before `OFF_ROUTE_SECONDS`, then it asks with the way's direction, read
+## each tick, and nothing while the way answers none.
+func _test_off_the_route_asks_after_a_moment_with_the_ways_direction(t: TestRunner) -> void:
+	var way := _WayIn.new()
+	var watcher := _back_to(_Route.new(10, Rect2i()), way)
+	t.check(not _tick(watcher, Vector2i(11, 4)), "on the route it does not ask")
+	t.check(not _tick(watcher, Vector2i(14, 4), 0.2, Vector2.UP), "a step off the route is no leaving")
+	t.check(_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP) and watcher.direction() == Vector2i.LEFT,
+			"off it for a moment, it asks with the way's direction")
 	t.check(watcher.every_time(), "it is the hint that shows every time")
-	watcher.shown()
-	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 1.0)), "once shown it waits to be re-armed")
+	way.way = Vector2i.UP
+	_tick(watcher, Vector2i(14, 4), 0.1, Vector2.DOWN)
+	t.check(watcher.direction() == Vector2i.UP, "a way that changes is followed, read each tick")
+	way.way = Vector2i.ZERO
+	t.check(not _tick(watcher, Vector2i(14, 4), 1.0, Vector2.DOWN) and watcher.direction() == Vector2i.ZERO,
+			"with no way back there is no arrow and nothing asks, the arrow being true or not there")
+	t.check(watcher.is_over(_frame_at(Vector2i(14, 4))), "and a bubble that was up comes down")
 
-func _test_back_to_the_route_is_armed_again_once_she_is_on_it(t: TestRunner) -> void:
+## **Not while she already walks the arrow's way** (`ALONG_COSINE`): off the route heading back, and
+## behind on it heading on; the tick she turns away again it asks.
+func _test_it_does_not_ask_while_she_walks_the_arrows_way(t: TestRunner) -> void:
+	var off := _back_to(_Route.new(10, Rect2i()))
+	t.check(not _tick(off, Vector2i(14, 4), 1.0, Vector2.LEFT), "off the route heading back, it does not ask")
+	t.check(_tick(off, Vector2i(14, 4), 0.1, Vector2.UP), "the tick she turns away, it asks")
+	var behind := _back_to(_Route.new(10, Rect2i()))
+	for y in range(0, 21):
+		_tick(behind, Vector2i(11, y))
+	t.check(not _tick(behind, Vector2i(11, 10), 1.0, Vector2.DOWN),
+			"behind on the route heading on, toward the park, it does not ask")
+	t.check(_tick(behind, Vector2i(11, 10), 0.1, Vector2.UP), "and heading back it does")
+
+## **One bubble a time she goes wrong**: after `shown()` further off and further back ask nothing;
+## stepping back onto the route where she left it arms it at once; behind on the route, one step on
+## arms it and the next wrong turn is measured from there.
+func _test_one_bubble_a_time_she_goes_wrong(t: TestRunner) -> void:
 	var watcher := _back_to(_Route.new(10, Rect2i()))
-	watcher.asks(_frame_at(Vector2i(14, 4), 1.0))
+	_tick(watcher, Vector2i(11, 4))
+	_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP)
 	watcher.shown()
-	watcher.asks(_frame_at(Vector2i(10, 4)))
-	t.check(watcher.asks(_frame_at(Vector2i(14, 4), 1.0)), "leaving again asks again")
+	t.check(not _tick(watcher, Vector2i(17, 4), 1.0, Vector2.UP), "once shown, further off asks nothing")
+	_tick(watcher, Vector2i(11, 4))
+	t.check(_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP), "back on the route where she left it, it is armed")
+	var behind := _back_to(_Route.new(10, Rect2i()))
+	for y in range(0, 21):
+		_tick(behind, Vector2i(11, y))
+	_tick(behind, Vector2i(11, 14), 0.1, Vector2.UP)
+	behind.shown()
+	t.check(not _tick(behind, Vector2i(11, 10), 1.0, Vector2.UP), "once shown, further back asks nothing")
+	t.check(not _tick(behind, Vector2i(11, 10), 1.0, Vector2.UP), "and stood there, nothing")
+	_tick(behind, Vector2i(11, 11))
+	t.check(not _tick(behind, Vector2i(11, 11 - (BackToRouteWatcher.BACK_TILES - 1)), 1.0, Vector2.UP),
+			"one step the right way arms it, and the next wrong turn needs BACK_TILES from there")
+	t.check(_tick(behind, Vector2i(11, 11 - BackToRouteWatcher.BACK_TILES), 0.1, Vector2.UP),
+			"and asks when she is that far behind")
 
-## **Ground that touches the park is not off the way to it**: the route ends at the park's corner, so
-## on the open sidewalk along the park no bubble goes up and one that is up comes down, while ground
-## beside it that neither is route nor touches the park still asks.
-func _test_back_to_the_route_is_silent_on_ground_that_touches_the_park(t: TestRunner) -> void:
-	var route := _Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(13, 0, 2, 8))
-	var watcher := _back_to(route)
-	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 5.0)),
-			"on the sidewalk along the park she is not sent back, however long she is on it")
-	t.check(watcher.is_over(_frame_at(Vector2i(13, 4))), "and a bubble that was up comes down")
-	t.check(watcher.asks(_frame_at(Vector2i(16, 4), 1.0)),
-			"a step further, off the route and off the park's edge, it asks as before")
+## **A walk back that then steps off the route's start is one time**, not two: the bubble that went up
+## walking backwards stands on, with the same direction, and nothing asks again.
+func _test_a_walk_back_that_steps_off_the_start_is_one_time(t: TestRunner) -> void:
+	var way := _WayIn.new()
+	way.way = Vector2i.DOWN
+	var watcher := _back_to(_Route.new(10, Rect2i()), way)
+	for y in range(0, 21):
+		_tick(watcher, Vector2i(11, y))
+	_tick(watcher, Vector2i(11, 14), 0.1, Vector2.UP)
+	watcher.shown()
+	for y in range(13, -1, -1):
+		_tick(watcher, Vector2i(11, y), 0.1, Vector2.UP)
+	var frame := _frame_at(Vector2i(11, -1), 1.0, Vector2.UP)
+	var asked := watcher.asks(frame)
+	t.check(not asked and not watcher.is_over(frame) and watcher.direction() == Vector2i.DOWN,
+			"stepping off the start of the route keeps the bubble, the same way, and asks no more")
+
+## **The bubble comes down early** when she has walked `WALKED_BACK_PIXELS` the arrow's way from the
+## point furthest against it, not a pixel short; when its direction is no longer the one it went up
+## with; and beside the park. Not while she stands or walks on the wrong way.
+func _test_the_bubble_comes_down_early_when_its_moment_has_passed(t: TestRunner) -> void:
+	var way := _WayIn.new()
+	var watcher := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(0, 40, 4, 4)), way)
+	var at := Vector2(tile_px(14), tile_px(4))
+	_over_tick(watcher, at, 1.0, Vector2.UP)
+	watcher.shown()
+	t.check(not _over_tick(watcher, at, 0.1, Vector2.UP)[1], "standing, it stays up")
+	t.check(not _over_tick(watcher, at + Vector2(40.0, 0.0), 0.1, Vector2.UP)[1],
+			"walking further the wrong way, it stays up")
+	var against := at + Vector2(40.0, 0.0)
+	t.check(not _over_tick(watcher, against + Vector2(-(BackToRouteWatcher.WALKED_BACK_PIXELS - 1.0), 0.0),
+			0.1, Vector2.UP)[1], "a pixel short of WALKED_BACK_PIXELS the arrow's way from there, it stays up")
+	t.check(_over_tick(watcher, against + Vector2(-BackToRouteWatcher.WALKED_BACK_PIXELS, 0.0), 0.1, Vector2.UP)[1],
+			"WALKED_BACK_PIXELS the arrow's way, it comes down")
+	var turned := _back_to(_Route.new(10, Rect2i()), way)
+	_over_tick(turned, at, 1.0, Vector2.UP)
+	turned.shown()
+	way.way = Vector2i.UP
+	t.check(_over_tick(turned, at, 0.1, Vector2.UP)[1], "a direction other than the one it went up with ends it")
+	way.way = Vector2i.LEFT
+	var park := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(15, 0, 6, 8)), way)
+	_over_tick(park, at, 1.0, Vector2.UP)
+	park.shown()
+	t.check(not _over_tick(park, at, 0.1, Vector2.UP)[1] and _over_tick(park, at + Vector2(64.0, 0.0), 0.1, Vector2.UP)[1],
+			"stepping from off the route onto ground beside the park, the bubble comes down")
+
+static func tile_px(tile: int) -> float:
+	return float(tile * Tuning.TILE_SIZE) + 16.0
+
+## A tick at the pixel position `at`: what `asks()` answered and whether `is_over()` then said so.
+func _over_tick(watcher: BackToRouteWatcher, at: Vector2, seconds: float, heading: Vector2) -> Array[bool]:
+	var frame := HintFrame.new(at, heading, seconds)
+	var asked := watcher.asks(frame)
+	return [asked, watcher.is_over(frame)] as Array[bool]
+
+## **Beside the park nothing asks**, off the route or behind on it, and nothing a bubble of its own
+## that is up; in the park it stops (the next walk starts it again).
+func _test_beside_the_park_nothing_asks(t: TestRunner) -> void:
+	var beside := Rect2i(13, 0, 8, 8)
+	var off := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, beside))
+	t.check(not _tick(off, Vector2i(14, 4), 5.0, Vector2.UP), "off the route beside the park nothing asks")
+	var behind := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(10, 0, 3, 8)))
+	for y in range(8, 30):
+		_tick(behind, Vector2i(11, y))
+	t.check(not _tick(behind, Vector2i(11, 5), 1.0, Vector2.UP), "behind on the route beside the park nothing asks")
+	var out := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, beside))
+	t.check(_tick(out, Vector2i(22, 4), 1.0, Vector2.UP), "a step beyond the park's ground, off the route, it asks as before")
+
+## The watcher hands its piece her tile and her heading, and passes `begin_walk()` on with the route;
+## and asks the distance every tick, on the route as off it, so the one sweep falls on the first tick.
+func _test_the_watcher_hands_her_piece_her_tile_and_heading(t: TestRunner) -> void:
+	var way := _WayIn.new()
+	var route := _Route.new(10, Rect2i())
+	var watcher := _back_to(route, way)
+	t.check(way.began_with == route, "the walk's route goes on to the way")
+	_tick(watcher, Vector2i(11, 4))
+	t.check(way.asked_steps == 1, "the distance is asked on the route's first tick too")
+	_tick(watcher, Vector2i(14, 6), 1.0, Vector2.UP)
+	t.check(way.from_tile == Vector2i(14, 6) and way.facing == Vector2.UP,
+			"the way is asked from her own tile, with the way she faces to break a tie")
 
 func _test_back_to_the_route_stops_in_the_park_until_the_next_walk(t: TestRunner) -> void:
 	var route := _Route.new(10, Rect2i(20, 0, 5, 5))
@@ -426,6 +569,38 @@ func _test_the_zebra_asks_on_the_road_with_a_crossing_near(t: TestRunner) -> voi
 	var distant := UseZebraWatcher.new(far, NearestCrossing.new(far))
 	t.check(not distant.asks(_frame_at(Vector2i(5, 4))), "a crossing eleven tiles off is no answer: nothing")
 	t.check(distant.asks(_frame_at(Vector2i(5, 5))), "ten tiles off it is, and she asks")
+
+## **Going the wrong way is answered with the turn-around and never with the crosswalk**
+## (inbox #1951 in mossy-hare): on a day-1 walk the crosswalk's bubble does not ask on a road off the route until
+## she has stood in the park, so no flash comes before the wrong-way bubble and none after it, and
+## it asks on the route's own road, after the park and on every day that has no route.
+func _test_the_zebra_stays_down_off_the_route_before_the_park(t: TestRunner) -> void:
+	var map := _Ground.new()
+	for y in range(0, 6):
+		map.lay(Vector2i(5, y), GameEnums.TileType.ROAD)
+		map.lay(Vector2i(21, y), GameEnums.TileType.ROAD)
+	map.lay(Vector2i(5, 5), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(21, 5), GameEnums.TileType.CROSSING)
+	var park := Rect2i(30, 0, 2, 2)
+	var route := _Route.new(20, park)
+	var watcher := UseZebraWatcher.new(map, NearestCrossing.new(map))
+	watcher.begin_walk(route)
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 2))),
+			"on a road off the route before the park the crosswalk does not ask")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3))), "nor on the next tick, nor ever while she is wrong")
+	t.check(watcher.asks(_frame_at(Vector2i(21, 2))),
+			"on the route's own road it asks, the crossing lesson as before")
+	watcher.shown()
+	watcher.asks(_frame_at(Vector2i(4, 3)))
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3))),
+			"the route's show did not use up a wrong-way one: off the route it still does not ask")
+	watcher.asks(_frame_at(Vector2i(30, 0)))
+	watcher.asks(_frame_at(Vector2i(4, 3)))
+	t.check(watcher.asks(_frame_at(Vector2i(5, 2))), "once she has stood in the park it asks anywhere")
+	watcher.begin_walk(route)
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 2))), "a new walk starts again before the park")
+	watcher.begin_walk(null)
+	t.check(watcher.asks(_frame_at(Vector2i(5, 2))), "a day with no route has the crosswalk as ever")
 
 func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t: TestRunner) -> void:
 	var period := CityMap.period()

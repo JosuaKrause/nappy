@@ -1,0 +1,2 @@
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: back_to_route (show 1)
