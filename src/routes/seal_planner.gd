@@ -379,10 +379,12 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			continue
 		if thinned and not _seals_this_street(rng):
 			continue
-		var candidate := _pick_candidate(rows, pictures, day, rng, lined.has(key),
-				TutorialRoute.is_a_precinct(map, segment))
+		var on_a_precinct := TutorialRoute.is_a_precinct(map, segment)
+		var candidate := _pick_candidate(rows, pictures, day, rng, lined.has(key), on_a_precinct)
 		if not candidate:
 			continue
+		candidate = picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
+				on_a_precinct, trees, not spec.seals_off_the_main_road(), route)
 		var sited := seal_street(rows, map, segment, candidate, route, trees, emptied,
 				not spec.seals_off_the_main_road())
 		if candidate.strength == Strength.SOFT:
@@ -729,12 +731,18 @@ static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 			along))
 
 ## Whether a seal of `candidate` standing at `along` on `segment` has a body that, with her own
-## beside it, covers a cell the walk `route` carries (`RouteSource.carries_a_route()`): a street off
-## the walk can hold a cell of it, the end cell of a route to the park beside it, a tile or two in
-## from the street's end. False for no route and for a walk with no end cells (the escape's chain).
+## beside it, covers a cell the walk `route` carries (`RouteSource.carries_a_route()`), on a street
+## that holds a tile of an end cell of the walk (`RouteSource.end_tiles()`): the street beside a park
+## has the end cell of a route to it at either end, and a seal moved off one end to clear it must not
+## stand on the junction box at the other, which a route runs through. False on every other street,
+## so a street with no end cell is sealed where it always was, and for no route and for a walk with
+## no end cells (the escape's chain).
 static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int, route: RouteSource) -> bool:
-	if route == null or not route.has_end_cells():
+	if route == null:
+		return false
+	var ends := route.end_tiles()
+	if ends.is_empty() or not _holds_an_end_tile(map, segment, ends):
 		return false
 	for body in _place(rows, map, segment, candidate, along):
 		var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
@@ -747,6 +755,71 @@ static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: Street
 				if route.carries_a_route(tile) \
 						and map.tile_to_world(tile).distance_to(centre) <= reach:
 					return true
+	return false
+
+## Whether a tile of `ends` stands on `segment` or in the two tiles beyond either end of it, where the
+## junction's box holds the cell beside it.
+static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
+		ends: Dictionary) -> bool:
+	for tile in map.rect_tiles(segment.tile_rect().grow(2)):
+		if ends.has(tile):
+			return true
+	return false
+
+## **The picture a street is sealed with, kept clear of the walk's end cells where one is.** `candidate`
+## when some site on `segment` has its bodies, with hers beside them, clear of every tile of every
+## end cell (`_covers_the_walk()`), which a street with an end cell at each end denies the pictures that
+## reach 3.4 tiles from their middle (the fallen tree, the car crash, the burst main, the works fence,
+## the collapsed frontage); otherwise the first of the day's other pictures that does have one, a picture
+## of the same strength before any other and the narrowest first, so a street closes with a barricade
+## (or on the early days, where no hard picture is narrower, with a pair of café tables) rather than
+## with a body on ground she steps off on. `candidate` itself when none does. Draws nothing from the
+## day's random stream.
+static func picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
+		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
+		on_a_precinct: bool, trees: Dictionary, keeps_the_main_road_open: bool,
+		route: RouteSource) -> Candidate:
+	if route == null or route.end_tiles().is_empty() \
+			or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
+			keeps_the_main_road_open, route):
+		return candidate
+	var narrower: Array[Candidate] = []
+	for other in candidates():
+		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct):
+			narrower.append(other)
+	narrower.sort_custom(func(a: Candidate, b: Candidate) -> bool:
+		var kin_a := a.strength == candidate.strength
+		if kin_a != (b.strength == candidate.strength):
+			return kin_a
+		return _widest_reach(rows, map, segment, a) < _widest_reach(rows, map, segment, b))
+	for other in narrower:
+		if _has_a_site_clear_of_the_walk(rows, map, segment, other, trees,
+				keeps_the_main_road_open, route):
+			return other
+	return candidate
+
+## How far the widest body of `candidate` on `segment` reaches: its blocking radius and her body's.
+static func _widest_reach(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
+		candidate: Candidate) -> float:
+	var widest := 0.0
+	for body in _place(rows, map, segment, candidate, -1):
+		widest = maxf(widest, body.blocking_radius())
+	return widest + Tuning.PLAYER_BODY_RADIUS
+
+## Whether some site for `candidate` on `segment` clears the walk's end cells: a pit for a fallen tree,
+## a tile of the street (not across a standing tree) for any other.
+static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
+		segment: StreetNetwork.Segment, candidate: Candidate, trees: Dictionary,
+		keeps_the_main_road_open: bool, route: RouteSource) -> bool:
+	if candidate.id == FALLEN_TREE_SEAL_ID:
+		return _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open, route) != null
+	var rect := segment.tile_rect()
+	var base: int = rect.position.x if segment.horizontal else rect.position.y
+	var count: int = rect.size.x if segment.horizontal else rect.size.y
+	for along in range(base, base + count):
+		if not _crosses_a_tree(segment, along, trees) \
+				and not _covers_the_walk(rows, map, segment, candidate, along, route):
+			return true
 	return false
 
 ## Where along `segment` this seal's bodies stand, as a tile coordinate on the street's own along
@@ -774,7 +847,8 @@ static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: Street
 ## **A seal stands clear of the walk where the street lets it** (`route`): the site nearest the middle
 ## whose bodies, with hers beside them, cover no cell the walk carries (`_covers_the_walk()`), and
 ## for a fallen tree the nearest pit that clears it, so the end cell of a route to the park beside the
-## street stays ground she can stand on. A street with no such site takes the nearest one without it.
+## street stays ground she can stand on. A street with no such site takes the nearest one without it,
+## which `plan_day()` never asks of a picture that has one to give (`picture_clear_of_the_walk()`).
 static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, trees: Dictionary, emptied: Array[Vector2i],
 		keeps_the_main_road_open: bool, route: RouteSource = null) -> int:

@@ -69,7 +69,7 @@ begin_day 2 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
 0.0 plan closed: accident v(10,9)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: burst_water_main x25, busker x4, cafe_tables x52, car_accident x15, cat_dash x7, chatting_mother x6, construction x47, cyclist x4, delivery_van x46, dog_walker x8, fallen_tree, food_cart x4, homeless_yeller x10, ice_cream_van x3, leaf_blower x7, loose_dog x3, market_stall x51, moving_van x37, pigeon_flock x3, playground x3, scaffolding x13, schoolchildren x4, skip x12, squirrels x3, works_fence x3
+0.0 plan events: burst_water_main x24, busker x4, cafe_tables x52, car_accident x15, cat_dash x7, chatting_mother x6, construction x48, cyclist x4, delivery_van x49, dog_walker x8, fallen_tree, food_cart x4, homeless_yeller x10, ice_cream_van x3, leaf_blower x7, loose_dog x3, market_stall x49, moving_van x37, pigeon_flock x3, playground x3, scaffolding x13, schoolchildren x4, skip x12, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 180°
 === the escape
 begin_section 15 Escape the building 4243 180.0

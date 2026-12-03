@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_where_a_group_stands_is_the_days_and_the_parks_alone(t)
 	_test_no_other_placement_is_refused_for_a_group(t)
 	_test_a_day_past_the_rows_days_has_none(t)
+	_test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t)
 
 ## The hand map: every park and the courtyard painted on bare ground.
 static func _map() -> CityMap:
@@ -71,16 +72,38 @@ static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 ## The groups the phase stands on `map` for `day` and `seed_value`, she having settled in
 ## `used` this act.
 static func _groups(map: CityMap, used: Array[Vector2i], day := DAY,
-		seed_value := SEED) -> Array[EventPlan]:
+		seed_value := SEED, doors := PackedVector2Array()) -> Array[EventPlan]:
 	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(day), seed_value, map,
 			RouteSource.new(), _calm(map, used), null, Callable())
 	context.use_the_run([], [], 0)
+	context.use_the_doors(doors)
 	DawnAmbient.new().run(context)
 	var groups: Array[EventPlan] = []
 	for plan in context.events().placements():
 		if plan.row_id() == ROW:
 			groups.append(plan)
 	return groups
+
+## **A group is not made where its field would reach inside a door's clear ground**
+## (`DoorClearanceRule.clear_of_the_doors()`): a door a little less than the gap from the wide park's
+## group takes that one group and leaves the playground park's, which stands far from it.
+func _test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t: TestRunner) -> void:
+	var map := _map()
+	var used: Array[Vector2i] = [USED]
+	var calm := _calm(map, used)
+	var open := _groups(map, used)
+	var door := Vector2.ZERO
+	for group in open:
+		if _area_at(map, calm, group.placed_at()) == WIDE:
+			door = group.placed_at() + Vector2(Tuning.CHECKPOINT_EVENT_GAP * 0.5, 0.0)
+	t.check(door != Vector2.ZERO, "the case is real: the wide park has a group with no door near")
+	var shut := _groups(map, used, DAY, SEED, PackedVector2Array([door]))
+	var areas := {}
+	for group in shut:
+		areas[_area_at(map, calm, group.placed_at())] = true
+	t.check(not areas.has(WIDE), "told a door inside the gap, the wide park has no group")
+	t.check(areas.has(PLAY) and shut.size() == open.size() - 1,
+			"and the playground park's group, far from the door, stands as before")
 
 ## The calm area whose ground holds `at`, or `CalmAreas.NONE`.
 static func _area_at(map: CityMap, calm: FakeCalmAreas, at: Vector2) -> Vector2i:

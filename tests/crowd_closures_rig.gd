@@ -22,7 +22,7 @@ const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4244
 ## The city the door day's scene is built on (`_open_a_door_day()`): one whose first door day has a lowered
 ## boom a car comes to a stop at and the boom raises for.
-const DOOR_DAY_SEED := 4245
+const DOOR_DAY_SEED := 4246
 ## The city the pocket scenario stands in: its first plain crossroads has cars standing in it when
 ## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
 ## matter of the city, and about half the cities (4242's among them) have none there.

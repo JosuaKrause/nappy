@@ -10,7 +10,7 @@ extends RefCounted
 ##     tools/test.sh probes/route_ends_at_park.gd   (prints ROUTES, STREETS, SEALS and ESCAPE lines)
 
 ## The city suites' seeds: `tests/test_route_tree.gd`'s family, `tests/routes_closures_rig.gd`'s and
-## `tests/test_seals.gd`'s.
+## `tests/test_seals.gd`'s, and two seeds on which a seal once stood on a tile of an end cell.
 static func _seeds() -> Array[int]:
 	var found: Array[int] = []
 	for i in 6:
@@ -19,6 +19,8 @@ static func _seeds() -> Array[int]:
 		found.append(5150 + i * 13)
 	for i in 6:
 		found.append(71717 + i * 91)
+	found.append(4042)
+	found.append(4242)
 	return found
 
 ## One open calm area's own facts: its edge, the streets that hold a cell of the edge and the

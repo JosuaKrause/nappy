@@ -31,10 +31,10 @@ extends RefCounted
 
 const Reach := preload("res://tests/seal_reach_rig.gd")
 const SEEDS := 6
-## The city whose street `ONE_PIT_STREET` carries one tree pit, on its first tile beside the main road's
-## junction, and the day the game's seal plan fells it there.
-const ONE_PIT_SEED := 8
-const ONE_PIT_STREET := Vector3i(5, 7, 0)
+## The city whose street `ONE_PIT_STREET` has no tree pit whose fallen tree stays off the main road's
+## carriageway (every pit is beside its junction), and the day the game's seal plan fells it there.
+const ONE_PIT_SEED := 13
+const ONE_PIT_STREET := Vector3i(8, 1, 0)
 const ONE_PIT_DAY := 11
 const BASE_SEED := 71717
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
@@ -81,54 +81,80 @@ func run(t: TestRunner) -> void:
 	_test_the_car_accident_seals_from_day_two(t)
 	_test_day_two_leaves_day_ones_walk_open(t)
 	_test_a_seal_stands_clear_of_the_end_cell_of_a_route(t)
+	_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t)
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
 
 # ------------------------------------------------------------------------ setup ---
 
-## A walk that carries the tiles it is handed and runs along no street (`RouteSource`): the end cell of
-## a route to a park, on a street the walk does not run along.
+## A walk that ends at a park on the tiles it is handed: the end cell of a route to the park, on a
+## street the walk does not run along (`RouteSource.end_tiles()`), carried like any cell of it.
 class _EndCells extends RouteSource:
 	var tiles := {}
 
-	## Overrides RouteSource.has_end_cells.
-	func has_end_cells() -> bool:
-		return true
+	## Overrides RouteSource.end_tiles.
+	func end_tiles() -> Dictionary:
+		return tiles
 
 	## Overrides RouteSource.carries_a_route.
 	func carries_a_route(tile: Vector2i) -> bool:
 		return tiles.has(tile)
 
+## The end cell of a route at one end of `segment`: the two by two tiles of its first (`far` false) or
+## last cell along the street.
+func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _EndCells:
+	var rect := segment.tile_rect()
+	var walk := _EndCells.new()
+	var origin := rect.position
+	if far:
+		origin = Vector2i(rect.end.x - 2, rect.position.y) if segment.horizontal \
+				else Vector2i(rect.position.x, rect.end.y - 2)
+	for tile in map.rect_tiles(Rect2i(origin, Vector2i(2, 2))):
+		walk.tiles[tile] = true
+	return walk
+
 ## **A seal stands clear of the end cell of a route where the street lets it.** A burst main's bodies,
 ## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
-## second tile of an end cell beside the street's box: the seal is sited at the nearest tile whose
-## bodies clear it. With an end cell at each end no site clears, and the seal stands at the nearest
-## one rather than not at all, so every street off the walk still carries one.
+## second tile of an end cell beside the street's box, at the street's near end or its far one: the
+## seal is sited at the nearest tile whose bodies clear it.
 func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
-	var rect := segment.tile_rect()
-	var barricade := SealPlanner.candidate_named("burst_main_seal")
-	var near := _EndCells.new()
-	var both := _EndCells.new()
-	for tile in map.rect_tiles(Rect2i(rect.position, Vector2i(2, 2))):
-		near.tiles[tile] = true
-		both.tiles[tile] = true
-	for tile in map.rect_tiles(Rect2i(Vector2i(rect.end.x - 2, rect.position.y), Vector2i(2, 2))):
-		both.tiles[tile] = true
-	var middle := SealPlanner.seal_street(Shipped.rows(), map, segment, barricade, RouteSource.new(),
+	var burst := SealPlanner.candidate_named("burst_main_seal")
+	var middle := SealPlanner.seal_street(Shipped.rows(), map, segment, burst, RouteSource.new(),
 			{}, [] as Array[Vector2i], false)
-	t.check(_covers(map, middle.bodies(), near.tiles),
-			"the case is real: a burst main at the street's middle covers the end cell")
-	var moved := SealPlanner.seal_street(Shipped.rows(), map, segment, barricade, near, {},
-			[] as Array[Vector2i], false)
-	t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), near.tiles),
-			"told the end cell, the seal's bodies cover none of it")
-	var squeezed := SealPlanner.seal_street(Shipped.rows(), map, segment, barricade, both, {},
-			[] as Array[Vector2i], false)
-	t.check(not squeezed.bodies().is_empty(),
-			"with an end cell at each end the street still carries its seal")
+	for far: bool in [false, true]:
+		var where := "far" if far else "near"
+		var walk := _end_cell_of(map, segment, far)
+		t.check(_covers(map, middle.bodies(), walk.tiles),
+				"the case is real: a burst main at the street's middle covers the %s end cell" % where)
+		var moved := SealPlanner.seal_street(Shipped.rows(), map, segment, burst, walk, {},
+				[] as Array[Vector2i], false)
+		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
+				"told the %s end cell, the seal's bodies cover none of it" % where)
+
+## **A street with an end cell at each end is sealed with a narrower picture.** No site on an eight-tile
+## street keeps a body reaching 3.4 tiles clear of both ends, so the burst main and the fallen tree
+## (whose site is a pit, with no pit that clears) give way to the first picture of the day that has one, and
+## the street still carries a seal that covers neither end cell.
+func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
+	var both := _end_cell_of(map, segment, false)
+	both.tiles.merge(_end_cell_of(map, segment, true).tiles)
+	for id: String in ["burst_main_seal", "fallen_tree_seal"]:
+		var picture := SealPlanner.picture_clear_of_the_walk(Shipped.rows(), map, segment,
+				SealPlanner.candidate_named(id), 14, true, false, {}, false, both)
+		t.check(picture.id != id, "%s gives way on a street with an end cell at each end" % id)
+		var sited := SealPlanner.seal_street(Shipped.rows(), map, segment, picture, both, {},
+				[] as Array[Vector2i], false)
+		t.check(not sited.bodies().is_empty() and not _covers(map, sited.bodies(), both.tiles),
+				"the street's %s covers neither end cell" % picture.id)
+	var untouched := SealPlanner.picture_clear_of_the_walk(Shipped.rows(), map, segment,
+			SealPlanner.candidate_named("burst_main_seal"), 14, true, false, {}, false,
+			RouteSource.new())
+	t.check(untouched.id == "burst_main_seal", "a walk with no end cells leaves the picture alone")
 
 ## Whether a body of `bodies`, with her own beside it, covers a tile of `tiles`.
 func _covers(map: CityMap, bodies: Array[EventPlan], tiles: Dictionary) -> bool:

@@ -55,7 +55,6 @@ func run(t: TestRunner) -> void:
 	_test_a_route_crosses_a_carriageway_only_at_a_junction(t)
 	_test_a_route_ends_where_it_touches_its_area(t)
 	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
-	_test_the_generators_witness_does_not_end_its_routes_at_the_junction(t)
 	_test_the_two_routes_of_one_area_share_no_cell(t)
 	_test_a_tile_says_which_branches_it_carries(t)
 	_test_different_areas_share_ground(t)
@@ -129,32 +128,6 @@ func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
 	t.check(asked > 0, "there were routes to ask (%d)" % asked)
 	t.check(in_one_box > 0, "some routes stepped into a junction box of their area (%d)" % in_one_box)
 
-## **The generator's witness keeps the former growth**, so that no city moves: on the suite's first
-## seed its routes to parks touch their park in more than one cell somewhere (they run the park's
-## streets), where a day's tree touches in exactly one.
-func _test_the_generators_witness_does_not_end_its_routes_at_the_junction(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED)
-	var witness := RouteTree.for_the_run(map)
-	var longer := 0
-	var asked := 0
-	var areas := ClosurePlanner.calm_areas(map)
-	for branch in witness.branches():
-		var edge: CalmEdge = null
-		for area in areas:
-			if area.block == branch.area:
-				edge = CalmEdge.of(map, area.rect)
-		if edge == null:
-			continue
-		for route in branch.routes:
-			asked += 1
-			var touching := 0
-			for cell: Vector2i in route:
-				if edge.touches(CalmEdge.rect_of(cell).position):
-					touching += 1
-			if touching > 1:
-				longer += 1
-	t.check(asked > 0 and longer > 0, "the witness's routes run along their parks (%d of %d)" % [longer, asked])
-
 ## **A street holding only the end of a route is not on the tree**, at the street grain: it is not
 ## on the tree, not walked and not marked for the kerb, while the end cell is still carried at the
 ## cell grain. A street a route runs through is on the tree. The spur to the power station's door
@@ -169,7 +142,7 @@ func _test_a_street_holding_only_ends_is_not_on_the_tree(t: TestRunner) -> void:
 			for route in branch.routes:
 				for i in route.size():
 					var cell: Vector2i = route[i]
-					var tile := CalmEdge.rect_of(cell).position
+					var tile := _walkable_tile_of(planned.map, cell)
 					var segment := network.segment_containing(tile)
 					if segment == null:
 						continue
@@ -196,6 +169,14 @@ func _test_a_street_holding_only_ends_is_not_on_the_tree(t: TestRunner) -> void:
 					"seed %d day %d: the end cell on %s is still route ground"
 					% [planned.map.city_seed(), planned.day, key])
 	t.check(only_ends > 0, "there were streets holding only an end (%d)" % only_ends)
+
+## A tile of `cell` a person can stand on: a cell is two tiles square and a tile of it may be built over,
+## which the tree reads as no node, so a question about the cell asks a tile that has one.
+func _walkable_tile_of(map: CityMap, cell: Vector2i) -> Vector2i:
+	for tile in map.rect_tiles(CalmEdge.rect_of(cell)):
+		if map.is_walkable(tile):
+			return tile
+	return CalmEdge.rect_of(cell).position
 
 ## A route is an ordered chain of grid cells, and it goes from a way into the calm area to the
 ## doorstep. Checked by walking it: consecutive cells have to be joined by a grid edge, the first

@@ -141,7 +141,7 @@ class AreaBars extends RefCounted:
 	## the first time a probe is grown (`_reach_home()`): where a probe may start and step.
 	var reach := {}
 	var reach_is_known := false
-	## True for the witness (`for_the_run()`), which grows on the former rule: nothing is barred.
+	## True for the witness (`for_the_run()`): nothing is barred.
 	var is_open := false
 
 ## The branches, in the order they were grown.
@@ -225,6 +225,11 @@ var _kept := {}
 var _street_keys := {}
 var _street_keys_built := false
 
+## Tile -> `true` for the tiles of the end cells (`end_tiles()`), derived the first time it is asked and
+## dropped when a cell is added.
+var _end_tiles := {}
+var _end_tiles_built := false
+
 ## When a random walk has taken this many steps without arriving, it is replaced by the shortest
 ## way home from where it started.
 ##
@@ -262,7 +267,8 @@ const REFERENCE_DAY := 0
 ##
 ## **It does not end its routes at the parks' junctions** (R1, "A route to a park ends at ..."): the
 ## generator places the hard blockers against it, and a witness grown by the new rule would move
-## every city of every seed. It is a witness of reach, which the former growth is as much as the new.
+## every city of every seed. It is a witness of reach, which a route along a park's streets is as much as
+## one that ends at its junction.
 ##
 ## Named against `for_day` rather than `reference`, which is a method on `RefCounted` and would
 ## have been an override that the engine never calls.
@@ -1008,6 +1014,7 @@ func _grow_a_spur_to(tiles: Array[Vector2i]) -> void:
 	_adopt(path, _any_colour_of(path[path.size() - 1]))
 	_street_keys_built = false
 	_street_keys.clear()
+	_end_tiles_built = false
 
 ## The shortest way from the destination's nodes to the nearest node already on the tree,
 ## destination first and merge point last, which is the orientation `_adopt()` expects of a probe.
@@ -1118,13 +1125,24 @@ func reaches_the_alley(map: CityMap, rect: Rect2i) -> bool:
 	return (segment_a != null and is_on_the_tree(segment_a.key())) \
 			or (segment_b != null and is_on_the_tree(segment_b.key()))
 
+## The tiles of the cells the tree carries without running through them: where a route to a park ends,
+## beside the park's own street (`_through`).
+##
+## Overrides RouteSource.end_tiles.
+func end_tiles() -> Dictionary:
+	if not _end_tiles_built:
+		_end_tiles.clear()
+		for node: int in _colours:
+			if _through.has(node):
+				continue
+			for tile in _map.rect_tiles(CalmEdge.rect_of(_grid.cell_of(node))):
+				_end_tiles[tile] = true
+		_end_tiles_built = true
+	return _end_tiles
+
 ## Whether a branch runs along `tile`'s own cell: the cell's node is one the tree carries, which is
 ## `Corridor.carries_a_route()`'s depth zero read without building a corridor.
 ##
-## Overrides RouteSource.has_end_cells.
-func has_end_cells() -> bool:
-	return true
-
 ## Overrides RouteSource.carries_a_route.
 func carries_a_route(tile: Vector2i) -> bool:
 	if not _grid:

@@ -911,9 +911,9 @@ a region off. `RouteTree.for_the_run` is that tree, and it is a **witness**: it 
 run will ever use, so a blocker that takes no street off it cannot have made any of them
 unreachable. Candidates therefore exclude the tree rather than the reachability gate merely
 rejecting them afterwards — and day 1's calm is all the calm there will ever be, because an arc
-only ever takes calm ground away. The witness grows on the older rule, its routes to a park running
-along the park's streets rather than ending at its junction ("A route to a park ends where it touches
-the park"), so that the dead ends, and with them every city of a seed, stay where they are.
+only ever takes calm ground away. The witness's routes to a park may run along the park's streets, which a day's tree
+does not ("A route to a park ends where it touches the park"), so the dead ends, and with them every city
+of a seed, do not depend on where a day's route ends.
 
 Five kinds of street may not be a dead end, and the last two are the ones that only show on the ground:
 
