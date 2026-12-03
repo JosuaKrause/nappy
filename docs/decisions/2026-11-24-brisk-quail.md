@@ -11,10 +11,12 @@ breaks, that every loss names its cause, is the table's own (M100).
 
 `Texts.HARD_FAIL_TEXT` gains four lines, each for an id a day could end on that had none:
 
-- `roadblock` and `closing_roadblock`: "The guard left the roadblock and caught up with you. They
-  took you in." The catch is the hunting guard's (`HuntSpec`, the same man as `masked_pursuer`), on a
+- `roadblock` and `closing_roadblock`: "The roadblock's guard caught up with you. They took you
+  in." The catch is the hunting guard's (`HuntSpec`, the same man as `masked_pursuer`), on a
   day and in the escape city alike, so the line carries no place and ends the way `door_guard`'s
-  does, a detention said plainly.
+  does, a detention said plainly. The first sentence stays short because the loss title wraps one that
+  is longer than the label's width, which `tests/test_sentence_lines_render.gd` checks for every line of the
+  table.
 - `charging_dog` and `charging_dog_tutorial` (the day-3 lesson's copy of the dog): "The dog was on
   you before you could run." It is the run button's lesson, in the ordinary voice of the cyclist's
   and the lorry's lines.

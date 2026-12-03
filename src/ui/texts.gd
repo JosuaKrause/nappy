@@ -232,8 +232,8 @@ const HARD_FAIL_TEXT := {
 	# `_roadblock_draft()`), caught on a street, so the line names his post and ends the way a
 	# detention's does (`door_guard`): what happened, then what it means, never dwelt on. The
 	# closing roadblock's guard is the same man at the same kind of post.
-	"roadblock": "The guard left the roadblock and caught up with you. They took you in.",
-	"closing_roadblock": "The guard left the roadblock and caught up with you. They took you in.",
+	"roadblock": "The roadblock's guard caught up with you. They took you in.",
+	"closing_roadblock": "The roadblock's guard caught up with you. They took you in.",
 	# The dog that charges at her, in act I's teaching day and every day after: it is the run
 	# button's lesson, so the line says what answers it, once, in the ordinary voice of the cyclist's
 	# and the lorry's.
