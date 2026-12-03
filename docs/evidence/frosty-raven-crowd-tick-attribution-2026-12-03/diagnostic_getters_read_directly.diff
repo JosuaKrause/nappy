@@ -1,0 +1,667 @@
+diff --git i/src/crowd/car_strategy.gd w/src/crowd/car_strategy.gd
+index a99ff75d8..4391bfb4d 100644
+--- i/src/crowd/car_strategy.gd
++++ w/src/crowd/car_strategy.gd
+@@ -137,7 +137,7 @@ func lane_offsets_at(_along_tile: int) -> Array[int]:
+ 
+ ## Overrides LaneStrategy.placement_problem.
+ func placement_problem() -> String:
+-	if _lane.direction() != CrowdLanes.road_direction(_lane.is_vertical(), _lane.lane_index()):
++	if _mover._direction != CrowdLanes.road_direction(_mover._vertical, _mover._lane):
+ 		return "car direction contradicts right-hand traffic"
+ 	return ""
+ 
+@@ -150,7 +150,7 @@ func speed_range() -> Vector2:
+ ##
+ ## Overrides LaneStrategy.may_stand_off_the_map.
+ func may_stand_off_the_map(tile: Vector2i) -> bool:
+-	return _map.is_main_road(_lane.is_vertical(), _lane.corridor_index()) \
++	return _map.is_main_road(_mover._vertical, _mover._corridor) \
+ 			and (tile.y < 0 or tile.y >= _map.size_in_tiles().y)
+ 
+ ## A precinct is paved end to end, so every tile of it says "street" and a car placed there would
+@@ -160,7 +160,7 @@ func may_stand_off_the_map(tile: Vector2i) -> bool:
+ ##
+ ## Overrides LaneStrategy.may_be_placed_on.
+ func may_be_placed_on(tile: Vector2i) -> bool:
+-	return _map.is_driveable_at(_lane.is_vertical(), tile)
++	return _map.is_driveable_at(_mover._vertical, tile)
+ 
+ ## A car's bob and its give-way run every frame. **A car in a turn is following a path that was
+ ## checked before it started**, so none of the lane steering, look-ahead or diverting applies to it:
+@@ -213,7 +213,7 @@ func on_the_road_clear() -> void:
+ ##
+ ## Overrides LaneStrategy.on_turned_round.
+ func on_turned_round() -> void:
+-	_lane.turn_round_into(CrowdLanes.road_lane(_lane.is_vertical(), _lane.direction()))
++	_lane.turn_round_into(CrowdLanes.road_lane(_mover._vertical, _mover._direction))
+ 	claim_the_road_here()
+ 
+ ## A car has no gait, and its stride is its own length, the same 52px the body is measured over.
+@@ -243,13 +243,13 @@ func choose_lane(_roll: float) -> void:
+ ##
+ ## Overrides LaneStrategy.lane_centre_here.
+ func lane_centre_here() -> float:
+-	return CrowdLanes.lane_centre(_lane.corridor_index(), _lane.lane_index())
++	return CrowdLanes.lane_centre(_mover._corridor, _mover._lane)
+ 
+ ## A car at a stretch's end enters on the lane that drives that way, at its ordinary speed.
+ ##
+ ## Overrides LaneStrategy.enter_at_an_end.
+ func enter_at_an_end(_along_tile: int) -> bool:
+-	_lane.enter_a_lane(CrowdLanes.road_lane(_lane.is_vertical(), _lane.direction()),
++	_lane.enter_a_lane(CrowdLanes.road_lane(_mover._vertical, _mover._direction),
+ 			_rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y))
+ 	return true
+ 
+@@ -327,11 +327,11 @@ func _axis_weight(vertical: bool) -> float:
+ ## the same behaviour asked for by different things, and giving any one of them its own brake would
+ ## be a second answer to a question that already has one.
+ func _give_way(delta: float) -> void:
+-	var wanted := _lane.cruise_speed()
+-	if _lane.junction_hold() < INF:
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _lane.junction_hold()))
+-	if _lane.gate_hold() < INF:
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _lane.gate_hold()))
++	var wanted := _mover._cruise
++	if _mover.junction_hold < INF:
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _mover.junction_hold))
++	if _mover.gate_hold < INF:
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _mover.gate_hold))
+ 	# A turn it has committed to: ease toward the speed the arc is taken at over whatever run-up is
+ 	# left, and hold that speed for the whole curve. When the junction came into sight too late for
+ 	# the easing to finish — which the lookahead makes the ordinary case rather than the unlucky one
+@@ -339,7 +339,7 @@ func _give_way(delta: float) -> void:
+ 	# does. See `Tuning.CAR_TURN_SPEED`.
+ 	if _mover.is_turning():
+ 		wanted = minf(wanted, sqrt(Tuning.CAR_TURN_SPEED * Tuning.CAR_TURN_SPEED
+-				+ 2.0 * CAR_ZEBRA_APPROACH_BRAKE * _lane.turn_run_up()))
++				+ 2.0 * CAR_ZEBRA_APPROACH_BRAKE * _mover._turn_run_up))
+ 	# And the wall itself, for the car that has no manoeuvre that fits. Nothing used to brake for a
+ 	# blockage at all, because reversing on the spot was always available; refusing that has to leave
+ 	# the car somewhere it could have stopped.
+@@ -479,8 +479,8 @@ func give_way_on_the_step(delta: float) -> void:
+ 	var step := (move.steps_to() - move.stands_at()).dot(forward)
+ 	if step <= 0.0:
+ 		return
+-	var room := separation.room_ahead(move.stands_at(), forward, _lane.shape().spine_half_length(),
+-			_lane.shape().rounding_radius(), FIGURE_WIDEST)
++	var room := separation.room_ahead(move.stands_at(), forward, _mover._shape.spine_half_length(),
++			_mover._shape.rounding_radius(), FIGURE_WIDEST)
+ 	if room >= step:
+ 		return
+ 	move.step_to(move.steps_to() - forward * (step - room))
+@@ -493,9 +493,9 @@ func give_way_on_the_step(delta: float) -> void:
+ ## without it the arithmetic asks for zero speed at zero gap, which is a car parked inside
+ ## another car rather than behind it.
+ func _following_speed() -> float:
+-	if _lane.gap_ahead() == INF:
+-		return _lane.cruise_speed()
+-	return maxf(0.0, (_lane.gap_ahead() - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME)
++	if _mover._gap_ahead == INF:
++		return _mover._cruise
++	return maxf(0.0, (_mover._gap_ahead - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME)
+ 
+ ## Distance along the street to the **near edge** of the first crossing ahead that somebody is
+ ## standing at, or `INF` for none.
+@@ -509,7 +509,7 @@ func _following_speed() -> float:
+ ## Which zebra, and whether this street gives way to her at all (**a main road does not**: its
+ ## crossings are the light's), is `GiveWay`'s, the one answer the event cars read too.
+ func _crossing_ahead_somebody_is_waiting_at() -> float:
+-	if _lane.pedestrian_ahead() == Vector2.INF:
++	if _mover.pedestrian_ahead == Vector2.INF:
+ 		return INF
+ 	# **A car mid-turn is inside the box and has nothing to give way at.** The scan below walks
+ 	# tiles down one axis from the car's own tile, which is a question about a lane the car is not
+@@ -518,14 +518,14 @@ func _crossing_ahead_somebody_is_waiting_at() -> float:
+ 	# and the car gave way at them, or committed, on the way in.
+ 	if _lane.is_in_the_arc():
+ 		return INF
+-	if not GiveWay.owes_her_way(_map, _lane.is_vertical(), _mover.global_position,
+-			_lane.pedestrian_ahead()):
++	if not GiveWay.owes_her_way(_map, _mover._vertical, _mover.global_position,
++			_mover.pedestrian_ahead):
+ 		return INF
+-	var edge := GiveWay.zebra_edge_ahead(_map, _mover.global_position, _lane.is_vertical(),
+-			_lane.direction(), _lane.pedestrian_ahead())
++	var edge := GiveWay.zebra_edge_ahead(_map, _mover.global_position, _mover._vertical,
++			_mover._direction, _mover.pedestrian_ahead)
+ 	if edge == INF:
+ 		return INF
+-	return (edge - _lane.position_along()) * _lane.direction()
++	return (edge - _lane.position_along()) * _mover._direction
+ 
+ ## Whether the street `distance` ahead along an axis is one this agent cannot travel: shut for
+ ## the day, or not a street at all.
+@@ -553,7 +553,7 @@ func _blocked_ahead(vertical: bool, direction: float, distance: float,
+ func _has_room_to_turn(crossing: int, turning: float) -> bool:
+ 	if not _traffic:
+ 		return true
+-	var vertical := not _lane.is_vertical()
++	var vertical := not _mover._vertical
+ 	var lane := CrowdLanes.road_lane(vertical, turning)
+ 	# After the turn the axes swap: what is currently the coordinate *across* this corridor becomes
+ 	# the one *along* the new one, which is where in that queue the car would appear.
+@@ -611,11 +611,11 @@ func _plan_a_turn(delta: float) -> void:
+ 		_lane.turn_round_where_it_stands()
+ 		return
+ 	var along := _lane.position_along()
+-	var band := GiveWay.box_index(along, _lane.direction())
++	var band := GiveWay.box_index(along, _mover._direction)
+ 	if band < 0:
+ 		return
+ 	var box := _mover.junction_ahead()
+-	var probe := CarTurn.world(_lane.is_vertical(), CarTurn.carriageway_centre(band), _lane.position_across())
++	var probe := CarTurn.world(_mover._vertical, CarTurn.carriageway_centre(band), _lane.position_across())
+ 	var first := 1.0 if _rng.randf() < 0.5 else -1.0
+ 	var turning := _pick_an_arm(band, first, probe)
+ 	if turning != 0.0:
+@@ -638,7 +638,7 @@ func _plan_a_turn(delta: float) -> void:
+ 	# between the two lanes and there is no other value that lands on one. Clamping makes the
+ 	# question the one that actually matters: from here, is the ground the body sweeps still clear.
+ 	if _try_a_turn(TurnCandidate.STREET_ABOUT_FACE,
+-			_about_face_at(along + maxf(0.0, blockage - CarTurn.about_face_reach()) * _lane.direction(),
++			_about_face_at(along + maxf(0.0, blockage - CarTurn.about_face_reach()) * _mover._direction,
+ 			Vector2i(-1, -1)), true):
+ 		return
+ 	# **Nothing fits, and everything below is about the car that has run out of road to look with.** A
+@@ -704,13 +704,13 @@ func _an_arc_may_yet_fit() -> bool:
+ ## flicker: the reversal costs a stride (`_turn_round()`), the stride runs out, the state is
+ ## unchanged, and the car reverses again for ever.
+ func _no_road_the_other_way() -> bool:
+-	var lane := CrowdLanes.road_lane(_lane.is_vertical(), -_lane.direction())
+-	var centre := CrowdLanes.lane_centre(_lane.corridor_index(), lane)
+-	var from := _map.world_to_tile(CarTurn.world(_lane.is_vertical(), _lane.position_along(), centre))
+-	var step := (Vector2i.DOWN if _lane.is_vertical() else Vector2i.RIGHT) * -int(signf(_lane.direction()))
++	var lane := CrowdLanes.road_lane(_mover._vertical, -_mover._direction)
++	var centre := CrowdLanes.lane_centre(_mover._corridor, lane)
++	var from := _map.world_to_tile(CarTurn.world(_mover._vertical, _lane.position_along(), centre))
++	var step := (Vector2i.DOWN if _mover._vertical else Vector2i.RIGHT) * -int(signf(_mover._direction))
+ 	var needed := ceili((CarTurn.about_face_reach() + nose) / float(Tuning.TILE_SIZE))
+ 	for i in range(1, needed + 1):
+-		if cannot_go_on(_lane.is_vertical(), from + step * i):
++		if cannot_go_on(_mover._vertical, from + step * i):
+ 			return true
+ 	return false
+ 
+@@ -733,15 +733,15 @@ func _try_a_turn(slot: TurnCandidate, turn: CarTurn, over_the_kerb := false) ->
+ 
+ ## The half turn back down the other lane, taken at a given point along this corridor.
+ func _about_face_at(at_along: float, box: Vector2i) -> CarTurn:
+-	return CarTurn.about_face(_lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.lane_index(), _lane.position_across(), at_along,
+-			CrowdLanes.road_lane(_lane.is_vertical(), -_lane.direction()), box)
++	return CarTurn.about_face(_mover._vertical, _mover._direction, _mover._corridor, _mover._lane, _lane.position_across(), at_along,
++			CrowdLanes.road_lane(_mover._vertical, -_mover._direction), box)
+ 
+ ## The arc into one arm of the junction ahead. The lane it lands in is the one on its own right for
+ ## the way it will then be pointing, which is the **new** axis's answer — driving on the right flips
+ ## with the axis, exactly as it did when this was a lane swap.
+ func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
+-	return CarTurn.into_an_arm(_lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.position_across(), band,
+-			CrowdLanes.road_lane(not _lane.is_vertical(), turning), turning, box)
++	return CarTurn.into_an_arm(_mover._vertical, _mover._direction, _mover._corridor, _lane.position_across(), band,
++			CrowdLanes.road_lane(not _mover._vertical, turning), turning, box)
+ 
+ ## Takes a planned turn if it fits, and says what turned it away if it does not.
+ ##
+@@ -756,7 +756,7 @@ func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
+ ## sweeps does not. See `TurnRefusal`.
+ func _commit_to_a_turn(turn: CarTurn, over_the_kerb := false) -> TurnRefusal:
+ 	var along := _lane.position_along()
+-	var run_up := (turn.entry_point_along() - along) * _lane.direction()
++	var run_up := (turn.entry_point_along() - along) * _mover._direction
+ 	# Further off than the car watches a junction from is further off than it can know the road is
+ 	# still going to be clear when it gets there.
+ 	if run_up > Tuning.CAR_JUNCTION_SIGHT:
+@@ -795,10 +795,10 @@ func _commit_to_a_turn(turn: CarTurn, over_the_kerb := false) -> TurnRefusal:
+ ## happens at the far end, where what is left over is spent going straight down the new lane.
+ func _follow_the_turn(delta: float) -> void:
+ 	var travel := _mover.speed() * delta
+-	var turn := _lane.turn()
+-	if _lane.turn_run_up() > 0.0:
++	var turn := _mover._turn
++	if _mover._turn_run_up > 0.0:
+ 		travel = _lane.drive_the_run_up(travel, delta)
+-		if _lane.turn_run_up() > 0.0:
++		if _mover._turn_run_up > 0.0:
+ 			return
+ 		# The arc is put on the car rather than the car on the arc: whatever fraction of a pixel it
+ 		# is off its own lane centre is where the curve begins. A quarter turn still lands on its
+@@ -843,7 +843,7 @@ func _follow_the_turn(delta: float) -> void:
+ ## kept it would refuse the next car to turn into that piece of road for the rest of the day. See
+ ## `TrafficIndex.give_back()`.
+ func _land_the_turn() -> void:
+-	var turn := _lane.turn()
++	var turn := _mover._turn
+ 	if _traffic:
+ 		_traffic.give_back(_mover.turn_lane_key(), turn.landing())
+ 	_mover.position = turn.point_at(turn.length())
+@@ -908,7 +908,7 @@ const TURN_BODY_SAMPLES := Vector2i(5, 3)
+ ## paving, and road rather than pavement. See `_the_ground_a_turn_sweeps_is_clear` for why the last
+ ## one is asked here and nowhere else.
+ func _cannot_drive_over(tile: Vector2i, over_the_kerb: bool) -> bool:
+-	if cannot_go_on(_lane.is_vertical(), tile):
++	if cannot_go_on(_mover._vertical, tile):
+ 		return true
+ 	return not over_the_kerb and not Tile.is_road(_map.tile_at(tile))
+ 
+@@ -959,7 +959,7 @@ func _has_room_to_land(turn: CarTurn) -> bool:
+ func _claim_the_turn() -> void:
+ 	if not _traffic or not _mover.is_turning():
+ 		return
+-	_traffic.claim(_mover.turn_lane_key(), _lane.turn().landing())
++	_traffic.claim(_mover.turn_lane_key(), _mover._turn.landing())
+ 
+ ## How far this car has to the near edge of the first thing it cannot drive past, or `INF` when the
+ ## road ahead is clear as far as it looks: a tile it cannot go on, or a parked figure in its lane
+@@ -975,15 +975,15 @@ func _distance_to_the_blockage() -> float:
+ 	if _lane.is_in_the_arc():
+ 		return INF
+ 	var figure := road_before_a_parked_figure()
+-	if _lane.blocked_in() > LaneMover.LOOKAHEAD_TILES:
++	if _mover._blocked_in > LaneMover.LOOKAHEAD_TILES:
+ 		return figure
+ 	var along := _lane.position_along()
+ 	var here := floori(along / float(Tuning.TILE_SIZE))
+-	var tile := here + _lane.blocked_in() * signi(int(_lane.direction()))
++	var tile := here + _mover._blocked_in * signi(int(_mover._direction))
+ 	var edge := float(tile * Tuning.TILE_SIZE)
+-	if _lane.direction() < 0.0:
++	if _mover._direction < 0.0:
+ 		edge += float(Tuning.TILE_SIZE)
+-	return minf(figure, maxf(0.0, (edge - along) * _lane.direction() - nose))
++	return minf(figure, maxf(0.0, (edge - along) * _mover._direction - nose))
+ 
+ ## Where a car braking for a blockage aims to come to rest: a half turn's worth of road short of it,
+ ## so that a car which has to turn round has somewhere to do it. A driver meeting a dead end stops a
+@@ -1039,8 +1039,8 @@ const TURN_ROOM_MARGIN := float(Tuning.TILE_SIZE) - 2.0 * Tuning.CAR_STRIKE_HALF
+ func has_left_the_map(at: float, limit: float) -> bool:
+ 	var north_room := float(Tuning.TILE_SIZE)
+ 	var south_room := north_room
+-	if _map.is_main_road(_lane.is_vertical(), _lane.corridor_index()):
+-		north_room = entry_room(false) if _lane.direction() > 0.0 else TUNNEL_ROOM
++	if _map.is_main_road(_mover._vertical, _mover._corridor):
++		north_room = entry_room(false) if _mover._direction > 0.0 else TUNNEL_ROOM
+ 		south_room = BRIDGE_RUN
+ 	return at < -north_room or at > limit + south_room
+ 
+@@ -1075,14 +1075,14 @@ func _spine_room(south: bool) -> float:
+ ##
+ ## Overrides LaneStrategy.hide_the_spine_entry.
+ func hide_the_spine_entry() -> void:
+-	if not _map.is_main_road(_lane.is_vertical(), _lane.corridor_index()):
++	if not _map.is_main_road(_mover._vertical, _mover._corridor):
+ 		return
+ 	var extent := _map.world_size()
+-	var limit: float = extent.y if _lane.is_vertical() else extent.x
++	var limit: float = extent.y if _mover._vertical else extent.x
+ 	var at := _lane.position_along()
+-	if _lane.direction() > 0.0 and at < 0.0:
++	if _mover._direction > 0.0 and at < 0.0:
+ 		_lane.be_placed_along(minf(at, -TUNNEL_ROOM))
+-	elif _lane.direction() < 0.0 and at > limit:
++	elif _mover._direction < 0.0 and at > limit:
+ 		_lane.be_placed_along(maxf(at, limit + BRIDGE_ENTRY_MIN))
+ 
+ ## How far past the true edge a **fresh** recycle may land. Departures have their own room in
+@@ -1098,7 +1098,7 @@ func hide_the_spine_entry() -> void:
+ ##
+ ## Overrides LaneStrategy.entry_room.
+ func entry_room(south: bool) -> float:
+-	if not _map.is_main_road(_lane.is_vertical(), _lane.corridor_index()):
++	if not _map.is_main_road(_mover._vertical, _mover._corridor):
+ 		return 0.0
+ 	return _spine_room(south)
+ 
+@@ -1131,10 +1131,10 @@ func join_the_back_of_the_queue() -> void:
+ 	var last := _traffic.rearmost(_mover.lane_key())
+ 	if last == INF:
+ 		return
+-	var target := (last - Tuning.CAR_GAP_MIN) * _lane.direction()
++	var target := (last - Tuning.CAR_GAP_MIN) * _mover._direction
+ 	var across := _lane.position_across()
+-	var probe := Vector2(across, target) if _lane.is_vertical() else Vector2(target, across)
+-	if cannot_go_on(_lane.is_vertical(), _map.world_to_tile(probe)):
++	var probe := Vector2(across, target) if _mover._vertical else Vector2(target, across)
++	if cannot_go_on(_mover._vertical, _map.world_to_tile(probe)):
+ 		return
+ 	_lane.be_placed_along(target)
+ 
+@@ -1190,7 +1190,7 @@ func has_room_here() -> bool:
+ ##
+ ## Overrides LaneStrategy.may_stand_on.
+ func may_stand_on(tile: Vector2i) -> bool:
+-	return not cannot_go_on(_lane.is_vertical(), tile)
++	return not cannot_go_on(_mover._vertical, tile)
+ 
+ ## Overrides LaneStrategy.clear_ground_kind.
+ func clear_ground_kind(vertical: bool) -> int:
+@@ -1240,7 +1240,7 @@ func cannot_go_on(vertical: bool, tile: Vector2i) -> bool:
+ ## precinct drives onto them instead of turning off.
+ func _never_a_street_here(vertical: bool, tile: Vector2i) -> bool:
+ 	if not _map.in_bounds(tile):
+-		var leaves_by_the_spine := _map.is_main_road(vertical, _lane.corridor_index()) \
++		var leaves_by_the_spine := _map.is_main_road(vertical, _mover._corridor) \
+ 				and (tile.y < 0 or tile.y >= _map.size_in_tiles().y)
+ 		return not leaves_by_the_spine
+ 	if not _map.is_driveable_at(vertical, tile):
+@@ -1284,12 +1284,12 @@ func _pick_an_arm(crossing: int, first: float, from := Vector2.INF) -> float:
+ 	# paved end to end, so the tile map says it is a street, and there is never a car in it to
+ 	# leave no room. A car with nowhere else to go turns round instead, which is what a driver
+ 	# meeting a bollarded street actually does.
+-	if not _map.is_driveable(not _lane.is_vertical(), crossing,
++	if not _map.is_driveable(not _mover._vertical, crossing,
+ 			floori(_lane.position_across() / float(Tuning.TILE_SIZE))):
+ 		return 0.0
+ 	var open: Array[float] = []
+ 	for turning: float in [first, -first]:
+-		if not _blocked_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD, from):
++		if not _blocked_ahead(not _mover._vertical, turning, LaneMover.LOOKAHEAD, from):
+ 			open.append(turning)
+ 	if open.is_empty():
+ 		return 0.0
+diff --git i/src/crowd/walker_strategy.gd w/src/crowd/walker_strategy.gd
+index d73464898..7196ce93a 100644
+--- i/src/crowd/walker_strategy.gd
++++ w/src/crowd/walker_strategy.gd
+@@ -174,7 +174,7 @@ func ground_shape() -> GroundShape:
+ 
+ ## Overrides LaneStrategy.lane_offsets_at.
+ func lane_offsets_at(along_tile: int) -> Array[int]:
+-	return CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(), along_tile)
++	return CrowdLanes.walkable_offsets(_map, _mover._vertical, _mover._corridor, along_tile)
+ 
+ ## Overrides LaneStrategy.speed_range.
+ func speed_range() -> Vector2:
+@@ -286,8 +286,8 @@ func choose_lane(roll: float) -> void:
+ ##
+ ## Overrides LaneStrategy.lane_centre_here.
+ func lane_centre_here() -> float:
+-	return CrowdLanes.walker_lane_centre(_lane.corridor_index(), _lane.lane_index(),
+-			CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
++	return CrowdLanes.walker_lane_centre(_mover._corridor, _mover._lane,
++			CrowdLanes.walkable_offsets(_map, _mover._vertical, _mover._corridor,
+ 			floori(_lane.position_along() / float(Tuning.TILE_SIZE))))
+ 
+ ## Overrides LaneStrategy.forget_the_detour.
+@@ -316,7 +316,7 @@ func on_recycled() -> void:
+ ##
+ ## Overrides LaneStrategy.enter_at_an_end.
+ func enter_at_an_end(along_tile: int) -> bool:
+-	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
++	var offsets := CrowdLanes.walkable_offsets(_map, _mover._vertical, _mover._corridor,
+ 			along_tile)
+ 	if offsets.is_empty():
+ 		return false
+@@ -382,7 +382,7 @@ func advance_the_door_hold(delta: float) -> void:
+ 				_door_hold = null
+ 				_door_state = DoorState.WALKING
+ 		DoorState.WAITING:
+-			if _door_hold != _lane.door_ahead():
++			if _door_hold != _mover.door_ahead:
+ 				# The hut is no longer in front of it: it turned off at the junction, was turned
+ 				# round by a barrier, or was moved. Standing in a queue for a door it is no longer
+ 				# walking to would hold that door's line shut against everybody behind it.
+@@ -400,23 +400,23 @@ func advance_the_door_hold(delta: float) -> void:
+ ## decide against a door and turn at a junction — walking up to a full line and then about-facing
+ ## on the sidewalk is not a move a walker has.
+ func _consider_the_hut_ahead() -> void:
+-	if _refused_hut and _refused_hut != _lane.door_ahead():
++	if _refused_hut and _refused_hut != _mover.door_ahead:
+ 		# Out of sight of the door it turned away from — a fresh approach is a fresh decision.
+ 		_forget_the_refusal()
+-	if _door_answer != DoorAnswer.HELD or _lane.door_ahead() == null:
++	if _door_answer != DoorAnswer.HELD or _mover.door_ahead == null:
+ 		if _door_hold:
+ 			_let_go_of_the_hut()
+ 		return
+-	if _refused_hut == _lane.door_ahead():
++	if _refused_hut == _mover.door_ahead:
+ 		return
+-	if _door_hold != _lane.door_ahead():
++	if _door_hold != _mover.door_ahead:
+ 		_let_go_of_the_hut()
+-		if _lane.door_ahead().committed() > WALKER_DOOR_QUEUE_MAX:
+-			_refuse_the_door(_lane.door_ahead())
++		if _mover.door_ahead.committed() > WALKER_DOOR_QUEUE_MAX:
++			_refuse_the_door(_mover.door_ahead)
+ 			return
+-		_door_hold = _lane.door_ahead()
++		_door_hold = _mover.door_ahead
+ 		_door_hold.join(_mover)
+-	if _lane.door_ahead_along() <= _door_stop_distance():
++	if _mover.door_ahead_along <= _door_stop_distance():
+ 		_door_state = DoorState.WAITING
+ 
+ ## Decides against a door whose line is already as long as it is allowed to get — the player's
+@@ -474,8 +474,8 @@ func _emerge_from_the_hut() -> void:
+ 		_door_state = DoorState.WALKING
+ 		return
+ 	_door_hold.release(_mover)
+-	var door_along: float = _door_hold.stands_at().y if _lane.is_vertical() else _door_hold.stands_at().x
+-	_lane.be_placed_on_its_lane_at(door_along + WALKER_DOOR_STOP_DISTANCE * _lane.direction())
++	var door_along: float = _door_hold.stands_at().y if _mover._vertical else _door_hold.stands_at().x
++	_lane.be_placed_on_its_lane_at(door_along + WALKER_DOOR_STOP_DISTANCE * _mover._direction)
+ 	# Out from the hut's middle is a jump, so it is drawn from where it comes out rather than
+ 	# interpolated out of the hut; shown again above, so the reset is not the no-op it is on a node
+ 	# hidden in the tree.
+@@ -506,7 +506,7 @@ func _let_go_of_the_hut() -> void:
+ func _hold_factor() -> float:
+ 	if _door_state == DoorState.INSPECTION:
+ 		return 0.0
+-	if _door_state == DoorState.WAITING and _lane.door_ahead_along() <= _door_stop_distance():
++	if _door_state == DoorState.WAITING and _mover.door_ahead_along <= _door_stop_distance():
+ 		return 0.0
+ 	return 1.0
+ 
+@@ -532,11 +532,11 @@ func _is_inside_a_hut() -> bool:
+ ##
+ ## Overrides LaneStrategy.step_aside.
+ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
+-	var across := away.x if _lane.is_vertical() else away.y
+-	var along := away.y if _lane.is_vertical() else away.x
++	var across := away.x if _mover._vertical else away.y
++	var along := away.y if _mover._vertical else away.x
+ 	if absf(across) >= absf(along):
+ 		var band := _pavement_band()
+-		_lane.detour_to_within(_lane.lane_centre() + _lane.detour() + signf(across) * distance, band)
++		_lane.detour_to_within(_mover._lane_centre + _mover._detour + signf(across) * distance, band)
+ 		_detour_left = maxf(_detour_left, seconds)
+ 		return
+ 
+@@ -549,7 +549,7 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
+ 	# whether carrying on takes them further from her line. Both are a speed for a moment; neither
+ 	# touches the lane, the corridor or the path, so a walker that yields is still going exactly
+ 	# where it was going.
+-	_yield_hurry = signf(along) == signf(_lane.direction())
++	_yield_hurry = signf(along) == signf(_mover._direction)
+ 	_yield_left = maxf(_yield_left, seconds)
+ 
+ ## **Somebody coming at `here`, going `velocity`, finds this walker moved over**: her, from the
+@@ -679,7 +679,7 @@ func _side_to_step_to(forward: Vector2, away: Vector2) -> Vector2:
+ 	var side := Vector2(-forward.y, forward.x)
+ 	var band := _pavement_band()
+ 	var cross := _lane.position_across()
+-	var toward_high := (side.x if _lane.is_vertical() else side.y) > 0.0
++	var toward_high := (side.x if _mover._vertical else side.y) > 0.0
+ 	var room := (band.y - cross) if toward_high else (cross - band.x)
+ 	var room_other := (cross - band.x) if toward_high else (band.y - cross)
+ 	var lean := away.dot(side)
+@@ -707,16 +707,16 @@ const _FIGURE_NOTICE_SQUARED := SeparationPass.NOTICE_REACH * SeparationPass.NOT
+ ## kerbwards must stop at the kerb — the first version clamped by distance and would happily have
+ ## put somebody 48px into the road to get out of her way, which is a pedestrian under a car.
+ func _pavement_band() -> Vector2:
+-	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
++	var offsets := CrowdLanes.walkable_offsets(_map, _mover._vertical, _mover._corridor,
+ 			floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
+ 	# A precinct has one footway and it is the whole street, so there is no far side to be on.
+ 	if offsets.size() > 4:
+ 		var slack_all := float(Tuning.TILE_SIZE) * 0.5
+-		return Vector2(CrowdLanes.lane_centre(_lane.corridor_index(), offsets[0]) - slack_all,
+-				CrowdLanes.lane_centre(_lane.corridor_index(), offsets[offsets.size() - 1]) + slack_all)
+-	var near_side: bool = _lane.lane_index() <= offsets[1]
+-	var low := CrowdLanes.lane_centre(_lane.corridor_index(), offsets[0] if near_side else offsets[2])
+-	var high := CrowdLanes.lane_centre(_lane.corridor_index(), offsets[1] if near_side else offsets[3])
++		return Vector2(CrowdLanes.lane_centre(_mover._corridor, offsets[0]) - slack_all,
++				CrowdLanes.lane_centre(_mover._corridor, offsets[offsets.size() - 1]) + slack_all)
++	var near_side: bool = _mover._lane <= offsets[1]
++	var low := CrowdLanes.lane_centre(_mover._corridor, offsets[0] if near_side else offsets[2])
++	var high := CrowdLanes.lane_centre(_mover._corridor, offsets[1] if near_side else offsets[3])
+ 	# Half a tile of slack at each end: a lane centre is the middle of a tile, and the footway
+ 	# reaches to that tile's edge.
+ 	var slack := float(Tuning.TILE_SIZE) * 0.5
+@@ -755,7 +755,7 @@ func _consider_turning() -> void:
+ 	if crossing < 0:
+ 		_lane.leave_the_junction()
+ 		return
+-	if crossing == _lane.junction_index():
++	if crossing == _mover._junction:
+ 		return
+ 	_lane.be_in_junction(crossing)
+ 	if _rng.randf() >= PEDESTRIAN_TURN_CHANCE:
+@@ -772,9 +772,9 @@ func _consider_turning() -> void:
+ 	# along is a street to walk into as far as the seal, and refusing it here is what left every
+ 	# offshoot of the day's route empty.
+ 	var turning := 1.0 if _rng.randf() < 0.5 else -1.0
+-	if _no_street_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD):
++	if _no_street_ahead(not _mover._vertical, turning, LaneMover.LOOKAHEAD):
+ 		turning = -turning
+-		if _no_street_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD):
++		if _no_street_ahead(not _mover._vertical, turning, LaneMover.LOOKAHEAD):
+ 			return
+ 
+ 	# The two axes swap roles and the position does not move: what was the distance along
+@@ -786,14 +786,14 @@ func _consider_turning() -> void:
+ 	# with no room left in the junction to cross to the other lane of that footway. Nothing is
+ 	# blocking the street it is already walking, so it carries straight on — an unmade turn is
+ 	# invisible where a walker clipping a café's tables is not.
+-	var lane := _sidewalk_after_a_turn(not _lane.is_vertical(), crossing, turning)
++	var lane := _sidewalk_after_a_turn(not _mover._vertical, crossing, turning)
+ 	if lane < 0:
+ 		return
+ 
+-	var kept := _lane.corridor_index()
++	var kept := _mover._corridor
+ 	# It is now travelling through the corridor it just came down, so that is the junction
+ 	# it is in — otherwise it would roll a second turn before clearing the first.
+-	_lane.turn_into(not _lane.is_vertical(), crossing, turning, lane, kept)
++	_lane.turn_into(not _mover._vertical, crossing, turning, lane, kept)
+ 
+ ## Whether the street `distance` ahead along an axis is one this agent could never travel **at all**
+ ## — off the map, not a street, a precinct to a car — with nothing today has placed in it counted.
+@@ -850,8 +850,8 @@ func _footway_is_shut(vertical: bool, tile: Vector2i) -> bool:
+ 	# rest.
+ 	if not offsets.has(offset):
+ 		return false
+-	if offsets.size() != CrowdLanes.SIDEWALK_OFFSETS.size() and vertical == _lane.is_vertical() \
+-			and corridor == _lane.corridor_index():
++	if offsets.size() != CrowdLanes.SIDEWALK_OFFSETS.size() and vertical == _mover._vertical \
++			and corridor == _mover._corridor:
+ 		return _precinct_way_is_shut_cached(vertical, corridor)
+ 	var base := corridor * CityMap.period()
+ 	for lane_offset in _footway_of(offsets, offset):
+@@ -866,12 +866,12 @@ func _footway_is_shut(vertical: bool, tile: Vector2i) -> bool:
+ func _precinct_way_is_shut_cached(vertical: bool, corridor: int) -> bool:
+ 	var here := _map.world_to_tile(_mover.position)
+ 	if _way_shut_known and here == _way_shut_at and vertical == _way_shut_vertical \
+-			and _lane.direction() == _way_shut_direction:
++			and _mover._direction == _way_shut_direction:
+ 		return _way_shut
+ 	_way_shut_known = true
+ 	_way_shut_at = here
+ 	_way_shut_vertical = vertical
+-	_way_shut_direction = _lane.direction()
++	_way_shut_direction = _mover._direction
+ 	_way_shut = _precinct_way_is_shut(vertical, corridor)
+ 	return _way_shut
+ 
+@@ -886,14 +886,14 @@ func _precinct_way_is_shut_cached(vertical: bool, corridor: int) -> bool:
+ ## ground that is no longer a precinct, is a way out. Run only for a probe on a blocked tile, so it
+ ## costs nothing in a clear street.
+ func _precinct_way_is_shut(vertical: bool, corridor: int) -> bool:
+-	var step := signi(int(_lane.direction()))
++	var step := signi(int(_mover._direction))
+ 	var row0 := _map.world_to_tile(_mover.position)
+ 	var from_row := row0.y if vertical else row0.x
+ 	var cross_tile := row0.x if vertical else row0.y
+ 	var base := corridor * CityMap.period()
+ 	var lane := cross_tile - base
+ 	if lane < 0 or lane >= CrowdLanes.PRECINCT_OFFSETS.size():
+-		lane = _lane.lane_index()
++		lane = _mover._lane
+ 	var reach: Array[bool] = []
+ 	reach.resize(CrowdLanes.PRECINCT_OFFSETS.size())
+ 	reach.fill(false)
+@@ -984,27 +984,27 @@ func _step_around_a_body(here: Vector2i) -> void:
+ 	if not _map.has_solid_bodies():
+ 		_stop_going_round_a_body()
+ 		return
+-	var along_tile := here.y if _lane.is_vertical() else here.x
+-	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(), along_tile)
++	var along_tile := here.y if _mover._vertical else here.x
++	var offsets := CrowdLanes.walkable_offsets(_map, _mover._vertical, _mover._corridor, along_tile)
+ 	# A lane that is not one of this stretch's own is a walker that has walked out of a precinct
+ 	# still carrying one of its six, which on an ordinary street is the carriageway. The nearest
+ 	# sidewalk is the footway it is measured against then, so a stray is steered onto a pavement by
+ 	# the same move that takes it round a body rather than being left to walk down the road.
+-	var lane := _lane.lane_index() if offsets.has(_lane.lane_index()) else CrowdLanes.nearest_sidewalk(_lane.corridor_index(), _lane.position_across())
+-	var base := _lane.corridor_index() * CityMap.period()
++	var lane := _mover._lane if offsets.has(_mover._lane) else CrowdLanes.nearest_sidewalk(_mover._corridor, _lane.position_across())
++	var base := _mover._corridor * CityMap.period()
+ 	var best := lane
+-	var best_clear := _open_tiles_ahead(base + lane, along_tile, _lane.is_vertical(), _lane.direction())
++	var best_clear := _open_tiles_ahead(base + lane, along_tile, _mover._vertical, _mover._direction)
+ 	if best_clear > WALKER_BODY_SIDESTEP_TILES:
+ 		_stop_going_round_a_body()
+ 		return
+ 	for lane_offset in _footway_of(offsets, lane):
+ 		if lane_offset == lane:
+ 			continue
+-		var clear := _open_tiles_ahead(base + lane_offset, along_tile, _lane.is_vertical(), _lane.direction())
++		var clear := _open_tiles_ahead(base + lane_offset, along_tile, _mover._vertical, _mover._direction)
+ 		if clear > best_clear:
+ 			best = lane_offset
+ 			best_clear = clear
+-	if best == _lane.lane_index():
++	if best == _mover._lane:
+ 		# Nothing on this footway is better than the lane it is already in. Where that is because
+ 		# every lane is taken at one point, or in a precinct no lane runs through the rows ahead,
+ 		# `_footway_is_shut` has already told `_look_ahead` and `divert` turns this walker; there is
+@@ -1012,7 +1012,7 @@ func _step_around_a_body(here: Vector2i) -> void:
+ 		_stop_going_round_a_body()
+ 		return
+ 	var band := _pavement_band()
+-	var target := CrowdLanes.walker_lane_centre(_lane.corridor_index(), best, offsets)
++	var target := CrowdLanes.walker_lane_centre(_mover._corridor, best, offsets)
+ 	_lane.detour_to_within(target, band)
+ 	_body_detour_held = true
+ 
+@@ -1180,7 +1180,7 @@ func divert(_delta: float) -> void:
+ 		# costs a tile of waiting. It costs everything when the wall is the next tile: a walker
+ 		# leaving a junction straight into a cul-de-sac's plug has no tile left to wait for the
+ 		# right band in, so it turns round instead.
+-		if _lane.blocked_in() <= 1:
++		if _mover._blocked_in <= 1:
+ 			_lane.turn_round_where_it_stands()
+ 		return
+ 
+@@ -1193,15 +1193,15 @@ func divert(_delta: float) -> void:
+ 	# it there. **A refusal is only advice here**: this turn is being made because the way ahead is
+ 	# shut, so there has to be a turn — it falls back to the pavement it is nearest, which is where
+ 	# it would have landed anyway.
+-	var sidewalk := _sidewalk_after_a_turn(not _lane.is_vertical(), crossing, turning)
+-	var kept := _lane.corridor_index()
+-	_lane.turn_into(not _lane.is_vertical(), crossing, turning, sidewalk, kept)
++	var sidewalk := _sidewalk_after_a_turn(not _mover._vertical, crossing, turning)
++	var kept := _mover._corridor
++	_lane.turn_into(not _mover._vertical, crossing, turning, sidewalk, kept)
+ 
+ ## Which way to turn out of `crossing`, trying `first` before the other one, or `0.0` for neither.
+ ## A walker asks only whether the arm is street at all, because it can walk in, meet whatever is
+ ## down there and turn round (`_no_street_ahead()`), and it asks from where it stands.
+ func _pick_an_arm(crossing: int, first: float) -> float:
+ 	for turning: float in [first, -first]:
+-		if not _no_street_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD):
++		if not _no_street_ahead(not _mover._vertical, turning, LaneMover.LOOKAHEAD):
+ 			return turning
+ 	return 0.0

@@ -109,6 +109,11 @@ var _colour := Color.WHITE
 var _target_alpha := 0.0
 var _target_colour := Color.WHITE
 
+## How much of the drawn alpha a lost day's beat leaves (`dim_to()`), 1 for all of it.
+var _dim := 1.0
+## What `pin_full()` set aside: alpha, colour and the two targets, or empty while not pinned.
+var _unpinned: Array = []
+
 ## One `ShaderMaterial`, shared by every `EntityHalo` rather than built per instance.
 static var _shared_material: ShaderMaterial
 
@@ -165,6 +170,49 @@ func set_glow(alpha: float, colour: Color) -> void:
 	_target_alpha = alpha
 	_target_colour = colour
 
+## Draws the rim at `share` (0 to 1) of its alpha, whatever it is easing toward: a lost day takes the
+## halos but the cause's away this way (`LossFocus`), with the tree paused, so no fade runs over it.
+func dim_to(share: float) -> void:
+	_dim = share
+	_push()
+	queue_redraw()
+
+## Draws the rim at `MAX_ALPHA` in `colour` at once, the cause's halo on a lost day (`LossFocus`),
+## remembering what it was.
+func pin_full(colour: Color) -> void:
+	if _unpinned.is_empty():
+		_unpinned = [_alpha, _colour, _target_alpha, _target_colour]
+	_alpha = MAX_ALPHA
+	_colour = colour
+	_target_alpha = MAX_ALPHA
+	_target_colour = colour
+	_push()
+	queue_redraw()
+
+## Puts back what `pin_full()` set aside.
+func unpin() -> void:
+	if _unpinned.is_empty():
+		return
+	_alpha = _unpinned[0]
+	_colour = _unpinned[1]
+	_target_alpha = _unpinned[2]
+	_target_colour = _unpinned[3]
+	_unpinned = []
+	_push()
+	queue_redraw()
+
+## Draws the owner's own picture, as it is drawn now, on `canvas` at the canvas's origin, lifted by the
+## owner's bob: the picture `LossCauseCopy` shows in colour over the grey.
+func draw_owner_on(canvas: CanvasItem) -> void:
+	Sprites.set_base_transform(canvas, Transform2D.IDENTITY)
+	canvas.draw_set_transform(Vector2(0.0, _bob.call()), 0.0, Vector2.ONE)
+	_draw_body.call(canvas)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Hands the shader this rim's colour and alpha, the alpha less what `dim_to()` took.
+func _push() -> void:
+	set_instance_shader_parameter("halo_colour", Color(_colour.r, _colour.g, _colour.b, _alpha * _dim))
+
 ## Whether this rim has finished fading to nothing — told a target of zero and drawn at
 ## (approximately) zero. `CrowdAgent` and `EventInstance` both give their halo child back once the
 ## fade is over rather than the frame the target reaches zero, or a burst that just left
@@ -217,7 +265,7 @@ func _process(delta: float) -> void:
 	if snapped:
 		_alpha = _target_alpha
 		_colour = Color(_target_colour.r, _target_colour.g, _target_colour.b, _colour.a)
-		set_instance_shader_parameter("halo_colour", Color(_colour.r, _colour.g, _colour.b, _alpha))
+		_push()
 	if not settled:
 		var fading_in := _target_alpha > _alpha
 		var duration := FADE_IN_SECONDS if fading_in else FADE_OUT_SECONDS
@@ -229,7 +277,7 @@ func _process(delta: float) -> void:
 		_colour.r = move_toward(_colour.r, _target_colour.r, channel_step)
 		_colour.g = move_toward(_colour.g, _target_colour.g, channel_step)
 		_colour.b = move_toward(_colour.b, _target_colour.b, channel_step)
-		set_instance_shader_parameter("halo_colour", Color(_colour.r, _colour.g, _colour.b, _alpha))
+		_push()
 	# The frame a fade finally reaches zero still redraws once, which is what clears the last rim
 	# off the screen; after that a dark halo costs nothing at all.
 	if not settled or snapped or _is_showing():

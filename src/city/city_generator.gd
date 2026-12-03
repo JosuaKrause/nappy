@@ -1954,7 +1954,8 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 
 ## Why the city's tutorial ground does not hold, or "" when it does (or when the map was generated
 ## without one): every marked street is a real street still standing and ordinary along the whole
-## of it; every junction box the route passes is unpaved on both its corridors; every claimed block
+## of it; every junction box the route passes, and the park street's far one, is unpaved on both
+## its corridors; every claimed block
 ## is a single plain residential block, with no calm ground or square in it; the park stands where
 ## calm ground may go and is a single-block park with a playground; and a second calm area is
 ## reached from the doorstep's street with the route's ground taken out. See `TutorialGround`.
@@ -1972,7 +1973,9 @@ static func _tutorial_ground_problem(map: CityMap) -> String:
 				return "the tutorial's street %s is not an ordinary street at %s" % [key, tile]
 	# Every junction box the route passes, on both of the corridors that cross in it: paving on
 	# either one stands a row of posts across the carriageway.
-	for junction in ground.junctions():
+	var boxes: Array[Vector2i] = ground.junctions()
+	boxes.append(ground.park_street_far_junction())
+	for junction in boxes:
 		var box := Rect2i(junction * CityMap.period(),
 				Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
 		for tile in map.rect_tiles(box):

@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 		var ground := map.tutorial_ground()
 		var junctions := ground.junctions()
 		counts["east" if junctions[1].x > junctions[0].x else "west"] += 1
-		counts["south" if junctions[5].y > junctions[0].y else "north"] += 1
+		counts["south" if junctions[4].y > junctions[0].y else "north"] += 1
 		if map.precinct_stretches().size() < 2:
 			counts["inland precinct missing"] += 1
 		_count_the_refused_spans(map, counts)

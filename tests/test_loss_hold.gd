@@ -8,12 +8,15 @@ const VIEW := Vector2(1280.0, 720.0)
 const ZOOM := 2.0
 
 func run(t: TestRunner) -> void:
-	await _test_two_near_things_keep_her_own_zoom_and_the_midpoint(t)
-	await _test_a_far_cause_zooms_out_until_both_fit(t)
-	await _test_a_cause_too_far_to_frame_keeps_her_in_the_picture(t)
+	await _test_a_cause_beside_her_zooms_in_and_is_centred_with_her(t)
+	await _test_a_cause_on_her_screen_is_never_framed_wider_than_her_view(t)
+	await _test_both_stand_in_the_clear_middle_where_they_fit(t)
+	await _test_a_cause_she_could_not_see_never_zooms_the_view_out(t)
+	await _test_the_view_never_zooms_out_at_any_zoom_of_hers(t)
 	await _test_a_turned_view_frames_along_its_own_axes(t)
 	await _test_the_beat_eases_holds_and_gives_the_view_back(t)
-	await _test_a_loss_no_one_thing_caused_holds_on_her(t)
+	await _test_a_loss_no_one_thing_caused_closes_in_on_her(t)
+	await _test_the_beat_flashes_then_stills_then_shows_why(t)
 	await _test_a_tap_ends_the_beat_at_once(t)
 
 ## Where `world` falls on a screen centred on `centre` at `zoom`, turned by `turned`, in screen
@@ -24,13 +27,14 @@ func _on_screen(world: Vector2, centre: Vector2, zoom: float, turned: float) -> 
 ## The framing the beat eases to for her at `her` and a cause at `cause`, read off the camera it
 ## makes current once the ease is over: `{"centre": Vector2, "zoom": float}`. Her own camera is
 ## turned by `turned` radians.
-func _framed(t: TestRunner, her: Vector2, cause: Vector2, turned: float) -> Dictionary:
-	var hers := _her_camera(t, her)
+func _framed(t: TestRunner, her: Vector2, cause: Vector2, turned: float, zoom := ZOOM) -> Dictionary:
+	var hers := _her_camera(t, her, zoom)
 	hers.ignore_rotation = false
 	hers.rotation = turned
 	var hold := _hold(t)
 	hold.begin(hers, her, cause, VIEW)
-	var arrived := int(ceil(LossHold.EASE_SECONDS * float(Engine.physics_ticks_per_second))) + 2
+	var arrived := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS)
+			* float(Engine.physics_ticks_per_second))) + 2
 	for _frame in arrived:
 		await t.get_tree().physics_frame
 	var camera := t.get_viewport().get_camera_2d()
@@ -41,59 +45,123 @@ func _framed(t: TestRunner, her: Vector2, cause: Vector2, turned: float) -> Dict
 	hers.free()
 	return framing
 
-func _test_two_near_things_keep_her_own_zoom_and_the_midpoint(t: TestRunner) -> void:
+## Whether `world` stands inside the margin of a screen framed on `centre` at `zoom`.
+func _inside_margin(world: Vector2, framing: Dictionary, turned: float) -> bool:
+	var seen := _on_screen(world, framing["centre"], framing["zoom"], turned).abs()
+	return seen.x <= VIEW.x * 0.5 - LossHold.MARGIN + 0.5 \
+			and seen.y <= VIEW.y * 0.5 - LossHold.MARGIN + 0.5
+
+func _test_a_cause_beside_her_zooms_in_and_is_centred_with_her(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
 	var cause := Vector2(1100.0, 1040.0)
 	var framing := await _framed(t, her, cause, 0.0)
-	t.close_to(framing["zoom"], ZOOM, "both in view already: her own zoom")
+	t.close_to(framing["zoom"], ZOOM * LossHold.ZOOM_IN, "closes in on her own zoom by the factor")
+	t.check(float(framing["zoom"]) > ZOOM, "which is closer than her own view")
 	var centre: Vector2 = framing["centre"]
 	t.check(centre.is_equal_approx((her + cause) * 0.5), "centred halfway between them (%s)" % centre)
+	t.check(_inside_margin(her, framing, 0.0) and _inside_margin(cause, framing, 0.0),
+			"both stand inside the margin")
 
-func _test_a_far_cause_zooms_out_until_both_fit(t: TestRunner) -> void:
+func _test_a_cause_on_her_screen_is_never_framed_wider_than_her_view(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
-	var cause := Vector2(1000.0 + 560.0, 1200.0)
+	# On her screen (180 px above and below her at her zoom), up to its very edge.
+	for below: float in [100.0, 180.0, 230.0]:
+		var cause := Vector2(1000.0, 1000.0 + below)
+		var framing := await _framed(t, her, cause, 0.0)
+		t.check(float(framing["zoom"]) >= ZOOM - 0.001,
+				"%s px below her: no wider than her own view (%s)" % [below, framing["zoom"]])
+	var apart := await _framed(t, her, Vector2(1000.0, 1000.0 + 120.0), 0.0)
+	var nearer := await _framed(t, her, Vector2(1000.0, 1000.0 + 40.0), 0.0)
+	t.check(float(nearer["zoom"]) > float(apart["zoom"]) - 0.001,
+			"the nearer the cause, the closer the framing (%s, %s)" % [nearer["zoom"], apart["zoom"]])
+
+func _test_both_stand_in_the_clear_middle_where_they_fit(t: TestRunner) -> void:
+	var her := Vector2(1000.0, 1000.0)
+	var cause := Vector2(1000.0 + 150.0, 1000.0 + 70.0)
 	var framing := await _framed(t, her, cause, 0.0)
-	var zoom: float = framing["zoom"]
-	var centre: Vector2 = framing["centre"]
-	t.check(zoom < ZOOM and zoom >= ZOOM * LossHold.FARTHEST_ZOOM, "zoomed out to fit (%s)" % zoom)
 	for point: Vector2 in [her, cause]:
-		var seen := _on_screen(point, centre, zoom, 0.0).abs()
-		t.check(seen.x <= VIEW.x * 0.5 - LossHold.MARGIN + 0.5
-				and seen.y <= VIEW.y * 0.5 - LossHold.MARGIN + 0.5,
-				"%s stands inside the margin (%s)" % [point, seen])
+		var seen := _on_screen(point, framing["centre"], framing["zoom"], 0.0)
+		var inside := Vector2(seen.x / (VIEW.x * 0.5 * LossHold.CLEAR_SHARE),
+				seen.y / (VIEW.y * 0.5 * LossHold.CLEAR_SHARE)).length()
+		t.check(inside <= 1.001, "%s stands inside the vignette's clear middle (%s)" % [point, inside])
 
-func _test_a_cause_too_far_to_frame_keeps_her_in_the_picture(t: TestRunner) -> void:
+func _test_a_cause_she_could_not_see_never_zooms_the_view_out(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
-	var cause := Vector2(6000.0, 1000.0)
-	var framing := await _framed(t, her, cause, 0.0)
-	var zoom: float = framing["zoom"]
-	var centre: Vector2 = framing["centre"]
-	t.close_to(zoom, ZOOM * LossHold.FARTHEST_ZOOM, "no further out than the farthest zoom")
-	var seen := _on_screen(her, centre, zoom, 0.0).abs()
-	t.check(seen.x <= VIEW.x * 0.5 - LossHold.MARGIN + 0.5 and seen.y <= VIEW.y * 0.5,
-			"and she is still in the picture, inside the margin (%s)" % seen)
-	t.check(centre.x > her.x, "the picture leans toward the cause as far as it can (%s)" % centre)
+	# Just off her screen below (180 px below her at her zoom), and well off it, as an event heard
+	# from beyond her view is: the view is her own, whatever the distance.
+	for below: float in [181.0, 271.0, 400.0, 3000.0]:
+		var framing := await _framed(t, her, Vector2(1000.0, 1000.0 + below), 0.0)
+		t.close_to(framing["zoom"], ZOOM, "%s px below her: her own zoom, never below it" % below)
+		t.check(_inside_margin(her, framing, 0.0), "%s px below her: she stays in the picture" % below)
+	var centre: Vector2 = (await _framed(t, her, Vector2(1000.0, 1400.0), 0.0))["centre"]
+	t.check(centre.y > her.y, "the picture leans toward the cause (%s)" % centre)
+	t.check(not _inside_margin(Vector2(1000.0, 1400.0), {"centre": centre, "zoom": ZOOM}, 0.0),
+			"and a cause farther than it can lean is not in the picture")
+
+func _test_the_view_never_zooms_out_at_any_zoom_of_hers(t: TestRunner) -> void:
+	var her := Vector2(1000.0, 1000.0)
+	var framing := await _framed(t, her, Vector2(6000.0, 1000.0), 0.0, 3.0)
+	t.close_to(framing["zoom"], 3.0, "a cause too far to frame leaves her own zoom of three")
+	t.check(_inside_margin(her, framing, 0.0), "she stands inside the margin at a zoom of three")
+	t.check(float(framing["centre"].x) > her.x, "and the picture leans toward the cause")
 
 func _test_a_turned_view_frames_along_its_own_axes(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
-	# Apart along the world's y: with the view turned a quarter, that is the screen's long side.
-	var cause := Vector2(1000.0, 1000.0 + 900.0)
+	# Apart along the world's y: with the view turned a quarter, that is the screen's long side, so
+	# the picture can lean further toward the cause before she reaches the margin.
+	var cause := Vector2(1000.0, 1000.0 + 500.0)
 	var straight: Dictionary = await _framed(t, her, cause, 0.0)
 	var turned_view: Dictionary = await _framed(t, her, cause, PI * 0.5)
-	var straight_zoom: float = straight["zoom"]
-	var turned_zoom: float = turned_view["zoom"]
-	t.check(turned_zoom > straight_zoom, "a turned view has the long side to spare (%s against %s)"
-			% [turned_zoom, straight_zoom])
-	var centre: Vector2 = turned_view["centre"]
-	var seen := _on_screen(cause, centre, turned_zoom, PI * 0.5).abs()
-	t.check(seen.x <= VIEW.x * 0.5 and seen.y <= VIEW.y * 0.5, "and the cause is on screen (%s)" % seen)
+	var straight_lean: float = float(straight["centre"].y) - her.y
+	var turned_lean: float = float(turned_view["centre"].y) - her.y
+	t.check(turned_lean > straight_lean, "a turned view has the long side to spare (%s against %s)"
+			% [turned_lean, straight_lean])
+	t.check(_inside_margin(her, turned_view, PI * 0.5), "and she is on screen, inside the margin, along the turned axes")
+
+func _test_a_loss_no_one_thing_caused_closes_in_on_her(t: TestRunner) -> void:
+	var at := Vector2(500.0, 500.0)
+	var her := _her_camera(t, at + Vector2(0.0, 46.0))
+	var hold := _hold(t)
+	var ends: Array[int] = [0]
+	hold.finished.connect(func() -> void: ends[0] += 1)
+	hold.hold_on_her(her, at, VIEW)
+	var camera := t.get_viewport().get_camera_2d()
+	t.check(camera != null and camera.name == "LossCamera", "its own camera is the one drawing")
+	var eased := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS)
+			* float(Engine.physics_ticks_per_second))) + 2
+	for _frame in eased:
+		await t.get_tree().physics_frame
+	t.close_to(camera.zoom.x, ZOOM * LossHold.ZOOM_IN, "closed in on her by the same factor")
+	t.check(camera.global_position.distance_to(at) < 1.0,
+			"and centred on her, not where her camera led (%s)" % camera.global_position)
+	var total := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS)
+			* float(Engine.physics_ticks_per_second)))
+	var frames := eased + await _until(t, ends, 600)
+	t.check(ends[0] == 1 and absi(frames - total) <= 6,
+			"it runs the whole beat and ends once (%d frames, wanted about %d)" % [frames, total])
+	t.check(t.get_viewport().get_camera_2d() == her, "and the view goes back to hers")
+	t.get_tree().paused = false
+	hold.free()
+	her.free()
+
+## How much of the colour the beat has drained from the world, read off the shader parameter of the
+## rectangle its `LossDrain` draws.
+func _vignette(hold: LossHold) -> float:
+	var cover := hold.find_child("Cover", true, false) as ColorRect
+	var material := cover.material as ShaderMaterial
+	return float(material.get_shader_parameter(LossDrain.VIGNETTE))
+
+func _drained(hold: LossHold) -> float:
+	var cover := hold.find_child("Cover", true, false) as ColorRect
+	var material := cover.material as ShaderMaterial
+	return float(material.get_shader_parameter(LossDrain.DRAINED))
 
 ## A camera standing for hers, current in the viewport.
-func _her_camera(t: TestRunner, at: Vector2) -> Camera2D:
+func _her_camera(t: TestRunner, at: Vector2, zoom := ZOOM) -> Camera2D:
 	var camera := Camera2D.new()
 	camera.name = "HerCamera"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
-	camera.zoom = Vector2(ZOOM, ZOOM)
+	camera.zoom = Vector2(zoom, zoom)
 	camera.position = at
 	t.add_child(camera)
 	camera.make_current()
@@ -123,10 +191,11 @@ func _test_the_beat_eases_holds_and_gives_the_view_back(t: TestRunner) -> void:
 	var cause := Vector2(1300.0, 1000.0)
 	hold.begin(her, Vector2(1000.0, 1000.0), cause, VIEW)
 	t.check(t.get_tree().paused, "the world stops on the frame of the loss")
+	t.close_to(_drained(hold), 1.0, "the world is grey from the frame of the loss, under the flash")
 	var camera := t.get_viewport().get_camera_2d()
 	t.check(camera != null and camera.name == "LossCamera", "its own camera is the one drawing")
 	var ticks := float(Engine.physics_ticks_per_second)
-	var eased := int(ceil(LossHold.EASE_SECONDS * ticks)) + 2
+	var eased := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS) * ticks)) + 2
 	for _frame in eased:
 		await t.get_tree().physics_frame
 	var middle := (Vector2(1000.0, 1000.0) + cause) * 0.5
@@ -134,11 +203,13 @@ func _test_the_beat_eases_holds_and_gives_the_view_back(t: TestRunner) -> void:
 			"the ease has arrived on her and the cause together (%s, wanted %s)"
 			% [camera.global_position, middle])
 	t.check(ends[0] == 0, "and it is still holding there")
+	t.close_to(_drained(hold), 1.0, "and still grey when the framing has arrived")
 	var frames := await _until(t, ends, 600)
 	var wanted := int(ceil(LossHold.HOLD_SECONDS * ticks))
 	t.check(ends[0] == 1 and absi(frames - wanted) <= 4,
 			"it ends once, a hold after the ease (%d frames after, wanted about %d)" % [frames, wanted])
 	t.check(t.get_viewport().get_camera_2d() == her, "and the view goes back to hers")
+	t.check(hold.find_child("LossDrain", false, false) == null, "and the colour comes back with it")
 	for _frame in 5:
 		await t.get_tree().physics_frame
 	t.check(ends[0] == 1, "a finished beat says nothing more")
@@ -146,21 +217,44 @@ func _test_the_beat_eases_holds_and_gives_the_view_back(t: TestRunner) -> void:
 	hold.free()
 	her.free()
 
-func _test_a_loss_no_one_thing_caused_holds_on_her(t: TestRunner) -> void:
-	var her := _her_camera(t, Vector2(500.0, 500.0))
+## Where the beats stand `seconds` into a beat that began on a cause beside her: the flash's opacity,
+## the camera's zoom and how much colour has drained.
+func _beats_at(t: TestRunner, seconds: float) -> Dictionary:
+	var her := _her_camera(t, Vector2(1000.0, 1000.0))
 	var hold := _hold(t)
-	var ends: Array[int] = [0]
-	hold.finished.connect(func() -> void: ends[0] += 1)
-	hold.hold_on_her()
-	t.check(t.get_viewport().get_camera_2d() == her, "her own camera keeps drawing")
-	var total := int(ceil((LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS)
-			* float(Engine.physics_ticks_per_second)))
-	var frames := await _until(t, ends, 600)
-	t.check(ends[0] == 1 and absi(frames - total) <= 4,
-			"it holds the whole beat and ends once (%d frames, wanted about %d)" % [frames, total])
+	hold.begin(her, Vector2(1000.0, 1000.0), Vector2(1100.0, 1040.0), VIEW)
+	var ticks := int(round(seconds * float(Engine.physics_ticks_per_second)))
+	for _frame in ticks:
+		await t.get_tree().physics_frame
+	var layer := hold.find_child("LossFlash", false, false) as LossFlash
+	var cover := layer.get_child(0) as ColorRect
+	var beats := {"flash": cover.color.a, "zoom": t.get_viewport().get_camera_2d().zoom.x,
+			"drained": _drained(hold), "vignette": _vignette(hold)}
 	t.get_tree().paused = false
 	hold.free()
 	her.free()
+	return beats
+
+func _test_the_beat_flashes_then_stills_then_shows_why(t: TestRunner) -> void:
+	var step := 1.0 / float(Engine.physics_ticks_per_second)
+	var first := await _beats_at(t, step)
+	t.check(float(first["flash"]) > LossHold.FLASH_STRENGTH * 0.5, "the beat opens on the flash (%s)" % first["flash"])
+	t.close_to(first["zoom"], ZOOM, "on the frame as it was")
+	t.close_to(first["drained"], 1.0, "the world cut to grey under it, not eased")
+	var still := await _beats_at(t, LossHold.STILL_SECONDS * 0.8)
+	t.close_to(still["flash"], 0.0, "the flash has faded out by the still moment")
+	t.close_to(still["zoom"], ZOOM, "the still moment holds the frame at her own zoom")
+	t.close_to(still["drained"], 1.0, "still grey, with no fade")
+	t.close_to(still["vignette"], 0.0, "and the corners are not dark yet")
+	t.check(LossHold.STILL_SECONDS >= LossHold.FLASH_SECONDS, "the flash has faded out inside the still moment")
+	var held := await _beats_at(t, LossHold.STILL_SECONDS + LossHold.EASE_SECONDS + 0.1)
+	t.close_to(held["vignette"], LossHold.VIGNETTE_STRENGTH, "the corners are dark once the framing has arrived")
+	var halfway := await _beats_at(t, LossHold.STILL_SECONDS + LossHold.EASE_SECONDS * 0.5)
+	t.check(float(halfway["vignette"]) > 0.0 and float(halfway["vignette"]) < LossHold.VIGNETTE_STRENGTH,
+			"and they darken in with the zoom (%s)" % halfway["vignette"])
+	var after := await _beats_at(t, LossHold.STILL_SECONDS + LossHold.EASE_SECONDS * 0.5)
+	t.check(float(after["zoom"]) > ZOOM, "then the zoom begins (%s)" % after["zoom"])
+	t.close_to(after["flash"], 0.0, "with no second flash")
 
 func _test_a_tap_ends_the_beat_at_once(t: TestRunner) -> void:
 	for tap: InputEvent in [_press_mouse(), _press_touch(), _press_key()]:

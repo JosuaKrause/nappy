@@ -1,9 +1,10 @@
 extends RefCounted
 ## The tutorial's ground (`TutorialGround`): a function of the main road's corridor, the city's seed
 ## and the home's block alone, so each case here hands it numbers and no map. What it holds is the
-## layout's own geometry: the route is one bend and five streets (one along her own street, then
-## four), the park is one block at the far end of the second run, three blocks out going north and
-## four going south, and inside the elbow, the side the route leaves on is the one the main road is
+## layout's own geometry: the route is one bend and four lesson streets (one along her own street,
+## then three) ending at the park's near corner, the park street goes on from there along the park,
+## the park is one block at the far end of the second run, three blocks out going north and four
+## going south, and inside the elbow, the side the route leaves on is the one the main road is
 ## not on, the two sides are mirror images, and what is claimed and marked is what the design's table
 ## says for one worked case. What the generator does with the ground is `tests/test_generator.gd`'s.
 
@@ -12,7 +13,7 @@ const HOME := Vector2i(5, 5)
 
 func run(t: TestRunner) -> void:
 	_test_the_design_table_for_the_eastern_southern_shape(t)
-	_test_the_route_is_five_streets_and_one_bend(t)
+	_test_the_route_is_four_streets_and_one_bend(t)
 	_test_the_route_leaves_on_the_side_the_main_road_is_not_on(t)
 	_test_the_park_is_one_block_three_north_or_four_south_inside_the_elbow(t)
 	_test_every_street_meeting_the_route_has_claimed_ground_beside_it(t)
@@ -28,7 +29,7 @@ func _seeds(main_road: int) -> Dictionary:
 	while found.size() < 2 and seed_value < 100:
 		var ground := TutorialGround.for_city(main_road, seed_value, HOME)
 		var junctions := ground.junctions()
-		found["south" if junctions[5].y > junctions[0].y else "north"] = seed_value
+		found["south" if junctions[4].y > junctions[0].y else "north"] = seed_value
 		seed_value += 1
 	return found
 
@@ -39,12 +40,18 @@ func _every_shape() -> Array[TutorialGround]:
 			found.append(TutorialGround.for_city(main_road, seed_value, HOME))
 	return found
 
-## The worked table: the route east of the doorstep, one street along it, then four south.
+## The worked table: the route east of the doorstep, one street along it, then three south, and the
+## park street on along the park.
 func _test_the_design_table_for_the_eastern_southern_shape(t: TestRunner) -> void:
 	var ground := TutorialGround.for_city(4, _seeds(4)["south"], HOME)
 	t.check(ground.junctions() == [Vector2i(6, 6), Vector2i(7, 6), Vector2i(7, 7), Vector2i(7, 8),
-			Vector2i(7, 9), Vector2i(7, 10)], "east then south: six junctions from the doorstep's end")
+			Vector2i(7, 9)], "east then south: five junctions from the doorstep's end")
 	t.check(ground.park_block() == Vector2i(6, 9), "the park is inside the elbow")
+	t.check(ground.park_street_key() == Vector3i(7, 9, 1)
+			and ground.park_street_far_junction() == Vector2i(7, 10),
+			"the park street goes on south from the route's last junction to the park's far corner")
+	t.check(ground.lesson_street_keys().size() == 4 and ground.marked_streets().size() == 16,
+			"four lesson streets, and sixteen marked streets with the park street among them")
 	var plain: Array[Vector2i] = [Vector2i(6, 5), Vector2i(7, 5), Vector2i(6, 6), Vector2i(7, 6),
 			Vector2i(6, 7), Vector2i(7, 7), Vector2i(6, 8), Vector2i(7, 8), Vector2i(7, 9),
 			Vector2i(6, 10), Vector2i(7, 10)]
@@ -54,14 +61,14 @@ func _test_the_design_table_for_the_eastern_southern_shape(t: TestRunner) -> voi
 	t.check(found == plain, "the blocks kept plain are the table's: %s" % [found])
 	t.check(not ground.claims(HOME), "the home's block is nobody's claim")
 	t.check(not ground.marks(Vector3i(5, 6, 0)), "the doorstep's street carries no mark")
-	t.check(ground.marks(Vector3i(7, 9, 1)) and ground.marks(Vector3i(6, 6, 0)),
-			"the lesson streets are marked")
+	t.check(ground.marks(Vector3i(7, 8, 1)) and ground.marks(Vector3i(6, 6, 0))
+			and ground.marks(Vector3i(7, 9, 1)), "the lesson streets and the park street are marked")
 	t.check(ground.marks(Vector3i(7, 5, 1)) and ground.marks(Vector3i(7, 10, 0))
 			and ground.marks(Vector3i(7, 10, 1)), "side streets at junctions past the first are marked")
 	t.check(not ground.marks(Vector3i(6, 5, 1)) and not ground.marks(Vector3i(6, 6, 1)),
 			"the streets at the first junction are first-block ground and unmarked")
 
-func _test_the_route_is_five_streets_and_one_bend(t: TestRunner) -> void:
+func _test_the_route_is_four_streets_and_one_bend(t: TestRunner) -> void:
 	for ground in _every_shape():
 		var junctions := ground.junctions()
 		var turns := 0
@@ -95,11 +102,17 @@ func _test_the_park_is_one_block_three_north_or_four_south_inside_the_elbow(t: T
 		t.check(away.x == 1 and away.y == (3 if park.y < HOME.y else 4),
 				"the park %s is a column beside the home's and three rows out going north, four going south"
 				% [park])
-		var last := ground.lesson_street_keys()[ground.lesson_street_keys().size() - 1]
-		var beside: Array[Vector2i] = [Vector2i(last.x, last.y),
-				Vector2i(last.x - 1, last.y)]
-		t.check(beside.has(park), "the park %s runs along the last lesson street" % [park])
+		var along := ground.park_street_key()
+		var beside: Array[Vector2i] = [Vector2i(along.x, along.y),
+				Vector2i(along.x - 1, along.y)]
+		t.check(beside.has(park), "the park %s runs along the park street" % [park])
 		var junctions := ground.junctions()
+		var corner := junctions[junctions.size() - 1]
+		var ends: Array[Vector2i] = [Vector2i(along.x, along.y), Vector2i(along.x, along.y + 1)]
+		t.check(along.z == 1 and ends.has(corner) and ends.has(ground.park_street_far_junction())
+				and ground.park_street_far_junction() != corner,
+				"the park street leaves the route's last junction, the park's near corner, and goes "
+				+ "on along the park")
 		var bend := junctions[1]
 		var home_side := signi(junctions[0].x - bend.x)
 		t.check(signi(park.x * 2 + 1 - bend.x * 2) == home_side,
@@ -145,7 +158,7 @@ func _test_the_seed_picks_the_bend_and_nothing_else(t: TestRunner) -> void:
 	var north := TutorialGround.for_city(4, seeds["north"], HOME)
 	t.check(south.junctions().slice(0, 2) == north.junctions().slice(0, 2),
 			"the first run is the same whichever way the second goes")
-	t.check(south.junctions()[5].y > HOME.y + 1 and north.junctions()[5].y < HOME.y + 1,
+	t.check(south.junctions()[4].y > HOME.y + 1 and north.junctions()[4].y < HOME.y + 1,
 			"the second run goes south for one seed and north for the other")
 	var again := TutorialGround.for_city(4, seeds["south"], HOME)
 	t.check(again.junctions() == south.junctions() and again.plain_blocks() == south.plain_blocks(),
@@ -158,7 +171,9 @@ func _test_the_paving_kept_off_is_the_marked_streets_and_the_route_boxes(t: Test
 	for key in ground.marked_streets():
 		var rect := StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0).tile_rect()
 		t.check(kept.has(rect), "the marked street %s's paving is kept off" % [key])
-	for junction in ground.junctions():
+	var boxes: Array[Vector2i] = ground.junctions()
+	boxes.append(ground.park_street_far_junction())
+	for junction in boxes:
 		t.check(kept.has(Rect2i(junction * period, Vector2i.ONE * Tuning.STREET_WIDTH)),
 				"the box at %s is kept off" % [junction])
 	var doorstep := StreetNetwork.Segment.new(Vector2i(5, 6), true).tile_rect()

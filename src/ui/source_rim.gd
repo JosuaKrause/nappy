@@ -51,6 +51,12 @@ func forget() -> void:
 func entity_halo() -> EntityHalo:
 	return _halo
 
+## The halo this rim draws now, or null: its own, and for a rim that hands its drawing on to another
+## (an event's band) whichever it hands it to. What a lost day's beat pins and copies
+## (`LossFocus`), which must reach the halo the player sees.
+func held_halo() -> EntityHalo:
+	return _halo
+
 func _let_go() -> void:
 	if _halo:
 		EntityHalo.release(_halo)

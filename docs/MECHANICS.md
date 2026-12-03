@@ -901,8 +901,8 @@ parked.
 The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she stands
 past the crossing taught with no cars, lesson (4)'s zebra, as the tutorial route answers it
 (`TutorialRoute.ground_past_the_crossing_with_no_cars()`: the sidewalk the line leaves that zebra
-on and everything after it, never the sidewalk she arrives on before the delivery van) or she is one street's length (`CityMap.period()` tiles, a
-block and its road) from the tutorial route, wherever she left it. The parked cars re-enter through
+on and everything after it, never the sidewalk she arrives on before the delivery van) or she is a block (`Tuning.BLOCK_SIZE` tiles) from the tutorial route's streets, wherever she left
+it: the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
 the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
 back to the route holds nothing again. Every other day lets the cars in before its morning is
 populated.
@@ -913,7 +913,9 @@ A day 1's first attempt does not start on her. When the title is dismissed (or, 
 1, when its brief is continued) the view cuts to the tutorial park, rests there, follows the
 tutorial route back at one pace to her door and hands the view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre, the junctions the route passes back to the one it leaves the doorstep's street
-at, and the doorstep, is `OpeningShot.line_for()`). A tap or a key skips it. It is an **experiment**:
+at, and the doorstep, is `OpeningShot.line_for()`). The route ends at the junction on the park's
+near corner, so the shot crosses the park's own corner to that junction and follows the lesson
+streets home; it never travels the street along the park. A tap or a key skips it. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
 
@@ -1616,11 +1618,34 @@ it is the same screen showing what a load already charged rather than what a day
 ## A lost day shows what caused it
 
 A day lost to the baby crying or to a hard fail is not followed at once by its summary: the world
-stops on the frame of the loss, and for about two seconds the camera shows the cause, with no text
-(`LossHold`, `Main._show_the_day_over()`). The game never draws a mark for it: the camera eases
-(0.7 s) from her view to a framing of her and the cause together, zooming out to fit them and never
-past half of her own zoom, then holds (1.5 s) before the summary comes up. A tap or a key skips the
-beat. Both numbers are constants on `LossHold`.
+stops on the frame of the loss, and for about two and a half seconds the game shows the cause, with
+no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
+
+1. **The flash.** The frame freezes and one white flash goes up over the whole screen, the HUD
+   included (0.6 opacity, fading out over 0.15 s: `LossFlash`). Under it the world cuts to grey, with
+   no fade (`LossDrain`, a shader that reads the screen), and every halo, caret, her exclamation
+   mark and the screen-edge badge comes down (`LossFocus`). The one thing that caused the loss, when one thing did, stays: its
+   own picture is drawn over the grey in colour (`LossCauseCopy`) and its halo is a neutral white
+   rim at full strength, even if it was faint. The HUD and the summary keep their colour (the meters are the screen's, not the world's: the
+   orchestrator's pick, open to the player's overturn); the thought bubble over her and the baby's
+   sign over the pram stay up, in grey. One
+   flash, never repeated, white and not red, since red already means danger in the cue vocabulary.
+2. **The still beat**, 0.35 s on that frame, which the flash fades out inside.
+3. **The framing**: the camera eases (0.7 s) from her view to a framing of her and the cause
+   together, closing in to at most 1.25 times her own zoom, and holds (1.5 s) before the summary
+   comes up. The corners of the screen darken in with the zoom (a vignette, 0.85 black at the
+   corners, clear in the middle third). The framing closes in as far as both stand inside the clear
+   middle, and **never zooms out**: the view is never wider than her own. A cause on her own
+   screen that does not fit the clear middle stands in the vignette's shade; one she could not see
+   (a crying day's, whose field reaches 340 to 520 px against the 180 px half-height of her
+   screen) is framed at her own zoom, the picture leaning toward it as far as she stays inside the
+   screen's margin, so a cause farther than that is not in the picture (the orchestrator's pick,
+   open to the player's overturn: keep a zoom-out for an off-screen cause, or zoom in on her as if
+   no single cause). When no one thing caused the loss,
+   the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
+
+A tap or a key skips the whole beat. When it ends, under the summary, the camera, the grey, the
+vignette and every cue go back as they were. Every constant is on `LossHold`.
 
 What the cause is, one thing or none, is read in the frame the day ends (`DayDirector.finish_day()`,
 handed on in `DayEnd`), from the name the loss already carries (`LossCause`):
@@ -1633,7 +1658,7 @@ handed on in `DayEnd`), from the name the loss already carries (`LossCause`):
   did the most and never to the nearest, which may have done little
   (`EventManager.the_instance_behind()`).
 - **A crying day lost to the crowd, the traffic as a whole, or herself**, and a cause that no longer
-  stands in the world: no one thing, so the beat holds on her where she is.
+  stands in the world: no one thing, so the beat zooms in on her where she is.
 
 A lost day by the clock and a won day have no beat. The escape's sections lose the same way. The
 window losing focus inside the beat opens no pause over it, as it opens none over the summary the
