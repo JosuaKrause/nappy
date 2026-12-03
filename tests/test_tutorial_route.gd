@@ -31,6 +31,11 @@ func run(t: TestRunner) -> void:
 	_test_the_junctions_are_a_copy_of_the_chain(t, route)
 	_test_the_route_ends_where_it_touches_the_park(t, map, route)
 	_test_the_park_streets_units_are_apart_from_the_routes(t, map, route)
+	_test_steps_along_never_falls_and_is_flat_across_a_street_and_in_a_box(t, map, route)
+	_test_steps_along_is_below_zero_exactly_where_the_route_is_not(t, map, route)
+	_test_way_on_leads_toward_the_park_along_the_route(t, map, route)
+	_test_ground_is_what_the_route_runs_over(t, map, route)
+	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
 	_test_the_lessons_count_back_from_the_last_street(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
@@ -108,6 +113,128 @@ func _test_the_kept_ground(t: TestRunner, map: CityMap, route: TutorialRoute) ->
 				"side street %s is kept at its mouth on the route" % segment.key())
 		t.check(_none_in(map, segment.mouth_rect(not at_a), kept),
 				"side street %s is not kept at its far end" % segment.key())
+
+## The units of the hand-laid route in the order she walks them, each with the step along it toward
+## the park and whether it is a street (a step a tile) or a box: the doorstep's street, the first
+## box, the first lesson street, the box at its far end, the second, and the last box.
+func _units(map: CityMap) -> Array[Array]:
+	var home := _arm(map, FIRST, FIRST + Vector2i.LEFT).tile_rect()
+	return [[home, Vector2i.RIGHT, true], [_box(FIRST), Vector2i.DOWN, false],
+			[_arm(map, FIRST, TURN).tile_rect(), Vector2i.DOWN, true], [_box(TURN), Vector2i.RIGHT, false],
+			[_arm(map, TURN, FAR).tile_rect(), Vector2i.RIGHT, true], [_box(FAR), Vector2i.ZERO, false]]
+
+## **The steps along never fall on the walk from the door to the park**: from the far end of the
+## doorstep's street it starts at nought, rises by one a tile along a street, is one value across a
+## street's whole width and inside a box, and a box is one step. Fails where a unit is out of order or
+## counted the wrong way, which would tell the wrong-way bubble she walks the route backwards.
+func _test_steps_along_never_falls_and_is_flat_across_a_street_and_in_a_box(t: TestRunner,
+		map: CityMap, route: TutorialRoute) -> void:
+	var expected := 0
+	var flat := true
+	var rising := true
+	var asked := 0
+	for unit in _units(map):
+		var rect: Rect2i = unit[0]
+		var step: Vector2i = unit[1]
+		var is_street: bool = unit[2]
+		var along := rect.size.x if step.x != 0 else rect.size.y
+		if not is_street:
+			along = 1
+		for k in along:
+			var seen := {}
+			for tile in map.rect_tiles(rect):
+				var offset := (tile.x - rect.position.x) if step.x != 0 else (tile.y - rect.position.y)
+				if is_street and offset != k:
+					continue
+				if not is_street:
+					offset = 0
+				seen[route.steps_along(tile)] = true
+				asked += 1
+			flat = flat and seen.size() == 1
+			rising = rising and seen.has(expected)
+			expected += 1
+	t.check(asked > 100, "there were tiles of the route to ask (%d)" % asked)
+	t.check(flat, "every tile across a street's width, and every tile of a box, has one steps value")
+	t.check(rising, "the steps value starts at nought and rises by one a tile along a street and one a box")
+	var end_cell := _box(FAR).position + Vector2i(4, 6)
+	t.check(route.steps_along(end_cell) == expected,
+			"the end cell is no step behind the last box")
+
+## **Below zero exactly where the route is not**, over every tile of the map, with a guard that both
+## kinds of tile were asked.
+func _test_steps_along_is_below_zero_exactly_where_the_route_is_not(t: TestRunner, map: CityMap,
+		route: TutorialRoute) -> void:
+	var on := 0
+	var off := 0
+	var agrees := true
+	for tile in map.rect_tiles(Rect2i(Vector2i.ZERO, map.size_in_tiles())):
+		var steps := route.steps_along(tile)
+		agrees = agrees and (steps >= 0) == route.runs_over(tile)
+		if steps >= 0:
+			on += 1
+		else:
+			off += 1
+	t.check(agrees and on > 0 and off > 0,
+			"steps_along is at least nought exactly where runs_over is true (%d on, %d off the route)" % [on, off])
+
+## **The way on leads along the route toward the park**: the first junction on the doorstep's street,
+## the far junction on a lesson street, the route's next street in a box, none in the last box, the end
+## cell or off the route; and one step on from any route tile with a step is a route tile that is no
+## step behind.
+func _test_way_on_leads_toward_the_park_along_the_route(t: TestRunner, map: CityMap,
+		route: TutorialRoute) -> void:
+	var as_laid := true
+	for unit in _units(map):
+		for tile in map.rect_tiles(unit[0]):
+			as_laid = as_laid and route.way_on(tile) == unit[1]
+	t.check(as_laid, "the way on is the step toward the park in every unit of the route")
+	t.check(route.way_on(Vector2i(0, 0)) == Vector2i.ZERO
+			and route.way_on(_box(FAR).position + Vector2i(4, 6)) == Vector2i.ZERO,
+			"off the route and in the end cell there is none")
+	var onward := true
+	var asked := 0
+	for tile: Vector2i in route.ground():
+		var step := route.way_on(tile)
+		if step == Vector2i.ZERO:
+			continue
+		asked += 1
+		onward = onward and route.runs_over(tile + step) \
+				and route.steps_along(tile + step) >= route.steps_along(tile)
+	t.check(asked > 100 and onward, "one step on is a route tile and no step behind (%d asked)" % asked)
+
+## **The ground is exactly what the route runs over**, over every tile of the map.
+func _test_ground_is_what_the_route_runs_over(t: TestRunner, map: CityMap, route: TutorialRoute) -> void:
+	var ground := route.ground()
+	var agrees := true
+	var counted := 0
+	for tile in map.rect_tiles(Rect2i(Vector2i.ZERO, map.size_in_tiles())):
+		agrees = agrees and ground.has(tile) == route.runs_over(tile)
+		counted += 1 if route.runs_over(tile) else 0
+	t.check(agrees and counted > 0 and ground.size() == counted,
+			"ground() holds every tile runs_over() answers and no other (%d)" % counted)
+
+## **Beside the park** is the park's ground, the four streets round it and their four junction boxes,
+## and ground that touches it; a tile a street's width further is not.
+func _test_beside_the_park_is_the_park_and_a_street_round_it(t: TestRunner, map: CityMap,
+		route: TutorialRoute) -> void:
+	var park := _park()
+	var width := Tuning.STREET_WIDTH
+	var ring := true
+	for corner: Vector2i in [park.position - Vector2i.ONE * width, Vector2i(park.end.x, park.position.y - width),
+			Vector2i(park.position.x - width, park.end.y), park.end]:
+		ring = ring and route.is_beside_its_park(corner) \
+				and route.is_beside_its_park(corner + Vector2i.ONE * (width - 1))
+	t.check(route.is_beside_its_park(park.get_center()) and ring,
+			"the park and every junction box at its corners are beside it")
+	t.check(route.is_beside_its_park(park.position + Vector2i(3, -width))
+			and route.is_beside_its_park(park.position + Vector2i(-width, 3))
+			and route.is_beside_its_park(Vector2i(park.end.x + width - 1, park.position.y + 3)),
+			"so is a tile of each street round it, out to its far sidewalk")
+	t.check(not route.is_beside_its_park(park.position + Vector2i(3, -width - 1))
+			and not route.is_beside_its_park(park.position + Vector2i(-width - 1, 3)),
+			"and a tile past a street's width of the park is not")
+	t.check(not route.is_beside_its_park(_box(FIRST).position),
+			"nor is the first junction box, two blocks from it")
 
 func _box(junction: Vector2i) -> Rect2i:
 	return Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)

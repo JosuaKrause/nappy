@@ -204,7 +204,7 @@ func _test_a_sign_stands_beside_the_picture_at_its_own_size(t: TestRunner, bubbl
 			"the sign stands at the paper's middle height")
 	t.check(_paper().encloses(laid) and _paper().encloses(seen),
 			"the picture and the sign are inside the paper")
-	for region: StringName in [HintSign.QUESTION, HintSign.NOISE, HintSign.ARROW, HintSign.TURN]:
+	for region: StringName in [HintSign.QUESTION, HintSign.NOISE, HintSign.TURN]:
 		var baked := atlas.region(region)
 		t.check(baked != null and baked.get_size().x <= ThoughtBubble.SIGN_SEAT
 				and baked.get_size().y <= ThoughtBubble.PAPER.y,
@@ -252,14 +252,14 @@ func _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t: TestR
 	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.TURN, Vector2i.RIGHT))
 	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().x > recorder.rects()[1].get_center().x,
 			"pointing right it is turned a half turn and stands to the right of the picture")
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.ARROW, Vector2i.UP))
-	t.check(recorder.turns()[2] == 3 and recorder.rects()[2].get_center().x > recorder.rects()[1].get_center().x,
-			"a straight arrow pointing up is turned three quarter turns and stands to the right")
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.TURN, Vector2i.UP))
+	t.check(recorder.turns()[2] == 1 and recorder.rects()[2].get_center().x > recorder.rects()[1].get_center().x,
+			"a U-turn arrow pointing up is turned one quarter turn and stands to the right")
 	t.check(recorder.rects()[2].size == Vector2(seat.y, seat.x) and _paper().encloses(recorder.rects()[2]),
 			"and fills its seat turned (%s), inside the paper" % [recorder.rects()[2]])
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.ARROW, Vector2i.LEFT))
-	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().x < recorder.rects()[1].get_center().x,
-			"a straight arrow pointing left is turned a half turn and stands to the left")
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.TURN, Vector2i.DOWN))
+	t.check(recorder.turns()[2] == 3 and recorder.rects()[2].get_center().x > recorder.rects()[1].get_center().x,
+			"a U-turn arrow pointing down is turned three quarter turns and stands to the right")
 
 ## **A move is laid on the picture, not beside it**: the picture is fitted as it is alone, and the sign
 ## is laid at its own size, turned as told, at the picture's middle.

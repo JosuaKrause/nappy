@@ -203,7 +203,8 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 ## the park; the chalk mark; walk through the hut. Turn back goes first because at a day-1 mouth
 ## she is against the seal and off the route's ground within the same second, and a higher bubble
 ## replaces a lower one: the barrier she is against must stay up its full length. Back to the
-## route is next because it is the one the player asked to show every time (gentle-owl #1253) and
+## route is next because going the wrong way is answered with the turn-around and never with the
+## crosswalk (inbox #1951), it is the one the player asked to show every time (gentle-owl #1253) and
 ## the others are about a street it tells her to leave; the zebra after it because it is the one
 ## about a car. The two about the route are handed today's tutorial route at each walk's start
 ## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
@@ -212,7 +213,7 @@ func _hint_watchers(map: CityMap, events: EventManager, sources: Array[Excitemen
 		-> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
-			BackToRouteWatcher.new(map, StraightWalk.new(map)), UseZebraWatcher.new(map, crossings),
+			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
 			CrossStreetWatcher.new(map, events, crossings), WalkWideWatcher.new(sources),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
