@@ -25,3 +25,19 @@ joined to its neighbor, the tiles untouched).
 --invincible --no-save`, where `NAPPY_TMP_SPAWN_TILE` is a throwaway local edit of `DevRig`'s spawn
 (a tile to stand her on) that is not part of the change; the before frame ran the same tree with the
 generator file as `main` has it.
+## The archway case: `before-seed-1000-archway.png` and `after-seed-1000-archway.png`
+
+**Claim.** The larger share of the 666 (353) is the strip an archway cuts off a side band, not the court's
+north band. In seed 1000's courtyard block (west edge, tile (104, 38)), the archway on the court's west side
+cuts a piece one tile wide and one row deep off below it. Before, that piece is a bare wall with a window and
+no roof of its own beside the roof around it (the small framed window left of the court, with no roof row
+above it); after, it is part of a taller piece: a roof row above the wall row with its window, the same
+tiles, the archway where it was rolled.
+
+**Limits.** One strip of one seed, a still; two runs of the game, so the crowd and the day's events differ
+(a market stall stands at the bottom right of the second frame). The before frame ran the tree with
+`CityGenerator`'s court clamp, its join pass and the one-row check of `validation_problems()` switched off
+(a throwaway local edit, not part of the change), the after frame the change itself.
+
+**Command.** `NAPPY_TMP_SPAWN_TILE=103,39 tools/shot.sh out.png 3 --seed 1000 --spawn x --zoom 1.0
+--invincible --no-save`, with `NAPPY_TMP_SPAWN_TILE` the same throwaway spawn edit as above.
