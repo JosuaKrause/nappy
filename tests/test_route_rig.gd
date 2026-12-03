@@ -205,11 +205,16 @@ func _cuttable(tile: Vector2i) -> bool:
 
 # ----------------------------------------------------------------- the rig ---
 
-## A day of her own for the rig to walk, started as `main` starts one, over `city`'s map.
-func _started_day(t: TestRunner, city: City, stroller: Stroller, run: RunState) -> DayController:
+## A day of her own for the rig to walk, started as `main` starts one, over `city`'s map. `spec`
+## is the day's, handed to the controller as `main` hands it (`use_the_spec()`); the rig names the
+## day it walks from it, and a controller never handed one is an ordinary day, day 1.
+func _started_day(t: TestRunner, city: City, stroller: Stroller, run: RunState,
+		spec: DaySpec = null) -> DayController:
 	var day := DayController.new()
 	t.add_child(day)
 	day.setup(run)
+	if spec != null:
+		day.use_the_spec(spec)
 	day.use_the_walk(city.map(), stroller)
 	day.set_process(false)
 	day.start(600.0)
@@ -637,6 +642,18 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 				and surface.call(moved) >= Tuning.PLAYER_BODY_RADIUS,
 				"and is walked at a point of its tile clear of the van by her radius (%.1fpx)"
 				% surface.call(moved))
+		# She stands on that tile now, at the point that fits her: the plan's own first waypoint is
+		# where she stands, not the tile's centre, which presses her into the van for good.
+		_stroller.global_position = moved
+		var from_there := planner.plan(lane, lane + along * 3, keep_off)
+		t.check(not from_there.is_empty() and from_there[0] == lane and planner.crossed().has(lane),
+				"a plan from the crossed tile she stands on starts on it (%s)" % [from_there])
+		if not from_there.is_empty():
+			var first: Vector2 = planner.to_world(from_there)[0]
+			t.check(first.distance_to(moved) < 0.01,
+					"and its first waypoint is where she stands, not the tile's centre (%.1fpx off)"
+					% first.distance_to(moved))
+		_stroller.global_position = _city.map().doorstep_world_position()
 	RunCity.events(_city).retire(van)
 	_city.map().release_obstruction(van.get_instance_id())
 
@@ -1485,10 +1502,9 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## run: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
 ## (the golden's first sample off is 14 of 40 on day 6) carries her tiles from the golden. The
-## tolerance is that noise and no more, not slack for a route. **Day 6's golden carries a stall**:
-## from its 33rd sample she stands at about (1683, 98), wedged between two moving vans with the
-## charging dog on her, which the rig's own planning reaches on the code before the food cart too. It
-## is the rig's walk, recorded as it is, not a walk the rig is meant to make.
+## tolerance is that noise and no more, not slack for a route. Day 6's walk passes between two
+## moving vans at the kerb either side of its road, a gap that fits her only off the tile centres
+## (`RouteRigPlanner.to_world()`), with the charging dog on her.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
@@ -1506,8 +1522,8 @@ const WALKS: Array[Array] = [
 		Vector2(2384.0, 596.6), Vector2(2384.0, 473.9), Vector2(2347.0, 392.6), Vector2(2352.0, 270.4),
 		Vector2(2384.0, 191.8), Vector2(2314.5, 144.0), Vector2(2191.8, 144.0), Vector2(2111.6, 112.0),
 		Vector2(2032.9, 144.2), Vector2(1910.2, 144.0), Vector2(1787.6, 144.0), Vector2(1698.9, 107.9),
-		Vector2(1683.0, 98.3), Vector2(1683.0, 98.2), Vector2(1683.0, 98.2), Vector2(1681.6, 94.0),
-		Vector2(1681.6, 94.0), Vector2(1713.8, 76.7), Vector2(1617.3, 58.1), Vector2(1517.3, 56.9),
+		Vector2(1616.2, 145.6), Vector2(1625.9, 236.1), Vector2(1616.0, 141.8), Vector2(1497.7, 144.0),
+		Vector2(1375.0, 144.0), Vector2(1287.0, 107.0), Vector2(1173.9, 112.3), Vector2(1109.5, 176.0),
 	]],
 	[8, 777, [
 		Vector2(2670.4, 2704.0), Vector2(2704.0, 2609.6), Vector2(2704.0, 2487.0), Vector2(2704.0, 2364.3),
@@ -1547,7 +1563,7 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	var stroller: Stroller = fixture["stroller"]
 	var resistance: ResistanceDirector = fixture["resistance"]
 	var run: RunState = fixture["run"]
-	var day := _started_day(t, city, stroller, run)
+	var day := _started_day(t, city, stroller, run, DaySpec.for_day(day_number))
 	day.set_invincible(true)
 	var rig := _started_rig(t, city, stroller, resistance, day, run, WALK_TARGETS)
 	var ticks := [0]
@@ -1574,6 +1590,14 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 		print("WALK GOLDEN day %d seed %d [%s]" % [day_number, run_seed, ", ".join(literal)])
 	t.check(stroller.global_position.distance_to(city.map().doorstep_world_position()) > 100.0,
 			"day %d on run seed %d: the walk took her somewhere" % [day_number, run_seed])
+	var wrong_day: Array[String] = []
+	for line in _route_lines():
+		if not line.begins_with("route day %d:" % day_number):
+			wrong_day.append(line)
+	t.check(not _route_lines().is_empty() and wrong_day.is_empty(),
+			"day %d on run seed %d: every route line of the trace names the day it walks (%d of %d do not, first: %s)"
+			% [day_number, run_seed, wrong_day.size(), _route_lines().size(),
+			"" if wrong_day.is_empty() else wrong_day[0]])
 	_end_rig(rig, day)
 	_free_fixture(fixture)
 
