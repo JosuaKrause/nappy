@@ -47,7 +47,9 @@ const _HEIGHT_TILES := {
 const MAX_HEIGHT_FRACTION := 0.55
 ## Wall rows the door's own home-block building always gets — fixed rather than rolled
 ## (`docs/DECISIONS.md`, M185, a ground floor is blank wall or shops), so the block looks the same
-## on every seed. The ground floor is row 0, so four rows reach the third floor, where she lives
+## on every seed, and one for each floor of the escape's building above the ground: the lobby
+## and its three hallways (`tests/test_home_block.gd` counts them off the escape's own plan). The
+## ground floor is row 0, so four rows reach the third floor, where she lives
 ## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_row()`
 ## boards the neighbor's window on, down the hall from her own door. It sits above the top of the
 ## screen at the normal camera on her doorstep, since she starts facing away down the street and

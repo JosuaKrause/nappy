@@ -408,12 +408,22 @@ brings it into frame. A roof this shallow (two rows on her own building, one on 
 under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
 of the three ever carries roof furniture — not a rule written for the home block, just what its
 own fixed height already means for that guard. Everything else about a home-block front — the
-ground floor's kept windows, no fire escape, no extra entrance door — is unchanged (see "A front
-is district and block purpose", below); this is only what decides its wall/roof colour, its
+ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
+block purpose", below, says; this is only what decides its wall/roof colour, its
 window style and pattern and its
 height. The block's *size and shape* still come from the seed's lattice — only how it is drawn
-does not — and the crafted look this is built to hold (`docs/DECISIONS.md`, M185) still replaces
-these parts once it exists.
+does not.
+
+**Her own building has the escape's floors and windows, and the outside shows nothing else of the
+inside** (inbox #1955 in the player's chat of 2026-12-03). It has as many floors as the escape walks
+above the ground, the lobby and the three hallways over it (four wall rows,
+`HOME_BUILDING_WALL_ROWS`), and on each floor as many windows as that floor has in the escape: none
+on the ground floor, which is the lobby, and on each floor above it the four windows of a hallway
+(`InteriorMap.WINDOW_COLUMNS`), laid along the front at the same shares of its width. The wall, the
+windows and the ground floor are the district's own pictures, tinted as any building's; none of the
+escape's wall pieces is drawn on the outside of any building. `Building._is_her_building()` is the
+lot the door stands in front of (its span overlaps `_door_span`); `tests/test_home_block.gd` counts
+the floors and windows off the escape's own plan and holds the front to them.
 
 ## Calm zones
 
@@ -2567,10 +2577,10 @@ Top-down camera with a fake vertical extrusion:
   multi-story building's ground floor never shows a window on a column she can stand in front of:
   it is shops or blank wall — the wall texture and its own plinth — with the entrance, the civic
   portico and the fire escape exactly where they already stand. A column she cannot stand in front
-  of is the exception below. **Her own building is the other exception** and keeps its ground-floor
-  windows, read off `CityMap.home_block_coordinate()` rather than off anything drawn — except the column(s) her
-  own front door's footprint overlaps (`Building.mark_door_span()`), which draw plain wall
-  instead, since a window behind a door she is standing in front of never showed anything. A
+  of is the exception below. **The home block is the other exception** and keeps its ground-floor
+  windows, read off `CityMap.home_block_coordinate()` rather than off anything drawn — except her own
+  building, the lot her front door stands in front of (`Building.mark_door_span()`), whose ground
+  floor is the escape's lobby and draws none, so no window ever stands behind the door. A
   facade only one wall row tall is not multi-story, so its single row is unaffected either way. Each complete
   two-column span of a `COMMERCIAL` building is a 64×36px storefront. Each facade samples the
   four types in seeded, shuffled groups, using each once before repeating and avoiding an

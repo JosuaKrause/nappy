@@ -105,8 +105,9 @@ func present_block(block: Vector2i, state: CityState) -> void:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 
-## Boards the neighbor's window for the rest of the run: the third-floor window cell — row index
-## 3, ground floor is row 0 — nearest above her own door, on the one home-block `Building` the
+## Boards the neighbor's window for the rest of the run: the third-floor window — row index
+## 3, ground floor is row 0 — nearest above her own door (her building draws windows only where the
+## escape's hallways have them, so the nearest column that draws one), on the one home-block `Building` the
 ## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
 ## this height, down the hall from her own door. It stands above the top of the screen at the
 ## normal camera on her doorstep, facing away down the street — turning to face the building
@@ -122,6 +123,8 @@ func board_neighbor_window() -> void:
 	var best_col := 0
 	var best_distance := INF
 	for col in building.columns():
+		if not building.has_window_at(building.neighbor_window_row(), col):
+			continue
 		var distance := absf(building.column_centre_x(col) - door_centre_x)
 		if distance < best_distance:
 			best_distance = distance

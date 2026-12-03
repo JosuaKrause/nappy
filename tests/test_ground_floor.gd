@@ -6,11 +6,11 @@ extends RefCounted
 ## slice pastes on. A multi-story front with no storefront and no portico has one entrance door,
 ## rolled from a stream of its own so no other roll moves.
 ##
-## PLAYTEST-124's own finding is the one further exception: the ground-floor column(s) her front
-## door's own footprint overlaps draw no window either, even on her own building —
-## `Building.mark_door_span()` hands the building the geometry fact `City._spawn_buildings()` works out
-## for it, and a column the door's footprint overlaps is the one that draws none. A geometry fact, not a roll, so it moves
-## no RNG stream — only which of the already-computed windows gets painted where.
+## Her own building is the lot her front door stands in front of (`Building.mark_door_span()` hands
+## the building the geometry fact `City._spawn_buildings()` works out for it): its ground floor is the
+## escape's lobby and draws no window, and each floor above draws the escape's hallway windows. A
+## geometry fact, not a roll, so it moves no RNG stream — only which of the already-computed windows
+## gets painted where.
 ##
 ## A covered column reaches the same columns for the opposite reason: where the tile directly
 ## south of a non-home front's own column is another building rather than walkable ground
@@ -37,8 +37,8 @@ const FrontReads := preload("res://tests/front_reads.gd")
 func run(t: TestRunner) -> void:
 	await _test_no_ground_floor_window_on_a_multistory_non_home_building(t)
 	await _test_commercial_storefronts_remain_and_the_odd_column_is_blank(t)
-	await _test_her_own_building_keeps_ground_floor_windows(t)
-	await _test_the_door_blanks_only_the_columns_it_covers(t)
+	await _test_a_home_block_building_with_no_door_in_front_of_it_keeps_ground_floor_windows(t)
+	await _test_her_building_draws_the_escapes_windows_and_none_on_the_ground_floor(t)
 	await _test_a_one_row_facade_is_unchanged(t)
 	await _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t)
 	await _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t)
@@ -122,30 +122,32 @@ func _test_commercial_storefronts_remain_and_the_odd_column_is_blank(t: TestRunn
 				"no window is drawn under the ground floor either way (column %d)" % col)
 	building.free()
 
-func _test_her_own_building_keeps_ground_floor_windows(t: TestRunner) -> void:
+func _test_a_home_block_building_with_no_door_in_front_of_it_keeps_ground_floor_windows(t: TestRunner) -> void:
 	var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 96.0), 64.0, true)
 	var front: FrontReads = await _see(t, building)
-	t.check(building.is_on_home_block(), "the fixture is flagged as her own building")
+	t.check(building.is_on_home_block(), "the fixture is flagged as on the home block")
 	t.check(building.wall_tiles() >= 2, "the fixture is genuinely multi-story")
 	for col in building.columns():
 		t.check(front.window_at(col, 0) != &"",
-				"her own building's ground floor still draws a window at every column (%d) with no door standing there"
+				"a home-block building's ground floor draws a window at every column (%d) with no door span handed over"
 				% col)
 	building.free()
 
-## A door 26px wide against a 32px `Building.TILE` column may straddle two of them — set here dead
-## on the boundary between columns 2 and 3, so both blank and every other column keeps its window.
-func _test_the_door_blanks_only_the_columns_it_covers(t: TestRunner) -> void:
+## Her building, the home-block lot the door stands in front of: no window on the ground floor (the
+## lobby), and on every floor above it as many windows as one escape hallway has.
+func _test_her_building_draws_the_escapes_windows_and_none_on_the_ground_floor(t: TestRunner) -> void:
 	var position := Vector2(500.0, 700.0)
-	var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(160.0, 96.0), 64.0, true, position)
-	var boundary := building.global_position.x - building.columns() * Building.TILE * 0.5 \
-			+ 3 * Building.TILE
-	building.mark_door_span(Vector2(boundary - 3.0, boundary + 3.0))
+	var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(160.0, 160.0), 128.0, true, position)
+	building.mark_door_span(Vector2(position.x - 13.0, position.x + 13.0))
 	var front: FrontReads = await _see(t, building)
-	for col in building.columns():
-		var under_door := col == 2 or col == 3
-		t.check((front.window_at(col, 0) != &"") != under_door,
-				"column %d: a window is drawn iff the door does not stand there" % col)
+	t.check(building.wall_tiles() == 4, "the fixture is four floors tall (%d)" % building.wall_tiles())
+	for row in building.wall_tiles():
+		var windows := 0
+		for col in building.columns():
+			if front.window_at(col, row) != &"":
+				windows += 1
+		var expected := 0 if row == 0 else InteriorMap.WINDOW_COLUMNS.size()
+		t.check(windows == expected, "floor %d draws %d windows (%d)" % [row, expected, windows])
 	building.free()
 
 func _test_a_one_row_facade_is_unchanged(t: TestRunner) -> void:
@@ -274,13 +276,6 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 			for col in building.columns():
 				var index := row * building.columns() + col
 				var expected: StringName = expected_lit_texture if expected_lit[index] else expected_dark
-				if is_home:
-					# Her home front is the one crafted look: only which cells are lit is rolled.
-					var lit: bool = expected_lit[index]
-					if row == 0:
-						expected = Building.HOME_WINDOW_GROUND_LIT if lit else Building.HOME_WINDOW_GROUND_DARK
-					else:
-						expected = Building.HOME_WINDOW_LIT if lit else Building.HOME_WINDOW_DARK
 				if row == 0 and not is_home:
 					expected = &""
 				t.check(front.window_at(col, row) == expected,
@@ -289,8 +284,10 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 		building.free()
 
 ## `_build_front()`'s own seed string never mentions `is_on_home_block()`, so two otherwise-identical
-## buildings — one flagged hers, one not — make the exact same fire-escape roll (whether one exists
-## and its column), replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
+## buildings — one flagged hers, one not — roll the exact same storefront bag, awning and
+## ambient-shutter values (checked directly, since `tests/test_city_decay.gd` already pins what the
+## stream itself produces), and the exact same fire-escape roll — whether one exists and its column
+## — replayed by hand below the way `_test_a_two_story_front_rolls_its_escape_and_carries_none`
 ## replays it. What the flag changes (M100, `docs/TODO.md`: "the home block carries no fire
 ## escape") is only whether the rolled column is *kept*: her own building drops it — she has a
 ## stair inside instead — so its `_fire_escape_cols` stays empty and `_build_fire_escape_extras()`'s
@@ -321,6 +318,22 @@ func _test_the_home_flag_changes_no_front_roll(t: TestRunner) -> void:
 			"her own building never rolls the escape's own pot/second-escape stream either, since its escape columns stay empty")
 	plain.free()
 	home.free()
+
+	var commercial_plain := _new_building(t, GameEnums.BlockPurpose.COMMERCIAL, Vector2(96.0, 96.0), 64.0,
+			false, shared_position)
+	var commercial_home := _new_building(t, GameEnums.BlockPurpose.COMMERCIAL, Vector2(96.0, 96.0), 64.0,
+			true, shared_position)
+	var buildings: Array[Building] = [commercial_plain, commercial_home]
+	var drawn := await _ground_floors_over_the_run(t, buildings)
+	var drawn_plain: Array[StringName] = drawn[0]
+	t.check(Building.STOREFRONT_TEXTURES.has(drawn_plain[0])
+			or Building.STOREFRONT_AWNING_TEXTURES.has(drawn_plain[0]),
+			"the commercial fixture draws a storefront to compare")
+	t.check(drawn_plain == drawn[1],
+			"the home flag changes nothing about the storefront bag, awning or ambient-shutter rolls: "
+			+ "the same ground floor is drawn on every day of the run")
+	commercial_plain.free()
+	commercial_home.free()
 
 
 ## What the ground floor shows for `col` of a lived-in commercial front of `columns`
