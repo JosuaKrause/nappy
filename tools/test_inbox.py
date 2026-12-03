@@ -627,12 +627,11 @@ class AppendTests(unittest.TestCase):
 
     def test_only_append_writes_a_marker_line(self) -> None:
         fake = self.captured()
-        for argv in (("append", "5"),):
-            for line in (inbox.APPEND_MARKER, inbox.WORDS_MARKER):
-                with self.subTest(argv=argv, line=line[:30]):
-                    code, _, err = run(fake, "--role", "claude-orchestrator", *argv, stdin=f"{line}\nwords\n")
-                    self.assertEqual(code, 1)
-                    self.assertIn("append marker", err)
+        for line in (inbox.APPEND_MARKER, inbox.WORDS_MARKER):
+            with self.subTest(line=line[:30]):
+                code, _, err = run(fake, "--role", "claude-orchestrator", "append", "5", stdin=f"{line}\nwords\n")
+                self.assertEqual(code, 1)
+                self.assertIn("append marker", err)
         with tempfile.TemporaryDirectory() as folder:
             context, quote = Path(folder) / "context.md", Path(folder) / "q.md"
             quote.write_text("words", encoding="utf-8")

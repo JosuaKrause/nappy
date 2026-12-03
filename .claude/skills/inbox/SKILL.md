@@ -165,7 +165,8 @@ uv run python tools/inbox.py --role claude-orchestrator append N --quote-file <d
 look for an overlap, and with no such note in hand the words are captured as a new note. The words
 go into a file first, exactly as for `capture`. `append` posts the blocks as one comment under the
 same identity rules as `capture`, led by a marker line (an HTML comment, invisible on the issue) that
-only the script writes, so the tool tells them from the agent's own comments; one comment, so a
+only the script writes, so the tool tells an append, whose quote blocks are the player's words, from
+the agent's other comments on the issue (a filing note, a question), which hold none; one comment, so a
 failed post leaves nothing alone on the issue and a retry duplicates nothing. `capture`,
 `append` and `correct` refuse text with a mark or marker line in it. `append` refuses a note that is
 not captured, since a note the player wrote gets the player's own comments, and a closed one.
@@ -201,6 +202,7 @@ since the player answers from the board and not from the issue. **When the note 
 each answer is recorded with the question it answers**, as **playtest-feedback** asks for words said
 in conversation: the playtest file states the question before the answer it quotes. `show` prints
 the player's own comments on an issue they opened, which are read as they stand.
+
 ## Filing a batch
 
 **The orchestrating session files the open notes on its own, periodically, as well as when the

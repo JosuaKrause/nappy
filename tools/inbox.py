@@ -112,7 +112,8 @@ PLAYER = "JosuaKrause"
 CAPTURE_BOTS = ("nappy-claude-orchestrator[bot]", "nappy-codex-coder[bot]")
 CAPTURE_LABEL = "captured"
 # The first line of a comment `append` writes on a captured note (the player's further words, the
-# agent's blocks, or both), told from the agent's unmarked comments. `tools/ci_transcription.py` holds the same.
+# agent's blocks, or both), told from the agent's other comments, whose quote blocks are not the
+# player's words. `tools/ci_transcription.py` holds the same.
 APPEND_MARKER = "<!-- inbox-append: the player's further words, added by tools/inbox.py append -->"
 # Separates what the words answered (above it) from the words (below it) in one append comment, so a
 # failed post can never leave the context alone on the issue or duplicate it on a retry.

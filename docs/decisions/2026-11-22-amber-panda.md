@@ -12,7 +12,7 @@ holding a mark line. The write guard's comment and denial message list the tool'
 are removed (the role-refusal cases run through `capture`, whose wrapper and role tests already
 cover the posting), as is the guard's "tools/inbox.py ask -> allow" case in `tools/test_rules_hooks.sh`.
 The inbox skill no longer tells an append's marker from "a question asked with `ask`" (it says the
-agent's own comments) and loses the sentence that no rule asks through `ask`; the using-tools row
+agent's other comments on the issue) and loses the sentence that no rule asks through `ask`; the using-tools row
 loses its `ask` item.
 
 **What was not taken.** Keeping `ask` for a question on an issue the player opened was not done: the
