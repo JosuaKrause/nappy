@@ -12,8 +12,8 @@ extends RefCounted
 ## The city's streets also decay at half speed while she carries the resistance's package
 ## (`City.decay_multiplier()`), which is the city's own answer to the baby and held nowhere else;
 ## the director's setting the flag is `tests/test_resistance_steps.gd`'s. And what the city hands
-## the ground to draw on a day: no route's kerb tinted on the day that walks the tutorial, tinted
-## from day 2 (that the tint covers the tree's streets whole is `tests/test_routes_kerb_tint.gd`'s).
+## the ground to draw on a day: the route's kerb tinted on day 1, which walks the tutorial, and on
+## day 2 (that the tint covers the tree's streets whole is `tests/test_routes_kerb_tint.gd`'s).
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4216201080
@@ -31,7 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_calm_ground_fills_sleepiness_faster_than_the_street(t, city)
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
-	_test_the_kerb_is_plain_on_the_tutorials_day_and_tinted_from_day_two(t, city)
+	_test_the_kerb_is_tinted_on_day_one_and_day_two(t, city)
 	city.free()
 
 ## Carrying the resistance's package makes every street after it decay slower
@@ -113,12 +113,10 @@ func _test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t: TestRunner,
 			and led.size.is_equal_approx(none.size - Vector2.ONE * 92.0),
 			"each edge comes in by the look-ahead it is handed")
 
-## **No kerb is tinted on day 1, which walks the tutorial, and the route's is on day 2**: a kerb tile
-## the day's tree marks (`RouteSource.marks_the_kerb_at()`), read off the ground the city drew, is
-## its plain stone on day 1 and the tinted twin of it on day 2, so day 1 cannot be walked by following
-## the yellow.
-func _test_the_kerb_is_plain_on_the_tutorials_day_and_tinted_from_day_two(t: TestRunner,
-		city: City) -> void:
+## **The route's kerb is tinted on every day, day 1 (which walks the tutorial) included** (inbox #1953):
+## a kerb tile the day's tree marks (`RouteSource.marks_the_kerb_at()`), read off the ground the city
+## drew, is the tinted twin of its plain stone on day 1 and on day 2.
+func _test_the_kerb_is_tinted_on_day_one_and_day_two(t: TestRunner, city: City) -> void:
 	var map := city.map()
 	for day: int in [1, 2]:
 		var state := CityState.new()
@@ -135,8 +133,8 @@ func _test_the_kerb_is_plain_on_the_tutorials_day_and_tinted_from_day_two(t: Tes
 				Vector2.ONE * Tuning.TILE_SIZE * 16)
 		city.prepare_scenery_in(around)
 		var drawn := GroundCells.source_id(city.scenery_ground, tile)
-		t.check(drawn == (plain if day == 1 else GroundTiles.route_twin_of(plain)),
-				"day %d: the marked kerb is drawn %s" % [day, "plain" if day == 1 else "tinted"])
+		t.check(drawn == GroundTiles.route_twin_of(plain),
+				"day %d: the marked kerb is drawn tinted" % day)
 
 ## The first kerb tile within a few blocks of her door that `city`'s tree marks, `Vector2i(-1, -1)`
 ## where none is.
