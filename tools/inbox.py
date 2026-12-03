@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The player's inbox on GitHub Issues: capture a note, add to it, read it, ask on it, close or reopen a batch.
+"""The player's inbox on GitHub Issues: capture a note, add to it, read it, close or reopen a batch.
 
 GitHub Issues are the player's inbox and nothing else (leafy-finch; bouncy-heron, statements 5, 6
 and 22): a note is an open issue carrying the label `inbox`, the player edits it until it is
@@ -35,8 +35,6 @@ issue write through `gh api` (all but a comment, which pull requests share) the 
                              order -- the player's, the appended words (the player's, on a captured
                              note), the agent's (a question, a filing note), and a line for each
                              skipped one
-    ask N                    posts a question on note N (dotted-quail, statement 1), its text from
-                             --body-file or standard input
     close --pr P             right after filing pull request P is pushed, or once it has merged,
                              closes every note its description names, in one call (statement 22),
                              and none unless each note's body, the player's comments and the words
@@ -55,7 +53,7 @@ issue write through `gh api` (all but a comment, which pull requests share) the 
                              nothing. A run wrapped across a line is one run. It matches a `#N` only
                              where no digit or letter follows, so a hex color never matches
 
-`ask`, `capture`, `append` and `correct` refuse text holding one of the tool's own mark lines, a
+`capture`, `append` and `correct` refuse text holding one of the tool's own mark lines, a
 look-alike included (another heading level, a curly apostrophe), and write nothing.
 
 **Only a quote block is the player's words.** On a captured note, a body or an appended comment whose
@@ -114,7 +112,7 @@ PLAYER = "JosuaKrause"
 CAPTURE_BOTS = ("nappy-claude-orchestrator[bot]", "nappy-codex-coder[bot]")
 CAPTURE_LABEL = "captured"
 # The first line of a comment `append` writes on a captured note (the player's further words, the
-# agent's blocks, or both), told from an `ask` question. `tools/ci_transcription.py` holds the same.
+# agent's blocks, or both), told from the agent's unmarked comments. `tools/ci_transcription.py` holds the same.
 APPEND_MARKER = "<!-- inbox-append: the player's further words, added by tools/inbox.py append -->"
 # Separates what the words answered (above it) from the words (below it) in one append comment, so a
 # failed post can never leave the context alone on the issue or duplicate it on a retry.
@@ -156,7 +154,6 @@ examples:
   uv run python tools/inbox.py draft 423 424 > /tmp/sections.md
   uv run python tools/inbox.py list
   uv run python tools/inbox.py show 423
-  uv run python tools/inbox.py --role claude-orchestrator ask 423 --body-file /tmp/question.md
   uv run python tools/inbox.py --role claude-orchestrator close --pr 430
   uv run python tools/inbox.py close --pr 430 --dry-run
   uv run python tools/inbox.py cite --pr 430 --dry-run
@@ -651,13 +648,6 @@ def cmd_capture(github: GitHub, role: str, blocks: Sequence[Block], title: str |
     for label in labels:
         args += ["--label", label]
     print(github.write(role, args, format_blocks(blocks)).strip())
-    return 0
-
-
-def cmd_ask(github: GitHub, role: str, number: int, text: str) -> int:
-    open_note(github, number)
-    refuse_markers(text, "the question")
-    print(github.write(role, ["issue", "comment", str(number), "-R", github.repo, "--body-file", "-"], text).strip())
     return 0
 
 
@@ -1277,7 +1267,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--repo", default=None, metavar="OWNER/NAME", help="default $GITHUB_REPOSITORY, or gh's own")
     add_role(parser, top=True)
     commands = parser.add_subparsers(
-        dest="command", required=True, metavar="{capture,append,correct,draft,list,show,ask,close,reopen,cite}"
+        dest="command", required=True, metavar="{capture,append,correct,draft,list,show,close,reopen,cite}"
     )
     capture = commands.add_parser("capture", help="open a note holding the player's words verbatim")
     add_blocks(capture, "the note")
@@ -1301,10 +1291,6 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("list", help="every open note, and a line for each issue skipped")
     show = commands.add_parser("show", help="one note in full, with its comments in order")
     show.add_argument("number", type=int)
-    ask = commands.add_parser("ask", help="post a question on a note")
-    ask.add_argument("number", type=int)
-    ask.add_argument("--body-file", default=None, help="the question's text (default: standard input)")
-    add_role(ask, top=False)
     for name, text in (
         ("close", "close every note a filing pull request names, right after it is pushed"),
         ("reopen", "reopen them when the filing pull request was closed without merging"),
@@ -1377,8 +1363,6 @@ def main(argv: Sequence[str], runner: Runner = run_command) -> int:
             return cmd_list(github)
         if args.command == "show":
             return cmd_show(github, args.number)
-        if args.command == "ask":
-            return cmd_ask(github, write_role(args.role), args.number, read_text(args.body_file, "the question"))
         if args.command == "close":
             role = None if args.dry_run else write_role(args.role)
             return cmd_close(github, role, args.pr, args.dry_run)

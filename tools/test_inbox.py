@@ -238,7 +238,7 @@ class WriteTests(unittest.TestCase):
     def test_a_write_never_runs_without_a_role(self) -> None:
         fake = FakeGh({f"repos/{REPO}/issues/423": issue(423)})
         with mock.patch.dict("os.environ", {}, clear=True):
-            code, _, err = run(fake, "ask", "423", stdin="Which car?")
+            code, _, err = run(fake, "capture", stdin="Which car?")
         self.assertEqual(code, 1)
         self.assertIn("never writes as the player", err)
         self.assertEqual(fake.writes, [])
@@ -246,30 +246,9 @@ class WriteTests(unittest.TestCase):
     def test_a_role_whose_captures_do_not_count_is_refused(self) -> None:
         fake = FakeGh({})
         with mock.patch.dict("os.environ", {"NAPPY_AGENT_ROLE": "claude-coder"}, clear=True):
-            code, _, err = run(fake, "ask", "423", stdin="Which car?")
+            code, _, err = run(fake, "capture", stdin="Which car?")
         self.assertEqual(code, 1)
         self.assertIn("not claude-coder", err)
-
-    def test_ask_posts_through_the_wrapper_as_the_role_from_the_environment(self) -> None:
-        fake = FakeGh({f"repos/{REPO}/issues/423": issue(423)})
-        with mock.patch.dict("os.environ", {"NAPPY_AGENT_ROLE": "codex-coder"}, clear=True):
-            code, _, _ = run(fake, "ask", "423", stdin="Which car?\n")
-        self.assertEqual(code, 0)
-        self.assertEqual(
-            fake.writes,
-            [
-                (
-                    [*self.wrapped("codex-coder"), "issue", "comment", "423", "-R", REPO, "--body-file", "-"],
-                    "Which car?\n",
-                )
-            ],
-        )
-
-    def test_ask_refuses_a_closed_note_and_an_empty_question(self) -> None:
-        fake = FakeGh({f"repos/{REPO}/issues/423": issue(423, state="closed")})
-        self.assertIn("is closed", run(fake, "--role", "claude-orchestrator", "ask", "423", stdin="Why?")[2])
-        self.assertIn("is empty", run(fake, "--role", "claude-orchestrator", "ask", "423", stdin=" \n")[2])
-        self.assertEqual(fake.writes, [])
 
     def test_capture_opens_one_tagged_note_with_the_words_verbatim(self) -> None:
         fake = FakeGh({})
@@ -648,7 +627,7 @@ class AppendTests(unittest.TestCase):
 
     def test_only_append_writes_a_marker_line(self) -> None:
         fake = self.captured()
-        for argv in (("ask", "5"), ("append", "5")):
+        for argv in (("append", "5"),):
             for line in (inbox.APPEND_MARKER, inbox.WORDS_MARKER):
                 with self.subTest(argv=argv, line=line[:30]):
                     code, _, err = run(fake, "--role", "claude-orchestrator", *argv, stdin=f"{line}\nwords\n")
