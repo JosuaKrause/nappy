@@ -1,0 +1,86 @@
+extends RefCounted
+## `CalmEdge`: the cells outside a calm area that touch it, on a hand-drawn map of streets with one
+## block painted park (`StreetMap`). Pure geometry over the map's tiles, so no city and no grid: what
+## it holds is which ground touches a one-block park (the sidewalk along its four sides and nothing
+## of the junction boxes at its corners), and where a route to it steps off at a corner.
+
+## The park's block, and the junctions at its four corners.
+const BLOCK := Vector2i(3, 3)
+
+static func _corners() -> Array[Vector2i]:
+	return [BLOCK, BLOCK + Vector2i.RIGHT, BLOCK + Vector2i.DOWN, BLOCK + Vector2i.ONE]
+
+func run(t: TestRunner) -> void:
+	_test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t)
+	_test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t)
+	_test_ground_nobody_can_walk_is_no_edge(t)
+
+func _park_map() -> CityMap:
+	var map := StreetMap.full()
+	map.fill_rect(CityMap.block_rect(BLOCK), GameEnums.TileType.PARK)
+	return map
+
+## Every tile of the lattice around the park, which of them touch it.
+func _touching_tiles(map: CityMap, edge: CalmEdge) -> Array[Vector2i]:
+	var around := CityMap.block_rect(BLOCK).grow(Tuning.STREET_WIDTH + 2)
+	var found: Array[Vector2i] = []
+	for tile in map.rect_tiles(around):
+		if edge.touches(tile):
+			found.append(tile)
+	return found
+
+## **The edge of a one-block park is the sixteen sidewalk cells along its four sides**: both lanes of
+## the sidewalk next to the grass, four cells a street, and nothing else. No tile of a junction box is
+## in it, since a box meets the block at its corner only diagonally, and neither is the far
+## sidewalk, a carriageway or a building.
+func _test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t: TestRunner) -> void:
+	var map := _park_map()
+	var rect := CityMap.block_rect(BLOCK)
+	var edge := CalmEdge.of(map, rect)
+	var cells := {}
+	var in_a_box := false
+	var off_the_sidewalk := false
+	for tile in _touching_tiles(map, edge):
+		cells[tile / ReachabilityGrid.CELL] = true
+		in_a_box = in_a_box or CityMap.junction_at(tile) != Vector2i(-1, -1)
+		off_the_sidewalk = off_the_sidewalk or map.tile_at(tile) != GameEnums.TileType.SIDEWALK
+	t.check(cells.size() == 16, "the park's edge is sixteen cells (%d)" % cells.size())
+	t.check(not in_a_box, "no tile of a junction box touches the park")
+	t.check(not off_the_sidewalk, "only sidewalk touches it")
+	var west := rect.position.x - 1
+	t.check(edge.touches(Vector2i(west, rect.position.y + 3))
+			and edge.touches(Vector2i(west - 1, rect.position.y + 3)),
+			"both lanes of the sidewalk beside the grass touch it, the outer lane through its cell")
+	t.check(not edge.touches(Vector2i(west - 4, rect.position.y + 3)),
+			"the far sidewalk of that street does not")
+	t.check(not edge.touches(Vector2i(west - 2, rect.position.y + 3)),
+			"nor does its carriageway")
+	t.check(not edge.touches(rect.position + Vector2i(3, 3)),
+			"and the park's own ground is not the edge")
+
+## **A corner's end cells are the two sidewalk cells beside its box that touch the park**, one on each
+## of the two streets that meet there along the park; a junction away from the park has none.
+func _test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t: TestRunner) -> void:
+	var map := _park_map()
+	var edge := CalmEdge.of(map, CityMap.block_rect(BLOCK))
+	for corner in _corners():
+		var cells := edge.end_cells_at(corner)
+		t.check(cells.size() == 2, "the corner %s has two end cells (%d)" % [corner, cells.size()])
+		var box := Rect2i(corner * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		for cell in cells:
+			var rect := CalmEdge.rect_of(cell)
+			t.check(not rect.intersects(box) and rect.grow(1).intersects(box),
+					"the end cell %s at %s lies beside its box, outside it" % [rect, corner])
+			t.check(edge.touches(rect.position), "and touches the park")
+	t.check(edge.end_cells_at(BLOCK + Vector2i(-1, -1)).is_empty(),
+			"a junction away from the park has no end cell")
+
+## A cell whose touching tiles nobody can walk on is no part of the edge: a route cannot start there.
+func _test_ground_nobody_can_walk_is_no_edge(t: TestRunner) -> void:
+	var map := _park_map()
+	var rect := CityMap.block_rect(BLOCK)
+	var cell_tiles := Rect2i(Vector2i(rect.position.x - 2, rect.position.y + 2), Vector2i(2, 2))
+	map.fill_rect(cell_tiles, GameEnums.TileType.BUILDING)
+	var edge := CalmEdge.of(map, rect)
+	t.check(not edge.touches(cell_tiles.position) and _touching_tiles(map, edge).size() == 60,
+			"a cell with no walkable tile beside the grass is not in the edge")

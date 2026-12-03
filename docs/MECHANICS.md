@@ -913,7 +913,9 @@ A day 1's first attempt does not start on her. When the title is dismissed (or, 
 1, when its brief is continued) the view cuts to the tutorial park, rests there, follows the
 tutorial route back at one pace to her door and hands the view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre, the junctions the route passes back to the one it leaves the doorstep's street
-at, and the doorstep, is `OpeningShot.line_for()`). A tap or a key skips it. It is an **experiment**:
+at, and the doorstep, is `OpeningShot.line_for()`). The route ends at the junction on the park's
+near corner, so the shot crosses the park's own corner to that junction and follows the lesson
+streets home; it never travels the street along the park. A tap or a key skips it. It is an **experiment**:
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
 

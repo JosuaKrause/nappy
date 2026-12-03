@@ -75,7 +75,7 @@ class _PastRoute extends TutorialRoute:
 func _test_the_route_it_is_made_for(t: TestRunner) -> void:
 	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
 	var streets: Array[StreetNetwork.Segment] = []
-	for i in 5:
+	for i in 4:
 		streets.append(StreetNetwork.Segment.new(Vector2i(i + 1, 0), true))
 	var street := streets[2].tile_rect()
 	var half := Rect2i(street.position + Vector2i(street.size.x / 2, 0),

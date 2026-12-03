@@ -34,6 +34,13 @@ func _test_the_line_runs_from_the_park_back_along_the_route_to_the_door(t: TestR
 			and line[3] == _centre(Vector2i(2, 2)),
 			"then the junctions from the route's far end back to where it leaves the doorstep's street")
 	t.check(line[4] == door, "and ends at her door")
+	var corners: Array[Vector2i] = [Vector2i(4, 3), Vector2i(3, 4), Vector2i(4, 4)]
+	var reaches_another_corner := false
+	for corner in corners:
+		reaches_another_corner = reaches_another_corner or line.has(_centre(corner))
+	t.check(not reaches_another_corner,
+			"no leg after the first goes to a corner of the park the route does not end at, so the "
+			+ "camera never travels a street along the park")
 
 ## A camera standing for hers, in the tree and current, looking at `at`.
 func _her_camera(t: TestRunner, at: Vector2) -> Camera2D:

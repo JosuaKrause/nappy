@@ -4,7 +4,7 @@ extends DawnPhase
 ## whose spec walks it, `DawnContext.tutorial_route()`): the market stall on the sidewalk across from
 ## the line for (2), a noise she can pass wide; the delivery van shutting the line's sidewalk just
 ## past the box where the line crosses for (4); the yeller pacing the line's sidewalk for (6), the
-## street before the park's. (3)'s dog walker is sent toward her by the director, never placed
+## last street before the park. (3)'s dog walker is sent toward her by the director, never placed
 ## (`EventDirector`), and (5) is the crossing where the cars start, the far end of (4)'s street,
 ## where the line crosses a carriageway again (`TutorialRoute`).
 ##
@@ -17,8 +17,9 @@ extends DawnPhase
 ## option measured.
 ##
 ## Every other location of the route's units past the first block, its lesson streets and their
-## junction boxes, is drawn empty, so nothing else stands between the lessons, and every unit off
-## the route draws from its view's bag as on any other day. *(gentle-owl #1253: on day 1 the
+## junction boxes, and of the street along the park and its far box, is drawn empty, so nothing else
+## stands between the lessons, and every unit off the route draws from its view's bag as on any
+## other day. *(gentle-owl #1253: on day 1 the
 ## obstacles on the way to the park are placed at dawn, authored to teach one lesson after another,
 ## and placement off the route happens normally.)*
 ##
@@ -68,6 +69,8 @@ func run(context: DawnContext) -> void:
 				else "has no tile of its slot the day's rules allow"])
 	var units := {}
 	for unit in route.units_past_the_first_block():
+		units[unit] = true
+	for unit in route.park_street_units():
 		units[unit] = true
 	for location in locations.open_locations():
 		if units.has(location.part_of()):
