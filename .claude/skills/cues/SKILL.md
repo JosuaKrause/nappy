@@ -194,15 +194,17 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
-shape and colour, holding the picture of the thing as the street draws it and at most one **sign**
-beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
+shape and colour, holding the picture of the thing as the street draws it (the crosswalk
+excepted: a glyph of its own, the pram on bold stripes between their curbs, brisk-squirrel) and at
+most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
 sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *this way is shut, go back that
 way* and a straight blue arrow says *the route is that way*, and a how-to (the crosswalk, the hut) has
 nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
 **on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Three blue arrows,
 then: the U-turn and the straight one beside a picture, the slim one on it; using the crosswalk shows
-the same picture with no arrow. `HintSigns` is the one place that says which hint carries which sign.
+the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one
+place that says which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
 where she stands, read from the world (the street and the side of the barrier she is on, or a

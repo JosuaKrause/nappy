@@ -6,10 +6,11 @@ extends Node2D
 ## (`HintWatch`). The
 ## frame is a baked picture of the `ui` atlas page (`docs/GRAPHICS.md`): a paper-white cloud, unlike
 ## the danger vocabulary in shape and colour, so it never reads as danger (**cues**). What it holds
-## is the thing as the game draws it in the street (`HintPicture`, from `HintPictures`), scaled
-## into the cloud's paper, and the bubble points at nothing: the thing it names is in the street,
-## not drawn over her head. Every picture is laid through the drawer it is handed
-## (`SceneryDrawer`), so a test hands one that records what it is told to lay.
+## is the thing as the game draws it in the street, or for the crosswalk a glyph of its own
+## (`HintPicture`, from `HintPictures`), scaled into the cloud's paper, and the bubble points at
+## nothing: the thing it names is in the street, not drawn over her head. Every picture is laid
+## through the drawer it is handed (`SceneryDrawer`), so a test hands one that records what it is
+## told to lay.
 ##
 ## **One scale for every layer of a picture, never above 1, with the aspect kept**: the whole picture
 ## fits the box it is given, `PICTURE_ALONE` (34x20, the middle of the paper) when it stands alone
@@ -30,8 +31,8 @@ extends Node2D
 
 const FRAME := &"ui/thought_bubble"
 ## The atlas pages the bubble's pictures are regions of, each held for as long as it stands: the
-## frame's own page (the signs are regions of it too), the events' silhouettes, the closure's barrier
-## and sign, the chalk mark and the crowd's bodies.
+## frame's own page (the signs and the crosswalk glyphs are regions of it too), the events'
+## silhouettes, the closure's barrier and sign, the chalk mark and the crowd's bodies.
 const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"crowd"]
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
@@ -159,12 +160,9 @@ func _draw_picture(centre: Vector2, box: Vector2) -> void:
 		if not part.has_area():
 			continue
 		var texture := _picture.texture(i)
-		var source := _picture.part(i)
+		var source := Rect2()
 		if part != layer:
-			var shown_of := source if source.has_area() \
-					else Rect2(Vector2.ZERO, texture.get_size())
-			var ratio := shown_of.size / layer.size
-			source = Rect2(shown_of.position + (part.position - layer.position) * ratio,
-					part.size * ratio)
+			var ratio := texture.get_size() / layer.size
+			source = Rect2((part.position - layer.position) * ratio, part.size * ratio)
 		_drawer.draw(self, texture, Rect2(centre + (part.position - shown.get_center()) * fit,
 				part.size * fit), source, _picture.tint(i))

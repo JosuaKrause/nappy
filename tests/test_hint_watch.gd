@@ -94,7 +94,7 @@ class _Pictures extends HintPictures:
 	var _asked_directions: Array[Vector2i] = []
 
 	func _init() -> void:
-		super(null, null)
+		super(null)
 
 	## Takes the kind's picture away.
 	func take_away(kind: HintKind.Kind) -> void:

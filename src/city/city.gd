@@ -213,8 +213,6 @@ var _day := 1
 ## The scene's TileSet is the immutable source for every daily repaint. Reusing the Ground layer's
 ## current TileSet would feed a prior day's composed grass atlas back into the compositor.
 var _authored_ground_tile_set: TileSet
-## What `ground_pictures()` answers, made on the first ask.
-var _ground_pictures: GroundTilePictures = null
 var scenery: SceneryResidency
 ## The walk whose kerbs are tinted (`tint_the_route()`): the day's tree, or the escape's chains once
 ## they are planned. Null until one is handed in, and again after every repaint of the ground.
@@ -1305,15 +1303,6 @@ func _is_on_the_tinted_route(tile: Vector2i) -> bool:
 ## Overrides CityDressing.buildings.
 func buildings() -> Array[Building]:
 	return _buildings
-
-## The pictures of the ground's tiles as this city's tile map draws them, asked of the composed tile
-## set at the moment of the ask (`GroundTilePictures`).
-##
-## Overrides CityDressing.ground_pictures.
-func ground_pictures() -> GroundTilePictures:
-	if _ground_pictures == null:
-		_ground_pictures = GroundTilePictures.new(scenery_ground)
-	return _ground_pictures
 
 ## The lights on the spine (`TrafficSignals`), for whoever reads which junction shows red.
 func traffic_signals() -> TrafficSignals:
