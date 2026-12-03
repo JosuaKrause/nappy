@@ -78,6 +78,9 @@ func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 			_with_a_tile_listed_twice(data))
 	t.check("\n".join(_errors(twice)).contains("listed twice"),
 			"a tile listed twice is refused")
+	var strip := RecipeCityBuilder.build(Shipped.rows(), _with_a_one_row_lot(data))
+	t.check("\n".join(_errors(strip)).contains("one row deep"),
+			"a building one row deep is refused")
 
 ## The live map against the recipe's own lists, never against a generated city *(mossy-marmot,
 ## inbox #618, the player's choice: "Finish fully handcrafted layouts now")*: each stretch tile
@@ -230,6 +233,15 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 				func(item: StreetTrees.Planted) -> bool: return treed_map.in_stretch(item.tile))
 		t.check(shown.size() == 1 and shown[0].tile == planted,
 				"the authored tree list supplies the placement drawing and clearance use")
+
+## `data` with its first building's lot cut down to one row, the south one, so it still fronts the
+## stretch.
+func _with_a_one_row_lot(data: Dictionary) -> Dictionary:
+	var strip := data.duplicate(true)
+	var first: Dictionary = strip.stretch.buildings[0]
+	first.lot[1] = int(first.lot[1]) + int(first.lot[3]) - 1
+	first.lot[3] = 1
+	return strip
 
 ## `data` with its first road run listed a second time.
 func _with_a_tile_listed_twice(data: Dictionary) -> Dictionary:

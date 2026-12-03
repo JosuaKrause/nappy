@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_guarantees_hold_across_seeds(t)
 	_test_determinism(t)
 	_test_buildings_tile_the_blocks(t)
+	_test_no_building_is_one_row_deep(t)
 	_test_home_opens_onto_the_street(t)
 	_test_a_precincts_own_ground_is_never_built_over(t)
 	_test_no_alley_on_the_home_block(t)
@@ -245,6 +246,31 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 				if map.tile_at(tile) != GameEnums.TileType.BUILDING:
 					stray += 1
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
+
+## **No building is one row deep: every piece has a row of wall and a row of roof at the
+## minimum, courtyards included** (the player's rule for every building the city draws, inbox note 1957).
+## A hole cut through a block leaves a piece one row deep when it lands a row from an edge, and a
+## courtyard's own cuts do it most (the band north of its court, the strip beside its archway), so
+## the sweep holds every piece of every city and not a list of the cuts it knows of. The tiles are
+## still covered exactly once, since a piece joined to its neighbor takes the neighbor's tiles with
+## it and drops none.
+func _test_no_building_is_one_row_deep(t: TestRunner) -> void:
+	var pieces := 0
+	var courtyards := 0
+	for i in CACHED_SEEDS:
+		var map := _map(i)
+		courtyards += map.courtyard_lots().size()
+		var shallow := 0
+		for rect: Rect2i in map.building_lots():
+			pieces += 1
+			if rect.size.y < CityGenerator.MIN_BUILDING_ROWS:
+				shallow += 1
+		t.check(shallow == 0, "seed %d: no building piece is one row deep (%d are)" % [_seed(i), shallow])
+		t.check(_area(map.building_lots()) == map.tiles_of_type(GameEnums.TileType.BUILDING).size()
+				and not _overlaps(map.building_lots()),
+				"seed %d: the pieces still cover every BUILDING tile exactly once" % _seed(i))
+	t.check(pieces > 0 and courtyards > 0,
+			"the sweep had buildings and courtyards to ask (%d pieces, %d courtyards)" % [pieces, courtyards])
 
 func _test_home_opens_onto_the_street(t: TestRunner) -> void:
 	for i in 12:

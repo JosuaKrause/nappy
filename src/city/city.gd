@@ -1078,9 +1078,10 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("h:%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y])
 	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
-	# Slivers left beside an alley or a plaza are shallow lots; cap them to a low wall
-	# rather than letting the extrusion swallow the whole roof. A one-tile sliver is all
-	# wall, which is the one case where there is no roof to protect.
+	# Shallow lots left beside an alley or a plaza are capped to a low wall rather than letting
+	# the extrusion swallow the whole roof. No lot the generator makes is one row deep
+	# (`CityGenerator.MIN_BUILDING_ROWS`), so the cap always leaves a roof row; the `maxi(1, ...)`
+	# only keeps a hand-built one-row lot from asking for a negative wall.
 	var cap := maxi(1, mini(lot_depth_tiles - 1,
 			floori(lot_depth_tiles * MAX_HEIGHT_FRACTION)))
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)

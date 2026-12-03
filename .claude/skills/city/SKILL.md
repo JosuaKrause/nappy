@@ -18,6 +18,8 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **A closure is silent**: it shapes the route and adds nothing to the meter.
 - **One main road, two precincts**, and every reader of the street hierarchy agrees.
 - **Never the bare word "blocker"**: it answers three questions with one word.
+- **No building is one tile high**: every piece has a row of wall and a row of roof at the minimum,
+  courtyards and every other cut included.
 
 Three reference files beside this one are read on demand: `references/adding-things.md` before
 adding a tile type, a block purpose or a closure kind; `references/sweeps.md` before writing a
@@ -58,6 +60,26 @@ in `docs/CITY.md`, "Calm zones"). Three consequences:
 them — a zone is a shortcut as well as a destination. Only the *lattice* lost the street, which is
 why the absent streets are a set of segment keys and `closed_tile_set()` is a set of tiles.
 **Anything that travels the lattice asks `CityMap.is_street()`, not `is_walkable()`.**
+
+## No building is one tile high
+
+**Every building piece the generator stands is at least `CityGenerator.MIN_BUILDING_ROWS` (2) rows
+deep: one row of wall and one row of roof at the minimum, and that holds for the pieces of a
+courtyard, the strips beside an archway or an alley and every other cut** (the player's words of
+2026-12-03, inbox note 1957). A roof with no wall or a wall with no roof is a strip and not a
+building. Width is free; only the depth, what shows as height on the screen, is held.
+
+- **A cut that would leave a one-row piece is laid differently, and the piece is never dropped**: a
+  solid tile with no building over it is a wall she walks through unseen. `_court_rect()` keeps two
+  rows of building north of a court, and `_without_one_row_pieces()` joins any other one-row piece to
+  its neighbor above or below, the same tiles in recut pieces.
+- **A new source of holes or lots needs no rule of its own** when its pieces reach `CityMap.building_lots()`
+  through a block's carved rects; `_without_one_row_pieces()` runs over every block's pieces. A lot
+  added any other way (a dead end's plug, a recipe's authored lot) is held to the same depth by hand.
+- **`tests/test_generator.gd` holds it over many seeds** and asserts the tiles are still covered
+  exactly once, and `tests/probes/no_one_tile_buildings.gd` prints how many pieces a sweep leaves
+  one row deep, with a fingerprint per seed of its tiles and its lots, to tell a change that moves
+  tiles from one that only recuts pieces.
 
 ## Every day stays winnable, and always has somewhere else to go
 
