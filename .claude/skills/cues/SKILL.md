@@ -304,7 +304,8 @@ picture and layout runs, and the engine's own data before any drawing — is
   reversing arrow at a barrier pointing the way back and for other arrows only where they give a
   sensible direction (inbox #1830 in jolly-llama), and, on going the wrong way on day 1, for the
   turn-around and not the crosswalk (inbox #1951 in mossy-hare), so the U-turn on the way back to the route is the
-  player's, and so is the crosswalk's bubble staying down off the route before the park. The design's
+  player's; the crosswalk's bubble staying down while she is off the route before the park is the
+  orchestrator's reading of that "not the crosswalk", open to overturn. The design's
   picks, each open to the player's overturn in play, are: the park tree beside that arrow (the
   alternative is the arrow alone, or a straight arrow for a sideways step off the route); her heading
   deciding whether the bubble speaks, not on a tick she already walks the arrow's way (the alternative
