@@ -2,7 +2,8 @@ class_name CarFreeStart
 extends RefCounted
 ## Day 1's car-free start: no new car comes into the crowd's box from the moment play begins until
 ## she is past the crossing taught with no cars (lesson (4)'s zebra, a street before the crossing
-## with cars) or is a full block from the tutorial route, whichever comes first
+## with cars) or is a block (`Tuning.BLOCK_SIZE` tiles) from the tutorial route's streets, which is
+## where the next street over begins, whichever comes first
 ## (`docs/MECHANICS.md`, "The car-free start"). Simulation layer, ticked once a tick with her
 ## position by the crowd it was handed to (`Crowd.use_car_free_start()`).
 ##
@@ -37,8 +38,8 @@ func _init(route: Array[Rect2], past_the_crossing: Array[Rect2], block: float,
 ## The start for day 1's `route`: the cars are let in once she stands on the ground past the
 ## crossing with no cars, as the route answers it (`TutorialRoute.ground_past_the_crossing_with_no_cars()`:
 ## the sidewalk the line leaves lesson (4)'s zebra on and everything after it, never the sidewalk
-## she arrives on before the van), or is one street's length (`CityMap.period()` tiles, a block and
-## its road) from the route.
+## she arrives on before the van), or is a block (`Tuning.BLOCK_SIZE` tiles) from the route's
+## streets: the near sidewalk of the next street over, or a block down a side street.
 static func for_route(route: TutorialRoute, hold_cars: Callable, let_cars_in: Callable) \
 		-> CarFreeStart:
 	var ground: Array[Rect2] = [_world_rect(route.doorstep_street().run_rect())]
@@ -47,7 +48,7 @@ static func for_route(route: TutorialRoute, hold_cars: Callable, let_cars_in: Ca
 	var past: Array[Rect2] = []
 	for rect in route.ground_past_the_crossing_with_no_cars():
 		past.append(_world_rect(rect))
-	return CarFreeStart.new(ground, past, float(CityMap.period() * Tuning.TILE_SIZE),
+	return CarFreeStart.new(ground, past, float(Tuning.BLOCK_SIZE * Tuning.TILE_SIZE),
 			hold_cars, let_cars_in)
 
 static func _world_rect(tiles: Rect2i) -> Rect2:
