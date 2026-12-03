@@ -159,6 +159,33 @@ class CommandLineTests(unittest.TestCase):
         self.git("commit", "-q", "-m", "move the root")
         self.assertTrue(self.cli("site").stdout.endswith("root_moved=true\n"))
 
+    def test_site_reads_the_move_against_the_last_published_commit_not_the_first_parent(self) -> None:
+        # A pins v0.29.2 and is published; P moves the root to v0.29.3 but its deploy fails, is
+        # skipped or is replaced by the next push's run; C is the next push to main.
+        self.commit_and_tag("v0.29.2")
+        self.commit_and_tag("v0.29.3")
+        self.pin("v0.29.2\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pin the root")
+        published = self.git("rev-parse", "HEAD").strip()
+        self.pin("v0.29.3\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "move the root, never published")
+        self.commit("the next push to main")
+        self.assertTrue(
+            self.cli("site").stdout.endswith("root_moved=false\n"),
+            "the first parent names the same release as C, so without --since the move is lost",
+        )
+        self.assertTrue(self.cli("site", "--since", published).stdout.endswith("root_moved=true\n"))
+        self.assertTrue(self.cli("site", "--since", "HEAD").stdout.endswith("root_moved=false\n"))
+
+    def test_site_says_the_root_moved_when_the_last_published_commit_is_unknown(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        self.pin("v0.29.2\n")
+        answered = self.cli("site", "--since", "no-such-commit")
+        self.assertEqual(answered.returncode, 0)
+        self.assertTrue(answered.stdout.endswith("root_moved=true\n"), "nothing published is known, so publish")
+
     def test_site_names_main_by_its_tag_when_main_is_a_release(self) -> None:
         self.commit_and_tag("v0.29.2")
         self.commit_and_tag("v0.29.3")

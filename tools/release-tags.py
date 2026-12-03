@@ -15,8 +15,12 @@ A release is `vX.Y.Z`; `tools/lib_release_tags.py` holds the grammar, which also
 `release_commit=` the full hash of the commit its tag points at, which the deploy exports and keys
 its cached export by; `main=` the name of the build of HEAD (or `--main COMMIT`) for `/rc/`,
 `git describe`'s form against the newest release reachable from it, never a candidate; and
-`root_moved=` `true` when that commit names another release than its first parent did (or its
-parent had no such file), which is when a failed build of main still publishes the root alone. **`root` and
+`root_moved=` `true` when that commit names another release than the commit the site was last published
+from did (or that commit had no such file), which is when a failed build of main still publishes the
+root alone. The commit compared against is `--since COMMIT`, which the deploy fills with the commit of
+Pages' last successful deployment, since a push whose deploy failed, was skipped or was replaced by
+a newer push's run published nothing, so a root it moved is still unpublished; with no `--since` it
+is the first parent. **`root` and
 `site` refuse rather than print an empty or unknown release**: a file that names no release, or a
 release whose tag does not exist here, would have a deploy build the wrong tree for the root.
 
@@ -60,7 +64,7 @@ def answer(args: argparse.Namespace, cwd: Path) -> str:
     release = root_release(cwd)
     commit = tags.tag_commit(cwd, release)
     main = tags.describe_past_release(cwd, args.main)
-    moved = tags.root_release_at(cwd, f"{args.main}^1") != release
+    moved = tags.root_release_at(cwd, args.since or f"{args.main}^1") != release
     return f"release={release}\nrelease_commit={commit}\nmain={main}\nroot_moved={'true' if moved else 'false'}\n"
 
 
@@ -77,6 +81,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
             "  tools/release-tags.py next minor\n"
             "  tools/release-tags.py root\n"
             "  tools/release-tags.py site --main HEAD\n"
+            "  tools/release-tags.py site --main HEAD --since <last published commit>\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -92,6 +97,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     st.add_argument(
         "--main", default="HEAD", metavar="COMMIT", help="the commit of main the deploy builds for /rc/ (default: HEAD)"
+    )
+    st.add_argument(
+        "--since",
+        metavar="COMMIT",
+        help=(
+            "the commit the site was last published from, which root_moved= is read against"
+            " (default: the first parent of --main)"
+        ),
     )
     return parser.parse_args(argv)
 
