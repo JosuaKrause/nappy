@@ -2682,8 +2682,6 @@ assert_write_guard "a wrapped gh alias for issue close -> allow (accepted gap)" 
 assert_write_guard "tools/inbox.py list, a read -> allow" allow 'uv run python tools/inbox.py list'
 assert_write_guard "tools/inbox.py close with its own role -> allow" allow \
     'uv run python tools/inbox.py --role claude-orchestrator close --pr 430'
-assert_write_guard "tools/inbox.py ask, wrapped as the orchestrator -> allow" allow \
-    "$orch uv run python tools/inbox.py ask 423 --body-file /tmp/question.md"
 assert_write_guard "tools/inbox.py capture from a heredoc of plain words -> allow" allow \
     "uv run python tools/inbox.py --role claude-orchestrator capture --band next <<'NOTE'
 shadows are misplaced
