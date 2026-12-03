@@ -25,7 +25,7 @@ const CITY_WITH_ROOM_THE_NEXT_DAY := 7
 
 ## The fourth: one where day 12 leaves the mast no room, so it is absent that day and the check asks
 ## the day, as the last night's does, rather than for the mast.
-const CITY_WITHOUT_ROOM_THE_NEXT_DAY := 10
+const CITY_WITHOUT_ROOM_THE_NEXT_DAY := 20
 
 ## feathery-marmot, day 11 — *"Now just add a new mast close by"* (the player, 2026-10-03, quiet-yak, inbox #486, on a
 ## mark with no live mast near it). On four cities, day 11 is planned the way a played day is and

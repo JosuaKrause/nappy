@@ -911,7 +911,9 @@ a region off. `RouteTree.for_the_run` is that tree, and it is a **witness**: it 
 run will ever use, so a blocker that takes no street off it cannot have made any of them
 unreachable. Candidates therefore exclude the tree rather than the reachability gate merely
 rejecting them afterwards — and day 1's calm is all the calm there will ever be, because an arc
-only ever takes calm ground away.
+only ever takes calm ground away. The witness's routes to a park may run along the park's streets, which a day's tree
+does not ("A route to a park ends where it touches the park"), so the dead ends, and with them every city
+of a seed, do not depend on where a day's route ends.
 
 Five kinds of street may not be a dead end, and the last two are the ones that only show on the ground:
 
@@ -1142,6 +1144,23 @@ the day's other routes start there (gentle-owl #1253). The route is worked out o
 in `main` and handed to `City`, which grows the tree with it at dawn and hands both on in
 `DayStreets`; nothing grows a second tree.
 
+**A route to a park ends where it touches the park** *(inbox #1950, the player: route calculations
+stop when they touch a park, and a street adjacent to a park is not on a route)*. The park's edge is
+the cells outside it that touch it (`CalmEdge`); the park's streets are the streets holding a cell
+of the edge, and its junctions their ends. A route to the park starts on a cell of the edge beside
+the box of one of its junctions, the **end cell**, steps into that box and leaves it, and from there
+stands on no cell of the park's ground, none of its edge or streets (either sidewalk), and in no box
+of another of its junctions (`RouteTree._is_barred()`). So a branch holds exactly one cell touching
+its own park, its last junction is one of the park's, and the street the end cell stands on is **not
+on the walk**: the seal pass treats it as off the tree, the day's rules keep no walked sidewalk on it and
+the kerb tint stops at the box, while the end cell itself is route ground at the cell grain
+(`Corridor.carries_a_route()`). A route
+to a courtyard ends on the first cell of its archway, which touches the court from inside the block.
+A cell a probe cannot get home from without breaking this (a dead-end street off a box it cannot
+enter again) is neither a start nor a step. The lattice count (`StreetNetwork.route_count()`) ends a
+route at either junction of a street the area opens onto already, which is the same sentence at the
+level of junctions.
+
 ### The graph the corridor grows on is smaller than the city
 
 **The corridor is grown on `ReachabilityGrid` cells, and a cell knows nothing about kerbs.** Left to
@@ -1163,6 +1182,11 @@ of it:
 street width and the lattice period are even, so it is exactly three by three cells and no cell is
 half in it; keeping only the crosswalk cells would refuse the corner cells a route turning at that
 junction has to pass through.
+
+**A probe to a park has the park's own cells out of its graph too**: its ground, its edge and
+streets, and every box of its junctions but the one it steps into from the end cell (the first
+paragraph of "How the corridor is built" says why). Another branch is not held to it: a route to
+one park may still cross or run along a different park's ground and streets.
 
 **It is a filter on the growth's own view and on nothing else.** `ReachabilityGrid` is untouched, so
 every guarantee stated over walkable ground — the two-calm-areas invariant, the day's walkability
@@ -1210,7 +1234,8 @@ cuts through from a park or an alley (`RouteTree.junctions()`) — and the box a
 are flooded as one piece of ground (`RouteLineRule`). A row is refused ground where its reach,
 together with everything the morning has already put down, would leave no free walk from the far
 end of one route street meeting the box, through the box, to the far end of every other, and to
-every alley mouth or park cut a route runs into beside the box or a walked sidewalk. A row that
+every alley mouth, park cut or end cell of a route to a park a route runs into beside the box or a
+walked sidewalk. A row that
 leaves the box a free region and the sidewalk a free line is still refused if the two do not touch:
 a free region and a free line that do not meet leave her no line, and no rule that checks one piece
 sees it. A street whose two sidewalks are both in that ground (the home street, or a route street
@@ -1775,7 +1800,8 @@ gatehouse day on a share of that (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, app
 wall around the whole city. `SealPlanner` (`src/routes/seal_planner.gd`) is the
 separate pass that does that: every street off the day's tree, real and not the home's own —
 about 187 of the lattice's 264 on a typical day — carries a **seal** (a share of them from the
-gatehouse day on, below), so the corridor stops being the *cheapest* way through and becomes the
+gatehouse day on, and none on a street where no picture of the day stands clear of a route's end
+cell, both below), so the corridor stops being the *cheapest* way through and becomes the
 *only* free one. It is planned the same morning as the
 closures, off the same tree, and counted apart from the day's events: a seal is a fact about
 where she may walk, not a piece of the catalogue's variety.
@@ -1861,8 +1887,30 @@ flood would see it missing.
 
 **On day 1 the park street is neither sealed nor part of the route**: it is the one open way on
 from the route's last junction, so the sidewalk along the park is open and empty. The day's tree
-carries one cell of it, the end cell, so the seal pass leaves the street unsealed, and the three
-other streets at its far junction keep their mouth seals.
+ends at the park's junction and carries one cell of the street, the end cell, which does not put the
+street on the walk, so the seal pass would seal it like any street off the tree:
+`SealPlanner.plan_day()` skips it on the day she walks the route, and the three other streets at its
+far junction keep their mouth seals.
+
+**On every other day the streets of a park are sealed like any street off the tree**, the one a
+route ends beside included, at the site nearest the street's middle whose bodies, with hers beside
+them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
+the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
+middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
+collapsed frontage, a burst main or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
+leaves the carriageway open, so she loses time there instead of finding it shut.
+
+**Where no picture of the day has such a site, the seal keeps clear of the end cells alone**: the
+site nearest the middle whose bodies cover no tile of an end cell, which may reach the edge of the
+junction box at the street's other end, as a seal at a street's middle can on any day. That is a
+pedestrian street before the burnt-out car is offered, whose two pictures (the burst main and the
+works fence) are as wide as each other, with an end cell at one end and a route through the box at
+the other. **A street where no picture of the day stands clear of even the end cells carries no
+seal**: a pedestrian street with an end cell at each end before the burnt-out car is offered, or a
+street lined with trees whose standing trees take every site a narrow picture would clear the end
+cells from. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
+she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
+whether they should carry no seal either is open.
 
 **On day 2 day 1's walk is exempt**, where she settled in the tutorial park: the lesson streets
 carry no seal though day 2's tree leaves them off it, so the same walk leads her to the park she

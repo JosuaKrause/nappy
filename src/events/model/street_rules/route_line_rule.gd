@@ -62,8 +62,9 @@ class _Arm extends RefCounted:
 		street = segment
 
 ## **A route's junction box and what the flood joins through it**: the box's open tiles, the
-## route streets meeting it, the off-street ground a route runs along next to the box or a walked
-## sidewalk (each mouth a four-connected run of it), and the world rect all of it lies in.
+## route streets meeting it, the ground off the street (or the end cell of a route to a park) a route
+## runs along next to the box or a walked sidewalk (each mouth a four-connected run of it), and the
+## world rect all of it lies in.
 class _Piece extends RefCounted:
 	var box: Array[Vector2i] = []
 	var arms: Array[_Arm] = []
@@ -90,7 +91,8 @@ class _Reading extends RefCounted:
 	func _init(of_version: int) -> void:
 		version = of_version
 
-## One off-street opening a route runs through next to a piece: an alley's mouth, a park cut.
+## One opening a route runs through next to a piece: an alley's mouth, a park cut, the end cell of a
+## route to a park.
 class _Mouth extends RefCounted:
 	var tiles: Array[Vector2i] = []
 
@@ -258,7 +260,8 @@ func _read_standing(around: Array[EventPlan], index: int, piece: _Piece,
 ##    the sidewalk she walks along it (both of the home street's); **that street's far sidewalk
 ##    too while a pacing row stands on the street**, the candidate included, since the man
 ##    shouting is passed on the far side (PLAYTEST-71: "time pass, don't route around them"); and
-##    the off-street tiles a route runs along next to the box or a walked sidewalk.
+##    the off-street tiles (and the end cell of a route to a park) a route runs along next to the box
+##    or a walked sidewalk.
 ## 2. **Free** is a tile no standing row denies at its line reach, a pacing row at its lens.
 ## 3. **Each route street's far end** is the free tiles of its outermost open column away from the
 ##    box, on each of its sidewalks in the ground. A street with no open ground there (built over,
@@ -484,9 +487,10 @@ func _take_band(band: Rect2i, horizontal: bool, away: Vector2i,
 		if along == furthest:
 			end.append(tile)
 
-## The off-street tiles a route runs along next to the box or a walked sidewalk of `piece`
-## (`Corridor.carries_a_route()`, `RouteGroundRule.is_ground_off_the_street()`), grouped into
-## four-connected mouths.
+## The tiles a route runs along next to the box or a walked sidewalk of `piece` that are off the street
+## (`Corridor.carries_a_route()`, `RouteGroundRule.is_ground_off_the_street()`) or on a street the
+## corridor does not walk (`Corridor.depth()` above zero: the end cell of a route to a park, on the
+## park's street), grouped into four-connected mouths.
 func _mouths_of(piece: _Piece) -> Array[_Mouth]:
 	var near := {}
 	for tile in piece.box:
@@ -499,7 +503,8 @@ func _mouths_of(piece: _Piece) -> Array[_Mouth]:
 		for step in StreetRule.NEIGHBOUR_STEPS:
 			var next: Vector2i = tile + step
 			if not near.has(next) and _corridor.carries_a_route(next) \
-					and RouteGroundRule.is_ground_off_the_street(_map, next):
+					and (RouteGroundRule.is_ground_off_the_street(_map, next)
+					or _corridor.depth(next) > 0):
 				opening[next] = true
 	var mouths: Array[_Mouth] = []
 	var seen := {}

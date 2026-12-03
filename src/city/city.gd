@@ -1258,12 +1258,13 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## **A kerb tile qualifies when the walk marks it** (`RouteSource.marks_the_kerb_at()`) **— the mark
 ## says *this street*, not *this sidewalk*.** Both pavements of every street the walk runs along are
 ## tinted, from intersection to intersection, whichever of the street's own cells the walk actually
-## used: a tree that only uses part of a segment — leaving it through an alley or a park, or ending at
-## a calm area partway along — still tints the whole segment, and a chain tints every street it walks
+## used: a tree that only uses part of a segment — leaving it through an alley or a park — still tints
+## the whole segment, and a chain tints every street it walks
 ## (`SealPlanner.runs_through()`), the same set the escape's events stand on and its seals spare.
 ##
-## **Never a street the walk only crosses at a junction, and never an unwalked stretch of the main
-## road.** A junction cell resolves to no segment at all (`StreetNetwork.segment_containing`), so
+## **Never the street a route to a park ends beside** (the end cell on it is route ground, not a route
+## street: the yellow stops at the box on the park's corner), **never a street the walk only crosses
+## at a junction, and never an unwalked stretch of the main road.** A junction cell resolves to no segment at all (`StreetNetwork.segment_containing`), so
 ## crossing one — a route switching pavements, or cutting through from a park or an alley — marks
 ## no street; `RouteTree.junctions()`'s own doc says the same thing from the other side, that such a
 ## crossing "contributes a junction no on-tree street names", and a chain's street it only turns at

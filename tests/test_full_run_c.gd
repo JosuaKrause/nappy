@@ -1,5 +1,5 @@
 extends RefCounted
-## Fourteen days end to end, the run of seed 1234567. One of the parts the suite is split into by seed so
+## Fourteen days end to end, the run of seed 1234568. One of the parts the suite is split into by seed so
 ## none runs two minutes serial; the run is in `tests/full_run_rig.gd`.
 ##
 ## It builds every real piece on purpose: the game's composition is what it tests. Played days with
@@ -9,4 +9,4 @@ extends RefCounted
 const Rig := preload("res://tests/full_run_rig.gd")
 
 func run(t: TestRunner) -> void:
-	await Rig.new().run(t, 1234567)
+	await Rig.new().run(t, 1234568)

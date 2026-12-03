@@ -49,7 +49,7 @@ extends RouteSource
 ## and not a tile.** M69 moved the growth here from the junction graph: a tree of whole streets
 ## puts every park crossing and every alley off the tree, which would make *"closed everywhere off
 ## the path"* (M64) seal the shortcuts the city is built around. Growing on the grid instead lets a
-## branch cut through a park corner or take an alley exactly where the ground allows it, and the
+## branch take an alley exactly where the ground allows it, and end on a cell of its own park, and the
 ## picture in `TelemetryMap` draws cells rather than a line down the middle of every street on the
 ## tree.
 ##
@@ -58,6 +58,18 @@ extends RouteSource
 ## `rim()`, `gaps()` and `is_on_the_tree()` all answer in `Vector3i` segment keys, each
 ## one derived from which cells are on the tree rather than tracked directly. `cells()` is the new
 ## one, for the picture and for `Corridor`'s tile-level questions.
+##
+## **A route to a park ends where it touches the park, and that is one cell.** *(inbox #1950, the
+## player: route calculations stop when they touch a park; a street adjacent to a park is not on a
+## route.)* A route's first cell is a cell of its area's edge (`CalmEdge`) beside the box of one of
+## the area's junctions, the **end cell**, where she steps off toward the grass; its next step is
+## into that box, and from there it never stands on the area's ground, never on a cell of the area's
+## streets (either sidewalk) and never enters a box of another of the area's junctions
+## (`_is_barred()`). So a branch holds exactly one cell touching its own park, its last junction is
+## one of the park's, and the street the end cell is on is **not on the walk**: `_through` records
+## which cells a route runs through as opposed to ends on, and the street grain
+## (`_ensure_street_keys()`) counts only the first. The end cell is still route ground at the cell
+## grain (`carries_a_route()`, `cells()`).
 ##
 ## **The growth walks a smaller graph than the grid.** *(2026-09-14, the player: "why not just
 ## remove the street tiles and main street blocks from the graph entirely?")* Three kinds of cell are
@@ -117,8 +129,35 @@ class Branch extends RefCounted:
 				found[cell] = true
 		return found
 
+## **What a probe to one calm area may not step on** (`_is_barred()`), as grid nodes: the area's own
+## ground, the cells of its streets (both sidewalks and the carriageway) and of its edge, and each of
+## its junctions' boxes (node -> the box's index), with the keys of its streets.
+class AreaBars extends RefCounted:
+	var ground := {}
+	var streets := {}
+	var boxes := {}
+	var street_keys := {}
+	## The nodes a probe to the area can still get home from without breaking the bars, worked out
+	## the first time a probe is grown (`_reach_home()`): where a probe may start and step.
+	var reach := {}
+	var reach_is_known := false
+	## True for the witness (`for_the_run()`): nothing is barred.
+	var is_open := false
+
 ## The branches, in the order they were grown.
 var _branches: Array[Branch] = []
+## Area block -> its `AreaBars`, made for every area the growth is handed.
+var _bars := {}
+## Whether a route to a park ends at the park's junction (R1): true for every day's tree, false for the
+## generator's witness (`for_the_run()`).
+var _ends_at_areas := true
+## Node id -> `true` for every node a route runs through, as opposed to one that is only the first
+## cell of a branch's route, its end cell (`_adopt()`). A street holding no node of this set is not
+## on the walk.
+var _through := {}
+## Segment key -> `true` for every street of every area the growth was handed: not a gap
+## (`gaps()`), since a park's street is the park's edge and not a way between two strands.
+var _area_streets := {}
 
 ## The branches, in the order they were grown. A branch's index is its **colour**, which is what
 ## the sharing is recorded in.
@@ -186,6 +225,11 @@ var _kept := {}
 var _street_keys := {}
 var _street_keys_built := false
 
+## Tile -> `true` for the tiles of the end cells (`end_tiles()`), derived the first time it is asked and
+## dropped when a cell is added.
+var _end_tiles := {}
+var _end_tiles_built := false
+
 ## When a random walk has taken this many steps without arriving, it is replaced by the shortest
 ## way home from where it started.
 ##
@@ -221,10 +265,15 @@ const REFERENCE_DAY := 0
 ## the run will ever use, so *every one of them is still reachable* — which is the property the
 ## gate would otherwise have to search for on every candidate.
 ##
+## **It does not end its routes at the parks' junctions** (R1, "A route to a park ends at ..."): the
+## generator places the hard blockers against it, and a witness grown by R1 would move
+## every city of every seed. It is a witness of reach, which a route along a park's streets is as much as
+## one that ends at its junction.
+##
 ## Named against `for_day` rather than `reference`, which is a method on `RefCounted` and would
 ## have been an override that the engine never calls.
 static func for_the_run(map: CityMap) -> RouteTree:
-	return for_day(map, REFERENCE_DAY, null)
+	return _for(map, REFERENCE_DAY, null, false)
 
 ## **It is grown on the permanent lattice, and today's closures are not in it.**
 ## That reads backwards until the order the day is planned in is in view: the corridor comes
@@ -251,9 +300,16 @@ static func for_the_run(map: CityMap) -> RouteTree:
 ## handed, the tutorial park's branch is the route itself, grown first, and no other branch may use
 ## the route's ground past its first block or the park (`_grow_the_tutorial()`).
 static func for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTree:
+	return _for(map, day, tutorial, true)
+
+## `for_day()`, with whether a route to a park ends at the park's junction (R1). The witness does not
+## end them: the generator places its dead ends against it, so a witness grown by R1 would
+## move every city of every seed, and every recipe and golden that names a street of one.
+static func _for(map: CityMap, day: int, tutorial: TutorialRoute, ends_at_areas: bool) -> RouteTree:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("routes:%d:%d" % [map.city_seed(), day])
 	var tree := RouteTree.new()
+	tree._ends_at_areas = ends_at_areas
 	tree._tutorial = tutorial
 	_grow_into(tree, map, ClosurePlanner.home_street(map), _growable_areas(map),
 			map.blocked_segments(), _lattice_grid(map), rng)
@@ -300,6 +356,9 @@ static func _grow_into(tree: RouteTree, map: CityMap, home: StreetNetwork.Segmen
 		return tree
 	tree._grid = grid
 	tree._absent = closed
+	for area in areas:
+		var bars := tree._bars_for(map, area)
+		tree._area_streets.merge(bars.street_keys)
 	for tile in _rect_tiles(home.tile_rect()):
 		var node := grid.node_at(tile)
 		if node >= 0:
@@ -338,24 +397,25 @@ func _in_a_rolled_order(areas: Array[ClosurePlanner.CalmArea],
 ## that cannot be reached is not a destination, and the walkability guarantee is stated over
 ## *some* calm rather than over this one.
 func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumberGenerator) -> void:
-	var sources := _access_nodes(map, area)
+	var bars := _bars_for(map, area)
+	var sources := _starts_of(map, area, bars)
 	if sources.is_empty():
 		return
 	var colour := _branches.size()
-	var first := _walk_home(sources, colour, rng)
+	var first := _walk_home(sources, colour, bars, rng)
 	if _is_no_route(first):
 		return
 	var branch := Branch.new()
 	branch.area = area.block
 	_branches.append(branch)
-	branch.routes.append(_adopt(first, colour))
+	branch.routes.append(_adopt(first, colour, _ends_at_areas))
 	# Probe two, and it is **the shortest way left** rather than a second wander. A shorter B puts
 	# less of the map in play: *"the shortest path also reduces the overall number of available
 	# blocks, which makes the area more approachable — the player feels less lost."* The same
 	# search that answers *is there a second route* is the second route, so there is no second walk.
-	var second := _shortest_home(sources, colour)
+	var second := _shortest_home(sources, colour, bars)
 	if not _is_no_route(second):
-		branch.routes.append(_adopt(second, colour))
+		branch.routes.append(_adopt(second, colour, _ends_at_areas))
 
 ## A probe that found nothing, or found that the area's way in **is** the doorstep.
 ##
@@ -385,6 +445,115 @@ func _access_nodes(map: CityMap, area: ClosurePlanner.CalmArea) -> Array[int]:
 	for node: int in found:
 		result.append(node)
 	return result
+
+## **Where a probe to `area` may start**: a cell of the area's edge that has a way, on the growth's
+## graph, to a cell that is neither the area's ground nor on one of its streets, or to the doorstep.
+## For a park that is the first sidewalk cell either side of each corner box, and a cell in a box a
+## street meets at a T; a cell mid-block has none. A courtyard's archway cell is its edge and has one.
+func _starts_of(map: CityMap, area: ClosurePlanner.CalmArea, bars: AreaBars) -> Array[int]:
+	if bars.is_open:
+		return _access_nodes(map, area)
+	_reach_home(bars)
+	var found: Array[int] = []
+	for node in _access_nodes(map, area):
+		for edge: Array in _ways(node):
+			var next: int = edge[0]
+			if bars.reach.has(next) and not (bars.ground.has(next) or bars.streets.has(next)):
+				found.append(node)
+				break
+	return found
+
+## **The nodes a probe to the area can still get home from** (`bars.reach`): the doorstep's nodes
+## and every node with an allowed step (`_is_barred()`) onto one already in the set, found by
+## walking the steps backwards from the doorstep. A probe that stays in it always arrives: a pocket
+## of the graph (a dead-end street off a box the probe cannot enter again, a stretch of sidewalk
+## between the area and the main road) is a place the bars would leave it in for good.
+func _reach_home(bars: AreaBars) -> void:
+	if bars.reach_is_known:
+		return
+	bars.reach_is_known = true
+	var queue: Array[int] = []
+	for node: int in _home:
+		bars.reach[node] = true
+		queue.append(node)
+	var head := 0
+	while head < queue.size():
+		var to: int = queue[head]
+		head += 1
+		for edge: Array in _grid.neighbours(to):
+			var from: int = edge[0]
+			if bars.reach.has(from) or _is_barred(bars, from, to, false) or not _has_a_way(from, to):
+				continue
+			bars.reach[from] = true
+			queue.append(from)
+
+## Whether the growth's graph has a step from `from` to `to`.
+func _has_a_way(from: int, to: int) -> bool:
+	for edge: Array in _ways(from):
+		if edge[0] == to:
+			return true
+	return false
+
+## What a probe to `area` may not step on, made once an area.
+func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
+	if _bars.has(area.block):
+		return _bars[area.block]
+	var bars := AreaBars.new()
+	if not _ends_at_areas:
+		bars.is_open = true
+		_bars[area.block] = bars
+		return bars
+	for tile in _rect_tiles(area.rect):
+		if Tile.is_calm(map.tile_at(tile)):
+			_put_node_of(tile, bars.ground)
+	var edge := CalmEdge.of(map, area.rect)
+	for cell in edge.cells():
+		for tile in _rect_tiles(CalmEdge.rect_of(cell)):
+			_put_node_of(tile, bars.streets)
+	for key in edge.streets():
+		bars.street_keys[key] = true
+		var segment := map.street_network().by_key(key)
+		if segment:
+			for tile in _rect_tiles(segment.tile_rect()):
+				_put_node_of(tile, bars.streets)
+	var index := 0
+	for junction in edge.junctions():
+		for tile in _rect_tiles(Rect2i(junction * CityMap.period(),
+				Vector2i.ONE * Tuning.STREET_WIDTH)):
+			_put_node_of(tile, bars.boxes, index)
+		index += 1
+	_bars[area.block] = bars
+	return bars
+
+func _put_node_of(tile: Vector2i, into: Dictionary, value: Variant = true) -> void:
+	var node := _grid.node_at(tile)
+	if node >= 0:
+		into[node] = value
+
+## **Whether a probe to the area `bars` stands for may not step from `from` to `to`** (R1): onto
+## the area's ground or a cell of its streets, or into a box of one of its junctions from a cell
+## outside that box, except as the first step from its own start (`from_start`). The doorstep's
+## street is never barred, since reaching it is the end of every probe.
+func _is_barred(bars: AreaBars, from: int, to: int, from_start: bool) -> bool:
+	if _home.has(to):
+		return false
+	if bars.ground.has(to) or bars.streets.has(to):
+		return true
+	if bars.boxes.has(to):
+		return not from_start and bars.boxes.get(from, -1) != bars.boxes[to]
+	return false
+
+## `node`'s ways that `bars` allows (all of them for null).
+func _open_ways(node: int, bars: AreaBars, from_start: bool) -> Array:
+	var ways := _ways(node)
+	if bars == null or bars.is_open:
+		return ways
+	var found: Array = []
+	for edge: Array in ways:
+		var next: int = edge[0]
+		if bars.reach.has(next) and not _is_barred(bars, node, next, from_start):
+			found.append(edge)
+	return found
 
 ## **The tutorial park's branch is the tutorial route**, adopted before any other branch grows,
 ## and the route's kept ground is then out of every later probe's graph (`_kept`). So no other
@@ -436,7 +605,7 @@ func _grow_the_tutorial(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> 
 		return none
 	var branch := Branch.new()
 	branch.area = park.block
-	branch.routes.append(_adopt(path, _branches.size()))
+	branch.routes.append(_adopt(path, _branches.size(), true))
 	_branches.append(branch)
 	for tile: Vector2i in _tutorial.kept_ground():
 		var node := _grid.node_at(tile)
@@ -455,20 +624,21 @@ func _grow_the_tutorial(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> 
 ## it closes — the standard tool for growing a tree with variety in it, and the reason a route to
 ## a calm area is not the same route two days running. A walk that drifts homeward is a shortest
 ## path with jitter on it, which is the star this class exists to avoid.
-func _walk_home(sources: Array[int], colour: int, rng: RandomNumberGenerator) -> Array[int]:
+func _walk_home(sources: Array[int], colour: int, bars: AreaBars,
+		rng: RandomNumberGenerator) -> Array[int]:
 	var start: int = sources[rng.randi_range(0, sources.size() - 1)]
 	var path: Array[int] = [start]
 	var index := {start: 0}
 	var at := start
 	var steps := 0
-	while not _is_the_end_of_a_probe(at, colour):
-		var ways: Array = _ways(at)
+	while not _is_the_end_of_a_probe(at, colour, bars, path):
+		var ways: Array = _open_ways(at, bars, path.size() == 1)
 		if ways.is_empty():
 			return []
 		steps += 1
 		if steps > _WALK_STEP_LIMIT:
 			var only: Array[int] = [start]
-			return _shortest_home(only, colour)
+			return _shortest_home(only, colour, bars)
 		at = (ways[rng.randi_range(0, ways.size() - 1)] as Array)[0]
 		if index.has(at):
 			var keep: int = index[at]
@@ -493,7 +663,7 @@ func _walk_home(sources: Array[int], colour: int, rng: RandomNumberGenerator) ->
 ## junction-graph version safely could would let probe two start again from that same cell and
 ## share it with probe one. A junction was never part of a route in the old model and had nothing
 ## to protect; a cell is, and does.
-func _shortest_home(sources: Array[int], colour: int) -> Array[int]:
+func _shortest_home(sources: Array[int], colour: int, bars: AreaBars) -> Array[int]:
 	var previous := {}
 	var queue: Array[int] = []
 	for node in sources:
@@ -505,9 +675,11 @@ func _shortest_home(sources: Array[int], colour: int) -> Array[int]:
 	while head < queue.size():
 		var node: int = queue[head]
 		head += 1
-		if _is_the_end_of_a_probe(node, colour):
-			return _unwind(previous, node)
-		for edge: Array in _ways(node):
+		if _could_end_at(node, colour):
+			var path := _unwind(previous, node)
+			if _end_is_clear(node, bars, path):
+				return path
+		for edge: Array in _open_ways(node, bars, previous[node] == -1):
 			var next: int = edge[0]
 			if previous.has(next) or _carries(next, colour):
 				continue
@@ -524,13 +696,53 @@ func _unwind(previous: Dictionary, node: int) -> Array[int]:
 	path.reverse()
 	return path
 
-## A probe is finished when it is home, or when it has found somewhere to merge.
-func _is_the_end_of_a_probe(node: int, colour: int) -> bool:
+## A probe is finished when it is home, or when it has found somewhere to merge that does not carry
+## it back to its own area (`_end_is_clear()`).
+func _is_the_end_of_a_probe(node: int, colour: int, bars: AreaBars, path: Array[int]) -> bool:
+	return _could_end_at(node, colour) and _end_is_clear(node, bars, path)
+
+## Whether `node` is the doorstep or a cell of the tree this colour may merge into.
+func _could_end_at(node: int, colour: int) -> bool:
 	if _home.has(node):
 		return true
 	if not _parent.has(node):
 		return false
 	return not (_tail[node] as Dictionary).has(colour)
+
+## **Whether ending at `node` leaves the whole route clear of its own area** (`bars`, null for no
+## area): a merge stands on a way home that was grown for other areas, and the route a probe adopts
+## is its path and that way, so no cell of the way may be the area's ground or on its streets, and
+## the boxes of the area's junctions the path and the way hold are one box. The doorstep is always
+## clear.
+func _end_is_clear(node: int, bars: AreaBars, path: Array[int]) -> bool:
+	if bars == null or _home.has(node):
+		return true
+	var box := -1
+	for step in path:
+		box = _box_after(bars, step, box)
+		if box == -2:
+			return false
+	var at := node
+	var guard := 0
+	while guard <= _grid.node_count():
+		if bars.ground.has(at) or bars.streets.has(at):
+			return false
+		box = _box_after(bars, at, box)
+		if box == -2:
+			return false
+		if _home.has(at) or not _parent.has(at):
+			return true
+		at = _parent[at]
+		guard += 1
+	return false
+
+## The index of the one area-junction box a route has been in after `node`, `box` before it (-1
+## for none), or -2 where `node` is in a second one.
+func _box_after(bars: AreaBars, node: int, box: int) -> int:
+	var here: int = bars.boxes.get(node, -1)
+	if here < 0 or here == box:
+		return box
+	return here if box < 0 else -2
 
 func _carries(node: int, colour: int) -> bool:
 	return _colours.has(node) and (_colours[node] as Dictionary).has(colour)
@@ -654,7 +866,7 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 ## shared stretch, since a node whose tail now carries the colour is no longer a merge. The home
 ## nodes themselves are never coloured and never appear in the returned route — a door is not a
 ## route.
-func _adopt(path: Array[int], colour: int) -> Array:
+func _adopt(path: Array[int], colour: int, ends_at_an_area := false) -> Array:
 	for i in range(path.size() - 1):
 		if not _parent.has(path[i]):
 			_parent[path[i]] = path[i + 1]
@@ -672,9 +884,18 @@ func _adopt(path: Array[int], colour: int) -> Array:
 		nodes.append(at)
 
 	var route: Array[Vector2i] = []
-	for node in nodes:
+	for i in nodes.size():
+		var node := nodes[i]
 		if _home.has(node):
 			continue
+		# A route's first cell is its end only where it ends at an area; where it does not (the
+		# trunk, the spur), the cells it adds are ones a route runs through, and a cell it merely
+		# passes keeps what it was.
+		if ends_at_an_area:
+			if i > 0:
+				_through[node] = true
+		elif not _colours.has(node):
+			_through[node] = true
 		var carried: Dictionary = _colours.get(node, {})
 		carried[colour] = true
 		_colours[node] = carried
@@ -793,6 +1014,7 @@ func _grow_a_spur_to(tiles: Array[Vector2i]) -> void:
 	_adopt(path, _any_colour_of(path[path.size() - 1]))
 	_street_keys_built = false
 	_street_keys.clear()
+	_end_tiles_built = false
 
 ## The shortest way from the destination's nodes to the nearest node already on the tree,
 ## destination first and merge point last, which is the orientation `_adopt()` expects of a probe.
@@ -853,6 +1075,8 @@ func _ensure_street_keys() -> void:
 	if _street_keys_built:
 		return
 	for node: int in _colours:
+		if not _through.has(node):
+			continue
 		var segment := _map.street_network().segment_containing(_grid.any_tile_of(node))
 		if segment:
 			_street_keys[segment.key()] = true
@@ -900,6 +1124,21 @@ func reaches_the_alley(map: CityMap, rect: Rect2i) -> bool:
 	var segment_b := map.street_network().beside_block(block, side_b)
 	return (segment_a != null and is_on_the_tree(segment_a.key())) \
 			or (segment_b != null and is_on_the_tree(segment_b.key()))
+
+## The tiles of the cells the tree carries without running through them: where a route to a park ends,
+## beside the park's own street (`_through`).
+##
+## Overrides RouteSource.end_tiles.
+func end_tiles() -> Dictionary:
+	if not _end_tiles_built:
+		_end_tiles.clear()
+		for node: int in _colours:
+			if _through.has(node):
+				continue
+			for tile in _map.rect_tiles(CalmEdge.rect_of(_grid.cell_of(node))):
+				_end_tiles[tile] = true
+		_end_tiles_built = true
+	return _end_tiles
 
 ## Whether a branch runs along `tile`'s own cell: the cell's node is one the tree carries, which is
 ## `Corridor.carries_a_route()`'s depth zero read without building a corridor.
@@ -1101,7 +1340,7 @@ func gaps() -> Array[Vector3i]:
 	var found: Array[Vector3i] = []
 	for segment in _map.street_network().segments():
 		var key := segment.key()
-		if is_on_the_tree(key) or not _is_a_real_street(segment):
+		if is_on_the_tree(key) or not _is_a_real_street(segment) or _area_streets.has(key):
 			continue
 		if _crossed_by_the_tree(segment.a, key.z) and _crossed_by_the_tree(segment.b, key.z):
 			found.append(key)

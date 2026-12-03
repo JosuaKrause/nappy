@@ -31,6 +31,9 @@ extends RefCounted
 ##   a row that counts against no line has no ask.
 ## - **A box no street uses** keeps a free tile: an ice cream van whose field covers it all is
 ##   refused, a leaf blower beside it stands.
+## - **The end cell of a route to a park:** with the north street the park's, a route that ends on its
+##   east sidewalk's cell beside the box (a street the route does not walk) keeps the box's way to it:
+##   café tables closing the box tiles it opens onto are refused, and stand where no route ends there.
 ## - **A mouth:** with the north street a park her route crosses from the box, café tables in the
 ##   box's corner, whose field stops short of the park, close the box tiles the park opens onto:
 ##   refused; one corner over they stand.
@@ -75,6 +78,7 @@ func run(t: TestRunner) -> void:
 	_test_three_route_streets_stay_joined(t)
 	_test_a_box_no_street_uses_keeps_a_free_tile(t)
 	_test_the_box_keeps_its_way_into_a_mouth(t)
+	_test_the_box_keeps_its_way_to_the_end_cell_of_a_route_to_a_park(t)
 	_test_the_home_street_is_part_of_her_line(t)
 	_test_a_rule_prepared_ahead_answers_as_one_asked_cold(t)
 	_test_an_ask_is_taken_a_piece_at_a_time(t)
@@ -327,6 +331,25 @@ func _test_the_box_keeps_its_way_into_a_mouth(t: TestRunner) -> void:
 			"café tables closing the box tiles the park her route crosses opens onto are refused")
 	t.check(rule.allows(EventPlan.new(Shipped.rows().by_id("cafe_tables"),
 			map.tile_to_world(other)), other, NONE, NONE), "one corner over they stand")
+
+## **The end cell of a route to a park is an opening of its box**, though it stands on a street the
+## route does not walk: the north street along the park carries no route, and its east sidewalk's
+## cell beside the box is where her route ends, stepping off toward the grass. Café tables in the box's
+## corner, whose field stops short of that cell, close the box tiles it opens onto: refused. The same
+## tables with no end cell in the route stand.
+func _test_the_box_keeps_its_way_to_the_end_cell_of_a_route_to_a_park(t: TestRunner) -> void:
+	var end_cell: Array[Vector2i] = [Vector2i(46, 40), Vector2i(47, 40), Vector2i(46, 41),
+			Vector2i(47, 41)]
+	var with_end := _rule([SOUTH] as Array[Vector3i], [SOUTH_EAST_SIDE] as Array[Rect2i], end_cell)
+	var without := _rule([SOUTH] as Array[Vector3i], [SOUTH_EAST_SIDE] as Array[Rect2i])
+	var corner := Vector2i(46, 43)
+	var tables := EventPlan.new(Shipped.rows().by_id("cafe_tables"), _map.tile_to_world(corner))
+	t.check(tables.distance_from(_map.tile_to_world(Vector2i(46, 41))) > tables.row().line_reach(),
+			"the tables' field stops short of the end cell")
+	t.check(not with_end.allows(tables, corner, NONE, NONE),
+			"café tables closing the box tiles the end cell opens onto are refused")
+	t.check(without.allows(tables, corner, NONE, NONE),
+			"the same tables stand where no route ends beside the box")
 
 func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 	var map := StreetMap.full()

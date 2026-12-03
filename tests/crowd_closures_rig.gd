@@ -20,6 +20,9 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const DoorGround := preload("res://tests/door_ground.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4244
+## The city the door day's scene is built on (`_open_a_door_day()`): one whose first door day has a lowered
+## boom a car comes to a stop at and the boom raises for.
+const DOOR_DAY_SEED := 4246
 ## The city the pocket scenario stands in: its first plain crossroads has cars standing in it when
 ## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
 ## matter of the city, and about half the cities (4242's among them) have none there.
@@ -930,8 +933,8 @@ func _test_a_region_wall_is_shut_and_a_door_is_carved_out(t: TestRunner) -> void
 ## put back are placed by hand, one at a time, on the lane the hut stands beside. `start_day` still
 ## runs first, because that is what builds the day's huts out of the region plan.
 func _open_a_door_day(t: TestRunner) -> Dictionary:
-	var map := MapCache.of(SEED)
-	var run := RunCity.started_run(SEED)
+	var map := MapCache.of(DOOR_DAY_SEED)
+	var run := RunCity.started_run(DOOR_DAY_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, map)
@@ -941,10 +944,10 @@ func _open_a_door_day(t: TestRunner) -> Dictionary:
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), day)
 		var closures_rng := RandomNumberGenerator.new()
-		closures_rng.seed = hash("crowd-door-closures:%d:%d" % [SEED, day])
+		closures_rng.seed = hash("crowd-door-closures:%d:%d" % [DOOR_DAY_SEED, day])
 		city.start_day(state, day, closures_rng)
 		var events_rng := RandomNumberGenerator.new()
-		events_rng.seed = hash("crowd-door-events:%d:%d" % [SEED, day])
+		events_rng.seed = hash("crowd-door-events:%d:%d" % [DOOR_DAY_SEED, day])
 		var consumed: Array[String] = []
 		RunCity.events(city).start_day(DaySpec.for_day(day), events_rng, consumed)
 		if not city.streets().region_plan().door_segments().is_empty():
