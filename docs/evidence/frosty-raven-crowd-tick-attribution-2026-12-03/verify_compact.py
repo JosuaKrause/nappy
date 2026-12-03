@@ -1,5 +1,7 @@
 
 import glob,gzip,json,os,re,statistics as st,sys
+if len(sys.argv) != 2:
+    sys.exit("usage: python3 -I verify_compact.py DIR   (DIR holds the logs and results.json.gz)")
 raw=sys.argv[1]
 res=json.load(gzip.open(os.path.join(raw,'results.json.gz'),'rt'))
 bad=0;n=0

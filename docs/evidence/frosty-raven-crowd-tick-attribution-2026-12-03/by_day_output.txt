@@ -1,0 +1,22 @@
+t00: 12 runs (rounds 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12)
+  day 1: min 2561, median 2704, max 3643
+  day 9: min 702, median 753, max 960
+  day 14: min 1214, median 1296, max 1745
+t12: 13 runs (rounds 0, 1, 2, 4, 8, 10, 12, 13, 14, 15, 16, 17, 18)
+  day 1: min 2718, median 3080, max 3869
+  day 9: min 815, median 949, max 1124
+  day 14: min 1370, median 1600, max 2078
+dx: 3 runs (rounds 13, 14, 15)
+  day 1: min 2874, median 2898, max 3005
+  day 9: min 877, median 891, max 929
+  day 14: min 1542, median 1544, max 1574
+dy: 3 runs (rounds 16, 17, 18)
+  day 1: min 2580, median 2919, max 3292
+  day 9: min 780, median 888, max 951
+  day 14: min 1327, median 1654, max 1941
+t12 minus t00, the batches that ran the two at the same moment (day 1 / day 9 / day 14):
+  round 0: +603 / +66 / +135
+  round 2: +137 / +105 / +149
+  round 8: +226 / +164 / +172
+  round 10: +91 / +161 / +182
+  round 12: +204 / +132 / +86

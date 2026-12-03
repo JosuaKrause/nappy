@@ -1,9 +1,9 @@
-Decide which part of main's crowd tick, +143 µs a tick against v0.29.0's (ratio 1.088, measured in paired runs; the record frosty-raven attributes it), is worth a change, once the phone's frame record says the cost shows. Nothing is optimized before that.
+Whether a part of main's crowd tick is worth cutting is the player's question, once the phone's frame record says the cost shows; nothing is optimized before that. The record frosty-raven holds the attribution and its figures.
 
-What the attribution leaves open, with what each could save of a day-1 tick (about 2.3 ms):
+What the attribution leaves open:
 
-- **The lane interface, about 320 µs (13 to 16 percent).** About 105 of it is calls that read one field or hand on to another call; reading them as the mover's own fields in the strategies would take them but goes against the rule that fields are not API, so it is the player's call. The other 220 are in the interface's remaining methods and are not separated: a bisection of the two steps that added the interface, over the methods and over the changes that came with them, comes first.
-- **Yielding to event figures, up to 104 µs**, the cost of a behaviour the player asked for: only a cheaper way to ask is a change.
-- **World passability, up to 155 µs**, spread over the shared navigator and the one WorldMap.
+- **The lane interface, the largest part.** Part of it is calls that read one field or hand on to another call; reading those as the mover's own fields in the strategies would take them, against the rule that fields are not API, so it is the player's call. The rest is in the interface's remaining methods and is not separated: a bisection of the two steps that added the interface, over the methods and over the changes that came with them, comes first.
+- **Yielding to event figures**, where only a cheaper way to ask would be a change.
+- **World passability**, spread over the shared navigator and the one WorldMap, with no single change identified.
 
-The windowed frame is unmeasured: the sunny-osprey design's 4.0 to 4.3 ms for the crowd's share of a tick frame on days 1 to 3 is consistent with the 3.2 ms headless day-1 tick, and days 2 and 3 are unmeasured.
+Unmeasured: a windowed frame, and days 2 and 3 of the sunny-osprey design's estimate of the crowd's share of a tick frame.
