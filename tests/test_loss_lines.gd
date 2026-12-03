@@ -5,15 +5,12 @@ extends RefCounted
 ## **Why this suite combines the table with the catalogue**: the guarantee is between the two, that
 ## a day's ending id (an id `DayController` hands the table, `EventBus.hard_fail_triggered`'s
 ## reason) always has its own line, and neither module's own suite can see an id the other adds. The
-## ids are read where the game reads them: the rows that end the day (`EventDef.ends_the_day()`) at
-## every heat they are met at, and the rows of their own the escape city, a task and an
-## investigating vehicle's man stand as (`EventCatalogue`), then the two ids that are not rows (a
-## car's strike, the park cordon's `ParkCordon.TRAPPED`). A row added to the catalogue that ends
-## the day is held to the table here with no list to extend.
-
-## The reason a car's strike carries (`EventBus.hard_fail_triggered`): the one ending that is not a
-## row of the catalogue, and which no constant names.
-const _CAR_STRIKE := "car_strike"
+## ids are read where the game reads them: the rows that end the day (`EventDef.ends_the_day()`)
+## or strike her as a car that drives (`EventDef.drives()`) at every heat they are met at, and the
+## rows of their own the escape city, a task and an investigating vehicle's man stand as
+## (`EventCatalogue`), then the two ids that are not rows (a crowd car's strike,
+## `Crowd.CAR_STRIKE`, and the park cordon's `ParkCordon.TRAPPED`). A row added to the catalogue
+## that ends the day or drives is held to the table here with no list to extend.
 
 func run(t: TestRunner) -> void:
 	_test_every_row_that_ends_the_day_has_a_line_of_its_own(t)
@@ -31,7 +28,9 @@ static func _ending_row_ids(rows: EventCatalogue) -> Array[String]:
 	for id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
 		candidates.append(rows.by_id(id))
 	for def: EventDef in candidates:
-		if def.ends_the_day() and not found.has(def.id()):
+		# A car that drives strikes her without its field ending the day (`EventDef.drives()`), and
+		# its id is the cause all the same (`EventInstance.is_lethal_at()`).
+		if (def.ends_the_day() or def.drives()) and not found.has(def.id()):
 			found.append(def.id())
 	return found
 
@@ -45,6 +44,6 @@ func _test_every_row_that_ends_the_day_has_a_line_of_its_own(t: TestRunner) -> v
 				"a catch by '%s' ends the day with a line of its own, not the default" % id)
 
 func _test_the_endings_that_are_not_rows_have_a_line_of_their_own(t: TestRunner) -> void:
-	for id: String in [_CAR_STRIKE, ParkCordon.TRAPPED]:
+	for id: String in [Crowd.CAR_STRIKE, ParkCordon.TRAPPED]:
 		t.check(Texts.HARD_FAIL_TEXT.has(id),
 				"the ending '%s', which is no row, has a line of its own" % id)

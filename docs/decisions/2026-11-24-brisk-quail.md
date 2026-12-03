@@ -22,7 +22,8 @@ breaks, that every loss names its cause, is the table's own (M100).
   and the lorry's lines.
 
 `tests/test_loss_lines.gd` holds that every id that can end a day has a line. It reads the ids where
-the game reads them: every row that ends the day (`EventDef.ends_the_day()`) at every heat it is met
+the game reads them: every row that ends the day (`EventDef.ends_the_day()`) or strikes as a car that drives (`EventDef.drives()`, the patrol car and the fire engine)
+at every heat it is met
 at, over the rows a day can roll (`CatalogueRows.every()`, `EventCatalogue.heated()`), and the rows
 of their own the escape, a task and an investigating vehicle's man stand as. It adds the two endings
 that are not catalogue rows, a car's strike and `ParkCordon.TRAPPED`. A row added to the catalogue
@@ -37,5 +38,4 @@ The wording of the four lines is the builder's pick in the table's voice, open t
 overturn; the player's words name none of them. That the roadblock's guard takes her in rather than
 kills her is read from `docs/NARRATIVE.md`'s tone rule that the baby is never in narrative danger from
 the regime directly, and from `door_guard`'s and the pursuers on foot's lines. A car's strike is the
-one ending id with no constant (`Crowd` emits the literal "car_strike"), so the suite holds it as a
-literal.
+one ending id that names no row; `Crowd.CAR_STRIKE` names it for the emit and the suite to share.
