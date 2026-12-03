@@ -1,12 +1,12 @@
 class_name SceneryWater
 extends Node2D
-## The unreachable south water, kept off the static ground TileMap and drawn behind its chunk's
-## tiles, so a tile that stands in the water (the bulkhead's sea wall,
-## `GroundTiles.stands_in_water()`) shows it through the transparent part of its picture. Each
-## cell is drawn from the south water's one live tile (`SouthWaterTile`), from the place in the
-## tile the cell covers in the world, so the surfaces the ground streams in chunk by chunk meet
-## without a seam and move as one. The tile carries the motion and its clock, so a surface draws
-## its cells once and is never drawn again for the water to move.
+## The unreachable south water, kept off the static ground TileMap: a chunk's open-water cells,
+## from the foot of the sea wall south (the wall's own row, `GroundTiles.BULKHEAD`, holds none),
+## drawn on a surface of its own, a child of the chunk's TileMap. Each cell is drawn from the south
+## water's one live tile (`SouthWaterTile`), from the place in the tile the cell covers in the
+## world, so the surfaces the ground streams in chunk by chunk meet without a seam and move as one.
+## The tile carries the motion and its clock, so a surface draws its cells once and is never drawn
+## again for the water to move.
 
 var cells: Array[Vector2i] = []
 ## The tile the cells are drawn from, handed in by `use_tile()` (the ground does, before the
@@ -14,9 +14,6 @@ var cells: Array[Vector2i] = []
 var _tile: SouthWaterTile = null
 
 func _init() -> void:
-	# Behind the chunk's own TileMap, which is this surface's parent: the water under a sea-wall
-	# cell is drawn first and the stone over it.
-	show_behind_parent = true
 	# Repeat, so a texel sampled at the tile's edge blends with the other edge's, its neighbour in
 	# the world; linear, as the tile is drawn a texel a world pixel and magnified on screen.
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED

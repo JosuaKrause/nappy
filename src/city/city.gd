@@ -680,8 +680,9 @@ func _spawn_the_edge_of_the_city() -> void:
 ## minty-hedgehog: "the water front just goes directly into a short wall and then water. it should
 ## be improved")*.
 ##
-## **Nothing here is walkable and nothing here is solid**: both stand in the bulkhead row, outside
-## the map, and `CityMap` is untouched, so the walkable set and every guarantee stated over it are
+## **Nothing here is walkable and nothing here is solid**: both stand on the sea wall's coping, the
+## top of the bulkhead row outside the map, and rise over the promenade's last row only in the
+## picture, and `CityMap` is untouched, so the walkable set and every guarantee stated over it are
 ## identical tile for tile and the route decision is the one it was. The boundary wall is still
 ## what stops her; the rail is what shows it.
 ##
@@ -705,8 +706,8 @@ func _fit_out_the_bulkhead() -> void:
 	for run in runs:
 		var rail := QuayRail.new()
 		rail.dress(_atlas, (run.y - run.x) * tile)
-		rail.position = Vector2(run.x * tile, edge)
-		add_entity(rail, DrawLayer.Layer.BUILDINGS)
+		rail.position = Vector2(run.x * tile, edge + QuayRail.FOOT_BELOW_EDGE)
+		add_entity(rail)
 		scenery.register(rail.residence())
 	var spacing := CityMap.period() * 0.5
 	var axis := Tuning.STREET_WIDTH * 0.5
@@ -1793,11 +1794,13 @@ func _composed_ground_tile_set() -> TileSet:
 ##
 ## **The border is the land, and each side says a different thing about why the city ends:**
 ##
-## - **South — a bulkhead, then open water.** The southern boundary street is already the *shore*
+## - **South — a sea wall, then open water.** The southern boundary street is already the *shore*
 ##   (`CityGenerator._place_precincts` puts a promenade there and says so), and this is the half of
-##   that sentence the ground was never told. No buildings: the one course of stone is the edge,
-##   with a guard rail and lanterns standing on it (`_fit_out_the_bulkhead`), which this does not
-##   paint.
+##   that sentence the ground was never told. No buildings: the bulkhead row is the sea wall, its
+##   coping at the promenade's level and its face dropping a tile to the water, which begins at its
+##   foot on the row below *(2026-12-03: "the water currently goes all the way to the street. there
+##   should be a wall ~one tile high")*, with a guard rail and lanterns standing on the coping
+##   (`_fit_out_the_bulkhead`), which this does not paint.
 ## - **East and west — a fence, then grass going into forest.** The city runs out into open
 ##   country rather than stopping at anything, which is why the fence is palings and not a wall:
 ##   it has to say *the city ends here* without saying *you are shut in*.
