@@ -7,6 +7,7 @@ extends RefCounted
 ## the body to a tile's centre):
 ##
 ## - **covering the walk**: a body that covers a cell the tree carries (`RouteTree.carries_a_route()`);
+##   Those standing on a street beside an end cell are counted apart as well;
 ## - **covering an end cell**: a body that covers a tile of the end cell of a route to a park
 ##   (`RouteTree.end_tiles()`, asked only where the tree answers it, so the probe runs on a tree
 ##   that has none and prints zero there).
@@ -26,6 +27,7 @@ const SEED_STEP := 7907
 
 func run(t: TestRunner) -> void:
 	var walk_by_day := {}
+	var walk_beside_by_day := {}
 	var ends_by_day := {}
 	var precinct_by_day := {}
 	var cells_by_day := {}
@@ -94,12 +96,14 @@ func run(t: TestRunner) -> void:
 							on_walk = true
 						if ends.has(tile):
 							on_ends.append(tile)
-				if on_walk:
-					walk_by_day[day] = int(walk_by_day.get(day, 0)) + 1
-				if on_ends.is_empty():
-					continue
 				var segment := map.street_network().segment_containing(map.world_to_tile(
 						plan.placed_at()))
+				if on_walk:
+					walk_by_day[day] = int(walk_by_day.get(day, 0)) + 1
+					if segment and _holds_an_end_tile(map, segment, ends):
+						walk_beside_by_day[day] = int(walk_beside_by_day.get(day, 0)) + 1
+				if on_ends.is_empty():
+					continue
 				var precinct := segment != null and TutorialRoute.is_a_precinct(map, segment)
 				ends_by_day[day] = int(ends_by_day.get(day, 0)) + 1
 				if precinct:
@@ -119,11 +123,7 @@ func run(t: TestRunner) -> void:
 			for segment in map.street_network().segments():
 				if not map.has_street(segment.key()) or tree.is_on_the_tree(segment.key()):
 					continue
-				var holds := false
-				for tile in map.rect_tiles(segment.tile_rect().grow(2)):
-					if ends.has(tile):
-						holds = true
-				if not holds:
+				if not _holds_an_end_tile(map, segment, ends):
 					continue
 				end_streets_by_day[day] = int(end_streets_by_day.get(day, 0)) + 1
 				if not sealed_streets.has(segment.key()):
@@ -137,11 +137,20 @@ func run(t: TestRunner) -> void:
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 		walk_total += int(walk_by_day.get(day, 0))
 		ends_total += int(ends_by_day.get(day, 0))
-		print("SEALS day %2d | bodies covering the walk %3d | covering an end cell %3d (on a precinct %3d) | end cells touched %3d | streets off the walk holding an end cell %4d, carrying no seal %4d"
-				% [day, int(walk_by_day.get(day, 0)), int(ends_by_day.get(day, 0)),
+		print("SEALS day %2d | bodies covering the walk %3d (on a street beside an end cell %3d) | covering an end cell %3d (on a precinct %3d) | end cells touched %3d | streets off the walk holding an end cell %4d, carrying no seal %4d"
+				% [day, int(walk_by_day.get(day, 0)), int(walk_beside_by_day.get(day, 0)),
+				int(ends_by_day.get(day, 0)),
 				int(precinct_by_day.get(day, 0)), int(cells_by_day.get(day, 0)),
 				int(end_streets_by_day.get(day, 0)), int(unsealed_by_day.get(day, 0))])
 	print("PICTURES covering an end cell: %s" % pictures)
 	print("TOTAL %d cities, %d routes, %d seal bodies | covering the walk %d | covering an end cell %d"
 			% [CITIES, routes, bodies, walk_total, ends_total])
 	t.check(bodies > 0, "there were seal bodies to ask (%d)" % bodies)
+
+## Whether a tile of `ends` stands on `segment` or in the two tiles beyond either end of it, where the
+## junction's box holds the cell beside it (`SealPlanner` asks the same of a street).
+static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment, ends: Dictionary) -> bool:
+	for tile in map.rect_tiles(segment.tile_rect().grow(2)):
+		if ends.has(tile):
+			return true
+	return false

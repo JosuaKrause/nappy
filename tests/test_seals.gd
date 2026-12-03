@@ -81,11 +81,8 @@ func run(t: TestRunner) -> void:
 	_test_the_car_accident_seals_from_day_two(t)
 	_test_day_two_leaves_day_ones_walk_open(t)
 	_test_a_seal_stands_clear_of_the_end_cell_of_a_route(t)
-	var zz_a := Time.get_ticks_msec()
 	_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t)
-	var zz_b := Time.get_ticks_msec()
 	_test_no_seal_covers_an_end_cell_on_a_real_day(t)
-	print("ZZTIME fake %d real %d days %s" % [zz_b - zz_a, Time.get_ticks_msec() - zz_b, _days_of_each_offer()])
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
@@ -464,7 +461,10 @@ const _SEAL_SHARE_TOLERANCE := 0.1
 ## `SealPlanner.GATEHOUSE_DAY_SEAL_SHARE` of those streets carry one (azure-puffin, point 4: "fewer
 ## of all three"), so there the check is the share sealed over the seed's days with the wall, and
 ## still never a seal off the candidates. Which days those are is the day's spec's answer, the one
-## the planner is handed, not a comparison with the day number made here.
+## the planner is handed, not a comparison with the day number made here. A street where no picture of
+## the day stands clear of a route's end cell carries no seal either (`SealPlanner.plan_day()`), the
+## case `_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal` holds; a city of this
+## suite that showed one would fail the count here.
 func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 	for map in _maps:
 		var walled_candidates := 0

@@ -1516,7 +1516,7 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## **A walk that meets a body of the crowd on a turn is no golden**: where the body is pushed
 ## differs between machines by the last bits of a float (x86_64 against arm64), which decides whether
 ## a push lands, so day 8's is run seed 2's, which meets none (run seed 777's did: a body pushed her
-## on CI's runner at the turn and not on an arm64 machine, and the walks parted by 12 px).
+## on CI's runner at the turn and not on an arm64 machine, and the walks parted by 11 px).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
