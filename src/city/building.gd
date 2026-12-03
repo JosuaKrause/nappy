@@ -1095,9 +1095,9 @@ func _entrance_door_texture() -> StringName:
 # ------------------------------------------------------------------ drawing ---
 
 ## Whether `row` draws a window at column `col`. Every row does, except the ground floor
-## (`row == 0`) of a multi-story building that is not on the home block: a ground floor is shops or
-## blank wall, never windows (`docs/CITY.md`, "A front is district and block purpose"), and a
-## one-row facade has no upper floor to make it multi-story in the first place.
+## (`row == 0`) of a multi-story building: a ground floor is shops or blank wall, never windows
+## (`docs/CITY.md`, "A front is district and block purpose"), her own building's ground floor, the
+## lobby, included; a one-row facade has no upper floor to make it multi-story in the first place.
 ## **Her own building (`_is_her_building`) draws the escape's windows and no others**: none on
 ## the ground floor, which is the lobby, and on each floor above it the windows of a hallway, at
 ## `_her_window_columns()`, so it has the number of windows the escape's building has on each floor.

@@ -1087,12 +1087,6 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 
 ## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
 ## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
-## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
-## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
-## block, six tiles for the door building on every seed tested — comfortably clear of the four
-## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
-## reported as a fork rather than silently losing the roof, which is why this clamps to
-## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
 ## her building: the one place the city works that out, read by the height and handed to the
 ## building (`Building.mark_as_her_building()`). It reads only `_door_world_x_range()`, which needs
@@ -1103,6 +1097,14 @@ func _is_door_lot(rect: Rect2i) -> bool:
 	var door_x_range := _door_world_x_range()
 	return world.position.x < door_x_range.y and world.end.x > door_x_range.x
 
+## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
+## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
+## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
+## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
+## block, six tiles for the door building on every seed tested — comfortably clear of the four
+## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
+## reported as a fork rather than silently losing the roof, which is why this clamps to
+## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.
 func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var tiles := HOME_BUILDING_WALL_ROWS if _is_door_lot(rect) else HOME_FLANKING_WALL_ROWS
 	var cap := maxi(1, lot_depth_tiles - 1)

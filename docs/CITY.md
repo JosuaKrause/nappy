@@ -424,8 +424,8 @@ windows and the ground floor are the district's own pictures, tinted as any buil
 escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
 door stands in front of (`City._is_door_lot()`, the lot whose world span overlaps the door's) and hands
 it to that building (`Building.mark_as_her_building()`); the height and the neighbor's window read
-that one answer. A front narrower than the hallway keeps its windows apart and has one in every
-column. `tests/test_home_block.gd` counts the floors and windows off the escape's own plan and holds
+that one answer. Her windows never share a column: a front of four columns or more carries all four
+on each floor above the ground, and a front of fewer than four has a window in every column. `tests/test_home_block.gd` counts the floors and windows off the escape's own plan and holds
 the front to them.
 
 ## Calm zones

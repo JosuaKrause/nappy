@@ -238,7 +238,7 @@ func _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t: Te
 
 	var home := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 96.0), 64.0, true)
 	t.check(home.blank_ground_floor_cells().is_empty(),
-			"her own building keeps its windows, so the accessor has nothing to offer")
+			"her own building is no blank wall to paste on, so the accessor has nothing to offer")
 	home.free()
 
 	var shallow := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 32.0), 32.0)
@@ -251,17 +251,21 @@ func _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t: Te
 ## Replays `_build_windows()`'s own RNG stream and the window style match, using only
 ## the public consts the windows are drawn with — never the private `_WindowStyle` enum —
 ## so this pins the *behaviour* `main` already has rather than an implementation detail of it. Run
-## for both a home and a non-home building at the same seed, since the rule change reads
-## `is_on_home_block()` only in which cells draw a window and must not have touched this roll at all.
+## for an ordinary building and for her own (`mark_as_her_building()`) at the same seed: the ordinary
+## one draws the rolled window in every cell above the ground floor, hers draws none on the ground
+## floor and, in the cells where it draws a window, the very window the roll gave, so choosing which
+## cells show a window moves no roll.
 func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> void:
 	var buildings: Array[Building] = []
-	for is_home: bool in [false, true]:
-		buildings.append(_new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 96.0), 64.0,
-				is_home, Vector2(4321.0, 9876.0)))
+	for hers: bool in [false, true]:
+		var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(224.0, 160.0), 128.0,
+				hers, Vector2(4321.0, 9876.0))
+		building.mark_as_her_building(hers)
+		buildings.append(building)
 	await UI.frames(t, 2)
 	for building in buildings:
 		var front: FrontReads = FrontReads.look(building)
-		var is_home := building.is_on_home_block()
+		var hers := building.is_her_building()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%d:%d:%d" % [building.look_variant(), int(building.global_position.x), int(building.global_position.y)])
 		var expected_lit: Array[bool] = []
@@ -281,14 +285,22 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 			Building.WINDOW_DARK: Building.WINDOW_LIT,
 		}[expected_dark]
 		for row in building.wall_tiles():
+			var drawn := 0
 			for col in building.columns():
 				var index := row * building.columns() + col
-				var expected: StringName = expected_lit_texture if expected_lit[index] else expected_dark
+				var rolled: StringName = expected_lit_texture if expected_lit[index] else expected_dark
+				var shown := front.window_at(col, row)
 				if row == 0:
-					expected = &""
-				t.check(front.window_at(col, row) == expected,
-						"home=%s index %d: the window roll and style match _build_windows()'s own stream"
-						% [is_home, index])
+					t.check(shown == &"", "hers=%s index %d: no window on the ground floor" % [hers, index])
+				elif shown != &"":
+					drawn += 1
+					t.check(shown == rolled,
+							"hers=%s index %d: a drawn window is the rolled one from _build_windows()'s own stream"
+							% [hers, index])
+			if row > 0:
+				var expected_drawn := InteriorMap.WINDOW_COLUMNS.size() if hers else building.columns()
+				t.check(drawn == expected_drawn,
+						"hers=%s row %d draws %d windows (%d)" % [hers, row, expected_drawn, drawn])
 		building.free()
 
 ## `_build_front()`'s own seed string never mentions `is_on_home_block()`, so two otherwise-identical
