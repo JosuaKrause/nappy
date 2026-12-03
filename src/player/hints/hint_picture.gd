@@ -8,24 +8,19 @@ extends RefCounted
 var _textures: Array[Texture2D] = []
 var _rects: Array[Rect2] = []
 var _tints: Array[Color] = []
-var _parts: Array[Rect2] = []
 var _size := Vector2.ZERO
 
 ## A picture `size` large, with no layer yet.
 func _init(size: Vector2) -> void:
 	_size = size
 
-## Puts `texture` over the layers so far, filling `rect` of the picture, in `tint` (white leaves the
-## texture's own colours: the colour the street draws a crowd body in is its tint). `part`, when it
-## has an area, is the part of the texture the layer shows, in the texture's own pixels (the half of a
-## curb tile that faces the road); an empty one shows the whole texture. Answers the picture, so the
-## layers read in the order they are laid.
-func with_layer(texture: Texture2D, rect: Rect2, tint := Color.WHITE,
-		part := Rect2()) -> HintPicture:
+## Puts `texture` over the layers so far, the whole of it filling `rect` of the picture, in `tint`
+## (white leaves the texture's own colours: the colour the street draws a crowd body in is its tint).
+## Answers the picture, so the layers read in the order they are laid.
+func with_layer(texture: Texture2D, rect: Rect2, tint := Color.WHITE) -> HintPicture:
 	_textures.append(texture)
 	_rects.append(rect)
 	_tints.append(tint)
-	_parts.append(part)
 	return self
 
 ## How many layers the picture has.
@@ -39,10 +34,6 @@ func texture(index: int) -> Texture2D:
 ## The rectangle layer `index` fills, in the picture's own pixels.
 func rect(index: int) -> Rect2:
 	return _rects[index]
-
-## The part of layer `index`'s texture it shows, in the texture's own pixels; empty for the whole.
-func part(index: int) -> Rect2:
-	return _parts[index]
 
 ## The colour layer `index` is laid in.
 func tint(index: int) -> Color:

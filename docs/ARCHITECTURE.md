@@ -126,8 +126,6 @@ src/
 	                      hands it in, and an event's drawer its own to the event's scenery
 	shadow_drawer.gd      what the buildings' shadows draw their shaded tiles through; the city hands it in
 	scenery_ground.gd     freeable ground chunks, prepared whole or across frames by mode
-	ground_tile_pictures.gd  a ground tile as the street's tile set draws it (the thought bubble's
-	                      crosswalk and alley floor), from the composed set's own sheet
 	scenery_residency.gd  camera view, preparation budget, and wider visual eviction boundary
 	scenery_residence.gd  one placement's standing with the residency: resident or not, the
 	                      ground it covers, and the switch; a building, the home door and

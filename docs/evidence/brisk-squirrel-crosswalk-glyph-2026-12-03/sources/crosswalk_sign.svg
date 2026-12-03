@@ -1,0 +1,18 @@
+<!-- Option A of the crosswalk glyph review (brisk-squirrel): the pedestrian-crossing road sign,
+     a blue square with a white triangle and a walking figure on the stripes, at twice the
+     bubble's scale (40x40, fitted at 0.5). Evidence, not an asset: it is not installed. Its
+     blue is the arrows' colour in a bubble, which the cues skill keeps for where to walk. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" shape-rendering="crispEdges">
+  <rect x="1" y="1" width="38" height="38" rx="5" fill="#1f5fa8" stroke="#221f28" stroke-width="2" shape-rendering="geometricPrecision"/>
+  <path d="M20 5 L36 34 L4 34 Z" fill="#f7f3e8" stroke="#221f28" stroke-width="1" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+  <rect x="9" y="30" width="4" height="3" fill="#221f28"/>
+  <rect x="15" y="30" width="4" height="3" fill="#221f28"/>
+  <rect x="21" y="30" width="4" height="3" fill="#221f28"/>
+  <rect x="27" y="30" width="4" height="3" fill="#221f28"/>
+  <g fill="#221f28" stroke="#221f28" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
+    <circle cx="21" cy="12" r="2.4" stroke="none"/>
+    <path d="M20.5 15 L18.5 22" stroke-width="3.2" fill="none"/>
+    <path d="M18.5 22 L15 28 M18.5 22 L22.5 28" stroke-width="2.4" fill="none"/>
+    <path d="M20 16.5 L16 20 M20 16.5 L24 19.5" stroke-width="2" fill="none"/>
+  </g>
+</svg>

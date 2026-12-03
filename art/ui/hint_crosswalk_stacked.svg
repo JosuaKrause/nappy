@@ -1,0 +1,14 @@
+<!-- The thought bubble's crosswalk where the street runs across the screen and she crosses it up
+     or down: hint_crosswalk_upright.svg turned, three bold stripes stacked on the road between a
+     curb and a strip of sidewalk above and below, in the same colours. Drawn at twice the
+     bubble's scale, 68x40, fitted at 0.5. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="40" viewBox="0 0 68 40" shape-rendering="crispEdges">
+  <rect x="0" y="0" width="68" height="40" fill="#46464f"/>
+  <rect x="0" y="0" width="68" height="5" fill="#8b8478"/>
+  <rect x="0" y="5" width="68" height="2" fill="#a49b8c"/>
+  <rect x="0" y="33" width="68" height="2" fill="#a49b8c"/>
+  <rect x="0" y="35" width="68" height="5" fill="#8b8478"/>
+  <rect x="2" y="9" width="64" height="5" fill="#cfc7ae"/>
+  <rect x="2" y="17.5" width="64" height="5" fill="#cfc7ae"/>
+  <rect x="2" y="26" width="64" height="5" fill="#cfc7ae"/>
+</svg>

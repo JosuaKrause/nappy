@@ -1,26 +1,11 @@
 extends RefCounted
 ## `HintPictures`: which in-game picture each hint shows, over the real region table (the pages the
-## pictures are regions of are acquired here) and a ground that answers the tiles set on it. A
-## subject wins over a hint's fixed picture, each hint with none answers its fixed picture's layers
-## where the street takes them from, and a hint with neither answers null.
-
-## The street's tiles as far as the suite lays them: a plain 32x32 texture for a source it names.
-class _Ground extends GroundTilePictures:
-	var _laid := {}
-
-	func lay(source_id: int) -> Texture2D:
-		var texture := PlaceholderTexture2D.new()
-		texture.size = Vector2(32.0, 32.0)
-		_laid[source_id] = texture
-		return texture
-
-	## Overrides GroundTilePictures.tile.
-	func tile(source_id: int) -> Texture2D:
-		var texture: Texture2D = _laid.get(source_id)
-		return texture
+## pictures are regions of are acquired here). A subject wins over a hint's fixed picture, each hint
+## with none answers its fixed picture's layers where the street, or for the crosswalk its own
+## glyph, takes them from, and a hint with neither answers null.
 
 const NO_SUBJECT: Array[StringName] = []
-const GROUPS: Array[StringName] = [&"events", &"street_kit", &"decoration"]
+const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -29,33 +14,15 @@ func run(t: TestRunner) -> void:
 	_test_a_subject_wins_and_lays_its_layers_over_one_canvas(t, atlas)
 	_test_a_subject_is_laid_in_the_colours_it_is_given(t, atlas)
 	_test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t, atlas)
-	_test_the_crosswalk_lies_between_its_curbs_the_way_its_street_runs(t, atlas)
+	_test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t, atlas)
 	_test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t, atlas)
 	_test_the_chalk_mark_stands_alone_in_the_outlines_ink(t, atlas)
 	_test_a_hint_with_neither_answers_null(t, atlas)
 	for group in GROUPS:
 		atlas.release(group)
 
-## Every tile a crosswalk picture is laid from.
-const CROSSWALK_SOURCES: Array[int] = [GroundTiles.CROSSING_V, GroundTiles.CROSSING_H,
-		GroundTiles.ROAD, GroundTiles.SIDEWALK_KERB_E, GroundTiles.SIDEWALK_KERB_W,
-		GroundTiles.SIDEWALK_KERB_N, GroundTiles.SIDEWALK_KERB_S]
-
-func _pictures(atlas: AtlasLibrary, lay_the_street := true) -> HintPictures:
-	var ground := _Ground.new()
-	if lay_the_street:
-		for source in CROSSWALK_SOURCES:
-			ground.lay(source)
-	return HintPictures.new(atlas, ground)
-
-## The rectangles and parts the picture lays `tile` in, in the order they are laid.
-func _laid(picture: HintPicture, tile: Texture2D) -> Array[Rect2]:
-	var found: Array[Rect2] = []
-	for i in picture.layer_count():
-		if picture.texture(i) == tile:
-			found.append(picture.rect(i))
-			found.append(picture.part(i))
-	return found
+func _pictures(atlas: AtlasLibrary) -> HintPictures:
+	return HintPictures.new(atlas)
 
 func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var lorry := EventPictures.silhouette_of(EventDef.Look.LORRY)
@@ -91,75 +58,68 @@ func _test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t: TestRun
 				and picture.size() == tree.get_size(), "%s shows the park tree as the street draws it"
 				% HintKind.id_of(kind))
 
-## **The crosswalk lies between its two curbs, laid the way its street runs on the screen**, for both
-## crosswalk hints: a street that runs up the screen (she crosses left or right) has a half curb, two
-## stripe tiles and a half curb across it and a quarter of plain road past each end of the stripes along
-## it; one that runs across the screen has the same turned, with three stripe tiles along it. Every
-## layer is a tile of the street's own set or a part of one.
-func _test_the_crosswalk_lies_between_its_curbs_the_way_its_street_runs(t: TestRunner,
+## **The crosswalk's stripes are a glyph of their own, laid the way its street runs on the screen**:
+## crossing the street shows the stripes between their curbs alone, its arrow lying on them; using the
+## crosswalk shows a short band of them with the pram's own region standing on it, the one the stroller
+## draws, at its own size, centred across the band and its foot on the band's line: in profile on the
+## upright band, from the front on the stacked one. A way up or down (the street runs across the
+## screen) is stacked, a way left or right, or none known, upright. The four glyphs share one canvas,
+## so both bubbles fit their picture at one scale.
+func _test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t: TestRunner,
 		atlas: AtlasLibrary) -> void:
-	for kind: HintKind.Kind in [HintKind.Kind.USE_ZEBRA, HintKind.Kind.CROSS_STREET]:
-		var ground := _Ground.new()
-		var tiles := {}
-		for source in CROSSWALK_SOURCES:
-			tiles[source] = ground.lay(source)
-		var pictures := HintPictures.new(atlas, ground)
-		var id := HintKind.id_of(kind)
-		var up := pictures.of(kind, NO_SUBJECT, [], Vector2i.RIGHT)
-		t.check(up != null and up.size() == Vector2(96.0, 80.0),
-				"%s over a street running up the screen is 96 by 80 (%s)" % [id, up.size()])
-		var stripes_up: Array[Rect2] = [Rect2(16, 8, 32, 32), Rect2(), Rect2(16, 40, 32, 32), Rect2(),
-				Rect2(48, 8, 32, 32), Rect2(), Rect2(48, 40, 32, 32), Rect2()]
-		var laid_up := _laid(up, tiles[GroundTiles.CROSSING_V])
-		t.check(laid_up.size() == 8 and stripes_up.all(func(r: Rect2) -> bool: return laid_up.has(r)),
-				"%s lays four upright stripe tiles between the curbs (%s)" % [id, laid_up])
-		t.check(_laid(up, tiles[GroundTiles.CROSSING_H]).is_empty(),
-				"and none of the stripes that lie across")
-		var left := _laid(up, tiles[GroundTiles.SIDEWALK_KERB_E])
-		t.check(left.size() == 6 and left[0] == Rect2(0, 0, 16, 32) and left[1] == Rect2(16, 0, 16, 32)
-				and left[4] == Rect2(0, 64, 16, 16) and left[5] == Rect2(16, 0, 16, 16),
-				"the left curb is the half of its tile that faces the road, 80 high (%s)" % [left])
-		var right := _laid(up, tiles[GroundTiles.SIDEWALK_KERB_W])
-		t.check(right.size() == 6 and right[0] == Rect2(80, 0, 16, 32) and right[1] == Rect2(0, 0, 16, 32),
-				"the right curb is the half that faces the road, on the right (%s)" % [right])
-		var road := _laid(up, tiles[GroundTiles.ROAD])
-		t.check(road.size() == 8 and road[0] == Rect2(16, 0, 32, 8) and road[1] == Rect2(0, 0, 32, 8)
-				and road[6] == Rect2(48, 72, 32, 8),
-				"a quarter of plain road past each end of the stripes (%s)" % [road])
-		var across := pictures.of(kind, NO_SUBJECT, [], Vector2i.DOWN)
-		t.check(across != null and across.size() == Vector2(112.0, 96.0),
-				"%s over a street running across the screen is 112 by 96 (%s)" % [id, across.size()])
-		var stripes_across := _laid(across, tiles[GroundTiles.CROSSING_H])
-		t.check(stripes_across.size() == 12 and stripes_across.has(Rect2(8, 16, 32, 32))
-				and stripes_across.has(Rect2(72, 48, 32, 32)),
-				"%s lays six stacked stripe tiles, three along the street (%s)" % [id, stripes_across])
-		var above := _laid(across, tiles[GroundTiles.SIDEWALK_KERB_S])
-		t.check(above.size() == 8 and above[0] == Rect2(0, 0, 32, 16) and above[1] == Rect2(0, 16, 32, 16),
-				"the curb above is the lower half of its tile (%s)" % [above])
-		var below := _laid(across, tiles[GroundTiles.SIDEWALK_KERB_N])
-		t.check(below[0] == Rect2(0, 80, 32, 16) and below[1] == Rect2(0, 0, 32, 16),
-				"the curb below is the upper half of its tile (%s)" % [below])
-		var no_way := pictures.of(kind, NO_SUBJECT)
-		t.check(no_way.size() == up.size(), "with no way across known the crosswalk is laid upright")
-		t.check(pictures.of(kind, NO_SUBJECT, [], Vector2i.LEFT).size() == up.size()
-				and pictures.of(kind, NO_SUBJECT, [], Vector2i.UP).size() == across.size(),
-				"a way left or up is laid as the way right or down: the street's own axis")
-	var needed_up: Array[int] = [GroundTiles.CROSSING_V, GroundTiles.ROAD, GroundTiles.SIDEWALK_KERB_E,
-			GroundTiles.SIDEWALK_KERB_W]
-	var needed_across: Array[int] = [GroundTiles.CROSSING_H, GroundTiles.ROAD, GroundTiles.SIDEWALK_KERB_N,
-			GroundTiles.SIDEWALK_KERB_S]
-	for lacking in CROSSWALK_SOURCES:
-		var ground := _Ground.new()
-		for other in CROSSWALK_SOURCES:
-			if other != lacking:
-				ground.lay(other)
-		var pictures := HintPictures.new(atlas, ground)
-		t.check((pictures.of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, [], Vector2i.RIGHT) == null)
-				== needed_up.has(lacking), "a ground lacking tile %d: no upright picture only if it is one it lays" % lacking)
-		t.check((pictures.of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, [], Vector2i.DOWN) == null)
-				== needed_across.has(lacking), "and no stacked picture only if it is one that lays")
-	t.check(_pictures(atlas, false).of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT) == null,
-			"with no crosswalk tile in the street's set, there is no picture")
+	var canvas := atlas.region(HintPictures.CROSSWALK_UPRIGHT)
+	t.check(canvas != null, "the crosswalk glyphs are on the ui page")
+	var upright_ways: Array[Vector2i] = [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT]
+	var stacked_ways: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN]
+	for way in upright_ways:
+		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_UPRIGHT,
+				"cross_street with the way %s shows the upright stripes alone" % [way])
+		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_UPRIGHT,
+				StringName(Stroller.PRAM_SIDE), HintPictures.PRAM_FOOT_UPRIGHT,
+				"use_zebra with the way %s stands the pram in profile on the upright band" % [way])
+	for way in stacked_ways:
+		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_STACKED,
+				"cross_street with the way %s shows the stacked stripes alone" % [way])
+		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_STACKED,
+				StringName(Stroller.PRAM_FRONT), HintPictures.PRAM_FOOT_STACKED,
+				"use_zebra with the way %s stands the pram from the front on the stacked band" % [way])
+	var glyphs: Array[StringName] = [HintPictures.CROSSWALK_UPRIGHT, HintPictures.CROSSWALK_STACKED,
+			HintPictures.CROSSWALK_BAND_UPRIGHT, HintPictures.CROSSWALK_BAND_STACKED]
+	for region in glyphs:
+		t.check(atlas.region(region).get_size() == canvas.get_size(),
+				"%s is drawn on the one canvas (%s)" % [region, atlas.region(region).get_size()])
+
+## Checks that crossing the street, asked with the way across `way`, is `region` alone, laid whole at
+## its size.
+func _check_the_glyph(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, region: StringName,
+		what: String) -> void:
+	var glyph := atlas.region(region)
+	var picture := _pictures(atlas).of(HintKind.Kind.CROSS_STREET, NO_SUBJECT, [], way)
+	t.check(picture != null and glyph != null and picture.layer_count() == 1
+			and picture.texture(0) == glyph and picture.size() == glyph.get_size()
+			and picture.rect(0) == Rect2(Vector2.ZERO, glyph.get_size()), what)
+
+## Checks that using the crosswalk, asked with the way across `way`, is `band` laid whole and the
+## pram's region `pram` over it at its own size, centred across the band, its foot on `foot` and
+## inside the picture.
+func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, band: StringName,
+		pram: StringName, foot: float, what: String) -> void:
+	var ground := atlas.region(band)
+	var body := atlas.region(pram)
+	var picture := _pictures(atlas).of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, [], way)
+	t.check(picture != null and ground != null and body != null and picture.layer_count() == 2
+			and picture.size() == ground.get_size(), what + ": the band and the pram")
+	if picture == null or picture.layer_count() != 2:
+		return
+	t.check(picture.texture(0) == ground and picture.rect(0) == Rect2(Vector2.ZERO, ground.get_size()),
+			what + ": the band laid whole")
+	var stands := picture.rect(1)
+	t.check(picture.texture(1) == body and stands.size == body.get_size(),
+			what + ": the pram is the stroller's own region at its own size")
+	t.check(is_equal_approx(stands.end.y, foot)
+			and is_equal_approx(stands.get_center().x, ground.get_size().x * 0.5)
+			and Rect2(Vector2.ZERO, ground.get_size()).encloses(stands),
+			what + ": centred, its foot on the band's line, inside the picture (%s)" % [stands])
 
 func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, NO_SUBJECT)
@@ -183,8 +143,7 @@ func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner
 ## near-black through the layer tint, twice over, and the picture is the mark's drawing with a pixel of
 ## margin, so the bubble fits the drawing and not its empty border.
 func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var ground := _Ground.new()
-	var picture := HintPictures.new(atlas, ground).of(HintKind.Kind.CHALK_MARK, NO_SUBJECT)
+	var picture := _pictures(atlas).of(HintKind.Kind.CHALK_MARK, NO_SUBJECT)
 	var mark := atlas.region(ContactPoint.MARK)
 	t.check(picture != null and picture.layer_count() == HintPictures.CHALK_PASSES
 			and picture.layer_count() > 1, "the chalk mark with no street under it, laid more than once")

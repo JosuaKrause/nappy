@@ -1,0 +1,20 @@
+<!-- The thought bubble's use-the-crosswalk band where the street runs up the screen: a short band
+     of the crosswalk, five bold upright stripes on the road with a curb and a strip of sidewalk at
+     either end, in the crosswalk tile's own asphalt and bars (crossing_v.svg), the sidewalk and its
+     curb in the kerb tile's colours. HintPictures stands the pram's own region (rig/pram_side, as the
+     bake draws it) on it, its wheels on the stripes, so the bubble shows the pram she pushes; nothing
+     of the pram is drawn here. The band is the walk across, not the road along, so the pram stands
+     on the stripes rather than in front of them. Drawn at twice the bubble's scale: 68x40 is fitted
+     at 0.5 into the bubble's 34x20, the paper showing above the band. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="40" viewBox="0 0 68 40" shape-rendering="crispEdges">
+  <rect x="4" y="24" width="60" height="14" fill="#46464f"/>
+  <rect x="0" y="24" width="4" height="14" fill="#8b8478"/>
+  <rect x="4" y="24" width="2" height="14" fill="#a49b8c"/>
+  <rect x="62" y="24" width="2" height="14" fill="#a49b8c"/>
+  <rect x="64" y="24" width="4" height="14" fill="#8b8478"/>
+  <rect x="10" y="26" width="7" height="10" fill="#cfc7ae"/>
+  <rect x="20" y="26" width="7" height="10" fill="#cfc7ae"/>
+  <rect x="30" y="26" width="7" height="10" fill="#cfc7ae"/>
+  <rect x="40" y="26" width="7" height="10" fill="#cfc7ae"/>
+  <rect x="50" y="26" width="7" height="10" fill="#cfc7ae"/>
+</svg>
