@@ -25,10 +25,11 @@ placement rule: `RowGround` already offers a wall no ground on a cell a route ru
 
 **One row, three pictures.** `LookSpec` gains `in_variants(count)` and `variants()` (1 for every
 other look), copied by its refinements like its other settings. The live event answers which picture
-it is drawn in, `EventInstance.picture_variant()`, a number from 0 to count - 1 hashed from the tile
-its body stands on, set when it is set up and again when it is moved, so the same site is the same crew
-every time it streams in, nothing is saved and no stream of the day is drawn from. A look with one
-picture answers 0 without hashing. `EventVehicleLook` draws the row as a stationary vehicle, and
+it is drawn in, `EventInstance.picture_variant()`, a number from 0 to count - 1 read off the tile its
+body stands on by the look itself (`LookSpec.variant_at()`, the one place the reading is made), set
+when it is set up and again when it is moved, so the same site is the same crew every time it streams
+in, nothing is saved and no stream of the day is drawn from. A look with one picture answers 0
+without hashing. `EventVehicleLook` draws the row as a stationary vehicle, and
 `EventPictures.stationary_vehicle_texture()` maps the number to the crew's side or end picture; every
 picture of the family is in `EventPictures.family_sources()`, so the footprint the streaming reads
 covers all seven and the van never pops in. `FakeEvent` answers the new question and copies it in
@@ -59,7 +60,11 @@ in a junction box or on a tile a route runs along. `tests/test_event_views.gd`, 
 of an east-west street each van is drawn in its crew's side picture and of a north-south street in its
 end picture, all three crews along each; that a van stood again where it stood, and at another pixel
 of the same tile, is the same crew; that a one-picture row answers 0 wherever it stands; and that each
-of the six van pictures meets the ground inside twice the body. `tests/test_events_solid.gd` and
+of the six van pictures meets the ground inside twice the body. `tests/test_look_spec.gd`, a suite of
+`LookSpec`'s own, that a one-picture look answers 0 on every tile, that a tile answers the same picture
+however often it is asked, that along four north-south and four east-west streets every picture is
+drawn and none holds more than four tiles in a row, and that a refinement keeps the count and the
+reading. `tests/test_events_solid.gd` and
 `tests/test_events_costs.gd` hold it as they stand.
 
 ## Measured
@@ -95,10 +100,14 @@ All in `docs/evidence/cozy-raven-repair-van-2026-12-02/`.
   mix moves by one meeting on two seed-days of twelve.
 - **Three recorded baselines move with the day's plan, and are recorded again**:
   - **The observers' run log** (`tests/fixtures/observed_run_log.txt`). Its line listing the rows day 2 plans now holds one repair van, and other rows moved by one or two as the unit draws spaced round it: `construction` 52 to 54, `food_cart` 4 to 5, `chatting_mother` 3 to 4, `pigeon_flock` 3 to 4, `homeless_yeller` 11 to 9, `market_stall` 50 to 48, `ice_cream_van` 3 to 2. Its line for the neighbor leaving for work goes from 138 to 142 tiles of walk to the station door. His way is laid round what stands at the dawn (`StationWay.lay_the_way()`, keeping him to sidewalks), and what stands on day 2 changed with those rows.
-  - **The route rig's walks on day 6, run seed 4, and day 8, run seed 777** (`tests/test_route_rig.gd`). Each is the same as main's up to a re-plan, from its 15th and 11th sample, then takes another street on the day as the vans and the rows they moved now stand.
-  - **Day 6's walk no longer carries the stall** main's did. On main she stood wedged between two moving vans with the charging dog on her; on the branch she walks on there.
-  - **Both new walks repeat across runs** (two runs, identical). A re-plan every second instead of every half second still moves her off day 6's walk partway through, measured with that mutation. The walks' comment now states no figure.
+  - **The route rig's walks on day 6, run seed 4, and day 8, run seed 777** (`tests/test_route_rig.gd`). **No van stands in her way on either: each day's one van stands more than 800px from her walk.** What moved them is the van's share of the street bags, which changes which row a unit draws where no van is drawn (traced by the review of #1942 from inside the suite's walk test, printing what stood within 220px of her at every sample):
+    - **Day 8, from its 11th sample.** The branch's draws stand a market stall at (2640, 1504) and a roadblock at (2544, 1472) at the corner where main's walk turned west, so she goes on one block north before turning and comes back down a street further on.
+    - **Day 6, from its 15th sample.** Main placed a charging dog at (2384, 1648) by the café corner, which charged and followed her from sample 11; the branch places none there, and its café tables stand a tile and a half further north. At sample 14 a second dog charges her from the north: on main, with the first already behind her, the rig kept north; on the branch, facing only the one ahead, its re-plan turns her back onto the next street.
+  - **The stall's makings are still on day 6**: the two moving vans either side of the road and the charging dog stand on the branch as on main. The new walk reaches the gap between the vans at its 32nd sample and passes it. Run about a tenth of a second out of phase (the review's scratch run), the branch's walk wedged there as main's golden did, which was the rig's own aim at a tile centre nearer a van than her radius; #1943, merged here, fixed it (`RouteRigPlanner.to_world()`), and on the merged tree day 6's walk is the branch's sample for sample.
+  - **Both walks repeat across runs** (two runs on the merged tree, identical). A re-plan every second instead of every half second still moves her off day 6's walk partway through, measured with that mutation. The walks' comment states no figure.
+  - **#1943's check that the walk's route lines name its day** assumed every walk writes one. Day 8's walk on the branch meets nothing it re-plans for and writes none, so the merge reads the lines per walk and asks once that the three walks wrote some between them; with the old label, days 6 and 12 still fail it.
 - **`docs/COSTS.md`**: a silent wall's lines, as the parked van's.
+- **In play**, two windowed stills of seed 4242 on the merged tree (`--spawn event:repair_van`, the day's first van): day 5's cable crew side on at the kerb of an east-west street, day 4's power crew end on in the kerb column of a north-south one. Each stands at the kerb with its site beside it on the sidewalk, and the van reads about one and a half pram lengths long; whether that reads as a van beside the parked one is the review item's to judge.
 - **Every new test fails under a mutation**, listed in the evidence folder's README, but one: the
   junction weight left out alone fails nothing, since the kerb lane already refuses every junction
   tile. The weight is kept as the design writes it, a second guard.
@@ -134,12 +143,12 @@ The builder's, where the design was silent or could not be built as written:
 - **Contact shadows baked into the pictures**, with the row casting none of its own.
 - **The crew's hash.** The design asked for a hash of the tile "the way `EventFlock` seeds a flock";
   that hash changes slowly along a north-south street and repeats one crew down it, so the crew is
-  hashed with a finalizer that spreads neighbouring tiles (`EventInstance._tile_hash()`), and the
-  flock's own roll is left as it is.
+  hashed with a finalizer that spreads neighbouring tiles (`LookSpec._tile_hash()`, behind
+  `LookSpec.variant_at()`), and the flock's own roll is left as it is.
 - **Where the variant's setting is tested.** The design named `tests/test_event_parts.gd` for it; that
-  suite drives the manager's parts, not the row's look, so the views test holds the setting through the
-  shipped row, whose `casting_no_shadow()` refinement comes after `in_variants(3)` (a refinement that
-  dropped the count fails it).
+  suite drives the manager's parts, not a row's look, so the setting and its reading are held by a
+  suite of `LookSpec`'s own, `tests/test_look_spec.gd`, and the views suite holds them through the
+  shipped row.
 - **The placement test samples days 2, 5, 9 and 14**, one of each act and the last.
 
 ## Left open

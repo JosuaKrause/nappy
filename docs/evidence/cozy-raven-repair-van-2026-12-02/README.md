@@ -3,8 +3,8 @@
 What the build of the repair van row (the record cozy-raven-crisp-trout, `tools/decisions.sh
 cozy-raven-crisp-trout`) was checked with. Branch `feature-cozy-raven-repair-van`; base `44de48efe`
 (`main` when the branch was made, and still `main` when the probes ran). Everything here is headless
-but the review sheet, which is a render of the SVGs; no windowed run was taken, since the build ran
-one headless Godot at a time.
+but the review sheet, which is a render of the SVGs, and the two in-play stills, taken windowed after
+`main` (531d62f71, the route rig's first-tile aim) was merged in, with no other Godot running.
 
 ## The drawings
 
@@ -16,12 +16,31 @@ The red bar under each crew is 48px, twice the row's 24px body, the width each m
 inside. The other vans are at their native size, not fitted to a body as the game draws them. It shows
 the drawings, not how they read in play.
 
+## In play
+
+Two stills of seed 4242, cut to the box round her and the van from the 1280×720 frame, each taken
+with `tools/shot.sh <out>.png 5 --seed 4242 --day <d> --spawn event:repair_van --invincible` on commit
+`a8f0a1df7` (the merge), which stands her beside the first van the day plans:
+
+- `in-play-east-west-day5-cable.png`: day 5, the cable crew side on at the kerb of an east-west street,
+  its site east of the van along the sidewalk, she on the same sidewalk beside the frontage.
+- `in-play-north-south-day4-power.png`: day 4, the power crew end on in the kerb column of a
+  north-south street, its site in front of the van down the street, she on the frontage column.
+
+The van reads about one and a half pram lengths long. They show the van at rest as drawn; they say
+nothing of how it reads from down a street while she walks. Day 2 on that seed plans no van (the
+rig warned and left her on the doorstep) and day 3's frame is a north-south one like day 4's; neither
+is kept.
+
 ## Density and the crews
 
 `density.txt`, from `tests/probes/cozy_raven_repair_van_density.gd`: eighteen cities a day, days 1 to
 14, each day planned on its route tree and every route of every branch walked cell by cell, as the
 food cart's density probe does, with three more columns: the vans on a tile a route runs along, and
-how many each crew's pictures draw.
+how many each crew's pictures draw. **A route's cell is one sidewalk, the one she walks, so for a wall
+"met" and "on-route" are zero by construction** (`RowGround` offers a wall none of that ground): those
+columns check the guarantee rather than measure. Where the vans stand relative to her routes is
+`placement_rows`' view of the street, which counts both sidewalks of a route's street.
 
 None on day 1. On days 2 to 14: 1.5 to 3.7 vans placed a city a day; at most 2 or 3 within 900px of her
 and at most 1 or 2 on screen at once, 0.015 to 0.055 on screen on average. **No route meets one, and
@@ -56,6 +75,11 @@ passes on the branch.
 | `LookSpec._copy()` drops the count | `test_event_views.gd` | the same two checks: the shipped row's `casting_no_shadow()` after `in_variants(3)` copies the count or loses it |
 | The crew hashed from the pixel, not the tile | `test_event_views.gd` | a van stood again, and at another pixel of its tile, is the same crew |
 | A one-picture row hashed as three | `test_event_views.gd` | a row with one picture is drawn in it wherever it stands |
+| `LookSpec.variant_at()` read off the flock's roll (a fraction of 4096) | `test_look_spec.gd` | along each north-south street every picture is drawn, and none holds more than four tiles in a row |
+| Its finalizer left out (the bare XOR of the two multipliers) | `test_look_spec.gd` | no picture holds more than four tiles in a row (five, along one street) |
+| A one-picture look hashed | `test_look_spec.gd` | a look with one picture is drawn in it on every tile |
+| `_copy()` drops the count | `test_look_spec.gd` | a refined look keeps its three pictures and draws each tile as the look did |
+| Always the first picture | `test_look_spec.gd` | every picture drawn along a street either way |
 
 **One mutation fails nothing**: the junction weight of 0 left out alone. The kerb lane already keeps
 the van off every junction tile, as it keeps the food cart (a junction tile has no kerb side), so the
@@ -63,5 +87,5 @@ weight is a second guard the test cannot tell from the first. It is kept because
 
 ## Files
 
-This README, `density.txt`, `fingerprints.txt`, `placement-rows-compare.txt`, `mutations.txt` and
-`repair-van-review-sheet.png`.
+This README, `density.txt`, `fingerprints.txt`, `placement-rows-compare.txt`, `mutations.txt`,
+`repair-van-review-sheet.png` and the two `in-play-*.png` stills.
