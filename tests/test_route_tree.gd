@@ -55,6 +55,7 @@ func run(t: TestRunner) -> void:
 	_test_a_route_crosses_a_carriageway_only_at_a_junction(t)
 	_test_a_route_ends_where_it_touches_its_area(t)
 	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
+	_test_the_generators_witness_does_not_end_its_routes_at_the_junction(t)
 	_test_the_two_routes_of_one_area_share_no_cell(t)
 	_test_a_tile_says_which_branches_it_carries(t)
 	_test_different_areas_share_ground(t)
@@ -127,6 +128,32 @@ func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
 					in_one_box += 1
 	t.check(asked > 0, "there were routes to ask (%d)" % asked)
 	t.check(in_one_box > 0, "some routes stepped into a junction box of their area (%d)" % in_one_box)
+
+## **The generator's witness keeps the former growth**, so that no city moves: on the suite's first
+## seed its routes to parks touch their park in more than one cell somewhere (they run the park's
+## streets), where a day's tree touches in exactly one.
+func _test_the_generators_witness_does_not_end_its_routes_at_the_junction(t: TestRunner) -> void:
+	var map := CityGenerator.generate(BASE_SEED)
+	var witness := RouteTree.for_the_run(map)
+	var longer := 0
+	var asked := 0
+	var areas := ClosurePlanner.calm_areas(map)
+	for branch in witness.branches():
+		var edge: CalmEdge = null
+		for area in areas:
+			if area.block == branch.area:
+				edge = CalmEdge.of(map, area.rect)
+		if edge == null:
+			continue
+		for route in branch.routes:
+			asked += 1
+			var touching := 0
+			for cell: Vector2i in route:
+				if edge.touches(CalmEdge.rect_of(cell).position):
+					touching += 1
+			if touching > 1:
+				longer += 1
+	t.check(asked > 0 and longer > 0, "the witness's routes run along their parks (%d of %d)" % [longer, asked])
 
 ## **A street holding only the end of a route is not on the tree**, at the street grain: it is not
 ## on the tree, not walked and not marked for the kerb, while the end cell is still carried at the

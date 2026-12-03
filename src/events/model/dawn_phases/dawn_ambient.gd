@@ -9,6 +9,10 @@ extends DawnPhase
 ## - `EventDef.AmbientSource.PARK_LAWN`: one plan in each park she has not settled in this act
 ##   (`CalmAreas.used()`), on a lawn tile chosen on this phase's own stream (`_on_the_lawns()`).
 ##
+## **A plan whose field would reach inside a door's clear ground is not made**
+## (`DoorClearanceRule.clear_of_the_doors()`, what nothing the dawn places may do): a playground stands
+## where the map put it and a door where the day's tree did, so the two meet on some days.
+##
 ## **A part that takes its ground is recorded on the location holding it**
 ## (`DawnContext.hold_fixed_part()`), so the draw passes over it. One that takes none
 ## (`EventDef.takes_its_ground()`: no body, nothing charged, the squirrels) is held on nothing: it
@@ -47,7 +51,12 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 				planned.append_array(_on_the_lawns(def, context))
 			_:
 				pass
-	return planned
+	var clear: Array[EventPlan] = []
+	for plan in planned:
+		if DoorClearanceRule.clear_of_the_doors(plan.body_at(), plan.walks(), context.doors(),
+				plan.field_reach()):
+			clear.append(plan)
+	return clear
 
 ## **One plan of `def` on the lawn of each park she has not settled in this act**, at the middle of
 ## a tile drawn from the park's lawn (`_lawn_of()`). **One draw for every calm area, in the order

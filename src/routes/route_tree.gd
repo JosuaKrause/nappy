@@ -141,11 +141,16 @@ class AreaBars extends RefCounted:
 	## the first time a probe is grown (`_reach_home()`): where a probe may start and step.
 	var reach := {}
 	var reach_is_known := false
+	## True for the witness (`for_the_run()`), which grows on the former rule: nothing is barred.
+	var is_open := false
 
 ## The branches, in the order they were grown.
 var _branches: Array[Branch] = []
 ## Area block -> its `AreaBars`, made for every area the growth is handed.
 var _bars := {}
+## Whether a route to a park ends at the park's junction (R1): true for every day's tree, false for the
+## generator's witness (`for_the_run()`).
+var _ends_at_areas := true
 ## Node id -> `true` for every node a route runs through, as opposed to one that is only the first
 ## cell of a branch's route, its end cell (`_adopt()`). A street holding no node of this set is not
 ## on the walk.
@@ -255,10 +260,14 @@ const REFERENCE_DAY := 0
 ## the run will ever use, so *every one of them is still reachable* — which is the property the
 ## gate would otherwise have to search for on every candidate.
 ##
+## **It does not end its routes at the parks' junctions** (R1, "A route to a park ends at ..."): the
+## generator places the hard blockers against it, and a witness grown by the new rule would move
+## every city of every seed. It is a witness of reach, which the former growth is as much as the new.
+##
 ## Named against `for_day` rather than `reference`, which is a method on `RefCounted` and would
 ## have been an override that the engine never calls.
 static func for_the_run(map: CityMap) -> RouteTree:
-	return for_day(map, REFERENCE_DAY, null)
+	return _for(map, REFERENCE_DAY, null, false)
 
 ## **It is grown on the permanent lattice, and today's closures are not in it.**
 ## That reads backwards until the order the day is planned in is in view: the corridor comes
@@ -285,9 +294,16 @@ static func for_the_run(map: CityMap) -> RouteTree:
 ## handed, the tutorial park's branch is the route itself, grown first, and no other branch may use
 ## the route's ground past its first block or the park (`_grow_the_tutorial()`).
 static func for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTree:
+	return _for(map, day, tutorial, true)
+
+## `for_day()`, with whether a route to a park ends at the park's junction (R1). The witness does not
+## end them: the generator places its dead ends against it, so a witness grown by the new rule would
+## move every city of every seed, and every recipe and golden that names a street of one.
+static func _for(map: CityMap, day: int, tutorial: TutorialRoute, ends_at_areas: bool) -> RouteTree:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("routes:%d:%d" % [map.city_seed(), day])
 	var tree := RouteTree.new()
+	tree._ends_at_areas = ends_at_areas
 	tree._tutorial = tutorial
 	_grow_into(tree, map, ClosurePlanner.home_street(map), _growable_areas(map),
 			map.blocked_segments(), _lattice_grid(map), rng)
@@ -386,14 +402,14 @@ func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumb
 	var branch := Branch.new()
 	branch.area = area.block
 	_branches.append(branch)
-	branch.routes.append(_adopt(first, colour, true))
+	branch.routes.append(_adopt(first, colour, _ends_at_areas))
 	# Probe two, and it is **the shortest way left** rather than a second wander. A shorter B puts
 	# less of the map in play: *"the shortest path also reduces the overall number of available
 	# blocks, which makes the area more approachable — the player feels less lost."* The same
 	# search that answers *is there a second route* is the second route, so there is no second walk.
 	var second := _shortest_home(sources, colour, bars)
 	if not _is_no_route(second):
-		branch.routes.append(_adopt(second, colour, true))
+		branch.routes.append(_adopt(second, colour, _ends_at_areas))
 
 ## A probe that found nothing, or found that the area's way in **is** the doorstep.
 ##
@@ -429,6 +445,8 @@ func _access_nodes(map: CityMap, area: ClosurePlanner.CalmArea) -> Array[int]:
 ## For a park that is the first sidewalk cell either side of each corner box, and a cell in a box a
 ## street meets at a T; a cell mid-block has none. A courtyard's archway cell is its edge and has one.
 func _starts_of(map: CityMap, area: ClosurePlanner.CalmArea, bars: AreaBars) -> Array[int]:
+	if bars.is_open:
+		return _access_nodes(map, area)
 	_reach_home(bars)
 	var found: Array[int] = []
 	for node in _access_nodes(map, area):
@@ -475,6 +493,10 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 	if _bars.has(area.block):
 		return _bars[area.block]
 	var bars := AreaBars.new()
+	if not _ends_at_areas:
+		bars.is_open = true
+		_bars[area.block] = bars
+		return bars
 	for tile in _rect_tiles(area.rect):
 		if Tile.is_calm(map.tile_at(tile)):
 			_put_node_of(tile, bars.ground)
@@ -518,7 +540,7 @@ func _is_barred(bars: AreaBars, from: int, to: int, from_start: bool) -> bool:
 ## `node`'s ways that `bars` allows (all of them for null).
 func _open_ways(node: int, bars: AreaBars, from_start: bool) -> Array:
 	var ways := _ways(node)
-	if bars == null:
+	if bars == null or bars.is_open:
 		return ways
 	var found: Array = []
 	for edge: Array in ways:

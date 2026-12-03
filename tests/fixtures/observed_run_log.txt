@@ -3,10 +3,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
-0.0 plan closed: roadworks v(4,10)
+0.0 contact the neighbor leaves for work, 132 tiles of walk to the station door
+0.0 plan closed: roadworks v(6,8)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34, squirrels x3
+0.0 plan events: alley_mouse x3, burst_water_main x39, cafe_tables x58, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, fallen_tree, homeless_yeller x9, leaf_blower x16, loose_dog x8, market_stall x66, moving_van x63, pigeon_flock x6, playground x3, scaffolding x46, skip x38, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 90°
 0.0 nerve normal mode: the last nerve goes back to the latest checkpoint
 0.0 nerve normal mode: the last nerve goes back to the latest checkpoint
@@ -18,10 +18,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
-0.0 plan closed: roadworks v(4,10)
+0.0 contact the neighbor leaves for work, 132 tiles of walk to the station door
+0.0 plan closed: roadworks v(6,8)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34, squirrels x3
+0.0 plan events: alley_mouse x3, burst_water_main x39, cafe_tables x58, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, fallen_tree, homeless_yeller x9, leaf_blower x16, loose_dog x8, market_stall x66, moving_van x63, pigeon_flock x6, playground x3, scaffolding x46, skip x38, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 90°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
 0.0 lost lost_crying after 0.0s to self — She started crying. There is no settling her now. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 48px (out of range)
@@ -31,10 +31,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
-0.0 plan closed: roadworks v(4,10)
+0.0 contact the neighbor leaves for work, 132 tiles of walk to the station door
+0.0 plan closed: roadworks v(6,8)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34, squirrels x3
+0.0 plan events: alley_mouse x3, burst_water_main x39, cafe_tables x58, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, fallen_tree, homeless_yeller x9, leaf_blower x16, loose_dog x8, market_stall x66, moving_van x63, pigeon_flock x6, playground x3, scaffolding x46, skip x38, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 90°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
 0.0 lost lost_hard_fail after 0.0s to homeless-yeller — It went wrong. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 48px (out of range)
@@ -44,10 +44,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
-0.0 plan closed: roadworks v(4,10)
+0.0 contact the neighbor leaves for work, 132 tiles of walk to the station door
+0.0 plan closed: roadworks v(6,8)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34, squirrels x3
+0.0 plan events: alley_mouse x3, burst_water_main x39, cafe_tables x58, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, fallen_tree, homeless_yeller x9, leaf_blower x16, loose_dog x8, market_stall x66, moving_van x63, pigeon_flock x6, playground x3, scaffolding x46, skip x38, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 90°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
 0.0 lost lost_timeout after 210.0s — Dusk. You are still out. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 48px (out of range)
@@ -57,19 +57,19 @@ begin_day 1 1 4243 4243 210.0
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
-0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
-0.0 plan closed: roadworks v(4,10)
+0.0 contact the neighbor leaves for work, 132 tiles of walk to the station door
+0.0 plan closed: roadworks v(6,8)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: alley_mouse x2, burst_water_main x30, cafe_tables x59, cat_dash x6, chatting_mother x4, delivery_van x46, dog_walker x12, homeless_yeller x11, leaf_blower x18, loose_dog x8, market_stall x62, moving_van x49, pigeon_flock x3, playground x3, scaffolding x42, skip x34, squirrels x3
+0.0 plan events: alley_mouse x3, burst_water_main x39, cafe_tables x58, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, fallen_tree, homeless_yeller x9, leaf_blower x16, loose_dog x8, market_stall x66, moving_van x63, pigeon_flock x6, playground x3, scaffolding x46, skip x38, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 90°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
 0.0 home WON, 210.0s to spare
 begin_day 2 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 contact the neighbor leaves for work, 142 tiles of walk to the station door
-0.0 plan closed: accident v(4,10)
+0.0 contact the neighbor leaves for work, 96 tiles of walk to the station door
+0.0 plan closed: accident v(10,9)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: burst_water_main x20, busker x3, cafe_tables x68, car_accident x13, cat_dash x7, chatting_mother x4, construction x54, cyclist x4, delivery_van x47, dog_walker x8, fallen_tree, food_cart x5, homeless_yeller x9, ice_cream_van x2, leaf_blower x6, loose_dog x3, market_stall x48, moving_van x35, pigeon_flock x4, playground x3, repair_van, scaffolding x13, schoolchildren x4, skip x13, squirrels x3
+0.0 plan events: burst_water_main x25, busker x4, cafe_tables x52, car_accident x15, cat_dash x7, chatting_mother x6, construction x47, cyclist x4, delivery_van x46, dog_walker x8, fallen_tree, food_cart x4, homeless_yeller x10, ice_cream_van x3, leaf_blower x7, loose_dog x3, market_stall x51, moving_van x37, pigeon_flock x3, playground x3, scaffolding x13, schoolchildren x4, skip x12, squirrels x3, works_fence x3
 0.0 start doorstep (80,84), facing 180°
 === the escape
 begin_section 15 Escape the building 4243 180.0
