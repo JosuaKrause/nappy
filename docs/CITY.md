@@ -822,8 +822,8 @@ a shut street is the street with nobody on it, and that is legible from a block 
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
   (`StreetNetwork.segment_containing`). In the escape it marks the streets the two chains run
   through. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
-  marks (`RouteSource.marks_the_kerb_at()`). **It is not drawn on the day that walks the tutorial**
-  ("The streets point the way on day 1"): the city is handed no route to tint that day. The trial's question is whether a hint this quiet can stay
+  marks (`RouteSource.marks_the_kerb_at()`). **It is drawn on every day, day 1's included**
+  ("The streets point the way on day 1"). The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
   legibility" is named a paragraph above as not existing.
 - **The main road as a soft block** — the one thing in the design that would divide the city into
@@ -2514,8 +2514,9 @@ fairness contract spent on decoration.
 **Nothing that stands only on day 1 tells her where the park is** (inbox #1840 in
 merry-wombat, inbox #1841 in merry-wombat): day 1 teaches finding a park with what is there every day, and the city laid round the
 tutorial's ground ("The tutorial's ground") does the pointing. No sign stands at a junction, and the
-kerb tint is not drawn on the day that walks the tutorial (`DaySpec.tints_the_route()`, read where
-`City._close_streets()` hands the day's tree to the ground; from day 2 it is drawn as above).
+kerb tint is drawn on day 1 as on every day, for now
+(inbox #1953 in misty-panda: keep it on all days, and remove it later if the tutorial comes to teach the way without it), on the four lesson streets and the boxes up to the one on the park's corner, never the park's
+street, and on the streets of the day's other branches.
 
 - **From her door** the opening shot shows the way once, from the park back to the doorstep
   ("The opening shot", `docs/MECHANICS.md`), and she is put down facing along her street toward the

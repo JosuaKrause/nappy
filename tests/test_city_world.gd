@@ -11,14 +11,11 @@ extends RefCounted
 ## drop a line the city wires. What the meter does with the answers is `tests/test_meters.gd`'s.
 ## The city's streets also decay at half speed while she carries the resistance's package
 ## (`City.decay_multiplier()`), which is the city's own answer to the baby and held nowhere else;
-## the director's setting the flag is `tests/test_resistance_steps.gd`'s. And what the city hands
-## the ground to draw on a day: no route's kerb tinted on the day that walks the tutorial, tinted
-## from day 2 (that the tint covers the tree's streets whole is `tests/test_routes_kerb_tint.gd`'s).
+## the director's setting the flag is `tests/test_resistance_steps.gd`'s.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEED := 4216201080
 const MapCache := preload("res://tests/city_map_cache.gd")
-const GroundCells := preload("res://tests/ground_cells.gd")
 
 func run(t: TestRunner) -> void:
 	var run := RunCity.started_run(SEED)
@@ -31,7 +28,6 @@ func run(t: TestRunner) -> void:
 	_test_calm_ground_fills_sleepiness_faster_than_the_street(t, city)
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
-	_test_the_kerb_is_plain_on_the_tutorials_day_and_tinted_from_day_two(t, city)
 	city.free()
 
 ## Carrying the resistance's package makes every street after it decay slower
@@ -112,42 +108,3 @@ func _test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t: TestRunner,
 	t.check(led.position.is_equal_approx(none.position + Vector2.ONE * 46.0)
 			and led.size.is_equal_approx(none.size - Vector2.ONE * 92.0),
 			"each edge comes in by the look-ahead it is handed")
-
-## **No kerb is tinted on day 1, which walks the tutorial, and the route's is on day 2**: a kerb tile
-## the day's tree marks (`RouteSource.marks_the_kerb_at()`), read off the ground the city drew, is
-## its plain stone on day 1 and the tinted twin of it on day 2, so day 1 cannot be walked by following
-## the yellow.
-func _test_the_kerb_is_plain_on_the_tutorials_day_and_tinted_from_day_two(t: TestRunner,
-		city: City) -> void:
-	var map := city.map()
-	for day: int in [1, 2]:
-		var state := CityState.new()
-		state.begin_day(map.plans_by_block(), day)
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("kerb-tint-day:%d" % day)
-		city.start_day(state, day, rng)
-		var tile := _a_marked_kerb_tile(city, day)
-		t.check(tile != Vector2i(-1, -1), "day %d: the tree marks a kerb tile near her door" % day)
-		if tile == Vector2i(-1, -1):
-			continue
-		var plain := GroundTiles.source_for(map, tile, day)
-		var around := Rect2(map.tile_to_world(tile) - Vector2.ONE * Tuning.TILE_SIZE * 8,
-				Vector2.ONE * Tuning.TILE_SIZE * 16)
-		city.prepare_scenery_in(around)
-		var drawn := GroundCells.source_id(city.scenery_ground, tile)
-		t.check(drawn == (plain if day == 1 else GroundTiles.route_twin_of(plain)),
-				"day %d: the marked kerb is drawn %s" % [day, "plain" if day == 1 else "tinted"])
-
-## The first kerb tile within a few blocks of her door that `city`'s tree marks, `Vector2i(-1, -1)`
-## where none is.
-func _a_marked_kerb_tile(city: City, day: int) -> Vector2i:
-	var map := city.map()
-	var tree := city.streets().route_tree()
-	var door := map.world_to_tile(map.doorstep_world_position())
-	for y in range(door.y - 14, door.y + 15):
-		for x in range(door.x - 14, door.x + 15):
-			var tile := Vector2i(x, y)
-			if map.in_bounds(tile) and GroundTiles.source_for(map, tile, day) \
-					in GroundTiles.ROUTE_KERB_SOURCES and tree.marks_the_kerb_at(tile):
-				return tile
-	return Vector2i(-1, -1)
