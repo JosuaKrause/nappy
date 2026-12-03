@@ -1514,6 +1514,9 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## her only off the tile centres (`RouteRigPlanner.to_world()`), with the charging dog on her. A
 ## golden is the rig's walk, recorded as it is, not a walk the rig is meant to make: one the day's
 ## placements move is recorded again with the cause named in the record of the change that moved it.
+## **A walk that meets a body of the crowd on a turn is no golden**: where the body is pushed
+## differs by a pixel or two between machines, which moves her a tick, so day 8's is run seed 5's,
+## which meets none (run seed 777's did, and was off by 12 px on CI's runner).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
@@ -1522,11 +1525,6 @@ const WALK_TICKS := 400
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
-	[8, 1, []],
-	[8, 2, []],
-	[8, 3, []],
-	[8, 5, []],
-	[8, 9, []],
 	[6, 4, [
 		Vector2(2486.2, 2704.0), Vector2(2416.0, 2646.4), Vector2(2416.0, 2523.7), Vector2(2416.0, 2401.1),
 		Vector2(2416.0, 2278.4), Vector2(2416.0, 2155.7), Vector2(2416.0, 2033.1), Vector2(2416.0, 1910.4),
@@ -1539,17 +1537,17 @@ const WALKS: Array[Array] = [
 		Vector2(1072.0, 1719.0), Vector2(1072.0, 1841.7), Vector2(953.6, 1840.0), Vector2(830.9, 1840.0),
 		Vector2(708.2, 1840.0), Vector2(585.6, 1840.0), Vector2(462.9, 1840.0), Vector2(380.2, 1874.6),
 	]],
-	[8, 777, [
+	[8, 5, [
 		Vector2(2486.2, 2704.0), Vector2(2416.0, 2646.4), Vector2(2416.0, 2523.7), Vector2(2416.0, 2401.1),
-		Vector2(2406.8, 2286.8), Vector2(2284.2, 2288.0), Vector2(2161.5, 2288.0), Vector2(2038.9, 2288.0),
-		Vector2(1967.9, 2346.5), Vector2(1885.7, 2384.0), Vector2(1763.0, 2384.0), Vector2(1640.4, 2384.0),
-		Vector2(1517.7, 2384.0), Vector2(1395.0, 2384.0), Vector2(1272.4, 2384.0), Vector2(1149.7, 2384.0),
-		Vector2(1027.0, 2384.0), Vector2(904.4, 2384.0), Vector2(781.7, 2384.0), Vector2(659.0, 2384.0),
-		Vector2(536.4, 2384.0), Vector2(413.7, 2384.0), Vector2(331.5, 2352.0), Vector2(272.0, 2409.1),
-		Vector2(271.8, 2414.9), Vector2(330.0, 2352.0), Vector2(422.2, 2385.9), Vector2(464.0, 2300.8),
-		Vector2(547.1, 2256.0), Vector2(669.8, 2256.0), Vector2(792.5, 2256.0), Vector2(694.3, 2256.0),
-		Vector2(624.0, 2198.4), Vector2(682.5, 2127.9), Vector2(694.8, 2128.0), Vector2(706.9, 2128.0),
-		Vector2(694.8, 2128.0), Vector2(706.9, 2128.0), Vector2(694.8, 2128.0), Vector2(706.9, 2128.0),
+		Vector2(2416.0, 2278.4), Vector2(2322.2, 2256.0), Vector2(2262.0, 2192.3), Vector2(2215.0, 2128.6),
+		Vector2(2092.3, 2128.0), Vector2(1969.7, 2128.0), Vector2(1968.0, 2008.7), Vector2(1968.0, 1886.0),
+		Vector2(1968.0, 1763.3), Vector2(1968.0, 1640.7), Vector2(1968.0, 1518.0), Vector2(1968.0, 1395.3),
+		Vector2(1989.2, 1294.9), Vector2(2000.0, 1190.7), Vector2(2000.0, 1068.1), Vector2(1968.0, 983.1),
+		Vector2(1909.5, 911.9), Vector2(1786.9, 912.0), Vector2(1664.2, 912.0), Vector2(1541.5, 912.0),
+		Vector2(1473.7, 847.9), Vector2(1456.0, 740.4), Vector2(1487.9, 649.1), Vector2(1488.0, 526.5),
+		Vector2(1545.9, 464.0), Vector2(1616.0, 418.6), Vector2(1616.0, 529.0), Vector2(1734.6, 528.0),
+		Vector2(1802.5, 464.0), Vector2(1925.2, 464.0), Vector2(2047.9, 464.0), Vector2(2018.2, 496.2),
+		Vector2(1968.0, 566.1), Vector2(1873.3, 592.0), Vector2(1750.6, 592.0), Vector2(1661.5, 560.0),
 	]],
 	[12, 4242, [
 		Vector2(2576.0, 2799.2), Vector2(2671.4, 2832.0), Vector2(2794.0, 2832.0), Vector2(2916.7, 2832.0),
@@ -1591,8 +1589,6 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 		if tick_number == ticks[0]:
 			return false
 		ticks[0] = tick_number
-		if day_number == 8 and ticks[0] >= 296 and ticks[0] <= 336:
-			print("DBGW %d pf=%d el=%.5f %s v=%s w=%s wp=%d wait=%s done=%s" % [ticks[0], Engine.get_physics_frames(), rig.get("_elapsed_seconds"), stroller.global_position, stroller.get("velocity"), rig.get("_current_word"), (rig.get("_waypoints") as Array).size(), rig.get("_waiting"), rig.call("_step_completed")])
 		if ticks[0] % WALK_SAMPLE != 0:
 			return false
 		var sample := places.size()
