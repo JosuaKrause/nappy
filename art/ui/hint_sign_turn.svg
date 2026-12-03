@@ -4,7 +4,7 @@
      reads as the head's direction whichever way the picture is turned. It is laid in quarter turns so
      that the head points the way back along the barred street, and the hook is always on the
      barrier's side. Everything, outline included, lies inside the 14x14 canvas. The same blue and
-     outline as the straight arrow. Natural size 14x14, laid at its own size, never scaled. -->
+     outline as the crosswalk's slim arrow. Natural size 14x14, laid at its own size, never scaled. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" shape-rendering="geometricPrecision" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path d="M8.8 2.5 H9.4 A2.2 2.2 0 0 1 9.4 6.9 H8.4" stroke="#221f28" stroke-width="4.2"/>
   <polygon points="0.9,7 8.2,2.2 8.2,11.8" fill="#3d78b8" stroke="#221f28" stroke-width="1.2"/>

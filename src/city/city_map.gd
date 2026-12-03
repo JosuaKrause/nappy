@@ -1403,6 +1403,17 @@ func is_crossing(tile: Vector2i) -> bool:
 func corridor_offsets(tile: Vector2i) -> Vector2i:
 	return Vector2i(corridor_offset(tile.x), corridor_offset(tile.y))
 
+## The way the street whose corridor holds `tile` alone runs on the screen, as a unit step: right for
+## a street across the screen, down for one up it; zero in a junction box, an alley or a block.
+## Read from the lattice, whatever the tile's type, so a carriageway tile answers as a sidewalk does.
+func street_runs_along(tile: Vector2i) -> Vector2i:
+	var offsets := corridor_offsets(tile)
+	if offsets.x >= 0 and offsets.y < 0:
+		return Vector2i.DOWN
+	if offsets.y >= 0 and offsets.x < 0:
+		return Vector2i.RIGHT
+	return Vector2i.ZERO
+
 ## Overrides WorldMap.junction_box_at.
 func junction_box_at(tile: Vector2i) -> Vector2i:
 	return junction_at(tile)

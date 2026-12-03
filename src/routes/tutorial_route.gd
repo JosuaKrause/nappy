@@ -37,6 +37,9 @@ var _park_rect := Rect2i()
 var _park_street: StreetNetwork.Segment = null
 ## The map the route was laid on, for the questions about what opens onto it.
 var _map: CityMap
+## The route's units in the order she walks them (`_route_units()`), laid on the first ask.
+var _units: Array[_Unit] = []
+var _units_laid := false
 ## The park's edge (`CalmEdge`), worked out on the first ask, and the end cell.
 var _edge: CalmEdge = null
 var _end_cell := Rect2i()
@@ -359,19 +362,131 @@ func arrives_at(segment: StreetNetwork.Segment) -> Vector2i:
 	var index := _streets.find(segment)
 	return _junctions[index] if index >= 0 else NO_JUNCTION
 
-## **Whether `tile` is on the route**: the doorstep's street, a lesson street, either of its
+## **Whether `tile` is on the route**: her front step, the doorstep's street, a lesson street, either of its
 ## sidewalks or its carriageway, or one of the junction boxes along it. The director asks it on
 ## each of her steps on day 1, so it reads the rects rather than building the route's tiles.
 func runs_over(tile: Vector2i) -> bool:
-	if _home.tile_rect().has_point(tile):
-		return true
-	for segment in _streets:
-		if segment.tile_rect().has_point(tile):
-			return true
-	for junction in _junctions:
-		if _box(junction).has_point(tile):
-			return true
-	return _the_end_cell().has_point(tile)
+	return steps_along(tile) >= 0
+
+## **How far along the route a tile is**, in steps, or -1 off the route (so `steps_along(tile) >= 0`
+## is `runs_over(tile)`). The steps count tiles along each street's own axis from the end of the
+## doorstep's street away from the route's first junction, on to the junction box on the park's
+## corner. **The same for every tile across a street** (both sidewalks and the carriageway of one
+## row) **and for every tile of one junction box**, which is one step, and so is the end cell: a
+## lateral move or a turn in a box does not change it. What the wrong-way bubble reads to know she
+## walks the route backwards (`BackToRouteWatcher`). Asked every tick, so it reads the units' rects
+## and builds no tile set.
+func steps_along(tile: Vector2i) -> int:
+	for unit in _route_units():
+		if unit.has_tile(tile):
+			return unit.steps_at(tile)
+	return -1
+
+## **The step along the route toward the park from `tile`**, as a unit step on the screen: along
+## the doorstep's street toward the first junction, along a lesson street toward its far junction,
+## and in a junction box along the route's next street. Zero in the last box, in the end cell and off
+## the route. It is the route's own open ground, so the step can be walked.
+func way_on(tile: Vector2i) -> Vector2i:
+	for unit in _route_units():
+		if unit.has_tile(tile):
+			return unit.step()
+	return Vector2i.ZERO
+
+## **Every tile the route runs over**, as a set of tiles: exactly the tiles `runs_over()` answers.
+func ground() -> Dictionary:
+	var found := {}
+	for unit in _route_units():
+		for tile in _map.rect_tiles(unit.rect()):
+			found[tile] = true
+	return found
+
+## **Whether `tile` is beside the tutorial park**: the park's own ground grown by one street's
+## width on every side (the park, the four streets round it and their four junction boxes), or
+## ground that touches it (`touches_its_park()`). Nothing she does there is the way away from the
+## park, which is in sight and a step off.
+func is_beside_its_park(tile: Vector2i) -> bool:
+	return _park_rect.grow(Tuning.STREET_WIDTH).has_point(tile) or touches_its_park(tile)
+
+## **The route as units in the order she walks them**, laid once on the first ask: her front step
+## (the notch between the doorstep and her door, `CityMap.home_tile_rect()`: where she starts, a step
+## before the route's first street and the same count, so standing on it is neither wrong nor ahead),
+## the doorstep's street, then each junction box and the lesson street leaving it in turn, the last box, and the end
+## cell. The one place the route's ground is said, so `runs_over()`, `steps_along()`, `way_on()` and
+## `ground()` agree and a change to where the route ends is a change here.
+func _route_units() -> Array[_Unit]:
+	if _units_laid:
+		return _units
+	_units_laid = true
+	if _home == null or _junctions.is_empty():
+		return _units
+	var front_step := _map.home_tile_rect()
+	if front_step.has_area():
+		_units.append(_Unit.new(front_step, _step_toward(_home.tile_rect(), front_step), 0, false))
+	var into_the_route := _junctions[0] - _home.other_end(_junctions[0])
+	var home := _Unit.new(_home.tile_rect(), into_the_route, 0, true)
+	_units.append(home)
+	var next := home.end_steps()
+	for i in _junctions.size():
+		var leaving := Vector2i.ZERO
+		if i < _streets.size():
+			leaving = _streets[i].other_end(_junctions[i]) - _junctions[i]
+		var box := _Unit.new(_box(_junctions[i]), leaving, next, false)
+		_units.append(box)
+		next = box.end_steps()
+		if i < _streets.size():
+			var street := _Unit.new(_streets[i].tile_rect(), leaving, next, true)
+			_units.append(street)
+			next = street.end_steps()
+	var end := _the_end_cell()
+	if end.has_area():
+		_units.append(_Unit.new(end, Vector2i.ZERO, next, false))
+	return _units
+
+## The screen step from `from` to the rect `to` beside it: the way off her front step onto the street.
+static func _step_toward(to: Rect2i, from: Rect2i) -> Vector2i:
+	if to.position.y >= from.end.y:
+		return Vector2i.DOWN
+	if to.end.y <= from.position.y:
+		return Vector2i.UP
+	return Vector2i.RIGHT if to.position.x >= from.end.x else Vector2i.LEFT
+
+## One stretch of the route: a tile rect, the step along it toward the park, and the steps count at
+## its first tile. A street counts a step a tile along its axis; a junction box and the end cell
+## count one step in all.
+class _Unit extends RefCounted:
+	var _rect: Rect2i
+	var _step: Vector2i
+	var _start: int
+	var _is_street: bool
+
+	func _init(rect: Rect2i, step: Vector2i, start: int, is_street: bool) -> void:
+		_rect = rect
+		_step = step
+		_start = start
+		_is_street = is_street
+
+	func rect() -> Rect2i:
+		return _rect
+
+	func step() -> Vector2i:
+		return _step
+
+	func has_tile(tile: Vector2i) -> bool:
+		return _rect.has_point(tile)
+
+	## The steps count of `tile`, a tile of this unit.
+	func steps_at(tile: Vector2i) -> int:
+		if not _is_street:
+			return _start
+		if _step.x != 0:
+			return _start + (tile.x - _rect.position.x if _step.x > 0 else _rect.end.x - 1 - tile.x)
+		return _start + (tile.y - _rect.position.y if _step.y > 0 else _rect.end.y - 1 - tile.y)
+
+	## The steps count the next unit starts at: one past this unit's last tile.
+	func end_steps() -> int:
+		if not _is_street:
+			return _start + 1
+		return _start + (_rect.size.x if _step.x != 0 else _rect.size.y)
 
 ## **Whether `tile` is in the tutorial park**: its own ground.
 func has_in_its_park(tile: Vector2i) -> bool:
