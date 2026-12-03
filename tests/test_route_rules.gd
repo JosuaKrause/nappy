@@ -35,7 +35,7 @@ extends RefCounted
 ##   in the middle of a street far from every route stands.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
-const SEED := 4242
+const SEED := 4243
 const DAY := 5
 const NONE: Array[EventPlan] = []
 

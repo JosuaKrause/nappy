@@ -132,7 +132,7 @@ func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void
 const BURNT_DOOR_CITY_SEED := 4251
 ## The city the day-11 mast task is run on: one whose masts include the one the task silences on the
 ## next day's plan too.
-const MAST_CITY_SEED := 4243
+const MAST_CITY_SEED := 4244
 
 ## Day 8's red arrow ends on the burnt building's door, and the task's contact stands there too:
 ## *"or better to the door but the acceptance radius centered at the door should have a large
