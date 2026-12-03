@@ -67,12 +67,14 @@ jobs:
   # ended. There the `ci` run of that commit is what is asked (a run exists from the push, queued
   # or running, and is read before the checks so that a run that ends between the two reads is not
   # mistaken for one that never made a check): a run not yet completed is waited for, a run
-  # completed with no `test` check fails, and no run at all fails after 300 s (a push that
+  # completed with no `test` check fails on its second read (the check list can lag the run's end
+  # by a moment), and no run at all fails after 300 s (a push that
   # started none). On a tag, which can sit on a commit CI never saw, "none" fails at once. What
   # bounds a wait that never ends is the job's `timeout-minutes`, past every job timeout CI chains
-  # together and long enough for the queue for runners to clear; a failing `test` check stops the
-  # deploy the moment it shows, however far CI still is from its end. The `version tags` ruleset requires the same check before a `v*` tag
-  # can be pushed at all, so on a tag this job is the workflow's own copy of that guarantee rather
+  # together and long enough for the queue for runners to clear. A failing `test` check stops the
+  # deploy the moment it shows, which on a push is once the rest of CI has ended, since `test` is
+  # its last job. The `version tags` ruleset requires the same check before a `v*` tag can be
+  # pushed at all, so on a tag this job is the workflow's own copy of that guarantee rather
   # than a substitute for it; `tools/release.sh` reads the same check before tagging as a courtesy
   # to the operator, and nothing here trusts that script.
   verify:
@@ -84,6 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           waited=0
+          ended=0
           while :; do
             ci=none
             if [[ "$GITHUB_REF_TYPE" == branch ]]; then
@@ -111,8 +114,11 @@ jobs:
                   exit 1
                 fi
                 if [[ "$ci" == completed ]]; then
-                  echo "refusing: the ci run ended without a test check" >&2
-                  exit 1
+                  ended=$(( ended + 1 ))
+                  if (( ended >= 2 )); then
+                    echo "refusing: the ci run ended without a test check" >&2
+                    exit 1
+                  fi
                 fi
                 if [[ "$ci" == none ]] && (( waited >= 300 )); then
                   echo "refusing: no ci run and no test check after ${waited}s" >&2

@@ -21,7 +21,8 @@ started" cannot be read from it. What exists from the push is the `ci.yml` workf
 in progress, then completed), so while the check is `none` on a branch the loop asks that run:
 not completed means wait, completed with no `test` check means fail, and no run at all means fail
 after 300 s (a push that started none). The run is read before the check list, so a run that ends
-between the two reads is not mistaken for one that never made a check. On a tag, `none` still fails
+between the two reads is not mistaken for one that never made a check, and a completed run with no
+check is refused on its second read, 30 s after the first, in case the check list lags the run's end. On a tag, `none` still fails
 at once, as before, and the `ci` read is skipped (a tag can sit on a commit with a pull-request run
 only).
 
@@ -72,5 +73,5 @@ commit whose `test` check is green, and the deployments read names the commit of
 successful deployment. The pull request's own CI shows the YAML parses, the Python gate and the new
 tests; the `verify` and `plan` jobs run only on a push to main, so the next deploy of main shows
 that `verify` waits through a queued or running CI and that `plan` prints `last published commit:`
-with a hash; a queue for runners past 25 minutes and a root moved by an undeployed push show only
+with a hash; a queue for runners past the 120-minute job limit and a root moved by an undeployed push show only
 when they happen.
