@@ -1,0 +1,22 @@
+Placement probes: what each printed, main 44de48efe against the change at this PR's head (the merge of main 44de48efe is in it).
+
+Each probe was run as `tools/test.sh probes/<name>.gd > <file>` in the checkout of each tree. What is hashed is the lines the probe prints with a given prefix, in order: `grep -E '<pattern>' <file> | wc -l` is the count and `grep -E '<pattern>' <file> | shasum -a 256 | cut -c1-16` the first 16 hex digits of the hash.
+
+probe                                  pattern    main                         change
+director_placement_fingerprint.gd      '^DP '     3164 lines 3339bf0669f2b724  3164 lines 3339bf0669f2b724
+unit_draw_fingerprint.gd               '^UF'      10853 lines 44c020e2b69c102c 10853 lines 44c020e2b69c102c
+placement_fingerprint.gd               '^FP'      15091 lines 78be8eb6355c685c 15091 lines 78be8eb6355c685c
+
+Run log lines of the windowed walks (`grep -E '^ *[0-9.]+ +(contact|roll|ahead) ' run.log | sed -E 's/^ *[0-9.]+ +//'`: count and hash):
+
+run       walk                        lines  hash
+1-main    seed4242                    15  1eb3242038b6afcb
+2-change  seed4242                    15  1eb3242038b6afcb
+3-change  seed4242                    15  1eb3242038b6afcb
+4-main    seed4242                    15  1eb3242038b6afcb
+1-main    seed1234                    16  fea6433e0a3daa93
+2-change  seed1234                    16  fea6433e0a3daa93
+3-change  seed1234                    16  5739403d366adc5a
+4-main    seed1234                    16  fea6433e0a3daa93
+
+The one differing line (run 3, seed 1234): "ahead loose_dog comes at her from 433px in front of her" where the others read 434px, at the same tile (102,118); a real-time walk's walker position differing by a frame, not a placement.

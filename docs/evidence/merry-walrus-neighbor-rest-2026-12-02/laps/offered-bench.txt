@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4242
+[Telemetry] /Users/krause/Library/Application Support/Godot/app_userdata/Nappy/telemetry/2026-12-02/rig-180523-seed4242-v0.30.0-rc.11-122-gbfcbb7fee-dirty/run.log
+[Main] 10 atlas pages held from startup in 24 ms
+[Main] city generated in 333 ms (seed 4242)
+[DebugLayers] keys:  1 fields   2 shadows   3 bounding boxes   4 readout   5 routes   6 frame graph   7 event routes
+LAP begin_before_can_be_sent 66.31
+LAP she_can_be_sent_to 0.00
+LAP begin_make_contact 0.01
+LAP begin_add_entity_offer_trace 0.91
+[Main] day 10 started in 1347 ms (act 3): 338 events (52 live, 29 ahead), 50 crowd, 180s | calm: 2 forest, 2 park, 4 courtyard | closed: cordoned off h(8,11), roadworks h(0,2)
+LAP complete_resistance_step 0.14
+LAP n_setup 0.25
+LAP n_shut 0.20
+LAP n_lay_p0_w0 0.66
+LAP offered_bench old 3.43 new 1.12 same true
+LAP n_start_p0_w0 75.90
+LAP n_walk_home 0.10
+LAP draw_parts lap_reads=0.00 lap_begin_ask=0.00 lap_ask_adv=0.00 lap_ask_n=0.00 lap_begin_offer=0.00 lap_come_up=0.00 lap_begin_row=0.00 lap_weighed_calls=0.00 lap_weighed_marbles=0.00 lap_weight_first=0.00 lap_weight_first_n=0.00 lap_undrawn_within=0.00 lap_unit_draw=0.00 lap_take_drawn=0.00 lap_among_of=0.00 lap_bag_for=0.00 lap_job_begin=0.00 lap_job_prep=0.00 lap_job_finish=0.00 lap_job_record=0.00 lap_room=0.00 lap_room_n=0.00 lap_room_plans=0.00 lap_standing=0.00 lap_standing_n=0.00 lap_standing_plans=0.00 lap_survives=0.00 lap_survives_n=0.00
+LAP rules 
+LAP n_draw_along_p0_w0 7.99
+LAP n_shut 0.14
+LAP n_lay_p1_w0 0.20
+LAP n_start_p1_w0 0.01
+LAP n_walk_home 0.10
+LAP draw_parts lap_reads=0.00 lap_begin_ask=0.00 lap_ask_adv=0.00 lap_ask_n=0.00 lap_begin_offer=0.00 lap_come_up=0.00 lap_begin_row=0.00 lap_weighed_calls=0.00 lap_weighed_marbles=0.00 lap_weight_first=0.00 lap_weight_first_n=0.00 lap_undrawn_within=0.00 lap_unit_draw=0.00 lap_take_drawn=0.00 lap_among_of=0.00 lap_bag_for=0.00 lap_job_begin=0.00 lap_job_prep=0.00 lap_job_finish=0.00 lap_job_record=0.00 lap_room=0.00 lap_room_n=0.00 lap_room_plans=0.00 lap_standing=0.00 lap_standing_n=0.00 lap_standing_plans=0.00 lap_survives=0.00 lap_survives_n=0.00
+LAP rules 
+LAP n_draw_along_p1_w0 0.26
+LAP n_walk_is_open 0.04
+LAP n_spawn_extra 0.15
+LAP send_neighbor 86.16
+LAP begin_before_can_be_sent 0.01
+LAP she_can_be_sent_to 1.54
+LAP begin_make_contact 0.01
+LAP begin_add_entity_offer_trace 0.05
+LAP begin_step_total 87.80
+LAP rig_route 0.00
+LAP touch_total 88.01
+LAP complete_resistance_step 0.10
+[Main] a rig's own wall-clock limit (55.0s) passed with the run still going; quitting

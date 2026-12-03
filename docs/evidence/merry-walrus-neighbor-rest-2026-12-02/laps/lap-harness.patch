@@ -1,0 +1,481 @@
+diff --git i/src/events/model/marble_draw_job.gd w/src/events/model/marble_draw_job.gd
+index fca6e97cb..2484214f4 100644
+--- i/src/events/model/marble_draw_job.gd
++++ w/src/events/model/marble_draw_job.gd
+@@ -190,7 +190,9 @@ func _next_marble() -> void:
+ 	if not _room.is_open() or (_marbles_a_unit > 0 and _made >= _marbles_a_unit):
+ 		_finish_up()
+ 		return
++	var lt := Time.get_ticks_usec()
+ 	var marble := _bag.come_up(_weight_of)
++	Engine.set_meta("lap_come_up", int(Engine.get_meta("lap_come_up", 0)) + Time.get_ticks_usec() - lt)
+ 	if marble == ViewBag.EMPTY:
+ 		_room.take(EventDef.StreetShare.A_LOCATION)
+ 		_made += 1
+@@ -228,7 +230,9 @@ func _begin_layout(def: EventDef) -> void:
+ 			_lay_used[location] = true
+ 		_lay_judged.append(placing.plan())
+ 	_lay_active = true
++	var lt := Time.get_ticks_usec()
+ 	_begin_row()
++	Engine.set_meta("lap_begin_row", int(Engine.get_meta("lap_begin_row", 0)) + Time.get_ticks_usec() - lt)
+ 
+ ## **Begins placing the row at `_lay_at`**: the locations it may stand on, heaviest first, ties in the
+ ## order of `_open`. Where there is none the layout fails.
+@@ -310,7 +314,10 @@ func _refuse_the_marble() -> void:
+ func _weight_of(id: String) -> float:
+ 	if not _weights.has(id):
+ 		var def: EventDef = _rows.get(id)
++		var wt := Time.get_ticks_usec()
+ 		_weights[id] = _weight(def) if def else 0.0
++		Engine.set_meta("lap_weight_first", int(Engine.get_meta("lap_weight_first", 0)) + Time.get_ticks_usec() - wt)
++		Engine.set_meta("lap_weight_first_n", int(Engine.get_meta("lap_weight_first_n", 0)) + 1000)
+ 	var kept: float = _weights[id]
+ 	return kept
+ 
+diff --git i/src/events/model/room_ask.gd w/src/events/model/room_ask.gd
+index 9779a8bab..910088bb5 100644
+--- i/src/events/model/room_ask.gd
++++ w/src/events/model/room_ask.gd
+@@ -60,12 +60,19 @@ func advance() -> void:
+ 		_pass()
+ 		return
+ 	var rule := _rules[_at]
++	var rt := Time.get_ticks_usec()
++	var name := String((rule.get_script() as Script).resource_path.get_file().get_basename())
+ 	if _current == null:
+ 		_current = rule.begin_ask(_candidate, _tile, _placed, _around)
+ 		if _current == null:
+-			_answered(rule, rule.allows(_candidate, _tile, _placed, _around))
++			var ok := rule.allows(_candidate, _tile, _placed, _around)
++			Engine.set_meta("lap_rule_" + name, int(Engine.get_meta("lap_rule_" + name, 0)) + Time.get_ticks_usec() - rt)
++			Engine.set_meta("lap_rule_names", String(Engine.get_meta("lap_rule_names", "")).replace(name + ",", "") + name + ",")
++			_answered(rule, ok)
+ 			return
+ 	_current.advance()
++	Engine.set_meta("lap_rule_" + name, int(Engine.get_meta("lap_rule_" + name, 0)) + Time.get_ticks_usec() - rt)
++	Engine.set_meta("lap_rule_names", String(Engine.get_meta("lap_rule_names", "")).replace(name + ",", "") + name + ",")
+ 	if _current.is_done():
+ 		var allowed := _current.allowed()
+ 		_current = null
+diff --git i/src/events/model/ruled_location_ground.gd w/src/events/model/ruled_location_ground.gd
+index 59abfd2f2..362be54d0 100644
+--- i/src/events/model/ruled_location_ground.gd
++++ w/src/events/model/ruled_location_ground.gd
+@@ -107,12 +107,21 @@ class _Offer extends LocationOffer:
+ 	func advance() -> void:
+ 		if _over:
+ 			return
++		var lt := Time.get_ticks_usec()
+ 		if not _rules.is_reading_among(_reach_context):
+ 			_rules.reads_among(_reach_context)
++		Engine.set_meta("lap_reads", int(Engine.get_meta("lap_reads", 0)) + Time.get_ticks_usec() - lt)
++		lt = Time.get_ticks_usec()
++		var began_new := _ask == null
+ 		if _ask == null and not _begin_the_next_ask():
+ 			_end(_best)
+ 			return
++		if began_new:
++			Engine.set_meta("lap_begin_ask", int(Engine.get_meta("lap_begin_ask", 0)) + Time.get_ticks_usec() - lt)
++		lt = Time.get_ticks_usec()
+ 		_ask.advance()
++		Engine.set_meta("lap_ask_adv", int(Engine.get_meta("lap_ask_adv", 0)) + Time.get_ticks_usec() - lt)
++		Engine.set_meta("lap_ask_n", int(Engine.get_meta("lap_ask_n", 0)) + 1)
+ 		if not _ask.is_done():
+ 			return
+ 		var room := _ask.room()
+@@ -208,6 +217,12 @@ func _init(day: int, base: int, map: CityMap, standing: Array[EventPlan], corrid
+ ## A pair the ground alone refuses (`_nowhere`) is answered at once, with no step to take; any other
+ ## is an offer over the location's tiles in an order of its own stream, one tile's judging a step.
+ func begin_offer(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
++	var bt := Time.get_ticks_usec()
++	var res := _begin_offer_lap(def, location, among)
++	Engine.set_meta("lap_begin_offer", int(Engine.get_meta("lap_begin_offer", 0)) + Time.get_ticks_usec() - bt)
++	return res
++
++func _begin_offer_lap(def: EventDef, location: Location, among: Array[EventPlan]) -> LocationOffer:
+ 	var nowhere: Dictionary = _nowhere.get(def, {})
+ 	if nowhere.has(location):
+ 		return LocationOffer.answered(null)
+diff --git i/src/events/model/street_invalidation.gd w/src/events/model/street_invalidation.gd
+index fb1014bc6..0bdd83c95 100644
+--- i/src/events/model/street_invalidation.gd
++++ w/src/events/model/street_invalidation.gd
+@@ -117,7 +117,12 @@ func begin_room(candidate: EventPlan, role: GameEnums.BlockerRole, tile: Vector2
+ 
+ ## The room round `candidate` among `placed`, as `room_around()` weighs it, over the boxes this keeps.
+ func _weigh_the_room(candidate: EventPlan, placed: Array[EventPlan]) -> float:
+-	return room_around(candidate, placed, _boxes)
++	var t0 := Time.get_ticks_usec()
++	var r := room_around(candidate, placed, _boxes)
++	Engine.set_meta("lap_room", int(Engine.get_meta("lap_room", 0)) + Time.get_ticks_usec() - t0)
++	Engine.set_meta("lap_room_n", int(Engine.get_meta("lap_room_n", 0)) + 1000)
++	Engine.set_meta("lap_room_plans", int(Engine.get_meta("lap_room_plans", 0)) + placed.size() * 1000)
++	return r
+ 
+ ## A rule refused a candidate: counted by its class name (`refusals()`).
+ func _count_a_refusal(rule: StreetRule) -> void:
+diff --git i/src/events/model/street_rules/route_line_rule.gd w/src/events/model/street_rules/route_line_rule.gd
+index 213932104..005269a65 100644
+--- i/src/events/model/street_rules/route_line_rule.gd
++++ w/src/events/model/street_rules/route_line_rule.gd
+@@ -221,7 +221,10 @@ func _survives(index: int, piece: _Piece, candidate: EventPlan, others: _Standin
+ 	if _survivals.has(key):
+ 		var kept: bool = _survivals[key]
+ 		return kept
++	var t0 := Time.get_ticks_usec()
+ 	var survives := _her_line_survives(piece, candidate, others)
++	Engine.set_meta("lap_survives", int(Engine.get_meta("lap_survives", 0)) + Time.get_ticks_usec() - t0)
++	Engine.set_meta("lap_survives_n", int(Engine.get_meta("lap_survives_n", 0)) + 1000)
+ 	if _survivals.size() >= _MOST_SURVIVALS:
+ 		_survivals.clear()
+ 	_survivals[key] = survives
+@@ -246,9 +249,13 @@ func _standing_among(around: Array[EventPlan], index: int, piece: _Piece,
+ func _read_standing(around: Array[EventPlan], index: int, piece: _Piece,
+ 		candidate: EventPlan) -> _Standing:
+ 	var read := _Standing.new()
++	var t0 := Time.get_ticks_usec()
+ 	for plan in around:
+ 		if plan != candidate and _reaches(plan, index, piece):
+ 			read.plans.append(plan)
++	Engine.set_meta("lap_standing", int(Engine.get_meta("lap_standing", 0)) + Time.get_ticks_usec() - t0)
++	Engine.set_meta("lap_standing_n", int(Engine.get_meta("lap_standing_n", 0)) + 1000)
++	Engine.set_meta("lap_standing_plans", int(Engine.get_meta("lap_standing_plans", 0)) + 1000 * around.size())
+ 	return read
+ 
+ ## **Whether her line still runs through one piece**, with the candidate standing and everything
+diff --git i/src/events/model/unit_draw.gd w/src/events/model/unit_draw.gd
+index 81e45f8f7..f40da5eb7 100644
+--- i/src/events/model/unit_draw.gd
++++ w/src/events/model/unit_draw.gd
+@@ -164,15 +164,28 @@ func draw_in_their_order() -> Array[EventPlan]:
+ ## still read what the draw read (`_among_of()`), else a fresh draw from a fresh bag, finished and
+ ## recorded. The kept draw is forgotten either way.
+ func _draw_alone(unit: PlacementUnit) -> Array[EventPlan]:
++	var t0 := Time.get_ticks_usec()
+ 	var among := _among_of(unit)
++	Engine.set_meta("lap_among_of", int(Engine.get_meta("lap_among_of", 0)) + Time.get_ticks_usec() - t0)
++	t0 = Time.get_ticks_usec()
+ 	var job := _forget(unit)
+ 	if job == null or not job.was_begun_among(among):
+ 		if job != null:
+ 			_distrust_neighbours(unit)
+-		job = _drawing.begin(unit, _bags.bag_for(unit), among)
++		var t1 := Time.get_ticks_usec()
++		var bag := _bags.bag_for(unit)
++		Engine.set_meta("lap_bag_for", int(Engine.get_meta("lap_bag_for", 0)) + Time.get_ticks_usec() - t1)
++		t1 = Time.get_ticks_usec()
++		job = _drawing.begin(unit, bag, among)
++		Engine.set_meta("lap_job_begin", int(Engine.get_meta("lap_job_begin", 0)) + Time.get_ticks_usec() - t1)
++	Engine.set_meta("lap_job_prep", int(Engine.get_meta("lap_job_prep", 0)) + Time.get_ticks_usec() - t0)
++	t0 = Time.get_ticks_usec()
+ 	job.finish()
++	Engine.set_meta("lap_job_finish", int(Engine.get_meta("lap_job_finish", 0)) + Time.get_ticks_usec() - t0)
++	t0 = Time.get_ticks_usec()
+ 	var placed := job.record()
+ 	unit.record_draw(placed)
++	Engine.set_meta("lap_job_record", int(Engine.get_meta("lap_job_record", 0)) + Time.get_ticks_usec() - t0)
+ 	return placed
+ 
+ ## **What `unit`'s draw is judged among**: the dawn's plans, the beats her walk laid in it and in
+diff --git i/src/events/model/view_bag.gd w/src/events/model/view_bag.gd
+index 7aedb95b3..7f6bfa883 100644
+--- i/src/events/model/view_bag.gd
++++ w/src/events/model/view_bag.gd
+@@ -96,6 +96,8 @@ func refuse() -> void:
+ func _weighed(refused: Dictionary, scale: Callable) -> Variant:
+ 	var total := 0.0
+ 	var weights := {}
++	Engine.set_meta("lap_weighed_calls", int(Engine.get_meta("lap_weighed_calls", 0)) + 1)
++	Engine.set_meta("lap_weighed_marbles", int(Engine.get_meta("lap_weighed_marbles", 0)) + _left.size())
+ 	for marble: String in _left:
+ 		var count := int(_left[marble])
+ 		if count <= 0 or refused.has(marble):
+diff --git i/src/events/model/way_confirmation.gd w/src/events/model/way_confirmation.gd
+index a5eda1c56..1858c9af9 100644
+--- i/src/events/model/way_confirmation.gd
++++ w/src/events/model/way_confirmation.gd
+@@ -70,7 +70,15 @@ func _init(map: CityMap, reach: DayReach, draws_round: Callable, drawn_round: Ca
+ ## caller's place may still stand there, asked once the units round a place beyond have drawn.
+ ## See the class comment.
+ func a_way_stands(tile: Vector2i, her: Vector2, still_stands: Callable) -> bool:
+-	return _her_own_way_stands(tile, her) or _a_way_from_home_stands(tile, still_stands)
++	var t := Time.get_ticks_usec()
++	var own := _her_own_way_stands(tile, her)
++	print("LAP w_own %.2f %s" % [(Time.get_ticks_usec() - t) / 1000.0, own])
++	if own:
++		return true
++	t = Time.get_ticks_usec()
++	var r := _a_way_from_home_stands(tile, still_stands)
++	print("LAP w_home_total %.2f" % [(Time.get_ticks_usec() - t) / 1000.0])
++	return r
+ 
+ ## Whether the place at `tile` lies inside the ground drawn round `her`: her paths, walked from
+ ## her own tile over the ground the reach leaves open (`DayReach.paths_within()`), reach it
+@@ -105,12 +113,17 @@ static func ground_round(way: Array[Vector2i], map: CityMap) -> PackedVector2Arr
+ ## passes of the class comment, and `still_stands` asked after the one that drew nothing.
+ func _a_way_from_home_stands(tile: Vector2i, still_stands: Callable) -> bool:
+ 	for _pass in PASSES:
++		var t := Time.get_ticks_usec()
+ 		var way := _reach.way_from_home(tile)
++		print("LAP w_way_from_home %.2f len %d" % [(Time.get_ticks_usec() - t) / 1000.0, way.size()])
+ 		if way.is_empty():
+ 			return false
+ 		var drew := false
+-		for point in ground_round(way, _map):
++		t = Time.get_ticks_usec()
++		var pts := ground_round(way, _map)
++		for point in pts:
+ 			drew = _draws_round.call(point, Tuning.EVENT_DRAW_AHEAD) or drew
++		print("LAP w_draws_round %.2f pts %d drew %s" % [(Time.get_ticks_usec() - t) / 1000.0, pts.size(), drew])
+ 		if not drew:
+ 			return still_stands.call(tile)
+ 	return false
+diff --git i/src/events/simulation/events_ahead.gd w/src/events/simulation/events_ahead.gd
+index e80315538..fdac435eb 100644
+--- i/src/events/simulation/events_ahead.gd
++++ w/src/events/simulation/events_ahead.gd
+@@ -615,9 +615,16 @@ func draw_the_ground_round(at: Vector2, reach: float) -> bool:
+ 	var draw := _walk.unit_draw()
+ 	if not draw:
+ 		return false
++	var t0 := Time.get_ticks_usec()
+ 	var near := draw.units().undrawn_within(at, reach)
++	Engine.set_meta("lap_undrawn_within", int(Engine.get_meta("lap_undrawn_within", 0)) + Time.get_ticks_usec() - t0)
+ 	for unit in near:
+-		_take_what_was_drawn(draw.draw(unit))
++		t0 = Time.get_ticks_usec()
++		var placed := draw.draw(unit)
++		Engine.set_meta("lap_unit_draw", int(Engine.get_meta("lap_unit_draw", 0)) + Time.get_ticks_usec() - t0)
++		t0 = Time.get_ticks_usec()
++		_take_what_was_drawn(placed)
++		Engine.set_meta("lap_take_drawn", int(Engine.get_meta("lap_take_drawn", 0)) + Time.get_ticks_usec() - t0)
+ 	return not near.is_empty()
+ 
+ ## **How far beyond the stream radius the units round where a walk starts draw before its clock
+diff --git i/src/resistance/neighbor_starts.gd w/src/resistance/neighbor_starts.gd
+index 22181fd11..18c168dce 100644
+--- i/src/resistance/neighbor_starts.gd
++++ w/src/resistance/neighbor_starts.gd
+@@ -66,12 +66,48 @@ func forget() -> void:
+ func offered(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask,
+ 		her: Vector2) -> Array[Vector2i]:
+ 	var found: Array[Vector2i] = []
+-	for tile: Vector2i in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
++	var t0 := Time.get_ticks_usec()
++	var all := _map.tiles_of_type(GameEnums.TileType.SIDEWALK)
++	var t1 := Time.get_ticks_usec()
++	var inband := 0
++	var tclear := 0
++	var tstand := 0
++	for tile: Vector2i in all:
+ 		var walk := field[tile.y * _width + tile.x]
+ 		if walk < 0 or absi(walk - wanted) > _band:
+ 			continue
+-		if _is_clear_of(tile, her) and _stands_on(tile, ground):
++		inband += 1
++		var a := Time.get_ticks_usec()
++		var clear := _is_clear_of(tile, her)
++		var b := Time.get_ticks_usec()
++		tclear += b - a
++		if clear and _stands_on(tile, ground):
+ 			found.append(tile)
++		tstand += Time.get_ticks_usec() - b
++	print("LAP off_tiles_of_type %.2f n %d total %.2f inband %d clear %.2f stand %.2f found %d" % [
++			(t1 - t0) / 1000.0, all.size(), (Time.get_ticks_usec() - t0) / 1000.0, inband,
++			tclear / 1000.0, tstand / 1000.0, found.size()])
++	# VARIANT
++	var v0 := Time.get_ticks_usec()
++	var found2: Array[Vector2i] = []
++	var blocked := _map.tiles_blocked_for_lap(ground.mover)
++	var v1 := Time.get_ticks_usec()
++	var sq := _clear_of_her * _clear_of_her
++	var half := Tuning.TILE_SIZE * 0.5
++	var ts := float(Tuning.TILE_SIZE)
++	_is_legal(Vector2i.ZERO, ground)
++	for tile: Vector2i in all:
++		var walk2 := field[tile.y * _width + tile.x]
++		if walk2 < 0 or absi(walk2 - wanted) > _band:
++			continue
++		var dx := (tile.x + 0.5) * ts - her.x
++		var dy := (tile.y + 0.5) * ts - her.y
++		if her != Vector2.INF and dx * dx + dy * dy < sq:
++			continue
++		if _legal[tile.y * _width + tile.x] == _LEGAL and not blocked.has(tile):
++			found2.append(tile)
++	print("LAP off_variant build %.2f total %.2f found %d same %s" % [(v1 - v0) / 1000.0,
++			(Time.get_ticks_usec() - v0) / 1000.0, found2.size(), found2 == found])
+ 	return found
+ 
+ ## Whether `tile` is one `offered()` lists.
+diff --git i/src/resistance/resistance_director.gd w/src/resistance/resistance_director.gd
+index b59076ff1..aaffe5d3b 100644
+--- i/src/resistance/resistance_director.gd
++++ w/src/resistance/resistance_director.gd
+@@ -625,8 +625,11 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 					_step.task_event_id])
+ 
+ 	var neighbor: EventInstance = null
++	var _b0 := Time.get_ticks_usec()
+ 	if _step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
+ 		neighbor = _send_the_neighbor_home()
++		print("LAP send_neighbor %.2f" % ((Time.get_ticks_usec() - _b0) / 1000.0))
++	_b0 = Time.get_ticks_usec()
+ 	# The mark she has just read, when this is the task it unlocks: the task is placed near it
+ 	# (`NEAR_THE_MARK`). `Vector2.INF` at dawn, for a mark or the last night, which have none.
+ 	var mark := Vector2.INF
+@@ -662,7 +665,12 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 	# whose search asked already has its answer kept; one that named no ground is refused.
+ 	# **A refusal is a step with nowhere to go today**, as an empty pool is: no contact, no
+ 	# arrow, the step neither done nor failed.
+-	if at != Vector2.INF and not _she_can_be_sent_to(_ground, her, _nothing_stands_on):
++	print("LAP begin_before_can_be_sent %.2f" % ((Time.get_ticks_usec() - _b0) / 1000.0))
++	_b0 = Time.get_ticks_usec()
++	var _can := at == Vector2.INF or _she_can_be_sent_to(_ground, her, _nothing_stands_on)
++	print("LAP she_can_be_sent_to %.2f" % ((Time.get_ticks_usec() - _b0) / 1000.0))
++	_b0 = Time.get_ticks_usec()
++	if at != Vector2.INF and not _can:
+ 		_trace.note("contact", "step %d: no way stands to %s over ground that has drawn; it has no place"
+ 				% [_step.index, "the place it was given" if _ground == NO_TILE
+ 				else RunTrace.tile(_ground)])
+@@ -718,6 +726,8 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 		else:
+ 			_contact.ride(_step, _rider, Vector2.ZERO)
+ 		at = _contact.global_position
++	print("LAP begin_make_contact %.2f" % ((Time.get_ticks_usec() - _b0) / 1000.0))
++	_b0 = Time.get_ticks_usec()
+ 	_contact.completed.connect(_on_contact_completed)
+ 	# A mark on the ground belongs under everything that stands on it, including her, standing on it
+ 	# to read it.
+@@ -755,6 +765,8 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+ 	# **A roadblock is guarded from its body, not from the point beside it**: she completes it from
+ 	# anywhere within `_body_touch_reach()` of the body's own centre
+ 	# (`ContactPoint.touches_the_body()`), and the guard's band is worked out from that.
++	print("LAP begin_add_entity_offer_trace %.2f" % ((Time.get_ticks_usec() - _b0) / 1000.0))
++	_b0 = Time.get_ticks_usec()
+ 	if _keeps_a_waiting_guard(_step):
+ 		var guarded_at := at
+ 		var guarded_reach := _contact.touch_reach()
+@@ -2640,37 +2652,55 @@ const NEIGHBOR_WALK_BAND_TILES := 8
+ func _send_the_neighbor_home() -> EventInstance:
+ 	if not _events:
+ 		return null
++	var _n0 := Time.get_ticks_usec()
+ 	var def := _rows.neighbor_heading_home()
+ 	var door := _map.world_to_tile(_map.doorstep_world_position())
+ 	var wanted := _neighbor_walk_asked_for()
+ 	var ground := _spawn_siting.ask_of_ground()
+ 	var kept := NO_TILE
++	print("LAP n_setup %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
+ 	# The walk is laid over the sidewalks and crossings alone (`which` 0), then over every walkable
+ 	# tile (1). A field is kept (`_neighbor_walks`): the dawn's is the one a pass starts from, made
+ 	# over for the ground the draws since have shut, and a pass that drew nothing which shuts or stands
+ 	# on more ground gets the field the pass before had.
+ 	var walks := _the_neighbors_walks()
+ 	for pass_index in WayConfirmation.PASSES:
++		_n0 = Time.get_ticks_usec()
+ 		var shut := _neighbor_walk_shut()
++		print("LAP n_shut %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
+ 		var laid_again := false
+ 		for which in 2:
++			_n0 = Time.get_ticks_usec()
+ 			var field := walks[which].lay(door, shut)
++			print("LAP n_lay_p%d_w%d" % [pass_index, which] + " %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
++			_n0 = Time.get_ticks_usec()
+ 			var start := kept if _is_a_neighbor_start(field, wanted, kept, ground) \
+ 					else _a_neighbor_start(field, wanted, ground)
++			print("LAP n_start_p%d_w%d" % [pass_index, which] + " %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
+ 			if start == NO_TILE:
+ 				continue
++			_n0 = Time.get_ticks_usec()
+ 			var path := _walk_home(field, start)
++			print("LAP n_walk_home %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
++			_n0 = Time.get_ticks_usec()
+ 			var drew := _draw_the_ground_along(path)
++			print("LAP n_draw_along_p%d_w%d" % [pass_index, which] + " %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
+ 			if drew and pass_index + 1 < WayConfirmation.PASSES:
+ 				kept = start
+ 				laid_again = true
+ 				break
+-			if drew and not _walk_is_open(path):
++			_n0 = Time.get_ticks_usec()
++			var _open := _walk_is_open(path)
++			print("LAP n_walk_is_open %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
++			if drew and not _open:
+ 				continue
+ 			_trace.note("contact", "the neighbor is %d tiles of walk from home at %s"
+ 					% [_map.distance_at(field, start), RunTrace.tile(start)])
+ 			_ground = start
+-			return _events.spawn_extra(def, path[0], path)
++			_n0 = Time.get_ticks_usec()
++			var _inst := _events.spawn_extra(def, path[0], path)
++			print("LAP n_spawn_extra %.2f" % ((Time.get_ticks_usec() - _n0) / 1000.0))
++			return _inst
+ 		if not laid_again:
+ 			break
+ 	if _pinned_neighbor != Vector2.INF:
+@@ -2746,6 +2776,24 @@ func _walk_is_open(walk: PackedVector2Array) -> bool:
+ ## (`EventManager.draw_the_ground_round()`), so no unit drawn later stands a body on it. Answers
+ ## whether it drew any.
+ func _draw_the_ground_along(walk: PackedVector2Array) -> bool:
++	for nm: String in String(Engine.get_meta("lap_rule_names", "")).split(",", false):
++		Engine.set_meta("lap_rule_" + nm, 0)
++	for k: String in ["lap_reads", "lap_begin_ask", "lap_ask_adv", "lap_ask_n", "lap_begin_offer", "lap_come_up", "lap_begin_row", "lap_weighed_calls", "lap_weighed_marbles", "lap_weight_first", "lap_weight_first_n", "lap_undrawn_within", "lap_unit_draw", "lap_take_drawn", "lap_among_of", "lap_bag_for", "lap_job_begin", "lap_job_prep", "lap_job_finish", "lap_job_record", "lap_room", "lap_room_n", "lap_room_plans", "lap_standing", "lap_standing_n", "lap_standing_plans", "lap_survives", "lap_survives_n"]:
++		Engine.set_meta(k, 0)
++	var drew := _draw_the_ground_along_lap(walk)
++	var parts := []
++	for k: String in ["lap_reads", "lap_begin_ask", "lap_ask_adv", "lap_ask_n", "lap_begin_offer", "lap_come_up", "lap_begin_row", "lap_weighed_calls", "lap_weighed_marbles", "lap_weight_first", "lap_weight_first_n", "lap_undrawn_within", "lap_unit_draw", "lap_take_drawn", "lap_among_of", "lap_bag_for", "lap_job_begin", "lap_job_prep", "lap_job_finish", "lap_job_record", "lap_room", "lap_room_n", "lap_room_plans", "lap_standing", "lap_standing_n", "lap_standing_plans", "lap_survives", "lap_survives_n"]:
++		parts.append("%s=%.2f" % [k, int(Engine.get_meta(k, 0)) / 1000.0])
++	print("LAP draw_parts " + " ".join(parts))
++	var rn := String(Engine.get_meta("lap_rule_names", ""))
++	var rparts := []
++	for nm: String in rn.split(",", false):
++		rparts.append("%s=%.2f" % [nm, int(Engine.get_meta("lap_rule_" + nm, 0)) / 1000.0])
++		Engine.set_meta("lap_rule_" + nm, 0)
++	print("LAP rules " + " ".join(rparts))
++	return drew
++
++func _draw_the_ground_along_lap(walk: PackedVector2Array) -> bool:
+ 	var drew := false
+ 	var stride := float(WayConfirmation.STEP * Tuning.TILE_SIZE)
+ 	for k in walk.size():
+@@ -3637,9 +3685,11 @@ func _on_contact_completed(step_index: int) -> void:
+ 
+ ## The touch of a contact, timed under `FrameTiming.RESISTANCE`.
+ func _complete_the_contact(step_index: int) -> void:
++	var _t0 := Time.get_ticks_usec()
+ 	_trace.note("contact", "step %d completed" % step_index)
+ 	var step := ResistanceSteps.by_index(step_index, _steps)
+ 	_run.complete_resistance_step(step_index, step == null or step.grants_progress)
++	print("LAP complete_resistance_step %.2f" % ((Time.get_ticks_usec() - _t0) / 1000.0))
+ 	# Only a pickup's mark ever stands on a mark tile (an `ALLEY` tile, or a courtyard tile past a
+ 	# one-tile passage) — every other kind of contact sits on a rider or a computed point — so this is the one completion worth recording for
+ 	# `_pick_reachable()`/`_nearest_alley_within()` to avoid reusing later (M177).
+@@ -3652,8 +3702,13 @@ func _complete_the_contact(step_index: int) -> void:
+ 		# the perform half here, rather than waiting for a `start_day()` that will not come
+ 		# until tomorrow, is what makes the task the same day as the mark.
+ 		var task := ResistanceSteps.by_index(step_index + 1, _steps)
++		var _t1 := Time.get_ticks_usec()
+ 		_begin_step(task, false)
++		print("LAP begin_step_total %.2f" % ((Time.get_ticks_usec() - _t1) / 1000.0))
++		_t1 = Time.get_ticks_usec()
+ 		_rig_her_route_for(task)
++		print("LAP rig_route %.2f" % ((Time.get_ticks_usec() - _t1) / 1000.0))
++		print("LAP touch_total %.2f" % ((Time.get_ticks_usec() - _t0) / 1000.0))
+ 		return
+ 	if step and step.applies_package_weight:
+ 		_run.resistance().pick_up_package()
+diff --git i/src/world/world_map.gd w/src/world/world_map.gd
+index 58724d877..2c9f3b219 100644
+--- i/src/world/world_map.gd
++++ w/src/world/world_map.gd
+@@ -165,6 +165,9 @@ func passable(tile: Vector2i, mover: Mover) -> bool:
+ func is_clear_today(tile: Vector2i, mover: Mover) -> bool:
+ 	return not _blocked.blocks(tile, mover.layers_blocked() & Mover.TODAY)
+ 
++func tiles_blocked_for_lap(mover: Mover) -> Dictionary:
++	return _blocked.tiles_of(mover.layers_blocked() & Mover.TODAY)
++
+ ## Tiles a stationary solid body stands on today, as tile -> how many bodies stand there
+ ## (`BlockedLayer.todays_body_tiles()`).
+ func obstructed_tiles() -> Dictionary:

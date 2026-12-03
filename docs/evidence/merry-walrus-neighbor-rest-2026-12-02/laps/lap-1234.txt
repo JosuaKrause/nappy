@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=1234
+[Telemetry] /Users/krause/Library/Application Support/Godot/app_userdata/Nappy/telemetry/2026-12-02/rig-173758-seed1234-v0.30.0-rc.11-122-gbfcbb7fee-dirty/run.log
+[Main] 10 atlas pages held from startup in 20 ms
+[Main] city generated in 368 ms (seed 1234)
+[DebugLayers] keys:  1 fields   2 shadows   3 bounding boxes   4 readout   5 routes   6 frame graph   7 event routes
+LAP begin_before_can_be_sent 95.94
+LAP she_can_be_sent_to 0.00
+LAP begin_make_contact 0.01
+LAP begin_add_entity_offer_trace 0.89
+[Main] day 10 started in 1333 ms (act 3): 284 events (42 live, 29 ahead), 50 crowd, 180s | calm: 1 quiet_square, 2 park, 3 forest | closed: crane h(3,3), cordoned off h(4,4)
+LAP complete_resistance_step 0.12
+LAP n_setup 0.23
+LAP n_shut 0.21
+LAP n_lay_p0_w0 1.73
+LAP n_start_p0_w0 4.64
+LAP n_walk_home 0.15
+LAP n_draw_along_p0_w0 8.32
+LAP n_shut 0.15
+LAP n_lay_p1_w0 0.21
+LAP n_start_p1_w0 0.01
+LAP n_walk_home 0.14
+LAP n_draw_along_p1_w0 0.34
+LAP n_walk_is_open 0.05
+LAP n_spawn_extra 0.17
+LAP send_neighbor 16.56
+LAP begin_before_can_be_sent 0.01
+LAP she_can_be_sent_to 3.87
+LAP begin_make_contact 0.01
+LAP begin_add_entity_offer_trace 0.05
+LAP begin_step_total 20.55
+LAP rig_route 0.00
+LAP touch_total 20.73
+LAP complete_resistance_step 0.06
+[Main] a rig's own wall-clock limit (55.0s) passed with the run still going; quitting
