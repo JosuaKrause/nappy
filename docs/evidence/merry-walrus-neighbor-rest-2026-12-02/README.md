@@ -1,6 +1,6 @@
-Day 10's neighbor start offered over a flat list of the sidewalk, main against the change: a windowed walk shows the touch level.
+Day 10's neighbor start offered over a flat list of the sidewalk, tried and not landed: main against the change (the pull request's first two commits), a windowed walk shows the touch level.
 
-**Claim.** `NeighborStarts.offered()` keeps the sidewalk's tiles, flat indices and centres and asks the survivors' open ground in one pass (`SpawnSiting.open_where_legal()`); it returns the same tiles in the same order, and the touch of day 10's neighbor start is not shorter in a windowed `--route` walk (resistance bucket 14.3 to 16.7 ms on main, 15.2 to 17.2 on the change).
+**Claim.** The change is not in the tree. `NeighborStarts.offered()` keeps the sidewalk's tiles, flat indices and centres and asks the survivors' open ground in one pass (`SpawnSiting.open_where_legal()`); it returns the same tiles in the same order, and the touch of day 10's neighbor start is not shorter in a windowed `--route` walk (resistance bucket 14.3 to 16.7 ms on main, 15.2 to 17.2 on the change).
 
 **Limits.** One run of each tree per seed per position (main, change, change, main), `tools/machine-quiet.py` reading `quiet: false` each time (load 0.30 to 0.50 a core, other agents' work on the machine), so a difference under about 1.5 ms (main's own spread on seed 4242) is not seen. The laps are headless and throwaway.
 

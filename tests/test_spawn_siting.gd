@@ -23,7 +23,6 @@ func run(t: TestRunner) -> void:
 	_test_across_the_street(t)
 	_test_the_ground_a_contact_stands_on(t)
 	_test_open_where_legal_is_open_to_it_on_legal_ground(t)
-	_test_open_where_legal_of_a_list_is_the_one_ask_of_each(t)
 	_test_a_drawing_is_off_the_view_as_a_whole(t)
 	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
 	_test_a_siting_over_a_fixed_view(t)
@@ -319,45 +318,6 @@ func _test_open_where_legal_is_open_to_it_on_legal_ground(t: TestRunner) -> void
 			"a car is shut out by a body and not by a soft seal")
 	t.check(SpawnSiting.over(null).is_open_where_legal(SpawnSiting.Ask.new(), open),
 			"a siting over no map is open ground")
-
-## **`open_where_legal()` of a list is `is_open_where_legal()` of each tile, in the list's order**:
-## a figure on foot is shut out by a soft seal and a body, a car by a body and by ground that is
-## not street (an alley, which the day's blocked record does not hold), and a siting over no map
-## leaves the list as it is.
-func _test_open_where_legal_of_a_list_is_the_one_ask_of_each(t: TestRunner) -> void:
-	var map := _yard()
-	var siting := _siting(map, _view_about(_centre(HER_TILE)))
-	var open := Vector2i(30, 30)
-	var sealed := Vector2i(31, 30)
-	var body := Vector2i(32, 30)
-	var alley := Vector2i(33, 30)
-	var also_open := Vector2i(34, 30)
-	map.seal_soft_tile(sealed)
-	var covered: Array[Vector2i] = [body]
-	map.obstruct_tiles(1, covered)
-	map.set_tile(alley, GameEnums.TileType.ALLEY)
-	var tiles: Array[Vector2i] = [body, open, alley, sealed, also_open]
-	var on_foot := siting.ask_of_ground(BOX)
-	var car := siting.ask_of_ground(BOX, Mover.vehicle())
-	var by_foot: Array[Vector2i] = [open, alley, also_open]
-	var by_car: Array[Vector2i] = [open, sealed, also_open]
-	t.check(siting.open_where_legal(on_foot, tiles) == by_foot,
-			"on foot, a body and a soft seal shut a tile and the rest are open, in the list's order (%s)"
-			% [siting.open_where_legal(on_foot, tiles)])
-	t.check(siting.open_where_legal(car, tiles) == by_car,
-			"a car is shut out by the body and by the alley, which is not street, and not by the seal (%s)"
-			% [siting.open_where_legal(car, tiles)])
-	var differ := 0
-	for ask: SpawnSiting.Ask in [on_foot, car]:
-		var each: Array[Vector2i] = []
-		for tile in tiles:
-			if siting.is_open_where_legal(ask, tile):
-				each.append(tile)
-		if each != siting.open_where_legal(ask, tiles):
-			differ += 1
-	t.check(differ == 0, "each is what asking the tiles one at a time gives (%d differ)" % differ)
-	t.check(SpawnSiting.over(null).open_where_legal(SpawnSiting.Ask.new(), tiles) == tiles,
-			"a siting over no map leaves the list as it is")
 
 ## A drawing is off the view when no part of its box, standing there, is on it: a point a step past
 ## the view's edge is off the view, and a drawing standing there that reaches back over the edge is
