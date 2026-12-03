@@ -1,13 +1,32 @@
-<!-- The sea wall the southern shore ends at: one course of stone standing in the water, with its
-     shadow on the water at its foot. It is the tile that says *the city stops here* on the one side
-     where the ground does not simply carry on, so it is drawn as a built edge rather than as a
-     beach. Below the stone the tile is transparent: the south water is drawn beneath the whole
-     bulkhead row and shows through, so the shore meets the water with no second water picture. -->
+<!-- The sea wall the southern shore ends at, in the city's three-quarter view, as the bulkhead row
+     outside the map: the coping, the course of stone along the top of the wall at the promenade's
+     own level, seen from above in rows 0 to 6, and below it the wall's face, seen from the front,
+     dropping one tile from under the coping to the water: three courses of ashlar laid with
+     staggered joints, shaded under the coping's lip and darkened by the wet at its foot. The whole
+     tile is opaque: the water begins on the row south of it, at the wall's foot, so the promenade
+     never meets the water. The guard rail's posts (art/props/quay_rail.svg) stand on the coping's
+     seaward edge, at y 5.5. Stones and joints repeat every 16 units, so the row has no seam. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
-  <rect x="0" y="0" width="32" height="22" fill="#8a8378"/>
-  <rect x="0" y="0" width="32" height="2" fill="#9c9488"/>
-  <rect x="0" y="20" width="32" height="2" fill="#6d675e"/>
-  <rect x="10" y="2" width="1" height="18" fill="#7b756b"/>
-  <rect x="22" y="2" width="1" height="18" fill="#7b756b"/>
-  <rect x="0" y="22" width="32" height="1" fill="#000000" fill-opacity="0.4"/>
+  <rect x="0" y="0" width="32" height="6" fill="#9c9488"/>
+  <rect x="0" y="0" width="32" height="1" fill="#857e73"/>
+  <rect x="0" y="5" width="32" height="1" fill="#b1a99c"/>
+  <rect x="15" y="1" width="1" height="4" fill="#857e73"/>
+  <rect x="31" y="1" width="1" height="4" fill="#857e73"/>
+  <rect x="0" y="6" width="32" height="26" fill="#7b756b"/>
+  <rect x="0" y="6" width="32" height="2" fill="#4f4a43"/>
+  <rect x="0" y="8" width="32" height="1" fill="#857e73"/>
+  <rect x="0" y="15" width="32" height="1" fill="#5f5a52"/>
+  <rect x="0" y="16" width="32" height="1" fill="#857e73"/>
+  <rect x="0" y="23" width="32" height="1" fill="#5f5a52"/>
+  <rect x="0" y="24" width="32" height="1" fill="#857e73"/>
+  <rect x="7" y="8" width="1" height="7" fill="#5f5a52"/>
+  <rect x="23" y="8" width="1" height="7" fill="#5f5a52"/>
+  <rect x="15" y="16" width="1" height="7" fill="#5f5a52"/>
+  <rect x="31" y="16" width="1" height="7" fill="#5f5a52"/>
+  <rect x="7" y="24" width="1" height="8" fill="#4f4a43"/>
+  <rect x="23" y="24" width="1" height="8" fill="#4f4a43"/>
+  <rect x="0" y="27" width="7" height="5" fill="#5f6359"/>
+  <rect x="8" y="27" width="15" height="5" fill="#5f6359"/>
+  <rect x="24" y="27" width="8" height="5" fill="#5f6359"/>
+  <rect x="0" y="30" width="32" height="2" fill="#40463f"/>
 </svg>

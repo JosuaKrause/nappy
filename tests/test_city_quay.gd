@@ -1,7 +1,8 @@
 extends RefCounted
 ## The guard rail and the lanterns the city stands on its southern bulkhead (`QuayRail`,
 ## `QuayLantern`, put there by `City._fit_out_the_bulkhead()`), and what they leave alone: each
-## stands on the sea wall the ground paints in the bulkhead row, outside the map, with no body, and
+## stands on the coping of the sea wall the ground paints in the bulkhead row, outside the map, sorted
+## with the walkers on the promenade it rises over in the picture, with no body, and
 ## the map the city was built on is still the generated one tile for tile, so the route decision is
 ## the one it was. The rail runs the whole shore as far as anything can be seen from her and stops
 ## only where the bridge leaves.
@@ -56,12 +57,15 @@ func _test_the_rail_runs_the_shore(t: TestRunner, city: City, rails: Array[QuayR
 	if rails.is_empty():
 		return
 	var edge := city.map().world_size()
+	var size := city.map().size_in_tiles()
+	var entities := city.layers().node(DrawLayer.Layer.ENTITIES)
 	var spans: Array[Rect2] = []
 	for rail in rails:
-		var span := rail.residence().bounds()
-		t.check(span.position.y >= edge.y and span.end.y <= edge.y + Tuning.TILE_SIZE,
-				"a rail run lies wholly in the bulkhead row, outside the walkable map")
-		spans.append(span)
+		t.check(rail.position.y > edge.y and city.map().world_to_tile(rail.position).y == size.y,
+				"a rail run's foot is in the bulkhead row, outside the walkable map (%s)" % rail.position)
+		t.check(rail.get_parent() == entities,
+				"a rail run is y-sorted with the walkers whose picture it rises over")
+		spans.append(rail.residence().bounds())
 	spans.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
 	t.check(spans[0].position.x <= -Tuning.OUT_OF_SIGHT
 			and spans[spans.size() - 1].end.x >= edge.x + Tuning.OUT_OF_SIGHT,
