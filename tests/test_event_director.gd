@@ -115,6 +115,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_lets_the_share_of_the_wait_it_names_pass_between_handouts(t)
 	_test_a_walk_that_sends_nothing_has_nothing_to_hand_out(t)
 	_test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t)
+	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
@@ -1396,13 +1397,18 @@ static func _rigged_walk(just_ahead: bool) -> Dictionary:
 ## from anywhere south of it on her way to the park.
 class FakeTutorialRoute extends TutorialRoute:
 	var way := PackedVector2Array()
+	## The rows the route does not run over, where the ground touches the park instead: `x` to `y`.
+	var beside := Vector2i.ZERO
 
 	func _init() -> void:
 		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
 				Vector2i(-1, -1), Rect2i())
 	## Overrides TutorialRoute.runs_over.
-	func runs_over(_tile: Vector2i) -> bool:
-		return true
+	func runs_over(tile: Vector2i) -> bool:
+		return not (tile.y >= beside.x and tile.y < beside.y)
+	## Overrides TutorialRoute.touches_its_park.
+	func touches_its_park(tile: Vector2i) -> bool:
+		return tile.y >= beside.x and tile.y < beside.y
 	## Overrides TutorialRoute.has_in_its_park.
 	func has_in_its_park(tile: Vector2i) -> bool:
 		return tile.y < PARK_ROW
@@ -1465,6 +1471,23 @@ func _test_on_the_tutorial_route_only_lesson_threes_dog_walker_comes(t: TestRunn
 	for _i in 5:
 		after += _handed_at(director, Vector2i(4, 20))
 	t.check(after == "", "and nothing else on the route before the park (%s)" % after)
+
+## **The hold reaches the ground that touches the park**, where the route no longer runs: her last
+## steps to the grass get no cat and no loose dog while she has not stood in the park, and once she
+## has, the same ground runs on the clock like any off the route.
+func _test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(
+		t: TestRunner) -> void:
+	var route := FakeTutorialRoute.new()
+	route.beside = Vector2i(PARK_ROW + 2, PARK_ROW + 6)
+	var director := _day_one(_street(), route)
+	var touching := ""
+	for _i in 5:
+		touching += _handed_at(director, Vector2i(4, PARK_ROW + 3))
+	t.check(touching == "", "nothing is handed out on the sidewalk along the park before she has "
+			+ "stood in the park (%s)" % touching)
+	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	t.check(_handed_at(director, Vector2i(4, PARK_ROW + 3), 30.0, Vector2.DOWN) != "",
+			"once she has stood in the park the same ground runs on the clock")
 
 ## **Once she has stood in the tutorial park, the first handout on her walk home is the rig's
 ## second dog walker, on lesson (3)'s street**: the route between the park and that street is still

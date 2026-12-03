@@ -1,0 +1,108 @@
+[
+ {
+  "id": "t00",
+  "label": "v0.29.0",
+  "position": 0,
+  "sha": "6985ac74fd2853bffc05607c53c21ce50b69429a"
+ },
+ {
+  "id": "ta",
+  "label": "#817 one blocked record and one navigator every mover uses",
+  "position": 1,
+  "bisect": true,
+  "sha": "66aabeec97d9014c14e83cbbac91bb7318b52b84"
+ },
+ {
+  "id": "tb",
+  "label": "#835 one WorldMap for the city and the building",
+  "position": 2,
+  "bisect": true,
+  "sha": "46eb159801395ef99eefc82340a3ec124b3f5639"
+ },
+ {
+  "id": "t01",
+  "label": "before #847 (walker and car one mover)",
+  "position": 3,
+  "sha": "abed3ddeed7cc7daa16531009e5d2a015ccdf780"
+ },
+ {
+  "id": "t02",
+  "label": "#847 one mover, two strategies",
+  "position": 4,
+  "sha": "0c6bea0c3ba3c03244ce56617d3dba5dc59ca628"
+ },
+ {
+  "id": "t03",
+  "label": "#856 LaneMover base class, look and screen handed in",
+  "position": 5,
+  "sha": "7d3087f75b322601278cd2cb7d90068357db7ace"
+ },
+ {
+  "id": "t04",
+  "label": "#888 GiveWay shared (after ExcitementSource #882)",
+  "position": 6,
+  "sha": "c2a7cb4b066f69988e9be4f5ba02b4ec195d3ddc"
+ },
+ {
+  "id": "t05",
+  "label": "#890 crowd steps on the physics tick, drawn interpolated (after #889)",
+  "position": 7,
+  "sha": "0484e4b4362d0b157922d8f9f02defa9a5c1ed84"
+ },
+ {
+  "id": "t06",
+  "label": "#891 propose, check, commit (C2a)",
+  "position": 8,
+  "sha": "54a5264dbc5dbd7af2cb32206c9b932d61626fc8"
+ },
+ {
+  "id": "t07",
+  "label": "#895 crowd yields to event figures (C2b)",
+  "position": 9,
+  "sha": "1a972eac7c595f8a270b04d283be26e91a0aab5b"
+ },
+ {
+  "id": "tc",
+  "label": "#913 the crowd and city constants move from Tuning to their owners",
+  "position": 10,
+  "bisect": true,
+  "sha": "3bc0fc1aa7885712f8aaa4cfb8f04e586e8ccfc5"
+ },
+ {
+  "id": "td",
+  "label": "#1257 the city area read through methods (field reads begin)",
+  "position": 11,
+  "bisect": true,
+  "sha": "a99b0be303227de9de7be3abe42d46a4902f27f1"
+ },
+ {
+  "id": "t08",
+  "label": "0d2e9f5ce, the commit before the lane interface",
+  "position": 12,
+  "sha": "0d2e9f5ceb45dd2641de04525850f68a90caebe3"
+ },
+ {
+  "id": "t09",
+  "label": "#1261 narrow lane interface",
+  "position": 13,
+  "sha": "e8d10cf095b53ba66c4417f39e68a30fd76c484d"
+ },
+ {
+  "id": "t10",
+  "label": "#1336 strategies ask where their mover is through the lane",
+  "position": 14,
+  "sha": "53846c635ba1d65b6d11d1a6db8a7f1a2161300b"
+ },
+ {
+  "id": "t11",
+  "label": "b3693bee7, after step 4b",
+  "position": 15,
+  "sha": "b3693bee7149b1ac0694ed6ea611178652d20896"
+ },
+ {
+  "id": "t12",
+  "label": "main 531d62f71",
+  "position": 16,
+  "sha": "531d62f71dc95c922e24b6d4e1a692f71bee5807"
+ }
+]

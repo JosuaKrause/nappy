@@ -1,0 +1,4 @@
+23:41:06
+23:41  up 6 days, 1 hr, 6 users, load averages: 7.53 7.03 5.92
+65940 /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path .../worktrees/review-1956
+exit=0 seconds=207

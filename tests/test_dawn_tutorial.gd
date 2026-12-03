@@ -71,6 +71,9 @@ func _test_day_one_stands_the_lessons_and_nothing_else_on_the_route(t: TestRunne
 	var wanted := _wanted(first[1] as TutorialRoute)
 	var stood: Dictionary = first[0]
 	t.check(wanted.size() == 3, "seed %d: the route lays all three rows' lessons" % seed_value)
+	t.check((first[2] as Array).is_empty(),
+			"seed %d: nothing at all stands on the street along the park or its far box (%s)"
+			% [seed_value, first[2]])
 	var lessons := {}
 	for row: Array in wanted:
 		var row_id: String = row[0]
@@ -96,7 +99,8 @@ func _test_day_one_stands_the_lessons_and_nothing_else_on_the_route(t: TestRunne
 				"seed %d: a retried day 1 stands the same lessons" % seed_value)
 
 ## Day 1 of `seed_value` planned as the game plans it, every unit drawn: `[row id -> the tile it
-## stands on, for each plan on the route's units past the first block; the route]`.
+## stands on, for each plan on the route's units past the first block; the route; the ids of the
+## plans on the street along the park and its far box]`.
 static func _planned_day_one(seed_value: int) -> Array:
 	var map := CityGenerator.generate(seed_value)
 	var state := CityState.new()
@@ -117,7 +121,11 @@ static func _planned_day_one(seed_value: int) -> Array:
 	var units := {}
 	for unit in route.units_past_the_first_block():
 		units[unit] = true
+	var beside_the_park := {}
+	for unit in route.park_street_units():
+		beside_the_park[unit] = true
 	var stood := {}
+	var on_the_park_street: Array[String] = []
 	for plan in dawn.events().placements():
 		if not plan.is_placed():
 			continue
@@ -125,4 +133,6 @@ static func _planned_day_one(seed_value: int) -> Array:
 		var location := dawn.locations().holding(tile, map.tile_at(tile))
 		if location and units.has(location.part_of()):
 			stood[plan.row_id()] = tile
-	return [stood, route]
+		if location and beside_the_park.has(location.part_of()):
+			on_the_park_street.append(plan.row_id())
+	return [stood, route, on_the_park_street]

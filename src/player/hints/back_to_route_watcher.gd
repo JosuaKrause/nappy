@@ -3,8 +3,10 @@ extends HintWatcher
 ## **Back to the tutorial route**: each time she starts to leave day 1's route before she has
 ## reached the park, a bubble goes up and stands its few seconds like every other. It shows every
 ## time, and she may walk on regardless (gentle-owl #1253). Armed again once she is back on the
-## route. The route is handed at each walk's start (`begin_walk()`), so a retried day 1 watches it
-## afresh.
+## route. **Ground that touches the park is not off the way to it**
+## (`TutorialRoute.touches_its_park()`): the route ends at the park's corner, so the open sidewalk
+## along the park is neither route nor a place to be sent back from, with the grass one step away. The route is handed at each walk's start
+## (`begin_walk()`), so a retried day 1 watches it afresh.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: **the bubble stands its show
 ## length and goes, even while she is still off the route**, since a picture held over her head
@@ -62,7 +64,8 @@ func direction() -> Vector2i:
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(frame: HintFrame) -> bool:
-	return _route.runs_over(_map.world_to_tile(frame.position())) or _way_back(frame) == Vector2i.ZERO
+	var tile := _map.world_to_tile(frame.position())
+	return _route.runs_over(tile) or _route.touches_its_park(tile) or _way_back(frame) == Vector2i.ZERO
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
@@ -72,7 +75,7 @@ func asks(frame: HintFrame) -> bool:
 	if _route.has_in_its_park(tile):
 		_reached_the_park = true
 		return false
-	if _route.runs_over(tile):
+	if _route.runs_over(tile) or _route.touches_its_park(tile):
 		_off_for = 0.0
 		_armed = true
 		_direction = Vector2i.ZERO

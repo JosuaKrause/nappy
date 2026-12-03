@@ -1,0 +1,6 @@
+01:30:13
+ 1:30  up 6 days,  2:49, 6 users, load averages: 2.61 2.82 3.22
+3249 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/review-1958b res://tests/tests.tscn -- test_loss_focus test_loss_hold
+3534 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/review-1959b --script tools/bake_atlases.gd --
+3619 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/home-front --script tools/bake_atlases.gd --
+exit=0 seconds=167

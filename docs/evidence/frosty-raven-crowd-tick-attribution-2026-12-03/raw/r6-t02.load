@@ -1,0 +1,4 @@
+23:03:52
+23:03  up 6 days, 23 mins, 6 users, load averages: 4.19 3.85 3.83
+61120 /Applications/Godot.app/Contents/MacOS/Godot --path .../worktrees/lost-day-zoom --resolution 1280x720 --disable-vsync -- --screenshot /tmp/lz-car-after.png --after 8 --seed 4242 --spawn arterial --walk 0.8e14p --press snapshot_burst 3.2
+exit=0 seconds=201

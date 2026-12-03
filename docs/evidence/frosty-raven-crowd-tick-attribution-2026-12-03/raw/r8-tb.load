@@ -1,0 +1,4 @@
+23:44:54
+23:44  up 6 days,  1:04, 6 users, load averages: 5.70 6.49 5.95
+78750 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/review-1956 res://tests/tests.tscn -- test_car_free_start.gd
+exit=0 seconds=173
