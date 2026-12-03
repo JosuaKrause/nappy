@@ -1144,15 +1144,19 @@ func standing_tile() -> Vector2i:
 
 ## The waypoints of `path` in world space, which the rig walks: each tile's centre, except a tile of
 ## a body's clearance the plan chose to cross (`crossed()`), which is its roomiest point
-## (`_roomiest_point()`).
+## (`_roomiest_point()`), and the tile she stands on when it is one of those, which is where she
+## stands: its centre is nearer a body than her radius, so aiming at it presses her into the body
+## for good, and walking to its roomiest point first takes her back and forth across a pinch the
+## stall checks then never see her stuck in.
 func to_world(path: Array[Vector2i]) -> Array[Vector2]:
 	var world: Array[Vector2] = []
 	for k in path.size():
 		var tile := path[k]
-		# Not the tile she stands on: she is already on it, and walking to another point of it
-		# first takes her back and forth across a pinch the stall checks then never see her stuck in.
-		world.append(_roomiest_point(tile) if k > 0 and _plan_accepted.has(tile)
-				else _map.tile_to_world(tile))
+		if k == 0 and _plan_accepted.has(tile) and _map.world_to_tile(_player.global_position) == tile:
+			world.append(_player.global_position)
+		else:
+			world.append(_roomiest_point(tile) if k > 0 and _plan_accepted.has(tile)
+					else _map.tile_to_world(tile))
 	return world
 
 ## How far off a tile's centre `_roomiest_point()` looks, in each axis — short of half a tile, so
