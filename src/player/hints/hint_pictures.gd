@@ -5,8 +5,8 @@ extends RefCounted
 ## its likeness (speckled-elk #1811: "the graphics don't look like the in-game counterparts so that's
 ## very confusing"). A baked region of the atlas pages (a tree, the closure's barrier and sign, the
 ## chalk mark, an event's silhouette), or for the crosswalk a glyph of its own on the `ui` page, drawn
-## in the crosswalk tile's colours and the pram's (inbox #1952: "the zebra crossing does not make a
-## good glyph. is there a better way?").
+## in the crosswalk tile's colours and the pram's (inbox #1952 in woolly-plover: "the zebra
+## crossing does not make a good glyph. is there a better way?").
 ##
 ## **A subject wins**: the very thing a hint is about, handed as its silhouette (region names, back
 ## to front, laid over one canvas the way the badge lays a body and its wheels), when the watcher

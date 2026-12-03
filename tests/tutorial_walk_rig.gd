@@ -51,10 +51,13 @@ static func seeds() -> Array[int]:
 	return found
 
 ## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent}`;
-## empty with no route to walk. Her camera leads her as in play, or by `ahead` px along her facing
+## empty with no route to walk. `watching`, when given, is called with the city's map and the route
+## and answers the callable that is called with her position, her facing and the step's seconds before
+## each step of the way out to the park (not the way home), for a suite that holds what a watcher asks
+## of the walk. Her camera leads her as in play, or by `ahead` px along her facing
 ## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is).
 static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
-		speed := Tuning.WALK_SPEED) -> Array[Dictionary]:
+		speed := Tuning.WALK_SPEED, watching := Callable()) -> Array[Dictionary]:
 	var met: Array[Dictionary] = []
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
@@ -141,7 +144,10 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 								city.map().world_to_tile(her)) else OUT_ELSEWHERE
 					entry["where"] = where
 					entry["nearest"] = gap
-		_along(player, path, tick, follow, speed)
+		var watch := Callable()
+		if watching.is_valid():
+			watch = watching.call(city.map(), route)
+		_along(player, path, tick, follow, speed, watch)
 		if not stood_in_park[0]:
 			met.append({"where": NEVER_IN_THE_PARK, "nearest": INF})
 		phase[0] = HOME
@@ -185,12 +191,14 @@ static func _to_the_park(city: City, route: TutorialRoute) -> Array[Vector2]:
 	return points
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
-		follow: FollowCamera, speed: float) -> void:
+		follow: FollowCamera, speed: float, watch := Callable()) -> void:
 	for point in points:
 		while player.global_position.distance_to(point) > 1.0:
 			var toward := point - player.global_position
 			var stride := minf(toward.length(), speed * STEP)
 			player.velocity = toward.normalized() * speed
+			if watch.is_valid():
+				watch.call(player.global_position, toward.normalized(), STEP)
 			tick.call()
 			follow.carry(player, toward.normalized(), stride, STEP)
 

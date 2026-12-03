@@ -12,7 +12,7 @@ signalled junction. Cross the street shows the same stripes with its slim blue a
 pram (seed 4242 day 10, walking east, shows it after the checkpoint hut's bubble).
 
 **The questions.** Does the pram on the stripes read as *walk across here* at a glance, better than
-the zebra did (inbox #1952)? The review sheet `sheet.png` in the same folder shows the two options
+the zebra did (inbox #1952 in woolly-plover)? The review sheet `sheet.png` in the same folder shows the two options
 not built, A, the pedestrian-crossing road sign, and C, a bolder zebra alone, at bubble size and at
 4x beside the park tree and the U-turn barrier: would either have read better? On the main road a
 crossing is a signalled one, two dotted lines where the traffic stops for the light, and the bubble

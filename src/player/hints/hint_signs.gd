@@ -11,7 +11,8 @@ extends RefCounted
 ##
 ## *Proposed, not asked for*, open to the player's overturn: the question mark beside the chalk mark
 ## is the player's own example of an invitation, and the U-turn arrow back from a barrier is the
-## player's own words; the straight arrow back to the route, the sound lines beside the thing under
+## player's own words, and so is the same U-turn arrow back to the route when she goes the wrong way
+## on day 1, beside the park tree (inbox #1951 in mossy-hare); the sound lines beside the thing under
 ## the amber caret and the rule that a how-to (the crosswalk, the hut) has nothing beside its
 ## picture are the design's picks. The way to the park carries no arrow (the park tree stays as it
 ## is). Cross the street carries the slim blue arrow laid on the crosswalk, from her sidewalk to the
@@ -30,7 +31,7 @@ func of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
 		HintKind.Kind.TURN_BACK:
 			return _arrow(HintSign.TURN, direction)
 		HintKind.Kind.BACK_TO_ROUTE:
-			return _arrow(HintSign.ARROW, direction)
+			return _arrow(HintSign.TURN, direction)
 		HintKind.Kind.CROSS_STREET:
 			return _arrow(HintSign.MOVE, direction)
 	return HintSign.new()

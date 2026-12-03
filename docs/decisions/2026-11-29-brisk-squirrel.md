@@ -1,7 +1,7 @@
 # brisk-squirrel — The crosswalk bubbles show a glyph: the pram on bold stripes, one picture on every street · 2026-12-03
 
 The player, playing `main` on 2026-12-03, said the crosswalk bubbles' picture does not make a good
-glyph and asked whether there is a better way (inbox #1952): "also the zebra crossing does not make a
+glyph and asked whether there is a better way (inbox #1952 in woolly-plover): "also the zebra crossing does not make a
 good glyph. is there a better way?" The bubbles in question are use the crosswalk (she has stepped
 onto the carriageway away from a crossing, and one is within reach) and cross the street (a solid
 body closes her sidewalk, and crossing to the other side is her move). Until this change both drew

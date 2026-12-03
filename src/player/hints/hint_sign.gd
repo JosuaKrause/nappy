@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## **An arrow is one picture turned to the way it points**: a screen direction, one of the four
 ## (up, down, left, right), read from the world by a watcher (`HintWatcher.direction()`) and never
-## from the way she faces. The two arrows are drawn at rest pointing one way each (`ARROW` right,
+## from the way she faces. The two arrows are drawn at rest pointing one way each (`MOVE` right,
 ## `TURN` left), and `quarter_turns()` says how far the bubble turns the picture to point the way
 ## the sign says. An arrow that points left stands to the left of the picture, any other sign to
 ## the right (`sits_left()`). **A move is laid on the picture**, not beside it: one slim arrow drawn
@@ -17,12 +17,10 @@ extends RefCounted
 const QUESTION := &"ui/hint_sign_question"
 ## The three amber open arcs of the loudspeaker's sound pulse: a noise to keep off.
 const NOISE := &"ui/hint_sign_noise"
-## A straight blue arrow, drawn pointing right: the way to walk.
-const ARROW := &"ui/hint_sign_arrow"
 ## A slim blue arrow, drawn pointing right, laid on the crosswalk from her sidewalk to the far one.
 const MOVE := &"ui/hint_sign_move"
 ## A U-turn blue arrow, drawn with a large head pointing left and a small hook on the right: the way back
-## along a street that is shut.
+## along a street that is shut, or back toward the park when she has gone the wrong way.
 const TURN := &"ui/hint_sign_turn"
 
 ## The four screen directions in the order a clockwise quarter turn takes one to the next.

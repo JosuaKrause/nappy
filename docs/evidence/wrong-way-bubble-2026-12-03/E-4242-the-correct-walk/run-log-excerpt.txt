@@ -1,0 +1,6 @@
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cue      thought bubble: use_zebra (show 2)
+   0.0  cue      thought bubble: use_zebra (show 3)
+   0.0  cue      thought bubble: way_to_park (show 2)
+   0.0  cue      the mark over her head: soon for 0.0s (0.9s of it on the road) | a car, and she is in the road
