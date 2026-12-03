@@ -30,6 +30,11 @@ extends Node
 ## nobody else's. See `Stroller.stand_down()`.
 const WARNING_SOURCE := &"traffic"
 
+## The reason a car's strike sends out as the hard fail that ends the day
+## (`EventBus.hard_fail_triggered`): the one ending that names no catalogue row, and the key of
+## its line in `Texts.HARD_FAIL_TEXT`.
+const CAR_STRIKE := "car_strike"
+
 ## The baked group every `CrowdAgent` draws from — see `assets/atlases/membership.json`'s own
 ## `crowd` entry for its lifetime: "the crowd node's own life: taken by the first day's crowd and
 ## held until the node itself is freed, since a page two days both draw is never released between
@@ -1423,7 +1428,7 @@ func _strike(agent: CrowdAgent, here: Vector2) -> bool:
 	# Before the hard fail goes out: whoever ends the day reads it in that same call.
 	_striker = agent
 	if _bus:
-		_bus.hard_fail_triggered.emit("car_strike")
+		_bus.hard_fail_triggered.emit(CAR_STRIKE)
 	return true
 
 ## The car whose strike ended the day, or null while none has struck her. Asked in the frame the
