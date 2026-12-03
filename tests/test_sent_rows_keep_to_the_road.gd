@@ -51,7 +51,7 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 ## The cities: the one the third review of the sent rows measured the patrol crossing a paved box
 ## on, a second, and a third where a patrol is seen leaving for over
 ## `EventDeparture.LEAVING_GIVES_UP` toward a field (a rare case, so that city is searched for).
-const SEEDS: Array[int] = [4242, 90210, 64]
+const SEEDS: Array[int] = [4242, 90210, 71]
 ## The run's seed for each city, for the run the events belong to.
 const RUN_SEEDS: Array[int] = [2, 5, 2]
 ## The day the rows are owed on and the closures are planned for: one the convoy comes on.

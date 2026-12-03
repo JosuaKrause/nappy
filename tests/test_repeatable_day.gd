@@ -23,7 +23,7 @@ extends RefCounted
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
-const SEED := 4242
+const SEED := 4243
 const RUN_SEED := 777
 const DAY := 8
 ## Ticks walked: past the first thing the director sends in on this day.

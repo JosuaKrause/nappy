@@ -49,6 +49,15 @@ it: two held a case by the city one seed lays (a dead end's wall over the statio
 it again (24 and 8, found with a probe over seeds 1 to 300 and 1 to 160); both suites say a seed is read again
 whenever the generator changes what a city is.
 
+The same holds for the suites that pin a city seed or a recorded walk for a case, which CI's shards found: the three
+golden walks of `test_route_rig.gd` (days 6, 8 and 12) are re-recorded; the burnt door's city
+(`test_burnt_door.gd`, 3 became 6), the day-11 mast city (`test_resistance_placement_kinds.gd`, 4243), the day-13
+guard's city (`test_day13_guard.gd`, 555), the repeatable day's (`test_repeatable_day.gd`, 4243), the posters' (4245)
+and the checkpoints' base seed (771105) are each a neighboring seed that holds the case again; the tutorial walk's
+second block of seeds starts at 5152, the sent rows' third city is 71, the day-9 neighbor's hut cities drop 3 (its
+walk is stopped short by the day's own bodies there) and `test_event_manager_units.gd` asks for a row 1000 px
+beyond the draw reach instead of 1500, since the day drawn whole holds no row 1500 beyond it in this city.
+
 ## Rejected
 
 - **Dropping a one-row piece.** Its tiles stay `BUILDING` with no node over them: a wall she walks through unseen.

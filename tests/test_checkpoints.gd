@@ -27,7 +27,7 @@ const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 60.0
 const SEEDS := 4
-const BASE_SEED := 771104
+const BASE_SEED := 771105
 ## The seed of the run each test hands its manager, and the city it builds.
 const RUN_SEED := 2
 ## How many times real time a wait for a hold to run its course goes at (`PhysicsTicks`): each of its

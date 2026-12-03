@@ -47,7 +47,7 @@ extends RefCounted
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
-const SEED := 4242
+const SEED := 555
 const DAY := 13
 ## The cities day 13's own roadblock is placed on, each under the day's rules
 ## (`tests/probes/calm_pelican_day13_roadblock.gd` measures the share over more).
