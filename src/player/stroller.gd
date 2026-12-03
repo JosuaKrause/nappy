@@ -386,6 +386,8 @@ var _shove := Vector2.ZERO
 ## hold* rather than a boolean somebody owns: the last caller to say "no" must not be able to
 ## clear a warning another one has just raised.
 var _alert := Alert.NONE
+## Whether the exclamation mark is taken down (`mute_alert()`), as on a lost day's beat.
+var _alert_muted := false
 var _alert_left := 0.0
 var _alert_phase := 0.0
 ## Who raised what is currently up, so that a system can take *its own* warning down early
@@ -1361,8 +1363,14 @@ func _indicator_anchor(path: String, at: Vector2) -> Vector2:
 ## Flashing rather than steady: a mark that is always there stops being read, and the flash is
 ## also what distinguishes it from the props she walks past. See docs/EVENTS.md, "The visual
 ## vocabulary".
+## Takes the exclamation mark over her down or puts it back, and redraws: the beat on a lost day
+## (`LossFocus`) marks only what caused the loss.
+func mute_alert(muted: bool) -> void:
+	_alert_muted = muted
+	queue_redraw()
+
 func _draw_alert() -> void:
-	if _alert == Alert.NONE or _alert_left <= 0.0:
+	if _alert_muted or _alert == Alert.NONE or _alert_left <= 0.0:
 		return
 	var rate := CLOSE_FLASHES_PER_SECOND if _alert == Alert.NOW else ALERT_FLASHES_PER_SECOND
 	if fmod(_alert_phase * rate, 1.0) > 0.55:

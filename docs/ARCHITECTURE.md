@@ -527,9 +527,15 @@ src/
 	                      world for it and raises the ending after
 	loss_cause.gd         what ended a hard-fail or crying day: pure rules over plain values, no
 	                      nodes and no globals; `DayDirector` reads the world and hands them in
-	loss_hold.gd          the beat a lost day holds before its summary: the world stops, a camera
-	                      of its own frames her and the one thing that caused the loss, and a
-	                      tap skips it; `main` runs it between the save and the outcome screen
+	loss_hold.gd          the beat a lost day holds before its summary: the world stops on a flash,
+	                      goes grey, holds a still moment, and a camera of its own closes in on
+	                      her and the one thing that caused the loss; a tap skips it; `main` runs
+	                      it between the save and the outcome screen
+	loss_flash.gd         the one white flash that opens the beat, over the HUD
+	loss_drain.gd         the grey and the dark corners of the beat, one shader over the world
+	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
+	                      and keeps (the cause's white rim), put back when it ends
+	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, then back along the
 	                      tutorial route to her door; a tap skips it; `main` runs it from the title
 	day_world_source.gd   where the day director gets the world a spec is walked in: stands it and

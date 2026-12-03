@@ -2186,15 +2186,31 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 		hold.name = "LossHold"
 		_loss_hold = hold
 		add_child(hold)
+		var focus := _focus_on_the_cause(end)
 		if end.has_a_cause_in_view():
 			hold.begin(_player.camera(), _player.global_position, end.cause_stands_at(),
-					get_viewport_rect().size)
+					get_viewport_rect().size, focus)
 		else:
-			hold.hold_on_her()
+			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
+					focus)
 		await hold.finished
 		_loss_hold = null
 		hold.queue_free()
 	_summary.show_summary(SummaryModel.day_over(_run, end, section_title), _flow.mode())
+
+## What the beat on a lost day marks and takes away: every source in the world, and the one behind
+## `end`'s cause among them (none when no one thing caused it).
+func _focus_on_the_cause(end: DayEnd) -> LossFocus:
+	var found: Array = []
+	for set in _excitement_now():
+		set.every_source(found)
+	var sources: Array[ExcitementSource] = []
+	var cause: ExcitementSource = null
+	for source: ExcitementSource in found:
+		sources.append(source)
+		if end.has_a_cause_in_view() and end.cause_body() != null and source.body() == end.cause_body():
+			cause = source
+	return LossFocus.new(sources, cause, _player)
 
 ## What a section of the escape ending leads to, once `_on_day_finished()` has ended it as it ends
 ## any day — the section's `DaySpec` says the rest.

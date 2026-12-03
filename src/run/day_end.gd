@@ -25,6 +25,7 @@ var _run_over := false
 var _shows_its_cause := false
 var _cause_in_view := false
 var _cause_at := Vector2.ZERO
+var _cause_body: Node2D = null
 
 ## What the day ended with: its result, the loss's own sentence (`""` for a win), the clock it ended
 ## on in seconds, and the way out of the city she took (-1 for none).
@@ -41,9 +42,10 @@ func mark_to_show_its_cause() -> void:
 	_shows_its_cause = true
 
 ## One thing caused the loss, and it stands at `point` in the world, in the frame the day ended.
-func mark_caused_at(point: Vector2) -> void:
+func mark_caused_at(point: Vector2, body: Node2D = null) -> void:
 	_cause_in_view = true
 	_cause_at = point
+	_cause_body = body
 
 ## An escape section: the director has ended the day (`day_ended` sent) and nothing more; the
 ## section's own cost and screen are `main`'s.
@@ -91,6 +93,11 @@ func has_a_cause_in_view() -> bool:
 ## `has_a_cause_in_view()`.
 func cause_stands_at() -> Vector2:
 	return _cause_at
+
+## The body of the one thing that caused the loss (the car, the event), or null when none did or
+## none was handed on; read only when `has_a_cause_in_view()`.
+func cause_body() -> Node2D:
+	return _cause_body if is_instance_valid(_cause_body) else null
 
 ## Whether this was the end of an escape section, whose cost and screen are `main`'s.
 func ends_a_section() -> bool:
