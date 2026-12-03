@@ -35,16 +35,24 @@ class _Ground extends CityMap:
 	func is_barred_at(tile: Vector2i) -> bool:
 		return _barred.has(tile)
 
-## A route that runs over the one tile column `x`, passes `junctions` and has its park at `park`.
+## A route that runs over the one tile column `x`, passes `junctions`, has its park at `park` and
+## answers that the ground of `touching` touches the park.
 class _Route extends TutorialRoute:
 	var _x := 0
 	var _park := Rect2i()
+	var _touching := Rect2i()
 
-	func _init(x: int, park: Rect2i, junctions: Array[Vector2i] = [], park_block := Vector2i.ZERO) -> void:
+	func _init(x: int, park: Rect2i, junctions: Array[Vector2i] = [], park_block := Vector2i.ZERO,
+			touching := Rect2i()) -> void:
 		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
 				[] as Array[StreetNetwork.Segment], junctions, park_block, Rect2i())
 		_x = x
 		_park = park
+		_touching = touching
+
+	## Overrides TutorialRoute.touches_its_park.
+	func touches_its_park(tile: Vector2i) -> bool:
+		return _touching.has_point(tile)
 
 	## Overrides TutorialRoute.runs_over.
 	func runs_over(tile: Vector2i) -> bool:
@@ -292,6 +300,7 @@ func run(t: TestRunner) -> void:
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
 	_test_back_to_the_route_is_armed_again_once_she_is_on_it(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
+	_test_back_to_the_route_is_silent_on_ground_that_touches_the_park(t)
 	_test_no_route_no_bubble(t)
 	_test_the_zebra_asks_on_the_road_with_a_crossing_near(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
@@ -367,6 +376,18 @@ func _test_back_to_the_route_is_armed_again_once_she_is_on_it(t: TestRunner) -> 
 	watcher.shown()
 	watcher.asks(_frame_at(Vector2i(10, 4)))
 	t.check(watcher.asks(_frame_at(Vector2i(14, 4), 1.0)), "leaving again asks again")
+
+## **Ground that touches the park is not off the way to it**: the route ends at the park's corner, so
+## on the open sidewalk along the park no bubble goes up and one that is up comes down, while ground
+## beside it that neither is route nor touches the park still asks.
+func _test_back_to_the_route_is_silent_on_ground_that_touches_the_park(t: TestRunner) -> void:
+	var route := _Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(13, 0, 2, 8))
+	var watcher := _back_to(route)
+	t.check(not watcher.asks(_frame_at(Vector2i(13, 4), 5.0)),
+			"on the sidewalk along the park she is not sent back, however long she is on it")
+	t.check(watcher.is_over(_frame_at(Vector2i(13, 4))), "and a bubble that was up comes down")
+	t.check(watcher.asks(_frame_at(Vector2i(16, 4), 1.0)),
+			"a step further, off the route and off the park's edge, it asks as before")
 
 func _test_back_to_the_route_stops_in_the_park_until_the_next_walk(t: TestRunner) -> void:
 	var route := _Route.new(10, Rect2i(20, 0, 5, 5))

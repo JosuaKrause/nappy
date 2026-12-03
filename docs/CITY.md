@@ -174,13 +174,18 @@ from exact pins, lays none. **Day 1 walks the laid route**, which `TutorialRoute
 map: nothing searches a city for one, and no city is drawn again for want of one.
 
 - **The route** is one lesson street along the doorstep's corridor, away from the main road, one
-  bend at its far end, and four more north or south as the seed's hash picks, six junctions in all.
-  The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
+  bend at its far end, and three more north or south as the seed's hash picks, five junctions in
+  all, the last on the park's near corner. **A route ends where it touches a park**: the street that
+  goes on from that junction along the park (the park street, `TutorialGround.park_street_key()`) is
+  laid, marked and kept plain like the rest of the ground, but it is no lesson street and no part of
+  the route, so the opening shot never travels it and the way along the park is open and empty. The
+  route's end is the first sidewalk cell of the park street beside the last junction's box, the end
+  cell, where she steps off toward the grass. The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
   street from her door and the long run after it teaches the lessons in turn. The first run
   leaves east when the main road is on corridor 3, 4 or 5 and west when it is on 6, 7 or 8, so no
   lesson street runs along the main road. Four shapes exist, mirror images of each other.
-- **The park** is one block, a `PARK` with a playground, inside the elbow on the last street's home
-  side, three blocks from the home when the run goes north, which is as near as calm ground may be,
+- **The park** is one block, a `PARK` with a playground, inside the elbow on the park street's home
+  side, the route's last junction at its near corner, three blocks from the home when the run goes north, which is as near as calm ground may be,
   and four when it goes south. It is an ordinary calm area
   after day 1: it counts as one of the city's five to seven (so a city rolls one calm block fewer
   elsewhere), it may be requisitioned from act III, and it may be day 12's swing park. It is calm on
@@ -190,8 +195,8 @@ map: nothing searches a city for one, and no city is drawn again for want of one
   taken by a calm zone or the apartment complex, cannot be rolled calm, is handed no built kind and
   gets no courtyard, so no square's corner, courtyard archway or open ground opens onto the route.
   A plain block may still roll a through-alley, whose mouth the day-1 seals wall.
-- **Sixteen streets are marked**: the five lesson streets and the eleven side streets that meet the
-  route at a junction past the first. No lasting hard barrier is placed on a marked street: a dead
+- **Sixteen streets are marked**: the four lesson streets, the park street and the eleven side
+  streets that meet the route at a junction past the first or the park street at its far junction. No lasting hard barrier is placed on a marked street: a dead
   end is never made of one, a big building or the power station never covers one (each has a claimed
   block beside it), the inland precinct's paving never touches one or a junction box of the route
   (a rolled span that does is refused and the roll tries again), and the apartment complex and the
@@ -238,8 +243,8 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
 - **The tutorial's ground holds** ("The tutorial's ground" above): the route's streets stand, the
   blocks round them are plain, the park is a one-block park with a playground, and a second calm area
   is reached from the doorstep with the route's ground out. So **every generated city has day 1's
-  tutorial route** (`TutorialRoute.on()`), five lesson streets and a park, and the seals can close
-  it: no lesson street runs along or ends at the main road, none is a precinct, none borders the home
+  tutorial route** (`TutorialRoute.on()`), the doorstep's street, four lesson streets and a park at
+  the corner of the junction the last one ends at, and the seals can close it: no lesson street runs along or ends at the main road, none is a precinct, none borders the home
   block or open ground other than the park, no side street's stub opens onto open ground, and no
   junction box opens past the pavement left of a street the city does not have. A route is the
   guarantee, not every lesson standing (a lesson can still miss for other reasons).
@@ -643,7 +648,8 @@ walks there without a route pointing the way.
 (`DaySpec.leaves_the_tutorial_walk_open()`; `City` asks the run's calendar at dawn and hands the
 answer in the day's `DayStreets`, `tutorial_walk_left_open()`). The park is spoiled and off day 2's
 tree like any used area. The tutorial route's lesson streets carry no seal (`SealPlanner`) and no
-closure (`ClosurePlanner`), and the day's rows keep one sidewalk of each open past their bodies, as
+closure (`ClosurePlanner`); the park street, which the route does not run down, is a street like
+any other beside a used park there, and the day's rows keep one sidewalk of each open past their bodies, as
 on a street of her routes ("A street of her routes keeps one sidewalk past its bodies"), so walking
 the same way again leads her to the park and shows it spoiled. *(minty-dolphin #834: "spoiled
 actually teaches the lesson. there should be a path that touches the first day's park so the player
@@ -888,8 +894,8 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
   park down one side is a street you walk into and step sideways out of, whatever the graph says.
   It is the absorbed-corridor rule read backwards: calm ground beside a dead end makes the dead end
   a doorway.
-- **A marked street of the tutorial's ground** (`TutorialGround.marks()`): the route's lesson streets
-  and the side streets meeting it, on which no lasting hard barrier stands.
+- **A marked street of the tutorial's ground** (`TutorialGround.marks()`): the route's lesson streets,
+  the park street and the side streets meeting the route, on which no lasting hard barrier stands.
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
@@ -1098,11 +1104,11 @@ that **some** calm is reachable.
 day's tutorial route as a required argument, null on every day but the one whose spec walks it
 (`DaySpec.walks_the_tutorial()`). It adopts the route as the tutorial park's branch before any other
 grows, the shortest way from the park to the doorstep's street along the route's line
-(`TutorialRoute.line_ground()`: the sidewalk she is meant to walk along each lesson street and the
-junction boxes), so the sidewalk the tree walks is the line's and the far one is where a lesson's
+(`TutorialRoute.line_ground()`: the sidewalk she is meant to walk along each lesson street, the
+junction boxes and the end cell), so the sidewalk the tree walks is the line's and the far one is where a lesson's
 row stands (`docs/EVENTS.md`, "Day 1's lessons on the tutorial route"), and grows every other branch on a graph without the route's kept ground (`TutorialRoute.kept_ground()`:
-the lesson streets, their junction boxes past the first, the half of each side street nearest the
-route and the park). The doorstep's street, the route's first block, stays open to every branch, so
+the lesson streets, their junction boxes past the first, the park street and its far box, the half
+of each side street nearest the route and the park). The doorstep's street, the route's first block, stays open to every branch, so
 the day's other routes start there (gentle-owl #1253). The route is worked out once from the city
 in `main` and handed to `City`, which grows the tree with it at dawn and hands both on in
 `DayStreets`; nothing grows a second tree.
@@ -1824,9 +1830,15 @@ the guarantee on the full walkable tile graph, the main road's sidewalks, the al
 ground included, over the city suites' seeds, and takes each mouth seal away in turn to show the
 flood would see it missing.
 
+**On day 1 the park street is neither sealed nor part of the route**: it is the one open way on
+from the route's last junction, so the sidewalk along the park is open and empty. The day's tree
+carries one cell of it, the end cell, so the seal pass leaves the street unsealed, and the three
+other streets at its far junction keep their mouth seals.
+
 **On day 2 day 1's walk is exempt**, where she settled in the tutorial park: the lesson streets
 carry no seal though day 2's tree leaves them off it, so the same walk leads her to the park she
-used, spoiled ("Shutting a spent park"). Their side streets are sealed like any other.
+used, spoiled ("Shutting a spent park"). Their side streets are sealed like any other, and the park street may carry a seal at its middle
+like any street off the tree, since the walk ends at the park's corner.
 
 **A final pass thins the seals.** A small `SealPlanner.SEAL_THINNING_FRACTION` of the day's soft pairs
 lose one body — never a hard seal, never an alley mouth — so a wrong turn stays open long enough to

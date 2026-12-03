@@ -1162,7 +1162,8 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 	return [handed, path, sited[1], sited[2]]
 
 ## **Whether the director holds her route bag where she is, `tile`, on the tutorial route's day**:
-## on the route before she has stood in the tutorial park, and on her walk home until lesson (3)'s
+## on the route, or on ground that touches the tutorial park (`TutorialRoute.touches_its_park()`: her
+## last steps to the grass), before she has stood in the park, and on her walk home until lesson (3)'s
 ## street has sent her its second dog walker, while she is on that street or the route between it
 ## and the park (`TutorialRoute.lies_toward_the_park()`). Held, the one handout is lesson (3)'s dog
 ## walker (`_send_the_lessons_dog_walker()`); the cat, the loose dog and the rest would land between
@@ -1170,8 +1171,10 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 ## at its ordinary pace. *Proposed, not asked for:* the hold, and that it lasts on the walk home to
 ## lesson (3)'s street, are the design's and the builder's picks, open to the player's correction.
 func _holds_the_tutorial_route(tile: Vector2i) -> bool:
-	if not _tutorial or not _tutorial.runs_over(tile):
+	if not _tutorial:
 		return false
+	if not _tutorial.runs_over(tile):
+		return not _tutorial_park_reached and _tutorial.touches_its_park(tile)
 	if not _tutorial_park_reached:
 		return true
 	return not _homeward_dog_walker_sent \

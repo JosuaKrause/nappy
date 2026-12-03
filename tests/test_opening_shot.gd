@@ -34,7 +34,6 @@ func _test_the_line_runs_from_the_park_back_along_the_route_to_the_door(t: TestR
 			and line[3] == _centre(Vector2i(2, 2)),
 			"then the junctions from the route's far end back to where it leaves the doorstep's street")
 	t.check(line[4] == door, "and ends at her door")
-
 ## A camera standing for hers, in the tree and current, looking at `at`.
 func _her_camera(t: TestRunner, at: Vector2) -> Camera2D:
 	var camera := Camera2D.new()
