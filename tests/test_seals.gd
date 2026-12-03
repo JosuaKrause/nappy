@@ -134,27 +134,92 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
 				"told the %s end cell, the seal's bodies cover none of it" % where)
 
-## **A street with an end cell at each end is sealed with a narrower picture.** No site on an eight-tile
-## street keeps a body reaching 3.4 tiles clear of both ends, so the burst main and the fallen tree
-## (whose site is a pit, with no pit that clears) give way to the first picture of the day that has one, and
-## the street still carries a seal that covers neither end cell.
+## **A street with an end cell at each end is sealed with a narrower picture.** A walk (`_EndCells`) that
+## ends at a park at both ends of each of a city's streets standing apart leaves no site on an eight-tile
+## street to a body reaching 3.4 tiles (the burst main, the car crash, the fallen tree, whose sites are its
+## pits), so `plan_day()` gives the street the narrowest picture of the day that has one. Each of the suite's
+## cities is planned on days 5, 7 and 10 twice off the same random stream, which the picture swap draws
+## nothing from: with a walk that ends nowhere and with this one. Every street that carried a seal still
+## carries one; every street that was handed a fallen tree, which has pits and none that clears both end
+## cells, takes another picture; and the seals that cover an end cell are rare against those that did
+## without the walk (what stays is a street whose standing trees leave no picture a site). The case is
+## real in the first plan: some street was handed a fallen tree and some seal covered an end cell.
 func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRunner) -> void:
-	var map := StreetMap.full()
-	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
-	var both := _end_cell_of(map, segment, false)
-	both.tiles.merge(_end_cell_of(map, segment, true).tiles)
-	for id: String in ["burst_main_seal", "fallen_tree_seal"]:
-		var picture := SealPlanner.picture_clear_of_the_walk(Shipped.rows(), map, segment,
-				SealPlanner.candidate_named(id), 14, true, false, {}, false, both)
-		t.check(picture.id != id, "%s gives way on a street with an end cell at each end" % id)
-		var sited := SealPlanner.seal_street(Shipped.rows(), map, segment, picture, both, {},
-				[] as Array[Vector2i], false)
-		t.check(not sited.bodies().is_empty() and not _covers(map, sited.bodies(), both.tiles),
-				"the street's %s covers neither end cell" % picture.id)
-	var untouched := SealPlanner.picture_clear_of_the_walk(Shipped.rows(), map, segment,
-			SealPlanner.candidate_named("burst_main_seal"), 14, true, false, {}, false,
-			RouteSource.new())
-	t.check(untouched.id == "burst_main_seal", "a walk with no end cells leaves the picture alone")
+	var fallen_streets := 0
+	var covered_without := 0
+	var covered_with := 0
+	var sealed := 0
+	for map in _maps:
+		for day: int in [5, 7, 10]:
+			_repaint_for(map, day)
+			var spec := DaySpec.for_day(day)
+			var streets := _streets_apart(map, spec)
+			var both := _end_cells_at_both_ends_of(map, streets)
+			var plain := SealPlanner.plan_day(Shipped.rows(), map, spec, _EndCells.new(),
+					_seal_rng(map, day))
+			var open_ground: Array[EventPlan] = plain.duplicate()
+			var kept := SealPlanner.plan_day(Shipped.rows(), map, spec, both, _seal_rng(map, day))
+			for segment in streets:
+				var before := _standing_on(map, segment, open_ground)
+				if before.is_empty():
+					continue
+				sealed += 1
+				var after := _standing_on(map, segment, kept)
+				var where := "seed %d day %d street %s" % [map.city_seed(), day, segment.key()]
+				t.check(not after.is_empty(), "%s: still carries a seal" % where)
+				if _covers(map, after, both.tiles):
+					covered_with += 1
+				if _has_row(before, "fallen_tree"):
+					fallen_streets += 1
+					t.check(not _has_row(after, "fallen_tree"),
+							"%s: a street with pits and none clear of both end cells takes no fallen tree" % where)
+				if _covers(map, before, both.tiles):
+					covered_without += 1
+	t.check(sealed > 0, "there were sealed streets to ask (%d)" % sealed)
+	t.check(fallen_streets > 0, "the case is real: some street was handed a fallen tree (%d)" % fallen_streets)
+	t.check(covered_without > 0, "and without the walk some seal covers an end cell (%d)" % covered_without)
+	t.check(covered_with * 20 <= covered_without,
+			"told the walk, covering streets are rare: %d of the %d that covered an end cell, the streets whose trees leave no picture a site" % [covered_with, covered_without])
+
+## The streets of `map` the day's plan seals that stand apart from one another (no two within six tiles), greedily in the
+## network's order: a route's end cell stands at the end of one street at a time, and the end cells of
+## two streets that meet would stand side by side.
+func _streets_apart(map: CityMap, spec: DaySpec) -> Array[StreetNetwork.Segment]:
+	var chosen: Array[StreetNetwork.Segment] = []
+	for segment in map.street_network().segments():
+		if not SealPlanner.may_seal(map, spec, _EndCells.new(), segment):
+			continue
+		var apart := true
+		for other in chosen:
+			if segment.tile_rect().grow(6).intersects(other.tile_rect()):
+				apart = false
+				break
+		if apart:
+			chosen.append(segment)
+	return chosen
+
+## A walk whose end cells stand at the first and the last cell of each of `streets`.
+func _end_cells_at_both_ends_of(map: CityMap, streets: Array[StreetNetwork.Segment]) -> _EndCells:
+	var walk := _EndCells.new()
+	for segment in streets:
+		for far: bool in [false, true]:
+			walk.tiles.merge(_end_cell_of(map, segment, far).tiles)
+	return walk
+
+## The bodies of `bodies` standing inside `segment`'s rect.
+func _standing_on(map: CityMap, segment: StreetNetwork.Segment, bodies: Array[EventPlan]) -> Array[EventPlan]:
+	var rect := map.tile_rect_to_world(segment.tile_rect())
+	var found: Array[EventPlan] = []
+	for body in bodies:
+		if rect.has_point(body.placed_at()):
+			found.append(body)
+	return found
+
+func _has_row(bodies: Array[EventPlan], row_id: String) -> bool:
+	for body in bodies:
+		if body.row_id() == row_id:
+			return true
+	return false
 
 ## Whether a body of `bodies`, with her own beside it, covers a tile of `tiles`.
 func _covers(map: CityMap, bodies: Array[EventPlan], tiles: Dictionary) -> bool:

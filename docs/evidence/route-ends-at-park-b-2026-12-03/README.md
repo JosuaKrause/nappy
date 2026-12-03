@@ -12,18 +12,18 @@ of the first park of the city (`--spawn park`; on this seed it is also day 1's t
 planned routes drawn (`--layers 5`, purple), the release frame (`--player-view`), 1280x720, 4 s after the start, with
 `--invincible`. Main is origin/main e7c926402 (a detached checkout), branch is this PR's head.
 
-- **Day 4:** on main a purple route runs along the park's whole north street; on the branch it ends at the park's
-  north-east corner (the stub at the right of the park) and the north street carries a burst water main (the blue spray)
-  between two barriers, standing off the corner.
-- **Day 9:** on main the routes cross the park's ground and run along its streets; on the branch one stub ends at the
-  corner and the north street carries two market stalls, a soft seal off the corner.
+- **Day 4:** on main a purple route runs along the park's whole north street and both kerbs of that street carry
+  the route's yellow tint along the park's whole side; on the branch the route ends at the park's north-east corner
+  (the stub at the right of the park), that stretch of the street is plain (the tint resumes past the next junction,
+  enlarge the strip above the park), and the street carries a burst water main (the blue spray) between two barriers,
+  standing off the corner. The tint is what she sees; the purple route layer is a developer's.
+- **Day 9:** on main the routes cross the park's ground and run along its streets; on the branch one stub ends at a
+  junction midway along the park's north edge and the north street carries two market stalls, a soft seal.
 - **Day 1:** the tutorial route ends at the park's corner on main as well (part A did that), so the pair differs only in
   the routes beyond it.
 
 ## What they do not show
 
-- **The kerb tint.** It is drawn on the sidewalk of the streets a route runs along; with the route layer on, at this
-  zoom, it is not readable. The route layer carries the claim.
 - **The hint.** `--player-view` shows the release frame, whose day-1 hint ("Tap to walk, double tap to run") is the one
   in the pictures; nothing was switched off.
 - **A single route's end** beyond what the corner shows; the numbers in the PR are the measure.

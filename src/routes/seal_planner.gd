@@ -383,7 +383,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		var candidate := _pick_candidate(rows, pictures, day, rng, lined.has(key), on_a_precinct)
 		if not candidate:
 			continue
-		candidate = picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
+		candidate = _picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
 				on_a_precinct, trees, not spec.seals_off_the_main_road(), route)
 		var sited := seal_street(rows, map, segment, candidate, route, trees, emptied,
 				not spec.seals_off_the_main_road())
@@ -771,11 +771,12 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## end cell (`_covers_the_walk()`), which a street with an end cell at each end denies the pictures that
 ## reach 3.4 tiles from their middle (the fallen tree, the car crash, the burst main, the works fence,
 ## the collapsed frontage); otherwise the first of the day's other pictures that does have one, a picture
-## of the same strength before any other and the narrowest first, so a street closes with a barricade
-## (or on the early days, where no hard picture is narrower, with a pair of café tables) rather than
-## with a body on ground she steps off on. `candidate` itself when none does. Draws nothing from the
-## day's random stream.
-static func picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
+## of the same strength before any other and the narrowest first. What she meets is the narrowest
+## picture the day offers: a line of burnt-out cars in place of a wider hard seal, and where no hard
+## picture is narrower (a soft seal's pair reaches less far) a pair of delivery vans, which leaves the
+## carriageway open, so that street costs her time instead of being shut. `candidate` itself when none
+## does. Draws nothing from the day's random stream.
+static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
 		on_a_precinct: bool, trees: Dictionary, keeps_the_main_road_open: bool,
 		route: RouteSource) -> Candidate:
@@ -847,8 +848,9 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## **A seal stands clear of the walk where the street lets it** (`route`): the site nearest the middle
 ## whose bodies, with hers beside them, cover no cell the walk carries (`_covers_the_walk()`), and
 ## for a fallen tree the nearest pit that clears it, so the end cell of a route to the park beside the
-## street stays ground she can stand on. A street with no such site takes the nearest one without it,
-## which `plan_day()` never asks of a picture that has one to give (`picture_clear_of_the_walk()`).
+## street stays ground she can stand on. A street with no such site is handed another picture, the
+## narrowest of the day with one (`_picture_clear_of_the_walk()`), and only one with none takes the nearest
+## site that covers it.
 static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, trees: Dictionary, emptied: Array[Vector2i],
 		keeps_the_main_road_open: bool, route: RouteSource = null) -> int:

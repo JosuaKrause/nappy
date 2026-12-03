@@ -1508,10 +1508,15 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## run: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
 ## carries her tiles from the golden. The tolerance is that noise and no more, not slack for a route.
-## Day 6's walk (run seed 46) passes within 110 px of two moving vans, with the charging dog 115 px from
-## her at its nearest (measured over the walk's samples, run seeds 1 to 46: no other seed meets both). A
-## golden is the rig's walk, recorded as it is, not a walk the rig is meant to make: one the day's
-## placements move is recorded again with the cause named in the record of the change that moved it.
+## Day 6's walk (run seed 46) passes between two moving vans at the kerb either side of its road, 96 px
+## apart (samples 29 and 30), a gap that fits her only off the tile centres (`RouteRigPlanner.to_world()`),
+## with the charging dog on her (it chases her at sample 10). A golden is the rig's walk, recorded as it is,
+## not a walk the rig is meant to make: one the day's placements move is recorded again with the cause
+## named in the record of the change that moved it.
+## **A walk that meets a body of the crowd on a turn is no golden**: where the body is pushed
+## differs between machines by the last bits of a float (x86_64 against arm64), which decides whether
+## a push lands, so day 8's is run seed 2's, which meets none (run seed 777's did: a body pushed her
+## on CI's runner at the turn and not on an arm64 machine, and the walks parted by 12 px).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick

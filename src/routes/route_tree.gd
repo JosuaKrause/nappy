@@ -266,7 +266,7 @@ const REFERENCE_DAY := 0
 ## gate would otherwise have to search for on every candidate.
 ##
 ## **It does not end its routes at the parks' junctions** (R1, "A route to a park ends at ..."): the
-## generator places the hard blockers against it, and a witness grown by the new rule would move
+## generator places the hard blockers against it, and a witness grown by R1 would move
 ## every city of every seed. It is a witness of reach, which a route along a park's streets is as much as
 ## one that ends at its junction.
 ##
@@ -303,7 +303,7 @@ static func for_day(map: CityMap, day: int, tutorial: TutorialRoute) -> RouteTre
 	return _for(map, day, tutorial, true)
 
 ## `for_day()`, with whether a route to a park ends at the park's junction (R1). The witness does not
-## end them: the generator places its dead ends against it, so a witness grown by the new rule would
+## end them: the generator places its dead ends against it, so a witness grown by R1 would
 ## move every city of every seed, and every recipe and golden that names a street of one.
 static func _for(map: CityMap, day: int, tutorial: TutorialRoute, ends_at_areas: bool) -> RouteTree:
 	var rng := RandomNumberGenerator.new()
