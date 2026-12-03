@@ -201,7 +201,7 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 
 	city.free()
 
-## **Day 1 is tinted where its tree walks, and not along the park's street** (inbox #1953): with the
+## **Day 1 is tinted where its tree walks, and not along the park's street** (inbox #1953 in misty-panda: the tint is on all days): with the
 ## run's tutorial route handed to the city as `main` hands it, every kerb tile of each of the four
 ## lesson streets is drawn as its route twin, and none of the street the route ends beside is, since
 ## the yellow stops at the box on the park's corner (`TutorialRoute.park_street_units()`).
@@ -243,9 +243,8 @@ func _test_day_one_is_tinted_on_the_lesson_streets_and_not_on_the_parks_street(t
 	city.free()
 
 ## The kerb cells inside `rect` as the city's ground draws them, `{tile: source id}`, the scenery
-## brought up around the rect first.
+## from the source the ground paints from (`City.scenery_ground_source()`).
 func _kerb_cells_drawn(city: City, rect: Rect2i) -> Dictionary:
-	city.prepare_scenery_in(city.map().tile_rect_to_world(rect.grow(8)))
 	var found := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -253,7 +252,7 @@ func _kerb_cells_drawn(city: City, rect: Rect2i) -> Dictionary:
 			var plain := GroundTiles.source_for(city.map(), tile, 1)
 			if not (plain in GroundTiles.ROUTE_KERB_SOURCES):
 				continue
-			found[tile] = GroundCells.source_id(city.scenery_ground, tile)
+			found[tile] = city.scenery_ground_source(tile)
 	return found
 
 ## Samples every map cell from its real resident TileMapLayer. Small destination views keep

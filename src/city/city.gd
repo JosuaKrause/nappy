@@ -1222,7 +1222,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	# the tint answers for.
 	var walk := _tutorial_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
-	# Every day's tree is tinted, day 1's included (inbox #1953).
+	# Every day's tree is tinted, day 1's included, so the player can learn the yellow
+	# (inbox #1953 in misty-panda).
 	tint_the_route(tree)
 	# Before the closures too: a closure may not land on a region boundary (wall or door), which
 	# `ClosurePlanner.plan_day` needs handed to it rather than recomputing — see its own doc.

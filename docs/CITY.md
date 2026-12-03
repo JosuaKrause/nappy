@@ -2514,8 +2514,8 @@ fairness contract spent on decoration.
 **Nothing that stands only on day 1 tells her where the park is** (inbox #1840 in
 merry-wombat, inbox #1841 in merry-wombat): day 1 teaches finding a park with what is there every day, and the city laid round the
 tutorial's ground ("The tutorial's ground") does the pointing. No sign stands at a junction, and the
-kerb tint is the one thing that points and is not only day 1's: it is drawn on day 1 as on every day
-(inbox #1953), on the four lesson streets and the boxes up to the one on the park's corner, never the park's
+kerb tint is drawn on day 1 as on every day, for now
+(inbox #1953 in misty-panda: keep it on all days, and remove it later if the tutorial comes to teach the way without it), on the four lesson streets and the boxes up to the one on the park's corner, never the park's
 street, and on the streets of the day's other branches.
 
 - **From her door** the opening shot shows the way once, from the park back to the doorstep

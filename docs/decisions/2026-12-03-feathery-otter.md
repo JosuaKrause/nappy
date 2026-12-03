@@ -1,8 +1,11 @@
 # feathery-otter — The yellow kerb tint is drawn on day 1 too · 2026-12-03 · not from an entry
 
-Inbox #1953, said while playing day 1: day 1 has no yellow markings, and the yellow should show on every day or on
-none. Day 1 had none because the tint was switched off for the day that walks the tutorial (inbox #1841 in
-merry-wombat: day 1 teaches finding a park with what exists every day), through `DaySpec.tints_the_route()`.
+Inbox #1953 in misty-panda, said while playing day 1: day 1 has no yellow markings, and the yellow should show on
+every day or on none. The player decided: keep the tint for now, on all days, and remove it later if the tutorial
+comes to teach the way without it. Day 1 had none because a builder's switch (golden-sparrow, plush-alpaca) turned it
+off for the day that walks the tutorial, through `DaySpec.tints_the_route()`; the player's later words supersede it.
+Inbox #1841 in merry-wombat's aim (day 1 teaches finding a park with what exists every day) stands: no sign at a
+junction, nothing that stands only on day 1 points.
 
 ## What was built
 
@@ -15,20 +18,15 @@ merry-wombat: day 1 teaches finding a park with what exists every day), through 
   other branches, which leave the two ends of her own street toward other parks. Her own street is on no tree and
   is plain, as on every day.
 - **Tests**: `tests/test_routes_kerb_tint.gd` draws day 1 with the run's tutorial route handed to the city and
-  checks every kerb tile of the lesson streets is the route twin and none of the park's street is;
-  `tests/test_city_world.gd` now expects the tint on day 1 as on day 2.
+  checks every kerb tile of the lesson streets is the route twin and none of the park's street is.
 - **Docs**: `docs/CITY.md` ("Guiding her to the calm", "The streets point the way on day 1") says the tint is drawn
-  on every day. No skill said otherwise.
+  on every day, and the review item golden-sparrow asks the run to look at it on day 1.
 
-## The pick, open to overturn
+## The pick
 
-**The tint stays and is on every day** (the orchestrator's reading of #1953 on 2026-12-03, relayed with the brief):
-the player's note allows "every day or none", and the tint is the cue the escape (inbox #747 in woolly-penguin) and every later day
-already carry. **Open**: removal of the tint on every day, once playtests show whether the tutorial teaches the way
-to the park without it. It is an alpha of zero (`GroundLayers.ROUTE_KERB_TINT_ALPHA`) away.
-
-**Overturns the part of inbox #1841 in merry-wombat that said the tint is off on day 1**; the rest of that note
-(no sign at a junction, nothing that stands only on day 1 points) holds.
+The tint on every day is the player's decision. **The builder's pick, open to overturn**: the switch is deleted
+rather than kept set true. Removing the tint later is an alpha of zero (`GroundLayers.ROUTE_KERB_TINT_ALPHA`) away,
+or the call put back.
 
 ## Rejected
 
