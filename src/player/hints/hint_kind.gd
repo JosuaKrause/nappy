@@ -3,11 +3,12 @@ extends RefCounted
 ## **The thought-bubble hints** (`ThoughtBubble`). One enum, so a watcher names its hint and the
 ## ledger counts it by the same id. Which in-game picture each one holds is `HintPictures`'s.
 ##
-## Two pairs of hints share a picture: leaving the route and the way to the park both show the park
-## tree, the thing she is headed for, and use-the-crosswalk and cross-the-street both show the
-## crosswalk, the thing that answers each, and differ only by the arrow cross the street lays on it.
-## *Proposed, not asked for* (cozy-finch's design,
-## candidates C1 and C4), open to the player's overturn.
+## Two pairs of hints share a picture: the wrong way on day 1 and the way to the park both show the
+## park tree, the thing she is headed for, and use-the-crosswalk and cross-the-street both show the
+## crosswalk glyph's bold stripes between their curbs, the thing that answers each: the pram stands on
+## them for using the crosswalk, and cross the street's arrow lies on them in the pram's place.
+## *Proposed, not asked for* (cozy-finch's design, candidates C1 and C4, and the glyph,
+## brisk-squirrel), open to the player's overturn.
 
 enum Kind {
 	BACK_TO_ROUTE,
