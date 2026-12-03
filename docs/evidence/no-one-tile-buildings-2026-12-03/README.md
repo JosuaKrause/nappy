@@ -28,11 +28,12 @@ generator file as `main` has it.
 ## The archway case: `before-seed-1000-archway.png` and `after-seed-1000-archway.png`
 
 **Claim.** The larger share of the 666 (353) is the strip an archway cuts off a side band, not the court's
-north band. In seed 1000's courtyard block (west edge, tile (104, 38)), the archway on the court's west side
-cuts a piece one tile wide and one row deep off below it. Before, that piece is a bare wall with a window and
-no roof of its own beside the roof around it (the small framed window left of the court, with no roof row
-above it); after, it is part of a taller piece: a roof row above the wall row with its window, the same
-tiles, the archway where it was rolled.
+north band. In seed 1000's courtyard block the strip (the small framed window left of the court) lies north of
+the archway on the court's west side in both frames. Before, it is a bare wall with a window and no roof row
+of its own beside the roof around it. After, it is part of a taller piece: a roof row above the wall row with
+its window. **The court and its archway sit one row further south after**: this court's north band was one
+row deep too, so the court clamp acted as well as the join pass, and the whole court moved down a row (the
+frames are not a pure recut of one strip).
 
 **Limits.** One strip of one seed, a still; two runs of the game, so the crowd and the day's events differ
 (a market stall stands at the bottom right of the second frame). The before frame ran the tree with
