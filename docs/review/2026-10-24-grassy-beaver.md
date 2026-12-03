@@ -11,6 +11,9 @@ a half before the summary comes up; a tap or a key skips it. The question a run 
 beat say what did it without text; is the flash right (one white flash, no more), is the grey with
 the single coloured thing readable, and is the pause the right length (it runs too when the crowd,
 the traffic as a whole or her own running caused it, and then closes in on her with nothing
-marked); is the zoom-in enough, too much; is the vignette dark enough; and does the view going
+marked); is the zoom-in enough, too much, and is it right that the view never zooms out, even for a cause
+off her screen (it then leans toward it as far as she stays in the margin, and a cause farther than
+that is not in the picture; the alternatives are a zoom-out for that case only, or zooming in on her as if no single cause);
+does the HUD, red excitement bar included, keeping its colour read as right; is the vignette dark enough; and does the view going
 back to her, under the summary, read as a jump. If it does not read, the cause needs a mark of its
 own, which is a new cue and goes to the board as that decision.

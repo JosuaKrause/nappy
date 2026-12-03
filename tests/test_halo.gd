@@ -453,7 +453,7 @@ func _test_a_lost_days_beat_dims_pins_and_lets_go_of_a_halo(t: TestRunner) -> vo
 	t.check(_drawn(halo).is_equal_approx(lit), "and a second unpin changes nothing")
 	halo.free()
 
-## `draw_owner_on()` draws the owner's own picture on a canvas, lifted by the owner's bob.
+## `draw_owner_on()` runs the owner's own drawing on the canvas it is given.
 func _test_a_halo_draws_its_owners_picture_on_a_canvas(t: TestRunner) -> void:
 	var seen: Array[CanvasItem] = []
 	var halo := EntityHalo.new(func(canvas: CanvasItem) -> void: seen.append(canvas),

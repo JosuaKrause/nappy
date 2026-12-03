@@ -69,7 +69,9 @@ accident at her zoom of 2.
 
 The factor 1.25; the flash's white, 0.6 and 0.15 s; the still beat 0.35 s; the vignette's 0.85 and
 its clear middle third; the cause's rim white at full strength; the exclamation mark taken down with
-the carets; the cause's caret taken down too; the screen-edge badge taken down with the cues; the HUD, the thought
+the carets; the cause's caret taken down too; the HUD (the red excitement bar among it) keeping its
+colour, since the player's words are that the entity is the only coloured thing and the meters are
+the screen's, not the world's; the screen-edge badge taken down with the cues; the HUD, the thought
 bubble over her and the baby's sign over the pram left up, in grey; no zoom-out for an off-screen
 cause (above).
 

@@ -1,6 +1,7 @@
 extends RefCounted
-## `LossFocus`: what a lost day's beat takes down and keeps. The sources, the halos, her and the
-## edge badges' layer are fakes that record what they are told (the halo's own eased drawing is
+## `LossFocus`: what a lost day's beat takes down and keeps. The sources, the rims, the halos
+## and her are fakes that record what they are told, and the edge badges' layer is a real
+## `CanvasLayer` whose visibility is read (the halo's own eased drawing is
 ## `tests/test_halo.gd`'s, the caret's `tests/test_excitement_source.gd`'s, the exclamation mark's
 ## `tests/test_danger.gd`'s), so what is read here is what `LossFocus` asked of each and when.
 

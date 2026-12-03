@@ -1624,7 +1624,9 @@ no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
    no fade (`LossDrain`, a shader that reads the screen), and every halo, caret, her exclamation
    mark and the screen-edge badge comes down (`LossFocus`). The one thing that caused the loss, when one thing did, stays: its
    own picture is drawn over the grey in colour (`LossCauseCopy`) and its halo is a neutral white
-   rim at full strength, even if it was faint. The HUD and the summary keep their colour, and so do the thought bubble over her and the baby's sign over the pram, in grey. One
+   rim at full strength, even if it was faint. The HUD and the summary keep their colour (the meters are the screen's, not the world's: the
+   orchestrator's pick, open to the player's overturn); the thought bubble over her and the baby's
+   sign over the pram stay up, in grey. One
    flash, never repeated, white and not red, since red already means danger in the cue vocabulary.
 2. **The still beat**, 0.35 s on that frame, which the flash fades out inside.
 3. **The framing**: the camera eases (0.7 s) from her view to a framing of her and the cause
@@ -1635,7 +1637,9 @@ no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
    screen that does not fit the clear middle stands in the vignette's shade; one she could not see
    (a crying day's, whose field reaches 340 to 520 px against the 180 px half-height of her
    screen) is framed at her own zoom, the picture leaning toward it as far as she stays inside the
-   screen's margin, so a cause farther than that is not in the picture. When no one thing caused the loss,
+   screen's margin, so a cause farther than that is not in the picture (the orchestrator's pick,
+   open to the player's overturn: keep a zoom-out for an off-screen cause, or zoom in on her as if
+   no single cause). When no one thing caused the loss,
    the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
 
 A tap or a key skips the whole beat. When it ends, under the summary, the camera, the grey, the

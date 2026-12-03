@@ -12,7 +12,10 @@ extends Node
 ## caret (the cause's too), her exclamation mark and the screen-edge badge come down, and the
 ## cause's own halo is a neutral white rim (`LossFocus`), and the cause's own picture is drawn over
 ## the grey in colour (`LossCauseCopy`): the one thing on screen that keeps its colour. The corners
-## darken in with the zoom. The HUD, the thought bubble over her and the baby's sign stay up, in grey.
+## darken in with the zoom. **The HUD keeps its colour** (the red excitement bar among it): the
+## player's words are that the entity is the only coloured thing, and the meters are the screen's, not
+## the world's, a pick of the orchestrator's open to the player's overturn. The thought bubble over
+## her and the baby's sign stay up, in grey.
 ## Its camera is a plain `Camera2D` of its own, made current over hers (hers is paused with the
 ## world), and freed at the end, which hands the view back to hers. **The camera never zooms out**:
 ## a cause off her screen is framed at her own zoom or closer, leaning toward it as far as she stays
@@ -50,7 +53,8 @@ const CLEAR_SHARE := 0.35
 const MARGIN := 90.0
 ## How far the framing zooms in past her own zoom, as a factor of it: the lost day marks its cause
 ## (or her) by closing in a little, so a cause standing on her or beside her is no longer almost the
-## view she had. Less where her and the cause together do not fit in the margin at that zoom.
+## view she had. The framing is the closest at which her and the cause stand inside the clear
+## middle (`CLEAR_SHARE`), up to this factor, and never below her own zoom.
 const ZOOM_IN := 1.25
 
 var _camera: Camera2D = null
