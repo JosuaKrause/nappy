@@ -92,8 +92,12 @@ func run(t: TestRunner) -> void:
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
 	_test_what_the_planner_keeps_follows_the_bodies(t)
+	_walk_route_lines = 0
 	for walk: Array in WALKS:
 		await _test_a_rig_walk_goes_where_it_always_went(t, walk)
+	# A walk that meets nothing it has to re-plan for writes no route line, so whether the lines name
+	# the day is read over the three walks together, never over none.
+	t.check(_walk_route_lines > 0, "the rig's walks write route lines to read the day from (%d)" % _walk_route_lines)
 	var doors := _build_day_with_doors(t)
 	_test_a_door_between_two_lanes_opens_both_as_its_crossing(t, doors)
 	_test_a_plan_never_goes_through_the_boom(t, doors)
@@ -205,11 +209,16 @@ func _cuttable(tile: Vector2i) -> bool:
 
 # ----------------------------------------------------------------- the rig ---
 
-## A day of her own for the rig to walk, started as `main` starts one, over `city`'s map.
-func _started_day(t: TestRunner, city: City, stroller: Stroller, run: RunState) -> DayController:
+## A day of her own for the rig to walk, started as `main` starts one, over `city`'s map. `spec`
+## is the day's, handed to the controller as `main` hands it (`use_the_spec()`); the rig names the
+## day it walks from it, and a controller never handed one is an ordinary day, day 1.
+func _started_day(t: TestRunner, city: City, stroller: Stroller, run: RunState,
+		spec: DaySpec = null) -> DayController:
 	var day := DayController.new()
 	t.add_child(day)
 	day.setup(run)
+	if spec != null:
+		day.use_the_spec(spec)
 	day.use_the_walk(city.map(), stroller)
 	day.set_process(false)
 	day.start(600.0)
@@ -240,6 +249,8 @@ func _started_rig(t: TestRunner, city: City, stroller: Stroller, resistance: Res
 
 ## What the rig started last and its city's events wrote (`_started_rig()`), as `"<kind> <text>"`.
 var _lines: Array[String] = []
+## The route lines the rig's walks wrote between them (`_test_a_rig_walk_goes_where_it_always_went()`).
+var _walk_route_lines := 0
 ## That rig's city, and the trace its events had before it, put back by `_end_rig()`.
 var _rig_city: City
 var _city_trace: RunTrace
@@ -637,6 +648,18 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 				and surface.call(moved) >= Tuning.PLAYER_BODY_RADIUS,
 				"and is walked at a point of its tile clear of the van by her radius (%.1fpx)"
 				% surface.call(moved))
+		# She stands on that tile now, at the point that fits her: the plan's own first waypoint is
+		# where she stands, not the tile's centre, which presses her into the van for good.
+		_stroller.global_position = moved
+		var from_there := planner.plan(lane, lane + along * 3, keep_off)
+		t.check(not from_there.is_empty() and from_there[0] == lane and planner.crossed().has(lane),
+				"a plan from the crossed tile she stands on starts on it (%s)" % [from_there])
+		if not from_there.is_empty():
+			var first: Vector2 = planner.to_world(from_there)[0]
+			t.check(first.distance_to(moved) < 0.01,
+					"and its first waypoint is where she stands, not the tile's centre (%.1fpx off)"
+					% first.distance_to(moved))
+		_stroller.global_position = _city.map().doorstep_world_position()
 	RunCity.events(_city).retire(van)
 	_city.map().release_obstruction(van.get_instance_id())
 
@@ -1485,7 +1508,9 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## run: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
 ## carries her tiles from the golden. The tolerance is that noise and no more, not slack for a route.
-## A golden is the rig's walk, recorded as it is, not a walk the rig is meant to make: one the day's
+## Day 6's walk passes between two moving vans at the kerb either side of its road, a gap that fits
+## her only off the tile centres (`RouteRigPlanner.to_world()`), with the charging dog on her. A
+## golden is the rig's walk, recorded as it is, not a walk the rig is meant to make: one the day's
 ## placements move is recorded again with the cause named in the record of the change that moved it.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
@@ -1545,7 +1570,7 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	var stroller: Stroller = fixture["stroller"]
 	var resistance: ResistanceDirector = fixture["resistance"]
 	var run: RunState = fixture["run"]
-	var day := _started_day(t, city, stroller, run)
+	var day := _started_day(t, city, stroller, run, DaySpec.for_day(day_number))
 	day.set_invincible(true)
 	var rig := _started_rig(t, city, stroller, resistance, day, run, WALK_TARGETS)
 	var ticks := [0]
@@ -1572,6 +1597,15 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 		print("WALK GOLDEN day %d seed %d [%s]" % [day_number, run_seed, ", ".join(literal)])
 	t.check(stroller.global_position.distance_to(city.map().doorstep_world_position()) > 100.0,
 			"day %d on run seed %d: the walk took her somewhere" % [day_number, run_seed])
+	var wrong_day: Array[String] = []
+	for line in _route_lines():
+		if not line.begins_with("route day %d:" % day_number):
+			wrong_day.append(line)
+	_walk_route_lines += _route_lines().size()
+	t.check(wrong_day.is_empty(),
+			"day %d on run seed %d: every route line of the trace names the day it walks (%d of %d do not, first: %s)"
+			% [day_number, run_seed, wrong_day.size(), _route_lines().size(),
+			"" if wrong_day.is_empty() else wrong_day[0]])
 	_end_rig(rig, day)
 	_free_fixture(fixture)
 
