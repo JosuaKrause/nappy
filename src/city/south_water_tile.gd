@@ -14,10 +14,14 @@ extends SubViewport
 ## (`set_clock()`), so it holds still while gameplay is paused.
 
 const LINES_SHADER: Shader = preload("res://assets/shaders/south_water.gdshader")
-## World pixels between neighbouring centroids, on average: a cell and a half of the ground.
-const CELL_SIZE := 48.0
-## Cells a side. The shader's centroids repeat every this many, so the square wraps without a seam.
-const CELLS := 8
+## World pixels between neighbouring centroids, on average: three quarters of a ground cell, about
+## half the one and a half ground cells the water was first drawn at, which the player found too
+## coarse.
+const CELL_SIZE := 24.0
+## Cells a side. The shader's centroids repeat every this many, so the square wraps without a seam;
+## sixteen cells of `CELL_SIZE` make a 384-texel side, twelve ground cells, so a ground cell never
+## straddles the tile's edge (`region_for()`).
+const CELLS := 16
 
 var _lines: ShaderMaterial
 
