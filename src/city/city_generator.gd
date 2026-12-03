@@ -1198,7 +1198,7 @@ static func _subtract(outer: Rect2i, hole: Rect2i) -> Array[Rect2i]:
 ## beside an archway has no say in what lies beyond it. This is the cut laid differently rather than
 ## a piece dropped (dropping one leaves solid tiles with no building over them): `_join_one_row_piece()`.
 ## The pass runs once, over a block's finished pieces, so no source of a hole needs its own rule. A
-## piece it cannot join stays, and the generator's own suite fails on it.
+## piece it cannot join stays, and `validation_problems()` names it, so `generate()` takes the next seed.
 static func _without_one_row_pieces(rects: Array[Rect2i]) -> Array[Rect2i]:
 	var pieces: Array[Rect2i] = []
 	pieces.append_array(rects)
@@ -1826,6 +1826,15 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 	if map.home_tile_rect().size == Vector2i.ZERO:
 		problems.append("no home was placed")
 		return problems # Remaining route checks require an actual home.
+
+	# A piece the join pass could not join is a one-row building, and the seed moves on
+	# (`generate()`): a strip is not a building, and dropping it would leave solid tiles bare.
+	for lot in map.building_lots():
+		if lot.size.y < MIN_BUILDING_ROWS:
+			problems.append("building lot %s is %d row deep, a building has a wall row and a roof row"
+					% [lot, lot.size.y])
+			if not all_problems:
+				return problems
 
 	if map.calm_blocks_now().size() < MIN_CALM_BLOCKS:
 		problems.append("only %d calm blocks, need %d" % [

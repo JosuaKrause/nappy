@@ -1503,7 +1503,9 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
 ## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
 ## within `WALK_TOLERANCE` pixels: half a sample's walking and an eighth of a tile, well above the
-## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the
+## golden's rounding (0.1 px), which is all two runs of the rig differ by. **Her place is read on the
+## engine's tick, never on the frame**: a machine that draws a frame the engine runs no tick in would
+## otherwise sample her a tick late, which the golden is off by on any other machine. **The golden is the walk the
 ## rig makes on the day as the catalogue now places it**, recorded from the rig and the same on every
 ## run: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
@@ -1540,9 +1542,9 @@ const WALKS: Array[Array] = [
 		Vector2(1027.0, 2384.0), Vector2(904.4, 2384.0), Vector2(781.7, 2384.0), Vector2(659.0, 2384.0),
 		Vector2(536.4, 2384.0), Vector2(413.7, 2384.0), Vector2(331.5, 2352.0), Vector2(272.0, 2409.1),
 		Vector2(271.8, 2414.9), Vector2(330.0, 2352.0), Vector2(422.2, 2385.9), Vector2(464.0, 2300.8),
-		Vector2(547.1, 2256.0), Vector2(669.8, 2256.0), Vector2(792.5, 2256.0), Vector2(700.0, 2256.1),
-		Vector2(624.1, 2210.1), Vector2(670.3, 2127.8), Vector2(694.7, 2128.0), Vector2(707.1, 2128.0),
-		Vector2(694.7, 2128.0), Vector2(707.1, 2128.0), Vector2(694.7, 2128.0), Vector2(707.1, 2128.0),
+		Vector2(547.1, 2256.0), Vector2(669.8, 2256.0), Vector2(792.5, 2256.0), Vector2(694.3, 2256.0),
+		Vector2(624.0, 2198.4), Vector2(682.5, 2127.9), Vector2(694.8, 2128.0), Vector2(706.9, 2128.0),
+		Vector2(694.8, 2128.0), Vector2(706.9, 2128.0), Vector2(694.8, 2128.0), Vector2(706.9, 2128.0),
 	]],
 	[12, 4242, [
 		Vector2(2576.0, 2799.2), Vector2(2671.4, 2832.0), Vector2(2794.0, 2832.0), Vector2(2916.7, 2832.0),
@@ -1577,7 +1579,13 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	var places: Array[Vector2] = []
 	var first_difference := [-1]
 	await _real_frames(t, WALK_TICKS, func(_at: float) -> bool:
-		ticks[0] += 1
+		# The tick the engine is on, not the frame: a fast machine draws a frame the engine runs no
+		# tick in, and counting frames would sample her a tick late there, which a golden off by a
+		# tick is.
+		var tick_number := roundi(_at * Engine.physics_ticks_per_second / FAST)
+		if tick_number == ticks[0]:
+			return false
+		ticks[0] = tick_number
 		if ticks[0] % WALK_SAMPLE != 0:
 			return false
 		var sample := places.size()

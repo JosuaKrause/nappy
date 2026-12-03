@@ -298,7 +298,7 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 					if courtyard_lots[lot_index].encloses(front.lot_rect()):
 						front_lot = lot_index
 				var same_courtyard := back_lot >= 0 and back_lot == front_lot
-				var expect_seamless := same_courtyard and building.roof_tiles() > 0
+				var expect_seamless := same_courtyard
 				var local_col := south.x - front.lot_rect().position.x
 				if same_courtyard:
 					var compared := _compare_courtyard_colours(tint_seen, back_lot,

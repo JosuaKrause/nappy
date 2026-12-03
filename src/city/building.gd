@@ -1193,9 +1193,6 @@ func _draw() -> void:
 				_front_drawer.paint(self, WALL_EDGE_W, at)
 			if col == hall.y - 1:
 				_front_drawer.paint(self, WALL_EDGE_E, at)
-			# With no roof at all, the parapet is what stops the wall.
-			if roof_rows == 0 and row == wall_rows - 1:
-				_front_drawer.paint(self, ROOF_EDGE_N, at)
 
 	# Ground-floor substitutions are drawn after every wall cell, so a 64px storefront cannot be
 	# painted over by the neighboring half of its pair. A 36px source is offset four pixels north

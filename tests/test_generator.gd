@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_determinism(t)
 	_test_buildings_tile_the_blocks(t)
 	_test_no_building_is_one_row_deep(t)
+	_test_a_one_row_piece_is_a_validation_problem(t)
 	_test_home_opens_onto_the_street(t)
 	_test_a_precincts_own_ground_is_never_built_over(t)
 	_test_no_alley_on_the_home_block(t)
@@ -248,7 +249,7 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
 
 ## **No building is one row deep: every piece has a row of wall and a row of roof at the
-## minimum, courtyards included** (the player's rule for every building the city draws, inbox note 1957).
+## minimum, courtyards included** (the player's rule for every building the city draws, inbox #1957 in minty-gecko).
 ## A hole cut through a block leaves a piece one row deep when it lands a row from an edge, and a
 ## courtyard's own cuts do it most (the band north of its court, the strip beside its archway), so
 ## the sweep holds every piece of every city and not a list of the cuts it knows of. The tiles are
@@ -271,6 +272,19 @@ func _test_no_building_is_one_row_deep(t: TestRunner) -> void:
 				"seed %d: the pieces still cover every BUILDING tile exactly once" % _seed(i))
 	t.check(pieces > 0 and courtyards > 0,
 			"the sweep had buildings and courtyards to ask (%d pieces, %d courtyards)" % [pieces, courtyards])
+
+## **A piece the join pass cannot join is a problem the second opinion names**, so `generate()` takes
+## the next seed rather than ship a one-row building: a one-row lot added to a generated city is
+## named, and the city as generated names none.
+func _test_a_one_row_piece_is_a_validation_problem(t: TestRunner) -> void:
+	var map := CityGenerator.generate(_seed(0))
+	var whole := CityGenerator.validation_problems(map)
+	t.check(whole.is_empty(), "the city as generated names no problem: %s" % [whole])
+	var shallow := Rect2i(Vector2i.ZERO, Vector2i(3, 1))
+	map.add_building_lot(shallow)
+	var problems := CityGenerator.validation_problems(map)
+	t.check(problems.any(func(problem: String) -> bool: return problem.contains("row deep")),
+			"a lot one row deep is named a problem: %s" % [problems])
 
 func _test_home_opens_onto_the_street(t: TestRunner) -> void:
 	for i in 12:

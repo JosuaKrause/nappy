@@ -4,7 +4,7 @@
 
 No building is one tile high on the screen: every piece has a row of wall and a row of roof at the
 minimum, courtyards and every other cut included. The player said it in the chat on 2026-12-03 and
-asked for it to be noted (inbox note 1957). A piece is a `Building` over one lot rect, its depth is its
+asked for it to be noted (inbox #1957 in minty-gecko). A piece is a `Building` over one lot rect, its depth is its
 row count, `Building.wall_tiles()` always keeps one wall row and never the last row, so a lot two
 rows deep shows one of each and a lot one row deep is a strip that is all wall. Width is free.
 

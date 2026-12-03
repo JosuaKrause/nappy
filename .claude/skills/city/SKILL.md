@@ -65,9 +65,9 @@ why the absent streets are a set of segment keys and `closed_tile_set()` is a se
 
 **Every building piece the generator stands is at least `CityGenerator.MIN_BUILDING_ROWS` (2) rows
 deep: one row of wall and one row of roof at the minimum, and that holds for the pieces of a
-courtyard, the strips beside an archway or an alley and every other cut** (the player's words of
-2026-12-03, inbox note 1957). A roof with no wall or a wall with no roof is a strip and not a
-building. Width is free; only the depth, what shows as height on the screen, is held.
+courtyard, the strips beside an archway or an alley and every other cut** (the player's words, inbox #1957 in minty-gecko). A roof with no wall or a wall with no roof is a strip and not a
+building. **Only the depth, what shows as height on the screen, is held; that width is free is this skill's own
+reading of the rule, not the player's, and open to overturn** (a one-wide, four-deep piece is a narrow building).
 
 - **A cut that would leave a one-row piece is laid differently, and the piece is never dropped**: a
   solid tile with no building over it is a wall she walks through unseen. `_court_rect()` keeps two

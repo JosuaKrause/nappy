@@ -934,8 +934,7 @@ func _covered_ground_cols(rect: Rect2i) -> Array[bool]:
 ## index to whichever courtyard's own `map.lot_rect(block)` encloses it, or -1
 ## (`_courtyard_lot_of()`). Both sides of a seamless seam are marked — the covering piece's column
 ## as its extension's seam, the covered piece's as its covered column's
-## (`Building.mark_courtyard_seams()`) — and `Building._roof_cell_edges()` withholds both lips there. A covered piece with no roof rows at
-## all is never seamless: nothing of its own carries on above the extension, so the extension caps.
+## (`Building.mark_courtyard_seams()`) — and `Building._roof_cell_edges()` withholds both lips there.
 func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var tile_to_index := {}
 	for i in _map.building_lots().size():
@@ -989,8 +988,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 			front_extension[local_col] = back.wall_tiles()
 			var back_reached: Array[bool] = reached[i]
 			back_reached[col] = true
-			if courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index] \
-					and back.roof_tiles() > 0:
+			if courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]:
 				var front_seamless: Array[bool] = seamless[front_index]
 				front_seamless[local_col] = true
 				var back_seamless: Array[bool] = seamless_below[i]
@@ -1081,10 +1079,8 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
 	# Shallow lots left beside an alley or a plaza are capped to a low wall rather than letting
 	# the extrusion swallow the whole roof. No lot the generator makes is one row deep
-	# (`CityGenerator.MIN_BUILDING_ROWS`), so the cap always leaves a roof row; the `maxi(1, ...)`
-	# only keeps a hand-built one-row lot from asking for a negative wall.
-	var cap := maxi(1, mini(lot_depth_tiles - 1,
-			floori(lot_depth_tiles * MAX_HEIGHT_FRACTION)))
+	# (`CityGenerator.MIN_BUILDING_ROWS`), so the cap always leaves a roof row.
+	var cap := mini(lot_depth_tiles - 1, floori(lot_depth_tiles * MAX_HEIGHT_FRACTION))
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
 
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is

@@ -216,8 +216,8 @@ Holes compose without special cases, and the building rects are exact by constru
 
 **No building is one tile high: every piece is at least `CityGenerator.MIN_BUILDING_ROWS` (2) rows
 deep, one row of wall and one of roof at the minimum, courtyards and every other cut included**
-(the player's rule, noted 2026-12-03 as inbox note 1957). A roof with no wall, or a wall with no
-roof, is a strip and not a building. Width is free: a piece one tile wide and four deep is a
+(the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
+roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
 narrow building. **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
 tiles with no building node over them — invisible walls the player walks straight through — so a cut
 that would leave a one-row piece is laid differently:
