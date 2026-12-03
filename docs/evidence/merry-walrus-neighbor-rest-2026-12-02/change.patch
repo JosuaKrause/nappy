@@ -1,0 +1,343 @@
+diff --git a/src/resistance/neighbor_starts.gd b/src/resistance/neighbor_starts.gd
+index 22181fd11..02cbe8c6f 100644
+--- a/src/resistance/neighbor_starts.gd
++++ b/src/resistance/neighbor_starts.gd
+@@ -17,6 +17,10 @@ extends RefCounted
+ ## **The band is tested over the field's own array**, one read a sidewalk tile, and everything else
+ ## is asked only of the tiles that pass it.
+ 
++## How far either side of `clear_of_her` a tile's centre may lie for its distance to be decided by
++## squares: a pixel, far more than the rounding of a distance in single precision at the size of a map.
++const _EDGE := 1.0
++
+ ## What a tile's kept answer of `LEGAL_GROUND` is.
+ const _UNKNOWN := 0
+ const _LEGAL := 1
+@@ -32,6 +36,14 @@ var _width: int
+ ## A tile's flat index (`y * width + x`) -> whether `LEGAL_GROUND` holds there, once `prime()` has
+ ## asked; empty before, when every tile is asked afresh.
+ var _legal := PackedByteArray()
++## Every sidewalk tile, in `CityMap.tiles_of_type()`'s order (the map's own list, kept for as long as the map
++## keeps it), and the flat index of each (`y * width + x`): what `offered()` finds the band over
++## without making a tile of the ones it leaves out, and the centre of each, so the distance from her
++## of most tiles is decided without a call.
++var _sidewalk_tiles: Array[Vector2i] = []
++var _sidewalk_cells := PackedInt32Array()
++## The world point of the centre of each of `_sidewalk_tiles`.
++var _sidewalk_centres := PackedVector2Array()
+ ## The map's `day_record_version()` the kept answers were asked under, or -1 before `prime()` and
+ ## after `forget()`, when nothing is kept.
+ var _primed_under := -1
+@@ -47,8 +59,10 @@ func _init(map: CityMap, siting: SpawnSiting, band: int, clear_of_her: float) ->
+ 
+ ## **Asks the day-fixed half of the ground of every tile the band of `field` offers**, ahead of the
+ ## tick that draws the start: at the dawn, where the work is part of a load and not a frame of the
+-## walk. `ground` is `SpawnSiting.ask_of_ground()`. Places nothing and rolls nothing.
++## walk. `ground` is `SpawnSiting.ask_of_ground()`. It lists the sidewalk the start is offered over
++## (`offered()`) as well. Places nothing and rolls nothing.
+ func prime(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask) -> void:
++	_list_the_sidewalk()
+ 	_keep_afresh()
+ 	for tile: Vector2i in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
+ 		var walk := field[tile.y * _width + tile.x]
+@@ -65,14 +79,35 @@ func forget() -> void:
+ ## (`Vector2.INF` for no one) and on ground a contact may stand on (`ground`).
+ func offered(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask,
+ 		her: Vector2) -> Array[Vector2i]:
+-	var found: Array[Vector2i] = []
+-	for tile: Vector2i in _map.tiles_of_type(GameEnums.TileType.SIDEWALK):
+-		var walk := field[tile.y * _width + tile.x]
+-		if walk < 0 or absi(walk - wanted) > _band:
++	_list_the_sidewalk()
++	var nearest := wanted - _band
++	var farthest := wanted + _band
++	var kept := _keeps_answers()
++	var anywhere := her == Vector2.INF
++	var within := maxf(_clear_of_her - _EDGE, 0.0)
++	var beyond := _clear_of_her + _EDGE
++	var within_squared := within * within
++	var beyond_squared := beyond * beyond
++	var standing: Array[Vector2i] = []
++	for index in _sidewalk_cells.size():
++		var cell := _sidewalk_cells[index]
++		var walk := field[cell]
++		if walk < 0 or walk < nearest or walk > farthest:
+ 			continue
+-		if _is_clear_of(tile, her) and _stands_on(tile, ground):
+-			found.append(tile)
+-	return found
++		# A centre well inside or outside the distance is decided by its square; one within `_EDGE`
++		# of it is asked as `_is_clear_of()` asks, so the answer is the one that gives.
++		if not anywhere:
++			var squared := _sidewalk_centres[index].distance_squared_to(her)
++			if squared < within_squared:
++				continue
++			if squared < beyond_squared and not _is_clear_of(_sidewalk_tiles[index], her):
++				continue
++		var legal := _legal[cell] if kept else _UNKNOWN
++		if legal == _NOT_LEGAL or (legal == _UNKNOWN \
++				and not _is_legal_under(kept, _sidewalk_tiles[index], ground)):
++			continue
++		standing.append(_sidewalk_tiles[index])
++	return _siting.open_where_legal(ground, standing)
+ 
+ ## Whether `tile` is one `offered()` lists.
+ func is_offered(field: PackedInt32Array, wanted: int, tile: Vector2i, ground: SpawnSiting.Ask,
+@@ -96,10 +131,36 @@ func _keep_afresh() -> void:
+ 	_legal.resize(_width * _map.size_in_tiles().y)
+ 
+ func _is_legal(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
++	return _is_legal_under(_keeps_answers(), tile, ground)
++
++## Lists the map's sidewalk tiles and their flat indices, unless that is done for the list the map
++## holds now (a repaint makes the map's list again).
++func _list_the_sidewalk() -> void:
++	var sidewalk := _map.tiles_of_type(GameEnums.TileType.SIDEWALK)
++	if is_same(sidewalk, _sidewalk_tiles):
++		return
++	_sidewalk_tiles = sidewalk
++	_sidewalk_cells.resize(_sidewalk_tiles.size())
++	_sidewalk_centres.resize(_sidewalk_tiles.size())
++	for index in _sidewalk_tiles.size():
++		var tile := _sidewalk_tiles[index]
++		_sidewalk_cells[index] = tile.y * _width + tile.x
++		_sidewalk_centres[index] = _map.tile_to_world(tile)
++
++## **Whether answers are kept** (`prime()` asked, and `forget()` has not ended it), under the day
++## record as it stands: a record written since `prime()` has the kept answers dropped first, so a
++## caller that asks of many tiles asks this once.
++func _keeps_answers() -> bool:
+ 	if _primed_under < 0:
+-		return _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground, _map.tile_to_world(tile))
++		return false
+ 	if _primed_under != _map.day_record_version():
+ 		_keep_afresh()
++	return true
++
++## `LEGAL_GROUND` of `tile`: the kept answer where `kept` (`_keeps_answers()`), asked afresh where not.
++func _is_legal_under(kept: bool, tile: Vector2i, ground: SpawnSiting.Ask) -> bool:
++	if not kept:
++		return _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground, _map.tile_to_world(tile))
+ 	var at := tile.y * _width + tile.x
+ 	if _legal[at] == _UNKNOWN:
+ 		_legal[at] = _LEGAL if _siting.allows(SpawnSiting.Rule.LEGAL_GROUND, ground,
+diff --git a/src/world/spawn_siting.gd b/src/world/spawn_siting.gd
+index d4c7a995a..28250f925 100644
+--- a/src/world/spawn_siting.gd
++++ b/src/world/spawn_siting.gd
+@@ -240,6 +240,25 @@ func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
+ 		return allows(Rule.OPEN_TO_IT, asked, _map.tile_to_world(tile))
+ 	return _map.is_clear_today(tile, asked.mover)
+ 
++## **`is_open_where_legal()` of each of `tiles`**: the ones it passes, in their order. A caller that
++## asks it of a band of a thousand tiles has the day's blocked ground read once
++## (`WorldMap.tiles_shut_to()`) rather than asked of the map for each; a mover kept to street ground
++## is asked tile by tile, as the one ask does.
++func open_where_legal(asked: Ask, tiles: Array[Vector2i]) -> Array[Vector2i]:
++	if _map == null:
++		return tiles
++	var open: Array[Vector2i] = []
++	if asked.mover.is_blocked_by(Mover.STREETS):
++		for tile in tiles:
++			if is_open_where_legal(asked, tile):
++				open.append(tile)
++		return open
++	var shut := _map.tiles_shut_to(asked.mover.layers_blocked() & Mover.TODAY)
++	for tile in tiles:
++		if not shut.has(tile):
++			open.append(tile)
++	return open
++
+ ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
+ func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
+ 	for rule in rules:
+diff --git a/tests/test_neighbor_starts.gd b/tests/test_neighbor_starts.gd
+index 611b8b9d7..fccd498e4 100644
+--- a/tests/test_neighbor_starts.gd
++++ b/tests/test_neighbor_starts.gd
+@@ -36,6 +36,46 @@ class _Siting:
+ 		open_asked.append(tile)
+ 		return not not_open.has(tile)
+ 
++	## Overrides SpawnSiting.open_where_legal.
++	func open_where_legal(_asked: Ask, tiles: Array[Vector2i]) -> Array[Vector2i]:
++		var open: Array[Vector2i] = []
++		for tile in tiles:
++			open_asked.append(tile)
++			if not not_open.has(tile):
++				open.append(tile)
++		return open
++
++## A map whose sidewalk list is the test's to make again, as a repaint makes the map's own again.
++class _RepaintedMap:
++	extends CityMap
++	var _sidewalk: Array[Vector2i] = []
++	var _centres_made := 0
++
++	## How many tile centres the map has been asked for.
++	func centres_made() -> int:
++		return _centres_made
++
++	## Overrides WorldMap.tile_to_world.
++	func tile_to_world(tile: Vector2i) -> Vector2:
++		_centres_made += 1
++		return super(tile)
++
++	func _init(size: Vector2i) -> void:
++		super(size)
++
++	## Makes the list again, row by row, as `CityMap.tiles_of_type()` lists a type.
++	func list_the_sidewalk() -> void:
++		var listed: Array[Vector2i] = []
++		for y in size_in_tiles().y:
++			for x in size_in_tiles().x:
++				if tile_at(Vector2i(x, y)) == GameEnums.TileType.SIDEWALK:
++					listed.append(Vector2i(x, y))
++		_sidewalk = listed
++
++	## Overrides CityMap.tiles_of_type.
++	func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
++		return _sidewalk if type == GameEnums.TileType.SIDEWALK else super(type)
++
+ func run(t: TestRunner) -> void:
+ 	_test_the_band_of_the_walk_is_offered_in_the_order_of_the_sidewalk(t)
+ 	_test_a_tile_near_her_or_refused_by_either_half_of_the_ground_is_left_out(t)
+@@ -44,9 +84,15 @@ func run(t: TestRunner) -> void:
+ 	_test_what_the_day_shuts_after_the_dawn_is_still_asked(t)
+ 	_test_forgetting_asks_the_ground_again(t)
+ 	_test_a_day_record_written_after_the_dawn_asks_the_ground_again(t)
++	_test_a_start_a_pixel_either_side_of_her_distance_is_decided_as_the_distance_asks(t)
++	_test_a_sidewalk_made_after_an_offer_is_in_the_next(t)
++	_test_the_dawns_prime_lists_the_sidewalk_so_the_tick_that_draws_the_start_does_not(t)
+ 
+ func _street() -> CityMap:
+-	var map := CityMap.new(Vector2i(40, 12))
++	return _laid_out(CityMap.new(Vector2i(40, 12)))
++
++## `map`, 40 tiles by 12, laid out as the street.
++func _laid_out(map: CityMap) -> CityMap:
+ 	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
+ 	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
+ 	map.lay_home(Rect2i(0, 5, 1, 1))
+@@ -201,3 +247,63 @@ func _test_forgetting_asks_the_ground_again(t: TestRunner) -> void:
+ 	starts.offered(field, WANTED, ask, Vector2.INF)
+ 	t.check(siting.legal_asked.size() == _band_of(map).size(),
+ 			"the next day's ground is asked afresh (%d)" % siting.legal_asked.size())
++
++## **A start whose centre lies a fraction of a pixel either side of `CLEAR` from her is decided by
++## the distance itself**: `offered()` sorts the tiles far inside or outside by squares and asks the
++## ones near the distance as `is_offered()` does, so a tile 160.4px from her is offered and one
++## 159.6px from her is not, whichever way the squares round.
++func _test_a_start_a_pixel_either_side_of_her_distance_is_decided_as_the_distance_asks(t: TestRunner) -> void:
++	var map := _street()
++	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
++	var field := _field(map)
++	var ask := SpawnSiting.Ask.new()
++	var tile := _band_of(map)[3]
++	var agree := true
++	for beyond: float in [0.4, -0.4]:
++		var her := map.tile_to_world(tile) + Vector2(CLEAR + beyond, 0.0)
++		var offered := starts.offered(field, WANTED, ask, her)
++		t.check(offered.has(tile) == (beyond > 0.0),
++				"%.1fpx past %.0fpx from her, %s is %soffered" % [beyond, CLEAR, tile,
++				"" if beyond > 0.0 else "not "])
++		for other: Vector2i in map.tiles_of_type(GameEnums.TileType.SIDEWALK):
++			if starts.is_offered(field, WANTED, other, ask, her) != offered.has(other):
++				agree = false
++	t.check(agree, "and every tile is offered exactly where is_offered() says, at both")
++
++## **The sidewalk's tiles are listed again once the map's own list is made again** (`repaint()` at a
++## day's dawn makes it again over the same map): a tile in a new list is in the offer after it, in the
++## new list's order, and a list kept from before would miss it.
++func _test_a_sidewalk_made_after_an_offer_is_in_the_next(t: TestRunner) -> void:
++	var map := _RepaintedMap.new(Vector2i(40, 12))
++	_laid_out(map)
++	map.list_the_sidewalk()
++	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
++	starts.offered(_field(map), WANTED, SpawnSiting.Ask.new(), Vector2.INF)
++	var added := Vector2i(WANTED, 4)
++	map.set_tile(added, GameEnums.TileType.SIDEWALK)
++	map.list_the_sidewalk()
++	var offered := starts.offered(_field(map), WANTED, SpawnSiting.Ask.new(), Vector2.INF)
++	t.check(offered.has(added) and offered.size() == 2 * (2 * BAND + 1) + 1,
++			"a sidewalk tile laid in the band when the list was made again is offered (%d tiles)"
++			% offered.size())
++	t.check(not offered.is_empty() and offered[0] == added,
++			"and first, being on the row above the street, as the new list has it")
++
++## **The sidewalk is listed at the dawn** (`prime()`), with the centre of each tile, so the tick that
++## draws the start makes no tile's centre of the thousands the map holds: it reads the list.
++func _test_the_dawns_prime_lists_the_sidewalk_so_the_tick_that_draws_the_start_does_not(t: TestRunner) -> void:
++	var map := _RepaintedMap.new(Vector2i(40, 12))
++	_laid_out(map)
++	map.list_the_sidewalk()
++	var starts := NeighborStarts.new(map, _Siting.new(map), BAND, CLEAR)
++	var field := _field(map)
++	var ask := SpawnSiting.Ask.new()
++	var before_prime := map.centres_made()
++	starts.prime(field, WANTED, ask)
++	t.check(map.centres_made() - before_prime >= 2 * 40,
++			"the dawn makes the centre of each of the street's 80 tiles (%d made)"
++			% (map.centres_made() - before_prime))
++	var before := map.centres_made()
++	starts.offered(field, WANTED, ask, Vector2.INF)
++	t.check(map.centres_made() == before,
++			"the tick that draws the start makes none (%d made)" % (map.centres_made() - before))
+diff --git a/tests/test_spawn_siting.gd b/tests/test_spawn_siting.gd
+index 8b92236e3..ba1ad16e7 100644
+--- a/tests/test_spawn_siting.gd
++++ b/tests/test_spawn_siting.gd
+@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
+ 	_test_across_the_street(t)
+ 	_test_the_ground_a_contact_stands_on(t)
+ 	_test_open_where_legal_is_open_to_it_on_legal_ground(t)
++	_test_open_where_legal_of_a_list_is_the_one_ask_of_each(t)
+ 	_test_a_drawing_is_off_the_view_as_a_whole(t)
+ 	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
+ 	_test_a_siting_over_a_fixed_view(t)
+@@ -319,6 +320,45 @@ func _test_open_where_legal_is_open_to_it_on_legal_ground(t: TestRunner) -> void
+ 	t.check(SpawnSiting.over(null).is_open_where_legal(SpawnSiting.Ask.new(), open),
+ 			"a siting over no map is open ground")
+ 
++## **`open_where_legal()` of a list is `is_open_where_legal()` of each tile, in the list's order**:
++## a figure on foot is shut out by a soft seal and a body, a car by a body and by ground that is
++## not street (an alley, which the day's blocked record does not hold), and a siting over no map
++## leaves the list as it is.
++func _test_open_where_legal_of_a_list_is_the_one_ask_of_each(t: TestRunner) -> void:
++	var map := _yard()
++	var siting := _siting(map, _view_about(_centre(HER_TILE)))
++	var open := Vector2i(30, 30)
++	var sealed := Vector2i(31, 30)
++	var body := Vector2i(32, 30)
++	var alley := Vector2i(33, 30)
++	var also_open := Vector2i(34, 30)
++	map.seal_soft_tile(sealed)
++	var covered: Array[Vector2i] = [body]
++	map.obstruct_tiles(1, covered)
++	map.set_tile(alley, GameEnums.TileType.ALLEY)
++	var tiles: Array[Vector2i] = [body, open, alley, sealed, also_open]
++	var on_foot := siting.ask_of_ground(BOX)
++	var car := siting.ask_of_ground(BOX, Mover.vehicle())
++	var by_foot: Array[Vector2i] = [open, alley, also_open]
++	var by_car: Array[Vector2i] = [open, sealed, also_open]
++	t.check(siting.open_where_legal(on_foot, tiles) == by_foot,
++			"on foot, a body and a soft seal shut a tile and the rest are open, in the list's order (%s)"
++			% [siting.open_where_legal(on_foot, tiles)])
++	t.check(siting.open_where_legal(car, tiles) == by_car,
++			"a car is shut out by the body and by the alley, which is not street, and not by the seal (%s)"
++			% [siting.open_where_legal(car, tiles)])
++	var differ := 0
++	for ask: SpawnSiting.Ask in [on_foot, car]:
++		var each: Array[Vector2i] = []
++		for tile in tiles:
++			if siting.is_open_where_legal(ask, tile):
++				each.append(tile)
++		if each != siting.open_where_legal(ask, tiles):
++			differ += 1
++	t.check(differ == 0, "each is what asking the tiles one at a time gives (%d differ)" % differ)
++	t.check(SpawnSiting.over(null).open_where_legal(SpawnSiting.Ask.new(), tiles) == tiles,
++			"a siting over no map leaves the list as it is")
++
+ ## A drawing is off the view when no part of its box, standing there, is on it: a point a step past
+ ## the view's edge is off the view, and a drawing standing there that reaches back over the edge is
+ ## not (`DRAWING_OFF_THE_VIEW`); a thing that draws nothing of its own is its feet.
