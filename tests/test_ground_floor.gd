@@ -229,7 +229,8 @@ func _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t: Te
 		t.check(cell.size == Vector2(Building.TILE, Building.TILE), "every accessor cell is exactly one tile")
 	residential.free()
 
-	# The three guards: the power station, her own building and a one-row facade offer nothing.
+	# The three guards: the power station, the home block (her own building) and a one-row facade
+	# offer nothing.
 	var station := _new_building(t, GameEnums.BlockPurpose.INDUSTRIAL, Vector2(96.0, 256.0), 64.0)
 	station.dress_as_power_station(0, Vector2i.ZERO)
 	t.check(station.blank_ground_floor_cells().is_empty(),
@@ -238,7 +239,7 @@ func _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t: Te
 
 	var home := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 96.0), 64.0, true)
 	t.check(home.blank_ground_floor_cells().is_empty(),
-			"her own building is no blank wall to paste on, so the accessor has nothing to offer")
+			"her ground floor is blank wall, but the home-block guard keeps it out of the poster ground, so the accessor has nothing to offer")
 	home.free()
 
 	var shallow := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 32.0), 32.0)
@@ -417,8 +418,8 @@ func _see(t: TestRunner, building: Building) -> FrontReads:
 # ------------------------------------------------------------------- the door ---
 
 ## One door on every multi-story front that has no other way in, and none anywhere else: a
-## storefront is a commercial front's way in, the portico a civic front's, her own block keeps its
-## windows and her own door, a one-row facade keeps its windows, and the power station draws its
+## storefront is a commercial front's way in, the portico a civic front's, her own block has her
+## own door, a one-row facade keeps its windows, and the power station draws its
 ## own. A one-column commercial front is too narrow for a storefront, so it is the one commercial
 ## front with a door.
 func _test_a_front_with_no_other_way_in_has_one_door(t: TestRunner) -> void:

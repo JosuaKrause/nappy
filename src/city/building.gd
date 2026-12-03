@@ -1044,8 +1044,8 @@ static func _door_column_from(cols: int, escapes: Array[int], covered: Array[boo
 
 ## The ground-floor column this front's entrance door stands in, or -1 for a front that has none:
 ## a multi-story front is a way in, and a front that already has one gets no second. A storefront
-## is a commercial front's way in and the portico is a civic front's; her own building keeps its
-## ground-floor windows and her own door is already cut into her block; a one-row facade keeps its
+## is a commercial front's way in and the portico is a civic front's; her own building has her
+## street door already cut into her block; a one-row facade keeps its
 ## windows and has no door; the power station draws its own. A commercial front too narrow for a
 ## single complete storefront — one column — is the one commercial front that gets a door. Reading
 ## whether the storefront or portico actually *draws* (`_has_visible_storefront()`,
@@ -1414,8 +1414,10 @@ func _portico_is_drawn() -> bool:
 ## storefront, no civic entrance, no entrance door and not a column a fire escape stands against.
 ## Local space, one `Vector2(TILE, TILE)` rect per blank column, in
 ## the same top-left convention `_cell()` already uses for every draw call in this file. Empty for
-## the power station (it draws its own front), her own building (the blank-wall rule's one
-## exception) and a one-row facade (not multi-story, so the rule never reaches it). A covered column
+## the power station (it draws its own front), a one-row facade (not multi-story, so the rule never
+## reaches it) and any building on the home block, her own included: its ground floor is blank wall,
+## but the home-block guard (`_is_home_building`) keeps it out of the poster ground, so no poster
+## goes on her front. A covered column
 ## is excluded too, but needs no check of its own here: `_ground_floor_texture()` already
 ## answers `&""` rather than `WALL_BASE` for one, so the loop below leaves it out on its own. Read by
 ## `PosterWalls` — it is the ground a poster crew pastes on.

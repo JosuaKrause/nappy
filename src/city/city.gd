@@ -1085,8 +1085,6 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 			floori(lot_depth_tiles * MAX_HEIGHT_FRACTION)))
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
 
-## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
-## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
 ## her building: the one place the city works that out, read by the height and handed to the
 ## building (`Building.mark_as_her_building()`). It reads only `_door_world_x_range()`, which needs

@@ -2625,7 +2625,7 @@ Top-down camera with a fake vertical extrusion:
 - **A multi-story front with no other way in has one entrance door**
   (`Building._entrance_door_col()`), since a ground floor with no windows needs a way in. A
   storefront is a commercial front's way in and the portico a civic front's, so neither gets a
-  second; her own block keeps its windows and has her own door; a one-row facade keeps its
+  second; her own block has her own door; a one-row facade keeps its
   windows and has no door; the power station draws its own. Everything else — every `RESIDENTIAL`
   and `INDUSTRIAL` front, and a `COMMERCIAL` front one column wide, too narrow for a storefront —
   gets exactly one, an overlay standing on the ground line at its column's centre: the plain
