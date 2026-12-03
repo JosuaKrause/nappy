@@ -462,13 +462,16 @@ const _SEAL_SHARE_TOLERANCE := 0.1
 ## of all three"), so there the check is the share sealed over the seed's days with the wall, and
 ## still never a seal off the candidates. Which days those are is the day's spec's answer, the one
 ## the planner is handed, not a comparison with the day number made here. A street where no picture of
-## the day stands clear of a route's end cell carries no seal either (`SealPlanner.plan_day()`), the
-## case `_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal` holds; a city of this
-## suite that showed one would fail the count here.
+## the day stands clear of a route's end cell carries no seal either (`SealPlanner.plan_day()`): a
+## pedestrian street, offered no narrow picture before the burnt-out car, or one lined with trees, whose
+## trees can stand on every narrow site (the case
+## `_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal` holds). So a street of either kind
+## beside an end cell may be missing its seal here, and an ordinary street never is.
 func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 	for map in _maps:
 		var walled_candidates := 0
 		var walled_sealed := 0
+		var lined := StreetTrees.segment_keys_with_trees(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var tree := _tree_for(map, day)
 			var home := ClosurePlanner.home_street(map)
@@ -478,7 +481,8 @@ func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 
 			var missing := 0
 			for key: Vector3i in candidates:
-				if not sealed.has(key):
+				if not sealed.has(key) \
+						and not _may_go_unsealed_beside_an_end_cell(map, key, tree, lined):
 					missing += 1
 			if DaySpec.for_day(day).region_wall_stands():
 				walled_candidates += candidates.size()
@@ -503,6 +507,15 @@ func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 				"seed %d: with the region wall %.2f of the off-tree streets are sealed (%d of %d), "
 				% [map.city_seed(), share, walled_sealed, walled_candidates]
 				+ "the share asked for is %.2f" % SealPlanner.GATEHOUSE_DAY_SEAL_SHARE)
+
+## Whether the street `key` may carry no seal for want of a picture clear of a route's end cell: it holds
+## a tile of an end cell of `tree` and is a pedestrian street or one lined with trees (`lined`).
+func _may_go_unsealed_beside_an_end_cell(map: CityMap, key: Vector3i, tree: RouteTree,
+		lined: Dictionary) -> bool:
+	var segment := map.street_network().by_key(key)
+	if not _holds_an_end_tile(map, segment, tree.end_tiles()):
+		return false
+	return lined.has(key) or TutorialRoute.is_a_precinct(map, segment)
 
 func _test_the_tree_and_the_doorstep_are_never_sealed(t: TestRunner) -> void:
 	for map in _maps:

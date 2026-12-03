@@ -1906,9 +1906,10 @@ junction box at the street's other end, as a seal at a street's middle can on an
 pedestrian street before the burnt-out car is offered, whose two pictures (the burst main and the
 works fence) are as wide as each other, with an end cell at one end and a route through the box at
 the other. **A street where no picture of the day stands clear of even the end cells carries no
-seal**, a pedestrian street with an end cell at each end before the burnt-out car is offered: the end
-cell is the one way onto the park, and leaving a street unsealed only adds ground she can reach, so
-every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
+seal**: a pedestrian street with an end cell at each end before the burnt-out car is offered, or a
+street lined with trees whose standing trees take every site a narrow picture would clear the end
+cells from. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
+she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
 
 **On day 2 day 1's walk is exempt**, where she settled in the tutorial park: the lesson streets
