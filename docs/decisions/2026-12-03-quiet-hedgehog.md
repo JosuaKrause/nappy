@@ -51,6 +51,7 @@ the park's junction) and C (no route crosses or runs beside another open park) a
 3. The end cell is on the park street, not on the park's other street.
 4. The camera still rests on the park's centre.
 5. The back-to-route bubble is silent on all ground that touches the park, not only the end cell.
+6. The director's hold reaches all ground that touches the park before she has stood in it, not only the end cell.
 
 ## Rejected
 

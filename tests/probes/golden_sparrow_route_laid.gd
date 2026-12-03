@@ -45,7 +45,7 @@ func run(t: TestRunner) -> void:
 			print("LAID seed %d: no route" % seed_value)
 			continue
 		routes += 1
-		if route.lesson_streets().size() == 5 and route.park_block() == map.tutorial_ground().park_block():
+		if route.lesson_streets().size() == 4 and route.park_block() == map.tutorial_ground().park_block():
 			whole += 1
 		if route.reaches_a_second_area():
 			second += 1
@@ -53,7 +53,7 @@ func run(t: TestRunner) -> void:
 			mouths += 1
 			if TutorialRoute.is_a_precinct(map, mouth[0]):
 				precinct_mouths += 1
-	print("LAID %d cities: %d with a route, %d with five lesson streets and the ground's park, "
+	print("LAID %d cities: %d with a route, %d with four lesson streets and the ground's park, "
 			% [_all_seeds().size(), routes, whole] + "%d with a second calm area reachable; %d side-street mouths, %d on a precinct"
 			% [second, mouths, precinct_mouths])
 	var swing := 0
