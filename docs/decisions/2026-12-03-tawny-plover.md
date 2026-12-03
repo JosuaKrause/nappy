@@ -60,7 +60,7 @@ if the route's end and the park come apart.
   round it), 501 first steps onto a tile a dawn body stands on that is neither closed nor soft-sealed (pick
   11's cost).
 - **The sweep** (the first question of a walk, on its first tick): 6.8 to 8.2 ms over the 26 seeds, median
-  7.5 ms; in the game, measured with a temporary print, 8.6 ms on physics frame 13, inside the day's own start
+  7.5 ms (7.7 to 9.0 ms, median 7.9 ms, a second run on the tree with main merged); in the game, measured with a temporary print, 8.6 ms on physics frame 13, inside the day's own start
   (about 1.5 to 2 s), before she has moved. It does not show, so **the design's capped fallback is not built**.
 - **The walk suite** adds about 4 s (two walks of the rig at walking speed).
 - **Stills** on seeds 4242, 16 and 4400 under `docs/evidence/wrong-way-bubble-2026-12-03/`: in the road the run log
