@@ -197,18 +197,20 @@ The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row o
 shape and colour, holding the picture of the thing as the street draws it and at most one **sign**
 beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *this way is shut, go back that
-way* and a straight blue arrow says *the route is that way*, and a how-to (the crosswalk, the hut) has
+sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
+barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, and a how-to (the crosswalk, the hut) has
 nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
-**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Three blue arrows,
-then: the U-turn and the straight one beside a picture, the slim one on it; using the crosswalk shows
-the same picture with no arrow. `HintSigns` is the one place that says which hint carries which sign.
+**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Two blue arrows,
+then: the U-turn beside a picture, the slim one on it; using the crosswalk shows the same picture with
+no arrow. `HintSigns` is the one place that says which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
-where she stands, read from the world (the street and the side of the barrier she is on, or a
-straight walk to the route's ground) and never from the way she faces, bar one tie: of two straight
-walks to the route equally short, the straight arrow takes the one more against her heading
-(`StraightWalk.toward()`). A bubble whose whole message is its arrow (back to the route) does not go up
+where she stands, read from the world (the street and the side of the barrier she is on, the first
+step of the shortest walk back to the route, `WayToRoute.toward()`, or the route's own way on,
+`TutorialRoute.way_on()`) and never from the way she faces, bar one tie: of two equally good steps
+off a street (a junction box, an alley, open ground) the arrow takes the one more against her heading
+(`WayToRoute.toward()`). Her heading otherwise says only whether the wrong-way bubble speaks: not on a tick she
+already walks the arrow's way. A bubble whose whole message is its arrow (the wrong way) does not go up
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
@@ -216,8 +218,10 @@ blocked, curly-moose #819). A bubble whose arrow stops being true comes down at 
 (`HintWatcher.direction()` and `is_over()`); **the turn-back bubble comes down as soon as she walks away** (`TurnBackWatcher.is_over()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands while she walks toward the route or
-the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); one with no arrow
-otherwise stands its time. The U-turn arrow goes
+the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); **the wrong-way bubble** comes down when she has walked a quarter tile the arrow's way from the point
+furthest against it she has stood at since it went up, when its direction is no longer the one it went
+up with or is none, and beside the park (`BackToRouteWatcher.is_over()`), and otherwise stands its
+time; one with no arrow otherwise stands its time. The U-turn arrow goes
 only on a head-on press against its barrier, since from the side no side of the barrier is the one she
 came by; pressed from a junction box (every road closure's barrier stands against one) it points back
 along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
@@ -294,11 +298,12 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 - **Which bubbles carry an arrow, and the rule that makes one true**: the player asked for a
   reversing arrow at a barrier pointing the way back and for other arrows only where they give a
-  sensible direction (inbox #1830 in jolly-llama). That the straight arrow goes on the way back to
-  the route, that the four screen directions are the only ones, that a direction is read from the
+  sensible direction (inbox #1830 in jolly-llama). That the U-turn arrow goes on the way back to
+  the route beside the park tree (the player's note on going the wrong way asked for the turn-around
+  and not the crosswalk, inbox #1951), that the four screen directions are the only ones, that a direction is read from the
   world and not from her heading, and that a bubble comes down when its arrow stops being true are
-  the design's picks, open to the player's overturn in play. The alternatives are the U-turn arrow
-  for the way back to the route, the tree alone where no arrow is true, and the opposite of her
+  the design's picks, open to the player's overturn in play. The alternatives are a straight arrow
+  for a sideways step off the route, the tree alone where no arrow is true, and the opposite of her
   heading for the way back from a barrier.
 
 - **Cross the street carries an arrow laid on the crosswalk**: the player named two options for

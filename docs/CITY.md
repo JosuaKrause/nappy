@@ -2446,7 +2446,8 @@ kerb tint is not drawn on the day that walks the tutorial (`DaySpec.tints_the_ro
   facing leads the camera.
 - **From play's start** the way-to-park bubble shows the park tree alone, again when the park comes
   into view (`docs/EVENTS.md`, the thought bubble). In the first block she may go another way, and
-  the back-to-the-route bubble offers the way back.
+  the wrong-way bubble offers the way back: it answers a step off the route, in the road or round a
+  corner, and a walk along the route backwards.
 - **From the second junction on, every side street is shut at its mouth** by what stands on both its
   sidewalks, in sight of the junction box ("Sealing the tree", day 1), so a step into a mouth meets its
   seal within a tile or two and the turn-back bubble names it. At the route's bend one street is open

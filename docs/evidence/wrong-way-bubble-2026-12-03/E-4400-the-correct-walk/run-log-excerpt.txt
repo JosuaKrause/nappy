@@ -1,0 +1,6 @@
+   0.0  cue      thought bubble: way_to_park (show 1)
+   0.0  cue      thought bubble: way_to_park replaced after 0.53 s, its show given back
+   0.0  cue      thought bubble: use_zebra (show 1)
+   0.0  cue      thought bubble: use_zebra (show 2)
+   0.0  cue      thought bubble: use_zebra (show 3)
+   0.0  cue      thought bubble: way_to_park (show 1)
