@@ -466,7 +466,13 @@ const _SEAL_SHARE_TOLERANCE := 0.1
 ## pedestrian street, offered no narrow picture before the burnt-out car, or one lined with trees, whose
 ## trees can stand on every narrow site (the case
 ## `_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal` holds). So a street of either kind
-## beside an end cell may be missing its seal here, and an ordinary street never is.
+## beside an end cell may be missing its seal here, and an ordinary street never is. On a day the wall
+## stands, a street of that kind is left out of the share altogether, sealed or not: whether it carries
+## a seal there is the share's roll and the end cells together, so counting it either way would move the
+## share by something other than the roll (sealed, a seal the fallback took looks like one the roll
+## kept; unsealed, it looks like one the roll dropped). Which streets those are is decided by the
+## street and the tree, never by whether the plan sealed it, so leaving them out biases the share
+## neither way.
 func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 	for map in _maps:
 		var walled_candidates := 0
@@ -480,13 +486,15 @@ func _test_off_tree_streets_are_sealed(t: TestRunner) -> void:
 			var sealed := _sealed_segments(map, planned)
 
 			var missing := 0
+			var excused := 0
 			for key: Vector3i in candidates:
-				if not sealed.has(key) \
-						and not _may_go_unsealed_beside_an_end_cell(map, key, tree, lined):
+				if _may_go_unsealed_beside_an_end_cell(map, key, tree, lined):
+					excused += 1
+				elif not sealed.has(key):
 					missing += 1
 			if DaySpec.for_day(day).region_wall_stands():
-				walled_candidates += candidates.size()
-				walled_sealed += candidates.size() - missing
+				walled_candidates += candidates.size() - excused
+				walled_sealed += candidates.size() - excused - missing
 			else:
 				t.check(missing == 0,
 						"seed %d day %d: %d off-tree streets carry no seal (of %d candidates)"
