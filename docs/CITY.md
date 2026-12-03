@@ -1897,8 +1897,18 @@ them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
 collapsed frontage, a burst main or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
-leaves the carriageway open, so she loses time there instead of finding it shut. A park's streets carry no closure (`ClosurePlanner` refuses them), and whether they should
-carry no seal either is open.
+leaves the carriageway open, so she loses time there instead of finding it shut.
+
+**Where no picture of the day has such a site, the seal keeps clear of the end cells alone**: the
+site nearest the middle whose bodies cover no tile of an end cell, which may reach the edge of the
+junction box at the street's other end, as a seal at a street's middle can on any day. That is a
+pedestrian street before the burnt-out car is offered, whose two pictures (the burst main and the
+works fence) are as wide as each other, with an end cell at one end and a route through the box at
+the other. **A street where no picture of the day stands clear of even the end cells carries no
+seal**, a pedestrian street with an end cell at each end before the burnt-out car is offered: the end
+cell is the one way onto the park, and leaving a street unsealed only adds ground she can reach, so
+every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
+whether they should carry no seal either is open.
 
 **On day 2 day 1's walk is exempt**, where she settled in the tutorial park: the lesson streets
 carry no seal though day 2's tree leaves them off it, so the same walk leads her to the park she
