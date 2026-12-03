@@ -94,6 +94,11 @@ const COURTYARD_CHANCE := 0.35
 
 const COURTYARD_SIZE_TILES := 4
 
+## The fewest rows deep a building piece is: one row of wall and one row of roof. Every cut the
+## generator makes keeps to it (`_court_rect()`, `_without_one_row_pieces()`), and
+## `CityGenerator`'s suite holds every piece of every seed to it.
+const MIN_BUILDING_ROWS := 2
+
 ## Chance a calm block that *may* be taken is scheduled to be, and the earliest day it can
 ## happen. Act III, when the vans start: the parks go at the same time the people do.
 const REQUISITION_CHANCE := 0.55
@@ -225,7 +230,7 @@ static func _attempt(seed_value: int, choices: Dictionary = {}) -> CityMap:
 	# away.
 	_assign_regions(map)
 	for rects: Array[Rect2i] in block_rects.values():
-		map.add_building_lots(rects)
+		map.add_building_lots(_without_one_row_pieces(rects))
 	return map
 
 ## Partitions the lattice's junctions into `Tuning.REGION_COUNT` regions — see `RegionPlanner`'s
@@ -1027,7 +1032,7 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		# rather than somewhere to stand. See `APARTMENT_COURT_TILES`.
 		var court := COURTYARD_SIZE_TILES if lot.size.x <= Tuning.BLOCK_SIZE \
 				else APARTMENT_COURT_TILES
-		layout.carve_open_ground(_inset_rect(lot, court, rng))
+		layout.carve_open_ground(_court_rect(lot, court, rng))
 		layout.carve_passage(_passage_rect(lot, layout.open_ground(), rng))
 		map.fill_rect(layout.open_ground(), GameEnums.TileType.COURTYARD)
 		map.fill_rect(layout.passage_rect(), GameEnums.TileType.ALLEY)
@@ -1063,6 +1068,18 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		rects = _subtract_all(rects, layout.alley_rect())
 
 	return _keep_nonempty(rects)
+
+## The court of a courtyard lot: `_inset_rect()`'s, moved south to leave `MIN_BUILDING_ROWS` of building
+## along the lot's north edge when the roll left fewer.
+##
+## **A building is never one row deep** (`MIN_BUILDING_ROWS`), and the band north of the court is
+## the one cut no other piece can take over: it spans the whole lot, with the court below it and a
+## street above. The south edge never needs it, since `_inset_rect()` already keeps two tiles of
+## building there. The draw is made as it always was, so no other court of any seed moves.
+static func _court_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> Rect2i:
+	var court := _inset_rect(lot, size, rng)
+	court.position.y = maxi(court.position.y, lot.position.y + MIN_BUILDING_ROWS)
+	return court
 
 ## A rect of `size` tiles somewhere inside `lot`, never touching its edge.
 ##
@@ -1132,10 +1149,9 @@ static func _even_offset(rng: RandomNumberGenerator, low: int, high: int) -> int
 		return lo
 	return lo + rng.randi_range(0, (hi - lo) / 2) * 2
 
-## Every non-degenerate piece is kept, including one-tile slivers left beside a hole.
-## Dropping them instead would leave BUILDING tiles with no Building node over them — an
-## invisible wall the player walks straight through. A sliver renders as a low wall, which
-## is what a 32px-wide building should look like anyway.
+## Every non-degenerate piece is kept. Dropping one would leave BUILDING tiles with no Building
+## node over them — an invisible wall the player walks straight through. A piece one row deep is
+## not dropped either but joined to its neighbor, `_without_one_row_pieces()`.
 static func _keep_nonempty(rects: Array[Rect2i]) -> Array[Rect2i]:
 	var kept: Array[Rect2i] = []
 	for rect in rects:
@@ -1172,6 +1188,60 @@ static func _subtract(outer: Rect2i, hole: Rect2i) -> Array[Rect2i]:
 		pieces.append(Rect2i(Vector2i(overlap.end.x, overlap.position.y),
 				Vector2i(outer.end.x - overlap.end.x, overlap.size.y)))
 	return pieces
+
+## `rects` with every piece one row deep joined to the piece beside it, the same tiles in fewer or
+## recut pieces.
+##
+## **A building is never one row deep** (`MIN_BUILDING_ROWS`): a roof with no wall on the screen,
+## or a wall with no roof, is a strip, not a building. A hole cut through a piece leaves one when it
+## lands a row from the piece's edge, and `_subtract()` cuts every piece on its own, so a row left
+## beside an archway has no say in what lies beyond it. This is the cut laid differently rather than
+## a piece dropped (dropping one leaves solid tiles with no building over them): `_join_one_row_piece()`.
+## The pass runs once, over a block's finished pieces, so no source of a hole needs its own rule. A
+## piece it cannot join stays, and `validation_problems()` names it, so `generate()` takes the next seed.
+static func _without_one_row_pieces(rects: Array[Rect2i]) -> Array[Rect2i]:
+	var pieces: Array[Rect2i] = []
+	pieces.append_array(rects)
+	var again := true
+	while again:
+		again = false
+		for i in pieces.size():
+			if pieces[i].size.y >= MIN_BUILDING_ROWS:
+				continue
+			if _join_one_row_piece(pieces, i):
+				again = true
+				break
+	return pieces
+
+## Joins `pieces[index]`, one row deep, to a piece above or below it, and says whether it did.
+##
+## **Two ways, the plainer first.** A piece of exactly the same columns merges whole. Otherwise a piece
+## above or below that spans its columns and shares an edge with them gives it that strip of its own
+## rows: the one row and the strip become one piece of the one row's columns, and the neighbor loses
+## those columns. A piece the row sits in the middle of the span of would be cut in three by that,
+## so it is left.
+static func _join_one_row_piece(pieces: Array[Rect2i], index: int) -> bool:
+	var row := pieces[index]
+	for strip_only: bool in [false, true]:
+		for other_index in pieces.size():
+			var other := pieces[other_index]
+			if other_index == index or not (other.end.y == row.position.y or other.position.y == row.end.y):
+				continue
+			if not strip_only and other.position.x == row.position.x and other.end.x == row.end.x:
+				pieces[other_index] = other.merge(row)
+				pieces.remove_at(index)
+				return true
+			var aligned_west := other.position.x == row.position.x and other.end.x > row.end.x
+			var aligned_east := other.end.x == row.end.x and other.position.x < row.position.x
+			if not strip_only or not (aligned_west or aligned_east) or other.size.y < MIN_BUILDING_ROWS:
+				continue
+			var strip := Rect2i(Vector2i(row.position.x, other.position.y), Vector2i(row.size.x, other.size.y))
+			var rest_x := other.position.x + row.size.x if aligned_west else other.position.x
+			pieces[other_index] = Rect2i(Vector2i(rest_x, other.position.y),
+					Vector2i(other.size.x - row.size.x, other.size.y))
+			pieces[index] = row.merge(strip)
+			return true
+	return false
 
 # --------------------------------------------------------------------- home ---
 
@@ -1756,6 +1826,15 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 	if map.home_tile_rect().size == Vector2i.ZERO:
 		problems.append("no home was placed")
 		return problems # Remaining route checks require an actual home.
+
+	# A piece the join pass could not join is a one-row building, and the seed moves on
+	# (`generate()`): a strip is not a building, and dropping it would leave solid tiles bare.
+	for lot in map.building_lots():
+		if lot.size.y < MIN_BUILDING_ROWS:
+			problems.append("building lot %s is %d row deep, a building has a wall row and a roof row"
+					% [lot, lot.size.y])
+			if not all_problems:
+				return problems
 
 	if map.calm_blocks_now().size() < MIN_CALM_BLOCKS:
 		problems.append("only %d calm blocks, need %d" % [

@@ -47,7 +47,7 @@ extends RefCounted
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const ResistanceReads := preload("res://tests/resistance_reads.gd")
-const SEED := 4242
+const SEED := 555
 const DAY := 13
 ## The cities day 13's own roadblock is placed on, each under the day's rules
 ## (`tests/probes/calm_pelican_day13_roadblock.gd` measures the share over more).
@@ -825,7 +825,7 @@ func _test_a_guard_warning_her_when_the_task_is_done_still_charges(t: TestRunner
 	t.check(charged, "the task done, he charges her even as she walks away (after %.1fs)" % walked)
 	_tear_down(player, director, city)
 
-## **With a building between them, he walks round it to her.** On seed 4242's day 13, the task's
+## **With a building between them, he walks round it to her.** On the suite's city (`SEED`) on day 13, the task's
 ## own guard is set on her where she stands a few blocks off with a building across his straight
 ## line — a spot from which a chase straight at her, sliding along walls (`Navigator.step()`, as a
 ## man on foot), never comes within his stand-off of her, and which she

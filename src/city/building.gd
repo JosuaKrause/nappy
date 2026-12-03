@@ -293,8 +293,9 @@ const VENT_FRAME_INTERVAL := 1.4
 var _footprint := Vector2(96.0, 96.0)
 
 ## Requested extruded height in px (`height()`). Snapped down to whole tiles, and always left at
-## least one tile of roof unless the lot is a single tile deep. Handed over with the lot's other
-## facts by `stand_on()` or `draw_as()`.
+## least one tile of roof on a lot two or more tiles deep, which every lot the city stands is
+## (`CityGenerator.MIN_BUILDING_ROWS`). Handed over with the lot's other facts by `stand_on()` or
+## `draw_as()`.
 var _height := 64.0
 
 ## Selects the roof colour and the window pattern (`look_variant()`), handed over by `stand_on()`
@@ -847,8 +848,9 @@ func columns() -> int:
 func rows() -> int:
 	return maxi(1, roundi(_footprint.y / TILE))
 
-## Rows of front wall. A one-tile sliver is all wall and no roof — anything else would have
-## to overhang the lot behind it, and the whole point of the layout is that it never does.
+## Rows of front wall: at least one, and never the lot's last row, so a lot two rows deep (the
+## fewest the city stands, `CityGenerator.MIN_BUILDING_ROWS`) shows one row of wall and one of roof.
+## A lot one row deep would be all wall, since a roof there would overhang the lot behind it.
 func wall_tiles() -> int:
 	return clampi(roundi(_height / TILE), 1, maxi(1, rows() - 1))
 
@@ -1191,9 +1193,6 @@ func _draw() -> void:
 				_front_drawer.paint(self, WALL_EDGE_W, at)
 			if col == hall.y - 1:
 				_front_drawer.paint(self, WALL_EDGE_E, at)
-			# With no roof at all, the parapet is what stops the wall.
-			if roof_rows == 0 and row == wall_rows - 1:
-				_front_drawer.paint(self, ROOF_EDGE_N, at)
 
 	# Ground-floor substitutions are drawn after every wall cell, so a 64px storefront cannot be
 	# painted over by the neighboring half of its pair. A 36px source is offset four pixels north

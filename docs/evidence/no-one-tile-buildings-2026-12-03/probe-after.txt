@@ -1,0 +1,2 @@
+NOT_DEEP lots 47666 shallow 0 seeds_with 0 of 300
+NOT_DEEP_TOTAL 0
