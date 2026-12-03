@@ -34,6 +34,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | homeless_yeller      |  friction |      20.0 |              — |           — |         45.0 |        210.0 |          5.0 |          5.0 |      30.0 |              40.0 |
 | busker               |  friction |      19.3 |              — |           — |         45.0 |        190.0 |          7.0 |          4.8 |         — |              34.7 |
 | construction         |      wall |       0.0 |              — |           — |         46.0 |        200.0 |            — |            — |         — |             -26.1 |
+| repair_van           |      wall |       0.0 |              — |           — |         40.0 |        150.0 |            — |            — |         — |             -19.6 |
 | fire_truck           |      wall |      26.0 |              — |           — |         70.0 |        340.0 |            — |            — |     190.0 |              97.0 |
 | burning_building     | set_piece |       0.0 |              — |           — |         60.0 |        260.0 |            — |            — |         — |             -33.9 |
 | burnt_shell          |  friction |       2.5 |              — |           — |         24.0 |         78.0 |            — |            — |         — |              -6.9 |
@@ -101,6 +102,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | homeless_yeller      |       6.5 |       6.5 |       6.5 |       6.1 |       5.1 |       1.4 |      -4.5 |      -6.0 |      -6.0 |      -6.0 |
 | busker               |       6.1 |       6.1 |       6.0 |       5.5 |       4.3 |      -0.3 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | construction         |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| repair_van           |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | fire_truck           |      20.0 |      20.0 |      20.0 |      20.0 |      19.7 |      17.7 |      14.0 |       1.1 |      -6.0 |      -6.0 |
 | burning_building     |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burnt_shell          |      -3.5 |      -3.5 |      -4.1 |      -5.7 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -168,6 +170,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | homeless_yeller      |       0.9 |       0.9 |       0.9 |       0.6 |       0.1 |      -1.9 |      -5.2 |      -6.0 |      -6.0 |      -6.0 |
 | busker               |       0.6 |       0.6 |       0.6 |       0.4 |      -0.3 |      -2.8 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | construction         |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
+| repair_van           |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | fire_truck           |       8.3 |       8.3 |       8.3 |       8.3 |       8.1 |       7.0 |       5.0 |      -2.1 |      -6.0 |      -6.0 |
 | burning_building     |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | burnt_shell          |      -4.6 |      -4.6 |      -4.9 |      -5.9 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
@@ -235,6 +238,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | homeless_yeller      |      11.1 |      11.0 |      10.3 |       7.3 |       2.2 |
 | busker               |         — |      12.0 |      11.2 |       7.1 |      -0.1 |
 | construction         |         — |     -25.9 |     -25.5 |     -23.9 |     -20.9 |
+| repair_van           |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
 | fire_truck           |      31.6 |      31.5 |      31.2 |      29.5 |      26.4 |
 | burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |
 | burnt_shell          |      -6.3 |      -6.3 |      -5.9 |       0.0 |       0.0 |
@@ -302,6 +306,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | homeless_yeller      |      -3.2 |      -3.2 |      -3.5 |      -4.6 |      -6.4 |
 | busker               |         — |      -4.5 |      -4.8 |      -6.2 |      -8.7 |
 | construction         |         — |     -25.9 |     -25.5 |     -23.9 |     -20.9 |
+| repair_van           |         — |     -19.4 |     -18.9 |     -16.5 |     -11.7 |
 | fire_truck           |      10.9 |      10.8 |      10.7 |       9.9 |       8.4 |
 | burning_building     |     -33.9 |     -33.8 |     -33.5 |     -32.3 |     -30.1 |
 | burnt_shell          |      -8.0 |      -7.9 |      -7.2 |       0.0 |       0.0 |

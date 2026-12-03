@@ -1,0 +1,92 @@
+# Each mutation made in the file named, the suites named run with tools/test.sh, the file restored with git checkout.
+# The FAIL lines each mutation produced, as the runner printed them.
+
+## M1 body 14px (a lane left) (src/events/data/event_catalogue.gd; test_events_catalogue.gd test_event_views.gd test_events_placement.gd)
+EXIT 1
+FAIL  events/repair_van_sewer meets the ground across 47.0px, inside twice its 14px body
+FAIL  events/repair_van_cable meets the ground across 47.0px, inside twice its 14px body
+FAIL  events/repair_van_power meets the ground across 47.0px, inside twice its 14px body
+FAIL  events/repair_van_sewer_end meets the ground across 31.0px, inside twice its 14px body
+FAIL  events/repair_van_cable_end meets the ground across 33.0px, inside twice its 14px body
+FAIL  events/repair_van_power_end meets the ground across 32.0px, inside twice its 14px body
+(catalogue and placement alone:)
+EXIT 1
+   1 FAIL  its 14px body at the kerb leaves no line along its sidewalk
+   1 FAIL  day 9: the repair van is placed as a wall (role 2)
+   1 FAIL  day 8: the repair van is placed as a wall (role 2)
+   1 FAIL  day 7: the repair van is placed as a wall (role 2)
+   1 FAIL  day 6: the repair van is placed as a wall (role 2)
+   1 FAIL  day 5: the repair van is placed as a wall (role 2)
+   1 FAIL  day 5: the repair van at (85, 110) stands on no sidewalk a route runs along
+   1 FAIL  day 5: the repair van at (120, 85) stands on no sidewalk a route runs along
+   1 FAIL  day 4: the repair van is placed as a wall (role 2)
+   1 FAIL  day 3: the repair van is placed as a wall (role 2)
+   1 FAIL  day 2: the repair van is placed as a wall (role 2)
+   1 FAIL  day 14: the repair van is placed as a wall (role 2)
+
+## M2 a noisy site (peak 40) (src/events/data/event_catalogue.gd; test_events_catalogue.gd)
+EXIT 1
+FAIL  and it is no wall by cost (79.0 points to walk through it, where 48.0 makes a wall)
+
+## M3 two crews share an end picture (src/events/simulation/views/event_pictures.gd; test_events_catalogue.gd)
+EXIT 1
+FAIL  'repair_van' (1) draws events/repair_van_sewer_end in no other of its pictures
+
+## M4 every van the first crew (src/events/simulation/event_instance.gd; test_event_views.gd)
+EXIT 1
+FAIL  along 12 tiles of an east-west street every crew is drawn (["events/repair_van_sewer"])
+FAIL  along 12 tiles of a north-south street every crew is drawn (["events/repair_van_sewer_end"])
+
+## M5 a refinement drops the count (src/events/data/parts/look_spec.gd; test_event_views.gd)
+EXIT 1
+FAIL  along 12 tiles of an east-west street every crew is drawn (["events/repair_van_sewer"])
+FAIL  along 12 tiles of a north-south street every crew is drawn (["events/repair_van_sewer_end"])
+
+## M6 hashed from the pixel, not the tile (src/events/simulation/event_instance.gd; test_event_views.gd)
+EXIT 1
+FAIL  a repair van stood again where it stood, and at another pixel of its tile, is drawn as the same crew (["events/repair_van_power"], ["events/repair_van_power"], ["events/repair_van_cable"])
+
+## M7 a one-picture row hashed as three (src/events/simulation/event_instance.gd; test_event_views.gd)
+EXIT 1
+FAIL  a row with one picture is drawn in it wherever it stands (1)
+FAIL  a row with one picture is drawn in it wherever it stands (2)
+FAIL  a row with one picture is drawn in it wherever it stands (2)
+
+## M8 no junction weight (src/events/data/event_catalogue.gd; test_events_placement.gd)
+EXIT 0
+
+# LookSpec.variant_at() (src/events/data/parts/look_spec.gd; tests/test_look_spec.gd), after the review of #1942
+
+## the flock's roll, three crews read off a fraction of 4096 (EventFlock._roll()'s reading)
+FAIL  along the street at x = 33 no picture holds more than 4 tiles in a row (8)
+FAIL  along 12 tiles of the street at x = 70 every picture is drawn ([1, 2])
+FAIL  along the street at x = 70 no picture holds more than 4 tiles in a row (7)
+FAIL  along 12 tiles of the street at x = 101 every picture is drawn ([2, 0])
+FAIL  along the street at x = 101 no picture holds more than 4 tiles in a row (8)
+FAIL  along 12 tiles of the street at x = 140 every picture is drawn ([1, 2])
+
+## no finalizer (the bare XOR of the two multipliers)
+FAIL  along the street at y = 101 no picture holds more than 4 tiles in a row (5)
+21 checks, 1 failures
+
+## one picture hashed
+FAIL  a look with one picture is drawn in it on every tile (2 answer otherwise)
+21 checks, 1 failures
+
+## copy drops count (test_look_spec.gd and test_events_catalogue.gd, after LookSpec.variants() went)
+FAIL  'repair_van' is drawn in its pictures [0] along a street
+FAIL  a refined look keeps its three pictures ([0])
+FAIL  a refined look draws each tile in the picture the look did (9 differ)
+973 checks, 3 failures
+
+## always 0
+FAIL  along 12 tiles of the street at x = 33 every picture is drawn ([0])
+FAIL  along the street at x = 33 no picture holds more than 4 tiles in a row (12)
+FAIL  along 12 tiles of the street at y = 33 every picture is drawn ([0])
+FAIL  along the street at y = 33 no picture holds more than 4 tiles in a row (12)
+FAIL  along 12 tiles of the street at x = 70 every picture is drawn ([0])
+FAIL  along the street at x = 70 no picture holds more than 4 tiles in a row (12)
+FAIL  along 12 tiles of the street at y = 70 every picture is drawn ([0])
+FAIL  along the street at y = 70 no picture holds more than 4 tiles in a row (12)
+FAIL  along 12 tiles of the street at x = 101 every picture is drawn ([0])
+FAIL  along the street at x = 101 no picture holds more than 4 tiles in a row (12)

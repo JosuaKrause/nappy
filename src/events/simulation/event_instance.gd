@@ -235,6 +235,11 @@ var _gait_moving := false
 ## sitters' and the busker's own idle timer (`EventLook.idle_is_stepping()`) so two of either kind
 ## placed on the same day do not lean or strum in lockstep.
 var _idle_phase_offset := 0.0
+## **Which of its look's pictures it is drawn in** (`LookSpec.in_variants()`), from 0: worked out in
+## `setup()`, and again in `move_to()`, from the tile it stands on (`LookSpec.variant_at()`), so the
+## same placement is the same picture every time it streams in and nothing is saved for it. 0 for a
+## look with one picture.
+var _picture_variant := 0
 
 ## **The map of the world this instance stands in** (`WorldMap`), handed in by the manager that makes
 ## it: the questions about the ground that are not about moving over it — where a body stands on a
@@ -346,6 +351,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_gait_phase = 0.0
 	_gait_moving = false
 	_idle_phase_offset = _position_roll(101)
+	_picture_variant = definition.look().variant_at(WorldMap.tile_of(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -1188,6 +1194,7 @@ func move_to(at: Vector2) -> void:
 	_body.land_at(stance)
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
+	_picture_variant = _def.look().variant_at(WorldMap.tile_of(position))
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()
@@ -1984,6 +1991,12 @@ func clock() -> float:
 ## in lockstep.
 func idle_offset() -> float:
 	return _idle_phase_offset
+
+## **Which of its look's pictures it is drawn in**, from 0 (`LookSpec.variant_at()`): the repair
+## van's crew, picked from the tile it stands on, the same however often it is asked and every time
+## the same placement streams in. 0 for every look with one picture.
+func picture_variant() -> int:
+	return _picture_variant
 
 ## The map it stands on.
 func world_map() -> WorldMap:

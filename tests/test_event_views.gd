@@ -22,7 +22,7 @@ extends RefCounted
 ##
 ## It also holds the rows drawn as several figures behind one, the schoolchildren's pack and the
 ## policeman behind the robber in the street chase, which of its two pictures the food cart lies in on
-## each axis of street, and
+## each axis of street, which crew's picture a repair van is drawn in by the tile it stands on, and
 ## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
@@ -169,6 +169,7 @@ func run(t: TestRunner) -> void:
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
 	await _test_the_food_cart_lies_along_its_kerb(t)
+	await _test_a_repair_van_is_the_crew_its_tile_picks(t)
 	_test_burst_water_main_draws_no_body_shadow(t)
 	_test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t)
 	_test_every_moving_vehicle_has_wheels_on_its_own_canvas(t)
@@ -1354,20 +1355,107 @@ func _test_the_food_cart_lies_along_its_kerb(t: TestRunner) -> void:
 				% [street[2], expected, str(stood)])
 		if page == null:
 			continue
-		var image := page.get_region(AtlasTable.baked().region_rect(StringName(expected)))
-		var used := image.get_used_rect()
-		var scale := float(image.get_width()) / EventPictures.native_size(expected).x
-		var left := image.get_width()
-		var right := -1
-		for y in range(maxi(used.position.y, used.end.y - ceili(GROUND_ROWS_PX * scale)), used.end.y):
-			for x in image.get_width():
-				if image.get_pixel(x, y).a > 0.5:
-					left = mini(left, x)
-					right = maxi(right, x)
-		var width := float(right - left + 1) / scale
-		t.check(right >= left and width <= def.obstructs_within() * 2.0,
+		var width := _ground_ink_width(page, expected)
+		t.check(width > 0.0 and width <= def.obstructs_within() * 2.0,
 				"%s meets the ground across %.1fpx, inside twice its %.0fpx body"
 				% [expected, width, def.obstructs_within()])
+
+## How wide `picture`'s ink is across its bottom `GROUND_ROWS_PX`, in the picture's own units, read
+## off the baked events `page` as the vehicles' grounding is: where it meets the ground. 0 for a
+## picture with no ink there.
+func _ground_ink_width(page: Image, picture: String) -> float:
+	var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+	var used := image.get_used_rect()
+	var scale := float(image.get_width()) / EventPictures.native_size(picture).x
+	var left := image.get_width()
+	var right := -1
+	for y in range(maxi(used.position.y, used.end.y - ceili(GROUND_ROWS_PX * scale)), used.end.y):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.5:
+				left = mini(left, x)
+				right = maxi(right, x)
+	if right < left:
+		return 0.0
+	return float(right - left + 1) / scale
+
+## How many tiles along a street the repair van is stood on to see its crews.
+const REPAIR_VAN_TILES := 12
+
+## **A repair van is drawn as the crew the tile it stands on picks** *(minty-hedgehog 13:
+## "sewer/cable/electricity repair van")*: one row, three pictures (`LookSpec.in_variants()`), which
+## of them read off where it stands (`EventInstance.picture_variant()`), so the same site is the
+## same crew every time. Stood through a recording drawer along `REPAIR_VAN_TILES` tiles of an
+## east-west street and of a north-south one, each van is drawn in its crew's side picture on the
+## first and its end picture on the second, and all three crews are drawn along each. A van stood
+## again at the same place, as a plan streamed out and back in is, and one stood at another pixel
+## of the same tile, are drawn as the same crew. A row with one picture answers the first wherever
+## it stands. Each crew's pictures meet the ground inside twice the row's body, the disc it
+## obstructs as (`_ground_ink_width()`).
+func _test_a_repair_van_is_the_crew_its_tile_picks(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("repair_van")
+	var streets: Array[Array] = [
+			[EastWestStreet.new(), EventPictures.REPAIR_VAN_SIDES, Vector2.RIGHT, "an east-west"],
+			[NorthSouthStreet.new(), EventPictures.REPAIR_VAN_ENDS, Vector2.DOWN, "a north-south"]]
+	for street in streets:
+		var map: WorldMap = street[0]
+		var crews: Array[String] = street[1]
+		var along: Vector2 = street[2]
+		var vans: Array[EventInstance] = []
+		for i in REPAIR_VAN_TILES:
+			vans.append(DrawnEvent.build(t, def, false, null, map,
+					DrawnEvent.AT + along * Tuning.TILE_SIZE * float(i)))
+		await DrawnEvent.frames(t)
+		var drawn: Array[String] = []
+		for van in vans:
+			var stood := _stood_on_its_own_canvas(van)
+			var crew := van.picture_variant()
+			t.check(crew >= 0 and crew < crews.size() and stood == [crews[crew]],
+					"on %s street a repair van at %s is drawn as its crew %d (%s)"
+					% [street[3], van.position, crew, str(stood)])
+			if stood.size() == 1 and not drawn.has(stood[0]):
+				drawn.append(stood[0])
+			van.free()
+		t.check(drawn.size() == crews.size(),
+				"along %d tiles of %s street every crew is drawn (%s)"
+				% [REPAIR_VAN_TILES, street[3], str(drawn)])
+	var map := EastWestStreet.new()
+	var first: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
+	var once := _stood_on_its_own_canvas(first)
+	first.free()
+	var again: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
+	var nearby: EventInstance = await DrawnEvent.stand(t, def, false, null, map,
+			DrawnEvent.AT + Vector2(5.0, 3.0))
+	t.check(once.size() == 1 and _stood_on_its_own_canvas(again) == once
+			and _stood_on_its_own_canvas(nearby) == once,
+			"a repair van stood again where it stood, and at another pixel of its tile, is drawn "
+			+ "as the same crew (%s, %s, %s)" % [str(once), str(_stood_on_its_own_canvas(again)),
+					str(_stood_on_its_own_canvas(nearby))])
+	again.free()
+	nearby.free()
+	var van_row := Shipped.rows().by_id("delivery_van")
+	for i in 4:
+		var plain := DrawnEvent.build(t, van_row, false, null, map,
+				DrawnEvent.AT + Vector2.RIGHT * Tuning.TILE_SIZE * float(i))
+		t.check(plain.picture_variant() == 0,
+				"a row with one picture is drawn in it wherever it stands (%d)" % plain.picture_variant())
+		plain.free()
+	var page := AtlasLibrary.new().page_image(EventPictures.ATLAS_GROUP)
+	t.check(page != null, "the baked events page reads back as an image")
+	if page == null:
+		return
+	for picture: String in EventPictures.REPAIR_VAN_SIDES + EventPictures.REPAIR_VAN_ENDS:
+		var width := _ground_ink_width(page, picture)
+		t.check(width > 0.0 and width <= def.obstructs_within() * 2.0,
+				"%s meets the ground across %.1fpx, inside twice its %.0fpx body"
+				% [picture, width, def.obstructs_within()])
+
+## The pictures `instance` stood on its own canvas the last time it was drawn, each once.
+func _stood_on_its_own_canvas(instance: EventInstance) -> Array[String]:
+	var stood: Array[String] = []
+	for entry in DrawnEvent.shown(instance):
+		if entry.canvas == instance and entry.kind == &"stand" and not stood.has(entry.picture):
+			stood.append(entry.picture)
+	return stood
 
 ## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
 ## asked for no shadow under it — the row's look says whether a shadow goes under its body

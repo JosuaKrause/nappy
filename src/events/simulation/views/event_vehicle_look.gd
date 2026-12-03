@@ -2,7 +2,7 @@ class_name EventVehicleLook
 extends EventLook
 ## A row drawn as a vehicle: the parked vans and trucks, the cars that drive (the patrol car and the
 ## fire engine, drawn over their own bodies on wheels that stay on the ground), the van that takes
-## a victim, and the stationary wrecks and moving van.
+## a victim, and the stationary wrecks, the moving van and the repair van at its manhole.
 
 ## What it takes a victim by (`AbductionSpec`): how long its victim walks to it and where they stand to
 ## be taken, or null for a row that takes nobody. Handed when the look is made, as the abduction
@@ -68,6 +68,10 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.BURNT_OUT_CAR:
 			_draw_stationary_vehicle(EventDef.Look.BURNT_OUT_CAR,
 					_body.drawn_width(), canvas)
+		EventDef.Look.REPAIR_VAN:
+			# The crew its event is drawn as (`EventInstance.picture_variant()`), side on or end on
+			# as every stationary vehicle is; its contact shadows are in the pictures.
+			_draw_stationary_vehicle(EventDef.Look.REPAIR_VAN, _body.drawn_width(), canvas)
 
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
 ## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
@@ -140,7 +144,8 @@ func _wheel_shape() -> GroundShape:
 ## body's drawn width (`_draw_stationary_vehicle()`), the riot van's at its own size
 ## (`_draw_eight_view()` stands every view at its native size).
 func _side_length() -> float:
-	var side := EventPictures.stationary_vehicle_texture(_look.picture(), true)
+	var side := EventPictures.stationary_vehicle_texture(_look.picture(), true,
+			event.picture_variant())
 	if not side.is_empty():
 		return EventPictures.stationary_vehicle_extent(side, true, _body.drawn_width()).x
 	return EventPictures.native_size(EventPictures.RIOT_VAN_BY_VIEW["side"]).x
@@ -159,7 +164,8 @@ const MOVING_VAN_END_TYRE_FOOT_ROW := 43.0
 ## Overrides EventLook._ground_line.
 func _ground_line() -> float:
 	if _look.picture() == EventDef.Look.MOVING_VAN and not event.stands_side_on():
-		var picture := EventPictures.stationary_vehicle_texture(_look.picture(), false)
+		var picture := EventPictures.stationary_vehicle_texture(_look.picture(), false,
+				event.picture_variant())
 		return MOVING_VAN_END_TYRE_FOOT_ROW - EventPictures.native_size(picture).y
 	return super()
 
@@ -169,17 +175,20 @@ func _ground_line() -> float:
 ## vehicle is drawn facing `facing_now()`, the heading of one that drives and the side a parked one
 ## was sited showing.
 func _wheel_axis() -> Vector2:
-	if not EventPictures.stationary_vehicle_texture(_look.picture(), true).is_empty():
+	if not EventPictures.stationary_vehicle_texture(_look.picture(), true,
+			event.picture_variant()).is_empty():
 		return Vector2.RIGHT if event.stands_side_on() else Vector2.DOWN
 	return event.facing_now()
 
-## A stationary vehicle projected along the axis of the street it occupies. Its side silhouette
+## A stationary vehicle projected along the axis of the street it occupies, in the picture its
+## event is drawn in (`EventInstance.picture_variant()`, the repair van's crew). Its side silhouette
 ## may mirror with its facing; an end-on silhouette keeps its authored proportions and orientation.
 ## Its shadow is the ovals `shadow_outlines()` lays under its wheel pairs, along the street it
 ## occupies (`_wheel_axis()`).
 func _draw_stationary_vehicle(look: EventDef.Look, side_width: float,
 		canvas: CanvasItem) -> void:
-	var picture := EventPictures.stationary_vehicle_texture(look, event.stands_side_on())
+	var picture := EventPictures.stationary_vehicle_texture(look, event.stands_side_on(),
+			event.picture_variant())
 	var extent := EventPictures.stationary_vehicle_extent(picture, event.stands_side_on(),
 			side_width)
 	_draw_body_shadow(canvas)

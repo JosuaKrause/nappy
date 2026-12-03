@@ -3,9 +3,9 @@ extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
 ## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
 ## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
-## pelican, and which sides of its band a guard stands on. A row holds one (`EventDef.look()`);
-## nothing changes it once it exists (a refinement returns a new value), so a row's copies share it
-## by reference. `none()` is a row with no picture of its own.
+## pelican, which sides of its band a guard stands on, and how many pictures of it there are. A row
+## holds one (`EventDef.look()`); nothing changes it once it exists (a refinement returns a new
+## value), so a row's copies share it by reference. `none()` is a row with no picture of its own.
 ##
 ## **One look per row, and every look is a thing rather than a category.** A picture names one
 ## look (`EventDef.Look`); the looks (`EventLooks.for_row()`) are handed this value and ask the live
@@ -33,9 +33,10 @@ var _warning_picture := WarningPicture.GUARD_ALERT
 ## Whether a shadow is put down under its body. `true` for most rows; each that writes
 ## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
 ## `burning_building` and `burnt_shell` are drawn on the building they stand against, the
-## `squirrels` are a flock whose animals each put down a shadow of their own, and the
-## `schoolchildren` are a pack whose children each put down one. **The body and the
-## collision are untouched**; this governs the shadow patch alone.
+## `squirrels` are a flock whose animals each put down a shadow of their own, the
+## `schoolchildren` are a pack whose children each put down one, and the `repair_van`'s contact
+## shadows are in its pictures. **The body and the collision are untouched**; this governs the
+## shadow patch alone.
 var _casts_a_shadow := true
 
 ## **How far behind its body, in px, it draws something it trails**, 0 for a look that trails
@@ -88,6 +89,13 @@ var _flashes := false
 ## street. The row states it, as it states its flash, so nothing asks which picture a row has to
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
+
+## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for every look
+## but the repair van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## event is drawn in is read off its tile (`variant_at()`) and held by the event
+## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
+## the row keeps one look and one badge silhouette whatever it is drawn in.
+var _variants := 1
 
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
@@ -149,6 +157,13 @@ func drawn_only_in_its_badge() -> LookSpec:
 	spec._only_in_its_badge = true
 	return spec
 
+## The same look, drawn in one of `count` pictures of the same thing.
+func in_variants(count: int) -> LookSpec:
+	assert(count >= 1, "a look is drawn in at least one picture")
+	var spec := _copy()
+	spec._variants = count
+	return spec
+
 ## The same look posting a guard on `sides` of its band (`-1`/`+1`), and on none for an empty list.
 func guarded_on(sides: Array[int]) -> LookSpec:
 	var spec := _copy()
@@ -194,9 +209,30 @@ func may_be_drawn_as_a_pelican() -> bool:
 func flashes_as_it_goes_off() -> bool:
 	return _flashes
 
+## **Which of its pictures a thing of this look standing on `tile` is drawn in**: a number from 0 to
+## one under the count `in_variants()` set, a hash of the tile spread so that neighbouring tiles differ, the same
+## however often it is asked, so the same placement is the same picture every time it streams in and
+## nothing is saved for it. 0 for a look with one picture, and no hash is worked out for it. The one
+## place the reading is made: a live event holds its answer (`EventInstance.picture_variant()`).
+func variant_at(tile: Vector2i) -> int:
+	if _variants <= 1:
+		return 0
+	return _tile_hash(tile) % _variants
+
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
 	return _guard_sides.duplicate()
+
+## **A deterministic whole number from a tile, spread so that neighbouring tiles differ**: the
+## flock's spatial hash (`EventFlock._roll()`'s two multipliers), then a 32-bit finalizer. The
+## multipliers alone change slowly down a north-south street (each tile south moves the flock's roll
+## by a twenty-sixth), so neighbouring tiles there would draw the same picture. Kept to 32 bits at
+## every step, so no product leaves a 64-bit int.
+static func _tile_hash(tile: Vector2i) -> int:
+	var mixed := (tile.x * 73856093 ^ tile.y * 19349663) & 0xFFFFFFFF
+	for i in 2:
+		mixed = ((mixed ^ (mixed >> 16)) * 0x45d9f3b) & 0xFFFFFFFF
+	return mixed ^ (mixed >> 16)
 
 func _copy() -> LookSpec:
 	var spec := LookSpec.new()
@@ -209,4 +245,5 @@ func _copy() -> LookSpec:
 	spec._guard_sides = _guard_sides.duplicate()
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
+	spec._variants = _variants
 	return spec

@@ -1,0 +1,59 @@
+<!-- The power crew's repair van, side on, for an east-west street: a yellow van with a ladder on its roof and a lightning-flash plate, a small generator box at the manhole. In front of its rear the site every repair van shares: the open manhole in a yellow guard frame, a worker in a hard hat and an orange vest waist-deep in it, the cover lifted and leaning on the frame, and orange cones. The whole site meets the ground inside 48px, twice the row's 24px body. Feet-anchored at the bottom centre; the contact shadows are in the picture, since the row casts none of its own. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="40" viewBox="0 0 48 40" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="41.6" cy="33.199999999999996" rx="3.2" ry="1" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M38.6 33.4 L44.6 33.4 L44.6 32.199999999999996 L38.6 32.199999999999996 Z" fill="#e0843a"/>
+  <path d="M39.8 32.199999999999996 L41.0 25.799999999999997 L42.2 25.799999999999997 L43.4 32.199999999999996 Z" fill="#e0843a"/>
+  <path d="M40.0 30.0 L43.2 30.0 L42.7 28.7 L40.5 28.7 Z" fill="#e8ddc8" stroke="none"/>
+  <!-- The van, cab to the left, behind the site. -->
+  <ellipse cx="19.4" cy="38" rx="18.4" ry="1.6" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M1.6 31 L1.4 21 L2.6 18.6 L6 12 Q6.6 11 7.8 11 L36 11 Q37 11 37 12 L37 31 Z" fill="#d9a441"/>
+  <path d="M7 11.4 L36.6 11.4 L36.6 13.2 L6 13.2 Z" fill="#e9c46a" stroke="none"/>
+  <path d="M1.6 28 L37 28 L37 31.6 L1.6 31.6 Z" fill="#221f28"/>
+  <path d="M1.6 31 L1.4 21 L2.6 18.6 L6 12 Q6.6 11 7.8 11 L36 11 Q37 11 37 12 L37 31 Z" fill="none" stroke-width="1"/>
+  <path d="M6 13.8 L13 13.8 L13 20 L3.4 20 Z" fill="#2f3742"/>
+  <path d="M6.8 14.8 L9 14.8 L6.4 19 L5 19 Z" fill="#556779" stroke="none"/>
+  <path d="M14.2 13 L14.2 27.6 M35.4 13.6 L35.4 27.6" fill="none" stroke-width="0.7"/>
+  <path d="M1.5 22.4 L3.6 22.4 L3.6 24.6 L1.6 24.6 Z" fill="#e8ddc8" stroke-width="0.6"/>
+  <path d="M35.6 19.6 L37.4 19.6 L37.4 22.4 L35.6 22.4 Z" fill="#c4503c" stroke-width="0.6"/>
+  <path d="M35.6 17.2 L37.4 17.2 L37.4 19 L35.6 19 Z" fill="#e8b64a" stroke-width="0.6"/>
+  <!-- The ladder on its roof and the lightning-flash plate on its flank. -->
+  <path d="M9 8.4 L10 11 M32 8.4 L31 11" fill="none" stroke="#58524d" stroke-width="0.9"/>
+  <path d="M7.4 8.4 L34.4 8.4" fill="none" stroke="#8a95a4" stroke-width="1.4"/>
+  <path d="M11 7.6 L11 9.2 M14.6 7.6 L14.6 9.2 M18.2 7.6 L18.2 9.2 M21.8 7.6 L21.8 9.2 M25.4 7.6 L25.4 9.2 M29 7.6 L29 9.2" fill="none" stroke="#58524d" stroke-width="0.6"/>
+  <path d="M18 15 L24.4 15 L24.4 21.4 L18 21.4 Z" fill="#221f28" stroke-width="0.6"/>
+  <path d="M21.9 15.8 L19.5 18.7 L21.1 18.7 L20.2 20.7 L23 17.6 L21.4 17.6 Z" fill="#f2b53a" stroke="none"/>
+  <path d="M4.2 31.6 Q4.2 27.4 8.6 27.4 Q13 27.4 13 31.6 Z M25.6 31.6 Q25.6 27.4 30 27.4 Q34.4 27.4 34.4 31.6 Z" fill="#141419" stroke="none"/>
+  <circle cx="8.6" cy="33.4" r="4.4" fill="#221f28"/><circle cx="30" cy="33.4" r="4.4" fill="#221f28"/>
+  <circle cx="8.6" cy="33.4" r="1.7" fill="#6a6570"/><circle cx="30" cy="33.4" r="1.7" fill="#6a6570"/>
+  <!-- The generator box at the manhole. -->
+  <ellipse cx="21.6" cy="38.6" rx="5" ry="1" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M17.6 31.4 L25.6 31.4 L25.6 38.6 L17.6 38.6 Z" fill="#c4503c"/>
+  <path d="M17.6 31.4 L25.6 31.4 L25.6 32.8 L17.6 32.8 Z" fill="#a33b34" stroke="none"/>
+  <path d="M19 34.6 L24.2 34.6 M19 36.4 L24.2 36.4" fill="none" stroke="#221f28" stroke-width="0.6"/>
+  <!-- The site: the open manhole, the worker waist-deep in it, the yellow guard frame round it. -->
+  <ellipse cx="36" cy="37.6" rx="8" ry="1.6" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M30.2 28.5 L41.8 28.5" fill="none" stroke="#e8b64a" stroke-width="1.3"/>
+  <ellipse cx="36" cy="36.4" rx="5.4" ry="2.3" fill="#141419"/>
+  <path d="M25.6 33.6 Q30 33 34.2 36" fill="none" stroke="#221f28" stroke-width="1"/>
+  <path d="M32.8 36.4 L32.8 28 Q36 26.4 39.2 28 L39.2 36.4 Z" fill="#e0843a"/>
+  <path d="M32.8 31.6 L39.2 31.6" fill="none" stroke="#e8ddc8" stroke-width="1"/>
+  <path d="M39 28.6 L41.2 32.8" fill="none" stroke="#4c5a4c" stroke-width="1.8"/>
+  <circle cx="36" cy="24.6" r="2.6" fill="#d9a878"/>
+  <path d="M32.8 24.4 Q33 20.8 36 20.8 Q39 20.8 39.2 24.4 Z" fill="#f2b53a"/>
+  <path d="M29 38.6 L29 29.4 M43 38.6 L43 29.4" fill="none" stroke="#3b2d32" stroke-width="2.2"/>
+  <path d="M29 38.6 L29 29.4 M43 38.6 L43 29.4" fill="none" stroke="#e8b64a" stroke-width="1.2"/>
+  <path d="M29 30.2 L43 30.2 M29 34.6 L43 34.6" fill="none" stroke="#3b2d32" stroke-width="2.2"/>
+  <path d="M29 30.2 L43 30.2 M29 34.6 L43 34.6" fill="none" stroke="#e8b64a" stroke-width="1.2"/>
+  <path d="M31.5 30.2 L33.5 34.6 M35 30.2 L37 34.6 M38.5 30.2 L40.5 34.6" fill="none" stroke="#c4503c" stroke-width="1" stroke-linecap="butt"/>
+  <!-- The cover, lifted and leaning on the frame. -->
+  <ellipse cx="44.8" cy="34.4" rx="2.4" ry="4.4" fill="#58524d"/>
+  <path d="M43.9 31.6 L43.9 37.2 M45.699999999999996 31.6 L45.699999999999996 37.2" fill="none" stroke="#7a736c" stroke-width="0.6"/>
+  <ellipse cx="4.2" cy="38.8" rx="3.6" ry="1" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M0.8 39 L7.6 39 L7.6 37.8 L0.8 37.8 Z" fill="#e0843a"/>
+  <path d="M2.0 37.8 L3.6 30 L4.8 30 L6.4 37.8 Z" fill="#e0843a"/>
+  <path d="M2.4 35.0 L6.0 35.0 L5.5 33.4 L2.9 33.4 Z" fill="#e8ddc8" stroke="none"/>
+  <ellipse cx="11.8" cy="38.8" rx="3.6" ry="1" fill="#000000" fill-opacity="0.22" stroke="none"/>
+  <path d="M8.4 39 L15.2 39 L15.2 37.8 L8.4 37.8 Z" fill="#e0843a"/>
+  <path d="M9.6 37.8 L11.2 30 L12.4 30 L14.0 37.8 Z" fill="#e0843a"/>
+  <path d="M10.0 35.0 L13.6 35.0 L13.1 33.4 L10.5 33.4 Z" fill="#e8ddc8" stroke="none"/>
+</svg>

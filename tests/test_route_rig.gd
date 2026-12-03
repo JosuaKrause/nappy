@@ -92,8 +92,12 @@ func run(t: TestRunner) -> void:
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
 	_test_what_the_planner_keeps_follows_the_bodies(t)
+	_walk_route_lines = 0
 	for walk: Array in WALKS:
 		await _test_a_rig_walk_goes_where_it_always_went(t, walk)
+	# A walk that meets nothing it has to re-plan for writes no route line, so whether the lines name
+	# the day is read over the three walks together, never over none.
+	t.check(_walk_route_lines > 0, "the rig's walks write route lines to read the day from (%d)" % _walk_route_lines)
 	var doors := _build_day_with_doors(t)
 	_test_a_door_between_two_lanes_opens_both_as_its_crossing(t, doors)
 	_test_a_plan_never_goes_through_the_boom(t, doors)
@@ -245,6 +249,8 @@ func _started_rig(t: TestRunner, city: City, stroller: Stroller, resistance: Res
 
 ## What the rig started last and its city's events wrote (`_started_rig()`), as `"<kind> <text>"`.
 var _lines: Array[String] = []
+## The route lines the rig's walks wrote between them (`_test_a_rig_walk_goes_where_it_always_went()`).
+var _walk_route_lines := 0
 ## That rig's city, and the trace its events had before it, put back by `_end_rig()`.
 var _rig_city: City
 var _city_trace: RunTrace
@@ -1501,10 +1507,11 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## rig makes on the day as the catalogue now places it**, recorded from the rig and the same on every
 ## run: the route it takes and the second it takes each step are the walk's, so a plan that
 ## differs by a tile, a first leg sent elsewhere, or a re-plan every second instead of every half second
-## (the golden's first sample off is 14 of 40 on day 6) carries her tiles from the golden. The
-## tolerance is that noise and no more, not slack for a route. Day 6's walk passes between two
-## moving vans at the kerb either side of its road, a gap that fits her only off the tile centres
-## (`RouteRigPlanner.to_world()`), with the charging dog on her.
+## carries her tiles from the golden. The tolerance is that noise and no more, not slack for a route.
+## Day 6's walk passes between two moving vans at the kerb either side of its road, a gap that fits
+## her only off the tile centres (`RouteRigPlanner.to_world()`), with the charging dog on her. A
+## golden is the rig's walk, recorded as it is, not a walk the rig is meant to make: one the day's
+## placements move is recorded again with the cause named in the record of the change that moved it.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
@@ -1517,25 +1524,25 @@ const WALKS: Array[Array] = [
 		Vector2(2486.2, 2704.0), Vector2(2416.0, 2646.4), Vector2(2416.0, 2523.7), Vector2(2416.0, 2401.1),
 		Vector2(2416.0, 2278.4), Vector2(2416.0, 2155.7), Vector2(2416.0, 2033.1), Vector2(2416.0, 1910.4),
 		Vector2(2384.0, 1828.0), Vector2(2285.0, 1799.1), Vector2(2288.0, 1676.7), Vector2(2288.0, 1554.0),
-		Vector2(2288.0, 1431.3), Vector2(2288.0, 1308.7), Vector2(2288.0, 1235.1), Vector2(2288.0, 1112.4),
-		Vector2(2288.0, 989.7), Vector2(2334.1, 912.0), Vector2(2384.0, 841.9), Vector2(2384.0, 719.3),
-		Vector2(2384.0, 596.6), Vector2(2384.0, 473.9), Vector2(2347.0, 392.6), Vector2(2352.0, 270.4),
-		Vector2(2384.0, 191.8), Vector2(2314.5, 144.0), Vector2(2191.8, 144.0), Vector2(2111.6, 112.0),
-		Vector2(2032.9, 144.2), Vector2(1910.2, 144.0), Vector2(1787.6, 144.0), Vector2(1698.9, 107.9),
-		Vector2(1616.2, 145.6), Vector2(1625.9, 236.1), Vector2(1616.0, 141.8), Vector2(1497.7, 144.0),
-		Vector2(1375.0, 144.0), Vector2(1287.0, 107.0), Vector2(1173.9, 112.3), Vector2(1109.5, 176.0),
+		Vector2(2288.0, 1431.3), Vector2(2288.0, 1308.7), Vector2(2297.1, 1361.7), Vector2(2383.9, 1326.7),
+		Vector2(2384.0, 1204.0), Vector2(2384.0, 1081.3), Vector2(2384.0, 958.7), Vector2(2384.0, 836.0),
+		Vector2(2384.0, 713.3), Vector2(2384.0, 590.7), Vector2(2384.0, 468.0), Vector2(2349.8, 378.5),
+		Vector2(2374.0, 273.8), Vector2(2384.0, 163.9), Vector2(2276.3, 144.0), Vector2(2192.1, 111.4),
+		Vector2(2075.0, 112.0), Vector2(1996.1, 144.0), Vector2(1873.4, 144.0), Vector2(1750.7, 144.0),
+		Vector2(1663.9, 96.6), Vector2(1616.0, 183.4), Vector2(1619.4, 227.6), Vector2(1583.5, 144.1),
+		Vector2(1460.8, 144.0), Vector2(1338.2, 144.0), Vector2(1251.4, 108.1), Vector2(1167.9, 145.9),
 	]],
 	[8, 777, [
 		Vector2(2670.4, 2704.0), Vector2(2704.0, 2609.6), Vector2(2704.0, 2487.0), Vector2(2704.0, 2364.3),
 		Vector2(2704.0, 2241.6), Vector2(2704.0, 2119.0), Vector2(2704.0, 1996.3), Vector2(2704.0, 1873.6),
-		Vector2(2704.0, 1751.0), Vector2(2704.0, 1628.3), Vector2(2695.5, 1514.7), Vector2(2573.4, 1520.0),
-		Vector2(2450.8, 1520.0), Vector2(2328.1, 1520.0), Vector2(2205.4, 1520.0), Vector2(2082.8, 1520.0),
-		Vector2(1960.1, 1520.0), Vector2(1837.4, 1520.0), Vector2(1714.8, 1520.0), Vector2(1592.1, 1520.0),
-		Vector2(1520.1, 1564.9), Vector2(1520.0, 1687.6), Vector2(1520.0, 1810.2), Vector2(1520.0, 1932.9),
-		Vector2(1520.0, 2055.6), Vector2(1520.0, 2178.2), Vector2(1520.0, 2300.9), Vector2(1510.6, 2415.4),
-		Vector2(1387.9, 2416.0), Vector2(1265.3, 2416.0), Vector2(1142.6, 2416.0), Vector2(1019.9, 2416.0),
-		Vector2(897.3, 2416.0), Vector2(774.6, 2416.0), Vector2(651.9, 2416.0), Vector2(529.3, 2416.0),
-		Vector2(406.6, 2416.0), Vector2(304.2, 2437.7), Vector2(303.2, 2430.8), Vector2(373.2, 2384.0),
+		Vector2(2704.0, 1751.0), Vector2(2704.0, 1628.3), Vector2(2704.0, 1505.6), Vector2(2694.8, 1391.3),
+		Vector2(2572.1, 1392.0), Vector2(2449.4, 1392.0), Vector2(2416.0, 1487.3), Vector2(2320.6, 1520.0),
+		Vector2(2197.9, 1520.0), Vector2(2075.3, 1520.0), Vector2(1952.6, 1520.0), Vector2(1829.9, 1520.0),
+		Vector2(1707.3, 1520.0), Vector2(1584.6, 1520.0), Vector2(1520.0, 1578.3), Vector2(1520.0, 1701.0),
+		Vector2(1520.0, 1823.6), Vector2(1520.0, 1946.3), Vector2(1520.0, 2069.0), Vector2(1520.0, 2191.6),
+		Vector2(1520.0, 2314.3), Vector2(1498.5, 2416.2), Vector2(1375.8, 2416.0), Vector2(1253.1, 2416.0),
+		Vector2(1130.5, 2416.0), Vector2(1007.8, 2416.0), Vector2(885.1, 2416.0), Vector2(762.5, 2416.0),
+		Vector2(639.8, 2416.0), Vector2(517.1, 2416.0), Vector2(394.5, 2416.0), Vector2(304.0, 2449.9),
 	]],
 	[12, 4242, [
 		Vector2(2576.0, 2799.2), Vector2(2634.3, 2864.0), Vector2(2704.1, 2922.6), Vector2(2704.0, 3045.2),
@@ -1594,7 +1601,8 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	for line in _route_lines():
 		if not line.begins_with("route day %d:" % day_number):
 			wrong_day.append(line)
-	t.check(not _route_lines().is_empty() and wrong_day.is_empty(),
+	_walk_route_lines += _route_lines().size()
+	t.check(wrong_day.is_empty(),
 			"day %d on run seed %d: every route line of the trace names the day it walks (%d of %d do not, first: %s)"
 			% [day_number, run_seed, wrong_day.size(), _route_lines().size(),
 			"" if wrong_day.is_empty() else wrong_day[0]])

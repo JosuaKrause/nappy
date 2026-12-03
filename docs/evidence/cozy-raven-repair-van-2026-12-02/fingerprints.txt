@@ -1,0 +1,70 @@
+# Fingerprints, main (44de48efe, a detached worktree) against the branch, each probe run headless by name
+# (tools/test.sh probes/<name>.gd), one Godot at a time. Lines of each kind compared as multisets.
+
+row_fingerprint (RF, RFV, RFP)
+  RF: every existing row gains the same three lines in each of the four places it holds its look
+      (var _variants 1, in_variants REFINES LookSpec, variants() 1); repair_van adds its own lines.
+      Nothing else moves.
+  RFV: every one of main's 1790 labels is on the branch with the same number of copies, and each copy
+      is exactly 12 lines longer (the three lines above, four times); repair_van adds 28 labels of its own.
+  RFP: 282 lines on both, with identical seed, day and row on every line in the same order; every hash
+      moves, because the hash is of the row's whole dump, which carries the three new lines. No seal or
+      region picture is added.
+
+look_fingerprint (LK)
+  Only repair_van's own LK lines are added (open and street boards, never/walk/away, t0 and t42), and the
+  LK_SEEN/LK_COST/LK_TOTAL totals that count them (pictures 144 to 145). Every other row draws as on main.
+
+unit_draw_fingerprint (UF)
+  10852 placements on main, 10903 on the branch. Day 1 equal on every city.
+  With each line's index within its day taken out (one added van shifts every later index):
+  626 lines only on main, 677 only on the branch, all on days 2 to 14; 159 of the branch's are repair vans.
+  Moved, main -> branch, by row: construction 72, market_stall 121, pigeon_flock 79, leaf_blower 51, food_cart 20, chatting_mother 36, delivery_van 42, homeless_yeller 51, cafe_tables 54, ice_cream_van 29, charging_dog 18, poster_crew 17, roadblock 8, abduction 12, reversing_lorry 10, closing_roadblock 5, alley_mouse 1
+  (lines only on main), against repair_van 159, market_stall 111, pigeon_flock 68, construction 52, charging_dog 16, homeless_yeller 43, ice_cream_van 30, leaf_blower 50, chatting_mother 38, delivery_van 37, cafe_tables 19, food_cart 19, reversing_lorry 11, roadblock 7, poster_crew 8, abduction 6, closing_roadblock 2, alley_mouse 1 (lines only on the branch).
+
+placement_fingerprint (FP)
+  Every escape walk and every building walk equal. Day walks equal on day 1; 40 placements only on main and
+  39 only on the branch, on days 4, 8, 9, 10, 12 and 14 of the two seeds (a day walk's count moves by 1 to 3).
+
+director_placement_fingerprint (DP)
+  3165 lines on both; 78 differ, on days 6 to 14: the neighbor's start (days 6 to 14), the roadblock
+  guard's spots and the roadblock's own spot (days 6, 10, 11), and a few of the resistance's picks that read
+  standing bodies (a task's contact and its nearest-to-the-mark on days 6 and 10, a task placed again on day 6,
+  a mast's ground on day 11). Each is a pick tested against what stands (CityMap.is_obstructed()); a draw that
+  lands on a van is refused and drawn again, so the spot and the stream's state after it move. Day 1 to 5 equal.
+  The design expected DP equal; the food cart's build found the same cause on days 6 and 7.
+
+excitement_fingerprint (XF)
+  With event ids read past (a van added earlier in a day renumbers every event after it) and the timing lines
+  (XF_COST) left out: every charge equal on seed 4242's days 1, 9 and 14, on the escape and the buildings, and on
+  the second seed's day 1; the second seed's seed 478156010 day 9 and seed 478156010 day 14 move, where the day's placements moved.
+
+placement_cells (CL, CE, CP)
+  Day 1 equal. Every unit's room (CL) equal on every day. Alley and open-ground units equal on every day.
+  Street units move from day 2 (462 cells), and six junction cells by one placement each (days 4, 5, 7, 8, 13, 14),
+  with the pacing rows' beats drawn there (CP) moving with them.
+
+placement_rows (RD, RV, RK), compared by tools/compare-placement-rows.py: placement-rows-compare.txt
+  Only repair_van's own cells move beyond two standard deviations. Every other street row's places, a city a
+  day (main -> branch), by role and view, repair_van left out:
+    friction v0: 7.00 -> 6.75 (-3.6%, -64 places)
+    friction v1: 3.38 -> 3.36 (-0.5%, -4 places)
+    friction v2: 20.42 -> 20.36 (-0.3%, -15 places)
+    other v0: 3.01 -> 2.93 (-2.8%, -21 places)
+    other v1: 2.11 -> 2.12 (0.6%, 3 places)
+    other v2: 6.39 -> 6.38 (-0.1%, -2 places)
+    wall v0: 12.12 -> 11.64 (-4.0%, -121 places)
+    wall v1: 22.39 -> 22.13 (-1.2%, -66 places)
+    wall v2: 21.04 -> 20.60 (-2.1%, -111 places)
+  repair_van: 431 over 18 cities, every one on a sidewalk; by its street's view, 0.86 a city a day on a
+  street her routes use (the far sidewalk: none on a route's own cell, density.txt), 0.24 beside them, 0.61 off them.
+
+olive_badger_route_mix
+  One meeting more on two seed-days of the twelve (772227 day 4, 772351 day 8), one return patrol fewer on one
+  leg (772134 day 8); every mean within 0.1 of main.
+
+m129_zero_cost_line
+  Primary reading equal: every route of every act keeps a free line on main and on the branch (299 of 299), and
+  so does the day's own catalogue rows' reading. Counting a pacing row's whole beat as blocking (a reading the
+  probe's header says she does not walk by: a pacing row is passed by timing): act I 47 of 89 on both, act II
+  46 to 45 of 89, act III 46 to 48 of 75, act IV 27 to 21 of 46, all 166 to 161 of 299.
