@@ -33,11 +33,12 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 # Shared read permissions: contents is the checkout's own default made explicit rather than
-# inherited; checks is what `verify` needs to ask the API how the pushed commit's `test` check
-# went. Pages publication permissions belong only to the job that publishes.
+# inherited; checks and actions are what `verify` needs to ask the API how the pushed commit's `test`
+# check and its `ci` run went. Pages publication permissions belong only to the job that publishes.
 permissions:
   contents: read
   checks: read
+  actions: read
 
 # A deploy that starts before the last one finished would race it for the same Pages slot; queue
 # rather than cancel, since a half-published site is worse than a slightly stale one, and a newer
@@ -55,24 +56,46 @@ jobs:
   # this job is that dependency: it asks the API for every check run named `test` on the pushed
   # commit, waits while one is still running, and fails the deploy unless all of them completed
   # well -- nothing is built or published without it, so a red main leaves the live site as it
-  # was. A commit can carry more than one such run (a push run and a pull-request run). **"None"
-  # depends on the push**: a push to `main` starts this workflow in the same second as `ci.yml`,
-  # before the `test` check exists, so there a commit with no `test` check yet is waited for like a
-  # pending one, within the same 1500 s cap (a commit that never gets one fails at the cap); on a
-  # tag, which can sit on a commit CI never saw, "none" fails at once. The `version tags` ruleset requires the same check before a `v*` tag
-  # can be pushed at all, so on a tag this job is the workflow's own copy of that guarantee rather
+  # was. A commit can carry more than one such run (a push run and a pull-request run).
+  #
+  # **The wait ends on CI's own end, not on a count of seconds from this job's start.** CI's run
+  # takes 12 to 18.5 minutes and can sit queued for runners before that, so a cap on the whole wait
+  # fired while CI had not even started (run 46222107843) and failed a deploy whose commit was
+  # fine. A `test` check that exists and is not completed is waited for, queued or running alike.
+  # **"None" depends on the push**: a push to `main` starts this workflow in the same second as
+  # `ci.yml`, and `test` is CI's last job, so its check does not exist until every other job has
+  # ended. There the `ci` run of that commit is what is asked (a run exists from the push, queued
+  # or running, and is read before the checks so that a run that ends between the two reads is not
+  # mistaken for one that never made a check): a run not yet completed is waited for, a run
+  # completed with no `test` check fails on its second read (the check list can lag the run's end
+  # by a moment), and no run at all fails after 300 s (a push that
+  # started none). On a tag, which can sit on a commit CI never saw, "none" fails at once. What
+  # bounds a wait that never ends is the job's `timeout-minutes`, past every job timeout CI chains
+  # together and long enough for the queue for runners to clear. A failing `test` check stops the
+  # deploy the moment it shows, which on a push is once the rest of CI has ended, since `test` is
+  # its last job. The `version tags` ruleset requires the same check before a `v*` tag can be
+  # pushed at all, so on a tag this job is the workflow's own copy of that guarantee rather
   # than a substitute for it; `tools/release.sh` reads the same check before tagging as a courtesy
   # to the operator, and nothing here trusts that script.
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - name: The pushed commit's test check is green
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           waited=0
+          ended=0
           while :; do
+            ci=none
+            if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+              ci="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&per_page=20" --jq '
+                  [.workflow_runs[] | select(.head_branch == "main")] as $r
+                  | if ($r | length) == 0 then "none"
+                    elif ($r | any(.status != "completed")) then "running"
+                    else "completed" end')"
+            fi
             state="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" --jq '
                 [.check_runs[] | select(.name == "test")] as $t
                 | if ($t | length) == 0 then "none"
@@ -81,20 +104,28 @@ jobs:
                           or .conclusion == "skipped") | not))) then "failure"
                   elif ($t | all(.status == "completed")) then "success"
                   else "pending" end')"
-            echo "test check on ${GITHUB_SHA}: ${state} (${waited}s)"
+            echo "test check on ${GITHUB_SHA}: ${state}, ci run: ${ci} (${waited}s)"
             case "$state" in
               success) exit 0 ;;
               pending) ;;
-              none) if [[ "$GITHUB_REF_TYPE" != branch ]]; then
+              none)
+                if [[ "$GITHUB_REF_TYPE" != branch ]]; then
                   echo "refusing to deploy a commit whose test check is 'none'" >&2
+                  exit 1
+                fi
+                if [[ "$ci" == completed ]]; then
+                  ended=$(( ended + 1 ))
+                  if (( ended >= 2 )); then
+                    echo "refusing: the ci run ended without a test check" >&2
+                    exit 1
+                  fi
+                fi
+                if [[ "$ci" == none ]] && (( waited >= 300 )); then
+                  echo "refusing: no ci run and no test check after ${waited}s" >&2
                   exit 1
                 fi ;;
               *) echo "refusing to deploy a commit whose test check is '${state}'" >&2; exit 1 ;;
             esac
-            if (( waited >= 1500 )); then
-              echo "the test check was still '${state}' after ${waited}s" >&2
-              exit 1
-            fi
             sleep 30
             waited=$(( waited + 30 ))
           done
@@ -102,7 +133,13 @@ jobs:
   # Which release the root serves, the commit its tag points at, and the name of the build of main
   # (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
   # tag, since main's name is `git describe`'s against the newest release reachable from it and the
-  # move is asked of the pushed commit's first parent.
+  # move is asked of the commit Pages was last successfully deployed from, which is not the pushed
+  # commit's first parent: a push whose deploy failed, was skipped by a failed `verify` or was
+  # replaced by the next push's run (`cancel-in-progress: false` keeps one pending run, so a
+  # third push in a row cancels the second's) published nothing, and a root it moved would be read
+  # as no move at the next push, whose failed build of main would then leave the old root live.
+  # Pages' own deployments are the record of what was published; runs of this workflow are not,
+  # since a run can be green and publish nothing new.
   #
   # **The step fails rather than hand on an empty or unknown release name.** An empty `ref` would
   # check out main itself for the root, with no `CHANNEL=rc`. So the step runs under `pipefail`,
@@ -114,6 +151,9 @@ jobs:
     if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: read
     outputs:
       release: ${{ steps.site.outputs.release }}
       release_commit: ${{ steps.site.outputs.release_commit }}
@@ -131,13 +171,46 @@ jobs:
         with:
           enable-cache: true
 
+      # The newest deployment of the `github-pages` environment whose latest status is success, as
+      # its commit. The deploys run one at a time (the `pages` concurrency group), so the list is
+      # complete when this job runs. `none` when none of the last 30 succeeded, which no commit is,
+      # so the root counts as unpublished and the move is true. The API is read into variables
+      # first so that a failed read fails the step under `set -e`.
+      - name: Find the commit the site was last published from
+        id: published
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          deployments="$(gh api "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=30" \
+            --jq '.[] | "\(.id) \(.sha)"')"
+          since=none
+          while read -r id sha; do
+            [[ -n "$id" ]] || continue
+            state="$(gh api "repos/${GITHUB_REPOSITORY}/deployments/${id}/statuses?per_page=1" --jq '.[0].state // "none"')"
+            echo "deployment ${id} of ${sha}: ${state}"
+            if [[ "$state" == success ]]; then
+              since="$sha"
+              break
+            fi
+          done <<< "$deployments"
+          if ! [[ "$since" == none || "$since" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "refusing: the last published commit is '$since'" >&2
+            exit 1
+          fi
+          echo "last published commit: $since"
+          echo "since=$since" >> "$GITHUB_OUTPUT"
+
       - name: Read what the site publishes
         id: site
         shell: bash
+        env:
+          SINCE: ${{ steps.published.outputs.since }}
         run: |
           set -euo pipefail
           answer="$RUNNER_TEMP/site.txt"
-          uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" > "$answer"
+          uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" --since "$SINCE" > "$answer"
           cat "$answer"
           for line in 'release=v[0-9]+\.[0-9]+\.[0-9]+' 'release_commit=[0-9a-f]{40}' \
               'main=[A-Za-z0-9._-]+' 'root_moved=(true|false)'; do

@@ -53,7 +53,9 @@ game, reading the baked channel, refuses to send its events (`docs/TELEMETRY.md`
 visits"); and it keeps a save of its own, `user://save-rc.json`, since the root and `/rc/` share one
 origin and so one `user://` (the filer's proposal, lilac-alpaca; `docs/MECHANICS.md`, "Saving and
 resuming"). **A build of `main` that fails never holds the root back**: on a push that moved the root
-(`tools/release-tags.py site`'s `root_moved=`), the root is published alone, `rc/` forwarding to it,
+(`tools/release-tags.py site`'s `root_moved=`, read against the commit Pages was last successfully
+deployed from, not the push's first parent, since a push whose deploy failed or was replaced
+published nothing), the root is published alone, `rc/` forwarding to it,
 and the `assemble` job's summary says so, though the run shows `main`'s job red; on any other push
 the root is the one already live, so nothing new is published and the last build of `main` that
 worked stays at `/rc/`.
