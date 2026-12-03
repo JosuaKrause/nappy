@@ -1522,6 +1522,11 @@ const WALK_TICKS := 400
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
+	[8, 1, []],
+	[8, 2, []],
+	[8, 3, []],
+	[8, 5, []],
+	[8, 9, []],
 	[6, 4, [
 		Vector2(2486.2, 2704.0), Vector2(2416.0, 2646.4), Vector2(2416.0, 2523.7), Vector2(2416.0, 2401.1),
 		Vector2(2416.0, 2278.4), Vector2(2416.0, 2155.7), Vector2(2416.0, 2033.1), Vector2(2416.0, 1910.4),
@@ -1586,6 +1591,8 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 		if tick_number == ticks[0]:
 			return false
 		ticks[0] = tick_number
+		if day_number == 8 and ticks[0] >= 296 and ticks[0] <= 336:
+			print("DBGW %d pf=%d el=%.5f %s v=%s w=%s wp=%d wait=%s done=%s" % [ticks[0], Engine.get_physics_frames(), rig.get("_elapsed_seconds"), stroller.global_position, stroller.get("velocity"), rig.get("_current_word"), (rig.get("_waypoints") as Array).size(), rig.get("_waiting"), rig.call("_step_completed")])
 		if ticks[0] % WALK_SAMPLE != 0:
 			return false
 		var sample := places.size()
