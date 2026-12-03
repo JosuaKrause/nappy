@@ -51,7 +51,9 @@ beside and off them. The crews over days 2 to 14: sewer 170, cable 174, power 20
 ## Fingerprints and the placement rows, main against the branch
 
 `fingerprints.txt` holds each comparison and `placement-rows-compare.txt` what
-`tools/compare-placement-rows.py` printed over 18 cities. In short: the rows and the looks gain only
+`tools/compare-placement-rows.py` printed over 18 cities. The fingerprints ran on the branch at
+`e213e4239`, whose code still had the getter `LookSpec.variants()`, later removed; a run at a later
+commit prints no such line. In short: the rows and the looks gain only
 the new `variants` answer on every row and the van's own lines; unit draws, placement cells and the
 placement rows move from day 2 on street units and are equal on day 1, every alley unit and every
 open-ground unit, with six junction cells moving by one placement; the director's picks move on days 6

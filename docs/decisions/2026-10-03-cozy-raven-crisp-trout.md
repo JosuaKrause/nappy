@@ -86,8 +86,9 @@ All in `docs/evidence/cozy-raven-repair-van-2026-12-02/`.
   main and on the branch (299 of 299). Counting a pacing row's whole beat as blocking, which the probe
   reads as a second view since she passes a pacing row by timing, all routes 166 to 161 of 299, act IV
   27 to 21 of 46 on its one sampled day, act III 46 to 48.
-- **Fingerprints**, main against the branch: every row gains the `variants` answer and nothing else
-  moves in it; the seal and region planners stand the same rows on the same seeds and days (`RFP`), each
+- **Fingerprints**, main against the branch at `e213e4239`, whose code still had the getter
+  `LookSpec.variants()` that the review of #1942 had removed (a run at a later commit prints no such line):
+  every row gains the `variants` answer and nothing else moves in it; the seal and region planners stand the same rows on the same seeds and days (`RFP`), each
   hash moving only for the new answer in the row's dump; the looks are equal but for the van's own lines.
   Unit draws, placement cells and the day walks move from day 2 on street units and are equal on day 1,
   on every alley unit and every open-ground unit; six junction cells move by one placement, the day's
@@ -153,6 +154,11 @@ The builder's, where the design was silent or could not be built as written:
 
 ## Left open
 
+- **Whether the strip beside an end-on van reads as one she cannot take.** End on, down a
+  north-south street, the van is drawn narrower than its body (an end picture keeps its narrower
+  projection rather than being stretched to the body's width): it draws about 31px of the sidewalk
+  free between its picture and the frontage, where its 24px body leaves 24px and she needs 28px. The
+  review item cozy-raven-misty-swan asks it.
 - **Whether three crews are enough variety on the far sidewalks**, and whether the site reads as a
   sidewalk that is taken from far enough down the street to plan for. The review item
   cozy-raven-misty-swan asks it.

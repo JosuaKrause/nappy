@@ -13,7 +13,9 @@ one, and whether each of the three crews reads as its trade: the sewer crew's gr
 hose reel and a fat hose into the hole, the cable crew's white van with a blue stripe and a cable drum
 on a stand, the power crew's yellow van with a ladder on its roof, a lightning-flash plate and a red
 generator box. The same site is always the same crew. The van is drawn shorter than the parked delivery
-van so the whole site fits one disc: does it still read as a van beside one? And whether any of them
+van so the whole site fits one disc: does it still read as a van beside one? End on, down a
+north-south street, it is drawn narrower than the room it takes, so the strip of sidewalk between it
+and the frontage looks wider than the gap she has: does that strip read as one she cannot take? And whether any of them
 could be taken, in act III, for the unmarked van.
 
 **The question a run answers.** Does the site read as a repair crew at work and as a sidewalk that is
