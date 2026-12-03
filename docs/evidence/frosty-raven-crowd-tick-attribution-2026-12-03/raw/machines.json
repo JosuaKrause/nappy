@@ -1,0 +1,2082 @@
+{
+ "r0-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.59716796875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.97802734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r0-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.27685546875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.97802734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.39404296875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.2900390625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.80517578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.0966796875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t02": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.80517578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.0966796875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t03": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.24462890625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.841796875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t04": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.24462890625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.841796875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t05": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.1884765625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 10.501953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t06": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 7.1884765625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 10.501953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.78076171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.2939453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.6376953125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.2939453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t09": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.9580078125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.03271484375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t10": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.1240234375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.03271484375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t11": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.69580078125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.76708984375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r1-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.97705078125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.76708984375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r10-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.9951171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.451171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r10-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.58203125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.451171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r10-ta": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.72119140625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.58544921875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r10-tb": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.72119140625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.58544921875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r10-tc": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.90185546875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.6611328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r10-td": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.90185546875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.6611328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.8359375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.03564453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 8.84423828125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.64697265625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.44873046875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.251953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.517578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.09375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-ta": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.4892578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.03564453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-tb": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 8.84423828125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.64697265625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-tc": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 4.44873046875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.251953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r11-td": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 5.88818359375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.09375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r12-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.2333984375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.96826171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r12-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.8916015625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.96826171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r12-ta": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.54296875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.30126953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r12-tb": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.54296875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.30126953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r12-tc": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 3.671875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 1.77099609375,
+   "memory_level": 1,
+   "quiet": true
+  }
+ },
+ "r12-td": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.671875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 1.77099609375,
+   "memory_level": 1,
+   "quiet": true
+  }
+ },
+ "r13-dx": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.509765625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.36083984375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r13-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.388671875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.36083984375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r14-dx": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.15966796875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.77099609375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r14-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.15966796875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.77099609375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r15-dx": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.2783203125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.91552734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r15-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.095703125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.91552734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r16-dy": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.8056640625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.6171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r16-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.74072265625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.6171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r17-dy": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 4.18017578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 2.60986328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r17-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.23828125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 2.60986328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r18-dy": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.900390625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.97265625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r18-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.748046875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.97265625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.26318359375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.29296875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.439453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.73779296875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t02": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.439453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.73779296875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t03": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.763671875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.32470703125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t04": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.6220703125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.32470703125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t05": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.58349609375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.9443359375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t06": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.58349609375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.9443359375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.533203125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.818359375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.41015625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.818359375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t09": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.462890625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.42236328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t10": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.345703125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.42236328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t11": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.771484375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.052734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r2-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.21044921875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.29296875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.3193359375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.34814453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.96240234375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.34814453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t02": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.353515625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.34228515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t03": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.2451171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.34228515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t04": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.48681640625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.38525390625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t05": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.26806640625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.38525390625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t06": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 6.36669921875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.05810546875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.8486328125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.05810546875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.5361328125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.21142578125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t09": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.1728515625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.21142578125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t10": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 6.548828125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.19189453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r3-t11": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.50439453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.19189453125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.40185546875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.32470703125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t02": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.40185546875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.32470703125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t03": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.22802734375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.2119140625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t04": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.22802734375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.2119140625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t05": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.22021484375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.45849609375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t06": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.1220703125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.45849609375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.14794921875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.0361328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.1357421875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.0361328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t09": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.2841796875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.61376953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t10": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.0927734375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.61376953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t11": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.09716796875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.7861328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r4-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 4.71826171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.7861328125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.00146484375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.52490234375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.6064453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.52490234375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t02": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.58984375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.90478515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t03": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.58984375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.90478515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t04": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.97314453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.052734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t05": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.97314453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.052734375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t06": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.6064453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.2763671875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.9580078125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.2763671875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.71826171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.3291015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t09": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.45361328125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.3291015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t10": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 3.84326171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.03369140625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r5-t11": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.6953125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.03369140625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.1044921875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.4716796875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.873046875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.4716796875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t02": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 7.0322265625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.19287109375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t03": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.0322265625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.19287109375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t04": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.0791015625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.53076171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t05": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.0791015625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.53076171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t06": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 8.52783203125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.3291015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 8.158203125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.3291015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.7333984375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.88916015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t09": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.07861328125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 2.88916015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t10": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 5.697265625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.92041015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r6-t11": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.96142578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.92041015625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.9267578125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.90576171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.25927734375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 9.1728515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 7.78955078125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.7001953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.1650390625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.52978515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-ta": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.8056640625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 2.90576171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-tb": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 7.25927734375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 9.1728515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-tc": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 7.78955078125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.7001953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r7-td": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 6.4716796875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.52978515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r8-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 5.0400390625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.28955078125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r8-t12": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.72607421875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.28955078125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r8-ta": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.111328125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.701171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r8-tb": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.111328125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.701171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r8-tc": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 2,
+   "load_1min": 7.52490234375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.228515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r8-td": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.52490234375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.228515625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-t00": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 4.03173828125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.2626953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-t01": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 5.3896484375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.326171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-t07": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.12451171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.31494140625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-t08": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.2353515625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.25146484375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-ta": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 3.93994140625,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 3.2626953125,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-tb": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.9189453125,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 4.326171875,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-tc": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.12451171875,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 5.31494140625,
+   "memory_level": 1,
+   "quiet": false
+  }
+ },
+ "r9-td": {
+  "after": {
+   "cores": 8,
+   "godot_processes_seen": 1,
+   "load_1min": 7.255859375,
+   "memory_level": 1,
+   "quiet": false
+  },
+  "before": {
+   "cores": 8,
+   "godot_processes_seen": 0,
+   "load_1min": 6.25146484375,
+   "memory_level": 1,
+   "quiet": false
+  }
+ }
+}

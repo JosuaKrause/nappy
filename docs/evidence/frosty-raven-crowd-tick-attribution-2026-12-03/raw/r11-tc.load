@@ -1,0 +1,4 @@
+00:41:23
+ 0:41  up 6 days, 2 hrs, 6 users, load averages: 7.25 13.48 9.87
+7218 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/review-1959 res://tests/tests.tscn -- probes/zz_review_fp.gd
+exit=0 seconds=219

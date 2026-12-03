@@ -1,0 +1,4 @@
+01:37:01
+ 1:37  up 6 days,  2:56, 6 users, load averages: 2.97 3.29 3.35
+15106 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/home-front res://tests/tests.tscn -- test_home_block.gd test_ground_floor.gd test_city_buildings
+exit=0 seconds=180

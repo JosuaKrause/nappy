@@ -1,0 +1,5 @@
+00:59:54
+ 0:59  up 6 days,  2:19, 6 users, load averages: 3.30 4.65 5.92
+44886 /bin/zsh -c source /Users/krause/.claude/shell-snapshots/snapshot-zsh-1796186462919-tt7vax.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE_CCL NO_MAGIC_EQUAL_SUBST NO_RC_QUOTES NO_EQUALS 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'ffmpeg -v info -i '"'"'/Users/krause/Library/Application Support/Godot/app_userdata/Nappy/telemetry/2026-12-03/rig-005809-seed4242-v0.30.0-rc.11-131-g8938832f6-dirty/asked/burst-8960757-001/frame-0027.png'"'"' -vf signalstats,metadata=print:key=lavfi.signalstats.YAVG -f null - 2>&1 | rg "YAVG="' < /dev/null && pwd -P >| /tmp/claude-3c02-cwd
+44890 ffmpeg -v info -i /Users/krause/Library/Application Support/Godot/app_userdata/Nappy/telemetry/2026-12-03/rig-005809-seed4242-v0.30.0-rc.11-131-g8938832f6-dirty/asked/burst-8960757-001/frame-0027.png -vf signalstats,metadata=print:key=lavfi.signalstats.YAVG -f null -
+exit=0 seconds=164
