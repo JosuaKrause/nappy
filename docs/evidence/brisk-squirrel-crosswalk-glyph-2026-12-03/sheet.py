@@ -7,7 +7,7 @@ middle.
 usage: python -I sheet.py RENDERS SPEC.json OUT.png
 
 RENDERS holds <name>@1x.png and <name>@8x.png for every picture SPEC names (tools/svg-preview.sh
---scale 1 --scale 8). Each bubble is shown twice: as on screen at the game's zoom of 2, emulated
+--scale 1 --scale 8; pram_side and pram_front from the illustrated PNGs, the README's command). Each bubble is shown twice: as on screen at the game's zoom of 2, emulated
 the way the game draws it (the 1x raster, the bake's scale, scaled bilinearly), and at 4x from the
 8x raster so the drawing itself can be read. A layer is [name, x, y] in the picture's own pixels,
 or [name, x, y, part_x, part_y, part_w, part_h] for part of a tile, as HintPictures lays the

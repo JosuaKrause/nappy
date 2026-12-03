@@ -194,9 +194,10 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
-shape and colour, holding the picture of the thing as the street draws it (the crosswalk
-excepted: a glyph of its own, the pram on bold stripes between their curbs, brisk-squirrel) and at
-most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
+shape and colour, holding the picture of the thing as the street draws it (the crosswalk's
+stripes excepted: they are a glyph of their own, since the street's own tiles did not read at the
+bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
+woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
 sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
 barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, and a how-to (the crosswalk, the hut) has
@@ -326,6 +327,16 @@ picture and layout runs, and the engine's own data before any drawing — is
   to the player's overturn in play (inbox #1831 in dotted-raven), its direction read from the street
   on each of the four sidewalks and kept true where she has not left the street (a junction's corner
   square, the stripes). The alternative is the symbol for switching sides.
+
+- **The crosswalk's glyph, and one picture on every street**: the player said the zebra does not
+  make a good glyph and asked whether there is a better way, naming none (inbox #1952 in
+  woolly-plover). The orchestrator's picks, built and open to the player's overturn in play
+  (brisk-squirrel): the pram she pushes standing on a short band of bold stripes for using the
+  crosswalk (the alternatives are the pedestrian-crossing road sign, whose blue would read as a third
+  arrow, and a bolder zebra alone); cross the street's arrow on the bare stripes (the alternative is
+  the arrow laid over the pram); one picture on every street, a signalled crossing on the main road
+  included (the alternative is the main road's own dotted crossing in its bubble); and the stripes
+  laid the way the street runs on the screen (the alternative is one layout on every street).
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

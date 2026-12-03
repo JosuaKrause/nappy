@@ -10,14 +10,17 @@ other way (the pram kept under cross the street's arrow, not built).
 **Limits.** A sheet, not the game: each bubble is laid by `sheet.py` the way `ThoughtBubble` lays it
 (one fit for the whole picture, never above 1, into the paper's middle 34x20; the move arrow at its own
 size on the picture's middle; a sign beside it in a seat 14 wide two pixels off), from rasters made by
-the game's own SVG parser. The upper copy of each bubble emulates the screen at the game's zoom of 2 by
-scaling the 1x raster bilinearly, which is how the bubble's linear filter draws it; it is not a
-capture.
+the game's own SVG parser, and for B's pram from the illustrated pram the default bake draws. The
+upper copy of each bubble emulates the screen at the game's zoom of 2 by scaling the 1x raster
+bilinearly, which is how the bubble's linear filter draws it; it is not a capture. The 4x copy of the
+pram is its PNG enlarged 8x by nearest neighbour, so it shows the PNG's own pixels.
 
-**Source.** Branch `feature-crosswalk-glyph` from 4bfc442d9e2880e39a2cf8ac11088a82e000b135. B and C are the installed pictures
-`art/ui/hint_crosswalk_pram_upright.svg`, `hint_crosswalk_pram_stacked.svg`, `hint_crosswalk_upright.svg`
-and `hint_crosswalk_stacked.svg` (C is B's stripes without the pram, the picture cross the street lays
-its arrow on); A is `sources/crosswalk_sign.svg`, evidence only.
+**Source.** Branch `feature-crosswalk-glyph` at f42e5cee2. B and C are the installed pictures: B is
+`art/ui/hint_crosswalk_band_upright.svg` or `hint_crosswalk_band_stacked.svg` with the stroller's own
+`art/illustrated/svg-transfer/rig/pram_side.png` or `pram_front.png` standing on it where
+`HintPictures` stands it (centred, its foot on `PRAM_FOOT_UPRIGHT` or `PRAM_FOOT_STACKED`); C, and
+cross the street in B, is `hint_crosswalk_upright.svg` or `hint_crosswalk_stacked.svg`. A is
+`sources/crosswalk_sign.svg`, evidence only.
 
 **Command.**
 
@@ -27,9 +30,13 @@ tools/svg-preview.sh --out RENDERS --scale 1 --scale 8 art/ui/thought_bubble.svg
   art/tiles/crossing_v.svg art/tiles/crossing_h.svg art/tiles/road.svg art/tiles/sidewalk_kerb_e.svg \
   art/tiles/sidewalk_kerb_w.svg art/tiles/sidewalk_kerb_n.svg art/tiles/sidewalk_kerb_s.svg \
   art/ui/hint_crosswalk_*.svg docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/sources/crosswalk_sign.svg
-uv run python -I docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/sheet.py RENDERS \
+uv run --with pillow python -I -c 'from PIL import Image; import sys
+for n in ("pram_side", "pram_front"):
+    im = Image.open(f"art/illustrated/svg-transfer/rig/{n}.png").convert("RGBA")
+    im.save(f"{sys.argv[1]}/{n}@1x.png"); im.resize((im.width * 8, im.height * 8), Image.NEAREST).save(f"{sys.argv[1]}/{n}@8x.png")' RENDERS
+uv run --with pillow python -I docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/sheet.py RENDERS \
   docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/full.json sheet.png
-uv run python -I docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/sheet.py RENDERS \
+uv run --with pillow python -I docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/sheet.py RENDERS \
   docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/opt.json options.png
 ```
 
@@ -40,37 +47,40 @@ road past each end).
 ## In play, before and after
 
 **Claim.** `in-play.png` sets the use-the-crosswalk bubble in play on `main` (before) beside this
-branch (after), cropped round the bubble at 2x, three places on seed 4242, day 1: the doorstep's
-street (the street runs across the screen, so the glyph is the stacked one, the pram from the front);
-the main road (it runs up the screen: the upright one, the pram in profile on the stripes); and a
-street beside a signalled junction (stacked). Each crop is cut from a full frame kept under
-`in-play/`, in a folder named for the telemetry run it came from.
+branch (after), cropped round the bubble at 2x, three places on seed 4242: the doorstep's street on
+day 1 (the street runs across the screen, so the band is the stacked one, the pram from the front);
+a street beside a signalled junction on day 2 (stacked); and the main road on day 3 (it runs up the
+screen: the upright band, the pram in profile on it). In each after frame the pram in the bubble is
+the illustrated pram she pushes below it. Each crop is cut from a full frame kept under `in-play/`,
+in a folder named for the telemetry run it came from.
 
 **Limits.** One frame each, of one seed. The doorstep's street frame is the first use-the-crosswalk
 bubble of day 1, as she steps off the sidewalk outside her door; it is not the tutorial route's
-crossing lessons, which the day-1 hint watchers are being changed for by another branch. Before and
-after are separate runs of the same command, so the crowd differs and the signalled-junction pair
-is a moment apart. Cross the street, the stripes with the arrow on them, is not in play here; the
-sheet shows it.
+crossing lessons. The other two are taken on days 2 and 3 because on day 1 the crosswalk's bubble
+stays down while she is off the tutorial route (the wrong-way bubble answers there), and on day 2 the
+main road's step meets a car, whose mark over her head goes up instead. Before and after are separate
+runs of the same command, so the crowd can differ. Cross the street, the stripes with the arrow on
+them, is not in play here; the sheet shows it.
 
-**Source.** Before: `main` at 4bfc442d9 (`*-g4bfc442d9` runs). After: this branch at c18f5e809
-(`*-gc18f5e809` runs), which draws the glyph as it is merged.
+**Source.** Before: `main` at ccd9f376e (`*-gccd9f376e` runs). After: this branch at f42e5cee2
+(`*-gf42e5cee2` runs), which lays the pram's own region on the band.
 
 **Command**, run in each checkout (a display is needed; `--invincible` holds the clock):
 
 ```sh
-# the doorstep's street: the frame is the run's quit-when-still.png still
+# the doorstep's street, day 1: the frame is the run's quit-when-still.png still
 tools/shot.sh out.png 9 --seed 4242 --invincible --walk 1@180@4@270@ --press snapshot_burst 0.5 --quit-when-still 2
-# the main road: the burst's last frame, frame-0036.png
-tools/shot.sh out.png 9 --seed 4242 --invincible --spawn arterial --walk 1.2e --press snapshot_burst 0.2 --quit-when-still 2
-# beside a signalled junction: the burst's last frame
-tools/shot.sh out.png 9 --seed 4242 --invincible --spawn signal --walk 1.2s --press snapshot_burst 0.2 --quit-when-still 2
+# beside a signalled junction, day 2: the burst's last frame, frame-0036.png
+tools/shot.sh out.png 9 --seed 4242 --invincible --day 2 --spawn signal --walk 1.2s --press snapshot_burst 0.2 --quit-when-still 2
+# the main road, day 3: the burst's last frame
+tools/shot.sh out.png 9 --seed 4242 --invincible --day 3 --spawn arterial --walk 1.2e --press snapshot_burst 0.2 --quit-when-still 2
 uv run --with pillow python -I docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03/in-play.py \
   docs/evidence/brisk-squirrel-crosswalk-glyph-2026-12-03 in-play.png
 ```
 
 The rest of each run (the other burst frames, the run logs) is not kept: each log's cue lines say
-only that the bubble went up as `use_zebra`, which the frames show. The other walks tried from the
-main-road and signal spawns (north, east or west from the signal; south or north from the main road)
-put up no use-the-crosswalk bubble, and headless trials of the doorstep walk stop against the
-neighbor leaving for work, so the doorstep's frames come from windowed runs only.
+only that the bubble went up as `use_zebra`, which the frames show. Other walks tried put up no
+use-the-crosswalk bubble: from the signal spawn north, east or west on day 1; from the main-road
+spawn south or north on day 1; on day 1 from either spawn once the wrong-way bubble arrived; and on
+day 2 from the main-road spawn (the car's mark). Headless trials of the doorstep walk stop against
+the neighbor leaving for work, so the doorstep's frames come from windowed runs only.
