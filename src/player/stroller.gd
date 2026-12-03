@@ -386,6 +386,8 @@ var _shove := Vector2.ZERO
 ## hold* rather than a boolean somebody owns: the last caller to say "no" must not be able to
 ## clear a warning another one has just raised.
 var _alert := Alert.NONE
+## Whether the exclamation mark is taken down (`mute_alert()`), as on a lost day's beat.
+var _alert_muted := false
 var _alert_left := 0.0
 var _alert_phase := 0.0
 ## Who raised what is currently up, so that a system can take *its own* warning down early
@@ -916,9 +918,12 @@ func stand_down(source: StringName) -> void:
 		_alert = Alert.NONE
 		_alert_left = 0.0
 
-## What is currently over her head. For the telemetry observer, which has to be able to say
-## whether she was warned before she was killed.
+## What is currently over her head: what is drawn there, so none while the beat on a lost day has the
+## mark down (`mute_alert()`). For the telemetry observer, which has to be able to say whether she was
+## warned before she was killed (it asks in the frame the day ends, before the beat).
 func alert_level() -> Alert:
+	if _alert_muted:
+		return Alert.NONE
 	return _alert if _alert_left > 0.0 else Alert.NONE
 
 ## How far to one side the baby's cue is stepped, and why it is a function rather than four lines
@@ -1362,7 +1367,7 @@ func _indicator_anchor(path: String, at: Vector2) -> Vector2:
 ## also what distinguishes it from the props she walks past. See docs/EVENTS.md, "The visual
 ## vocabulary".
 func _draw_alert() -> void:
-	if _alert == Alert.NONE or _alert_left <= 0.0:
+	if alert_level() == Alert.NONE:
 		return
 	var rate := CLOSE_FLASHES_PER_SECOND if _alert == Alert.NOW else ALERT_FLASHES_PER_SECOND
 	if fmod(_alert_phase * rate, 1.0) > 0.55:
@@ -1370,3 +1375,9 @@ func _draw_alert() -> void:
 	var mark := ALERT_CLOSE if _alert == Alert.NOW else ALERT
 	Sprites.draw_standing(self, _atlas.region(StringName(mark)),
 			Vector2(0.0, -ALERT_HEIGHT))
+
+## Takes the exclamation mark over her down or puts it back, and redraws: the beat on a lost day
+## (`LossFocus`) marks only what caused the loss.
+func mute_alert(muted: bool) -> void:
+	_alert_muted = muted
+	queue_redraw()

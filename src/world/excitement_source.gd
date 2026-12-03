@@ -445,6 +445,7 @@ func will_be_lethal(_player_position: Vector2) -> bool:
 
 # ------------------------------------------------------------------ the caret ---
 
+var _caret_muted := false
 var _caret_key_was: Variant = null
 var _caret_known := false
 var _caret := 0
@@ -455,6 +456,8 @@ var _caret := 0
 ## value but by expected impact value")*. **Cached on `_caret_key()`**: a body's drawing and its
 ## redraw check both ask in the same frame, and each answer is a fresh sampling loop.
 func caret_strength() -> int:
+	if _caret_muted:
+		return 0
 	var key: Variant = _caret_key()
 	if _caret_known and key == _caret_key_was:
 		return _caret
@@ -468,6 +471,13 @@ func caret_strength() -> int:
 		elif expected_impact_at(her) >= Tuning.EXPECTED_IMPACT_POINTS:
 			_caret = 1
 	return _caret
+
+## Takes this source's caret down (`caret_strength()` answers 0) or puts it back, and has its body
+## redraw: a lost day's beat marks only the thing that caused it (`LossFocus`).
+func mute_caret(muted: bool) -> void:
+	_caret_muted = muted
+	if is_instance_valid(_body):
+		_body.queue_redraw()
 
 ## What the caret's answer is cached on: the clock, unless a type says otherwise.
 func _caret_key() -> Variant:

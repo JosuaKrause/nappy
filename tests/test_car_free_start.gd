@@ -53,6 +53,7 @@ func run(t: TestRunner) -> void:
 	t.check(_held == 1, "and holds only once")
 
 	_test_the_route_it_is_made_for(t)
+	_test_the_next_street_over(t)
 
 ## A route whose ground past the crossing with no cars is the one rect it is handed, as
 ## `TutorialRoute.ground_past_the_crossing_with_no_cars()` answers it.
@@ -89,3 +90,40 @@ func _test_the_route_it_is_made_for(t: TestRunner) -> void:
 	t.check(_let_in == 0, "nor is the street's near end, short of what the route says is past it")
 	start.watch_her(Vector2(half.get_center()) * Tuning.TILE_SIZE)
 	t.check(_let_in == 1, "standing on the ground the route says is past the crossing lets the cars in")
+
+## **The next street over lets the cars in** (inbox #1948 in the chat of 2026-12-03): a row of lesson
+## streets runs along the top, the parallel street over lies a block of building below, and a side
+## street runs down from a junction on the route. Standing on the route and in its junction boxes
+## holds; the near sidewalk of the next street over, and a block down the side street, release.
+func _test_the_next_street_over(t: TestRunner) -> void:
+	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
+	var streets: Array[StreetNetwork.Segment] = []
+	for i in 5:
+		streets.append(StreetNetwork.Segment.new(Vector2i(i + 1, 0), true))
+	var far_away := Rect2i(Vector2i(500, 500), Vector2i.ONE)
+	var period := float(CityMap.period())
+	var block := float(Tuning.BLOCK_SIZE)
+	var tile := float(Tuning.TILE_SIZE)
+	var start := CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), _hold, _release)
+	_held = 0
+	_let_in = 0
+	start.watch_her(Vector2(2.5 * period, 3.0) * tile)
+	start.watch_her(Vector2(2.0 * period + 1.0, 0.5) * tile)
+	start.watch_her(Vector2(3.0 * period, 6.5) * tile)
+	t.check(_held == 1 and _let_in == 0,
+			"on the route's street, in a junction box and just past its mouth, the cars stay held")
+	start.watch_her(Vector2(2.5 * period, 6.0 + block - 1.0) * tile)
+	t.check(_let_in == 0, "a tile short of a block from the route is still held")
+
+	start = CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), _hold, _release)
+	_let_in = 0
+	start.watch_her(Vector2(2.5 * period, period + 0.5) * tile)
+	t.check(_let_in == 1,
+			"standing on the near sidewalk of the next street over lets the cars in")
+
+	start = CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), _hold, _release)
+	_let_in = 0
+	start.watch_her(Vector2(3.0 * period + 2.0, 6.0 + block - 0.5) * tile)
+	t.check(_let_in == 0, "walking down a side street, just short of a block, is still held")
+	start.watch_her(Vector2(3.0 * period + 2.0, 6.0 + block + 1.0) * tile)
+	t.check(_let_in == 1, "a block down a side street lets the cars in")

@@ -420,7 +420,7 @@ func finish_day(result: GameEnums.DayResult) -> DayEnd:
 		end.mark_to_show_its_cause()
 		var behind := _thing_behind(cause)
 		if behind:
-			end.mark_caused_at(behind.global_position)
+			end.mark_caused_at(behind.global_position, behind)
 	# Every charge still running ends for the page's charging counter, cut short by the day, on the
 	# day it was charged — a section she walks out of or loses as much as a day.
 	if _events:
