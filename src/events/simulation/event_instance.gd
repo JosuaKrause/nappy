@@ -235,7 +235,7 @@ var _gait_moving := false
 ## sitters' and the busker's own idle timer (`EventLook.idle_is_stepping()`) so two of either kind
 ## placed on the same day do not lean or strum in lockstep.
 var _idle_phase_offset := 0.0
-## **Which of its look's pictures it is drawn in** (`LookSpec.variants()`), from 0: worked out in
+## **Which of its look's pictures it is drawn in** (`LookSpec.in_variants()`), from 0: worked out in
 ## `setup()`, and again in `move_to()`, from the tile it stands on (`LookSpec.variant_at()`), so the
 ## same placement is the same picture every time it streams in and nothing is saved for it. 0 for a
 ## look with one picture.
@@ -1992,7 +1992,7 @@ func clock() -> float:
 func idle_offset() -> float:
 	return _idle_phase_offset
 
-## **Which of its look's pictures it is drawn in**, from 0 (`LookSpec.variants()`): the repair
+## **Which of its look's pictures it is drawn in**, from 0 (`LookSpec.variant_at()`): the repair
 ## van's crew, picked from the tile it stands on, the same however often it is asked and every time
 ## the same placement streams in. 0 for every look with one picture.
 func picture_variant() -> int:

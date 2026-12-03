@@ -66,14 +66,17 @@ func _test_every_picture_is_drawn_along_a_street_either_way(t: TestRunner) -> vo
 			t.check(longest <= LONGEST_RUN, "along the street at %s no picture holds more than %d tiles in a row (%d)"
 					% [street, LONGEST_RUN, longest])
 
-## A refinement after `in_variants()` keeps the count, and so the reading.
+## A refinement after `in_variants()` keeps the count, and so the reading: along a block of a street the
+## refined look draws every picture, each tile the one the look did.
 func _test_a_refinement_keeps_the_count_of_pictures(t: TestRunner) -> void:
 	var look := LookSpec.of(EventDef.Look.REPAIR_VAN).in_variants(3)
 	var refined := look.casting_no_shadow().warning_as(LookSpec.WarningPicture.DOG_ALERT)
-	t.check(refined.variants() == 3, "a refined look keeps its three pictures (%d)" % refined.variants())
+	var seen := {}
 	var differ := 0
 	for i in TILES:
-		var tile := Vector2i(80 + i, 9)
+		var tile := Vector2i(60 + i, 70)
+		seen[refined.variant_at(tile)] = true
 		if refined.variant_at(tile) != look.variant_at(tile):
 			differ += 1
+	t.check(seen.size() == 3, "a refined look keeps its three pictures (%s)" % [seen.keys()])
 	t.check(differ == 0, "a refined look draws each tile in the picture the look did (%d differ)" % differ)

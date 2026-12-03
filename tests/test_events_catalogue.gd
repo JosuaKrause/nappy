@@ -746,8 +746,8 @@ func _solid_across(shape: GroundShape, stands: Vector2, axis: Vector2, placed: V
 	return shape.distance_to_spine(spine) <= shape.rounding_radius()
 
 ## Stationary vehicles have a side picture and an end picture of their own, and a vehicle drawn in
-## several pictures of the same thing (the repair van's three crews, `LookSpec.variants()`) has
-## both for each, none shared with another. Side art fits the circular body's diameter, while end
+## several pictures of the same thing (the repair van's three crews, every picture its look draws along
+## a street, `LookSpec.variant_at()`) has both for each, none shared with another. Side art fits the circular body's diameter, while end
 ## art keeps the narrower projection instead of stretching into a square. Which of the two a vehicle
 ## shows on its street is `tests/test_body_stance.gd`'s, and which crew a repair van is drawn as
 ## is `tests/test_event_views.gd`'s.
@@ -755,7 +755,10 @@ func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> 
 	for id: String in ["moving_van", "burnt_out_car", "repair_van"]:
 		var def := Shipped.rows().by_id(id)
 		var drawn: Array[String] = []
-		for variant in def.look().variants():
+		var crews := _pictures_drawn(def.look())
+		t.check(crews.size() == (3 if id == "repair_van" else 1),
+				"'%s' is drawn in its pictures %s along a street" % [def.id(), crews])
+		for variant in crews:
 			var side := EventPictures.stationary_vehicle_texture(def.picture(), true, variant)
 			var end := EventPictures.stationary_vehicle_texture(def.picture(), false, variant)
 			var side_extent := EventPictures.stationary_vehicle_extent(
@@ -772,6 +775,18 @@ func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> 
 				t.check(not drawn.has(picture),
 						"'%s' (%d) draws %s in no other of its pictures" % [def.id(), variant, picture])
 				drawn.append(picture)
+
+## **The pictures a look draws along a block of an east-west and of a north-south street**, as the
+## game reads them (`LookSpec.variant_at()`), in order: `[0]` for a look with one picture.
+static func _pictures_drawn(look: LookSpec) -> Array[int]:
+	var drawn: Array[int] = []
+	for i in 12:
+		for tile: Vector2i in [Vector2i(60 + i, 70), Vector2i(70, 60 + i)]:
+			var picture := look.variant_at(tile)
+			if not drawn.has(picture):
+				drawn.append(picture)
+	drawn.sort()
+	return drawn
 
 ## **A whole-scene hard seal has to use a distinct authored picture on either axis.**
 ## `EventPictures.wide_scene_texture` is the pure selector this pins: on an east-west street

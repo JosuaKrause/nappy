@@ -1382,7 +1382,7 @@ func _ground_ink_width(page: Image, picture: String) -> float:
 const REPAIR_VAN_TILES := 12
 
 ## **A repair van is drawn as the crew the tile it stands on picks** *(minty-hedgehog 13:
-## "sewer/cable/electricity repair van")*: one row, three pictures (`LookSpec.variants()`), which
+## "sewer/cable/electricity repair van")*: one row, three pictures (`LookSpec.in_variants()`), which
 ## of them read off where it stands (`EventInstance.picture_variant()`), so the same site is the
 ## same crew every time. Stood through a recording drawer along `REPAIR_VAN_TILES` tiles of an
 ## east-west street and of a north-south one, each van is drawn in its crew's side picture on the

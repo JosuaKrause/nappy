@@ -73,10 +73,11 @@ FAIL  along the street at y = 101 no picture holds more than 4 tiles in a row (5
 FAIL  a look with one picture is drawn in it on every tile (2 answer otherwise)
 21 checks, 1 failures
 
-## copy drops count
-FAIL  a refined look keeps its three pictures (1)
-FAIL  a refined look draws each tile in the picture the look did (7 differ)
-21 checks, 2 failures
+## copy drops count (test_look_spec.gd and test_events_catalogue.gd, after LookSpec.variants() went)
+FAIL  'repair_van' is drawn in its pictures [0] along a street
+FAIL  a refined look keeps its three pictures ([0])
+FAIL  a refined look draws each tile in the picture the look did (9 differ)
+973 checks, 3 failures
 
 ## always 0
 FAIL  along 12 tiles of the street at x = 33 every picture is drawn ([0])

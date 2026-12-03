@@ -23,8 +23,8 @@ nothing (`docs/COSTS.md`), so it is no wall by cost and is spread along streets 
 never pulled to the junction rims (`EventScheduler._is_a_wall_by_cost()`'s note). The build adds no
 placement rule: `RowGround` already offers a wall no ground on a cell a route runs along.
 
-**One row, three pictures.** `LookSpec` gains `in_variants(count)` and `variants()` (1 for every
-other look), copied by its refinements like its other settings. The live event answers which picture
+**One row, three pictures.** `LookSpec` gains `in_variants(count)`, a count of pictures (1 for every
+other look) copied by its refinements like its other settings. The live event answers which picture
 it is drawn in, `EventInstance.picture_variant()`, a number from 0 to count - 1 read off the tile its
 body stands on by the look itself (`LookSpec.variant_at()`, the one place the reading is made), set
 when it is set up and again when it is moved, so the same site is the same crew every time it streams

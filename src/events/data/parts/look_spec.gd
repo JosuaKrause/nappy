@@ -90,8 +90,8 @@ var _flashes := false
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
 
-## **How many pictures of the same thing the look is drawn in**: 1 for every look but the repair
-## van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for every look
+## but the repair van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
 ## event is drawn in is read off its tile (`variant_at()`) and held by the event
 ## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
 ## the row keeps one look and one badge silhouette whatever it is drawn in.
@@ -209,12 +209,8 @@ func may_be_drawn_as_a_pelican() -> bool:
 func flashes_as_it_goes_off() -> bool:
 	return _flashes
 
-## How many pictures of the same thing it is drawn in: 1 for every look but the repair van's.
-func variants() -> int:
-	return _variants
-
 ## **Which of its pictures a thing of this look standing on `tile` is drawn in**: a number from 0 to
-## one under `variants()`, a hash of the tile spread so that neighbouring tiles differ, the same
+## one under the count `in_variants()` set, a hash of the tile spread so that neighbouring tiles differ, the same
 ## however often it is asked, so the same placement is the same picture every time it streams in and
 ## nothing is saved for it. 0 for a look with one picture, and no hash is worked out for it. The one
 ## place the reading is made: a live event holds its answer (`EventInstance.picture_variant()`).
