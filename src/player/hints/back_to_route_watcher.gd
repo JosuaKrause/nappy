@@ -4,7 +4,7 @@ extends HintWatcher
 ## arrow, its head pointing the way to go. Each time she goes the wrong way a bubble goes up and stands
 ## its few seconds like every other; it shows every time, and she may walk on regardless
 ## (gentle-owl #1253). Going the wrong way is answered with the turn-around and never with the
-## crosswalk (inbox #1951). One bubble, two cases, one hint (`HintKind.Kind.BACK_TO_ROUTE`):
+## crosswalk (inbox #1951 in mossy-hare). One bubble, two cases, one hint (`HintKind.Kind.BACK_TO_ROUTE`):
 ##
 ## - **Off the route**: she has stood off the route's ground (`TutorialRoute.runs_over()`: any ground,
 ##   a carriageway and a corner's far side included) for `OFF_ROUTE_SECONDS` without a break. The
@@ -34,8 +34,8 @@ extends HintWatcher
 ## *Proposed, not asked for*, each open to the player's overturn: the bubble stands its show length and
 ## goes even while she is still wrong, since a picture held over her for as long as she takes another
 ## way is nagging; it waits `OFF_ROUTE_SECONDS` off the route, so a corner cut does not flash one; six
-## steps behind is the measure of backwards. A higher hint replaces a lower one that is up
-## (`HintWatch`), so the wait does not let the crosswalk's bubble win the moment both apply.
+## steps behind is the measure of backwards. The crosswalk's bubble stays down while she is off the route
+## before the park (`UseZebraWatcher`), so it neither flashes during the wait nor follows the bubble.
 
 ## Seconds she is off the route before the bubble goes up.
 const OFF_ROUTE_SECONDS := 0.6

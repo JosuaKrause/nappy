@@ -1,5 +1,5 @@
 extends RefCounted
-## The wrong-way bubble (inbox #1951) on day 1's generated cities. Printed, and asserted through the
+## The wrong-way bubble (inbox #1951 in mossy-hare) on day 1's generated cities. Printed, and asserted through the
 ## runner where a count can fail; not a suite, run by name:
 ##
 ##     tools/test.sh probes/wrong_way_bubble.gd     (prints WRONG_WAY lines)
@@ -8,8 +8,9 @@ extends RefCounted
 ## day's seals planned and their bodies on the obstruction table, the tutorial route handed in), and a
 ## real `BackToRouteWatcher` over the real `WayToRoute` and `TutorialRoute` is asked. The counts:
 ##
-## - **doorstep**: the doorstep's tile is on the route's ground on every seed, so the first tick of play
-##   is not "off the route"; asserted.
+## - **doorstep**: the doorstep's tile and every tile of her front step (the notch between the doorstep
+##   and her door) are on the route's ground on every seed, so the first tick of play and standing on
+##   the step are not "off the route"; asserted, and the correct path stands on each.
 ## - **correct path** (asserted nought): every tile of the route's ground visited in `steps_along`
 ##   order, each facing the four ways for a second, and from every distinct step a retreat of
 ##   `BACK_TILES` less one.
@@ -52,6 +53,9 @@ func run(t: TestRunner) -> void:
 		var route := day.route
 		if not route.runs_over(map.world_to_tile(map.doorstep_world_position())):
 			counts["doorstep_off"] += 1
+		for tile in map.rect_tiles(map.home_tile_rect()):
+			if not route.runs_over(tile):
+				counts["doorstep_off"] += 1
 		sweeps.append(_sweep_time(map, route))
 		_the_correct_path(map, route, counts)
 		_every_way_off(map, route, counts, kinds)

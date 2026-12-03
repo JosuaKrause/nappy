@@ -330,6 +330,7 @@ func run(t: TestRunner) -> void:
 	_test_the_watcher_hands_her_piece_her_tile_and_heading(t)
 	_test_no_route_no_bubble(t)
 	_test_the_zebra_asks_on_the_road_with_a_crossing_near(t)
+	_test_the_zebra_stays_down_off_the_route_before_the_park(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_walk_wide_asks_for_an_amber_caret_ahead(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
@@ -568,6 +569,38 @@ func _test_the_zebra_asks_on_the_road_with_a_crossing_near(t: TestRunner) -> voi
 	var distant := UseZebraWatcher.new(far, NearestCrossing.new(far))
 	t.check(not distant.asks(_frame_at(Vector2i(5, 4))), "a crossing eleven tiles off is no answer: nothing")
 	t.check(distant.asks(_frame_at(Vector2i(5, 5))), "ten tiles off it is, and she asks")
+
+## **Going the wrong way is answered with the turn-around and never with the crosswalk**
+## (inbox #1951 in mossy-hare): on a day-1 walk the crosswalk's bubble does not ask on a road off the route until
+## she has stood in the park, so no flash comes before the wrong-way bubble and none after it, and
+## it asks on the route's own road, after the park and on every day that has no route.
+func _test_the_zebra_stays_down_off_the_route_before_the_park(t: TestRunner) -> void:
+	var map := _Ground.new()
+	for y in range(0, 6):
+		map.lay(Vector2i(5, y), GameEnums.TileType.ROAD)
+		map.lay(Vector2i(21, y), GameEnums.TileType.ROAD)
+	map.lay(Vector2i(5, 5), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(21, 5), GameEnums.TileType.CROSSING)
+	var park := Rect2i(30, 0, 2, 2)
+	var route := _Route.new(20, park)
+	var watcher := UseZebraWatcher.new(map, NearestCrossing.new(map))
+	watcher.begin_walk(route)
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 2))),
+			"on a road off the route before the park the crosswalk does not ask")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3))), "nor on the next tick, nor ever while she is wrong")
+	t.check(watcher.asks(_frame_at(Vector2i(21, 2))),
+			"on the route's own road it asks, the crossing lesson as before")
+	watcher.shown()
+	watcher.asks(_frame_at(Vector2i(4, 3)))
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 3))),
+			"the route's show did not use up a wrong-way one: off the route it still does not ask")
+	watcher.asks(_frame_at(Vector2i(30, 0)))
+	watcher.asks(_frame_at(Vector2i(4, 3)))
+	t.check(watcher.asks(_frame_at(Vector2i(5, 2))), "once she has stood in the park it asks anywhere")
+	watcher.begin_walk(route)
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 2))), "a new walk starts again before the park")
+	watcher.begin_walk(null)
+	t.check(watcher.asks(_frame_at(Vector2i(5, 2))), "a day with no route has the crosswalk as ever")
 
 func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t: TestRunner) -> void:
 	var period := CityMap.period()

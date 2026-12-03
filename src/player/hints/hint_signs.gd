@@ -12,7 +12,7 @@ extends RefCounted
 ## *Proposed, not asked for*, open to the player's overturn: the question mark beside the chalk mark
 ## is the player's own example of an invitation, and the U-turn arrow back from a barrier is the
 ## player's own words, and so is the same U-turn arrow back to the route when she goes the wrong way
-## on day 1, beside the park tree (inbox #1951); the sound lines beside the thing under
+## on day 1, beside the park tree (inbox #1951 in mossy-hare); the sound lines beside the thing under
 ## the amber caret and the rule that a how-to (the crosswalk, the hut) has nothing beside its
 ## picture are the design's picks. The way to the park carries no arrow (the park tree stays as it
 ## is). Cross the street carries the slim blue arrow laid on the crosswalk, from her sidewalk to the

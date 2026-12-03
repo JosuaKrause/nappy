@@ -356,7 +356,7 @@ func arrives_at(segment: StreetNetwork.Segment) -> Vector2i:
 	var index := _streets.find(segment)
 	return _junctions[index] if index >= 0 else NO_JUNCTION
 
-## **Whether `tile` is on the route**: the doorstep's street, a lesson street, either of its
+## **Whether `tile` is on the route**: her front step, the doorstep's street, a lesson street, either of its
 ## sidewalks or its carriageway, or one of the junction boxes along it. The director asks it on
 ## each of her steps on day 1, so it reads the rects rather than building the route's tiles.
 func runs_over(tile: Vector2i) -> bool:
@@ -401,8 +401,10 @@ func ground() -> Dictionary:
 func is_beside_its_park(tile: Vector2i) -> bool:
 	return _park_rect.grow(Tuning.STREET_WIDTH).has_point(tile) or touches_its_park(tile)
 
-## **The route as units in the order she walks them**, laid once on the first ask: the doorstep's
-## street, then each junction box and the lesson street leaving it in turn, the last box, and the end
+## **The route as units in the order she walks them**, laid once on the first ask: her front step
+## (the notch between the doorstep and her door, `CityMap.home_tile_rect()`: where she starts, a step
+## before the route's first street and the same count, so standing on it is neither wrong nor ahead),
+## the doorstep's street, then each junction box and the lesson street leaving it in turn, the last box, and the end
 ## cell. The one place the route's ground is said, so `runs_over()`, `steps_along()`, `way_on()` and
 ## `ground()` agree and a change to where the route ends is a change here.
 func _route_units() -> Array[_Unit]:
@@ -411,6 +413,9 @@ func _route_units() -> Array[_Unit]:
 	_units_laid = true
 	if _home == null or _junctions.is_empty():
 		return _units
+	var front_step := _map.home_tile_rect()
+	if front_step.has_area():
+		_units.append(_Unit.new(front_step, _step_toward(_home.tile_rect(), front_step), 0, false))
 	var into_the_route := _junctions[0] - _home.other_end(_junctions[0])
 	var home := _Unit.new(_home.tile_rect(), into_the_route, 0, true)
 	_units.append(home)
@@ -430,6 +435,14 @@ func _route_units() -> Array[_Unit]:
 	if end.has_area():
 		_units.append(_Unit.new(end, Vector2i.ZERO, next, false))
 	return _units
+
+## The screen step from `from` to the rect `to` beside it: the way off her front step onto the street.
+static func _step_toward(to: Rect2i, from: Rect2i) -> Vector2i:
+	if to.position.y >= from.end.y:
+		return Vector2i.DOWN
+	if to.end.y <= from.position.y:
+		return Vector2i.UP
+	return Vector2i.RIGHT if to.position.x >= from.end.x else Vector2i.LEFT
 
 ## One stretch of the route: a tile rect, the step along it toward the park, and the steps count at
 ## its first tile. A street counts a step a tile along its axis; a junction box and the end cell

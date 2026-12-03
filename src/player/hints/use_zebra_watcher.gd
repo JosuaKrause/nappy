@@ -9,11 +9,21 @@ extends HintWatcher
 ## that runs across the screen, left or right for one that runs up it; zero in a junction's box,
 ## where the crosswalk is laid upright), read from the street's own corridor and never from her
 ## heading.
+##
+## **On day 1 it stays down while she is off the tutorial route before she has stood in the park**: going
+## the wrong way is answered with the turn-around (`BackToRouteWatcher`) and never with the crosswalk,
+## neither before it goes up nor after it comes down (inbox #1951 in mossy-hare), and a show the crosswalk never
+## made is not counted against the lesson's. On the route, and from the park on, it asks as it does on
+## every other day. *Proposed, not asked for:* off the route the cars of day 1 come back, and the
+## bubble about a car is held down all the same; a car closing on her raises the exclamation mark,
+## which takes every bubble down. The alternative is the crosswalk showing after the turn-around.
 
 var _map: CityMap
 var _crossings: NearestCrossing
 var _armed := true
 var _across := Vector2i.ZERO
+var _route: TutorialRoute = null
+var _stood_in_the_park := false
 
 func _init(map: CityMap, crossings: NearestCrossing) -> void:
 	_map = map
@@ -24,7 +34,9 @@ func kind() -> HintKind.Kind:
 	return HintKind.Kind.USE_ZEBRA
 
 ## Overrides HintWatcher.begin_walk.
-func begin_walk(_route: TutorialRoute) -> void:
+func begin_walk(route: TutorialRoute) -> void:
+	_route = route
+	_stood_in_the_park = false
 	_armed = true
 
 ## The way across the street she stands on, as of the last tick this watcher was asked.
@@ -36,6 +48,8 @@ func direction() -> Vector2i:
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	var tile := _map.world_to_tile(frame.position())
+	if _route != null and _route.has_in_its_park(tile):
+		_stood_in_the_park = true
 	if _map.tile_at(tile) != GameEnums.TileType.ROAD:
 		_armed = true
 		_across = Vector2i.ZERO
@@ -46,10 +60,14 @@ func asks(frame: HintFrame) -> bool:
 		_across = Vector2i.RIGHT
 	elif offsets.y >= 0 and offsets.x < 0:
 		_across = Vector2i.DOWN
-	if not _armed:
+	if not _armed or _is_going_the_wrong_way(tile):
 		return false
 	return _crossings.is_near(tile)
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false
+
+## Whether she is on a day-1 walk off the route's ground before the park: the wrong-way bubble's.
+func _is_going_the_wrong_way(tile: Vector2i) -> bool:
+	return _route != null and not _stood_in_the_park and not _route.runs_over(tile)

@@ -204,13 +204,17 @@ nothing beside its picture, bar one: cross the street, whose how-to is a move, l
 then: the U-turn beside a picture, the slim one on it; using the crosswalk shows the same picture with
 no arrow. `HintSigns` is the one place that says which hint carries which sign.
 
-**An arrow is true or it is not there**: one of the four screen directions, a way she can walk from
-where she stands, read from the world (the street and the side of the barrier she is on, the first
-step of the shortest walk back to the route, `WayToRoute.toward()`, or the route's own way on,
-`TutorialRoute.way_on()`) and never from the way she faces, bar one tie: of two equally good steps
-off a street (a junction box, an alley, open ground) the arrow takes the one more against her heading
-(`WayToRoute.toward()`). Her heading otherwise says only whether the wrong-way bubble speaks: not on a tick she
-already walks the arrow's way. A bubble whose whole message is its arrow (the wrong way) does not go up
+**An arrow is true or it is not there**: one of the four screen directions, read from the world (the
+street and the side of the barrier she is on, the first step of the shortest walk back to the route,
+`WayToRoute.toward()`, or the route's own way on, `TutorialRoute.way_on()`) and never from the way she
+faces, bar one tie: of two equally good steps the wrong-way arrow takes the one more against her
+heading (`WayToRoute.toward()`), which happens off a street (a junction box, an alley, open ground), on
+a street where both of its ends lead to the route, and on a tile a seal or a closure holds that she
+stands on. The turn-back arrow is a way she can walk from where she stands; the wrong-way arrow is the
+first step of a walk back that knows the day's closures and soft seals and no other body, so **its first
+step can land on a tile a stall or another body stands on**, a pick open to the player's overturn (the
+alternative is every standing body shut and the field swept again as bodies are drawn). Her heading
+otherwise says only whether the wrong-way bubble speaks: not on a tick she already walks the arrow's way. A bubble whose whole message is its arrow (the wrong way) does not go up
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
@@ -298,12 +302,19 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 - **Which bubbles carry an arrow, and the rule that makes one true**: the player asked for a
   reversing arrow at a barrier pointing the way back and for other arrows only where they give a
-  sensible direction (inbox #1830 in jolly-llama). That the U-turn arrow goes on the way back to
-  the route beside the park tree (the player's note on going the wrong way asked for the turn-around
-  and not the crosswalk, inbox #1951), that the four screen directions are the only ones, that a direction is read from the
-  world and not from her heading, and that a bubble comes down when its arrow stops being true are
-  the design's picks, open to the player's overturn in play. The alternatives are a straight arrow
-  for a sideways step off the route, the tree alone where no arrow is true, and the opposite of her
+  sensible direction (inbox #1830 in jolly-llama), and, on going the wrong way on day 1, for the
+  turn-around and not the crosswalk (inbox #1951 in mossy-hare), so the U-turn on the way back to the route is the
+  player's, and so is the crosswalk's bubble staying down off the route before the park. The design's
+  picks, each open to the player's overturn in play, are: the park tree beside that arrow (the
+  alternative is the arrow alone, or a straight arrow for a sideways step off the route); her heading
+  deciding whether the bubble speaks, not on a tick she already walks the arrow's way (the alternative
+  is a bubble that goes up regardless); the arrow running along the street she is on, whichever lane,
+  the carriageway included (the alternative is the step to the nearer sidewalk first); the walk back
+  knowing the day's closures and soft seals and no other body, so its first step can land on a tile a
+  stall or another body stands on (the alternative is every standing body shut, the field swept again
+  as bodies are drawn); that the four screen directions are the only ones; that a direction is read
+  from the world and not from her heading; and that a bubble comes down when its arrow stops being
+  true. The remaining alternatives are the tree alone where no arrow is true and the opposite of her
   heading for the way back from a barrier.
 
 - **Cross the street carries an arrow laid on the crosswalk**: the player named two options for

@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_steps_along_is_below_zero_exactly_where_the_route_is_not(t, map, route)
 	_test_way_on_leads_toward_the_park_along_the_route(t, map, route)
 	_test_ground_is_what_the_route_runs_over(t, map, route)
+	_test_her_front_step_is_ground_the_route_starts_on(t)
 	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
 	_test_the_lessons_count_back_from_the_last_street(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
@@ -201,6 +202,33 @@ func _test_way_on_leads_toward_the_park_along_the_route(t: TestRunner, map: City
 		onward = onward and route.runs_over(tile + step) \
 				and route.steps_along(tile + step) >= route.steps_along(tile)
 	t.check(asked > 100 and onward, "one step on is a route tile and no step behind (%d asked)" % asked)
+
+## **Her front step is where the route starts** (the notch between the doorstep and her door,
+## `CityMap.home_tile_rect()`): on the route, at the count of the doorstep street's first tile so it
+## is neither behind nor ahead, with the step down onto the street as its way on, and one tile
+## further from the street is not. Standing on it asks nothing of the wrong-way bubble.
+func _test_her_front_step_is_ground_the_route_starts_on(t: TestRunner) -> void:
+	var map := _street_map()
+	var street := _arm(map, FIRST, FIRST + Vector2i.LEFT).tile_rect()
+	var step := Rect2i(street.position + Vector2i(4, -2), Vector2i(2, 2))
+	map.lay_home(step)
+	var route := _route(map)
+	var on := true
+	var steps := true
+	var way := true
+	for tile in map.rect_tiles(step):
+		on = on and route.runs_over(tile) and route.ground().has(tile)
+		steps = steps and route.steps_along(tile) == 0
+		way = way and route.way_on(tile) == Vector2i.DOWN
+	t.check(on and steps and way, "her front step is on the route at step nought, its way on down onto the street")
+	t.check(not route.runs_over(step.position + Vector2i.UP), "the tile behind it is not")
+	t.check(route.steps_along(street.position) == 0, "the street's own first tile counts the same")
+	t.check(not _street_map_route_runs_over_the_step(), "a map with no front step has none to count")
+
+func _street_map_route_runs_over_the_step() -> bool:
+	var map := _street_map()
+	var street := _arm(map, FIRST, FIRST + Vector2i.LEFT).tile_rect()
+	return _route(map).runs_over(street.position + Vector2i(4, -1))
 
 ## **The ground is exactly what the route runs over**, over every tile of the map.
 func _test_ground_is_what_the_route_runs_over(t: TestRunner, map: CityMap, route: TutorialRoute) -> void:
