@@ -227,6 +227,18 @@ const HARD_FAIL_TEXT := {
 	# `roadblock`'s guard (`EventCatalogue`, `masked_pursuer`'s own doc), and the same tone rule
 	# the rest of this table already keeps: what is lost is named, never dwelt on.
 	"masked_pursuer": "He caught you on the stairs.",
+	# The roadblock's guard, who leaves his post when she is near enough and catches her in the
+	# street, on a day and in the escape city alike: the same man as the stairs' (`EventCatalogue`,
+	# `_roadblock_draft()`), caught on a street, so the line names his post and ends the way a
+	# detention's does (`door_guard`): what happened, then what it means, never dwelt on. The
+	# closing roadblock's guard is the same man at the same kind of post.
+	"roadblock": "The guard left the roadblock and caught up with you. They took you in.",
+	"closing_roadblock": "The guard left the roadblock and caught up with you. They took you in.",
+	# The dog that charges at her, in act I's teaching day and every day after: it is the run
+	# button's lesson, so the line says what answers it, once, in the ordinary voice of the cyclist's
+	# and the lorry's.
+	"charging_dog": "The dog was on you before you could run.",
+	"charging_dog_tutorial": "The dog was on you before you could run.",
 	# The door's own guard, after she walked under a raised boom rather than through a hut: a
 	# detention, not a death — *"She gets detained/imprisoned or whatever in that case"* — said as
 	# plainly as the rest of the table, with the reason in the first half and the baby left out of
