@@ -2,7 +2,7 @@
 
 Inbox #1953 in misty-panda, said while playing day 1: day 1 has no yellow markings, and the yellow should show on
 every day or on none. The player decided: keep the tint for now, on all days, and remove it later if the tutorial
-comes to teach the way without it. Day 1 had none because a builder's switch (golden-sparrow, plush-alpaca) turned it
+comes to teach the way without it. Day 1 had none because a builder's switch (golden-sparrow-plush-alpaca) turned it
 off for the day that walks the tutorial, through `DaySpec.tints_the_route()`; the player's later words supersede it.
 Inbox #1841 in merry-wombat's aim (day 1 teaches finding a park with what exists every day) stands: no sign at a
 junction, nothing that stands only on day 1 points.

@@ -1,4 +1,4 @@
-# golden-sparrow — Play day 1 on a fresh run without looking for marks · 2026-11-29
+# golden-sparrow — Play day 1 on a fresh run and read the street and the yellow along its kerbs · 2026-11-29
 
 **What to do.** Play day 1 on three fresh runs (a fresh run is a new seed with no save: `tools/run.sh --seed <any>` with the title's start, so the opening shot plays), and on each look at the street and at the faint yellow along the kerbs of the streets the day's route walks: no sign stands at a junction, and the yellow is drawn on day 1 as on every day. After the third, play on to day 2 and walk it the same way.
 
