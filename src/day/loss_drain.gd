@@ -18,6 +18,14 @@ const VIGNETTE := &"vignette"
 
 var _material := ShaderMaterial.new()
 
+## A material with the grey's shader, for the boot's warm pass to draw once (`Main`), so the shader
+## compiles before the first loss: the flash is timed by physics ticks, and a compile in the beat's
+## own first frame would use up its fade.
+static func warm_material() -> ShaderMaterial:
+	var warm := ShaderMaterial.new()
+	warm.shader = preload("res://assets/shaders/loss_drain.gdshader")
+	return warm
+
 func _init() -> void:
 	name = "LossDrain"
 	# Under the HUD's layer (1), over the world's own (0).

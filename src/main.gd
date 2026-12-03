@@ -1792,12 +1792,12 @@ func _exit_tree() -> void:
 	if _sitting:
 		_sitting.atlas().release_the_loading_moments()
 
-## Gets the Compatibility renderer to compile the halo and shoreline shader programs before their
-## first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
+## Gets the Compatibility renderer to compile the halo, shoreline and lost-day grey shader programs
+## before their first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
 ## pipeline cache is a Forward+/Mobile (RenderingDevice) feature, and the engine's own proposal
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
-## open request — so the only lever left is a real draw call. Two throwaway `Node2D`s draw the
-## halo material and the south water's lines (`SouthWaterTile.lines_material()`, the material its
+## open request — so the only lever left is a real draw call. Three throwaway `Node2D`s draw the
+## halo material, the lost-day grey and the south water's lines (`SouthWaterTile.lines_material()`, the material its
 ## tile draws with), then are freed after the frame reaches the renderer. Their shader outputs are
 ## transparent (the water's draws a transparent colour its shader multiplies in), so the boot
 ## cannot flash either probe even though both sit inside the visible canvas.
@@ -1836,10 +1836,22 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	add_child(water_probe)
 	_pauses_with_the_game(water_probe)
 	water_probe.queue_redraw()
+
+	# The grey a lost day's beat reads the screen with: it draws the pixel under it as it is.
+	var grey_probe := Node2D.new()
+	grey_probe.name = "GreyWarm"
+	grey_probe.global_position = ground
+	grey_probe.material = LossDrain.warm_material()
+	grey_probe.draw.connect(func() -> void:
+		grey_probe.draw_rect(Rect2(Vector2.ZERO, Vector2.ONE), Color.WHITE))
+	add_child(grey_probe)
+	_pauses_with_the_game(grey_probe)
+	grey_probe.queue_redraw()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	halo_probe.queue_free()
 	water_probe.queue_free()
+	grey_probe.queue_free()
 
 ## The developer's furniture over the run — see `DebugReadout`, which is handed the run's
 ## configuration, the readout's label and layer from this scene, the run, the session its snapshots
@@ -2210,7 +2222,7 @@ func _focus_on_the_cause(end: DayEnd) -> LossFocus:
 		sources.append(source)
 		if end.has_a_cause_in_view() and end.cause_body() != null and source.body() == end.cause_body():
 			cause = source
-	return LossFocus.new(sources, cause, _player)
+	return LossFocus.new(sources, cause, _player, _edge_layer)
 
 ## What a section of the escape ending leads to, once `_on_day_finished()` has ended it as it ends
 ## any day — the section's `DaySpec` says the rest.

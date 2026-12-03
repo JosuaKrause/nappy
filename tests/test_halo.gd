@@ -50,6 +50,8 @@ func run(t: TestRunner) -> void:
 	await _test_the_rim_colour_ramp_ends(t)
 	await _test_the_rim_brightness_emphasises_low_values(t)
 	await _test_entity_halo_eases_toward_its_target(t)
+	await _test_a_lost_days_beat_dims_pins_and_lets_go_of_a_halo(t)
+	await _test_a_halo_draws_its_owners_picture_on_a_canvas(t)
 	await _test_a_fade_leaving_a_hair_of_alpha_arrives_at_zero(t)
 	_test_a_startled_car_clears_the_floor_at_its_horn_inner_radius(t)
 	await _test_an_ordinary_walker_is_a_candidate(t)
@@ -421,6 +423,51 @@ func _test_the_rim_brightness_emphasises_low_values(t: TestRunner) -> void:
 # should transition (hue and transparency) instead of immediately showing the actual value".)*
 # `EntityHalo` is the natural home for the eased state, since both `EventInstance` and `CrowdAgent`
 # already own one -- see its class doc.
+
+## What a lost day's beat does to a halo (`LossFocus`): `dim_to()` draws it at a share of its alpha,
+## `pin_full()` at full strength in a colour of its own and `unpin()` puts back what it was.
+func _test_a_lost_days_beat_dims_pins_and_lets_go_of_a_halo(t: TestRunner) -> void:
+	var halo := EntityHalo.new(func(_canvas: CanvasItem) -> void: pass, func() -> float: return 0.0)
+	t.add_child(halo)
+	halo.set_glow(0.4, Color.RED)
+	var frames := 0
+	while not _is_drawn_at(halo, 0.4) and frames < 600:
+		await t.get_tree().process_frame
+		frames += 1
+	t.check(_is_drawn_at(halo, 0.4), "the halo is lit before the beat")
+	var lit := _drawn(halo)
+	halo.dim_to(0.5)
+	t.close_to(_drawn(halo).a, 0.5 * lit.a, "dim_to draws the halo at a share of its alpha")
+	t.check(_drawn(halo).is_equal_approx(Color(lit.r, lit.g, lit.b, 0.5 * lit.a)), "in the same colour")
+	halo.dim_to(0.0)
+	t.close_to(_drawn(halo).a, 0.0, "and none of it at nothing")
+	halo.dim_to(1.0)
+	t.close_to(_drawn(halo).a, lit.a, "a full share is the halo as it was")
+	halo.pin_full(Color.WHITE)
+	t.check(_drawn(halo).is_equal_approx(Color(1.0, 1.0, 1.0, EntityHalo.MAX_ALPHA)),
+			"pin_full draws it at full strength in the colour given")
+	halo.pin_full(Color.BLUE)
+	halo.unpin()
+	t.check(_drawn(halo).is_equal_approx(lit), "unpin puts back what it was before the first pin")
+	halo.unpin()
+	t.check(_drawn(halo).is_equal_approx(lit), "and a second unpin changes nothing")
+	halo.free()
+
+## `draw_owner_on()` draws the owner's own picture on a canvas, lifted by the owner's bob.
+func _test_a_halo_draws_its_owners_picture_on_a_canvas(t: TestRunner) -> void:
+	var seen: Array[CanvasItem] = []
+	var halo := EntityHalo.new(func(canvas: CanvasItem) -> void: seen.append(canvas),
+			func() -> float: return -6.0)
+	t.add_child(halo)
+	var canvas := Node2D.new()
+	t.add_child(canvas)
+	canvas.draw.connect(func() -> void: halo.draw_owner_on(canvas))
+	canvas.queue_redraw()
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	t.check(not seen.is_empty() and seen[0] == canvas, "the owner's drawing runs on the canvas it is given")
+	canvas.free()
+	halo.free()
 
 func _test_entity_halo_eases_toward_its_target(t: TestRunner) -> void:
 	var traced := [0]

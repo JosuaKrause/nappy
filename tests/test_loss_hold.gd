@@ -11,9 +11,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_cause_beside_her_zooms_in_and_is_centred_with_her(t)
 	await _test_a_cause_on_her_screen_is_never_framed_wider_than_her_view(t)
 	await _test_both_stand_in_the_clear_middle_where_they_fit(t)
-	await _test_a_cause_she_could_not_see_zooms_out_until_both_fit(t)
-	await _test_a_cause_too_far_to_frame_keeps_her_in_the_picture(t)
-	await _test_the_margin_is_screen_px_whatever_her_zoom(t)
+	await _test_a_cause_she_could_not_see_never_zooms_the_view_out(t)
+	await _test_the_view_never_zooms_out_at_any_zoom_of_hers(t)
 	await _test_a_turned_view_frames_along_its_own_axes(t)
 	await _test_the_beat_eases_holds_and_gives_the_view_back(t)
 	await _test_a_loss_no_one_thing_caused_closes_in_on_her(t)
@@ -86,45 +85,38 @@ func _test_both_stand_in_the_clear_middle_where_they_fit(t: TestRunner) -> void:
 				seen.y / (VIEW.y * 0.5 * LossHold.CLEAR_SHARE)).length()
 		t.check(inside <= 1.001, "%s stands inside the vignette's clear middle (%s)" % [point, inside])
 
-func _test_a_cause_she_could_not_see_zooms_out_until_both_fit(t: TestRunner) -> void:
+func _test_a_cause_she_could_not_see_never_zooms_the_view_out(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
-	# Off her screen below, as an event heard from beyond her view is.
-	var cause := Vector2(1000.0, 1000.0 + 400.0)
-	var framing := await _framed(t, her, cause, 0.0)
-	var zoom: float = framing["zoom"]
-	t.check(zoom < ZOOM and zoom >= ZOOM * LossHold.FARTHEST_ZOOM, "zoomed out to fit (%s)" % zoom)
-	t.check(_inside_margin(her, framing, 0.0) and _inside_margin(cause, framing, 0.0),
-			"both stand inside the margin")
+	# Just off her screen below (180 px below her at her zoom), and well off it, as an event heard
+	# from beyond her view is: the view is her own, whatever the distance.
+	for below: float in [181.0, 271.0, 400.0, 3000.0]:
+		var framing := await _framed(t, her, Vector2(1000.0, 1000.0 + below), 0.0)
+		t.close_to(framing["zoom"], ZOOM, "%s px below her: her own zoom, never below it" % below)
+		t.check(_inside_margin(her, framing, 0.0), "%s px below her: she stays in the picture" % below)
+	var centre: Vector2 = (await _framed(t, her, Vector2(1000.0, 1400.0), 0.0))["centre"]
+	t.check(centre.y > her.y, "the picture leans toward the cause (%s)" % centre)
+	t.check(not _inside_margin(Vector2(1000.0, 1400.0), {"centre": centre, "zoom": ZOOM}, 0.0),
+			"and a cause farther than it can lean is not in the picture")
 
-func _test_a_cause_too_far_to_frame_keeps_her_in_the_picture(t: TestRunner) -> void:
+func _test_the_view_never_zooms_out_at_any_zoom_of_hers(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
-	var cause := Vector2(6000.0, 1000.0)
-	var framing := await _framed(t, her, cause, 0.0)
-	var zoom: float = framing["zoom"]
-	var centre: Vector2 = framing["centre"]
-	t.close_to(zoom, ZOOM * LossHold.FARTHEST_ZOOM, "no further out than the farthest zoom")
-	t.check(_inside_margin(her, framing, 0.0), "and she is still in the picture, inside the margin")
-	t.check(centre.x > her.x, "the picture leans toward the cause as far as it can (%s)" % centre)
-
-func _test_the_margin_is_screen_px_whatever_her_zoom(t: TestRunner) -> void:
-	var her := Vector2(1000.0, 1000.0)
-	var cause := Vector2(6000.0, 1000.0)
-	var framing := await _framed(t, her, cause, 0.0, 3.0)
-	t.close_to(framing["zoom"], 3.0 * LossHold.FARTHEST_ZOOM, "no further out than the farthest zoom of hers")
+	var framing := await _framed(t, her, Vector2(6000.0, 1000.0), 0.0, 3.0)
+	t.close_to(framing["zoom"], 3.0, "a cause too far to frame leaves her own zoom of three")
 	t.check(_inside_margin(her, framing, 0.0), "she stands inside the margin at a zoom of three")
+	t.check(float(framing["centre"].x) > her.x, "and the picture leans toward the cause")
 
 func _test_a_turned_view_frames_along_its_own_axes(t: TestRunner) -> void:
 	var her := Vector2(1000.0, 1000.0)
-	# Apart along the world's y: with the view turned a quarter, that is the screen's long side.
-	var cause := Vector2(1000.0, 1000.0 + 300.0)
+	# Apart along the world's y: with the view turned a quarter, that is the screen's long side, so
+	# the picture can lean further toward the cause before she reaches the margin.
+	var cause := Vector2(1000.0, 1000.0 + 500.0)
 	var straight: Dictionary = await _framed(t, her, cause, 0.0)
 	var turned_view: Dictionary = await _framed(t, her, cause, PI * 0.5)
-	var straight_zoom: float = straight["zoom"]
-	var turned_zoom: float = turned_view["zoom"]
-	t.check(turned_zoom > straight_zoom, "a turned view has the long side to spare (%s against %s)"
-			% [turned_zoom, straight_zoom])
-	t.check(_inside_margin(her, turned_view, PI * 0.5) and _inside_margin(cause, turned_view, PI * 0.5),
-			"and both are on screen, inside the margin, along the turned axes")
+	var straight_lean: float = float(straight["centre"].y) - her.y
+	var turned_lean: float = float(turned_view["centre"].y) - her.y
+	t.check(turned_lean > straight_lean, "a turned view has the long side to spare (%s against %s)"
+			% [turned_lean, straight_lean])
+	t.check(_inside_margin(her, turned_view, PI * 0.5), "and she is on screen, inside the margin, along the turned axes")
 
 func _test_a_loss_no_one_thing_caused_closes_in_on_her(t: TestRunner) -> void:
 	var at := Vector2(500.0, 500.0)

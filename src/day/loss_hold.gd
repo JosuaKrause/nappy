@@ -8,12 +8,15 @@ extends Node
 ## a key skips it. `finished` says when the summary may come up.
 ##
 ## **The cause is picked out, not drawn on**: a white flash opens the beat (`LossFlash`), and under
-## it the frozen frame loses its colour to grey (`LossDrain`), every halo, caret and her
-## exclamation mark but the cause's comes down, and the cause's own halo is a neutral white rim
-## (`LossFocus`), and the cause's own picture is drawn over the grey in colour
-## (`LossCauseCopy`): the one thing on screen that keeps its colour. The corners darken in with the zoom. Its camera is a plain
-## `Camera2D` of its own, made current over hers (hers is paused with the world), and freed at the
-## end, which hands the view back to hers.
+## it the frozen frame loses its colour to grey (`LossDrain`). Every halo but the cause's, every
+## caret (the cause's too), her exclamation mark and the screen-edge badge come down, and the
+## cause's own halo is a neutral white rim (`LossFocus`), and the cause's own picture is drawn over
+## the grey in colour (`LossCauseCopy`): the one thing on screen that keeps its colour. The corners
+## darken in with the zoom. The HUD, the thought bubble over her and the baby's sign stay up, in grey.
+## Its camera is a plain `Camera2D` of its own, made current over hers (hers is paused with the
+## world), and freed at the end, which hands the view back to hers. **The camera never zooms out**:
+## a cause off her screen is framed at her own zoom or closer, leaning toward it as far as she stays
+## inside the margin.
 ##
 ## Lives under `Main`, so it keeps running while the tree is paused.
 
@@ -49,12 +52,6 @@ const MARGIN := 90.0
 ## (or her) by closing in a little, so a cause standing on her or beside her is no longer almost the
 ## view she had. Less where her and the cause together do not fit in the margin at that zoom.
 const ZOOM_IN := 1.25
-## How far the framing may zoom out to fit a far cause, as a share of her own zoom; a cause farther
-## than that is framed as far as it goes with her still in view. A cause on her screen is never
-## framed wider than her own view; one that charged the baby from beyond it (a crying day's: the
-## field of a fire truck or a firefight reaches 340 to 380 px, a finale's explosion 520 px, against
-## the 180 px half-height of her screen at her zoom) is.
-const FARTHEST_ZOOM := 0.5
 
 var _camera: Camera2D = null
 var _drain: LossDrain = null
@@ -75,33 +72,22 @@ func _ready() -> void:
 ## The zoom that frames her and the cause together on a screen of `view_size` px, her own being
 ## `zoom`, with the camera turned by `turned` radians (0 while the view is not rotated): the
 ## closest at which both stand inside the vignette's clear middle (`CLEAR_SHARE`), at most
-## `ZOOM_IN` times hers (what it is when the cause stands on her or beside her, or is her), and at
-## least `FARTHEST_ZOOM` of hers. **A cause that stands on her own screen is never framed wider
-## than her own view**, even where the clear middle would ask for it: it then stands in the
-## vignette's shade rather than the picture zooming out. One she could not see is framed wider, until
-## both are inside the clear middle or the screen's `MARGIN`, never past `FARTHEST_ZOOM`.
+## `ZOOM_IN` times hers (what it is when the cause stands on her or beside her, or is her) and
+## **never below hers**: a cause that does not fit the clear middle at her own zoom, on her screen
+## or off it, stands in the vignette's shade or out of the picture (`_centre_for()` keeps her in it),
+## and the picture does not zoom out.
 static func _zoom_for(her: Vector2, cause: Vector2, view_size: Vector2, zoom: float,
 		turned: float) -> float:
 	var half := (cause - her).rotated(-turned).abs() * 0.5
+	if half.is_zero_approx():
+		return zoom * ZOOM_IN
 	var clear := view_size * 0.5 * CLEAR_SHARE
-	var inside_clear := INF
-	var on_screen := INF
-	var room := (view_size - Vector2(MARGIN, MARGIN) * 2.0).max(Vector2.ZERO)
-	if half.length() > 0.0:
-		inside_clear = 1.0 / Vector2(half.x / clear.x, half.y / clear.y).length()
-		on_screen = INF
-		if half.x > 0.0:
-			on_screen = minf(on_screen, room.x / (half.x * 2.0))
-		if half.y > 0.0:
-			on_screen = minf(on_screen, room.y / (half.y * 2.0))
-	var wanted := clampf(inside_clear, zoom * FARTHEST_ZOOM, zoom * ZOOM_IN)
-	if on_screen >= zoom:
-		wanted = maxf(wanted, zoom)
-	return wanted
+	var inside_clear := 1.0 / Vector2(half.x / clear.x, half.y / clear.y).length()
+	return clampf(inside_clear, zoom, zoom * ZOOM_IN)
 
 ## The world point the camera centres on at `zoom`: halfway between her and the cause, moved
 ## toward her only as far as it takes to keep her inside the screen's margin when the cause is too
-## far to frame.
+## far to frame (the picture then leans toward the cause as far as it can, and the cause is out of it).
 static func _centre_for(her: Vector2, cause: Vector2, view_size: Vector2, zoom: float,
 		turned: float) -> Vector2:
 	var apart := (cause - her).rotated(-turned)
@@ -144,7 +130,7 @@ func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 	_drain.drain_to(1.0)
 	_drain.clear_in_the_middle(CLEAR_SHARE)
 	if _focus:
-		_focus.clear_to(1.0)
+		_focus.clear()
 		_copy = _focus.cause_copy()
 		if _copy:
 			add_child(_copy)

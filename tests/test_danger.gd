@@ -157,6 +157,10 @@ func _test_a_warning_cannot_be_cleared_by_somebody_who_cannot_see_it(t: TestRunn
 	rig.warn(Stroller.Alert.SOON, 0.5)
 	t.check(rig.alert_level() == Stroller.Alert.SOON,
 			"and a quieter one can be raised once the loud one has gone")
+	rig.mute_alert(true)
+	t.check(rig.alert_level() == Stroller.Alert.NONE, "a lost day's beat takes the mark down")
+	rig.mute_alert(false)
+	t.check(rig.alert_level() == Stroller.Alert.SOON, "and puts it back as it was")
 	rig.free()
 
 ## The traffic half of the same finding, and the one the vocabulary's first row was not paying

@@ -1861,6 +1861,11 @@ class Rim extends SourceRim:
 	func is_held() -> bool:
 		return super.is_held() or band.is_held()
 
+	## Overrides SourceRim.held_halo.
+	func held_halo() -> EntityHalo:
+		var own := super.held_halo()
+		return own if own != null else band.held_halo()
+
 	## Overrides SourceRim.release.
 	func release() -> void:
 		_let_go()

@@ -296,6 +296,8 @@ func _test_the_barrier_rim_survives_the_departure(t: TestRunner) -> void:
 	t.check(frames > 60, "the departure lasts (%d frames)" % frames)
 	t.check(same and lit, "the band's rim is the same object and lit on every frame of it")
 	t.check(man_free, "and the instance never holds a second rim beside it")
+	t.check(guard.source().rim().held_halo() == rim,
+			"the halo the rim holds, the one a lost day's beat marks, is the band's")
 	stage.close()
 
 ## A heated roadblock streamed through `EventManager` itself, the only place the plan carries what

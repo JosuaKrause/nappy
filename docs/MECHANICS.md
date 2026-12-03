@@ -1621,19 +1621,21 @@ no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
 
 1. **The flash.** The frame freezes and one white flash goes up over the whole screen, the HUD
    included (0.6 opacity, fading out over 0.15 s: `LossFlash`). Under it the world cuts to grey, with
-   no fade (`LossDrain`, a shader that reads the screen), and every halo, caret and her exclamation
-   mark comes down (`LossFocus`). The one thing that caused the loss, when one thing did, stays: its
+   no fade (`LossDrain`, a shader that reads the screen), and every halo, caret, her exclamation
+   mark and the screen-edge badge comes down (`LossFocus`). The one thing that caused the loss, when one thing did, stays: its
    own picture is drawn over the grey in colour (`LossCauseCopy`) and its halo is a neutral white
-   rim at full strength, even if it was faint. The HUD and the summary keep their colour. One
+   rim at full strength, even if it was faint. The HUD and the summary keep their colour, and so do the thought bubble over her and the baby's sign over the pram, in grey. One
    flash, never repeated, white and not red, since red already means danger in the cue vocabulary.
 2. **The still beat**, 0.35 s on that frame, which the flash fades out inside.
 3. **The framing**: the camera eases (0.7 s) from her view to a framing of her and the cause
    together, closing in to at most 1.25 times her own zoom, and holds (1.5 s) before the summary
    comes up. The corners of the screen darken in with the zoom (a vignette, 0.85 black at the
    corners, clear in the middle third). The framing closes in as far as both stand inside the clear
-   middle; a cause on her own screen is never framed wider than her own view, and a cause she could
-   not see (a crying day's, whose field reaches 340 to 520 px against the 180 px half-height of
-   her screen) zooms out to fit, never past half of her zoom. When no one thing caused the loss,
+   middle, and **never zooms out**: the view is never wider than her own. A cause on her own
+   screen that does not fit the clear middle stands in the vignette's shade; one she could not see
+   (a crying day's, whose field reaches 340 to 520 px against the 180 px half-height of her
+   screen) is framed at her own zoom, the picture leaning toward it as far as she stays inside the
+   screen's margin, so a cause farther than that is not in the picture. When no one thing caused the loss,
    the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
 
 A tap or a key skips the whole beat. When it ends, under the summary, the camera, the grey, the

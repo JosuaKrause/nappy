@@ -4,7 +4,7 @@ Lose a day three ways and watch what the game does before the summary comes up: 
 street in front of a car; stand beside a loud event until a hard fail takes you (a charging dog,
 say); and let the baby cry on a day with one event beside you that charges her most. On each the
 world stops on the frame of the loss and one white flash goes up; under it the world cuts to grey,
-every halo and caret and the exclamation mark over her go, and the thing that caused the loss
+every halo and caret, the exclamation mark over her and the screen-edge badge go, and the thing that caused the loss
 stays in colour with a white rim round it; a short still beat follows; then the camera closes in
 on her and the cause, the screen's corners darken in with it, and it holds for about a second and
 a half before the summary comes up; a tap or a key skips it. The question a run answers: does the
