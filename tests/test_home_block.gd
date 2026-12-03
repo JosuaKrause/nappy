@@ -36,8 +36,6 @@ const UI := preload("res://tests/ui_screens.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
 ## Her street door and the building it stands in front of, read off the city's nodes.
 const HomeDoorReads := preload("res://tests/home_door_reads.gd")
-## The wall rows of her own building, the one that stands over the door.
-const HOME_ROWS := City.HOME_BUILDING_WALL_ROWS
 ## The seed of the run's own state in the door cases.
 const RUN_SEED := 2
 ## The seed PLAYTEST-134 found with only two wall rows on her own building, before this fix.
@@ -53,7 +51,7 @@ const CITY_SWEEP_SEEDS := 6
 
 func run(t: TestRunner) -> void:
 	_test_the_home_block_lot_geometry_is_already_seed_independent(t)
-	await _test_her_block_is_drawn_in_its_own_crafted_pictures(t)
+	await _test_her_building_has_the_escapes_floors_and_windows(t)
 	await _test_every_home_block_building_is_the_same_across_two_seeds(t)
 	_test_the_home_block_lot_is_deep_enough_for_four_wall_rows_on_a_spread_of_seeds(t)
 	_test_her_building_has_at_least_four_wall_rows_on_a_spread_of_seeds(t)
@@ -146,59 +144,71 @@ func _check_the_units_are_seen(t: TestRunner, city: City, label: String) -> void
 	t.check(seen == _roof_units_in(city),
 			"%s: every roof unit in the city stands on one lot (%d of %d)" % [label, seen, _roof_units_in(city)])
 
-# ------------------------------------------------------------- the crafted front ---
+# ------------------------------------------------------- the escape's own counts ---
 
-## Her block's front is the escape's plaster, brick and window, painted untinted, where every other
-## building keeps the tinted brick wall: the brick under a plaster band and the plinth on the ground
-## floor, plaster above, the escape's window in every cell that draws one.
-func _test_her_block_is_drawn_in_its_own_crafted_pictures(t: TestRunner) -> void:
-	var library := AtlasLibrary.new()
-	var city := _city_for(t, SHORT_SEED, library)
-	var home_fronts := 0
-	var other_fronts := 0
-	var other_walls := 0
-	for building: Building in city.buildings():
-		FrontReads.watch(building, library)
-	await UI.frames(t, 2)
-	var plaster: Array[StringName] = [Building.HOME_WALL, Building.HOME_WALL_MARKED]
-	for building: Building in city.buildings():
-		var front := FrontReads.look(building)
-		if not building.is_on_home_block():
-			for entry in front.painted():
-				if entry.picture == Building.WALL:
-					other_walls += 1
-			other_fronts += 1
+## The windows of each part of the escape's building, as the plan paints them: the part's name
+## (`InteriorMap.part_at()`) to how many wall tiles of it are windows.
+static func _escape_windows_by_part() -> Dictionary:
+	var plan := InteriorMap.build()
+	var counts := {}
+	for tile: Vector2i in plan.wall_tiles():
+		if plan.wall_kind_at(tile) == InteriorTile.Kind.WINDOW:
+			var part := InteriorMap.part_at(tile)
+			counts[part] = int(counts.get(part, 0)) + 1
+	return counts
+
+## Her own building, the one her street door stands in front of, shows the escape's building from
+## outside: as many floors above the ground as the escape walks (the lobby and each hallway) and, on
+## each, as many windows as that floor has in the escape (the lobby none, each hallway the same
+## number), drawn as the district draws a window over the district's own wall, with no picture of
+## the escape's walls anywhere on the front.
+func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> void:
+	var escape := _escape_windows_by_part()
+	var floors: Array[String] = ["lobby", "hallway_first", "hallway_second", "hallway_third"]
+	# The floors the escape walks above the ground, counted off its plan: the lobby and every hallway.
+	var walked := 0
+	var seen := {}
+	for tile: Vector2i in InteriorMap.build().floor_tiles():
+		var part := InteriorMap.part_at(tile)
+		if not seen.has(part) and (part == "lobby" or part.begins_with("hallway_")):
+			walked += 1
+		seen[part] = true
+	t.check(walked == City.HOME_BUILDING_WALL_ROWS and walked == floors.size(),
+			"her building's wall rows (%d) are the floors the escape walks above the ground (%d)"
+			% [City.HOME_BUILDING_WALL_ROWS, walked])
+	t.check(int(escape.get("hallway_third", 0)) > 0, "the escape's hallways have windows to count")
+	for seed_value: int in [SHORT_SEED, OTHER_SEED]:
+		var library := AtlasLibrary.new()
+		var city := _city_for(t, seed_value, library)
+		var building: Building = HomeDoorReads.building(city)
+		t.check(building != null, "seed %d: her street door stands in front of a building" % seed_value)
+		if building == null:
+			city.free()
 			continue
-		home_fronts += 1
+		FrontReads.watch(building, library)
+		await UI.frames(t, 2)
+		var front: FrontReads = FrontReads.look(building)
+		t.check(building.wall_tiles() == floors.size(),
+				"seed %d: her building shows %d floors, as the escape's building has (%d)"
+				% [seed_value, floors.size(), building.wall_tiles()])
+		for row in building.wall_tiles():
+			var windows := 0
+			for col in building.columns():
+				if front.window_at(col, row) != &"":
+					windows += 1
+			t.check(windows == int(escape.get(floors[row], 0)),
+					"seed %d: floor %d (%s) has the escape's %d windows (%d)"
+					% [seed_value, row, floors[row], int(escape.get(floors[row], 0)), windows])
+		var walls := 0
 		for entry in front.painted():
-			t.check(entry.picture != Building.WALL and entry.picture != Building.WALL_BASE,
-					"her block paints none of the shared tinted wall or plinth (%s)" % entry.picture)
-		for col in building.columns():
-			var ground := front.ground_floor_at(col)
-			t.check(ground == Building.HOME_PLINTH or ground == &"",
-					"her ground floor shows her own plinth in column %d (%s)" % [col, ground])
-		var brick_cells := 0
-		var plaster_cells := 0
-		for entry in front.painted():
-			if entry.picture == Building.HOME_BRICK:
-				brick_cells += 1
-				t.check(entry.row == 0, "her brick is on the ground floor only")
-			elif plaster.has(entry.picture):
-				plaster_cells += 1
-				t.check(entry.row > 0, "her plaster is on the floors above the ground floor only")
-		t.check(brick_cells > 0 and (building.wall_tiles() < HOME_ROWS or plaster_cells > 0),
-				"her building draws brick below and, when it is tall, plaster above (%d brick cells, %d plaster)"
-				% [brick_cells, plaster_cells])
-		for cell in front.window_cells():
-			var picture := front.window_at(cell.x, cell.y)
-			var ground_window := picture == Building.HOME_WINDOW_GROUND_DARK \
-					or picture == Building.HOME_WINDOW_GROUND_LIT
-			t.check(ground_window == (cell.y == 0),
-					"the lintel window is on the ground floor only, cell %s (%s)" % [cell, picture])
-	t.check(home_fronts == 3, "all three home-block buildings are checked (%d)" % home_fronts)
-	t.check(other_fronts > 0 and other_walls > 0,
-			"another block still paints the tinted wall, so the check is not vacuous (%d walls)" % other_walls)
-	city.queue_free()
+			var picture: StringName = entry.picture
+			t.check(not String(picture).begins_with("interior/"),
+					"seed %d: no picture of the escape's walls on her front (%s)" % [seed_value, picture])
+			if picture == Building.WALL:
+				walls += 1
+		t.check(walls == building.wall_tiles() * building.columns(),
+				"seed %d: every wall cell is the district's wall (%d)" % [seed_value, walls])
+		city.free()
 
 # ------------------------------------------------------------- the lot geometry ---
 
@@ -438,6 +448,8 @@ func _test_the_neighbors_window_boards_once_and_stays_on_one_cell(t: TestRunner)
 	city.fronts().board_neighbor_window()
 	var col := building.neighbor_window_col()
 	t.check(col >= 0, "boarded once asked")
+	t.check(building.has_window_at(building.neighbor_window_row(), col),
+			"the boarded cell is one of her building's windows")
 	city.fronts().board_neighbor_window()
 	t.check(building.neighbor_window_col() == col, "the same cell when asked again")
 	var reloaded := _city_for(t, SHORT_SEED)

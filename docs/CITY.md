@@ -413,12 +413,25 @@ brings it into frame. A roof this shallow (two rows on her own building, one on 
 under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
 of the three ever carries roof furniture — not a rule written for the home block, just what its
 own fixed height already means for that guard. Everything else about a home-block front — the
-ground floor's kept windows, no fire escape, no extra entrance door — is unchanged (see "A front
-is district and block purpose", below); this is only what decides its wall/roof colour, its
+ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
+block purpose", below, says; this is only what decides its wall/roof colour, its
 window style and pattern and its
 height. The block's *size and shape* still come from the seed's lattice — only how it is drawn
-does not — and the crafted look this is built to hold (`docs/DECISIONS.md`, M185) still replaces
-these parts once it exists.
+does not.
+
+**Her own building has the escape's floors and windows, and the outside shows nothing else of the
+inside** (inbox #1955 in the player's chat of 2026-12-03). It has as many floors as the escape's building
+has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
+`HOME_BUILDING_WALL_ROWS`), and on each floor as many windows as that floor has in the escape: none
+on the ground floor, which is the lobby, and on each floor above it the four windows of a hallway
+(`InteriorMap.WINDOW_COLUMNS`), laid along the front at the same shares of its width. The wall, the
+windows and the ground floor are the district's own pictures, tinted as any building's; none of the
+escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
+door stands in front of (`City._is_door_lot()`, the lot whose world span overlaps the door's) and hands
+it to that building (`Building.mark_as_her_building()`); the height and the neighbor's window read
+that one answer. Her windows never share a column: a front of four columns or more carries all four
+on each floor above the ground, and a front of fewer than four has a window in every column. `tests/test_home_block.gd` counts the floors and windows off the escape's own plan and holds
+the front to them.
 
 ## Calm zones
 
@@ -2496,19 +2509,21 @@ interior street runs into it and stops. What makes that legible is what is drawn
 pavement — without it the boundary reads as a road with a void along one side, and the map stops at
 an invisible wall.
 
-- **The border is the land, and each side says why the city ends.** South a bulkhead with a guard
-  rail along it and lanterns standing in the rail's line, and then open water, no buildings; east
+- **The border is the land, and each side says why the city ends.** South a sea wall a tile high,
+  with a guard rail along its coping and lanterns standing in the rail's line, and then open water,
+  no buildings; east
   and west a fence, then grass going into forest; north scree and then mountainside. It is the land
   rather than a ring of frontages dressing the edge. `City._paint_outside_the_map` paints its
   ground, outside the map, where no tile, route or event can reach. The rail and the lanterns
   (`QuayRail`, `QuayLantern`, stood there by `City._fit_out_the_bulkhead`) are the only objects on
-  it: they stand in the bulkhead row with no body, so the walkable set is the same tile for tile and
+  it: they stand on the coping in the bulkhead row with no body, so the walkable set is the same tile for tile and
   the boundary wall is still what stops her, now with a rail to show where it is. The rail runs past
   each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
   where the bridge leaves; a lantern stands opposite the axis of every street and the middle of every
   block. Water has its own surfaces, drawn from one live tile of drifting
   lines and absent from the static ground sheet and TileMap; the bulkhead and bridge remain in the
-  static ground, and the water is drawn beneath the bulkhead row too, behind its sea wall.
+  static ground, the bulkhead row being the opaque sea wall, and the water begins at its foot, on
+  the row south of it, so it never meets the promenade.
 - **A band runs the full width of the map, and there is nothing at a corner.** North and south own
   the corners outright, so the mountain and the water run the whole way across and the fence, grass
   and forest are what is left in between. **Giving a corner to whichever side it is further out of
@@ -2611,10 +2626,10 @@ Top-down camera with a fake vertical extrusion:
   multi-story building's ground floor never shows a window on a column she can stand in front of:
   it is shops or blank wall — the wall texture and its own plinth — with the entrance, the civic
   portico and the fire escape exactly where they already stand. A column she cannot stand in front
-  of is the exception below. **Her own building is the other exception** and keeps its ground-floor
-  windows, read off `CityMap.home_block_coordinate()` rather than off anything drawn — except the column(s) her
-  own front door's footprint overlaps (`Building.mark_door_span()`), which draw plain wall
-  instead, since a window behind a door she is standing in front of never showed anything. A
+  of is the exception below. Her own building's ground floor is the escape's lobby and draws no
+  window either, so none ever stands behind her door; the earlier reading that her building keeps
+  its ground-floor windows (PLAYTEST-123, statement 26) is set aside for the match with the escape's
+  window count, and is open to the player's overturn. A
   facade only one wall row tall is not multi-story, so its single row is unaffected either way. Each complete
   two-column span of a `COMMERCIAL` building is a 64×36px storefront. Each facade samples the
   four types in seeded, shuffled groups, using each once before repeating and avoiding an
@@ -2644,7 +2659,7 @@ Top-down camera with a fake vertical extrusion:
 - **A multi-story front with no other way in has one entrance door**
   (`Building._entrance_door_col()`), since a ground floor with no windows needs a way in. A
   storefront is a commercial front's way in and the portico a civic front's, so neither gets a
-  second; her own block keeps its windows and has her own door; a one-row facade keeps its
+  second; her own block has her own door; a one-row facade keeps its
   windows and has no door; the power station draws its own. Everything else — every `RESIDENTIAL`
   and `INDUSTRIAL` front, and a `COMMERCIAL` front one column wide, too narrow for a storefront —
   gets exactly one, an overlay standing on the ground line at its column's centre: the plain

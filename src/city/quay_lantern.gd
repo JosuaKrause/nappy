@@ -18,9 +18,10 @@ const LANTERN := &"props/quay_lantern"
 ## The atlas group the lantern is on, acquired on entering the tree and released on leaving it.
 const ATLAS_GROUP := &"street_kit"
 ## How far south of the map's edge the picture's bottom edge stands, in px: the plinth's foot sits
-## 2px above that edge (`quay_lantern.svg`), on the rail posts' foot line 19.5px into the bulkhead
-## row (`quay_rail.svg`). The two pictures and this number describe one line.
-const ANCHOR_BELOW_EDGE := 21.5
+## 2px above that edge (`quay_lantern.svg`), on the rail posts' foot line, the seaward edge of the
+## sea wall's coping (`QuayRail.FOOT_BELOW_EDGE`). Its anchor is 2px south of the rail's, so a
+## lantern sorts in front of the rail it stands in.
+const ANCHOR_BELOW_EDGE := QuayRail.FOOT_BELOW_EDGE + 2.0
 
 ## The baked atlas pages the lantern is drawn from (`AtlasLibrary`), handed by the city.
 var _atlas: AtlasLibrary = null

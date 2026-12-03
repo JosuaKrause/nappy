@@ -13,7 +13,7 @@ shader_type canvas_item;
 uniform vec4 base_color : source_color = vec4(0.129, 0.349, 0.475, 1.0);
 uniform vec4 line_color : source_color = vec4(1.0, 1.0, 1.0, 0.85);
 // Pixels between neighbouring centroids, on average. The tile is drawn a texel a world pixel.
-uniform float cell_size = 48.0;
+uniform float cell_size = 24.0;
 // How far a centroid may sit from its cell's centre, as a share of the cell.
 uniform float jitter = 0.8;
 // The largest intensity a centroid swings to either side, in cells: the outline between two

@@ -105,8 +105,9 @@ func present_block(block: Vector2i, state: CityState) -> void:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 
-## Boards the neighbor's window for the rest of the run: the third-floor window cell — row index
-## 3, ground floor is row 0 — nearest above her own door, on the one home-block `Building` the
+## Boards the neighbor's window for the rest of the run: the third-floor window — row index
+## 3, ground floor is row 0 — nearest above her own door (her building draws windows only where the
+## escape's hallways have them, so the nearest column that draws one), on the one home-block `Building` the
 ## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
 ## this height, down the hall from her own door. It stands above the top of the screen at the
 ## normal camera on her doorstep, facing away down the street — turning to face the building
@@ -122,6 +123,8 @@ func board_neighbor_window() -> void:
 	var best_col := 0
 	var best_distance := INF
 	for col in building.columns():
+		if not building.has_window_at(building.neighbor_window_row(), col):
+			continue
 		var distance := absf(building.column_centre_x(col) - door_centre_x)
 		if distance < best_distance:
 			best_distance = distance
@@ -131,16 +134,11 @@ func board_neighbor_window() -> void:
 			"the neighbor's window is boarded at column %d, row %d (the third floor)"
 			% [best_col, building.neighbor_window_row()])
 
-## The one home-block `Building` the door's own world-space span actually stands in front of —
-## every lot on the home block answers `is_on_home_block()`, but the door notch's columns are cut
-## out of every other one (`City._spawn_buildings()`'s own doc), so only this lot's world footprint
-## overlaps the door's span.
+## The one `Building` the door stands in front of, her own, as the city told it
+## (`Building.is_her_building()`).
 func _home_door_building() -> Building:
 	for building in _buildings:
-		if not building.is_on_home_block():
-			continue
-		var world := _map.tile_rect_to_world(building.lot_rect())
-		if world.position.x < _door_x_range.y and world.end.x > _door_x_range.x:
+		if building.is_her_building():
 			return building
 	return null
 
