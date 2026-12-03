@@ -1,0 +1,4 @@
+23:01:01
+23:01  up 6 days, 20 mins, 6 users, load averages: 2.47 3.19 3.64
+43070 /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path .../worktrees/lost-day-zoom
+exit=0 seconds=140

@@ -1,0 +1,5 @@
+23:19:23
+23:19  up 6 days, 38 mins, 6 users, load averages: 2.89 4.48 4.60
+93072 /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path .../worktrees/car-free-release
+93083 /Applications/Godot.app/Contents/MacOS/Godot --headless --quit-after 60 --path .../worktrees/lz-before
+exit=0 seconds=257

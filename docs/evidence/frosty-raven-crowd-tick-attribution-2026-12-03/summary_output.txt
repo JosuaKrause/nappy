@@ -1,0 +1,393 @@
+== T1. whole-mode tick, microseconds a tick, every run (round: us); median (min to max) per tree
+t00 v0.29.0 | 0: 1630, 1: 1493, 2: 1506, 3: 1530, 5: 1555, 6: 1674, 7: 1590, 8: 2116, 9: 1639, 10: 1997, 11: 1574, 12: 1568 | median 1582 (1493 to 2116)
+ta #817 one blocked record and one navigator every mover uses | 7: 1684, 8: 2032, 9: 1737, 10: 1956, 11: 1673, 12: 1975 | median 1846 (1673 to 2032)
+tb #835 one WorldMap for the city and the building | 7: 2540, 8: 2090, 9: 2040, 10: 2010, 11: 2841, 12: 2032 | median 2065 (2010 to 2841)
+t01 before #847 (walker and car one mover) | 1: 1637, 2: 2116, 3: 1654, 4: 2078, 5: 1686, 6: 1827, 7: 2503, 9: 2039, 11: 2854 | median 2039 (1637 to 2854)
+t02 #847 one mover, two strategies | 1: 1624, 2: 2099, 3: 1635, 4: 2069, 5: 1667, 6: 2556 | median 1868 (1624 to 2556)
+t03 #856 LaneMover base class, look and screen handed in | 1: 1662, 2: 2092, 3: 1674, 4: 1907, 5: 1702, 6: 2429 | median 1804 (1662 to 2429)
+t04 #888 GiveWay shared (after ExcitementSource #882) | 1: 1680, 2: 2133, 3: 1730, 4: 1934, 5: 1738, 6: 1713 | median 1734 (1680 to 2133)
+t05 #890 crowd steps on the physics tick, drawn interpolated (after #889) | 1: 2185, 2: 1726, 3: 1716, 4: 1722, 5: 1737, 6: 1707 | median 1724 (1707 to 2185)
+t06 #891 propose, check, commit (C2a) | 1: 2251, 2: 1738, 3: 2508, 4: 1727, 5: 1762, 6: 2460 | median 2007 (1727 to 2508)
+t07 #895 crowd yields to event figures (C2b) | 1: 1962, 2: 2163, 3: 2603, 4: 2042, 5: 1866, 6: 2578, 7: 2625, 9: 2207, 11: 2750 | median 2207 (1866 to 2750)
+tc #913 the crowd and city constants move from Tuning to their owners | 7: 2628, 8: 2866, 9: 2206, 10: 2327, 11: 2732, 12: 2018 | median 2477 (2018 to 2866)
+td #1257 the city area read through methods (field reads begin) | 7: 2454, 8: 2877, 9: 2241, 10: 2346, 11: 2468, 12: 2029 | median 2400 (2029 to 2877)
+t08 0d2e9f5ce, the commit before the lane interface | 1: 2063, 2: 2263, 3: 2364, 4: 2150, 5: 2341, 6: 3153, 7: 2593, 9: 2351, 11: 2600 | median 2351 (2063 to 3153)
+t09 #1261 narrow lane interface | 1: 2206, 2: 2123, 3: 2548, 4: 2669, 5: 2538, 6: 3375 | median 2543 (2123 to 3375)
+t10 #1336 strategies ask where their mover is through the lane | 1: 2328, 2: 2244, 3: 2493, 4: 2814, 5: 2428, 6: 2297 | median 2378 (2244 to 2814)
+t11 b3693bee7, after step 4b | 1: 2744, 2: 2323, 3: 2509, 4: 2647, 5: 2452, 6: 2315 | median 2481 (2315 to 2744)
+t12 main 531d62f71 | 0: 1898, 1: 2117, 2: 1636, 4: 2042, 8: 2303, 10: 2142, 12: 1708, 13: 1829, 14: 1866, 15: 1796, 16: 1644, 17: 1931, 18: 2166 | median 1898 (1636 to 2303)
+== T2 (coarse). paired readings, later tree minus earlier tree in one batch: round: microseconds, ratio; F = another agent's Godot at the start
+t00 -> t01  | 3: +124 1.081, 5: +132 1.085, 6F: +153 1.091 | all median +132 us (+124 to +153), ratio 1.085 | clean median +128 us (1.083, n=2)
+t00 -> t12 (not adjacent) | 0: +268 1.164, 2: +130 1.086, 8F: +187 1.088, 10: +145 1.072, 12: +141 1.090 | all median +145 us (+130 to +268), ratio 1.088 | clean median +143 us (1.088, n=4)
+t01 -> t02  | 1: -13 0.992, 2: -17 0.992, 4: -9 0.996 | all median -13 us (-17 to -9), ratio 0.992 | clean median -13 us (0.992, n=3)
+t02 -> t03  | 3: +39 1.024, 5: +34 1.021, 6F: -126 0.951 | all median +34 us (-126 to +39), ratio 1.021 | clean median +37 us (1.022, n=2)
+t03 -> t04  | 1: +19 1.011, 2: +42 1.020, 4F: +27 1.014 | all median +27 us (+19 to +42), ratio 1.014 | clean median +30 us (1.016, n=2)
+t04 -> t05  | 3: -14 0.992, 5: -1 1.000, 6: -5 0.997 | all median -5 us (-14 to -1), ratio 0.997 | clean median -5 us (0.997, n=3)
+t05 -> t06  | 1: +66 1.030, 2: +12 1.007, 4: +5 1.003 | all median +12 us (+5 to +66), ratio 1.007 | clean median +12 us (1.007, n=3)
+t06 -> t07  | 3: +95 1.038, 5: +104 1.059, 6: +118 1.048 | all median +104 us (+95 to +118), ratio 1.048 | clean median +104 us (1.048, n=3)
+t07 -> t08  | 1: +100 1.051, 2: +100 1.046, 4: +108 1.053 | all median +100 us (+100 to +108), ratio 1.051 | clean median +100 us (1.051, n=3)
+t08 -> t09  | 3: +184 1.078, 5: +197 1.084, 6F: +222 1.070 | all median +197 us (+184 to +222), ratio 1.078 | clean median +191 us (1.081, n=2)
+t09 -> t10  | 1: +121 1.055, 2F: +121 1.057, 4: +145 1.054 | all median +121 us (+121 to +145), ratio 1.055 | clean median +133 us (1.055, n=2)
+t10 -> t11  | 3: +16 1.006, 5: +24 1.010, 6: +18 1.008 | all median +18 us (+16 to +24), ratio 1.008 | clean median +18 us (1.008, n=3)
+t11 -> t12  | 1: -627 0.771, 4: -604 0.772 | all median -616 us (-627 to -604), ratio 0.772 | clean median -616 us (0.772, n=2)
+coarse ladder up to the step before main: sum of the adjacent steps' clean medians +735 us, product of their ratios 1.417
+== T2b (coarse). paired split-mode differences per part, adjacent steps, median over the step's batches (microseconds a tick)
+step          agents   signals   pockets   resolve keep_room     index    claims  give_way     gates     doors    player   n
+t00>t01         +130        -0        +0        -0        -0        -0        -0        -0        -0        -1        +0   3
+t01>t02          -22        +0        +0        +1        +0        -0        -0        -4        +0        +4        -0   3
+t02>t03          +35        -0        +0        +1        +0        +0        +0        +1        +0        +3        +2   3
+t03>t04           +9        +0        +0        -1        -0        -0        -0        +8        -0        -2        -1   3
+t04>t05           -1        +1        +0        -0        -0        -0        -0        +0        -0        +0        +2   3
+t05>t06          +12        +0        +0        -0        +0        -0        +0        +0        +0        -0        +0   3
+t06>t07         +107        -0        +0        -0        -0        -0        -0        +4        +0        -0        -0   3
+t07>t08          +86        +0        +0        -0        +0        +0        +0        -1        -0        +3        +6   3
+t08>t09         +114        -0        -0        +5        -0        -0        -0        +8        +1       +34        +1   3
+t09>t10          +62        +0        +0       +24        +0        -0        +0        +7        +4        +2       +28   3
+t10>t11           +5        -0        +0        +0        -0        -0        +0        +0        +2        -0        +1   3
+== T2 (fine). paired readings, later tree minus earlier tree in one batch: round: microseconds, ratio; F = another agent's Godot at the start
+t00 -> ta  | 7: +94 1.059, 9F: +98 1.060, 11F: +99 1.063 | all median +98 us (+94 to +99), ratio 1.060 | clean median +94 us (1.059, n=1)
+t00 -> t01 (not adjacent) | 3: +124 1.081, 5: +132 1.085, 6F: +153 1.091 | all median +132 us (+124 to +153), ratio 1.085 | clean median +128 us (1.083, n=2)
+t00 -> t12 (not adjacent) | 0: +268 1.164, 2: +130 1.086, 8F: +187 1.088, 10: +145 1.072, 12: +141 1.090 | all median +145 us (+130 to +268), ratio 1.088 | clean median +143 us (1.088, n=4)
+ta -> tb  | 8F: +57 1.028, 10F: +54 1.027, 12F: +57 1.029 | all median +57 us (+54 to +57), ratio 1.028 | no clean reading
+tb -> t01  | 7: -37 0.985, 9: -1 0.999, 11: +13 1.005 | all median -1 us (-37 to +13), ratio 0.999 | clean median -1 us (0.999, n=3)
+t01 -> t02  | 1: -13 0.992, 2: -17 0.992, 4: -9 0.996 | all median -13 us (-17 to -9), ratio 0.992 | clean median -13 us (0.992, n=3)
+t02 -> t03  | 3: +39 1.024, 5: +34 1.021, 6F: -126 0.951 | all median +34 us (-126 to +39), ratio 1.021 | clean median +37 us (1.022, n=2)
+t03 -> t04  | 1: +19 1.011, 2: +42 1.020, 4F: +27 1.014 | all median +27 us (+19 to +42), ratio 1.014 | clean median +30 us (1.016, n=2)
+t04 -> t05  | 3: -14 0.992, 5: -1 1.000, 6: -5 0.997 | all median -5 us (-14 to -1), ratio 0.997 | clean median -5 us (0.997, n=3)
+t05 -> t06  | 1: +66 1.030, 2: +12 1.007, 4: +5 1.003 | all median +12 us (+5 to +66), ratio 1.007 | clean median +12 us (1.007, n=3)
+t06 -> t07  | 3: +95 1.038, 5: +104 1.059, 6: +118 1.048 | all median +104 us (+95 to +118), ratio 1.048 | clean median +104 us (1.048, n=3)
+t07 -> tc  | 7: +2 1.001, 9: -1 0.999, 11F: -17 0.994 | all median -1 us (-17 to +2), ratio 0.999 | clean median +0 us (1.000, n=2)
+t07 -> t08 (not adjacent) | 1: +100 1.051, 2: +100 1.046, 4: +108 1.053 | all median +100 us (+100 to +108), ratio 1.051 | clean median +100 us (1.051, n=3)
+tc -> td  | 8: +11 1.004, 10: +19 1.008, 12: +11 1.005 | all median +11 us (+11 to +19), ratio 1.005 | clean median +11 us (1.005, n=3)
+td -> t08  | 7F: +138 1.056, 9: +110 1.049, 11F: +132 1.054 | all median +132 us (+110 to +138), ratio 1.054 | clean median +110 us (1.049, n=1)
+t08 -> t09  | 3: +184 1.078, 5: +197 1.084, 6F: +222 1.070 | all median +197 us (+184 to +222), ratio 1.078 | clean median +191 us (1.081, n=2)
+t09 -> t10  | 1: +121 1.055, 2F: +121 1.057, 4: +145 1.054 | all median +121 us (+121 to +145), ratio 1.055 | clean median +133 us (1.055, n=2)
+t10 -> t11  | 3: +16 1.006, 5: +24 1.010, 6: +18 1.008 | all median +18 us (+16 to +24), ratio 1.008 | clean median +18 us (1.008, n=3)
+t11 -> t12  | 1: -627 0.771, 4: -604 0.772 | all median -616 us (-627 to -604), ratio 0.772 | clean median -616 us (0.772, n=2)
+fine ladder up to the step before main: sum of the adjacent steps' clean medians +777 us, product of their ratios 1.430
+== T2b (fine). paired split-mode differences per part, adjacent steps, median over the step's batches (microseconds a tick)
+step          agents   signals   pockets   resolve keep_room     index    claims  give_way     gates     doors    player   n
+t00>ta           +96        +0        +0        -0        -0        +0        -0        -1        -0        -1        +0   3
+ta>tb            +51        -0        +0        +0        -0        -0        -0        -0        -0        -2        -0   3
+tb>t01            -2        +0        -0        -0        +0        -0        +0        -0        +0        +1        -0   3
+t01>t02          -22        +0        +0        +1        +0        -0        -0        -4        +0        +4        -0   3
+t02>t03          +35        -0        +0        +1        +0        +0        +0        +1        +0        +3        +2   3
+t03>t04           +9        +0        +0        -1        -0        -0        -0        +8        -0        -2        -1   3
+t04>t05           -1        +1        +0        -0        -0        -0        -0        +0        -0        +0        +2   3
+t05>t06          +12        +0        +0        -0        +0        -0        +0        +0        +0        -0        +0   3
+t06>t07         +107        -0        +0        -0        -0        -0        -0        +4        +0        -0        -0   3
+t07>tc            -7        +0        +0        -0        -0        -0        +0        -1        -0        +0        -0   3
+tc>td            +10        +0        +0        -0        -0        -0        +0        -0        -0        -1        -0   3
+td>t08          +107        +0        +0        +0        +0        +0        +0        +0        -0        +5        +8   3
+t08>t09         +114        -0        -0        +5        -0        -0        -0        +8        +1       +34        +1   3
+t09>t10          +62        +0        +0       +24        +0        -0        +0        +7        +4        +2       +28   3
+t10>t11           +5        -0        +0        +0        -0        -0        +0        +0        +2        -0        +1   3
+== T3. split mode, microseconds a tick per part (mean over the 36 cases), median over the tree's runs
+tree     agents   signals   pockets   resolve keep_room     index    claims  give_way     gates     doors    player       sum
+t00        1283         1         1        54         5         9         4        77        20       102        27      1582
+ta         1517         1         1        59         5        10         4        85        22       112        30      1845
+tb         1707         1         1        65         6        10         4        92        24       122        32      2064
+t01        1692         1         1        64         6        10         4        91        24       122        32      2047
+t02        1524         1         1        58         5         9         4        80        21       115        29      1847
+t03        1493         1         1        57         5         9         4        77        20       110        30      1808
+t04        1428         0         1        53         5         9         4        80        19       104        28      1731
+t05        1423         1         1        53         4         9         4        80        19       105        29      1729
+t06        1638         1         1        58         5        10         4        88        21       115        32      1975
+t07        1846         1         1        63         6        10         4       101        24       130        35      2221
+tc         2040         1         1        70         6        11         5       110        26       141        39      2451
+td         2014         1         1        68         6        11         4       108        26       138        38      2415
+t08        1969         1         1        64         6        10         4       101        23       134        43      2357
+t09        2097         1         1        70         6        10         4       110        24       163        44      2529
+t10        1930         1         1        87         5         9         4       105        26       151        67      2386
+t11        2004         1         1        90         6        10         4       108        29       157        71      2480
+t12        1351         1         1        92         5         9         4       125        28       157        70      1842
+== T4. every run's start
+r0-t00 start 20:56:46 1-min load 4.98 exit 0 seconds 163 foreign Godot at start 0
+r0-t12 start 20:56:46 1-min load 4.98 exit 0 seconds 180 foreign Godot at start 0
+r1-t00 start 21:01:58 1-min load 2.29 exit 0 seconds 123 foreign Godot at start 0
+r1-t01 start 21:05:38 1-min load 2.10 exit 0 seconds 134 foreign Godot at start 0
+r1-t02 start 21:05:38 1-min load 2.10 exit 0 seconds 133 foreign Godot at start 0
+r1-t03 start 21:09:13 1-min load 2.84 exit 0 seconds 135 foreign Godot at start 0
+r1-t04 start 21:09:13 1-min load 2.84 exit 0 seconds 136 foreign Godot at start 0
+r1-t05 start 21:12:50 1-min load 10.50 exit 0 seconds 214 foreign Godot at start 0
+r1-t06 start 21:12:50 1-min load 10.50 exit 0 seconds 216 foreign Godot at start 0
+r1-t07 start 21:17:46 1-min load 3.29 exit 0 seconds 160 foreign Godot at start 0
+r1-t08 start 21:17:46 1-min load 3.29 exit 0 seconds 166 foreign Godot at start 0
+r1-t09 start 21:21:54 1-min load 4.03 exit 0 seconds 169 foreign Godot at start 0
+r1-t10 start 21:21:54 1-min load 4.03 exit 0 seconds 177 foreign Godot at start 0
+r1-t11 start 21:26:12 1-min load 4.77 exit 0 seconds 210 foreign Godot at start 0
+r1-t12 start 21:26:12 1-min load 4.77 exit 0 seconds 183 foreign Godot at start 0
+r2-t00 start 21:56:02 1-min load 2.29 exit 0 seconds 124 foreign Godot at start 0
+r2-t01 start 21:51:49 1-min load 2.74 exit 0 seconds 172 foreign Godot at start 0
+r2-t02 start 21:51:49 1-min load 2.74 exit 0 seconds 171 foreign Godot at start 0
+r2-t03 start 21:47:36 1-min load 2.32 exit 0 seconds 171 foreign Godot at start 0
+r2-t04 start 21:47:36 1-min load 2.32 exit 0 seconds 173 foreign Godot at start 0
+r2-t05 start 21:43:54 1-min load 2.94 exit 0 seconds 140 foreign Godot at start 0
+r2-t06 start 21:43:54 1-min load 2.94 exit 0 seconds 141 foreign Godot at start 0
+r2-t07 start 21:39:34 1-min load 2.82 exit 0 seconds 173 foreign Godot at start 0
+r2-t08 start 21:39:34 1-min load 2.82 exit 0 seconds 179 foreign Godot at start 0
+r2-t09 start 21:35:23 1-min load 2.42 exit 0 seconds 163 foreign Godot at start 1
+r2-t10 start 21:35:23 1-min load 2.42 exit 0 seconds 170 foreign Godot at start 1
+r2-t11 start 21:31:03 1-min load 2.05 exit 0 seconds 180 foreign Godot at start 0
+r2-t12 start 21:56:02 1-min load 2.29 exit 0 seconds 140 foreign Godot at start 0
+r3-t00 start 22:00:24 1-min load 2.35 exit 0 seconds 126 foreign Godot at start 0
+r3-t01 start 22:00:24 1-min load 2.35 exit 0 seconds 135 foreign Godot at start 0
+r3-t02 start 22:02:59 1-min load 3.34 exit 0 seconds 133 foreign Godot at start 0
+r3-t03 start 22:02:59 1-min load 3.34 exit 0 seconds 135 foreign Godot at start 0
+r3-t04 start 22:05:35 1-min load 3.39 exit 0 seconds 140 foreign Godot at start 0
+r3-t05 start 22:05:35 1-min load 3.39 exit 0 seconds 139 foreign Godot at start 0
+r3-t06 start 22:08:15 1-min load 3.06 exit 0 seconds 200 foreign Godot at start 0
+r3-t07 start 22:08:15 1-min load 3.06 exit 0 seconds 207 foreign Godot at start 0
+r3-t08 start 22:12:02 1-min load 5.21 exit 0 seconds 185 foreign Godot at start 0
+r3-t09 start 22:12:02 1-min load 5.21 exit 0 seconds 194 foreign Godot at start 0
+r3-t10 start 22:15:36 1-min load 4.19 exit 0 seconds 190 foreign Godot at start 0
+r3-t11 start 22:15:36 1-min load 4.19 exit 0 seconds 194 foreign Godot at start 0
+r4-t01 start 22:19:10 1-min load 6.32 exit 0 seconds 170 foreign Godot at start 0
+r4-t02 start 22:19:10 1-min load 6.32 exit 0 seconds 170 foreign Godot at start 0
+r4-t03 start 22:22:21 1-min load 5.21 exit 0 seconds 154 foreign Godot at start 1
+r4-t04 start 22:22:21 1-min load 5.21 exit 0 seconds 156 foreign Godot at start 1
+r4-t05 start 22:25:17 1-min load 3.46 exit 0 seconds 140 foreign Godot at start 0
+r4-t06 start 22:25:17 1-min load 3.46 exit 0 seconds 141 foreign Godot at start 0
+r4-t07 start 22:27:59 1-min load 4.04 exit 0 seconds 162 foreign Godot at start 0
+r4-t08 start 22:27:59 1-min load 4.04 exit 0 seconds 168 foreign Godot at start 0
+r4-t09 start 22:31:08 1-min load 3.61 exit 0 seconds 203 foreign Godot at start 0
+r4-t10 start 22:31:08 1-min load 3.61 exit 0 seconds 211 foreign Godot at start 0
+r4-t11 start 22:35:00 1-min load 4.79 exit 0 seconds 204 foreign Godot at start 0
+r4-t12 start 22:35:00 1-min load 4.79 exit 0 seconds 176 foreign Godot at start 0
+r5-t00 start 22:41:25 1-min load 3.52 exit 0 seconds 129 foreign Godot at start 0
+r5-t01 start 22:41:25 1-min load 3.52 exit 0 seconds 138 foreign Godot at start 0
+r5-t02 start 22:44:03 1-min load 3.90 exit 0 seconds 139 foreign Godot at start 0
+r5-t03 start 22:44:03 1-min load 3.90 exit 0 seconds 141 foreign Godot at start 0
+r5-t04 start 22:46:45 1-min load 3.05 exit 0 seconds 142 foreign Godot at start 0
+r5-t05 start 22:46:45 1-min load 3.05 exit 0 seconds 142 foreign Godot at start 0
+r5-t06 start 22:49:28 1-min load 3.28 exit 0 seconds 143 foreign Godot at start 0
+r5-t07 start 22:49:28 1-min load 3.28 exit 0 seconds 149 foreign Godot at start 0
+r5-t08 start 22:52:17 1-min load 3.33 exit 0 seconds 185 foreign Godot at start 0
+r5-t09 start 22:52:17 1-min load 3.33 exit 0 seconds 194 foreign Godot at start 0
+r5-t10 start 22:55:52 1-min load 3.03 exit 0 seconds 185 foreign Godot at start 0
+r5-t11 start 22:55:52 1-min load 3.03 exit 0 seconds 188 foreign Godot at start 0
+r6-t00 start 23:01:01 1-min load 2.47 exit 0 seconds 140 foreign Godot at start 1
+r6-t01 start 23:01:01 1-min load 2.47 exit 0 seconds 150 foreign Godot at start 1
+r6-t02 start 23:03:52 1-min load 4.19 exit 0 seconds 201 foreign Godot at start 1
+r6-t03 start 23:03:52 1-min load 4.19 exit 0 seconds 204 foreign Godot at start 1
+r6-t04 start 23:09:57 1-min load 2.53 exit 0 seconds 138 foreign Godot at start 0
+r6-t05 start 23:09:57 1-min load 2.53 exit 0 seconds 138 foreign Godot at start 0
+r6-t06 start 23:12:35 1-min load 3.33 exit 0 seconds 199 foreign Godot at start 0
+r6-t07 start 23:12:35 1-min load 3.33 exit 0 seconds 208 foreign Godot at start 0
+r6-t08 start 23:19:23 1-min load 2.89 exit 0 seconds 247 foreign Godot at start 2
+r6-t09 start 23:19:23 1-min load 2.89 exit 0 seconds 257 foreign Godot at start 2
+r6-t10 start 23:24:00 1-min load 3.92 exit 0 seconds 176 foreign Godot at start 0
+r6-t11 start 23:24:00 1-min load 3.92 exit 0 seconds 179 foreign Godot at start 0
+r7-t00 start 23:30:23 1-min load 2.91 exit 0 seconds 131 foreign Godot at start 0
+r7-t01 start 23:33:02 1-min load 9.17 exit 0 seconds 211 foreign Godot at start 0
+r7-t07 start 23:37:15 1-min load 5.70 exit 0 seconds 210 foreign Godot at start 0
+r7-t08 start 23:41:06 1-min load 7.53 exit 0 seconds 207 foreign Godot at start 1
+r7-ta start 23:30:23 1-min load 2.91 exit 0 seconds 139 foreign Godot at start 0
+r7-tb start 23:33:02 1-min load 9.17 exit 0 seconds 212 foreign Godot at start 0
+r7-tc start 23:37:15 1-min load 5.70 exit 0 seconds 210 foreign Godot at start 0
+r7-td start 23:41:06 1-min load 7.53 exit 0 seconds 200 foreign Godot at start 1
+r8-t00 start 23:58:17 1-min load 4.29 exit 0 seconds 177 foreign Godot at start 1
+r8-t12 start 23:58:17 1-min load 4.29 exit 0 seconds 200 foreign Godot at start 1
+r8-ta start 23:44:54 1-min load 5.70 exit 0 seconds 170 foreign Godot at start 1
+r8-tb start 23:44:54 1-min load 5.70 exit 0 seconds 173 foreign Godot at start 1
+r8-tc start 23:49:27 1-min load 4.23 exit 0 seconds 229 foreign Godot at start 0
+r8-td start 23:49:27 1-min load 4.23 exit 0 seconds 229 foreign Godot at start 0
+r9-t00 start 00:05:58 1-min load 3.26 exit 0 seconds 136 foreign Godot at start 1
+r9-t01 start 00:08:43 1-min load 4.33 exit 0 seconds 172 foreign Godot at start 0
+r9-t07 start 00:11:56 1-min load 5.31 exit 0 seconds 179 foreign Godot at start 0
+r9-t08 start 00:15:15 1-min load 6.25 exit 0 seconds 187 foreign Godot at start 0
+r9-ta start 00:05:58 1-min load 3.26 exit 0 seconds 145 foreign Godot at start 1
+r9-tb start 00:08:43 1-min load 4.33 exit 0 seconds 172 foreign Godot at start 0
+r9-tc start 00:11:56 1-min load 5.31 exit 0 seconds 178 foreign Godot at start 0
+r9-td start 00:15:15 1-min load 6.25 exit 0 seconds 180 foreign Godot at start 0
+r10-t00 start 00:25:59 1-min load 5.45 exit 0 seconds 165 foreign Godot at start 0
+r10-t12 start 00:25:59 1-min load 5.45 exit 0 seconds 186 foreign Godot at start 0
+r10-ta start 00:19:23 1-min load 5.59 exit 0 seconds 163 foreign Godot at start 1
+r10-tb start 00:19:23 1-min load 5.59 exit 0 seconds 167 foreign Godot at start 1
+r10-tc start 00:22:30 1-min load 5.66 exit 0 seconds 188 foreign Godot at start 0
+r10-td start 00:22:30 1-min load 5.66 exit 0 seconds 188 foreign Godot at start 0
+r11-t00 start 00:33:06 1-min load 5.04 exit 0 seconds 132 foreign Godot at start 1
+r11-t01 start 00:37:07 1-min load 6.65 exit 0 seconds 235 foreign Godot at start 0
+r11-t07 start 00:41:23 1-min load 7.25 exit 0 seconds 222 foreign Godot at start 1
+r11-t08 start 00:53:26 1-min load 3.09 exit 0 seconds 208 foreign Godot at start 1
+r11-ta start 00:33:06 1-min load 5.04 exit 0 seconds 139 foreign Godot at start 1
+r11-tb start 00:37:07 1-min load 6.65 exit 0 seconds 236 foreign Godot at start 0
+r11-tc start 00:41:23 1-min load 7.25 exit 0 seconds 219 foreign Godot at start 1
+r11-td start 00:53:26 1-min load 3.09 exit 0 seconds 199 foreign Godot at start 1
+r12-t00 start 01:13:41 1-min load 2.97 exit 0 seconds 130 foreign Godot at start 0
+r12-t12 start 01:13:41 1-min load 2.97 exit 0 seconds 147 foreign Godot at start 0
+r12-ta start 00:59:54 1-min load 3.30 exit 0 seconds 161 foreign Godot at start 2
+r12-tb start 00:59:54 1-min load 3.30 exit 0 seconds 164 foreign Godot at start 2
+r12-tc start 01:05:59 1-min load 1.77 exit 0 seconds 160 foreign Godot at start 0
+r12-td start 01:05:59 1-min load 1.77 exit 0 seconds 161 foreign Godot at start 0
+r13-dx start 01:17:00 1-min load 2.36 exit 0 seconds 153 foreign Godot at start 0
+r13-t12 start 01:17:00 1-min load 2.36 exit 0 seconds 155 foreign Godot at start 0
+r14-dx start 01:19:56 1-min load 2.77 exit 0 seconds 160 foreign Godot at start 0
+r14-t12 start 01:19:56 1-min load 2.77 exit 0 seconds 161 foreign Godot at start 0
+r15-dx start 01:22:58 1-min load 2.92 exit 0 seconds 152 foreign Godot at start 1
+r15-t12 start 01:22:58 1-min load 2.92 exit 0 seconds 154 foreign Godot at start 1
+r16-dy start 01:27:31 1-min load 2.62 exit 0 seconds 137 foreign Godot at start 0
+r16-t12 start 01:27:31 1-min load 2.62 exit 0 seconds 142 foreign Godot at start 0
+r17-dy start 01:30:13 1-min load 2.61 exit 0 seconds 160 foreign Godot at start 3
+r17-t12 start 01:30:13 1-min load 2.61 exit 0 seconds 167 foreign Godot at start 3
+r18-dy start 01:37:01 1-min load 2.97 exit 0 seconds 180 foreign Godot at start 1
+r18-t12 start 01:37:01 1-min load 2.97 exit 0 seconds 185 foreign Godot at start 1
+== T5. whole-mode chains over the 36 cases against the first tree's, per run
+t00 round 0 cases equal to the first tree's 36 of 36
+t00 round 1 cases equal to the first tree's 36 of 36
+t00 round 2 cases equal to the first tree's 36 of 36
+t00 round 3 cases equal to the first tree's 36 of 36
+t00 round 5 cases equal to the first tree's 36 of 36
+t00 round 6 cases equal to the first tree's 36 of 36
+t00 round 7 cases equal to the first tree's 36 of 36
+t00 round 8 cases equal to the first tree's 36 of 36
+t00 round 9 cases equal to the first tree's 36 of 36
+t00 round 10 cases equal to the first tree's 36 of 36
+t00 round 11 cases equal to the first tree's 36 of 36
+t00 round 12 cases equal to the first tree's 36 of 36
+ta round 7 cases equal to the first tree's 24 of 36
+ta round 8 cases equal to the first tree's 24 of 36
+ta round 9 cases equal to the first tree's 24 of 36
+ta round 10 cases equal to the first tree's 24 of 36
+ta round 11 cases equal to the first tree's 24 of 36
+ta round 12 cases equal to the first tree's 24 of 36
+tb round 7 cases equal to the first tree's 24 of 36
+tb round 8 cases equal to the first tree's 24 of 36
+tb round 9 cases equal to the first tree's 24 of 36
+tb round 10 cases equal to the first tree's 24 of 36
+tb round 11 cases equal to the first tree's 24 of 36
+tb round 12 cases equal to the first tree's 24 of 36
+t01 round 1 cases equal to the first tree's 24 of 36
+t01 round 2 cases equal to the first tree's 24 of 36
+t01 round 3 cases equal to the first tree's 24 of 36
+t01 round 4 cases equal to the first tree's 24 of 36
+t01 round 5 cases equal to the first tree's 24 of 36
+t01 round 6 cases equal to the first tree's 24 of 36
+t01 round 7 cases equal to the first tree's 24 of 36
+t01 round 9 cases equal to the first tree's 24 of 36
+t01 round 11 cases equal to the first tree's 24 of 36
+t02 round 1 cases equal to the first tree's 24 of 36
+t02 round 2 cases equal to the first tree's 24 of 36
+t02 round 3 cases equal to the first tree's 24 of 36
+t02 round 4 cases equal to the first tree's 24 of 36
+t02 round 5 cases equal to the first tree's 24 of 36
+t02 round 6 cases equal to the first tree's 24 of 36
+t03 round 1 cases equal to the first tree's 24 of 36
+t03 round 2 cases equal to the first tree's 24 of 36
+t03 round 3 cases equal to the first tree's 24 of 36
+t03 round 4 cases equal to the first tree's 24 of 36
+t03 round 5 cases equal to the first tree's 24 of 36
+t03 round 6 cases equal to the first tree's 24 of 36
+t04 round 1 cases equal to the first tree's 24 of 36
+t04 round 2 cases equal to the first tree's 24 of 36
+t04 round 3 cases equal to the first tree's 24 of 36
+t04 round 4 cases equal to the first tree's 24 of 36
+t04 round 5 cases equal to the first tree's 24 of 36
+t04 round 6 cases equal to the first tree's 24 of 36
+t05 round 1 cases equal to the first tree's 0 of 36
+t05 round 2 cases equal to the first tree's 0 of 36
+t05 round 3 cases equal to the first tree's 0 of 36
+t05 round 4 cases equal to the first tree's 0 of 36
+t05 round 5 cases equal to the first tree's 0 of 36
+t05 round 6 cases equal to the first tree's 0 of 36
+t06 round 1 cases equal to the first tree's 0 of 36
+t06 round 2 cases equal to the first tree's 0 of 36
+t06 round 3 cases equal to the first tree's 0 of 36
+t06 round 4 cases equal to the first tree's 0 of 36
+t06 round 5 cases equal to the first tree's 0 of 36
+t06 round 6 cases equal to the first tree's 0 of 36
+t07 round 1 cases equal to the first tree's 0 of 36
+t07 round 2 cases equal to the first tree's 0 of 36
+t07 round 3 cases equal to the first tree's 0 of 36
+t07 round 4 cases equal to the first tree's 0 of 36
+t07 round 5 cases equal to the first tree's 0 of 36
+t07 round 6 cases equal to the first tree's 0 of 36
+t07 round 7 cases equal to the first tree's 0 of 36
+t07 round 9 cases equal to the first tree's 0 of 36
+t07 round 11 cases equal to the first tree's 0 of 36
+tc round 7 cases equal to the first tree's 0 of 36
+tc round 8 cases equal to the first tree's 0 of 36
+tc round 9 cases equal to the first tree's 0 of 36
+tc round 10 cases equal to the first tree's 0 of 36
+tc round 11 cases equal to the first tree's 0 of 36
+tc round 12 cases equal to the first tree's 0 of 36
+td round 7 cases equal to the first tree's 0 of 36
+td round 8 cases equal to the first tree's 0 of 36
+td round 9 cases equal to the first tree's 0 of 36
+td round 10 cases equal to the first tree's 0 of 36
+td round 11 cases equal to the first tree's 0 of 36
+td round 12 cases equal to the first tree's 0 of 36
+t08 round 1 cases equal to the first tree's 0 of 36
+t08 round 2 cases equal to the first tree's 0 of 36
+t08 round 3 cases equal to the first tree's 0 of 36
+t08 round 4 cases equal to the first tree's 0 of 36
+t08 round 5 cases equal to the first tree's 0 of 36
+t08 round 6 cases equal to the first tree's 0 of 36
+t08 round 7 cases equal to the first tree's 0 of 36
+t08 round 9 cases equal to the first tree's 0 of 36
+t08 round 11 cases equal to the first tree's 0 of 36
+t09 round 1 cases equal to the first tree's 0 of 36
+t09 round 2 cases equal to the first tree's 0 of 36
+t09 round 3 cases equal to the first tree's 0 of 36
+t09 round 4 cases equal to the first tree's 0 of 36
+t09 round 5 cases equal to the first tree's 0 of 36
+t09 round 6 cases equal to the first tree's 0 of 36
+t10 round 1 cases equal to the first tree's 0 of 36
+t10 round 2 cases equal to the first tree's 0 of 36
+t10 round 3 cases equal to the first tree's 0 of 36
+t10 round 4 cases equal to the first tree's 0 of 36
+t10 round 5 cases equal to the first tree's 0 of 36
+t10 round 6 cases equal to the first tree's 0 of 36
+t11 round 1 cases equal to the first tree's 0 of 36
+t11 round 2 cases equal to the first tree's 0 of 36
+t11 round 3 cases equal to the first tree's 0 of 36
+t11 round 4 cases equal to the first tree's 0 of 36
+t11 round 5 cases equal to the first tree's 0 of 36
+t11 round 6 cases equal to the first tree's 0 of 36
+t12 round 0 cases equal to the first tree's 0 of 36
+t12 round 1 cases equal to the first tree's 0 of 36
+t12 round 2 cases equal to the first tree's 0 of 36
+t12 round 4 cases equal to the first tree's 0 of 36
+t12 round 8 cases equal to the first tree's 0 of 36
+t12 round 10 cases equal to the first tree's 0 of 36
+t12 round 12 cases equal to the first tree's 0 of 36
+t12 round 13 cases equal to the first tree's 0 of 36
+t12 round 14 cases equal to the first tree's 0 of 36
+t12 round 15 cases equal to the first tree's 0 of 36
+t12 round 16 cases equal to the first tree's 0 of 36
+t12 round 17 cases equal to the first tree's 0 of 36
+t12 round 18 cases equal to the first tree's 0 of 36
+== T6 (t00 beside t12). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+round 0 | day 1 t00 2859, t12 3461 (+603, 1.21) | day 9 t00 788, t12 854 (+66, 1.08) | day 14 t00 1243, t12 1378 (+135, 1.11) 
+round 2 | day 1 t00 2586, t12 2722 (+137, 1.05) | day 9 t00 711, t12 815 (+105, 1.15) | day 14 t00 1222, t12 1370 (+149, 1.12) 
+round 8F | day 1 t00 3643, t12 3869 (+226, 1.06) | day 9 t00 960, t12 1124 (+164, 1.17) | day 14 t00 1745, t12 1917 (+172, 1.10) 
+round 10 | day 1 t00 3347, t12 3438 (+91, 1.03) | day 9 t00 934, t12 1094 (+161, 1.17) | day 14 t00 1711, t12 1893 (+182, 1.11) 
+round 12 | day 1 t00 2632, t12 2837 (+204, 1.08) | day 9 t00 756, t12 888 (+132, 1.17) | day 14 t00 1314, t12 1400 (+86, 1.07) 
+== T6 (t11 beside t12). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+round 1 | day 1 t11 4922, t12 3568 (-1355, 0.72) | day 9 t11 1274, t12 1052 (-222, 0.83) | day 14 t11 2036, t12 1731 (-305, 0.85) 
+round 4 | day 1 t11 4697, t12 3298 (-1398, 0.70) | day 9 t11 1298, t12 1105 (-193, 0.85) | day 14 t11 1945, t12 1724 (-222, 0.89) 
+== T6 (t08 beside t09). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+round 3 | day 1 t08 4291, t09 4607 (+316, 1.07) | day 9 t08 1087, t09 1191 (+104, 1.10) | day 14 t08 1714, t09 1847 (+133, 1.08) 
+round 5 | day 1 t08 3886, t09 4207 (+321, 1.08) | day 9 t08 1212, t09 1354 (+142, 1.12) | day 14 t08 1925, t09 2053 (+128, 1.07) 
+round 6F | day 1 t08 6107, t09 6454 (+347, 1.06) | day 9 t08 1186, t09 1307 (+122, 1.10) | day 14 t08 2167, t09 2363 (+196, 1.09) 
+== T6 (t09 beside t10). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+round 1 | day 1 t09 3779, t10 3997 (+218, 1.06) | day 9 t09 1027, t10 1091 (+63, 1.06) | day 14 t09 1813, t10 1896 (+83, 1.05) 
+round 2F | day 1 t09 3651, t10 3887 (+235, 1.06) | day 9 t09 995, t10 1034 (+39, 1.04) | day 14 t09 1721, t10 1811 (+90, 1.05) 
+round 4 | day 1 t09 4689, t10 4912 (+223, 1.05) | day 9 t09 1189, t10 1236 (+47, 1.04) | day 14 t09 2130, t10 2295 (+165, 1.08) 
+== T6 (t06 beside t07). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+round 3 | day 1 t06 4511, t07 4635 (+124, 1.03) | day 9 t06 1096, t07 1155 (+59, 1.05) | day 14 t06 1916, t07 2019 (+103, 1.05) 
+round 5 | day 1 t06 3004, t07 3187 (+183, 1.06) | day 9 t06 838, t07 887 (+49, 1.06) | day 14 t06 1444, t07 1523 (+80, 1.06) 
+round 6 | day 1 t06 4443, t07 4434 (-8, 1.00) | day 9 t06 943, t07 1026 (+83, 1.09) | day 14 t06 1993, t07 2273 (+280, 1.14) 
+== T6 (t00 beside ta). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+round 7 | day 1 t00 2704, ta 2904 (+200, 1.07) | day 9 t00 750, ta 796 (+46, 1.06) | day 14 t00 1315, ta 1350 (+35, 1.03) 
+round 9F | day 1 t00 2726, ta 2946 (+220, 1.08) | day 9 t00 814, ta 883 (+70, 1.09) | day 14 t00 1377, ta 1381 (+4, 1.00) 
+round 11F | day 1 t00 2705, ta 2911 (+207, 1.08) | day 9 t00 740, ta 789 (+49, 1.07) | day 14 t00 1277, ta 1319 (+42, 1.03) 
+== T6 (tc beside t08). whole-mode tick by day (agents on the day: day 1: 234, day 9: 50, day 14: 86), microseconds a tick, every batch where both ran at the same moment
+== T7 (dx). diagnostic dx beside main (t12): main with the lane's 22 plain getters read as the mover's own fields in the two strategies (diagnostic_getters_read_directly.diff); nothing of it is proposed as a change
+round 13: dx 1777, t12 1829 (-52 us, ratio 0.972), chains equal in 36 of 36 cases | by day (dx minus main): day 1 -80, day 9 -21, day 14 -56 | agents column -31
+round 14: dx 1836, t12 1866 (-30 us, ratio 0.984), chains equal in 36 of 36 cases | by day (dx minus main): day 1 -45, day 9 -19, day 14 -26 | agents column -15
+round 15F: dx 1765, t12 1796 (-31 us, ratio 0.983), chains equal in 36 of 36 cases | by day (dx minus main): day 1 -48, day 9 -16, day 14 -28 | agents column -24
+== T7 (dy). diagnostic dy beside main (t12): dx, and also the lane's one-line delegations and the two position reads in the strategies and the crowd's own plain lane reads (diagnostic_lane_calls_read_directly.diff); nothing of it is proposed as a change
+round 16: dy 1562, t12 1644 (-82 us, ratio 0.950), chains equal in 36 of 36 cases | by day (dy minus main): day 1 -138, day 9 -40, day 14 -67 | agents column -44
+round 17F: dy 1820, t12 1931 (-111 us, ratio 0.943), chains equal in 36 of 36 cases | by day (dy minus main): day 1 -161, day 9 -62, day 14 -109 | agents column -62
+round 18F: dy 2061, t12 2166 (-105 us, ratio 0.952), chains equal in 36 of 36 cases | by day (dy minus main): day 1 -107, day 9 -70, day 14 -137 | agents column -52

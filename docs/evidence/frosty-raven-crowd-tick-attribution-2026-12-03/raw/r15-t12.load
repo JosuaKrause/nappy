@@ -1,0 +1,4 @@
+01:22:58
+ 1:22  up 6 days,  2:42, 6 users, load averages: 2.92 3.01 3.50
+92310 /Applications/Godot.app/Contents/MacOS/Godot --headless --path .../worktrees/review-1958b --script tools/bake_atlases.gd --
+exit=0 seconds=154
