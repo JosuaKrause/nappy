@@ -235,9 +235,10 @@ var _gait_moving := false
 ## sitters' and the busker's own idle timer (`EventLook.idle_is_stepping()`) so two of either kind
 ## placed on the same day do not lean or strum in lockstep.
 var _idle_phase_offset := 0.0
-## **Which of its look's pictures it is drawn in** (`LookSpec.variants()`), from 0: drawn once, in
-## `setup()`, from the tile it stands on with the same hash, so the same placement is the same
-## picture every time it streams in and nothing is saved for it. 0 for a look with one picture.
+## **Which of its look's pictures it is drawn in** (`LookSpec.variants()`), from 0: worked out in
+## `setup()`, and again in `move_to()`, from the tile it stands on (`LookSpec.variant_at()`), so the
+## same placement is the same picture every time it streams in and nothing is saved for it. 0 for a
+## look with one picture.
 var _picture_variant := 0
 
 ## **The map of the world this instance stands in** (`WorldMap`), handed in by the manager that makes
@@ -350,7 +351,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_gait_phase = 0.0
 	_gait_moving = false
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = _variant_where_it_stands(definition.look())
+	_picture_variant = definition.look().variant_at(WorldMap.tile_of(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -1193,7 +1194,7 @@ func move_to(at: Vector2) -> void:
 	_body.land_at(stance)
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = _variant_where_it_stands(_def.look())
+	_picture_variant = _def.look().variant_at(WorldMap.tile_of(position))
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()
@@ -1804,27 +1805,6 @@ func _advance_gait(moved: float) -> void:
 func _position_roll(salt: int) -> float:
 	var mixed := int(position.x) * 73856093 + int(position.y) * 19349663 + salt * 2971215073
 	return float(absi(mixed) % 4096) / 4096.0
-
-## **Which of `look`'s pictures a placement standing here is drawn in**: a number from 0 to one
-## under `LookSpec.variants()`, from the tile it stands on (`WorldMap.tile_of()`) rather than the
-## pixel, so where its body is stood inside its tile does not change the picture. 0 for a look with
-## one picture, and no hash is asked for it.
-func _variant_where_it_stands(look: LookSpec) -> int:
-	var count := look.variants()
-	if count <= 1:
-		return 0
-	return _tile_hash(WorldMap.tile_of(position)) % count
-
-## **A deterministic whole number from a tile, spread so that neighbouring tiles differ**: the
-## flock's spatial hash (`_position_roll()`'s two multipliers), then a 32-bit finalizer. The
-## multipliers alone change slowly down a north-south street (each tile south moves the roll by a
-## twenty-sixth), so neighbouring tiles there would draw the same picture. Kept to 32 bits at every
-## step, so no product leaves a 64-bit int.
-static func _tile_hash(tile: Vector2i) -> int:
-	var mixed := (tile.x * 73856093 ^ tile.y * 19349663) & 0xFFFFFFFF
-	for i in 2:
-		mixed = ((mixed ^ (mixed >> 16)) * 0x45d9f3b) & 0xFFFFFFFF
-	return mixed ^ (mixed >> 16)
 
 # ------------------------------------------------------------------ the halo ---
 # The ring itself is `EntityHalo`'s, shared with `CrowdAgent` — see that class for the offsets, the

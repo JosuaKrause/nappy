@@ -92,9 +92,9 @@ var _only_in_its_badge := false
 
 ## **How many pictures of the same thing the look is drawn in**: 1 for every look but the repair
 ## van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
-## event is drawn in is the event's to answer (`EventInstance.picture_variant()`, from where it
-## stands), so the same van is the same trade every time it streams in; the row keeps one look and
-## one badge silhouette whatever it is drawn in.
+## event is drawn in is read off its tile (`variant_at()`) and held by the event
+## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
+## the row keeps one look and one badge silhouette whatever it is drawn in.
 var _variants := 1
 
 ## A row with no picture of its own: nothing is drawn for it.
@@ -213,9 +213,30 @@ func flashes_as_it_goes_off() -> bool:
 func variants() -> int:
 	return _variants
 
+## **Which of its pictures a thing of this look standing on `tile` is drawn in**: a number from 0 to
+## one under `variants()`, a hash of the tile spread so that neighbouring tiles differ, the same
+## however often it is asked, so the same placement is the same picture every time it streams in and
+## nothing is saved for it. 0 for a look with one picture, and no hash is worked out for it. The one
+## place the reading is made: a live event holds its answer (`EventInstance.picture_variant()`).
+func variant_at(tile: Vector2i) -> int:
+	if _variants <= 1:
+		return 0
+	return _tile_hash(tile) % _variants
+
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
 	return _guard_sides.duplicate()
+
+## **A deterministic whole number from a tile, spread so that neighbouring tiles differ**: the
+## flock's spatial hash (`EventFlock._roll()`'s two multipliers), then a 32-bit finalizer. The
+## multipliers alone change slowly down a north-south street (each tile south moves the flock's roll
+## by a twenty-sixth), so neighbouring tiles there would draw the same picture. Kept to 32 bits at
+## every step, so no product leaves a 64-bit int.
+static func _tile_hash(tile: Vector2i) -> int:
+	var mixed := (tile.x * 73856093 ^ tile.y * 19349663) & 0xFFFFFFFF
+	for i in 2:
+		mixed = ((mixed ^ (mixed >> 16)) * 0x45d9f3b) & 0xFFFFFFFF
+	return mixed ^ (mixed >> 16)
 
 func _copy() -> LookSpec:
 	var spec := LookSpec.new()

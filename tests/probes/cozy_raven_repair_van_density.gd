@@ -15,11 +15,16 @@ extends RefCounted
 ## inside `Tuning.EVENT_STREAM_RADIUS` of her at any cell, the most with their picture's box in her
 ## view (`Tuning.VIEW_HALF_EXTENT` about her) at any cell and the mean over every cell walked, the
 ## routes walked, the distinct vans a route meets (a van whose tile lies in one of the route's own
-## cells, which takes in both sidewalks of a street the route walks) and the share of routes that
-## meet one, the vans standing on a tile a route runs along (`Corridor.carries_a_route()`, which a
-## wall is never offered), and each crew's count: the variant a live van is drawn in
-## (`EventInstance.picture_variant()`), worked out here with the instance's own hash of the tile its
-## body stands on (`EventInstance._tile_hash()`), since a plan is not a live event.
+## cells, `ReachabilityGrid.CELL` tiles square, so one sidewalk: the sidewalk she walks) and the share
+## of routes that meet one, the vans standing on a tile a route runs along (`Corridor.carries_a_route()`),
+## and each crew's count: the picture a live van is drawn in, read off the tile its body stands on by
+## the look itself (`LookSpec.variant_at()`, which `EventInstance` holds the answer of).
+##
+## **For a wall, "met" and "on-route" are zero by construction**: `RowGround` offers a wall no
+## ground on a cell a route runs along, so the two columns check that guarantee rather than measure
+## anything. Where the vans do stand is the placement rows' to say (`placement_rows.gd`, by the view
+## of the street a van stands on): a street her routes use counts there whichever sidewalk it is on,
+## so its count of vans "on her route" is the vans on the far sidewalk of her routes' streets.
 
 const ROW := "repair_van"
 const SEEDS := 18
@@ -65,7 +70,7 @@ func _measure(map: CityMap, day: int, row: EventDef, c: Dictionary) -> void:
 		tiles.append(map.world_to_tile(plan.placed_at()))
 		if corridor.carries_a_route(map.world_to_tile(plan.placed_at())):
 			c["on_route"] = int(c["on_route"]) + 1
-		var crew := EventInstance._tile_hash(WorldMap.tile_of(stands)) % row.look().variants()
+		var crew := row.look().variant_at(WorldMap.tile_of(stands))
 		crews[crew] = int(crews[crew]) + 1
 	c["placed"] = int(c["placed"]) + vans.size()
 	for branch in tree.branches():
