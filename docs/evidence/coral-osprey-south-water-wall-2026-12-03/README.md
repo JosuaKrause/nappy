@@ -1,8 +1,8 @@
 # The south water's wall and its cells at half the size, 2026-12-03
 
 **What this shows.** The southern waterfront at play scale (1280x720, zoom 2: a world pixel is two
-screen pixels) on seed 4242, day 1, before and after the build for inbox #1949: the bulkhead row is
-now a sea wall a tile high in the three-quarter view, the coping at the promenade's level and its
+screen pixels) on seed 4242, day 1, before and after the build for inbox #1949 in coral-osprey:
+the bulkhead row is now a sea wall a tile high in the three-quarter view, the coping at the promenade's level and its
 face dropping to the water, which begins at its foot; and the south water's Voronoi cells are 24
 world pixels across instead of 48, with a still and a burst at 32 for comparison.
 

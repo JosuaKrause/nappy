@@ -17,16 +17,16 @@
 
 ### voronoi-water-settings
 
-- **Question:** amber-puffin, the cells are now 24 world pixels: keep 24, or 32? And keep the other settings as they are, or change which? (built on my pick)
+- **Question:** amber-puffin, keep the water's settings as they are, or change which? The cells are now 24 world pixels, the reading of your "maybe 2x smaller" (inbox #1949 in coral-osprey); B, 32, is shown beside it if the water reads too busy. (built on my pick)
 - **Context:**
-  - **Cell size:** 24 world pixels between centroids on average, three quarters of a ground tile; your note asked for "maybe 2x smaller" than the 48 the water was first drawn at (inbox #1949), read as 24. [The options alone](../evidence/south-water-wall-2026-12-03/question-cell-size.png) show the same patch of water at A 48 (before), B 32 and C 24 (built); `water-cells-24.gif` and `water-cells-32.gif` in [the evidence folder](../evidence/south-water-wall-2026-12-03/README.md) show each moving. 32 is one number in `SouthWaterTile` (`CELL_SIZE` 32, `CELLS` 12); the tile and its cost stay as they are either way.
+  - **Cell size:** 24 world pixels between centroids on average, three quarters of a ground tile; your note asked for "maybe 2x smaller" than the 48 the water was first drawn at (inbox #1949 in coral-osprey), read as 24, open to your overturn. [The options alone](../evidence/coral-osprey-south-water-wall-2026-12-03/question-cell-size.png) show the same patch of water at A 48 (before), B 32 and C 24 (built); `water-cells-24.gif` and `water-cells-32.gif` in [the evidence folder](../evidence/coral-osprey-south-water-wall-2026-12-03/README.md) show each moving. 32 is one number in `SouthWaterTile` (`CELL_SIZE` 32, `CELLS` 12); the tile and its cost stay as they are either way.
   - **Line width:** 1.25 world pixels, which is 2.5 screen pixels on the desktop and about 3.75 on a phone held sideways. Kept at the smaller cell, where the outlines are twice as dense; 1.0 is the alternative if the water reads too white.
   - **Line brightness:** white at 85% over the blue.
   - **Intensity swing:** up to 0.25 of a cell to either side, so at 24 an outline moves by up to about 6 world pixels, the same share of a cell as before. A smaller swing draws fewer of the curved look's hooks and moves less.
   - **Periods:** each centroid swings on its own period between 3 and 7 s.
   - **Placement:** each centroid sits anywhere in the middle 80% of its cell; a wider spread made the drawing miss outlines.
   - **Cost:** none of these changes what a frame costs.
-  - **My pick:** C, 24, the plain reading of "2x smaller", and the other settings kept, since each still reads at the smaller cell; each is one number in the shader or the tile.
+  - **My pick:** keep them all, 24 included, since each still reads at the smaller cell; each is one number in the shader or the tile.
   - **You:** 
   - **Me:** 
 

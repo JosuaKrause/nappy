@@ -105,7 +105,7 @@ The tile's clock is the city clock, which pauses with gameplay. Roof rotors and 
 canvases, with their pixels absent from the static layers. [Runtime bursts](evidence/m159-scenery-animation-2026-09-26/README.md)
 show all four cases; [the south water in play](evidence/amber-puffin-in-the-game-2026-11-25/README.md)
 shows the water beside the earlier one, and
-[the sea wall](evidence/south-water-wall-2026-12-03/README.md) shows the wall and the cells at
+[the sea wall](evidence/coral-osprey-south-water-wall-2026-12-03/README.md) shows the wall and the cells at
 24 and 32 pixels.
 
 | Assets | Runtime binding and behaviour |

@@ -1,7 +1,7 @@
 # gentle-elk — The south water's cells at half the size, and a sea wall a tile high between the promenade and the water · 2026-12-03 · not from an entry
 
-The player, playing `main`, asked two things of the south water (inbox #1949): its Voronoi cells
-about half the size, and a wall about a tile high between the street and the water, which went
+The player, playing `main`, asked two things of the south water (inbox #1949 in coral-osprey):
+its Voronoi cells about half the size, and a wall about a tile high between the street and the water, which went
 "all the way to the street". The note answers the cell size the review item amber-puffin's
 settings question asked about. Built on the picks the brief named, each open to the player's
 overturn.
@@ -80,4 +80,5 @@ y-sorted with the entities. `tests/test_visuals.gd` holds every whole ground til
 included. `tests/test_south_water_tile.gd` holds the tile seamless at its new period.
 `tests/test_no_pop_in.gd` and `tests/test_scenery_residency.gd` pass unchanged: the wall is ground
 on the chunked TileMap and streams with it. The stills, the review sheet, the cell-size question's
-picture and the bursts at 24 and 32 are under `docs/evidence/south-water-wall-2026-12-03/`.
+picture and the bursts at 24 and 32 are under
+`docs/evidence/coral-osprey-south-water-wall-2026-12-03/`.
