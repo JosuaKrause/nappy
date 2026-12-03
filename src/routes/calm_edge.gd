@@ -18,6 +18,8 @@ const _NEIGHBOUR_OFFSETS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vect
 
 var _cells: Array[Vector2i] = []
 var _cell_set := {}
+var _street_keys: Array[Vector3i] = []
+var _junction_list: Array[Vector2i] = []
 
 ## The edge of the calm area whose rect is `rect` on `map`: every walkable cell outside the rect with
 ## a tile next to a calm tile of it.
@@ -35,7 +37,44 @@ static func of(map: CityMap, rect: Rect2i) -> CalmEdge:
 		edge._cells.append(cell)
 	edge._cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	edge._find_the_streets_and_junctions(map)
 	return edge
+
+## The streets that hold a cell of the edge and the junctions at their ends, with any junction whose
+## box holds a cell of the edge (a T on a zone's side), each once, in the edge's cell order.
+func _find_the_streets_and_junctions(map: CityMap) -> void:
+	var streets := {}
+	var junctions := {}
+	for cell in _cells:
+		var rect := rect_of(cell)
+		for tile in map.rect_tiles(rect):
+			var junction := CityMap.junction_at(tile)
+			if junction != Vector2i(-1, -1) and not junctions.has(junction):
+				junctions[junction] = true
+				_junction_list.append(junction)
+			var segment := map.street_network().segment_containing(tile)
+			if segment == null or not map.has_street(segment.key()) or streets.has(segment.key()):
+				continue
+			streets[segment.key()] = true
+			_street_keys.append(segment.key())
+			for end: Vector2i in [segment.a, segment.b]:
+				if not junctions.has(end):
+					junctions[end] = true
+					_junction_list.append(end)
+
+## The cells of the edge, as cell coordinates, in reading order.
+func cells() -> Array[Vector2i]:
+	return _cells
+
+## The keys of the streets that hold a cell of the edge: for a one-block park the four streets round
+## it, for a courtyard none, since its archway touches it from inside the block.
+func streets() -> Array[Vector3i]:
+	return _street_keys
+
+## The park's junctions: the junctions at the ends of its streets, and any junction whose box holds
+## a cell of the edge. A route to the area ends at the first of them it reaches.
+func junctions() -> Array[Vector2i]:
+	return _junction_list
 
 ## Whether the cell holding `tile` is a cell of the edge.
 func touches(tile: Vector2i) -> bool:

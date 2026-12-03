@@ -220,6 +220,11 @@ func _test_the_park_streets_units_are_apart_from_the_routes(t: TestRunner, map: 
 	var units := route.park_street_units()
 	t.check(units == [park_street.tile_rect(), _box(FAR + Vector2i.DOWN)],
 			"the park street's units are the street and its far box (got %s)" % [units])
+	t.check(route.is_the_park_street(park_street),
+			"the street along the park is the park's street, for the seals to leave open")
+	for lesson in route.lesson_streets():
+		t.check(not route.is_the_park_street(lesson),
+				"the lesson street %s is not the park's street" % lesson.key())
 	var route_units := route.units_past_the_first_block()
 	t.check(route_units.size() == 5 and not route_units.has(units[0])
 			and not route_units.has(units[1]),

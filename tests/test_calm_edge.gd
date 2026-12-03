@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides(t)
 	_test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t)
 	_test_ground_nobody_can_walk_is_no_edge(t)
+	_test_the_streets_and_junctions_of_a_block_park(t)
 
 func _park_map() -> CityMap:
 	var map := StreetMap.full()
@@ -74,6 +75,28 @@ func _test_an_end_cell_is_beside_a_corner_box_on_each_of_its_two_streets(t: Test
 			t.check(edge.touches(rect.position), "and touches the park")
 	t.check(edge.end_cells_at(BLOCK + Vector2i(-1, -1)).is_empty(),
 			"a junction away from the park has no end cell")
+
+## **The streets of a one-block park are the four round it, and its junctions their ends**: the four
+## corners, each once, and no junction away from the park; the cells are the edge's sixteen.
+func _test_the_streets_and_junctions_of_a_block_park(t: TestRunner) -> void:
+	var map := _park_map()
+	var edge := CalmEdge.of(map, CityMap.block_rect(BLOCK))
+	var network := map.street_network()
+	var expected := {}
+	for side: int in [StreetNetwork.Side.NORTH, StreetNetwork.Side.SOUTH, StreetNetwork.Side.WEST,
+			StreetNetwork.Side.EAST]:
+		expected[network.beside_block(BLOCK, side).key()] = true
+	t.check(edge.streets().size() == 4, "the park has four streets (%d)" % edge.streets().size())
+	for key in edge.streets():
+		t.check(expected.has(key), "the street %s runs along the park" % [key])
+	var corners := {}
+	for junction in edge.junctions():
+		corners[junction] = true
+	t.check(edge.junctions().size() == 4 and corners.size() == 4,
+			"the park has four junctions, each once (%s)" % [edge.junctions()])
+	for corner in _corners():
+		t.check(corners.has(corner), "the corner %s is one of the park's junctions" % corner)
+	t.check(edge.cells().size() == 16, "the edge holds sixteen cells (%d)" % edge.cells().size())
 
 ## A cell whose touching tiles nobody can walk on is no part of the edge: a route cannot start there.
 func _test_ground_nobody_can_walk_is_no_edge(t: TestRunner) -> void:

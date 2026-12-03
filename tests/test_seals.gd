@@ -80,11 +80,64 @@ func run(t: TestRunner) -> void:
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
 	_test_day_two_leaves_day_ones_walk_open(t)
+	_test_a_seal_stands_clear_of_the_end_cell_of_a_route(t)
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
 
 # ------------------------------------------------------------------------ setup ---
+
+## A walk that carries the tiles it is handed and runs along no street (`RouteSource`): the end cell of
+## a route to a park, on a street the walk does not run along.
+class _EndCells extends RouteSource:
+	var tiles := {}
+
+	## Overrides RouteSource.has_end_cells.
+	func has_end_cells() -> bool:
+		return true
+
+	## Overrides RouteSource.carries_a_route.
+	func carries_a_route(tile: Vector2i) -> bool:
+		return tiles.has(tile)
+
+## **A seal stands clear of the end cell of a route where the street lets it.** A burst main's bodies,
+## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
+## second tile of an end cell beside the street's box: the seal is sited at the nearest tile whose
+## bodies clear it. With an end cell at each end no site clears, and the seal stands at the nearest
+## one rather than not at all, so every street off the walk still carries one.
+func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
+	var rect := segment.tile_rect()
+	var barricade := SealPlanner.candidate_named("burst_main_seal")
+	var near := _EndCells.new()
+	var both := _EndCells.new()
+	for tile in map.rect_tiles(Rect2i(rect.position, Vector2i(2, 2))):
+		near.tiles[tile] = true
+		both.tiles[tile] = true
+	for tile in map.rect_tiles(Rect2i(Vector2i(rect.end.x - 2, rect.position.y), Vector2i(2, 2))):
+		both.tiles[tile] = true
+	var middle := SealPlanner.seal_street(Shipped.rows(), map, segment, barricade, RouteSource.new(),
+			{}, [] as Array[Vector2i], false)
+	t.check(_covers(map, middle.bodies(), near.tiles),
+			"the case is real: a burst main at the street's middle covers the end cell")
+	var moved := SealPlanner.seal_street(Shipped.rows(), map, segment, barricade, near, {},
+			[] as Array[Vector2i], false)
+	t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), near.tiles),
+			"told the end cell, the seal's bodies cover none of it")
+	var squeezed := SealPlanner.seal_street(Shipped.rows(), map, segment, barricade, both, {},
+			[] as Array[Vector2i], false)
+	t.check(not squeezed.bodies().is_empty(),
+			"with an end cell at each end the street still carries its seal")
+
+## Whether a body of `bodies`, with her own beside it, covers a tile of `tiles`.
+func _covers(map: CityMap, bodies: Array[EventPlan], tiles: Dictionary) -> bool:
+	for body in bodies:
+		for tile: Vector2i in tiles:
+			if map.tile_to_world(tile).distance_to(body.body_at()) \
+					<= body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS:
+				return true
+	return false
 
 ## Where a hard seal's bodies stand across `segment`: the spacing the planner gives any world rect
 ## (`SealPlanner.positions_across`, which `place_hard_on`, the door structure and the mast sites
@@ -159,6 +212,9 @@ func _candidate_segments(map: CityMap, tree: RouteTree,
 		if home and key == home.key():
 			continue
 		if map.is_main_road(not segment.horizontal, segment.a.x):
+			continue
+		# The street along the tutorial park stays open and empty on the day she walks the route.
+		if tutorial and tutorial.is_the_park_street(segment):
 			continue
 		found[key] = true
 	if tutorial:

@@ -38,6 +38,9 @@ class Day extends RefCounted:
 	## them: one `CityMap` is shared by every day of a seed and `repaint()` moves what is calm, so
 	## asking a later test to re-grow day 1 asks it against day 14's city.
 	var again: RouteTree
+	## Each calm area's edge (`CalmEdge`) by its block, made while the map was painted for this day,
+	## since `CalmEdge.of()` reads which tiles are calm and the map moves on to the next day.
+	var edges := {}
 
 var _days: Array[Day] = []
 
@@ -50,6 +53,8 @@ func run(t: TestRunner) -> void:
 	_test_the_tree_only_uses_streets_that_are_there(t)
 	_test_no_route_runs_along_the_main_road(t)
 	_test_a_route_crosses_a_carriageway_only_at_a_junction(t)
+	_test_a_route_ends_where_it_touches_its_area(t)
+	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
 	_test_the_two_routes_of_one_area_share_no_cell(t)
 	_test_a_tile_says_which_branches_it_carries(t)
 	_test_different_areas_share_ground(t)
@@ -65,6 +70,105 @@ func run(t: TestRunner) -> void:
 	_test_a_heading_turns_the_way_round_only_where_a_route_doubles_back(t)
 
 # ----------------------------------------------------------------- the branch ---
+
+## **A route to an area touches it in exactly one cell, its first, and ends at one of its
+## junctions** (inbox #1950, the player: route calculations stop when they touch a park). Over the
+## suite's days, for every route of every branch: its first cell is the one cell of its area's edge
+## (`CalmEdge`, the cells outside the area that touch it); no cell is on the area's ground; none but
+## the first is on one of the area's streets; and the cells it has in the boxes of the area's
+## junctions are in one box. Most routes hold exactly one box: the one they step into from the end
+## cell. A courtyard has no street and no junction, so its archway cell is the whole of its edge.
+func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
+	var asked := 0
+	var in_one_box := 0
+	for planned in _days:
+		for branch in planned.tree.branches():
+			var edge: CalmEdge = planned.edges.get(branch.area)
+			var area := _area_of(planned, branch.area)
+			if edge == null or area == null:
+				continue
+			var streets := {}
+			for key in edge.streets():
+				streets[key] = true
+			var junctions := {}
+			for junction in edge.junctions():
+				junctions[junction] = true
+			for route in branch.routes:
+				asked += 1
+				var touching := 0
+				var in_ground := 0
+				var on_streets := 0
+				var boxes := {}
+				for i in route.size():
+					var cell: Vector2i = route[i]
+					var tile := CalmEdge.rect_of(cell).position
+					if edge.touches(tile):
+						touching += 1
+						t.check(i == 0, "seed %d day %d: the cell of the edge is the first of the route (%d)"
+								% [planned.map.city_seed(), planned.day, i])
+					# A courtyard's end cell is the archway cell, which straddles the court's edge.
+					if i > 0 and area.rect.has_point(tile):
+						in_ground += 1
+					var segment := planned.map.street_network().segment_containing(tile)
+					if segment and streets.has(segment.key()) and i > 0:
+						on_streets += 1
+					var junction := CityMap.junction_at(tile)
+					if junction != Vector2i(-1, -1) and junctions.has(junction):
+						boxes[junction] = true
+				var where := "seed %d day %d area %s" % [planned.map.city_seed(), planned.day,
+						branch.area]
+				t.check(touching == 1, "%s: a route touches its area in one cell (%d)" % [where, touching])
+				t.check(in_ground == 0, "%s: no cell of a route is the area's ground (%d)" % [where, in_ground])
+				t.check(on_streets == 0, "%s: no cell but the first is on the area's streets (%d)"
+						% [where, on_streets])
+				t.check(boxes.size() <= 1, "%s: a route is in at most one of the area's junction boxes (%d)"
+						% [where, boxes.size()])
+				if boxes.size() == 1:
+					in_one_box += 1
+	t.check(asked > 0, "there were routes to ask (%d)" % asked)
+	t.check(in_one_box > 0, "some routes stepped into a junction box of their area (%d)" % in_one_box)
+
+## **A street holding only the end of a route is not on the tree**, at the street grain: it is not
+## on the tree, not walked and not marked for the kerb, while the end cell is still carried at the
+## cell grain. A street a route runs through is on the tree. The spur to the power station's door
+## (day 14) is route ground of its own and is left out of the first half.
+func _test_a_street_holding_only_ends_is_not_on_the_tree(t: TestRunner) -> void:
+	var only_ends := 0
+	for planned in _days:
+		var network := planned.tree.network()
+		var through := {}
+		var ends := {}
+		for branch in planned.tree.branches():
+			for route in branch.routes:
+				for i in route.size():
+					var cell: Vector2i = route[i]
+					var tile := CalmEdge.rect_of(cell).position
+					var segment := network.segment_containing(tile)
+					if segment == null:
+						continue
+					if i == 0:
+						ends[segment.key()] = tile
+					else:
+						through[segment.key()] = true
+		for key: Vector3i in through:
+			t.check(planned.tree.is_on_the_tree(key), "seed %d day %d: a street a route runs through is on the tree"
+					% [planned.map.city_seed(), planned.day])
+		if planned.day == Tuning.POWER_STATION_DAY:
+			continue
+		for key: Vector3i in ends:
+			if through.has(key):
+				continue
+			only_ends += 1
+			var segment := network.by_key(key)
+			var tile: Vector2i = ends[key]
+			t.check(not planned.tree.is_on_the_tree(key) and not planned.tree.walks_the_street(segment)
+					and not planned.tree.marks_the_kerb_at(tile),
+					"seed %d day %d: the street %s holds only the end of a route, so it is off the walk"
+					% [planned.map.city_seed(), planned.day, key])
+			t.check(planned.tree.carries_a_route(tile),
+					"seed %d day %d: the end cell on %s is still route ground"
+					% [planned.map.city_seed(), planned.day, key])
+	t.check(only_ends > 0, "there were streets holding only an end (%d)" % only_ends)
 
 ## A route is an ordered chain of grid cells, and it goes from a way into the calm area to the
 ## doorstep. Checked by walking it: consecutive cells have to be joined by a grid edge, the first
@@ -465,6 +569,8 @@ func _plan(map: CityMap, day: int) -> Day:
 	planned.blocked = map.blocked_segments(closed)
 	planned.home = ClosurePlanner.home_street(map)
 	planned.areas = ClosurePlanner.calm_areas(map)
+	for area in planned.areas:
+		planned.edges[area.block] = CalmEdge.of(map, area.rect)
 	return planned
 
 const _NEIGHBOUR_OFFSETS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]

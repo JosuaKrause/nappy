@@ -353,6 +353,11 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		var key := segment.key()
 		if skip.has(key) or walk_left_open.has(key):
 			continue
+		# The street along the tutorial park is off the tree (the route ends at its junction) and
+		# stays open and empty on the day she walks the route: a body beside open grass closes
+		# nothing, and would stand a tile or two from the one cell she steps off on.
+		if tutorial != null and tutorial.is_the_park_street(segment):
+			continue
 		# A side street's mouth is sealed even where a branch runs along the street's far half (a
 		# calm area that opens onto it): the mouth half is the route's kept ground, which no branch
 		# takes (`TutorialRoute.kept_ground()`), so the seal there stands off the tree.
@@ -717,11 +722,32 @@ static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 		route: RouteSource, trees: Dictionary, emptied: Array[Vector2i],
 		keeps_the_main_road_open: bool) -> SitedSeal:
 	var along := _seal_along_tile(rows, map, segment, candidate, trees, emptied,
-			keeps_the_main_road_open)
+			keeps_the_main_road_open, route)
 	if route.walks_the_street(segment, along):
 		along = -1
 	return SitedSeal.new(segment, candidate, along, _place(rows, map, segment, candidate,
 			along))
+
+## Whether a seal of `candidate` standing at `along` on `segment` has a body that, with her own
+## beside it, covers a cell the walk `route` carries (`RouteSource.carries_a_route()`): a street off
+## the walk can hold a cell of it, the end cell of a route to the park beside it, a tile or two in
+## from the street's end. False for no route and for a walk with no end cells (the escape's chain).
+static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
+		candidate: Candidate, along: int, route: RouteSource) -> bool:
+	if route == null or not route.has_end_cells():
+		return false
+	for body in _place(rows, map, segment, candidate, along):
+		var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
+		var centre := body.body_at()
+		var tiles := int(ceil(reach / Tuning.TILE_SIZE))
+		var at := map.world_to_tile(centre)
+		for y in range(at.y - tiles, at.y + tiles + 1):
+			for x in range(at.x - tiles, at.x + tiles + 1):
+				var tile := Vector2i(x, y)
+				if route.carries_a_route(tile) \
+						and map.tile_to_world(tile).distance_to(centre) <= reach:
+					return true
+	return false
 
 ## Where along `segment` this seal's bodies stand, as a tile coordinate on the street's own along
 ## axis — and, for a fallen tree, which pit that empties.
@@ -744,16 +770,23 @@ static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## it, since a pit one tile in from a side street's end puts the disc into the junction box the
 ## main road's cars cross (`_pit_to_fell()`). A street with no such pit is not offered the fallen tree
 ## (`plan_day()` leaves it out of `lined`).
+##
+## **A seal stands clear of the walk where the street lets it** (`route`): the site nearest the middle
+## whose bodies, with hers beside them, cover no cell the walk carries (`_covers_the_walk()`), and
+## for a fallen tree the nearest pit that clears it, so the end cell of a route to the park beside the
+## street stays ground she can stand on. A street with no such site takes the nearest one without it.
 static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, trees: Dictionary, emptied: Array[Vector2i],
-		keeps_the_main_road_open: bool) -> int:
+		keeps_the_main_road_open: bool, route: RouteSource = null) -> int:
 	var rect := segment.tile_rect()
 	var base: int = rect.position.x if segment.horizontal else rect.position.y
 	var count: int = rect.size.x if segment.horizontal else rect.size.y
 	var middle := base + count / 2
 	if candidate.id == FALLEN_TREE_SEAL_ID:
 		var centre := map.tile_rect_to_world(rect).get_center()
-		var pit := _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open)
+		var pit := _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open, route)
+		if not pit:
+			pit = _pit_to_fell(rows, map, segment, candidate, keeps_the_main_road_open)
 		if pit:
 			emptied.append(pit.tile)
 			return pit.tile.x if segment.horizontal else pit.tile.y
@@ -764,7 +797,8 @@ static func _seal_along_tile(rows: EventCatalogue, map: CityMap, segment: Street
 		var along := middle + offset
 		if along < base or along >= base + count:
 			continue
-		if not _crosses_a_tree(segment, along, trees):
+		if not _crosses_a_tree(segment, along, trees) \
+				and not _covers_the_walk(rows, map, segment, candidate, along, route):
 			return along
 	return middle
 
@@ -781,12 +815,14 @@ static func _leave_out_streets_whose_tree_falls_on_the_main_road(rows: EventCata
 ## `keeps_the_main_road_open` the nearest one no body of the seal reaches the main road from. Null
 ## when the street has no such pit.
 static func _pit_to_fell(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
-		candidate: Candidate, keeps_the_main_road_open: bool) -> StreetTrees.Planted:
+		candidate: Candidate, keeps_the_main_road_open: bool,
+		route: RouteSource = null) -> StreetTrees.Planted:
 	var centre := map.tile_rect_to_world(segment.tile_rect()).get_center()
 	for pit in StreetTrees.pits_nearest_first(map, segment.key(), centre):
 		var along := pit.tile.x if segment.horizontal else pit.tile.y
-		if not keeps_the_main_road_open \
-				or not _covers_the_main_road(rows, map, segment, candidate, along):
+		if keeps_the_main_road_open and _covers_the_main_road(rows, map, segment, candidate, along):
+			continue
+		if not _covers_the_walk(rows, map, segment, candidate, along, route):
 			return pit
 	return null
 

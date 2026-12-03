@@ -189,6 +189,12 @@ func units_past_the_first_block() -> Array[Rect2i]:
 		units.append(_box(junction))
 	return units
 
+## **Whether `segment` is the street that goes on from the last junction along the park**, which the
+## route ends beside and does not run down: no seal stands on it (`SealPlanner`), since a body beside
+## open grass closes nothing and would stand one or two tiles from the end cell.
+func is_the_park_street(segment: StreetNetwork.Segment) -> bool:
+	return _park_street != null and _park_street.key() == segment.key()
+
 ## **The units of the street along the park**, as tile rects: the street itself and its far junction
 ## box. It is no part of the route, so no lesson stands on it, and it is drawn as bare as the route's
 ## units (`DawnTutorial`) so the sidewalk along the park stays open and empty. Empty for a route laid

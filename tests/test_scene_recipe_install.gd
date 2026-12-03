@@ -21,8 +21,8 @@ const CONTEXT := 1917501
 const MOUTH := Vector2i(92, 69)
 ## The seed a recipe boot starts its run on.
 const RECIPE_SEED := 11
-## Where day 11's own mast stands on the context city, a sidewalk a mast may be put on.
-const MAST_AT := Vector2(3440, 1936)
+## A sidewalk of the context city that a day-11 mast may be put on.
+const MAST_AT := Vector2(1520, 1296)
 
 func run(t: TestRunner) -> void:
 	var loaded := SceneRecipe.load_file("res://scene-recipes/trailer-trucks.json")
@@ -196,14 +196,14 @@ func _test_an_authored_door_stands_as_the_days(t: TestRunner, built: Dictionary,
 	_free(stood)
 
 ## **An authored fallen tree stays off the main road's carriageway** as the day's own does
-## (inbox #1186 in gentle-owl): on the city of seed 11 day 11, whose street (8,0,0) has a pit whose
+## (inbox #1186 in gentle-owl): on the city of context seed 13 day 11, whose street (8,1,0) has a pit whose
 ## fallen tree reaches the main road's junction, the fallen tree a recipe authors there is
 ## sited by the same pass (`SealPlanner.seal_street()` told the walk's own answer), so no body of it
 ## has its disc over the carriageway. The same street asked with the answer false does, which is
 ## what makes the case reach the flag.
 func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestRunner) -> void:
 	var data := {"version": 1, "name": "task", "seed": RECIPE_SEED, "extent": {"scope": "full"},
-			"city": {"context_seed": 11}, "setup": {"day": 11, "player": {"at": [16, 16]}}}
+			"city": {"context_seed": 13}, "setup": {"day": 11, "player": {"at": [16, 16]}}}
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	built.data = data
 	var build_errors: Array = built.errors
@@ -214,7 +214,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	var stood := _stand(built, data, own_run)
 	var made: SceneWorld = stood[0]
 	var runtime: SceneRecipeRuntime = stood[1]
-	var street := Vector3i(8, 0, 0)
+	var street := Vector3i(8, 1, 0)
 	var setup: Dictionary = data.setup
 	setup.seals = [{"segment": [street.x, street.y, street.z], "candidate": "fallen_tree_seal"}]
 	var errors := runtime.install(made.world, _day_spec(own_run))

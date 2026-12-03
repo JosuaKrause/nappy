@@ -93,7 +93,10 @@ checks; `docs/CITY.md`, "Guarantees", states what the guarantee does not cover, 
 Two exemptions, and they are the same exemption at both ends of the journey: **a doorway is not a
 route.** The street outside the home is never closed (the home is a notch with one exit, so sealing
 that street seals the player in), and an area is reached by arriving at *either end* of a street it
-opens onto, so a courtyard with one archway is still reachable two ways.
+opens onto, so a courtyard with one archway is still reachable two ways. The day's route tree says it
+at the area's end too: a route to a park ends at one of the park's junctions with one cell touching
+it, and the street that cell stands on is not on the walk (`RouteTree`, `docs/CITY.md`, "How the
+corridor is built").
 
 **Counting distinct routes is a max flow, not a search for routes.** Two BFS augmentations over the
 junction graph, not a flood fill over every tile — which is why it can run on every candidate
