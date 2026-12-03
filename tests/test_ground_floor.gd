@@ -6,8 +6,8 @@ extends RefCounted
 ## slice pastes on. A multi-story front with no storefront and no portico has one entrance door,
 ## rolled from a stream of its own so no other roll moves.
 ##
-## Her own building is the lot her front door stands in front of (`Building.mark_door_span()` hands
-## the building the geometry fact `City._spawn_buildings()` works out for it): its ground floor is the
+## Her own building is the lot her front door stands in front of (`Building.mark_as_her_building()` is
+## what `City._spawn_buildings()` hands it once it has worked that out): its ground floor is the
 ## escape's lobby and draws no window, and each floor above draws the escape's hallway windows. A
 ## geometry fact, not a roll, so it moves no RNG stream — only which of the already-computed windows
 ## gets painted where.
@@ -37,8 +37,8 @@ const FrontReads := preload("res://tests/front_reads.gd")
 func run(t: TestRunner) -> void:
 	await _test_no_ground_floor_window_on_a_multistory_non_home_building(t)
 	await _test_commercial_storefronts_remain_and_the_odd_column_is_blank(t)
-	await _test_a_home_block_building_with_no_door_in_front_of_it_keeps_ground_floor_windows(t)
 	await _test_her_building_draws_the_escapes_windows_and_none_on_the_ground_floor(t)
+	await _test_her_windows_stay_apart_on_a_narrow_front(t)
 	await _test_a_one_row_facade_is_unchanged(t)
 	await _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t)
 	await _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t)
@@ -122,23 +122,12 @@ func _test_commercial_storefronts_remain_and_the_odd_column_is_blank(t: TestRunn
 				"no window is drawn under the ground floor either way (column %d)" % col)
 	building.free()
 
-func _test_a_home_block_building_with_no_door_in_front_of_it_keeps_ground_floor_windows(t: TestRunner) -> void:
-	var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(96.0, 96.0), 64.0, true)
-	var front: FrontReads = await _see(t, building)
-	t.check(building.is_on_home_block(), "the fixture is flagged as on the home block")
-	t.check(building.wall_tiles() >= 2, "the fixture is genuinely multi-story")
-	for col in building.columns():
-		t.check(front.window_at(col, 0) != &"",
-				"a home-block building's ground floor draws a window at every column (%d) with no door span handed over"
-				% col)
-	building.free()
-
 ## Her building, the home-block lot the door stands in front of: no window on the ground floor (the
 ## lobby), and on every floor above it as many windows as one escape hallway has.
 func _test_her_building_draws_the_escapes_windows_and_none_on_the_ground_floor(t: TestRunner) -> void:
 	var position := Vector2(500.0, 700.0)
 	var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(160.0, 160.0), 128.0, true, position)
-	building.mark_door_span(Vector2(position.x - 13.0, position.x + 13.0))
+	building.mark_as_her_building(true)
 	var front: FrontReads = await _see(t, building)
 	t.check(building.wall_tiles() == 4, "the fixture is four floors tall (%d)" % building.wall_tiles())
 	for row in building.wall_tiles():
@@ -149,6 +138,25 @@ func _test_her_building_draws_the_escapes_windows_and_none_on_the_ground_floor(t
 		var expected := 0 if row == 0 else InteriorMap.WINDOW_COLUMNS.size()
 		t.check(windows == expected, "floor %d draws %d windows (%d)" % [row, expected, windows])
 	building.free()
+
+## A narrow front keeps its windows apart: her building drawn on fronts from three to six columns
+## wide carries as many windows a floor as the escape's hallway has, or one in every column where
+## the front is narrower than that, and never two in one column.
+func _test_her_windows_stay_apart_on_a_narrow_front(t: TestRunner) -> void:
+	var hallway_windows := InteriorMap.WINDOW_COLUMNS.size()
+	for columns: int in [3, 4, 5, 6]:
+		var width := float(columns) * Building.TILE
+		var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(width, 160.0), 128.0, true,
+				Vector2(500.0, 700.0))
+		building.mark_as_her_building(true)
+		var front: FrontReads = await _see(t, building)
+		var cells := 0
+		for col in building.columns():
+			if front.window_at(col, 1) != &"":
+				cells += 1
+		t.check(cells == mini(hallway_windows, columns),
+				"a %d-column front draws %d windows on a floor (%d)" % [columns, mini(hallway_windows, columns), cells])
+		building.free()
 
 func _test_a_one_row_facade_is_unchanged(t: TestRunner) -> void:
 	var buildings: Array[Building] = []
@@ -276,7 +284,7 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 			for col in building.columns():
 				var index := row * building.columns() + col
 				var expected: StringName = expected_lit_texture if expected_lit[index] else expected_dark
-				if row == 0 and not is_home:
+				if row == 0:
 					expected = &""
 				t.check(front.window_at(col, row) == expected,
 						"home=%s index %d: the window roll and style match _build_windows()'s own stream"

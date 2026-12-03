@@ -17,9 +17,9 @@ breezy-gecko stays as what was built then; this one is what holds now.
   `home_window_{dark,lit}`, `home_window_ground_{dark,lit}`) and their atlas membership are removed, and
   every building on the home block draws the district's own wall, windows and ground floor again,
   tinted as any building's. The drawing code and its tests go back to what they were before the swap.
-- **Her own building**, the lot her street door stands in front of (`Building._is_her_building()`, the
+- **Her own building**, the lot her street door stands in front of (`City._is_door_lot()`, handed to the building as `Building.mark_as_her_building()`, the
   lot whose world span overlaps the door's), has the escape's counts, read off the escape's plan:
-  four floors above the ground (the lobby and three hallways; `City.HOME_BUILDING_WALL_ROWS` was
+  four floors from the street up (the lobby on the ground and three hallways above it; `City.HOME_BUILDING_WALL_ROWS` was
   already four) and, on each floor, the windows that floor has in the escape: none on the ground floor,
   which is the lobby (its wall holds the entrance door, a lift door and two lamps), and on each of the
   three floors above it the four windows of a hallway (`InteriorMap.WINDOW_COLUMNS`), placed along the
@@ -49,5 +49,11 @@ front; with the escape's wall pieces off the outside there is no draft to judge 
 void, so the item is deleted. The drafts stay as evidence under
 `docs/evidence/breezy-gecko-crafted-house-2026-11-07/`.
 
-**Evidence.** `docs/evidence/home-front-exterior-2026-12-03/`: her front on seed 4242, day 1, before
+**Evidence.** `docs/evidence/merry-raven-home-front-exterior-2026-12-03/`: her front on seed 4242, day 1, before
 (the plaster, brick and four-pane swap) and after.
+
+**Review changes.** Which lot is hers is worked out once, by `City`, and handed to the building;
+`CityFronts` and the height read that answer (the door's span is no longer handed to buildings). The
+"home block keeps its ground-floor windows" term is deleted: it reached no building the game draws,
+and the player said nothing follows for other buildings. Nothing drawn changes. Her window columns are
+kept apart on any front width.

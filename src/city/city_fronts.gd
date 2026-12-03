@@ -134,16 +134,11 @@ func board_neighbor_window() -> void:
 			"the neighbor's window is boarded at column %d, row %d (the third floor)"
 			% [best_col, building.neighbor_window_row()])
 
-## The one home-block `Building` the door's own world-space span actually stands in front of —
-## every lot on the home block answers `is_on_home_block()`, but the door notch's columns are cut
-## out of every other one (`City._spawn_buildings()`'s own doc), so only this lot's world footprint
-## overlaps the door's span.
+## The one `Building` the door stands in front of, her own, as the city told it
+## (`Building.is_her_building()`).
 func _home_door_building() -> Building:
 	for building in _buildings:
-		if not building.is_on_home_block():
-			continue
-		var world := _map.tile_rect_to_world(building.lot_rect())
-		if world.position.x < _door_x_range.y and world.end.x > _door_x_range.x:
+		if building.is_her_building():
 			return building
 	return null
 

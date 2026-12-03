@@ -357,25 +357,23 @@ func dress_as_power_station(door_col: int, yard_cols: Vector2i) -> void:
 ## front regardless of this flag — only whether the column is kept depends on it — so flipping this
 ## never moves any other roll on `_build_front()`'s own stream. Flipping it after the front is
 ## already built rebuilds the front (`_rebuild()`), so a fire escape rolled before the flag was set
-## does not survive it. Her own building (`_is_her_building()`) draws only the escape's windows.
+## does not survive it. Her own building (`_is_her_building`) draws only the escape's windows.
 var _is_home_building := false
 
-## The door's own world-space x-span, `[min, max)`, or `Vector2.INF` for a building nobody told
-## about one — the same "no such point" sentinel the touch controls' direct heading setter reads as
-## "her own position" and `home_arrow.gd`'s `target` already use, and `_is_her_building()`'s
-## overlap test always answers false against it, since nothing is ever greater than `INF`. Set by
-## `City._spawn_buildings()` for every building on the home block, from the same
-## `map.home_tile_rect()` centre `City._spawn_home()` places the door sprite at. Which building
-## the door stands in front of is the one whose span overlaps it. A geometry fact, not a roll, so
-## handing it over only needs a redraw.
-var _door_span := Vector2.INF
+## Whether this is her own building: the home-block lot her street door stands in front of. Handed
+## over by `City._spawn_buildings()`, which works the lot out once (`City._is_door_lot()`), through
+## `mark_as_her_building()`; `CityFronts` asks it through `is_her_building()`.
+var _is_her_building := false
 
-## Hands the building the world x span the home door's sprite covers (`City._spawn_buildings()`'s
-## one call): a redraw, since it decides which building is hers (`_is_her_building()`), and so
+## Tells the building whether it is her own (see `_is_her_building`): a redraw, since it decides
 ## which windows are drawn.
-func mark_door_span(span: Vector2) -> void:
-	_door_span = span
+func mark_as_her_building(hers: bool) -> void:
+	_is_her_building = hers
 	queue_redraw()
+
+## Whether this is her own building, the lot her street door stands in front of.
+func is_her_building() -> bool:
+	return _is_her_building
 
 ## Per-column: true where the tile directly south of this front's own ground row is another
 ## building rather than walkable ground, so nobody can ever stand in front of that column, and that
@@ -1099,8 +1097,8 @@ func _entrance_door_texture() -> StringName:
 ## Whether `row` draws a window at column `col`. Every row does, except the ground floor
 ## (`row == 0`) of a multi-story building that is not on the home block: a ground floor is shops or
 ## blank wall, never windows (`docs/CITY.md`, "A front is district and block purpose"), and a
-## one-row facade has no upper floor to make it multi-story in the first place. A building on the
-## home block keeps its ground-floor windows too. **Her own building (`_is_her_building()`) draws the escape's windows and no others**: none on
+## one-row facade has no upper floor to make it multi-story in the first place.
+## **Her own building (`_is_her_building`) draws the escape's windows and no others**: none on
 ## the ground floor, which is the lobby, and on each floor above it the windows of a hallway, at
 ## `_her_window_columns()`, so it has the number of windows the escape's building has on each floor.
 ## Reads no RNG of its own —
@@ -1110,32 +1108,35 @@ func _entrance_door_texture() -> StringName:
 ## outright, facade and all, before this is ever called there — see the class doc's own section on
 ## the roof extension that stands in its place.
 func _draws_window_at(row: int, col: int) -> bool:
-	if _is_her_building() and wall_tiles() >= 2:
+	if _is_her_building and wall_tiles() >= 2:
 		return row > 0 and _her_window_columns().has(col)
-	return row > 0 or _is_home_building or wall_tiles() < 2
+	return row > 0 or wall_tiles() < 2
 
 ## Whether this front draws a window at (`row`, `col`): `_draws_window_at()`'s answer, for the one
 ## caller that places something over a window (`CityFronts.board_neighbor_window()`).
 func has_window_at(row: int, col: int) -> bool:
 	return _draws_window_at(row, col)
 
-## Whether this is her own building: the home-block lot her street door stands in front of, the
-## one whose world span overlaps `_door_span` (the same test `City` and `CityFronts` use to pick
-## that lot). Never true before `mark_door_span()` has said where the door is.
-func _is_her_building() -> bool:
-	if not _is_home_building:
-		return false
-	var half := _footprint.x * 0.5
-	return global_position.x - half < _door_span.y and global_position.x + half > _door_span.x
-
 ## The columns of her building's windows on every floor above the ground floor: the escape's
 ## hallway windows (`InteriorMap.WINDOW_COLUMNS`, columns of a `InteriorMap.HALLWAY_LENGTH`-tile
-## hallway) laid along the front at the same shares of its width, one front column each.
+## hallway) laid along the front at the same shares of its width, one front column each. Two windows
+## never share a column: each is pushed past the one before it, and back from the far edge, so a
+## front at least as wide as the hallway has windows (four) carries all of them, and a narrower one
+## has a window in every column.
 func _her_window_columns() -> Array[int]:
 	var found: Array[int] = []
 	for hallway_column in InteriorMap.WINDOW_COLUMNS:
-		found.append(floori((hallway_column + 0.5) * columns() / InteriorMap.HALLWAY_LENGTH))
-	return found
+		var col := floori((hallway_column + 0.5) * columns() / InteriorMap.HALLWAY_LENGTH)
+		found.append(maxi(col, found.back() + 1) if not found.is_empty() else col)
+	var last := columns() - 1
+	for i in range(found.size() - 1, -1, -1):
+		found[i] = mini(found[i], last)
+		last = found[i] - 1
+	var kept: Array[int] = []
+	for col in found:
+		if col >= 0:
+			kept.append(col)
+	return kept
 
 ## Column `col`'s own world-space horizontal centre — `CityFronts.board_neighbor_window()`'s own way of
 ## finding the column nearest the door without reaching into `_cell()`, which stays private to

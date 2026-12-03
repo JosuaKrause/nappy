@@ -1,6 +1,6 @@
 extends RefCounted
 ## **What a real `City` hands its buildings**: `City._spawn_buildings()`'s own wiring of
-## `is_on_home_block()`, `mark_door_span()` and `covered_ground_cols()` off `CityMap.home_block_coordinate()`,
+## `is_on_home_block()`, `mark_as_her_building()` and `covered_ground_cols()` off `CityMap.home_block_coordinate()`,
 ## `map.home_tile_rect()` and `map.is_walkable()`, and `City.assign_roof_extensions()`'s of the roof rows,
 ## asked of whatever the generator actually builds across a spread of seeds, and that a dawn
 ## (`City.start_day()`) leaves every building and its collision shape as they were. What a building does with
@@ -389,7 +389,7 @@ func _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t: TestRunner) -> v
 			% on_shallow_extension)
 
 ## Full `City` scenes across a spread of seeds — the only path that exercises
-## `City._spawn_buildings()`'s own wiring of `is_on_home_block()`, `mark_door_span()` and
+## `City._spawn_buildings()`'s own wiring of `is_on_home_block()`, `mark_as_her_building()` and
 ## `covered_ground_cols()` off `CityMap.home_block_coordinate()`, `map.home_tile_rect()` and `map.is_walkable()`,
 ## rather than a fixture set directly.
 func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunner) -> void:
@@ -427,20 +427,19 @@ func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunne
 				if building.wall_tiles() >= 2:
 					checked_home_multistory += 1
 					var door_stands_here := false
+					var windows := 0
 					for col in building.columns():
 						door_stands_here = door_stands_here or _under_door(building, col, map)
-					var saw_a_window := false
-					for col in building.columns():
 						if _under_door(building, col, map):
 							checked_door_columns += 1
-						saw_a_window = saw_a_window or front.window_at(col, 0) != &""
-						if not door_stands_here:
-							t.check(front.window_at(col, 0) != &"",
-									"seed %d: a home-block ground floor with no door in front of it draws a window at column %d"
-									% [map.city_seed(), col])
-					t.check(saw_a_window != door_stands_here,
-							"seed %d: the building the door stands in front of draws no ground-floor window (its ground floor is the lobby)"
+						if front.window_at(col, 0) != &"":
+							windows += 1
+					t.check(building.is_her_building() and door_stands_here,
+							"seed %d: the multi-story home-block building is the one the door stands in front of"
 							% map.city_seed())
+					t.check(windows == 0,
+							"seed %d: her building draws no ground-floor window (its ground floor is the lobby) (%d)"
+							% [map.city_seed(), windows])
 				continue
 			checked_non_home += 1
 			if building.wall_tiles() < 2:
