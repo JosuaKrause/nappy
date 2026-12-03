@@ -1,0 +1,19 @@
+<!-- The thought bubble's crosswalk where the street runs up the screen and she crosses it left or
+     right: a short run of four bold upright stripes on the road, a curb line and a strip of
+     sidewalk either side, in the crosswalk tile's own asphalt and bars (crossing_v.svg), the sidewalk and its
+     curb in the kerb tile's colours. A glyph, not the ground's tiles,
+     so it is one picture on every street, a signalled crossing on the main road included. The
+     cross-the-street bubble lays its slim arrow on it (hint_sign_move.svg). Drawn at twice the
+     bubble's scale: 68x40 is fitted at 0.5 into the bubble's 34x20, one texel to a screen pixel
+     at the game's zoom of 2. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="40" viewBox="0 0 68 40" shape-rendering="crispEdges">
+  <rect x="0" y="0" width="68" height="40" fill="#46464f"/>
+  <rect x="0" y="0" width="6" height="40" fill="#8b8478"/>
+  <rect x="6" y="0" width="2" height="40" fill="#a49b8c"/>
+  <rect x="60" y="0" width="2" height="40" fill="#a49b8c"/>
+  <rect x="62" y="0" width="6" height="40" fill="#8b8478"/>
+  <rect x="12" y="4" width="8" height="32" fill="#cfc7ae"/>
+  <rect x="24" y="4" width="8" height="32" fill="#cfc7ae"/>
+  <rect x="36" y="4" width="8" height="32" fill="#cfc7ae"/>
+  <rect x="48" y="4" width="8" height="32" fill="#cfc7ae"/>
+</svg>
