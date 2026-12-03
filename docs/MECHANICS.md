@@ -901,8 +901,8 @@ parked.
 The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she stands
 past the crossing taught with no cars, lesson (4)'s zebra, as the tutorial route answers it
 (`TutorialRoute.ground_past_the_crossing_with_no_cars()`: the sidewalk the line leaves that zebra
-on and everything after it, never the sidewalk she arrives on before the delivery van) or she is one street's length (`CityMap.period()` tiles, a
-block and its road) from the tutorial route, wherever she left it. The parked cars re-enter through
+on and everything after it, never the sidewalk she arrives on before the delivery van) or she is a block (`Tuning.BLOCK_SIZE` tiles) from the tutorial route's streets, wherever she left
+it: the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
 the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
 back to the route holds nothing again. Every other day lets the cars in before its morning is
 populated.
