@@ -4,9 +4,11 @@ extends RefCounted
 ## takes it so that the bubble over her shows the thing as she sees it in the street, not an icon in
 ## its likeness (speckled-elk #1811: "the graphics don't look like the in-game counterparts so that's
 ## very confusing"). A baked region of the atlas pages (a tree, the closure's barrier and sign, the
-## chalk mark, an event's silhouette), or for the crosswalk a glyph of its own on the `ui` page, drawn
-## in the crosswalk tile's colours and the pram's (inbox #1952 in woolly-plover: "the zebra
-## crossing does not make a good glyph. is there a better way?").
+## chalk mark, an event's silhouette); for the crosswalk alone, its stripes are a glyph of their own on
+## the `ui` page in the crosswalk tile's colours, since the street's own tiles did not read at the
+## bubble's size (inbox #1952 in woolly-plover: "the zebra crossing does not make a good glyph. is
+## there a better way?"), and the pram standing on them is the pram's own region, as the bake draws
+## it, so nothing in the picture is a copy of a thing in the street.
 ##
 ## **A subject wins**: the very thing a hint is about, handed as its silhouette (region names, back
 ## to front, laid over one canvas the way the badge lays a body and its wheels), when the watcher
@@ -14,10 +16,10 @@ extends RefCounted
 ## subject, a hint has its fixed picture; a hint with neither has none (null) and no bubble goes up.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: the park tree for the way back to the
-## route, which has no single thing to show; the pram on a short band of bold stripes between their
-## curbs for using the crosswalk, and the same stripes with no pram for crossing the street, whose
-## slim arrow lies on them in the pram's place (the pram under the arrow blurs into one shape at
-## the bubble's size); and one glyph on every street, a signalled crossing on the main road
+## route, which has no single thing to show; the pram standing on a short band of bold stripes for
+## using the crosswalk, and the crosswalk's stripes between their curbs with no pram for crossing the
+## street, whose slim arrow lies on them in the pram's place (the pram under the arrow blurs into one
+## shape at the bubble's size); and one glyph on every street, a signalled crossing on the main road
 ## included, since the glyph says *cross here* and not which crossing the street paints.
 
 ## How many panels of the closure's barrier the closure picture stands side by side.
@@ -31,12 +33,17 @@ const CHALK_MARGIN := 3.0
 const CHALK_PASSES := 2
 ## The crosswalk glyphs, regions of the `ui` page, each drawn for the way its street runs on the
 ## screen: `UPRIGHT` where the street runs up the screen (she crosses it left or right), `STACKED`
-## where it runs across it (she crosses it up or down). The bare stripes between their curbs, and
-## the same with the pram standing on them as the game draws it pushed that way.
+## where it runs across it (she crosses it up or down). The stripes between their curbs, crossing the
+## street's picture, and the short band the pram stands on, using the crosswalk's.
 const CROSSWALK_UPRIGHT := &"ui/hint_crosswalk_upright"
 const CROSSWALK_STACKED := &"ui/hint_crosswalk_stacked"
-const CROSSWALK_PRAM_UPRIGHT := &"ui/hint_crosswalk_pram_upright"
-const CROSSWALK_PRAM_STACKED := &"ui/hint_crosswalk_pram_stacked"
+const CROSSWALK_BAND_UPRIGHT := &"ui/hint_crosswalk_band_upright"
+const CROSSWALK_BAND_STACKED := &"ui/hint_crosswalk_band_stacked"
+## Where the pram's own region stands on its band, centred across it: the line its foot is on, in the
+## band's canvas, so its wheels lie on the stripes. In profile (`Stroller.PRAM_SIDE`) on the upright
+## band, from the front (`Stroller.PRAM_FRONT`) on the stacked one, as she pushes it across each.
+const PRAM_FOOT_UPRIGHT := 32.0
+const PRAM_FOOT_STACKED := 37.0
 
 var _atlas: AtlasLibrary
 
@@ -58,8 +65,11 @@ func of(kind: HintKind.Kind, subject: Array[StringName], tints: Array[Color] = [
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
 			return _silhouette([TreePictures.region(0)] as Array[StringName])
 		HintKind.Kind.USE_ZEBRA:
-			return _silhouette([CROSSWALK_PRAM_STACKED if direction.y != 0
-					else CROSSWALK_PRAM_UPRIGHT] as Array[StringName])
+			if direction.y != 0:
+				return _pram_on(CROSSWALK_BAND_STACKED, StringName(Stroller.PRAM_FRONT),
+						PRAM_FOOT_STACKED)
+			return _pram_on(CROSSWALK_BAND_UPRIGHT, StringName(Stroller.PRAM_SIDE),
+					PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
 			return _silhouette([CROSSWALK_STACKED if direction.y != 0
 					else CROSSWALK_UPRIGHT] as Array[StringName])
@@ -82,6 +92,19 @@ func _silhouette(names: Array[StringName], tints: Array[Color] = []) -> HintPict
 		picture.with_layer(layer, Rect2(Vector2.ZERO, body.get_size()),
 				tints[i] if i < tints.size() else Color.WHITE)
 	return picture
+
+## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred
+## across the band and its foot on the line `foot`: whichever pram the bake drew, the illustrated one
+## or the SVG, so the bubble's pram is the one she pushes.
+func _pram_on(band: StringName, pram: StringName, foot: float) -> HintPicture:
+	var ground := _atlas.region(band)
+	var body := _atlas.region(pram)
+	if ground == null or body == null:
+		return null
+	var at := Vector2((ground.get_size().x - body.get_size().x) * 0.5, foot - body.get_size().y)
+	return HintPicture.new(ground.get_size()) \
+			.with_layer(ground, Rect2(Vector2.ZERO, ground.get_size())) \
+			.with_layer(body, Rect2(at, body.get_size()))
 
 ## The closure's barrier, `CLOSURE_PANELS` panels edge to edge, with its closed sign standing on
 ## the middle one.

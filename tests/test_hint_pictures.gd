@@ -5,7 +5,7 @@ extends RefCounted
 ## glyph, takes them from, and a hint with neither answers null.
 
 const NO_SUBJECT: Array[StringName] = []
-const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration"]
+const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -58,40 +58,68 @@ func _test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t: TestRun
 				and picture.size() == tree.get_size(), "%s shows the park tree as the street draws it"
 				% HintKind.id_of(kind))
 
-## **The crosswalk is a glyph of its own, laid the way its street runs on the screen**: using the
-## crosswalk shows the pram on the stripes, crossing the street the stripes alone, whose arrow lies on
-## them in the pram's place. A way up or down (the street runs across the screen) shows the stacked
-## glyph, a way left or right, or none known, the upright one. Each is one region of the `ui` page laid
-## whole, and the four share one canvas, so both bubbles fit their glyph at one scale.
+## **The crosswalk's stripes are a glyph of their own, laid the way its street runs on the screen**:
+## crossing the street shows the stripes between their curbs alone, its arrow lying on them; using the
+## crosswalk shows a short band of them with the pram's own region standing on it, the one the stroller
+## draws, at its own size, centred across the band and its foot on the band's line: in profile on the
+## upright band, from the front on the stacked one. A way up or down (the street runs across the
+## screen) is stacked, a way left or right, or none known, upright. The four glyphs share one canvas,
+## so both bubbles fit their picture at one scale.
 func _test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t: TestRunner,
 		atlas: AtlasLibrary) -> void:
-	var kinds: Array[HintKind.Kind] = [HintKind.Kind.USE_ZEBRA, HintKind.Kind.CROSS_STREET]
-	var upright: Array[StringName] = [HintPictures.CROSSWALK_PRAM_UPRIGHT, HintPictures.CROSSWALK_UPRIGHT]
-	var stacked: Array[StringName] = [HintPictures.CROSSWALK_PRAM_STACKED, HintPictures.CROSSWALK_STACKED]
-	var upright_ways: Array[Vector2i] = [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT]
-	var stacked_ways: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN]
 	var canvas := atlas.region(HintPictures.CROSSWALK_UPRIGHT)
 	t.check(canvas != null, "the crosswalk glyphs are on the ui page")
-	for i in kinds.size():
-		var id := HintKind.id_of(kinds[i])
-		for way in upright_ways:
-			_check_the_glyph(t, atlas, kinds[i], way, upright[i],
-					"%s with the way %s shows the upright glyph" % [id, way])
-		for way in stacked_ways:
-			_check_the_glyph(t, atlas, kinds[i], way, stacked[i],
-					"%s with the way %s shows the stacked glyph" % [id, way])
-	for region: StringName in upright + stacked:
+	var upright_ways: Array[Vector2i] = [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT]
+	var stacked_ways: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN]
+	for way in upright_ways:
+		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_UPRIGHT,
+				"cross_street with the way %s shows the upright stripes alone" % [way])
+		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_UPRIGHT,
+				StringName(Stroller.PRAM_SIDE), HintPictures.PRAM_FOOT_UPRIGHT,
+				"use_zebra with the way %s stands the pram in profile on the upright band" % [way])
+	for way in stacked_ways:
+		_check_the_glyph(t, atlas, way, HintPictures.CROSSWALK_STACKED,
+				"cross_street with the way %s shows the stacked stripes alone" % [way])
+		_check_the_pram_on_its_band(t, atlas, way, HintPictures.CROSSWALK_BAND_STACKED,
+				StringName(Stroller.PRAM_FRONT), HintPictures.PRAM_FOOT_STACKED,
+				"use_zebra with the way %s stands the pram from the front on the stacked band" % [way])
+	var glyphs: Array[StringName] = [HintPictures.CROSSWALK_UPRIGHT, HintPictures.CROSSWALK_STACKED,
+			HintPictures.CROSSWALK_BAND_UPRIGHT, HintPictures.CROSSWALK_BAND_STACKED]
+	for region in glyphs:
 		t.check(atlas.region(region).get_size() == canvas.get_size(),
 				"%s is drawn on the one canvas (%s)" % [region, atlas.region(region).get_size()])
 
-## Checks that hint `kind`, asked with the way across `way`, is `region` alone, laid whole at its size.
-func _check_the_glyph(t: TestRunner, atlas: AtlasLibrary, kind: HintKind.Kind, way: Vector2i,
-		region: StringName, what: String) -> void:
+## Checks that crossing the street, asked with the way across `way`, is `region` alone, laid whole at
+## its size.
+func _check_the_glyph(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, region: StringName,
+		what: String) -> void:
 	var glyph := atlas.region(region)
-	var picture := _pictures(atlas).of(kind, NO_SUBJECT, [], way)
+	var picture := _pictures(atlas).of(HintKind.Kind.CROSS_STREET, NO_SUBJECT, [], way)
 	t.check(picture != null and glyph != null and picture.layer_count() == 1
 			and picture.texture(0) == glyph and picture.size() == glyph.get_size()
 			and picture.rect(0) == Rect2(Vector2.ZERO, glyph.get_size()), what)
+
+## Checks that using the crosswalk, asked with the way across `way`, is `band` laid whole and the
+## pram's region `pram` over it at its own size, centred across the band, its foot on `foot` and
+## inside the picture.
+func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, band: StringName,
+		pram: StringName, foot: float, what: String) -> void:
+	var ground := atlas.region(band)
+	var body := atlas.region(pram)
+	var picture := _pictures(atlas).of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, [], way)
+	t.check(picture != null and ground != null and body != null and picture.layer_count() == 2
+			and picture.size() == ground.get_size(), what + ": the band and the pram")
+	if picture == null or picture.layer_count() != 2:
+		return
+	t.check(picture.texture(0) == ground and picture.rect(0) == Rect2(Vector2.ZERO, ground.get_size()),
+			what + ": the band laid whole")
+	var stands := picture.rect(1)
+	t.check(picture.texture(1) == body and stands.size == body.get_size(),
+			what + ": the pram is the stroller's own region at its own size")
+	t.check(is_equal_approx(stands.end.y, foot)
+			and is_equal_approx(stands.get_center().x, ground.get_size().x * 0.5)
+			and Rect2(Vector2.ZERO, ground.get_size()).encloses(stands),
+			what + ": centred, its foot on the band's line, inside the picture (%s)" % [stands])
 
 func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, NO_SUBJECT)
