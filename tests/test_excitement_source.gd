@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_an_event_caches_its_rate_on_its_age(t)
 	_test_an_event_caret_reads_where_its_instance_says_she_is(t)
 	_test_the_caret_strength_follows_her_place_and_motion(t)
+	_test_a_muted_caret_answers_none_until_it_is_put_back(t)
 	_test_an_outranked_source_projects_nothing(t)
 	_test_a_crowd_body_is_never_cached(t)
 	_test_a_crowd_body_jolt_widens_its_set(t)
@@ -113,6 +114,23 @@ func _test_an_event_caches_its_rate_on_its_age(t: TestRunner) -> void:
 	t.check(stronger.source().contribution_at(at) > first,
 			"a row whose field peaks higher is charged more at the same point")
 	stronger.free()
+	instance.free()
+
+## A lost day's beat takes a source's caret down and puts it back (`mute_caret()`).
+func _test_a_muted_caret_answers_none_until_it_is_put_back(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("cyclist")
+	var where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).hearing(where))
+	for _i in int(ceil(def.telegraphs_for() / 0.1)) + 1:
+		instance.step(0.1)
+	where.tell(instance.global_position + Vector2(def.lethal_reach() * 0.5, 0.0))
+	t.check(instance.source().caret_strength() == 2, "the caret is up while she is in its way")
+	instance.source().mute_caret(true)
+	t.check(instance.source().caret_strength() == 0, "muted, it answers none")
+	instance.source().mute_caret(false)
+	t.check(instance.source().caret_strength() == 2, "and put back, it answers as it did")
 	instance.free()
 
 func _test_an_event_caret_reads_where_its_instance_says_she_is(t: TestRunner) -> void:
