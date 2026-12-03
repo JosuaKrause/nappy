@@ -1,0 +1,56 @@
+# Each mutation made in the file named, the suites named run with tools/test.sh, the file restored with git checkout.
+# The FAIL lines each mutation produced, as the runner printed them.
+
+## M1 body 14px (a lane left) (src/events/data/event_catalogue.gd; test_events_catalogue.gd test_event_views.gd test_events_placement.gd)
+EXIT 1
+FAIL  events/repair_van_sewer meets the ground across 47.0px, inside twice its 14px body
+FAIL  events/repair_van_cable meets the ground across 47.0px, inside twice its 14px body
+FAIL  events/repair_van_power meets the ground across 47.0px, inside twice its 14px body
+FAIL  events/repair_van_sewer_end meets the ground across 31.0px, inside twice its 14px body
+FAIL  events/repair_van_cable_end meets the ground across 33.0px, inside twice its 14px body
+FAIL  events/repair_van_power_end meets the ground across 32.0px, inside twice its 14px body
+(catalogue and placement alone:)
+EXIT 1
+   1 FAIL  its 14px body at the kerb leaves no line along its sidewalk
+   1 FAIL  day 9: the repair van is placed as a wall (role 2)
+   1 FAIL  day 8: the repair van is placed as a wall (role 2)
+   1 FAIL  day 7: the repair van is placed as a wall (role 2)
+   1 FAIL  day 6: the repair van is placed as a wall (role 2)
+   1 FAIL  day 5: the repair van is placed as a wall (role 2)
+   1 FAIL  day 5: the repair van at (85, 110) stands on no sidewalk a route runs along
+   1 FAIL  day 5: the repair van at (120, 85) stands on no sidewalk a route runs along
+   1 FAIL  day 4: the repair van is placed as a wall (role 2)
+   1 FAIL  day 3: the repair van is placed as a wall (role 2)
+   1 FAIL  day 2: the repair van is placed as a wall (role 2)
+   1 FAIL  day 14: the repair van is placed as a wall (role 2)
+
+## M2 a noisy site (peak 40) (src/events/data/event_catalogue.gd; test_events_catalogue.gd)
+EXIT 1
+FAIL  and it is no wall by cost (79.0 points to walk through it, where 48.0 makes a wall)
+
+## M3 two crews share an end picture (src/events/simulation/views/event_pictures.gd; test_events_catalogue.gd)
+EXIT 1
+FAIL  'repair_van' (1) draws events/repair_van_sewer_end in no other of its pictures
+
+## M4 every van the first crew (src/events/simulation/event_instance.gd; test_event_views.gd)
+EXIT 1
+FAIL  along 12 tiles of an east-west street every crew is drawn (["events/repair_van_sewer"])
+FAIL  along 12 tiles of a north-south street every crew is drawn (["events/repair_van_sewer_end"])
+
+## M5 a refinement drops the count (src/events/data/parts/look_spec.gd; test_event_views.gd)
+EXIT 1
+FAIL  along 12 tiles of an east-west street every crew is drawn (["events/repair_van_sewer"])
+FAIL  along 12 tiles of a north-south street every crew is drawn (["events/repair_van_sewer_end"])
+
+## M6 hashed from the pixel, not the tile (src/events/simulation/event_instance.gd; test_event_views.gd)
+EXIT 1
+FAIL  a repair van stood again where it stood, and at another pixel of its tile, is drawn as the same crew (["events/repair_van_power"], ["events/repair_van_power"], ["events/repair_van_cable"])
+
+## M7 a one-picture row hashed as three (src/events/simulation/event_instance.gd; test_event_views.gd)
+EXIT 1
+FAIL  a row with one picture is drawn in it wherever it stands (1)
+FAIL  a row with one picture is drawn in it wherever it stands (2)
+FAIL  a row with one picture is drawn in it wherever it stands (2)
+
+## M8 no junction weight (src/events/data/event_catalogue.gd; test_events_placement.gd)
+EXIT 0

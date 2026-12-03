@@ -66,10 +66,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 home WON, 210.0s to spare
 begin_day 2 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 contact the neighbor leaves for work, 138 tiles of walk to the station door
+0.0 contact the neighbor leaves for work, 142 tiles of walk to the station door
 0.0 plan closed: accident v(4,10)
 0.0 plan calm: 1 forest, 1 quiet_square, 2 courtyard, 3 park
-0.0 plan events: burst_water_main x20, busker x3, cafe_tables x68, car_accident x13, cat_dash x7, chatting_mother x3, construction x52, cyclist x4, delivery_van x47, dog_walker x8, fallen_tree, food_cart x4, homeless_yeller x11, ice_cream_van x3, leaf_blower x6, loose_dog x3, market_stall x50, moving_van x35, pigeon_flock x3, playground x3, scaffolding x13, schoolchildren x4, skip x13, squirrels x3
+0.0 plan events: burst_water_main x20, busker x3, cafe_tables x68, car_accident x13, cat_dash x7, chatting_mother x4, construction x54, cyclist x4, delivery_van x47, dog_walker x8, fallen_tree, food_cart x5, homeless_yeller x9, ice_cream_van x2, leaf_blower x6, loose_dog x3, market_stall x48, moving_van x35, pigeon_flock x4, playground x3, repair_van, scaffolding x13, schoolchildren x4, skip x13, squirrels x3
 0.0 start doorstep (80,84), facing 180°
 === the escape
 begin_section 15 Escape the building 4243 180.0

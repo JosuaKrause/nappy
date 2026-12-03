@@ -17,8 +17,9 @@ extends RefCounted
 ## routes walked, the distinct vans a route meets (a van whose tile lies in one of the route's own
 ## cells, which takes in both sidewalks of a street the route walks) and the share of routes that
 ## meet one, the vans standing on a tile a route runs along (`Corridor.carries_a_route()`, which a
-## wall is never offered), and each crew's count: the variant the van's own instance draws
-## (`EventInstance.picture_variant()`), read from the tile its body stands on.
+## wall is never offered), and each crew's count: the variant a live van is drawn in
+## (`EventInstance.picture_variant()`), worked out here with the instance's own hash of the tile its
+## body stands on (`EventInstance._tile_hash()`), since a plan is not a live event.
 
 const ROW := "repair_van"
 const SEEDS := 18

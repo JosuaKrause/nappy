@@ -1,0 +1,32 @@
+(b) Outside 2σ pooled over all 18 cities (s18 (18)), events per city per day, main → branch:
+- row by day: repair_van day 6, 0.00 → 2.78 (new, z +7.1); z per sample +7.1
+- row by day: repair_van day 5, 0.00 → 2.72 (new, z +7.0); z per sample +7.0
+- row by day: repair_van day 3, 0.00 → 2.61 (new, z +6.9); z per sample +6.9
+- row by day: repair_van day 4, 0.00 → 2.50 (new, z +6.7); z per sample +6.7
+- row by day: repair_van day 8, 0.00 → 2.11 (new, z +6.2); z per sample +6.2
+- row by day: repair_van day 2, 0.00 → 1.94 (new, z +5.9); z per sample +5.9
+- row by day: repair_van day 7, 0.00 → 1.94 (new, z +5.9); z per sample +5.9
+- row by day: repair_van day 13, 0.00 → 1.50 (new, z +5.2); z per sample +5.2
+- row by day: repair_van day 10, 0.00 → 1.33 (new, z +4.9); z per sample +4.9
+- row by day: repair_van day 14, 0.00 → 1.28 (new, z +4.8); z per sample +4.8
+- row by day: repair_van day 9, 0.00 → 1.22 (new, z +4.7); z per sample +4.7
+- row by day: repair_van day 12, 0.00 → 1.11 (new, z +4.5); z per sample +4.5
+- row by day: repair_van day 11, 0.00 → 0.89 (new, z +4.0); z per sample +4.0
+- row by kind of ground: repair_van sidewalk, 0.00 → 1.71 (new, z +20.8); z per sample +20.8
+- row by view: repair_van on her route, 0.00 → 0.86 (new, z +14.7); z per sample +14.7
+- row by view: repair_van off the route, 0.00 → 0.61 (new, z +12.4); z per sample +12.4
+- row by view: repair_van route-adjacent, 0.00 → 0.24 (new, z +7.8); z per sample +7.8
+
+(c) Outside 2σ on at least two samples with the same sign (z per sample in the order of (b)):
+
+Summary, pooled over all 18 cities:
+- walls by view, on her route: 12.12 → 12.50 (+3%, z +1.2)
+- walls by view, route-adjacent: 22.39 → 22.37 (-0%, z -0.0)
+- walls by view, off the route: 21.04 → 21.21 (+1%, z +0.4)
+- friction by view, on her route: 7.00 → 6.75 (-4%, z -1.1)
+- friction by view, route-adjacent: 3.38 → 3.36 (-0%, z -0.1)
+- friction by view, off the route: 20.42 → 20.36 (-0%, z -0.1)
+- each row per kind of ground: 47 cells, every cell main or head has, from -5% (reversing_lorry sidewalk) to +inf% (repair_van sidewalk); within 2σ, from -5% to +4%
+- each row per view: 66 cells, every cell main or head has, from -11% (construction off the route) to +inf% (repair_van route-adjacent); within 2σ, from -11% to +75%
+
+Cells compared: 530. Outside 2σ pooled: 17. Outside on two samples or more, same sign: 0.
