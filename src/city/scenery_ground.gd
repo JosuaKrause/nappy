@@ -176,13 +176,13 @@ func prepare_step(key: Vector2i) -> bool:
 	worst_step_usec = maxi(worst_step_usec, Time.get_ticks_usec() - started)
 	return complete
 
-## Lays one cell: its source on `layer`, and the cell in `water_cells` where the south water is
-## drawn on it, alone for open water and beneath the tile for a source that stands in the water.
+## Lays one cell: its source on `layer`, or, for a cell of open water, the cell in `water_cells`,
+## which the south water's surface draws and the TileMap does not.
 func _lay(layer: TileMapLayer, tile: Vector2i, water_cells: Array[Vector2i]) -> void:
 	var source: int = _source_of.call(tile)
-	if source == GroundTiles.WATER or GroundTiles.stands_in_water(source):
+	if source == GroundTiles.WATER:
 		water_cells.append(tile)
-	if source >= 0 and source != GroundTiles.WATER:
+	elif source >= 0:
 		layer.set_cell(tile, source,
 				GroundLayers.atlas_coords_for(source, _map.city_seed(), tile, _tile_set))
 
