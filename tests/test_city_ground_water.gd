@@ -1,9 +1,9 @@
 extends RefCounted
 ## The water a city paints off its map's southern edge, and which ground surface owns it: the shore
-## the ground keeps resident is water on every cell outside the map and clear of the bridge's
-## columns, each open-water cell drawn by one animated surface and none by the static tile layer,
-## each cell of the bulkhead row by the static layer's sea wall over a surface's water drawn behind
-## it, and a repaint (the escape's route tint) keeps the shoreline and the bridge gap.
+## the ground keeps resident is water on every cell south of the bulkhead row and clear of the
+## bridge's columns, each open-water cell drawn by one animated surface and none by the static tile
+## layer, each cell of the bulkhead row by the static layer's sea wall alone, with no water under
+## it, since the water begins at the wall's foot, and a repaint (the escape's route tint) keeps the shoreline and the bridge gap.
 ##
 ## **This is a direct test of the city's painting** (`City.scenery_ground_source()` decides each
 ## cell, the ground lays what it says): the real city is built, from a cached map
@@ -44,35 +44,36 @@ func _test_water_ownership(t: TestRunner) -> void:
 	var bridge_left := city.map().main_road_corridor() * CityMap.period() + Tuning.SIDEWALK_WIDTH
 	var bridge_right := bridge_left + Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH
 	# Residency prepares whole chunks, including water beyond the requested shore. The bridge
-	# carries its road on for as far as any view asks, so its columns are never water.
-	# The bulkhead row, the first row past the map, stands in the water too.
+	# carries its road on for as far as any view asks, so its columns are never water. The
+	# bulkhead row, the first row past the map, is the sea wall, and the water begins below it.
 	var bulkhead_row := city.map().size_in_tiles().y
+	var sea_wall: Array[Vector2i] = []
 	for key: Vector2i in city.scenery_ground.chunks():
 		var start := key * SceneryGround.CHUNK_TILES
-		for y in range(maxi(start.y, bulkhead_row), start.y + SceneryGround.CHUNK_TILES):
+		if bulkhead_row >= start.y and bulkhead_row < start.y + SceneryGround.CHUNK_TILES:
+			for x in range(start.x, start.x + SceneryGround.CHUNK_TILES):
+				if x < bridge_left or x >= bridge_right:
+					sea_wall.append(Vector2i(x, bulkhead_row))
+		for y in range(maxi(start.y, bulkhead_row + 1), start.y + SceneryGround.CHUNK_TILES):
 			for x in range(start.x, start.x + SceneryGround.CHUNK_TILES):
 				if x < bridge_left or x >= bridge_right:
 					expected[Vector2i(x, y)] = true
 	var actual: Dictionary[Vector2i, bool] = {}
 	var count := 0
-	var sea_wall_cells := 0
 	for surface in surfaces:
-		t.check(surface.show_behind_parent,
-				"a water surface draws behind its chunk's tiles, so the sea wall stands over it")
 		for tile in surface.cells:
 			actual[tile] = true
 			count += 1
-			var static_source := GroundCells.source_id(city.scenery_ground, tile)
-			if tile.y == bulkhead_row:
-				sea_wall_cells += 1
-				t.check(static_source == GroundTiles.BULKHEAD,
-						"the water under the bulkhead row lies beneath the static layer's sea wall")
-			else:
-				t.check(static_source == -1,
-						"open water has no duplicate pixel owner in the static TileMap")
-	t.check(sea_wall_cells > 0, "the resident shore holds bulkhead cells (%d)" % sea_wall_cells)
+			t.check(GroundCells.source_id(city.scenery_ground, tile) == -1,
+					"open water has no duplicate pixel owner in the static TileMap")
+	t.check(not sea_wall.is_empty(), "the resident shore holds bulkhead cells (%d)" % sea_wall.size())
+	for tile in sea_wall:
+		t.check(GroundCells.source_id(city.scenery_ground, tile) == GroundTiles.BULKHEAD
+				and not actual.has(tile),
+				"the bulkhead row is the static layer's sea wall, with no water drawn under it (%s)"
+				% tile)
 	t.check(actual == expected and actual.size() == count,
-			"resident water has one owner per cell, the bulkhead row included, and excludes the "
+			"resident water has one owner per cell, from the sea wall's foot south, and excludes the "
 			+ "bridge columns at every depth")
 	var size := city.map().size_in_tiles()
 	for y in range(size.y + 1, size.y + CityMap.OUTSIDE_DEPTH_TILES):

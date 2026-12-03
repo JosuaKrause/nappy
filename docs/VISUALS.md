@@ -179,8 +179,9 @@ resource, keeping composition stable.
 **A default bake's page carries what it composes from and nothing it composes.** The layers are
 on it, and the eleven whole tiles whose source the recipe composes nothing for — `bulkhead`,
 `courtyard`, `fence`, `mountain`, `plaza`, `precinct`, `quiet_square`, `sand`, `scree`,
-`spoiled`, `stoop` — and no whole picture of the 46 sources it does compose, so no SVG
-raster of a ground tile reaches the game. **A composed source's picture is therefore its
+`spoiled`, `stoop` — and no whole picture of the 46 sources it does compose. Each of the eleven
+is its transfer but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in
+both bakes, so that is the one SVG raster of a ground tile that reaches the game. **A composed source's picture is therefore its
 composition or nothing**: a recipe that cannot be carried out — a missing base, component,
 damage pool or grass feature — is a `push_error` naming the source and what was missing, and the
 test gate is red for it. A `tools/bake-atlases.sh --svg` page is the reverse: all 57 whole tiles,

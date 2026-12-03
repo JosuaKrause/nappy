@@ -47,7 +47,9 @@ const _HEIGHT_TILES := {
 const MAX_HEIGHT_FRACTION := 0.55
 ## Wall rows the door's own home-block building always gets — fixed rather than rolled
 ## (`docs/DECISIONS.md`, M185, a ground floor is blank wall or shops), so the block looks the same
-## on every seed. The ground floor is row 0, so four rows reach the third floor, where she lives
+## on every seed, and one for each floor of the escape's building from the street up: the lobby,
+## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
+## ground floor is row 0, so four rows reach the third floor, where she lives
 ## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_row()`
 ## boards the neighbor's window on, down the hall from her own door. It sits above the top of the
 ## screen at the normal camera on her doorstep, since she starts facing away down the street and
@@ -680,8 +682,9 @@ func _spawn_the_edge_of_the_city() -> void:
 ## minty-hedgehog: "the water front just goes directly into a short wall and then water. it should
 ## be improved")*.
 ##
-## **Nothing here is walkable and nothing here is solid**: both stand in the bulkhead row, outside
-## the map, and `CityMap` is untouched, so the walkable set and every guarantee stated over it are
+## **Nothing here is walkable and nothing here is solid**: both stand on the sea wall's coping, the
+## top of the bulkhead row outside the map, and rise over the promenade's last row only in the
+## picture, and `CityMap` is untouched, so the walkable set and every guarantee stated over it are
 ## identical tile for tile and the route decision is the one it was. The boundary wall is still
 ## what stops her; the rail is what shows it.
 ##
@@ -705,8 +708,8 @@ func _fit_out_the_bulkhead() -> void:
 	for run in runs:
 		var rail := QuayRail.new()
 		rail.dress(_atlas, (run.y - run.x) * tile)
-		rail.position = Vector2(run.x * tile, edge)
-		add_entity(rail, DrawLayer.Layer.BUILDINGS)
+		rail.position = Vector2(run.x * tile, edge + QuayRail.FOOT_BELOW_EDGE)
+		add_entity(rail)
 		scenery.register(rail.residence())
 	var spacing := CityMap.period() * 0.5
 	var axis := Tuning.STREET_WIDTH * 0.5
@@ -818,7 +821,6 @@ func _spawn_buildings() -> void:
 	# columns a neighbouring roof covers, how far a roof reaches over an alley — rather than
 	# against the void round the stretch, which would read every edge of it as more building.
 	var edges := _map.witness_only()
-	var door_x_range := _door_world_x_range()
 	# One drawer for every roof and one for every front: each holds nothing but the atlas the
 	# buildings draw from, and the roof's also the scenery drawer its vents' rotors lay their frames
 	# through.
@@ -843,11 +845,10 @@ func _spawn_buildings() -> void:
 		# own, so this is every wall standing around it.
 		building.stand_on_home_block(block_of(rect) == _map.home_block_coordinate())
 		if building.is_on_home_block():
-			# Only the one lot the door notch's own footprint overlaps ever reads this as true —
-			# every other home-block lot's world x sits entirely outside the door's span, since
-			# `CityGenerator._subtract_all()` cuts the notch's own columns out of them — but handing
-			# it to all of them costs nothing and needs no lookup for which one that is.
-			building.mark_door_span(door_x_range)
+			# Only the one lot the door notch's own footprint overlaps is hers — every other
+			# home-block lot's world x sits entirely outside the door's span, since
+			# `CityGenerator._subtract_all()` cuts the notch's own columns out of them.
+			building.mark_as_her_building(_is_door_lot(rect))
 		# Dressed here, before coverage and the roof extension below are computed, since
 		# `assign_roof_extensions()` needs to know which buildings are the power station to keep an
 		# extension off its yard (no roof stands there to extend).
@@ -1086,23 +1087,26 @@ func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 			floori(lot_depth_tiles * MAX_HEIGHT_FRACTION)))
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
 
+## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
+## her building: the one place the city works that out, read by the height and handed to the
+## building (`Building.mark_as_her_building()`). It reads only `_door_world_x_range()`, which needs
+## `map.home_tile_rect()`, already fixed by the generator, so it is askable before
+## `_spawn_home()` builds the door sprite (see `build()`'s own ordering note).
+func _is_door_lot(rect: Rect2i) -> bool:
+	var world := _map.tile_rect_to_world(rect)
+	var door_x_range := _door_world_x_range()
+	return world.position.x < door_x_range.y and world.end.x > door_x_range.x
+
 ## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
 ## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
-## `_height_for()`'s home branch moves no RNG stream at all. `is_door_building` repeats
-## `_home_door_building()`'s own overlap test on the rect directly, because `_spawn_buildings()`
-## sets every building's height before `_spawn_home()` builds the door sprite it would otherwise
-## read (see `build()`'s own ordering note) — `_door_world_x_range()` itself only needs
-## `map.home_tile_rect()`, already fixed by the generator by the time this runs. The lot depth
+## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
 ## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
 ## block, six tiles for the door building on every seed tested — comfortably clear of the four
 ## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
 ## reported as a fork rather than silently losing the roof, which is why this clamps to
 ## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.
 func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
-	var world := _map.tile_rect_to_world(rect)
-	var door_x_range := _door_world_x_range()
-	var is_door_building := world.position.x < door_x_range.y and world.end.x > door_x_range.x
-	var tiles := HOME_BUILDING_WALL_ROWS if is_door_building else HOME_FLANKING_WALL_ROWS
+	var tiles := HOME_BUILDING_WALL_ROWS if _is_door_lot(rect) else HOME_FLANKING_WALL_ROWS
 	var cap := maxi(1, lot_depth_tiles - 1)
 	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
 
@@ -1794,11 +1798,13 @@ func _composed_ground_tile_set() -> TileSet:
 ##
 ## **The border is the land, and each side says a different thing about why the city ends:**
 ##
-## - **South — a bulkhead, then open water.** The southern boundary street is already the *shore*
+## - **South — a sea wall, then open water.** The southern boundary street is already the *shore*
 ##   (`CityGenerator._place_precincts` puts a promenade there and says so), and this is the half of
-##   that sentence the ground was never told. No buildings: the one course of stone is the edge,
-##   with a guard rail and lanterns standing on it (`_fit_out_the_bulkhead`), which this does not
-##   paint.
+##   that sentence the ground was never told. No buildings: the bulkhead row is the sea wall, its
+##   coping at the promenade's level and its face dropping a tile to the water, which begins at its
+##   foot on the row below *(2026-12-03: "the water currently goes all the way to the street. there
+##   should be a wall ~one tile high")*, with a guard rail and lanterns standing on the coping
+##   (`_fit_out_the_bulkhead`), which this does not paint.
 ## - **East and west — a fence, then grass going into forest.** The city runs out into open
 ##   country rather than stopping at anything, which is why the fence is palings and not a wall:
 ##   it has to say *the city ends here* without saying *you are shut in*.
