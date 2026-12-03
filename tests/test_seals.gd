@@ -33,8 +33,8 @@ const Reach := preload("res://tests/seal_reach_rig.gd")
 const SEEDS := 6
 ## The city whose street `ONE_PIT_STREET` carries one tree pit, on its first tile beside the main road's
 ## junction, and the day the game's seal plan fells it there.
-const ONE_PIT_SEED := 179218
-const ONE_PIT_STREET := Vector3i(6, 11, 0)
+const ONE_PIT_SEED := 8
+const ONE_PIT_STREET := Vector3i(5, 7, 0)
 const ONE_PIT_DAY := 11
 const BASE_SEED := 71717
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.

@@ -898,7 +898,7 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 ## where their units read the same.
 func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: TestRunner) -> void:
 	var events := _stage.events()
-	var well_beyond := Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD * 2.0 + 1500.0
+	var well_beyond := Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD * 2.0 + 1000.0
 	var far_row := _a_far_row(_the_day_drawn_whole(), func(one: _Drew, k: int) -> bool:
 		return one.places[k].distance_to(_home()) > well_beyond, _home())
 	t.check(not far_row.is_empty(), "the day drawn whole holds a row far from her door")

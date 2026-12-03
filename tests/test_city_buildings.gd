@@ -193,13 +193,13 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 ## A cul-de-sac wall (`CityGenerator._wall_off_one_end()`, a 2-tile lot) can stand directly north
 ## of the power station. Over the station's yard no roof stands to extend, so the wall keeps its
 ## facade and the station draws no roof there; over its hall the wall is covered and the hall's roof
-## is drawn as many rows taller as the wall is high. Seeds 47 (a wall over the yard) and 26
+## is drawn as many rows taller as the wall is high. Seeds 24 (a wall over the yard) and 26
 ## (a wall over the hall) are cities that have each; a seed holds the case only by the city it lays,
 ## so each is read again whenever the generator changes what a city is.
 func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: TestRunner) -> void:
 	var over_yard := 0
 	var over_hall := 0
-	for seed_value: int in [26, 47]:
+	for seed_value: int in [26, 24]:
 		var map := CityGenerator.generate(seed_value)
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
@@ -298,7 +298,7 @@ func _test_the_real_sweep_marks_a_courtyard_seam_seamless_and_an_ordinary_one_no
 					if courtyard_lots[lot_index].encloses(front.lot_rect()):
 						front_lot = lot_index
 				var same_courtyard := back_lot >= 0 and back_lot == front_lot
-				var expect_seamless := same_courtyard and building.roof_tiles() > 0
+				var expect_seamless := same_courtyard
 				var local_col := south.x - front.lot_rect().position.x
 				if same_courtyard:
 					var compared := _compare_courtyard_colours(tint_seen, back_lot,

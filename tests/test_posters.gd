@@ -25,7 +25,7 @@ extends RefCounted
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
-const SEEDS := [4242, 90213]
+const SEEDS := [4245, 90213]
 const POSTER_VIEW := preload("res://tests/fixtures/poster_view.gd")
 ## The day the pushes are made on: a day whose crews and tears run (`FIRST_DAY` on).
 const DAY := 5

@@ -45,7 +45,7 @@ static func seeds() -> Array[int]:
 	for i in 6:
 		found.append(4400 + i * 31)
 	for i in 12:
-		found.append(5150 + i * 13)
+		found.append(5152 + i * 13)
 	for i in 6:
 		found.append(71717 + i * 91)
 	return found

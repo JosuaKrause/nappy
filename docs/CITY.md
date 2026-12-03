@@ -214,11 +214,27 @@ Every hole — alley, plaza, home notch — is applied to the block's list of bu
 the same `_subtract(outer, hole)` operation, which returns the up-to-four rects that remain.
 Holes compose without special cases, and the building rects are exact by construction.
 
-**Every piece is kept, including one-tile slivers.** Dropping anything narrower than two tiles
-because slivers look odd leaves `BUILDING` tiles with no building node over them — invisible walls
-the player walks straight through. A sliver renders as a low wall instead, which is what a 32
-px-wide building should look like. The test asserts that the building rects cover every `BUILDING`
-tile exactly once.
+**No building is one tile high: every piece is at least `CityGenerator.MIN_BUILDING_ROWS` (2) rows
+deep, one row of wall and one of roof at the minimum, courtyards and every other cut included**
+(the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
+roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
+narrow building. **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
+tiles with no building node over them — invisible walls the player walks straight through — so a cut
+that would leave a one-row piece is laid differently:
+
+- **The court's north band.** A courtyard's court is rolled inside its lot, then moved south
+  if it leaves fewer than two rows of building along the lot's north edge (`CityGenerator._court_rect()`).
+  That band spans the whole lot with the court below it and a street above, so nothing could take it
+  over. The south edge already keeps two rows. On the single-block lot, eight rows deep with a court
+  four deep, the court therefore always sits with two rows of building north of it and two south.
+- **A one-row piece beside an archway, or any other hole.** After a block's cuts, every piece one
+  row deep is joined to its neighbor above or below (`CityGenerator._without_one_row_pieces()`): a
+  neighbor of the same columns is merged whole, and one that spans the row's columns and shares an
+  edge with them gives it that strip of its own rows, so the corner is one taller piece and the
+  neighbor is the narrower for it. The tiles are the same; only the pieces move.
+
+The generator's suite asserts that no piece of any seed is one row deep and that the building rects
+cover every `BUILDING` tile exactly once.
 
 **Every building casts a one-tile shadow to its south and west**, from a light standing to the
 north-east: a full tile where its own footprint sits at that tile's north-east corner, and a
@@ -2585,8 +2601,8 @@ Top-down camera with a fake vertical extrusion:
 - **Building heights are whole tiles**, because a tiled facade cannot honour a continuous height
   without stretching a tile. Quantising also makes the "a roof always shows" rule exact instead of
   approximate: a rolled building's wall takes at most `floor(depth * 0.55)`
-  rows and never the last one. A one-tile sliver is the single exception — it is all wall,
-  capped by a parapet, because a roof there would have to overhang the lot behind it. The home
+  rows and never the last one, so a piece two rows deep (the fewest there is, "Carving is rect
+  subtraction", above) shows one row of wall and one of roof. The home
   block's own fixed heights ("The home", above) do not go through that 55% ratio — her own
   building's four wall rows are deliberately more of its lot than a rolled building would keep —
   but still never take the last row, the one hard part of the rule.

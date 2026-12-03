@@ -130,6 +130,9 @@ func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void
 ## flow must end the arrow on the building's drawn door rather than fall back to the shell's own x,
 ## so the burnt-shell cases here are the guard that the arrow and the drawn door are one place.
 const BURNT_DOOR_CITY_SEED := 4251
+## The city the day-11 mast task is run on: one whose masts include the one the task silences on the
+## next day's plan too.
+const MAST_CITY_SEED := 4243
 
 ## Day 8's red arrow ends on the burnt building's door, and the task's contact stands there too:
 ## *"or better to the door but the acceptance radius centered at the door should have a large
@@ -724,7 +727,7 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 ## silences that mast now and on every later day, through the scar it leaves — planned through the
 ## real day order, since the masts are the day's own plans.
 func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner) -> void:
-	var run := _build_city_in_a_new_run(t)
+	var run := _build_city_in_a_new_run(t, MAST_CITY_SEED)
 	var day := 11
 	run.header().set_day(day)
 	var state := run.attempt_spend().block_arcs()
