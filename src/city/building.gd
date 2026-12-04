@@ -358,7 +358,7 @@ func dress_as_power_station(door_col: int, yard_cols: Vector2i) -> void:
 ## front regardless of this flag — only whether the column is kept depends on it — so flipping this
 ## never moves any other roll on `_build_front()`'s own stream. Flipping it after the front is
 ## already built rebuilds the front (`_rebuild()`), so a fire escape rolled before the flag was set
-## does not survive it. Her own building (`_is_her_building`) draws only the escape's windows.
+## does not survive it. Her own building (`_is_her_building`) draws a window in every column of every floor.
 var _is_home_building := false
 
 ## Whether this is her own building: the home-block lot her street door stands in front of. Handed
@@ -366,10 +366,18 @@ var _is_home_building := false
 ## `mark_as_her_building()`; `CityFronts` asks it through `is_her_building()`.
 var _is_her_building := false
 
-## Tells the building whether it is her own (see `_is_her_building`): a redraw, since it decides
+## The world-space x-span, `[min, max)`, of her street door when this is her building, else
+## `Vector2.ZERO`. The door is a separate sprite in front of the wall, 26px wide against a 32px
+## column, so it may straddle two columns; those draw plain wall on the ground floor rather than a
+## window showing around the door (PLAYTEST-124, statement 11).
+var _door_span := Vector2.ZERO
+
+## Tells the building whether it is her own (see `_is_her_building`) and, when it is, where her
+## street door stands (`door_x_range`, `City._door_world_x_range()`): a redraw, since both decide
 ## which windows are drawn.
-func mark_as_her_building(hers: bool) -> void:
+func mark_as_her_building(hers: bool, door_x_range := Vector2.ZERO) -> void:
 	_is_her_building = hers
+	_door_span = door_x_range if hers else Vector2.ZERO
 	queue_redraw()
 
 ## Whether this is her own building, the lot her street door stands in front of.
@@ -1100,9 +1108,10 @@ func _entrance_door_texture() -> StringName:
 ## (`row == 0`) of a multi-story building: a ground floor is shops or blank wall, never windows
 ## (`docs/CITY.md`, "A front is district and block purpose"), her own building's ground floor, the
 ## lobby, included; a one-row facade has no upper floor to make it multi-story in the first place.
-## **Her own building (`_is_her_building`) draws the escape's windows and no others**: none on
-## the ground floor, which is the lobby, and on each floor above it the windows of a hallway, at
-## `_her_window_columns()`, so it has the number of windows the escape's building has on each floor.
+## **Her own building (`_is_her_building`) looks like an ordinary house**: a window in every
+## column of every floor, the ground floor included, except the columns her street door stands in
+## front of (`_column_under_door()`). The escape's hallways and lobby carry the same number of
+## windows on each floor (`InteriorMap.WINDOW_COLUMNS`, `InteriorMap.LOBBY_WINDOW_COLUMNS`).
 ## Reads no RNG of its own —
 ## `_build_windows()` still rolls exactly the same `_windows` array and `_window_style` it always
 ## has, so which upper windows are lit and the window style are unaffected by this rule. **Never
@@ -1111,7 +1120,7 @@ func _entrance_door_texture() -> StringName:
 ## the roof extension that stands in its place.
 func _draws_window_at(row: int, col: int) -> bool:
 	if _is_her_building and wall_tiles() >= 2:
-		return row > 0 and _her_window_columns().has(col)
+		return row > 0 or not _column_under_door(col)
 	return row > 0 or wall_tiles() < 2
 
 ## Whether this front draws a window at (`row`, `col`): `_draws_window_at()`'s answer, for the one
@@ -1119,26 +1128,11 @@ func _draws_window_at(row: int, col: int) -> bool:
 func has_window_at(row: int, col: int) -> bool:
 	return _draws_window_at(row, col)
 
-## The columns of her building's windows on every floor above the ground floor: the escape's
-## hallway windows (`InteriorMap.WINDOW_COLUMNS`, columns of a `InteriorMap.HALLWAY_LENGTH`-tile
-## hallway) laid along the front at the same shares of its width, one front column each. Two windows
-## never share a column: each is pushed past the one before it, and back from the far edge, so a
-## front at least as wide as the hallway has windows (four) carries all of them, and a narrower one
-## has a window in every column.
-func _her_window_columns() -> Array[int]:
-	var found: Array[int] = []
-	for hallway_column in InteriorMap.WINDOW_COLUMNS:
-		var col := floori((hallway_column + 0.5) * columns() / InteriorMap.HALLWAY_LENGTH)
-		found.append(maxi(col, found.back() + 1) if not found.is_empty() else col)
-	var last := columns() - 1
-	for i in range(found.size() - 1, -1, -1):
-		found[i] = mini(found[i], last)
-		last = found[i] - 1
-	var kept: Array[int] = []
-	for col in found:
-		if col >= 0:
-			kept.append(col)
-	return kept
+## Whether ground-floor column `col`'s world-space footprint overlaps her street door
+## (`_door_span`): the door may straddle two columns, and both draw plain wall. False without a span.
+func _column_under_door(col: int) -> bool:
+	var min_x := global_position.x + _cell(col, 0).x
+	return min_x < _door_span.y and min_x + TILE > _door_span.x
 
 ## Column `col`'s own world-space horizontal centre — `CityFronts.board_neighbor_window()`'s own way of
 ## finding the column nearest the door without reaching into `_cell()`, which stays private to

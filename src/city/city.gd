@@ -846,7 +846,7 @@ func _spawn_buildings() -> void:
 			# Only the one lot the door notch's own footprint overlaps is hers — every other
 			# home-block lot's world x sits entirely outside the door's span, since
 			# `CityGenerator._subtract_all()` cuts the notch's own columns out of them.
-			building.mark_as_her_building(_is_door_lot(rect))
+			building.mark_as_her_building(_is_door_lot(rect), _door_world_x_range())
 		# Dressed here, before coverage and the roof extension below are computed, since
 		# `assign_roof_extensions()` needs to know which buildings are the power station to keep an
 		# extension off its yard (no roof stands there to extend).
