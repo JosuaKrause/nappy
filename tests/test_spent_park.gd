@@ -783,15 +783,15 @@ func _test_shutting_is_deterministic_and_forgotten_by_the_next_repaint(t: TestRu
 
 ## A street closure's pieces keep the street barrier renderer: every piece standing at one of
 ## the day's street closures' mouths (within half the barrier's width of its centre) is no
-## `ParkFenceMarker`, lays none of the park pictures and lays a street barrier picture (a post,
-## a panel, a sign or a cause). A street piece wrongly built as a park piece lays the park's
+## `ParkFenceMarker`, lays none of the park pictures and lays a street barrier picture (a panel,
+## a sign or a cause; a street's line runs wall to wall and has no end posts). A street piece wrongly built as a park piece lays the park's
 ## pictures instead.
 func _check_street_pieces_keep_their_own_renderer(t: TestRunner, city: City,
 		markers: Array[ClosureMarker], recording: RecordingSceneryDrawer,
 		library: AtlasLibrary) -> void:
 	var street: Array[Texture2D] = []
 	for picture: StringName in [ClosureMarker.FENCE_ACROSS, ClosureMarker.FENCE_ALONG,
-			ClosureMarker.SIGN, ClosureMarker.POST]:
+			ClosureMarker.SIGN]:
 		street.append(library.region(picture))
 	var causes: Array = ClosureMarker.CAUSES.values() + ClosureMarker.CAUSES_VERTICAL.values()
 	for picture: StringName in causes:
@@ -836,12 +836,11 @@ func _laid(recording: RecordingSceneryDrawer, marker: ClosureMarker,
 	return found
 
 ## Whether `marker` is the post a run of fence ends on: the one piece whose only picture is the
-## post's own.
+## park's own joint.
 func _is_a_post(recording: RecordingSceneryDrawer, marker: ClosureMarker,
 		library: AtlasLibrary) -> bool:
 	var shown := recording.shown_on(marker)
-	return shown.size() == 1 and shown[0].texture in [library.region(ParkFenceMarker.JOINT),
-			library.region(ClosureMarker.POST)]
+	return shown.size() == 1 and shown[0].texture == library.region(ParkFenceMarker.JOINT)
 
 ## Every closure picture the city stands, found the way any node is: down the city's own subtree,
 ## where `City` hands each piece to the entities layer (`add_entity()`) and to the scenery.
