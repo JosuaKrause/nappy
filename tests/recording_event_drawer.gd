@@ -12,7 +12,7 @@ extends EventDrawer
 ## real drawer's own, or through `scenery_drawer` when a test hands one.
 
 ## Every picture the look asked for, in order: `{"canvas", "kind", "picture", "foot", "size",
-## "rect", "mirrored", "colour", "band", "pass", "frame"}`. `kind` is `&"stand"`, `&"paint"`, `&"caret"` (a danger caret: `foot` is its tip, `size` its width twice over, `colour` its colour),
+## "rect", "mirrored", "colour", "band", "pass", "frame", "hollow"}`. `kind` is `&"stand"`, `&"paint"`, `&"caret"` (a danger caret: `foot` is its tip, `size` its width twice over, `colour` its colour, `hollow` whether it was drawn hollow, false for every other kind),
 ## `&"band"` or `&"scenery"`; `rect` is where the picture lands in `canvas`'s own space: a standing
 ## picture's box, its bottom edge centred on `foot` at `size` (its own size when it was asked for at
 ## zero), a painted one's rectangle, and a band's or a scenery's whole picture; `band` is the part a
@@ -57,9 +57,9 @@ func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) 
 	_record(canvas, &"band", picture, whole, whole.position, whole.size, false, Color.WHITE, band)
 
 ## Overrides EventDrawer.caret.
-func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color) -> void:
+func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color, hollow: bool) -> void:
 	_record(canvas, &"caret", "", Rect2(at - Vector2(width, width * 0.8), Vector2(width * 2.0, width * 1.3)),
-			at, Vector2(width, width), false, colour)
+			at, Vector2(width, width), false, colour, Rect2(), hollow)
 
 ## Overrides EventDrawer.scenery.
 func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
@@ -69,7 +69,7 @@ func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
 	draws.append({"canvas": built, "kind": &"scenery", "picture": picture, "foot": anchor,
 		"size": extent, "rect": Rect2(anchor - Vector2(extent.x * 0.5, extent.y), extent),
 		"mirrored": mirrored, "colour": Color.WHITE, "band": band, "pass": 0,
-		"frame": Engine.get_process_frames()})
+		"frame": Engine.get_process_frames(), "hollow": false})
 	return built
 
 ## A scenery for a drawer handed no atlas: it has nothing to cut its pictures from, so it builds
@@ -111,10 +111,10 @@ func _scenery_drawer() -> SceneryDrawer:
 	return scenery_drawer if scenery_drawer != null else super()
 
 func _record(canvas: CanvasItem, kind: StringName, picture: String, rect: Rect2, foot: Vector2,
-		size: Vector2, mirrored: bool, colour: Color, band := Rect2()) -> void:
+		size: Vector2, mirrored: bool, colour: Color, band := Rect2(), hollow := false) -> void:
 	draws.append({"canvas": canvas, "kind": kind, "picture": picture, "foot": foot, "size": size,
 		"rect": rect, "mirrored": mirrored, "colour": colour, "band": band,
-		"pass": _pass_of(canvas), "frame": Engine.get_process_frames()})
+		"pass": _pass_of(canvas), "frame": Engine.get_process_frames(), "hollow": hollow})
 
 ## Which time `canvas` is being drawn now, 0 for the first, counting from its `draw` signal.
 func _pass_of(canvas: CanvasItem) -> int:

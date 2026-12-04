@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "The charging dog's warning on day 3, read off its caret: hollow and flashing, then filled once it charges",
+  "seed": 11,
+  "extent": {
+    "scope": "full"
+  },
+  "city": {
+    "context_seed": 1917501,
+    "tree_moves": [
+      {
+        "from": [
+          50,
+          74
+        ],
+        "to": [
+          50,
+          71
+        ]
+      }
+    ]
+  },
+  "anchors": {
+    "start": {
+      "world": [
+        1536,
+        2384
+      ]
+    },
+    "dog": {
+      "world": [
+        1967,
+        2384
+      ]
+    }
+  },
+  "setup": {
+    "tutorial_complete": true,
+    "day": 3,
+    "parent": "mother",
+    "player": {
+      "at": "start",
+      "facing": "east",
+      "sleep": 100,
+      "excitement": 20
+    },
+    "events": [
+      {
+        "name": "dog",
+        "row": "charging_dog",
+        "at": "dog",
+        "hold": true
+      }
+    ]
+  },
+  "playback": {
+    "settled_camera": true,
+    "walk": "1.55e2.95p",
+    "smooth": true,
+    "duration": 4.5,
+    "capture_at": 4,
+    "camera": {
+      "fixed": true
+    },
+    "observations": [
+      {
+        "tick": 50,
+        "subject": "dog",
+        "condition": "visible"
+      }
+    ]
+  }
+}

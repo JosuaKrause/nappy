@@ -1,0 +1,240 @@
+{
+	"anchors": {
+		"dog": [
+			1967.0,
+			2384.0
+		],
+		"start": [
+			1536.0,
+			2384.0
+		]
+	},
+	"authored_posters": [],
+	"bounds": [
+		0,
+		0,
+		160,
+		160
+	],
+	"checks": [
+		"construction_schema",
+		"production_choice_predicates",
+		"whole_visible_footprints",
+		"full_context_guarantees"
+	],
+	"choices": {
+		"context_seed": 1917501.0,
+		"tree_moves": [
+			{
+				"from": [
+					50.0,
+					74.0
+				],
+				"to": [
+					50.0,
+					71.0
+				]
+			}
+		]
+	},
+	"classification": "normal",
+	"context_seed": 1917501,
+	"engine": "4.7.2-stable (official)",
+	"expected_violations": [],
+	"final_activity": {
+		"moving_crowd": 0,
+		"visible_cars": 0,
+		"visible_events": {
+			"charging_dog": 1
+		},
+		"visible_walkers": 0,
+		"walker_streets": {},
+		"walkers_left": 0,
+		"walkers_right": 0
+	},
+	"final_actors": {
+		"dog": {
+			"position": [
+				1678.7993,
+				2384.0
+			],
+			"pursuing": true,
+			"row": "charging_dog",
+			"telegraphing": false
+		},
+		"player": {
+			"carrying": false,
+			"gait_frame": 1,
+			"position": [
+				1678.7993,
+				2384.0
+			],
+			"speed": 0.0
+		}
+	},
+	"final_crowd": {
+		"cars": 0,
+		"moving": 0,
+		"moving_cars": 0,
+		"quadrants": {
+			"ne": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"nw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"se": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"sw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			}
+		},
+		"scope": "local",
+		"total": 0,
+		"walkers": 0
+	},
+	"initial_activity": {
+		"moving_crowd": 0,
+		"visible_cars": 0,
+		"visible_events": {},
+		"visible_walkers": 0,
+		"walker_streets": {},
+		"walkers_left": 0,
+		"walkers_right": 0
+	},
+	"initial_actors": {
+		"dog": {
+			"position": [
+				1967.0,
+				2384.0
+			],
+			"pursuing": false,
+			"row": "charging_dog",
+			"telegraphing": true
+		},
+		"player": {
+			"carrying": false,
+			"gait_frame": 1,
+			"position": [
+				1536.0,
+				2384.0
+			],
+			"speed": 0.0
+		}
+	},
+	"initial_crowd": {
+		"cars": 0,
+		"moving": 0,
+		"moving_cars": 0,
+		"quadrants": {
+			"ne": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"nw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"se": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			},
+			"sw": {
+				"cars": 0,
+				"moving": 0,
+				"moving_cars": 0,
+				"total": 0,
+				"walkers": 0
+			}
+		},
+		"scope": "local",
+		"total": 0,
+		"walkers": 0
+	},
+	"installed_events": [
+		{
+			"facing": [
+				1.0,
+				0.0
+			],
+			"position": [
+				1967.0,
+				2384.0
+			],
+			"row": "charging_dog"
+		}
+	],
+	"observations": [
+		{
+			"condition": "visible",
+			"passed": true,
+			"player_at": [
+				1678.8,
+				2384.0
+			],
+			"state": {
+				"position": [
+					1751.7992,
+					2384.0
+				],
+				"pursuing": true,
+				"row": "charging_dog",
+				"telegraphing": false
+			},
+			"subject": "dog",
+			"tick": 50.0
+		}
+	],
+	"physics_ticks_per_second": 30,
+	"playback_complete": true,
+	"recipe": "The charging dog's warning on day 3, read off its caret: hollow and flashing, then filled once it charges",
+	"recipe_sha256": "cb7bfac041f081eb102977e47a774343e0d44be4b41db0349d7214cc56d95dd6",
+	"scope": "full",
+	"seed": 11,
+	"setup": {
+		"day": 3.0,
+		"events": [
+			{
+				"at": "dog",
+				"hold": true,
+				"name": "dog",
+				"row": "charging_dog"
+			}
+		],
+		"parent": "mother",
+		"player": {
+			"at": "start",
+			"excitement": 20.0,
+			"facing": "east",
+			"sleep": 100.0
+		},
+		"tutorial_complete": true
+	},
+	"violations": []
+}

@@ -76,10 +76,17 @@ const SPOILED_GROUND := Color("6b6357")
 ## lethal is wrong twice over: a telegraph is almost always over before the event is on screen, so
 ## the amber is only ever seen on the rows sited in front of the player and reads as "near"; and two
 ## reds is a distinction a player is asked to make on a 15px caret. Phase is carried by the
-## **flash**, which is what a flash is for, and the colour carries the only thing a colour is good
-## at: how bad. See `EventLook._mark_colour()`.
+## **flash** and by the caret's **shape** (hollow until its thing starts, `Sprites.draw_caret()`),
+## and the colour carries the only thing a colour is good at: how bad. See
+## `EventLook._mark_colour()`.
 const MARK_COSTLY := Color("e8b64a")
 const MARK_LETHAL := Color("8f2f38")
+## The middle of a hollow caret, the form a caret takes while its thing is still in its warning:
+## pale, so the doubled red stays as easy to find on dark asphalt as a filled amber caret, where a
+## middle left open or dark leaves only a thin dark red band there
+## (`docs/evidence/amber-yak-hollow-caret-2026-12-04/`). It is the palette's own near-white, the
+## colour a button's glyph is drawn in, so the caret takes no new colour.
+const MARK_HOLLOW_MIDDLE := BUTTON_SYMBOL
 
 ## The halo's own colour ramp — pale for a source that has cost her almost nothing over its own
 ## `ExcitementSource.WINDOW`, red for one that has actually hurt. See `ExcitementHalo._colour_for()`.

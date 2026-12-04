@@ -52,7 +52,8 @@ since it is a warning put up before its thing exists.
 - the **entity itself** carries most of it
 - a **caret above the entity** for anything projected to net her that much if both keep doing what
   they are doing — amber at `Tuning.EXPECTED_IMPACT_POINTS`; doubled deep red when the source's own
-  course, her position held fixed, reaches its lethal reach; flashing while it has not started yet
+  course, her position held fixed, reaches its lethal reach; flashing and hollow while it has not
+  started yet, steady and filled once it has
 - a **badge at the screen edge** for something lethal or faster than a walk that is warned of
   before it exists, and for the escape city's explosion, the player's explicit ask
   (minty-lemur #785), as the loose dog is their explicit exception the other way: up for the
@@ -135,7 +136,8 @@ nobody.
   disagree with the first.
 - **A colour is the wrong channel for a phase.** `EVENT_STREAM_RADIUS` is 900px and a telegraph
   lasts a few seconds, so an "amber means telegraphing" rule would only ever be seen on the rows
-  sited in front of her and would read as *near*. **The flash carries the phase.**
+  sited in front of her and would read as *near*. **The flash and the hollow caret carry the
+  phase**: a flash is read over time, a shape in one glance, so each covers what the other misses.
 - **Cache the projection once a frame.** `_wants_a_mark()`, `_mark_colour()` and the drawing all ask
   in the same frame; `ExcitementSource.caret_strength()` computes it once, keyed on the entity's
   own clock, and for an event on where she is too.
@@ -281,14 +283,6 @@ How it sits beside the other rules:
   a screen that can hold them, a motion on a mark).
 - **No rings** is unchanged: a second channel is never a ring.
 
-**Known open work, cues that today have one channel** (to be given a second, which is a design
-decision for each):
-
-- **The telegraph phase.** The flash is the only channel that carries *it has not started yet*
-  (`docs/EVENTS.md`, "Its flash"). A colour cannot carry it, because a telegraph is usually over
-  before the event is on screen and an amber that meant *telegraphing* would only be seen on rows
-  sited in front of her and read as *near*; that reason stands, so the phase's second channel has to
-  be something other than colour.
 
 ### Sound comes on top of a visual that works alone
 
@@ -326,7 +320,9 @@ a debug overlay, a knob whose position is live state.
 
 **Three symbols are drawn in code today**, each a filled polygon with an outline
 (`draw_colored_polygon()` and `draw_polyline()`): the caret above an entity
-(`Sprites.draw_caret()`); the arrow that points the way home and, from a second instance, to the
+(`Sprites.draw_caret()`), whose hollow form for a thing still in its warning is its own second
+state, drawn where the caret is drawn, and would be its second image file if the caret became a
+picture; the arrow that points the way home and, from a second instance, to the
 day's resistance task (`HomeArrow._draw_chevron()`); and the pointer on the screen-edge badge
 (`DangerEdge._draw_chevron()`), whose backing disc and rim are a `draw_circle()` and a
 `draw_arc()`. The player's rule names none of them as an exemption (PLAYTEST-29 3). A new symbol is
@@ -354,6 +350,14 @@ picture and layout runs, and the engine's own data before any drawing — is
   controls' corners; the wrong way's direction is also said in words, from the arrow's own
   direction, as one of "to the left", "to the right", "up from here", "down from here"; and the
   lines are drafts in her voice (the design's, after the player's own example in curly-moose #819).
+
+- **The telegraph phase's second channel is the caret drawn hollow until its thing starts, round a
+  pale middle, with the flash kept** (amber-yak): the player asked for at least two channels and
+  named none for the phase (inbox #1976 in dotted-heron); the hollow caret is the design's pick and
+  the pale middle the fallback it set, built because a middle left open or dark left the doubled red
+  too weak on dark asphalt. The phase is told only where a caret is up, and the loudspeaker mast's
+  repeating warning keeps its lamp as its telling. The alternatives: a caret that fills up as the
+  warning's clock runs, and a warning posture on every row's own picture.
 
 - **Sound is never one of the two channels**: the player asked for multiple channels and said
   nothing about sound (inbox #1976 in dotted-heron). That the pair is two channels besides sound is
