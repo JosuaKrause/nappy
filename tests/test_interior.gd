@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_tile_of_a_stairwell_steers_every_press_along_its_flight(t)
 	_test_every_diagonal_step_has_both_its_pinch_corners_cleared(t)
 	_test_every_door_is_drawn_under_her(t)
+	_test_every_chandelier_is_drawn_over_her(t)
 	_test_the_basement_entry_is_a_straight_level_stair(t)
 	await _test_a_rig_walks_both_stairwells_from_her_door_to_the_exit(t)
 	await _test_a_door_release_latch_keeps_a_door_from_retaking_her(t)
@@ -656,6 +657,79 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 								% [pictures[door.texture], door.global_position, player.global_position])
 	t.check(over == 0 and asked > doors.size(),
 			"every door is under her wherever she stands beside one (%d positions asked)" % asked)
+	player.free()
+	scene.free()
+
+## **Every chandelier hangs over her wherever she stands** *(the player, 2026-12-04: the lamp in the
+## escape "should always be on top of her")*. Asked of the canvas the way the engine orders it, with
+## her above the chandelier's foot (where it was drawn over her before it hung in its own layer) and
+## on each of the hallway's two floor rows, both south of its foot: each picture is drawn over her in
+## every one.
+func _test_every_chandelier_is_drawn_over_her(t: TestRunner) -> void:
+	var scene := InteriorScene.new()
+	t.add_child(scene)
+	scene.build()
+	var player := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	player.add_child(camera)
+	scene.add_entity(player)
+	var picture := _picture(InteriorScene.CHANDELIER_TEXTURE)
+	var chandeliers: Array[Sprite2D] = []
+	var stack: Array[Node] = [scene]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		stack.append_array(node.get_children())
+		if node is Sprite2D and _shown(node as Sprite2D) == picture:
+			chandeliers.append(node)
+	t.check(chandeliers.size() == 3, "the three hallways each hang a chandelier (%d)" % chandeliers.size())
+	var plan := scene.map()
+	var asked := 0
+	for chandelier: Sprite2D in chandeliers:
+		var hung := plan.world_to_tile(chandelier.global_position)
+		var rows: Array[int] = []
+		for dy in range(-6, 7):
+			if plan.is_walkable(hung + Vector2i(0, dy)):
+				rows.append(hung.y + dy)
+		t.check(rows.size() == 2, "a hallway has two floor rows around its chandelier (%d)" % rows.size())
+		var stands: Array[Vector2] = [chandelier.global_position - Vector2(0, InteriorScene.TILE)]
+		for row: int in rows:
+			stands.append(plan.tile_to_world(Vector2i(hung.x, row)))
+		for at: Vector2 in stands:
+			player.global_position = at
+			asked += 1
+			t.check(_drawn_over(chandelier, player),
+					"the chandelier at %s is drawn over her standing at %s" % [chandelier.global_position, at])
+	t.check(asked == 9, "she was asked above, and on both floor rows, of each hallway (%d)" % asked)
+	# Every wall lamp, at whatever column of whatever part the map stands it, with her on the
+	# floor tiles in the rows south of it.
+	var lamp_picture := _picture(InteriorScene.WALL_LAMP_TEXTURE)
+	var lamps: Array[Sprite2D] = []
+	stack = [scene]
+	while not stack.is_empty():
+		var lamp_node: Node = stack.pop_back()
+		stack.append_array(lamp_node.get_children())
+		if lamp_node is Sprite2D and _shown(lamp_node as Sprite2D) == lamp_picture:
+			lamps.append(lamp_node)
+	var wall_lamps := 0
+	for at: Vector2i in plan.wall_tiles():
+		if plan.wall_kind_at(at) == InteriorTile.Kind.WALL_LAMP:
+			wall_lamps += 1
+	t.check(lamps.size() == wall_lamps and wall_lamps >= 2,
+			"every wall lamp the map stands is drawn (%d of %d)" % [lamps.size(), wall_lamps])
+	var lamp_asked := 0
+	for lamp: Sprite2D in lamps:
+		var wall := plan.world_to_tile(lamp.global_position + Vector2(0, 1))
+		for dy in range(0, 4):
+			var tile := wall + Vector2i(0, dy)
+			if not plan.is_walkable(tile):
+				continue
+			player.global_position = plan.tile_to_world(tile)
+			lamp_asked += 1
+			t.check(_drawn_over(lamp, player),
+					"the wall lamp at %s is drawn over her standing at %s" % [lamp.global_position, tile])
+	t.check(lamp_asked > lamps.size(), "she was asked beneath each lamp (%d positions)" % lamp_asked)
 	player.free()
 	scene.free()
 
