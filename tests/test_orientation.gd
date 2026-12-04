@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_content_scale_size_matches_the_rotated_or_unrotated_design_box(t)
 	_test_the_transform_sends_the_design_centre_to_the_rotated_centre(t)
 	_test_the_transform_round_trips(t)
+	_test_a_direction_turns_as_the_presentation_does(t)
 	await _test_a_rotated_touch_still_fires_the_pause_button(t)
 	await _test_a_rotated_touch_outside_the_button_still_sets_a_direction(t)
 	await _test_a_rotated_touch_still_aims_from_the_steering_focus_correctly(t)
@@ -93,6 +94,19 @@ func _test_the_transform_sends_the_design_centre_to_the_rotated_centre(t: TestRu
 ## **A relationship, not a value**: whatever the rotation actually is, going out and
 ## back must be the identity, for several points including ones outside the design box (where a
 ## touch on the letterboxed edge of a non-16:9 window would land).
+## A direction in the world is turned the way the presentation turns a point, so a thought that says
+## which way an arrow points says it as it points on the glass.
+func _test_a_direction_turns_as_the_presentation_does(t: TestRunner) -> void:
+	var origin := Vector2(100.0, 100.0)
+	for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var step := ScreenOrientation.to_presented_space(origin + Vector2(direction) * 10.0, true) \
+				- ScreenOrientation.to_presented_space(origin, true)
+		var turned := ScreenOrientation.to_presented_direction(direction, true)
+		t.check(Vector2(turned) * 10.0 == step.snapped(Vector2.ONE),
+				"%s turns to %s on a rotated presentation, as a point moved that way does" % [direction, turned])
+		t.check(ScreenOrientation.to_presented_direction(direction, false) == direction,
+				"%s stays %s on an upright presentation" % [direction, direction])
+
 func _test_the_transform_round_trips(t: TestRunner) -> void:
 	for point: Vector2 in [TouchControls.PAUSE_CENTRE, Vector2.ZERO, Vector2(-40.0, 800.0)]:
 		var there := ScreenOrientation.to_presented_space(point, true)

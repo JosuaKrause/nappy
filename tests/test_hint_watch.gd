@@ -179,6 +179,9 @@ class _Bubble extends ThoughtBubble:
 	func take_down() -> void:
 		_shown_now = false
 
+## The bus the watch reports the cloud on (`EventBus`'s script, so a test makes one of its own).
+const _BUS := preload("res://src/autoload/event_bus.gd")
+
 ## A show short enough to run out within a few physics frames.
 const QUICK_SHOW_SECONDS := 0.03
 
@@ -201,15 +204,21 @@ func run(t: TestRunner) -> void:
 	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
+	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
+	await _test_the_cloud_is_reported_again_when_its_arrow_turns(t)
+	await _test_the_cloud_coming_down_is_reported_however_it_comes_down(t)
+	await _test_a_replacing_hint_is_reported_going_up(t)
+	await _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t)
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
 		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS,
-		ledger := HintLedger.new()) -> HintWatch:
+		ledger := HintLedger.new(), bus: _BUS = null) -> HintWatch:
 	var watch := HintWatch.new()
 	watch.name = "HintWatch"
+	watch.use_bus(bus)
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
 	watch.setup(ledger, watchers, _pictures, _signs, bubble, show_seconds, counted_after)
@@ -562,3 +571,148 @@ func _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t: TestRunner) 
 	t.check(not ledger.has_shows_left(zebra, 1),
 			"a bubble that stood long enough to be read and is then replaced keeps its show spent (%s)" % [lines])
 	_finish(her, watch)
+
+# --------------------------------------------------------------- the report ---
+
+## A bus that writes down what it is told of the cloud: "up <hint> <direction>" and "down", in order.
+func _listened_to(bus: _BUS, told: Array[String]) -> void:
+	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i) -> void:
+			told.append("up %s %s" % [hint, direction]))
+	bus.thought_taken_down.connect(func() -> void: told.append("down"))
+
+## What the report says of `kind` standing with its arrow pointing `direction`.
+func _up(kind: HintKind.Kind, direction := Vector2i.ZERO) -> String:
+	return "up %s %s" % [HintKind.id_of(kind), direction]
+
+func _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE)
+	cue.point(Vector2i.LEFT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 8)
+	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)],
+			"a bubble going up reports its hint and its arrow's way once, and the ticks it stands report nothing (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+func _test_the_cloud_is_reported_again_when_its_arrow_turns(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE)
+	cue.point(Vector2i.LEFT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.point(Vector2i.DOWN)
+	await _frames(t, 4)
+	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT),
+			_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.DOWN)],
+			"the arrow turning reports the same hint with its new way, and no coming down between (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+func _test_the_cloud_coming_down_is_reported_however_it_comes_down(t: TestRunner) -> void:
+	# Its time running out.
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var timed := _Cue.new(HintKind.Kind.CHALK_MARK)
+	var watch := _watch(t, [timed] as Array[HintWatcher], [], _Bubble.new(), 0.1,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 2)
+	timed.stop()
+	await _frames(t, 14)
+	t.check(told == [_up(HintKind.Kind.CHALK_MARK), "down"],
+			"a bubble whose time has run out is reported coming down once (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+	# Its watcher ending it.
+	told = []
+	bus = _BUS.new()
+	_listened_to(bus, told)
+	var ended := _Cue.new(HintKind.Kind.TURN_BACK)
+	watch = _watch(t, [ended] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			0.0, HintLedger.new(), bus)
+	her = _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	ended.end()
+	ended.stop()
+	await _frames(t, 3)
+	t.check(told == [_up(HintKind.Kind.TURN_BACK), "down"],
+			"a bubble its watcher says is over is reported coming down (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+	# A walk beginning.
+	told = []
+	bus = _BUS.new()
+	_listened_to(bus, told)
+	var walked := _Cue.new(HintKind.Kind.WAY_TO_PARK)
+	watch = _watch(t, [walked] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	her = _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	walked.stop()
+	watch.begin_walk(null)
+	await _frames(t, 3)
+	t.check(told == [_up(HintKind.Kind.WAY_TO_PARK), "down"],
+			"a walk beginning takes the cloud down and reports it once (%s)" % [told])
+	watch.begin_walk(null)
+	t.check(told.size() == 2, "a walk beginning with no cloud up reports nothing")
+	_finish(her, watch)
+	bus.free()
+
+func _test_a_replacing_hint_is_reported_going_up(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	higher.point(Vector2i.UP)
+	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], [], _Bubble.new(),
+			HintWatch.SHOW_SECONDS, HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	higher.start()
+	await _frames(t, 3)
+	t.check(told == [_up(HintKind.Kind.USE_ZEBRA), _up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.UP)],
+			"a higher hint taking the cloud is reported going up, with no coming down between (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+func _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE)
+	cue.point(Vector2i.RIGHT)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 4)
+	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT), "down"],
+			"while the exclamation mark is over her the report says the cloud is down, once (%s)" % [told])
+	her.stand_down(&"")
+	await _frames(t, 4)
+	t.check(told == [_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT), "down",
+			_up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.RIGHT)],
+			"and the hint is reported again when the bubble returns (%s)" % [told])
+	_finish(her, watch)
+	bus.free()

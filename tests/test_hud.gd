@@ -23,6 +23,7 @@ const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const UIScreens := preload("res://tests/ui_screens.gd")
 const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 const RecordingScratchCanvas := preload("res://tests/recording_scratch_canvas.gd")
+const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 
 ## How fast the long stands run (`Engine.time_scale` for the stretch, put back after it).
 const FAST_SCALE := 21.0
@@ -50,6 +51,12 @@ func run(t: TestRunner) -> void:
 	await _test_the_status_line_finds_a_baby_that_appears_after_the_hud_does(t)
 	await _test_learned_lessons_say_no_control_lesson(t)
 	await _test_unlearned_lessons_are_all_said(t)
+	await _test_her_thought_stands_in_words_while_the_cloud_does(t)
+	await _test_her_thought_and_the_teaching_line_stand_together(t)
+	_test_her_thought_is_said_for_the_screen_it_is_seen_on(t)
+	await _test_her_thought_stands_over_the_teaching_line_and_clear_of_the_controls(t)
+	_test_every_thought_fits_its_label_on_one_line(t)
+	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
 	_release_actions()
 
 ## A HUD configured as `main` configures it, before it enters the tree: `debug` false is the release
@@ -836,3 +843,138 @@ func _release_actions() -> void:
 	Input.action_release(&"move_up")
 	Input.action_release(&"move_down")
 	Input.action_release(&"run")
+
+# ------------------------------------------------------------------ her thought ---
+
+func _thought(hud: Hud) -> HelpText:
+	return hud.find_child("Thought", true, false) as HelpText
+
+func _wrong_way() -> StringName:
+	return HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE)
+
+## The report of a bubble puts its words on the thought line and the report of it coming down clears
+## them at once; the arrow turning says the line again for the new way; a new day clears a line; and
+## it follows the bubble whether or not the control lessons are learned.
+func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var thought := _thought(hud)
+	t.check(thought.get_parsed_text() == "", "no cloud, no thought")
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK, "the report of a bubble puts its words up")
+	EventBus.thought_taken_down.emit()
+	t.check(thought.get_parsed_text() == "", "the report of it coming down clears them at once")
+
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
+			"the wrong way says the way its arrow points")
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.DOWN)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_DOWN,
+			"and says the new way when the arrow turns")
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.USE_ZEBRA), Vector2i.ZERO)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_USE_CROSSWALK, "another hint replaces the words")
+	hud.use_the_day(DaySpec.for_day(2, 210.0))
+	t.check(thought.get_parsed_text() == "", "a new day starts with no thought")
+	hud.free()
+
+	var learned := _hud(t, _run_on(1), true, false, true)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.CHALK_MARK), Vector2i.ZERO)
+	t.check(_thought(learned).get_parsed_text() == Texts.THOUGHT_CHALK_MARK,
+			"the thought shows with the control lessons already learned")
+	learned.free()
+	await t.get_tree().process_frame
+
+## Day 1's walking lesson and a thought stand in the same seconds, each in its own label, and
+## neither drops or changes the other.
+func _test_her_thought_and_the_teaching_line_stand_together(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	hud.use_the_day(DaySpec.for_day(1, 210.0))
+	var teach := _teach(hud)
+	var thought := _thought(hud)
+	var lesson := teach.get_parsed_text()
+	t.check(lesson != "", "day 1 says its walking lesson at dawn")
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and teach.get_parsed_text() == lesson,
+			"the walking lesson and the way-to-the-park thought are up together")
+	EventBus.thought_taken_down.emit()
+	t.check(teach.get_parsed_text() == lesson and thought.get_parsed_text() == "",
+			"the thought coming down leaves the lesson as it was")
+	teach.show_line("")
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO)
+	t.check(teach.get_parsed_text() == "", "a thought puts nothing on the teaching line")
+	hud.free()
+	await t.get_tree().process_frame
+
+## A rotated presentation turns the arrow on the glass, so the words name the way as it is seen there,
+## and turning the screen mid-show says the line again.
+func _test_her_thought_is_said_for_the_screen_it_is_seen_on(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var thought := _thought(hud)
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
+			"upright, a world arrow pointing left is said to the left")
+	hud.set_rotated(true)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_UP,
+			"turned, the same arrow points up on the glass and is said so, at once")
+	hud.set_rotated(false)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
+			"turned back, it is said to the left again")
+	hud.free()
+
+## The thought stands directly above the teaching line while that says something, in its place when
+## it does not, and its box keeps clear of the two corners the on-screen controls cover.
+func _test_her_thought_stands_over_the_teaching_line_and_clear_of_the_controls(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var teach := _teach(hud)
+	var thought := _thought(hud)
+	teach.show_line(Texts.PAUSE_LESSON % Texts.PAUSE_TOKEN)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO)
+	for i in 3:
+		await t.get_tree().process_frame
+	t.check(thought.get_global_rect().end.y <= teach.get_global_rect().position.y + 0.5,
+			"the thought stands above a teaching line that says something, never over it")
+	teach.show_line("")
+	for i in 3:
+		await t.get_tree().process_frame
+	t.check(is_equal_approx(thought.get_global_rect().end.y, teach.get_global_rect().end.y),
+			"and stands in the teaching line's place when that is empty")
+	var controls: TouchControls = TOUCH_CONTROLS.instantiate()
+	var covered := controls.covering()
+	var box := thought.get_global_rect()
+	t.check(not box.intersects(covered.left_corner()) and not box.intersects(covered.right_corner()),
+			"the thought's box clears both corners the on-screen controls cover")
+	controls.free()
+	hud.free()
+
+## Each line is one line in the thought label, as the task lines are held to one line in theirs.
+func _test_every_thought_fits_its_label_on_one_line(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var thought := _thought(hud)
+	var font_size: int = thought.get_theme_font_size("normal_font_size")
+	var width := thought.custom_minimum_size.x
+	t.check(width > 0.0, "the thought label has a width for the lines to fit")
+	for line in HintWords.new().every_line():
+		var w := ThemeDB.fallback_font.get_string_size(
+				line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		t.check(w <= width, "the thought '%s' fits one line (%d px of %d)" % [line, int(w), int(width)])
+	hud.free()
+
+## Every line is drawn once, as the label draws it, before its first show.
+func _test_every_thought_is_drawn_once_ahead_of_its_first_show(t: TestRunner) -> void:
+	var hud: Hud = HUD_SCENE.instantiate()
+	hud.configure(true, false, false)
+	hud.use_touch(false)
+	hud.use_run(_run_on(1))
+	var canvas := RecordingScratchCanvas.new()
+	hud.use_scratch_canvas(canvas)
+	t.add_child(hud)
+	var thought := _thought(hud)
+	var drawn := {}
+	for written in canvas.written():
+		var text: String = written[0]
+		drawn[text] = [written[1], written[2]]
+	var as_the_label_draws: Array = [thought.get_theme_font_size("normal_font_size"),
+			thought.get_theme_constant("outline_size")]
+	for line in HintWords.new().every_line():
+		t.check(drawn.get(line, []) == as_the_label_draws,
+				"'%s' is drawn ahead of its show with the size and outline its label has" % line)
+	hud.free()

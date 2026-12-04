@@ -27,6 +27,10 @@ extends CanvasLayer
 ## `HomeArrow`'s own class doc and `Palette.TASK_ARROW`.
 @onready var _task_arrow: HomeArrow = $Root/TaskArrow
 @onready var _teach: HelpText = $Root/Teach
+## Her thought in words, while the thought bubble over her stands (`_on_thought_put_up()`): a
+## second line above the teaching line, which it never shares a label with, since the teaching line
+## holds one control lesson on a timer and her thought follows the cloud.
+@onready var _thought: HelpText = $Root/Thought
 
 ## Whether the debug header and the developer's furniture show — the build's own answer until
 ## `configure()` hands the run's. A member rather than a read at each use site, so a test can
@@ -67,6 +71,7 @@ func use_scratch_canvas(canvas: ScratchCanvas) -> void:
 ## anywhere else leaves the line to make its own.
 func use_atlas(atlas: AtlasLibrary) -> void:
 	(get_node(^"Root/Teach") as HelpText).use_atlas(atlas)
+	(get_node(^"Root/Thought") as HelpText).use_atlas(atlas)
 
 ## Whether this device has a touchscreen. Read once from `TouchInput`, the same pattern
 ## `DaySummary` and `PauseScreen` use. No longer chosen between two wordings for the walking,
@@ -118,6 +123,9 @@ func _ready() -> void:
 	EventBus.city_went_quiet.connect(_on_city_went_quiet)
 	EventBus.event_telegraphed.connect(_on_event_telegraphed)
 	EventBus.controls_chosen.connect(_on_controls_chosen)
+	EventBus.thought_put_up.connect(_on_thought_put_up)
+	EventBus.thought_taken_down.connect(_on_thought_taken_down)
+	_warm_the_thoughts()
 
 	_baby = get_tree().get_first_node_in_group("baby") as Baby
 	if _baby:
@@ -334,6 +342,64 @@ func _say(line: String, seconds: float) -> void:
 	_teach.show_line(line)
 	_teach_left = seconds
 
+# ------------------------------------------------------------------ her thought ---
+# The thought bubble over her, said in words: `HintWatch` reports what the cloud says
+# (`EventBus.thought_put_up`, `thought_taken_down`), `HintWords` picks the line, this shows it.
+# The line mirrors the cloud and nothing else: no timer of its own, no tail, and no dependence on the
+# control lessons being learned, since the bubble is rationed by the run's `HintLedger`.
+
+## Which hint's bubble stands, as the last report said (`&""` for none), and the way its arrow points
+## in the world.
+var _thought_hint := &""
+var _thought_direction := Vector2i.ZERO
+## Whether the screen is presented turned, so a direction in the world is another on the glass
+## (`ScreenOrientation.to_presented_direction()`).
+var _rotated := false
+var _words := HintWords.new()
+## Where the line stands over the teaching line, as it was last placed: the teaching line's top while
+## it says something, its own bottom edge otherwise, so the thought never covers the lesson.
+var _thought_edge := INF
+
+func _on_thought_put_up(hint: StringName, direction: Vector2i) -> void:
+	_thought_hint = hint
+	_thought_direction = direction
+	_say_the_thought()
+
+func _on_thought_taken_down() -> void:
+	_thought_hint = &""
+	_thought_direction = Vector2i.ZERO
+	_say_the_thought()
+
+## Shows the line the standing thought says, as the player sees its arrow, or none.
+func _say_the_thought() -> void:
+	var way := ScreenOrientation.to_presented_direction(_thought_direction, _rotated)
+	_thought.show_line(_words.line_for(_thought_hint, way) if _thought_hint != &"" else "")
+
+## Stands the line directly above the teaching line while that says something, and in its place when
+## it is empty. The teaching line grows upward when its text wraps, so its top is read each frame.
+func _stack_the_thought() -> void:
+	var bottom := _root.size.y - _TEACH_BOTTOM_MARGIN
+	var edge := bottom if _teach.get_parsed_text().is_empty() else _teach.position.y
+	if is_equal_approx(edge, _thought_edge):
+		return
+	_thought_edge = edge
+	_thought.offset_bottom = edge - _root.size.y
+	_thought.offset_top = _thought.offset_bottom - _THOUGHT_BOX_HEIGHT
+
+## Draws every line a thought can say once, ahead of its first show, through the font, size and
+## outline the thought line draws with, so its first show costs no long frame (`GlyphWarmUp`).
+func _warm_the_thoughts() -> void:
+	var oversampling := get_viewport().get_oversampling()
+	for line in _words.every_line():
+		_glyphs.draw_once(_thought.get_theme_font("normal_font"), line,
+				_thought.get_theme_font_size("normal_font_size"),
+				_thought.get_theme_constant("outline_size"), oversampling)
+
+## The gap between the teaching line's bottom edge and the screen's, and the height of the box the
+## thought line stands in, as `hud.tscn` lays the two labels out.
+const _TEACH_BOTTOM_MARGIN := 146.0
+const _THOUGHT_BOX_HEIGHT := 60.0
+
 ## The escape's two hint lines — *"Escape the building"* and *"Escape the city"*, each section's own
 ## words (`DaySpec.title()`) — said by `main` every time a section is engaged, a first entry, a retry
 ## and a resumed one alike. Public because neither hangs off a telegraph; it is the same one-line
@@ -353,6 +419,7 @@ var _hundredths := false
 ## anything is placed in it: the clock's format read off its spec, the header, the lessons its day
 ## number gives, and yesterday's contact cleared.
 func use_the_day(spec: DaySpec) -> void:
+	_on_thought_taken_down()
 	_hundredths = spec.counts_in_hundredths()
 	_refresh_header()
 	_teach_the_day(spec.day_number())
@@ -360,6 +427,7 @@ func use_the_day(spec: DaySpec) -> void:
 	_refresh_resistance()
 
 func _process(delta: float) -> void:
+	_stack_the_thought()
 	_teach_the_pause(delta)
 	if _teach_left > 0.0:
 		_teach_left = maxf(0.0, _teach_left - delta)
@@ -530,6 +598,8 @@ func _task_text(named: String) -> String:
 ## pinned anchors, so it needs to know when to correct for the rotation the same way `DangerEdge`
 ## does — see `ScreenOrientation`'s class doc. Both instances need it, home and task alike.
 func set_rotated(rotate: bool) -> void:
+	_rotated = rotate
+	_say_the_thought()
 	_home_arrow.use_rotated(rotate)
 	_task_arrow.use_rotated(rotate)
 

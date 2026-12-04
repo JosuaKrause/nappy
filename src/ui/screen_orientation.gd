@@ -76,6 +76,14 @@ static func to_presented_space(position: Vector2, rotate: bool) -> Vector2:
 		return position
 	return _rotation_transform() * position
 
+## A direction as the world draws it (one of the four screen directions in an unrotated presentation),
+## turned the way the presentation turns: up, down, left and right as the player sees them. Identity
+## while not rotating, and the same quarter turn `_rotation_transform()` makes otherwise.
+static func to_presented_direction(direction: Vector2i, rotate: bool) -> Vector2i:
+	if not rotate:
+		return direction
+	return Vector2i(-direction.y, direction.x)
+
 ## Pins `control`'s rect to the fixed 1280x720 box every screen is authored against — top-left
 ## anchors and literal offsets, so its size depends on nothing but this call, not on whatever
 ## `content_scale_size` currently reports. The single definition of "laid out against the design
