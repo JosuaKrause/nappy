@@ -1,4 +1,4 @@
-# olive-lark — olive-lark — The frame-profile launcher's day lasts the profile, and a day that ends is named · 2026-12-04
+# olive-lark — The frame-profile launcher's day lasts the profile, and a day that ends is named · 2026-12-04
 
 The entry (filed 2026-11-22 from pull request #1636's baseline reading after row 4b) said the unmodified
 `tests/probes/entity_frame_profile.gd` launcher is rejected by its analyzer on every run, because the day
