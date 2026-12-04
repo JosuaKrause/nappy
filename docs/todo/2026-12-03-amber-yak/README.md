@@ -2,10 +2,17 @@ priority: now
 
 # amber-yak — The cues that reach the player through one channel today get a second · filed 2026-12-03
 
-The player's rule that everything the game tells them reaches them through more than one channel
-(inbox #1976 in dotted-heron) is in the cues skill ("Two channels at least"), which names two cues
-that carry their message through one channel today. Each needs a second channel that works with the
-sound off; which one is a design decision for each, made when the item is picked up.
 
-**Read as:** the filer's reading of that rule, not the player's words: every cue the skill lists as
-one channel today is open work under it.
+The player, 2026-12-04 ([dotted-heron](../../playtests/2026-12-03-dotted-heron.md), inbox #1976):
+
+> we always want multiple channels to convery information to the user
+
+**Read as:** everything the game tells the player reaches them through at least two channels, never
+one alone, as the cues skill states it ("Two channels at least"); the skill names two cues that carry
+their message through one channel today, and each is an item here. Which second channel each gets
+is a design decision, made when the item is picked up.
+
+**Proposed, not asked for:** the second channel is one that works with the sound off (the cues
+skill's own reading, open to the player's overturn, since the game plays the same with the sound
+off). The plainer alternative: sound may be the second channel, as long as the visual alone is
+enough.
