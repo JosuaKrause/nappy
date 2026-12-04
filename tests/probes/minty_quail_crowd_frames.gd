@@ -61,18 +61,18 @@ func run(t: TestRunner) -> void:
 	var rows: Array[Dictionary] = []
 	# What the frame just drawn was drawn from, noted as it finishes drawing: by the time
 	# `DrawnFrame.wait()` returns, the next frame's physics ticks have already run.
-	var drawn := {}
+	var last_drawn := {}
 	var note := func() -> void:
 		var here := car.global_position if car else focus
-		drawn["physics_ticks"] = Engine.get_physics_frames()
-		drawn["fraction"] = Engine.get_physics_interpolation_fraction()
-		drawn["car_node"] = [here.x, here.y]
-		drawn["screen"] = (here - camera.get_screen_center_position()) * ZOOM + window * 0.5
+		last_drawn["physics_ticks"] = Engine.get_physics_frames()
+		last_drawn["fraction"] = Engine.get_physics_interpolation_fraction()
+		last_drawn["car_node"] = [here.x, here.y]
+		last_drawn["screen"] = (here - camera.get_screen_center_position()) * ZOOM + window * 0.5
 	RenderingServer.frame_post_draw.connect(note)
 	for frame in FRAMES:
 		var forced := await DrawnFrame.wait(t.get_tree())
 		images.append(t.get_viewport().get_texture().get_image())
-		var row := drawn.duplicate()
+		var row := last_drawn.duplicate()
 		row["frame"] = frame
 		row["forced_draw"] = forced
 		row["fps"] = Engine.get_frames_per_second()
