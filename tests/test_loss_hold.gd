@@ -1,6 +1,6 @@
 extends RefCounted
 ## `LossHold`: the beat a lost day holds before its summary. Its framing is pure geometry, checked
-## on plain values; its timing and its skip are watched through real physics frames on a bare
+## on plain values; its timing and that nothing skips it are watched through real physics frames on a bare
 ## `Camera2D` standing for hers (the viewport's current camera), so the camera it makes current,
 ## the camera it hands back and what it says when it ends are what the game sees.
 
@@ -17,7 +17,9 @@ func run(t: TestRunner) -> void:
 	await _test_the_beat_eases_holds_and_gives_the_view_back(t)
 	await _test_a_loss_no_one_thing_caused_closes_in_on_her(t)
 	await _test_the_beat_flashes_then_stills_then_shows_why(t)
-	await _test_a_tap_ends_the_beat_at_once(t)
+	await _test_no_press_skips_the_beat(t)
+	await _test_the_reason_is_up_after_the_flash_through_the_hold(t)
+	await _test_a_loss_no_one_thing_caused_stands_her_below_the_words(t)
 
 ## Where `world` falls on a screen centred on `centre` at `zoom`, turned by `turned`, in screen
 ## px from its middle.
@@ -256,23 +258,93 @@ func _test_the_beat_flashes_then_stills_then_shows_why(t: TestRunner) -> void:
 	t.check(float(after["zoom"]) > ZOOM, "then the zoom begins (%s)" % after["zoom"])
 	t.close_to(after["flash"], 0.0, "with no second flash")
 
-func _test_a_tap_ends_the_beat_at_once(t: TestRunner) -> void:
-	for tap: InputEvent in [_press_mouse(), _press_touch(), _press_key()]:
-		var her := _her_camera(t, Vector2.ZERO)
+## **Nothing skips the beat**: a tap, a touch, a key, Esc, a key held across the loss (its repeats are
+## echoes) and a release each leave it running, the camera eased and holding, until its own length has
+## passed, and it ends once, then.
+func _test_no_press_skips_the_beat(t: TestRunner) -> void:
+	var her := _her_camera(t, Vector2.ZERO)
+	var hold := _hold(t)
+	var ends: Array[int] = [0]
+	hold.finished.connect(func() -> void: ends[0] += 1)
+	hold.begin(her, Vector2.ZERO, Vector2(200.0, 0.0), VIEW, null, _fake_reason())
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	var repeat := InputEventKey.new()
+	repeat.keycode = KEY_RIGHT
+	repeat.pressed = true
+	repeat.echo = true
+	var release := InputEventKey.new()
+	release.keycode = KEY_RIGHT
+	var presses: Array[InputEvent] = [_press_mouse(), _press_touch(), _press_key(), escape, repeat, release]
+	var ticks := LossHold.STILL_SECONDS + LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS
+	var total := int(ceil(ticks * Engine.physics_ticks_per_second))
+	var pressed_at := 0
+	for frame in total - 6:
+		if frame % 7 == 0:
+			t.get_viewport().push_input(presses[pressed_at % presses.size()])
+			pressed_at += 1
+		await t.get_tree().physics_frame
+	t.check(pressed_at >= presses.size(), "every kind of press landed in the beat (%d)" % pressed_at)
+	t.check(ends[0] == 0 and hold.is_running(),
+			"after taps, keys, Esc and a held key's repeats the beat is still running")
+	var frames := await _until(t, ends, 60)
+	t.check(ends[0] == 1 and not hold.is_running(), "it ends once, on its own length (%d frames later)" % frames)
+	t.get_tree().paused = false
+	hold.free()
+	her.free()
+
+## The loss's sentence is up once the flash has gone, through the hold, and gone with the beat.
+func _test_the_reason_is_up_after_the_flash_through_the_hold(t: TestRunner) -> void:
+	var her := _her_camera(t, Vector2.ZERO)
+	var hold := _hold(t)
+	var given := _fake_reason()
+	hold.hold_on_her(her, Vector2.ZERO, VIEW, null, given)
+	var reason := hold.find_child("LossReason", false, false) as CanvasLayer
+	t.check(reason == given, "the beat carries the layer it was handed")
+	var ticks := float(Engine.physics_ticks_per_second)
+	await t.get_tree().physics_frame
+	t.check(not reason.visible, "hidden under the flash")
+	for _frame in int(ceil(LossHold.STILL_SECONDS * ticks)):
+		await t.get_tree().physics_frame
+	t.check(reason.visible, "up once the flash has faded")
+	for _frame in int(ceil((LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS * 0.5) * ticks)):
+		await t.get_tree().physics_frame
+	t.check(reason.visible and hold.is_running(), "and up through the hold")
+	var ends: Array[int] = [0]
+	hold.finished.connect(func() -> void: ends[0] += 1)
+	await _until(t, ends, 600)
+	t.check(hold.find_child("LossReason", false, false) == null, "and gone when the beat ends")
+	t.get_tree().paused = false
+	hold.free()
+	her.free()
+
+## When no one thing is framed, her thought bubble stands below the sentence: the cloud over her head
+## (`ThoughtBubble.CLOUD`) is on screen, whole, under the row the sentence ends at, and she is inside
+## the margin. Without the drop (`words_end` 0) her bubble's top stands inside the sentence's band.
+func _test_a_loss_no_one_thing_caused_stands_her_below_the_words(t: TestRunner) -> void:
+	var words_end := 215.0
+	var her_at := Vector2(1000.0, 1000.0)
+	var tops: Array[float] = []
+	var screen_ys: Array[float] = []
+	for ends_at: float in [0.0, words_end]:
+		var hers := _her_camera(t, her_at)
 		var hold := _hold(t)
-		var ends: Array[int] = [0]
-		hold.finished.connect(func() -> void: ends[0] += 1)
-		hold.begin(her, Vector2.ZERO, Vector2(200.0, 0.0), VIEW)
-		for _frame in 3:
+		hold.hold_on_her(hers, her_at, VIEW, null, _fake_reason(), ends_at)
+		var arrived := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS)
+				* float(Engine.physics_ticks_per_second))) + 2
+		for _frame in arrived:
 			await t.get_tree().physics_frame
-		t.check(ends[0] == 0 and hold.is_running(), "a few ticks in, the beat is running")
-		t.get_viewport().push_input(tap)
-		t.check(ends[0] == 1 and not hold.is_running(),
-				"a %s ends it on the spot" % tap.get_class())
-		t.check(t.get_viewport().get_camera_2d() == her, "and gives the view back")
+		var camera := t.get_viewport().get_camera_2d()
+		var her_on_screen := VIEW * 0.5 + _on_screen(her_at, camera.global_position, camera.zoom.x, 0.0)
+		tops.append(her_on_screen.y + ThoughtBubble.CLOUD.position.y * camera.zoom.x)
+		screen_ys.append(her_on_screen.y)
 		t.get_tree().paused = false
 		hold.free()
-		her.free()
+		hers.free()
+	t.check(tops[0] < words_end, "framed at the middle, her bubble would stand in the sentence's band (%.0f)" % tops[0])
+	t.check(tops[1] >= words_end, "framed below the sentence, her bubble's top clears it (%.0f)" % tops[1])
+	t.check(screen_ys[1] <= VIEW.y - LossHold.MARGIN + 0.5, "and she stays inside the margin (%.0f)" % screen_ys[1])
 
 func _press_mouse() -> InputEvent:
 	var press := InputEventMouseButton.new()
@@ -292,3 +364,11 @@ func _press_key() -> InputEvent:
 	press.keycode = KEY_SPACE
 	press.pressed = true
 	return press
+
+## A layer standing for the reason the day-over screen builds (`DaySummary.echo_the_title()`, tested
+## with the screen), hidden as it is when handed over.
+func _fake_reason() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.name = "LossReason"
+	layer.visible = false
+	return layer

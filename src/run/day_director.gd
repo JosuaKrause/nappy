@@ -402,7 +402,12 @@ func finish_day(result: GameEnums.DayResult) -> DayEnd:
 	# the day actually ended. Clamped because `_process()` can call `_end()` one frame after the
 	# seconds left have gone slightly negative.
 	var elapsed := clampf(_day.seconds_total() - _day.seconds_left(), 0.0, _day.seconds_total())
-	var end := DayEnd.new(result, _day.loss_reason(), elapsed, _day.exit_taken())
+	# What ended the day, read once in the frame it ended (see `_landed_by_group()`), before the
+	# `DayEnd` that words a crying day's reason by it.
+	var cause := _loss_cause(result)
+	var reason := Texts.crying_reason(cause) if result == GameEnums.DayResult.LOST_CRYING \
+			else _day.loss_reason()
+	var end := DayEnd.new(result, reason, elapsed, _day.exit_taken())
 	# **A day she wins with day 3's fire never met still burns.** The row's only day is day 3 and it
 	# is spent when it enters the world, so a won day on which every siting was refused would leave
 	# the run with no fire, no scar and no shell for day 4 to come out to. Lit here, off her path,
@@ -412,11 +417,10 @@ func finish_day(result: GameEnums.DayResult) -> DayEnd:
 	# `EventManager.light_what_she_never_met()`. Only a day walked home has one.
 	if result == GameEnums.DayResult.WON and _player and _spec.goal_kind() == DaySpec.Goal.HOME:
 		_events.light_what_she_never_met(_player.global_position)
-	# What ended the day, read once in the frame it ended (see `_landed_by_group()`).
-	var cause := _loss_cause(result)
 	# Where it stands, in the same frame, before the charges below end and the calendar moves.
-	if result == GameEnums.DayResult.LOST_HARD_FAIL or result == GameEnums.DayResult.LOST_CRYING:
+	if result != GameEnums.DayResult.WON:
 		end.mark_to_show_its_cause()
+	if result == GameEnums.DayResult.LOST_HARD_FAIL or result == GameEnums.DayResult.LOST_CRYING:
 		var behind := _thing_behind(cause)
 		if behind:
 			end.mark_caused_at(behind.global_position, behind)

@@ -302,7 +302,9 @@ func _on_baby_state_changed(state: GameEnums.BabyState) -> void:
 		GameEnums.BabyState.CRYING:
 			if _ignores_loss(GameEnums.DayResult.LOST_CRYING):
 				return
-			_failure_reason = Texts.DAY_LOST_CRYING
+			# The general sentence; `DayDirector.finish_day()` words a crying day by its cause, through the
+			# same `Texts.crying_reason()`.
+			_failure_reason = Texts.crying_reason("")
 			_end(GameEnums.DayResult.LOST_CRYING)
 		GameEnums.BabyState.AWAKE:
 			# Woken on the way home: back to walking her down again.

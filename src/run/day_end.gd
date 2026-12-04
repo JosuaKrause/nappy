@@ -36,8 +36,9 @@ func _init(result := GameEnums.DayResult.WON, reason := "", elapsed_seconds := 0
 	_elapsed_seconds = elapsed_seconds
 	_exit_reached = exit_reached
 
-## The loss is one the game shows before its summary: a hard fail or a crying day, each with a
-## cause. A timeout and a win are not.
+## The loss is one the game shows before its summary: every lost day, a hard fail, a crying day
+## or a timeout. A hard fail and a crying day may have one thing that caused it (`mark_caused_at()`);
+## a timeout has none, and its beat is on her. A win is not shown.
 func mark_to_show_its_cause() -> void:
 	_shows_its_cause = true
 
@@ -81,7 +82,7 @@ func lasted_seconds() -> float:
 func exit_taken() -> int:
 	return _exit_reached
 
-## Whether the game shows this loss before its summary (`mark_to_show_its_cause()`).
+## Whether the game shows this loss before its summary (`mark_to_show_its_cause()`): every lost day.
 func shows_its_cause() -> bool:
 	return _shows_its_cause
 
