@@ -435,19 +435,24 @@ window style and pattern and its
 height. The block's *size and shape* still come from the seed's lattice — only how it is drawn
 does not.
 
-**Her own building has the escape's floors and windows, and the outside shows nothing else of the
-inside** (inbox #1955 in the player's chat of 2026-12-03). It has as many floors as the escape's building
-has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
-`HOME_BUILDING_WALL_ROWS`), and on each floor as many windows as that floor has in the escape: none
-on the ground floor, which is the lobby, and on each floor above it the four windows of a hallway
-(`InteriorMap.WINDOW_COLUMNS`), laid along the front at the same shares of its width. The wall, the
-windows and the ground floor are the district's own pictures, tinted as any building's; none of the
-escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
+**Her own building has the escape's floors, and looks like an ordinary house** (inbox #1955 in the
+player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has as many floors as the escape's
+building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
+`HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
+right on its own: a window in every column of every floor, the ground floor included, except the columns
+her street door stands in front of (`Building._column_under_door()`), so an eight-column front shows
+eight windows on each upper floor and three each side of the door on the ground floor. The escape's
+hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
+a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows,
+the front's eight, though the lobby's windows (`InteriorMap.LOBBY_WINDOW_COLUMNS`) are not counted against
+the front's ground floor, and the match is not tested: the inside
+may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
+wall, the windows and the ground floor are the district's own pictures, tinted as any building's; none of
+the escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
 door stands in front of (`City._is_door_lot()`, the lot whose world span overlaps the door's) and hands
-it to that building (`Building.mark_as_her_building()`); the height and the neighbor's window read
-that one answer. Her windows never share a column: a front of four columns or more carries all four
-on each floor above the ground, and a front of fewer than four has a window in every column. `tests/test_home_block.gd` counts the floors and windows off the escape's own plan and holds
-the front to them.
+it to that building with the door's span (`Building.mark_as_her_building()`); the height and the
+neighbor's window read that one answer. `tests/test_home_block.gd` counts the floors off the escape's
+own plan and holds the front to them, and that every column but the door's draws a window.
 
 ## Calm zones
 
@@ -2660,10 +2665,9 @@ Top-down camera with a fake vertical extrusion:
   multi-story building's ground floor never shows a window on a column she can stand in front of:
   it is shops or blank wall — the wall texture and its own plinth — with the entrance, the civic
   portico and the fire escape exactly where they already stand. A column she cannot stand in front
-  of is the exception below. Her own building's ground floor is the escape's lobby and draws no
-  window either, so none ever stands behind her door; the earlier reading that her building keeps
-  its ground-floor windows (PLAYTEST-123, statement 26) is set aside for the match with the escape's
-  window count, and is open to the player's overturn. A
+  of is the exception below. Her own building is the exception: its ground floor draws a window in every column but
+  the two her street door stands in front of, so none ever stands behind the door (PLAYTEST-123,
+  statement 26; the screenshot of merry-swan 5, the player's "correct layout"). A
   facade only one wall row tall is not multi-story, so its single row is unaffected either way. Each complete
   two-column span of a `COMMERCIAL` building is a 64×36px storefront. Each facade samples the
   four types in seeded, shuffled groups, using each once before repeating and avoiding an

@@ -14,7 +14,7 @@ extends RefCounted
 ## makes "no part is in view from another" true by construction rather than by measurement.
 ## `tests/test_interior.gd` still checks it, by flood fill.
 ##
-## Three hallways share one layout: a 14-tile east-west hallway, two rows deep, with a stair door
+## Three hallways share one layout: a 15-tile east-west hallway, two rows deep, with a stair door
 ## at each end — opposite ends, not the two the sketch drew both at the right, a player decision
 ## (playtest 55: "that way having a fire on the stairs forces you to enter a floor hallway and walk
 ## to the other end"). **The top floor's right half is shut by a fallen ceiling** — see
@@ -95,11 +95,16 @@ static func _mark_diagonal_clearances(f: InteriorMapPlan) -> void:
 # -------------------------------------------------------------------------------- hallway ---
 
 ## Rows 0 (north, walled) and 1 (south, the apartment-door edge) — a hallway is always these two.
-const HALLWAY_LENGTH := 14
-const LIFT_COLUMN := 6
-const WINDOW_COLUMNS: Array[int] = [2, 4, 9, 11]
-## Beside each stair door, lighting the way to it — kept clear of the lift and window columns.
-const LAMP_COLUMNS: Array[int] = [0, HALLWAY_LENGTH - 1]
+const HALLWAY_LENGTH := 15
+## The lift stands in the middle of the wall, with the same run either side of it.
+const LIFT_COLUMN := HALLWAY_LENGTH / 2
+## The north wall of a hallway is, from the west, window and wall lamp three times over, a window, the
+## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan):
+## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps. The eight windows are the
+## eight of her building's front on each floor; the stair doors stand at the two ends of the south row,
+## under a window each. Column 8, which `TOP_FLOOR_RUBBLE` sits under, is a window.
+const WINDOW_COLUMNS: Array[int] = [0, 2, 4, 6, 8, 10, 12, 14]
+const LAMP_COLUMNS: Array[int] = [1, 3, 5, 9, 11, 13]
 const LEFT_DOOR_COLUMN := 0
 const RIGHT_DOOR_COLUMN := HALLWAY_LENGTH - 1
 ## Her own apartment door, third floor only — implied on the south edge below the view, the same
@@ -110,7 +115,7 @@ const HALLWAY_START_COLUMN := HALLWAY_LENGTH / 2
 const LOCKED_APARTMENT_COLUMNS: Array[int] = [2, 5, HALLWAY_START_COLUMN, 10]
 
 ## The ceiling down across the top floor, local to that hallway's own origin: two columns, **both
-## rows**, between her own door at column 7 and the right stair door at column 13.
+## rows**, between her own door at column 7 and the right stair door at column 14.
 ##
 ## **Both rows, or it is not a wall.** A hallway is two tiles deep and a heap on one row is
 ## something to walk round; this closes the corridor outright, so from her own door the right
@@ -119,7 +124,7 @@ const LOCKED_APARTMENT_COLUMNS: Array[int] = [2, 5, HALLWAY_START_COLUMN, 10]
 ## 64px-deep corridor reads as a strip of decoration; 64px reads as a collapse.
 ##
 ## **Columns 8 and 9 rather than any other pair.** Anywhere strictly between the two doors closes
-## the same ground, and these are the pair that sits under a window (column 9) and clear of every
+## the same ground, and these are the pair that sits under a window (column 8) and clear of every
 ## apartment recess (`LOCKED_APARTMENT_COLUMNS`), so nothing it covers is a threshold somebody
 ## could mistake for a way through.
 const TOP_FLOOR_RUBBLE := Rect2i(8, 0, 2, 2)
@@ -249,6 +254,10 @@ static func _stair_kind_for_symbol(symbol: String) -> InteriorTile.Kind:
 const LOBBY_ENTRANCE_COLUMN := 6
 const LOBBY_LIFT_COLUMN := LOBBY_ENTRANCE_COLUMN + 3
 const LOBBY_LAMP_COLUMNS: Array[int] = [4, 8]
+## A window in every column of the lobby's wall that the entrance door, the lift and the lamps leave
+## free: eleven of the fifteen. The lobby is the hallway's own width, and its windows are not counted
+## against the front's ground floor.
+const LOBBY_WINDOW_COLUMNS: Array[int] = [0, 1, 2, 3, 5, 7, 10, 11, 12, 13, 14]
 const LOBBY_LEFT_DOOR_COLUMN := 0
 const LOBBY_RIGHT_DOOR_COLUMN := HALLWAY_LENGTH - 1
 const LOBBY_BASEMENT_COLUMN := LOBBY_ENTRANCE_COLUMN
@@ -261,6 +270,8 @@ static func _build_lobby(f: InteriorMapPlan, origin: Vector2i) -> void:
 	f.paint_wall(origin + Vector2i(LOBBY_ENTRANCE_COLUMN, 0), InteriorTile.Kind.ENTRANCE_DOOR)
 	f.add_entrance(origin + Vector2i(LOBBY_ENTRANCE_COLUMN, 0))
 	f.paint_wall(origin + Vector2i(LOBBY_LIFT_COLUMN, 0), InteriorTile.Kind.LIFT_DOOR)
+	for c in LOBBY_WINDOW_COLUMNS:
+		f.paint_wall(origin + Vector2i(c, 0), InteriorTile.Kind.WINDOW)
 	for c in LOBBY_LAMP_COLUMNS:
 		f.paint_wall(origin + Vector2i(c, 0), InteriorTile.Kind.WALL_LAMP)
 
