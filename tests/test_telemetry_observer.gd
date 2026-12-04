@@ -12,10 +12,10 @@ extends RefCounted
 ## **The player and the baby are built bare** (`Stroller.new()`, `Baby.new()`) and not faked: the
 ## observer is typed against those classes and has no narrower interface to hand a fake, and what
 ## it reads off them (a position, a velocity, the meters) is state a case sets on the real node, as
-## the game does. **The day's clock is the shared fake clock** (`tests/ended_clock.gd`): the real
-## countdown, which a case runs with `start()` and `tick()`, answering what ended the day (the
-## loss's sentence, the way out) as the case sets it, since walking the clock's losing paths is its
-## own suite's job. The
+## the game does. **The day's clock is the real one**, which a case runs with `start()` and `tick()`; the case that
+## reads how a day ended hands it the shared fake clock (`tests/ended_clock.gd`) instead, answering what
+## ended the day (the loss's sentence, the way out) as the case sets it, since walking the clock's
+## losing paths is its own suite's job. The
 ## event source it watches is a stand-in where a case needs one (`StandInSource`, holding one plain
 ## `EventInstance` set up with a catalogue row), since the observer asks it only for
 ## `instances()` and its event sources, which answer nothing there.
@@ -29,7 +29,7 @@ extends RefCounted
 ## answers nothing. A map is a
 ## hand-drawn one (`StreetMap.full()`) for a case that needs only streets under her feet, and a
 ## generated one (`CityMapCache.of()`, a copy of a city built once per process, no `City` node) for
-## the one case that plans a day from it.
+## the case that plans a day from it and the case that walks it across roads and calm ground.
 ##
 ## **The screen-edge badges are a stand-in** where a case hands them (`StandInBadges`, an `EdgeBadges`
 ## answering the list the case sets, in the shape the badge model answers), since the badges are the
@@ -43,6 +43,15 @@ extends RefCounted
 ## identically. Only the planner's input can show it, so that case plans a day over a generated map
 ## (a hand-drawn one has no calm ground or home for a day to plan on); the observer is handed no
 ## random stream, so it has none to disturb.
+##
+## **The case that holds the run log's arrivals beside the day clock's**
+## (`_test_the_log_and_the_day_clock_tell_the_same_arrivals`) is a combined suite for a stated reason: the
+## run log's `cross` and `calm` lines (the observer's) and `EventBus.road_entered` and
+## `calm_ground_entered` (the real day clock's, for GoatCounter) are one moment derived in two places
+## that cannot be one object (the observer is in the tree only while a run is traced, the day clock
+## always), so a guarantee between the two is all that keeps them from drifting. The clock the rig
+## already holds is the real one for it, and the map is a generated one for a walk across roads,
+## crossings and calm ground.
 
 const PlanSignature := preload("res://tests/plan_signature.gd")
 const CityMapCache := preload("res://tests/city_map_cache.gd")
@@ -53,6 +62,8 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const RUN_SEED := 2
 ## The seed of the generated city the one planning case runs on.
 const CITY_SEED := 4242
+## How many frames the arrivals walk takes, a tile each.
+const WALK_FRAMES := 400
 
 ## One observer in the tree watching a running day clock, with the player, the baby and the clock
 ## it is handed (`setup()`), and the world it is watching (`watch()`): a day's city (`day` given),
@@ -209,6 +220,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_turn_lines_follow_the_tick_and_not_the_frame(t)
 	await _test_a_badge_it_is_handed_is_written_as_it_goes_up_and_comes_down(t)
 	await _test_the_log_names_the_patrol_for_its_mark(t)
+	await _test_the_log_and_the_day_clock_tell_the_same_arrivals(t)
 	for made in _made:
 		made.free()
 
@@ -619,6 +631,91 @@ func _test_the_trail_and_the_met_events_scan_do_not_touch_gameplay(t: TestRunner
 	t.check(quiet == traced, "four hundred frames of trail sampling and met-events scanning, "
 			+ "with the log on, leave what day 4 plans untouched")
 
+	rig.free_all()
+	day.free_all()
+
+## The run log's `cross` and `calm` lines are written on the very steps `EventBus.road_entered` and
+## `calm_ground_entered` are emitted on (the day clock's own arrival check, for GoatCounter), over a
+## walk of the generated city that steps onto roads, crossings and calm ground and off them again,
+## a tile a frame: two derivations of one moment, held to agree here, in order. The walk is begun
+## three ways, on the doorstep, on a road and on calm ground, since each derivation reads where she
+## stands at the start of a walk (`TelemetryObserver.start()`, `DayController.start()`) and where she
+## starts is no arrival for either.
+func _test_the_log_and_the_day_clock_tell_the_same_arrivals(t: TestRunner) -> void:
+	var map := CityMapCache.of(CITY_SEED)
+	var doorstep := map.world_to_tile(map.doorstep_world_position())
+	var on_road := _where_a_walk_east_stays(map, func(tile: Vector2i) -> bool:
+		return Tile.is_road(map.tile_at(tile)))
+	var on_calm := _where_a_walk_east_stays(map, func(tile: Vector2i) -> bool:
+		return map.is_calm_zone(map.tile_to_world(tile)))
+	t.check(on_road != Vector2i(-1, -1) and on_calm != Vector2i(-1, -1),
+			"the city has a road and calm ground to begin a walk on")
+	await _walk_the_arrivals(t, "the doorstep", doorstep)
+	await _walk_the_arrivals(t, "a road", on_road)
+	await _walk_the_arrivals(t, "calm ground", on_calm)
+
+## The first tile with `stands` true and its east neighbour too, away from the map's edge, or
+## (-1, -1): a walk east from it does not leave what it began on at its first step, so an arrival
+## written for that step is a drift in a start-of-walk read.
+func _where_a_walk_east_stays(map: CityMap, stands: Callable) -> Vector2i:
+	var size := map.size_in_tiles()
+	for y in range(1, size.y - 1):
+		for x in range(8, size.x - 8):
+			var tile := Vector2i(x, y)
+			if stands.call(tile) and stands.call(tile + Vector2i.RIGHT):
+				return tile
+	return Vector2i(-1, -1)
+
+## One walk of the arrivals case, begun on `begin` (described as `where`), as the game begins a walk:
+## the day clock and then the observer are started.
+func _walk_the_arrivals(t: TestRunner, where: String, begin: Vector2i) -> void:
+	var map := CityMapCache.of(CITY_SEED)
+	var day := WatchedDayParts.new(map)
+	_fresh_log()
+	var rig := Rig.new(t, _log, null, day)
+	var told: Array[String] = []
+	var on_road := func() -> void: told.append("road")
+	var on_calm := func() -> void: told.append("calm")
+	EventBus.road_entered.connect(on_road)
+	EventBus.calm_ground_entered.connect(on_calm)
+	rig.clock.use_the_walk(map, rig.player)
+	rig.player.global_position = map.tile_to_world(begin)
+	_log.begin_run(0)
+	_log.begin_day(1, 1, 1, 1, 180.0)
+	rig.clock.start(Rig.LENGTH)
+	rig.observer.start(false)
+	var size := map.size_in_tiles()
+	var row := begin.y
+	var column := begin.x
+	var step := 1
+	var disagreement := ""
+	for frame in WALK_FRAMES:
+		column += step
+		if column < 1 or column >= size.x - 1:
+			step = -step
+			row = (row + 7) % (size.y - 2) + 1
+			column = clampi(column, 1, size.x - 2)
+		rig.player.global_position = map.tile_to_world(Vector2i(column, row))
+		await rig.frame()
+		var logged: Array[String] = []
+		for line: String in _log.lines:
+			var kind := line.get_slice(" ", 1)
+			if kind == "cross":
+				logged.append("road")
+			elif kind == "calm":
+				logged.append("calm")
+		if logged != told:
+			disagreement = "frame %d: clock %s, log %s" % [frame, told, logged]
+			break
+	_log.end_run()
+	t.check(told.size() >= 3 and (where != "the doorstep" or (told.has("road") and told.has("calm"))),
+			"the walk begun on %s made arrivals, onto both kinds from the doorstep, so the check is not vacuous (%s)"
+			% [where, told])
+	t.check(disagreement == "",
+			"begun on %s, the run log's cross and calm lines and the day clock's arrivals agree, in order, frame by frame (%s)"
+			% [where, disagreement])
+	EventBus.road_entered.disconnect(on_road)
+	EventBus.calm_ground_entered.disconnect(on_calm)
 	rig.free_all()
 	day.free_all()
 
