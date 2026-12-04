@@ -27,13 +27,30 @@ relaxed" since it needs to look right both inside and outside; and "there are to
   `TOP_FLOOR_RUBBLE` keeps columns 8 and 9 (between her door and the right stair door), column 8 being
   a window; the apartment recesses stay at 2, 5, 7 and 10. The lobby, the hallway's width, has a window in each
   of the eleven columns its entrance door, lift and lamps leave free (`LOBBY_WINDOW_COLUMNS`), where it had none.
+  A blast lifts the lobby's light with its windows, as a hallway's (`InteriorScene._lighting_at()`), now that the
+  lobby has windows to flash.
+- **The chandelier** (`InteriorScene._add_chandeliers()`) hung one row up from each hallway's waypoint, which is
+  column 7, where the lift now stands, so it would have hidden the lift door. It hangs over the window beside
+  the lift, one column west (`CHANDELIER_OFFSET`). Hanging it lower, over the corridor floor, put the bulbs on
+  her head and was rejected; dropping it was not tried, the six lamps notwithstanding.
 - **Windows are not matched count for count.** The floors are (four from the street up, tested in
   `tests/test_home_block.gd` against the escape's own plan), and `tests/test_home_block.gd` holds the
   hallways' exact wall pattern and that the front has a window in every column but the door's. The
   lobby's eleven windows and the front's six beside the door are not tied.
 
-**One reading to overturn: the ground floor beside the door has windows**, three each side, as in the
-screenshot; the lobby's ten windows are the inside's answer.
+**The builder's choices, open to the player's overturn** (none of the player's words place them; the
+screenshot, with three windows each side of her door, is the player's own "correct layout" and not one of
+them):
 
-**Evidence.** `docs/evidence/home-windows-all-the-way-2026-12-04/`: her front on seed 4242, day 1, before
-and after, and an escape hallway after.
+- **The lobby's eleven windows**, one in every column its entrance, lift and lamps leave free. Read for it:
+  "there are too few windows in the escape" and the player's wall pattern for the hallways, which names no
+  lobby.
+- **The stair doors under the end windows**, columns 0 and 14 of the south row, inside the fifteen-tile run.
+  The reading filed with the player's words (merry-swan 18) puts them outside the run, which a seventeen-tile
+  hallway with doors at columns 0 and 16 would do; the doors stand in the south row and never break the north
+  wall, so the pattern reads the same either way, and the hallway stays fifteen tiles.
+- **The chandelier's new place**, over the window west of the lift (above).
+
+**Evidence.** `docs/evidence/home-windows-all-the-way-2026-12-04/` (its README names each picture): her front
+on seed 4242 on day 1 before and after, her whole front with its top floor and cornice, day 11's boarded
+neighbor window, and an escape hallway after.

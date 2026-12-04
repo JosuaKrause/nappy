@@ -26,7 +26,7 @@
 
 6. **Context** (the assistant's):
 
-   Said in the chat on 2026-12-04 with a screenshot (saved at .claude/briefs/designs/home-windows/correct-layout-2026-12-04.png): her building's front, four rows of windows eight across on a brick face, the front door in the middle of the bottom row with three windows left of it and three right, a cornice band above, and below the face the stoop's steps between two lower bands, each with a row of windows.
+   Said in the chat on 2026-12-04 with a screenshot (no file was saved; the screenshot is described here): her building's front, four rows of windows eight across on a brick face, the front door in the middle of the bottom row with three windows left of it and three right, a cornice band above, and below the face the stoop's steps between two lower bands, each with a row of windows.
 
 7. **Read as:** (the assistant's interpretation, not the player's words)
 

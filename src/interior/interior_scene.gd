@@ -348,21 +348,21 @@ func _add_wall_sprite(at: Vector2i, name: StringName) -> Sprite2D:
 ## lobby and the basement are in the gloom, the basement darkest; the stairwells are on the red
 ## emergency lighting. One colour per part is enough because no part is ever in view from another
 ## (the 64-tile stride — see `InteriorMap`), and the colour changes only when she does, which is
-## under a door's fade to black. A hallway lifts to `Palette.ESCAPE_FLASH_LIGHT` for as long as its
-## windows are flashing, so a blast lights the corridor as well as the glass.
+## under a door's fade to black. A hallway and the lobby lift to `Palette.ESCAPE_FLASH_LIGHT` for as
+## long as their windows are flashing, so a blast lights the room as well as the glass.
 func _lighting_at(tile: Vector2i) -> Color:
 	var part := InteriorMap.part_at(tile)
 	if part.begins_with("stairwell"):
 		return Palette.ESCAPE_EMERGENCY_RED
 	if part == "basement":
 		return Palette.ESCAPE_BASEMENT_GLOOM
-	if part.begins_with("hallway") and _windows_are_flashing():
+	if (part.begins_with("hallway") or part == "lobby") and _windows_are_flashing():
 		return Palette.ESCAPE_FLASH_LIGHT
 	return Palette.ESCAPE_GLOOM
 
 # ------------------------------------------------------------------ the flash ---
 
-## Every hallway window in the building, kept so a flash can light all of them at once.
+## Every window in the building, the hallways' and the lobby's, kept so a flash can light all of them at once.
 var _window_sprites: Array[Sprite2D] = []
 ## Seconds of lit window left, or 0 for none. Counted down in `_process()` rather than handed to a
 ## `SceneTreeTimer`, so the flash freezes with the rest of the game behind a pause screen instead
@@ -412,7 +412,7 @@ func _ask_for_a_flash() -> void:
 	else:
 		_flash_waiting = true
 
-## Whether a flash is on screen right now: the light of a hallway follows it (`_lighting_at()`).
+## Whether a flash is on screen right now: the light of a hallway and of the lobby follows it (`_lighting_at()`).
 func _windows_are_flashing() -> bool:
 	return _window_flash_left > 0.0
 
@@ -537,7 +537,11 @@ func _is_edge_threshold(door_id: String) -> bool:
 	return door_id.begins_with("hallway_") or door_id.begins_with("lobby:") \
 			or door_id == "basement:entry"
 
-## A chandelier at each hallway midpoint. The lobby's entrance has the same central column, so its
+## Where a chandelier hangs from a hallway's waypoint (her door's column, opposite the lift): one row
+## up and one column west, over the window beside the lift, so the lift door stays in view.
+const CHANDELIER_OFFSET := Vector2i(-1, -1)
+
+## A chandelier beside each hallway midpoint. The lobby's entrance has the same central column, so its
 ## chandelier would overlap the barricade that needs to read as the closed main way out.
 func _add_chandeliers() -> void:
 	for id: String in ["hallway_third", "hallway_second", "hallway_first"]:
@@ -548,7 +552,7 @@ func _add_chandeliers() -> void:
 		chandelier.texture = texture
 		chandelier.centered = false
 		chandelier.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
-		chandelier.position = _map.tile_to_world(_map.waypoint(id) + Vector2i(0, -1))
+		chandelier.position = _map.tile_to_world(_map.waypoint(id) + CHANDELIER_OFFSET)
 		add_entity(chandelier)
 
 func _decal_texture(kind: InteriorTile.Kind) -> StringName:

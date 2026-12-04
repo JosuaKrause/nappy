@@ -139,21 +139,23 @@ func _test_her_building_draws_a_window_in_every_column_beside_her_door(t: TestRu
 					"floor %d column %d %s a window" % [row, col, "has no" if under_door else "has"])
 	building.free()
 
-## A narrow front keeps a window in every column on every floor, the ground floor too when no door
-## span is handed over.
+## A narrow front keeps a window in every column but her door's: on every floor above the ground, all
+## of them, and on the ground floor all but the one column (an odd width) or two (an even width) the
+## door, centred on the front as on the home block, stands in front of.
 func _test_her_windows_fill_a_narrow_front(t: TestRunner) -> void:
 	for columns: int in [3, 4, 5, 6]:
 		var width := float(columns) * Building.TILE
 		var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(width, 160.0), 128.0, true,
 				Vector2(500.0, 700.0))
-		building.mark_as_her_building(true)
+		building.mark_as_her_building(true, Vector2(500.0 - 13.0, 500.0 + 13.0))
 		var front: FrontReads = await _see(t, building)
 		for row in building.wall_tiles():
 			var cells := 0
 			for col in building.columns():
 				if front.window_at(col, row) != &"":
 					cells += 1
-			t.check(cells == columns, "a %d-column front draws %d windows on floor %d (%d)" % [columns, columns, row, cells])
+			var expected := columns - (0 if row > 0 else (1 if columns % 2 == 1 else 2))
+			t.check(cells == expected, "a %d-column front draws %d windows on floor %d (%d)" % [columns, expected, row, cells])
 		building.free()
 
 func _test_a_one_row_facade_is_unchanged(t: TestRunner) -> void:
@@ -251,15 +253,15 @@ func _test_the_accessor_returns_ground_floor_non_window_non_entrance_cells(t: Te
 ## the public consts the windows are drawn with — never the private `_WindowStyle` enum —
 ## so this pins the *behaviour* `main` already has rather than an implementation detail of it. Run
 ## for an ordinary building and for her own (`mark_as_her_building()`) at the same seed: the ordinary
-## one draws the rolled window in every cell above the ground floor, hers draws one in every cell
-## too (no door span here) and each is the very window the roll gave, so choosing which cells show a
-## window moves no roll.
+## one draws the rolled window in every cell above the ground floor, hers draws one in every cell too,
+## but the one her door (centred on the front, 7 columns) stands in front of on the ground floor, and
+## each is the very window the roll gave, so choosing which cells show a window moves no roll.
 func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> void:
 	var buildings: Array[Building] = []
 	for hers: bool in [false, true]:
 		var building := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, Vector2(224.0, 160.0), 128.0,
 				hers, Vector2(4321.0, 9876.0))
-		building.mark_as_her_building(hers)
+		building.mark_as_her_building(hers, Vector2(4321.0 - 13.0, 4321.0 + 13.0) if hers else Vector2.ZERO)
 		buildings.append(building)
 	await UI.frames(t, 2)
 	for building in buildings:
@@ -297,7 +299,7 @@ func _test_upper_floor_rolls_are_unchanged_for_a_fixed_seed(t: TestRunner) -> vo
 							"hers=%s index %d: a drawn window is the rolled one from _build_windows()'s own stream"
 							% [hers, index])
 			if row > 0 or hers:
-				var expected_drawn := building.columns()
+				var expected_drawn := building.columns() - (1 if row == 0 else 0)
 				t.check(drawn == expected_drawn,
 						"hers=%s row %d draws %d windows (%d)" % [hers, row, expected_drawn, drawn])
 		building.free()

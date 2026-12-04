@@ -106,8 +106,8 @@ func present_block(block: Vector2i, state: CityState) -> void:
 	mark_the_burnt_frontage()
 
 ## Boards the neighbor's window for the rest of the run: the third-floor window — row index
-## 3, ground floor is row 0 — nearest above her own door (her building draws windows only where the
-## escape's hallways have them, so the nearest column that draws one), on the one home-block `Building` the
+## 3, ground floor is row 0 — nearest above her own door (her building draws a window in every column
+## of an upper floor, so the column nearest her door), on the one home-block `Building` the
 ## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
 ## this height, down the hall from her own door. It stands above the top of the screen at the
 ## normal camera on her doorstep, facing away down the street — turning to face the building

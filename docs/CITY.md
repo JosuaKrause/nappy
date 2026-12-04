@@ -2665,10 +2665,9 @@ Top-down camera with a fake vertical extrusion:
   multi-story building's ground floor never shows a window on a column she can stand in front of:
   it is shops or blank wall — the wall texture and its own plinth — with the entrance, the civic
   portico and the fire escape exactly where they already stand. A column she cannot stand in front
-  of is the exception below. Her own building's ground floor is the escape's lobby and draws no
-  window either, so none ever stands behind her door; the earlier reading that her building keeps
-  its ground-floor windows (PLAYTEST-123, statement 26) is set aside for the match with the escape's
-  window count, and is open to the player's overturn. A
+  of is the exception below. Her own building is the exception: its ground floor draws a window in every column but
+  the two her street door stands in front of, so none ever stands behind the door (PLAYTEST-123,
+  statement 26; the screenshot of merry-swan 5, the player's "correct layout"). A
   facade only one wall row tall is not multi-story, so its single row is unaffected either way. Each complete
   two-column span of a `COMMERCIAL` building is a 64×36px storefront. Each facade samples the
   four types in seeded, shuffled groups, using each once before repeating and avoiding an

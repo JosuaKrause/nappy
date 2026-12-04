@@ -375,7 +375,7 @@ var _door_span := Vector2.ZERO
 ## Tells the building whether it is her own (see `_is_her_building`) and, when it is, where her
 ## street door stands (`door_x_range`, `City._door_world_x_range()`): a redraw, since both decide
 ## which windows are drawn.
-func mark_as_her_building(hers: bool, door_x_range := Vector2.ZERO) -> void:
+func mark_as_her_building(hers: bool, door_x_range: Vector2) -> void:
 	_is_her_building = hers
 	_door_span = door_x_range if hers else Vector2.ZERO
 	queue_redraw()
@@ -1106,12 +1106,13 @@ func _entrance_door_texture() -> StringName:
 
 ## Whether `row` draws a window at column `col`. Every row does, except the ground floor
 ## (`row == 0`) of a multi-story building: a ground floor is shops or blank wall, never windows
-## (`docs/CITY.md`, "A front is district and block purpose"), her own building's ground floor, the
-## lobby, included; a one-row facade has no upper floor to make it multi-story in the first place.
-## **Her own building (`_is_her_building`) looks like an ordinary house**: a window in every
-## column of every floor, the ground floor included, except the columns her street door stands in
-## front of (`_column_under_door()`). The escape's hallways and lobby carry the same number of
-## windows on each floor (`InteriorMap.WINDOW_COLUMNS`, `InteriorMap.LOBBY_WINDOW_COLUMNS`).
+## (`docs/CITY.md`, "A front is district and block purpose"); a one-row facade has no upper floor to
+## make it multi-story in the first place.
+## **Her own building (`_is_her_building`) is the one exception and looks like an ordinary house**: a
+## window in every column of every floor, the ground floor included, except the columns her street
+## door stands in front of (`_column_under_door()`). How many windows the escape's hallways and lobby
+## have is not tied to this (`InteriorMap.WINDOW_COLUMNS`, `InteriorMap.LOBBY_WINDOW_COLUMNS`): only
+## the floors are.
 ## Reads no RNG of its own —
 ## `_build_windows()` still rolls exactly the same `_windows` array and `_window_style` it always
 ## has, so which upper windows are lit and the window style are unaffected by this rule. **Never
