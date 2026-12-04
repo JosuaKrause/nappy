@@ -825,8 +825,8 @@ func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> voi
 	var events := _stage.events()
 	var map := _stage.map()
 	var drew := _the_day_drawn_whole()
-	var far_row := _a_far_row(drew, func(_one: _Drew, _k: int) -> bool: return true, _home())
-	t.check(not far_row.is_empty(), "the day drawn whole holds a row far from her door")
+	var far_row := _a_far_row(drew, func(one: _Drew, _k: int) -> bool: return one.ids.size() >= 3, _home())
+	t.check(not far_row.is_empty(), "the day drawn whole holds a unit of three rows or more far from her door")
 	if far_row.is_empty():
 		return
 	var name: String = (far_row[0] as _Drew).name

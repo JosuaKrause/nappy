@@ -128,9 +128,9 @@ fi
 #
 # **The repair is tools/check.sh rather than a bake on its own**, because a freshly baked page
 # is a file the engine has not imported yet, and a windowed run does no import pass of its own —
-# check.sh bakes, imports, and reverts a rewrite of project.godot or docs/ARCHITECTURE.md found
-# afterwards (tools/lib_import_restore.sh), which a bare `--import` here would leave in the
-# working tree.
+# check.sh bakes and imports (through godot_import, which keeps the editor from
+# rewriting a file the player has open in it, tools/lib_godot_import.sh), which a bare `--import`
+# here would not.
 if [[ -n "$atlases_stale" ]]; then
     # `--check` exits non-zero by design; this reprint is the reason, not a failure.
     "$PROJECT_DIR/tools/bake-atlases.sh" --check >&2 || true
@@ -174,17 +174,12 @@ FOCUS_NOTED="$(rig_focus_note)"
 if measuring_flag_present "$@"; then
     quiet_machine_before "$PROJECT_DIR"
 fi
-# project.godot and docs/ARCHITECTURE.md have been found rewritten after tools that run Godot; this
-# reverts such a rewrite on exit and keeps a deliberate edit (tools/lib_import_restore.sh).
-# shellcheck source=tools/lib_import_restore.sh
-source "$PROJECT_DIR/tools/lib_import_restore.sh"
-import_restore_arm "$PROJECT_DIR"
 # The watcher dies with the rig on every exit path below, including a signal from outside: it is
 # stopped explicitly the moment Godot is done with, and this trap catches every other way this
 # script itself stops running first. Set right after arming, with no watcher yet, so no failure
 # between the launch and the watcher's start leaves the restore unrun.
 FOCUS_WATCHER_PID=""
-trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; import_restore_run' EXIT
+trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"' EXIT
 # A measuring run's output goes through tee into a log, where the game names the record it wrote.
 if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
 	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \

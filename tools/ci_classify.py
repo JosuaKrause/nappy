@@ -9,9 +9,8 @@ request gets is decided once, from its files, never from its title:
 - **docs-only**: every file is Markdown or under `docs/`, and none of it is under `src/` or
   `tests/` or one of the files under `docs/` the game itself reads -- `docs/TELEMETRY.md` (its
   table of telemetry kinds is compared with the code), `docs/COSTS.md` (`tools/cost-table.sh
-  --check` regenerates it and compares), `docs/ARCHITECTURE.md` (`tools/check.sh` watches it for
-  the import pass's rewrite) and `docs/.gdignore`, which keeps Godot from importing `docs/` at
-  all, so an edit to it changes what the boot check and the suite load. A `.gdignore` anywhere is
+  --check` regenerates it and compares) and `docs/.gdignore`, which keeps Godot from importing
+  `docs/` at all, so an edit to it changes what the boot check and the suite load. A `.gdignore` anywhere is
   read the same way. It skips every test of the game and runs every check of the repository's own
   consistency. Nothing else under `docs/` reaches Godot: the scripts and scenes under
   `docs/evidence/` are behind that `.gdignore` and run only when somebody names them by hand.
@@ -38,7 +37,7 @@ import lib_ci
 QUEUE_FOLDERS = ("docs/todo", "docs/review", "docs/playtests")
 CODE_FOLDERS = ("src", "tests")
 # Files under docs/ that the game or a check of it reads, so a change to one runs everything.
-GAME_READS = ("docs/TELEMETRY.md", "docs/COSTS.md", "docs/ARCHITECTURE.md", "docs/.gdignore")
+GAME_READS = ("docs/TELEMETRY.md", "docs/COSTS.md", "docs/.gdignore")
 # Godot's own marker for a folder it does not import, read wherever it stands.
 GODOT_IGNORE = ".gdignore"
 
@@ -87,7 +86,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
         description=(
             "Lists the files a branch changes since it left BASE and sorts it: queue-only (every file under"
             " docs/todo/, docs/review/ or docs/playtests/), docs-only (every file Markdown or under docs/,"
-            " none under src/ or tests/, none of docs/TELEMETRY.md, docs/COSTS.md, docs/ARCHITECTURE.md, and no"
+            " none under src/ or tests/, none of docs/TELEMETRY.md, docs/COSTS.md, and no"
             " .gdignore)"
             " and touches-code (a file under src/ or tests/). Writes queue_only, docs_only and touches_code"
             " to GITHUB_OUTPUT when CI sets it, and prints them. A rename counts as a deletion and an addition, and"

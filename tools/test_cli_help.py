@@ -105,7 +105,6 @@ class CliHelpTests(unittest.TestCase):
             "lib_dev_flags.sh",
             "lib_movie_evidence.sh",
             "lib_disk_headroom.sh",
-            "lib_import_restore.sh",
             "lib_quiet_machine.sh",
         ):
             shutil.copy2(TOOLS / name, root / "tools" / name)

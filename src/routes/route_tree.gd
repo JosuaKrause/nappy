@@ -59,7 +59,7 @@ extends RouteSource
 ## one derived from which cells are on the tree rather than tracked directly. `cells()` is the new
 ## one, for the picture and for `Corridor`'s tile-level questions.
 ##
-## **A route to a park ends where it touches the park, and that is one cell.** *(inbox #1950, the
+## **A route to a park ends where it touches the park, and that is one cell.** *(inbox #1950 in lilac-koala, the
 ## player: route calculations stop when they touch a park; a street adjacent to a park is not on a
 ## route.)* A route's first cell is a cell of its area's edge (`CalmEdge`) beside the box of one of
 ## the area's junctions, the **end cell**, where she steps off toward the grass; its next step is
@@ -72,7 +72,7 @@ extends RouteSource
 ## grain (`carries_a_route()`, `cells()`).
 ##
 ## **The growth walks a smaller graph than the grid.** *(2026-09-14, the player: "why not just
-## remove the street tiles and main street blocks from the graph entirely?")* Three kinds of cell are
+## remove the street tiles and main street blocks from the graph entirely?")* Four kinds of cell are
 ## out of it, and a junction box is out of none of them:
 ##
 ## - **a carriageway between two junctions**, so a route crosses a street only where crossing is
@@ -83,7 +83,18 @@ extends RouteSource
 ##   the rule about it is that a route never goes *alongside* it. *(2026-09-03, playtest 22: "a path
 ##   should never go alongside the main road — main road by itself can be considered a blocker —
 ##   paths can only cross the main road".)* Crossing it at a junction is untouched, and
-##   `SealPlanner` refuses the spine as a candidate outright for its own reasons — see its doc.
+##   `SealPlanner` refuses the spine as a candidate outright for its own reasons — see its doc. The
+##   trunk and the spur take it back as their last try, where no other way out exists (**The trunk**,
+##   below).
+## - **the ground and the streets of every open calm area** (R2, `_is_another_areas()`): a route does
+##   not cross an open park and walks neither sidewalk of one of its streets, so no street beside a
+##   park is on a route that is not on its way to that park. *(inbox #1950 in lilac-koala, the player: route
+##   calculations stop when they touch a park; a street adjacent to a park is not on a route.)* A
+##   junction box is out of no kind, so a route still crosses at a park's corner. **A probe that
+##   finds no way without those cells is grown again with them in** (`_grow_a_branch()`, the trunk
+##   and the spur), so the rule takes no area off the tree and the trunk still joins the home; the
+##   fallbacks are counted (`_r2_fallbacks`). The witness (`for_the_run()`) holds no such cells, and
+##   the tutorial route's own search runs without the rule, since the route is laid ground.
 ## - **the ground of a calm area today's tree leaves alone** (`CityMap.shut_calm()`: one she has
 ##   already used this act), so no route goes through it, and none is grown to it either — the area
 ##   stays calm, walkable ground (`CityMap.calm_blocks_now()` still has it); it is only this graph, the one
@@ -155,6 +166,17 @@ var _ends_at_areas := true
 ## cell of a branch's route, its end cell (`_adopt()`). A street holding no node of this set is not
 ## on the walk.
 var _through := {}
+## Node id -> `true` for every node of an open calm area's ground and of the streets that hold a cell
+## of its edge, in a tree grown by R1: the cells R2 keeps a route off (`_is_another_areas()`). Empty for
+## the witness. A junction box is in no area's set.
+var _spared := {}
+## Whether R2 is in force for the probe being grown: false while the tutorial route's own search runs
+## and while a probe is grown again as its fallback.
+var _spares_open_areas := true
+## Area block -> `true` for every area whose branch could be grown only without R2.
+var _r2_fallback_areas := {}
+## How many probes (a branch's, the trunk's, the spur's) were grown again without R2.
+var _r2_fallbacks := 0
 ## Segment key -> `true` for every street of every area the growth was handed: not a gap
 ## (`gaps()`), since a park's street is the park's edge and not a way between two strands.
 var _area_streets := {}
@@ -211,6 +233,9 @@ var _home_street: StreetNetwork.Segment = null
 var _ways_cache := {}
 ## The same, for `_ways_including_the_spine` — the trunk's own fallback search.
 var _kerb_only_cache := {}
+## Both caches for a probe grown without R2 (`_spares_open_areas` false).
+var _ways_cache_without_r2 := {}
+var _kerb_only_cache_without_r2 := {}
 
 ## The day's tutorial route (`for_day()`), or null.
 var _tutorial: TutorialRoute = null
@@ -359,6 +384,7 @@ static func _grow_into(tree: RouteTree, map: CityMap, home: StreetNetwork.Segmen
 	for area in areas:
 		var bars := tree._bars_for(map, area)
 		tree._area_streets.merge(bars.street_keys)
+		tree._spare(map, bars)
 	for tile in _rect_tiles(home.tile_rect()):
 		var node := grid.node_at(tile)
 		if node >= 0:
@@ -398,13 +424,34 @@ func _in_a_rolled_order(areas: Array[ClosurePlanner.CalmArea],
 ## *some* calm rather than over this one.
 func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumberGenerator) -> void:
 	var bars := _bars_for(map, area)
+	if _grow_a_branch_as_ruled(map, area, rng, bars) != Growth.NO_WAY or _spared.is_empty():
+		return
+	# **R2's fallback**: an area with no way home that keeps off every other open park's ground and
+	# streets is grown again without that rule, so R2 never takes an area off the tree.
+	_spares_open_areas = false
+	bars.reach.clear()
+	bars.reach_is_known = false
+	var grown := _grow_a_branch_as_ruled(map, area, rng, bars)
+	_spares_open_areas = true
+	if grown == Growth.GROWN:
+		_r2_fallbacks += 1
+		_r2_fallback_areas[area.block] = true
+
+## What a branch's growth came to: no way home, an area next door to the home (not a corridor), or
+## a branch.
+enum Growth { NO_WAY, NEXT_TO_HOME, GROWN }
+
+func _grow_a_branch_as_ruled(map: CityMap, area: ClosurePlanner.CalmArea,
+		rng: RandomNumberGenerator, bars: AreaBars) -> Growth:
 	var sources := _starts_of(map, area, bars)
 	if sources.is_empty():
-		return
+		return Growth.NO_WAY
 	var colour := _branches.size()
 	var first := _walk_home(sources, colour, bars, rng)
+	if first.is_empty():
+		return Growth.NO_WAY
 	if _is_no_route(first):
-		return
+		return Growth.NEXT_TO_HOME
 	var branch := Branch.new()
 	branch.area = area.block
 	_branches.append(branch)
@@ -416,6 +463,7 @@ func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumb
 	var second := _shortest_home(sources, colour, bars)
 	if not _is_no_route(second):
 		branch.routes.append(_adopt(second, colour, _ends_at_areas))
+	return Growth.GROWN
 
 ## A probe that found nothing, or found that the area's way in **is** the doorstep.
 ##
@@ -525,6 +573,16 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 	_bars[area.block] = bars
 	return bars
 
+## Puts the nodes R2 keeps a route off into `_spared`: `bars`' area's ground and its streets' whole
+## tile rects (both sidewalks), where `bars` is built (not the witness's).
+func _spare(map: CityMap, bars: AreaBars) -> void:
+	_spared.merge(bars.ground)
+	for key: Vector3i in bars.street_keys:
+		var segment := map.street_network().by_key(key)
+		if segment:
+			for tile in _rect_tiles(segment.tile_rect()):
+				_put_node_of(tile, _spared)
+
 func _put_node_of(tile: Vector2i, into: Dictionary, value: Variant = true) -> void:
 	var node := _grid.node_at(tile)
 	if node >= 0:
@@ -568,6 +626,16 @@ func _open_ways(node: int, bars: AreaBars, from_start: bool) -> Array:
 ## Returns the park's block, or `(-1, -1)` where there is no route, its park is not one of today's
 ## growable areas, or no way along it is found; the park is then grown like any area.
 func _grow_the_tutorial(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> Vector2i:
+	_spares_open_areas = false
+	var taught := _grow_the_tutorial_on_its_line(map, areas)
+	_spares_open_areas = true
+	_ways_cache.clear()
+	_kerb_only_cache.clear()
+	_ways_cache_without_r2.clear()
+	_kerb_only_cache_without_r2.clear()
+	return taught
+
+func _grow_the_tutorial_on_its_line(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> Vector2i:
 	var none := Vector2i(-1, -1)
 	if not _tutorial:
 		return none
@@ -611,8 +679,6 @@ func _grow_the_tutorial(map: CityMap, areas: Array[ClosurePlanner.CalmArea]) -> 
 		var node := _grid.node_at(tile)
 		if node >= 0:
 			_kept[node] = true
-	_ways_cache.clear()
-	_kerb_only_cache.clear()
 	return park.block
 
 # --------------------------------------------------------------------- probes ---
@@ -749,9 +815,10 @@ func _carries(node: int, colour: int) -> bool:
 
 # ------------------------------------- the main road, and the kerbs (M129) ---
 
-## **The graph the growth actually walks**, which is the grid's with three kinds of cell taken out
-## of it: a carriageway between two junctions, the main road anywhere but at a junction, and a shut
-## calm area's ground.
+## **The graph the growth actually walks**, which is the grid's with four kinds of cell taken out
+## of it (`_is_off_the_growths_graph()`): a carriageway between two junctions, the main road anywhere
+## but at a junction, the ground and the streets of every open calm area while R2 is in force, and a
+## shut calm area's ground. A junction box is out of none of them.
 ## *(2026-09-14, the player: "why not just remove the street tiles and main street blocks from the
 ## graph entirely?")* Every probe that plans a route calls this rather than the grid directly —
 ## `_walk_home`, `_shortest_home` and `_grow_the_trunk`'s own search. `node_depths()` does not,
@@ -765,11 +832,12 @@ func _carries(node: int, colour: int) -> bool:
 ## **she may cross a street anywhere and stand in the road if she likes.** What changes is only
 ## what the day plans against.
 func _ways(node: int) -> Array:
-	var cached: Variant = _ways_cache.get(node)
+	var cache := _ways_cache if _spares_open_areas else _ways_cache_without_r2
+	var cached: Variant = cache.get(node)
 	if cached != null:
 		return cached
 	var found := _ways_uncached(node)
-	_ways_cache[node] = found
+	cache[node] = found
 	return found
 
 ## The filtered edge list before memoization, exposed so a differential test can vary only the
@@ -792,14 +860,15 @@ func _ways_uncached(node: int) -> Array:
 ## junction boxes at both ends of it, so refusing the carriageway can take no ground out of reach
 ## and needs no way round.
 func _ways_including_the_spine(node: int) -> Array:
-	var cached: Variant = _kerb_only_cache.get(node)
+	var cache := _kerb_only_cache if _spares_open_areas else _kerb_only_cache_without_r2
+	var cached: Variant = cache.get(node)
 	if cached != null:
 		return cached
 	var found: Array = []
 	for edge: Array in _grid.neighbours(node):
 		if not _kept.has(edge[0]) and not _is_off_the_growths_graph(edge[2], false):
 			found.append(edge)
-	_kerb_only_cache[node] = found
+	cache[node] = found
 	return found
 
 ## **Mid-block crossings are not counted on, and the main road is not a route.** *(2026-09-13,
@@ -844,6 +913,8 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 		return true
 	if CityMap.junction_at(tile) != Vector2i(-1, -1):
 		return false
+	if _spares_open_areas and _is_another_areas(tile):
+		return true
 	if refuse_the_spine and _map.main_road_corridor() >= 0 \
 			and _map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN:
 		return true
@@ -854,6 +925,14 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 		return false
 	var type := _map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
+
+## **R2: whether `tile` is the ground of an open calm area or on one of its streets**, the doorstep's own
+## street excepted. *(inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route.)* A
+## route to a park leaves its own park's corner by a step off a cell of that park's streets, which is
+## the start of the probe and never a cell it steps onto, so the rule bars no first step.
+func _is_another_areas(tile: Vector2i) -> bool:
+	var node := _grid.node_at(tile)
+	return node >= 0 and _spared.has(node) and not _home.has(node)
 
 # --------------------------------------------------------------------- adoption ---
 
@@ -941,14 +1020,32 @@ func _resettle_the_tails() -> void:
 func _grow_the_trunk() -> void:
 	if _colours.is_empty():
 		return
-	var path := _trunk_path(true)
+	var path := _path_by_the_rules(_trunk_path)
 	if path.is_empty():
-		path = _trunk_path(false)
-		if path.is_empty():
-			return
+		return
 	# `path` runs merge point first, home last (see `_trunk_path`) — the merge point is the end
 	# that already carries a colour; the home end never does.
 	_adopt(path, _any_colour_of(path[0]))
+
+## **The order a way for the trunk or the spur is looked for in**: `search` (`avoid_spine` as its
+## argument) keeping off the main road and every open park's ground and streets, then keeping off the
+## main road alone, then with the main road. A way found after the first is counted as a fallback.
+func _path_by_the_rules(search: Callable) -> Array[int]:
+	var found: Array[int] = []
+	found.assign(search.call(true))
+	if not found.is_empty():
+		return found
+	if _spared.is_empty():
+		found.assign(search.call(false))
+		return found
+	_spares_open_areas = false
+	found.assign(search.call(true))
+	if found.is_empty():
+		found.assign(search.call(false))
+	_spares_open_areas = true
+	if not found.is_empty():
+		_r2_fallbacks += 1
+	return found
 
 ## The shortest way from any home node to the nearest cell already on the tree, oriented the way
 ## `_adopt()` expects — far end first, home last — exactly like a branch's own probe. `avoid_spine`
@@ -1004,9 +1101,8 @@ func _grow_a_spur_to(tiles: Array[Vector2i]) -> void:
 			sources.append(node)
 	if sources.is_empty():
 		return
-	var path := _spur_path(sources, true)
-	if path.is_empty():
-		path = _spur_path(sources, false)
+	var path := _path_by_the_rules(func(avoid_spine: bool) -> Array[int]:
+		return _spur_path(sources, avoid_spine))
 	if path.is_empty():
 		return
 	if path.size() == 1:
@@ -1083,9 +1179,10 @@ func _ensure_street_keys() -> void:
 	_street_keys_built = true
 
 ## Whether the tree touches the street `key` names — the streets `ClosurePlanner` may not close and
-## `CityGenerator` may not take for a hard blocker. A tree that cuts through a park or an alley
-## simply touches no street for that stretch, which is correct: there is no street there to
-## protect, only ground.
+## `CityGenerator` may not take for a hard blocker. A tree that takes an alley simply touches no
+## street for that stretch, which is correct: there is no street there to protect, only ground. It
+## crosses no open park (R2) but where a probe's fallback walks one, and the end cell of a route to a
+## courtyard straddles its archway; both are ground with no street either.
 func is_on_the_tree(key: Vector3i) -> bool:
 	_ensure_street_keys()
 	return _street_keys.has(key)
@@ -1151,7 +1248,8 @@ func carries_a_route(tile: Vector2i) -> bool:
 	return node >= 0 and _colours.has(node)
 
 ## **The street grain, where a tile has a street**: every tile of a street the tree runs along, and
-## a tile on no street (a junction's box, a park cut, an alley the tree takes) by its own cell —
+## a tile on no street (a junction's box, an alley the tree takes, a courtyard's archway, calm ground
+## a fallback walks) by its own cell —
 ## `Corridor.depth()` at zero, the two halves it answers at.
 ##
 ## Overrides RouteSource.marks_the_kerb_at.
@@ -1206,9 +1304,9 @@ func start() -> Vector2:
 ##
 ## **Both halves are needed and neither implies the other.** A street on the tree is walked end to
 ## end, so both of its junctions are crossings the route uses, even though no route *cell* need
-## stand inside either box. And a route that cuts across a junction from a park or an alley
-## contributes a junction no on-tree street names, because the cells either side of it resolve to
-## no segment at all.
+## stand inside either box. And a route that crosses a junction from an alley, or from calm ground a
+## fallback walks, contributes a junction no on-tree street names, because the cells either side of
+## it resolve to no segment at all.
 func junctions() -> Array[Vector2i]:
 	_ensure_street_keys()
 	var found := {}
@@ -1289,8 +1387,8 @@ func node_depths() -> Dictionary:
 ## thirds of every on-tree street's own pavement as one turning further out than it is, which
 ## `Corridor.depth()` found by measurement: the share of costly rows landing on the corridor nearly
 ## halved the day this used the grid for streets too. Cells still answer the question they exist to
-## answer — a park cut or an alley the tree actually takes reads as depth zero, which no street
-## question could ever have told it.
+## answer — an alley the tree actually takes, or calm ground a fallback walks, reads as depth zero,
+## which no street question could ever have told it.
 func segment_depths() -> Dictionary:
 	_ensure_street_keys()
 	var found := {}

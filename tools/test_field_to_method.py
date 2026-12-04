@@ -51,7 +51,7 @@ func run(box: Box) -> int:
 
 REPLAY_ENGINE = """#!{python}
 import pathlib, sys
-if "--import" in sys.argv:
+if "--import" in sys.argv or "--version" in sys.argv:
     sys.exit(0)
 replay = pathlib.Path("{replay}")
 counter = replay / "count"

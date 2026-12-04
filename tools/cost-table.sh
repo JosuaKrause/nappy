@@ -58,16 +58,11 @@ fi
 
 # The atlas bake and the import pass, the same preamble tools/test.sh runs before anything that
 # needs EventCatalogue's class_name to resolve -- a fresh checkout's .godot/ cache does not exist
-# until this runs once. project.godot and docs/ARCHITECTURE.md have been found rewritten after runs
-# like this one, by a writer nobody has identified; tools/lib_import_restore.sh reverts such a
-# rewrite and keeps a deliberate edit.
+# until this runs once.
 "$PROJECT_DIR/tools/bake-atlases.sh" || exit 1
-# shellcheck source=tools/lib_import_restore.sh
-source "$PROJECT_DIR/tools/lib_import_restore.sh"
-import_restore_arm "$PROJECT_DIR"
-trap import_restore_run EXIT
-"$GODOT" --headless --import --path "$PROJECT_DIR" >/dev/null 2>&1
-import_restore_run
+# shellcheck source=tools/lib_godot_import.sh
+source "$PROJECT_DIR/tools/lib_godot_import.sh"
+godot_import "$GODOT" "$PROJECT_DIR" >/dev/null 2>&1
 
 args=()
 if [[ $check_mode -eq 1 ]]; then
@@ -78,7 +73,7 @@ fi
 # an engine ERROR: and still exit 0, so the two are checked together rather than trusting the
 # exit code alone.
 scratch="$(mktemp)"
-trap 'rm -f "$scratch"; import_restore_run' EXIT
+trap 'rm -f "$scratch"' EXIT
 "$GODOT" --headless --path "$PROJECT_DIR" res://tools/cost_table.tscn -- \
         "${args[@]+"${args[@]}"}" 2>&1 | tee "$scratch"
 status="${PIPESTATUS[0]}"

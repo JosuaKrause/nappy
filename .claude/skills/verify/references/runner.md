@@ -87,15 +87,22 @@ RID it opens is released, an untyped `Array` is not handed to an `Array[T]` para
 allow-list. `tests/runner_fixtures/leaks_at_exit.gd` opens a rendering-server item and never frees
 it, runs only when named, and CI requires it to go red.
 
-## `check.sh` puts back what its import pass rewrites
+## The import pass runs through `godot_import`
 
-**The import pass rewrites two files that have nothing to do with the check.** It turns runs of
-spaces into tabs in `docs/ARCHITECTURE.md`'s file tree, and it makes the editor rewrite
-`project.godot`, which loses more than whitespace: every `;` comment is stripped and a setting can
-go outright, `window/stretch/aspect="keep"` among them, which is load-bearing for the presentation.
-`check.sh` records whether each was clean before it ran and reverts it afterwards if it was,
-printing which file it reverted; the revert runs from an `EXIT` trap, so it also happens when the
-check fails. **A file you had already edited is left alone and named**, since reverting it would
-delete real work to fix a whitespace bug; read it with `git diff`. `tools/export-web.sh` stamps
-`project.godot` with the build's version and commit for the export's duration and puts it back
-from a copy on every exit, so the editor's rewrite never survives an export either.
+**`--import` starts the editor headless, and the editor re-saves the text files that are open in the
+player's script editor with their indentation converted to the player's setting (tabs).** The tabs come
+from `.godot/editor/editor_layout.cfg`, which only a checkout whose editor was used has. `godot_import`
+(`tools/lib_godot_import.sh`) runs the pass with an editor-settings directory of its own that turns
+`convert_indent_on_save` off. `tools/check.sh`, `test.sh`, `cost-table.sh`, `bake-atlases.sh` and
+`field_to_method.py` all import through it, and `tools/test_cli_help.sh` fails a tool that names
+`--import` anywhere else. `tools/export-web.sh` stamps `project.godot` with the build's version and commit
+for the export's duration and puts it back from a copy on every exit. The cause and its reproduction are in
+the record `tools/decisions.sh crisp-newt`.
+
+## A scratch Godot project has a main scene or runs a script
+
+**A scratch project an agent runs always names a main scene (`application/run/main_scene`), or its probe
+runs a script with `--script`.** On macOS a project with neither opens a "no main scene defined" alert
+window on the player's screen, even under `--headless`. A probe that only needs the engine's parser or
+class cache uses `--script` (as `tools/svg-preview.sh` does) or hands the engine a scene by path (as
+`tools/field_to_method.py` does).
