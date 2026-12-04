@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_test_the_formatters(t)
 	_test_a_frozen_escape_clock_stays_silent(t)
 	_test_a_step_onto_the_road_or_calm_ground_is_told_once(t)
+	_test_a_step_into_a_place_of_the_route_is_told_once(t)
 	_test_each_section_is_won_at_its_own_goal(t)
 	for child in t.get_children():
 		if not child in standing:
@@ -79,6 +80,77 @@ func _test_a_step_onto_the_road_or_calm_ground_is_told_once(t: TestRunner) -> vo
 	t.check(told == ["road", "calm", "road"], "back onto the road is another arrival (%s)" % [told])
 	EventBus.road_entered.disconnect(on_road)
 	EventBus.calm_ground_entered.disconnect(on_calm)
+	day.free()
+
+## A route whose places are the ones a test sets on tiles, in place of one laid on a city
+## (`TutorialRoute.place_at()` is `tests/test_tutorial_route.gd`'s).
+class PlacedRoute extends TutorialRoute:
+	var _placed := {}
+
+	func _init() -> void:
+		super(null, StreetNetwork.Segment.new(Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
+				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
+
+	## Puts `place` on `tile`.
+	func put(tile: Vector2i, place: TutorialRoute.Place) -> void:
+		_placed[tile] = place
+
+	## Overrides TutorialRoute.place_at.
+	func place_at(tile: Vector2i) -> TutorialRoute.Place:
+		var place: TutorialRoute.Place = _placed.get(tile, TutorialRoute.Place.NONE)
+		return place
+
+## A step into a place of the day's tutorial route is one `EventBus.tutorial_place_entered` naming it,
+## standing in it is none, leaving it and coming back is another, no place is told, where she stands at
+## dawn is no arrival, a walk handed no route tells nothing, and the next walk's `use_the_walk()`
+## lets go of the last walk's route.
+func _test_a_step_into_a_place_of_the_route_is_told_once(t: TestRunner) -> void:
+	var day := _rig(t)
+	var route := PlacedRoute.new()
+	var junction := Vector2i(3, 0)
+	var park := Vector2i(5, 0)
+	route.put(junction, TutorialRoute.Place.REMEMBERED_PARK_JUNCTION)
+	route.put(park, TutorialRoute.Place.REMEMBERED_PARK)
+	var told: Array[int] = []
+	var on_place := func(place: TutorialRoute.Place) -> void: told.append(place)
+	EventBus.tutorial_place_entered.connect(on_place)
+	var map := StripMap.new()
+	day.use_the_walk(map, _her)
+	day.use_the_route(route)
+	_her.global_position = map.tile_to_world(junction)
+	day.start(100.0)
+	day.tick(0.016)
+	t.check(told.is_empty(), "standing in a place at dawn tells nothing (%s)" % [told])
+	_her.global_position = map.tile_to_world(Vector2i.ZERO)
+	day.tick(0.016)
+	t.check(told.is_empty(), "a tile that is no place tells nothing (%s)" % [told])
+	_her.global_position = map.tile_to_world(junction)
+	day.tick(0.016)
+	day.tick(0.016)
+	t.check(told == [TutorialRoute.Place.REMEMBERED_PARK_JUNCTION],
+			"stepping into a place tells it once however long she stays (%s)" % [told])
+	_her.global_position = map.tile_to_world(park)
+	day.tick(0.016)
+	t.check(told == [TutorialRoute.Place.REMEMBERED_PARK_JUNCTION, TutorialRoute.Place.REMEMBERED_PARK],
+			"then into the next place tells that one (%s)" % [told])
+	_her.global_position = map.tile_to_world(Vector2i.ZERO)
+	day.tick(0.016)
+	_her.global_position = map.tile_to_world(park)
+	day.tick(0.016)
+	t.check(told.size() == 3 and told[2] == TutorialRoute.Place.REMEMBERED_PARK,
+			"leaving a place and coming back is another arrival (%s)" % [told])
+	day.use_the_walk(map, _her)
+	_her.global_position = map.tile_to_world(Vector2i.ZERO)
+	day.start(100.0)
+	_her.global_position = map.tile_to_world(junction)
+	day.tick(0.016)
+	t.check(told.size() == 3, "a walk handed no route tells no place (%s)" % [told])
+	day.use_the_route(route)
+	day.use_the_route(null)
+	_her.global_position = map.tile_to_world(park)
+	day.tick(0.016)
+	t.check(told.size() == 3, "a route handed as none tells none (%s)" % [told])
+	EventBus.tutorial_place_entered.disconnect(on_place)
 	day.free()
 
 func _test_the_clock_emits_once_per_second_crossed(t: TestRunner) -> void:

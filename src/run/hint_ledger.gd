@@ -24,9 +24,13 @@ func save_key() -> String:
 func _shows_of(hint: StringName) -> int:
 	return int(_shown.get(hint, 0))
 
+## How many more times `hint` may show, `limit` being the most shows its lesson gets.
+func shows_left(hint: StringName, limit: int) -> int:
+	return maxi(limit - _shows_of(hint), 0)
+
 ## Whether `hint` may show once more, `limit` being the most shows its lesson gets.
 func has_shows_left(hint: StringName, limit: int) -> bool:
-	return _shows_of(hint) < limit
+	return shows_left(hint, limit) > 0
 
 ## Counts one show of `hint` and answers how many it has had now.
 func record_show(hint: StringName) -> int:

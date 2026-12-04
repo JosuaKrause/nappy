@@ -1,4 +1,6 @@
-# Day 2 is a tutorial day: the remembered way, the park spoiled, and one street on to a new park
+# sandy-hawk — Day 2 is a tutorial day: the remembered way, the park spoiled, and one street on to a new park · 2026-12-04 · not from an entry
+
+The design as it stood when merry-lark closed, kept whole: the records of the entry cite its sections and its picks by number.
 
 Design only (Fable). Code: Sonnet. Review: Opus. Nothing new is drawn, so there is no drawing work.
 Written 2026-12-03 for inbox #1954, and reconciled the same day with the route rules: a route to a

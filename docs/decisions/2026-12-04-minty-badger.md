@@ -1,6 +1,6 @@
 # minty-badger — Day 2's tutorial: the ideas its design set aside · 2026-12-04 · not from an entry
 
-The design for queue entry merry-lark, day 2 teaches that yesterday's park is spoiled (the entry's `design.md`, which
+The design for queue entry merry-lark, day 2 teaches that yesterday's park is spoiled (the entry's design, record sandy-hawk, which
 Fable wrote for inbox #1954 in cozy-squirrel), sets four ideas aside in its section 11. They are kept here, out of the
 queue, until research looks for them; none has been put to the player. Where the design names what would bring an
 idea back, that is given; where it does not, the condition given is this record's reading, marked so. The day-2

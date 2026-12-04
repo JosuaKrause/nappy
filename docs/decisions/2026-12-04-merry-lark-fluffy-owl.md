@@ -1,6 +1,6 @@
 # merry-lark — The remembered park is spoiled in sight of day 2's line: the picks · 2026-12-04
 
-Part 3 of the design (section 12, with section 6): day 2's remembered park, the one she settled in on
+Part 3 of the design (record sandy-hawk, section 12, with section 6): day 2's remembered park, the one she settled in on
 day 1, is spoiled in sight of the line she walks to the second park. Every pick below is where the
 design was silent, bar two the first names: pick 1 departs from the design's seam and pick 4 is the
 design's own. Each is built as stated and is open to the player's overturn.

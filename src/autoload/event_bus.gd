@@ -225,6 +225,11 @@ signal road_entered()
 ## square, courtyard or alley tile, `Tile.is_calm()`), once per arrival: the run log's `calm` line is
 ## the same moment. Listen-only, for `VisitCounter` — see docs/TELEMETRY.md, "The page counts visits".
 signal calm_ground_entered()
+## `DayController.tick()`'s own moment she steps from anywhere else into a place of the day's tutorial
+## route that day 2 counts (`TutorialRoute.place_at()`: the box of the junction at the remembered park,
+## the remembered park, the dead end past it, the route's own park), once per arrival. Never for a
+## walk with no route. Listen-only, for `VisitCounter` — see docs/TELEMETRY.md, "The page counts visits".
+signal tutorial_place_entered(place: TutorialRoute.Place)
 
 # ------------------------------------------------------------------- escape ---
 # The escape's own moments, emitted by `main` as its sections begin and end, beside the start and

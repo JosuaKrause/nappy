@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_day_one_starts_car_free_on_the_tutorial_route(t)
 	_test_she_is_put_down_facing_along_the_days_route(t)
 	_test_each_walk_starts_the_thought_bubbles_afresh(t)
+	_test_the_clock_is_handed_the_route_of_a_day_that_walks_one(t)
 	_test_the_city_section_starts_on_its_settings(t)
 	_test_the_building_section_starts_with_no_city(t)
 	_test_an_authored_scene_installs_in_place_of_the_plan(t)
@@ -507,6 +508,51 @@ func _test_each_walk_starts_the_thought_bubbles_afresh(t: TestRunner) -> void:
 			"day 3 starts the watch with no route")
 	_put_the_start_away(rig)
 	hints.free()
+
+## A route that is in a place on every tile but the one she is put down on, so that a step off her
+## doorstep is the arrival the clock tells.
+class _InAPlaceOffTheDoorstep extends TutorialRoute:
+	var _doorstep := Vector2i.ZERO
+
+	func _init(doorstep: Vector2i) -> void:
+		super(null, StreetNetwork.Segment.new(Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
+				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
+		_doorstep = doorstep
+
+	## Overrides TutorialRoute.facing_from.
+	func facing_from(_doorstep_world: Vector2) -> Vector2:
+		return Vector2.RIGHT
+
+	## Overrides TutorialRoute.place_at.
+	func place_at(tile: Vector2i) -> TutorialRoute.Place:
+		return TutorialRoute.Place.NONE if tile == _doorstep else TutorialRoute.Place.PARK
+
+## **The clock is told the day's tutorial route** on a day that walks one (day 1's or day 2's), once the
+## city is dressed, so that a step into one of its places is told on `EventBus`; a day that walks none
+## is handed none, though its streets hold a route.
+func _test_the_clock_is_handed_the_route_of_a_day_that_walks_one(t: TestRunner) -> void:
+	var told: Array[int] = []
+	var on_place := func(place: TutorialRoute.Place) -> void: told.append(place)
+	EventBus.tutorial_place_entered.connect(on_place)
+	for day: int in [1, 2, 3]:
+		var spec := DaySpec.for_day(day, 210.0)
+		var route := _InAPlaceOffTheDoorstep.new(WorldMap.tile_of(Vector2(100.0, 200.0)))
+		var rig := _start_rig(t, spec, false, null, route)
+		_start(rig["director"], spec)
+		var clock: DayController = rig["clock"]
+		var player: Stroller = rig["player"]
+		told.clear()
+		clock.tick(0.016)
+		var at_the_door := told.is_empty()
+		player.global_position += Vector2(96.0, 0.0)
+		clock.tick(0.016)
+		var expected: Array[int] = []
+		if spec.walks_the_tutorial():
+			expected.append(TutorialRoute.Place.PARK)
+		t.check(at_the_door and told == expected,
+				"day %d: the clock tells the places of the route it walks (%s)" % [day, told])
+		_put_the_start_away(rig)
+	EventBus.tutorial_place_entered.disconnect(on_place)
 
 ## The escape's city starts on the city section's settings: no photograph, no resistance, nobody on
 ## its streets, the baby asleep, its events planned on the escape's stream with none of the run's

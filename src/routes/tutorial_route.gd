@@ -25,6 +25,17 @@ extends RefCounted
 ## A through-alley with a mouth on a lesson street or a side street's mouth half is walled by the
 ## seals (`alley_mouths()`).
 
+## The places of a route walked again that day 2's milestones count (`place_at()`): where she stands in
+## the park junction's box of the walk before, on its park's ground, in the box at the end of its park
+## street where the remembered way overshoots, or on this route's own park's ground.
+enum Place {
+	NONE,
+	REMEMBERED_PARK_JUNCTION,
+	REMEMBERED_PARK,
+	DEAD_END,
+	PARK,
+}
+
 ## The doorstep's street: the first block, which the route starts in and nothing seals.
 var _home: StreetNetwork.Segment
 ## The lesson streets, in the order she walks them, the first leaving the doorstep's street.
@@ -55,6 +66,10 @@ var _units_laid := false
 var _edge: CalmEdge = null
 var _end_cell := Rect2i()
 var _end_cell_known := false
+## The two boxes of the remembered way (`_lay_the_places()`), worked out on the first ask.
+var _places_known := false
+var _park_junction_box := Rect2i()
+var _dead_end_box := Rect2i()
 
 ## A route laid by hand or by `on()`: the doorstep's street, the lesson streets in order, the
 ## junctions from the doorstep's street to the far end of the last one, the park, the street
@@ -400,13 +415,35 @@ func remembered_park() -> Rect2i:
 ## remembered park from (`DawnContext.seen_from()`). Empty for a route with no remembered park, or
 ## whose junctions none touches it.
 func remembered_park_junction() -> Array[Vector2i]:
+	_lay_the_places()
 	var none: Array[Vector2i] = []
+	return _map.rect_tiles(_park_junction_box) if _park_junction_box.has_area() else none
+
+## The junction the route passes at the remembered park's corner, `NO_JUNCTION` for none: the one
+## reading of it, for `remembered_park_junction()`, `place_at()` and the dead end.
+func _remembered_park_junction() -> Vector2i:
 	if not _remembered_park.has_area():
-		return none
+		return NO_JUNCTION
 	for i in range(1, _junctions.size()):
 		if _touches_the_remembered_park(_junctions[i]):
-			return _map.rect_tiles(_box(_junctions[i]))
-	return none
+			return _junctions[i]
+	return NO_JUNCTION
+
+## Works out, once, the two boxes of the remembered way: the remembered park's junction and the dead
+## end, the far junction of the street the route leaves open that goes on from that junction along the
+## remembered park. Both stay empty for a route that remembers no park.
+func _lay_the_places() -> void:
+	if _places_known:
+		return
+	_places_known = true
+	var junction := _remembered_park_junction()
+	if junction == NO_JUNCTION:
+		return
+	_park_junction_box = _box(junction)
+	for street in _also_open:
+		if street.a == junction or street.b == junction:
+			_dead_end_box = _box(street.other_end(junction))
+			return
 
 ## Whether the box of `junction` touches the remembered park grown by a street's width: the one reading
 ## of which junction is the park's, for `remembered_park_junction()` and `_far_from_the_remembered_park()`.
@@ -584,6 +621,23 @@ func line_ground() -> Dictionary:
 	for tile in _map.rect_tiles(_the_end_cell()):
 		found[tile] = true
 	return found
+
+## **Which place of the route `tile` is in**, for the milestones the page counts of a day walked again
+## (`Place`): the route's own park's ground, then the remembered park's ground, the box at the far end
+## of that park's street, where the remembered way overshoots, and the box of the junction where the
+## walk before arrived at its park, which the way on starts in. `Place.NONE` for any other tile, and
+## for a route that remembers no park, whose only place is its own park.
+func place_at(tile: Vector2i) -> Place:
+	_lay_the_places()
+	if has_in_its_park(tile):
+		return Place.PARK
+	if _remembered_park.has_point(tile) and Tile.is_calm(_map.tile_at(tile)):
+		return Place.REMEMBERED_PARK
+	if _park_junction_box.has_point(tile):
+		return Place.REMEMBERED_PARK_JUNCTION
+	if _dead_end_box.has_point(tile):
+		return Place.DEAD_END
+	return Place.NONE
 
 ## **Where the route touches the park**: the end cell, as a tile rect, the first sidewalk cell of the
 ## park street beside the last junction's box that touches the park (`CalmEdge`), where she steps

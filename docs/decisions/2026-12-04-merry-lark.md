@@ -2,7 +2,7 @@
 
 Inbox #1954 in cozy-squirrel asks that day 2 is tutorialized too, and that a lesson shows the previous day's park
 spoiled. Queue entry merry-lark, day 2 teaches that yesterday's park is spoiled, is filed in the same pull request as
-this build; its `design.md` is the design Fable wrote for it, which splits the work into five pull requests (its
+this build; its design, record sandy-hawk, is the design Fable wrote for it, which splits the work into five pull requests (its
 section 12). This record is the first's, "The second day's ground": the generator lays a second walk and a second
 park in every city, and nothing in play is handed the second walk's route yet, so day 2 plays as an ordinary act-I
 day. The other four parts are the entry's items. What the design set aside is record minty-badger. The agent

@@ -215,6 +215,7 @@ func start(the_spec: DaySpec, started := Callable(), stood := Callable()) -> Arr
 	# parks that are still parks, not yesterday's.
 	if _in_a_city:
 		_dress_the_city(today)
+		_day.use_the_route(_the_walks_tutorial_route())
 		_start_the_hints()
 	var errors: Array[String] = []
 	if _scene:
@@ -395,8 +396,13 @@ func _facing_as_she_is_put_down(world: DayWorld, start_at: Vector2) -> Vector2:
 func _start_the_hints() -> void:
 	if _hints == null:
 		return
+	_hints.begin_walk(_the_walks_tutorial_route())
+
+## Today's tutorial route when the spec walks one (`DayStreets.tutorial_route()`, read once the city is
+## dressed), and none on every other walk.
+func _the_walks_tutorial_route() -> TutorialRoute:
 	var route: TutorialRoute = _streets.tutorial_route() if _streets else null
-	_hints.begin_walk(route if _spec.walks_the_tutorial() else null)
+	return route if _spec.walks_the_tutorial() else null
 
 ## **The one place a day ends, the escape's sections included**: the won last night's fire, what
 ## ended it, the charges still running closed, `day_ended` with its cause — which the run log and the

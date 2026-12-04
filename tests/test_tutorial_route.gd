@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_the_second_walks_line_changes_side_across_the_street_its_crew_shuts(t)
 	_test_a_named_mouth_is_the_street_straight_on_at_its_junction(t)
 	_test_the_second_walk_remembers_the_first_park_and_its_junction(t)
+	_test_the_places_a_route_walked_again_counts(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
@@ -781,6 +782,44 @@ func _test_the_second_walk_remembers_the_first_park_and_its_junction(t: TestRunn
 					"%s: day 2's route goes on past that junction" % label)
 			t.check(not first.remembered_park().has_area() and first.remembered_park_junction().is_empty(),
 					"%s: day 1's route remembers no park" % label)
+
+## **The places of a route** (`TutorialRoute.place_at()`), for each of the four shapes: the second walk's route
+## names its own park's ground, the first park's ground, the box of the junction where the first walk
+## arrived at its park and the box at the far end of that park's street, and nothing else (a lesson
+## street, the second park's corner, the home); the first walk's route, which remembers no park, names
+## its own park's ground alone, and the first park's ground is no place of the second walk's park.
+func _test_the_places_a_route_walked_again_counts(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var first_walk := map.tutorial_ground().walks()[0]
+			var walk := map.tutorial_ground().walks()[1]
+			var first := TutorialRoute.on(map, first_walk)
+			var second := TutorialRoute.on(map, walk)
+			var first_park := CityMap.block_rect(first_walk.park_block()).get_center()
+			var second_park := CityMap.block_rect(walk.park_block()).get_center()
+			var junction := _box(first_walk.junctions().back()).position
+			var dead_end := _box(first_walk.park_street_far_junction()).position
+			var corner := _box(walk.junctions().back()).position
+			var lesson := second.lesson_streets()[0].tile_rect().position
+			t.check(second.place_at(junction) == TutorialRoute.Place.REMEMBERED_PARK_JUNCTION,
+					"%s: the box where the first walk arrived at its park is a place" % label)
+			t.check(second.place_at(first_park) == TutorialRoute.Place.REMEMBERED_PARK,
+					"%s: the first park's ground is a place" % label)
+			t.check(second.place_at(dead_end) == TutorialRoute.Place.DEAD_END,
+					"%s: the box at the end of the first park's street is the dead end" % label)
+			t.check(second.place_at(second_park) == TutorialRoute.Place.PARK,
+					"%s: the second park's ground is the route's own park" % label)
+			t.check(second.place_at(corner) == TutorialRoute.Place.NONE
+					and second.place_at(lesson) == TutorialRoute.Place.NONE,
+					"%s: the second park's corner and a lesson street are no place" % label)
+			t.check(first.place_at(first_park) == TutorialRoute.Place.PARK
+					and first.place_at(junction) == TutorialRoute.Place.NONE
+					and first.place_at(dead_end) == TutorialRoute.Place.NONE
+					and first.place_at(second_park) == TutorialRoute.Place.NONE,
+					"%s: the first walk's route names its own park and nothing it does not remember"
+					% label)
 
 ## Whether `route`'s line on `segment` walks the sidewalk nearer `park` than the one across the street.
 func _nearer_the(park: Vector2, route: TutorialRoute, segment: StreetNetwork.Segment) -> bool:
