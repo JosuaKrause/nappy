@@ -1149,7 +1149,7 @@ the day's other routes start there (gentle-owl #1253). The route is worked out o
 in `main` and handed to `City`, which grows the tree with it at dawn and hands both on in
 `DayStreets`; nothing grows a second tree.
 
-**A route to a park ends where it touches the park** *(inbox #1950, the player: route calculations
+**A route to a park ends where it touches the park** *(inbox #1950 in lilac-koala, the player: route calculations
 stop when they touch a park, and a street adjacent to a park is not on a route)*. The park's edge is
 the cells outside it that touch it (`CalmEdge`); the park's streets are the streets holding a cell
 of the edge, and its junctions their ends. A route to the park starts on a cell of the edge beside
@@ -1161,6 +1161,15 @@ on the walk**: the seal pass treats it as off the tree, the day's rules keep no 
 the kerb tint stops at the box, while the end cell itself is route ground at the cell grain
 (`Corridor.carries_a_route()`). A route
 to a courtyard ends on the first cell of its archway, which touches the court from inside the block.
+**A route on its way to another park crosses no open park and runs along none** *(inbox #1950 in lilac-koala; R2)*:
+the ground of every open park and both sidewalks of every one of its streets are out of every probe's
+graph (`RouteTree._is_another_areas()`), so no street beside a park is on a route that is not on its
+way to that park; a route still crosses a junction at a park's corner, since a box touches the park
+only diagonally. A park she has used this act is not open here: its ground is out of the graph as before and its streets are
+ordinary. A probe that finds no way without those cells (the doorstep's way out is walled by parks'
+streets, or a park's every start cell leads only through another's) is grown again with them in,
+and so are the trunk and the spur, so R2 takes no area off the tree; the tutorial route's own search
+runs without it, since its ground is laid.
 A cell a probe cannot get home from without breaking this (a dead-end street off a box it cannot
 enter again) is neither a start nor a step. The lattice count (`StreetNetwork.route_count()`) ends a
 route at either junction of a street the area opens onto already, which is the same sentence at the
@@ -1175,23 +1184,26 @@ intersections. in block crossings are possible in game but shouldn't be counted 
 algorithm."*
 
 So the growth walks a **smaller graph**, and the player named the shape of the fix: *"why not just
-remove the street tiles and main street blocks from the graph entirely?"* Two kinds of cell are out
-of it:
+remove the street tiles and main street blocks from the graph entirely?"* Three kinds of cell are
+out of it. The first is out for every probe; the other two are out for every probe that has a way
+without them, and put back only for one that has none:
 
 - **a carriageway between two junctions**, so a route crosses a street only where crossing is legal;
 - **the main road anywhere but at a junction** — its pavements as much as its carriageway, since the
   rule about the spine is that a route never goes *alongside* it. Crossing it at a junction is
-  untouched.
+  untouched. The trunk and the spur take it back as their last try (below);
+- **the ground of every open park and the cells of its streets** (R2), the doorstep's own street
+  excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
+  else. A branch, the trunk or the spur with no way without them is grown again with them in (below).
 
-**A junction box is kept whole**, all nine cells of it. The box is six tiles square and both the
-street width and the lattice period are even, so it is exactly three by three cells and no cell is
-half in it; keeping only the crosswalk cells would refuse the corner cells a route turning at that
-junction has to pass through.
+**A junction box is kept whole**, all nine cells of it, and is out of none of the three. The box is
+six tiles square and both the street width and the lattice period are even, so it is exactly three by
+three cells and no cell is half in it; keeping only the crosswalk cells would refuse the corner cells a
+route turning at that junction has to pass through.
 
 **A probe to a park has the park's own cells out of its graph too**: its ground, its edge and
 streets, and every box of its junctions but the one it steps into from the end cell (the first
-paragraph of "How the corridor is built" says why). Another branch is not held to it: a route to
-one park may still cross or run along a different park's ground and streets.
+paragraph of "How the corridor is built" says why).
 
 **It is a filter on the growth's own view and on nothing else.** `ReachabilityGrid` is untouched, so
 every guarantee stated over walkable ground — the two-calm-areas invariant, the day's walkability
@@ -1199,12 +1211,14 @@ check, the corridor's own proximity field — still sees the city as the player 
 gates the plan, not the player**: she may cross anywhere, stand in the road, and take the spine's
 pavement if she wants to.
 
-**Nothing can be cut off by it, and the reason is the lattice rather than a repair.** A street's two
-pavements are joined through the junction boxes at both ends of it, so refusing the carriageway
-takes no ground out of reach. The spine is the one place where that argument needs its own fallback,
-and it already had one: `RouteTree`'s trunk search puts the main road back when the doorstep has no
-other way out at all, because a tree that is not joined to the home is worse than a trunk on a bad
-street.
+**Nothing can be cut off by it.** A street's two pavements are joined through the junction boxes
+at both ends of it, so refusing the carriageway takes no ground out of reach, by the lattice rather
+than by a repair. The other two kinds can cut ground off, and each has a fallback of its own. The
+spine: `RouteTree`'s trunk and spur searches put the main road back when the doorstep has no other
+way out at all, because a tree that is not joined to the home is worse than a trunk on a bad street.
+The open parks (R2): their streets can wall in a doorstep, or leave every start of a park's probe
+leading only through another park's street, so a branch, the trunk or the spur with no way without
+them is grown again with them in, and each such fallback is counted (`RouteTree._r2_fallbacks`).
 
 ### What a row denies is what it charges for
 
@@ -1898,7 +1912,8 @@ street on the walk, so the seal pass would seal it like any street off the tree:
 far junction keep their mouth seals.
 
 **On every other day the streets of a park are sealed like any street off the tree**, the one a
-route ends beside included, at the site nearest the street's middle whose bodies, with hers beside
+route ends beside included, and with R2 every street of every open park (bar one a fallback probe
+walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
