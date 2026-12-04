@@ -27,6 +27,8 @@ extends Node
 ## a cause off her screen is framed at her own zoom or closer, leaning toward it as far as she stays
 ## inside the margin.
 ##
+## A screen turned while it runs turns it too (`turn()`).
+##
 ## Lives under `Main`, so it keeps running while the tree is paused.
 
 signal finished
@@ -72,6 +74,10 @@ var _flash: LossFlash = null
 var _focus: LossFocus = null
 var _copy: LossCauseCopy = null
 var _reason: CanvasLayer = null
+var _her := Vector2.ZERO
+var _cause := Vector2.ZERO
+var _words_end := 0.0
+var _her_zoom := 1.0
 var _from_centre := Vector2.ZERO
 var _to_centre := Vector2.ZERO
 var _from_zoom := 1.0
@@ -121,14 +127,13 @@ func begin(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 		focus: LossFocus, reason: CanvasLayer, words_end := 0.0) -> void:
 	_focus = focus
-	var turned := 0.0 if drawing.ignore_rotation else drawing.global_rotation
+	_her = her
+	_cause = cause
+	_words_end = words_end
 	_from_centre = drawing.get_screen_center_position()
 	_from_zoom = drawing.zoom.x
-	_to_zoom = _zoom_for(her, cause, view_size, _from_zoom, turned)
-	_to_centre = _centre_for(her, cause, view_size, _to_zoom, turned)
-	if words_end > 0.0:
-		# Design-box down is world down: the world is turned to stand upright in that box.
-		_to_centre += Vector2(0.0, -_drop_for(words_end, view_size, _to_zoom, turned) / _to_zoom)
+	_her_zoom = _from_zoom
+	_aim(view_size, _turned_by(drawing))
 	_camera = Camera2D.new()
 	_camera.name = "LossCamera"
 	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -158,6 +163,43 @@ func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 	_flash = LossFlash.new()
 	add_child(_flash)
 	_start()
+
+## How far `drawing` turns the view, in radians: 0 while it ignores its rotation.
+static func _turned_by(drawing: Camera2D) -> float:
+	return 0.0 if drawing.ignore_rotation else drawing.global_rotation
+
+## Works out the framing (`_to_zoom`, `_to_centre`) of her and the cause on a screen of `view_size` px
+## turned by `turned` radians, below the sentence when it is asked to be.
+func _aim(view_size: Vector2, turned: float) -> void:
+	_to_zoom = _zoom_for(_her, _cause, view_size, _her_zoom, turned)
+	_to_centre = _centre_for(_her, _cause, view_size, _to_zoom, turned)
+	if _words_end > 0.0:
+		# Design-box down is world down: the world is turned to stand upright in that box.
+		_to_centre += Vector2(0.0, -_drop_for(_words_end, view_size, _to_zoom, turned) / _to_zoom)
+
+## **The screen turned while the beat runs** (a phone turned from landscape to portrait or back):
+## the beat's camera takes the rotation `drawing`, her camera, has been given, and the framing is
+## worked out again for the new screen shape `view_size`. The ease carries on from where the view had
+## got to, so nothing jumps and the beat's clock is untouched.
+func turn(drawing: Camera2D, view_size: Vector2) -> void:
+	if not _running or _camera == null:
+		return
+	var share := _ease_share_at(_elapsed)
+	var centre_now := _camera.global_position
+	var zoom_now := _camera.zoom.x
+	_camera.ignore_rotation = drawing.ignore_rotation
+	_camera.rotation = drawing.global_rotation
+	_aim(view_size, _turned_by(drawing))
+	if share < 0.999:
+		_from_centre = (centre_now - _to_centre * share) / (1.0 - share)
+		_from_zoom = (zoom_now - _to_zoom * share) / (1.0 - share)
+	else:
+		_from_centre = _to_centre
+		_from_zoom = _to_zoom
+	_camera.global_position = _from_centre.lerp(_to_centre, share)
+	var zoom := lerpf(_from_zoom, _to_zoom, share)
+	_camera.zoom = Vector2(zoom, zoom)
+	_camera.reset_physics_interpolation()
 
 ## Whether the beat is running: begun and not yet run out. While it is, the window losing
 ## focus opens no pause over it (`Main._pause_on_focus_lost()`).

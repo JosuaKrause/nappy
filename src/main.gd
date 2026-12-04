@@ -2012,6 +2012,9 @@ func _apply_orientation() -> void:
 		return
 	_rotated = rotate
 	ScreenOrientation.apply_to_camera(_player.camera(), rotate)
+	if _loss_hold and _loss_hold.is_running():
+		# The beat's own camera draws the world meanwhile: turned and framed for the new shape.
+		_loss_hold.turn(_player.camera(), Vector2(ScreenOrientation.content_scale_size(rotate)))
 	_touch_controls.use_rotated(rotate)
 	# `_edge` (the screen-edge badge) is built with the first world the boot builds — see
 	# `_add_danger_edge()` — so it is null only for a script-only `main` a test drives by hand.

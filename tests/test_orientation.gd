@@ -366,6 +366,26 @@ func _test_a_phone_turned_during_the_beat_turns_the_sentence_with_it(t: TestRunn
 		await UI.frames(t, 4)
 		t.check(is_instance_valid(layer) and Boot.carries_the_rotation(layer),
 				"turned to portrait during the beat, the sentence takes the rotation the screens take")
+		# The world turns with it: the beat's own camera takes her camera's rotation, and once the ease
+		# has carried on she stands inside the design box below the sentence's band, her thought
+		# bubble's cloud under the row the sentence ends at.
+		for _frame in 40:
+			await t.get_tree().physics_frame
+		var hers := Boot.player(main).camera()
+		var beat_camera := main.find_child("LossCamera", true, false) as Camera2D
+		t.check(beat_camera != null and beat_camera.is_current() and not beat_camera.ignore_rotation
+				and is_equal_approx(beat_camera.rotation, hers.rotation),
+				"the beat's camera is turned the way her camera is, so the world stands with the sentence")
+		if beat_camera != null:
+			var presented := main.get_viewport().get_canvas_transform() * Boot.player(main).global_position
+			var her_in_box := ScreenOrientation.to_design_space(presented, true)
+			var sentence_box := (layer.find_child("Sentence", false, false) as Label).get_rect()
+			var box := ScreenOrientation.DESIGN_SIZE
+			t.check(her_in_box.x > 0.0 and her_in_box.x < box.x and her_in_box.y < box.y - LossHold.MARGIN + 1.0,
+					"after the turn she stands inside the design box (%s)" % her_in_box)
+			t.check(her_in_box.y + ThoughtBubble.CLOUD.position.y * beat_camera.zoom.x >= sentence_box.end.y,
+					"and her thought bubble's cloud stands under the sentence (her %s, sentence ends %.0f)"
+					% [her_in_box, sentence_box.end.y])
 		window.size = Vector2i(900, 400)
 		await UI.frames(t, 4)
 		t.check(is_instance_valid(layer) and layer.transform == Transform2D.IDENTITY,
