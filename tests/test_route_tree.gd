@@ -87,7 +87,7 @@ func run(t: TestRunner) -> void:
 # ----------------------------------------------------------------- the branch ---
 
 ## **A route to an area touches it in exactly one cell, its first, and ends at one of its
-## junctions** (inbox #1950, the player: route calculations stop when they touch a park). Over the
+## junctions** (inbox #1950 in lilac-koala, the player: route calculations stop when they touch a park). Over the
 ## suite's days, for every route of every branch: its first cell is the one cell of its area's edge
 ## (`CalmEdge`, the cells outside the area that touch it); no cell is on the area's ground; none but
 ## the first is on one of the area's streets; and the cells it has in the boxes of the area's
@@ -144,7 +144,7 @@ func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
 	t.check(in_one_box > 0, "some routes stepped into a junction box of their area (%d)" % in_one_box)
 
 ## **R2: no route crosses another open park's ground or walks either sidewalk of one of its
-## streets** (inbox #1950, the player: a street adjacent to a park is not on a route). Over the suite's
+## streets** (inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route). Over the suite's
 ## days, on every tree that fell back nowhere, no cell of a route but its first (the end cell, which
 ## stands on its own park's street, and on a street between two parks, on the other's too) is on the
 ## ground of an open calm area or on a tile of one of its streets, its own included. A junction box is

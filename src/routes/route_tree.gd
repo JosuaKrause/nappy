@@ -59,7 +59,7 @@ extends RouteSource
 ## one derived from which cells are on the tree rather than tracked directly. `cells()` is the new
 ## one, for the picture and for `Corridor`'s tile-level questions.
 ##
-## **A route to a park ends where it touches the park, and that is one cell.** *(inbox #1950, the
+## **A route to a park ends where it touches the park, and that is one cell.** *(inbox #1950 in lilac-koala, the
 ## player: route calculations stop when they touch a park; a street adjacent to a park is not on a
 ## route.)* A route's first cell is a cell of its area's edge (`CalmEdge`) beside the box of one of
 ## the area's junctions, the **end cell**, where she steps off toward the grass; its next step is
@@ -88,7 +88,7 @@ extends RouteSource
 ##   below).
 ## - **the ground and the streets of every open calm area** (R2, `_is_another_areas()`): a route does
 ##   not cross an open park and walks neither sidewalk of one of its streets, so no street beside a
-##   park is on a route that is not on its way to that park. *(inbox #1950, the player: route
+##   park is on a route that is not on its way to that park. *(inbox #1950 in lilac-koala, the player: route
 ##   calculations stop when they touch a park; a street adjacent to a park is not on a route.)* A
 ##   junction box is out of no kind, so a route still crosses at a park's corner. **A probe that
 ##   finds no way without those cells is grown again with them in** (`_grow_a_branch()`, the trunk
@@ -927,7 +927,7 @@ func _is_off_the_growths_graph(tile: Vector2i, refuse_the_spine: bool) -> bool:
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
 
 ## **R2: whether `tile` is the ground of an open calm area or on one of its streets**, the doorstep's own
-## street excepted. *(inbox #1950, the player: a street adjacent to a park is not on a route.)* A
+## street excepted. *(inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route.)* A
 ## route to a park leaves its own park's corner by a step off a cell of that park's streets, which is
 ## the start of the probe and never a cell it steps onto, so the rule bars no first step.
 func _is_another_areas(tile: Vector2i) -> bool:

@@ -1144,7 +1144,7 @@ the day's other routes start there (gentle-owl #1253). The route is worked out o
 in `main` and handed to `City`, which grows the tree with it at dawn and hands both on in
 `DayStreets`; nothing grows a second tree.
 
-**A route to a park ends where it touches the park** *(inbox #1950, the player: route calculations
+**A route to a park ends where it touches the park** *(inbox #1950 in lilac-koala, the player: route calculations
 stop when they touch a park, and a street adjacent to a park is not on a route)*. The park's edge is
 the cells outside it that touch it (`CalmEdge`); the park's streets are the streets holding a cell
 of the edge, and its junctions their ends. A route to the park starts on a cell of the edge beside
@@ -1156,7 +1156,7 @@ on the walk**: the seal pass treats it as off the tree, the day's rules keep no 
 the kerb tint stops at the box, while the end cell itself is route ground at the cell grain
 (`Corridor.carries_a_route()`). A route
 to a courtyard ends on the first cell of its archway, which touches the court from inside the block.
-**A route on its way to another park crosses no open park and runs along none** *(inbox #1950; R2)*:
+**A route on its way to another park crosses no open park and runs along none** *(inbox #1950 in lilac-koala; R2)*:
 the ground of every open park and both sidewalks of every one of its streets are out of every probe's
 graph (`RouteTree._is_another_areas()`), so no street beside a park is on a route that is not on its
 way to that park; a route still crosses a junction at a park's corner, since a box touches the park

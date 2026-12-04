@@ -1,4 +1,4 @@
-# spry-tapir — no route crosses or runs beside another open park (R2), part C of inbox #1950 · 2026-12-03 · not from an entry
+# spry-tapir — no route crosses or runs beside another open park (R2), part C of inbox #1950 in lilac-koala · 2026-12-03 · not from an entry
 
 Inbox #1950, part C of three. **R2 is pick 3 of the design and the one most open to overturn**: a route on its way to
 a park does not cross another open park and does not walk either sidewalk of one of its streets. It is one clause of

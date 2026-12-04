@@ -1,5 +1,5 @@
 extends RefCounted
-## Measurement probe for "a route ends where it touches its park" (inbox #1950, part B): over the city
+## Measurement probe for "a route ends where it touches its park" (inbox #1950 in lilac-koala, part B): over the city
 ## suites' seeds and all fourteen days, what the day's route tree holds of its own parks and of
 ## every other open park, the seals beside open parks and the escape's chains. Run on main and on the
 ## branch and compare; the figures are read independently of `RouteTree`'s own bookkeeping, from the
