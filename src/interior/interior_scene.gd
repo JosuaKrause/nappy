@@ -13,18 +13,19 @@ extends WorldContext
 ##
 ## Ground is a `TileMapLayer` built from `InteriorTileSet`, on the ground layer, with the stairwell
 ## walls behind it (`DrawLayer.Layer.BACKDROP`); walls, the lift door, the entrance, the barricade
-## and the brick stand in elevation on the buildings layer (the wall lamps apart, below), not
-## y-sorted, for the reason `City`'s own `Buildings` layer has one: nothing can ever legitimately stand *behind* a wall, so nothing
+## and the brick stand in elevation on the buildings layer, not y-sorted, for the reason `City`'s
+## own `Buildings` layer has one: nothing can ever legitimately stand *behind* a wall, so nothing
 ## needs to sort against one. **Every door is drawn under her**, on the doors layer between the
 ## walls and her *(minty-lemur #789: "the escape doors should be in a way that the graphics is
 ## always under her")*: the stairwell doors, the open and the apartments' thresholds and the
 ## emergency exit. Sorted by its foot against hers a threshold, standing at its tile's south edge,
 ## would be drawn over her whenever she stood on it. **The ground decals (puddle, debris, rat) lie flat
 ## on the floor, so they go in the ground layer after the floor tiles, as the vent's grate does**, and
-## are never sorted against her. **The chandeliers hang above her and the wall lamps stand
-## on the wall her head can reach, so both are drawn over her wherever she stands** (`DrawLayer.Layer.OVERHEAD`) *(the player, 2026-12-04: the escape's lamp
-## "should always be on top of her")*: sorted at their feet in the entity layer they were over her
-## only while she stood north of them. The stair-side roles
+## are never sorted against her. **The chandeliers hang from the ceiling, so they are drawn over her
+## wherever she stands** (`DrawLayer.Layer.OVERHEAD`) *(inbox #1980 in woolly-gecko: "the hanging
+## chandelier should always be in front of her since it is hanging from the ceiling")*: sorted at
+## their feet in the entity layer they were over her only while she stood north of them. **A wall
+## lamp is part of the wall** and stays in its layer under her. The stair-side roles
 ## are ground cells: the TileMap paints exactly the grammar the collision pass reads instead of
 ## placing a second visual assembly over another walkable map.
 ##
@@ -291,7 +292,7 @@ func _rebuild_walls() -> void:
 		if kind == InteriorTile.Kind.LIFT_DOOR or kind == InteriorTile.Kind.ENTRANCE_DOOR:
 			continue
 		var texture := _wall_texture(kind)
-		var sprite := _add_wall_sprite(at, texture, _wall_layer(kind))
+		var sprite := _add_wall_sprite(at, texture)
 		if sprite and kind == InteriorTile.Kind.WINDOW:
 			_window_sprites.append(sprite)
 	for at: Vector2i in _map.wall_tiles():
@@ -325,8 +326,7 @@ func _add_rubble() -> void:
 	heap.position = Vector2(_map.rubble_area().position) * TILE
 	add_entity(heap, DrawLayer.Layer.BUILDINGS)
 
-func _add_wall_sprite(at: Vector2i, name: StringName,
-		layer: int = DrawLayer.Layer.BUILDINGS) -> Sprite2D:
+func _add_wall_sprite(at: Vector2i, name: StringName) -> Sprite2D:
 	if name == &"":
 		return null
 	var texture := _atlas.region(name)
@@ -337,7 +337,7 @@ func _add_wall_sprite(at: Vector2i, name: StringName,
 	sprite.centered = false
 	sprite.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
 	sprite.position = Vector2((at.x + 0.5) * TILE, at.y * TILE)
-	add_entity(sprite, layer)
+	add_entity(sprite, DrawLayer.Layer.BUILDINGS)
 	return sprite
 
 # ------------------------------------------------------------------- the light ---
@@ -493,15 +493,6 @@ func _process(delta: float) -> void:
 	var texture := _atlas.region(HALLWAY_WINDOW)
 	for sprite in _window_sprites:
 		sprite.texture = texture
-
-## The draw layer of a wall tile's picture: **a wall lamp is drawn over her wherever it stands**
-## (`DrawLayer.Layer.OVERHEAD`) *(the player, 2026-12-04: the escape's lamp "should always be on top
-## of her")*; every other wall picture is in the walls' layer under her. Data per kind, so a lamp
-## at any column of any part takes it, and no walker sort special-cases one.
-func _wall_layer(kind: InteriorTile.Kind) -> int:
-	if kind == InteriorTile.Kind.WALL_LAMP:
-		return DrawLayer.Layer.OVERHEAD
-	return DrawLayer.Layer.BUILDINGS
 
 func _wall_texture(kind: InteriorTile.Kind) -> StringName:
 	match kind:

@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_tile_of_a_stairwell_steers_every_press_along_its_flight(t)
 	_test_every_diagonal_step_has_both_its_pinch_corners_cleared(t)
 	_test_every_door_is_drawn_under_her(t)
-	_test_every_chandelier_is_drawn_over_her(t)
+	_test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t)
 	_test_the_basement_entry_is_a_straight_level_stair(t)
 	await _test_a_rig_walks_both_stairwells_from_her_door_to_the_exit(t)
 	await _test_a_door_release_latch_keeps_a_door_from_retaking_her(t)
@@ -660,12 +660,14 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 	player.free()
 	scene.free()
 
-## **Every chandelier hangs over her wherever she stands** *(the player, 2026-12-04: the lamp in the
-## escape "should always be on top of her")*. Asked of the canvas the way the engine orders it, with
+## **Every chandelier hangs over her wherever she stands, and a wall lamp stays under her** *(inbox
+## #1980 in woolly-gecko: the hanging chandelier "should always be in front of her since it is hanging
+## from the ceiling. obviously that doesn't apply to the wall lamps")*. Asked of the canvas the way the engine orders it, with
 ## her above the chandelier's foot (where it was drawn over her before it hung in its own layer) and
 ## on each of the hallway's two floor rows, both south of its foot: each picture is drawn over her in
-## every one.
-func _test_every_chandelier_is_drawn_over_her(t: TestRunner) -> void:
+## every one. Every wall lamp the map stands is asked the other way, with her on each walkable tile
+## in the rows below it: she is drawn over it, as over the wall it is part of.
+func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
 	t.add_child(scene)
 	scene.build()
@@ -703,7 +705,7 @@ func _test_every_chandelier_is_drawn_over_her(t: TestRunner) -> void:
 					"the chandelier at %s is drawn over her standing at %s" % [chandelier.global_position, at])
 	t.check(asked == 9, "she was asked above, and on both floor rows, of each hallway (%d)" % asked)
 	# Every wall lamp, at whatever column of whatever part the map stands it, with her on the
-	# floor tiles in the rows south of it.
+	# floor tiles in the rows south of it: part of the wall, so under her.
 	var lamp_picture := _picture(InteriorScene.WALL_LAMP_TEXTURE)
 	var lamps: Array[Sprite2D] = []
 	stack = [scene]
@@ -727,8 +729,8 @@ func _test_every_chandelier_is_drawn_over_her(t: TestRunner) -> void:
 				continue
 			player.global_position = plan.tile_to_world(tile)
 			lamp_asked += 1
-			t.check(_drawn_over(lamp, player),
-					"the wall lamp at %s is drawn over her standing at %s" % [lamp.global_position, tile])
+			t.check(_drawn_over(player, lamp),
+					"the wall lamp at %s is drawn under her standing at %s" % [lamp.global_position, tile])
 	t.check(lamp_asked > lamps.size(), "she was asked beneath each lamp (%d positions)" % lamp_asked)
 	player.free()
 	scene.free()
