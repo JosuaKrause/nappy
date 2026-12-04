@@ -15,6 +15,7 @@ These are not obvious and the engine does not warn about most of them. **The one
 - **A feature is tied to a flag the environment informs, never to the environment** (PLAYTEST-25 1).
 - **`process_mode` is inherited**: a node added under `Main` needs `main._pauses_with_the_game()`.
 - **`SomeNode.new()` has no name, and a `Node` is not refcounted**: name it, and free a test double.
+- **A script-defined method called on a freed node crashes the engine** (signal 11, no script error): guard with `is_instance_valid`.
 - **`_draw()` is retained, and `draw_set_transform` replaces** the transform somebody else set.
 - **A picture is an asset, never code** (the **cues** skill).
 - **`art/`, `docs/` and `tools/` keep no `.import` sidecars; `.godot/` is never committed.**
@@ -167,6 +168,8 @@ through `project.godot`, so a script has no reason to set them.
 **`SomeNode.new()` does not get the name `SomeNode`.** `Camera2D.new()` is named `@Camera2D@41`, so
 a `@onready var _camera := $Camera2D` in a test rig silently fails. **Set `.name` explicitly when a
 node is looked up by path.**
+
+**A script-defined method called on a freed node crashes Godot 4.7.2 with signal 11, not a script error**, typically a loop that awaits a frame while the node frees itself (`while hold.is_running():`). Guard the receiver in the same condition, before the call: `while is_instance_valid(hold) and hold.is_running():`. The same mistake with a native method or a property read reports "previously freed instance" cleanly; only the script method kills the process, and a headless run that dies this way still opens macOS's crash dialog on the player's screen.
 
 **Nodes are not refcounted.** A test double extending a `Node` class must be `free()`d by hand or it
 leaks. `RefCounted` doubles do not.
