@@ -289,12 +289,11 @@ func _plan_the_walk(world: DayWorld, today: int) -> void:
 	_dressing.refresh_street_trees()
 	if _spec.closes_the_streets():
 		return
-	# **The kerb tint follows the plan's walk, where the section's spec tints one
-	# (`DaySpec.tints_the_route()`).** A day's tree is tinted as it is grown
+	# **The kerb tint follows the plan's walk.** A day's tree is tinted as it is grown
 	# (`City._close_streets()`); a walk handed in — the escape's two chains — is tinted once it is
 	# planned, on every start of the section, a restart's included.
 	var walk := _events.walk() as FinalePlanner.Plan
-	_dressing.tint_the_route(walk if _spec.tints_the_route() else null)
+	_dressing.tint_the_route(walk)
 	# Written as well as printed: the shape of the walk is the one thing worth knowing before
 	# anything else in the log means anything, and a run with telemetry off still has a console.
 	var summary := walk.summary(_events.plans().size())
