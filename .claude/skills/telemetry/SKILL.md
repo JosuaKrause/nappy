@@ -102,11 +102,17 @@ forwards to it.
 Nothing else about the frame record goes in a gameplay class: no reading of state, no counting, no
 deferred markers, no branch that changes what the body does.
 
-**The other exception is the arrival check in `DayController.tick()`**: her first step onto a road
-or onto calm ground, sent as `EventBus.road_entered` and `calm_ground_entered` for GoatCounter's
-day-one milestones (striped-marten). It lives there because the day controller holds the home map,
-the player and every tick, which is what seeing a step takes. It reads her tile and changes nothing,
-and `VisitCounter` only listens.
+**The other exception is the arrival check in `DayController.tick()`**: each step she takes onto a
+road or crossing, or onto calm ground, from anywhere else, sent as `EventBus.road_entered` and
+`calm_ground_entered`. `VisitCounter` counts the first of each in an attempt at day 1 as GoatCounter's
+day-one milestones (striped-marten). It cannot live in the observer, which is in the tree only while
+a run is traced (docs/TELEMETRY.md), while GoatCounter counts the runs nobody traces. It lives in the
+day controller because that holds the home map, the player and every tick, which is what seeing a
+step takes. The exception covers these signals and no other check: it reads her tile, changes
+nothing gameplay reads, and `VisitCounter` only listens. A further arrival that GoatCounter needs is
+added to this paragraph by name. Unlike the first exception, no word of the player's accepts
+this one: it is the builder's placement, recorded under "Built" in striped-marten, and open to the
+player's overturn.
 
 ## Game logic never names the run log
 
