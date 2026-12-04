@@ -346,8 +346,8 @@ func _draw_busker(canvas: CanvasItem) -> void:
 
 ## The pole and horns stand whether the mast is live or silenced — a mast never leaves. On top of
 ## it, the lamp and the arcs say what the pole alone cannot: amber and dark during the telegraph
-## ("it has not started yet" — the same sentence the flash carries everywhere else in the
-## vocabulary, docs/EVENTS.md, "The visual vocabulary"), green with the arcs rising while it
+## ("it has not started yet" — the same sentence the caret's flash and hollow form carry everywhere
+## else in the vocabulary, docs/EVENTS.md, "The visual vocabulary"), green with the arcs rising while it
 ## speaks, and neither once `silenced` — *(2026-09-23, the player: "there should be a visible
 ## indicator about when a mast is active / has a broadcast")*.
 func _draw_mast(canvas: CanvasItem) -> void:

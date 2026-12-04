@@ -7,7 +7,7 @@ The player, 2026-12-03 ([dotted-heron](../../playtests/2026-12-03-dotted-heron.m
 > we always want multiple channels to convery information to the user
 
 **Read as:** everything the game tells the player reaches them through at least two channels, never
-one alone, as the cues skill states it ("Two channels at least"); the skill names two cues that carry
+one alone, as the cues skill states it ("Two channels at least"); the skill names the cues that carry
 their message through one channel today, and each is an item here. Which second channel each gets
 is a design decision, made when the item is picked up.
 
