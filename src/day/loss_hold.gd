@@ -4,8 +4,14 @@ extends Node
 ## (show, not tell). The world stops on the frame of the loss; when one thing caused it (the car
 ## that struck her, the event that struck her, the event that charged the baby most), the camera
 ## eases to frame her and that thing together, zoomed in, and holds there; when no one thing did
-## (the crowd, the traffic as a whole, her own running), it eases in on her the same way. A tap or
-## a key skips it. `finished` says when the summary may come up.
+## (the crowd, the traffic as a whole, her own running, the clock running out), it eases in on her
+## the same way. **Nothing skips it**: a tap, a key, Esc and the window losing focus leave it running to
+## its end, since a skip is a way to miss the one thing the beat is for, and she is walked by taps
+## and keys, so a press in flight when the day ends would skip it on its first frame
+## (`Main._unhandled_input()` opens no pause over it). The reason the loss gives is on screen under
+## the flash and through the hold (a layer handed in, `LossReason`), so a scene the picture does not
+## explain still is.
+## `finished` says when the summary may come up.
 ##
 ## **The cause is picked out, not drawn on**: a white flash opens the beat (`LossFlash`), and under
 ## it the frozen frame loses its colour to grey (`LossDrain`). Every halo but the cause's, every
@@ -62,6 +68,7 @@ var _drain: LossDrain = null
 var _flash: LossFlash = null
 var _focus: LossFocus = null
 var _copy: LossCauseCopy = null
+var _reason: CanvasLayer = null
 var _from_centre := Vector2.ZERO
 var _to_centre := Vector2.ZERO
 var _from_zoom := 1.0
@@ -71,7 +78,6 @@ var _running := false
 
 func _ready() -> void:
 	set_physics_process(false)
-	set_process_unhandled_input(false)
 
 ## The zoom that frames her and the cause together on a screen of `view_size` px, her own being
 ## `zoom`, with the camera turned by `turned` radians (0 while the view is not rotated): the
@@ -102,13 +108,15 @@ static func _centre_for(her: Vector2, cause: Vector2, view_size: Vector2, zoom: 
 
 ## Stops the world, flashes, holds the frame a moment, and eases the view from `drawing`, the camera
 ## showing her now, to the framing of her at `her` and the cause at `cause`, on a screen of
-## `view_size` px. `focus` takes the cues but the cause's away (null leaves them).
+## `view_size` px. `focus` takes the cues but the cause's away (null leaves them). `reason` is a layer
+## saying the loss's own sentence (`DaySummary.echo_the_title()`), shown once the flash has gone and
+## kept through the hold, and freed with the beat (null shows none).
 func begin(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
-		focus: LossFocus = null) -> void:
-	_frame(drawing, her, cause, view_size, focus)
+		focus: LossFocus = null, reason: CanvasLayer = null) -> void:
+	_frame(drawing, her, cause, view_size, focus, reason)
 
 func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
-		focus: LossFocus) -> void:
+		focus: LossFocus, reason: CanvasLayer) -> void:
 	_focus = focus
 	var turned := 0.0 if drawing.ignore_rotation else drawing.global_rotation
 	_from_centre = drawing.get_screen_center_position()
@@ -138,11 +146,14 @@ func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 		_copy = _focus.cause_copy()
 		if _copy:
 			add_child(_copy)
+	if reason:
+		_reason = reason
+		add_child(_reason)
 	_flash = LossFlash.new()
 	add_child(_flash)
 	_start()
 
-## Whether the beat is running: begun and neither run out nor skipped. While it is, the window losing
+## Whether the beat is running: begun and not yet run out. While it is, the window losing
 ## focus opens no pause over it (`Main._pause_on_focus_lost()`).
 func is_running() -> bool:
 	return _running
@@ -150,8 +161,8 @@ func is_running() -> bool:
 ## Stops the world and eases the view in on her alone, for a loss no one thing caused (the same
 ## zoom as a cause beside her gets).
 func hold_on_her(drawing: Camera2D, her: Vector2, view_size: Vector2,
-		focus: LossFocus = null) -> void:
-	_frame(drawing, her, her, view_size, focus)
+		focus: LossFocus = null, reason: CanvasLayer = null) -> void:
+	_frame(drawing, her, her, view_size, focus, reason)
 
 func _start() -> void:
 	_elapsed = 0.0
@@ -159,12 +170,13 @@ func _start() -> void:
 	if is_inside_tree():
 		get_tree().paused = true
 	set_physics_process(true)
-	set_process_unhandled_input(true)
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	if _flash:
 		_flash.show_at(_flash_opacity_at(_elapsed))
+	if _reason:
+		_reason.visible = _elapsed >= FLASH_SECONDS
 	if _camera:
 		var ease_share := _ease_share_at(_elapsed)
 		_camera.global_position = _from_centre.lerp(_to_centre, ease_share)
@@ -184,21 +196,11 @@ static func _flash_opacity_at(elapsed: float) -> float:
 	return FLASH_STRENGTH * clampf(1.0 - elapsed / FLASH_SECONDS, 0.0, 1.0)
 
 
-## A tap or a key ends the beat at once, and is not passed on to what is under it.
-func _unhandled_input(event: InputEvent) -> void:
-	if not _running or event.is_echo() or not event.is_pressed():
-		return
-	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch \
-			or event is InputEventJoypadButton:
-		get_viewport().set_input_as_handled()
-		_finish()
-
 func _finish() -> void:
 	if not _running:
 		return
 	_running = false
 	set_physics_process(false)
-	set_process_unhandled_input(false)
 	if _camera:
 		# Freeing the current camera hands the view back to hers.
 		_camera.free()
@@ -212,6 +214,9 @@ func _finish() -> void:
 	if _copy:
 		_copy.free()
 		_copy = null
+	if _reason:
+		_reason.free()
+		_reason = null
 	if _focus:
 		_focus.restore()
 		_focus = null

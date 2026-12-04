@@ -1252,8 +1252,10 @@ func _check_play_seconds_only_advance_while_the_world_moves(t: TestRunner, main:
 		await tree.physics_frame
 		if day.phase() == GameEnums.DayPhase.OVER:
 			break
+	await Boot.wait_out_the_loss_beat(t, main)
+	await tree.physics_frame
 	t.check(day.phase() == GameEnums.DayPhase.OVER and summary.is_showing(),
-			"the day ran out and its summary is up")
+			"the day ran out and, once its beat has run, its summary is up")
 	ticks_before = run.header().play_ticks()
 	for i in 4:
 		await tree.physics_frame
@@ -1385,14 +1387,76 @@ func _check_a_lost_day_holds_its_beat_before_the_summary(t: TestRunner, main: Bo
 	day = _one(main, "DayController") as DayController
 	t.check(day.is_running() and not summary.is_showing(), "its continue walks the day again")
 
-	day.tick(day.seconds_left())
-	t.check(summary.is_showing() and _running_beat(main) == null,
-			"a day run out by its clock raises its summary at once, with no beat")
-	await _continue_the_summary(t, main)
+	await _a_loss_holds_its_beat_whole(t, main, "a hard fail",
+			func() -> void: EventBus.hard_fail_triggered.emit("car_strike"))
+	await _a_loss_holds_its_beat_whole(t, main, "a crying day", func() -> void:
+			(_one(main, "DayController") as DayController).day_finished.emit(
+					GameEnums.DayResult.LOST_CRYING))
+	await _a_loss_holds_its_beat_whole(t, main, "a day run out by its clock", func() -> void:
+			var running: DayController = _one(main, "DayController")
+			running.tick(running.seconds_left()))
 	day = _one(main, "DayController") as DayController
 	day.day_finished.emit(GameEnums.DayResult.WON)
 	t.check(summary.is_showing() and _running_beat(main) == null,
-			"and so does a won day")
+			"a won day raises its summary at once, with no beat")
+	await _continue_the_summary(t, main)
+
+## **Every lost day holds its beat whole, and nothing skips it**: `lose` ends the day; a tap and a
+## key press land in the beat's first moment (as a player steering to the last instant sends them),
+## another well into its hold, Esc once, and the summary is still not up until the beat's length has
+## passed; the sentence the beat shows is the summary's own title. The summary then comes up, and its
+## continue answers.
+func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: String,
+		lose: Callable) -> void:
+	var tree: SceneTree = t.get_tree()
+	var summary := _one(main, "DaySummary") as DaySummaryScript
+	var pause := _one(main, "PauseScreen") as PauseScreen
+	var day := _one(main, "DayController") as DayController
+	t.check(day.is_running() and not summary.is_showing(), "%s: a day is being walked" % what)
+	lose.call()
+	var hold := _running_beat(main)
+	t.check(hold != null and not summary.is_showing(),
+			"%s: stops the world on a beat with no summary yet" % what)
+	var reason := hold.find_child("LossReason", false, false) as LossReason if hold else null
+	t.check(reason != null and _said(reason) != "", "%s: with its reason to be put up" % what)
+	var sentence := _said(reason) if reason else ""
+	var echoed := (reason.find_child("Sentence", false, false) as Label).get_global_rect() if reason \
+			else Rect2()
+	UI.push(main, UI.touch_at(Vector2(100.0, 100.0), true))
+	var key := InputEventKey.new()
+	key.keycode = KEY_RIGHT
+	key.pressed = true
+	UI.push(main, key)
+	var ticks := float(Engine.physics_ticks_per_second)
+	var total := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS + LossHold.HOLD_SECONDS) * ticks))
+	for _frame in total / 2:
+		await tree.physics_frame
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	UI.push(main, escape)
+	UI.push(main, UI.touch_at(Vector2(300.0, 200.0), true))
+	for _frame in total / 2 - 8:
+		await tree.physics_frame
+	t.check(_running_beat(main) != null and not summary.is_showing() and not pause.is_open(),
+			"%s: taps, a key and Esc leave the beat running to its end, the summary down, no pause" % what)
+	t.check(reason != null and reason.visible, "%s: and its reason is up through the hold" % what)
+	var frames := 0
+	while not summary.is_showing() and frames < 60:
+		await tree.physics_frame
+		frames += 1
+	t.check(summary.is_showing() and _running_beat(main) == null,
+			"%s: the summary comes up when the beat has run its length (%d frames)" % [what, frames])
+	var title: Label = summary.get_node("Root/Center/Lines/Title")
+	await tree.physics_frame
+	await tree.physics_frame
+	var shown := title.get_global_rect()
+	t.check(absf(shown.position.y - echoed.position.y) <= 1.5
+			and absf(shown.get_center().x - echoed.get_center().x) <= 1.5,
+			"%s: and it stood where the screen puts it, so the words do not move (beat %s, screen %s)"
+			% [what, echoed, shown])
+	t.check(sentence != "" and title.text == sentence,
+			"%s: the reason the beat showed is the screen's own words ('%s')" % [what, sentence])
 	await _continue_the_summary(t, main)
 
 ## The day begun, its day 14 set up as `kept_the_last_night` and `hard` say, and the day's end
@@ -1796,3 +1860,7 @@ func _test_rig_quit_seconds_from(t: TestRunner) -> void:
 	t.check(ceiling > 210.0 + margin,
 			"the ceiling comfortably fits a whole ordinary day plus its own margin")
 
+
+## The words a `LossReason` puts up, read off its label.
+func _said(reason: LossReason) -> String:
+	return (reason.find_child("Sentence", false, false) as Label).text

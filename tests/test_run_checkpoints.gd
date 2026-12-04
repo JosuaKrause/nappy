@@ -376,6 +376,7 @@ func _test_going_back_across_day_11_boots_a_world_with_nothing_after_the_checkpo
 	run.header().set_nerves(1)
 	# The day's own timeout: one tick of every second it had left runs its clock out and ends it.
 	Boot.day(main).tick(Boot.day(main).seconds_left())
+	await Boot.wait_out_the_loss_beat(t, main)
 	await t.get_tree().physics_frame
 	await t.get_tree().physics_frame
 	t.check(run.header().day() == 8 and Boot.summary(main).is_showing(), "the lost-day screen is up, at day 8")
@@ -460,7 +461,7 @@ func _test_a_hard_runs_escape_spends_nerves_and_ends_on_the_last(t: TestRunner) 
 	var summary := Boot.summary(main)
 	await Boot.press_continue(t, main)
 	EventBus.hard_fail_triggered.emit("abduction")
-	Boot.skip_the_loss_beat(main)
+	await Boot.wait_out_the_loss_beat(t, main)
 	var body: Label = summary.get_node("Root/Center/Lines/Body")
 	t.check(run.header().nerves() == 1 and summary.is_showing()
 			and body.text.contains("Escape the building"),
@@ -473,7 +474,7 @@ func _test_a_hard_runs_escape_spends_nerves_and_ends_on_the_last(t: TestRunner) 
 	await Boot.press_continue(t, main)
 	await Boot.press_continue(t, main)
 	EventBus.hard_fail_triggered.emit("abduction")
-	Boot.skip_the_loss_beat(main)
+	await Boot.wait_out_the_loss_beat(t, main)
 	t.check(run.header().nerves() == 0 and summary.is_showing(),
 			"the last nerve does not start it again")
 	await Boot.press_continue(t, main)

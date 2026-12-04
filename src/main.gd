@@ -2199,12 +2199,13 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 		_loss_hold = hold
 		add_child(hold)
 		var focus := _focus_on_the_cause(end)
+		var reason := _summary.echo_the_title(SummaryModel.day_over(_run, end, section_title))
 		if end.has_a_cause_in_view():
 			hold.begin(_player.camera(), _player.global_position, end.cause_stands_at(),
-					get_viewport_rect().size, focus)
+					get_viewport_rect().size, focus, reason)
 		else:
 			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
-					focus)
+					focus, reason)
 		await hold.finished
 		_loss_hold = null
 		hold.queue_free()
@@ -2665,6 +2666,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# The escape's own guard — see this function's own doc, "The escape's brief and its epilogue
 	# are the one exception": a section's brief up, whichever way it came, or the epilogue.
 	if _flow.escape_screen_waits() and _summary and _summary.is_showing():
+		return
+	# Nor over the beat a lost day holds, which nothing skips and nothing pauses: Esc is taken and
+	# does nothing, as a press in it does.
+	if _loss_hold and _loss_hold.is_running():
+		get_viewport().set_input_as_handled()
 		return
 	get_viewport().set_input_as_handled()
 	_pause.open()

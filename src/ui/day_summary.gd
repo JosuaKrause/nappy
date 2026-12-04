@@ -129,6 +129,29 @@ func _refresh_buttons() -> void:
 ## the continue/restart pair already says what a tap does.
 func show_summary(model: SummaryModel, raised_in: int) -> void:
 	_raised_in = raised_in
+	_fill(model)
+	_continue_shown = model.offers_continue()
+	_present()
+
+## **The title as this screen will show it, for the beat before it to put up in the same place**
+## (`LossReason`): a layer saying the model's title in the title label's size, colour and line breaks,
+## standing where the screen's centred column puts the title for this model's lines. The screen is
+## filled for the model without being raised, so its column's height is the one it will have. A screen
+## presented rotated is not accounted for.
+func echo_the_title(model: SummaryModel) -> LossReason:
+	_fill(model)
+	var lines := _title.get_parent() as VBoxContainer
+	var screen := get_viewport().get_visible_rect().size
+	var top := (screen.y - lines.get_combined_minimum_size().y) * 0.5
+	if _heading.visible:
+		top += _heading.get_combined_minimum_size().y + float(lines.get_theme_constant("separation"))
+	var size := _title.get_combined_minimum_size()
+	var rect := Rect2(Vector2((screen.x - size.x) * 0.5, top), size)
+	return LossReason.new(_title.text, rect, _title.get_theme_font_size("font_size"),
+			_title.get_theme_color("font_color"))
+
+## Sets every line of the screen from `model`, without raising it.
+func _fill(model: SummaryModel) -> void:
 	_heading.text = model.heading_text()
 	_heading.visible = model.heading_text() != ""
 	_title.text = model.title_text()
@@ -140,8 +163,6 @@ func show_summary(model: SummaryModel, raised_in: int) -> void:
 	_brief.text = SentenceLines.break_for_label(model.brief_text(), _brief)
 	_brief.visible = model.brief_text() != ""
 	_hint.text = ""
-	_continue_shown = model.offers_continue()
-	_present()
 
 func _present() -> void:
 	_root.show()

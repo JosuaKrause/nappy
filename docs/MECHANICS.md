@@ -1617,7 +1617,7 @@ it is the same screen showing what a load already charged rather than what a day
 
 ## A lost day shows what caused it
 
-A day lost to the baby crying or to a hard fail is not followed at once by its summary: the world
+A lost day (the baby crying, a hard fail or the clock running out) is not followed at once by its summary: the world
 stops on the frame of the loss, and for about two and a half seconds the game shows the cause, with
 no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
 
@@ -1644,7 +1644,7 @@ no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
    no single cause). When no one thing caused the loss,
    the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
 
-A tap or a key skips the whole beat. When it ends, under the summary, the camera, the grey, the
+**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player does not want a skip. **The loss's reason is on screen through it**, white on a dark outline at the top centre under the clock (`LossReason`), up once the flash has faded and kept through the hold, in the day-over screen's own words (`SummaryModel.reason_line()`), so a scene the picture does not explain still is. When it ends, under the summary, the camera, the grey, the
 vignette and every cue go back as they were. Every constant is on `LossHold`.
 
 What the cause is, one thing or none, is read in the frame the day ends (`DayDirector.finish_day()`,
@@ -1657,10 +1657,11 @@ handed on in `DayEnd`), from the name the loss already carries (`LossCause`):
   share of its own, the share the cause's group is summed from, so the camera goes to the one that
   did the most and never to the nearest, which may have done little
   (`EventManager.the_instance_behind()`).
-- **A crying day lost to the crowd, the traffic as a whole, or herself**, and a cause that no longer
-  stands in the world: no one thing, so the beat zooms in on her where she is.
+- **A crying day lost to the crowd, the traffic as a whole, or herself**, a cause that no longer
+  stands in the world, and **a day lost to the clock**: no one thing, so the beat zooms in on her
+  where she is.
 
-A lost day by the clock and a won day have no beat. The escape's sections lose the same way. The
+A won day has no beat. The escape's sections lose the same way. The
 window losing focus inside the beat opens no pause over it, as it opens none over the summary the
 beat leads to (`Main._pause_on_focus_lost()`); Esc in the beat skips it, as any key does.
 

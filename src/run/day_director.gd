@@ -415,8 +415,9 @@ func finish_day(result: GameEnums.DayResult) -> DayEnd:
 	# What ended the day, read once in the frame it ended (see `_landed_by_group()`).
 	var cause := _loss_cause(result)
 	# Where it stands, in the same frame, before the charges below end and the calendar moves.
-	if result == GameEnums.DayResult.LOST_HARD_FAIL or result == GameEnums.DayResult.LOST_CRYING:
+	if result != GameEnums.DayResult.WON:
 		end.mark_to_show_its_cause()
+	if result == GameEnums.DayResult.LOST_HARD_FAIL or result == GameEnums.DayResult.LOST_CRYING:
 		var behind := _thing_behind(cause)
 		if behind:
 			end.mark_caused_at(behind.global_position, behind)

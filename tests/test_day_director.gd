@@ -158,7 +158,7 @@ func _test_a_hard_fail_is_named_by_its_reason(t: TestRunner) -> void:
 	_put_away(rig)
 
 ## The end hands on whether the game shows the loss and where its one cause stands, read in the
-## frame it ended: a timeout and a win show nothing; a crying day lost to a row stands where the
+## frame it ended: a win shows nothing and a timeout shows the beat with no cause; a crying day lost to a row stands where the
 ## events say the instance behind it is (`EventManager.the_instance_behind()`, whose rule its own
 ## suite holds); a day lost to the crowd, the traffic or herself, or to a cause no longer in the
 ## world, shows the beat with nothing to frame.
@@ -167,8 +167,9 @@ func _test_a_loss_is_shown_with_what_caused_it(t: TestRunner) -> void:
 		var rig := _rig(t)
 		var director: DayDirector = rig["director"]
 		var end := director.finish_day(result)
-		t.check(not end.shows_its_cause() and not end.has_a_cause_in_view(),
-				"a result of %d shows no cause" % result)
+		var lost := result != GameEnums.DayResult.WON
+		t.check(end.shows_its_cause() == lost and not end.has_a_cause_in_view(),
+				"a result of %d shows the beat only when lost, and no one cause" % result)
 		_put_away(rig)
 	var rig := _rig(t)
 	var director: DayDirector = rig["director"]
