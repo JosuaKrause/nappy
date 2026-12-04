@@ -15,6 +15,7 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_test_every_row_that_ends_the_day_has_a_line_of_its_own(t)
 	_test_the_endings_that_are_not_rows_have_a_line_of_their_own(t)
+	_test_every_crying_group_says_what_wore_her_down(t)
 
 ## The id of every row the game can hand a day's end, in the order found, once each.
 static func _ending_row_ids(rows: EventCatalogue) -> Array[String]:
@@ -42,6 +43,21 @@ func _test_every_row_that_ends_the_day_has_a_line_of_its_own(t: TestRunner) -> v
 	for id in ids:
 		t.check(Texts.HARD_FAIL_TEXT.has(id),
 				"a catch by '%s' ends the day with a line of its own, not the default" % id)
+
+## Every group a crying day with no one cause is named by (`LossCause`: the crowd, the traffic as a
+## whole, her own running) says its own sentence, none the general one or the default, each opening
+## "She started crying." so the clock reads into that sentence; a cause that is one thing in the world
+## keeps the general one.
+func _test_every_crying_group_says_what_wore_her_down(t: TestRunner) -> void:
+	var seen: Array[String] = []
+	for group: String in ["crowd", "traffic", "self"]:
+		var line := Texts.crying_reason(group)
+		t.check(line != Texts.DAY_LOST_CRYING and line != Texts.DAY_LOST_DEFAULT and not seen.has(line),
+				"a day lost to the '%s' says its own reason" % group)
+		t.check(line.begins_with("She started crying. "), "and opens as every crying day does ('%s')" % line)
+		seen.append(line)
+	t.check(Texts.crying_reason("cyclist") == Texts.DAY_LOST_CRYING,
+			"a crying day lost to one thing in the world says the general reason")
 
 func _test_the_endings_that_are_not_rows_have_a_line_of_their_own(t: TestRunner) -> void:
 	for id: String in [Crowd.CAR_STRIKE, ParkCordon.TRAPPED]:

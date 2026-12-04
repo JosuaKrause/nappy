@@ -20,6 +20,8 @@ func _init(sentence: String = "", rect := Rect2(), font_size := 40, colour := Co
 	label.name = "Sentence"
 	label.text = sentence
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# As the screen's title label wraps a line longer than its column.
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", colour)

@@ -1,6 +1,6 @@
 # frosty-lark — A lost day's beat cannot be skipped, plays on every loss and states its reason · 2026-12-03 · not from an entry
 
-Inbox #1974 (the player, chat 2026-12-04) and #1976. It follows the record of the lost-day beat
+Inbox #1974 (the player, chat 2026-12-04), #1976, #1983 and #1984. It follows the record of the lost-day beat
 (tawny-trout, "A lost day zooms in on what caused it"), whose beat it changes in three ways: nothing
 skips it, every lost day plays it, and the loss's own sentence is on screen through it.
 
@@ -73,11 +73,18 @@ The sentence is only as clear as the words the day-over screen gives each loss:
   (`DAY_LOST_DEFAULT`), which explains nothing; only a row added without its line meets it.
 - **The clock running out** says "Dusk. You are still out.": it says what happened, not that the day's
   time ran out; readable, plain.
-- **A crying day** says "She started crying after 0:03. There is no settling her now." whatever
-  caused it: a cause the picture shows when one thing did and **not** when the crowd, the traffic as a
-  whole or her own running did, since the sentence does not say which. That is the vague one, and it
-  is the loss the beat has least to show. A clear sentence needs one line per cause group
-  (`LossCause`: `crowd`, `traffic`, `self` and each row's name) in `Texts`; it is not built here.
+- **A crying day** said "She started crying after 0:03. There is no settling her now." whatever
+  caused it, which does not say which of the crowd, the traffic as a whole or her own running did:
+  the vague one, and the loss the beat has least to show. It now has a sentence per no-single-cause
+  group (`LossCause`: `crowd`, `traffic`, `self`), `Texts.CRYING_BY_GROUP`, worded by the builder and
+  open to the player's overturn ("She started crying. Too many people crowded round her." and two
+  more), picked in `DayDirector.finish_day()` from the cause, so the beat and the screen carry the
+  same words. A crying day lost to one thing in the world keeps the general sentence, the picture
+  showing the cause. Each is shorter than the title's column so it breaks nowhere of its own
+  (inbox #1984: "also, the ..too many people around her is too long and has an additional line
+  break"; `tests/test_sentence_lines_render.gd` holds it); inbox #1983: "the text of the loss scene
+  and the day street should just be the same" (read as the day screen): one source, the beat's label
+  is the screen's own title laid out with its wrapping.
 
 ## Open to the player's overturn
 

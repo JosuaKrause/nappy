@@ -1452,7 +1452,8 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 	await tree.physics_frame
 	var shown := title.get_global_rect()
 	t.check(absf(shown.position.y - echoed.position.y) <= 1.5
-			and absf(shown.get_center().x - echoed.get_center().x) <= 1.5,
+			and absf(shown.get_center().x - echoed.get_center().x) <= 1.5
+			and absf(shown.size.x - echoed.size.x) <= 1.5,
 			"%s: and it stood where the screen puts it, so the words do not move (beat %s, screen %s)"
 			% [what, echoed, shown])
 	t.check(sentence != "" and title.text == sentence,

@@ -191,6 +191,21 @@ const SUMMARY_TALLY_LOST := "   (%d contacts lost)"
 const DAY_LOST_DUSK := "Dusk. You are still out."
 const DAY_LOST_CRYING := "She started crying. There is no settling her now."
 const DAY_LOST_DEFAULT := "It went wrong."
+## **What wore the baby down, for a crying day no one thing caused**, by the group `LossCause` names it
+## (`crowd`, `traffic`, `self`): one plain sentence after the first, so the reason says on its own
+## what the picture, which has no one cause to frame, cannot. The wording is the builder's, open to
+## the player's overturn. A crying day lost to one thing in the world (a catalogue row) keeps
+## `DAY_LOST_CRYING`, whose cause the beat shows.
+const CRYING_BY_GROUP := {
+	"crowd": "She started crying. Too many people crowded round her.",
+	"traffic": "She started crying. The traffic roared on all around her.",
+	"self": "She started crying. All the running and hurrying wore her out.",
+}
+
+## What a crying day's reason says for the cause `LossCause` named: the group's own sentence, else the
+## general one.
+static func crying_reason(cause: String) -> String:
+	return CRYING_BY_GROUP.get(cause, DAY_LOST_CRYING)
 const HARD_FAIL_TEXT := {
 	"abduction": "The van door opened. Nobody saw where you went.",
 	"alley_robbery": "They were waiting in the alley.",

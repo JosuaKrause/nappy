@@ -12,17 +12,19 @@ frame's time.
 
 **The hand-off measured**: the bright pixels of the sentence, in the last beat frame and the first
 summary frame at 1280x720, span rows 114 to 201 and 113 to 200, columns 330 to 946 and 330 to 946
-(`car/`, frames 24 and 25) and rows 114 to 215 and 113 to 210, columns 366 to 912 and 366 to 912
-(`crowd/`, frames 28 and 29): the same place to within a pixel (the screen's own text has no outline,
-the beat's has). `test_main.gd` asserts the two labels' rectangles agree within 1.5 px for a hard fail,
-a crying day and a timeout.
+(`car/`, frames 24 and 25, from an earlier run of the same route) and rows 114 to 215 and 113 to 210,
+columns 280 to 998 and 280 to 998 (`crowd/`, frames 30 and 31): the same place to within a pixel
+(the screen's own text has no outline, the beat's has). `test_main.gd` asserts the two labels'
+rectangles agree within 1.5 px for a hard fail, a crying day and a timeout. `crowd/` shows a crying
+day lost to the crowd with the per-group sentence ("Too many people crowded round her."), on two
+lines as the screen breaks it, the beat and the screen alike. `car/` was taken before that change and
+shows the same layout for a hard fail's sentence.
 
 Limits: a 12 fps burst, not the beat at full speed; one seed, one route, day 1; the web build's
 renderer not run; a screen presented rotated is not accounted for. The first frames still show the
 walking hint ("Tap to walk, double tap to run", low on the screen), which fades under the grey. In
 `crowd/` the sentence stands over the thought bubble above her: where the screen puts the title is
-near the middle of the screen's upper half, and it can cover a cause there. The crowd loss's sentence
-says she started crying and that there is no settling her, and does not say the crowd did it.
+near the middle of the screen's upper half, and it can cover the thought bubble or a cause there.
 
 Source: this branch on `cfafe96941020dda13329e7ff4159b646caded15` plus the working tree of its change; macOS, Godot 4.7.2, a 1280x720
 window, seed 4242, day 1, the developer readout on.
