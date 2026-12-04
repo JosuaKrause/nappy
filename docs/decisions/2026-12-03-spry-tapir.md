@@ -1,2 +1,80 @@
 # spry-tapir — no route crosses or runs beside another open park (R2), part C of inbox #1950 · 2026-12-03 · not from an entry
 
+Inbox #1950, part C of three. **R2 is pick 3 of the design and the one most open to overturn**: a route on its way to
+a park does not cross another open park and does not walk either sidewalk of one of its streets. It is one clause of
+the growth graph and can be dropped without touching parts A and B.
+
+## What the rule is
+
+`RouteTree._is_another_areas()`, called from `_is_off_the_growths_graph()`: the ground of every open growable area
+and every tile of the streets that hold a cell of its edge are out of the graph every probe walks, the trunk and the
+spur included. A junction box is out of no set, so a route still crosses at a park's corner. The doorstep's own nodes are
+exempt. The witness (`for_the_run()`) keeps the old growth, so no city moves.
+
+**The fallback.** A branch with no way home under R2 is grown again with the clause off (`_grow_a_branch()`); the trunk
+and the spur try R2 on with the main road avoided, then R2 off with it avoided, then both off (`_path_by_the_rules()`).
+Each fallback is counted (`_r2_fallbacks`, and `_r2_fallback_areas` for branches). The tutorial route's own search runs
+without R2: its route is laid ground. The ways caches exist once per mode.
+
+## Measured, `tests/probes/route_ends_at_park.gd`, 26 city seeds, days 1 to 14, part B's head then this branch
+
+| | part B | this branch |
+|---|---|---|
+| routes | 4624 | 4604 |
+| routes standing on another open park's streets | 1770 (13295 cells) | 0 |
+| routes crossing another open park's ground | 1056 (11923 cells) | 0 |
+| streets beside an open park on the tree | 2254 (another area's route 2249) | 1 (the spur's fallback) |
+| probes grown again without R2 | 0 | 1 (seed 5267, day 14, the power-station spur; no branch) |
+| reachable areas with no branch | 0 of 2783 | 0 of 2783 |
+| second route offered | 1841 of 2783 | 1821 of 2783 |
+| own edge cells per route | exactly 1 on all | exactly 1 on all |
+
+Per day: cells per route (median, longest), seals on open parks' streets, and of those the seals covering a cell of the walk.
+
+| day | cells B | cells C | seals B | seals C | covering B | covering C |
+|---|---|---|---|---|---|---|
+| 1 | 73, 339 | 70, 398 | 974 | 1293 | 16 | 19 |
+| 2 | 75, 472 | 68, 422 | 1015 | 1285 | 4 | 5 |
+| 3 | 76, 363 | 63, 340 | 927 | 1303 | 4 | 3 |
+| 4 | 62, 299 | 64, 416 | 1104 | 1457 | 2 | 1 |
+| 5 | 71, 361 | 67, 408 | 1051 | 1497 | 3 | 0 |
+| 6 | 68, 412 | 67, 385 | 1058 | 1448 | 3 | 3 |
+| 7 | 73, 449 | 72, 338 | 1021 | 1451 | 3 | 2 |
+| 8 | 66, 328 | 67, 450 | 1066 | 1401 | 3 | 3 |
+| 9 | 68, 386 | 74, 395 | 481 | 625 | 0 | 0 |
+| 10 | 71, 344 | 62, 276 | 469 | 569 | 2 | 1 |
+| 11 | 73, 434 | 70, 434 | 396 | 476 | 0 | 1 |
+| 12 | 68, 446 | 65, 462 | 457 | 577 | 2 | 0 |
+| 13 | 67, 406 | 66, 537 | 315 | 412 | 0 | 0 |
+| 14 | 70, 388 | 68, 357 | 323 | 402 | 1 | 1 |
+
+The median route length is flat; the longest grows where a branch detours round a park. The seal planner is unchanged: with
+every park street off every other route, it seals more of them.
+
+## Seals beside an end cell
+
+`tests/probes/seal_end_cells.gd`, 200 cities, days 1 to 14, part B's head then this branch: seal bodies covering an end cell 0 and
+0, on a precinct 0 and 0, end cells touched 0 and 0, seal bodies covering the walk 360 of 640534 and 343 of 644179. The end-cell
+rule of the seal planner holds on every day, with no change to the planner; `test_seals`'s real-day test holds it on two
+cities.
+
+## Picks open to overturn
+
+1. R2 itself, for every open park (the narrower reading, R1 alone, is part B).
+2. A box at a park's corner is not barred, so a route may pass the junction beside a park.
+3. The fallback is per probe and counted, not per street: a branch is never left off the tree.
+4. The tutorial route's search runs without R2.
+
+## Pinned fixtures moved with the tree
+
+Re-picked to a seed that holds, nothing loosened: `test_route_rules` city 4243 to 4246; `test_resistance_reach_relocated`'s
+day-12 no-room city 20 to 46 (21 to 40 had none); `test_seals` end-cell cases now (27918, 3) and (162337, 3); `trailer-choice`
+blower tile (69,61) to (66,60). The route rig's three golden walks are re-recorded from the rig's printout; day 8's walk
+must meet no crowd body on a turn, which one machine cannot show, so CI is the check.
+
+The scene recipe `task-09-crossing` is open: its gate street (7,2,1) is no longer a production checkpoint on city 258 on
+day 9, and no other city tried (189 whose alley holds the mark's tile) accepted the recipe as drafted.
+
+## Design gaps found
+
+The design expects the fallback on branches; it fired on none in 364 city-days, once on the spur.
