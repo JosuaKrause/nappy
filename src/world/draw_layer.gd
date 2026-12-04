@@ -37,7 +37,8 @@ extends RefCounted
 ## - `WARNING`: a figure whose warning must not be hidden while he gives it, drawn over the
 ##   street's other figures (the warning roadblock guard, `EventInstance`).
 ## - `OVERHEAD`: what is drawn over everything standing in the street, the dark inside the tunnel
-##   that lands on a car as it drives in.
+##   that lands on a car as it drives in, and the building's chandeliers, which hang from
+##   the ceiling over her wherever she stands.
 ## - `DEBUG`: the debug view's overlays, over everything in the world, since a box drawn under what
 ##   it outlines cannot be read.
 
