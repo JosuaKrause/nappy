@@ -1,0 +1,25 @@
+DAY_TWO_WALK seed 4400 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 4431 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 4462 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 4493 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 4524 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 11.0 home
+DAY_TWO_WALK seed 4555 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 0.0 out, 11.0 home
+DAY_TWO_WALK seed 5152 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 16.2 home
+DAY_TWO_WALK seed 5165 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 2.4 out, 12.4 home
+DAY_TWO_WALK seed 5178 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 2.8 out, 14.8 home
+DAY_TWO_WALK seed 5191 | reached true | asleep in the park true (6s) | asleep at the door true | peak excitement 0.0 out, 0.0 home
+DAY_TWO_WALK seed 5204 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 11.0 home
+DAY_TWO_WALK seed 5217 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 11.0 home
+DAY_TWO_WALK seed 5230 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 5243 | reached true | asleep in the park true (6s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 5256 | reached true | asleep in the park true (6s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 5269 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 5282 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 14.3 home
+DAY_TWO_WALK seed 5295 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 11.0 home
+DAY_TWO_WALK seed 71717 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 11.0 home
+DAY_TWO_WALK seed 71808 | reached true | asleep in the park true (6s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 71899 | reached true | asleep in the park true (6s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 71990 | reached true | asleep in the park true (6s) | asleep at the door true | peak excitement 6.7 out, 0.0 home
+DAY_TWO_WALK seed 72081 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 0.0 home
+DAY_TWO_WALK seed 72172 | reached true | asleep in the park true (5s) | asleep at the door true | peak excitement 1.7 out, 11.0 home
+DAY_TWO_WALK seeds walked 24 | reached the park 24 | asleep there 24 | asleep at the door 24

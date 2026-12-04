@@ -1,6 +1,6 @@
 extends RefCounted
-## `DawnTutorial`, day 1's lessons stood on the tutorial route at dawn: day 1 planned whole as the
-## game plans it (`GameDawn`, the tree grown with the route, the seals standing), on generated
+## `DawnTutorial`, a walk's lessons stood on the tutorial route at dawn: day 1 and day 2 planned whole as the
+## game plans them (`GameDawn`, the tree grown with the route, the seals standing), on generated
 ## cities, and each lesson's row read off where it stands against the route's own answers
 ## (`TutorialRoute`). **It builds real cities, and says why**: the guarantee is the dawn's as a
 ## whole, the lessons judged by every rule of the day among the seals, then every unit drawn round
@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 				"%s stands on its slot on some seed (%d of %d)"
 				% [row_id, int(stood_on.get(row_id, 0)), seeds.size()])
 	_test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t)
+	_test_day_two_stands_the_lessons_and_nothing_else_on_the_route(t)
 
 ## **The phase stands the table the route is handed, not day 1's**: a route laid with a table of its own
 ## (the stall on the far sidewalk of street 1, the yeller on the line's sidewalk of street 2 from its
@@ -109,6 +110,46 @@ static func _wanted(route: TutorialRoute) -> Array[Array]:
 static func _length(band: Rect2i) -> float:
 	return float(maxi(band.size.x, band.size.y))
 
+## **Day 2 planned whole, after she settled in the first park, stands each row of its route's table that
+## stands at all on its slot, and nothing else on the route's units past the first block or on the two
+## streets the route leaves open**, a second planning stands them on the same tiles, and each row of the
+## table stands on some seed. The table is read off the route, never restated here.
+func _test_day_two_stands_the_lessons_and_nothing_else_on_the_route(t: TestRunner) -> void:
+	var stood_on := {}
+	var wanted_rows := {}
+	var seeds := _seeds()
+	for i in seeds.size():
+		var planned := _planned_day(seeds[i], 2)
+		var wanted := _wanted(planned[1] as TutorialRoute)
+		var stood: Dictionary = planned[0]
+		t.check(wanted.size() == (planned[1] as TutorialRoute).lesson_slots().size() and wanted.size() > 0,
+				"seed %d: day 2's route lays every row of its table on a street" % seeds[i])
+		t.check((planned[2] as Array).is_empty(),
+				"seed %d: nothing stands on either street day 2's route leaves open (%s)"
+				% [seeds[i], planned[2]])
+		var lessons := {}
+		for row: Array in wanted:
+			var row_id: String = row[0]
+			lessons[row_id] = true
+			wanted_rows[row_id] = true
+			if not stood.has(row_id):
+				continue
+			stood_on[row_id] = int(stood_on.get(row_id, 0)) + 1
+			var at: Vector2i = stood[row_id]
+			t.check((row[1] as Rect2i).has_point(at) and (Vector2(at) - (row[2] as Vector2)).length()
+					<= float(row[3]), "seed %d: day 2's %s stands on its slot's sidewalk, near where it starts (%s)"
+					% [seeds[i], row_id, at])
+		for row_id: String in stood:
+			t.check(lessons.has(row_id), "seed %d: nothing but day 2's table stands on the route's units (%s)"
+					% [seeds[i], row_id])
+		if i < REPLAYED:
+			t.check(stood == _planned_day(seeds[i], 2)[0],
+					"seed %d: a retried day 2 stands the same rows" % seeds[i])
+	for row_id: String in wanted_rows:
+		t.check(int(stood_on.get(row_id, 0)) > 0,
+				"%s stands on its day-2 slot on some seed (%d of %d)"
+				% [row_id, int(stood_on.get(row_id, 0)), seeds.size()])
+
 ## **Day 1 planned whole stands each lesson's row that stands at all on its slot, and nothing else on
 ## the route's units past the first block**, and, `replayed`, a second planning of the same day
 ## stands them on the same tiles. Counts each row that stood into `stood_on`.
@@ -145,25 +186,35 @@ func _test_day_one_stands_the_lessons_and_nothing_else_on_the_route(t: TestRunne
 		t.check(stood == _planned_day_one(seed_value)[0],
 				"seed %d: a retried day 1 stands the same lessons" % seed_value)
 
-## Day 1 of `seed_value` planned as the game plans it, every unit drawn, the route laid with `layout`
-## where one is given (day 1's own otherwise) and the dawn's notes handed to `trace`: `[row id -> the tile it
-## stands on, for each plan on the route's units past the first block; the route; the ids of the
-## plans on the street along the park and its far box]`.
+## Day 1 of `seed_value` planned as the game plans it (`_planned_day()`).
 static func _planned_day_one(seed_value: int, layout: TutorialLessons.Layout = null,
 		trace: RunTrace = null) -> Array:
+	return _planned_day(seed_value, 1, layout, trace)
+
+## Day `day` (1 or 2) of `seed_value` planned as the game plans it, every unit drawn, the route laid with
+## `layout` where one is given (the walk's own otherwise), the first park settled in on day 2, and the
+## dawn's notes handed to `trace`: `[row id -> the tile it stands on, for each plan on the route's units
+## past the first block; the route; the ids of the plans on the streets the route leaves open and their
+## far boxes]`.
+static func _planned_day(seed_value: int, day: int, layout: TutorialLessons.Layout = null,
+		trace: RunTrace = null) -> Array:
 	var map := CityGenerator.generate(seed_value)
+	var walk := DaySpec.for_day(day).tutorial_walk()
+	var route := TutorialWalks.on(map).route_for(walk)
+	if day > 1:
+		var settled: Array[Vector2i] = [TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST).park_block()]
+		map.set_spent_calm(settled)
 	var state := CityState.new()
-	state.begin_day(map.plans_by_block(), 1)
+	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)
-	var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 	if layout != null:
-		route = TutorialRoute.on(map, map.tutorial_ground().walks()[0], layout)
-	var spec := DaySpec.for_day(1)
+		route = TutorialRoute.on(map, map.tutorial_ground().walks()[day - 1], layout)
+	var spec := DaySpec.for_day(day)
 	map.clear_day_holds()
 	for segment in map.street_network().around_blocks(
 			Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
 		map.hold_segment(segment.key(), HeldStreets.Why.HOME)
-	var tree := RouteTree.for_day(map, 1, route)
+	var tree := RouteTree.for_day(map, day, route)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, {},

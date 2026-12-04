@@ -57,6 +57,10 @@ const _ALLOWED_LITERALS := {
 		"%s via %d calm, %d cells%s": "the planner's summary line, written to the run log",
 		"%d open streets, %d placements": "the planner's summary line, written to the run log",
 	},
+	"res://src/routes/seal_planner.gd": {
+		"day %d's tutorial: the %s is refused its tile at the mouth of street %s":
+				"a run-log line saying a named seal picture was refused its tile",
+	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",
 		"crying - day lost": "the debug HUD's state line",

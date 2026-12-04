@@ -40,16 +40,31 @@ var _standing: Array[EventPlan] = []
 var _sites: Array[MastSites.Site] = []
 var _day := 0
 var _i := 0
+var _with_route := false
+var _route: TutorialRoute = null
+var _calm: CalmAreas = null
 
 ## Day `day` of the `i`th city, planned up to the dawn. `tag` names the probe whose streams the
 ## closures and the seals draw from, `parent` is where the city stands while it is asked: the
 ## caller frees `city` when it is done with the day.
-static func prepared(day: int, i: int, tag: String, parent: Node) -> PlacementProbeDay:
+##
+## **`with_route`** hands the day its tutorial route as the game does (`TutorialWalks.route_for()` of the
+## day's spec, null on a day that walks none): the route tree grown with it, the seals planned with
+## it, the dawn handed it and, on a day whose route remembers a park, that park settled in and spent
+## first (`CityMap.set_spent_calm()`), so the lessons, the named mouth and the route's seals stand as
+## they do in play. Without it the day is planned as the baseline probes plan it, with none.
+static func prepared(day: int, i: int, tag: String, parent: Node,
+		with_route := false) -> PlacementProbeDay:
 	var the_day := PlacementProbeDay.new()
 	the_day._day = day
 	the_day._i = i
+	the_day._with_route = with_route
 	the_day._prepare(tag, parent)
 	return the_day
+
+## The route tree the day was planned on.
+func tree() -> RouteTree:
+	return _tree
 
 func _prepare(tag: String, parent: Node) -> void:
 	map = CityGenerator.generate(BASE + _i * STEP)
@@ -58,11 +73,19 @@ func _prepare(tag: String, parent: Node) -> void:
 	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
 	# The run's mast sites, worked out once on the city as built, as the game does.
 	_sites = MastSites.compute(Shipped.rows(), map)
+	_spec = DaySpec.for_day(_day)
+	var first_parks: Array[Vector2i] = []
+	if _with_route:
+		var walks := TutorialWalks.on(map)
+		_route = walks.route_for(_spec.tutorial_walk())
+		var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
+		if _route != null and _spec.tutorial_walk() == DaySpec.TutorialWalk.SECOND and first != null:
+			first_parks.append(first.park_block())
+			map.set_spent_calm(first_parks)
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), _day)
 	map.repaint(state)
-	_tree = RouteTree.for_day(map, _day, null)
-	_spec = DaySpec.for_day(_day)
+	_tree = RouteTree.for_day(map, _day, _route)
 	# The day's own closures, holds, region wall and seals, planned as the game plans them
 	# (`City.start_day()`, `DayPlanner._plan_a_day()`), so the seals and the wall's bodies
 	# stand as the day's standing and hold their locations.
@@ -94,7 +117,10 @@ func _prepare(tag: String, parent: Node) -> void:
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
-			boundary, map.held_streets())
+			boundary, map.held_streets(), _route)
+	if _route != null and not first_parks.is_empty():
+		_calm = CalmAreas.of(map, first_parks, _day,
+				ResistanceDirector.target_ground(map, _day, region_plan))
 	for seal in _seals:
 		seal.stand_as_a_seal()
 	for body in region_plan.door_plans():
@@ -169,6 +195,10 @@ func _planned(undrawn: bool) -> DawnContext:
 	var consumed: Array[String] = []
 	var dawn := GameDawn.of(_spec, rng, map).masts(_sites).spent(consumed).heat(HEAT).on(_tree) \
 			.doors(_doors).standing(_standing).roadblock(beside)
+	if _route != null:
+		dawn.tutorial(_route)
+	if _calm != null:
+		dawn.calm(_calm)
 	if undrawn:
 		dawn.undrawn()
 	return dawn.planned()

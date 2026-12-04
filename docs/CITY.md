@@ -1172,7 +1172,7 @@ day's tutorial route as a required argument, null on every day but the two whose
 grows, the shortest way from the park to the doorstep's street along the route's line
 (`TutorialRoute.line_ground()`: the sidewalk she is meant to walk along each lesson street, the
 junction boxes and the end cell), so the sidewalk the tree walks is the line's and the far one is where a lesson's
-row stands (`docs/EVENTS.md`, "Day 1's lessons on the tutorial route"), and grows every other branch on a graph without the route's kept ground (`TutorialRoute.kept_ground()`:
+row stands (`docs/EVENTS.md`, "The lessons on the tutorial route"), and grows every other branch on a graph without the route's kept ground (`TutorialRoute.kept_ground()`:
 the lesson streets, their junction boxes past the first, the park street and its far box, the half
 of each side street nearest the route and the park). The doorstep's street, the route's first block, stays open to every branch, so
 the day's other routes start there (gentle-owl #1253). The route is worked out once from the city
@@ -1727,6 +1727,11 @@ emits the way every event does and `WorldContext.excitement_sources_at` is uncha
 that a seal may be loud, and only this one is — the fallen tree (one trunk kerb to kerb) and the
 burst main (a crater between two barriers) leave no gaps to close and stay at zero.
 
+**A crash can stand in a tutorial route's mouth.** Day 2's route names the mouth straight on at the bend for it
+("Sealing the tree"). It is the same row and the same loud field, placed where it is felt walking up to the
+mouth rather than from the route: the junction box and her line through it lie outside its field, so the
+route itself stays as quiet as a soft pair leaves it.
+
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
 stated over `obstructs_within()` — the ground the scene *closes*, unmoved at 96px — rather than over
@@ -1928,6 +1933,19 @@ which blocks her sidewalk for the first crossing lesson, nor the market stall, t
 wide, and never thinned. No side street of the route is a precinct (the generator keeps precinct
 paving off the marked streets), so a pair always closes it. The seal stands the first tile in from the
 junction box that keeps its bodies, and hers beside them, out of the box, past any street tree.
+**One mouth of day 2's route is named, and takes the loud car accident instead of a soft pair** (the
+walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
+the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
+`car_accident_seal` on the first tile in from the junction box whose centre is past its field along the
+street (the fourth, 112px in), so the field reaches no tile of the box and her line is free, no body with
+hers beside it covers a cell the tree carries, and it stands on the mouth half's last tile, the route's kept
+ground, where no branch runs. It is checked when it is placed, never assumed: where a street tree stands
+across that tile or a body would cover a cell of the walk, the mouth takes a rolled soft pair like every
+other and the run log says so. It is never swapped for a narrower picture (the picture is the lesson) and
+never moved past a tree. The mouth's soft pair is rolled first and always, whether or not the crash then stands, so the day's
+stream and every other seal's roll are what they would be with no named mouth. It closes its mouth by its field and its cars, not by bodies on both sidewalks: the crash's
+pavements are gaps she can push through at its price, the one mouth of the route not shut by a whole pair
+(the design's pick, open to the player's overturn: the alternative stands a whole soft pair behind it).
 Every through-alley mouth on a lesson street or a side street's mouth half is walled, with no
 roll. The laid route is one these seals can close ("Guarantees"), which the generator checked before it
 accepted the city, past the first junction and from the first block. `tests/test_seals.gd` holds
@@ -1969,7 +1987,8 @@ whether they should carry no seal either is open.
 on day 2's tree, and the second park's street and the spur (the first walk's park street) are left
 open by the route (`TutorialRoute.leaves_open()`), so the same walk still leads her to the first park,
 spoiled where she settled there, and on to the second ("Shutting a spent park"). Their side streets are
-sealed at their mouths, as on day 1: a whole soft pair, never thinned.
+sealed at their mouths, as on day 1: a whole soft pair, never thinned, but the one mouth day 2's route names (the street
+straight on at the bend), which takes the crash.
 
 **A final pass thins the seals.** A small `SealPlanner.SEAL_THINNING_FRACTION` of the day's soft pairs
 lose one body — never a hard seal, never an alley mouth — so a wrong turn stays open long enough to

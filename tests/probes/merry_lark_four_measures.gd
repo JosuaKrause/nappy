@@ -2,7 +2,8 @@ extends RefCounted
 ## Measurement probe for the balance skill's four measures of a day's density, on the dawn
 ## `placement_rows.gd` plans (its 18 cities from `PlacementProbeDay.BASE` and its streams): **placed
 ## per day, met on a route, live inside `Tuning.EVENT_STREAM_RADIUS` and on screen at once**, on days
-## 1, 2, 4, 9 and 14. Not a suite: it prints rather than asserting, so it lives here under
+## 1, 2, 4, 9 and 14, **each day handed its tutorial route as the game hands it** (`PlacementProbeDay`'s
+## `with_route`: days 1 and 2 walk one, the rest none), so day 2's two lesson rows and the crash stand. Not a suite: it prints rather than asserting, so it lives here under
 ## `tests/probes/`, where the runner never discovers it, and runs only by name, on either tree:
 ##
 ##     tools/test.sh probes/merry_lark_four_measures.gd   (prints ZZM lines)
@@ -12,8 +13,7 @@ extends RefCounted
 ## (`RouteTree.cells()`, `cell_centre()`), the placed plans within the stream radius of her and
 ## those whose placed point lies inside her view (`Tuning.VIEW_HALF_EXTENT` about her, the camera's
 ## look-ahead and the picture's extent left out), the most at one cell and the mean over the cells.
-## The route tree is the ordinary day's (`RouteTree.for_day(map, day, null)`), as both placement
-## probes plan it. The record merry-lark compares it before and after the second tutorial park.
+## The route tree is the one the day was planned on, grown with the day's route. The record merry-lark compares it before and after the second tutorial park.
 
 const SEEDS := 18
 const DAYS: Array[int] = [1, 2, 4, 9, 14]
@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 		var screen_sum := 0.0
 		var samples := 0
 		for i in SEEDS:
-			var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t)
+			var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, true)
 			var map := the_day.map
 			var at := PackedVector2Array()
 			for plan in the_day.placements():
@@ -39,7 +39,7 @@ func run(t: TestRunner) -> void:
 				if the_day.corridor.depth(tile) == 0:
 					on_route += 1
 				at.append(plan.placed_at())
-			var tree := RouteTree.for_day(map, day, null)
+			var tree := the_day.tree()
 			var most_stream := 0
 			var most_screen := 0
 			for cell in tree.cells():

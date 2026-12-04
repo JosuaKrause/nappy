@@ -11,9 +11,13 @@ extends RefCounted
 ##   included;
 ## - **seals and closures on the route or on either street it leaves open**: none should stand;
 ## - **the rows on the route**: the dawn's rows standing on a lesson street of the route and on the
-##   two left-open streets, by row (the table of day 2 is empty: none should stand), and the lesson
-##   streets whose both sidewalks the day's bodies shut (none should be);
-## - **the slots**: how many slots the route's layout has (day 2's: none).
+##   two left-open streets, by row (day 2's table has two, each of which should stand on its street),
+##   and the lesson streets whose both sidewalks the day's bodies shut (none should be);
+## - **the slots**: how many slots the route's layout has, how many of them have their row standing on
+##   their street, and which do not;
+## - **the crash at the bend**: the mouths the route names a picture for, and how many of them the
+##   day's seals stand it on, the rest taking a rolled soft pair (`SealPlanner.named_mouth_notes()`);
+##   and every arm at the far junctions of the streets the route leaves open sealed at its mouth.
 ##
 ## Not a suite: it prints rather than asserts. Run by name:
 ##
@@ -31,6 +35,11 @@ var _on_the_walk := 0
 var _rows_on_the_walk := {}
 var _shut_lesson_streets := 0
 var _slots := 0
+var _slots_stood := 0
+var _slots_missing: Array[String] = []
+var _named := 0
+var _named_stood := 0
+var _named_refused: Array[String] = []
 
 func run(t: TestRunner) -> void:
 	var spec := DaySpec.for_day(DAY)
@@ -40,8 +49,13 @@ func run(t: TestRunner) -> void:
 			% [FIRST_SEED, LAST_SEED, _cities, _no_route, _first_park_off_the_tree])
 	print("DAY_TWO lesson streets off the tree %d | seals or closures on the route or the open streets %d"
 			% [_walk_off_the_tree, _on_the_walk])
-	print("DAY_TWO rows on the route and the open streets %s | lesson streets shut %d | slots %d"
-			% [_rows_on_the_walk, _shut_lesson_streets, _slots])
+	print("DAY_TWO rows on the route and the open streets %s | lesson streets shut %d | slots %d, stood %d"
+			% [_rows_on_the_walk, _shut_lesson_streets, _slots, _slots_stood])
+	print("DAY_TWO named mouths %d, the crash stands on %d" % [_named, _named_stood])
+	for line in _slots_missing:
+		print("DAY_TWO slot not stood ", line)
+	for line in _named_refused:
+		print("DAY_TWO named mouth refused ", line)
 	t.check(true, "a probe asserts nothing")
 
 func _measure(seed_value: int, spec: DaySpec) -> void:
@@ -100,6 +114,7 @@ func _measure(seed_value: int, spec: DaySpec) -> void:
 		var segment := map.street_network().segment_containing(map.world_to_tile(plan.placed_at()))
 		if segment != null and kept.has(segment.key()):
 			_rows_on_the_walk[plan.row_id()] = int(_rows_on_the_walk.get(plan.row_id(), 0)) + 1
+	_measure_the_lessons(map, route, seals, rows, seed_value)
 	var everything: Array[EventPlan] = []
 	everything.append_array(seals)
 	everything.append_array(rows)
@@ -111,6 +126,27 @@ func _measure(seed_value: int, spec: DaySpec) -> void:
 	_shut_lesson_streets += shut
 	print("DAY_TWO seed %d | off the tree %d | rows on the route %d | lesson streets shut %d"
 			% [seed_value, _walk_off_the_tree, _rows_on_the_walk.size(), shut])
+
+## Whether each slot's row stands on its street and the named mouths carry their picture.
+func _measure_the_lessons(map: CityMap, route: TutorialRoute, seals: Array[EventPlan],
+		rows: Array[EventPlan], seed_value: int) -> void:
+	var streets := route.lesson_streets()
+	for slot in route.lesson_slots():
+		var stood := false
+		for plan in rows:
+			if not plan.is_placed() or plan.row_id() != slot.row_id():
+				continue
+			if streets[slot.street()].tile_rect().has_point(map.world_to_tile(plan.placed_at())):
+				stood = true
+		if stood:
+			_slots_stood += 1
+		else:
+			_slots_missing.append("seed %d: %s on street %d" % [seed_value, slot.row_id(), slot.street()])
+	var refused := SealPlanner.named_mouth_notes(map, seals, route, DAY)
+	_named += route.named_mouths().size()
+	_named_stood += route.named_mouths().size() - refused.size()
+	for line in refused:
+		_named_refused.append("seed %d: %s" % [seed_value, line])
 
 ## Whether neither sidewalk of `street` can be walked junction to junction past the bodies of
 ## `plans` and the closed ground (`RouteSidewalkRule.closes_a_walked_sidewalk_band()`).
