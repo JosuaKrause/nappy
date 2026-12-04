@@ -1,6 +1,14 @@
 extends SceneTree
 ## Receives the native debugger's every-frame profiler without modifying game scripts.
 ## Launch headless with --script; configuration is documented in the evidence README.
+##
+## **The launched day runs under `--invincible`, so it lasts the whole profile on any placement.**
+## Her line north crosses placed rows (a leaf blower, then a homeless yeller) that make her cry and
+## lose a mortal day at about 7.5 s, long before the 20 s the window needs, and the analyzer rejects
+## a run whose day ended. `--invincible` keeps a lost result from ending the day, stands the day's
+## clock still and keeps the nerve meter from rising, so a frame of this profile does not include
+## the clock's or the meter's per-tick work, and a run's numbers compare only with another run of
+## this launcher. A day that ends anyway is named by the analyzer (`day_end` in the scene file).
 
 var server := TCPServer.new()
 var stream: StreamPeerTCP
@@ -32,7 +40,7 @@ func _initialize() -> void:
 		args.append("--always-on-top")
 	args.append_array(PackedStringArray(["--", "--seed", "4242", "--day", "1",
 		"--spawn", "arterial", "--walk", "north", "--no-title", "--no-focus-pause",
-		"--no-save", "--no-telemetry", "--frame-trace", "--after", "20"]))
+		"--no-save", "--no-telemetry", "--invincible", "--frame-trace", "--after", "20"]))
 	child = OS.create_process(OS.get_executable_path(), args)
 	started = Time.get_ticks_msec()
 	print("PROFILE_LAUNCH " + JSON.stringify(Array(args)))
