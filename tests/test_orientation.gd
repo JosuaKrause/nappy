@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_a_pinned_rotated_layer_puts_a_design_point_at_its_presented_position(t)
 	await _test_every_screen_furniture_layer_is_named_by_main(t)
 	await _test_a_lost_days_sentence_stands_where_the_screens_title_does_in_portrait(t)
+	await _test_a_phone_turned_during_the_beat_turns_the_sentence_with_it(t)
 	_release_actions()
 
 ## A `TouchControls` in the tree, two frames let pass so it shows, and a probe that hears the
@@ -336,6 +337,40 @@ func _test_a_lost_days_sentence_stands_where_the_screens_title_does_in_portrait(
 				and absf(shown.position.y - echoed.position.y) <= 1.5,
 				"and its title stands where the sentence stood, in the design box (%s, then %s)"
 				% [echoed, shown])
+	window.size = original_size
+	window.content_scale_size = original_scale
+	booted.free_all()
+	seat.end()
+	_release_actions()
+
+## **A phone turned while the beat runs turns the sentence with the other screens**: the layer is
+## handed the orientation the window has when the beat begins and follows each change after it, as
+## every layer `main` names does, so it neither lies sideways nor stands in the wrong box.
+func _test_a_phone_turned_during_the_beat_turns_the_sentence_with_it(t: TestRunner) -> void:
+	var window: Window = t.get_window()
+	var original_size: Vector2i = window.size
+	var original_scale: Vector2i = window.content_scale_size
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--touch"])
+	var main := booted.main
+	window.size = Vector2i(900, 400)
+	await UI.frames(t, 4)
+	Boot.day(main).day_finished.emit(GameEnums.DayResult.LOST_CRYING)
+	await t.get_tree().physics_frame
+	var found: Array[Node] = main.find_children("LossReason", "", true, false)
+	t.check(found.size() == 1, "a landscape day lost to crying puts the loss's sentence up")
+	if found.size() == 1:
+		var layer := found[0] as CanvasLayer
+		t.check(layer.transform == Transform2D.IDENTITY, "upright while the window is landscape")
+		window.size = Vector2i(400, 900)
+		await UI.frames(t, 4)
+		t.check(is_instance_valid(layer) and Boot.carries_the_rotation(layer),
+				"turned to portrait during the beat, the sentence takes the rotation the screens take")
+		window.size = Vector2i(900, 400)
+		await UI.frames(t, 4)
+		t.check(is_instance_valid(layer) and layer.transform == Transform2D.IDENTITY,
+				"and turned back, it stands upright again")
+	await Boot.wait_out_the_loss_beat(t, main)
 	window.size = original_size
 	window.content_scale_size = original_scale
 	booted.free_all()

@@ -161,6 +161,8 @@ var _pause: PauseScreen
 ## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`), while it
 ## runs; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _loss_hold: LossHold
+## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
+var _loss_reason: LossReason
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
@@ -2019,7 +2021,8 @@ func _apply_orientation() -> void:
 
 func _screen_furniture_layers() -> Array[CanvasLayer]:
 	var layers: Array[CanvasLayer] = [
-		_hud, _edge_layer, _touch_layer, _summary, _pause, _title, _status_layer, _save_indicator]
+		_hud, _edge_layer, _touch_layer, _summary, _pause, _title, _status_layer, _save_indicator,
+		_loss_reason]
 	return layers
 
 ## Marks a node as part of the game rather than part of the frame around it, so the summary
@@ -2204,6 +2207,7 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 		var reason := _summary.echo_the_title(model)
 		# Turned with the other screens' layers, so the words stand where the screen's title does.
 		ScreenOrientation.apply_to_layer(reason, _rotated)
+		_loss_reason = reason
 		if end.has_a_cause_in_view():
 			hold.begin(_player.camera(), _player.global_position, end.cause_stands_at(),
 					get_viewport_rect().size, focus, reason)
@@ -2212,6 +2216,7 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 					focus, reason, reason.bottom())
 		await hold.finished
 		_loss_hold = null
+		_loss_reason = null
 		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
 
