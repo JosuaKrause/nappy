@@ -15,8 +15,8 @@ frames across roads, crossings and calm ground, off them and on again, begun thr
 road and on calm ground, with the observer started as the game starts it) with the observer and a real
 `DayController` side by side, and after every frame requires the `cross` and `calm` lines the run log has
 so far to be exactly the `road_entered` and `calm_ground_entered` emissions so far, in order. It also
-requires the walk to have made at least three road and two calm arrivals, so the agreement is not a
-vacuous one. The suite's header states why it combines the two (the moment is derived in two places that
+requires every walk to have made at least three arrivals, and the doorstep walk at least one road
+and one calm arrival, so the agreement is not a vacuous one. The suite's header states why it combines the two (the moment is derived in two places that
 cannot be one object). No source file changed and the run log's lines are as they were
 (`tests/fixtures/observed_run_log.txt` is untouched). The telemetry skill's paragraph on the arrival
 exception says the test holds the two together.
