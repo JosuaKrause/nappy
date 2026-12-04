@@ -662,10 +662,15 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 
 ## **Every chandelier hangs over her wherever she stands, and a wall lamp stays under her** *(inbox
 ## #1980 in woolly-gecko: the hanging chandelier "should always be in front of her since it is hanging
-## from the ceiling. obviously that doesn't apply to the wall lamps")*. Asked of the canvas the way the engine orders it, with
-## her on each of the hallway's two floor rows, at the row's middle and as near the wall as her body
-## lets her on the top row, all south of its foot: each picture is drawn over her in every one. Every wall lamp the map stands is asked the other way, with her on each walkable tile
-## in the rows below it: she is drawn over it, as over the wall it is part of.
+## from the ceiling. obviously that doesn't apply to the wall lamps")*. Asked of the canvas the way
+## the engine orders it, with her at three places under each chandelier. Its foot is the middle of
+## the hallway's top floor row. On the top row she stands at the row's middle (level with the foot)
+## and as near the wall as her body lets her (just north of the foot), where it was over her before
+## it hung in its own layer; on the bottom row she stands south of the foot, where it was behind her,
+## so that position is the one that fails if the chandelier goes back to sorting at its foot. The
+## picture is drawn over her at all three. Every wall lamp the map stands is asked the other way,
+## with her on each walkable tile in the rows below it: she is drawn over it, as over the wall it
+## is part of.
 func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
 	t.add_child(scene)
