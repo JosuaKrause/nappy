@@ -2,8 +2,7 @@ priority: now
 
 # amber-yak — The cues that reach the player through one channel today get a second · filed 2026-12-03
 
-
-The player, 2026-12-04 ([dotted-heron](../../playtests/2026-12-03-dotted-heron.md), inbox #1976):
+The player, 2026-12-03 ([dotted-heron](../../playtests/2026-12-03-dotted-heron.md), inbox #1976):
 
 > we always want multiple channels to convery information to the user
 
