@@ -43,6 +43,15 @@ extends RefCounted
 ## identically. Only the planner's input can show it, so that case plans a day over a generated map
 ## (a hand-drawn one has no calm ground or home for a day to plan on); the observer is handed no
 ## random stream, so it has none to disturb.
+##
+## **The case that holds the run log's arrivals beside the day clock's**
+## (`_test_the_log_and_the_day_clock_tell_the_same_arrivals`) is a combined suite for a stated reason: the
+## run log's `cross` and `calm` lines (the observer's) and `EventBus.road_entered` and
+## `calm_ground_entered` (the real day clock's, for GoatCounter) are one moment derived in two places
+## that cannot be one object (the observer is in the tree only while a run is traced, the day clock
+## always), so a guarantee between the two is all that keeps them from drifting. The clock the rig
+## already holds is the real one for it, and the map is a generated one for a walk across roads,
+## crossings and calm ground.
 
 const PlanSignature := preload("res://tests/plan_signature.gd")
 const CityMapCache := preload("res://tests/city_map_cache.gd")
@@ -53,6 +62,8 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const RUN_SEED := 2
 ## The seed of the generated city the one planning case runs on.
 const CITY_SEED := 4242
+## How many frames the arrivals walk takes, a tile each.
+const WALK_FRAMES := 400
 
 ## One observer in the tree watching a running day clock, with the player, the baby and the clock
 ## it is handed (`setup()`), and the world it is watching (`watch()`): a day's city (`day` given),
@@ -209,6 +220,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_turn_lines_follow_the_tick_and_not_the_frame(t)
 	await _test_a_badge_it_is_handed_is_written_as_it_goes_up_and_comes_down(t)
 	await _test_the_log_names_the_patrol_for_its_mark(t)
+	await _test_the_log_and_the_day_clock_tell_the_same_arrivals(t)
 	for made in _made:
 		made.free()
 
@@ -619,6 +631,60 @@ func _test_the_trail_and_the_met_events_scan_do_not_touch_gameplay(t: TestRunner
 	t.check(quiet == traced, "four hundred frames of trail sampling and met-events scanning, "
 			+ "with the log on, leave what day 4 plans untouched")
 
+	rig.free_all()
+	day.free_all()
+
+## The run log's `cross` and `calm` lines are written on the very steps `EventBus.road_entered` and
+## `calm_ground_entered` are emitted on (the day clock's own arrival check, for GoatCounter), over a
+## walk of the generated city that steps onto roads, crossings and calm ground and off them again,
+## a tile a frame: two derivations of one moment, held to agree here, in order.
+func _test_the_log_and_the_day_clock_tell_the_same_arrivals(t: TestRunner) -> void:
+	var map := CityMapCache.of(CITY_SEED)
+	var day := WatchedDayParts.new(map)
+	_fresh_log()
+	var rig := Rig.new(t, _log, null, day)
+	var told: Array[String] = []
+	var on_road := func() -> void: told.append("road")
+	var on_calm := func() -> void: told.append("calm")
+	EventBus.road_entered.connect(on_road)
+	EventBus.calm_ground_entered.connect(on_calm)
+	rig.clock.use_the_walk(map, rig.player)
+	var doorstep := map.world_to_tile(map.doorstep_world_position())
+	rig.player.global_position = map.tile_to_world(doorstep)
+	_log.begin_run(0)
+	_log.begin_day(1, 1, 1, 1, 180.0)
+	rig.clock.start(Rig.LENGTH)
+	var size := map.size_in_tiles()
+	var row := doorstep.y
+	var column := doorstep.x
+	var step := 1
+	var disagreement := ""
+	for frame in WALK_FRAMES:
+		column += step
+		if column < 1 or column >= size.x - 1:
+			step = -step
+			row = (row + 7) % (size.y - 2) + 1
+			column = clampi(column, 1, size.x - 2)
+		rig.player.global_position = map.tile_to_world(Vector2i(column, row))
+		await rig.frame()
+		var logged: Array[String] = []
+		for line: String in _log.lines:
+			var kind := line.get_slice(" ", 1)
+			if kind == "cross":
+				logged.append("road")
+			elif kind == "calm":
+				logged.append("calm")
+		if logged != told:
+			disagreement = "frame %d: clock %s, log %s" % [frame, told, logged]
+			break
+	_log.end_run()
+	t.check(told.count("road") >= 3 and told.count("calm") >= 2,
+			"the walk stepped onto roads and onto calm ground, so the check is not vacuous (%s)" % [told])
+	t.check(disagreement == "",
+			"the run log's cross and calm lines and the day clock's arrivals agree, in order, frame by frame (%s)"
+			% disagreement)
+	EventBus.road_entered.disconnect(on_road)
+	EventBus.calm_ground_entered.disconnect(on_calm)
 	rig.free_all()
 	day.free_all()
 
