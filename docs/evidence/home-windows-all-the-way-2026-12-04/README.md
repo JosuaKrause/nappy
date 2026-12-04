@@ -1,6 +1,6 @@
 # Her building's windows, inbox #1971
 
-All taken with `tools/shot.sh`, seed 4242, on the commit the pull request's description pins.
+All taken with `tools/shot.sh`, seed 4242. `before-front.png` shows main as it was when the work began. The four `after-*` stills show the working tree on d2321606a with the round-1 changes applied (the build line in each still reads `d2321606a-dirty`): the code later committed as 0443cd4cd, which the pull request head contains.
 
 - `before-front.png`: day 1 on main before the change: four windows a floor, none on the ground floor.
 - `after-front.png`: day 1 after: eight across on every floor, three each side of her door on the ground floor.
