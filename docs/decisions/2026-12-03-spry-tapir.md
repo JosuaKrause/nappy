@@ -69,8 +69,12 @@ cities.
 
 Re-picked to a seed that holds, nothing loosened: `test_route_rules` city 4243 to 4246; `test_resistance_reach_relocated`'s
 day-12 no-room city 20 to 46 (21 to 40 had none); `test_seals` end-cell cases now (27918, 3) and (162337, 3); `trailer-choice`
-blower tile (69,61) to (66,60). The route rig's three golden walks are re-recorded from the rig's printout; day 8's walk
-must meet no crowd body on a turn, which one machine cannot show, so CI is the check.
+blower tile (69,61) to (66,60). The route rig's day-6 and day-12 golden walks are re-recorded from the rig's printout. The day-8
+golden is replaced by day 13's (run seed 2): the new day-8 walk reached its goal inside the window and idled in a 12 px
+back-and-forth whose phase differed on CI's runner, so no day-8 run seed gave a walk that stays apart between machines. `tests/fixtures/observed_run_log.txt`
+(city 4243) is re-recorded for the days' new walk length, closure and event counts. `test_event_manager_units`' crew case
+now picks the first far unit with three rows or more, since the first far unit of city 4242 placed no row once a crew
+was laid on its location.
 
 The scene recipe `task-09-crossing` is open: its gate street (7,2,1) is no longer a production checkpoint on city 258 on
 day 9, and no other city tried (189 whose alley holds the mark's tile) accepted the recipe as drafted.
