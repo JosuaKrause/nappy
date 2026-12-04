@@ -112,8 +112,10 @@ at day 2 as day 2's, and ignores the place signal on day 1. It cannot live in th
 a run is traced (docs/TELEMETRY.md), while GoatCounter counts the runs nobody traces. It lives in the
 day controller because that holds the home map, the player and every tick, which is what seeing a
 step takes. The exception covers these signals and no other check: it reads her tile, changes
-nothing gameplay reads, and `VisitCounter` only listens. The run log's own `cross` and `calm` lines (the observer's) are the same two moments derived apart, and
-`tests/test_telemetry_observer.gd` holds the two to agree step for step. A further arrival that GoatCounter needs is
+nothing gameplay reads, and `VisitCounter` only listens. On a walk home the run log's own `cross` and `calm` lines (the observer's) are the same two moments,
+derived apart, and `tests/test_telemetry_observer.gd` holds the two to agree step for step; on the
+escape's city walk the day controller has no home map and sends neither signal, while the observer still
+writes both lines. A further arrival that GoatCounter needs is
 added to this paragraph by name. Unlike the first exception, no word of the player's accepts
 this one: it is the builder's placement, recorded under "Built" in striped-marten and among the picks of merry-lark-grassy-lynx,
 and open to the player's overturn.
