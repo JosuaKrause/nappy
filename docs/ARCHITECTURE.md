@@ -531,7 +531,7 @@ src/
 	                      nodes and no globals; `DayDirector` reads the world and hands them in
 	loss_hold.gd          the beat a lost day holds before its summary: the world stops on a flash,
 	                      goes grey, holds a still moment, and a camera of its own closes in on
-	                      her and the one thing that caused the loss; a tap skips it; `main` runs
+	                      her and the one thing that caused the loss; nothing skips it; `main` runs
 	                      it between the save and the outcome screen
 	loss_flash.gd         the one white flash that opens the beat, over the HUD
 	loss_drain.gd         the grey and the dark corners of the beat, one shader over the world
@@ -726,7 +726,9 @@ src/
 	                      the world's layer, beside the excitement source that holds its rim)
 	title_screen.gd       the screen a run opens on and goes back to; asks which control scheme
 	day_summary.gd        the screen between days, and the one at the end of a run; renders a
-	                      `SummaryModel`
+	                      `SummaryModel`; `echo_the_title()` builds the beat's copy of its title
+	loss_reason.gd        the loss's sentence on screen through a lost day's beat, standing where the
+	                      day-over screen puts the same title, in its size, colour and line breaks
 	pause_screen.gd       the pause
 	save_indicator.gd     the small corner symbol: shown from the moment a save or a deletion starts,
 	                      fully shown while the change is unanswered and for its minimum, struck

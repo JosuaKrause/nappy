@@ -114,7 +114,9 @@ func _test_a_timeout_costs_a_nerve_and_names_no_cause(t: TestRunner) -> void:
 func _test_a_crying_day_is_named_by_what_landed_the_most(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var director: DayDirector = rig["director"]
-	director.finish_day(GameEnums.DayResult.LOST_CRYING)
+	var end := director.finish_day(GameEnums.DayResult.LOST_CRYING)
+	t.check(end.loss_reason() == Texts.crying_reason("self") and end.loss_reason() != Texts.DAY_LOST_CRYING,
+			"a crying day lost to herself says what wore her out, not the general reason")
 	t.check(_cause_sent() == "self",
 			"a crying day with nothing in the world that landed is her own")
 	_put_away(rig)
@@ -158,7 +160,7 @@ func _test_a_hard_fail_is_named_by_its_reason(t: TestRunner) -> void:
 	_put_away(rig)
 
 ## The end hands on whether the game shows the loss and where its one cause stands, read in the
-## frame it ended: a timeout and a win show nothing; a crying day lost to a row stands where the
+## frame it ended: a win shows nothing and a timeout shows the beat with no cause; a crying day lost to a row stands where the
 ## events say the instance behind it is (`EventManager.the_instance_behind()`, whose rule its own
 ## suite holds); a day lost to the crowd, the traffic or herself, or to a cause no longer in the
 ## world, shows the beat with nothing to frame.
@@ -167,8 +169,9 @@ func _test_a_loss_is_shown_with_what_caused_it(t: TestRunner) -> void:
 		var rig := _rig(t)
 		var director: DayDirector = rig["director"]
 		var end := director.finish_day(result)
-		t.check(not end.shows_its_cause() and not end.has_a_cause_in_view(),
-				"a result of %d shows no cause" % result)
+		var lost := result != GameEnums.DayResult.WON
+		t.check(end.shows_its_cause() == lost and not end.has_a_cause_in_view(),
+				"a result of %d shows the beat only when lost, and no one cause" % result)
 		_put_away(rig)
 	var rig := _rig(t)
 	var director: DayDirector = rig["director"]
@@ -243,8 +246,8 @@ func _test_a_section_is_ended_but_not_settled(t: TestRunner) -> void:
 	var end := director.finish_day(GameEnums.DayResult.LOST_CRYING)
 	t.check(end.ends_a_section() and _day_sent() == 15 and _cause_sent() == "self",
 			"a section sends day_ended under its own number and cause")
-	t.check(end.loss_reason() == "She started crying.",
-			"and its end carries the clock's own sentence, for the summary to say")
+	t.check(end.loss_reason() == Texts.crying_reason("self"),
+			"and its end carries the reason a crying day is worded by its cause, for the summary to say")
 	t.check(_run.header().nerves() == Tuning.STARTING_NERVES,
 			"and leaves what it costs to the section's own flow")
 	_put_away(rig)

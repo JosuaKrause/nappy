@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Show a run log. Exists because `user://` is somewhere nobody can be expected to remember,
-# and on macOS it is inside ~/Library, which Finder hides by default.
+# and on macOS it is inside ~/Library, which Finder hides by default. In an agent worktree it is
+# that worktree's own folder (Nappy-agent-<name>, tools/lib_user_dir.sh), in the main checkout the
+# player's.
 #
 #   tools/telemetry.sh              # print the newest run
 #   tools/telemetry.sh -f           # follow the run that is happening right now
@@ -109,10 +111,10 @@ case "${1:-}" in
         ;;
 esac
 
-case "$(uname -s)" in
-    Darwin) DIR="$HOME/Library/Application Support/Godot/app_userdata/Nappy/telemetry" ;;
-    *)      DIR="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Nappy/telemetry" ;;
-esac
+# godot_user_dir: this checkout's user:// folder, an agent worktree's own one or the player's.
+# shellcheck source=tools/lib_user_dir.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_user_dir.sh"
+DIR="$(godot_user_dir "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)")/telemetry"
 
 if [[ "${1:-}" == "-d" ]]; then
     echo "$DIR"

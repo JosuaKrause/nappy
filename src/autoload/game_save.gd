@@ -245,10 +245,11 @@ func use_trace(sink: RunTrace) -> void:
 	_trace = sink
 	_flushes.trace = sink
 
-## The one function every read and write of the player's save goes through. Every checkout and
-## worktree of this repository shares one `user://`, so a dev flag, a headless run, the test
-## runner and `tools/check.sh`'s boot must all fall through to an ordinary, unsaved run rather than
-## any of them reading or writing what may be the player's own day 9.
+## The one function every read and write of the player's save goes through. The main checkout and
+## any worktree without an `override.cfg` (one not made by `tools/agent-setup.sh`, or made before the
+## file existed) use the player's `user://`, so a dev flag, a headless run, the test runner and
+## `tools/check.sh`'s boot must all fall through to an ordinary, unsaved run rather than any of
+## them reading or writing what may be the player's own day 9.
 ##
 ## `config.is_headless()` answers the null display server a headless run boots against (see the
 ## **verify** skill on `AutoScreenshot._capture()`'s headless guard, the same check), read once at boot by

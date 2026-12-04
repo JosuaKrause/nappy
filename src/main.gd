@@ -161,6 +161,8 @@ var _pause: PauseScreen
 ## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`), while it
 ## runs; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _loss_hold: LossHold
+## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
+var _loss_reason: LossReason
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
@@ -2011,6 +2013,9 @@ func _apply_orientation() -> void:
 		return
 	_rotated = rotate
 	ScreenOrientation.apply_to_camera(_player.camera(), rotate)
+	if _loss_hold and _loss_hold.is_running():
+		# The beat's own camera draws the world meanwhile: turned and framed for the new shape.
+		_loss_hold.turn(_player.camera(), Vector2(ScreenOrientation.content_scale_size(rotate)))
 	_touch_controls.use_rotated(rotate)
 	# `_edge` (the screen-edge badge) is built with the first world the boot builds — see
 	# `_add_danger_edge()` — so it is null only for a script-only `main` a test drives by hand.
@@ -2020,7 +2025,8 @@ func _apply_orientation() -> void:
 
 func _screen_furniture_layers() -> Array[CanvasLayer]:
 	var layers: Array[CanvasLayer] = [
-		_hud, _edge_layer, _touch_layer, _summary, _pause, _title, _status_layer, _save_indicator]
+		_hud, _edge_layer, _touch_layer, _summary, _pause, _title, _status_layer, _save_indicator,
+		_loss_reason]
 	return layers
 
 ## Marks a node as part of the game rather than part of the frame around it, so the summary
@@ -2194,22 +2200,29 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 ## and saved before it (the caller's), so closing the game inside the beat takes nothing back.
 ## `section_title` is a section's own words where the day's number stands.
 func _show_the_day_over(end: DayEnd, section_title := "") -> void:
+	# Worked out once: the beat's sentence and the screen are the same model's.
+	var model := SummaryModel.day_over(_run, end, section_title)
 	if end.shows_its_cause() and is_inside_tree() and _player:
 		var hold := LossHold.new()
 		hold.name = "LossHold"
 		_loss_hold = hold
 		add_child(hold)
 		var focus := _focus_on_the_cause(end)
+		var reason := _summary.echo_the_title(model)
+		# Turned with the other screens' layers, so the words stand where the screen's title does.
+		ScreenOrientation.apply_to_layer(reason, _rotated)
+		_loss_reason = reason
 		if end.has_a_cause_in_view():
 			hold.begin(_player.camera(), _player.global_position, end.cause_stands_at(),
-					get_viewport_rect().size, focus)
+					get_viewport_rect().size, focus, reason)
 		else:
 			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
-					focus)
+					focus, reason, reason.bottom())
 		await hold.finished
 		_loss_hold = null
+		_loss_reason = null
 		hold.queue_free()
-	_summary.show_summary(SummaryModel.day_over(_run, end, section_title), _flow.mode())
+	_summary.show_summary(model, _flow.mode())
 
 ## What the beat on a lost day marks and takes away: every source in the world, and the one behind
 ## `end`'s cause among them (none when no one thing caused it).
@@ -2667,6 +2680,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# are the one exception": a section's brief up, whichever way it came, or the epilogue.
 	if _flow.escape_screen_waits() and _summary and _summary.is_showing():
 		return
+	# Nor over the beat a lost day holds, which nothing skips and nothing pauses: Esc is taken and
+	# does nothing, as a press in it does.
+	if _loss_hold and _loss_hold.is_running():
+		get_viewport().set_input_as_handled()
+		return
 	get_viewport().set_input_as_handled()
 	_pause.open()
 
@@ -2683,7 +2701,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## read as the game answering a question nobody asked. The title screen and an already-open pause
 ## are excluded for the same reason `_unhandled_input()` excludes them. **Nor does it open over the
 ## beat a lost day holds on its cause** (`LossHold`), which asks for the same attention as the
-## summary it leads to; Esc in the beat skips it, since the beat takes any key as its skip.
+## summary it leads to; Esc in the beat does nothing either (`_unhandled_input()` takes it), since
+## nothing skips the beat.
 ##
 ## **Getting focus back does not resume the day.** The pause screen stays up until the player
 ## continues, the way it does after Esc: somebody coming back to the window has not yet looked at

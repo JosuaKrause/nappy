@@ -12,10 +12,11 @@
 # The ignored paths a worktree may still hold and be removed, because the repository or the OS
 # regenerates them: Godot's import cache, the Python environment and its caches, Finder metadata,
 # the baked atlas pages (tools/bake-atlases.sh), the Web-template compiler scratch, and the
-# `.gdignore` that export-web.sh and build-web-template.sh drop into `build/`. An entry with a `/`
+# `.gdignore` that export-web.sh and build-web-template.sh drop into `build/`, and the
+# `override.cfg` tools/agent-setup.sh writes (its user:// folder, tools/lib_user_dir.sh). An entry with a `/`
 # inside it is anchored at the worktree's root; one without matches at any depth.
 REGENERABLE_IGNORED=".godot/ .venv/ __pycache__/ .mypy_cache/ .ruff_cache/ .DS_Store
-  assets/atlases/baked/ build/web-template-work/ build/.gdignore"
+  assets/atlases/baked/ build/web-template-work/ build/.gdignore override.cfg"
 
 # Sort the ignored files in worktree $1 into regenerable cache roots ("cache<TAB>root") and
 # anything else ("keep<TAB>path"); $2 is further entries to allow, in REGENERABLE_IGNORED's own

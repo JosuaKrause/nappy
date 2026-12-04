@@ -105,6 +105,9 @@ validate() {
 }
 tree="$output/tree"
 git -C "$root" worktree add --detach "$tree" "$revision"
+# A run from an agent's worktree keeps its Godot runs in that worktree's own user:// folder; the
+# measurement tree is a checkout of its own, so it carries the same git-ignored override.cfg.
+[[ ! -f "$root/override.cfg" ]] || cp "$root/override.cfg" "$tree/override.cfg"
 echo "Import $revision"
 GODOT="$engine" "$tree/tools/check.sh" > "$output/setup.log" 2>&1
 snapshot "$tree" > "$output/runtime.sha256"
