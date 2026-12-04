@@ -364,7 +364,7 @@ func _start_the_crowd(at: Vector2, today: int) -> void:
 	_crowd.start_day(today, calendar.day_rng(today, "crowd"), at, true, false, false,
 			share, share)
 
-## Day 1's car-free start (`CarFreeStart`) when the spec walks the tutorial route, and the end of the
+## Day 1's car-free start (`CarFreeStart`) when the spec starts car-free, and the end of the
 ## last day's, for every other. **Before the morning is populated**, so a start with no title in
 ## front of it (a retry, a checkpoint carried on, a rig with no title) populates its cars parked; a
 ## walk with a title in front is held on the first tick of play instead, so the title keeps the
@@ -372,7 +372,7 @@ func _start_the_crowd(at: Vector2, today: int) -> void:
 func _start_the_car_free_start() -> void:
 	_crowd.let_cars_in()
 	var route: TutorialRoute = _streets.tutorial_route() if _streets else null
-	if not _spec.walks_the_tutorial() or route == null:
+	if not _spec.starts_car_free() or route == null:
 		_crowd.use_car_free_start(null)
 		return
 	var start := CarFreeStart.for_route(route, _crowd.hold_new_cars, _crowd.let_cars_in)

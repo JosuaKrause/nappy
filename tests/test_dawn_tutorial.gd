@@ -24,8 +24,8 @@ func run(t: TestRunner) -> void:
 	for i in seeds.size():
 		_test_day_one_stands_the_lessons_and_nothing_else_on_the_route(t, seeds[i], i < REPLAYED,
 				stood_on)
-	for row_id: String in [DawnTutorial.NOISE_PASSED_WIDE, DawnTutorial.SHUTS_HER_SIDEWALK,
-			DawnTutorial.PACES_HER_SIDEWALK]:
+	for row_id: String in [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK,
+			TutorialLessons.PACES_HER_SIDEWALK]:
 		t.check(int(stood_on.get(row_id, 0)) > 0,
 				"%s stands on its slot on some seed (%d of %d)"
 				% [row_id, int(stood_on.get(row_id, 0)), seeds.size()])
@@ -41,20 +41,20 @@ static func _box_centre(junction: Vector2i) -> Vector2:
 ## off the band's end, and the band's centre off its edge, so each reach adds that much.
 static func _wanted(route: TutorialRoute) -> Array[Array]:
 	var wanted: Array[Array] = []
-	var wide := route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE)
+	var wide := route.lesson_street(TutorialLessons.Lesson.NOISE_PASSED_WIDE)
 	if wide:
 		var band := route.far_sidewalk(wide)
-		wanted.append([DawnTutorial.NOISE_PASSED_WIDE, band, Vector2(band.get_center()),
+		wanted.append([TutorialLessons.NOISE_PASSED_WIDE, band, Vector2(band.get_center()),
 				_length(band) * 0.25 + mini(band.size.x, band.size.y)])
-	var shut := route.lesson_street(TutorialRoute.Lesson.CROSSING_WITH_NO_CARS)
+	var shut := route.lesson_street(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
 	if shut:
 		var band := route.far_sidewalk(shut)
-		wanted.append([DawnTutorial.SHUTS_HER_SIDEWALK, band,
+		wanted.append([TutorialLessons.SHUTS_HER_SIDEWALK, band,
 				_box_centre(route.crossing_with_no_cars()), _length(band) * 0.5 + Tuning.STREET_WIDTH])
-	var paced := route.lesson_street(TutorialRoute.Lesson.TIMING_THE_YELLER)
+	var paced := route.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER)
 	if paced:
 		var band := route.line_sidewalk(paced)
-		wanted.append([DawnTutorial.PACES_HER_SIDEWALK, band, _box_centre(route.arrives_at(paced)),
+		wanted.append([TutorialLessons.PACES_HER_SIDEWALK, band, _box_centre(route.arrives_at(paced)),
 				_length(band) * 0.5 + Tuning.STREET_WIDTH])
 	return wanted
 
@@ -106,7 +106,7 @@ static func _planned_day_one(seed_value: int) -> Array:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.repaint(state)
-	var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+	var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 	var spec := DaySpec.for_day(1)
 	map.clear_day_holds()
 	for segment in map.street_network().around_blocks(
@@ -116,7 +116,7 @@ static func _planned_day_one(seed_value: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, {},
-			map.held_streets(), route, null)
+			map.held_streets(), route)
 	var dawn := GameDawn.of(spec, rng, map).on(tree).standing(seals).tutorial(route).planned()
 	var units := {}
 	for unit in route.units_past_the_first_block():

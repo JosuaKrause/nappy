@@ -88,7 +88,7 @@ func run(t: TestRunner) -> void:
 ## Day 1 of `seed_value` dawned as `DayPlanner` does it; null where the city has no route.
 func _dawn(seed_value: int) -> _Day:
 	var map := CityGenerator.generate(seed_value)
-	var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+	var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 	if route == null:
 		return null
 	var spec := DaySpec.for_day(1)
@@ -99,7 +99,7 @@ func _dawn(seed_value: int) -> _Day:
 	var region := RegionPlanner.plan_day(Shipped.rows(), map, spec, tree)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("closures:%d:%d" % [map.city_seed(), 1])
-	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, spec, rng, tree, region, null, null)
+	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, spec, rng, tree, region)
 	map.close_streets(closures)
 	map.clear_day_holds()
 	for closure in closures:
@@ -120,7 +120,7 @@ func _dawn(seed_value: int) -> _Day:
 			map.hold_segment(segment.key(), HeldStreets.Why.HOME)
 	rng.seed = hash("seals:%d:%d" % [map.city_seed(), 1])
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary, map.held_streets(),
-			route, null)
+			route)
 	var day := _Day.new()
 	day.map = map
 	day.route = route

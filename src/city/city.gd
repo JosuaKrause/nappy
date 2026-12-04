@@ -168,9 +168,9 @@ func navigator() -> Navigator:
 ## closures and the region a siting reads. Made with the city, written only by the city's dawn
 ## (`_close_streets()`, `start_recipe_day()`), and handed to whoever asks (`streets()`).
 var _streets := DayStreets.new()
-## Day 1's tutorial route, worked out once for the run's city in the composition root and handed in
-## before `build()` (`use_tutorial_route()`), or null for a city handed none.
-var _tutorial: TutorialRoute = null
+## The run's laid tutorial walks, worked out once for the run's city in the composition root and handed
+## in before `build()` (`use_tutorial_walks()`), or null for a city handed none.
+var _tutorial_walks: TutorialWalks = null
 ## The run's catalogue (`EventCatalogue`), handed to `build()`: the rows the region wall's doors
 ## and the day's closures are planned with (`RegionPlanner.plan_day()`,
 ## `ClosurePlanner.plan_day()`).
@@ -327,11 +327,12 @@ func atlas() -> AtlasLibrary:
 func use_ground_recipe(recipe: GroundRecipe) -> void:
 	_ground_recipe = recipe
 
-## Hands the city the run's tutorial route (`TutorialRoute.on()`), before `build()`: the
-## dawn of a day whose spec walks the tutorial grows the day's tree with it and hands it on in the
-## day's `DayStreets`. A city handed none (a rig, a suite not about the tutorial) carries none.
-func use_tutorial_route(route: TutorialRoute) -> void:
-	_tutorial = route
+## Hands the city the run's tutorial walks (`TutorialWalks.on()`), before `build()`: the
+## dawn of a day whose spec walks one grows the day's tree with its route and hands it on in the
+## day's `DayStreets` (`tutorial_route_for()`). A city handed none (a rig, a suite not about the
+## tutorial) carries none.
+func use_tutorial_walks(walks: TutorialWalks) -> void:
+	_tutorial_walks = walks
 
 ## The run the city stands in; `build()` refuses a city never handed one.
 func use_run(the_run: RunState) -> void:
@@ -1181,12 +1182,12 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	_dress(state, day)
 	scenery.update(_home_scenery_view(), true)
 	var edges := _map.witness_only()
-	var walk := _tutorial_for(spec)
+	var walk := tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
 	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
-	_streets.begin_day(tree, plan, closures, walk, _walk_left_open_for(spec))
+	_streets.begin_day(tree, plan, closures, walk)
 	_map.close_streets(closures)
 	for closure in closures:
 		_spawn_closure(closure)
@@ -1194,20 +1195,20 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 		_run.posters().mark_pasted_through(day)
 	day_dressed.emit(day, spec)
 
-## The run's tutorial route on a day whose spec walks it, null on every other day.
-func _tutorial_for(spec: DaySpec) -> TutorialRoute:
-	return _tutorial if spec.walks_the_tutorial() else null
-
-## The run's tutorial route on a day whose spec leaves day 1's walk open
-## (`DaySpec.leaves_the_tutorial_walk_open()`), when she settled in its park this act; null on
-## every other day, and where she settled somewhere else: the walk the day's closures and seals
-## leave alone (`DayStreets.tutorial_walk_left_open()`).
-func _walk_left_open_for(spec: DaySpec) -> TutorialRoute:
-	if _tutorial == null or _run == null or not spec.leaves_the_tutorial_walk_open():
+## **The tutorial route the day `spec` walks, handed only while its park is one she has not settled in
+## this act**: the route of the walk the spec names (`DaySpec.tutorial_walk()`), and null for a day
+## that walks none, for a city handed no walks, and for a route whose park she settled in. Day 2's
+## route ends at the second park, so a player who settled there on day 1 finds it spoiled and off
+## day 2's tree: no branch could be grown along the route while the seals still closed its mouths,
+## so that day 2 is an ordinary day and the park she remembers is shown spoiled as any is. Day 1's
+## list of parks settled in is empty.
+func tutorial_route_for(spec: DaySpec) -> TutorialRoute:
+	if _tutorial_walks == null:
 		return null
-	if not _tutorial.has_its_park_among(_run.calendar().settled_this_act()):
-		return null
-	return _tutorial
+	var route := _tutorial_walks.route_for(spec.tutorial_walk())
+	if route == null or _run == null:
+		return route
+	return null if route.has_its_park_among(_run.calendar().settled_this_act()) else route
 
 ## The closed streets of the day `spec` describes. The whole street comes out of the network; the
 ## barriers stand at its two mouths, where they can be seen from the junction rather than found half
@@ -1220,7 +1221,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	# Before the closures, because they are placed off it. See `ClosurePlanner._shuffled_candidates`.
 	# Tinted before the region plan or the closures, so a tree a closure has not yet touched is what
 	# the tint answers for.
-	var walk := _tutorial_for(spec)
+	var walk := tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
 	# Every day's tree is tinted, day 1's included, so the player can learn the yellow
 	# (inbox #1953 in misty-panda).
@@ -1231,10 +1232,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
-	var left_open := _walk_left_open_for(spec)
-	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace,
-			left_open)
-	_streets.begin_day(tree, plan, closures, walk, left_open)
+	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace)
+	_streets.begin_day(tree, plan, closures, walk)
 	_map.close_streets(closures)
 	for closure in closures:
 		_spawn_closure(closure)

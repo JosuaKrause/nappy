@@ -46,9 +46,10 @@ class _Route extends TutorialRoute:
 	var onward := Vector2i.DOWN
 
 	func _init(x: int, park: Rect2i, junctions: Array[Vector2i] = [], park_block := Vector2i.ZERO,
-			beside := Rect2i()) -> void:
+			beside := Rect2i(), remembered_park := Rect2i()) -> void:
 		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
-				[] as Array[StreetNetwork.Segment], junctions, park_block, Rect2i())
+				[] as Array[StreetNetwork.Segment], junctions, park_block, Rect2i(), null,
+				[] as Array[StreetNetwork.Segment], remembered_park)
 		_x = x
 		_park = park
 		_beside = beside
@@ -332,6 +333,7 @@ func run(t: TestRunner) -> void:
 	_test_the_zebra_asks_on_the_road_with_a_crossing_near(t)
 	_test_the_zebra_stays_down_off_the_route_before_the_park(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
+	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_walk_wide_asks_for_an_amber_caret_ahead(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_short_of_a_sealed_side_street(t)
@@ -636,6 +638,23 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	seen_at_the_start.shown()
 	t.check(not seen_at_the_start.asks(_frame_at(start)),
 			"a park already in view when the start's bubble goes up is not shown a second time")
+
+## **On a route she has walked before the start asks nothing** (`TutorialRoute.is_walked_again()`,
+## day 2's): she is heading for a park she remembers, so the bubble waits for the new park to come
+## into view, and asks then as it does on day 1.
+func _test_a_walked_again_route_asks_nothing_at_the_start(t: TestRunner) -> void:
+	var park_block := Vector2i(1, 1)
+	var route := _Route.new(-1, CityMap.block_rect(park_block), [Vector2i(1, 0)] as Array[Vector2i],
+			park_block, Rect2i(), CityMap.block_rect(Vector2i(0, 0)))
+	t.check(route.is_walked_again(), "a route handed a remembered park is walked again")
+	var map := _Ground.new()
+	var view := _View.new()
+	var watcher := WayToParkWatcher.new(map, view)
+	watcher.begin_walk(route)
+	var start := Vector2i(2, 2)
+	t.check(not watcher.asks(_frame_at(start)), "a walked-again route asks nothing as play starts")
+	view.show_rect(map.tile_rect_to_world(CityMap.block_rect(park_block)))
+	t.check(watcher.asks(_frame_at(start)), "and asks when the park comes into view")
 
 func _test_walk_wide_asks_for_an_amber_caret_ahead(t: TestRunner) -> void:
 	var ahead := Node2D.new()

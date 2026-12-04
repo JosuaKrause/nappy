@@ -453,8 +453,8 @@ func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
 	_put_the_start_away(rig)
 
 ## **Each walk in a city starts the thought bubbles afresh** (`HintWatch.begin_walk()`), as the
-## car-free start is started: handed today's tutorial route on a day that walks it, a retry of it
-## included, and none on any other day. The watch is a fake that records what it is handed.
+## car-free start is started: handed today's tutorial route on a day that walks one (day 1's or day
+## 2's), a retry of it included, and none on any other day. The watch is a fake that records what it is handed.
 func _test_each_walk_starts_the_thought_bubbles_afresh(t: TestRunner) -> void:
 	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
 	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
@@ -473,8 +473,16 @@ func _test_each_walk_starts_the_thought_bubbles_afresh(t: TestRunner) -> void:
 	world = rig["world"]
 	world.use_hints(hints)
 	_start(rig["director"], day_two)
-	t.check(hints.walks().size() == 3 and hints.walks()[2] == null,
-			"day 2 starts the watch with no route")
+	t.check(hints.walks().size() == 3 and hints.walks()[2] == route,
+			"day 2 starts the watch with its route")
+	_put_the_start_away(rig)
+	var day_three := DaySpec.for_day(3, 210.0)
+	rig = _start_rig(t, day_three, false, null, null)
+	world = rig["world"]
+	world.use_hints(hints)
+	_start(rig["director"], day_three)
+	t.check(hints.walks().size() == 4 and hints.walks()[3] == null,
+			"day 3 starts the watch with no route")
 	_put_the_start_away(rig)
 	hints.free()
 

@@ -3,11 +3,12 @@ extends RefCounted
 ## **A tutorial route**, day 1's or day 2's: the doorstep's street (the first block), then the lesson
 ## streets one after another, ending at the junction on its park's near corner, where she steps off the
 ## last box onto the first sidewalk cell that touches the park (the end cell), the way she
-## is taught to walk on the day whose spec walks the tutorial (`DaySpec.walks_the_tutorial()`). **A
+## is taught to walk on the day whose spec walks the tutorial (`DaySpec.tutorial_walk()`). **A
 ## route ends where it touches a park**: the street that goes on along the park is not on it, so it is
 ## no lesson street, the opening shot never travels it and the hints leave it alone. A pure function
-## of the run's city map, worked out once in the composition root (`main._build_the_city()`) and
-## handed to `City`, which hands it on in the day's `DayStreets`; nothing derives it a second time, and a city handed none has none.
+## of the run's city map, worked out once per walk (`TutorialWalks`, built in the composition root,
+## `main._build_the_city()`) and handed to `City`, which hands the day's on in its `DayStreets`; nothing
+## derives it a second time, and a city handed none has none.
 ##
 ## **The route is read from the ground the generator laid** (`on()`, `TutorialGround`, one walk
 ## of it), never searched for: the generator lays both walks' parks, lesson streets, park streets and
@@ -42,6 +43,9 @@ var _park_street: StreetNetwork.Segment = null
 var _also_open: Array[StreetNetwork.Segment] = []
 ## The calm ground of the park of the walk walked before, empty for none: day 2's is day 1's park.
 var _remembered_park := Rect2i()
+## Which lesson stands on which lesson street and the rows the dawn stands on the route
+## (`TutorialLessons`): the walk's own, so a route answers only the lessons its walk teaches.
+var _layout: TutorialLessons.Layout
 ## The map the route was laid on, for the questions about what opens onto it.
 var _map: CityMap
 ## The route's units in the order she walks them (`_route_units()`), laid on the first ask.
@@ -55,11 +59,13 @@ var _end_cell_known := false
 ## A route laid by hand or by `on()`: the doorstep's street, the lesson streets in order, the
 ## junctions from the doorstep's street to the far end of the last one, the park, the street
 ## along the park the route ends beside, or null, the streets it leaves open besides that one, and the
-## calm ground of the park walked to the day before, empty for none.
+## calm ground of the park walked to the day before, empty for none, and the walk's lessons, none for a
+## route laid with none.
 func _init(map: CityMap, home: StreetNetwork.Segment, streets: Array[StreetNetwork.Segment],
 		junctions: Array[Vector2i], park_block: Vector2i, park_rect: Rect2i,
 		park_street: StreetNetwork.Segment = null,
-		also_open: Array[StreetNetwork.Segment] = [], remembered_park := Rect2i()) -> void:
+		also_open: Array[StreetNetwork.Segment] = [], remembered_park := Rect2i(),
+		layout: TutorialLessons.Layout = null) -> void:
 	_map = map
 	_home = home
 	_streets = streets
@@ -69,6 +75,7 @@ func _init(map: CityMap, home: StreetNetwork.Segment, streets: Array[StreetNetwo
 	_park_street = park_street
 	_also_open = also_open
 	_remembered_park = remembered_park
+	_layout = layout if layout != null else TutorialLessons.Layout.new()
 
 # ---------------------------------------------------------------- questions ---
 
@@ -105,9 +112,7 @@ func facing_from(doorstep: Vector2) -> Vector2:
 	return Vector2.DOWN if junction.y > doorstep.y else Vector2.UP
 
 ## The lesson streets, in the order she walks them, the first leaving the doorstep's street at
-## the junction the route leaves it by: the streets a day that leaves day 1's walk open keeps
-## unsealed and unclosed (`SealPlanner`, `ClosurePlanner`) and keeps a sidewalk of
-## (`OneSidewalkOpenRule`).
+## the junction the route leaves it by.
 func lesson_streets() -> Array[StreetNetwork.Segment]:
 	return _streets.duplicate()
 
@@ -250,34 +255,22 @@ static func _box(junction: Vector2i) -> Rect2i:
 
 # ------------------------------------------------------------------- lessons ---
 
-## **The lessons along the route, numbered as the progression numbers them** (gentle-owl #1253):
-## (1) get to the park is the walk itself, then (2) a noise source she can pass wide, (3) one with
-## less room, (4) crossing the road with no cars about, (5) crossing the road with cars, and (6)
-## timing the yeller. Four stand on a lesson street of their own (`lesson_street()`); the two
-## crossings are junctions: (4)'s at the start of its street (`crossing_with_no_cars()`), and (5)'s
-## the far end of that street, where the line crosses a carriageway again (`_lay_the_line()`).
-enum Lesson { NOISE_PASSED_WIDE = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_NO_CARS = 4,
-		CROSSING_WITH_CARS = 5, TIMING_THE_YELLER = 6 }
-
 ## Where none is: a junction for a lesson the route is too short to lay.
 const NO_JUNCTION := Vector2i(-1, -1)
 
-## **The lesson street `lesson` stands on**, or null for a crossing or on a route too short for it.
-## The streets count back from the last, which carries the yeller: the street along the park is no
-## lesson street, since a field on it would reach the park she has not used yet, which no row may
-## (`UnusedCalmRule`). So the yeller is on the last street, the last street before the park, the
-## crossing with no cars at the start of the street before his, the dog walker's street before that
-## and the market stall's before that, and a route of five lesson streets leaves its first one
-## empty. *Proposed, not asked for:* the street each lesson takes is the builder's reading of the
-## progression.
-func lesson_street(lesson: Lesson) -> StreetNetwork.Segment:
+## **The lesson street `lesson` stands on**, or null for a crossing, for a lesson the route's layout does
+## not have (`TutorialLessons.Layout`: day 2's has none yet) or on a route too short for it. The street
+## along the park is no lesson street, since a field on it would reach the park she has not used yet,
+## which no row may (`UnusedCalmRule`). *Proposed, not asked for:* the street each of day 1's lessons
+## takes is the builder's reading of the progression.
+func lesson_street(lesson: TutorialLessons.Lesson) -> StreetNetwork.Segment:
 	var index := _index_of(lesson)
 	return _streets[index] if index >= 0 else null
 
 ## **Whether `tile` is on the street `lesson` stands on** (`lesson_street()`): what the director
 ## asks before it sends lesson (3)'s dog walker. False for a crossing, or on a route too short for
 ## the lesson.
-func is_on_lesson(lesson: Lesson, tile: Vector2i) -> bool:
+func is_on_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 	var street := lesson_street(lesson)
 	return street != null and street.tile_rect().has_point(tile)
 
@@ -286,7 +279,8 @@ func is_on_lesson(lesson: Lesson, tile: Vector2i) -> bool:
 ## junction box she comes onto it by, or the street itself. Where the director asks to send lesson
 ## (3)'s dog walkers, which may set off before she turns the corner (`way_toward_her_along()`). False
 ## for a crossing, or on a route too short for it.
-func is_coming_to_lesson(lesson: Lesson, tile: Vector2i, homeward := false) -> bool:
+func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
+		homeward := false) -> bool:
 	var index := _index_of(lesson)
 	if index < 0:
 		return false
@@ -304,7 +298,7 @@ func is_coming_to_lesson(lesson: Lesson, tile: Vector2i, homeward := false) -> b
 ## the junction box she comes onto it by from home, and every lesson street and junction box after
 ## it. On her walk home the director holds its route bag here until lesson (3)'s street has sent her
 ## its dog walker (`EventDirector`). False for a crossing, or on a route too short for it.
-func lies_toward_the_park(lesson: Lesson, tile: Vector2i) -> bool:
+func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 	var index := _index_of(lesson)
 	if index < 0:
 		return false
@@ -322,7 +316,8 @@ func lies_toward_the_park(lesson: Lesson, tile: Vector2i) -> bool:
 ## round the corner she has still to turn, where the line straight on from her has no ground past the
 ## street's far end (a T, a calm zone, the map's edge). Empty for a crossing, or on a route too short
 ## for it.
-func way_toward_her_along(lesson: Lesson, homeward := false) -> PackedVector2Array:
+func way_toward_her_along(lesson: TutorialLessons.Lesson,
+		homeward := false) -> PackedVector2Array:
 	var street := lesson_street(lesson)
 	if street == null:
 		return PackedVector2Array()
@@ -356,11 +351,51 @@ func far_sidewalk(segment: StreetNetwork.Segment) -> Rect2i:
 		return Rect2i()
 	return Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)[1 - _line()[index]]
 
+## **The rows the dawn stands on this route**, in the order it stands them (`TutorialLessons.Layout.slots()`):
+## day 1's three, none for the second walk yet.
+func lesson_slots() -> Array[TutorialLessons.Slot]:
+	return _layout.slots()
+
+## **The tiles of `slot`**, in the order they are offered: the tiles of the slot's sidewalk of its street
+## (the line's or the far one), nearest the place its offers start from (the middle of the sidewalk,
+## the junction box she comes onto the street by, or the box at its far end), ties in reading order.
+## Empty where the route has no such street.
+func tiles_for(slot: TutorialLessons.Slot) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	if slot.street() < 0 or slot.street() >= _streets.size():
+		return tiles
+	var street := _streets[slot.street()]
+	var band := line_sidewalk(street) if slot.sidewalk() == TutorialLessons.Sidewalk.LINE \
+			else far_sidewalk(street)
+	var from := Vector2(band.get_center())
+	if slot.from() == TutorialLessons.From.ARRIVAL_BOX:
+		from = _box_centre(_junctions[slot.street()])
+	elif slot.from() == TutorialLessons.From.FAR_BOX:
+		from = _box_centre(_junctions[slot.street() + 1])
+	for y in range(band.position.y, band.end.y):
+		for x in range(band.position.x, band.end.x):
+			tiles.append(Vector2i(x, y))
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := (Vector2(a) - from).length_squared()
+		var db := (Vector2(b) - from).length_squared()
+		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	return tiles
+
+## The centre of `junction`'s box, in tiles.
+static func _box_centre(junction: Vector2i) -> Vector2:
+	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
+
+## **Whether she has walked this route's first streets before**: the route remembers the park of the
+## walk walked before it (day 2's remembers day 1's), so she is heading for a park she knows and the
+## way-to-park bubble does not spend its show at the start (`WayToParkWatcher`).
+func is_walked_again() -> bool:
+	return _remembered_park.has_area()
+
 ## **The junction where lesson (4) is crossed**, at the start of its street: the line arrives there
 ## on the sidewalk the van shuts just past the box and leaves on the other, so it crosses the
 ## street's carriageway. `NO_JUNCTION` on a route too short for it.
 func crossing_with_no_cars() -> Vector2i:
-	var index := _index_of(Lesson.CROSSING_WITH_NO_CARS)
+	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
 	return _junctions[index] if index >= 0 else NO_JUNCTION
 
 ## **The ground past the crossing with no cars**, as tile rects: the sidewalk the line leaves lesson
@@ -372,7 +407,7 @@ func crossing_with_no_cars() -> Vector2i:
 ## lesson (4).
 func ground_past_the_crossing_with_no_cars() -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
-	var index := _index_of(Lesson.CROSSING_WITH_NO_CARS)
+	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
 	if index < 0:
 		return rects
 	rects.append(line_sidewalk(_streets[index]))
@@ -566,15 +601,11 @@ func _find_the_end_cell() -> Rect2i:
 			return rect
 	return Rect2i()
 
-## The index into `_streets` of the street `lesson` stands on, counted back from the last; -1
-## for a crossing with cars, which is a junction, or on a route too short for it.
-func _index_of(lesson: Lesson) -> int:
-	if lesson == Lesson.CROSSING_WITH_CARS:
-		return -1
-	var order: Array[Lesson] = [Lesson.NOISE_PASSED_WIDE, Lesson.NOISE_WITH_LESS_ROOM,
-			Lesson.CROSSING_WITH_NO_CARS, Lesson.TIMING_THE_YELLER]
-	var index := _streets.size() - order.size() + order.find(lesson)
-	return index if index >= 0 else -1
+## The index into `_streets` of the street `lesson` stands on, per the route's layout; -1 for a crossing,
+## which is a junction, for a lesson the layout does not have, or on a route too short for it.
+func _index_of(lesson: TutorialLessons.Lesson) -> int:
+	var index := _layout.street_of(lesson)
+	return index if index < _streets.size() else -1
 
 ## The side of each lesson street the line keeps to, in `_streets`' order, as an index into
 ## `Corridor.sidewalk_bands()` of the street's rect: laid on the first ask (`_lay_the_line()`).
@@ -587,10 +618,12 @@ func _line() -> Array[int]:
 
 ## **The line, chosen among every choice of sides**, the route's few streets making that a few
 ## dozen: at the last junction the fewest carriageways crossed from the last street's sidewalk to
-## the end cell's corner, where the tree's branch reaches the park; at
-## lesson (4)'s junction a change of side across its street, so the sidewalk she arrives toward is
-## the one the van shuts; a carriageway crossed at lesson (5)'s junction where any line crosses one
-## there; and, of the rest, the fewest crossings before lesson (4), where crossing is not yet
+## the end cell's corner, where the tree's branch reaches the park; for a route with a remembered
+## park, on the street that arrives at a junction beside that park the sidewalk away from it, so she
+## walks past its corner on the far side (`_far_from_the_remembered_park()`); where the layout has
+## lesson (4), a change of side across its street at its junction, so the sidewalk she arrives toward
+## is the one the van shuts; a carriageway crossed at lesson (5)'s junction where any line crosses
+## one there; and, of the rest, the fewest crossings before lesson (4), where crossing is not yet
 ## taught, then the fewest in all.
 func _lay_the_line() -> Array[int]:
 	var count := _streets.size()
@@ -599,13 +632,19 @@ func _lay_the_line() -> Array[int]:
 		return best
 	var end := _end_corner()
 	var last := _junctions[count]
-	var crossing := _index_of(Lesson.CROSSING_WITH_NO_CARS)
+	var crossing := _index_of(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
+	var far: Array[int] = []
+	for i in count:
+		far.append(_far_from_the_remembered_park(i))
 	var best_cost := INF
 	for bits in 1 << count:
 		var sides: Array[int] = []
 		for i in count:
 			sides.append((bits >> i) & 1)
 		var cost := _cost_of(sides, crossing)
+		for i in count:
+			if far[i] >= 0 and sides[i] != far[i]:
+				cost += NEAR_SIDE_COST
 		if end.x >= 0:
 			cost += _crossings(last, _corner(_streets[count - 1], sides[count - 1], last), end)
 		if cost < best_cost:
@@ -616,8 +655,28 @@ func _lay_the_line() -> Array[int]:
 		best.fill(0)
 	return best
 
+## What walking on the sidewalk of a street beside the remembered park nearest it costs in
+## `_lay_the_line()`: more than any number of carriageways a line crosses, so the far side wins
+## wherever it can be walked.
+const NEAR_SIDE_COST := 10000.0
+
+## The side (as an index into `Corridor.sidewalk_bands()`) of lesson street `index` away from the
+## remembered park where that street arrives at a junction beside the park, else -1: a route with no
+## remembered park, and every street that does not arrive at a corner of it, has no side to keep.
+func _far_from_the_remembered_park(index: int) -> int:
+	if not _remembered_park.has_area():
+		return -1
+	if not _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(_junctions[index + 1])):
+		return -1
+	var street := _streets[index]
+	var park_at := Vector2(_remembered_park.get_center())
+	var street_at := Vector2(street.tile_rect().get_center())
+	var near := (0 if park_at.y < street_at.y else 1) if street.horizontal \
+			else (0 if park_at.x < street_at.x else 1)
+	return 1 - near
+
 ## What a choice of `sides` costs (`_lay_the_line()`): `INF` where it does not cross lesson
-## (4)'s street at `crossing`'s junction.
+## (4)'s street at `crossing`'s junction, `crossing` being -1 where the layout has no such lesson.
 func _cost_of(sides: Array[int], crossing: int) -> float:
 	var cost := 0.0
 	for i in sides.size():
@@ -632,9 +691,9 @@ func _cost_of(sides: Array[int], crossing: int) -> float:
 			crossed = _crossings(junction, arriving, leaving)
 			if i == crossing and _across(_streets[i], arriving) == sides[i]:
 				return INF
-		if i < crossing:
+		if crossing >= 0 and i < crossing:
 			cost += 10.0 * crossed
-		elif i == crossing + 1 and crossed == 0:
+		elif crossing >= 0 and i == crossing + 1 and crossed == 0:
 			cost += 1000.0
 		else:
 			cost += crossed
@@ -692,8 +751,11 @@ func _end_corner() -> Vector2i:
 ## walk that starts with another's streets (day 2's) that walk's park street, left open, and its park,
 ## remembered. Null for no walk, and where the walk does not stand on the map (a street gone, a park
 ## missing). The generator lays the ground from the home block its home notch is carved in, so the
-## first junction is always an end of the doorstep's street.
-static func on(map: CityMap, walk: TutorialGround.Walk) -> TutorialRoute:
+## first junction is always an end of the doorstep's street. `layout` is the walk's lessons
+## (`TutorialLessons.layout_for()`); the generator's own check of the laid ground hands none, since it
+## asks nothing of a lesson.
+static func on(map: CityMap, walk: TutorialGround.Walk,
+		layout: TutorialLessons.Layout = null) -> TutorialRoute:
 	var home := ClosurePlanner.home_street(map)
 	if walk == null or not home:
 		return null
@@ -720,7 +782,7 @@ static func on(map: CityMap, walk: TutorialGround.Walk) -> TutorialRoute:
 	if not park:
 		return null
 	return TutorialRoute.new(map, home, streets, walk.junctions(), park.block, park.rect,
-			park_street, also_open, remembered)
+			park_street, also_open, remembered, layout)
 
 ## The street with `key` where the city has it, else null.
 static func _street_of(map: CityMap, key: Vector3i) -> StreetNetwork.Segment:

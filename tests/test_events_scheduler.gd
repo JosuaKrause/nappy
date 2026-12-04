@@ -1254,7 +1254,7 @@ func _test_a_park_stays_reachable_every_day(t: TestRunner) -> void:
 ## The seals are `tests/test_seals.gd`'s; this plans the dawn's events on the same tree.
 func _test_day_one_on_the_tutorial_tree(t: TestRunner) -> void:
 	var map := _map()
-	var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+	var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 	t.check(tutorial != null, "the shared city has a tutorial route")
 	if not tutorial:
 		return

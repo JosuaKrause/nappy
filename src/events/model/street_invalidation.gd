@@ -33,14 +33,12 @@ var _refusals := {}
 ## has not used, `doors` where the region doors' bodies stand, `one_notice` the plan builder where
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
 ## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question.
-## `kept` is the streets off the routes that keep one sidewalk open as a route's do: the lesson
-## streets of day 1's walk on the day that leaves it open (`DayStreets.tutorial_walk_left_open()`),
-## else none. `keeps_the_main_road_open` is the walk's own answer, `not
+## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
 ## which seals the main road itself.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
-		kept: Array[StreetNetwork.Segment] = [], keeps_the_main_road_open: bool = true) -> void:
+		keeps_the_main_road_open: bool = true) -> void:
 	_map = map
 	_corridor = corridor
 	_rules.append(UnusedCalmRule.new(leave_alone))
@@ -52,7 +50,7 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(PacingOpeningRule.new(map, corridor))
 	_rules.append(RouteGroundRule.new(map, corridor))
 	if corridor and not walk:
-		_rules.append(OneSidewalkOpenRule.new(map, corridor, kept))
+		_rules.append(OneSidewalkOpenRule.new(map, corridor))
 	if one_notice:
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:

@@ -4,7 +4,10 @@ extends HintWatcher
 ## the opening shot has shown the park, and again when the tutorial park first comes into her view,
 ## the one moment the picture matches what is on screen; it stops once she is in the park
 ## (curly-moose #819: a direction to a park on day 1). The route is handed at each walk's start
-## (`begin_walk()`), so a retried day 1 shows both from the start again.
+## (`begin_walk()`), so a retried day 1 shows both from the start again. **On a route she has walked
+## before** (`TutorialRoute.is_walked_again()`, day 2's) **the start shows nothing**: she is heading
+## for a park she remembers, and the one show a clean day 1 leaves belongs to the new park when it
+## comes into view.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **those two moments, not every
 ## junction the route passes**, since a picture with no arrow at a junction where no park is in
@@ -30,7 +33,7 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(route: TutorialRoute) -> void:
 	_route = route
-	_start_due = route != null
+	_start_due = route != null and not route.is_walked_again()
 	_sight_due = route != null
 	_in_the_park = false
 	if route != null:

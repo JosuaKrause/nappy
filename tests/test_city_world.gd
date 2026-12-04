@@ -28,7 +28,39 @@ func run(t: TestRunner) -> void:
 	_test_calm_ground_fills_sleepiness_faster_than_the_street(t, city)
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
+	_test_a_walk_is_handed_only_while_its_park_is_unused(t, city, run)
 	city.free()
+
+## **A day's tutorial route is handed only while its park is unused** (`City.tutorial_route_for()`):
+## day 2's ends at the second park, so after she settled in the first park the day still gets its
+## route, and after she settled in the second park it gets none, an ordinary day on which that park
+## is spoiled as any is. Day 3 walks no route at all.
+func _test_a_walk_is_handed_only_while_its_park_is_unused(t: TestRunner, city: City,
+		run: RunState) -> void:
+	var map := city.map()
+	var ground := map.tutorial_ground()
+	if ground == null:
+		t.check(false, "the city's map lays a tutorial ground")
+		return
+	city.use_tutorial_walks(TutorialWalks.on(map))
+	var first_park := ground.first_walk().park_block()
+	var second_park := ground.walks()[1].park_block()
+	run.header().set_day(2)
+	var day_two := DaySpec.for_day(2)
+	t.check(city.tutorial_route_for(DaySpec.for_day(3)) == null,
+			"a day that walks no route is handed none")
+	t.check(city.tutorial_route_for(day_two) != null
+			and city.tutorial_route_for(day_two).park_block() == second_park,
+			"day 2 is handed the route that ends at the second park")
+	GivenRun.settled(run, 1, first_park)
+	t.check(city.tutorial_route_for(day_two) != null
+			and city.tutorial_route_for(day_two).park_block() == second_park,
+			"settled in the first park, day 2 is handed the same route")
+	GivenRun.settled(run, 1, second_park)
+	t.check(city.tutorial_route_for(day_two) == null,
+			"settled in the second park, day 2 is handed none")
+	GivenRun.settled(run, 1, Vector2i(-1, -1))
+	city.use_tutorial_walks(null)
 
 ## Carrying the resistance's package makes every street after it decay slower
 ## (`City.RESISTANCE_PACKAGE_DECAY_MULTIPLIER`): the city's answer to the baby at a spot, read before

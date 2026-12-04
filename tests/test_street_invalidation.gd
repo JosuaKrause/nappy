@@ -143,10 +143,9 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 	t.check(not ordinary.seals_off_the_main_road() and escape.seals_off_the_main_road(),
 			"the day keeps the main road and the escape seals it, by their own settings")
 	var none: Array[Rect2] = []
-	var no_kept: Array[StreetNetwork.Segment] = []
-	var day := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, no_kept,
+	var day := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null,
 			not ordinary.seals_off_the_main_road())
-	var night := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, no_kept,
+	var night := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null,
 			not escape.seals_off_the_main_road())
 	var tile := Vector2i(SPINE * CityMap.period() + 3, 20)
 	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), map.tile_to_world(tile))

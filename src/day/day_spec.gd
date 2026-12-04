@@ -80,6 +80,10 @@ enum DirectorSends {
 ## Where the walk is: the city, or the building the escape starts in.
 enum World { CITY, BUILDING }
 
+## Which of the run's two laid tutorial walks (`TutorialGround.walks()`, in that order) a day walks:
+## day 1's, day 2's, or neither.
+enum TutorialWalk { NONE, FIRST, SECOND }
+
 ## What winning the day is.
 enum Goal {
 	## Her own front door, reached with the baby asleep — every one of the fourteen days.
@@ -309,20 +313,17 @@ const EMPTY_MARBLE := ""
 ## Whether the region wall divides the city today, set by `for_day()` and read through
 ## `region_wall_stands()`.
 var _region_wall_stands := false
-## Whether the day walks day 1's tutorial route, set by `for_day()` and read through
-## `walks_the_tutorial()`.
-var _walks_the_tutorial := false
-## Whether the day leaves day 1's walk to the tutorial park open, set by `for_day()` and read
-## through `leaves_the_tutorial_walk_open()`.
-var _leaves_the_tutorial_walk_open := false
+## Which of the run's laid tutorial walks the day walks, set by `for_day()` and read through
+## `tutorial_walk()`.
+var _tutorial_walk := TutorialWalk.NONE
 
 ## One of the fourteen days, `day_length` seconds long.
 static func for_day(day: int, day_length := Tuning.DAY_LENGTH_SECONDS) -> DaySpec:
 	var spec := DaySpec.new()
 	spec._number = day
 	spec._length = day_length
-	spec._walks_the_tutorial = day == 1
-	spec._leaves_the_tutorial_walk_open = day == 2
+	spec._tutorial_walk = TutorialWalk.FIRST if day == 1 \
+			else (TutorialWalk.SECOND if day == 2 else TutorialWalk.NONE)
 	spec._region_wall_stands = day >= Tuning.REGION_WALL_FIRST_DAY
 	if spec.region_wall_stands():
 		spec.wall_row_share = GATEHOUSE_DAY_WALL_ROW_SHARE
@@ -568,20 +569,31 @@ func seal_pictures() -> SealPictures:
 func seals_off_the_main_road() -> bool:
 	return _seals_the_main_road
 
-## **Whether the day walks the tutorial route** (`TutorialRoute`): day 1, sealed off past its first
-## block (gentle-owl #1253). A setting of the day rather than a check of its number, so every
-## reader asks the spec; false for the escape's sections and an authored scene.
-func walks_the_tutorial() -> bool:
-	return _walks_the_tutorial
+## **Which of the run's laid tutorial walks the day walks** (`TutorialWalks`, `TutorialRoute`): the
+## first on day 1 and the second on day 2, sealed off past its first block (gentle-owl #1253), and
+## none on every other day, the escape's sections and an authored scene. A setting of the day rather
+## than a check of its number, so every reader asks the spec. Whether the route is handed on the day
+## is the city's to say: day 2's is not where she settled in its park on day 1
+## (`City.tutorial_route_for()`).
+func tutorial_walk() -> TutorialWalk:
+	return _tutorial_walk
 
-## **Whether the day leaves day 1's walk to the tutorial park open** (`TutorialRoute`): day 2, so
-## that a player who walks the same way again finds the park she settled in spoiled at its end
-## *(minty-dolphin #834, the player: "there should be a path that touches the first day's park so
-## the player learns this lesson (since they are free to go to it again)")*. Only where she settled
-## in that park on day 1 (`City` asks, `DayStreets.tutorial_walk_left_open()` answers); false for
-## every other day, the escape's sections and an authored scene.
-func leaves_the_tutorial_walk_open() -> bool:
-	return _leaves_the_tutorial_walk_open
+## **Whether the day walks a tutorial route at all** (`tutorial_walk()` is not `NONE`): the question
+## a reader that only needs "is a route handed today" asks.
+func walks_the_tutorial() -> bool:
+	return _tutorial_walk != TutorialWalk.NONE
+
+## **Whether the cars wait, parked, until she has crossed the first street with no cars about**
+## (`CarFreeStart`): day 1 alone, whose lesson is the controls *(minty-dolphin #867)*. The
+## second day's cars drive from the first frame.
+func starts_car_free() -> bool:
+	return _tutorial_walk == TutorialWalk.FIRST
+
+## **Whether the day opens on a shot of its park** (`OpeningShot`): day 1 alone *(inbox #1954 in
+## cozy-squirrel, the player: "no opening shots after day 1 -- the player will remember the park
+## and try to go the same route again")*.
+func opens_on_a_shot() -> bool:
+	return _tutorial_walk == TutorialWalk.FIRST
 
 ## Whether every street and through-alley off the walk is sealed, rather than a share of them
 ## (`_seals_every_street_off_the_walk`).

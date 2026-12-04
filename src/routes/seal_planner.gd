@@ -65,8 +65,8 @@ extends RefCounted
 ## **The doorstep is exempt.** `ClosurePlanner.home_street(map)` is never sealed, for the same
 ## reason it is never closed: the home is a notch with one exit, so sealing it seals her in.
 ##
-## **On the day she walks the tutorial route, nothing leaves it past its first block**
-## (`DaySpec.walks_the_tutorial()`, `TutorialRoute`, handed in by `DayPlanner`): the day's tree has
+## **On the days she walks a tutorial route, nothing leaves it past its first block**
+## (`DaySpec.tutorial_walk()`, `TutorialRoute`, handed in by `DayPlanner`): the day's tree has
 ## no other branch there, so every side street off it is already one this pass seals, and it seals
 ## each at its mouth on the route, never thinned (`_seal_a_mouth()`), and walls every through-alley
 ## mouth on a lesson street (`_seal_alley_mouths()`). Both stand between the route and ground the
@@ -74,13 +74,13 @@ extends RefCounted
 ## the generator's second opinion asked of the laid route (`TutorialRoute.reaches_a_second_area()`)
 ## stays reachable.
 ##
-## **On the day after it, day 1's walk is left open** where she settled in the tutorial park
-## (`DaySpec.leaves_the_tutorial_walk_open()`, `DayStreets.tutorial_walk_left_open()`, handed in
-## by `DayPlanner`): the route's lesson streets carry no seal, though today's tree no longer grows a
-## branch to the park, so walking the same way again leads her to the park spoiled *(minty-dolphin
-## #834, the player: "spoiled actually teaches the lesson. there should be a path that touches the
-## first day's park")*. Its side streets are sealed like any other street off the tree. Leaving a
-## street unsealed only adds ground she can reach, so no guarantee here rests on the walk: it is the
+## **The streets a route leaves open carry no seal** (`TutorialRoute.leaves_open()`): its own park
+## street, and on day 2 day 1's park street too, where the remembered streets lead and the way
+## overshoots into a dead end at the far junction, whose three other arms are sealed at their mouths
+## as the route's other side streets are. The remembered streets themselves are the route's, so they
+## are on day 2's tree and no seal reaches them *(minty-dolphin #834, the player: "spoiled actually
+## teaches the lesson. there should be a path that touches the first day's park")*. Leaving a street
+## unsealed only adds ground she can reach, so no guarantee here rests on the walk: it is the
 ## **city** skill's one exception, a pass that only removes obstruction.
 ##
 ## **The main road is exempt too, and that is a decision rather than an oversight.** *(2026-09-03,
@@ -303,17 +303,12 @@ static func _candidate(id: String, strength: int, def_ids: Array[String],
 ## mouth on a lesson street is walled, so no way leaves the route past its first block. See
 ## `_seal_a_mouth()` and `_seal_alley_mouths()`.
 ##
-## `left_open` is day 1's tutorial route on a day that leaves its walk open
-## (`DayStreets.tutorial_walk_left_open()`, handed on by `DayPlanner`), null on every other day:
-## its lesson streets carry no seal, so the same walk leads her to the park she used, spoiled. See
-## the class doc.
-##
 ## `doors` is today's region doors' plans (`RegionPlan.door_plans()`), which an alley-mouth seal
 ## stands clear of (`alley_mouth_body_rect()`). Empty on a walk with no doors.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: RouteSource,
 		rng: RandomNumberGenerator, skip: Dictionary = {},
 		held: HeldStreets = null, tutorial: TutorialRoute = null,
-		left_open: TutorialRoute = null, doors: Array[EventPlan] = []) -> Array[EventPlan]:
+		doors: Array[EventPlan] = []) -> Array[EventPlan]:
 	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
 	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
 	# itself is, rather than trusting a caller to clear it first.
@@ -345,18 +340,14 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 	# The side streets off the tutorial route past its first block, each with the end (or both)
 	# that opens onto the route; empty on a day that does not walk it.
 	var mouths := _mouths_of(tutorial)
-	# Day 1's walk to the park she used, on the day that leaves it open; empty on every other day.
-	var walk_left_open := {}
-	if left_open != null:
-		for segment in left_open.lesson_streets():
-			walk_left_open[segment.key()] = true
 	for segment in map.street_network().segments():
 		var key := segment.key()
-		if skip.has(key) or walk_left_open.has(key):
+		if skip.has(key):
 			continue
 		# The streets the tutorial route leaves open are off the tree (the route ends at its park's
 		# junction) and stay open and empty on the day she walks the route: a body beside open grass
-		# closes nothing, and would stand a tile or two from the one cell she steps off on.
+		# closes nothing, and would stand a tile or two from the one cell she steps off on; and on
+		# day 2 day 1's park street is where the remembered way overshoots, ending at its far box.
 		if tutorial != null and tutorial.leaves_open(segment):
 			continue
 		# A side street's mouth is sealed even where a branch runs along the street's far half (a
@@ -410,7 +401,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 ## noise she passes wide and the delivery van the sidewalk that makes her cross. Only the van's
 ## entry does work here: the stall's reach already passes `TUTORIAL_MOUTH_MOST_REACH`, and the entry
 ## stays so the lesson rows are left out by what they are, whatever their reach is set to.
-const _TUTORIAL_LESSON_ROWS := [DawnTutorial.NOISE_PASSED_WIDE, DawnTutorial.SHUTS_HER_SIDEWALK]
+const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK]
 
 ## How far across her line a soft pair at a side street's mouth may reach before it can refuse a
 ## lesson's tiles: the distance between the two lanes of a sidewalk (32px), which is the construction

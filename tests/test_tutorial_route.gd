@@ -37,10 +37,11 @@ func run(t: TestRunner) -> void:
 	_test_ground_is_what_the_route_runs_over(t, map, route)
 	_test_her_front_step_is_ground_the_route_starts_on(t)
 	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
-	_test_the_lessons_count_back_from_the_last_street(t, map)
+	_test_the_lessons_stand_on_the_streets_the_layout_names(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
-	_test_a_route_of_five_lesson_streets_leaves_its_first_empty(t, map)
+	_test_a_slots_tiles_are_its_sidewalks(t, map)
+	_test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t, map)
 	_test_the_route_is_read_from_the_laid_ground(t)
 	_test_the_second_walks_route_is_read_from_the_laid_ground(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
@@ -307,9 +308,9 @@ func _test_a_zone_block_of_the_park(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------- lessons ---
 
-## A route of four lesson streets: south from (2, 2), east twice, south, ending at (4, 4), the park's
-## north-west corner, the park street going on south along its west side; `first` puts one more
-## lesson street before them, south from (2, 1).
+## A route of four lesson streets with day 1's lessons (`TutorialLessons.layout_for()`): south from
+## (2, 2), east twice, south, ending at (4, 4), the park's north-west corner, the park street going on
+## south along its west side; `first` puts one more lesson street before them, south from (2, 1).
 static func _lesson_route(map: CityMap, first := false) -> TutorialRoute:
 	var junctions: Array[Vector2i] = [Vector2i(2, 2), Vector2i(2, 3), Vector2i(3, 3),
 			Vector2i(4, 3), Vector2i(4, 4)]
@@ -320,7 +321,8 @@ static func _lesson_route(map: CityMap, first := false) -> TutorialRoute:
 		streets.append(_arm_of(map, junctions[i - 1], junctions[i]))
 	return TutorialRoute.new(map, _arm_of(map, junctions[0], junctions[0] + Vector2i.LEFT),
 			streets, junctions, Vector2i(4, 4), CityMap.block_rect(Vector2i(4, 4)),
-			_arm_of(map, Vector2i(4, 4), Vector2i(4, 5)))
+			_arm_of(map, Vector2i(4, 4), Vector2i(4, 5)), [] as Array[StreetNetwork.Segment],
+			Rect2i(), TutorialLessons.layout_for(DaySpec.TutorialWalk.FIRST))
 
 static func _arm_of(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
 	for segment in map.street_network().at_junction(junction):
@@ -395,33 +397,33 @@ func _test_the_junctions_are_a_copy_of_the_chain(t: TestRunner, route: TutorialR
 	junctions.clear()
 	t.check(route.junctions().size() == 3, "the junctions answered are a copy")
 
-## **The lessons count back from the last lesson street**, the one that ends at the park's corner:
-## the yeller on it, the crossing with no cars at the start of the street before his, the dog
-## walker's and the stall's before that. The park street carries none and is no lesson street.
-func _test_the_lessons_count_back_from_the_last_street(t: TestRunner, map: CityMap) -> void:
+## **The lessons stand on the streets the route's layout names**, day 1's: the stall's on the first,
+## the dog walker's on the second, the crossing with no cars at the start of the third and the yeller
+## on the fourth, the last, which ends at the park's corner. The park street carries none and is no
+## lesson street.
+func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map: CityMap) -> void:
 	var route := _lesson_route(map)
 	var streets := route.lesson_streets()
-	t.check(route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) == streets[0]
-			and route.lesson_street(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM) == streets[1]
-			and route.lesson_street(TutorialRoute.Lesson.CROSSING_WITH_NO_CARS) == streets[2]
-			and route.lesson_street(TutorialRoute.Lesson.TIMING_THE_YELLER) == streets[3],
+	t.check(route.lesson_street(TutorialLessons.Lesson.NOISE_PASSED_WIDE) == streets[0]
+			and route.lesson_street(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM) == streets[1]
+			and route.lesson_street(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS) == streets[2]
+			and route.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER) == streets[3],
 			"the lessons stand on the four lesson streets, in order, the yeller on the last")
 	t.check(streets.size() == 4, "the route's lesson streets are the four before the park street")
-	t.check(route.lesson_street(TutorialRoute.Lesson.CROSSING_WITH_CARS) == null,
+	t.check(route.lesson_street(TutorialLessons.Lesson.CROSSING_WITH_CARS) == null,
 			"the crossing with cars is a junction, not a street")
 	t.check(route.crossing_with_no_cars() == Vector2i(3, 3),
 			"lesson (4) is crossed at the start of its street (%s)" % route.crossing_with_no_cars())
-	t.check(route.is_on_lesson(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM,
+	t.check(route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
 			streets[1].tile_rect().get_center())
-			and not route.is_on_lesson(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM,
+			and not route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
 			streets[0].tile_rect().get_center()),
 			"she is on lesson (3)'s street on its tiles alone")
-	var short := _route(map)
-	t.check(short.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) == null
-			and short.lesson_street(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM) == null
-			and short.crossing_with_no_cars() == FIRST,
-			"a route of two streets has no street for the first two lessons and the later ones "
-			+ "count back from its last")
+	var bare := _route(map)
+	t.check(bare.lesson_street(TutorialLessons.Lesson.NOISE_PASSED_WIDE) == null
+			and bare.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER) == null
+			and bare.crossing_with_no_cars() == Vector2i(-1, -1) and bare.lesson_slots().is_empty(),
+			"a route handed no layout teaches nothing: no street for any lesson, no slot")
 
 ## **The line changes side across lesson (4)'s street at its start**, so the sidewalk she arrives
 ## toward is the far one, which the van shuts, **crosses a carriageway again at that street's far
@@ -484,13 +486,39 @@ static func _in_any(rects: Array[Rect2i], tile: Vector2i) -> bool:
 			return true
 	return false
 
-## **A route of five lesson streets leaves its first one empty**: the lessons still count back from
-## the last street.
-func _test_a_route_of_five_lesson_streets_leaves_its_first_empty(t: TestRunner,
+## **Each slot of the layout has tiles on the sidewalk and street it names**: the stall's on the first
+## street's far sidewalk, the van's on the third's far sidewalk nearest the box she crosses at, and
+## the yeller's on the last street's line sidewalk nearest the box she arrives by; a slot naming a
+## street the route does not have has none.
+func _test_a_slots_tiles_are_its_sidewalks(t: TestRunner, map: CityMap) -> void:
+	var route := _lesson_route(map)
+	var streets := route.lesson_streets()
+	var slots := route.lesson_slots()
+	t.check(slots.size() == 3, "day 1's layout stands three rows (%d)" % slots.size())
+	for slot in slots:
+		var street := streets[slot.street()]
+		var band := route.line_sidewalk(street) if slot.sidewalk() == TutorialLessons.Sidewalk.LINE \
+				else route.far_sidewalk(street)
+		var tiles := route.tiles_for(slot)
+		var inside := not tiles.is_empty()
+		for tile in tiles:
+			inside = inside and band.has_point(tile)
+		t.check(inside and tiles.size() == band.size.x * band.size.y,
+				"the tiles of %s are its street's sidewalk, all of them" % slot.row_id())
+	var elsewhere := TutorialLessons.Slot.new("market_stall", 9, TutorialLessons.Sidewalk.FAR,
+			TutorialLessons.From.MIDDLE)
+	t.check(route.tiles_for(elsewhere).is_empty(), "a slot naming a street the route lacks has no tiles")
+
+## **A route of five lesson streets takes day 1's layout by index**: the lessons stand on the streets
+## the layout names, counted from the first, so a street the layout does not name is left empty.
+func _test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t: TestRunner,
 		map: CityMap) -> void:
 	var route := _lesson_route(map, true)
-	t.check(route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE) == route.lesson_streets()[1],
-			"the stall stands on the second lesson street of five")
+	t.check(route.lesson_street(TutorialLessons.Lesson.NOISE_PASSED_WIDE) == route.lesson_streets()[0]
+			and route.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER)
+			== route.lesson_streets()[3] and route.lesson_streets().size() == 5,
+			"the stall stands on the first lesson street of five and the yeller on the fourth, "
+			+ "the fifth left without a lesson")
 
 
 # ----------------------------------------------------------------- the laid one ---

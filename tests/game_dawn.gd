@@ -29,8 +29,7 @@ var _doors := PackedVector2Array()
 var _standing: Array[EventPlan] = []
 var _trace: RunTrace = null
 var _roadblock: EventDef = null
-var _walk_left_open: TutorialRoute = null
-## Day 1's tutorial route (`tutorial()`), or null.
+## The tutorial route (`tutorial()`), or null.
 var _tutorial: TutorialRoute = null
 ## Whether `undrawn()` was said: the dawn left as the game leaves it, no unit drawn.
 var _undrawn := false
@@ -134,12 +133,7 @@ func roadblock(row: EventDef) -> GameDawn:
 	_roadblock = row
 	return self
 
-## Day 1's walk, on the day that leaves it open (`DayStreets.tutorial_walk_left_open()`).
-func walk_left_open(route: TutorialRoute) -> GameDawn:
-	_walk_left_open = route
-	return self
-
-## Day 1's tutorial route, on the day whose spec walks it (`DayStreets.tutorial_route()`): the
+## The tutorial route, on a day whose spec walks one (`DayStreets.tutorial_route()`): the
 ## lessons stand on it (`DawnTutorial`), and a dawn handed no walk grows the tree with it.
 func tutorial(route: TutorialRoute) -> GameDawn:
 	_tutorial = route
@@ -150,7 +144,7 @@ func tutorial(route: TutorialRoute) -> GameDawn:
 func context() -> DawnContext:
 	var dawn := _Dawn.new(_catalogue if _catalogue else Shipped.rows(), _spec, _rng.seed, _map,
 			# A dawn handed no walk and no tutorial route grows the ordinary tree, deliberately
-			# (test_seals holds the tutorial's); one handed a route grows day 1's with it.
+			# (test_seals holds the tutorial's); one handed a route grows the day's with it.
 			_walk if _walk else RouteTree.for_day(_map, _spec.day_number(), _tutorial),
 			_calm if _calm else CalmAreas.of(_map), GamePlanBuilder.over(_map),
 			EventScheduler.row_ground, _rows)
@@ -160,7 +154,6 @@ func context() -> DawnContext:
 	dawn.use_mast_sites(_masts if _masts_are_said else MastSites.compute(Shipped.rows(), _map))
 	dawn.use_trace(_trace)
 	dawn.use_the_roadblock_row(_roadblock)
-	dawn.use_the_walk_left_open(_walk_left_open)
 	dawn.use_the_tutorial_route(_tutorial)
 	return dawn
 

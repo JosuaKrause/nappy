@@ -940,7 +940,7 @@ func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> voi
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 			var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
-					seal_rng, _boundary_keys(plan), null, null, null, plan.door_plans())
+					seal_rng, _boundary_keys(plan), null, null, plan.door_plans())
 			var spine_points: Array[Vector2] = []
 			for segment in plan.door_segments():
 				if map.is_main_road_segment(segment):

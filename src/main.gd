@@ -166,9 +166,6 @@ var _loss_reason: LossReason
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
-## Day 1's tutorial route, read once off the run's city (`_build_the_city()`) and handed to the city;
-## null in a city with none. Where she is turned as day 1 starts (`_facing_as_the_day_starts()`).
-var _tutorial_route: TutorialRoute = null
 ## Whether the window lost focus while the opening shot ran, so the pause opens when it ends.
 var _focus_lost_in_the_shot := false
 var _title: TitleScreen
@@ -893,11 +890,9 @@ func _make_player() -> Stroller:
 func _build_the_city(dark_from_the_start := false) -> void:
 	_city = _new_city()
 	var map := _the_run_city()
-	# Day 1's tutorial route, read once from the ground the generator laid on the run's city and
-	# handed down in the city.
-	var ground := map.tutorial_ground()
-	_tutorial_route = TutorialRoute.on(map, ground.first_walk()) if ground else null
-	_city.use_tutorial_route(_tutorial_route)
+	# The tutorial's walks, each read once as a route from the ground the generator laid on the run's
+	# city and handed down in the city, which hands each day its own.
+	_city.use_tutorial_walks(TutorialWalks.on(map))
 	_city.build(_rows, map)
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),
 			_city.streets(), _city.traffic_signals(), _city.buildings(), _run, dark_from_the_start)
@@ -1032,12 +1027,15 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 	world.use_hints(_city_simulation.hints())
 	return world
 
-## **Which way she faces as the day starts** at `start_at`: south, out of her door, bar the day that
-## walks the tutorial, whose route she is turned along her street toward, since her facing leads the
-## camera (`TutorialRoute.facing_from()`).
+## **Which way she faces as the day starts** at `start_at`: south, out of her door, bar a day that
+## walks a tutorial route (the city hands it only while its park is unused, `City.tutorial_route_for()`),
+## which she is turned along her street toward, since her facing leads the camera
+## (`TutorialRoute.facing_from()`). The second day's route starts as the first day's does, so the way she
+## remembers is the way she faces.
 func _facing_as_the_day_starts(spec: DaySpec, start_at: Vector2) -> Vector2:
-	if spec.walks_the_tutorial() and _tutorial_route != null:
-		return _tutorial_route.facing_from(start_at)
+	var route := _city.tutorial_route_for(spec) if _city else null
+	if route != null:
+		return route.facing_from(start_at)
 	return Vector2.DOWN
 
 ## The first world a boot stands is where the run log's session is handed what it watches every
@@ -1468,8 +1466,8 @@ func _on_title_start(mode: ControlsMode.Mode, by_key := false,
 ## Hands her the day the title or the resumed day's brief let through: day 1 opens on its opening
 ## shot, whose end engages the day (`_on_opening_shot_finished()`), and any other day, or a city
 ## with no tutorial route, engages at once. Asked after a gate: the title's press, or a brief's
-## continue (an escape section's, and its retry's, reach it too). Only day 1 walks the tutorial
-## (`DaySpec.walks_the_tutorial()`), so the shot is never a section's; a lost day 1 goes on through
+## continue (an escape section's, and its retry's, reach it too). Only day 1 opens on a shot
+## (`DaySpec.opens_on_a_shot()`), so the shot is never a section's, nor day 2's; a lost day 1 goes on through
 ## `RunFlow.Step.NEXT_DAY`, which never asks, and a checkpoint's boot engages the day directly.
 func _begin_the_day() -> void:
 	var shot_route := _the_opening_shot_route()
@@ -1479,11 +1477,11 @@ func _begin_the_day() -> void:
 		_engage_the_day()
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
-## not walk the tutorial, a city with no route. The title's press asks it before the choice of
+## not open on one, a city with no route. The title's press asks it before the choice of
 ## controls is announced (the HUD holds the walking line for the shot), and it holds on a resumed
 ## day 1 too, since a resumed day starts at her door at dawn as a fresh one does.
 func _the_opening_shot_route() -> TutorialRoute:
-	if not _flow.spec().walks_the_tutorial():
+	if not _flow.spec().opens_on_a_shot():
 		return null
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 

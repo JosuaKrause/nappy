@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 	var total_open := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		var seals := 0
 		var soft := 0
 		var open := 0

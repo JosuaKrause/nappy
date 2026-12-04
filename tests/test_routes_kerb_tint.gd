@@ -22,7 +22,10 @@ class VisitedCells extends RefCounted:
 
 func run(t: TestRunner) -> void:
 	_test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t)
-	_test_day_one_is_tinted_on_the_lesson_streets_and_not_on_the_parks_street(t)
+	_test_a_tutorial_day_is_tinted_on_the_lesson_streets_and_not_on_the_open_ones(t, 1,
+			DaySpec.TutorialWalk.FIRST)
+	_test_a_tutorial_day_is_tinted_on_the_lesson_streets_and_not_on_the_open_ones(t, 2,
+			DaySpec.TutorialWalk.SECOND)
 
 
 ## The route's own curbstones, tinted whole: `City.tint_the_route()` re-sets cells on `_ground`
@@ -201,55 +204,59 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 
 	city.free()
 
-## **Day 1 is tinted where its tree walks, and not along the park's street** (inbox #1953 in
-## misty-panda: the tint is on all days): with the run's tutorial route handed to the city as `main` hands it, every kerb tile of each of the four
-## lesson streets is drawn as its route twin, and none of the street the route ends beside is, since
-## the yellow stops at the box on the park's corner (`TutorialRoute.left_open_units()`).
-func _test_day_one_is_tinted_on_the_lesson_streets_and_not_on_the_parks_street(t: TestRunner) -> void:
+## **A tutorial day is tinted where its tree walks, and not along the streets the route leaves open**
+## (inbox #1953 in misty-panda: the tint is on all days): with the day's tutorial route handed to the
+## city as `main` hands it, every kerb tile of each of its lesson streets is drawn as its route twin
+## (day 1's four; day 2's remembered four and the leg), and none of the streets the route leaves open
+## is (day 1's park street; day 2's own and day 1's, the spur), since the yellow stops at the box on
+## the park's corner (`TutorialRoute.left_open_units()`).
+func _test_a_tutorial_day_is_tinted_on_the_lesson_streets_and_not_on_the_open_ones(t: TestRunner,
+		day: int, walk: DaySpec.TutorialWalk) -> void:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, CityGenerator.generate(90210))
-	var route := TutorialRoute.on(city.map(), city.map().tutorial_ground().first_walk())
-	t.check(route != null, "the city lays a tutorial route")
+	var walks := TutorialWalks.on(city.map())
+	var route := walks.route_for(walk)
+	t.check(route != null, "the city lays a tutorial route for day %d" % day)
 	if route == null:
 		city.free()
 		return
-	city.use_tutorial_route(route)
+	city.use_tutorial_walks(walks)
 	var state := CityState.new()
-	state.begin_day(city.map().plans_by_block(), 1)
+	state.begin_day(city.map().plans_by_block(), day)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("day-one-kerbs:closures")
-	city.start_day(state, 1, rng)
+	rng.seed = hash("day-%d-kerbs:closures" % day)
+	city.start_day(state, day, rng)
 
 	var lesson_kerbs := 0
 	for segment: StreetNetwork.Segment in route.lesson_streets():
-		var drawn := _kerb_cells_drawn(city, segment.tile_rect())
+		var drawn := _kerb_cells_drawn(city, segment.tile_rect(), day)
 		for tile: Vector2i in drawn:
 			lesson_kerbs += 1
-			t.check(drawn[tile] == GroundTiles.route_twin_of(GroundTiles.source_for(city.map(), tile, 1)),
-					"day 1: the kerb at %s on a lesson street is drawn tinted" % tile)
+			t.check(drawn[tile] == GroundTiles.route_twin_of(GroundTiles.source_for(city.map(), tile, day)),
+					"day %d: the kerb at %s on a lesson street is drawn tinted" % [day, tile])
 	t.check(lesson_kerbs > 0, "the sweep found lesson-street kerb tiles to check (%d)" % lesson_kerbs)
 
-	var park_kerbs := 0
-	var park_units := route.left_open_units()
-	if not park_units.is_empty():
-		var drawn := _kerb_cells_drawn(city, park_units[0])
+	var open_kerbs := 0
+	var open_units := route.left_open_units()
+	for index in range(0, open_units.size(), 2):
+		var drawn := _kerb_cells_drawn(city, open_units[index], day)
 		for tile: Vector2i in drawn:
-			park_kerbs += 1
-			t.check(drawn[tile] == GroundTiles.source_for(city.map(), tile, 1),
-					"day 1: the kerb at %s on the park's street is drawn plain" % tile)
-	t.check(park_kerbs > 0, "the sweep found park-street kerb tiles to check (%d)" % park_kerbs)
+			open_kerbs += 1
+			t.check(drawn[tile] == GroundTiles.source_for(city.map(), tile, day),
+					"day %d: the kerb at %s on a street the route leaves open is drawn plain" % [day, tile])
+	t.check(open_kerbs > 0, "the sweep found open-street kerb tiles to check (%d)" % open_kerbs)
 	city.free()
 
 ## The kerb cells inside `rect` as the city's ground draws them, `{tile: source id}`, the scenery
 ## from the source the ground paints from (`City.scenery_ground_source()`).
-func _kerb_cells_drawn(city: City, rect: Rect2i) -> Dictionary:
+func _kerb_cells_drawn(city: City, rect: Rect2i, day := 1) -> Dictionary:
 	var found := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
 			var tile := Vector2i(x, y)
-			var plain := GroundTiles.source_for(city.map(), tile, 1)
+			var plain := GroundTiles.source_for(city.map(), tile, day)
 			if not (plain in GroundTiles.ROUTE_KERB_SOURCES):
 				continue
 			found[tile] = city.scenery_ground_source(tile)

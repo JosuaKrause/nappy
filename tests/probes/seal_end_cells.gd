@@ -39,22 +39,20 @@ func run(t: TestRunner) -> void:
 	for i in CITIES:
 		var seed_value := FIRST_SEED + SEED_STEP * i
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var spec := DaySpec.for_day(day)
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)
 			map.repaint(state)
 			var walked: TutorialRoute = tutorial if spec.walks_the_tutorial() else null
-			var left_open: TutorialRoute = tutorial if spec.leaves_the_tutorial_walk_open() else null
 			var tree := RouteTree.for_day(map, day, walked)
 			for branch in tree.branches():
 				routes += branch.routes.size()
 			var region := RegionPlanner.plan_day(Shipped.rows(), map, spec, tree)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
-			var closures := ClosurePlanner.plan_day(Shipped.rows(), map, spec, rng, tree, region,
-					null, null)
+			var closures := ClosurePlanner.plan_day(Shipped.rows(), map, spec, rng, tree, region)
 			map.close_streets(closures)
 			map.clear_day_holds()
 			for closure in closures:
@@ -76,7 +74,7 @@ func run(t: TestRunner) -> void:
 					map.hold_segment(segment.key(), HeldStreets.Why.HOME)
 			rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 			var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary,
-					map.held_streets(), walked, left_open, region.door_plans())
+					map.held_streets(), walked, region.door_plans())
 			var ends: Dictionary = tree.call("end_tiles") if tree.has_method("end_tiles") else {}
 			var touched := {}
 			for plan in seals:

@@ -16,7 +16,7 @@ func run(_t: TestRunner) -> void:
 	var counts := {}
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)

@@ -1614,8 +1614,9 @@ The city's fixed parts have their own phases, above.
 
 ### Day 1's lessons on the tutorial route
 
-**On the day whose spec walks the tutorial route (`DaySpec.walks_the_tutorial()`, day 1), its
-lessons are placed at dawn on the way to the tutorial park, and placement off the route is ordinary**
+**On a day whose spec walks a tutorial route (`DaySpec.walks_the_tutorial()`: day 1, and day 2, whose
+layout has no lesson yet), the route's lessons are placed at dawn on the way to its park, and
+placement off the route is ordinary**
 (gentle-owl #1253). `DawnTutorial` runs after the fixed parts and day 13's roadblocks and before
 the scripted rows, handed the route in the dawn's context (`DawnContext.tutorial_route()`, from
 `DayStreets.tutorial_route()`). The progression is the player's: (1) get to the park, (2) a noise
@@ -1628,13 +1629,18 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   walks, which no body may take (`RouteSidewalkRule`), is the line's, and the far one is where a
   lesson's row may stand. At lesson (4)'s junction the line changes side across that street; at
   lesson (5)'s, the far end of lesson (4)'s street, it crosses a carriageway again.
-- **The streets count back from the last.** The route ends at the junction on the tutorial park's
+- **The streets are the layout's** (`TutorialLessons.layout_for()`: data, one table per walk; the
+  route answers a lesson's street only where its layout has it, so day 2's five streets never have
+  day 1's lessons counted onto them). Day 1's layout, on its four streets: the stall on the first, the
+  dog walker on the second, the van's crossing at the start of the third and the yeller on the
+  fourth. The route ends at the junction on the tutorial park's
   near corner; the street that goes on along the park is no part of it, and no field may reach calm
   ground she has not used (`UnusedCalmRule`), so it carries no lesson. The yeller paces the line's
   sidewalk of the last lesson street, the last street before the park, the delivery van shuts the far
   sidewalk just past the box at the start of the street before his, the dog walker comes on the
-  street before that, and the market stall stands on the far sidewalk of the street before that. A
-  route of five lesson streets leaves its first one empty.
+  street before that, and the market stall stands on the far sidewalk of the street before that. The
+  dawn stands the layout's slots (`TutorialRoute.lesson_slots()`, `tiles_for()`) and nothing of
+  its own: day 2's list is empty, so day 2's route streets are drawn empty.
 - **The rows.** (2) is the market stall on the far sidewalk: free on the line, a loud wall on its own
   sidewalk. A noise whose cost reaches across the carriageway, as the leaf blower's does (165px),
   would take her line, which the day's rules refuse on any route (`RouteLineRule`). (4) is the
