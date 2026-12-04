@@ -11,7 +11,7 @@ description: Rules for the run log — the one invariant it must never break, wh
   placement or a roll. A logged roll is the existing roll hoisted into a variable, never a new one.
 - **Anything derivable from the seed, `Tuning` or the catalogue stays out of the log.**
 - **A per-frame check goes in `TelemetryObserver`**, never in the gameplay class. The frame
-  record's timing wrap is the one exception.
+  record's timing wrap is one exception, and `DayController`'s arrival check the other (below).
 - **A timed system wraps its unchanged body in `if timing.is_on():`** on the `FrameTiming` it is
   handed, and a `_draw()` override carries no counting code.
 - **Game logic writes through the `RunTrace` it is handed**, never `Telemetry` itself.
@@ -52,7 +52,7 @@ again handed one that keeps every line, and requires the plans to be **identical
 Anything needing a per-frame check goes in `TelemetryObserver`, **not** in the gameplay class. The
 telemetry stays out of the files that decide things, which is what makes the rule easy to keep.
 
-**The one exception is the frame record's timing wrap** (docs/TELEMETRY.md, "Per-system frame
+**The first exception is the frame record's timing wrap** (docs/TELEMETRY.md, "Per-system frame
 records"). It records what makes a frame spill over its 2ms budget (quiet-yak #510), since the
 stutter comes with many objects on screen and influence, pathing or drawing may each be the
 culprit, and the player accepted the exception itself (azure-tapir #526): a phone has no profiler,
@@ -101,6 +101,21 @@ forwards to it.
 
 Nothing else about the frame record goes in a gameplay class: no reading of state, no counting, no
 deferred markers, no branch that changes what the body does.
+
+**The other exception is the arrival check in `DayController.tick()`**: each step she takes onto a
+road or crossing, or onto calm ground, from anywhere else, sent as `EventBus.road_entered` and
+`calm_ground_entered`, and on a day 2 whose route remembers day 1's park, each step into one of the route's four
+places (the park junction, the remembered park, the dead end, the second park), sent as
+`EventBus.tutorial_place_entered`. `VisitCounter` counts the first of each in an attempt at day 1 as GoatCounter's
+day-one milestones (striped-marten) and the first of each place in an attempt at day 2 as day 2's
+(merry-lark-grassy-lynx). It cannot live in the observer, which is in the tree only while
+a run is traced (docs/TELEMETRY.md), while GoatCounter counts the runs nobody traces. It lives in the
+day controller because that holds the home map, the player and every tick, which is what seeing a
+step takes. The exception covers these signals and no other check: it reads her tile, changes
+nothing gameplay reads, and `VisitCounter` only listens. A further arrival that GoatCounter needs is
+added to this paragraph by name. Unlike the first exception, no word of the player's accepts
+this one: it is the builder's placement, recorded under "Built" in striped-marten, and open to the
+player's overturn.
 
 ## Game logic never names the run log
 
