@@ -279,6 +279,8 @@ decision for each):
   reading and saw them making on-screen text obsolete (curly-moose #819). It is one cloud, one
   picture and at most one sign, so a hint is a single channel today; its second channel is open.
 
+### Sound comes on top of a visual that works alone
+
 Every cue that will eventually be audio must **also** exist visually, and the visual must be
 sufficient on its own — **the game has to play identically with the sound off.** Build the visual
 first and judge it alone; audio is added afterwards as redundancy.
