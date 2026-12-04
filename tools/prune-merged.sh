@@ -32,6 +32,9 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_agent_role.sh"
 # removed, and the sorting of a worktree's ignored files into those and everything else.
 # shellcheck source=tools/lib_regenerable_ignored.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_regenerable_ignored.sh"
+# agent_user_dir_name, remove_agent_user_dir: the worktree's own user:// folder goes with it.
+# shellcheck source=tools/lib_user_dir.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_user_dir.sh"
 
 usage() {
     cat <<EOF
@@ -46,6 +49,8 @@ and ignored files other than these regenerable caches (an entry with an inner / 
   $REGENERABLE_IGNORED
 Brief headers in the main or target checkout must say "cleanup: ready" to release ownership;
 a released brief in the main checkout is deleted with its branch.
+The worktree's own user:// folder (Nappy-agent-<name>, from its override.cfg; tools/lib_user_dir.sh)
+is removed with it; the player's folder never is.
 Never unlocks or force-removes worktrees. Protects the main checkout and caller's worktree.
 
   --all       Discover local branches and allocated worktree sizes; read-only by default.
@@ -200,10 +205,13 @@ for branch in "${branches[@]+"${branches[@]}"}"; do
         echo "keep $branch locally: state changed (${reason:-snapshot changed})" >&2
         failed=1; continue
     fi
+    user_dir_name=""
+    [[ -z "$path" ]] || user_dir_name="$(agent_user_dir_name "$path")"
     if [[ -n "$path" ]] && ! git worktree remove "$path"; then
         echo "keep $branch: worktree removal refused" >&2
         failed=1; continue
     fi
+    remove_agent_user_dir "$user_dir_name"
     # Atomic compare-and-delete keeps an intervening local commit instead of losing it.
     if git update-ref -d "refs/heads/$branch" "$expected_tip"; then
         echo "deleted $branch (PR #$number merged)"

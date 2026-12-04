@@ -44,6 +44,24 @@ checkout leaves out.** It makes a full checkout, since `.claude/settings.json` s
 such spawn leaves a `worktree-agent-*` branch pointing at the worktree's base, which
 `tools/prune-merged.sh` deletes once its worktree is gone, keeping a live agent's.
 
+## An agent's user:// folder
+
+**Every worktree made by `tools/agent-setup.sh`, a `--detach` review checkout included, has its own
+`user://` folder**, so a headless test, rig, shot or probe run from it never writes into the
+player's (logs, telemetry, `save.json`). The tool writes a git-ignored `override.cfg` into the
+worktree's root, which Godot reads over `project.godot`: `application/config/use_custom_user_dir`
+on and `custom_user_dir_name` `Nappy-agent-<worktree name>`. Godot puts that folder directly under
+the platform's user-data base (`~/Library/Application Support/` on macOS, `$XDG_DATA_HOME` or
+`~/.local/share/` elsewhere), beside the player's `Godot/app_userdata/Nappy/`, not inside it.
+`tools/telemetry.sh` and `tools/stats.sh` read the folder of the checkout they belong to, so in a
+worktree they show that agent's runs and in the main checkout the player's.
+
+The folder goes with the worktree: `tools/agent-setup.sh --remove` and `tools/prune-merged.sh`
+delete it after the worktree, and only a folder named `Nappy-agent-<words>`. A worktree made
+before the file existed gets it with `tools/agent-setup.sh --user-dir <name>`; a run already going
+keeps the folder it started with. A probe of a scratch project gives it a main scene, since
+Godot shows a "no main scene" alert window on macOS even under `--headless`.
+
 ## The session stays in the main checkout
 
 **A switch of the orchestrating session's workspace holds for every sub-agent it started.** After

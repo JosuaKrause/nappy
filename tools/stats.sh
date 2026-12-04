@@ -20,10 +20,10 @@
 # several days if the process was never restarted, so the two counts are not the same thing.
 set -uo pipefail
 
-case "$(uname -s)" in
-    Darwin) DIR="$HOME/Library/Application Support/Godot/app_userdata/Nappy/telemetry" ;;
-    *)      DIR="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Nappy/telemetry" ;;
-esac
+# godot_user_dir: this checkout's user:// folder, an agent worktree's own one or the player's.
+# shellcheck source=tools/lib_user_dir.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_user_dir.sh"
+DIR="$(godot_user_dir "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)")/telemetry"
 
 usage() {
     cat <<'EOF'
