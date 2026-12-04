@@ -432,13 +432,17 @@ func _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t: TestRunne
 						door_stands_here = door_stands_here or _under_door(building, col, map)
 						if _under_door(building, col, map):
 							checked_door_columns += 1
-						if front.window_at(col, 0) != &"":
+						var drawn := front.window_at(col, 0) != &""
+						if drawn:
 							windows += 1
+						t.check(drawn != _under_door(building, col, map),
+								"seed %d: her ground floor has a window in column %d exactly where her door is not"
+								% [map.city_seed(), col])
 					t.check(building.is_her_building() and door_stands_here,
 							"seed %d: the multi-story home-block building is the one the door stands in front of"
 							% map.city_seed())
-					t.check(windows == 0,
-							"seed %d: her building draws no ground-floor window (its ground floor is the lobby) (%d)"
+					t.check(windows > 0,
+							"seed %d: her building draws windows beside the door on the ground floor (%d)"
 							% [map.city_seed(), windows])
 				continue
 			checked_non_home += 1

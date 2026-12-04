@@ -2286,8 +2286,8 @@ func _test_the_building_shows_what_the_city_shows(t: TestRunner) -> void:
 	scene.free()
 
 ## The building she escapes through is the same night: the hallways and the lobby in the gloom, the
-## basement darker, the stairwells on the red emergency lighting, and a hallway lit by a blast while
-## its windows flash. Every door is asked which part it is in, since a door's id names its part and
+## basement darker, the stairwells on the red emergency lighting, and a hallway or the lobby lit by a
+## blast while its windows flash. Every door is asked which part it is in, since a door's id names its part and
 ## the light is chosen by the part.
 func _test_the_escape_building_is_dark_by_part(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
@@ -2320,6 +2320,8 @@ func _test_the_escape_building_is_dark_by_part(t: TestRunner) -> void:
 	scene.bang_outside()
 	t.check(_lighting_at(scene, player, plan.waypoint("hallway_second")).get_luminance()
 			> hallway.get_luminance(), "a hallway is lit up while its windows flash")
+	t.check(_lighting_at(scene, player, plan.waypoint("lobby")).get_luminance() > lobby.get_luminance(),
+			"the lobby, whose windows flash too, is lit up with them")
 	t.check(_lighting_at(scene, player, plan.waypoint("stairwell_left")) == stairs,
 			"a stairwell, with no windows, is not")
 	player.free()

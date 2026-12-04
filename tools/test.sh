@@ -273,11 +273,8 @@ if [[ $plan_only -eq 0 && -z "$shard_arg" && $# -eq 0 && "${TEST_ALLOW_PARALLEL_
     fi
 fi
 
-# project.godot and docs/ARCHITECTURE.md have been found rewritten after runs like this one, by a
-# writer nobody has identified; every exit below reverts such a rewrite and keeps a deliberate edit
-# (tools/lib_import_restore.sh).
-# shellcheck source=tools/lib_import_restore.sh
-source "$PROJECT_DIR/tools/lib_import_restore.sh"
+# shellcheck source=tools/lib_godot_import.sh
+source "$PROJECT_DIR/tools/lib_godot_import.sh"
 # shellcheck source=tools/lib_suite_costs.sh
 source "$PROJECT_DIR/tools/lib_suite_costs.sh"
 
@@ -289,10 +286,7 @@ if [[ $plan_only -eq 0 ]]; then
     # The import pass, once and before anything runs in parallel. Several Godot processes importing
     # the same project at the same time race on `.godot/`, and the failure looks like a missing
     # `class_name` rather than like a race.
-    import_restore_arm "$PROJECT_DIR"
-    trap import_restore_run EXIT
-    "$GODOT" --headless --import --path "$PROJECT_DIR" >/dev/null 2>&1
-    import_restore_run
+    godot_import "$GODOT" "$PROJECT_DIR" >/dev/null 2>&1
 fi
 
 ## Runs one Godot test process and classifies it the way tools/check.sh already classifies a
@@ -468,7 +462,7 @@ if [[ $# -gt 0 || $serial -eq 1 ]]; then
 			rm -f "$f" "$f.uid"
 		done
     }
-    trap 'cleanup_staged; import_restore_run' EXIT
+    trap cleanup_staged EXIT
     for arg in "$@"; do
         staged_path="$(stage_runner_fixture "$arg")" || exit 1
         if [[ -n "$staged_path" ]]; then
@@ -608,7 +602,7 @@ if [[ -n "$shard_index" ]]; then
 fi
 
 work_dir="$(mktemp -d)"
-trap 'rm -rf "$work_dir"; import_restore_run' EXIT
+trap 'rm -rf "$work_dir"' EXIT
 
 pids=()
 for ((i = 0; i < SHARDS; i++)); do
