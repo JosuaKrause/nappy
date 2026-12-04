@@ -114,7 +114,7 @@ day controller because that holds the home map, the player and every tick, which
 step takes. The exception covers these signals and no other check: it reads her tile, changes
 nothing gameplay reads, and `VisitCounter` only listens. A further arrival that GoatCounter needs is
 added to this paragraph by name. Unlike the first exception, no word of the player's accepts
-this one: it is the builder's placement, recorded under "Built" in striped-marten and merry-lark-grassy-lynx,
+this one: it is the builder's placement, recorded under "Built" in striped-marten and among the picks of merry-lark-grassy-lynx,
 and open to the player's overturn.
 
 ## Game logic never names the run log
