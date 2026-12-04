@@ -1,7 +1,7 @@
 class_name TutorialRoute
 extends RefCounted
-## **Day 1's tutorial route**: the doorstep's street (the first block), then the lesson streets one
-## after another, ending at the junction on the tutorial park's near corner, where she steps off the
+## **A tutorial route**, day 1's or day 2's: the doorstep's street (the first block), then the lesson
+## streets one after another, ending at the junction on its park's near corner, where she steps off the
 ## last box onto the first sidewalk cell that touches the park (the end cell), the way she
 ## is taught to walk on the day whose spec walks the tutorial (`DaySpec.walks_the_tutorial()`). **A
 ## route ends where it touches a park**: the street that goes on along the park is not on it, so it is
@@ -9,11 +9,13 @@ extends RefCounted
 ## of the run's city map, worked out once in the composition root (`main._build_the_city()`) and
 ## handed to `City`, which hands it on in the day's `DayStreets`; nothing derives it a second time, and a city handed none has none.
 ##
-## **The route is read from the ground the generator laid** (`on()`, `TutorialGround`), never
-## searched for: the generator lays the park, the four lesson streets, the park street and the plain
-## blocks beside them first, keeps lasting barriers off their streets, and asks the finished city
+## **The route is read from the ground the generator laid** (`on()`, `TutorialGround`, one walk
+## of it), never searched for: the generator lays both walks' parks, lesson streets, park streets and
+## the plain blocks beside them first, keeps lasting barriers off their streets, and asks the finished city
 ## again whether the ground holds (`reaches_a_second_area()`; `CityGenerator.validation_problems()`), so every
-## generated city has the route and nothing here refuses one. A map with no ground (an authored
+## generated city has both routes and nothing here refuses one. Day 2's route is day 1's as far as day
+## 1's park junction and one street on to the second park; it leaves open day 1's park street as well
+## as its own (`leaves_open()`), and remembers day 1's park (`reaches_a_second_area()`). A map with no ground (an authored
 ## scene's recipe city, a hand-built test map) has no route.
 ##
 ## The design is `docs/CITY.md`, "The tutorial's ground" and "Sealing the tree". The player asked for
@@ -35,6 +37,11 @@ var _park_rect := Rect2i()
 ## The street that goes on from the last junction along the park, which the route does not run
 ## down; null for a route laid by hand with none.
 var _park_street: StreetNetwork.Segment = null
+## The streets off the line the route leaves open besides its park street: day 2's leaves day 1's park
+## street open. Each is a street of the route's junctions with a far junction off them.
+var _also_open: Array[StreetNetwork.Segment] = []
+## The calm ground of the park of the walk walked before, empty for none: day 2's is day 1's park.
+var _remembered_park := Rect2i()
 ## The map the route was laid on, for the questions about what opens onto it.
 var _map: CityMap
 ## The route's units in the order she walks them (`_route_units()`), laid on the first ask.
@@ -46,11 +53,13 @@ var _end_cell := Rect2i()
 var _end_cell_known := false
 
 ## A route laid by hand or by `on()`: the doorstep's street, the lesson streets in order, the
-## junctions from the doorstep's street to the far end of the last one, the park, and the street
-## along the park the route ends beside, or null.
+## junctions from the doorstep's street to the far end of the last one, the park, the street
+## along the park the route ends beside, or null, the streets it leaves open besides that one, and the
+## calm ground of the park walked to the day before, empty for none.
 func _init(map: CityMap, home: StreetNetwork.Segment, streets: Array[StreetNetwork.Segment],
 		junctions: Array[Vector2i], park_block: Vector2i, park_rect: Rect2i,
-		park_street: StreetNetwork.Segment = null) -> void:
+		park_street: StreetNetwork.Segment = null,
+		also_open: Array[StreetNetwork.Segment] = [], remembered_park := Rect2i()) -> void:
 	_map = map
 	_home = home
 	_streets = streets
@@ -58,6 +67,8 @@ func _init(map: CityMap, home: StreetNetwork.Segment, streets: Array[StreetNetwo
 	_park_block = park_block
 	_park_rect = park_rect
 	_park_street = park_street
+	_also_open = also_open
+	_remembered_park = remembered_park
 
 # ---------------------------------------------------------------- questions ---
 
@@ -101,14 +112,14 @@ func lesson_streets() -> Array[StreetNetwork.Segment]:
 	return _streets.duplicate()
 
 ## The ground no other branch of the day's tree may use: the lesson streets, every junction box
-## past the first, the park street and its far box, the half of each side street past the first block
+## past the first, every street the route leaves open and its far box, the half of each side street past the first block
 ## nearest the route (its mouth, where `SealPlanner` stands its seal), and the tutorial park. So no other branch merges
 ## into the route past its first block, reaches the park another way, or runs over a side street's
 ## mouth: a calm area that opens onto a side street is reached along the far half, so the seal at
 ## the mouth never stands on a branch and never leaves the side street open for one.
 func kept_ground() -> Dictionary:
 	var found := _ground_past_the_first_block()
-	for unit in park_street_units():
+	for unit in left_open_units():
 		for tile in _map.rect_tiles(unit):
 			found[tile] = true
 	for tile in _map.rect_tiles(_park_rect):
@@ -132,18 +143,17 @@ static func _mouth_half(segment: StreetNetwork.Segment, at_a: bool) -> Rect2i:
 
 ## The side streets past the first block, each with the end of it that opens onto the route
 ## (`true` for its `a` end), one entry per mouth: every real street meeting the route at a junction
-## past the first, or the park street at its far junction, that is neither a lesson street nor the
-## park street. A side street with both ends on the route has two.
+## past the first, or a street it leaves open at that street's far junction, that is neither a lesson
+## street nor a street left open. A side street with both ends on the route has two.
 func side_street_mouths() -> Array[Array]:
 	var found: Array[Array] = []
 	var on_route := {}
 	for segment in _streets:
 		on_route[segment.key()] = true
-	if _park_street != null:
-		on_route[_park_street.key()] = true
 	var meeting: Array[Vector2i] = _junctions.slice(1)
-	if _park_street != null:
-		meeting.append(_park_street.other_end(_junctions[_junctions.size() - 1]))
+	for segment in _streets_left_open():
+		on_route[segment.key()] = true
+		meeting.append(_far_end(segment))
 	for junction in meeting:
 		for arm in _map.street_network().at_junction(junction):
 			if on_route.has(arm.key()) or not _map.has_street(arm.key()):
@@ -151,15 +161,14 @@ func side_street_mouths() -> Array[Array]:
 			found.append([arm, arm.a == junction])
 	return found
 
-## The through-alleys with a mouth on a lesson street, the park street or a side street's mouth half
+## The through-alleys with a mouth on a lesson street, a street left open or a side street's mouth half
 ## past the first block (the stub between the route's junction box and the side street's seal), each with
 ## which mouth (`true` for the one at its rect's start), one entry per such mouth.
 func alley_mouths() -> Array[Array]:
 	var found: Array[Array] = []
 	var lesson := {}
 	var along: Array[StreetNetwork.Segment] = _streets.duplicate()
-	if _park_street != null:
-		along.append(_park_street)
+	along.append_array(_streets_left_open())
 	for segment in along:
 		for tile in _map.rect_tiles(segment.tile_rect()):
 			lesson[tile] = true
@@ -192,22 +201,39 @@ func units_past_the_first_block() -> Array[Rect2i]:
 		units.append(_box(junction))
 	return units
 
-## **Whether `segment` is the street that goes on from the last junction along the park**, which the
-## route ends beside and does not run down: no seal stands on it (`SealPlanner`), since a body beside
-## open grass closes nothing and would stand one or two tiles from the end cell.
-func is_the_park_street(segment: StreetNetwork.Segment) -> bool:
-	return _park_street != null and _park_street.key() == segment.key()
+## **Whether `segment` is a street the route leaves open**: the street that goes on from the last
+## junction along its park, which the route ends beside and does not run down, and on day 2 day 1's
+## park street, which goes on from day 1's park junction along day 1's park. No seal stands on one
+## (`SealPlanner`): a body beside open grass closes nothing, the park street's would stand one or two
+## tiles from the end cell, and day 1's park street is where day 2's walk overshoots into the dead end
+## at its far junction.
+func leaves_open(segment: StreetNetwork.Segment) -> bool:
+	for open in _streets_left_open():
+		if open.key() == segment.key():
+			return true
+	return false
 
-## **The units of the street along the park**, as tile rects: the street itself and its far junction
-## box. It is no part of the route, so no lesson stands on it, and it is drawn as bare as the route's
-## units (`DawnTutorial`) so the sidewalk along the park stays open and empty. Empty for a route laid
-## with no park street.
-func park_street_units() -> Array[Rect2i]:
+## **The units of the streets the route leaves open**, as tile rects: each street and its far junction
+## box. None is part of the route, so no lesson stands on one, and each is drawn as bare as the route's
+## units (`DawnTutorial`) so its sidewalks stay open and empty. Empty for a route laid with none.
+func left_open_units() -> Array[Rect2i]:
 	var units: Array[Rect2i] = []
-	if _park_street != null:
-		units.append(_park_street.tile_rect())
-		units.append(_box(_park_street.other_end(_junctions[_junctions.size() - 1])))
+	for segment in _streets_left_open():
+		units.append(segment.tile_rect())
+		units.append(_box(_far_end(segment)))
 	return units
+
+## The park street, where the route has one, then the other streets it leaves open.
+func _streets_left_open() -> Array[StreetNetwork.Segment]:
+	var found: Array[StreetNetwork.Segment] = []
+	if _park_street != null:
+		found.append(_park_street)
+	found.append_array(_also_open)
+	return found
+
+## The end of `segment`, a street the route leaves open, that is not one of the route's junctions.
+func _far_end(segment: StreetNetwork.Segment) -> Vector2i:
+	return segment.b if _junctions.has(segment.a) else segment.a
 
 func _ground_past_the_first_block() -> Dictionary:
 	var found := {}
@@ -661,35 +687,58 @@ func _end_corner() -> Vector2i:
 
 # ----------------------------------------------------------------- the laid one ---
 
-## **Day 1's tutorial route as the generator laid it** (`CityMap.tutorial_ground()`): the doorstep's
-## street, the four lesson streets, the park its ground names and the street along it. Null on a map generated without a
-## tutorial ground, and where the ground does not stand on the map (a street gone, no park). The
-## generator lays the ground from the home block its home notch is carved in, so the first junction
-## is always an end of the doorstep's street.
-static func on(map: CityMap) -> TutorialRoute:
-	var ground := map.tutorial_ground()
+## **One walk's tutorial route as the generator laid it** (`CityMap.tutorial_ground()`): the
+## doorstep's street, the walk's lesson streets, the park it names and the street along it, and for a
+## walk that starts with another's streets (day 2's) that walk's park street, left open, and its park,
+## remembered. Null for no walk, and where the walk does not stand on the map (a street gone, a park
+## missing). The generator lays the ground from the home block its home notch is carved in, so the
+## first junction is always an end of the doorstep's street.
+static func on(map: CityMap, walk: TutorialGround.Walk) -> TutorialRoute:
 	var home := ClosurePlanner.home_street(map)
-	if not ground or not home:
+	if walk == null or not home:
 		return null
-	var junctions := ground.junctions()
 	var streets: Array[StreetNetwork.Segment] = []
-	for key in ground.lesson_street_keys():
-		var segment := map.street_network().by_key(key)
-		if not segment or not map.has_street(key):
+	for key in walk.lesson_street_keys():
+		var segment := TutorialRoute._street_of(map, key)
+		if not segment:
 			return null
 		streets.append(segment)
-	var park_street := map.street_network().by_key(ground.park_street_key())
-	if not park_street or not map.has_street(ground.park_street_key()):
+	var park_street := TutorialRoute._street_of(map, walk.park_street_key())
+	if not park_street:
 		return null
+	var also_open: Array[StreetNetwork.Segment] = []
+	var remembered := Rect2i()
+	var before := walk.walked_before()
+	if before != null:
+		var spur := TutorialRoute._street_of(map, before.park_street_key())
+		var earlier := TutorialRoute._calm_area_of(map, before.park_block())
+		if not spur or not earlier:
+			return null
+		also_open.append(spur)
+		remembered = earlier.rect
+	var park := TutorialRoute._calm_area_of(map, walk.park_block())
+	if not park:
+		return null
+	return TutorialRoute.new(map, home, streets, walk.junctions(), park.block, park.rect,
+			park_street, also_open, remembered)
+
+## The street with `key` where the city has it, else null.
+static func _street_of(map: CityMap, key: Vector3i) -> StreetNetwork.Segment:
+	var segment := map.street_network().by_key(key)
+	return segment if segment and map.has_street(key) else null
+
+## The calm area `block` anchors, else null.
+static func _calm_area_of(map: CityMap, block: Vector2i) -> ClosurePlanner.CalmArea:
 	for area in ClosurePlanner.calm_areas(map):
-		if area.block == ground.park_block():
-			return TutorialRoute.new(map, home, streets, junctions, area.block, area.rect,
-					park_street)
+		if area.block == block:
+			return area
 	return null
 
 ## Whether a calm area other than the park is reachable from the doorstep's street and its two
 ## junction boxes with the route's kept ground out, the carriageway crossed only in a junction box
-## and the main road walked only across: the ground the day's other branches grow on.
+## and the main road walked only across: the ground the day's other branches grow on. The park walked
+## to the day before (`_remembered_park`) is taken as closed and not counted, since on the day this
+## route is walked it is spoiled and off the tree.
 func reaches_a_second_area() -> bool:
 	var areas := ClosurePlanner.calm_areas(_map)
 	var area_of := {}
@@ -701,6 +750,8 @@ func reaches_a_second_area() -> bool:
 			if Tile.is_calm(_map.tile_at(tile)):
 				area_of[tile] = index
 	var blocked := kept_ground()
+	for tile in _map.rect_tiles(_remembered_park):
+		blocked[tile] = true
 	var sources := _map.rect_tiles(_home.tile_rect())
 	for junction: Vector2i in [_home.a, _home.b]:
 		sources.append_array(_map.rect_tiles(TutorialRoute._box(junction)))

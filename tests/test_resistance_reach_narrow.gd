@@ -151,7 +151,7 @@ func _test_the_nearest_place_that_stands_in_is_confirmed(t: TestRunner) -> void:
 ## A city whose nearest live mast to day 11's mark stands past the ground drawn round it (about a
 ## quarter of the cities have one nearer, in the ring between the circle and that ground, and the
 ## check below is about the other cases).
-const CITY_WHERE_THE_NEAREST_MAST_IS_FAR := 7
+const CITY_WHERE_THE_NEAREST_MAST_IS_FAR := 2
 
 ## **The nearest live mast that stands in for day 11's task is one she can be sent to**
 ## (`ResistanceDirector._nearest_confirmed_mast()`, `WayConfirmation`). Day 11's mark is read with

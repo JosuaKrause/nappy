@@ -88,7 +88,7 @@ func run(t: TestRunner) -> void:
 ## Day 1 of `seed_value` dawned as `DayPlanner` does it; null where the city has no route.
 func _dawn(seed_value: int) -> _Day:
 	var map := CityGenerator.generate(seed_value)
-	var route := TutorialRoute.on(map)
+	var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 	if route == null:
 		return null
 	var spec := DaySpec.for_day(1)

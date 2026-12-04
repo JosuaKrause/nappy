@@ -39,7 +39,7 @@ func run(t: TestRunner) -> void:
 	for i in CITIES:
 		var seed_value := FIRST_SEED + SEED_STEP * i
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map)
+		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var spec := DaySpec.for_day(day)
 			var state := CityState.new()

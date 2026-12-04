@@ -1,8 +1,8 @@
 extends RefCounted
 ## Measurement probe for the tutorial-first city, the half that reads the laid ground
 ## (`TutorialGround`): over seeds 1 to 400 and 166299, how many cities' ground holds as the second
-## opinion asks it (`CityGenerator._tutorial_ground_problem()`), whether the route is found on each
-## (`TutorialRoute.on()`), the four shapes the seeds give, how often the inland precinct's rolled span is refused for
+## opinion asks it (`CityGenerator._tutorial_ground_problem()`), whether each walk's route is found on
+## each (`TutorialRoute.on()`) and reaches a calm area other than its park, the four shapes the seeds give, how often the inland precinct's rolled span is refused for
 ## touching the tutorial's ground and whether any city runs out of its 24 tries.
 ##
 ## Not a suite: it prints rather than asserts. Run by name:
@@ -15,7 +15,9 @@ extends RefCounted
 const Cities := preload("res://tests/probes/tutorial_ground_cities.gd")
 
 func run(t: TestRunner) -> void:
-	var counts := {"cities": 0, "ground holds": 0, "laid route found": 0,
+	var counts := {"cities": 0, "ground holds": 0, "first walk's route found": 0,
+			"second walk's route found": 0, "first walk reaches another area": 0,
+			"second walk reaches another area": 0,
 			"east": 0, "west": 0, "south": 0, "north": 0, "inland precinct missing": 0,
 			"first precinct span refused": 0, "spans refused in all": 0, "most refused in one city": 0}
 	for seed_value in Cities.seeds():
@@ -24,17 +26,22 @@ func run(t: TestRunner) -> void:
 		if CityGenerator._tutorial_ground_problem(map) == "":
 			counts["ground holds"] += 1
 		var ground := map.tutorial_ground()
-		var junctions := ground.junctions()
+		var junctions := ground.first_walk().junctions()
 		counts["east" if junctions[1].x > junctions[0].x else "west"] += 1
 		counts["south" if junctions[4].y > junctions[0].y else "north"] += 1
 		if map.precinct_stretches().size() < 2:
 			counts["inland precinct missing"] += 1
 		_count_the_refused_spans(map, counts)
-		var laid := TutorialRoute.on(map)
-		if laid == null:
-			print("TG_LAID no laid route | seed %d" % seed_value)
-			continue
-		counts["laid route found"] += 1
+		var names: Array[String] = ["first", "second"]
+		var walks := ground.walks()
+		for index in walks.size():
+			var laid := TutorialRoute.on(map, walks[index])
+			if laid == null:
+				print("TG_LAID no %s walk's route | seed %d" % [names[index], seed_value])
+				continue
+			counts["%s walk's route found" % names[index]] += 1
+			if laid.reaches_a_second_area():
+				counts["%s walk reaches another area" % names[index]] += 1
 	print("TG_LAID counts | %s" % [counts])
 	t.check(true, "a probe asserts nothing")
 

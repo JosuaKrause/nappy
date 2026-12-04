@@ -78,7 +78,7 @@ func run(t: TestRunner) -> void:
 
 func _measure(seed_value: int, spec: DaySpec) -> void:
 	var map := CityGenerator.generate(seed_value)
-	var route := TutorialRoute.on(map)
+	var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 	if route == null:
 		_no_route += 1
 		return

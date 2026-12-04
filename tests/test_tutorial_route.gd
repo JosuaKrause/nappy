@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_five_lesson_streets_leaves_its_first_empty(t, map)
 	_test_the_route_is_read_from_the_laid_ground(t)
+	_test_the_second_walks_route_is_read_from_the_laid_ground(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
@@ -372,13 +373,13 @@ func _test_the_route_ends_where_it_touches_the_park(t: TestRunner, map: CityMap,
 func _test_the_park_streets_units_are_apart_from_the_routes(t: TestRunner, map: CityMap,
 		route: TutorialRoute) -> void:
 	var park_street := _arm(map, FAR, FAR + Vector2i.DOWN)
-	var units := route.park_street_units()
+	var units := route.left_open_units()
 	t.check(units == [park_street.tile_rect(), _box(FAR + Vector2i.DOWN)],
 			"the park street's units are the street and its far box (got %s)" % [units])
-	t.check(route.is_the_park_street(park_street),
+	t.check(route.leaves_open(park_street),
 			"the street along the park is the park's street, for the seals to leave open")
 	for lesson in route.lesson_streets():
-		t.check(not route.is_the_park_street(lesson),
+		t.check(not route.leaves_open(lesson),
 				"the lesson street %s is not the park's street" % lesson.key())
 	var route_units := route.units_past_the_first_block()
 	t.check(route_units.size() == 5 and not route_units.has(units[0])
@@ -504,8 +505,8 @@ func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
 		for south: bool in [true, false]:
 			var label := "east %s, south %s" % [east, south]
 			var map := _laid_map(east, south)
-			var ground := map.tutorial_ground()
-			var route := TutorialRoute.on(map)
+			var ground := map.tutorial_ground().first_walk()
+			var route := TutorialRoute.on(map, ground)
 			t.check(route != null, "%s: the map has a tutorial route" % label)
 			if route == null:
 				continue
@@ -530,7 +531,7 @@ func _test_the_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
 ## The laid route's end: its last junction is a corner of the park, no lesson street touches the
 ## park, and its one end cell is a 2 by 2 cell of the park street beside the last box.
 func _check_the_route_ends_at_the_parks_corner(t: TestRunner, map: CityMap, route: TutorialRoute,
-		ground: TutorialGround, label: String) -> void:
+		ground: TutorialGround.Walk, label: String) -> void:
 	var park := ground.park_block()
 	var corners: Array[Vector2i] = [park, park + Vector2i.RIGHT, park + Vector2i.DOWN,
 			park + Vector2i.ONE]
@@ -541,7 +542,7 @@ func _check_the_route_ends_at_the_parks_corner(t: TestRunner, map: CityMap, rout
 		for tile in map.rect_tiles(segment.tile_rect()):
 			touching = touching or route.touches_its_park(tile)
 	t.check(not touching, "%s: no lesson street touches the park" % label)
-	var park_street := route.park_street_units()[0]
+	var park_street := route.left_open_units()[0]
 	var end: Array[Vector2i] = []
 	for tile in map.rect_tiles(park_street):
 		if route.line_ground().has(tile):
@@ -556,9 +557,10 @@ func _check_the_route_ends_at_the_parks_corner(t: TestRunner, map: CityMap, rout
 			% [label, end])
 
 ## A full street map with the ground of one shape laid on it (`CityMap.lay_tutorial()`, the
-## generator's seam), the home on the middle block, and a park in the corner block the city lists before the ground's park,
-## so that reading the ground's park among the calm areas can fail.
-func _laid_map(east: bool, south: bool) -> CityMap:
+## generator's seam), the home on the middle block, both walks' parks, and, unless `corner` is false, a
+## park in the corner block the city lists before the ground's parks, so that reading a walk's park
+## among the calm areas can fail.
+func _laid_map(east: bool, south: bool, corner := true) -> CityMap:
 	var map := StreetMap.full()
 	var home := (Tuning.CITY_BLOCKS - Vector2i.ONE) / 2
 	map.record_home_block(home)
@@ -566,7 +568,10 @@ func _laid_map(east: bool, south: bool) -> CityMap:
 	map.lay_home(Rect2i(lot.position.x + lot.size.x / 2 - 1, lot.end.y - 2, 2, 2))
 	var ground := TutorialGround.new(east, south, home)
 	map.lay_tutorial(ground)
-	for block: Vector2i in [Vector2i.ZERO, ground.park_block()]:
+	var parks := ground.park_blocks()
+	if corner:
+		parks.push_front(Vector2i.ZERO)
+	for block in parks:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
 	var state := CityState.new()
@@ -574,15 +579,103 @@ func _laid_map(east: bool, south: bool) -> CityMap:
 	map.recompute_calm(state)
 	return map
 
-## **A map with no ground has no route, nor has one where the ground does not stand**: a map
-## laid without a tutorial's ground (a scene recipe's), and one with a lesson street gone (a
-## stretch of the city, the escape's cut).
+## **No walk has no route, nor has a walk whose ground does not stand**: no walk handed (a scene
+## recipe's map, which lays no ground), a lesson street gone (a stretch of the city, the escape's
+## cut), and the second park's street gone, which takes the second walk's route and leaves the
+## first's.
 func _test_a_map_without_the_ground_or_its_streets_has_no_route(t: TestRunner) -> void:
-	var bare := _laid_map(true, true)
-	bare.lay_tutorial(null)
-	t.check(TutorialRoute.on(bare) == null, "a map with no tutorial ground has no route")
+	t.check(TutorialRoute.on(_laid_map(true, true), null) == null, "no walk has no route")
 	var cut := _laid_map(true, true)
-	var keys := cut.tutorial_ground().lesson_street_keys()
-	t.check(TutorialRoute.on(cut) != null, "the copy it is cut from has its route")
-	cut.mark_street_absent(keys[2])
-	t.check(TutorialRoute.on(cut) == null, "a map with a lesson street gone has no route")
+	var first := cut.tutorial_ground().first_walk()
+	var second := cut.tutorial_ground().walks()[1]
+	t.check(TutorialRoute.on(cut, first) != null and TutorialRoute.on(cut, second) != null,
+			"the map they are cut from has both walks' routes")
+	cut.mark_street_absent(second.park_street_key())
+	t.check(TutorialRoute.on(cut, second) == null and TutorialRoute.on(cut, first) != null,
+			"with the second park's street gone the second walk has no route and the first has")
+	cut.mark_street_absent(first.lesson_street_keys()[2])
+	t.check(TutorialRoute.on(cut, first) == null, "a map with a lesson street gone has no route")
+
+## **Day 2's route is the second walk's**, for each of the four shapes: the first walk's four lesson
+## streets and the leg; its last junction a corner of the second park; none of its lesson streets a
+## street of either park; its end cell on the second park's street beside the last box; the streets
+## it leaves open exactly the second park's street and the first walk's, apart from its own units;
+## its side-street mouths every other street at its junctions past the first and at both far
+## junctions; its kept ground holding the second park and not the first; and, with the first park
+## taken as closed, a calm area other than its own reached only where a third park stands, while the
+## first walk's route reaches the second park there.
+func _test_the_second_walks_route_is_read_from_the_laid_ground(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var first_walk := map.tutorial_ground().first_walk()
+			var walk := map.tutorial_ground().walks()[1]
+			var first := TutorialRoute.on(map, first_walk)
+			var route := TutorialRoute.on(map, walk)
+			t.check(route != null and first != null, "%s: the map has both walks' routes" % label)
+			if route == null or first == null:
+				continue
+			var keys: Array[Vector3i] = []
+			for segment in route.lesson_streets():
+				keys.append(segment.key())
+			t.check(keys == walk.lesson_street_keys() and keys.size() == 5
+					and keys.slice(0, 4) == first_walk.lesson_street_keys()
+					and route.junctions() == walk.junctions(),
+					"%s: the first walk's four lesson streets, then the leg" % label)
+			_check_the_route_ends_at_the_parks_corner(t, map, route, walk, label)
+			var parks: Array[CalmEdge] = [CalmEdge.of(map, CityMap.block_rect(first_walk.park_block())),
+					CalmEdge.of(map, CityMap.block_rect(walk.park_block()))]
+			var touching := false
+			for segment in route.lesson_streets():
+				for tile in map.rect_tiles(segment.tile_rect()):
+					touching = touching or parks[0].touches(tile) or parks[1].touches(tile)
+			t.check(not touching, "%s: no lesson street is a street of either park" % label)
+			_check_what_the_second_route_leaves_open(t, map, route, first_walk, walk, label)
+			var kept := route.kept_ground()
+			t.check(kept.has(CityMap.block_rect(walk.park_block()).get_center())
+					and not kept.has(CityMap.block_rect(first_walk.park_block()).get_center()),
+					"%s: the kept ground holds the second park and not the first" % label)
+			t.check(route.reaches_a_second_area(),
+					"%s: with a third park standing a calm area other than its own is reached" % label)
+			var two := _laid_map(east, south, false)
+			t.check(not TutorialRoute.on(two, two.tutorial_ground().walks()[1]).reaches_a_second_area(),
+					"%s: with only the first park left to reach, and it closed, none is reached" % label)
+			t.check(TutorialRoute.on(two, two.tutorial_ground().first_walk()).reaches_a_second_area(),
+					"%s: the first walk's route reaches the second park there" % label)
+
+## The second walk's route leaves open the second park's street and the first walk's park street and
+## no other street, each with its far box, none of them among its own units, and its mouths are every
+## other street at its junctions past the first and at both far junctions.
+func _check_what_the_second_route_leaves_open(t: TestRunner, map: CityMap, route: TutorialRoute,
+		first_walk: TutorialGround.Walk, walk: TutorialGround.Walk, label: String) -> void:
+	var open := {walk.park_street_key(): true, first_walk.park_street_key(): true}
+	var wrong: Array[Vector3i] = []
+	for segment in map.street_network().segments():
+		if route.leaves_open(segment) != open.has(segment.key()):
+			wrong.append(segment.key())
+	t.check(wrong.is_empty(), "%s: it leaves open exactly the two park streets (%s)" % [label, wrong])
+	var own := map.street_network().by_key(walk.park_street_key())
+	var spur := map.street_network().by_key(first_walk.park_street_key())
+	var units := route.left_open_units()
+	t.check(units == [own.tile_rect(), _box(walk.park_street_far_junction()), spur.tile_rect(),
+			_box(first_walk.park_street_far_junction())],
+			"%s: each street left open with its far box (%s)" % [label, units])
+	var route_units := route.units_past_the_first_block()
+	t.check(units.all(func(unit: Rect2i) -> bool: return not route_units.has(unit)),
+			"%s: none of them is one of the route's units" % label)
+	var meeting: Array[Vector2i] = walk.junctions().slice(1)
+	meeting.append(walk.park_street_far_junction())
+	meeting.append(first_walk.park_street_far_junction())
+	var wanted := {}
+	for junction in meeting:
+		for arm in map.street_network().at_junction(junction):
+			if not walk.lesson_street_keys().has(arm.key()) and not open.has(arm.key()):
+				wanted["%s at %s" % [arm.key(), junction]] = true
+	var found := {}
+	for mouth in route.side_street_mouths():
+		var arm: StreetNetwork.Segment = mouth[0]
+		found["%s at %s" % [arm.key(), arm.a if bool(mouth[1]) else arm.b]] = true
+	t.check(found.size() == wanted.size() and found.keys().all(func(k: String) -> bool:
+			return wanted.has(k)), "%s: the mouths are every other street at its junctions past the "
+			% label + "first and at both far junctions (%s against %s)" % [found.keys(), wanted.keys()])

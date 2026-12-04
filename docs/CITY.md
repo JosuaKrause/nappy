@@ -166,17 +166,21 @@ Tile types:
 
 ### The tutorial's ground
 
-**Day 1's park and route are laid before anything else of the city that lasts**, so every later
-placement refuses their ground (`TutorialGround`, inbox #1838 in merry-wombat). The ground is a pure
-function of the main road's corridor, the city's seed and the home's block, worked out once after
-the main road is rolled and held by the map (`CityMap.tutorial_ground()`); a recipe city, made
-from exact pins, lays none. **Day 1 walks the laid route**, which `TutorialRoute.on()` reads off the
-map: nothing searches a city for one, and no city is drawn again for want of one.
+**The tutorial's two walks, day 1's and day 2's, with their parks, are laid before anything else of
+the city that lasts**, so every later placement refuses their ground (`TutorialGround`, inbox #1838 in
+merry-wombat; inbox #1954 in cozy-squirrel). The ground is a pure function of the main road's corridor, the city's
+seed and the home's block, worked out once after the main road is rolled and held by the map
+(`CityMap.tutorial_ground()`); a recipe city, made from exact pins, lays none. Each walk is a value of
+the ground (`TutorialGround.walks()`, day 1's first): its junctions, lesson streets, park, park
+street and that street's far junction. **Day 1 walks the first walk's route**, which
+`TutorialRoute.on()` reads off the map: nothing searches a city for one, and no city is drawn again
+for want of one. The second walk's route is read by the generator's second opinion and the tests;
+nothing in play is handed it, and day 2 plays as an ordinary act-I day.
 
-- **The route** is one lesson street along the doorstep's corridor, away from the main road, one
+- **The first walk's route** is one lesson street along the doorstep's corridor, away from the main road, one
   bend at its far end, and three more north or south as the seed's hash picks, five junctions in
-  all, the last on the park's near corner. **A route ends where it touches a park**: the street that
-  goes on from that junction along the park (the park street, `TutorialGround.park_street_key()`) is
+  all, the last on the park's near corner (the park junction). **A route ends where it touches a park**: the street that
+  goes on from that junction along the park (the park street, `park_street_key()` of the walk) is
   laid, marked and kept plain like the rest of the ground, but it is no lesson street and no part of
   the route, so the opening shot never travels it and the way along the park is open and empty. The
   route's end is the first sidewalk cell of the park street beside the last junction's box, the end
@@ -184,29 +188,54 @@ map: nothing searches a city for one, and no city is drawn again for want of one
   street from her door and the long run after it teaches the lessons in turn. The first run
   leaves east when the main road is on corridor 3, 4 or 5 and west when it is on 6, 7 or 8, so no
   lesson street runs along the main road. Four shapes exist, mirror images of each other.
-- **The park** is one block, a `PARK` with a playground, inside the elbow on the park street's home
+- **The first park** is one block, a `PARK` with a playground, inside the elbow on the park street's home
   side, the route's last junction at its near corner, three blocks from the home when the run goes north, which is as near as calm ground may be,
   and four when it goes south. It is an ordinary calm area
   after day 1: it counts as one of the city's five to seven (so a city rolls one calm block fewer
   elsewhere), it may be requisitioned from act III, and it may be day 12's swing park. It is calm on
   day 1 because every block starts at the first step of its arc.
-- **Eleven blocks are claimed plain residential**, as the home's block is: both sides of every lesson
-  street, the block outside the bend and the two blocks past the far end. A claimed block cannot be
+- **The second walk's route** is the first's four lesson streets and one street more, the leg,
+  straight on from the park junction away from the home's column, between two plain blocks, to the
+  leg's far junction: six junctions, the last on the second park's near corner. Its park street goes
+  on straight from the leg along the second park, as the first's goes on straight from its last
+  lesson street, so the second walk's end cell stands on a street of its own that no seal touches.
+  The leg runs along neither park, so the route reaches the second park at the leg's far junction
+  first, and no street of the first park is on it.
+- **The second park** is one block, a `PARK` with a playground, beside the second park street on the
+  side the long run went: in the first park's row, two blocks from it with a plain block between
+  them, its near corner diagonal to the leg's far junction box, farther from the home than the first
+  park, and never beside the main road. It is laid and counted as the first park is: one of the
+  city's five to seven calm areas, it may be requisitioned from act III, and it may be day 12's swing
+  park. *Proposed, not asked for:* its place and its street (the alternative turns its street the
+  long run's way at the leg's far junction, one marked street and one plain block fewer, a far
+  junction beside the first park street's dead end, and on the southern shapes a plain block in the
+  map's outermost ring), and that it counts toward the five to seven, each open to the player's
+  overturn.
+- **Fourteen blocks are claimed plain residential**, as the home's block is: both sides of every
+  marked street but the two parks, which for the first walk are both sides of every lesson street,
+  the block outside the bend and the two blocks past the far end, and for the second the block
+  diagonal to the second park across the leg's far junction and the two blocks past the second park
+  street's far junction. None of them is in the map's outermost ring. A claimed block cannot be
   taken by a calm zone or the apartment complex, cannot be rolled calm, is handed no built kind and
   gets no courtyard, so no square's corner, courtyard archway or open ground opens onto the route.
   A plain block may still roll a through-alley, whose mouth the day-1 seals wall.
-- **Sixteen streets are marked**: the four lesson streets, the park street and the eleven side
-  streets that meet the route at a junction past the first or the park street at its far junction. No lasting hard barrier is placed on a marked street: a dead
+- **Twenty-two streets are marked**: the five lesson streets of the two walks, the two park streets
+  and the fifteen side streets that meet a walk at a junction past the first or a park street at its
+  far junction. No lasting hard barrier is placed on a marked street: a dead
   end is never made of one, a big building or the power station never covers one (each has a claimed
-  block beside it), the inland precinct's paving never touches one or a junction box of the route
+  block beside it), the inland precinct's paving never touches one or a junction box of either walk
   (a rolled span that does is refused and the roll tries again), and the apartment complex and the
   calm zones never absorb one. **Barriers placed at dawn are not kept off** (inbox #1838 in merry-wombat): seals, the
   day's closures, the region wall, the masts and every catalogue row stand there as anywhere.
 
 The ground's second opinion is `CityGenerator.validation_problems()`: every marked street is a
-standing, ordinary street, every claimed block is a single plain residential block, the park is a
-one-block park with a playground, and a second calm area is reached from the doorstep's street with
-the route's ground taken out. A city that fails is refused and `generate()` rolls the next seed.
+standing, ordinary street, every junction box of both walks and both park streets' far boxes are
+unpaved, every claimed block is a single plain residential block, and of each walk, its park is a
+one-block park with a playground where calm ground may go, its route is read off the map, and a calm
+area other than its park is reached from the doorstep's street with its route's ground taken out
+(`TutorialRoute.reaches_a_second_area()`). For the second walk the first park is taken as closed and
+not counted as well, since on day 2 it is spoiled and off the tree, so the area found is one day 2's
+other branches can be grown to. A city that fails is refused and `generate()` rolls the next seed.
 
 ### Carving is rect subtraction
 
@@ -255,12 +284,14 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   ring of blocks, and clear of the two block columns beside the spine. See "Where calm ground may
   go".
 - At least **5 calm areas**, no two adjacent (so the calm is spread out). An area is one
-  block or one multi-block zone; see below. The tutorial park is one of them.
-- **The tutorial's ground holds** ("The tutorial's ground" above): the route's streets stand, the
-  blocks round them are plain, the park is a one-block park with a playground, and a second calm area
-  is reached from the doorstep with the route's ground out. So **every generated city has day 1's
-  tutorial route** (`TutorialRoute.on()`), the doorstep's street, four lesson streets and a park at
-  the corner of the junction the last one ends at, and the seals can close it: no lesson street runs along or ends at the main road, none is a precinct, none borders the home
+  block or one multi-block zone; see below. Both tutorial parks are among them.
+- **The tutorial's ground holds** ("The tutorial's ground" above): both walks' streets stand, the
+  blocks round them are plain, each park is a one-block park with a playground, and from the doorstep
+  each walk's route leaves a calm area other than its park within reach, the second's with the first
+  park closed too. So **every generated city has both days' tutorial routes** (`TutorialRoute.on()`):
+  day 1's, the doorstep's street, four lesson streets and a park at the corner of the junction the
+  last one ends at, and day 2's, the same four and the leg to the second park's corner; and the seals
+  can close day 1's: no lesson street runs along or ends at the main road, none is a precinct, none borders the home
   block or open ground other than the park, no side street's stub opens onto open ground, and no
   junction box opens past the pavement left of a street the city does not have. A route is the
   guarantee, not every lesson standing (a lesson can still miss for other reasons).
@@ -527,9 +558,9 @@ rather than three that drift apart — `CityGenerator._calm_may_sit_here`. Three
   so if the field ever gets too tight, this comes out before `MIN_CALM_BLOCKS` or the
   non-adjacency rule are touched.
 
-The tutorial's park is placed before the field is used (the 12 blocks of "The tutorial's ground" are
-claimed first), and a city's other calm is rolled from what is left, the spread rule's ring round
-the park included.
+The tutorial's two parks are placed before the field is used (the 16 blocks of "The tutorial's
+ground" are claimed first), and a city's other calm is rolled from what is left, the spread rule's
+ring round each park included.
 
 The eligible field, on the 11×11 lattice, for a single calm area:
 
@@ -930,8 +961,8 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
   park down one side is a street you walk into and step sideways out of, whatever the graph says.
   It is the absorbed-corridor rule read backwards: calm ground beside a dead end makes the dead end
   a doorway.
-- **A marked street of the tutorial's ground** (`TutorialGround.marks()`): the route's lesson streets,
-  the park street and the side streets meeting the route, on which no lasting hard barrier stands.
+- **A marked street of the tutorial's ground** (`TutorialGround.marks()`): the walks' lesson streets,
+  the park streets and the side streets meeting the walks, on which no lasting hard barrier stands.
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
@@ -2787,7 +2818,7 @@ Top-down camera with a fake vertical extrusion:
   among them from day 6), whole walls of the dark uniform sheet from day 8, and from day 12 the
   wanted notice and the portrait nearly everywhere. The rates are set against what she sees along
   her routes: on the first poster day a sheet is in view along at least 45% of the way
-  over all the routes (a single route can pass as few as two sheets), and `tests/test_posters.gd`
+  over all the routes (a single route can pass as few as one sheet), and `tests/test_posters.gd`
   pins a floor for that day and a higher one for the last. A new sheet on an old one
   mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to
   read as pasted over. What is on the walls is run state

@@ -40,12 +40,12 @@ func run(t: TestRunner) -> void:
 	var precinct_mouths := 0
 	for seed_value in _all_seeds():
 		var map := CityGenerator.generate(seed_value)
-		var route := TutorialRoute.on(map)
+		var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 		if route == null:
 			print("LAID seed %d: no route" % seed_value)
 			continue
 		routes += 1
-		if route.lesson_streets().size() == 4 and route.park_block() == map.tutorial_ground().park_block():
+		if route.lesson_streets().size() == 4 and route.park_block() == map.tutorial_ground().first_walk().park_block():
 			whole += 1
 		if route.reaches_a_second_area():
 			second += 1
@@ -61,7 +61,7 @@ func run(t: TestRunner) -> void:
 	var cities := 0
 	for seed_value in _suite_seeds():
 		var map := CityGenerator.generate(seed_value)
-		var route := TutorialRoute.on(map)
+		var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 		if route == null:
 			continue
 		cities += 1

@@ -28,7 +28,7 @@ const BASE_SEED := 4681
 ## The city seed and day on which the spur to the power station's door (day 14) has no way that keeps
 ## off every open park's streets, so the growth grows it again without R2. Found with
 ## `tests/probes/route_ends_at_park.gd`'s `R2 FALLBACK` lines.
-const FALLBACK_CASES := [[5267, 14]]
+const FALLBACK_CASES := [[5269, 14]]
 ## The days the heading claim sweeps, as city seed and day: the three on which a route doubles back
 ## inside the block it is read over. Only a tree is grown for each, so a case is cheap.
 const HEADING_CASES := [[4586, 5], [4834, 9], [4927, 14]]

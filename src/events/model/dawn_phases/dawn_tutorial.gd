@@ -70,7 +70,7 @@ func run(context: DawnContext) -> void:
 	var units := {}
 	for unit in route.units_past_the_first_block():
 		units[unit] = true
-	for unit in route.park_street_units():
+	for unit in route.left_open_units():
 		units[unit] = true
 	for location in locations.open_locations():
 		if units.has(location.part_of()):

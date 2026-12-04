@@ -106,7 +106,7 @@ static func _planned_day_one(seed_value: int) -> Array:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.repaint(state)
-	var route := TutorialRoute.on(map)
+	var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 	var spec := DaySpec.for_day(1)
 	map.clear_day_holds()
 	for segment in map.street_network().around_blocks(
@@ -122,7 +122,7 @@ static func _planned_day_one(seed_value: int) -> Array:
 	for unit in route.units_past_the_first_block():
 		units[unit] = true
 	var beside_the_park := {}
-	for unit in route.park_street_units():
+	for unit in route.left_open_units():
 		beside_the_park[unit] = true
 	var stood := {}
 	var on_the_park_street: Array[String] = []

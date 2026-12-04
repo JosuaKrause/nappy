@@ -1517,7 +1517,8 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles.
+## so day 10's never idles, and act 4's is day 12's on run seed 1, the one of run seeds 1 to 13 and 4242
+## whose walk neither stands still nor paces at its goal inside the window.
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
 ## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
@@ -1527,40 +1528,40 @@ const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
 	[6, 46, [
-		Vector2(2486.2, 2704.0), Vector2(2416.0, 2646.4), Vector2(2416.0, 2523.7), Vector2(2416.0, 2401.1),
-		Vector2(2416.0, 2278.4), Vector2(2416.0, 2155.7), Vector2(2416.0, 2033.1), Vector2(2416.0, 1910.4),
-		Vector2(2394.4, 1808.1), Vector2(2271.7, 1808.0), Vector2(2149.0, 1808.0), Vector2(2026.4, 1808.0),
-		Vector2(1903.7, 1808.0), Vector2(1781.0, 1808.0), Vector2(1658.4, 1808.0), Vector2(1535.7, 1808.0),
-		Vector2(1413.0, 1808.0), Vector2(1290.4, 1808.0), Vector2(1167.7, 1808.0), Vector2(1045.0, 1808.0),
-		Vector2(922.4, 1808.0), Vector2(799.7, 1808.0), Vector2(677.0, 1808.0), Vector2(624.0, 1737.3),
-		Vector2(624.0, 1614.7), Vector2(624.0, 1492.0), Vector2(624.0, 1369.3), Vector2(624.0, 1246.7),
-		Vector2(624.0, 1124.0), Vector2(624.0, 1001.3), Vector2(624.0, 878.7), Vector2(658.0, 783.6),
-		Vector2(624.0, 738.9), Vector2(624.0, 616.2), Vector2(718.3, 592.0), Vector2(841.0, 592.0),
-		Vector2(963.6, 592.0), Vector2(1086.3, 592.0), Vector2(1170.6, 604.2), Vector2(1275.7, 624.0),
+		Vector2(2670.4, 2704.0), Vector2(2704.0, 2609.6), Vector2(2704.0, 2487.0), Vector2(2762.5, 2415.9),
+		Vector2(2885.2, 2416.0), Vector2(3007.8, 2416.0), Vector2(3130.5, 2416.0), Vector2(3253.2, 2416.0),
+		Vector2(3375.8, 2416.0), Vector2(3498.5, 2416.0), Vector2(3600.3, 2437.5), Vector2(3600.0, 2560.2),
+		Vector2(3600.0, 2682.8), Vector2(3600.0, 2805.5), Vector2(3600.0, 2928.2), Vector2(3600.0, 3050.8),
+		Vector2(3600.0, 3173.5), Vector2(3600.0, 3296.2), Vector2(3600.0, 3418.8), Vector2(3600.0, 3541.5),
+		Vector2(3600.0, 3664.2), Vector2(3658.2, 3728.0), Vector2(3780.8, 3728.0), Vector2(3852.6, 3769.8),
+		Vector2(3856.3, 3750.5), Vector2(3762.1, 3728.0), Vector2(3728.0, 3823.3), Vector2(3728.0, 3946.0),
+		Vector2(3728.0, 4068.6), Vector2(3728.0, 4191.3), Vector2(3728.0, 4314.0), Vector2(3728.0, 4412.1),
+		Vector2(3728.0, 4534.8), Vector2(3728.0, 4657.4), Vector2(3728.0, 4780.1), Vector2(3728.0, 4902.8),
+		Vector2(3811.0, 4944.0), Vector2(3933.6, 4944.0), Vector2(4056.3, 4944.0), Vector2(4179.0, 4944.0),
 	]],
 	[10, 2, [
-		Vector2(2518.8, 2736.0), Vector2(2416.3, 2757.7), Vector2(2416.0, 2880.3), Vector2(2416.0, 3003.0),
-		Vector2(2416.0, 3125.7), Vector2(2321.2, 3152.0), Vector2(2198.5, 3152.0), Vector2(2096.1, 3130.4),
-		Vector2(2096.0, 3007.7), Vector2(2096.0, 2885.0), Vector2(2017.2, 2832.7), Vector2(1968.0, 2762.1),
-		Vector2(1897.2, 2704.0), Vector2(1774.5, 2704.0), Vector2(1651.9, 2704.0), Vector2(1627.3, 2704.0),
-		Vector2(1452.1, 2704.0), Vector2(1392.0, 2646.7), Vector2(1359.9, 2561.8), Vector2(1360.0, 2439.2),
-		Vector2(1266.0, 2416.0), Vector2(1143.3, 2416.0), Vector2(1020.7, 2416.0), Vector2(898.0, 2416.0),
-		Vector2(775.3, 2416.0), Vector2(652.7, 2416.0), Vector2(530.0, 2416.0), Vector2(407.3, 2416.0),
-		Vector2(304.5, 2437.7), Vector2(326.2, 2415.9), Vector2(399.8, 2416.0), Vector2(522.5, 2416.0),
-		Vector2(645.1, 2416.0), Vector2(718.7, 2416.0), Vector2(841.4, 2416.0), Vector2(917.3, 2462.1),
-		Vector2(912.0, 2548.4), Vector2(912.0, 2671.1), Vector2(921.0, 2737.3), Vector2(1043.6, 2736.0),
+		Vector2(2632.9, 2736.0), Vector2(2704.1, 2794.5), Vector2(2704.0, 2917.1), Vector2(2704.0, 3039.8),
+		Vector2(2704.0, 3162.5), Vector2(2596.4, 3184.0), Vector2(2473.7, 3184.0), Vector2(2416.0, 3254.8),
+		Vector2(2416.0, 3377.5), Vector2(2416.0, 3500.2), Vector2(2416.0, 3622.8), Vector2(2416.0, 3745.5),
+		Vector2(2416.0, 3868.2), Vector2(2416.0, 3990.8), Vector2(2416.0, 4113.5), Vector2(2416.0, 4236.2),
+		Vector2(2416.0, 4358.8), Vector2(2394.8, 4460.7), Vector2(2272.2, 4462.0), Vector2(2149.5, 4463.4),
+		Vector2(2062.6, 4500.4), Vector2(1940.0, 4496.1), Vector2(1817.3, 4496.0), Vector2(1694.6, 4496.0),
+		Vector2(1572.0, 4496.0), Vector2(1520.0, 4425.5), Vector2(1520.0, 4302.8), Vector2(1542.6, 4335.8),
+		Vector2(1520.0, 4429.9), Vector2(1578.5, 4496.0), Vector2(1701.1, 4496.0), Vector2(1808.8, 4475.1),
+		Vector2(1808.0, 4401.6), Vector2(1808.0, 4278.9), Vector2(1808.0, 4156.2), Vector2(1816.5, 4042.7),
+		Vector2(1931.1, 4038.0), Vector2(1957.4, 3985.3), Vector2(2000.0, 3900.8), Vector2(2000.0, 3778.2),
 	]],
-	[12, 4242, [
-		Vector2(2576.0, 2799.2), Vector2(2671.4, 2832.0), Vector2(2794.0, 2832.0), Vector2(2916.7, 2832.0),
-		Vector2(3039.4, 2832.0), Vector2(3051.6, 2832.0), Vector2(3188.5, 2832.0), Vector2(3280.1, 2798.0),
-		Vector2(3337.8, 2736.0), Vector2(3460.4, 2736.0), Vector2(3583.1, 2736.0), Vector2(3705.8, 2736.0),
-		Vector2(3828.4, 2736.0), Vector2(3951.1, 2736.0), Vector2(4050.2, 2756.7), Vector2(4070.0, 2861.9),
-		Vector2(4192.4, 2864.0), Vector2(4315.0, 2864.0), Vector2(4437.7, 2864.0), Vector2(4496.0, 2934.6),
-		Vector2(4462.2, 3024.0), Vector2(4496.4, 3055.9), Vector2(4496.0, 3173.5), Vector2(4496.0, 3296.1),
-		Vector2(4496.0, 3418.8), Vector2(4496.0, 3541.5), Vector2(4496.0, 3664.1), Vector2(4496.0, 3786.8),
-		Vector2(4496.0, 3909.5), Vector2(4496.0, 4032.1), Vector2(4496.0, 4154.8), Vector2(4388.4, 4176.0),
-		Vector2(4265.7, 4176.0), Vector2(4143.1, 4176.0), Vector2(4020.4, 4176.0), Vector2(3897.7, 4176.0),
-		Vector2(3860.9, 4176.0), Vector2(3735.3, 4176.0), Vector2(3624.8, 4176.0), Vector2(3502.1, 4176.0),
+	[12, 1, [
+		Vector2(2576.0, 2799.2), Vector2(2517.7, 2864.0), Vector2(2395.0, 2864.0), Vector2(2272.3, 2864.0),
+		Vector2(2149.7, 2864.0), Vector2(2096.0, 2934.7), Vector2(2096.0, 3057.4), Vector2(2062.0, 3152.4),
+		Vector2(1968.1, 3184.0), Vector2(1968.0, 3303.0), Vector2(1848.1, 3312.0), Vector2(1725.5, 3312.0),
+		Vector2(1602.8, 3312.0), Vector2(1519.9, 3358.1), Vector2(1520.0, 3480.8), Vector2(1529.2, 3596.9),
+		Vector2(1615.9, 3566.6), Vector2(1616.0, 3505.0), Vector2(1616.0, 3382.4), Vector2(1637.6, 3280.1),
+		Vector2(1760.3, 3280.0), Vector2(1808.0, 3210.5), Vector2(1878.8, 3151.9), Vector2(2001.4, 3152.0),
+		Vector2(2064.0, 3094.1), Vector2(2064.0, 2971.4), Vector2(2086.0, 2866.0), Vector2(2208.4, 2864.0),
+		Vector2(2256.0, 2933.4), Vector2(2256.0, 3056.1), Vector2(2256.0, 3178.8), Vector2(2256.0, 3301.4),
+		Vector2(2362.2, 3312.0), Vector2(2384.0, 3419.6), Vector2(2384.0, 3542.2), Vector2(2384.0, 3664.9),
+		Vector2(2384.0, 3787.6), Vector2(2384.0, 3910.2), Vector2(2384.0, 4032.9), Vector2(2454.3, 4086.4),
 	]],
 ]
 
@@ -1677,7 +1678,10 @@ func _passes_within(map: CityMap, path: Array[Vector2i], point: Vector2, reach: 
 ## (`BodyStance._centred_on_the_pavement_band()`), on the line between two lanes, so each lane's
 ## centre is exactly half a tile off the body's crossing axis: both lanes are the crossing, and the
 ## lane beside them is door reach. Read as neither, a door left no open way through its wall, so
-## the plan gave up every door's reach and walked her into the hut from the side.
+## the plan gave up every door's reach and walked her into the hut from the side. The lanes are read
+## a tile off the hut along its axis, on the side that is still the door's own street: a hut standing
+## a tile short of a junction box has the box ahead of it, where the tile beyond the lanes is the
+## cross street's sidewalk and no frontage of the door's.
 func _test_a_door_between_two_lanes_opens_both_as_its_crossing(t: TestRunner, doors: Dictionary) -> void:
 	var hut: EventInstance = doors.get("hut")
 	if not hut:
@@ -1689,6 +1693,8 @@ func _test_a_door_between_two_lanes_opens_both_as_its_crossing(t: TestRunner, do
 	var axis := hut.facing_now().normalized()
 	var across := Vector2(-axis.y, axis.x)
 	var ahead := hut.global_position + axis * Tuning.TILE_SIZE
+	if CityMap.junction_at(city.map().world_to_tile(ahead)) != Vector2i(-1, -1):
+		ahead = hut.global_position - axis * Tuning.TILE_SIZE
 	var lanes := [city.map().world_to_tile(ahead + across * 16.0),
 			city.map().world_to_tile(ahead - across * 16.0)]
 	var beyond := city.map().world_to_tile(ahead + across * 48.0)

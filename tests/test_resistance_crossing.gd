@@ -22,12 +22,16 @@ func run(t: TestRunner) -> void:
 	await _test_the_frames_see_a_crossing(t)
 	_free_city()
 
+## The city day 9 is played on, in place of the rig's `SEED`: one whose named door's gatehouse she
+## is inspected at and let through from either side, with the robber warned of before he comes.
+const CROSSING_CITY_SEED := 4243
+
 ## Day 9 on a city of its own, every door in the world: `[director with the task active, her rig]`,
 ## her handed to the city's events as the game does. Frees what an earlier attempt left standing.
 func _day_nine(t: TestRunner) -> Array:
-	_build_city_in_a_new_run(t)
+	_build_city_in_a_new_run(t, CROSSING_CITY_SEED)
 	RunCity.events(_city).stream_within(INF)
-	var read := _read_the_mark_on(t, 9, SEED)
+	var read := _read_the_mark_on(t, 9, CROSSING_CITY_SEED)
 	var player: Stroller = read[2]
 	RunCity.events(_city).use_player(player)
 	return [read[0], player]
