@@ -105,11 +105,15 @@ Read per day: day 2's row reads like day 1's. No seal body covers a tile of an e
 on every day, none on a precinct), and the streets that hold an end cell and carry no seal are 40 on day 1
 and 41 on day 2 over the 40 cities. Day 2 leaves two streets open (the second park's street and day 1's park
 street, the spur), so 80 might be expected, but the spur adds nothing to the count: the probe counts a street
-only where it holds a tile of an end cell of the day's tree, and day 2's tree ends at the second park, the
-first being spent, so the spur holds none. Run again with each such street printed (a temporary line in the
+only where it holds a tile of an end cell of the day's tree. The probe spends no park, so on its day 2 the
+first park is an open park with a route of its own ending beside it; by design pick 5 the spur is ground
+reserved for the walk, so that route ends at another junction and the spur holds no end cell. Run again with each such street printed (a temporary line in the
 probe, taken out again), the 40 are the second park's street, once in each city and each one the route leaves
-open, and the 41st is one street of one city, seed 304663: `(9, 4, 1)` (its street key), which the route does not leave open and holds an end tile, and no seal was
-planned on it. The probe does not say why the planner put none there. A route has one edge cell and no ground cell (`own edge cells per
+open, and the 41st is one street of one city, seed 304663: `(9, 4, 1)` (its street key), which the route does not leave open. It is an 8-tile precinct street with an end cell at both of its
+junctions. On a precinct the day offers only the burst water main and the works fence, and neither has a spot
+clear of those end cells, so the planner leaves the street unsealed: the one exception the city skill allows,
+since taking a barrier away only adds reachable ground. Any day with that layout does the same; it has
+nothing to do with day 2's route. A route has one edge cell and no ground cell (`own edge cells per
 route { 1: 4550 }`). The seal probe was run on 40 of its 200 cities (`CITIES` set to 40 for the run): the
 whole sweep takes more than twenty-five minutes.
 
