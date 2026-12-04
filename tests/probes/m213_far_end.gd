@@ -91,6 +91,7 @@ func _task_guards(t: TestRunner) -> void:
 			var her := director.contact_position()
 			var player := Stroller.new()
 			var camera := Camera2D.new()
+			camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 			camera.name = "Camera2D"
 			player.add_child(camera)
 			t.add_child(player)

@@ -39,6 +39,7 @@ func _test_each_parent_has_a_page_of_their_own(t: TestRunner) -> void:
 		var rig := Stroller.new()
 		rig.draw_as_father(male)
 		var camera := Camera2D.new()
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 		camera.name = "Camera2D"
 		rig.add_child(camera)
 		t.add_child(rig)
