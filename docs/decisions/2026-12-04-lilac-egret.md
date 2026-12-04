@@ -17,6 +17,10 @@ probe connected lambdas and never disconnected them. The probe's own output was 
 - **The check that fails on the leak** is the runner's own shared-state check, which reported the three
   `LEAK` and three `FAIL` lines before and reports none after; no second check was written.
 
+- **The lilac-pelican item.** `docs/todo/2026-11-12-lilac-pelican/crowd-probes-connections.md` described the
+  same leak in both crowd probes and is answered by this fix; it is deleted, and the other lilac-pelican items
+  stay.
+
 ## Measured
 
 `tools/test.sh probes/minty_quail_crowd_yields.gd` exited 1 with three LEAK and three FAIL lines before the
