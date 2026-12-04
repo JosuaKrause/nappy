@@ -62,9 +62,16 @@ before the file existed gets it with `tools/agent-setup.sh --user-dir <name>`; a
 keeps the folder it started with. `tools/measure-ground-frames.sh`, which makes a tree of its own,
 copies the caller's `override.cfg` into it.
 
-**Two things stay the player's.** The editor's `.recovery_mode_lock` is created in the player's
-`Godot/app_userdata/Nappy/` while an agent's `--import` runs and deleted on exit, which `override.cfg`
-does not reach: an import can remove the lock of the player's open editor. And the editor, when it
+**Three things stay the player's.** The editor's `.recovery_mode_lock` is created in the player's
+`Godot/app_userdata/Nappy/` while an import runs and deleted on exit, which `override.cfg` does not
+reach, so an import can remove the lock of the player's open editor. On macOS only an import that does
+not go through `godot_import` (`tools/lib_godot_import.sh`, which every tool's import pass uses and which
+runs Godot with a scratch `HOME`, so the lock lands in a folder removed afterwards) does it, such as a
+bare `godot --headless --import` typed by hand; on Linux `godot_import` sets only `XDG_CONFIG_HOME`, so
+every import does. The folder is named by the worktree's name alone, so two local clones of this
+repository that each have a worktree of the same name (a review checkout called `review-1981`, say)
+share `Nappy-agent-<name>`, and retiring one deletes the other's folder: give such worktrees
+different names. And the editor, when it
 saves project settings in a worktree (opened by hand, or rewriting `project.godot` on its own),
 copies the two `override.cfg` keys into `project.godot`; that change is never committed, and
 `tools/lint.sh` fails a `project.godot` that sets `use_custom_user_dir` or `custom_user_dir_name`,

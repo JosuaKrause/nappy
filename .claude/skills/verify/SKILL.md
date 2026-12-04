@@ -33,8 +33,9 @@ already in the flags rather than iterating live.
 **An agent's run always carries a dev flag or `--no-save`.** The main checkout's runs and the
 player's own use the shared `Nappy` `user://` folder, and an agent worktree's runs use the `Nappy-agent-<worktree>`
 folder its git-ignored `override.cfg` names, which `tools/agent-setup.sh` writes
-(`.claude/skills/orchestrating/references/worktrees-and-disk.md`); a checkout made any other way has
-no `override.cfg` and reaches the player's save with any game an agent starts.
+(`.claude/skills/orchestrating/references/worktrees-and-disk.md`); a checkout with no `override.cfg`
+(made any other way, or made before the file existed and not yet given one with
+`tools/agent-setup.sh --user-dir`) reaches the player's save with any game an agent starts.
 `GameSave._uses_save()` already refuses a headless run and any run carrying a dev flag; `--no-save`
 is what a flagless `tools/run.sh` session needs to say the same thing.
 

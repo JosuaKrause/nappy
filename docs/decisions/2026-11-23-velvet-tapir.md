@@ -20,17 +20,20 @@ a worktree made before it; `tools/measure-ground-frames.sh` copies the caller's 
 copies an `override.cfg`'s keys into it (measured in the review) and a committed copy would send the
 player's own game to an agent's folder.
 
-**What is done of the entry.** Two named runs from two worktrees made by `agent-setup.sh` write to two
-folders, by construction and as measured one at a time; the parallel run of `test_save_wiring.gd`
-itself was not started, since one agent runs one Godot at a time. **What is left, and not built:** the
-main checkout and a worktree not made by `agent-setup.sh` (the harness's own isolation) still share the
-player's folder, and two named runs inside one checkout share its folder. The entry's second way, a
-refusal for a named run touching `user://`, is not built either.
+**What this built of the entry.** Two named runs from two worktrees made by `agent-setup.sh` write to two
+folders, by construction and as measured one at a time. The queue entry velvet-tapir stays, rewritten to
+what is open: the main checkout, a worktree not made by `agent-setup.sh` (including every one made before
+this change, until `--user-dir` gives it a file) and two runs inside one checkout still share a folder; the
+refusal way is not built; and the parallel run of `test_save_wiring.gd` from two worktrees, which would
+show the fix, was not started, since one agent runs one Godot at a time.
 
-**What an agent's import still writes in the player's folder.** The editor creates
-`.recovery_mode_lock` in `Godot/app_userdata/Nappy/` while a `--import` runs, and deletes it on exit
-(measured in the review). `override.cfg` does not reach it. An agent's import can therefore delete the lock
-of the player's open editor, and the player's editor started during an import may offer recovery mode.
+**What an import still writes in the player's folder.** The editor creates `.recovery_mode_lock` in
+`Godot/app_userdata/Nappy/` while an import runs and deletes it on exit (measured in the review).
+`override.cfg` does not reach it. On macOS a tool's import runs through `godot_import`
+(`tools/lib_godot_import.sh`) with a scratch `HOME`, so the lock lands in a folder removed afterwards;
+only a bare `--import` typed by hand reaches the player's. On Linux `godot_import` sets only
+`XDG_CONFIG_HOME`, so every import does. Such an import can delete the lock of the player's open editor,
+and the player's editor started during one may offer recovery mode.
 
 **Rejected.** A `HOME` or `XDG_DATA_HOME` set per run (as `tests/test_route_building.gd` does) needs
 every tool that launches Godot to set it, and fails for a run started by hand.

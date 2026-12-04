@@ -223,33 +223,19 @@ class RetirementTests(unittest.TestCase):
         self.assertEqual((player / "save.json").read_text(), "keep\n")
         self.assertEqual((other / "save.json").read_text(), "keep\n")
 
-    def test_an_override_naming_any_other_folder_deletes_nothing(self) -> None:
+    def test_an_override_copied_from_a_neighbour_deletes_the_neighbours_folder_never(self) -> None:
+        """The crafted and empty names are held against `remove_agent_user_dir` in tools/test_agent_setup.sh."""
         data = self.user_data_base()
         self.name_the_worktree("probe-tree")
-        survivors = {
-            "Elsewhere": data / "Elsewhere",
-            "Nappy-agent-other": data / "Nappy-agent-other",  # a neighbour's: a copied override.cfg
-            "Nappy": data / "Nappy",
-        }
-        for folder in survivors.values():
-            folder.mkdir(parents=True)
-        for name in [
-            *survivors,
-            "",
-            "Nappy-agent-",
-            "Nappy-agent-..",
-            "Nappy-agent-../Godot",
-            "../Godot/app_userdata/Nappy",
-        ]:
-            self.write_override(name)
-            result = self.prune("--dry-run", "feature/probe")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        neighbour = data / "Nappy-agent-other"
+        neighbour.mkdir(parents=True)
+        (neighbour / "save.json").write_text("keep\n")
         self.write_override("Nappy-agent-other")
         result = self.prune("feature/probe")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse(self.tree.exists())
-        for folder in survivors.values():
-            self.assertTrue(folder.exists(), folder)
+        self.assertNotIn("removed user:// folder", result.stdout)
+        self.assertEqual((neighbour / "save.json").read_text(), "keep\n")
 
     def name_the_worktree(self, name: str) -> None:
         """Moves the worktree to a folder named like an agent's, since the delete follows its name."""
