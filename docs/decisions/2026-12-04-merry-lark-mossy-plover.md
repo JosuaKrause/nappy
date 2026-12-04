@@ -38,10 +38,10 @@ overturn.** None has been put to the player.
   with it. Today it is the fourth tile, 112px in, as the design computes by hand.
 - **The refusals are three checks and a fallback**: a street tree across that tile, a body (with her
   own beside it) reaching a cell the walk carries, a box tile whose centre lies in the field; each leaves
-  the mouth a rolled soft pair. Placing the crash draws nothing from the seal stream, so the other
-  mouths roll as they would.
+  the mouth a rolled soft pair. The mouth's soft pair is rolled first and always, whether or not the crash then
+  stands, so the seal stream is main's wherever the crash stands and day 2's other seals are main's.
 - **The run log says a named picture was refused** (one `plan` line, written by `DayPlanner` from
-  `SealPlanner.named_mouth_notes()`) and says nothing where the picture stands, so the observed run log
+  `SealPlanner.named_mouth_notes()`) and says only that the picture was refused its tile (not what the mouth got instead, which may be a pair or nothing), and says nothing where the picture stands, so the observed run log
   baseline gains no line for the crash. The design asks the log to say so and names no wording.
 - **Both crossing lessons force a change of side across their street; only the first shapes the line's
   cost terms.** `CROSSING_IN_TRAFFIC` is the same infinite-cost rule as `CROSSING_WITH_NO_CARS` in
@@ -52,3 +52,19 @@ overturn.** None has been put to the player.
   sweep where a street tree stands across the crash's tile.
 - **`tests/fixtures/observed_run_log.txt` is re-recorded**: day 2's tutorial lines carry its two
   rows, and its event mix counts moved.
+
+## Measured
+
+- **Density, day 2 handed its route** (`tests/probes/merry_lark_four_measures.gd`, 18 cities, main against the
+  branch; `PlacementProbeDay` takes `with_route` so the tree, the seals and the dawn are handed the route and the
+  first park is settled, as the game plans the day): placed a city 98.5 to 98.8; on the route 21.4 to 23.3; inside
+  the stream radius at most 20.6 to 20.8, mean 9.4 on both; on screen at most 6.1 to 5.7, mean 0.98 to 0.99. Days
+  1, 4, 9 and 14 do not move. The two rows and the crash put about two more plans on the route and none further
+  out, which is the design's expectation ("the rest of the city should not move").
+- **The stream**: the soft pair's roll is drawn before the named picture is tried, so day 2's other seals are main's
+  (the observed run log's day-2 `plan events` line keeps main's counts for `burst_water_main`, `cafe_tables`,
+  `construction`, `scaffolding`, `skip` and `works_fence`); what moves in it is the crash (`car_accident` 16 to
+  17), the two rows (`food_cart` 4 to 5, `repair_van` 2 to 3) and the draws those rows' places take from other
+  rows (`ice_cream_van` 4 to 3, `moving_van` 45 to 43).
+- **Lessons standing**: `food_cart` 30 of 30 cities, `repair_van` 29 of 30 (seed 27 refused by `RouteLineRule`),
+  the crash 29 of 30 (seed 30: a street tree across its tile).

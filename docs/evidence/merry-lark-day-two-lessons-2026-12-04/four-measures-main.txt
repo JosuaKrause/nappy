@@ -1,0 +1,5 @@
+ZZM day 1 | placed 100.1 a city | on the route 26.3 a city | inside the stream radius: most 18.1, mean 9.2 | on screen: most 4.5, mean 1.03
+ZZM day 2 | placed 98.5 a city | on the route 21.4 a city | inside the stream radius: most 20.6, mean 9.4 | on screen: most 6.1, mean 0.98
+ZZM day 4 | placed 105.3 a city | on the route 33.2 a city | inside the stream radius: most 18.8, mean 9.9 | on screen: most 5.1, mean 1.14
+ZZM day 9 | placed 80.6 a city | on the route 17.6 a city | inside the stream radius: most 14.4, mean 6.5 | on screen: most 3.9, mean 0.69
+ZZM day 14 | placed 93.4 a city | on the route 13.4 a city | inside the stream radius: most 14.4, mean 6.8 | on screen: most 3.5, mean 0.62

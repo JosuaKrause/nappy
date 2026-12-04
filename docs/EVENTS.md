@@ -1698,7 +1698,7 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   so; the picture is never swapped for a narrower one and never stepped past the tree. Its field
   closes the mouth, not bodies on both sidewalks: its pavements are gaps she can push through at the
   crash's price, as on any street it seals. *Proposed, not asked for:* the two rows, their streets, the
-  bend and the crash's tile are the design's picks (the record merry-lark, "Day 2's lessons"); the player's
+  bend and the crash's tile are the design's picks (design section 7; the record merry-lark-mossy-plover); the player's
   words name the car accident and "more lessons to place". `tests/probes/grassy_beaver_day_two.gd`
   counts how often each row and the crash stand.
 - **Outside the bags, one day of fourteen**, the exception `DawnLesson` makes for the run lesson,

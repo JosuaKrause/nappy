@@ -1378,8 +1378,8 @@ from day 8 — telegraphs in silence.
 (`DaySpec.walks_the_tutorial()`), its lessons are placed at dawn outside the bags on the way to the
 tutorial park (`DawnTutorial`), the director's handouts are held on that route on her way to the
 park and on her walk home as far as the third lesson's street, but for day one's two dog walkers,
-which that street sends her, and a retried day 1 replays them. **Day 2 walks its route with no
-lesson rigged** (its layout is empty): the director hands out nothing while she is on the route
+which that street sends her, and a retried day 1 replays them. **Day 2 walks its route with nothing
+rigged by the director** (its lessons stand at dawn, `docs/EVENTS.md`): the director hands out nothing while she is on the route
 before the park and runs its bag from the park on, and the way-to-park bubble waits for the second
 park to come into view (`TutorialRoute.is_walked_again()`).
 `docs/EVENTS.md`, "The lessons on the tutorial route", has the lessons and their rows.

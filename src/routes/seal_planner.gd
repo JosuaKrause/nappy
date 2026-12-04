@@ -451,8 +451,8 @@ static func _mouths_of(tutorial: TutorialRoute) -> Dictionary:
 ## keeps precinct paving off the marked streets, `TutorialGround`), so a pair always closes it.
 ##
 ## **A mouth the route names a picture for** (`TutorialRoute.named_mouths()`) takes that picture where it
-## is placed (`_seal_a_named_mouth()`), and the rolled pair where it is refused. The named picture
-## draws nothing from `rng`, so the other mouths' rolls are the ones they would be.
+## is placed (`_seal_a_named_mouth()`), and the rolled pair where it is refused. The pair's roll is
+## drawn first, whether or not the named picture stands, so the other mouths' rolls are the ones they would be.
 ##
 ## **At the mouth rather than mid-street**, so a step into a side street meets the seal at once
 ## rather than a dead end a few seconds later, which is day 2's lesson. It stands as near the
@@ -461,17 +461,21 @@ static func _mouths_of(tutorial: TutorialRoute) -> Dictionary:
 static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		at_a: bool, pictures: Array[Candidate], day: int, rng: RandomNumberGenerator,
 		trees: Dictionary, route: RouteSource, named_picture := "") -> SitedSeal:
-	if named_picture != "":
-		var named := _seal_a_named_mouth(rows, map, segment, at_a, named_picture, day, trees, route)
-		if named:
-			return named
 	var eligible: Array[Candidate] = []
 	for candidate in pictures:
 		if offers(rows, candidate, day, false, false) and _seals_a_tutorial_mouth(rows, candidate):
 			eligible.append(candidate)
-	if eligible.is_empty():
+	# The pair's roll is drawn first and always, whether or not the named picture then stands, so the
+	# stream every later seal rolls from is the one it would be with no named mouth.
+	var picked: Candidate = null
+	if not eligible.is_empty():
+		picked = eligible[rng.randi_range(0, eligible.size() - 1)]
+	if named_picture != "":
+		var named := _seal_a_named_mouth(rows, map, segment, at_a, named_picture, day, trees, route)
+		if named:
+			return named
+	if picked == null:
 		return null
-	var picked := eligible[rng.randi_range(0, eligible.size() - 1)]
 	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked), trees)
 	return SitedSeal.new(segment, picked, along, _place(rows, map, segment, picked, along))
 
@@ -523,7 +527,7 @@ static func _is_along_the_field(map: CityMap, body: EventPlan, tile: Vector2i,
 	return absf(offset.x if segment.horizontal else offset.y) <= field_reach
 
 ## One line for the run log of each mouth `tutorial` names a picture for that the day's `seals` do not
-## stand it in, which took a rolled soft pair: the log says a named picture was refused its tile. Empty
+## stand it in: the log says a named picture was refused its tile. Empty
 ## where every named picture stands, and on a day that walks no such route.
 static func named_mouth_notes(map: CityMap, seals: Array[EventPlan], tutorial: TutorialRoute,
 		day: int) -> Array[String]:
@@ -541,7 +545,7 @@ static func named_mouth_notes(map: CityMap, seals: Array[EventPlan], tutorial: T
 			stands = stands or (plan.row_id() == candidate.def_ids[0]
 					and segment.tile_rect().has_point(map.world_to_tile(plan.body_at())))
 		if not stands:
-			notes.append("day %d's tutorial: the %s is refused its tile at the mouth of street %s, so the mouth takes a rolled soft pair"
+			notes.append("day %d's tutorial: the %s is refused its tile at the mouth of street %s"
 					% [day, candidate.id, segment.key()])
 	return notes
 

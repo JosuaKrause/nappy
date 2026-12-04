@@ -1942,8 +1942,8 @@ hers beside it covers a cell the tree carries, and it stands on the mouth half's
 ground, where no branch runs. It is checked when it is placed, never assumed: where a street tree stands
 across that tile or a body would cover a cell of the walk, the mouth takes a rolled soft pair like every
 other and the run log says so. It is never swapped for a narrower picture (the picture is the lesson) and
-never moved past a tree. Placing it draws nothing from the day's stream, so the other mouths roll as they
-would. It closes its mouth by its field and its cars, not by bodies on both sidewalks: the crash's
+never moved past a tree. The mouth's soft pair is rolled first and always, whether or not the crash then stands, so the day's
+stream and every other seal's roll are what they would be with no named mouth. It closes its mouth by its field and its cars, not by bodies on both sidewalks: the crash's
 pavements are gaps she can push through at its price, the one mouth of the route not shut by a whole pair
 (the design's pick, open to the player's overturn: the alternative stands a whole soft pair behind it).
 Every through-alley mouth on a lesson street or a side street's mouth half is walled, with no

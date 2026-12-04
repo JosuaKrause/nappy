@@ -16,7 +16,7 @@ extends RefCounted
 ## pinch on her own sidewalk (street 1), the crossing with cars (street 2), the loud car accident in
 ## the mouth of the street straight on at the bend (a seal, not a row), and no row on the street
 ## before the park or on the street after it. *Proposed, not asked for:* the two rows, the streets
-## they take and the bend are the design's picks (the record merry-lark, "Day 2's lessons").
+## they take and the bend are the design's picks (design section 7; the record merry-lark-mossy-plover).
 
 ## The lessons along a route, numbered as the progression numbers them: (1) get to the park is the
 ## walk itself, then (2) a noise source she can pass wide, (3) one with less room, (4) crossing the
