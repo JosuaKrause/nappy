@@ -62,11 +62,15 @@ recorder's manifest (its one observation passed: the dog visible at tick 50, alr
 its settings.
 
 - `dog-warning.mp4`: the whole 4.5s recording.
-- `dog-warning-frames.png`: five frames from it, cropped round the two of them and enlarged twice,
-  pixel for pixel, at about 1.35s, 1.52s, 1.6s, 1.68s and 1.85s into the recording (ffmpeg's twelve
-  frames a second from 0.6s). Top to bottom: the warning with its flash off (no caret, the
-  exclamation over her); the warning with the caret on, two small hollow chevrons with pale
-  middles; the same a frame later; the charge begun, the caret filled and swollen with the field it
-  now emits; still filled as he comes.
+- `dog-warning-frames-v2.png`: five frames from it, cropped round the two of them and enlarged
+  twice, pixel for pixel: frames 75, 81, 87, 91 and 101 of the 60fps recording (1.25s, 1.35s,
+  1.45s, 1.52s and 1.68s), cut with
+  `ffmpeg -i dog-warning.mp4 -vf "select='eq(n\,75)+eq(n\,81)+eq(n\,87)+eq(n\,91)+eq(n\,101)',crop=520:200:600:200,scale=1040:-1:flags=neighbor" -vsync vfr`
+  and stacked. Top to bottom: the warning with its flash off (no caret over the dog, the amber
+  exclamation over her); the warning with the caret on, two small hollow red chevrons with pale
+  middles, the exclamation still over her; still hollow six frames later; frame 91, the first
+  filled frame, the charge begun and the caret swollen with the field it now emits; still filled as
+  he comes. In the recording the caret is first hollow at frame 62, flashed off for frames 71 to
+  78, hollow again for 79 to 90 and filled from frame 91, with no blank or stale frame between.
 
 **Limits.** One recording of one row on one ground (sidewalk, asphalt behind), in daylight.
