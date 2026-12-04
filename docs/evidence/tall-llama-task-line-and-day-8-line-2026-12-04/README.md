@@ -31,3 +31,11 @@ portrait touch window is the narrowest presentation the game has a layout for, a
 pick for "the narrowest window the game supports", open to the player's overturn. A smaller desktop
 window shows the same box scaled down. One seed and one day each; the line's wrap at other sizes is
 `SentenceLines.break_for_help()` against the same 1040px box.
+
+**Run artifacts retained, and why.** Only the three stills above, one per claim: the standing and gone
+task line are a before and an after of the same scene, and the day 8 still is the one picture of its
+line. Left in scratch space and not committed: the earlier attempts of the same captures (a scripted
+run that stopped before the van was reached, and a standalone day 7 walk on a different map, which
+never completed the task), the lengthened copy of the recipe (its three changed values are listed
+above), the runs' `run.log` files and telemetry folders (nothing here claims behaviour a log would
+prove) and the automatic screenshots the runs wrote.
