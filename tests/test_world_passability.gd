@@ -23,6 +23,7 @@ const TILE := float(Tuning.TILE_SIZE)
 
 func run(t: TestRunner) -> void:
 	_test_each_mover_is_stopped_by_its_own_layers(t)
+	_test_a_turned_rectangle_body_covers_its_pieces_tiles(t)
 	_test_is_walkable_is_the_lattice(t)
 	_test_a_line_stops_at_a_body_and_sees_out_of_its_own(t)
 	_test_a_clear_line_is_every_tile_the_line_crosses(t)
@@ -512,7 +513,7 @@ func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) ->
 	var compared := 0
 	var differ := 0
 	var bodiless: Array[String] = []
-	var turned := 0
+	var turned_capsules := 0
 	for plan in RunCity.events(city).plans():
 		if not plan.is_placed() or plan.row().moves() or plan.detains_her() \
 				or plan.is_a_boom() or plan.obstructs_within() <= 0.0:
@@ -538,8 +539,12 @@ func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) ->
 			var collision := shape_node as CollisionShape2D
 			if collision == null or collision.disabled:
 				continue
-			if not is_zero_approx(collision.global_rotation):
-				turned += 1
+			# A capsule stands along local Y, so every capsule is turned; one lying off both axes is
+			# the one whose axis the body can be told to ignore. No event row's body is a
+			# rectangle, so a turned rectangle is checked by hand below.
+			if collision.shape is CapsuleShape2D \
+					and not is_zero_approx(fposmod(collision.global_rotation, PI * 0.5)):
+				turned_capsules += 1
 			for tile in _tiles_under_collision(collision):
 				if not tiles.has(tile):
 					tiles.append(tile)
@@ -552,11 +557,37 @@ func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) ->
 		if compared >= 60:
 			break
 	t.check(compared > 10, "there were planned bodies to compare (%d)" % compared)
-	t.check(turned > 0, "some of the bodies stand turned off their own axis (%d)" % turned)
+	t.check(turned_capsules > 0, "some capsule bodies lie off both axes (%d)" % turned_capsules)
 	t.check(bodiless.is_empty(), "every planned body had its physics body down (%s had not)"
 			% [bodiless])
 	t.check(differ == 0, "each body's record is the tiles its physics body covers (%d of %d differ)"
 			% [differ, compared])
+
+## A rectangle's body turned to lie along an axis covers the tiles its piece does. No event row is
+## a rectangle, so the planned bodies never exercise a rectangle's turn; a hand-laid one does.
+func _test_a_turned_rectangle_body_covers_its_pieces_tiles(t: TestRunner) -> void:
+	var shape := GroundShape.rect(Vector2(52.0, 10.0))
+	var at := Vector2(205.0, 197.0)
+	var turned := 0
+	for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2(1.0, 1.0).normalized(),
+			Vector2(1.0, -2.0).normalized()]:
+		var body := Footprint.of(shape, axis).body()
+		body.position = at
+		t.add_child(body)
+		var tiles: Array[Vector2i] = []
+		for child in body.get_children():
+			for tile in _tiles_under_collision(child as CollisionShape2D):
+				if not tiles.has(tile):
+					tiles.append(tile)
+		var recorded := StandingPiece.new(at, shape, axis).tiles()
+		tiles.sort()
+		recorded.sort()
+		if axis != Vector2.RIGHT:
+			turned += 1
+		t.check(tiles == recorded, "a rectangle lying along %s covers its piece's tiles (%s, not %s)"
+				% [axis, tiles, recorded])
+		body.free()
+	t.check(turned == 4, "the axes asked were turned ones")
 
 ## The `StaticBody2D` an instance stands its solid as, or null before it is down.
 func _solid_body_of(instance: EventInstance) -> StaticBody2D:

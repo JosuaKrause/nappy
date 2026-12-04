@@ -17,6 +17,11 @@ its own middle stands on. Those tiles, over all its shapes, are compared with th
 (`EventSpawner.footprint_of()`). The check also requires some compared body to stand turned off its own
 axis and no planned body to be without its physics body, so the comparison cannot pass by reading nothing.
 
+No event row's body is a rectangle, so the planned bodies exercise only discs and capsules; the guard
+requires a capsule lying off both axes, and a second case lays a rectangle by hand along five axes and
+compares the tiles its turned body covers with its piece's, so a break that only rectangles suffer fails
+it (the rectangles' rotation set to none: three of five axes fail).
+
 Shown failing: with `Footprint.body()` made to ignore each piece's axis (the segment's and the rectangle's
 rotations set to a constant), the suite fails on it (5 of 60 bodies differ); the change was reverted.
 
