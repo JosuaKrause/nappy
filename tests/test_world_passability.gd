@@ -499,13 +499,20 @@ static func _rng(stream: String) -> RandomNumberGenerator:
 	rng.seed = hash("world-passability:%d:%s" % [SEED, stream])
 	return rng
 
-## Every planned body's record is the tiles of the pieces its instance builds its physics body
-## from: the instance's own pieces, where it stands and the way it lies, rasterised, are the plan's
-## recorded tiles.
+## **Every planned body's record is the tiles its physics body covers.** The instance is built
+## from the plan, stood in the tree so it puts its body down as the game does, and the body the
+## engine collides with is read off itself: each of its collision shapes, placed and turned as it
+## stands (`CollisionShape2D.global_transform`), covers the tiles whose middle it holds and the tile
+## its own middle stands on (`GroundShape.tiles_under()`'s rule), and the tiles of all of them are
+## the plan's recorded tiles. A body that ignores its piece's axis covers other tiles than the
+## record, which a check on the laid-out pieces alone cannot see. A row whose body is not down
+## when it stands (`BodySpec.SolidWhen.ONCE_IT_STARTS`) is stepped through its notice first.
 func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) -> void:
 	var map := city.map()
 	var compared := 0
 	var differ := 0
+	var bodiless: Array[String] = []
+	var turned := 0
 	for plan in RunCity.events(city).plans():
 		if not plan.is_placed() or plan.row().moves() or plan.detains_her() \
 				or plan.is_a_boom() or plan.obstructs_within() <= 0.0:
@@ -517,9 +524,23 @@ func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) ->
 		instance.setup(plan.row(), plan.placed_at(), PackedVector2Array(), plan.faces(),
 				EventSurroundings.new().reading(Shipped.rows()).on(map) \
 					.drawing_nothing())
+		city.add_child(instance)
+		instance.set_process(false)
+		if not instance.is_solid() and plan.row().telegraphs_for() > 0.0:
+			instance.step(plan.row().telegraphs_for() + 0.1)
+		var body := _solid_body_of(instance)
+		if body == null:
+			bodiless.append(plan.row().id())
+			instance.free()
+			continue
 		var tiles: Array[Vector2i] = []
-		for piece in instance.standing_pieces():
-			for tile in piece.tiles():
+		for shape_node in body.get_children():
+			var collision := shape_node as CollisionShape2D
+			if collision == null or collision.disabled:
+				continue
+			if not is_zero_approx(collision.global_rotation):
+				turned += 1
+			for tile in _tiles_under_collision(collision):
 				if not tiles.has(tile):
 					tiles.append(tile)
 		tiles.sort()
@@ -531,8 +552,53 @@ func _test_a_body_and_its_record_are_one_footprint(t: TestRunner, city: City) ->
 		if compared >= 60:
 			break
 	t.check(compared > 10, "there were planned bodies to compare (%d)" % compared)
-	t.check(differ == 0, "each body's record is its own footprint's tiles (%d of %d differ)"
+	t.check(turned > 0, "some of the bodies stand turned off their own axis (%d)" % turned)
+	t.check(bodiless.is_empty(), "every planned body had its physics body down (%s had not)"
+			% [bodiless])
+	t.check(differ == 0, "each body's record is the tiles its physics body covers (%d of %d differ)"
 			% [differ, compared])
+
+## The `StaticBody2D` an instance stands its solid as, or null before it is down.
+func _solid_body_of(instance: EventInstance) -> StaticBody2D:
+	for child in instance.get_children():
+		if child is StaticBody2D:
+			return child
+	return null
+
+## The tiles one collision shape covers where it stands: the tiles whose middle lies inside the
+## shape the engine collides with, and the tile its own middle stands on.
+func _tiles_under_collision(collision: CollisionShape2D) -> Array[Vector2i]:
+	var at := collision.global_position
+	var reach := _reach_of(collision.shape)
+	var covered: Array[Vector2i] = [Vector2i(floori(at.x / TILE), floori(at.y / TILE))]
+	var inverse := collision.global_transform.affine_inverse()
+	var low := Vector2i((at - Vector2.ONE * reach) / TILE).min(covered[0])
+	var high := Vector2i((at + Vector2.ONE * reach) / TILE).max(covered[0])
+	for y in range(low.y - 1, high.y + 2):
+		for x in range(low.x - 1, high.x + 2):
+			var here := Vector2i(x, y)
+			if not covered.has(here) and _holds(collision.shape, inverse * _centre(here)):
+				covered.append(here)
+	return covered
+
+## The furthest any point of `shape` lies from its own middle.
+static func _reach_of(shape: Shape2D) -> float:
+	if shape is RectangleShape2D:
+		return (shape as RectangleShape2D).size.length() * 0.5
+	if shape is CapsuleShape2D:
+		return (shape as CapsuleShape2D).height * 0.5
+	return (shape as CircleShape2D).radius
+
+## Whether `local`, a point in the shape's own frame, is inside it or on its edge.
+static func _holds(shape: Shape2D, local: Vector2) -> bool:
+	if shape is RectangleShape2D:
+		var half := (shape as RectangleShape2D).size * 0.5
+		return absf(local.x) <= half.x and absf(local.y) <= half.y
+	if shape is CapsuleShape2D:
+		var capsule := shape as CapsuleShape2D
+		var spine := capsule.height * 0.5 - capsule.radius
+		return local.distance_to(Vector2(0.0, clampf(local.y, -spine, spine))) <= capsule.radius
+	return local.length() <= (shape as CircleShape2D).radius
 
 ## A closure's barrier line stands on ground the closure took, so every mover is stopped by the same
 ## line that stops her. Read off the solid the city put in the world at each mouth: its collision box,
