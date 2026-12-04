@@ -289,6 +289,7 @@ func _test_a_rotated_window_shows_the_same_world_under_the_same_corners(t: TestR
 	# `main._apply_orientation()` calls): a camera turned by r turns the view by -r, about the middle
 	# of the swapped box `ScreenOrientation.content_scale_size()` presents.
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	ScreenOrientation.apply_to_camera(camera, true)
 	var presented := Vector2(ScreenOrientation.content_scale_size(true))
 	var turned := Transform2D(-camera.rotation, zoom, 0.0, presented * 0.5) \

@@ -64,6 +64,7 @@ const _VIEWPORT := Vector2(1280.0, 720.0)
 ## returns, so it answers the pose.
 func _pulled_back(t: TestRunner, start: Vector2, start_zoom: float, bounds: Rect2, at: float) -> Pose:
 	var hers := Camera2D.new()
+	hers.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	hers.position = start
 	hers.zoom = Vector2.ONE * start_zoom
 	t.add_child(hers)

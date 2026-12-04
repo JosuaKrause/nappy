@@ -363,6 +363,7 @@ func _test_a_turned_window_shows_nothing_either(t: TestRunner) -> void:
 	var zoom := ScreenOrientation.DESIGN_SIZE / (Tuning.VIEW_HALF_EXTENT * 2.0)
 	var design := Rect2(Vector2.ZERO, ScreenOrientation.DESIGN_SIZE)
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	ScreenOrientation.apply_to_camera(camera, true)
 	var presented := Vector2(ScreenOrientation.content_scale_size(true))
 	var placed := 0

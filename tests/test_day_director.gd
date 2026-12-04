@@ -729,6 +729,7 @@ func _test_the_scenery_round_her_is_prepared_where_she_is_put_down(t: TestRunner
 func _stand_her_in_the_tree(t: TestRunner, rig: Dictionary) -> Camera2D:
 	var player: FakeStroller = rig["player"]
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.name = "Camera2D"
 	camera.zoom = Vector2(2.0, 2.0)
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
