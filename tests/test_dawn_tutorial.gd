@@ -49,7 +49,7 @@ func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner
 				TutorialLessons.Sidewalk.LINE, TutorialLessons.From.MIDDLE),
 	]
 	var layout := TutorialLessons.Layout.new({}, slots)
-	var stood_somewhere := 0
+	var stood_on := {}
 	for seed_value in _OWN_TABLE_SEEDS:
 		var notes: Array[String] = []
 		var trace := RunTrace.new(func(kind: String, text: String) -> void:
@@ -62,7 +62,7 @@ func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner
 			var row_id: String = row[0]
 			if not stood.has(row_id):
 				continue
-			stood_somewhere += 1
+			stood_on[row_id] = int(stood_on.get(row_id, 0)) + 1
 			var at: Vector2i = stood[row_id]
 			var band: Rect2i = row[1]
 			var anchor: Vector2 = row[2]
@@ -76,7 +76,9 @@ func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner
 		for note in notes:
 			refused = refused or ("delivery_van has no tile of its slot" in note)
 		t.check(refused, "seed %d: the dawn notes the slot with no tile (%s)" % [seed_value, notes])
-	t.check(stood_somewhere > 0, "a row of the table stands on some seed (%d)" % stood_somewhere)
+	for row_id: String in [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.PACES_HER_SIDEWALK]:
+		t.check(int(stood_on.get(row_id, 0)) > 0, "%s stands on its own table's slot on some seed (%s)"
+				% [row_id, stood_on])
 
 static func _box_centre(junction: Vector2i) -> Vector2:
 	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
