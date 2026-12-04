@@ -1502,7 +1502,8 @@ func _agents_in_front_of(focus: Vector2) -> int:
 ## `CrowdField.corridor_range` clamps to the city and the population does not clamp with it, so a
 ## box that is half wall put the same two hundred people on half the streets: measured before the
 ## fix, the corridor against the west wall showed as many walkers as mid-map on about half the
-## ground, and read as 1.6x an ordinary middle corridor, beating the main road on two seeds of five.
+## ground, and read as 1.7 to 2.0 times an ordinary middle corridor, beating the main road on two seeds
+## of five.
 ##
 ## Two checks, because the mechanism and the thing the player feels are different statements and
 ## either could hold while the other fails. The first is the rule itself and is free. The second
@@ -1511,8 +1512,8 @@ func _agents_in_front_of(focus: Vector2) -> int:
 ## averaged over frames, and the crowd drifts, so one street's count moves by a seventh from one draw
 ## of the crowd to the next, the same in a city of any layout; a single count of the wall street
 ## moved by about a fifth over five draws in one city, and the factor of 1.5 the check allows is a wall
-## street's own busyness plus that noise. A box that is half wall read 1.6 times an ordinary street
-## and fails — measured, not guessed. It is still not enough to pin a value, and pinning a value is
+## street's own busyness plus that noise. A box that is half wall reads 1.7 to 2.0 times an ordinary
+## street and fails — measured, not guessed. It is still not enough to pin a value, and pinning a value is
 ## not what it is for.
 ##
 ## The yardstick is the mean of up to `PLAIN_STREETS_MEASURED` plain streets (`_plain_pavements_mid_map()`),
