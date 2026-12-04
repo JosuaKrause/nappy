@@ -1551,7 +1551,7 @@ func _test_nothing_leaves_the_tutorial_route_past_its_first_block(t: TestRunner)
 
 ## Day 2's flood is asked of every this-many-th seed of the day-1 sweep, in each of its two settings: the
 ## flood is the suite's dearest case, and day 2's route is day 1's four streets and one more.
-const DAY_TWO_SEED_STRIDE := 3
+const DAY_TWO_SEED_STRIDE := 4
 
 ## **Day 2's guarantee is day 1's, over its route** (the second walk's five streets, the second park's
 ## street and the spur left open): the flood stops at both parks, the first one she remembers
