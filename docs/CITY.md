@@ -168,7 +168,7 @@ Tile types:
 
 **The tutorial's two walks, day 1's and day 2's, with their parks, are laid before anything else of
 the city that lasts**, so every later placement refuses their ground (`TutorialGround`, inbox #1838 in
-merry-wombat; inbox #1954). The ground is a pure function of the main road's corridor, the city's
+merry-wombat; inbox #1954 in cozy-squirrel). The ground is a pure function of the main road's corridor, the city's
 seed and the home's block, worked out once after the main road is rolled and held by the map
 (`CityMap.tutorial_ground()`); a recipe city, made from exact pins, lays none. Each walk is a value of
 the ground (`TutorialGround.walks()`, day 1's first): its junctions, lesson streets, park, park
