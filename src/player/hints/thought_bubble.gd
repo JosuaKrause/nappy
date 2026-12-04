@@ -38,6 +38,9 @@ const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration
 		&"stroller"]
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
+## The cloud's rectangle in world px from her origin: the frame (66x46) standing on its anchor, the
+## foot `FOOT_HEIGHT` above her. What a screen that keeps clear of the bubble keeps clear of.
+const CLOUD := Rect2(-33.0, -FOOT_HEIGHT - 46.0, 66.0, 46.0)
 ## The cloud's paper: 44x20, centred on (33, 18) of the frame, which is this far from the frame's
 ## anchor (33, 46). Every corner and edge middle of the box lies inside the cloud's fill.
 const PAPER_CENTRE := Vector2(0.0, -28.0)

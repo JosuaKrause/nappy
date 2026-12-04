@@ -33,6 +33,10 @@ func run(t: TestRunner) -> void:
 		var hard_fail_end := DayEnd.new(GameEnums.DayResult.LOST_HARD_FAIL, hard_fails[reason], 600.0)
 		var line := SummaryModel.day_over(hard_fail_run, hard_fail_end).title_text()
 		_check_label(t, line, title, "the day summary title for %s" % reason)
+	for group: String in Texts.CRYING_BY_GROUP.keys():
+		var crying_end := DayEnd.new(GameEnums.DayResult.LOST_CRYING, Texts.crying_reason(group), 190.0)
+		var crying_line := SummaryModel.day_over(hard_fail_run, crying_end).title_text()
+		_check_label(t, crying_line, title, "the crying day's title for the %s" % group)
 	_check_label(t, "Dusk. You are still out.", title, "the dusk title")
 	summary.queue_free()
 
