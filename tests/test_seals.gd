@@ -37,6 +37,9 @@ const ONE_PIT_SEED := 13
 const ONE_PIT_STREET := Vector3i(8, 1, 0)
 const ONE_PIT_DAY := 11
 const BASE_SEED := 71717
+## The city whose second route's named mouth has a street tree across the tile the crash would stand on
+## (the fourth tile in from the bend's box), found by searching seeds 1 to 30 on the design's pick.
+const TREE_ON_THE_CRASH_TILE_SEED := 30
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
 const NO_TILE := Vector2i(-1, -1)
 
@@ -77,6 +80,8 @@ func run(t: TestRunner) -> void:
 	_test_the_catalogue_sees_a_seal_at_a_route_junction(t)
 	_test_day_one_seals_each_side_street_at_its_mouth(t)
 	_test_day_two_seals_each_side_street_at_its_mouth(t)
+	_test_day_two_stands_the_crash_in_the_mouth_straight_on_at_the_bend(t)
+	_test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
@@ -1452,7 +1457,8 @@ func _test_day_one_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
 	_ask_each_mouth_of_a_tutorial_day(t, 1)
 
 ## **Day 2's route is closed at its mouths as day 1's is** (the day-2 route hands the planner the same
-## mouths of its five streets): each side street off it carries the same whole soft pair.
+## mouths of its five streets): each side street off it carries the same whole soft pair, but the mouth
+## the route names a picture for, which the next case asks.
 func _test_day_two_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
 	_ask_each_mouth_of_a_tutorial_day(t, 2)
 
@@ -1468,6 +1474,8 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 		for mouth in tutorial.side_street_mouths():
 			var segment: StreetNetwork.Segment = mouth[0]
 			var at_a: bool = mouth[1]
+			if tutorial.named_mouths().has(TutorialRoute.mouth_key(segment, at_a)):
+				continue
 			mouths += 1
 			var bodies := _bodies_at_mouth(map, seals, segment, at_a)
 			var junction := segment.a if at_a else segment.b
@@ -1495,6 +1503,107 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 						"seed %d: the %s at %s's mouth keeps out of the route's junction box"
 						% [map.city_seed(), plan.row_id(), segment.key()])
 	t.check(mouths > 0, "there were side streets off day %d's tutorial route to ask (%d)" % [day, mouths])
+
+## **The loud car accident stands in the mouth straight on at the bend** (the mouth day 2's route names a
+## picture for, `TutorialRoute.named_mouths()`), and in no other mouth of the route: where it stands, the
+## junction box and her line through it are clear of the crash's field (no box tile centre within the
+## row's `heard_within()` of a body, along the street), no body with hers beside it reaches a cell the day's
+## tree carries, and it stands on the mouth's half of the street, the route's kept ground. A guard that
+## some city stood it, so a day that never stood it does not pass for one that did.
+func _test_day_two_stands_the_crash_in_the_mouth_straight_on_at_the_bend(t: TestRunner) -> void:
+	var stood := 0
+	for map in _maps:
+		stood += _ask_the_named_mouth_of_day_two(t, map, true)
+	t.check(stood > 0, "the crash stands in the named mouth on some city (%d of %d)" % [stood, _maps.size()])
+
+## Plans day 2 on `map` and asks of its named mouth: where the crash stands (`stands` true) the field,
+## walk and kept-ground questions above and that no other mouth carries it, and where it does not
+## (`stands` false) that the mouth carries a whole soft pair and the run log's line says the tile was
+## refused. Answers how many of the route's named mouths carried the crash.
+func _ask_the_named_mouth_of_day_two(t: TestRunner, map: CityMap, stands: bool) -> int:
+	var route := _tutorial_for(map, 2)
+	t.check(route != null, "seed %d: day 2 has a tutorial route" % map.city_seed())
+	if route == null:
+		return 0
+	var seals := _plan_tutorial_day(map, 2, route)
+	var tree := RouteTree.for_day(map, 2, route)
+	map.close_streets([] as Array[RoadClosure])
+	var named := route.named_mouths()
+	t.check(named.size() == 1, "seed %d: day 2's route names one mouth (%d)" % [map.city_seed(), named.size()])
+	var crash := Shipped.rows().by_id("car_accident")
+	var carrying := 0
+	for mouth in route.side_street_mouths():
+		var segment: StreetNetwork.Segment = mouth[0]
+		var at_a: bool = mouth[1]
+		var key := TutorialRoute.mouth_key(segment, at_a)
+		var crashes := 0
+		var bodies := _bodies_at_mouth(map, seals, segment, at_a)
+		for body in bodies:
+			crashes += 1 if body.row_id() == crash.id() else 0
+		if not named.has(key):
+			t.check(crashes == 0, "seed %d: no mouth the route does not name carries the crash (%s)"
+					% [map.city_seed(), segment.key()])
+			continue
+		if not stands:
+			t.check(crashes == 0 and bodies.size() == 2,
+					"seed %d: a named mouth whose tile is refused carries a whole soft pair (%d bodies, %d crashes)"
+					% [map.city_seed(), bodies.size(), crashes])
+			continue
+		carrying += 1 if crashes > 0 else 0
+		if crashes == 0:
+			continue
+		var junction := segment.a if at_a else segment.b
+		var box := map.rect_tiles(Rect2i(junction * CityMap.period(),
+				Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)))
+		for body in bodies:
+			var at := body.body_at()
+			for tile in box:
+				var offset := map.tile_to_world(tile) - at
+				t.check(absf(offset.x if segment.horizontal else offset.y) > crash.heard_within(),
+						"seed %d: the bend's box tile %s is outside the crash's field along the street"
+						% [map.city_seed(), tile])
+			var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
+			var tiles := int(ceil(reach / Tuning.TILE_SIZE))
+			var centre := map.world_to_tile(at)
+			for y in range(centre.y - tiles, centre.y + tiles + 1):
+				for x in range(centre.x - tiles, centre.x + tiles + 1):
+					var tile := Vector2i(x, y)
+					if map.tile_to_world(tile).distance_to(at) <= reach:
+						t.check(not tree.carries_a_route(tile),
+								"seed %d: a crash body, with her own beside it, reaches no cell the tree carries (%s)"
+								% [map.city_seed(), tile])
+			t.check(route.kept_ground().has(map.world_to_tile(at)),
+					"seed %d: the crash stands on the route's kept ground" % map.city_seed())
+	var notes := SealPlanner.named_mouth_notes(map, seals, route, 2)
+	t.check(notes.size() == (0 if carrying > 0 else 1) and (carrying > 0 or notes[0].contains("refused")),
+			"seed %d: the run log says a named picture was refused its tile, and only then (%s)"
+			% [map.city_seed(), notes])
+	return carrying
+
+## **A street tree across the crash's tile leaves its mouth a whole soft pair**, never a narrower picture
+## and never the tile stepped past the tree: the city whose named mouth has a tree there
+## (`TREE_ON_THE_CRASH_TILE_SEED`, a guard that it still does) takes the rolled pair, and the run log says
+## so.
+func _test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t: TestRunner) -> void:
+	var map := CityGenerator.generate(TREE_ON_THE_CRASH_TILE_SEED)
+	var route := _tutorial_for(map, 2)
+	var trees := StreetTrees.footprint_tiles(map)
+	var tree_across := false
+	for mouth in route.side_street_mouths():
+		var segment: StreetNetwork.Segment = mouth[0]
+		if not route.named_mouths().has(TutorialRoute.mouth_key(segment, bool(mouth[1]))):
+			continue
+		var at_a: bool = mouth[1]
+		var base := _along(segment, segment.mouth_rect(at_a).position)
+		var steps := ceili(Shipped.rows().by_id("car_accident").heard_within() / float(Tuning.TILE_SIZE) - 0.5)
+		var along := base + (1 if at_a else -1) * steps
+		for column in Tuning.STREET_WIDTH:
+			var tile := Vector2i(along, segment.tile_rect().position.y + column) if segment.horizontal \
+					else Vector2i(segment.tile_rect().position.x + column, along)
+			tree_across = tree_across or trees.has(tile)
+	t.check(tree_across, "seed %d: a street tree stands across the crash's tile in the named mouth"
+			% TREE_ON_THE_CRASH_TILE_SEED)
+	_ask_the_named_mouth_of_day_two(t, map, false)
 
 ## Every through-alley mouth on a lesson street is walled on day 1, with no roll: the alley touches
 ## the tree, so the ordinary rule would leave it open as a way off the route.

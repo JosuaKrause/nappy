@@ -229,7 +229,8 @@ src/
 	  event_scenery_parts.gd registered bounds and atlas names for the source-art spans of pipe and crash scenery
 	  event_catalogue.gd    every event, defined in code
 	  tutorial_lessons.gd   the lessons of each tutorial walk as data: the lesson numbers, the street and
-	                        sidewalk each row stands on and where its offers start
+	                        sidewalk each row stands on, where its offers start and the mouth of the
+	                        route a seal picture is named for
 	  placement_view.gd     the three views on the city's events: on the route, route-adjacent, off it
 	  placement_ground.gd   the four kinds of ground a unit is: a street, a junction box, an alley, a
 	                        park or a square, and which tile types each holds for a row to stand on

@@ -285,7 +285,7 @@ stand:
   the rig's order. **On a day that walks the tutorial route the two are the first two marbles**
   (`DAY_ONE_DOG_WALKERS` within itself), and neither waits on the clock: the first is sent toward
   her on lesson (3)'s street on her way to the park and the second on that street again on her walk
-  home ("Day 1's lessons on the tutorial route", below).
+  home ("The lessons on the tutorial route", below).
 
 - **On day 3, the street chase's marble is one of the next four after the lesson**
   (`EventDirector.CHASE_WITHIN`, `_rig_the_chase()`): the robber chased by the police is a story
@@ -390,7 +390,7 @@ dog walker at a tile.
   south and furthest walking east or west, so a bark fixed by that distance would price it by the way
   the street runs. The loose dog's beat is fixed instead, at the loud of it on her, which is what its
   own line in that table prices. **On day 1's tutorial route it is the one handout while the route
-  is held** ("Day 1's lessons on the tutorial route", below).
+  is held** ("The lessons on the tutorial route", below).
 - **The police patrol** is sent down the carriageway lane that drives toward her
   (`_toward_her_on_the_road()`, above), created at once and standing, in its lane just out of sight
   up the road (`PendingWarning.in_its_lane()`, against the camera's whole view, its caret and the
@@ -1612,17 +1612,16 @@ then 1,024px of her paths from where she reads the chalk mark (inbox #1185 in ge
 
 The city's fixed parts have their own phases, above.
 
-### Day 1's lessons on the tutorial route
+### The lessons on the tutorial route
 
-**On a day whose spec walks a tutorial route (`DaySpec.walks_the_tutorial()`: day 1, and day 2, whose
-layout has no lesson yet), the route's lessons are placed at dawn on the way to its park, and
-placement off the route is ordinary**
+**On a day whose spec walks a tutorial route (`DaySpec.walks_the_tutorial()`: day 1 and day 2), the
+route's lessons are placed at dawn on the way to its park, and placement off the route is ordinary**
 (gentle-owl #1253). `DawnTutorial` runs after the fixed parts and day 13's roadblocks and before
 the scripted rows, handed the route in the dawn's context (`DawnContext.tutorial_route()`, from
 `DayStreets.tutorial_route()`). The progression is the player's: (1) get to the park, (2) a noise
 source she can pass wide, (3) one with less room, (4) crossing the road with no cars about, (5)
 crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1253; minty-dolphin
-#834 puts the yeller last).
+#834 puts the yeller last). Day 2 adds its own (the last bullet).
 
 - **The line.** `TutorialRoute` lays the sidewalk she walks along each lesson street, and the day's
   tree grows the park's branch along it (`TutorialRoute.line_ground()`), so the sidewalk the tree
@@ -1640,7 +1639,7 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   sidewalk just past the box at the start of the street before his, the dog walker comes on the
   street before that, and the market stall stands on the far sidewalk of the street before that. The
   dawn stands the layout's slots (`TutorialRoute.lesson_slots()`, `DawnTutorial`) and nothing of
-  its own: day 2's list is empty, so day 2's route streets are drawn empty.
+  its own.
 - **The rows.** (2) is the market stall on the far sidewalk: free on the line, a loud wall on its own
   sidewalk. A noise whose cost reaches across the carriageway, as the leaf blower's does (165px),
   would take her line, which the day's rules refuse on any route (`RouteLineRule`). (4) is the
@@ -1661,8 +1660,8 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   `RouteLineRule`, so on those days day 1 teaches fewer lessons (the record
   grassy-beaver-golden-puffin has the counts).
 - **Nothing else on the route.** Every other location of the route's units past the first block,
-  its lesson streets and their junction boxes, and of the street along the park and its far box, is
-  drawn empty at dawn. *Proposed, not asked for:*
+  its lesson streets and their junction boxes, and of the streets the route leaves open and their far
+  boxes (the street along its park, and on day 2 day 1's park street too), is drawn empty at dawn. *Proposed, not asked for:*
   the orchestrator's reading (gentle-owl #1253), open to the player's correction.
 - **The director holds its bag on the route, and lesson (3)'s street sends the two dog walkers.**
   While she is on the route, or on ground that touches the tutorial park (the sidewalk along it, her
@@ -1678,9 +1677,33 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement
   only.
+- **Day 2's lessons** are on the four remembered streets, laid as data beside day 1's, and teach more
+  *(minty-dolphin #834, the player: "we can teach multiple things in a day if we make things
+  progressively harder")*. On the street after the bend, the line's sidewalk, from its middle, stands
+  `food_cart` (7): a pinch at the curb, not a wall, for her to squeeze past on the building side. On
+  the street after it, the far sidewalk from the box she arrives by, stands `repair_van` (8): the
+  crew's van and coned manhole shut the sidewalk she arrives toward, so she crosses with the cars
+  driving, as (4) has her cross with none. The line changes side across that street at its start
+  (`TutorialLessons.Lesson.CROSSING_IN_TRAFFIC`, which `TutorialRoute` reads as it reads (4)'s). The
+  street at the park junction and the leg carry no row: the first is where the route's park is
+  spoiled and in sight, the leg ends at the second park's corner, whose calm ground no field may
+  reach. **The loud car accident** (the player moved it to day 2, minty-dolphin #834) is a seal, not a
+  row of the table: the route names the mouth of the street straight on at the bend
+  (`TutorialRoute.named_mouths()`) and `SealPlanner` stands `car_accident_seal` there where the
+  other mouths take a rolled soft pair. It stands on the first tile in from the junction box whose
+  centre is past the crash's field along the street (the fourth, 112px in), so the field reaches no
+  tile of the box and she is charged only if she walks into the mouth toward it, no body covers a cell
+  the walk carries, and the tile is the mouth half's last, which is the route's kept ground. A street
+  tree across that tile, or any rule it asks, leaves the mouth a rolled soft pair and the run log says
+  so; the picture is never swapped for a narrower one and never stepped past the tree. Its field
+  closes the mouth, not bodies on both sidewalks: its pavements are gaps she can push through at the
+  crash's price, as on any street it seals. *Proposed, not asked for:* the two rows, their streets, the
+  bend and the crash's tile are the design's picks (the record merry-lark, "Day 2's lessons"); the player's
+  words name the car accident and "more lessons to place". `tests/probes/grassy_beaver_day_two.gd`
+  counts how often each row and the crash stand.
 - **Outside the bags, one day of fourteen**, the exception `DawnLesson` makes for the run lesson,
   made honestly: a lesson that comes only when the draw agrees is not a lesson. Nothing is drawn on
-  a stream, so a retried day 1 replays the same lessons.
+  a stream, so a retried day replays the same lessons.
 
 ### Where the code differs from the design
 

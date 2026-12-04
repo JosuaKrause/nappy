@@ -166,6 +166,34 @@ func side_street_mouths() -> Array[Array]:
 			found.append([arm, arm.a == junction])
 	return found
 
+## **The mouths of the route whose seal picture the walk names** (`TutorialLessons.Layout.named_mouths()`),
+## as `mouth_key()` of the street and its end to the id of the picture: day 2's is the street straight
+## on at the bend, which the loud car accident closes instead of a rolled soft pair. A named mouth is one
+## of `side_street_mouths()`; a route on which the street straight on does not exist (a map with no such
+## street) names none.
+func named_mouths() -> Dictionary:
+	var found := {}
+	var mouths := side_street_mouths()
+	for named in _layout.named_mouths():
+		var index := named.junction()
+		if index < 1 or index >= _junctions.size():
+			continue
+		var junction := _junctions[index]
+		var straight_on := junction - _junctions[index - 1]
+		for mouth in mouths:
+			var arm: StreetNetwork.Segment = mouth[0]
+			var at_a: bool = mouth[1]
+			if (arm.a if at_a else arm.b) == junction \
+					and arm.other_end(junction) - junction == straight_on:
+				found[TutorialRoute.mouth_key(arm, at_a)] = named.picture()
+	return found
+
+## What names one mouth of a side street in `named_mouths()`: the street's key and which of its ends
+## opens onto the route (`true` for its `a` end).
+static func mouth_key(segment: StreetNetwork.Segment, at_a: bool) -> Vector4i:
+	var key := segment.key()
+	return Vector4i(key.x, key.y, key.z, 1 if at_a else 0)
+
 ## The through-alleys with a mouth on a lesson street, a street left open or a side street's mouth half
 ## past the first block (the stub between the route's junction box and the side street's seal), each with
 ## which mouth (`true` for the one at its rect's start), one entry per such mouth.
@@ -259,7 +287,7 @@ static func _box(junction: Vector2i) -> Rect2i:
 const NO_JUNCTION := Vector2i(-1, -1)
 
 ## **The lesson street `lesson` stands on**, or null for a crossing, for a lesson the route's layout does
-## not have (`TutorialLessons.Layout`: day 2's has none yet) or on a route too short for it. The street
+## not have (`TutorialLessons.Layout`) or on a route too short for it. The street
 ## along the park is no lesson street, since a field on it would reach the park she has not used yet,
 ## which no row may (`UnusedCalmRule`). *Proposed, not asked for:* the street each of day 1's lessons
 ## takes is the builder's reading of the progression.
@@ -352,7 +380,7 @@ func far_sidewalk(segment: StreetNetwork.Segment) -> Rect2i:
 	return Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)[1 - _line()[index]]
 
 ## **The rows the dawn stands on this route**, in the order it stands them (`TutorialLessons.Layout.slots()`):
-## day 1's three, none for the second walk yet.
+## day 1's three, day 2's two.
 func lesson_slots() -> Array[TutorialLessons.Slot]:
 	return _layout.slots()
 
@@ -586,7 +614,7 @@ func _line() -> Array[int]:
 ## park, on the street that arrives at a junction beside that park the sidewalk away from it, so she
 ## walks past its corner on the far side (`_far_from_the_remembered_park()`); where the layout has
 ## lesson (4), a change of side across its street at its junction, so the sidewalk she arrives toward
-## is the one the van shuts; a carriageway crossed at lesson (5)'s junction where any line crosses
+## is the one the van shuts (lesson (8)'s street the same, its crew's van); a carriageway crossed at lesson (5)'s junction where any line crosses
 ## one there; and, of the rest, the fewest crossings before lesson (4), where crossing is not yet
 ## taught, then the fewest in all.
 func _lay_the_line() -> Array[int]:
@@ -597,6 +625,7 @@ func _lay_the_line() -> Array[int]:
 	var end := _end_corner()
 	var last := _junctions[count]
 	var crossing := _index_of(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
+	var in_traffic := _index_of(TutorialLessons.Lesson.CROSSING_IN_TRAFFIC)
 	var far: Array[int] = []
 	for i in count:
 		far.append(_far_from_the_remembered_park(i))
@@ -605,7 +634,7 @@ func _lay_the_line() -> Array[int]:
 		var sides: Array[int] = []
 		for i in count:
 			sides.append((bits >> i) & 1)
-		var cost := _cost_of(sides, crossing)
+		var cost := _cost_of(sides, crossing, in_traffic)
 		for i in count:
 			if far[i] >= 0 and sides[i] != far[i]:
 				cost += NEAR_SIDE_COST
@@ -640,8 +669,9 @@ func _far_from_the_remembered_park(index: int) -> int:
 	return 1 - near
 
 ## What a choice of `sides` costs (`_lay_the_line()`): `INF` where it does not cross lesson
-## (4)'s street at `crossing`'s junction, `crossing` being -1 where the layout has no such lesson.
-func _cost_of(sides: Array[int], crossing: int) -> float:
+## (4)'s street at `crossing`'s junction, or lesson (8)'s at `in_traffic`'s, each -1 where the layout
+## has no such lesson. Only (4) is taught before it is practised, so only it shapes the costs about it.
+func _cost_of(sides: Array[int], crossing: int, in_traffic: int) -> float:
 	var cost := 0.0
 	for i in sides.size():
 		var junction := _junctions[i]
@@ -653,7 +683,7 @@ func _cost_of(sides: Array[int], crossing: int) -> float:
 		else:
 			var arriving := _corner(_streets[i - 1], sides[i - 1], junction)
 			crossed = _crossings(junction, arriving, leaving)
-			if i == crossing and _across(_streets[i], arriving) == sides[i]:
+			if (i == crossing or i == in_traffic) and _across(_streets[i], arriving) == sides[i]:
 				return INF
 		if crossing >= 0 and i < crossing:
 			cost += 10.0 * crossed

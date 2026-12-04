@@ -1,0 +1,54 @@
+# merry-lark — Day 2's lessons: the picks the design left open · 2026-12-04
+
+Part 4 of the entry's design (section 12, "Day 2's lessons", with section 7, "The lessons on the
+route") is built: day 2's layout is data (`TutorialLessons.layout_for(SECOND)`) with the pinch, the
+crossing in traffic and the loud crash at a named mouth. **Every pick below was left open by the
+design or by the player's words, is built as the design's pick, and is open to the player's
+overturn.** None has been put to the player.
+
+## What the design fixes, built as written
+
+- **The pinch**: `food_cart` on the street after the bend (street 1), the line's sidewalk, offered from
+  the middle of the street. It stands on the sidewalk the tree walks, which `RouteSidewalkRule` keeps
+  free of bodies that take it; the lessons probe counts whether it stands (30 of 30 cities, seeds 1 to
+  30).
+- **The crossing in traffic**: `repair_van` on street 2, the far sidewalk, from the box she arrives
+  by, the line changing side at that street's first box as it does for day 1's delivery van. The probe
+  counts it standing on 29 of 30 cities; on seed 27 `RouteLineRule` refuses all eight tiles of its
+  slot, so that city teaches no crossing in traffic. This is reported as a finding, not a rule bent.
+- **The crash**: a seal, not a row of the table. The route names the mouth straight on at the bend
+  (`TutorialRoute.named_mouths()`), and `SealPlanner` stands `car_accident_seal` on the first tile in
+  from the junction box whose centre is past the crash's field along the street (the fourth, 112px in).
+  It stands on 29 of 30 cities; on seed 30 a street tree stands across that tile, so the mouth takes a
+  rolled soft pair and the run log says so (design: "Checked at placement; refused, the mouth takes a
+  soft pair"). It is never swapped for a narrower picture and never moved past the tree.
+- **Streets 0, 3 and 4 carry no row**, and the crash closes its mouth by its field and its two cars,
+  not by bodies on both sidewalks (design section 11, pick 13).
+
+## Picks the design left to the build
+
+- **Two new lesson numbers**, `A_PINCH_ON_HER_SIDEWALK` (7) and `CROSSING_IN_TRAFFIC` (8) in
+  `TutorialLessons.Lesson`, beside day 1's.
+- **The named mouth is data of the layout**: `TutorialLessons.NamedMouth` (the junction and the seal
+  picture), read by `TutorialRoute.named_mouths()`, which finds the arm of that junction straight on
+  from the street before it. The alternative, a constant in `SealPlanner`, puts a day's layout in the
+  layer that plans seals.
+- **The crash's tile is derived, not hard-coded**: the first tile in from the box whose centre is past
+  the row's own `heard_within()` along the street, so a change of the crash's field moves the tile
+  with it. Today it is the fourth tile, 112px in, as the design computes by hand.
+- **The refusals are three checks and a fallback**: a street tree across that tile, a body (with her
+  own beside it) reaching a cell the walk carries, a box tile whose centre lies in the field; each leaves
+  the mouth a rolled soft pair. Placing the crash draws nothing from the seal stream, so the other
+  mouths roll as they would.
+- **The run log says a named picture was refused** (one `plan` line, written by `DayPlanner` from
+  `SealPlanner.named_mouth_notes()`) and says nothing where the picture stands, so the observed run log
+  baseline gains no line for the crash. The design asks the log to say so and names no wording.
+- **Both crossing lessons force a change of side across their street; only the first shapes the line's
+  cost terms.** `CROSSING_IN_TRAFFIC` is the same infinite-cost rule as `CROSSING_WITH_NO_CARS` in
+  `TutorialRoute._cost_of()`, so the line arrives toward the sidewalk the crew's van shuts.
+- **`SealPlanner._covers_the_walk()` and the named mouth share one test**, `_reaches_a_tile()`, so
+  "does a body reach a tile the walk carries" is asked in one place.
+- **Seed 30 is the pinned tree-refusal city** in `tests/test_seals.gd`: the first seed of the probe's
+  sweep where a street tree stands across the crash's tile.
+- **`tests/fixtures/observed_run_log.txt` is re-recorded**: day 2's tutorial lines carry its two
+  rows, and its event mix counts moved.

@@ -1382,7 +1382,7 @@ which that street sends her, and a retried day 1 replays them. **Day 2 walks its
 lesson rigged** (its layout is empty): the director hands out nothing while she is on the route
 before the park and runs its bag from the park on, and the way-to-park bubble waits for the second
 park to come into view (`TutorialRoute.is_walked_again()`).
-`docs/EVENTS.md`, "Day 1's lessons on the tutorial route", has the lessons and their rows.
+`docs/EVENTS.md`, "The lessons on the tutorial route", has the lessons and their rows.
 
 ## Tearing a poster down
 
