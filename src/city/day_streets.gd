@@ -59,7 +59,7 @@ func route_tree() -> RouteTree:
 	return _tree
 
 ## **Today's tutorial route**, on a day whose spec walks one (`DaySpec.tutorial_walk()`) and whose
-## park she has not settled in (`City.tutorial_route_for()`), and null on every other day and in a
+## park she has not settled in (`City.start_day()`), and null on every other day and in a
 ## city handed none: what the day's tree was grown with, and what `DayPlanner` hands the seals.
 func tutorial_route() -> TutorialRoute:
 	return _tutorial

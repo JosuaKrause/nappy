@@ -329,7 +329,7 @@ func use_ground_recipe(recipe: GroundRecipe) -> void:
 
 ## Hands the city the run's tutorial walks (`TutorialWalks.on()`), before `build()`: the
 ## dawn of a day whose spec walks one grows the day's tree with its route and hands it on in the
-## day's `DayStreets` (`tutorial_route_for()`). A city handed none (a rig, a suite not about the
+## day's `DayStreets` (`_tutorial_route_for()`). A city handed none (a rig, a suite not about the
 ## tutorial) carries none.
 func use_tutorial_walks(walks: TutorialWalks) -> void:
 	_tutorial_walks = walks
@@ -1182,7 +1182,7 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	_dress(state, day)
 	scenery.update(_home_scenery_view(), true)
 	var edges := _map.witness_only()
-	var walk := tutorial_route_for(spec)
+	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
 	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
 	_map.restore_edges(edges)
@@ -1202,7 +1202,7 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 ## day 2's tree: no branch could be grown along the route while the seals still closed its mouths,
 ## so that day 2 is an ordinary day and the park she remembers is shown spoiled as any is. Day 1's
 ## list of parks settled in is empty.
-func tutorial_route_for(spec: DaySpec) -> TutorialRoute:
+func _tutorial_route_for(spec: DaySpec) -> TutorialRoute:
 	if _tutorial_walks == null:
 		return null
 	var route := _tutorial_walks.route_for(spec.tutorial_walk())
@@ -1221,7 +1221,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	# Before the closures, because they are placed off it. See `ClosurePlanner._shuffled_candidates`.
 	# Tinted before the region plan or the closures, so a tree a closure has not yet touched is what
 	# the tint answers for.
-	var walk := tutorial_route_for(spec)
+	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
 	# Every day's tree is tinted, day 1's included, so the player can learn the yellow
 	# (inbox #1953 in misty-panda).

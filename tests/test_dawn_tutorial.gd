@@ -15,6 +15,9 @@ static func _seeds() -> Array[int]:
 		found.append(5150 + i * 13)
 	return found
 
+## The seeds the table of the phase's own is stood on.
+const _OWN_TABLE_SEEDS: Array[int] = [4431, 5150, 5163]
+
 ## How many of the seeds are planned a second time, for the replay.
 const REPLAYED := 2
 
@@ -29,6 +32,51 @@ func run(t: TestRunner) -> void:
 		t.check(int(stood_on.get(row_id, 0)) > 0,
 				"%s stands on its slot on some seed (%d of %d)"
 				% [row_id, int(stood_on.get(row_id, 0)), seeds.size()])
+	_test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t)
+
+## **The phase stands the table the route is handed, not day 1's**: a route laid with a table of its own
+## (the stall on the far sidewalk of street 1, the yeller on the line's sidewalk of street 2 from its
+## arrival box, and the van on a street the route does not have) has the stall and the yeller stand
+## on those bands, the van not stand and the dawn note that its slot has no tile, and no row of day 1's
+## table stand where this one names none.
+func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner) -> void:
+	var slots: Array[TutorialLessons.Slot] = [
+		TutorialLessons.Slot.new(TutorialLessons.NOISE_PASSED_WIDE, 1,
+				TutorialLessons.Sidewalk.FAR, TutorialLessons.From.MIDDLE),
+		TutorialLessons.Slot.new(TutorialLessons.PACES_HER_SIDEWALK, 2,
+				TutorialLessons.Sidewalk.LINE, TutorialLessons.From.ARRIVAL_BOX),
+		TutorialLessons.Slot.new(TutorialLessons.SHUTS_HER_SIDEWALK, 9,
+				TutorialLessons.Sidewalk.LINE, TutorialLessons.From.MIDDLE),
+	]
+	var layout := TutorialLessons.Layout.new({}, slots)
+	var stood_somewhere := 0
+	for seed_value in _OWN_TABLE_SEEDS:
+		var notes: Array[String] = []
+		var trace := RunTrace.new(func(kind: String, text: String) -> void:
+			notes.append("%s: %s" % [kind, text]))
+		var planned := _planned_day_one(seed_value, layout, trace)
+		var wanted := _wanted(planned[1] as TutorialRoute)
+		var stood: Dictionary = planned[0]
+		t.check(wanted.size() == 2, "seed %d: two of the table's three slots are on the route" % seed_value)
+		for row: Array in wanted:
+			var row_id: String = row[0]
+			if not stood.has(row_id):
+				continue
+			stood_somewhere += 1
+			var at: Vector2i = stood[row_id]
+			var band: Rect2i = row[1]
+			var anchor: Vector2 = row[2]
+			t.check(band.has_point(at) and (Vector2(at) - anchor).length() <= float(row[3]),
+					"seed %d: %s stands on its own table's sidewalk, near where its slot starts (%s)"
+					% [seed_value, row_id, at])
+		for row_id: String in stood:
+			t.check(row_id != TutorialLessons.SHUTS_HER_SIDEWALK,
+					"seed %d: the van whose slot is on no street of the route does not stand" % seed_value)
+		var refused := false
+		for note in notes:
+			refused = refused or ("delivery_van has no tile of its slot" in note)
+		t.check(refused, "seed %d: the dawn notes the slot with no tile (%s)" % [seed_value, notes])
+	t.check(stood_somewhere > 0, "a row of the table stands on some seed (%d)" % stood_somewhere)
 
 static func _box_centre(junction: Vector2i) -> Vector2:
 	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
@@ -95,15 +143,19 @@ func _test_day_one_stands_the_lessons_and_nothing_else_on_the_route(t: TestRunne
 		t.check(stood == _planned_day_one(seed_value)[0],
 				"seed %d: a retried day 1 stands the same lessons" % seed_value)
 
-## Day 1 of `seed_value` planned as the game plans it, every unit drawn: `[row id -> the tile it
+## Day 1 of `seed_value` planned as the game plans it, every unit drawn, the route laid with `layout`
+## where one is given (day 1's own otherwise) and the dawn's notes handed to `trace`: `[row id -> the tile it
 ## stands on, for each plan on the route's units past the first block; the route; the ids of the
 ## plans on the street along the park and its far box]`.
-static func _planned_day_one(seed_value: int) -> Array:
+static func _planned_day_one(seed_value: int, layout: TutorialLessons.Layout = null,
+		trace: RunTrace = null) -> Array:
 	var map := CityGenerator.generate(seed_value)
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), 1)
 	map.repaint(state)
 	var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
+	if layout != null:
+		route = TutorialRoute.on(map, map.tutorial_ground().walks()[0], layout)
 	var spec := DaySpec.for_day(1)
 	map.clear_day_holds()
 	for segment in map.street_network().around_blocks(
@@ -114,7 +166,10 @@ static func _planned_day_one(seed_value: int) -> Array:
 	rng.seed = seed_value
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, {},
 			map.held_streets(), route)
-	var dawn := GameDawn.of(spec, rng, map).on(tree).standing(seals).tutorial(route).planned()
+	var game_dawn := GameDawn.of(spec, rng, map).on(tree).standing(seals).tutorial(route)
+	if trace != null:
+		game_dawn = game_dawn.traced(trace)
+	var dawn := game_dawn.planned()
 	var units := {}
 	for unit in route.units_past_the_first_block():
 		units[unit] = true

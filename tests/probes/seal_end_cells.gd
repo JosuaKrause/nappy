@@ -1,8 +1,8 @@
 extends RefCounted
 ## Measurement probe for a seal over the end cell of a route to a park (inbox #1950, part B): over
 ## generated cities and every day, the day's seals planned as the dawn plans them (`DayPlanner`:
-## the closures, the region wall's boundary and doors, the holds, the tutorial route on the day she
-## walks it and day 1's walk left open on the day after), and two counts of their bodies, each body
+## the closures, the region wall's boundary and doors, the holds, the tutorial route on each day she
+## walks one: day 1's to the first park and day 2's, which is those streets and one more to the second), and two counts of their bodies, each body
 ## with her own beside it (`EventPlan.blocking_radius()` plus `Tuning.PLAYER_BODY_RADIUS`, from
 ## the body to a tile's centre):
 ##
@@ -39,13 +39,13 @@ func run(t: TestRunner) -> void:
 	for i in CITIES:
 		var seed_value := FIRST_SEED + SEED_STEP * i
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
+		var walks := TutorialWalks.on(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var spec := DaySpec.for_day(day)
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)
 			map.repaint(state)
-			var walked: TutorialRoute = tutorial if spec.walks_the_tutorial() else null
+			var walked := walks.route_for(spec.tutorial_walk())
 			var tree := RouteTree.for_day(map, day, walked)
 			for branch in tree.branches():
 				routes += branch.routes.size()

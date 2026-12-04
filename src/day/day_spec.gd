@@ -574,7 +574,7 @@ func seals_off_the_main_road() -> bool:
 ## none on every other day, the escape's sections and an authored scene. A setting of the day rather
 ## than a check of its number, so every reader asks the spec. Whether the route is handed on the day
 ## is the city's to say: day 2's is not where she settled in its park on day 1
-## (`City.tutorial_route_for()`).
+## (`City.start_day()`).
 func tutorial_walk() -> TutorialWalk:
 	return _tutorial_walk
 

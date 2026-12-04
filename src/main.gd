@@ -1023,20 +1023,9 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 	# The city's parts, each on its own: a walk and an authored scene are handed the same world.
 	var world := DayWorld.in_the_city(_city, _city.map(), _city.streets(), _city_simulation.crowd(),
 			_city_simulation.poster_walls(), _city_simulation.events(), _player, _baby, start_at,
-			home_map, exits, _facing_as_the_day_starts(spec, start_at))
+			home_map, exits)
 	world.use_hints(_city_simulation.hints())
 	return world
-
-## **Which way she faces as the day starts** at `start_at`: south, out of her door, bar a day that
-## walks a tutorial route (the city hands it only while its park is unused, `City.tutorial_route_for()`),
-## which she is turned along her street toward, since her facing leads the camera
-## (`TutorialRoute.facing_from()`). The second day's route starts as the first day's does, so the way she
-## remembers is the way she faces.
-func _facing_as_the_day_starts(spec: DaySpec, start_at: Vector2) -> Vector2:
-	var route := _city.tutorial_route_for(spec) if _city else null
-	if route != null:
-		return route.facing_from(start_at)
-	return Vector2.DOWN
 
 ## The first world a boot stands is where the run log's session is handed what it watches every
 ## walk with besides the walk's world — the day's clock, the resistance (none in the escape) and the

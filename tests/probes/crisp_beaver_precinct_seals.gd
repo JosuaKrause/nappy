@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 	var total_open := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
+		var walks := TutorialWalks.on(map)
 		var seals := 0
 		var soft := 0
 		var open := 0
@@ -45,7 +45,7 @@ func run(t: TestRunner) -> void:
 			state.begin_day(map.plans_by_block(), day)
 			map.repaint(state)
 			var spec := DaySpec.for_day(day)
-			var route: TutorialRoute = tutorial if spec.walks_the_tutorial() else null
+			var route := walks.route_for(spec.tutorial_walk())
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 			var plans := SealPlanner.plan_day(Shipped.rows(), map, spec,

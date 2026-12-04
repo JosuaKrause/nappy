@@ -69,7 +69,7 @@ func run(context: DawnContext) -> void:
 
 ## **The tiles of `slot` on `route`**, in the order they are offered: the tiles of the slot's sidewalk of
 ## its street (the line's or the far one), nearest the place its offers start from (the middle of the
-## sidewalk, the junction box she comes onto the street by, or the box at its far end), ties in reading
+## sidewalk, or the junction box she comes onto the street by), ties in reading
 ## order. Empty where the route has no such street.
 static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
@@ -82,8 +82,6 @@ static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Arra
 	var from := Vector2(band.get_center())
 	if slot.from() == TutorialLessons.From.ARRIVAL_BOX:
 		from = _box_centre(route.arrives_at(street))
-	elif slot.from() == TutorialLessons.From.FAR_BOX:
-		from = _box_centre(route.junctions()[slot.street() + 1])
 	for y in range(band.position.y, band.end.y):
 		for x in range(band.position.x, band.end.x):
 			tiles.append(Vector2i(x, y))

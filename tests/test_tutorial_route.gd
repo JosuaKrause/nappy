@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t, map)
 	_test_the_route_is_read_from_the_laid_ground(t)
 	_test_the_second_walks_route_is_read_from_the_laid_ground(t)
+	_test_the_second_walks_line_passes_the_first_park_on_the_far_side(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
@@ -651,6 +652,37 @@ func _test_the_second_walks_route_is_read_from_the_laid_ground(t: TestRunner) ->
 					"%s: with only the first park left to reach, and it closed, none is reached" % label)
 			t.check(TutorialRoute.on(two, two.tutorial_ground().walks()[0]).reaches_a_second_area(),
 					"%s: the first walk's route reaches the second park there" % label)
+
+## **Day 2's line keeps to the far side of the first park's corner** (`TutorialRoute.NEAR_SIDE_COST`,
+## the design's pick that she walks past the park she remembers on the sidewalk away from it): on
+## each of the four shapes the first walk's last street arrives at the junction beside the first park,
+## and the second walk's line, which remembers that park, walks it on the sidewalk away from the park.
+## A route that dropped the cost walks wherever the fewest carriageways are crossed, which is the
+## sidewalk nearest the park on some shapes. The first walk's own line, which remembers no park and
+## is never asked for the far side, is held by `_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park`
+## and by day 1's run log.
+func _test_the_second_walks_line_passes_the_first_park_on_the_far_side(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var first_walk := map.tutorial_ground().walks()[0]
+			var first := TutorialRoute.on(map, first_walk,
+					TutorialLessons.layout_for(DaySpec.TutorialWalk.FIRST))
+			var second := TutorialRoute.on(map, map.tutorial_ground().walks()[1],
+					TutorialLessons.layout_for(DaySpec.TutorialWalk.SECOND))
+			var park := Vector2(CityMap.block_rect(first_walk.park_block()).get_center())
+			var last := first.lesson_streets().size() - 1
+			t.check(second.lesson_streets()[last].key() == first.lesson_streets()[last].key(),
+					"%s: the second walk's street %d is the first walk's, arriving beside the first park"
+					% [label, last])
+			t.check(not _nearer_the(park, second, second.lesson_streets()[last]),
+					"%s: the second walk walks the same street on the side away from the park" % label)
+
+## Whether `route`'s line on `segment` walks the sidewalk nearer `park` than the one across the street.
+func _nearer_the(park: Vector2, route: TutorialRoute, segment: StreetNetwork.Segment) -> bool:
+	return Vector2(route.line_sidewalk(segment).get_center()).distance_to(park) \
+			< Vector2(route.far_sidewalk(segment).get_center()).distance_to(park)
 
 ## The second walk's route leaves open the second park's street and the first walk's park street and
 ## no other street, each with its far box, none of them among its own units, and its mouths are every

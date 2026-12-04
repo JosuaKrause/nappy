@@ -40,7 +40,7 @@ var _hints: HintWatch = null
 
 ## A city's world: its map `map`, today's streets `streets`, its crowd `crowd`, the walls its
 ## posters are pasted on `posters`, what dresses the city for the day `dressing` and its events,
-## her and the baby in it, put down at `start` facing `facing`. Its walk is won at her front door
+## her and the baby in it, put down at `start` facing south. Its walk is won at her front door
 ## on `home_map` — the city's own map on a walk home, null on one that is not — or at `exits`, the
 ## ways out of the city by `CityExit.Kind`, empty on a walk with none. Its walk is planned on the
 ## spec's own stream of the run (`DaySpec.events_stream()`).
@@ -50,7 +50,7 @@ var _hints: HintWatch = null
 ## streets, the crowd or the poster walls is missing: a half-city is a world nothing could walk.
 static func in_the_city(dressing: CityDressing, map: CityMap, streets: DayStreets, crowd: Crowd,
 		posters: PosterWalls, events: EventManager, player: Stroller, baby: Baby, start: Vector2,
-		home_map: CityMap, exits: Dictionary, facing := Vector2.DOWN) -> DayWorld:
+		home_map: CityMap, exits: Dictionary) -> DayWorld:
 	if dressing == null or map == null or streets == null or crowd == null or posters == null:
 		return null
 	var world := DayWorld.new()
@@ -67,7 +67,6 @@ static func in_the_city(dressing: CityDressing, map: CityMap, streets: DayStreet
 	world._start = start
 	world._home_map = home_map
 	world._exits = exits
-	world._facing = facing
 	return world
 
 ## A world with no city: the map `map` of the ground she walks and the events in it, her and the

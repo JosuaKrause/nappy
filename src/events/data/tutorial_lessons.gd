@@ -26,9 +26,9 @@ enum Lesson { NOISE_PASSED_WIDE = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_NO_
 ## carriageway from it.
 enum Sidewalk { LINE, FAR }
 
-## Where along its sidewalk a row's offers start, nearest first: at the middle, at the junction box
-## she comes onto the street by, or at the box at its far end.
-enum From { MIDDLE, ARRIVAL_BOX, FAR_BOX }
+## Where along its sidewalk a row's offers start, nearest first: at the middle, or at the junction
+## box she comes onto the street by.
+enum From { MIDDLE, ARRIVAL_BOX }
 
 ## The row that teaches (2), a noise source she can pass wide, on the far sidewalk: free on the
 ## line and a loud wall on its own sidewalk. A row whose cost reaches across the carriageway (the

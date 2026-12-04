@@ -4,14 +4,15 @@ extends RefCounted
 ## generator laid (`TutorialGround.walks()`: day 1's four lesson streets to the first park, and day
 ## 2's, which is those streets and one more to the second park), each built with its own lessons
 ## (`TutorialLessons.layout_for()`). Derived once, in the composition root (`main._build_the_city()`), and
-## handed to `City`, which hands the day's route on (`City.tutorial_route_for()`); nothing derives a
+## handed to `City`, which hands the day's route on (`City.start_day()`); nothing derives a
 ## route a second time. A city with no ground (a scene recipe's, a hand-built test map) has none.
 
-## The routes in the order of `TutorialGround.walks()`; an entry is null for a walk that does not
-## stand on the map.
-var _routes: Array[TutorialRoute] = []
+## The route of each walk the map's ground lays, keyed by `DaySpec.TutorialWalk`; a walk that does
+## not stand on the map has no entry.
+var _routes := {}
 
-## The walks `map`'s laid ground names, none for a map with no ground.
+## The walks `map`'s laid ground names, the first it lays being `FIRST` and the second `SECOND`;
+## none for a map with no ground.
 static func on(map: CityMap) -> TutorialWalks:
 	var found := TutorialWalks.new()
 	var ground := map.tutorial_ground()
@@ -21,11 +22,11 @@ static func on(map: CityMap) -> TutorialWalks:
 			DaySpec.TutorialWalk.SECOND]
 	var laid := ground.walks()
 	for index in mini(laid.size(), kinds.size()):
-		found._routes.append(TutorialRoute.on(map, laid[index], TutorialLessons.layout_for(kinds[index])))
+		found._routes[kinds[index]] = TutorialRoute.on(map, laid[index],
+				TutorialLessons.layout_for(kinds[index]))
 	return found
 
 ## The route of `walk`, null for no walk, for a walk the ground does not lay and for one that does
 ## not stand on the map.
 func route_for(walk: DaySpec.TutorialWalk) -> TutorialRoute:
-	var index := int(walk) - 1
-	return _routes[index] if index >= 0 and index < _routes.size() else null
+	return _routes.get(walk) as TutorialRoute

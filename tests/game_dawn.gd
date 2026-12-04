@@ -6,7 +6,7 @@ extends RefCounted
 ## plain day has: every calm area unused (`CalmAreas.of()`), the mast sites worked out on the map
 ## as it stands (`MastSites.compute()`), the route tree the city grows for the spec's day
 ## (`RouteTree.for_day()`), nothing spent, no scars, no heat, no doors, nothing standing, no trace,
-## no roadblock row and no walk left open. **And the whole day**: the dawn draws no unit of the
+## and no roadblock row. **And the whole day**: the dawn draws no unit of the
 ## day's locations (each draws as she comes near it), so `planned()` and `plan()` draw every unit into the plan, which is
 ## what any walk that comes near every unit draws (`undrawn()` leaves the dawn as the game leaves
 ## it). A helper, not a suite: the runner loads only `test_*.gd`.

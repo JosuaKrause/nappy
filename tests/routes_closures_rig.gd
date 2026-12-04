@@ -600,22 +600,53 @@ func _closed_set(closures: Array[RoadClosure]) -> Dictionary:
 		closed[closure.street_key()] = true
 	return closed
 
-## **Day 2's walk is never closed**: the tree the city grows on day 2 carries the second walk
-## (`RouteTree.for_day()`, the route handed in), so none of its lesson streets, day 1's four and the
-## leg, is among the day's closures, on any of the cities.
+## How many closure streams a map tries on day 2's walk, each a different roll of the planner.
+const _STREAMS_TO_TRY := 6
+
+## **Day 2's walk and the streets it leaves open are never closed**: the tree the city grows on day 2
+## carries the second walk (`RouteTree.for_day()`, the route handed in), so none of its lesson streets,
+## day 1's four and the leg, and neither street it leaves open (the second park's own street and the
+## spur) is among the day's closures, on any of the cities, whichever way she spent day 1: settled
+## nowhere (the first park clean) and settled in the first park (`CityMap.set_spent_calm()`, then the
+## repaint, as `DayDirector` hands it over), the case the route's cost for the far side is for. The
+## second walk's park is not the first, so the city hands the route either way
+## (the city's dawn, `City.start_day()`). Each map is repainted with nothing spent afterwards.
 func case_day_twos_walk_is_never_closed(t: TestRunner) -> void:
 	var day := 2
+	var spec := DaySpec.for_day(day)
 	var asked := 0
 	for map in _maps:
 		var route := _tutorial_for(map, day)
-		if route == null:
+		var first := _tutorial_for(map, 1)
+		if route == null or first == null:
 			continue
-		var walk := {}
+		var kept := {}
 		for segment in route.lesson_streets():
-			walk[segment.key()] = true
-		asked += 1
-		t.check(not _closes_any(_plan(map, day), walk),
-				"seed %d: no closure stands on day 2's walk" % map.city_seed())
+			kept[segment.key()] = true
+		for segment in map.street_network().segments():
+			if route.leaves_open(segment):
+				kept[segment.key()] = true
+		var second_park: Array[Vector2i] = [route.park_block()]
+		t.check(not first.has_its_park_among(second_park),
+				"seed %d: the first park is not the second walk's" % map.city_seed())
+		for settled: bool in [false, true]:
+			var spent: Array[Vector2i] = []
+			if settled:
+				spent.append(first.park_block())
+			map.set_spent_calm(spent)
+			_repaint_for(map, day)
+			var tree := RouteTree.for_day(map, day, route)
+			var closed := 0
+			for stream in _STREAMS_TO_TRY:
+				if _closes_any(ClosurePlanner.plan_day(Shipped.rows(), map, spec,
+						_stream(map, stream), tree, null, null), kept):
+					closed += 1
+			asked += 1
+			t.check(closed == 0,
+					"seed %d, first park %s: no closure stands on day 2's walk or a street it leaves open (%d of %d streams do)"
+					% [map.city_seed(), "spent" if settled else "clean", closed, _STREAMS_TO_TRY])
+			map.set_spent_calm([] as Array[Vector2i])
+			_repaint_for(map, day)
 	t.check(asked > 0, "there were cities with a second walk to ask (%d)" % asked)
 
 func _stream(map: CityMap, stream: int) -> RandomNumberGenerator:
