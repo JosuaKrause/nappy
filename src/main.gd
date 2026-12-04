@@ -2193,23 +2193,27 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 ## and saved before it (the caller's), so closing the game inside the beat takes nothing back.
 ## `section_title` is a section's own words where the day's number stands.
 func _show_the_day_over(end: DayEnd, section_title := "") -> void:
+	# Worked out once: the beat's sentence and the screen are the same model's.
+	var model := SummaryModel.day_over(_run, end, section_title)
 	if end.shows_its_cause() and is_inside_tree() and _player:
 		var hold := LossHold.new()
 		hold.name = "LossHold"
 		_loss_hold = hold
 		add_child(hold)
 		var focus := _focus_on_the_cause(end)
-		var reason := _summary.echo_the_title(SummaryModel.day_over(_run, end, section_title))
+		var reason := _summary.echo_the_title(model)
+		# Turned with the other screens' layers, so the words stand where the screen's title does.
+		ScreenOrientation.apply_to_layer(reason, _rotated)
 		if end.has_a_cause_in_view():
 			hold.begin(_player.camera(), _player.global_position, end.cause_stands_at(),
 					get_viewport_rect().size, focus, reason)
 		else:
 			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
-					focus, reason)
+					focus, reason, reason.bottom())
 		await hold.finished
 		_loss_hold = null
 		hold.queue_free()
-	_summary.show_summary(SummaryModel.day_over(_run, end, section_title), _flow.mode())
+	_summary.show_summary(model, _flow.mode())
 
 ## What the beat on a lost day marks and takes away: every source in the world, and the one behind
 ## `end`'s cause among them (none when no one thing caused it).
@@ -2688,7 +2692,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## read as the game answering a question nobody asked. The title screen and an already-open pause
 ## are excluded for the same reason `_unhandled_input()` excludes them. **Nor does it open over the
 ## beat a lost day holds on its cause** (`LossHold`), which asks for the same attention as the
-## summary it leads to; Esc in the beat skips it, since the beat takes any key as its skip.
+## summary it leads to; Esc in the beat does nothing either (`_unhandled_input()` takes it), since
+## nothing skips the beat.
 ##
 ## **Getting focus back does not resume the day.** The pause screen stays up until the player
 ## continues, the way it does after Esc: somebody coming back to the window has not yet looked at

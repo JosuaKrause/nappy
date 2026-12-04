@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_apply_to_layer_is_identity_unrotated_and_the_rotation_when_rotated(t)
 	_test_a_pinned_rotated_layer_puts_a_design_point_at_its_presented_position(t)
 	await _test_every_screen_furniture_layer_is_named_by_main(t)
+	await _test_a_lost_days_sentence_stands_where_the_screens_title_does_in_portrait(t)
 	_release_actions()
 
 ## A `TouchControls` in the tree, two frames let pass so it shows, and a probe that hears the
@@ -301,6 +302,45 @@ func _test_every_screen_furniture_layer_is_named_by_main(t: TestRunner) -> void:
 	booted.free_all()
 	seat.end()
 
+
+## **The loss's sentence the beat puts up stands in the design box and turns with the screens**: in a
+## portrait touch window the beat's layer carries the rotation every screen's layer does, and its
+## words stand at the place the day-over screen's title takes, so they neither lie across the screen
+## nor jump when the screen comes up.
+func _test_a_lost_days_sentence_stands_where_the_screens_title_does_in_portrait(t: TestRunner) -> void:
+	var window: Window = t.get_window()
+	var original_size: Vector2i = window.size
+	var original_scale: Vector2i = window.content_scale_size
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--touch"])
+	var main := booted.main
+	window.size = Vector2i(400, 900)
+	await UI.frames(t, 4)
+	Boot.day(main).day_finished.emit(GameEnums.DayResult.LOST_CRYING)
+	await t.get_tree().physics_frame
+	var found: Array[Node] = main.find_children("LossReason", "", true, false)
+	t.check(found.size() == 1, "a portrait day lost to crying puts the loss's sentence up")
+	if found.size() == 1:
+		var layer := found[0] as CanvasLayer
+		var sentence := layer.find_child("Sentence", false, false) as Label
+		t.check(Boot.carries_the_rotation(layer),
+				"in portrait the sentence's layer carries the rotation every screen's layer does")
+		var echoed := sentence.get_rect()
+		var said := sentence.text
+		await Boot.wait_out_the_loss_beat(t, main)
+		await UI.frames(t, 2)
+		var title: Label = Boot.summary(main).get_node("Root/Center/Lines/Title")
+		t.check(title.text == said, "the screen says the same words ('%s')" % said)
+		var shown := title.get_global_rect()
+		t.check(absf(shown.position.x - echoed.position.x) <= 1.5
+				and absf(shown.position.y - echoed.position.y) <= 1.5,
+				"and its title stands where the sentence stood, in the design box (%s, then %s)"
+				% [echoed, shown])
+	window.size = original_size
+	window.content_scale_size = original_scale
+	booted.free_all()
+	seat.end()
+	_release_actions()
 
 ## Global `Input` state, same reason `test_touch.gd` cleans it up: nothing here is scoped to this
 ## suite's own nodes.

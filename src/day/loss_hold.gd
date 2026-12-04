@@ -5,7 +5,7 @@ extends Node
 ## that struck her, the event that struck her, the event that charged the baby most), the camera
 ## eases to frame her and that thing together, zoomed in, and holds there; when no one thing did
 ## (the crowd, the traffic as a whole, her own running, the clock running out), it eases in on her
-## the same way. **Nothing skips it**: a tap, a key, Esc and the window losing focus leave it running to
+## the same way, standing below the sentence so her thought bubble is not covered. **Nothing skips it**: a tap, a key, Esc and the window losing focus leave it running to
 ## its end, since a skip is a way to miss the one thing the beat is for, and she is walked by taps
 ## and keys, so a press in flight when the day ends would skip it on its first frame
 ## (`Main._unhandled_input()` opens no pause over it). The reason the loss gives is on screen under
@@ -57,6 +57,9 @@ const VIGNETTE_STRENGTH := 0.85
 const CLEAR_SHARE := 0.35
 ## The room, in screen px, kept between her or the cause and the screen's edge.
 const MARGIN := 90.0
+## The room, in screen px, left between the loss's sentence and the thought bubble over her when no one
+## thing is framed (`hold_on_her()`).
+const WORDS_GAP := 12.0
 ## How far the framing zooms in past her own zoom, as a factor of it: the lost day marks its cause
 ## (or her) by closing in a little, so a cause standing on her or beside her is no longer almost the
 ## view she had. The framing is the closest at which her and the cause stand inside the clear
@@ -116,13 +119,16 @@ func begin(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 	_frame(drawing, her, cause, view_size, focus, reason)
 
 func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
-		focus: LossFocus, reason: CanvasLayer) -> void:
+		focus: LossFocus, reason: CanvasLayer, words_end := 0.0) -> void:
 	_focus = focus
 	var turned := 0.0 if drawing.ignore_rotation else drawing.global_rotation
 	_from_centre = drawing.get_screen_center_position()
 	_from_zoom = drawing.zoom.x
 	_to_zoom = _zoom_for(her, cause, view_size, _from_zoom, turned)
 	_to_centre = _centre_for(her, cause, view_size, _to_zoom, turned)
+	if words_end > 0.0:
+		# Design-box down is world down: the world is turned to stand upright in that box.
+		_to_centre += Vector2(0.0, -_drop_for(words_end, view_size, _to_zoom, turned) / _to_zoom)
 	_camera = Camera2D.new()
 	_camera.name = "LossCamera"
 	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -158,11 +164,21 @@ func _frame(drawing: Camera2D, her: Vector2, cause: Vector2, view_size: Vector2,
 func is_running() -> bool:
 	return _running
 
+## How far, in screen px, she stands below the middle of a screen of `view_size` px at `zoom` so that
+## her thought bubble's top clears `words_end`, the design-box row the loss's sentence ends at, by
+## `WORDS_GAP`; at most as far as keeps her inside the margin, and 0 when the middle already clears it.
+static func _drop_for(words_end: float, view_size: Vector2, zoom: float, turned: float) -> float:
+	var height := view_size.rotated(-turned).abs().y
+	var wanted := words_end + WORDS_GAP - ThoughtBubble.CLOUD.position.y * zoom - height * 0.5
+	return clampf(wanted, 0.0, maxf(height * 0.5 - MARGIN, 0.0))
+
 ## Stops the world and eases the view in on her alone, for a loss no one thing caused (the same
-## zoom as a cause beside her gets).
+## zoom as a cause beside her gets). **She is framed below the sentence** (`words_end`, the design-box
+## row it ends at; `LossReason.bottom()`), so her thought bubble, the second channel for that cause,
+## stays in view and the words cover nothing of her. 0 frames her at the middle.
 func hold_on_her(drawing: Camera2D, her: Vector2, view_size: Vector2,
-		focus: LossFocus = null, reason: CanvasLayer = null) -> void:
-	_frame(drawing, her, her, view_size, focus, reason)
+		focus: LossFocus = null, reason: CanvasLayer = null, words_end := 0.0) -> void:
+	_frame(drawing, her, her, view_size, focus, reason, words_end)
 
 func _start() -> void:
 	_elapsed = 0.0

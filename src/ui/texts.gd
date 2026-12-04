@@ -197,9 +197,9 @@ const DAY_LOST_DEFAULT := "It went wrong."
 ## the player's overturn. A crying day lost to one thing in the world (a catalogue row) keeps
 ## `DAY_LOST_CRYING`, whose cause the beat shows.
 const CRYING_BY_GROUP := {
-	"crowd": "She started crying. Too many people crowded round her.",
-	"traffic": "She started crying. The traffic roared on all around her.",
-	"self": "She started crying. All the running and hurrying wore her out.",
+	"crowd": "She started crying. Too many people crowded around her.",
+	"traffic": "She started crying. The traffic noise was too much for her.",
+	"self": "She started crying. All the rushing around upset her.",
 }
 
 ## What a crying day's reason says for the cause `LossCause` named: the group's own sentence, else the

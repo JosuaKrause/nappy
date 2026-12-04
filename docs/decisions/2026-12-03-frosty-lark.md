@@ -77,8 +77,8 @@ The sentence is only as clear as the words the day-over screen gives each loss:
   caused it, which does not say which of the crowd, the traffic as a whole or her own running did:
   the vague one, and the loss the beat has least to show. It now has a sentence per no-single-cause
   group (`LossCause`: `crowd`, `traffic`, `self`), `Texts.CRYING_BY_GROUP`, worded by the builder and
-  open to the player's overturn ("She started crying. Too many people crowded round her." and two
-  more), picked in `DayDirector.finish_day()` from the cause, so the beat and the screen carry the
+  open to the player's overturn ("She started crying. Too many people crowded around her.", "She started crying. The
+  traffic noise was too much for her." and "She started crying. All the rushing around upset her."), picked in `DayDirector.finish_day()` from the cause, so the beat and the screen carry the
   same words. A crying day lost to one thing in the world keeps the general sentence, the picture
   showing the cause. Each is shorter than the title's column so it breaks nowhere of its own
   (inbox #1984: "also, the ..too many people around her is too long and has an additional line
@@ -86,10 +86,22 @@ The sentence is only as clear as the words the day-over screen gives each loss:
   and the day street should just be the same" (read as the day screen): one source, the beat's label
   is the screen's own title laid out with its wrapping.
 
+## Review round 1
+
+The sentence stands in the 1280x720 design box and its layer is turned with the screens' while the view
+is rotated (it lay sideways and jumped at the hand-off in portrait); the three crying sentences were
+reworded in American English and for what they say ("wore her out" read as the tiring that helps her
+sleep); the day-over model is built once in `Main._show_the_day_over()` and handed to the beat and the
+screen; `DayController`'s crying reason is the general `Texts.crying_reason("")`, the one function that
+works the sentence out.
+
 ## Open to the player's overturn
 
-The sentence's place (the summary's own, so it can cover a cause standing near the middle of the upper
-half, as the thought bubble above her is covered in `crowd/`); the dark outline; that the sentence is
+The sentence's place (the summary's own, in the upper half): for a loss no one thing caused the beat frames
+her below the sentence's band, so her thought bubble stays visible and the sentence covers nothing of her
+(`LossHold.hold_on_her()`, the orchestrator's pick from the player's "the text at the top", chosen over
+letting the sentence cover the bubble); a cause standing near the middle of the upper half in a beat that
+frames a cause can still stand under the words; the dark outline; that the sentence is
 the day-over title with its clock ("After 0:05.") rather than the reason alone; that a clock loss is
 framed on her.
 

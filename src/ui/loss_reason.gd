@@ -10,9 +10,12 @@ extends CanvasLayer
 ## The outline that keeps the words readable over any ground, in px.
 const OUTLINE := 8
 
+var _bottom := 0.0
+
 ## A layer that says `sentence` in `rect` (the screen's own place for it), at `font_size` and `colour`.
 func _init(sentence: String = "", rect := Rect2(), font_size := 40, colour := Color.WHITE) -> void:
 	name = "LossReason"
+	_bottom = rect.end.y
 	# Over the HUD (1), under the flash (20): the day summary (10) comes up only after this is gone.
 	layer = 2
 	visible = false
@@ -30,3 +33,8 @@ func _init(sentence: String = "", rect := Rect2(), font_size := 40, colour := Co
 	label.position = rect.position
 	label.size = rect.size
 	add_child(label)
+
+## The row of the 1280x720 design box the sentence ends at, in px: what the beat keeps her clear of
+## when no one thing is framed (`LossHold.hold_on_her()`).
+func bottom() -> float:
+	return _bottom

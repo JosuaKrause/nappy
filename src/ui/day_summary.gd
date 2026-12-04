@@ -136,12 +136,13 @@ func show_summary(model: SummaryModel, raised_in: int) -> void:
 ## **The title as this screen will show it, for the beat before it to put up in the same place**
 ## (`LossReason`): a layer saying the model's title in the title label's size, colour and line breaks,
 ## standing where the screen's centred column puts the title for this model's lines. The screen is
-## filled for the model without being raised, so its column's height is the one it will have. A screen
-## presented rotated is not accounted for.
+## filled for the model without being raised, so its column's height is the one it will have. It
+## stands in the 1280x720 design box the screen is laid out in, and the caller turns the layer with the
+## other screens' while the view is rotated (`ScreenOrientation.apply_to_layer()`).
 func echo_the_title(model: SummaryModel) -> LossReason:
 	_fill(model)
 	var lines := _title.get_parent() as VBoxContainer
-	var screen := get_viewport().get_visible_rect().size
+	var screen := ScreenOrientation.DESIGN_SIZE
 	var top := (screen.y - lines.get_combined_minimum_size().y) * 0.5
 	if _heading.visible:
 		top += _heading.get_combined_minimum_size().y + float(lines.get_theme_constant("separation"))

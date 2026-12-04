@@ -1,6 +1,6 @@
 extends RefCounted
 ## `LossHold`: the beat a lost day holds before its summary. Its framing is pure geometry, checked
-## on plain values; its timing and its skip are watched through real physics frames on a bare
+## on plain values; its timing and that nothing skips it are watched through real physics frames on a bare
 ## `Camera2D` standing for hers (the viewport's current camera), so the camera it makes current,
 ## the camera it hands back and what it says when it ends are what the game sees.
 
@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_beat_flashes_then_stills_then_shows_why(t)
 	await _test_no_press_skips_the_beat(t)
 	await _test_the_reason_is_up_after_the_flash_through_the_hold(t)
+	await _test_a_loss_no_one_thing_caused_stands_her_below_the_words(t)
 
 ## Where `world` falls on a screen centred on `centre` at `zoom`, turned by `turned`, in screen
 ## px from its middle.
@@ -317,6 +318,33 @@ func _test_the_reason_is_up_after_the_flash_through_the_hold(t: TestRunner) -> v
 	t.get_tree().paused = false
 	hold.free()
 	her.free()
+
+## When no one thing is framed, her thought bubble stands below the sentence: the cloud over her head
+## (`ThoughtBubble.CLOUD`) is on screen, whole, under the row the sentence ends at, and she is inside
+## the margin. Without the drop (`words_end` 0) her bubble's top stands inside the sentence's band.
+func _test_a_loss_no_one_thing_caused_stands_her_below_the_words(t: TestRunner) -> void:
+	var words_end := 215.0
+	var her_at := Vector2(1000.0, 1000.0)
+	var tops: Array[float] = []
+	var screen_ys: Array[float] = []
+	for ends_at: float in [0.0, words_end]:
+		var hers := _her_camera(t, her_at)
+		var hold := _hold(t)
+		hold.hold_on_her(hers, her_at, VIEW, null, _fake_reason(), ends_at)
+		var arrived := int(ceil((LossHold.STILL_SECONDS + LossHold.EASE_SECONDS)
+				* float(Engine.physics_ticks_per_second))) + 2
+		for _frame in arrived:
+			await t.get_tree().physics_frame
+		var camera := t.get_viewport().get_camera_2d()
+		var her_on_screen := VIEW * 0.5 + _on_screen(her_at, camera.global_position, camera.zoom.x, 0.0)
+		tops.append(her_on_screen.y + ThoughtBubble.CLOUD.position.y * camera.zoom.x)
+		screen_ys.append(her_on_screen.y)
+		t.get_tree().paused = false
+		hold.free()
+		hers.free()
+	t.check(tops[0] < words_end, "framed at the middle, her bubble would stand in the sentence's band (%.0f)" % tops[0])
+	t.check(tops[1] >= words_end, "framed below the sentence, her bubble's top clears it (%.0f)" % tops[1])
+	t.check(screen_ys[1] <= VIEW.y - LossHold.MARGIN + 0.5, "and she stays inside the margin (%.0f)" % screen_ys[1])
 
 func _press_mouse() -> InputEvent:
 	var press := InputEventMouseButton.new()

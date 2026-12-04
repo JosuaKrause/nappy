@@ -1388,7 +1388,7 @@ func _check_a_lost_day_holds_its_beat_before_the_summary(t: TestRunner, main: Bo
 	t.check(day.is_running() and not summary.is_showing(), "its continue walks the day again")
 
 	await _a_loss_holds_its_beat_whole(t, main, "a hard fail",
-			func() -> void: EventBus.hard_fail_triggered.emit("car_strike"))
+			func() -> void: EventBus.hard_fail_triggered.emit("car_strike"), true)
 	await _a_loss_holds_its_beat_whole(t, main, "a crying day", func() -> void:
 			(_one(main, "DayController") as DayController).day_finished.emit(
 					GameEnums.DayResult.LOST_CRYING))
@@ -1407,7 +1407,7 @@ func _check_a_lost_day_holds_its_beat_before_the_summary(t: TestRunner, main: Bo
 ## passed; the sentence the beat shows is the summary's own title. The summary then comes up, and its
 ## continue answers.
 func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: String,
-		lose: Callable) -> void:
+		lose: Callable, has_a_cause := false) -> void:
 	var tree: SceneTree = t.get_tree()
 	var summary := _one(main, "DaySummary") as DaySummaryScript
 	var pause := _one(main, "PauseScreen") as PauseScreen
@@ -1441,6 +1441,15 @@ func _a_loss_holds_its_beat_whole(t: TestRunner, main: Boot.MainScript, what: St
 	t.check(_running_beat(main) != null and not summary.is_showing() and not pause.is_open(),
 			"%s: taps, a key and Esc leave the beat running to its end, the summary down, no pause" % what)
 	t.check(reason != null and reason.visible, "%s: and its reason is up through the hold" % what)
+	if not has_a_cause:
+		# No one thing is framed: her thought bubble's cloud stands clear of the sentence.
+		var camera := hold.find_child("LossCamera", false, false) as Camera2D
+		var her := Boot.player(main).global_position
+		var on_screen := main.get_viewport_rect().size * 0.5 + (her - camera.global_position) * camera.zoom.x
+		var cloud := Rect2(on_screen + ThoughtBubble.CLOUD.position * camera.zoom.x,
+				ThoughtBubble.CLOUD.size * camera.zoom.x)
+		t.check(not cloud.intersects(echoed),
+				"%s: her thought bubble (%s) stands clear of the sentence (%s)" % [what, cloud, echoed])
 	var frames := 0
 	while not summary.is_showing() and frames < 60:
 		await tree.physics_frame

@@ -1619,7 +1619,7 @@ it is the same screen showing what a load already charged rather than what a day
 
 A lost day (the baby crying, a hard fail or the clock running out) is not followed at once by its summary: the world
 stops on the frame of the loss, and for about two and a half seconds the game shows the cause, with
-no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
+the loss's sentence over it (`LossHold`, `Main._show_the_day_over()`), in three beats:
 
 1. **The flash.** The frame freezes and one white flash goes up over the whole screen, the HUD
    included (0.6 opacity, fading out over 0.15 s: `LossFlash`). Under it the world cuts to grey, with
@@ -1644,7 +1644,7 @@ no text (`LossHold`, `Main._show_the_day_over()`), in three beats:
    no single cause). When no one thing caused the loss,
    the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
 
-**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player does not want a skip. **The loss's reason is on screen through it** (a crying day no one thing caused says what wore her down: the crowd, the traffic or her own running, one sentence each from `Texts.CRYING_BY_GROUP`, the builder's wording, open to the player's overturn), white on a dark outline at the top centre under the clock (`LossReason`), up once the flash has faded and kept through the hold, in the day-over screen's own words (`SummaryModel.reason_line()`), so a scene the picture does not explain still is. When it ends, under the summary, the camera, the grey, the
+**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player does not want a skip. **The loss's reason is on screen through it** (a crying day no one thing caused says what wore her down: the crowd, the traffic or her own running, one sentence each from `Texts.CRYING_BY_GROUP`, the builder's wording, open to the player's overturn), in the day-over screen's own title (`SummaryModel.day_over()`'s, laid out by the screen's own label: `DaySummary.echo_the_title()`, `LossReason`), where the screen puts it, in the title's cream colour with a dark outline the screen does not need, up once the flash has faded and kept through the hold, so a scene the picture does not explain still is, and the words do not move when the screen comes up. It stands in the 1280x720 box the screens are laid out in and is turned with them in a portrait phone window. For a loss no one thing caused, her thought bubble (the second channel for that cause) stays visible: the beat frames her below the sentence's band rather than at the middle (`LossHold.hold_on_her()`; the orchestrator's pick, open to the player's overturn), so the sentence covers nothing of her. When it ends, under the summary, the camera, the grey, the
 vignette and every cue go back as they were. Every constant is on `LossHold`.
 
 What the cause is, one thing or none, is read in the frame the day ends (`DayDirector.finish_day()`,
@@ -1663,7 +1663,7 @@ handed on in `DayEnd`), from the name the loss already carries (`LossCause`):
 
 A won day has no beat. The escape's sections lose the same way. The
 window losing focus inside the beat opens no pause over it, as it opens none over the summary the
-beat leads to (`Main._pause_on_focus_lost()`); Esc in the beat skips it, as any key does.
+beat leads to (`Main._pause_on_focus_lost()`); Esc in the beat does nothing (`Main._unhandled_input()` takes it), as no key skips it.
 
 ## The run clock
 
