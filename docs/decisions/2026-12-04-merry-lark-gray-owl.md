@@ -103,8 +103,13 @@ TOTAL 40 cities, 7211 routes, 127598 seal bodies | covering the walk 90 | coveri
 
 Read per day: day 2's row reads like day 1's. No seal body covers a tile of an end cell (`covering an end cell 0`
 on every day, none on a precinct), and the streets that hold an end cell and carry no seal are 40 on day 1
-and 41 on day 2 over the 40 cities, which is the street the route leaves open once in each city, and on day 2
-one besides that the probe does not name. A route has one edge cell and no ground cell (`own edge cells per
+and 41 on day 2 over the 40 cities. Day 2 leaves two streets open (the second park's street and day 1's park
+street, the spur), so 80 might be expected, but the spur adds nothing to the count: the probe counts a street
+only where it holds a tile of an end cell of the day's tree, and day 2's tree ends at the second park, the
+first being spent, so the spur holds none. Run again with each such street printed (a temporary line in the
+probe, taken out again), the 40 are the second park's street, once in each city and each one the route leaves
+open, and the 41st is one street of one city, seed 304663: `(9, 4, 1)` (its street key), which the route does not leave open and holds an end tile, and no seal was
+planned on it. The probe does not say why the planner put none there. A route has one edge cell and no ground cell (`own edge cells per
 route { 1: 4550 }`). The seal probe was run on 40 of its 200 cities (`CITIES` set to 40 for the run): the
 whole sweep takes more than twenty-five minutes.
 

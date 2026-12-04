@@ -9,7 +9,7 @@ extends RefCounted
 
 ## The route of each walk the map's ground lays, keyed by `DaySpec.TutorialWalk`; a walk that does
 ## not stand on the map has no entry.
-var _routes := {}
+var _routes: Dictionary[DaySpec.TutorialWalk, TutorialRoute] = {}
 
 ## The walks `map`'s laid ground names, the first it lays being `FIRST` and the second `SECOND`;
 ## none for a map with no ground.

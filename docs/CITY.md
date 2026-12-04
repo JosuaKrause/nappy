@@ -1932,7 +1932,7 @@ Every through-alley mouth on a lesson street or a side street's mouth half is wa
 roll. The laid route is one these seals can close ("Guarantees"), which the generator checked before it
 accepted the city, past the first junction and from the first block. `tests/test_seals.gd` holds
 the guarantee on the full walkable tile graph, the main road's sidewalks, the alleys and the open
-ground included, over the city suites' seeds, on day 1 and on day 2 (with the first park clean and
+ground included, over the city suites' seeds, on day 1 and, on every fourth seed of them (`DAY_TWO_SEED_STRIDE`, 4), on day 2 (with the first park clean and
 with it spent, the flood stopping at both parks), and takes each mouth seal away in turn to show the
 flood would see it missing.
 
