@@ -98,3 +98,11 @@ from `.godot/editor/editor_layout.cfg`, which only a checkout whose editor was u
 `--import` anywhere else. `tools/export-web.sh` stamps `project.godot` with the build's version and commit
 for the export's duration and puts it back from a copy on every exit. The cause and its reproduction are in
 the record `tools/decisions.sh crisp-newt`.
+
+## A scratch Godot project has a main scene or runs a script
+
+**A scratch project an agent runs always names a main scene (`application/run/main_scene`), or its probe
+runs a script with `--script`.** On macOS a project with neither opens a "no main scene defined" alert
+window on the player's screen, even under `--headless`. A probe that only needs the engine's parser or
+class cache uses `--script` (as `tools/svg-preview.sh` does) or hands the engine a scene by path (as
+`tools/field_to_method.py` does).
