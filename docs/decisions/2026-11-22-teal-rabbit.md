@@ -14,7 +14,7 @@ the two covered bottom corners of the joystick controls, and is never on the cam
 
 **What was built.** The probe's header names the command: `--walk 20@135@` (south-east, so the dog comes in
 over a bottom corner) with `--frame-trace --after 20` as the carrier, and says why each flag is there. It is a
-scene run with the engine directly, headless; it is not a suite. Two runs of the command print
+scene run with the engine directly, headless; it is not a suite. Three runs of the command print
 `covered=true emerged=true` and exit 0, with no engine error. The probe's code is unchanged. The bearing 225
 (south-west) reaches both states as well; 160 does not, the dog entering inside the visible area.
 

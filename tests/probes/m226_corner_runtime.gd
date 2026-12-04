@@ -2,6 +2,7 @@ extends Node
 ## Observe a normal main scene driven only by existing dev flags. No gameplay state is changed.
 ## The same scene may be run headlessly for preflight or with --screenshot for the evidence burst.
 ##
+## A fresh checkout first needs `tools/bake-atlases.sh` and the import pass, which `./tools/check.sh` runs (through `godot_import`); without them the run prints parse errors and hangs.
 ## It is a scene, not a suite (`tools/test.sh` calls `run()` on a suite and finds none here), run with
 ## the engine directly, headless, from the project root; the one command that reaches both states:
 ##
