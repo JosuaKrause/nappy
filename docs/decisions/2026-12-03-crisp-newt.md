@@ -51,3 +51,12 @@ by this save). Committing `docs/ARCHITECTURE.md` in the form Godot writes, tabs:
 tree's columns at the viewer's tab width. Editing the main checkout's layout or the player's editor
 settings: not ours to touch; closing the file's tab in the editor would also stop it, until a Markdown
 file is opened there again.
+
+**A crash that was not this work's.** A Godot process (pid 15222, launched from Terminal at 21:43:32
+-0500, the player's session, crashed 21:45:51 with EXC_BAD_ACCESS at 0x70, a null pointer on the main
+thread; report copy under `.claude/briefs/designs/crash-2026-12-03/`) was asked about. It was not one of
+this work's runs: every Godot run of the reproduction was headless (`--headless --import`,
+`--export-pack`, and `tools/check.sh`'s import and boot), started from the agent's shell between 21:17
+and 21:35 -0500 (02:17 and 02:35 UTC), and none ran after 21:35; the editor (`-e`) was never started.
+The headless `--import` with the player's copied layout restored the open tabs and exited 0 every time
+(about twenty runs), so it does not reproduce a crash.
