@@ -288,10 +288,13 @@ The events:
   (`EventBus.tutorial_place_entered`, naming a `TutorialRoute.Place`), and only on a day whose dawn
   handed the day a route: a day 2 that is an ordinary day (she settled in the second park on day 1)
   sends its `asleep` and none of the four. The calm ground she steps onto on day 2 is no day-1
-  `park-reached`. Each is sent **once per attempt at day 2** — a fresh day 2, a retry after a lost day
-  and a return to checkpoint day 2 each begin one — and on no other day. The last milestone, home, is
+  `park-reached`. Each is sent **once per attempt at day 2** — a fresh day 2 (a run playing on from
+  checkpoint day 1 included) and a retry after a lost day each begin one — and on no other day. `old-park-reached`
+  and `old-park-entered` count day 1's park whether or not she settled in it on day 1 (the route is the same
+  and the park is clean if she settled elsewhere), so an `old-park-entered` is not always a walk into a
+  spoiled park. The last milestone, home, is
   the existing `nappy-day-2-won`. *(Proposed, not asked for: the player agreed to the measuring for day
-  1, curly-moose #819; extending it to day 2 is the day-2 design's, record merry-lark.)*
+  1, curly-moose #819; extending it to day 2 is the day-2 design's, record merry-lark-grassy-lynx.)*
 - `nappy-day-N-restarted` — a held restart, on the day it abandoned. Not fired for the ordinary
   return to the title after an ending already reported through `nappy-ending-*`.
 - `nappy-ending-bad` / `nappy-ending-neutral` / `nappy-ending-good` — the ending reached. `bad` is a
@@ -692,7 +695,7 @@ is made as the warning goes up, so the first line already knows.
 
 | Kind | Written by | Answers |
 | --- | --- | --- |
-| `plan` | `RunSession`, `main.gd`, `City`, `ClosurePlanner`, `EventScheduler`, the dawn's phases (`DawnPhase`), `HintWatch` | What today is: what is shut, where the calm is, what the dawn placed and the units drawn as the day starts (each unit draws as she comes near it, so the dusk map shows what the walk drew), and the region wall's own shape — how many boundary segments, walls and doors, and which regions hold calm; and, on the escape's city, how many marbles its bag drew for how many rows; and, as every walk starts, how many shows each thought-bubble hint has left (`hint shows left: use_zebra 3, ..., back_to_route every time`, `HintWatch.begin_walk()`, in the order the hints rank: a count for a hint that shows a few times a run, `every time` for the wrong-way hint), so a day 2 whose bubble stayed down is read against what day 1 spent |
+| `plan` | `RunSession`, `main.gd`, `City`, `ClosurePlanner`, `EventScheduler`, the dawn's phases (`DawnPhase`), `HintWatch` | What today is: what is shut, where the calm is, what the dawn placed and the units drawn as the day starts (each unit draws as she comes near it, so the dusk map shows what the walk drew), and the region wall's own shape — how many boundary segments, walls and doors, and which regions hold calm; and, on the escape's city, how many marbles its bag drew for how many rows; and, as every city walk starts (the escape's building writes none), how many shows each thought-bubble hint has left (`hint shows left: turn_back 3, back_to_route every time, use_zebra 3, ...`, `HintWatch.begin_walk()`, in the order the hints rank: a count for a hint that shows a few times a run, `every time` for the wrong-way hint), so a day 2 whose bubble stayed down is read against what day 1 spent |
 | `roll` | the dawn's phases (`DawnPhase`), `ResistanceDirector`, `PosterWalls`, `EventManager` | Which way a run-branching roll went, with the number and the threshold — and, for a one-shot, that the day owes it her walk (none is rolled for). A torn poster's marble is one: which marble the tear drew and how many are left in the bag, and, on a pursuit marble, who was sent after her, from where and whether with a clear run at her (or that nobody was, with no ground out of her sight). So is the bag day 6's, day 7's or day 11's mark rigs her route with: which marbles the next events on it are drawn from |
 | `arc` | `CityState` | Which block became something else, and what caused it |
 | `scar` | `EventManager`, `PosterWalls` | Where the city stopped being recomputable — a scar an event left, a crew starting and finishing a wall, a poster she tore down |
