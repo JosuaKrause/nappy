@@ -64,7 +64,8 @@ overturn.** None has been put to the player.
 - **The stream**: the soft pair's roll is drawn before the named picture is tried, so day 2's other seals are main's
   (the observed run log's day-2 `plan events` line keeps main's counts for `burst_water_main`, `cafe_tables`,
   `construction`, `scaffolding`, `skip` and `works_fence`); what moves in it is the crash (`car_accident` 16 to
-  17), the two rows (`food_cart` 4 to 5, `repair_van` 2 to 3) and the draws those rows' places take from other
-  rows (`ice_cream_van` 4 to 3, `moving_van` 45 to 43).
+  17), the two rows (`food_cart` 4 to 5, `repair_van` 2 to 3), the bend mouth's own moving-van pair, which the crash
+  stands in place of (two bodies, never thinned: `moving_van` 45 to 43), and a neighbouring unit drawing round the
+  new rows (`ice_cream_van` 4 to 3).
 - **Lessons standing**: `food_cart` 30 of 30 cities, `repair_van` 29 of 30 (seed 27 refused by `RouteLineRule`),
   the crash 29 of 30 (seed 30: a street tree across its tile).
