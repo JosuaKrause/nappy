@@ -76,8 +76,28 @@ back-and-forth whose phase differed on CI's runner, so no day-8 run seed gave a 
 now picks the first far unit with three rows or more, since the first far unit of city 4242 placed no row once a crew
 was laid on its location.
 
-The scene recipe `task-09-crossing` is open: its gate street (7,2,1) is no longer a production checkpoint on city 258 on
-day 9, and no other city tried (189 whose alley holds the mark's tile) accepted the recipe as drafted.
+## The day-9 scene recipe
+
+Under R2 the scene recipe `task-09-crossing` lost its gate: street (7,2,1) is no longer a day-9 checkpoint on city 258, and
+no other city tried (189 whose alley holds the mark's tile) accepted the recipe as drafted. The recipe has lost its gate the
+same way with every route change (part B moved it from city 1917501 and gate (7,1,1) to city 258 and (7,2,1)): a door off
+the main road stands only on a boundary street the day's route tree uses (`RegionPlanner.plan_day()`), and a main-road
+door stands on every day the region wall does. **The recipe is kept and redrafted on a main-road door** (the orchestrator's
+call, open to the player's overturn): gate (8,4,1) on the same city 258, the mark at tile (108,49), one tile into the alley
+off the street north of it, her start five tiles west at (103,47). The gatehouse the task names is 594px from the mark (the
+other is about 637px); the distance check is 540 to 676px again, its window before part B widened it to 830px for the
+827px gate.
+
+The walk reads the mark (tick 67), walks east along the street across the main road for six seconds, back to the main
+road's west sidewalk and down it to the gatehouse, is inspected and let through (the task done by tick 640). The robber
+the task sends first stands at about 270px south of her on that sidewalk (tick 656), so his approach street is on the
+stretch her walk drafts and `draft.include` is empty; he pursues her by tick 670, is within 240px by tick 678, and the
+scene ends at 22.7s, before he catches her (about tick 689, where a longer scene pauses as a loss, most likely the
+pause the first attempt on gate (8,1,1) met). **The cat stays**: every task scene's bag puts a cat first and asserts that
+she saw it, which is a rule of the task scenes rather than of the crossing, and it holds here (in the picture from tick
+185) once the first six seconds of walking head away from the mark's robber and the door. A walk heading for the door
+from the mark met no cat, nor did one with a four-second leg east. `tools/scene-draft.sh` sends no route event while it
+drafts, so the cat's and the robber's ticks are read from runs of the stretch itself.
 
 ## Design gaps found
 

@@ -318,7 +318,7 @@ and holds every observation, and that nothing in the crowd appears or vanishes i
 | `task-06-note.json` | 6, a note for the man shouting | 5 tiles west of the mark, on the street, the mark unread | the man shouting up the street west of the mark, 540–644px from the mark, with the arrow on him |
 | `task-07-package.json` | 7, the package at the van | 5 tiles west of the mark, on the street, the mark unread | the van 540–644px from the mark |
 | `task-08-burnt-shell.json` | 8, the burnt building | 5 tiles west of the mark, on the street, the mark unread | the shell 540–644px from the mark, the arrow on the door behind it |
-| `task-09-crossing.json` | 9, the crossing | 5 tiles west of the mark, the mark unread | the named district door's gatehouse, 540–830px from the mark (827px, the nearest door the context city puts on the street she starts in); done by crossing the door |
+| `task-09-crossing.json` | 9, the crossing | 5 tiles west of the mark, on the street, the mark unread | the named district door's gatehouse, 540–676px from the mark (594px), a door on the main road; done by crossing the door |
 | `task-10-neighbor.json` | 10, warning the neighbor | 5 tiles east of the mark on the street above it, the mark unread | the neighbor, 400px or more from where she reads the mark (about 494px from it), walking home |
 | `task-11-mast.json` | 11, silencing a mast | 5 tiles west of the mark, on the street, the mark unread | a mast put up for the task, 540–644px from the mark |
 | `task-11-two-masts.json` | 11, silencing a mast, with two masts answering | 5 tiles west of the mark, on the street, the mark unread | two authored masts, `south` (224px east of the mark, on the street her walk later goes up) and `north` (where the day's own generated mast stands): the red arrow starts on `south` and moves to `north` once her walk up the street beyond passes the point where `north` is the nearer on foot |
@@ -343,11 +343,15 @@ catches her a little after the scene's last assertion; add `--invincible` to pla
 ending it. Days 10 and 13 send nobody after the target: the neighbor's task has no pursuer, and the
 roadblock keeps its own guard waiting in its band instead. Day 9 and the station door's corner
 send the robber like any other target *(the player, inbox #650: "yes include his approach
-street.")*: the stretch has the street a sent robber starts on, listed in the recipe's
-`draft.include`, and an observation checks that he pursues her and closes on her after the task
+street.")*: the stretch has the street a sent robber starts on (the station door's corner lists it
+in the recipe's `draft.include`; day 9's robber comes up the main road she is walking down, which her
+walk drafts), and an observation checks that he pursues her and closes on her after the task
 is done. Day 9's scene walks along the hut's sidewalk and is let through after the inspection, since
 walking under a raised boom sends the door's guard and no robber ("Checkpoints" in
-`docs/EVENTS.md`). At a door on a building's front — day 8's
+`docs/EVENTS.md`). Its door stands on the main road because a main-road door stands on every day the
+region wall does, whatever the day's routes (`RegionPlanner.plan_day()`), while a door off the main
+road stands only on a boundary street a route uses, so a scene on one loses its door whenever the
+route tree moves. At a door on a building's front — day 8's
 burnt building and day 14's station — the robber usually comes from across the street, out of view,
 and by the rule every other target uses, usually from beside her along her own street, only where
 no start across it has a way to her.
