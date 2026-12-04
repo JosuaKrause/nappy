@@ -10,7 +10,7 @@
 
 2. **Context** (the assistant's):
 
-   Said in the chat on 2026-12-04, after asking that the loss beat show the loss's reason in words "so ambiguous scenes are still explained" (inbox #1974 in tall-lemur). The cues skill (.claude/skills/cues/SKILL.md) states only the narrower rule "Audio is never the only channel" (the game plays the same with sound off); nothing states the general rule.
+   Said in the chat on 2026-12-04, after asking that the loss beat show the loss's reason in words "so ambiguous scenes are still explained" (inbox #1974). The cues skill (.claude/skills/cues/SKILL.md) states only the narrower rule "Audio is never the only channel" (the game plays the same with sound off); nothing states the general rule.
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
