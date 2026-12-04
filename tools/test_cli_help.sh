@@ -1524,9 +1524,12 @@ check_that "godot_import's settings directory is its own and is gone after the c
 GI_LOG="$gi_log" GI_EXIT=7 godot_import "$gi_stub" "$work_dir/project" >/dev/null 2>&1
 gi_status=$?
 check_that "godot_import returns a failing Godot's exit status" '[[ $gi_status -eq 7 ]]'
-# Every pass that imports goes through the helper; a bare `--import` brings the rewrite back.
-check_that "no tool runs a bare headless --import outside godot_import" \
-    '! grep -lF -e "\" --headless --import" "$root"/tools/*.sh | grep -v -e lib_godot_import.sh -e test_cli_help.sh | grep -q .'
+# Every pass that imports goes through the helper; a bare `--import` brings the rewrite back. Caught:
+# `--import` on any line of a tools/*.sh or tools/*.py that is not a whole-line comment, in any argument
+# order and quoting, outside the helper and the tests. Not caught: an import started without that word
+# (a variable holding it, or a different entry point such as `--editor`).
+check_that "no tool names --import outside godot_import" \
+    '! grep -nH -e "--import" "$root"/tools/*.sh "$root"/tools/*.py | grep -v -e "/lib_godot_import\.sh:" -e "/test_[^:]*:" | grep -Ev "^[^:]*:[0-9]+:[[:space:]]*#" | grep -q .'
 gi_call='godot_import "$GODOT" '
 for gi_script in check test cost-table bake-atlases; do
     check_that "$gi_script.sh sources lib_godot_import.sh and calls godot_import" \

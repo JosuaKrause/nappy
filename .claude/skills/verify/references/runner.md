@@ -89,12 +89,12 @@ it, runs only when named, and CI requires it to go red.
 
 ## The import pass runs through `godot_import`
 
-**`--import` starts the editor headless, and the editor saves the files the player has open in the
-script editor.** It restores the tabs from `.godot/editor/editor_layout.cfg` and, on the way out,
-converts each file's indentation to the player's editor setting (tabs), so a text file that was
-open there, `docs/ARCHITECTURE.md` in practice, came back with its leading spaces as tabs. Only
-the player's checkout has that layout, so CI and a fresh clone never showed it.
-`tools/lib_godot_import.sh`'s `godot_import` runs the pass with an editor-settings directory of its
-own that turns `convert_indent_on_save` off, and no tool runs a bare `--import` (`tools/test_cli_help.sh`
-checks that). `tools/export-web.sh` stamps `project.godot` with the build's version and commit for the
-export's duration and puts it back from a copy on every exit.
+**`--import` starts the editor headless, and the editor re-saves the text files that are open in the
+player's script editor with their indentation converted to the player's setting (tabs).** The tabs come
+from `.godot/editor/editor_layout.cfg`, which only a checkout whose editor was used has. `godot_import`
+(`tools/lib_godot_import.sh`) runs the pass with an editor-settings directory of its own that turns
+`convert_indent_on_save` off. `tools/check.sh`, `test.sh`, `cost-table.sh`, `bake-atlases.sh` and
+`field_to_method.py` all import through it, and `tools/test_cli_help.sh` fails a tool that names
+`--import` anywhere else. `tools/export-web.sh` stamps `project.godot` with the build's version and commit
+for the export's duration and puts it back from a copy on every exit. The cause and its reproduction are in
+the record `tools/decisions.sh crisp-newt`.

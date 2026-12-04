@@ -3,18 +3,12 @@
 #
 #   godot_import GODOT PROJECT_DIR     # `GODOT --headless --import --path PROJECT_DIR`; Godot's own exit status
 #
-# **Why it exists.** `--import` starts the editor headless, and the editor restores the script
-# editor's open tabs from the project's `.godot/editor/editor_layout.cfg` (`open_scripts`) -- a
-# text file such as `docs/ARCHITECTURE.md` among them, whatever `docs/.gdignore` says, since a tab
-# opens a path, not a resource. On the way out it saves them, and with the editor setting
-# `text_editor/behavior/files/convert_indent_on_save` on (its default) and the indent type set to
-# tabs (the player's setting), every leading run of spaces in a file open that way becomes tabs:
-# `docs/ARCHITECTURE.md`'s file tree, 297 lines. The layout is written by the player's own editor
-# session, so a checkout that was never opened in the editor, a fresh clone and CI included, has no
-# such tab and shows nothing. Reproduced by an `--import` in a scratch copy with and without that
-# layout: the rewrite follows the `open_scripts` entry and nothing else, and an `.editorconfig`
-# with `indent_style = space` does not stop it. Of the passes the tools run, only `--import` loads
-# the editor layout; the game's own runs, `--script` runs and `--export-pack` leave the file alone.
+# **Why it exists.** `--import` starts the editor headless. The editor reopens the script editor's tabs
+# from `.godot/editor/editor_layout.cfg` (a text file such as `docs/ARCHITECTURE.md`, whatever
+# `docs/.gdignore` says, since a tab opens a path) and saves them on the way out; with
+# `text_editor/behavior/files/convert_indent_on_save` on and the indent type set to tabs, that rewrites
+# the file's leading spaces as tabs. Only a checkout whose editor was used has such a layout. The other
+# passes the tools run do not load it. The record is `tools/decisions.sh crisp-newt`.
 #
 # **What it does.** Runs the import pass with an editor-settings directory of its own, holding one
 # setting, `convert_indent_on_save = false`, so the save leaves a file's indentation as it found it.

@@ -54,7 +54,7 @@ file is opened there again.
 
 **A crash that was not this work's.** A Godot process (pid 15222, launched from Terminal at 21:43:32
 -0500, the player's session, crashed 21:45:51 with EXC_BAD_ACCESS at 0x70, a null pointer on the main
-thread; report copy under `.claude/briefs/designs/crash-2026-12-03/`) was asked about. It was not one of
+thread) was asked about. It was not one of
 this work's runs: every Godot run of the reproduction was headless (`--headless --import`,
 `--export-pack`, and `tools/check.sh`'s import and boot), started from the agent's shell between 21:17
 and 21:35 -0500 (02:17 and 02:35 UTC), and none ran after 21:35; the editor (`-e`) was never started.

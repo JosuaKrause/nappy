@@ -249,7 +249,7 @@ How a test is written — what it builds, what it mocks, what it holds — is **
   them alone. There is no allow-list: the suite that leaks frees what it took.
 - **A run is read through `tools/test.sh`'s verdict and from a file, never through `tail`**: an
   error in a suite's own `run()` counts no failure, and `tail` prints nothing until the end.
-- **Every import pass runs through `godot_import`** (`tools/lib_godot_import.sh`), so the editor it
+- **Every tool's import pass (shell or Python) runs through `godot_import`** (`tools/lib_godot_import.sh`), so the editor it
   starts does not re-save a file the player has open in it with its indentation converted.
 
 `references/runner.md` has the detail; read it when a run fails in a way these lines do not
