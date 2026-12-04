@@ -35,6 +35,8 @@
 #     own (Nappy-agent-<name>, the repository's .gitignore ignores the file), --user-dir writes it
 #     into an existing worktree, --remove deletes that folder with the checkout, only a folder
 #     named Nappy-agent-<words>, and nothing in the player's default folder is touched
+#   - the delete takes its folder from the worktree's own name: a crafted, copied or empty name in
+#     override.cfg deletes nothing, and tools/lint.sh fails a project.godot that sets the keys
 #   - --agent appends one line per agent, newest last, and not the same id twice; --release adds
 #     "cleanup: ready" once, both even when the line already sits early in a header longer than a
 #     pipe holds; both refuse a branch with no brief
@@ -61,6 +63,20 @@ esac
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+
+# Every case runs with a HOME of its own and no XDG_DATA_HOME, so the user:// folders the tool makes
+# and removes are the scratch's and the real ones are never read or written, and the folder it
+# names does not depend on the runner's environment. Git takes its identity from the environment.
+export HOME="$work/home"
+unset XDG_DATA_HOME
+mkdir -p "$HOME"
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+case "$(uname -s)" in
+    Darwin) base="$HOME/Library/Application Support"; player="$base/Godot/app_userdata/Nappy" ;;
+    *)      base="$HOME/.local/share"; player="$base/godot/app_userdata/Nappy" ;;
+esac
 
 checks=0
 failures=0
@@ -478,32 +494,19 @@ check "this repository's gates list keeps evidence SVGs" \
     has "$rout" '/docs/evidence/**/*.svg'
 
 # ------------------------------------------------------------ the worktree's own user:// folder ---
-# Every call here runs with a HOME of its own, so the folders it makes and removes are the scratch's
-# and the real one is never read or written.
-home="$work/home"
-case "$(uname -s)" in
-    Darwin) base="$home/Library/Application Support"; player="$base/Godot/app_userdata/Nappy" ;;
-    *)      base="$home/.local/share"; player="$base/godot/app_userdata/Nappy" ;;
-esac
 mkdir -p "$player/telemetry"
 echo save > "$player/save.json"
 echo log > "$player/telemetry/run.log"
-unset XDG_DATA_HOME
-# The setup and --detach above ran with the caller's HOME, which they only print.
-case "$(uname -s)" in
-    Darwin) callers="$HOME/Library/Application Support" ;;
-    *)      callers="$HOME/.local/share" ;;
-esac
-mine() { HOME="$home" "$tool" "$@"; }
+mine() { "$tool" "$@"; }
 
 same "setup names the worktree's folder in its output" \
-    "user://:  $callers/Nappy-agent-alpha" "$(grep -F 'user://:' <<<"$out")"
+    "user://:  $base/Nappy-agent-alpha" "$(grep -F 'user://:' <<<"$out")"
 check "setup writes override.cfg turning the custom folder on" \
     grep -qx 'config/use_custom_user_dir=true' "$wt/override.cfg"
 check "setup names the folder after the worktree" \
     grep -qx 'config/custom_user_dir_name="Nappy-agent-alpha"' "$wt/override.cfg"
 check "the repository ignores override.cfg" git -C "$root" check-ignore -q override.cfg
-check "--detach prints the folder" has "$dout" "user://:  $callers/Nappy-agent-review-one"
+check "--detach prints the folder" has "$dout" "user://:  $base/Nappy-agent-review-one"
 
 # --user-dir repairs a worktree made before the file existed, and refuses what is not one.
 rm -f "$wt/override.cfg"
@@ -547,17 +550,54 @@ mine --remove review-old >/dev/null 2>&1
 check "--remove of a checkout with no override.cfg leaves the player's folder" \
     test "$(cat "$player/save.json")" = save
 
+# A name the override.cfg holds that is not exactly this worktree's own deletes nothing: crafted
+# names, the player's folder, and another agent's folder (a copied override.cfg).
+# shellcheck source=tools/lib_user_dir.sh
+source "$root/tools/lib_user_dir.sh"
+mkdir -p "$base/Nappy" "$base/Nappy-agent-other" "$base/Nappy-agent-mine"
+for crafted in "" Nappy Nappy-agent- Nappy-agent-.. "Nappy-agent-../Godot" "Nappy-agent-a/../../x" \
+    "../Godot/app_userdata/Nappy" "Nappy-agent-other" "Nappy-agent-ok/../Nappy"; do
+    remove_agent_user_dir "$crafted" mine >/dev/null
+    check "crafted name '$crafted' keeps the player's save" test "$(cat "$player/save.json")" = save
+    check "crafted name '$crafted' keeps a neighbour's folder" test -d "$base/Nappy-agent-other"
+    check "crafted name '$crafted' keeps a sibling folder" test -d "$base/Nappy"
+done
+remove_agent_user_dir "Nappy-agent-mine" "../Godot" >/dev/null
+check "a worktree name that is not a plain name deletes nothing" test -d "$base/Nappy-agent-mine"
+remove_agent_user_dir "Nappy-agent-mine" mine >/dev/null
+check "the worktree's own folder goes when the name agrees" test ! -e "$base/Nappy-agent-mine"
+# --remove with a copied override.cfg naming a neighbour's folder.
+mine --detach origin/main review-copy >/dev/null 2>&1
+printf '%s\n' '[application]' 'config/use_custom_user_dir=true' \
+    'config/custom_user_dir_name="Nappy-agent-other"' > "$main/.claude/worktrees/review-copy/override.cfg"
+mine --remove review-copy >/dev/null 2>&1
+check "--remove of a checkout whose override.cfg names a neighbour keeps the neighbour" \
+    test -d "$base/Nappy-agent-other"
+check "--remove of that checkout still removed it" test ! -e "$main/.claude/worktrees/review-copy"
+
+# tools/lint.sh fails a project.godot that sets a custom user:// folder, which only a worktree's
+# override.cfg may (a project-settings save can copy the keys into project.godot).
+pg="$work/pg"
+mkdir -p "$pg"
+printf '%s\n' '[application]' 'config/name="Nappy"' > "$pg/project.godot"
+check "lint.sh passes a project.godot with no custom user:// folder" "$root/tools/lint.sh" "$pg/project.godot"
+printf '%s\n' 'config/use_custom_user_dir=true' >> "$pg/project.godot"
+refuse "lint.sh fails a project.godot that sets use_custom_user_dir" "$root/tools/lint.sh" "$pg/project.godot"
+printf '%s\n' '[application]' 'config/custom_user_dir_name="Nappy-agent-x"' > "$pg/project.godot"
+refuse "lint.sh fails a project.godot that sets custom_user_dir_name" "$root/tools/lint.sh" "$pg/project.godot"
+check "the repository's own project.godot sets neither" "$root/tools/lint.sh" "$root/project.godot"
+
 # tools/telemetry.sh finds the folder of the checkout it belongs to: a worktree's own, the player's
 # in a checkout with no override.cfg.
 tt="$work/tt"
 mkdir -p "$tt/tools"
 cp "$root/tools/telemetry.sh" "$root/tools/lib_user_dir.sh" "$tt/tools/"
 same "telemetry.sh -d in a checkout with no override.cfg is the player's folder" \
-    "$player/telemetry" "$(HOME="$home" "$tt/tools/telemetry.sh" -d)"
+    "$player/telemetry" "$("$tt/tools/telemetry.sh" -d)"
 printf '%s\n' '[application]' 'config/use_custom_user_dir=true' \
     'config/custom_user_dir_name="Nappy-agent-tt"' > "$tt/override.cfg"
 same "telemetry.sh -d in an agent worktree is its own folder" \
-    "$base/Nappy-agent-tt/telemetry" "$(HOME="$home" "$tt/tools/telemetry.sh" -d)"
+    "$base/Nappy-agent-tt/telemetry" "$("$tt/tools/telemetry.sh" -d)"
 
 echo
 echo "$checks checks, $failures failed"

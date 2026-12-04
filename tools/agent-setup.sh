@@ -288,7 +288,7 @@ $(awk '$2 !~ /^0+$/ { print $2 }' "$head_log")" \
     user_dir_name="$(agent_user_dir_name "$real")"
     git -C "$main" worktree remove "$real" || { err "git refused to remove $worktree"; exit 1; }
     echo "removed: $worktree"
-    remove_agent_user_dir "$user_dir_name"
+    remove_agent_user_dir "$user_dir_name" "$name"
     exit 0
 fi
 

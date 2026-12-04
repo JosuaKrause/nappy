@@ -365,6 +365,11 @@ Underneath, one folder per run in `user://telemetry/`:
 ~/.local/share/godot/app_userdata/Nappy/telemetry/                  (Linux)
 ```
 
+That is the player's folder, which the main checkout uses. A worktree made by `tools/agent-setup.sh`
+has a folder of its own, `Nappy-agent-<worktree name>` directly under `~/Library/Application Support/`
+(`~/.local/share/` on Linux), so `tools/telemetry.sh` and `tools/stats.sh` show that agent's runs there
+and the player's from the main checkout.
+
 The absolute path of the run's own folder is also printed to stdout at the start of every run.
 Both the script and the print exist for the same reason: a trace nobody can find is a trace
 nobody reads, and on macOS the directory is inside `~/Library`, which Finder hides by default.
@@ -620,8 +625,9 @@ window and nothing else here would cover it.
 The run is saved implicitly when a day starts being played and when the day brief or the
 end-of-day message comes up — see `docs/MECHANICS.md`, "Saving and resuming". `GameSave._uses_save()` is the one gate every read and
 write goes through, and it already refuses a headless run and any run carrying a dev flag, since
-every checkout and worktree of this repository shares one `user://` and none of those runs may
-land in or overwrite the player's own save.
+the main checkout and any worktree not made by `tools/agent-setup.sh` use the player's `user://`,
+and none of those runs may land in or overwrite the player's own save (an agent's worktree has a
+`user://` of its own).
 
 `--no-save` (or the page's own `?nosave=1`, a debug web build only) says the same thing for a
 flagless `tools/run.sh` session, which carries no other flag for `_uses_save()` to refuse on —

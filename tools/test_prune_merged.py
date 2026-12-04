@@ -208,12 +208,13 @@ class RetirementTests(unittest.TestCase):
     def test_the_worktrees_own_user_folder_goes_with_it_and_the_players_stays(self) -> None:
         data = self.user_data_base()
         player = data / ("Godot/app_userdata/Nappy" if os.uname().sysname == "Darwin" else "godot/app_userdata/Nappy")
-        own = data / "Nappy-agent-probe"
+        own = data / "Nappy-agent-probe-tree"
         other = data / "Elsewhere"
         for folder in (player, own, other):
             folder.mkdir(parents=True)
             (folder / "save.json").write_text("keep\n")
-        self.write_override("Nappy-agent-probe")
+        self.name_the_worktree("probe-tree")
+        self.write_override("Nappy-agent-probe-tree")
         result = self.prune("feature/probe")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse(self.tree.exists())
@@ -222,14 +223,39 @@ class RetirementTests(unittest.TestCase):
         self.assertEqual((player / "save.json").read_text(), "keep\n")
         self.assertEqual((other / "save.json").read_text(), "keep\n")
 
-    def test_an_override_naming_a_folder_that_is_not_an_agents_deletes_nothing(self) -> None:
-        other = self.user_data_base() / "Elsewhere"
-        other.mkdir(parents=True)
-        self.write_override("Elsewhere")
+    def test_an_override_naming_any_other_folder_deletes_nothing(self) -> None:
+        data = self.user_data_base()
+        self.name_the_worktree("probe-tree")
+        survivors = {
+            "Elsewhere": data / "Elsewhere",
+            "Nappy-agent-other": data / "Nappy-agent-other",  # a neighbour's: a copied override.cfg
+            "Nappy": data / "Nappy",
+        }
+        for folder in survivors.values():
+            folder.mkdir(parents=True)
+        for name in [
+            *survivors,
+            "",
+            "Nappy-agent-",
+            "Nappy-agent-..",
+            "Nappy-agent-../Godot",
+            "../Godot/app_userdata/Nappy",
+        ]:
+            self.write_override(name)
+            result = self.prune("--dry-run", "feature/probe")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.write_override("Nappy-agent-other")
         result = self.prune("feature/probe")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse(self.tree.exists())
-        self.assertTrue(other.exists())
+        for folder in survivors.values():
+            self.assertTrue(folder.exists(), folder)
+
+    def name_the_worktree(self, name: str) -> None:
+        """Moves the worktree to a folder named like an agent's, since the delete follows its name."""
+        moved = self.root / name
+        self.run_git("worktree", "move", str(self.tree), str(moved), cwd=self.repo)
+        self.tree = moved
 
     def user_data_base(self) -> Path:
         """A HOME of the scratch's own, so no real folder is read or written; its user-data base."""

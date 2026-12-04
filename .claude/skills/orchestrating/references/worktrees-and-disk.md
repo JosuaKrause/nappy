@@ -59,8 +59,18 @@ worktree they show that agent's runs and in the main checkout the player's.
 The folder goes with the worktree: `tools/agent-setup.sh --remove` and `tools/prune-merged.sh`
 delete it after the worktree, and only a folder named `Nappy-agent-<words>`. A worktree made
 before the file existed gets it with `tools/agent-setup.sh --user-dir <name>`; a run already going
-keeps the folder it started with. A probe of a scratch project gives it a main scene, since
-Godot shows a "no main scene" alert window on macOS even under `--headless`.
+keeps the folder it started with. `tools/measure-ground-frames.sh`, which makes a tree of its own,
+copies the caller's `override.cfg` into it.
+
+**Two things stay the player's.** The editor's `.recovery_mode_lock` is created in the player's
+`Godot/app_userdata/Nappy/` while an agent's `--import` runs and deleted on exit, which `override.cfg`
+does not reach: an import can remove the lock of the player's open editor. And the editor, when it
+saves project settings in a worktree (opened by hand, or rewriting `project.godot` on its own),
+copies the two `override.cfg` keys into `project.godot`; that change is never committed, and
+`tools/lint.sh` fails a `project.godot` that sets `use_custom_user_dir` or `custom_user_dir_name`,
+since the player's own game would then write to an agent's folder and `tools/prune-merged.sh` would
+delete it. A probe of a scratch project gives it a main scene, since Godot shows a "no main scene"
+alert window on macOS even under `--headless`.
 
 ## The session stays in the main checkout
 

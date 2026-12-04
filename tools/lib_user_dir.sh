@@ -3,13 +3,14 @@
 # where a checkout's `user://` folder is.
 #
 # The player's game and editor write to Godot's default folder for this project (`Nappy`): logs/,
-# telemetry/, save.json. Every Godot run an agent makes from its worktree used to write there too,
-# so agent runs rotated the player's logs away and could touch their save. A worktree made by
-# tools/agent-setup.sh therefore carries a git-ignored `override.cfg` (Godot reads it over
-# project.godot) that turns on `application/config/use_custom_user_dir` and names a folder of
-# its own, `Nappy-agent-<worktree name>`. Godot puts a custom folder directly under the platform's
-# user-data base (`~/Library/Application Support/` on macOS, `$XDG_DATA_HOME` or
-# `~/.local/share/` elsewhere), beside the default `Godot/app_userdata/` one, not inside it.
+# telemetry/, save.json. An agent's Godot runs must never write there, or they would rotate the
+# player's logs away and could touch their save. A worktree made by tools/agent-setup.sh therefore
+# carries a git-ignored `override.cfg` (Godot reads it over project.godot) that turns on
+# `application/config/use_custom_user_dir` and names a folder of its own,
+# `Nappy-agent-<worktree name>`. Godot puts a custom folder directly under the platform's user-data
+# base (`~/Library/Application Support/` on macOS, `$XDG_DATA_HOME` or `~/.local/share/` elsewhere),
+# beside the default `Godot/app_userdata/` one, not inside it. The editor's recovery-mode lock stays
+# in the default folder. project.godot never sets these keys (tools/lint.sh fails when it does).
 #
 # Bash 3.2-safe, like the rest of tools/.
 
@@ -60,12 +61,15 @@ write_agent_override() {
         "config/custom_user_dir_name=\"$AGENT_USER_DIR_PREFIX$2\"" > "$1/override.cfg"
 }
 
-# Removes the agent folder named $1 (what agent_user_dir_name read from a worktree's override.cfg
-# before the worktree went), and only a folder named `Nappy-agent-<words>`: a hand-edited
-# override.cfg can never point the delete elsewhere. Prints what it removed.
+# Removes the agent folder of worktree $2 when $1, the name its override.cfg holds (what
+# agent_user_dir_name read before the worktree went), is exactly `Nappy-agent-<$2>`: the delete
+# takes its target from the worktree's own name and only checks the file agrees, so a copied or
+# hand-edited override.cfg can never aim it at the player's folder or at another agent's.
+# Prints what it removed.
 remove_agent_user_dir() {
-    local name="$1" dir
-    [[ "$name" =~ ^Nappy-agent-[a-z0-9][a-z0-9._-]*$ ]] || return 0
+    local name="$1" worktree_name="$2" dir
+    [[ "$worktree_name" =~ ^[a-z0-9][a-z0-9._-]*$ ]] || return 0
+    [[ "$name" == "$AGENT_USER_DIR_PREFIX$worktree_name" ]] || return 0
     dir="$(godot_user_data_base)/$name"
     [[ -d "$dir" ]] || return 0
     rm -rf "$dir" && echo "removed user:// folder $dir"

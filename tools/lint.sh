@@ -12,6 +12,9 @@
 #   tools/lint.sh              # the whole governed set
 #   tools/lint.sh a.md b.md    # just these files (how the PostToolUse hook calls it)
 #
+# project.godot is read too, for one thing: it never sets application/config/use_custom_user_dir or
+# custom_user_dir_name (a worktree's override.cfg does, and a project-settings save copies it).
+#
 # Governed: AGENTS.md, CLAUDE.md, every Markdown file under .claude/skills/ (each SKILL.md and the
 # reference files beside it, at any depth), README.md, docs/*.md, and every file
 # of the queue (docs/todo/<entry>/*.md) and of the review list (docs/review/*.md) — except
@@ -60,7 +63,9 @@ well-formed XML. Absent skip-worktree SVGs are explicitly reported as omitted; o
 or unreadable SVGs and parser failures fail the command. With no arguments, scans the whole
 governed set (AGENTS.md, CLAUDE.md, README.md, every
 .claude/skills/**/*.md, a skill's reference files included, every docs/*.md except DECISIONS.md,
-and every file under docs/todo/ and docs/review/). Also checks the queue's layout: a name used for two things across docs/todo,
+and every file under docs/todo/ and docs/review/). Also fails when project.godot sets
+application/config/use_custom_user_dir or custom_user_dir_name (a worktree's override.cfg owns them;
+a project-settings save can copy them into project.godot), on a full lint and when it is named. Also checks the queue's layout: a name used for two things across docs/todo,
 docs/decisions, docs/review and docs/playtests (a decision or review item drawn without `--entry`, whose
 heading ends "· not from an entry", beside an entry of the same date and pair is one), a checkbox under docs/todo/, a link in
 docs/TODO.md to an entry folder that does not exist, and every entry's band line (through
@@ -300,7 +305,26 @@ lint_bands() {
 
 layout_names=0
 layout_order=0
+# The player's own game and editor must keep Godot's default user:// folder: a project.godot that
+# sets a custom one sends their save, logs and telemetry to an agent's folder, and the tools that
+# delete that folder with its worktree then delete the player's. An agent worktree's folder is set
+# in its git-ignored override.cfg (tools/lib_user_dir.sh), which Godot's own project-settings save
+# can copy into project.godot; this is where that copy is caught.
+lint_project_godot() {
+    local f="$1" n content
+    [[ -f "$f" ]] || { echo "tools/lint.sh: no such file: $f" >&2; exit 2; }
+    while IFS=: read -r n content; do
+        report "$f" "$n" "project.godot sets a custom user:// folder (${content%%=*}); only a worktree's override.cfg may" "$content"
+    done < <(grep -nE '^config/(use_custom_user_dir|custom_user_dir_name)[[:space:]]*=' "$f")
+}
+if [[ $# -eq 0 ]]; then
+    [[ ! -f project.godot ]] || lint_project_godot project.godot
+fi
+
 for f in "${files[@]}"; do
+    case "$f" in
+        project.godot|*/project.godot) lint_project_godot "$f"; continue ;;
+    esac
     case "$f" in
         docs/todo/*|docs/decisions/*|docs/review/*|docs/playtests/*) layout_names=1 ;;
     esac

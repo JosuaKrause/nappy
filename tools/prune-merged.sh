@@ -211,7 +211,7 @@ for branch in "${branches[@]+"${branches[@]}"}"; do
         echo "keep $branch: worktree removal refused" >&2
         failed=1; continue
     fi
-    remove_agent_user_dir "$user_dir_name"
+    remove_agent_user_dir "$user_dir_name" "${path##*/}"
     # Atomic compare-and-delete keeps an intervening local commit instead of losing it.
     if git update-ref -d "refs/heads/$branch" "$expected_tip"; then
         echo "deleted $branch (PR #$number merged)"
