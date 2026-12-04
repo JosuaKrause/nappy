@@ -39,7 +39,7 @@ wrong way, as a fork; and, as that skill proposes (plush-kestrel), which layer t
   to write ("Scope"), so say in the report which item the work finishes.
 - **Anything CI does not call docs-only: it goes out as the coder identity** ("Identity"). Docs-only
   is every file Markdown or under `docs/`, none under `src/` or `tests/`, none of
-  `docs/TELEMETRY.md`, `docs/COSTS.md` or `docs/ARCHITECTURE.md`, and no `.gdignore`
+  `docs/TELEMETRY.md` or `docs/COSTS.md`, and no `.gdignore`
   (`tools/ci_classify.py` prints which a branch is).
 
 Run `uv run python tools/check_layers.py` before pushing a change under `src/`: CI fails a new

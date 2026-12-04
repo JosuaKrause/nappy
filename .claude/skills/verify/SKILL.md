@@ -103,7 +103,7 @@ between passes (a `static var`, an autoload field) before CI does.
 - **On a pull request that touches `src/` or `tests/`, or anything that is not documentation**:
   every check ran and passed — the repository's consistency checks and every test of the game.
 - **On a docs-only pull request** — every file Markdown or under `docs/`, none under `src/` or
-  `tests/`, none of `docs/TELEMETRY.md`, `docs/COSTS.md` or `docs/ARCHITECTURE.md`, which the game's
+  `tests/`, none of `docs/TELEMETRY.md` or `docs/COSTS.md`, which the game's
   own checks read, and no `.gdignore`, which decides whether Godot imports `docs/` at all: every
   consistency check ran and passed, and the game's tests were skipped (bouncy-heron 20), since
   nothing they read changed. A pull request touching `src/` or `tests/` is never docs-only, so it
@@ -249,8 +249,8 @@ How a test is written — what it builds, what it mocks, what it holds — is **
   them alone. There is no allow-list: the suite that leaks frees what it took.
 - **A run is read through `tools/test.sh`'s verdict and from a file, never through `tail`**: an
   error in a suite's own `run()` counts no failure, and `tail` prints nothing until the end.
-- **`check.sh` puts back `docs/ARCHITECTURE.md` and `project.godot`** when its import pass rewrites
-  them, unless you had already edited the file, which it names.
+- **Every import pass runs through `godot_import`** (`tools/lib_godot_import.sh`), so the editor it
+  starts does not re-save a file the player has open in it with its indentation converted.
 
 `references/runner.md` has the detail; read it when a run fails in a way these lines do not
 explain, and before changing the runner or its fixtures.

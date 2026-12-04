@@ -228,18 +228,14 @@ fi
 # allocate nothing.
 headroom_preflight tools/bake-atlases.sh "$PROJECT_DIR/assets/atlases/baked" "" atlas-bake || exit 1
 
-# project.godot and docs/ARCHITECTURE.md have been found rewritten after tools that run Godot; this
-# reverts such a rewrite on exit and keeps a deliberate edit (tools/lib_import_restore.sh).
-# shellcheck source=tools/lib_import_restore.sh
-source "$PROJECT_DIR/tools/lib_import_restore.sh"
-import_restore_arm "$PROJECT_DIR"
-trap import_restore_run EXIT
+# shellcheck source=tools/lib_godot_import.sh
+source "$PROJECT_DIR/tools/lib_godot_import.sh"
 
 echo "atlases: baking ($mode mode) -- $reason"
 # Builds the class cache a fresh checkout lacks, so the bake below prints no cascade of parse errors
 # (see the header). Quiet unless it fails.
 if [[ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]]; then
-    import_output="$("$GODOT" --headless --import --path "$PROJECT_DIR" 2>&1)" || {
+    import_output="$(godot_import "$GODOT" "$PROJECT_DIR" 2>&1)" || {
         echo "$import_output"
         echo "FAILED: the import pass that builds the class cache did not succeed" >&2
         exit 1

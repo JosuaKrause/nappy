@@ -87,15 +87,14 @@ RID it opens is released, an untyped `Array` is not handed to an `Array[T]` para
 allow-list. `tests/runner_fixtures/leaks_at_exit.gd` opens a rendering-server item and never frees
 it, runs only when named, and CI requires it to go red.
 
-## `check.sh` puts back what its import pass rewrites
+## The import pass runs through `godot_import`
 
-**The import pass rewrites two files that have nothing to do with the check.** It turns runs of
-spaces into tabs in `docs/ARCHITECTURE.md`'s file tree, and it makes the editor rewrite
-`project.godot`, which loses more than whitespace: every `;` comment is stripped and a setting can
-go outright, `window/stretch/aspect="keep"` among them, which is load-bearing for the presentation.
-`check.sh` records whether each was clean before it ran and reverts it afterwards if it was,
-printing which file it reverted; the revert runs from an `EXIT` trap, so it also happens when the
-check fails. **A file you had already edited is left alone and named**, since reverting it would
-delete real work to fix a whitespace bug; read it with `git diff`. `tools/export-web.sh` stamps
-`project.godot` with the build's version and commit for the export's duration and puts it back
-from a copy on every exit, so the editor's rewrite never survives an export either.
+**`--import` starts the editor headless, and the editor saves the files the player has open in the
+script editor.** It restores the tabs from `.godot/editor/editor_layout.cfg` and, on the way out,
+converts each file's indentation to the player's editor setting (tabs), so a text file that was
+open there, `docs/ARCHITECTURE.md` in practice, came back with its leading spaces as tabs. Only
+the player's checkout has that layout, so CI and a fresh clone never showed it.
+`tools/lib_godot_import.sh`'s `godot_import` runs the pass with an editor-settings directory of its
+own that turns `convert_indent_on_save` off, and no tool runs a bare `--import` (`tools/test_cli_help.sh`
+checks that). `tools/export-web.sh` stamps `project.godot` with the build's version and commit for the
+export's duration and puts it back from a copy on every exit.
