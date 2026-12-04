@@ -1432,7 +1432,7 @@ Every event has a `telegraphs_for()` (default `2.5 s`, longer for big events) du
 
 A telegraph the player cannot perceive is not a telegraph. **Every cue must be legible with
 the sound off** — audio reinforces the warning, it never carries it (see docs/EVENTS.md,
-"Audio is never the only channel"), and the wider rule it is one case of: everything the game tells the player reaches them through at least two channels, two besides sound. `Tuning.validate_event()` checks the geometry and cannot
+"Audio is never the only channel"), and the wider rule it is one case of: everything the game tells the player reaches them through at least two channels that work with the sound off (that sound is never one of the two is the orchestrator's reading, open to the player's overturn). `Tuning.validate_event()` checks the geometry and cannot
 tell whether the player was actually warned, so that part is on the author.
 
 The design contract: *from the moment an event becomes visible, the player must have enough

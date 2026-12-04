@@ -17,10 +17,10 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
-- **Everything the game tells the player reaches them through at least two channels** (a picture
-  and words, a picture and a sound, a colour and a shape, a motion and a mark), never one alone
-  (inbox #1976 in dotted-heron). Audio is one case: it is never one of the two, since the game plays identically
-  with the sound off.
+- **Everything the game tells the player reaches them through at least two channels that work
+  with the sound off** (a picture and words, a colour and a shape, a motion and a mark), never one
+  alone (inbox #1976 in dotted-heron). Sound is a further channel and the game plays identically
+  with it off (see "Proposed, not asked for" for how sound counts).
 - **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret and
   no ring**: the signs are the bubble's own row of the vocabulary.
 
@@ -254,28 +254,30 @@ pulse says. A new sign is a new symbol: it joins the bubble's row and is a desig
 ## Two channels at least
 
 **Whatever the game tells the player — a danger, a cause, a state, a direction, a result — reaches
-them through at least two channels**: a picture and words, a picture and a sound, a colour and a
-shape, a motion and a mark. Never one alone, so a moment that one channel leaves ambiguous is still
-clear through the other (inbox #1976 in dotted-heron). Asking of a new cue, message or screen "what carries this if
-the player misses, or cannot read, the first channel?" is part of designing it.
+them through at least two channels that work with the sound off**: a picture and words, a colour and
+a shape, a motion and a mark. Never one alone, so a moment that one channel leaves ambiguous is
+still clear through the other (inbox #1976 in dotted-heron). Asking of a new cue, message or screen
+"what carries this if the player misses, or cannot read, the first channel?" is part of designing it.
 
-How it sits beside the other rules, which it does not overturn:
+How it sits beside the other rules:
 
 - **The vocabulary stays short and one picture per row.** A second channel is not a second cue: a
   caret already tells by its shape and its colour, and a mark by its place and its size. A new row
   is not needed to meet the rule; the channel is added to the row's own cue or beside it (words on
-  the loss beat, a sound under the picture).
-- **"No words" on the thought bubble is about the bubble.** Its picture and sign are one channel
-  among the game's; the words belong to the surfaces that hold them (the day brief, the loss beat's
-  reason line), so a hint is still met by the scene it points at.
-- **"A colour is the wrong channel for a phase"** (above) is the rule at work: the flash carries the
-  phase and the colour carries the cost, so neither is asked to do both.
+  a screen that can hold them, a motion on a mark).
 - **No rings** is unchanged: a second channel is never a ring.
 
-### Sound is never one of the two
+**Known open work, cues that today have one channel** (to be given a second, which is a design
+decision for each):
 
-The channels that count are the ones available with the sound off: the pair is two channels
-besides sound, and sound is added as a third.
+- **The telegraph phase.** The flash is the only channel that carries *it has not started yet*
+  (`docs/EVENTS.md`, "Its flash"). A colour cannot carry it, because a telegraph is usually over
+  before the event is on screen and an amber that meant *telegraphing* would only be seen on rows
+  sited in front of her and read as *near*; that reason stands, so the phase's second channel has to
+  be something other than colour.
+- **The thought bubble.** It holds no words: the player liked bubbles because a bubble needs no
+  reading and saw them making on-screen text obsolete (curly-moose #819). It is one cloud, one
+  picture and at most one sign, so a hint is a single channel today; its second channel is open.
 
 Every cue that will eventually be audio must **also** exist visually, and the visual must be
 sufficient on its own — **the game has to play identically with the sound off.** Build the visual
@@ -322,6 +324,12 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **Sound is never one of the two channels**: the player asked for multiple channels and said
+  nothing about sound (inbox #1976 in dotted-heron). That the pair is two channels besides sound is
+  the orchestrator's reading of that note together with the rule that the game plays identically with
+  the sound off, open to the player's overturn. The plainer alternative: sound may be the second
+  channel, as long as the visual alone is sufficient.
 
 - **What a thought bubble never holds, and that it is one cloud with at most one sign**: no "!", no
   caret, no ring, no frame or tint per purpose. The player asked that bubbles of different purposes
