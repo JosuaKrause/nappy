@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/basement_meter.gd      (prints BASEMENT lines)
 ##
-## The rig is `tests/basement_walk_rig.gd`; `tests/test_interior.gd` pins what this prints.
+## The rig is `tests/basement_walk_rig.gd`, loaded by this probe alone: no suite pins what this prints.
 ## A case is a set of vents that held her. For each arrival phase every start delay is walked and
 ## the walks are sorted by which vents held them: "straight" is the walk with no delay at all, and
 ## every other case is the best (lowest peak) walk of its set over the delays, with the worst
