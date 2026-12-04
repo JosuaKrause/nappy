@@ -14,12 +14,21 @@ extends RefCounted
 ##
 ## The numbers below are measurements taken over the days this suite plans, kept as floors with
 ## room under them rather than as the values themselves.
+##
+## **Two private reads, stated here**: `_r2_fallbacks` and `_r2_fallback_areas`, how many probes the
+## growth grew again without R2 (no route crosses or runs beside another open park) and for which
+## areas. Nothing in the game reads them; a tree that fell back is the one case R2 does not hold on,
+## and no public question of the tree tells it from one that did not.
 
 ## Enough seeds to catch a layout that only goes wrong in one arrangement, few enough that the
 ## suite stays quick. The work is per-day planning, not generation.
 const SEEDS := 6
 ## The first of the seeds, each 31 on from the last.
 const BASE_SEED := 4681
+## The city seed and day on which the spur to the power station's door (day 14) has no way that keeps
+## off every open park's streets, so the growth grows it again without R2. Found with
+## `tests/probes/route_ends_at_park.gd`'s `R2 FALLBACK` lines.
+const FALLBACK_CASES := [[5267, 14]]
 ## The days the heading claim sweeps, as city seed and day: the three on which a route doubles back
 ## inside the block it is read over. Only a tree is grown for each, so a case is cheap.
 const HEADING_CASES := [[4586, 5], [4834, 9], [4927, 14]]
@@ -41,6 +50,9 @@ class Day extends RefCounted:
 	## Each calm area's edge (`CalmEdge`) by its block, made while the map was painted for this day,
 	## since `CalmEdge.of()` reads which tiles are calm and the map moves on to the next day.
 	var edges := {}
+	## Tile -> true for every tile of an open calm area's ground and of the streets that hold a cell of its
+	## edge, taken while the map was painted for this day: what R2 keeps a route off.
+	var spared := {}
 
 var _days: Array[Day] = []
 
@@ -54,6 +66,9 @@ func run(t: TestRunner) -> void:
 	_test_no_route_runs_along_the_main_road(t)
 	_test_a_route_crosses_a_carriageway_only_at_a_junction(t)
 	_test_a_route_ends_where_it_touches_its_area(t)
+	_test_no_route_crosses_or_runs_beside_another_open_park(t)
+	_test_an_area_with_no_other_way_is_grown_without_the_rule(t)
+	_test_the_spur_with_no_other_way_is_grown_without_the_rule(t)
 	_test_a_street_holding_only_ends_is_not_on_the_tree(t)
 	_test_the_two_routes_of_one_area_share_no_cell(t)
 	_test_a_tile_says_which_branches_it_carries(t)
@@ -72,7 +87,7 @@ func run(t: TestRunner) -> void:
 # ----------------------------------------------------------------- the branch ---
 
 ## **A route to an area touches it in exactly one cell, its first, and ends at one of its
-## junctions** (inbox #1950, the player: route calculations stop when they touch a park). Over the
+## junctions** (inbox #1950 in lilac-koala, the player: route calculations stop when they touch a park). Over the
 ## suite's days, for every route of every branch: its first cell is the one cell of its area's edge
 ## (`CalmEdge`, the cells outside the area that touch it); no cell is on the area's ground; none but
 ## the first is on one of the area's streets; and the cells it has in the boxes of the area's
@@ -127,6 +142,110 @@ func _test_a_route_ends_where_it_touches_its_area(t: TestRunner) -> void:
 					in_one_box += 1
 	t.check(asked > 0, "there were routes to ask (%d)" % asked)
 	t.check(in_one_box > 0, "some routes stepped into a junction box of their area (%d)" % in_one_box)
+
+## **R2: no route crosses another open park's ground or walks either sidewalk of one of its
+## streets** (inbox #1950 in lilac-koala, the player: a street adjacent to a park is not on a route). Over the suite's
+## days, on every tree that fell back nowhere, no cell of a route but its first (the end cell, which
+## stands on its own park's street, and on a street between two parks, on the other's too) is on the
+## ground of an open calm area or on a tile of one of its streets, its own included. A junction box is
+## on none: a route crosses at a park's corner. A tree with a fallback is the one case the rule is
+## allowed not to hold on, and is counted so the sweep is known to have asked.
+func _test_no_route_crosses_or_runs_beside_another_open_park(t: TestRunner) -> void:
+	var asked := 0
+	var days_with_a_second_open_area := 0
+	var with_a_fallback := 0
+	var on_spared_ground := 0
+	for planned in _days:
+		var open_areas := 0
+		for area in planned.areas:
+			if not area.block in planned.map.shut_calm():
+				open_areas += 1
+		if open_areas > 1:
+			days_with_a_second_open_area += 1
+		if int(planned.tree.get("_r2_fallbacks")) > 0:
+			with_a_fallback += 1
+			continue
+		for branch in planned.tree.branches():
+			for route in branch.routes:
+				asked += 1
+				for i in range(1, route.size()):
+					var cell: Vector2i = route[i]
+					for tile in planned.map.rect_tiles(CalmEdge.rect_of(cell)):
+						if planned.spared.has(tile):
+							on_spared_ground += 1
+							break
+	t.check(asked > 0, "there were routes to ask (%d)" % asked)
+	t.check(days_with_a_second_open_area > 0, "some day had a second open calm area for a route to avoid (%d)"
+			% days_with_a_second_open_area)
+	t.check(on_spared_ground == 0, "no cell of a route but its first is on an open area's ground or streets (%d, %d trees fell back)"
+			% [on_spared_ground, with_a_fallback])
+
+## The hand-drawn map of the branch fallback (`_test_an_area_with_no_other_way_is_grown_without_the_rule()`):
+## the park whose branch falls back, and the four open parks on its diagonals.
+const FENCED_PARK := Vector2i(8, 5)
+const DIAGONAL_PARKS: Array[Vector2i] = [Vector2i(7, 4), Vector2i(9, 4), Vector2i(7, 6), Vector2i(9, 6)]
+## The doorstep's street on that map, a horizontal street far from the parks and off the main road.
+const FENCED_HOME := Vector3i(2, 1, 0)
+
+## **R2 takes no area off the tree**: a branch with no way home that keeps off every other open park's
+## ground and streets is grown again without that rule, and counted. A hand-drawn map
+## (`StreetMap`, main road on its default corridor), since no seed of the suite's cities holds the
+## case: a park with an open park on each of its four diagonal blocks, so every street leaving one of
+## its four corners is a street of another open park (R1 keeps the route off its own streets, and a
+## junction box is never barred). Its branch is on the tree all the same, it is the one area the
+## fallback names, and its route stands on another park's street, which only the fallback allows.
+func _test_an_area_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var areas: Array[ClosurePlanner.CalmArea] = []
+	for block: Vector2i in [FENCED_PARK] + DIAGONAL_PARKS:
+		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		var area := ClosurePlanner.CalmArea.new()
+		area.block = block
+		area.rect = CityMap.block_rect(block)
+		areas.append(area)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1950
+	var tree := RouteTree.grow(map, map.street_network().by_key(FENCED_HOME), areas,
+			map.blocked_segments(), ReachabilityGrid.build(map, Mover.ground()), rng)
+	var fell_back: Dictionary = tree.get("_r2_fallback_areas")
+	t.check(fell_back.keys() == [FENCED_PARK],
+			"only the fenced park's branch was grown without R2 (%s)" % [fell_back.keys()])
+	var branch := _branch_for(tree, FENCED_PARK)
+	t.check(branch != null and not branch.routes.is_empty(), "the fenced park still has its branch")
+	if not branch or branch.routes.is_empty():
+		return
+	var diagonal_streets := {}
+	for block in DIAGONAL_PARKS:
+		for key in CalmEdge.of(map, CityMap.block_rect(block)).streets():
+			var segment := map.street_network().by_key(key)
+			for tile in map.rect_tiles(segment.tile_rect()):
+				diagonal_streets[tile] = true
+	var route: Array = branch.routes[0]
+	var on_another_parks_street := false
+	for i in range(1, route.size()):
+		var cell: Vector2i = route[i]
+		for tile in map.rect_tiles(CalmEdge.rect_of(cell)):
+			on_another_parks_street = on_another_parks_street or diagonal_streets.has(tile)
+	t.check(on_another_parks_street,
+			"its route runs on another open park's street, the way only the fallback opens")
+	for block in DIAGONAL_PARKS:
+		t.check(_branch_for(tree, block) != null, "the diagonal park %s has its branch" % block)
+
+## **R2 takes no door off the tree**: where the spur to the power station's door finds no way that
+## keeps off every open park's ground and streets it is grown again without that rule. On the city and
+## day that showed it (`FALLBACK_CASES`), the tree reports the fallback, every reachable calm area
+## still has its branch, and the spur reaches the power station's door.
+func _test_the_spur_with_no_other_way_is_grown_without_the_rule(t: TestRunner) -> void:
+	for case: Array in FALLBACK_CASES:
+		var planned := _plan(CityGenerator.generate(case[0]), case[1])
+		var where := "seed %d day %d" % [case[0], case[1]]
+		t.check(int(planned.tree.get("_r2_fallbacks")) > 0, "%s: a probe was grown again without R2 (the case is real)" % where)
+		_check_every_reachable_area_is_on_the_tree(t, planned)
+		var reached := false
+		for tile in planned.map.rect_tiles(planned.map.power_station_door_tiles()):
+			if planned.tree.carries_a_route(tile):
+				reached = true
+		t.check(reached, "%s: and the tree still reaches the power station's door" % where)
 
 ## **A street holding only the end of a route is not on the tree**, at the street grain: it is not
 ## on the tree, not walked and not marked for the kerb, while the end cell is still carried at the
@@ -395,25 +514,28 @@ func _test_different_areas_share_ground(t: TestRunner) -> void:
 ## next door to the home.
 func _test_every_reachable_calm_area_is_on_the_tree(t: TestRunner) -> void:
 	for planned in _days:
-		var home_nodes := _home_nodes(planned)
-		for area in planned.areas:
-			if planned.map.street_network().route_count(planned.home, area.access, planned.blocked, 1) < 1:
+		_check_every_reachable_area_is_on_the_tree(t, planned)
+
+func _check_every_reachable_area_is_on_the_tree(t: TestRunner, planned: Day) -> void:
+	var home_nodes := _home_nodes(planned)
+	for area in planned.areas:
+		if planned.map.street_network().route_count(planned.home, area.access, planned.blocked, 1) < 1:
+			continue
+		var branch := _branch_for(planned.tree, area.block)
+		# A calm area next door to the home is arrived at without walking anywhere, so it has
+		# no corridor and is not a branch. See `RouteTree._is_no_route`.
+		if not branch:
+			var access := _access_nodes(planned, area)
+			var next_to_home := false
+			for node: int in access:
+				if home_nodes.has(node):
+					next_to_home = true
+					break
+			if next_to_home:
 				continue
-			var branch := _branch_for(planned.tree, area.block)
-			# A calm area next door to the home is arrived at without walking anywhere, so it has
-			# no corridor and is not a branch. See `RouteTree._is_no_route`.
-			if not branch:
-				var access := _access_nodes(planned, area)
-				var next_to_home := false
-				for node: int in access:
-					if home_nodes.has(node):
-						next_to_home = true
-						break
-				if next_to_home:
-					continue
-			t.check(branch != null,
-					"seed %d day %d: calm area %s is reachable, so it is on the tree"
-					% [planned.map.city_seed(), planned.day, area.block])
+		t.check(branch != null,
+				"seed %d day %d: calm area %s is reachable, so it is on the tree"
+				% [planned.map.city_seed(), planned.day, area.block])
 
 ## A second route is an **offer**, not a promise: probe one is a random walk, so it can spend the
 ## ground some other way home needed.
@@ -579,6 +701,18 @@ func _plan(map: CityMap, day: int) -> Day:
 	planned.areas = ClosurePlanner.calm_areas(map)
 	for area in planned.areas:
 		planned.edges[area.block] = CalmEdge.of(map, area.rect)
+	for area in planned.areas:
+		if area.block in map.shut_calm():
+			continue
+		for tile in map.rect_tiles(area.rect):
+			if Tile.is_calm(map.tile_at(tile)):
+				planned.spared[tile] = true
+		var edge: CalmEdge = planned.edges[area.block]
+		for key in edge.streets():
+			var segment := map.street_network().by_key(key)
+			if segment:
+				for tile in map.rect_tiles(segment.tile_rect()):
+					planned.spared[tile] = true
 	return planned
 
 const _NEIGHBOUR_OFFSETS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]

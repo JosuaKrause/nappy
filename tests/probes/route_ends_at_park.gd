@@ -1,9 +1,11 @@
 extends RefCounted
-## Measurement probe for "a route ends where it touches its park" (inbox #1950, part B): over the city
+## Measurement probe for "a route ends where it touches its park" (inbox #1950 in lilac-koala, part B): over the city
 ## suites' seeds and all fourteen days, what the day's route tree holds of its own parks and of
 ## every other open park, the seals beside open parks and the escape's chains. Run on main and on the
 ## branch and compare; the figures are read independently of `RouteTree`'s own bookkeeping, from the
-## routes' cells and the map's tiles, so one probe measures both trees.
+## routes' cells and the map's tiles, so one probe measures both trees. Part C (R2, no route crosses
+## or runs beside another open park) adds the routes standing on another open park's streets and the
+## probes the growth grew again without R2 (`_r2_fallbacks`, read by name: 0 on a tree that has none).
 ##
 ## Not a suite: it prints rather than asserts. Run by name:
 ##
@@ -73,6 +75,9 @@ func run(t: TestRunner) -> void:
 	var park_street_pairs := 0
 	var routes_crossing_another_park := 0
 	var cells_in_another_park := 0
+	var routes_beside_another_park := 0
+	var cells_beside_another_park := 0
+	var fallbacks := 0
 	var areas_without_branch := 0
 	var areas_asked := 0
 	var second_possible := 0
@@ -93,6 +98,11 @@ func run(t: TestRunner) -> void:
 			var walked: TutorialRoute = tutorial if spec.walks_the_tutorial() else null
 			var tree := RouteTree.for_day(map, day, walked)
 			var home := ClosurePlanner.home_street(map)
+			var fell_back: Variant = tree.get("_r2_fallbacks")
+			fallbacks += 0 if fell_back == null else int(fell_back)
+			if fell_back != null and int(fell_back) > 0:
+				print("R2 FALLBACK seed %d day %d: %d probes grown again without R2, branches %s"
+						% [seed_value, day, int(fell_back), tree.get("_r2_fallback_areas")])
 			var open: Array[Own] = []
 			for area in ClosurePlanner.calm_areas(map):
 				if not area.block in map.shut_calm():
@@ -115,6 +125,7 @@ func run(t: TestRunner) -> void:
 					(lengths[day] as Array).append(cells.size())
 					var touching := 0
 					var in_another := 0
+					var beside_another := 0
 					var visited := {}
 					for i in cells.size():
 						var cell: Vector2i = cells[i]
@@ -136,11 +147,19 @@ func run(t: TestRunner) -> void:
 							if other != own and other.area.rect.has_point(tile) \
 									and Tile.is_calm(map.tile_at(tile)):
 								in_another += 1
+							elif other != own and segment and other.streets.has(segment.key()) \
+									and not own.streets.has(segment.key()) \
+									and not Tile.is_calm(map.tile_at(tile)) \
+									and CityMap.junction_at(tile) == Vector2i(-1, -1):
+								beside_another += 1
 					edge_cells[touching] = int(edge_cells.get(touching, 0)) + 1
 					boxes[visited.size()] = int(boxes.get(visited.size(), 0)) + 1
 					if in_another > 0:
 						routes_crossing_another_park += 1
 						cells_in_another_park += in_another
+					if beside_another > 0:
+						routes_beside_another_park += 1
+						cells_beside_another_park += beside_another
 			for day_lengths: Array in [lengths.get(day, [])]:
 				for length: int in day_lengths:
 					longest[day] = maxi(int(longest.get(day, 0)), length)
@@ -243,6 +262,9 @@ func run(t: TestRunner) -> void:
 	print("STREETS beside an open park on the tree: %d (a route of the park's own runs through %d, a route of another area's through %d) | routes crossing another open park's ground %d (%d cells)"
 			% [park_street_pairs, own_streets_on_the_tree, other_streets_on_the_tree,
 			routes_crossing_another_park, cells_in_another_park])
+	print("R2 routes standing on another open park's streets %d (%d cells) | routes crossing another open park's ground %d | probes grown again without R2 %d"
+			% [routes_beside_another_park, cells_beside_another_park, routes_crossing_another_park,
+			fallbacks])
 	print("OFFER %d reachable areas, %d with no branch | second route offered %d of %d the lattice allows"
 			% [areas_asked, areas_without_branch, second_offered, second_possible])
 	print("ESCAPE %d cities | chain streets %d, lying along a stop of a chain %d"

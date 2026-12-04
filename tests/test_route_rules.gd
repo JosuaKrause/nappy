@@ -5,7 +5,7 @@ extends RefCounted
 ## route tree's own geometry (which sidewalk a route is walked along, the beat a pacing man walks),
 ## and a stand-in corridor would be the rule's own arithmetic read back to it; the line rule's case
 ## here is about what the real corridor carries from the real tree, which no stand-in can say.
-## The one combined suite is for that shared setup: seed 4242 on day 5, its route tree and corridor,
+## The one combined suite is for that shared setup: `SEED` on day 5, its route tree and corridor,
 ## built once. **The ground rule reads only which tiles a route runs along and what kind of ground
 ## each is**, so its cases are one interaction each on a hand-drawn map (`StreetMap.full()` with one
 ## block painted alley) under a fake corridor that names the route's tiles.
@@ -35,7 +35,7 @@ extends RefCounted
 ##   in the middle of a street far from every route stands.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
-const SEED := 4243
+const SEED := 4246
 const DAY := 5
 const NONE: Array[EventPlan] = []
 
