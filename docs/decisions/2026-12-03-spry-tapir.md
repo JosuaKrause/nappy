@@ -64,14 +64,31 @@ cities.
 2. A box at a park's corner is not barred, so a route may pass the junction beside a park.
 3. The fallback is per probe and counted, not per street: a branch is never left off the tree.
 4. The tutorial route's search runs without R2.
+5. **The witness does not apply R2** (`for_the_run()`, as it does not apply R1, part B's choice in tiny-toad): the
+   generator places a city's dead ends against a witness that still walks parks' streets, so no city moves. The cost:
+   a day's tree can need R2's fallback where a witness grown by R2 would not have let the generator place a dead end
+   that forces one. Measured on day 14's spur only, cities 5267 and 627221 (the review's 40 cities), and never on a
+   branch. The fallback is part B's growth, so it can lose no area part B kept.
+
+## The branch fallback, held by a hand map
+
+No city of the probe's 26 or the review's 40 falls back on a branch, so `tests/test_route_tree.gd` holds it on a hand
+map (`StreetMap`): a park at block (8,5) with an open park on each of its four diagonal blocks, so every street leaving
+one of its corners is another open park's street. Its branch is on the tree, `_r2_fallback_areas` names it and only it,
+and its route stands on a diagonal park's street. Dropping the reset of `bars.reach` before the regrowth, or returning
+before it, fails the test (2 failures each). The seed-pinned case (5267, day 14) is the spur's and is named so.
 
 ## Pinned fixtures moved with the tree
 
 Re-picked to a seed that holds, nothing loosened: `test_route_rules` city 4243 to 4246; `test_resistance_reach_relocated`'s
 day-12 no-room city 20 to 46 (21 to 40 had none); `test_seals` end-cell cases now (27918, 3) and (162337, 3); `trailer-choice`
 blower tile (69,61) to (66,60). The route rig's day-6 and day-12 golden walks are re-recorded from the rig's printout. The day-8
-golden is replaced by day 13's (run seed 2): the new day-8 walk reached its goal inside the window and idled in a 12 px
-back-and-forth whose phase differed on CI's runner, so no day-8 run seed gave a walk that stays apart between machines. `tests/fixtures/observed_run_log.txt`
+golden is replaced by day 10's (run seed 2), so the three goldens still walk one day of each of acts 2, 3 and 4 (days 6,
+10 and 12): the new day-8 walk reaches its goal inside the window and idles in a 12 px back-and-forth whose phase
+differed on CI's runner, and day 8 on run seeds 1, 2, 3, 5 and 9 each idles that way from about sample 32, so no day-8
+walk tried is the same between machines. Day 10 on run seed 2 never idles (its smallest step between samples is
+24.6px) and meets no body of the crowd on a turn. Day 13's walk
+(run seed 2) stood in for day 8 until the review, which left act 3 with no golden. `tests/fixtures/observed_run_log.txt`
 (city 4243) is re-recorded for the days' new walk length, closure and event counts. `test_event_manager_units`' crew case
 now picks the first far unit with three rows or more, since the first far unit of city 4242 placed no row once a crew
 was laid on its location.

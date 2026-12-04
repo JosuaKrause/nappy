@@ -83,7 +83,9 @@ extends RouteSource
 ##   the rule about it is that a route never goes *alongside* it. *(2026-09-03, playtest 22: "a path
 ##   should never go alongside the main road — main road by itself can be considered a blocker —
 ##   paths can only cross the main road".)* Crossing it at a junction is untouched, and
-##   `SealPlanner` refuses the spine as a candidate outright for its own reasons — see its doc.
+##   `SealPlanner` refuses the spine as a candidate outright for its own reasons — see its doc. The
+##   trunk and the spur take it back as their last try, where no other way out exists (**The trunk**,
+##   below).
 ## - **the ground and the streets of every open calm area** (R2, `_is_another_areas()`): a route does
 ##   not cross an open park and walks neither sidewalk of one of its streets, so no street beside a
 ##   park is on a route that is not on its way to that park. *(inbox #1950, the player: route
@@ -813,9 +815,10 @@ func _carries(node: int, colour: int) -> bool:
 
 # ------------------------------------- the main road, and the kerbs (M129) ---
 
-## **The graph the growth actually walks**, which is the grid's with three kinds of cell taken out
-## of it: a carriageway between two junctions, the main road anywhere but at a junction, and a shut
-## calm area's ground.
+## **The graph the growth actually walks**, which is the grid's with four kinds of cell taken out
+## of it (`_is_off_the_growths_graph()`): a carriageway between two junctions, the main road anywhere
+## but at a junction, the ground and the streets of every open calm area while R2 is in force, and a
+## shut calm area's ground. A junction box is out of none of them.
 ## *(2026-09-14, the player: "why not just remove the street tiles and main street blocks from the
 ## graph entirely?")* Every probe that plans a route calls this rather than the grid directly —
 ## `_walk_home`, `_shortest_home` and `_grow_the_trunk`'s own search. `node_depths()` does not,
@@ -1176,9 +1179,10 @@ func _ensure_street_keys() -> void:
 	_street_keys_built = true
 
 ## Whether the tree touches the street `key` names — the streets `ClosurePlanner` may not close and
-## `CityGenerator` may not take for a hard blocker. A tree that cuts through a park or an alley
-## simply touches no street for that stretch, which is correct: there is no street there to
-## protect, only ground.
+## `CityGenerator` may not take for a hard blocker. A tree that takes an alley simply touches no
+## street for that stretch, which is correct: there is no street there to protect, only ground. It
+## crosses no open park (R2) but where a probe's fallback walks one, and the end cell of a route to a
+## courtyard straddles its archway; both are ground with no street either.
 func is_on_the_tree(key: Vector3i) -> bool:
 	_ensure_street_keys()
 	return _street_keys.has(key)
@@ -1244,7 +1248,8 @@ func carries_a_route(tile: Vector2i) -> bool:
 	return node >= 0 and _colours.has(node)
 
 ## **The street grain, where a tile has a street**: every tile of a street the tree runs along, and
-## a tile on no street (a junction's box, a park cut, an alley the tree takes) by its own cell —
+## a tile on no street (a junction's box, an alley the tree takes, a courtyard's archway, calm ground
+## a fallback walks) by its own cell —
 ## `Corridor.depth()` at zero, the two halves it answers at.
 ##
 ## Overrides RouteSource.marks_the_kerb_at.
@@ -1299,9 +1304,9 @@ func start() -> Vector2:
 ##
 ## **Both halves are needed and neither implies the other.** A street on the tree is walked end to
 ## end, so both of its junctions are crossings the route uses, even though no route *cell* need
-## stand inside either box. And a route that cuts across a junction from a park or an alley
-## contributes a junction no on-tree street names, because the cells either side of it resolve to
-## no segment at all.
+## stand inside either box. And a route that crosses a junction from an alley, or from calm ground a
+## fallback walks, contributes a junction no on-tree street names, because the cells either side of
+## it resolve to no segment at all.
 func junctions() -> Array[Vector2i]:
 	_ensure_street_keys()
 	var found := {}
@@ -1382,8 +1387,8 @@ func node_depths() -> Dictionary:
 ## thirds of every on-tree street's own pavement as one turning further out than it is, which
 ## `Corridor.depth()` found by measurement: the share of costly rows landing on the corridor nearly
 ## halved the day this used the grid for streets too. Cells still answer the question they exist to
-## answer — a park cut or an alley the tree actually takes reads as depth zero, which no street
-## question could ever have told it.
+## answer — an alley the tree actually takes, or calm ground a fallback walks, reads as depth zero,
+## which no street question could ever have told it.
 func segment_depths() -> Dictionary:
 	_ensure_street_keys()
 	var found := {}
