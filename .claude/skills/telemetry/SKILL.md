@@ -11,7 +11,7 @@ description: Rules for the run log — the one invariant it must never break, wh
   placement or a roll. A logged roll is the existing roll hoisted into a variable, never a new one.
 - **Anything derivable from the seed, `Tuning` or the catalogue stays out of the log.**
 - **A per-frame check goes in `TelemetryObserver`**, never in the gameplay class. The frame
-  record's timing wrap is the one exception.
+  record's timing wrap is one exception, and `DayController`'s arrival check the other (below).
 - **A timed system wraps its unchanged body in `if timing.is_on():`** on the `FrameTiming` it is
   handed, and a `_draw()` override carries no counting code.
 - **Game logic writes through the `RunTrace` it is handed**, never `Telemetry` itself.
@@ -52,7 +52,7 @@ again handed one that keeps every line, and requires the plans to be **identical
 Anything needing a per-frame check goes in `TelemetryObserver`, **not** in the gameplay class. The
 telemetry stays out of the files that decide things, which is what makes the rule easy to keep.
 
-**The one exception is the frame record's timing wrap** (docs/TELEMETRY.md, "Per-system frame
+**The first exception is the frame record's timing wrap** (docs/TELEMETRY.md, "Per-system frame
 records"). It records what makes a frame spill over its 2ms budget (quiet-yak #510), since the
 stutter comes with many objects on screen and influence, pathing or drawing may each be the
 culprit, and the player accepted the exception itself (azure-tapir #526): a phone has no profiler,
@@ -101,6 +101,12 @@ forwards to it.
 
 Nothing else about the frame record goes in a gameplay class: no reading of state, no counting, no
 deferred markers, no branch that changes what the body does.
+
+**The other exception is the arrival check in `DayController.tick()`**: her first step onto a road
+or onto calm ground, sent as `EventBus.road_entered` and `calm_ground_entered` for GoatCounter's
+day-one milestones (striped-marten). It lives there because the day controller holds the home map,
+the player and every tick, which is what seeing a step takes. It reads her tile and changes nothing,
+and `VisitCounter` only listens.
 
 ## Game logic never names the run log
 
