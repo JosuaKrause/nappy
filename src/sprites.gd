@@ -84,11 +84,48 @@ static func draw_standing(canvas: CanvasItem, texture: Texture2D, at: Vector2,
 ## Lives here rather than on `EventInstance`, because a car needs one and a car is not an event.
 ## Two hand-drawn chevrons that slowly stop being the same chevron is exactly how a short
 ## vocabulary turns into a long one.
-static func draw_caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color) -> void:
+##
+## **`hollow` is the caret's second state, not a second cue**: the same three points, the same
+## colour and the same outline, with its middle in `Palette.MARK_HOLLOW_MIDDLE` inside a band of
+## the caret's colour `HOLLOW_BAND_SHARE` of `width` deep and a 1px dark line on the band's inner
+## edge. An event's caret is hollow while the thing it stands over is still in its warning, so the
+## phase is told by the caret's shape as well as by its flash: a shape is read in one glance and
+## holds in a still frame, where a flash is read over time. The outer box does not change, so what
+## measures a caret's extent (`EventLook.mark_rect()`) measures either form. A car has no warning,
+## so its caret is always filled.
+static func draw_caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color,
+		hollow := false) -> void:
 	var points := PackedVector2Array([
 		at + Vector2(-width, -width * 0.8),
 		at + Vector2(width, -width * 0.8),
 		at + Vector2(0.0, width * 0.5),
 	])
 	canvas.draw_colored_polygon(points, colour)
+	if hollow:
+		var middle := _inset_triangle(points, width * HOLLOW_BAND_SHARE)
+		canvas.draw_colored_polygon(middle, Palette.MARK_HOLLOW_MIDDLE)
+		canvas.draw_polyline(middle + PackedVector2Array([middle[0]]), Palette.OUTLINE, 1.0)
 	canvas.draw_polyline(points + PackedVector2Array([points[0]]), Palette.OUTLINE, 2.0)
+
+## How deep a hollow caret's band of colour is, as a share of the caret's `width` (half its span),
+## at every size: the caret mostly stands at its smallest while its thing is in its warning (its
+## field is damped then, and the caret breathes with it), and a band with a floor in pixels fills
+## the middle of a small caret, so the form would read as filled exactly when it matters. Read by
+## eye against `docs/evidence/amber-yak-hollow-caret-2026-12-04/`.
+const HOLLOW_BAND_SHARE := 0.3
+
+## The triangle left when every edge of `triangle` moves `band` inward: the same shape shrunk about
+## its incentre by what the band takes off its inradius, which every edge then sits `band` inside.
+static func _inset_triangle(triangle: PackedVector2Array, band: float) -> PackedVector2Array:
+	var a := triangle[0]
+	var b := triangle[1]
+	var c := triangle[2]
+	var across_a := b.distance_to(c)
+	var across_b := a.distance_to(c)
+	var across_c := a.distance_to(b)
+	var perimeter := across_a + across_b + across_c
+	var centre := (a * across_a + b * across_b + c * across_c) / perimeter
+	var radius := absf((b - a).cross(c - a)) / perimeter
+	var shrink := maxf(radius - band, 0.0) / radius
+	return PackedVector2Array([centre + (a - centre) * shrink, centre + (b - centre) * shrink,
+			centre + (c - centre) * shrink])

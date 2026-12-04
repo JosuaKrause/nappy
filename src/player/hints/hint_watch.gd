@@ -9,6 +9,12 @@ extends Node
 ## since the mark is the only cue that gives an instruction about danger (**cues**). A show is
 ## counted in the run's `HintLedger` and said in the run log.
 ##
+## **What the cloud says is reported through one place** (`_raise_the_bubble()` and
+## `_lower_the_bubble()`), so the cloud and the report cannot drift apart: `EventBus.thought_put_up`
+## carries the hint's id and the arrow's direction whenever either changes, `thought_taken_down`
+## when the cloud comes down. The HUD says the same thought in words (`HintWords`); the cloud holds
+## none. A replacement reports the new hint going up and no coming down between.
+##
 ## **Each walk begins afresh** (`begin_walk()`, from the day director with the walk's tutorial
 ## route): every watcher is armed again and a bubble the last walk left up comes down, so a retried
 ## day is taught again and nothing of yesterday's route is asked about today. **The bubble is the
@@ -44,6 +50,18 @@ var _shown_direction := Vector2i.ZERO
 var _show_seconds := SHOW_SECONDS
 var _counted_after := COUNTED_AFTER_SECONDS
 var _left := 0.0
+## The signals the watch reports the cloud on (`EventBus`'s script), so the bus it is handed has a
+## class.
+const _BUS := preload("res://src/autoload/event_bus.gd")
+## The bus the cloud is reported on, handed in by `use_bus()`; none reports nothing.
+var _bus: _BUS = null
+## The hint and the arrow direction last reported as standing, `&""` and zero while the cloud is down.
+var _reported := &""
+var _reported_direction := Vector2i.ZERO
+
+## Hands the watch the bus it reports what the cloud says on.
+func use_bus(bus: _BUS) -> void:
+	_bus = bus
 
 ## Hands the watch the run's trace its shows are said in.
 func equip(trace: RunTrace) -> void:
@@ -85,6 +103,7 @@ func use_player(player: Stroller) -> void:
 	player.add_child(_bubble)
 
 func _exit_tree() -> void:
+	_report_down()
 	if is_instance_valid(_bubble):
 		_bubble.queue_free()
 
@@ -98,7 +117,7 @@ func _physics_process(delta: float) -> void:
 	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta)
 	var winner := _asked_in_order(frame)
 	if _player.alert_level() != Stroller.Alert.NONE:
-		_bubble.take_down()
+		_lower_the_bubble()
 		return
 	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing)):
 		_keep_showing(frame)
@@ -145,7 +164,7 @@ func _put_up(watcher: HintWatcher) -> void:
 	_shown_picture = _winning_picture
 	_shown_sign = _winning_sign
 	_shown_direction = watcher.direction()
-	_bubble.put_up(_shown_picture, _shown_sign)
+	_raise_the_bubble()
 	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
 
 ## Stands the bubble on: down when its time is out or its watcher says its moment is over (the arrow
@@ -163,7 +182,7 @@ func _keep_showing(frame: HintFrame) -> void:
 	if direction != _shown_direction:
 		_shown_direction = direction
 		_shown_sign = _signs.of(_showing.kind(), direction)
-	_bubble.put_up(_shown_picture, _shown_sign)
+	_raise_the_bubble()
 
 ## Takes down a bubble whose watcher says its moment is over; one that has not stood
 ## `_counted_after` seconds gives its show back.
@@ -189,5 +208,30 @@ func _take_down() -> void:
 	_shown_picture = null
 	_shown_sign = null
 	_shown_direction = Vector2i.ZERO
+	_lower_the_bubble()
+
+## Stands the showing hint's picture and sign in the bubble and reports the hint and its arrow's
+## direction if either is not what was last reported.
+func _raise_the_bubble() -> void:
+	_bubble.put_up(_shown_picture, _shown_sign)
+	var id := HintKind.id_of(_showing.kind())
+	if id == _reported and _shown_direction == _reported_direction:
+		return
+	_reported = id
+	_reported_direction = _shown_direction
+	if is_instance_valid(_bus):
+		_bus.thought_put_up.emit(id, _shown_direction)
+
+## Takes the bubble down and reports it, unless no cloud was reported standing.
+func _lower_the_bubble() -> void:
 	if is_instance_valid(_bubble):
 		_bubble.take_down()
+	_report_down()
+
+func _report_down() -> void:
+	if _reported == &"":
+		return
+	_reported = &""
+	_reported_direction = Vector2i.ZERO
+	if is_instance_valid(_bus):
+		_bus.thought_taken_down.emit()

@@ -73,7 +73,8 @@ src/
 	baby.gd               the two meters + baby state machine
 	hints/                the thought bubbles over her, one hint per watcher
 	  hint_watch.gd         asks the watchers each tick, puts the winner in the bubble, owns the bubble;
-	                        a higher hint replaces a lower one that is up
+	                        a higher hint replaces a lower one that is up; reports what the cloud says
+	                        (the hint's id and its arrow's direction, and its coming down) on the bus
 	  hint_watcher.gd       one hint's question: does it apply now
 	  hint_frame.gd         what a watcher is asked against, one tick: where she is, which way she faces
 	  hint_kind.gd          the eight hints and their ids
@@ -703,7 +704,10 @@ src/
 	                      for and the day's `EventManager` runs on its map: the fire, the masked
 	                      man who keeps coming back, the mouse, the steam, and the explosions outside
   ui/
-	hud.gd                the clock, the two bars, the teach line and the status line
+	hud.gd                the clock, the two bars, the teach line, her thought line (the cloud's hint in
+	                      words, above the teach line, from the bus) and the status line
+	hint_words.gd         `HintWords`: which words her thought has, by the hint's id and the way its
+	                      arrow points, from `Texts`
 	texts.gd              `Texts`, every text the game shows on screen: one constant per line, grouped by
 	                      screen, and the `{pause}` and `{run}` tokens `HelpText` draws as a button's symbol;
 	                      callers read `Texts.<NAME>`, and tests/test_texts_catalogue.gd fails on a

@@ -1,7 +1,8 @@
 class_name ThoughtBubble
 extends Node2D
 ## **The bubble over her head holding one hint's picture and at most one sign beside it, no words**
-## (`HintWatch` decides what it shows, and owns it). A child of her while the watch has her, in the
+## (`HintWatch` decides what it shows, and owns it; the same thought in words stands on the HUD
+## while the cloud does, `HintWords`). A child of her while the watch has her, in the
 ## column the exclamation mark stands in; the mark wins the column and the bubble waits
 ## (`HintWatch`). The
 ## frame is a baked picture of the `ui` atlas page (`docs/GRAPHICS.md`): a paper-white cloud, unlike

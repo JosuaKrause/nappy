@@ -3,14 +3,13 @@ extends RefCounted
 ## city suites' 144 seeds, day 1 as the dawn plans it (the route tree grown with the tutorial route,
 ## the seals planned off it), whether every side street past the first block carries its seal in
 ## sight of its junction box, and whether at the bend exactly one arm past the one she came by is
-## open (the lesson street she takes on). A seal is in sight when its body stands within a block's
-## on the screen: a seal body is in sight when it stands inside the view the camera shows
-## (`Tuning.VIEW_HALF_EXTENT`, 640x360 px: about 20 tiles wide and 11 tall, so a street across the
+## open (the lesson street she takes on). A seal body is in sight when it stands inside the view
+## the camera shows (`Tuning.VIEW_HALF_EXTENT`, 640x360 px: about 20 tiles wide and 11 tall, so a street across the
 ## screen reaches 10 tiles either side and one running up or down only about 5.6), read from three
 ## camera places: on the junction box's centre, on the box's centre led 46 px toward the street
 ## (`Stroller.CAMERA_LOOK_AHEAD`, which is where the camera sits once she faces the street), and on
-## the far side of the box (a tile behind its centre, away from the street, no lead). A seal counts when all its bodies are in view,
-## streets across the screen apart from streets up or down.
+## a tile behind the box's centre, away from the street (no lead). A seal counts when all its
+## bodies are in view, streets across the screen apart from streets up or down.
 ##
 ## Prints the counts; asserts what holds: facing the street, every seal is wholly in view.
 ## Run by name:
@@ -58,7 +57,7 @@ func run(t: TestRunner) -> void:
 	var seen := {}
 	for direction: String in ["across", "up or down"]:
 		seen[direction] = {"seals": 0, "on the box": 0, "facing the street": 0,
-				"from the far sidewalk": 0}
+				"from a tile behind the box": 0}
 	for seed_value in _seeds():
 		var map := CityGenerator.generate(seed_value)
 		var state := CityState.new()
@@ -90,7 +89,8 @@ func run(t: TestRunner) -> void:
 				continue
 			counts["mouths sealed"] += 1
 			var bodies := 0
-			var in_view := {"on the box": true, "facing the street": true, "from the far sidewalk": true}
+			var in_view := {"on the box": true, "facing the street": true,
+				"from a tile behind the box": true}
 			var axis := "up or down" if _runs_vertically(segment, bool(mouth[1])) else "across"
 			var toward := _toward_street(segment, bool(mouth[1]))
 			for plan in seals:
@@ -110,7 +110,7 @@ func run(t: TestRunner) -> void:
 				in_view["on the box"] = bool(in_view["on the box"]) and _in_view(centre, body)
 				in_view["facing the street"] = bool(in_view["facing the street"]) \
 						and _in_view(centre + lead, body)
-				in_view["from the far sidewalk"] = bool(in_view["from the far sidewalk"]) \
+				in_view["from a tile behind the box"] = bool(in_view["from a tile behind the box"]) \
 						and _in_view(far_side, body)
 			if bodies > 0:
 				seen[axis]["seals"] += 1
