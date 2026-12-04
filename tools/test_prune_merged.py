@@ -205,6 +205,57 @@ class RetirementTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse(self.tree.exists())
 
+    def test_the_worktrees_own_user_folder_goes_with_it_and_the_players_stays(self) -> None:
+        data = self.user_data_base()
+        player = data / ("Godot/app_userdata/Nappy" if os.uname().sysname == "Darwin" else "godot/app_userdata/Nappy")
+        own = data / "Nappy-agent-probe-tree"
+        other = data / "Elsewhere"
+        for folder in (player, own, other):
+            folder.mkdir(parents=True)
+            (folder / "save.json").write_text("keep\n")
+        self.name_the_worktree("probe-tree")
+        self.write_override("Nappy-agent-probe-tree")
+        result = self.prune("feature/probe")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(self.tree.exists())
+        self.assertFalse(own.exists())
+        self.assertIn(f"removed user:// folder {own}", result.stdout)
+        self.assertEqual((player / "save.json").read_text(), "keep\n")
+        self.assertEqual((other / "save.json").read_text(), "keep\n")
+
+    def test_an_override_copied_from_a_neighbour_deletes_the_neighbours_folder_never(self) -> None:
+        """The crafted and empty names are held against `remove_agent_user_dir` in tools/test_agent_setup.sh."""
+        data = self.user_data_base()
+        self.name_the_worktree("probe-tree")
+        neighbour = data / "Nappy-agent-other"
+        neighbour.mkdir(parents=True)
+        (neighbour / "save.json").write_text("keep\n")
+        self.write_override("Nappy-agent-other")
+        result = self.prune("feature/probe")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(self.tree.exists())
+        self.assertNotIn("removed user:// folder", result.stdout)
+        self.assertEqual((neighbour / "save.json").read_text(), "keep\n")
+
+    def name_the_worktree(self, name: str) -> None:
+        """Moves the worktree to a folder named like an agent's, since the delete follows its name."""
+        moved = self.root / name
+        self.run_git("worktree", "move", str(self.tree), str(moved), cwd=self.repo)
+        self.tree = moved
+
+    def user_data_base(self) -> Path:
+        """A HOME of the scratch's own, so no real folder is read or written; its user-data base."""
+        home = self.root / "home"
+        self.env.update(HOME=str(home))
+        self.env.pop("XDG_DATA_HOME", None)
+        return home / "Library/Application Support" if os.uname().sysname == "Darwin" else home / ".local/share"
+
+    def write_override(self, folder: str) -> None:
+        self.ignore("/override.cfg")
+        (self.tree / "override.cfg").write_text(
+            f'[application]\n\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="{folder}"\n'
+        )
+
     def test_open_and_reused_branch_stay(self) -> None:
         self.env["FIXTURE_STATE"] = "OPEN"
         self.kept(self.prune("feature/probe"), "not MERGED")

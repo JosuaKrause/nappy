@@ -31,6 +31,12 @@
 #     branch holds the commit; it removes a stale checkout whose HEAD never moved though no ref
 #     reaches its commit; and a checkout moved to another commit goes only when a ref reaches that
 #   - a headroom shortfall refuses before anything is made
+#   - every setup and --detach writes an override.cfg that gives the worktree a user:// folder of its
+#     own (Nappy-agent-<name>, the repository's .gitignore ignores the file), --user-dir writes it
+#     into an existing worktree, --remove deletes that folder with the checkout, only a folder
+#     named Nappy-agent-<words>, and nothing in the player's default folder is touched
+#   - the delete takes its folder from the worktree's own name: a crafted, copied or empty name in
+#     override.cfg deletes nothing, and tools/lint.sh fails a project.godot that sets the keys
 #   - --agent appends one line per agent, newest last, and not the same id twice; --release adds
 #     "cleanup: ready" once, both even when the line already sits early in a header longer than a
 #     pipe holds; both refuse a branch with no brief
@@ -57,6 +63,20 @@ esac
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+
+# Every case runs with a HOME of its own and no XDG_DATA_HOME, so the user:// folders the tool makes
+# and removes are the scratch's and the real ones are never read or written, and the folder it
+# names does not depend on the runner's environment. Git takes its identity from the environment.
+export HOME="$work/home"
+unset XDG_DATA_HOME
+mkdir -p "$HOME"
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+case "$(uname -s)" in
+    Darwin) base="$HOME/Library/Application Support"; player="$base/Godot/app_userdata/Nappy" ;;
+    *)      base="$HOME/.local/share"; player="$base/godot/app_userdata/Nappy" ;;
+esac
 
 checks=0
 failures=0
@@ -122,10 +142,11 @@ mkdir -p "$seed/tools" "$seed/.github/workflows" "$seed/docs/evidence/run" \
     "$seed/docs/style-references" "$seed/src"
 git init -q -b main "$seed"
 cp "$root/tools/agent-setup.sh" "$root/tools/lib_disk_headroom.sh" \
-    "$root/tools/lib_regenerable_ignored.sh" "$seed/tools/"
+    "$root/tools/lib_regenerable_ignored.sh" "$root/tools/lib_user_dir.sh" "$seed/tools/"
 chmod +x "$seed/tools/agent-setup.sh"
 write_ci "$seed/.github/workflows/ci.yml"
 echo claude > "$seed/CLAUDE.md"
+echo /override.cfg > "$seed/.gitignore"
 echo code > "$seed/src/a.gd"
 echo big > "$seed/docs/evidence/run/log.txt"
 echo '<svg/>' > "$seed/docs/evidence/run/keep.svg"
@@ -237,6 +258,9 @@ check "--detach keeps the evidence SVG" test -f "$dwt/docs/evidence/run/keep.svg
 check "--detach leaves docs/reference out" test ! -e "$dwt/docs/reference/photo.txt"
 same "--detach uses the same patterns" "$(sparse_line "$out")" "$(sparse_line "$dout")"
 check "--detach writes no brief" test ! -e "$briefs/review-one.md"
+check "--detach writes override.cfg too" test -f "$dwt/override.cfg"
+check "--detach names the folder after its name" \
+    grep -qx 'config/custom_user_dir_name="Nappy-agent-review-one"' "$dwt/override.cfg"
 # A stale local tracking ref must not win: push a new commit to origin from another clone.
 git clone -q "$work/origin.git" "$work/pusher"
 git -C "$work/pusher" checkout -q -b feature/live
@@ -456,9 +480,10 @@ real="$work/real"
 mkdir -p "$real/tools" "$real/.github/workflows"
 git init -q -b main "$real"
 cp "$root/tools/agent-setup.sh" "$root/tools/lib_disk_headroom.sh" \
-    "$root/tools/lib_regenerable_ignored.sh" "$real/tools/"
+    "$root/tools/lib_regenerable_ignored.sh" "$root/tools/lib_user_dir.sh" "$real/tools/"
 cp "$root/.github/workflows/ci.yml" "$real/.github/workflows/ci.yml"
 echo claude > "$real/CLAUDE.md"
+echo /override.cfg > "$real/.gitignore"
 git -C "$real" add -A && git -C "$real" commit -q -m real
 git clone -q --bare "$real" "$work/real-origin.git"
 git clone -q "$work/real-origin.git" "$work/real-main"
@@ -467,6 +492,112 @@ check "this repository's gates list opens with /*" \
     has "$(sparse_line "$rout")" '/* !/docs/evidence/'
 check "this repository's gates list keeps evidence SVGs" \
     has "$rout" '/docs/evidence/**/*.svg'
+
+# ------------------------------------------------------------ the worktree's own user:// folder ---
+mkdir -p "$player/telemetry"
+echo save > "$player/save.json"
+echo log > "$player/telemetry/run.log"
+mine() { "$tool" "$@"; }
+
+same "setup names the worktree's folder in its output" \
+    "user://:  $base/Nappy-agent-alpha" "$(grep -F 'user://:' <<<"$out")"
+check "setup writes override.cfg turning the custom folder on" \
+    grep -qx 'config/use_custom_user_dir=true' "$wt/override.cfg"
+check "setup names the folder after the worktree" \
+    grep -qx 'config/custom_user_dir_name="Nappy-agent-alpha"' "$wt/override.cfg"
+check "the repository ignores override.cfg" git -C "$root" check-ignore -q override.cfg
+check "--detach prints the folder" has "$dout" "user://:  $base/Nappy-agent-review-one"
+
+# --user-dir repairs a worktree made before the file existed, and refuses what is not one.
+rm -f "$wt/override.cfg"
+uout="$(mine --user-dir alpha 2>&1)"; status=$?
+same "--user-dir exits 0" 0 "$status"
+check "--user-dir writes the file back" \
+    grep -qx 'config/custom_user_dir_name="Nappy-agent-alpha"' "$wt/override.cfg"
+check "--user-dir prints the folder" has "$uout" "user://:  $base/Nappy-agent-alpha"
+refuse "--user-dir of a name nothing is at is refused" mine --user-dir nothing-here
+refuse "--user-dir of a path is refused" mine --user-dir ../../main
+refuse "--user-dir without a name is refused" mine --user-dir
+refuse "--user-dir with two names is refused" mine --user-dir alpha beta
+refuse "--user-dir with --include is refused" mine --user-dir alpha --include docs/reference/
+check "--user-dir --help does nothing" bash -c "'$tool' --help | grep -q -- --user-dir"
+
+# --remove takes the folder with the checkout, and only a folder of the Nappy-agent- kind.
+mine --detach origin/main review-ud >/dev/null 2>&1
+udwt="$main/.claude/worktrees/review-ud"
+mkdir -p "$base/Nappy-agent-review-ud/telemetry" "$base/Elsewhere"
+echo log > "$base/Nappy-agent-review-ud/telemetry/run.log"
+rout2="$(mine --remove review-ud 2>&1)"; status=$?
+same "--remove of a checkout with a user:// folder exits 0" 0 "$status"
+check "--remove deletes the checkout" test ! -e "$udwt"
+check "--remove deletes its user:// folder" test ! -e "$base/Nappy-agent-review-ud"
+check "--remove says it removed the folder" has "$rout2" "removed user:// folder $base/Nappy-agent-review-ud"
+check "--remove leaves the player's save" test "$(cat "$player/save.json")" = save
+check "--remove leaves the player's telemetry" test "$(cat "$player/telemetry/run.log")" = log
+check "--remove leaves another folder beside it" test -d "$base/Elsewhere"
+# A hand-edited override.cfg cannot aim the delete at anything else.
+mine --detach origin/main review-bad >/dev/null 2>&1
+badwt="$main/.claude/worktrees/review-bad"
+printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Elsewhere"' \
+    > "$badwt/override.cfg"
+mine --remove review-bad >/dev/null 2>&1
+check "--remove deletes a folder only when it is named Nappy-agent-<words>" test -d "$base/Elsewhere"
+check "--remove of that checkout still removed it" test ! -e "$badwt"
+# No override.cfg at all (a checkout from before the file existed): the player's folder stays.
+mine --detach origin/main review-old >/dev/null 2>&1
+rm -f "$main/.claude/worktrees/review-old/override.cfg"
+mine --remove review-old >/dev/null 2>&1
+check "--remove of a checkout with no override.cfg leaves the player's folder" \
+    test "$(cat "$player/save.json")" = save
+
+# A name the override.cfg holds that is not exactly this worktree's own deletes nothing: crafted
+# names, the player's folder, and another agent's folder (a copied override.cfg).
+# shellcheck source=tools/lib_user_dir.sh
+source "$root/tools/lib_user_dir.sh"
+mkdir -p "$base/Nappy" "$base/Nappy-agent-other" "$base/Nappy-agent-mine"
+for crafted in "" Nappy Nappy-agent- Nappy-agent-.. "Nappy-agent-../Godot" "Nappy-agent-a/../../x" \
+    "../Godot/app_userdata/Nappy" "Nappy-agent-other" "Nappy-agent-ok/../Nappy"; do
+    remove_agent_user_dir "$crafted" mine >/dev/null
+    check "crafted name '$crafted' keeps the player's save" test "$(cat "$player/save.json")" = save
+    check "crafted name '$crafted' keeps a neighbour's folder" test -d "$base/Nappy-agent-other"
+    check "crafted name '$crafted' keeps a sibling folder" test -d "$base/Nappy"
+done
+remove_agent_user_dir "Nappy-agent-mine" "../Godot" >/dev/null
+check "a worktree name that is not a plain name deletes nothing" test -d "$base/Nappy-agent-mine"
+remove_agent_user_dir "Nappy-agent-mine" mine >/dev/null
+check "the worktree's own folder goes when the name agrees" test ! -e "$base/Nappy-agent-mine"
+# --remove with a copied override.cfg naming a neighbour's folder.
+mine --detach origin/main review-copy >/dev/null 2>&1
+printf '%s\n' '[application]' 'config/use_custom_user_dir=true' \
+    'config/custom_user_dir_name="Nappy-agent-other"' > "$main/.claude/worktrees/review-copy/override.cfg"
+mine --remove review-copy >/dev/null 2>&1
+check "--remove of a checkout whose override.cfg names a neighbour keeps the neighbour" \
+    test -d "$base/Nappy-agent-other"
+check "--remove of that checkout still removed it" test ! -e "$main/.claude/worktrees/review-copy"
+
+# tools/lint.sh fails a project.godot that sets a custom user:// folder, which only a worktree's
+# override.cfg may (a project-settings save can copy the keys into project.godot).
+pg="$work/pg"
+mkdir -p "$pg"
+printf '%s\n' '[application]' 'config/name="Nappy"' > "$pg/project.godot"
+check "lint.sh passes a project.godot with no custom user:// folder" "$root/tools/lint.sh" "$pg/project.godot"
+printf '%s\n' 'config/use_custom_user_dir=true' >> "$pg/project.godot"
+refuse "lint.sh fails a project.godot that sets use_custom_user_dir" "$root/tools/lint.sh" "$pg/project.godot"
+printf '%s\n' '[application]' 'config/custom_user_dir_name="Nappy-agent-x"' > "$pg/project.godot"
+refuse "lint.sh fails a project.godot that sets custom_user_dir_name" "$root/tools/lint.sh" "$pg/project.godot"
+check "the repository's own project.godot sets neither" "$root/tools/lint.sh" "$root/project.godot"
+
+# tools/telemetry.sh finds the folder of the checkout it belongs to: a worktree's own, the player's
+# in a checkout with no override.cfg.
+tt="$work/tt"
+mkdir -p "$tt/tools"
+cp "$root/tools/telemetry.sh" "$root/tools/lib_user_dir.sh" "$tt/tools/"
+same "telemetry.sh -d in a checkout with no override.cfg is the player's folder" \
+    "$player/telemetry" "$("$tt/tools/telemetry.sh" -d)"
+printf '%s\n' '[application]' 'config/use_custom_user_dir=true' \
+    'config/custom_user_dir_name="Nappy-agent-tt"' > "$tt/override.cfg"
+same "telemetry.sh -d in an agent worktree is its own folder" \
+    "$base/Nappy-agent-tt/telemetry" "$("$tt/tools/telemetry.sh" -d)"
 
 echo
 echo "$checks checks, $failures failed"

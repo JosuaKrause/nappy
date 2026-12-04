@@ -47,6 +47,10 @@ __pycache__/
 # Agent worktrees (full checkouts; never content of the repo itself)
 .claude/worktrees/
 
+# Written into each agent worktree by tools/agent-setup.sh: gives its Godot runs a user:// folder
+# of their own (tools/lib_user_dir.sh). Local to the worktree, never repo content.
+/override.cfg
+
 # Per-session agent briefs the orchestrator writes before spawning (tools/agent-status.sh reads
 # them back). Local working state, never repo content.
 .claude/briefs/

@@ -2164,8 +2164,9 @@ scratch"*), and goes back to the title, where the checkbox shows again.
 The run is saved implicitly — there is no save button, no slot and no menu — at exactly two
 moments, each saying which one it is. `GameSave` is the one place every read and write of it
 happens, gated behind `GameSave._uses_save()` so a dev flag, a headless run, the test runner and
-`tools/check.sh`'s own boot never touch it: every checkout and worktree of this repository shares
-one `user://`, and none of those runs may land in or overwrite what may be the player's own day 9.
+`tools/check.sh`'s own boot never touch it: the main checkout and any worktree not made by
+`tools/agent-setup.sh` use the player's `user://` (an agent's worktree has a folder of its own), and none
+of those runs may land in or overwrite what may be the player's own day 9.
 A run carrying any dev flag already falls outside the gate by being one; `--no-save` is what a
 flagless `tools/run.sh` session asks for the same thing with.
 

@@ -7,6 +7,7 @@
 #   tools/agent-setup.sh --release <branch>
 #   tools/agent-setup.sh --detach <ref> <name> [--include <path>...]
 #   tools/agent-setup.sh --remove <name>
+#   tools/agent-setup.sh --user-dir <name>
 #
 # Bash 3.2-safe, like the rest of tools/. Run it from any checkout of the repository; the
 # worktree and the brief always go to the main checkout (the first entry of `git worktree list`),
@@ -16,6 +17,9 @@ set -uo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tools/lib_disk_headroom.sh
 source "$script_dir/lib_disk_headroom.sh"
+# godot_user_dir, write_agent_override, remove_agent_user_dir: each worktree's own user:// folder.
+# shellcheck source=tools/lib_user_dir.sh
+source "$script_dir/lib_user_dir.sh"
 # REGENERABLE_IGNORED and classify_ignored, for --remove.
 # shellcheck source=tools/lib_regenerable_ignored.sh
 source "$script_dir/lib_regenerable_ignored.sh"
@@ -27,6 +31,7 @@ usage: tools/agent-setup.sh <name> <branch> [--include <path>...]
        tools/agent-setup.sh --release <branch>
        tools/agent-setup.sh --detach <ref> <name> [--include <path>...]
        tools/agent-setup.sh --remove <name>
+       tools/agent-setup.sh --user-dir <name>
        tools/agent-setup.sh --help|-h
 
 Sets up an implementation agent. With a name and a branch it:
@@ -36,6 +41,9 @@ Sets up an implementation agent. With a name and a branch it:
     (the branch does not track origin/main; the first push sets its own);
   - writes the brief's header to .claude/briefs/<branch with / as ->.md in the main checkout
     (branch, worktree, spawned) for the orchestrator to append the task to;
+  - writes the worktree's override.cfg (git-ignored), which gives its Godot runs a user:// folder
+    of their own, Nappy-agent-<name> beside Godot's default one, so nothing an agent runs touches
+    the player's logs, telemetry or save (tools/lib_user_dir.sh says where that is);
   - prints the prompt that starts the agent.
 
 The sparse patterns are the gates job's sparse checkout in .github/workflows/ci.yml on
@@ -63,6 +71,10 @@ origin/main (one list, so the checks that read docs/evidence/ keep what they rea
                           branch is gone is still removed. That refusal names each commit; a
                           branch at one (git branch <name> <commit>) keeps it. Takes a name,
                           never a path, so nothing outside .claude/worktrees/ is reached.
+  --user-dir <name>       writes override.cfg into the existing worktree .claude/worktrees/<name>,
+                          for one made before the file existed (and repairs a deleted one), and
+                          prints the folder. --remove and tools/prune-merged.sh delete that folder
+                          with the worktree. Never touches the player's folder.
   --help, -h              print this and do nothing else.
 
   tools/agent-setup.sh jolly-bunny feature-jolly-bunny-agent-setup
@@ -71,6 +83,7 @@ origin/main (one list, so the checks that read docs/evidence/ keep what they rea
   tools/agent-setup.sh --release feature-quiet-yak
   tools/agent-setup.sh --detach origin/feature-quiet-yak review-quiet-yak
   tools/agent-setup.sh --remove review-quiet-yak
+  tools/agent-setup.sh --user-dir quiet-yak
 EOF_USAGE
 }
 
@@ -89,8 +102,8 @@ for arg in "$@"; do
     fi
     case "$arg" in
         -h|--help) usage; exit 0 ;;
-        --agent|--release|--detach|--remove)
-            [[ $mode == setup ]] || bad "only one of --agent, --release, --detach, --remove"
+        --agent|--release|--detach|--remove|--user-dir)
+            [[ $mode == setup ]] || bad "only one of --agent, --release, --detach, --remove, --user-dir"
             mode="${arg#--}" ;;
         --include) expect_include=1 ;;
         -*)        bad "unknown flag: $arg" ;;
@@ -106,9 +119,10 @@ case "$mode" in
     release) [[ ${#positional[@]} -eq 1 ]] || bad "--release expects <branch>" ;;
     detach)  [[ ${#positional[@]} -eq 2 ]] || bad "--detach expects <ref> <name>" ;;
     remove)  [[ ${#positional[@]} -eq 1 ]] || bad "--remove expects <name>" ;;
+    user-dir) [[ ${#positional[@]} -eq 1 ]] || bad "--user-dir expects <name>" ;;
 esac
 
-if [[ $mode == setup || $mode == detach || $mode == remove ]]; then
+if [[ $mode == setup || $mode == detach || $mode == remove || $mode == user-dir ]]; then
     if [[ $mode == setup ]]; then
         name="${positional[0]}" branch="${positional[1]}"
     elif [[ $mode == detach ]]; then
@@ -123,7 +137,7 @@ if [[ $mode == setup || $mode == detach || $mode == remove ]]; then
 else
     branch="${positional[0]}"
 fi
-if [[ $mode != detach && $mode != remove ]]; then
+if [[ $mode != detach && $mode != remove && $mode != user-dir ]]; then
     git check-ref-format "refs/heads/$branch" >/dev/null 2>&1 || bad "invalid branch: $branch"
 fi
 if [[ $mode == agent ]]; then
@@ -271,8 +285,25 @@ $(awk '$2 !~ /^0+$/ { print $2 }' "$head_log")" \
             exit 1
         fi
     fi
+    user_dir_name="$(agent_user_dir_name "$real")"
     git -C "$main" worktree remove "$real" || { err "git refused to remove $worktree"; exit 1; }
     echo "removed: $worktree"
+    remove_agent_user_dir "$user_dir_name" "$name"
+    exit 0
+fi
+
+# --- --user-dir -------------------------------------------------------------------------------
+# A worktree made before override.cfg existed has no folder of its own: its Godot runs write into
+# the player's. This gives it one; a run already going keeps the folder it started with.
+if [[ $mode == user-dir ]]; then
+    [[ -d "$worktree" ]] || { err "no worktree at $worktree"; exit 1; }
+    real="$(cd "$worktree" && pwd -P)"
+    [[ "$real" == "$main/.claude/worktrees/$name" ]] \
+        || { err "$worktree resolves outside .claude/worktrees/, to $real"; exit 1; }
+    git -C "$main" worktree list --porcelain | grep -qxF "worktree $real" \
+        || { err "$worktree is not a worktree of this repository"; exit 1; }
+    write_agent_override "$real" "$name" || { err "cannot write $real/override.cfg"; exit 1; }
+    echo "user://:  $(godot_user_dir "$real") (override.cfg in $real)"
     exit 0
 fi
 
@@ -369,8 +400,11 @@ printf '%s\n' "$patterns" \
 git -C "$worktree" checkout --quiet -f HEAD 2>/dev/null || fail_cleanup "checkout failed"
 [[ -f "$worktree/CLAUDE.md" ]] || fail_cleanup "the checkout is empty"
 
+write_agent_override "$worktree" "$name" || fail_cleanup "cannot write override.cfg"
+
 if [[ $mode == detach ]]; then
     echo "worktree: $worktree (detached at $commit; no branch, no brief)"
+    echo "user://:  $(godot_user_dir "$worktree")"
     echo "sparse:   $(printf '%s\n' "$patterns" | tr '\n' ' ')"
     echo "remove:   tools/agent-setup.sh --remove $name"
     exit 0
@@ -392,6 +426,7 @@ grep -qxF "worktree: $worktree" "$brief" \
 
 echo "worktree: $worktree"
 echo "brief:    $brief (header only; append the task under it)"
+echo "user://:  $(godot_user_dir "$worktree")"
 echo "sparse:   $(printf '%s\n' "$patterns" | tr '\n' ' ')"
 echo
 echo "spawn prompt (start the agent with no worktree isolation, then run"
