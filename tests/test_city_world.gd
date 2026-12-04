@@ -28,7 +28,47 @@ func run(t: TestRunner) -> void:
 	_test_calm_ground_fills_sleepiness_faster_than_the_street(t, city)
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
+	_test_a_walk_is_handed_only_while_its_park_is_unused(t, city, run)
 	city.free()
+
+## **A day's tutorial route is handed only while its park is unused** (what the city dresses the day
+## with, `DayStreets.tutorial_route()`, read after `City.start_day()`): day 2's ends at the second
+## park, so after she settled in the first park the day still gets its route, and after she settled
+## in the second park it gets none, an ordinary day on which that park is spoiled as any is. Day 3
+## walks no route at all. The city is dressed on a map of its own for each ask, a copy of the cache's.
+func _test_a_walk_is_handed_only_while_its_park_is_unused(t: TestRunner, city: City,
+		run: RunState) -> void:
+	var map := city.map()
+	var ground := map.tutorial_ground()
+	if ground == null:
+		t.check(false, "the city's map lays a tutorial ground")
+		return
+	city.use_tutorial_walks(TutorialWalks.on(map))
+	var first_park := ground.walks()[0].park_block()
+	var second_park := ground.walks()[1].park_block()
+	run.header().set_day(2)
+	var on_day_two := _dressed_with(city, 2)
+	t.check(_dressed_with(city, 3) == null, "a day that walks no route is handed none")
+	t.check(on_day_two != null and on_day_two.park_block() == second_park,
+			"day 2 is handed the route that ends at the second park")
+	GivenRun.settled(run, 1, first_park)
+	on_day_two = _dressed_with(city, 2)
+	t.check(on_day_two != null and on_day_two.park_block() == second_park,
+			"settled in the first park, day 2 is handed the same route")
+	GivenRun.settled(run, 1, second_park)
+	t.check(_dressed_with(city, 2) == null, "settled in the second park, day 2 is handed none")
+	GivenRun.settled(run, 1, Vector2i(-1, -1))
+	city.use_tutorial_walks(null)
+
+## The tutorial route `city` dresses day `day` with: the day started (`City.start_day()`) and the
+## route the day's streets then hold, null where the day walks none.
+func _dressed_with(city: City, day: int) -> TutorialRoute:
+	var state := CityState.new()
+	state.begin_day(city.map().plans_by_block(), day)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = day
+	city.start_day(state, day, rng, DaySpec.for_day(day))
+	return city.streets().tutorial_route()
 
 ## Carrying the resistance's package makes every street after it decay slower
 ## (`City.RESISTANCE_PACKAGE_DECAY_MULTIPLIER`): the city's answer to the baby at a spot, read before

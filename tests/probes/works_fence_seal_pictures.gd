@@ -16,13 +16,13 @@ func run(_t: TestRunner) -> void:
 	var counts := {}
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+		var walks := TutorialWalks.on(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)
 			map.repaint(state)
 			var spec := DaySpec.for_day(day)
-			var route: TutorialRoute = tutorial if spec.walks_the_tutorial() else null
+			var route := walks.route_for(spec.tutorial_walk())
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 			var plans := SealPlanner.plan_day(Shipped.rows(), map, spec,

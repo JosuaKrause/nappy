@@ -888,7 +888,7 @@ wedging against it.
 
 ### The car-free start
 
-Day 1 starts with no new cars (`CarFreeStart`, `src/crowd/car_free_start.gd`): the title keeps the
+Day 1 starts with no new cars (`DaySpec.starts_car_free()`, `CarFreeStart`, `src/crowd/car_free_start.gd`): the title keeps the
 traffic it drives today, and from the first frame of the opening shot (below), or from the first tick
 of play where no shot plays, a car that would re-enter the crowd's box
 is **parked** instead (`Crowd.hold_new_cars()`: out of the simulation and the tree, drawn nowhere,
@@ -905,11 +905,11 @@ on and everything after it, never the sidewalk she arrives on before the deliver
 it: the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
 the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
 back to the route holds nothing again. Every other day lets the cars in before its morning is
-populated.
+populated. Day 2 lets its cars in from the first frame: it has no car-free start.
 
 ### The opening shot
 
-A day 1's first attempt does not start on her. When the title is dismissed (or, for a resumed day
+A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
 1, when its brief is continued) the view cuts to the tutorial park, rests there, follows the
 tutorial route back at one pace to her door and hands the view to her own camera, and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre, the junctions the route passes back to the one it leaves the doorstep's street
@@ -919,10 +919,10 @@ streets home; it never travels the street along the park. A tap or a key skips i
 the player plays a few runs with it before it is kept, and it is built to be taken out whole (one
 class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
 
-- **It plays on a day that walks the tutorial, from a title's start**: day 1's first attempt, and a
+- **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
   is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
-  A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
+  **Day 2 opens on no shot** (inbox #1954 in cozy-squirrel). A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
   tutorial route, an authored scene's (every generated city has one).
 - **The length** is `REST_SECONDS` (1 s on the park) and `TRAVEL_SECONDS` (5 s along the whole route,
   whatever its length), constants on the class. The camera is a plain `Camera2D` of its own, at her
@@ -1378,7 +1378,10 @@ from day 8 — telegraphs in silence.
 (`DaySpec.walks_the_tutorial()`), its lessons are placed at dawn outside the bags on the way to the
 tutorial park (`DawnTutorial`), the director's handouts are held on that route on her way to the
 park and on her walk home as far as the third lesson's street, but for day one's two dog walkers,
-which that street sends her, and a retried day 1 replays them.
+which that street sends her, and a retried day 1 replays them. **Day 2 walks its route with no
+lesson rigged** (its layout is empty): the director hands out nothing while she is on the route
+before the park and runs its bag from the park on, and the way-to-park bubble waits for the second
+park to come into view (`TutorialRoute.is_walked_again()`).
 `docs/EVENTS.md`, "Day 1's lessons on the tutorial route", has the lessons and their rows.
 
 ## Tearing a poster down

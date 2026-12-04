@@ -65,6 +65,7 @@ func run(t: TestRunner) -> void:
 	await _test_title_leads_to_the_day_brief_with_nothing_charged(t)
 	await _test_title_leads_to_the_day_brief_with_a_charged_nerve(t)
 	await _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(t)
+	await _test_a_resumed_day_two_plays_no_opening_shot(t)
 	await _test_a_section_of_the_escape_writes_its_walk_as_the_walk_starts(t)
 	await _test_title_leads_to_the_ending_on_the_last_nerve(t)
 	await _test_the_hand_over_to_the_escape_carries_a_pending_save_over(t)
@@ -537,6 +538,30 @@ func _test_a_resumed_day_one_plays_the_opening_shot_once_its_brief_is_continued(
 		t.check(_on_disk().get("day_under_way") == true, "and the save says the day is under way")
 		_shut(t, main)
 		_save.clear()
+
+## **A resumed day 2 plays no opening shot**, though the city hands it a tutorial route (day 2 walks
+## its route to the second park): the shot is day 1's alone (`DaySpec.opens_on_a_shot()`), so the
+## brief's continue hands her the day at once, the tree running, with the route on the day's streets
+## and no shot ever begun.
+func _test_a_resumed_day_two_plays_no_opening_shot(t: TestRunner) -> void:
+	_begin()
+	var run := RunState.new()
+	run.start_run(236)
+	run.header().set_day(2)
+	_saved(run, false)
+	var main := await _boot(t, _windowed(), Calls.new())
+	await Boot.press_title(t, main, "Tap")
+	t.check(_running_shot(main) == null and Boot.summary(main).is_showing(),
+			"the title leads to day 2's brief, no shot begun")
+	await Boot.press_continue(t, main)
+	await Boot.UI.frames(t)
+	t.check(_running_shot(main) == null and not Boot.summary(main).is_showing()
+			and not t.get_tree().paused,
+			"continuing the brief hands her day 2 with no opening shot, the tree running")
+	t.check(Boot.city(main).streets().tutorial_route() != null,
+			"day 2 walks a tutorial route all the same")
+	_shut(t, main)
+	_save.clear()
 
 ## **A section of the escape saves its walk as it starts**, so a game closed inside the walk is known
 ## to have lost that stretch of the run's total time: a resumed escape opens on its section's brief,

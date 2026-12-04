@@ -17,8 +17,6 @@ extends RefCounted
 ## - **A body in the box at the street's end** reaching its last open sidewalk is refused.
 ## - **Only her routes' streets**: a street beside the routes and one off them keep their two
 ##   walls.
-## - **And the streets kept beside them** (day 1's walk left open on day 2): a street off the
-##   routes handed in as kept refuses a second body across from the first.
 ## - **A plan read once is read again once it has moved**: a stall refused across from another is
 ##   allowed once the other stands far from the street (`EventPlan.stand_where()`).
 ## - **A body is read where it stands**: a leaf blower drawn on the south sidewalk's outer row
@@ -46,7 +44,6 @@ func run(t: TestRunner) -> void:
 	_test_a_street_a_seal_closes_refuses_nothing(t)
 	_test_a_body_in_the_end_box_is_refused(t)
 	_test_only_her_routes_streets_are_asked(t)
-	_test_a_kept_street_keeps_a_sidewalk(t)
 	_test_a_body_is_read_where_it_stands(t)
 	_test_a_plan_read_once_is_read_again_once_it_moves(t)
 
@@ -192,33 +189,6 @@ func _test_only_her_routes_streets_are_asked(t: TestRunner) -> void:
 				and _rule().allows(_standing("market_stall", second_tile), second_tile, first, first),
 				"a street %s keeps its two walls" % ("beside the routes"
 				if view == PlacementView.View.ROUTE_ADJACENT else "off the routes"))
-
-## The two ends of a street off the routes, one on each sidewalk, three tiles in from its west or
-## north end.
-func _across(segment: StreetNetwork.Segment) -> Array[Vector2i]:
-	var rect := segment.tile_rect()
-	var first_tile := rect.position + (Vector2i(3, 0) if segment.horizontal else Vector2i(0, 3))
-	var second_tile := first_tile + (Vector2i(0, rect.size.y - 1) if segment.horizontal
-			else Vector2i(rect.size.x - 1, 0))
-	return [first_tile, second_tile]
-
-## A street off the routes keeps its two walls (`_test_only_her_routes_streets_are_asked`), unless
-## it is handed in as kept: day 1's walk on the day that leaves it open.
-func _test_a_kept_street_keeps_a_sidewalk(t: TestRunner) -> void:
-	var segment := _map.street_network().by_key(Vector3i(7, 7, 0))
-	var tiles := _across(segment)
-	var first: Array[EventPlan] = [_standing("market_stall", tiles[0])]
-	var second := _standing("market_stall", tiles[1])
-	t.check(_corridor.view_of(segment) == PlacementView.View.OFF_THE_ROUTE
-			and _rule().allows(second, tiles[1], first, first),
-			"the street is off the routes, and with nothing kept a second stall across stands")
-	var kept: Array[StreetNetwork.Segment] = [segment]
-	var keeping := OneSidewalkOpenRule.new(_map, _corridor, kept)
-	t.check(not keeping.allows(second, tiles[1], first, first),
-			"handed in as kept, the street refuses a second stall across from the first")
-	var alone := tiles[1]
-	t.check(keeping.allows(second, alone, NONE, NONE),
-			"and a stall with nothing across stands there")
 
 ## **Read where it stands.** The leaf blower is drawn on the lane tile of the south sidewalk's outer
 ## row, and stands on the middle of the band (`BodyStance.of_plan()`), half a tile in, where its

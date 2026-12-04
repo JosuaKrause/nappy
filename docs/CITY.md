@@ -709,33 +709,32 @@ walks there without a route pointing the way.
   is, the one the spoilers pass over joins the ground nothing may reach
   (`DawnCalmKeptClean`). The player has to find out which.
 
-**On day 2, day 1's walk to the tutorial park stays open**, where she settled in that park on day 1
-(`DaySpec.leaves_the_tutorial_walk_open()`; `City` asks the run's calendar at dawn and hands the
-answer in the day's `DayStreets`, `tutorial_walk_left_open()`). The park is spoiled and off day 2's
-tree like any used area. The tutorial route's lesson streets carry no seal (`SealPlanner`) and no
-closure (`ClosurePlanner`); the park street, which the route does not run down, is a street like
-any other beside a used park there, and the day's rows keep one sidewalk of each open past their bodies, as
-on a street of her routes ("A street of her routes keeps one sidewalk past its bodies"), so walking
-the same way again leads her to the park and shows it spoiled. *(minty-dolphin #834: "spoiled
-actually teaches the lesson. there should be a path that touches the first day's park so the player
-learns this lesson (since they are free to go to it again)".)* It is a path, not a route: the tree
-grows no branch along it, so it carries no kerb tint, the off-route placement may stand rows on it
-as on any street off the tree, wall rows included, short of shutting both of a street's sidewalks,
-and its side streets are sealed like every other. **Only the tutorial park's walk is left open**:
-the player tied the lesson to the close park day 1 is built around and to walking the same path
-again, which finds that park spoiled (curly-moose #819, its third point, answering the close park of
-its second; minty-dolphin #834, "the first day's park"). Where she settled anywhere else on day 1,
-nothing is left open, and that park may lie behind seals like any used area. Leaving a street
+**Day 2 walks its own tutorial route, to the second park** (`DaySpec.tutorial_walk()`, the second walk;
+`City.start_day()` hands the day's route on to `DayStreets`, the tree, the seals, the dawn and
+the director). The route is the remembered streets, day 1's four lesson streets, and the leg, one
+street more to a junction at the second park's near corner, the tree's branch to that park and the
+line she walks. **Where she settled in the first park on day 1** it is spoiled and off day 2's tree like
+any used area, and where she settled anywhere but the second park the same route is handed and the first
+park is clean, off nothing. The first walk's park street, the spur, is left open with the second park's own
+street: the seals skip both, the closures refuse both and the dawn records their units empty, no row
+standing on either (`TutorialRoute.leaves_open()`), so the same walk still shows the first park, spoiled
+where she settled there, to a player who goes on past it. A path, not a route: the spur carries no kerb tint.
+**Only a route whose park she has not settled in is handed**: where she settled in the second park on
+day 1, day 2's route would end at a spoiled park, no branch could be grown along it, and the day is an
+ordinary one, facing south, with the park she remembers shown spoiled as any is. Leaving a street
 unsealed and unclosed only adds ground she can reach, so no guarantee rests on it.
+*(minty-dolphin #834: "spoiled actually teaches the lesson. there should be a path that touches the
+first day's park so the player learns this lesson (since they are free to go to it again)".)*
 
 **The dead end she meets early on day 2 is a side street at her doorstep's junctions with both
 sidewalks shut**, the player's own words for the entry grassy-beaver's lesson (c), turning around at
 a dead end: "a deadend / both sidewalks are blocked" (curly-moose #819). Every street off the tree
 is sealed, so such a side street that day 2's tree leaves off it is usually one. A thinned soft pair
 leaves one sidewalk open and a car accident's gaps can be walked, so neither is a dead end by those
-words. Nothing builds one on purpose, so a city can have none; the probe
-`tests/probes/grassy_beaver_day_two.gd` counts them, and the record grassy-beaver-rosy-trout holds
-what it found.
+words. Nothing builds one on purpose, so a city can have none; the record
+grassy-beaver-rosy-trout holds how many a city has, counted when day 2 had no route of its own, and
+`tests/probes/grassy_beaver_day_two.gd` measures what day 2 leaves on its route instead (the record
+merry-lark-gray-owl holds what it printed).
 
 ## Road closures
 
@@ -859,7 +858,7 @@ a shut street is the street with nobody on it, and that is legible from a block 
   (`StreetNetwork.segment_containing`). In the escape it marks the streets the two chains run
   through. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
   marks (`RouteSource.marks_the_kerb_at()`). **It is drawn on every day, day 1's included**
-  ("The streets point the way on day 1"). The trial's question is whether a hint this quiet can stay
+  ("The streets point the way on days 1 and 2"). The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
   legibility" is named a paragraph above as not existing.
 - **The main road as a soft block** — the one thing in the design that would divide the city into
@@ -1167,9 +1166,9 @@ goal into an artefact of how the two routes are found.
 route is an offer the day makes when the ground allows one. What must still hold absolutely is only
 that **some** calm is reachable.
 
-**On day 1 the tutorial park's branch is the tutorial route.** `RouteTree.for_day()` takes the
-day's tutorial route as a required argument, null on every day but the one whose spec walks it
-(`DaySpec.walks_the_tutorial()`). It adopts the route as the tutorial park's branch before any other
+**On a tutorial day the tutorial park's branch is the tutorial route.** `RouteTree.for_day()` takes the
+day's tutorial route as a required argument, null on every day but the two whose spec walks one
+(`DaySpec.walks_the_tutorial()`, days 1 and 2). It adopts the route as the tutorial park's branch before any other
 grows, the shortest way from the park to the doorstep's street along the route's line
 (`TutorialRoute.line_ground()`: the sidewalk she is meant to walk along each lesson street, the
 junction boxes and the end cell), so the sidewalk the tree walks is the line's and the far one is where a lesson's
@@ -1414,11 +1413,11 @@ street a closure, a seal or the region wall already closes keeps no sidewalk to 
 The streets beside the routes and off them keep their blocking events all over (PLAYTEST-17), and
 the escape keeps its own, stricter rule (`DaySpec.keeps_her_walk_open()`).
 
-**Day 1's walk keeps one too, on the day that leaves it open** (day 2, "Shutting a spent park"):
-its lesson streets are off the day's tree, yet the walk is the path she is meant to walk again, so
-each is a street that needs one sidewalk walkable, and the rule asks them as it asks a route's
-streets (`DawnContext.use_the_walk_left_open()`, and the same streets handed to the sitings made
-while she walks, `SitingMaker`).
+**The streets a tutorial route leaves open are asked by the corridor's own view**: the route's lesson
+streets are on the day's tree on both tutorial days, so the rule asks them as it asks any route's
+streets; the streets the route leaves open ("Shutting a spent park") are streets off the tree, drawn
+empty at dawn (`DawnTutorial` records their units empty: on day 1 the park street, on day 2 the park
+street and the spur), so the rule has nothing to ask there.
 
 **The line rules do not already hold it on a route's street.** They ask only a row that counts
 against her line, and a pursuer (the alley robbery, the charging dog) does not, since it follows her
@@ -1920,7 +1919,8 @@ the alley-mouth chance is multiplied by the same share. The tree, the routing an
 are untouched: a street left unsealed is still off the tree, it is only no longer walled, and a
 barrier left out only adds ground she can reach.
 
-**On day 1 nothing leaves the tutorial route past its first block** (gentle-owl #1253). The day's
+**On a tutorial day, day 1 and day 2, nothing leaves the tutorial route past its first block**
+(gentle-owl #1253; day 2 is the same walk and one street more). The day's
 tree has no other branch there ("How the corridor is built"), so every side street off the route
 past its first block is one this pass seals, and it seals each **at its mouth on the route** rather
 than mid-street, so a step into it meets the seal at once: a soft pair, never the delivery van,
@@ -1932,17 +1932,19 @@ Every through-alley mouth on a lesson street or a side street's mouth half is wa
 roll. The laid route is one these seals can close ("Guarantees"), which the generator checked before it
 accepted the city, past the first junction and from the first block. `tests/test_seals.gd` holds
 the guarantee on the full walkable tile graph, the main road's sidewalks, the alleys and the open
-ground included, over the city suites' seeds, and takes each mouth seal away in turn to show the
+ground included, over the city suites' seeds, on day 1 and, on every fourth seed of them (`DAY_TWO_SEED_STRIDE`, 4), on day 2 (with the first park clean and
+with it spent, the flood stopping at both parks), and takes each mouth seal away in turn to show the
 flood would see it missing.
 
-**On day 1 the park street is neither sealed nor part of the route**: it is the one open way on
-from the route's last junction, so the sidewalk along the park is open and empty. The day's tree
+**On a tutorial day the streets the route leaves open are neither sealed nor part of the route**: on
+day 1 the park street, on day 2 the second park's street and the spur, the first walk's park street.
+Each is the one open way on from a route's last junction, so the sidewalk along the park is open and empty. The day's tree
 ends at the park's junction and carries one cell of the street, the end cell, which does not put the
 street on the walk, so the seal pass would seal it like any street off the tree:
-`SealPlanner.plan_day()` skips it on the day she walks the route, and the three other streets at its
-far junction keep their mouth seals.
+`SealPlanner.plan_day()` skips them on the days she walks a route, and the other streets at their
+far junctions keep their mouth seals.
 
-**On every other day the streets of a park are sealed like any street off the tree**, the one a
+**On a day that walks no tutorial route the streets of a park are sealed like any street off the tree**, the one a
 route ends beside included, and with R2 every street of every open park (bar one a fallback probe
 walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
@@ -1963,10 +1965,11 @@ cells from. The end cell is the one way onto the park, and leaving a street unse
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
 
-**On day 2 day 1's walk is exempt**, where she settled in the tutorial park: the lesson streets
-carry no seal though day 2's tree leaves them off it, so the same walk leads her to the park she
-used, spoiled ("Shutting a spent park"). Their side streets are sealed like any other, and the park street may carry a seal at its middle
-like any street off the tree, since the walk ends at the park's corner.
+**On day 2 the route's streets carry no seal either**: the lesson streets, day 1's four and the leg, are
+on day 2's tree, and the second park's street and the spur (the first walk's park street) are left
+open by the route (`TutorialRoute.leaves_open()`), so the same walk still leads her to the first park,
+spoiled where she settled there, and on to the second ("Shutting a spent park"). Their side streets are
+sealed at their mouths, as on day 1: a whole soft pair, never thinned.
 
 **A final pass thins the seals.** A small `SealPlanner.SEAL_THINNING_FRACTION` of the day's soft pairs
 lose one body — never a hard seal, never an alley mouth — so a wrong turn stays open long enough to
@@ -2560,25 +2563,27 @@ A collision stays possible because the commit rule is deliberate, and when it ha
 other body. It is not a catalogue row: an event nobody meets in a run is a silhouette and a
 fairness contract spent on decoration.
 
-## The streets point the way on day 1
+## The streets point the way on days 1 and 2
 
-**Nothing that stands only on day 1 tells her where the park is** (inbox #1840 in
+**Nothing that stands only on a tutorial day tells her where the park is** (inbox #1840 in
 merry-wombat, inbox #1841 in merry-wombat): day 1 teaches finding a park with what is there every day, and the city laid round the
 tutorial's ground ("The tutorial's ground") does the pointing. No sign stands at a junction, and the
 kerb tint is drawn on day 1 as on every day, for now
-(inbox #1953 in misty-panda: keep it on all days, and remove it later if the tutorial comes to teach the way without it), on the four lesson streets and the boxes up to the one on the park's corner, never the park's
+(inbox #1953 in misty-panda: keep it on all days, and remove it later if the tutorial comes to teach the way without it), on the four lesson streets (day 2's five: the same four and the leg) and the boxes up to the one on the park's corner, never the park's
 street, and on the streets of the day's other branches.
 
-- **From her door** the opening shot shows the way once, from the park back to the doorstep
-  ("The opening shot", `docs/MECHANICS.md`), and she is put down facing along her street toward the
-  route (`TutorialRoute.facing_from()`, read by `main` as it stands the day's world), since her
-  facing leads the camera.
-- **From play's start** the way-to-park bubble shows the park tree alone, again when the park comes
-  into view (`docs/EVENTS.md`, the thought bubble). In the first block she may go another way, and
+- **From her door** on day 1 the opening shot shows the way once, from the park back to the doorstep
+  ("The opening shot", `docs/MECHANICS.md`): day 2 plays none (inbox #1954 in cozy-squirrel). On both days she is
+  put down facing along her street toward the route (`TutorialRoute.facing_from()`, read by
+  `DayDirector` from the route the day's streets hold once the city is dressed), since her facing leads
+  the camera.
+- **From play's start** on day 1 the way-to-park bubble shows the park tree alone, and on both days
+  again when the park comes into view (`docs/EVENTS.md`, the thought bubble): day 2 shows none at its
+  start, since she walks a way she knows. In the first block she may go another way, and
   the wrong-way bubble offers the way back: it answers a step off the route, in the road or round a
   corner, and a walk along the route backwards.
 - **From the second junction on, every side street is shut at its mouth** by what stands on both its
-  sidewalks, in sight of the junction box ("Sealing the tree", day 1), so a step into a mouth meets its
+  sidewalks, in sight of the junction box ("Sealing the tree", on a tutorial day), so a step into a mouth meets its
   seal within a tile or two and the turn-back bubble names it. At the route's bend one street is open
   past the one she came by, so she reads that the only street open is the way: the reading every later
   day asks of her.

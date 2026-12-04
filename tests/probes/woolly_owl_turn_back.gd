@@ -281,7 +281,7 @@ func run(t: TestRunner) -> void:
 	var standing_while_walking_back := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		if tutorial == null:
 			print("TURN_BACK seed %d: no tutorial route" % seed_value)
 			continue
@@ -460,7 +460,7 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	var map := CityGenerator.generate(seed_value)
 	dawn.map = map
 	var spec := DaySpec.for_day(day)
-	var tutorial: TutorialRoute = TutorialRoute.on(map, map.tutorial_ground().first_walk()) if day == 1 else null
+	var tutorial: TutorialRoute = TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST) if day == 1 else null
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)
@@ -468,7 +468,7 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	var region := RegionPlanner.plan_day(Shipped.rows(), map, spec, tree)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
-	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, spec, rng, tree, region, null, null)
+	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, spec, rng, tree, region)
 	map.close_streets(closures)
 	map.clear_day_holds()
 	for closure in closures:
@@ -491,7 +491,7 @@ func _dawn(seed_value: int, day: int) -> _Day:
 			map.hold_segment(segment.key(), HeldStreets.Why.HOME)
 	rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 	dawn.seals = SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary, map.held_streets(),
-			tutorial, null)
+			tutorial)
 	for key: Vector3i in map.held_streets().keys():
 		if map.held_streets().is_for(key, HeldStreets.Why.SEAL):
 			dawn.shut[key] = true

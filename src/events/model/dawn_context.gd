@@ -12,8 +12,7 @@ extends RefCounted
 ## **It is handed everything it asks**, by whoever makes it: the day's planner (`DayPlanner`), or
 ## `tests/game_dawn.gd` for a suite. What every dawn has comes with the constructor. What a walk
 ## may be without is handed in after it (`use_the_run()`, `use_the_doors()`, `use_what_stands()`,
-## `use_mast_sites()`, `use_trace()`, `use_the_roadblock_row()`, `use_the_walk_left_open()`,
-## `use_the_tutorial_route()`), all
+## `use_mast_sites()`, `use_trace()`, `use_the_roadblock_row()`, `use_the_tutorial_route()`), all
 ## before the dawn is planned:
 ## no phase calls one.
 ##
@@ -41,9 +40,7 @@ var _mast_sites: Array[MastSites.Site] = []
 var _trace: RunTrace = null
 var _rows: EventCatalogue
 var _roadblock_row: EventDef = null
-## The lesson streets of day 1's walk on the day that leaves it open, else none.
-var _walk_left_open: Array[StreetNetwork.Segment] = []
-## Day 1's tutorial route on the day whose spec walks it, else null.
+## The tutorial route on the day whose spec walks one and whose park is unused, else null.
 var _tutorial: TutorialRoute = null
 
 var _corridor: Corridor = null
@@ -105,15 +102,8 @@ func use_trace(trace: RunTrace) -> void:
 func use_the_roadblock_row(row: EventDef) -> void:
 	_roadblock_row = row
 
-## Hands the dawn day 1's walk on the day that leaves it open
-## (`DayStreets.tutorial_walk_left_open()`), null on every other day: the day's rules keep one
-## sidewalk of each of its lesson streets open, as on a route's street (`OneSidewalkOpenRule`).
-func use_the_walk_left_open(route: TutorialRoute) -> void:
-	_walk_left_open = route.lesson_streets() if route else ([] as Array[StreetNetwork.Segment])
-
-## Hands the dawn day 1's tutorial route on the day whose spec walks it
-## (`DayStreets.tutorial_route()`), null on every other day: the lessons stand on it
-## (`DawnTutorial`).
+## Hands the dawn the tutorial route of the day whose spec walks one (`DayStreets.tutorial_route()`),
+## null on every other day: the lessons stand on it (`DawnTutorial`).
 func use_the_tutorial_route(route: TutorialRoute) -> void:
 	_tutorial = route
 
@@ -218,7 +208,7 @@ func spent_one_shots() -> Array[String]:
 func mast_sites() -> Array[MastSites.Site]:
 	return _mast_sites
 
-## Day 1's tutorial route on the day whose spec walks it (`use_the_tutorial_route()`), else null.
+## The tutorial route of the day whose spec walks one (`use_the_tutorial_route()`), else null.
 func tutorial_route() -> TutorialRoute:
 	return _tutorial
 
@@ -300,8 +290,7 @@ func kept_clean() -> Vector2i:
 ## every judge of the dawn: the calm ground to leave alone, the doors' clear ground and the route
 ## rules of the walk's corridor; one waiting guard's notice at a time where the spec keeps it
 ## (`DaySpec.notices_one_at_a_time()`), the walk kept open past what stands on it where the spec
-## keeps that (`DaySpec.keeps_her_walk_open()`, `WalkGround`), and one sidewalk of day 1's walk
-## kept open where the day leaves it open (`use_the_walk_left_open()`).
+## keeps that (`DaySpec.keeps_her_walk_open()`, `WalkGround`).
 func rules() -> StreetInvalidation:
 	if _rules == null:
 		var walk_ground: WalkGround = null
@@ -313,7 +302,7 @@ func rules() -> StreetInvalidation:
 			# final plans too; the price is room the unused trials hold.
 			walk_ground = WalkGround.new(_map, events().standing(), _walk)
 		_rules = StreetInvalidation.new(_map, corridor(), _leave_alone(), _doors,
-				_builder if _spec.notices_one_at_a_time() else null, walk_ground, _walk_left_open,
+				_builder if _spec.notices_one_at_a_time() else null, walk_ground,
 				not _spec.seals_off_the_main_road())
 	return _rules
 

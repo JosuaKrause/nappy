@@ -370,7 +370,7 @@ func _rig_the_chase(heat: int, ahead_of_it: int) -> int:
 	var ids: Array[String] = [STREET_CHASE]
 	return rig_her_route(ids, within, heat).size()
 
-## Day 1's tutorial route on the day whose spec walks it (`use_tutorial_route()`), else null.
+## The tutorial route of the day whose spec walks one (`use_tutorial_route()`), else null.
 var _tutorial: TutorialRoute = null
 ## Whether she has stood in the tutorial park today, which ends the hold on the route for the day.
 var _tutorial_park_reached := false
@@ -381,10 +381,12 @@ var _homeward_dog_walker_sent := false
 ## room.
 var _lessons_dog_walker_retry := 0.0
 
-## **Hands the director day 1's tutorial route** for the day it starts next (`start_day()`), null
-## on a day that does not walk one (`DayStreets.tutorial_route()`). On the day it is handed, the
-## director holds its route bag on the route on her way to the park and on her walk home as far as
-## lesson (3)'s street, but for lesson (3)'s dog walkers (`_holds_the_tutorial_route()`). *Proposed,
+## **Hands the director the tutorial route** of the day it starts next (`start_day()`), null on a day
+## that does not walk one (`DayStreets.tutorial_route()`). On the day it is handed, the
+## director holds its route bag on the route on her way to the park and, where the route teaches
+## lesson (3), on her walk home as far as lesson (3)'s street, but for lesson (3)'s dog walkers
+## (`_holds_the_tutorial_route()`); a route that rigs none (day 2's) hands out nothing while she is on
+## it before the park and runs its bag from the park on. *Proposed,
 ## not asked for:* the player's words name dawn placement only (gentle-owl #1253); the hold is the
 ## design's pick, open to the player's correction.
 func use_tutorial_route(route: TutorialRoute) -> void:
@@ -1161,13 +1163,14 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 		_owed.append(_forced)
 	return [handed, path, sited[1], sited[2]]
 
-## **Whether the director holds her route bag where she is, `tile`, on the tutorial route's day**:
-## on the route, or on ground that touches the tutorial park (`TutorialRoute.touches_its_park()`: her
-## last steps to the grass), before she has stood in the park, and on her walk home until lesson (3)'s
-## street has sent her its second dog walker, while she is on that street or the route between it
-## and the park (`TutorialRoute.lies_toward_the_park()`). Held, the one handout is lesson (3)'s dog
-## walker (`_send_the_lessons_dog_walker()`); the cat, the loose dog and the rest would land between
-## the lessons and blur them. Off the route, and on it homeward of lesson (3)'s street, the bag runs
+## **Whether the director holds her route bag where she is, `tile`, on a tutorial route's day**:
+## on the route, or on ground that touches the route's own park (`TutorialRoute.touches_its_park()`: her
+## last steps to the grass), before she has stood in that park, and, where the route teaches lesson
+## (3), on her walk home until lesson (3)'s street has sent her its second dog walker, while she is
+## on that street or the route between it and the park (`TutorialRoute.lies_toward_the_park()`, false
+## where the route has no lesson (3): nothing rigged is still owed). Held, the one handout is lesson
+## (3)'s dog walker (`_send_the_lessons_dog_walker()`), where the route has one; the cat, the loose
+## dog and the rest would land between the lessons and blur them. Off the route, and on it homeward of lesson (3)'s street, the bag runs
 ## at its ordinary pace. *Proposed, not asked for:* the hold, and that it lasts on the walk home to
 ## lesson (3)'s street, are the design's and the builder's picks, open to the player's correction.
 func _holds_the_tutorial_route(tile: Vector2i) -> bool:
@@ -1178,7 +1181,7 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 	if not _tutorial_park_reached:
 		return true
 	return not _homeward_dog_walker_sent \
-			and _tutorial.lies_toward_the_park(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM, tile)
+			and _tutorial.lies_toward_the_park(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)
 
 ## **Lesson (3)'s dog walker, the one handout on the tutorial route while it is held**
 ## (`_holds_the_tutorial_route()`): the rig's first dog walker (`_rig_day_one()`) sent toward her on
@@ -1200,7 +1203,8 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	var tile := _map.world_to_tile(at)
 	var homeward := _tutorial_park_reached
 	if (_homeward_dog_walker_sent if homeward else _lessons_dog_walker_sent) \
-			or not _tutorial.is_coming_to_lesson(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM, tile, homeward):
+			or not _tutorial.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile,
+					homeward):
 		return []
 	_lessons_dog_walker_retry -= delta
 	if _lessons_dog_walker_retry > 0.0 or _owed.is_empty() or _owed[0] != null:
@@ -1209,7 +1213,7 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	if not next or next.id() != DAY_ONE_DOG_WALKER:
 		return []
 	var sited := [PackedVector2Array(), 0.0, null]
-	if _tutorial.is_on_lesson(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM, tile):
+	if _tutorial.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile):
 		sited = _sited(next, at, heading, view)
 	if (sited[0] as PackedVector2Array).is_empty():
 		sited = [_down_the_lessons_street(next, at, view, homeward), 0.0, null]
@@ -1233,7 +1237,7 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 ## measured from her closes the window between the far end leaving her reach and coming into sight.
 func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		homeward: bool) -> PackedVector2Array:
-	var way := _tutorial.way_toward_her_along(TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM, homeward)
+	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, homeward)
 	var centre := view.camera_view().get_center() \
 			if view and view.camera_view().has_area() else at
 	if way.size() < 2 or way[0].distance_to(centre) > _lesson_walker_reach() \

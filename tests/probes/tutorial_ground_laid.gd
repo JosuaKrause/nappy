@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 		if CityGenerator._tutorial_ground_problem(map) == "":
 			counts["ground holds"] += 1
 		var ground := map.tutorial_ground()
-		var junctions := ground.first_walk().junctions()
+		var junctions := ground.walks()[0].junctions()
 		counts["east" if junctions[1].x > junctions[0].x else "west"] += 1
 		counts["south" if junctions[4].y > junctions[0].y else "north"] += 1
 		if map.precinct_stretches().size() < 2:

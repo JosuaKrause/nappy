@@ -164,6 +164,7 @@ src/
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
 	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
 	                      cells of the edge beside a junction's box, where a route steps off to it
+	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
 	tutorial_route.gd     one walk's tutorial route (day 1's, or day 2's), read off the ground the
 	                      generator laid: its lesson streets, the streets it leaves open, the side
 	                      streets and alley mouths off it, the ground it keeps and the cell where it
@@ -227,6 +228,8 @@ src/
 	  event_draft.gd        the one way a row is written: one statement per setting and part, then build()
 	  event_scenery_parts.gd registered bounds and atlas names for the source-art spans of pipe and crash scenery
 	  event_catalogue.gd    every event, defined in code
+	  tutorial_lessons.gd   the lessons of each tutorial walk as data: the lesson numbers, the street and
+	                        sidewalk each row stands on and where its offers start
 	  placement_view.gd     the three views on the city's events: on the route, route-adjacent, off it
 	  placement_ground.gd   the four kinds of ground a unit is: a street, a junction box, an alley, a
 	                        park or a square, and which tile types each holds for a row to stand on

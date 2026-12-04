@@ -23,21 +23,20 @@ static func _seeds() -> Array[int]:
 		found.append(i)
 	return found
 
-## The lesson rows the route has a street for, as a set.
+## The lesson rows the route's layout stands, as a set.
 static func _lessons(route: TutorialRoute) -> Dictionary:
 	var found := {}
-	if route.lesson_street(TutorialRoute.Lesson.NOISE_PASSED_WIDE):
-		found[DawnTutorial.NOISE_PASSED_WIDE] = true
-	if route.lesson_street(TutorialRoute.Lesson.CROSSING_WITH_NO_CARS):
-		found[DawnTutorial.SHUTS_HER_SIDEWALK] = true
-	if route.lesson_street(TutorialRoute.Lesson.TIMING_THE_YELLER):
-		found[DawnTutorial.PACES_HER_SIDEWALK] = true
+	for slot in route.lesson_slots():
+		found[slot.row_id()] = true
 	return found
 
 ## Whole tiles between the nearest end of `beat`, the yeller's route, and the box of the junction
 ## she comes onto his street at (lesson (5)'s): 0 for an end on the box or beside it.
 static func _beat_gap(map: CityMap, route: TutorialRoute, beat: PackedVector2Array) -> int:
-	var junction := route.arrives_at(route.lesson_street(TutorialRoute.Lesson.TIMING_THE_YELLER))
+	var junction := Vector2i.ZERO
+	for slot in route.lesson_slots():
+		if slot.row_id() == TutorialLessons.PACES_HER_SIDEWALK:
+			junction = route.arrives_at(route.lesson_streets()[slot.street()])
 	var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
 	var nearest := 1 << 30
 	for point in beat:
@@ -58,7 +57,7 @@ func run(t: TestRunner) -> void:
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)
-		var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
+		var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		if not route:
 			missing.append("%d: no route" % seed_value)
 			continue
@@ -72,7 +71,7 @@ func run(t: TestRunner) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_value
 		var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, {},
-				map.held_streets(), route, null)
+				map.held_streets(), route)
 		var dawn := GameDawn.of(spec, rng, map).on(tree).standing(seals).tutorial(route).planned()
 		var units := {}
 		for unit in route.units_past_the_first_block():
@@ -85,7 +84,7 @@ func run(t: TestRunner) -> void:
 			var location := dawn.locations().holding(tile, map.tile_at(tile))
 			if location and units.has(location.part_of()):
 				on_units[plan.row_id()] = int(on_units.get(plan.row_id(), 0)) + 1
-				if plan.row_id() == DawnTutorial.PACES_HER_SIDEWALK:
+				if plan.row_id() == TutorialLessons.PACES_HER_SIDEWALK:
 					var gap := _beat_gap(map, route, plan.walks())
 					beat_gaps[gap] = int(beat_gaps.get(gap, 0)) + 1
 		var lessons := _lessons(route)

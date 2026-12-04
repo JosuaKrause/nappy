@@ -139,10 +139,6 @@ func _init(east: bool, south: bool, home: Vector2i) -> void:
 
 # ---------------------------------------------------------------- questions ---
 
-## Day 1's walk: four lesson streets to the first park, the walk play hands a route for today.
-func first_walk() -> Walk:
-	return _first
-
 ## Both walks, the first first: day 1's, and day 2's, which is the first walk's streets and the leg
 ## to the second park.
 func walks() -> Array[Walk]:

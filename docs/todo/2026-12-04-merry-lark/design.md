@@ -398,7 +398,7 @@ and two existing answers change their reach:
 | `DawnTutorial` | stands day 1's three rows, records the route's other locations and the park street's empty | stands day 2's rows from the lesson table (section 7), records the rest, the spur's and S7's empty |
 | `EventDirector` | holds its bag on the route and on ground touching the park until she stands in the park, but for the two rigged dog walkers | holds its bag on the route and on ground touching B until she stands in B; sends nothing while held; ordinary pace from then on |
 | `HintWatch.begin_walk()` | hands the route to the watchers | the same |
-| `Main._facing_as_the_day_starts()` | faces her along her street toward the route | the same on day 2 |
+| `DayDirector._facing_as_she_is_put_down()` (puts her down facing along the day's route, read once from what the dawn decided) | faces her along her street toward the route | the same on day 2 |
 
 The director's day-one rig (`_rig_day_one()`, two dog walkers) is keyed on what the day sends, not on
 the route, and stays day 1's. `_holds_the_tutorial_route()` ends its homeward clause when no homeward

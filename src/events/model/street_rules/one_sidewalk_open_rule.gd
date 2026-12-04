@@ -21,15 +21,6 @@ extends StreetRule
 ## "areas that outside the paths should have blocking events all over"), and the escape's walk
 ## keeps its own rule.
 ##
-## **And day 1's walk left open on day 2** (`kept`, the tutorial route's lesson streets,
-## `DayStreets.tutorial_walk_left_open()`): those streets are off the day's tree, yet the walk is
-## the path she is meant to walk again to the park she used *(minty-dolphin #834, the player:
-## "there should be a path that touches the first day's park so the player learns this lesson
-## (since they are free to go to it again)")*, so each is a street that needs one sidewalk
-## walkable, and the draw keeps one there as on a route's street. Without it, rows that take a
-## whole sidewalk each (a café's tables, a van) stand on both sides of a lesson street now and then
-## and shut the walk.
-##
 ## **Why the line rules do not already hold it there**: they ask only a row that counts against
 ## the line (`EventPlan.counts_against_the_line()`), and a pursuer (the alley robbery, the charging
 ## dog) does not, since it follows her rather than holding a tile, yet it stands as a body. So a
@@ -59,8 +50,6 @@ extends StreetRule
 
 var _map: CityMap
 var _corridor: Corridor
-## The keys of the streets kept beside her routes' own (`kept`), as a set.
-var _kept := {}
 ## What this rule has read of each plan it was asked among (`_body_of()`), by plan: whether it
 ## blocks the way and where its body stands, so a plan is read once however many candidates and
 ## streets are judged among it. A reading is made again once the plan has changed
@@ -82,14 +71,10 @@ class _Body extends RefCounted:
 		version = of_version
 
 ## The rule on `map` for the routes `corridor` runs (null for a walk with no route tree: no street
-## is on a route then), and for `kept`, the streets off them that keep a sidewalk too: day 1's walk
-## left open, or none.
-func _init(map: CityMap, corridor: Corridor,
-		kept: Array[StreetNetwork.Segment] = []) -> void:
+## is on a route then).
+func _init(map: CityMap, corridor: Corridor) -> void:
 	_map = map
 	_corridor = corridor
-	for street in kept:
-		_kept[street.key()] = true
 
 ## Overrides StreetRule.read_ahead.
 func read_ahead(plans: Array[EventPlan]) -> void:
@@ -124,11 +109,8 @@ func _streets_reached_by(plan: EventPlan) -> Array[StreetNetwork.Segment]:
 			found.append(street)
 	return found
 
-## Whether `street` keeps a sidewalk: a route of the day runs along it, or it is one of the
-## streets kept beside them.
+## Whether `street` keeps a sidewalk: a route of the day runs along it.
 func _keeps_a_sidewalk(street: StreetNetwork.Segment) -> bool:
-	if _kept.has(street.key()):
-		return true
 	return _corridor != null \
 			and _corridor.view_of(street) == PlacementView.View.ON_THE_ROUTE
 

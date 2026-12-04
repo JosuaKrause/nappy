@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_a_city_section_won_carries_the_way_out(t)
 	_test_a_day_starts_in_its_order(t)
 	_test_day_one_starts_car_free_on_the_tutorial_route(t)
+	_test_she_is_put_down_facing_along_the_days_route(t)
 	_test_each_walk_starts_the_thought_bubbles_afresh(t)
 	_test_the_city_section_starts_on_its_settings(t)
 	_test_the_building_section_starts_with_no_city(t)
@@ -326,7 +327,7 @@ func _start_rig(t: TestRunner, spec: DaySpec, in_building := false, scene: Autho
 		var no_closures: Array[RoadClosure] = []
 		streets.begin_day(null, null, no_closures, tutorial)
 		world = DayWorld.in_the_city(city, map, streets, crowd, posters, events, player,
-				baby, Vector2(100.0, 200.0), home_map, exits, Vector2.DOWN)
+				baby, Vector2(100.0, 200.0), home_map, exits)
 	var worlds := _FakeWorlds.new(world, _asked)
 	var director := DayDirector.new(_run.calendar(), _run.facts(), _run.attempt_spend())
 	director.use_the_world(null, resistance, clock)
@@ -403,14 +404,37 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 			and clock.spec() == spec, "the clock runs the day's own spec and length")
 	_put_the_start_away(rig)
 
+## A tutorial route whose first junction lies east of the doorstep the rig puts her down at
+## (100, 200): along the doorstep's street, which runs east and west, it leaves toward the east.
+func _route_to_the_east() -> TutorialRoute:
+	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
+	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
+	var junctions: Array[Vector2i] = [Vector2i(1, 0)]
+	return TutorialRoute.new(CityMap.new(), home, streets, junctions, Vector2i.ZERO, Rect2i())
+
+## **She is put down facing along the route the dawn handed the day**, on day 1 and on day 2 alike
+## (the route is read from the day's streets once the city is dressed, `DayStreets.tutorial_route()`),
+## and facing south, out of her door, on a day that walks none.
+func _test_she_is_put_down_facing_along_the_days_route(t: TestRunner) -> void:
+	for day: int in [1, 2]:
+		var spec := DaySpec.for_day(day, 210.0)
+		var rig := _start_rig(t, spec, false, null, _route_to_the_east())
+		_start(rig["director"], spec)
+		t.check(_asked.has("reset_at (100.0, 200.0) (1.0, 0.0)"),
+				"day %d's start puts her down facing east, along the route (%s)" % [day, _asked])
+		_put_the_start_away(rig)
+	var plain := DaySpec.for_day(3, 210.0)
+	var rig := _start_rig(t, plain)
+	_start(rig["director"], plain)
+	t.check(_asked.has("reset_at (100.0, 200.0) (0.0, 1.0)"),
+			"a day that walks no route puts her down facing south (%s)" % [_asked])
+	_put_the_start_away(rig)
+
 ## **Day 1 on the tutorial route hands the crowd the car-free start**, every other day takes it away
 ## and lets the cars in first. A start with no title in front of it holds the cars before the
 ## morning is populated; the boot's first walk, which has the title, holds them on its first tick.
 func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
-	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
-	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
-	var junctions: Array[Vector2i] = []
-	var route := TutorialRoute.new(null, home, streets, junctions, Vector2i.ZERO, Rect2i())
+	var route := _route_to_the_east()
 	var spec := DaySpec.for_day(1, 210.0)
 	var rig := _start_rig(t, spec, false, null, route)
 	var director: DayDirector = rig["director"]
@@ -453,12 +477,10 @@ func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
 	_put_the_start_away(rig)
 
 ## **Each walk in a city starts the thought bubbles afresh** (`HintWatch.begin_walk()`), as the
-## car-free start is started: handed today's tutorial route on a day that walks it, a retry of it
-## included, and none on any other day. The watch is a fake that records what it is handed.
+## car-free start is started: handed today's tutorial route on a day that walks one (day 1's or day
+## 2's), a retry of it included, and none on any other day. The watch is a fake that records what it is handed.
 func _test_each_walk_starts_the_thought_bubbles_afresh(t: TestRunner) -> void:
-	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
-	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
-	var route := TutorialRoute.new(null, home, streets, [] as Array[Vector2i], Vector2i.ZERO, Rect2i())
+	var route := _route_to_the_east()
 	var day_one := DaySpec.for_day(1, 210.0)
 	var hints := _FakeHints.new()
 	var rig := _start_rig(t, day_one, false, null, route)
@@ -473,8 +495,16 @@ func _test_each_walk_starts_the_thought_bubbles_afresh(t: TestRunner) -> void:
 	world = rig["world"]
 	world.use_hints(hints)
 	_start(rig["director"], day_two)
-	t.check(hints.walks().size() == 3 and hints.walks()[2] == null,
-			"day 2 starts the watch with no route")
+	t.check(hints.walks().size() == 3 and hints.walks()[2] == route,
+			"day 2 starts the watch with its route")
+	_put_the_start_away(rig)
+	var day_three := DaySpec.for_day(3, 210.0)
+	rig = _start_rig(t, day_three, false, null, null)
+	world = rig["world"]
+	world.use_hints(hints)
+	_start(rig["director"], day_three)
+	t.check(hints.walks().size() == 4 and hints.walks()[3] == null,
+			"day 3 starts the watch with no route")
 	_put_the_start_away(rig)
 	hints.free()
 

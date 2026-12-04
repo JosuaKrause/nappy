@@ -119,6 +119,7 @@ func run(t: TestRunner) -> void:
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
+	_test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t)
 	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
 	_test_the_street_chase_is_rigged_on_day_3_alone(t)
 	_test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chases_bag(t)
@@ -1413,19 +1414,19 @@ class FakeTutorialRoute extends TutorialRoute:
 	func has_in_its_park(tile: Vector2i) -> bool:
 		return tile.y < PARK_ROW
 	## Overrides TutorialRoute.is_on_lesson.
-	func is_on_lesson(lesson: TutorialRoute.Lesson, tile: Vector2i) -> bool:
-		return lesson == TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM \
+	func is_on_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
+		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM \
 				and tile.y >= LESSON_ROWS.x and tile.y < LESSON_ROWS.y
 	## Overrides TutorialRoute.is_coming_to_lesson.
-	func is_coming_to_lesson(lesson: TutorialRoute.Lesson, tile: Vector2i,
+	func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 			homeward := false) -> bool:
 		return is_on_lesson(lesson, tile) or (not way.is_empty() and not homeward
-				and lesson == TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM and tile.y >= LESSON_ROWS.y)
+				and lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y >= LESSON_ROWS.y)
 	## Overrides TutorialRoute.lies_toward_the_park.
-	func lies_toward_the_park(lesson: TutorialRoute.Lesson, tile: Vector2i) -> bool:
-		return lesson == TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM and tile.y < LESSON_ROWS.y
+	func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
+		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y < LESSON_ROWS.y
 	## Overrides TutorialRoute.way_toward_her_along.
-	func way_toward_her_along(_lesson: TutorialRoute.Lesson,
+	func way_toward_her_along(_lesson: TutorialLessons.Lesson,
 			_homeward := false) -> PackedVector2Array:
 		return way
 
@@ -1546,6 +1547,44 @@ static func _first_sent_from_the_far_end(lead: float) -> Array:
 		if due.size() >= 2:
 			return [row, due]
 	return [-1, []]
+
+## **A route with nothing rigged hands out nothing while she is on it before the park, and runs its
+## bag from the park on** (day 2's, which teaches no lesson (3)): handed a route whose lesson answers
+## are all false, the director sends no dog walker anywhere, holds the bag on the route and on the
+## ground that touches the park until she has stood in the park, and then runs it on the clock on her
+## walk home as on any ground.
+func _test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t: TestRunner) -> void:
+	var director := EventDirector.new(Shipped.rows(), _street())
+	director.use_way_on(FakeWayOn.new())
+	director.use_tutorial_route(_BareRoute.new())
+	var plans: Array[EventPlan] = []
+	for _i in 3:
+		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	director.start_day(2, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	var before := ""
+	for _i in 5:
+		before += _handed_at(director, Vector2i(4, 70))
+		before += _handed_at(director, HER, 0.1)
+	t.check(before == "", "nothing is handed out on the route before the park, lesson (3)'s "
+			+ "street included (%s)" % before)
+	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	t.check(_handed_at(director, Vector2i(4, 20), 30.0, Vector2.DOWN) != "",
+			"once she has stood in the park the bag runs on the clock on the way home")
+
+## A fake route that teaches no lesson: every answer about a lesson's street is false.
+class _BareRoute extends FakeTutorialRoute:
+	## Overrides test_event_director.FakeTutorialRoute.is_on_lesson.
+	func is_on_lesson(_lesson: TutorialLessons.Lesson, _tile: Vector2i) -> bool:
+		return false
+	## Overrides test_event_director.FakeTutorialRoute.is_coming_to_lesson.
+	func is_coming_to_lesson(_lesson: TutorialLessons.Lesson, _tile: Vector2i,
+			_homeward := false) -> bool:
+		return false
+	## Overrides test_event_director.FakeTutorialRoute.lies_toward_the_park.
+	func lies_toward_the_park(_lesson: TutorialLessons.Lesson, _tile: Vector2i) -> bool:
+		return false
 
 ## **An ordinary day 1, with no tutorial route, is not held**: the first handout comes on the
 ## clock's turn wherever she walks.

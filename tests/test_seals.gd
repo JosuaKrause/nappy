@@ -24,7 +24,7 @@ extends RefCounted
 ## a seal. Whether nothing leaves that route past its first block is a question about all four
 ## together on the ground a real city has (absent streets, their leftover pavement, alleys, street
 ## trees), the cases where it has been found to fail, so the cases plan the day as the dawn does
-## (`_plan_day_one()`) on cities the generator made, over the city suites' seeds. The pedestrian
+## (`_plan_tutorial_day()`) on cities the generator made, over the city suites' seeds. The pedestrian
 ## streets' cases ask what a seal leaves open across a precinct the way the crowd and she meet it,
 ## the footprint the crowd steers round (`EventSpawner.footprint_of()`) and the solid pieces that
 ## hold her off (`WalkGround`), on the city whose precincts showed the gap.
@@ -76,10 +76,11 @@ func run(t: TestRunner) -> void:
 	_test_a_fallen_tree_seal_only_seals_a_tree_lined_street(t)
 	_test_the_catalogue_sees_a_seal_at_a_route_junction(t)
 	_test_day_one_seals_each_side_street_at_its_mouth(t)
+	_test_day_two_seals_each_side_street_at_its_mouth(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
-	_test_day_two_leaves_day_ones_walk_open(t)
+	_test_day_two_walk_is_left_open(t)
 	_test_a_seal_stands_clear_of_the_end_cell_of_a_route(t)
 	_test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t)
 	_test_no_seal_covers_an_end_cell_on_a_real_day(t)
@@ -387,15 +388,17 @@ var _seal_cache: Dictionary = {}
 
 var _tutorial_cache: Dictionary = {}
 
-## The run's tutorial route on a day whose spec walks it, null on every other day: what the game
-## hands the day's tree and seals (`main` works it out once from the city, `City` hands it on for
-## that day alone).
+## The run's tutorial route on a day whose spec walks one, null on every other day: what the game
+## hands the day's tree and seals (`main` works the walks out once from the city, `City` hands the
+## day's on for that day alone).
 func _tutorial_for(map: CityMap, day: int) -> TutorialRoute:
-	if not DaySpec.for_day(day).walks_the_tutorial():
+	var walk := DaySpec.for_day(day).tutorial_walk()
+	if walk == DaySpec.TutorialWalk.NONE:
 		return null
 	if not _tutorial_cache.has(map.city_seed()):
-		_tutorial_cache[map.city_seed()] = TutorialRoute.on(map, map.tutorial_ground().first_walk())
-	return _tutorial_cache[map.city_seed()]
+		_tutorial_cache[map.city_seed()] = TutorialWalks.on(map)
+	var walks: TutorialWalks = _tutorial_cache[map.city_seed()]
+	return walks.route_for(walk)
 
 func _tree_for(map: CityMap, day: int) -> RouteTree:
 	var key := "%d:%d" % [map.city_seed(), day]
@@ -1400,20 +1403,23 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 
 # ------------------------------------------------------------- the tutorial route ---
 
-## Day 1's seals and every plan they need, planned fresh in the order the dawn plans them (the
-## tree with the route, the region plan, the closures, the seals) so `CityMap.soft_sealed_tiles()`
-## and `closed_tile_set()` hold day 1's and nobody else's when the caller reads them. The caller
-## puts the map's closures back with `close_streets([])`.
-func _plan_day_one(map: CityMap, tutorial: TutorialRoute) -> Array[EventPlan]:
-	_repaint_for(map, 1)
-	var spec := DaySpec.for_day(1)
-	var tree := RouteTree.for_day(map, 1, tutorial)
+## The seals of a tutorial day (`day` 1 or 2, `tutorial` the route it walks) and every plan they need,
+## planned fresh in the order the dawn plans them (the tree with the route, the region plan, the
+## closures, the seals) so `CityMap.soft_sealed_tiles()` and `closed_tile_set()` hold that day's and
+## nobody else's when the caller reads them; `spent` the calm areas she settled in before, handed over
+## as `DayDirector` hands them. The caller puts the map's closures back with `close_streets([])`.
+func _plan_tutorial_day(map: CityMap, day: int, tutorial: TutorialRoute,
+		spent: Array[Vector2i] = []) -> Array[EventPlan]:
+	map.set_spent_calm(spent)
+	_repaint_for(map, day)
+	var spec := DaySpec.for_day(day)
+	var tree := RouteTree.for_day(map, day, tutorial)
 	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, spec, tree)
 	var closure_rng := RandomNumberGenerator.new()
-	closure_rng.seed = hash("closures:%d:%d" % [map.city_seed(), 1])
+	closure_rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
 	map.close_streets(ClosurePlanner.plan_day(Shipped.rows(), map, spec, closure_rng,
 			tree, region_plan))
-	return SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, 1),
+	return SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day),
 			{}, null, tutorial)
 
 ## Where along its street a tile stands, on the street's own along axis.
@@ -1443,13 +1449,21 @@ func _bodies_at_mouth(map: CityMap, seals: Array[EventPlan], segment: StreetNetw
 ## café tables, which can refuse a lesson's tiles), or across a precinct the burst water main,
 ## standing far enough in that no body, with her own beside it, reaches the route's junction box.
 func _test_day_one_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
+	_ask_each_mouth_of_a_tutorial_day(t, 1)
+
+## **Day 2's route is closed at its mouths as day 1's is** (the day-2 route hands the planner the same
+## mouths of its five streets): each side street off it carries the same whole soft pair.
+func _test_day_two_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
+	_ask_each_mouth_of_a_tutorial_day(t, 2)
+
+func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 	var mouths := 0
 	for map in _maps:
-		var tutorial := _tutorial_for(map, 1)
-		t.check(tutorial != null, "seed %d: day 1 has a tutorial route" % map.city_seed())
+		var tutorial := _tutorial_for(map, day)
+		t.check(tutorial != null, "seed %d: day %d has a tutorial route" % [map.city_seed(), day])
 		if not tutorial:
 			continue
-		var seals := _plan_day_one(map, tutorial)
+		var seals := _plan_tutorial_day(map, day, tutorial)
 		map.close_streets([] as Array[RoadClosure])
 		for mouth in tutorial.side_street_mouths():
 			var segment: StreetNetwork.Segment = mouth[0]
@@ -1480,7 +1494,7 @@ func _test_day_one_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
 						>= plan.blocking_radius() + Tuning.PLAYER_BODY_RADIUS,
 						"seed %d: the %s at %s's mouth keeps out of the route's junction box"
 						% [map.city_seed(), plan.row_id(), segment.key()])
-	t.check(mouths > 0, "there were side streets off the tutorial route to ask (%d)" % mouths)
+	t.check(mouths > 0, "there were side streets off day %d's tutorial route to ask (%d)" % [day, mouths])
 
 ## Every through-alley mouth on a lesson street is walled on day 1, with no roll: the alley touches
 ## the tree, so the ordinary rule would leave it open as a way off the route.
@@ -1531,15 +1545,36 @@ static func _guarantee_seeds() -> Array[int]:
 ## miss is one this check cannot see. On a side street with both ends on the route whose one seal
 ## reaches over the other mouth's stub, the two are taken away together.
 func _test_nothing_leaves_the_tutorial_route_past_its_first_block(t: TestRunner) -> void:
+	_ask_what_leaves_the_route(t, 1, false, 1)
+	_ask_what_leaves_the_route(t, 2, false, DAY_TWO_SEED_STRIDE)
+	_ask_what_leaves_the_route(t, 2, true, DAY_TWO_SEED_STRIDE)
+
+## Day 2's flood is asked of every this-many-th seed of the day-1 sweep, in each of its two settings: the
+## flood is the suite's dearest case, and day 2's route is day 1's four streets and one more.
+const DAY_TWO_SEED_STRIDE := 4
+
+## **Day 2's guarantee is day 1's, over its route** (the second walk's five streets, the second park's
+## street and the spur left open): the flood stops at both parks, the first one she remembers
+## included, which is spoiled when `first_park_spent` (she settled there on day 1,
+## `CityMap.set_spent_calm()`) and clean when she settled elsewhere; the route is handed either way.
+func _ask_what_leaves_the_route(t: TestRunner, day: int, first_park_spent: bool,
+		stride: int) -> void:
 	var asked := 0
 	var removed := 0
-	for seed_value in _guarantee_seeds():
+	var label := "day %d%s" % [day, " with the first park spent" if first_park_spent else ""]
+	var seeds := _guarantee_seeds()
+	for index in range(0, seeds.size(), stride):
+		var seed_value := seeds[index]
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := _tutorial_for(map, 1)
-		t.check(tutorial != null, "seed %d: day 1 has a tutorial route" % seed_value)
+		var tutorial := _tutorial_for(map, day)
+		var first := _tutorial_for(map, 1)
+		t.check(tutorial != null, "seed %d: %s has a tutorial route" % [seed_value, label])
 		if not tutorial:
 			continue
-		var seals := _plan_day_one(map, tutorial)
+		var spent: Array[Vector2i] = []
+		if first_park_spent:
+			spent.append(first.park_block())
+		var seals := _plan_tutorial_day(map, day, tutorial, spent)
 		var closed: Dictionary = map.closed_tile_set().duplicate()
 		var soft: Dictionary = map.soft_sealed_tiles().duplicate()
 		map.close_streets([] as Array[RoadClosure])
@@ -1551,21 +1586,21 @@ func _test_nothing_leaves_the_tutorial_route_past_its_first_block(t: TestRunner)
 			for tile in map.rect_tiles(Rect2i(junction * CityMap.period(),
 					Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))):
 				doorstep[tile] = true
-		var park := Rect2i()
+		var parks: Array[Rect2i] = []
 		for area in ClosurePlanner.calm_areas(map):
-			if area.block == tutorial.park_block():
-				park = area.rect
-		var allowed := _allowed_on_day_one(map, tutorial, park)
+			if area.block == tutorial.park_block() or (day == 2 and area.block == first.park_block()):
+				parks.append(area.rect)
+		var allowed := _allowed_on_a_tutorial_day(map, tutorial, parks)
 		# The route's walked ground: its lesson streets and junction boxes (the first box, the
 		# doorstep's, is taken out with the doorstep's street).
 		var sources: Array[Vector2i] = []
 		sources.assign(_route_ground(map, tutorial).keys())
 		var blocked := _blocked_on_day_one(map, closed, soft, seals)
-		var leak := _first_leak(map, sources, blocked, doorstep, park, allowed)
+		var leak := _first_leak(map, sources, blocked, doorstep, parks, allowed)
 		asked += 1
 		t.check(leak == NO_TILE,
-				"seed %d: nothing leaves the tutorial route past its first block (it reaches %s)"
-				% [seed_value, leak])
+				"seed %d, %s: nothing leaves the tutorial route past its first block (it reaches %s)"
+				% [seed_value, label, leak])
 		var mouths := tutorial.side_street_mouths()
 		var mouth_count := {}
 		for mouth in mouths:
@@ -1578,7 +1613,7 @@ func _test_nothing_leaves_the_tutorial_route_past_its_first_block(t: TestRunner)
 			var both := false
 			var one_end: Array[bool] = [at_a]
 			var opened := _leak_without(map, sources, closed, soft, seals, segment, one_end,
-					doorstep, park, allowed)
+					doorstep, parks, allowed)
 			# A side street with both ends on the route may be short enough that the seal at
 			# one mouth reaches over the other's stub too: the street is still sealed, and taking
 			# both away is what has to show.
@@ -1586,22 +1621,24 @@ func _test_nothing_leaves_the_tutorial_route_past_its_first_block(t: TestRunner)
 				both = true
 				var both_ends: Array[bool] = [true, false]
 				opened = _leak_without(map, sources, closed, soft, seals, segment, both_ends,
-						doorstep, park, allowed)
+						doorstep, parks, allowed)
 			t.check(opened != NO_TILE,
-					("seed %d: with the seal at %s's mouth taken away%s, and any closure on that "
-					+ "street, the route leaks") % [seed_value, segment.key(),
+					("seed %d, %s: with the seal at %s's mouth taken away%s, and any closure on that "
+					+ "street, the route leaks") % [seed_value, label, segment.key(),
 					" (with the other mouth's)" if both else ""])
+		if day != 1:
+			continue
 		var from_home := map.rect_tiles(home.tile_rect())
 		var calm_elsewhere := false
-		for tile: Vector2i in _flood_day_one(map, from_home, blocked, {}, park):
-			if Tile.is_calm(map.tile_at(tile)) and not park.has_point(tile):
+		for tile: Vector2i in _flood_day_one(map, from_home, blocked, {}, parks):
+			if Tile.is_calm(map.tile_at(tile)) and not parks[0].has_point(tile):
 				calm_elsewhere = true
 				break
 		t.check(calm_elsewhere,
 				"seed %d: a calm area besides the tutorial park is reachable from the first block"
 				% seed_value)
-	t.check(asked > 0, "there were tutorial routes to flood (%d)" % asked)
-	t.check(removed > 0, "there were mouth seals to take away (%d)" % removed)
+	t.check(asked > 0, "there were tutorial routes to flood (%d, %s)" % [asked, label])
+	t.check(removed > 0, "there were mouth seals to take away (%d, %s)" % [removed, label])
 
 ## The first tile the day-1 flood reaches outside `allowed` with the seals at `segment`'s mouths
 ## `ends` (`true` for its `a` end) taken away, their bodies and their soft-sealed tiles, and with
@@ -1609,7 +1646,7 @@ func _test_nothing_leaves_the_tutorial_route_past_its_first_block(t: TestRunner)
 ## a seal does, so it goes with the seal, or the seal's absence would be unseen behind it.
 func _leak_without(map: CityMap, sources: Array[Vector2i], closed: Dictionary, soft: Dictionary,
 		seals: Array[EventPlan], segment: StreetNetwork.Segment, ends: Array[bool],
-		out: Dictionary, park: Rect2i, allowed: Dictionary) -> Vector2i:
+		out: Dictionary, parks: Array[Rect2i], allowed: Dictionary) -> Vector2i:
 	var unclosed: Dictionary = closed.duplicate()
 	for tile: Vector2i in closed:
 		if segment.tile_rect().has_point(tile):
@@ -1627,7 +1664,7 @@ func _leak_without(map: CityMap, sources: Array[Vector2i], closed: Dictionary, s
 			taken = taken or _at_mouth(segment, at_a, at)
 		if not taken:
 			kept.append(plan)
-	return _first_leak(map, sources, _blocked_on_day_one(map, unclosed, without, kept), out, park,
+	return _first_leak(map, sources, _blocked_on_day_one(map, unclosed, without, kept), out, parks,
 			allowed)
 
 ## The route's ground past the doorstep's street, as a set: its lesson streets, sidewalks and
@@ -1644,10 +1681,12 @@ static func _route_ground(map: CityMap, tutorial: TutorialRoute) -> Dictionary:
 ## park, each side street's stub short of the row its mouth seal stands on, and the pavement of a
 ## street the city does not have (`CityMap.has_street()`), a dead end allowed as such, with
 ## anything past it still asked.
-func _allowed_on_day_one(map: CityMap, tutorial: TutorialRoute, park: Rect2i) -> Dictionary:
+func _allowed_on_a_tutorial_day(map: CityMap, tutorial: TutorialRoute,
+		parks: Array[Rect2i]) -> Dictionary:
 	var allowed := _route_ground(map, tutorial)
-	for tile in map.rect_tiles(park):
-		allowed[tile] = true
+	for park in parks:
+		for tile in map.rect_tiles(park):
+			allowed[tile] = true
 	# The route's kept ground holds each side street's half nearest the route, where the seal stands.
 	for tile: Vector2i in tutorial.kept_ground():
 		allowed[tile] = true
@@ -1690,8 +1729,8 @@ func _at_mouth(segment: StreetNetwork.Segment, at_a: bool, tile: Vector2i) -> bo
 ## The first tile the day-1 flood from `sources` reaches outside `allowed`, or `NO_TILE`: the
 ## flood stops there, since one tile off the route is the whole answer.
 func _first_leak(map: CityMap, sources: Array[Vector2i], blocked: Dictionary, out: Dictionary,
-		park: Rect2i, allowed: Dictionary) -> Vector2i:
-	var reached := _flood_day_one(map, sources, blocked, out, park, allowed)
+		parks: Array[Rect2i], allowed: Dictionary) -> Vector2i:
+	var reached := _flood_day_one(map, sources, blocked, out, parks, allowed)
 	for tile: Vector2i in reached:
 		if not allowed.has(tile):
 			return tile
@@ -1701,7 +1740,7 @@ func _first_leak(map: CityMap, sources: Array[Vector2i], blocked: Dictionary, ou
 ## crossing a carriageway only in a junction box, and stopping at the tutorial park's ground; with
 ## `allowed` given, stopping as soon as it reaches a tile outside it.
 func _flood_day_one(map: CityMap, sources: Array[Vector2i], blocked: Dictionary, out: Dictionary,
-		park: Rect2i, allowed: Dictionary = {}) -> Dictionary:
+		parks: Array[Rect2i], allowed: Dictionary = {}) -> Dictionary:
 	var seen := {}
 	var queue: Array[Vector2i] = []
 	for tile in sources:
@@ -1712,7 +1751,7 @@ func _flood_day_one(map: CityMap, sources: Array[Vector2i], blocked: Dictionary,
 	while head < queue.size():
 		var tile := queue[head]
 		head += 1
-		if park.has_point(tile):
+		if _holds(parks, tile):
 			continue
 		for offset: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
 			var next: Vector2i = tile + offset
@@ -1723,6 +1762,12 @@ func _flood_day_one(map: CityMap, sources: Array[Vector2i], blocked: Dictionary,
 				return seen
 			queue.append(next)
 	return seen
+
+func _holds(rects: Array[Rect2i], tile: Vector2i) -> bool:
+	for rect in rects:
+		if rect.has_point(tile):
+			return true
+	return false
 
 func _floods_onto(map: CityMap, tile: Vector2i, blocked: Dictionary, out: Dictionary) -> bool:
 	if not map.in_bounds(tile) or not map.is_walkable(tile) or blocked.has(tile) or out.has(tile):
@@ -1742,44 +1787,72 @@ func _test_the_car_accident_seals_from_day_two(t: TestRunner) -> void:
 				later += 1 if plan.row_id() == "car_accident" else 0
 	t.check(later > 0, "a car accident seals a street on day 2 or 3 somewhere (%d bodies)" % later)
 
-## **Day 1's walk is left open on day 2** (`SealPlanner.plan_day()`'s `left_open`; minty-dolphin
-## #834): once she has settled in the tutorial park, day 2's tree no longer grows a branch to it
-## (`CityMap.set_spent_calm()`, then the repaint), and the route's lesson streets off that tree
-## carry no seal, so the same walk still leads to the park, while every other street off the tree
-## still carries one. Asked last, since it repaints the maps with the park spent.
-func _test_day_two_leaves_day_ones_walk_open(t: TestRunner) -> void:
+## **Day 2's walk is left open**: on the day the second walk is handed in, its lesson streets (day 1's
+## four and the leg) and the streets it leaves open (both parks' own streets, `TutorialRoute.leaves_open()`,
+## two of them) carry no barrier at all, no seal body, no soft-sealed tile and no closure, so the walk
+## still leads to the second park and the spur is a way to nowhere she can take, while every other street
+## off the tree still carries a seal and a step off the route meets one (the mouths and the flood,
+## `_test_day_two_seals_each_side_street_at_its_mouth` and
+## `_test_nothing_leaves_the_tutorial_route_past_its_first_block`).
+func _test_day_two_walk_is_left_open(t: TestRunner) -> void:
 	var day := 2
-	var opened := 0
+	var asked := 0
 	for map in _maps:
-		var route := _tutorial_for(map, 1)
+		var route := _tutorial_for(map, day)
 		if route == null:
 			continue
-		var spent: Array[Vector2i] = [route.park_block()]
-		map.set_spent_calm(spent)
-		_repaint_for(map, day)
-		var tree := RouteTree.for_day(map, day, null)
-		var walk := {}
-		for segment in route.lesson_streets():
-			walk[segment.key()] = true
-			if not tree.is_on_the_tree(segment.key()):
-				opened += 1
-		var sealed := _sealed_segments(map, SealPlanner.plan_day(Shipped.rows(), map,
-				DaySpec.for_day(day), tree, _seal_rng(map, day), {}, null, null, route))
+		asked += 1
+		var tree := _tree_for(map, day)
+		var sealed := _sealed_segments(map, _seals_for(map, day))
 		var on_the_walk := 0
-		for key: Vector3i in walk:
-			if sealed.has(key):
+		for segment in route.lesson_streets():
+			if sealed.has(segment.key()):
 				on_the_walk += 1
 		var missing := 0
-		for key: Vector3i in _candidate_segments(map, tree, ClosurePlanner.home_street(map)):
-			if not walk.has(key) and not sealed.has(key):
-				missing += 1
-		t.check(on_the_walk == 0,
-				"seed %d day %d: no seal stands on day 1's walk (%d do)"
+		for key: Vector3i in _candidate_segments(map, tree, ClosurePlanner.home_street(map), route):
+			if sealed.has(key):
+				continue
+			var segment := map.street_network().by_key(key)
+			if segment != null and (route.leaves_open(segment) or _is_on(route, key)):
+				continue
+			missing += 1
+		t.check(on_the_walk == 0, "seed %d day %d: no seal stands on the walk (%d do)"
 				% [map.city_seed(), day, on_the_walk])
+		_ask_the_streets_left_open(t, map, route, day, sealed)
 		t.check(missing == 0,
 				"seed %d day %d: every other street off the tree is sealed (%d are not)"
 				% [map.city_seed(), day, missing])
-	t.check(opened > 0, "there were lesson streets off day 2's tree to leave open (%d)" % opened)
+	t.check(asked > 0, "there were second walks to ask (%d)" % asked)
+
+## The streets `route` leaves open (two on day 2) carry no barrier on `day`: no seal body of
+## `sealed` (the streets the day's seals stand on), no soft-sealed tile and no closed tile on the
+## day planned afresh, closures included.
+func _ask_the_streets_left_open(t: TestRunner, map: CityMap, route: TutorialRoute, day: int,
+		sealed: Dictionary) -> void:
+	_plan_tutorial_day(map, day, route)
+	var soft: Dictionary = map.soft_sealed_tiles()
+	var closed: Dictionary = map.closed_tile_set()
+	var left_open := 0
+	for segment in map.street_network().segments():
+		if not route.leaves_open(segment):
+			continue
+		left_open += 1
+		t.check(not sealed.has(segment.key()),
+				"seed %d day %d: no seal stands on %s, a street the route leaves open"
+				% [map.city_seed(), day, segment.key()])
+		for tile in map.rect_tiles(segment.tile_rect()):
+			t.check(not soft.has(tile) and not closed.has(tile),
+					"seed %d day %d: no soft seal or closure covers %s of %s, left open"
+					% [map.city_seed(), day, tile, segment.key()])
+	map.close_streets([] as Array[RoadClosure])
+	t.check(left_open == 2, "seed %d: day %d's route leaves two streets open (%d)"
+			% [map.city_seed(), day, left_open])
+
+func _is_on(route: TutorialRoute, key: Vector3i) -> bool:
+	for segment in route.lesson_streets():
+		if segment.key() == key:
+			return true
+	return false
 
 # ------------------------------------------------------- the pedestrian streets ---
 

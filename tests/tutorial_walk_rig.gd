@@ -64,8 +64,9 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	t.add_child(city)
 	var map := CityGenerator.generate(seed_value)
 	RunCity.build(city, run, map)
-	var route := TutorialRoute.on(city.map(), city.map().tutorial_ground().first_walk())
-	city.use_tutorial_route(route)
+	var walks := TutorialWalks.on(city.map())
+	var route := walks.route_for(DaySpec.TutorialWalk.FIRST)
+	city.use_tutorial_walks(walks)
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), DAY)
 	city.start_day(state, DAY, _rng(seed_value, "closures"))
@@ -140,7 +141,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 					var where: String = phase[0]
 					if where == "out":
 						where = OUT_ON_THREE if route.is_on_lesson(
-								TutorialRoute.Lesson.NOISE_WITH_LESS_ROOM,
+								TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
 								city.map().world_to_tile(her)) else OUT_ELSEWHERE
 					entry["where"] = where
 					entry["nearest"] = gap
