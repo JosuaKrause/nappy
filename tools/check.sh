@@ -36,14 +36,10 @@ if [[ ! -x "$GODOT" ]]; then
     exit 127
 fi
 
-# `project.godot` and `docs/ARCHITECTURE.md` have been found rewritten after tools like this one ran,
-# by a writer nobody has identified (the editor stripping `project.godot`'s `;` comments is the
-# established part); tools/lib_import_restore.sh records which of the two were clean and, from the
-# EXIT trap (failure paths included), reverts one only if its change is that rewrite.
-# shellcheck source=tools/lib_import_restore.sh
-source "$PROJECT_DIR/tools/lib_import_restore.sh"
-import_restore_arm "$PROJECT_DIR"
-trap import_restore_run EXIT
+# The import pass runs through godot_import, which keeps the editor from rewriting a file the
+# player has open in it.
+# shellcheck source=tools/lib_godot_import.sh
+source "$PROJECT_DIR/tools/lib_godot_import.sh"
 
 # Before the import pass, because the pages it writes are resources the import pass has to see:
 # a tree whose art has changed carries stale atlases until something bakes them, and this is the
@@ -57,7 +53,7 @@ if ! "$PROJECT_DIR/tools/bake-atlases.sh"; then
 fi
 
 echo "== import =="
-"$GODOT" --headless --import --path "$PROJECT_DIR" >/dev/null 2>&1
+godot_import "$GODOT" "$PROJECT_DIR" >/dev/null 2>&1
 import_status=$?
 
 echo "== boot =="
