@@ -436,7 +436,7 @@ height. The block's *size and shape* still come from the seed's lattice — only
 does not.
 
 **Her own building has the escape's floors, and looks like an ordinary house** (inbox #1955 in the
-player's chat of 2026-12-03, refined by inbox #1971 on 2026-12-04). It has as many floors as the escape's
+player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has as many floors as the escape's
 building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
 `HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
 right on its own: a window in every column of every floor, the ground floor included, except the columns

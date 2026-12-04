@@ -1,6 +1,6 @@
 # brisk-finch — her building looks like a house, windows all the way across; the escape has windows along its wall · 2026-12-03 · not from an entry
 
-(inbox #1971, the player's chat of 2026-12-04, with its appended words. It refines
+(inbox #1971 in merry-swan, the player's chat of 2026-12-04, with its appended words. It refines
 [breezy-gecko-curly-ibis](2026-11-01-breezy-gecko-curly-ibis.md), which answered inbox #1955 in merry-raven
 with "the outside shows the escape's floors and window counts and nothing else".)
 
@@ -18,7 +18,7 @@ relaxed" since it needs to look right both inside and outside; and "there are to
   it drew four windows a floor and none on the ground floor. `City` hands the building the door's span
   (`Building.mark_as_her_building()`); `Building._column_under_door()` blanks the two columns, as it did
   before breezy-gecko-curly-ibis deleted it.
-- **The escape's hallways** follow the player's own pattern for the north wall (inbox #1971: window and wall
+- **The escape's hallways** follow the player's own pattern for the north wall (inbox #1971 in merry-swan: window and wall
   lamp three times, a window, the lift, a window, wall lamp and window three times): `W L W L W L W E W L W L W L W`,
   fifteen tiles, eight windows (the front's eight), six lamps, the lift in the middle. The hallway grows
   from fourteen tiles to fifteen so the pattern fits exactly: `HALLWAY_LENGTH` 15, the lift at column 7,

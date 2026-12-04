@@ -99,7 +99,7 @@ const HALLWAY_LENGTH := 15
 ## The lift stands in the middle of the wall, with the same run either side of it.
 const LIFT_COLUMN := HALLWAY_LENGTH / 2
 ## The north wall of a hallway is, from the west, window and wall lamp three times over, a window, the
-## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971):
+## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan):
 ## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps. The eight windows are the
 ## eight of her building's front on each floor; the stair doors stand at the two ends of the south row,
 ## under a window each. Column 8, which `TOP_FLOOR_RUBBLE` sits under, is a window.

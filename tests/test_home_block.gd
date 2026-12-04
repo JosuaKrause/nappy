@@ -215,7 +215,7 @@ func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> voi
 		city.free()
 
 ## Each hallway's north wall is the player's pattern, window and wall lamp three times, a window, the
-## lift, a window, wall lamp and window three times (inbox #1971): fifteen tiles, eight windows, six
+## lift, a window, wall lamp and window three times (inbox #1971 in merry-swan): fifteen tiles, eight windows, six
 ## lamps, the lift in the middle, read off the escape's own plan for each of the three hallways.
 func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
 	var plan := InteriorMap.build()
