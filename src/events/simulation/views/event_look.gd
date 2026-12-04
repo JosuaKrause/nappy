@@ -241,7 +241,7 @@ func _picture_key() -> Vector4i:
 	var flashed_off := false
 	if caret > 0:
 		swell = _share_of_its_peak_now()
-		flashed_off = _mark_is_flashed_off()
+		flashed_off = _mark_is_flashed_off(event.is_telegraphing())
 	var idle := _idle_frame_in_key()
 	var flags := 0
 	flags = flags * 2 + (1 if event.is_gone() else 0)
@@ -515,13 +515,13 @@ func _share_of_its_peak_now() -> float:
 		return 1.0
 	return clampf(event.current_intensity() / event.peak(), 0.0, 1.0)
 
-## Whether the mark is off the screen for this part of its flash: **the flash is the phase**, and
-## it runs while the event is telegraphing and takes the mark off the screen for part of every beat
-## (`_draw_mark()`), so it is part of the picture, and of the redraw key, rather than of the mark's
-## size.
-func _mark_is_flashed_off() -> bool:
-	return event.is_telegraphing() \
-			and fmod(event.age() * EventPictures.MARK_FLASHES_PER_SECOND, 1.0) > 0.55
+## Whether the mark is off the screen for this part of its flash, for an event that is still in
+## its warning when `warning` (`EventInstance.is_telegraphing()`, asked once by the caller). The
+## flash is one of the phase's two channels, the hollow caret the other: it runs while the event is
+## telegraphing and takes the mark off the screen for part of every beat (`_draw_mark()`), so it is
+## part of the picture, and of the redraw key, rather than of the mark's size.
+func _mark_is_flashed_off(warning: bool) -> bool:
+	return warning and fmod(event.age() * EventPictures.MARK_FLASHES_PER_SECOND, 1.0) > 0.55
 
 ## What colour the mark is, and it means exactly one thing: **how bad this is.**
 ##
@@ -539,8 +539,8 @@ func _mark_is_flashed_off() -> bool:
 ## `will_be_lethal()` — and reads amber like anything else the rest of the time: a robber waiting in
 ## an alley she is not in carries no mark at all until he stands up and comes.
 ##
-## So the colour is the scale and the **flash** — visible whether or not she was there when the
-## event started — is what says it has not happened yet. See `_draw_mark`.
+## So the colour is the scale, and the **flash** and the **hollow caret** — visible whether or not
+## she was there when the event started — are what say it has not happened yet. See `_draw_mark`.
 func _mark_colour() -> Color:
 	return Palette.MARK_LETHAL if event.source().caret_strength() == 2 else Palette.MARK_COSTLY
 
@@ -551,23 +551,33 @@ func _mark_colour() -> Color:
 func _draw_mark(canvas: CanvasItem) -> void:
 	if not _wants_a_mark():
 		return
-	# **The flash is the phase**, and the only channel that can carry it: it flashes while
-	# telegraphing — *this has not happened yet* — and is steady once it has. The colour cannot do
-	# this, because a telegraph is usually over before the event is on screen; a flash is a property
-	# of the mark rather than of a moment she had to be present for.
-	if _mark_is_flashed_off():
+	# **The phase has two channels**, both properties of the mark rather than of a moment she had
+	# to be present for: while the event is still in its warning — *this has not happened yet* — the
+	# caret flashes, which is read over time, and is hollow, which one glance or a still frame reads;
+	# once it has started it is steady and filled. The colour cannot carry the phase, because a
+	# telegraph is usually over before the event is on screen. One answer serves both channels.
+	var warning := event.is_telegraphing()
+	if _mark_is_flashed_off(warning):
 		return
 
 	var swell := _share_of_its_peak_now()
 	# Never all the way to nothing: between beats the mark shrinks, it does not vanish, or a
 	# pulsing event would read as flickering in and out of existence.
 	var scale := 0.55 + 0.45 * swell
+	var width := EventPictures.MARK_WIDTH * scale
 	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
-	_drawer.caret(canvas, at, EventPictures.MARK_WIDTH * scale, _mark_colour())
+	var tips: Array[Vector2] = [at]
 	if event.source().caret_strength() == 2:
-		# Doubled, so lethal reads at a glance and never has to be told apart by hue.
-		_drawer.caret(canvas, at - Vector2(0.0, EventPictures.MARK_WIDTH * scale * 0.85),
-				EventPictures.MARK_WIDTH * scale, _mark_colour())
+		# Doubled, so lethal reads at a glance and never has to be told apart by hue. Filled, the
+		# upper chevron is drawn over the lower; hollow, the lower is drawn last, or the upper's tip
+		# would land in the middle of the lower one.
+		var upper := at - Vector2(0.0, width * 0.85)
+		if warning:
+			tips.push_front(upper)
+		else:
+			tips.push_back(upper)
+	for tip in tips:
+		_drawer.caret(canvas, tip, width, _mark_colour(), warning)
 
 ## The rectangle, in the event's own space, the caret `_draw_mark()` would draw this frame — its one
 ## or two chevrons at their swell, outline included — or an empty one when no mark is wanted. The

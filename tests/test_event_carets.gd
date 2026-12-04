@@ -7,7 +7,8 @@ extends RefCounted
 ## past its horizon, two sources share the decay the way the halo does, a cat dashing at her is
 ## unmarked, a pack of schoolchildren is marked as its projection says on her line and not across the
 ## street, the street chase running straight through a standing player is never red, a cyclist or a thing telegraphing on course is the doubled red and one passing wide is
-## not, the mark still breathes, and a figure drawn as layers of its own carries it over them. The danger vocabulary's other half (the crowd's marks, the cue
+## not, a caret is hollow while its thing is in its warning and filled once it starts, the mark
+## still breathes, and a figure drawn as layers of its own carries it over them. The danger vocabulary's other half (the crowd's marks, the cue
 ## over the player, the screen edge and the pram) is `test_danger.gd`'s.
 ##
 ## Each event is a real `EventInstance` of its row, set up with no manager and no map and handed a
@@ -35,6 +36,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_street_chase_running_at_her_is_never_red(t)
 	await _test_a_cyclist_on_course_is_red_one_passing_wide_is_not(t)
 	await _test_a_telegraphing_lethal_thing_on_course_is_still_red(t)
+	await _test_a_caret_is_hollow_while_its_thing_warns_and_filled_once_it_starts(t)
 	await _test_the_mark_still_breathes(t)
 	await _test_a_figure_in_parts_carries_its_caret_over_them(t)
 	_atlas.release(&"events")
@@ -410,8 +412,8 @@ func _test_a_telegraphing_lethal_thing_on_course_is_still_red(t: TestRunner) -> 
 				"a telegraphing cyclist on a course that reaches her lethal radius is already " +
 						"the doubled red caret")
 		t.check((await _carets(t, cyclist))[0]["size"].x < EventPictures.MARK_WIDTH,
-				"and the swell still reads the telegraph's own damping — the flash, not the " +
-						"colour, is what says this has not happened yet")
+				"and the swell still reads the telegraph's own damping — the flash and the " +
+						"hollow form, not the colour, are what say this has not happened yet")
 		cyclist.free()
 
 	var dog_def := Shipped.rows().by_id("charging_dog")
@@ -438,6 +440,44 @@ func _test_a_telegraphing_lethal_thing_on_course_is_still_red(t: TestRunner) -> 
 		t.check((await _carets(t, robber)).is_empty(),
 				"a waiting robber in an alley she is not in carries no mark at all")
 		robber.free()
+
+## **The phase is told by the caret's shape as well as by its flash**: everything the game tells the
+## player reaches them through two channels (inbox #1976 in dotted-heron). While its thing is still
+## in its warning the caret is drawn hollow, and on the first tick past the warning the same caret is
+## filled, in the same colour and with as many chevrons. A cyclist on a course that reaches her is
+## the doubled red from age zero, so its warning is two hollow chevrons, the lower one drawn last so
+## that the upper one's tip does not land in its middle.
+func _test_a_caret_is_hollow_while_its_thing_warns_and_filled_once_it_starts(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("cyclist")
+	if not def:
+		return
+	var where := WhereSheIs.nowhere()
+	var cyclist := _instance(def, PackedVector2Array([Vector2.ZERO, Vector2(4000.0, 0.0)]), where)
+	where.tell(cyclist.global_position + Vector2(def.heard_within(), 0.0))
+	var warning := await _carets(t, cyclist)
+	t.check(cyclist.is_telegraphing() and _is_the_doubled_red(warning)
+			and warning.all(_is_hollow),
+			"a cyclist on course, still in its warning, is two hollow red chevrons")
+	if warning.size() == 2:
+		var first: Vector2 = warning[0]["foot"]
+		var second: Vector2 = warning[1]["foot"]
+		t.check(second.y > first.y,
+				"and the lower of the two is drawn last, over the upper one's tip")
+	var ticks := 0
+	while cyclist.is_telegraphing() and ticks < 600:
+		cyclist.step(STEP)
+		ticks += 1
+	where.tell(cyclist.global_position + Vector2(def.heard_within(), 0.0))
+	var live := await _carets(t, cyclist)
+	t.check(not cyclist.is_telegraphing() and _is_the_doubled_red(live)
+			and not live.any(_is_hollow),
+			"on the first tick past its warning the same caret is filled: the same red, the "
+					+ "same two chevrons")
+	cyclist.free()
+
+## Whether a caret the recording drawer holds was drawn hollow.
+func _is_hollow(entry: Dictionary) -> bool:
+	return entry["hollow"] == true
 
 ## The one property the ring had that a symbol does not get for free. Without it a pulsing event
 ## stops being something to time a pass through and becomes something that hurts at random.

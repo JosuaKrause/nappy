@@ -81,9 +81,9 @@ func run(t: TestRunner) -> void:
 ##
 ## **At most one change in five seconds, not none**, and the one is its telegraph ending. The key
 ## carries `is_telegraphing()` for every row rather than only for the three whose picture reads it
-## (`_draw_cat`, `_draw_roadblock`, `_draw_masked_pursuer`, and the mark's own flash), because a
-## term a picture does not read costs exactly one redraw in an instance's whole life and a term a
-## picture *does* read and the key does not is a frozen picture.
+## (`_draw_cat`, `_draw_roadblock`, `_draw_masked_pursuer`, and the mark's own flash and hollow
+## form), because a term a picture does not read costs exactly one redraw in an instance's whole
+## life and a term a picture *does* read and the key does not is a frozen picture.
 func _test_a_standing_seal_holds_one_key_for_its_whole_life(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("barricade")
 	var event := FakeEvent.new()
