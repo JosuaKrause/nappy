@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_the_second_walks_line_passes_the_first_park_on_the_far_side(t)
 	_test_the_second_walks_line_changes_side_across_the_street_its_crew_shuts(t)
 	_test_a_named_mouth_is_the_street_straight_on_at_its_junction(t)
+	_test_the_second_walk_remembers_the_first_park_and_its_junction(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
 
 func _arm(map: CityMap, junction: Vector2i, toward: Vector2i) -> StreetNetwork.Segment:
@@ -757,6 +758,29 @@ func _named_at(map: CityMap, walk: TutorialGround.Walk, at: int) -> Dictionary:
 func _named_route(map: CityMap, walk: TutorialGround.Walk, at: int) -> TutorialRoute:
 	var named: Array[TutorialLessons.NamedMouth] = [TutorialLessons.NamedMouth.new(at, "a_picture")]
 	return TutorialRoute.on(map, walk, TutorialLessons.Layout.new({}, [], named))
+
+## **Day 2's route remembers day 1's park and the junction it passes at that park's corner**
+## (`TutorialRoute.remembered_park()`, `remembered_park_junction()`, what `DawnContext.seen_from()`
+## hands the spoilers), for each of the four shapes: the second walk's route answers the first park's
+## ground and the tiles of the box where the first walk ends, which is a junction the second walk
+## goes on across; the first walk's route, which walks no walk before it, answers none.
+func _test_the_second_walk_remembers_the_first_park_and_its_junction(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var first_walk := map.tutorial_ground().walks()[0]
+			var first := TutorialRoute.on(map, first_walk)
+			var second := TutorialRoute.on(map, map.tutorial_ground().walks()[1])
+			var park: Vector2i = first_walk.junctions().back()
+			t.check(second.remembered_park() == CityMap.block_rect(first_walk.park_block()),
+					"%s: day 2's route remembers day 1's park" % label)
+			t.check(second.remembered_park_junction() == map.rect_tiles(_box(park)),
+					"%s: its park junction is the box where day 1's route ends" % label)
+			t.check(second.junctions().has(park) and second.junctions().back() != park,
+					"%s: day 2's route goes on past that junction" % label)
+			t.check(not first.remembered_park().has_area() and first.remembered_park_junction().is_empty(),
+					"%s: day 1's route remembers no park" % label)
 
 ## Whether `route`'s line on `segment` walks the sidewalk nearer `park` than the one across the street.
 func _nearer_the(park: Vector2, route: TutorialRoute, segment: StreetNetwork.Segment) -> bool:
