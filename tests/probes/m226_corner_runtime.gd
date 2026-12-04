@@ -1,6 +1,22 @@
 extends Node
 ## Observe a normal main scene driven only by existing dev flags. No gameplay state is changed.
 ## The same scene may be run headlessly for preflight or with --screenshot for the evidence burst.
+##
+## A fresh checkout first needs `tools/bake-atlases.sh` and the import pass, which `./tools/check.sh` runs (through `godot_import`); without them the run prints parse errors and hangs.
+## It is a scene, not a suite (`tools/test.sh` calls `run()` on a suite and finds none here), run with
+## the engine directly, headless, from the project root; the one command that reaches both states:
+##
+##   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . res://tests/probes/m226_corner_runtime.tscn -- \
+##     --no-save --no-title --seed 4242 --day 6 --day-length 40 --invincible --controls joystick \
+##     --force charging_dog 3 --walk 20@135@ --frame-trace --after 20
+##
+## What each flag is for: `--controls joystick` puts the on-screen controls' covered corners in force;
+## `--force charging_dog 3` hands out a charging dog every 3 s; `--walk 20@135@` walks her 20 s south-east
+## (bearing 135 degrees), so a dog placed ahead of her comes in over a bottom corner a straight-south
+## walk never reaches (its dog stays at x = 0, between the two covered corners); `--frame-trace --after 20`
+## is the carrier a `--walk` needs, since no rig walks her on a run with no `--screenshot` or timed
+## `--after` (`tools/run.sh` refuses such a line). The run prints `CORNER_RESULT covered=true
+## emerged=true` and exits 0 after 12 s; headless is the only mode that quits on its own here.
 
 const DRAWING = preload("res://tests/probes/m226_arrival_timing.gd")
 var main: Node
