@@ -14,7 +14,7 @@
 
 3. **Context** (the assistant's):
 
-   Said in the chat on 2026-12-04, two messages in a row, while the orchestrator was starting the investigation of inbox #1969. "Escape" is the finale's escape through her building (the interior rooms); the lamp is a lamp in one of its rooms.
+   Said in the chat on 2026-12-03 (local), two messages in a row, while the orchestrator was starting the investigation of inbox #1969. "Escape" is the finale's escape through her building (the interior rooms); the lamp is a lamp in one of its rooms.
 
 4. **Read as:** (the assistant's interpretation, not the player's words)
 

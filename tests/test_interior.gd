@@ -663,9 +663,8 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 ## **Every chandelier hangs over her wherever she stands, and a wall lamp stays under her** *(inbox
 ## #1980 in woolly-gecko: the hanging chandelier "should always be in front of her since it is hanging
 ## from the ceiling. obviously that doesn't apply to the wall lamps")*. Asked of the canvas the way the engine orders it, with
-## her above the chandelier's foot (where it was drawn over her before it hung in its own layer) and
-## on each of the hallway's two floor rows, both south of its foot: each picture is drawn over her in
-## every one. Every wall lamp the map stands is asked the other way, with her on each walkable tile
+## her on each of the hallway's two floor rows, at the row's middle and as near the wall as her body
+## lets her on the top row, all south of its foot: each picture is drawn over her in every one. Every wall lamp the map stands is asked the other way, with her on each walkable tile
 ## in the rows below it: she is drawn over it, as over the wall it is part of.
 func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
@@ -695,15 +694,17 @@ func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunne
 			if plan.is_walkable(hung + Vector2i(0, dy)):
 				rows.append(hung.y + dy)
 		t.check(rows.size() == 2, "a hallway has two floor rows around its chandelier (%d)" % rows.size())
-		var stands: Array[Vector2] = [chandelier.global_position - Vector2(0, InteriorScene.TILE)]
+		var stands: Array[Vector2] = []
 		for row: int in rows:
 			stands.append(plan.tile_to_world(Vector2i(hung.x, row)))
+		stands.append(plan.tile_to_world(Vector2i(hung.x, rows[0]))
+				+ Vector2(0, -0.5 * InteriorScene.TILE + Tuning.PLAYER_BODY_RADIUS))
 		for at: Vector2 in stands:
 			player.global_position = at
 			asked += 1
 			t.check(_drawn_over(chandelier, player),
 					"the chandelier at %s is drawn over her standing at %s" % [chandelier.global_position, at])
-	t.check(asked == 9, "she was asked above, and on both floor rows, of each hallway (%d)" % asked)
+	t.check(asked == 9, "she was asked on both floor rows, and at the top row's wall edge, of each hallway (%d)" % asked)
 	# Every wall lamp, at whatever column of whatever part the map stands it, with her on the
 	# floor tiles in the rows south of it: part of the wall, so under her.
 	var lamp_picture := _picture(InteriorScene.WALL_LAMP_TEXTURE)
