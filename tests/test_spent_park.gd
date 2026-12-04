@@ -549,13 +549,13 @@ func _a_body_stands_inside(map: CityMap, events: DayEvents, calm: CalmAreas, blo
 	return false
 
 ## **A used area keeps what the spoil pass put in it.** The city is seed 61028 on day 14, with the
-## four-tile courtyard at block (6, 2) used yesterday: something stands inside it at the end of
+## four-tile courtyard at block (6, 8) used yesterday: something stands inside it at the end of
 ## the day's plan. (That the pass never offers a row her walk sites is the case after the catalogue
 ## below.)
 func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
 	var map := CityGenerator.generate(61028)
 	var day := 14
-	var block := Vector2i(6, 2)
+	var block := Vector2i(6, 8)
 	var used: Array[Vector2i] = [block]
 	# Repainted with the area handed over and nothing fenced before, the run as it stood that day.
 	var state := CityState.new()
@@ -604,7 +604,7 @@ class OnlyWhatHerWalkSites extends EventCatalogue:
 func _test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t: TestRunner) -> void:
 	var map := CityGenerator.generate(61028)
 	var day := 14
-	var block := Vector2i(6, 2)
+	var block := Vector2i(6, 8)
 	var used: Array[Vector2i] = [block]
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)

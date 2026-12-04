@@ -1,7 +1,7 @@
 extends RefCounted
 ## **Two runs of one day, walked on real frames, stand every event where the other does.** A day is
 ## a function of its seed and what she does; the frames the engine happens to draw it in are
-## not an input of it. This suite walks day 8 of run seed 777 twice, in one process, through the
+## not an input of it. This suite walks day 8 of run seed 4 twice, in one process, through the
 ## rig that walks the route (`RouteRig`), one physics tick a frame at `FAST` times real time, and
 ## compares her place and where the events stand tick by tick.
 ##
@@ -24,7 +24,7 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const SEED := 4243
-const RUN_SEED := 777
+const RUN_SEED := 4
 const DAY := 8
 ## Ticks walked: past the first thing the director sends in on this day.
 const TICKS := 200

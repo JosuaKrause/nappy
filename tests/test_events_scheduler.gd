@@ -852,8 +852,8 @@ func _test_a_roadblock_leaves_no_section_within_its_spacing_offered(t: TestRunne
 ## draw only have to give the area she used a row that spoils it, which the test's guard checks. If it
 ## trips because the catalogue, the planner or the tuning moved, pin another draw seed that passes.
 ## The city holds the case when its two other calm areas and the swing's have streets of their own
-## and the cutting body's street is the clean area's alone: a minority of cities do (2 of 15 seeds sampled).
-const _CHOICE_CITY_SEED := 8
+## and the cutting body's street is the clean area's alone: a minority of cities do (11 of 40 seeds sampled).
+const _CHOICE_CITY_SEED := 4
 const _CHOICE_DRAW_SEED := 3855935566
 ## The body stood on the clean area's one way in: a burst water main, whose body reaches 96px each
 ## way from the middle of the street, across its 192px. Stood through the run's scars, the one way a

@@ -95,7 +95,7 @@ var _drawers := {}
 var _fronts := {}
 
 func run(t: TestRunner) -> void:
-	for seed_value: int in [4243, 3265820891]:
+	for seed_value: int in [4243, 4244]:
 		await _test_all_mode(t, seed_value)
 		await _test_all_mode_budget(t, seed_value)
 		await _test_one_mode(t, seed_value)

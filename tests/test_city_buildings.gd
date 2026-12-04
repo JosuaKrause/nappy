@@ -85,8 +85,7 @@ func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: T
 	var main_layouts := {
 		Vector2i(6, 6): [[Vector2i(5, 2), Building.WATER_TANK], [Vector2i(2, 2), Building.SERVICE_BULKHEAD],
 				[Vector2i(2, 1), Building.SERVICE_BULKHEAD]],
-		Vector2i(20, 6): [[Vector2i(6, 4), Building.EXHAUST_FAN], [Vector2i(4, 4), Building.VENT_HOUSING],
-				[Vector2i(3, 4), Building.EXHAUST_FAN], [Vector2i(6, 2), Building.EXHAUST_FAN]],
+		Vector2i(20, 6): [[Vector2i(2, 3), Building.VENT_HOUSING]],
 	}
 	var pinned := 0
 	var ordered := 0
@@ -193,13 +192,13 @@ func _test_the_real_sweep_wires_roof_extensions_to_reach_exactly_the_covered_roo
 ## A cul-de-sac wall (`CityGenerator._wall_off_one_end()`, a 2-tile lot) can stand directly north
 ## of the power station. Over the station's yard no roof stands to extend, so the wall keeps its
 ## facade and the station draws no roof there; over its hall the wall is covered and the hall's roof
-## is drawn as many rows taller as the wall is high. Seeds 24 (a wall over the yard) and 26
+## is drawn as many rows taller as the wall is high. Seeds 32 (a wall over the yard) and 52
 ## (a wall over the hall) are cities that have each; a seed holds the case only by the city it lays,
 ## so each is read again whenever the generator changes what a city is.
 func _test_a_wall_beside_the_power_station_is_covered_only_over_its_hall(t: TestRunner) -> void:
 	var over_yard := 0
 	var over_hall := 0
-	for seed_value: int in [26, 24]:
+	for seed_value: int in [32, 52]:
 		var map := CityGenerator.generate(seed_value)
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)

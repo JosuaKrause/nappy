@@ -31,6 +31,9 @@ const Rig := preload("res://tests/event_manager_rig.gd")
 
 ## A day with poster crews for her walk to site.
 const DAY := 4
+## The city the case of the units along a kept way is staged on, in place of the rig's `SEED`: one
+## whose first row drawn far from her door is worked out only when a way to it is kept.
+const FAR_ROW_CITY_SEED := 4243
 
 var _stage: Rig.Stage
 ## What the manager of a stage with no city wrote into the run's trace (`RecordingTrace`), as `"kind text"`.
@@ -64,8 +67,10 @@ func run(t: TestRunner) -> void:
 		var needs_the_walls := test == _test_a_beat_her_walk_lays_stands_in_a_unit_before_it_draws \
 				or test == _test_working_ahead_changes_nothing_she_can_meet
 		_lines.clear()
+		var on: CityMap = Rig.MapCache.of(FAR_ROW_CITY_SEED) \
+				if test == _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead else null
 		_stage = Rig.build_city_stage(t) if needs_the_walls \
-				else Rig.build_stage(t, null, null, RecordingTrace.new(_lines))
+				else Rig.build_stage(t, null, on, RecordingTrace.new(_lines))
 		_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
 		await test.call(t)
 		_stage.free_events()
