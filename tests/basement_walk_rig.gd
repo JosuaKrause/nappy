@@ -1,7 +1,9 @@
 extends RefCounted
 ## A rig that walks the escape's basement corridor, entry to exit, past its three real vents, and
-## answers what the walk did to the meter. Shared by `tests/test_interior.gd`, which pins what the
-## basement costs, and `tests/probes/basement_meter.gd`, which prints the table.
+## answers what the walk did to the meter. Loaded by `tests/probes/basement_meter.gd` alone, which
+## prints the table; no suite holds what the walk measures, since the basement's cost is a figure
+## of the vents' settings (`tests/test_interior.gd` shares only the corridor,
+## the scene map's `basement_walk()`).
 ##
 ## **What is real and what is stood in for.** The vents, their clocks, the blows and the field each
 ## blow charges her with are the building's own plans on the day's `EventManager` and
