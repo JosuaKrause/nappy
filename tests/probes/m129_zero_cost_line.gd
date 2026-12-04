@@ -119,10 +119,11 @@ extends RefCounted
 ##     M129_USED_PARKS=spoiled tools/test.sh probes/m129_zero_cost_line.gd
 ##     M129_USED_PARKS=shut tools/test.sh probes/m129_zero_cost_line.gd
 ##
-## `shut` hands it to the repaint the way `main._start()` does, so it is shut where it can be
-## (`ClosurePlanner.calm_to_shut()`) and fenced; `spoiled` only tells `EventScheduler.build_day`, so
-## it is filled by the calm-ground pass (`DawnSpoilers`) instead — the day a used park
-## gets when its shutting is refused.
+## `shut` hands it to the repaint the way `main._start()` does, with no fence handed over, so it comes
+## off the route tree where it can (`ClosurePlanner.calm_to_shut()`) and is never fenced;
+## `spoiled` only tells `EventScheduler.build_day`, so it is filled by the calm-ground pass
+## (`DawnSpoilers`) without being taken off the tree. Every used park that is not the fenced one
+## is spoiled by the day, whichever mode asks.
 ##
 ## # Sizing
 ##

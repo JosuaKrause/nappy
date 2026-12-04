@@ -1,9 +1,9 @@
-## M129 — A spent park is closed · built 2026-09-26
+## M129 — The first reading shut every used park, superseded · built 2026-09-26
 
 *([PLAYTEST-140](../playtests/PLAYTEST-140.md): "a spent park should not be accesible and no route
 should go through it".)*
 
-**What is built.** A calm area she has settled in this act is shut the next day the way a closure
+**What the first build did, before the player's clarification of statements 8–9 replaced it** (the current design is the record "Regular spent parks are spoiled; one late park is fenced"). A calm area she has settled in this act was shut the next day the way a closure
 shuts ground: `ClosurePlanner.calm_to_shut()` decides it at `CityMap.repaint()`, before the day's
 route tree is grown, so the tree, the region plan and the street closures all plan around it.
 `ParkClosure` (a `RoadClosure` of `Kind.PARK`) stands the street closure's barrier panels and

@@ -24,7 +24,6 @@ enum Piece {
 const FENCE_ACROSS := &"closures/barrier_across"
 const FENCE_ALONG := &"closures/barrier_along"
 const SIGN := &"closures/sign_closed"
-const POST := &"closures/barrier_post"
 
 ## What each kind leaves in the road, drawn lying left to right across the screen, which is
 ## across a north-south street. `CORDON` has nothing: an order is not an object, and the
@@ -142,8 +141,6 @@ func _draw() -> void:
 		Piece.TOWER:
 			_drawer.draw(self, _atlas.region(tower_picture(_kind, _across)), tower_rect(_kind),
 					Rect2())
-		Piece.POST:
-			_stand(_atlas.region(POST), Vector2.ZERO)
 		_:
 			_draw_panel()
 			if _piece == Piece.SIGN:

@@ -1,4 +1,4 @@
-## Amber otter — The park fence has upright supports and mounted signs · drawn 2026-09-26
+## M129 — The park fence has upright supports and mounted signs · drawn 2026-09-26
 
 [Player's words](../playtests/2026-09-26-amber-otter.md): keep the once-per-game fence logic, fix
 the vertical sections that look rotated sideways, delegate the graphics. The first upright-rail
