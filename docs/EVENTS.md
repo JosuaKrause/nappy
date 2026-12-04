@@ -3754,7 +3754,7 @@ across a four-tile courtyard.
 #### The park she remembers is spoiled in sight of the route
 
 On a tutorial day that walks to a park she has not used, the route goes by the park of the walk
-before it (day 1's, on day 2), which she settled in and which the dawn has spoiled, and the day teaches that it is spoiled by what she sees there with the cues every day
+before it (day 1's, on day 2), which the dawn has spoiled when she settled in it, and the day teaches that it is spoiled by what she sees there with the cues every day
 has: things standing in it, no squirrels on its lawn, the meter, halo and caret when she heads at one.
 Day 2 is that day: its route is day 1's four lesson streets
 and a leg on, so it crosses the junction at the corner of day 1's park (`TutorialRoute.remembered_park()`
