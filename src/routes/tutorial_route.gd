@@ -25,6 +25,17 @@ extends RefCounted
 ## A through-alley with a mouth on a lesson street or a side street's mouth half is walled by the
 ## seals (`alley_mouths()`).
 
+## The places of a route walked again that day 2's milestones count (`place_at()`): where she stands in
+## the park junction's box of the walk before, on its park's ground, in the box at the end of its park
+## street where the remembered way overshoots, or on this route's own park's ground.
+enum Place {
+	NONE,
+	REMEMBERED_PARK_JUNCTION,
+	REMEMBERED_PARK,
+	DEAD_END,
+	PARK,
+}
+
 ## The doorstep's street: the first block, which the route starts in and nothing seals.
 var _home: StreetNetwork.Segment
 ## The lesson streets, in the order she walks them, the first leaving the doorstep's street.
@@ -239,6 +250,10 @@ func _streets_left_open() -> Array[StreetNetwork.Segment]:
 ## The end of `segment`, a street the route leaves open, that is not one of the route's junctions.
 func _far_end(segment: StreetNetwork.Segment) -> Vector2i:
 	return segment.b if _junctions.has(segment.a) else segment.a
+
+## The end of `segment`, a street the route leaves open, that is one of the route's junctions.
+func _near_end(segment: StreetNetwork.Segment) -> Vector2i:
+	return segment.a if _junctions.has(segment.a) else segment.b
 
 func _ground_past_the_first_block() -> Dictionary:
 	var found := {}
@@ -533,6 +548,32 @@ func line_ground() -> Dictionary:
 	for tile in _map.rect_tiles(_the_end_cell()):
 		found[tile] = true
 	return found
+
+## **Which place of the route `tile` is in**, for the milestones the page counts of a day walked again
+## (`Place`): the route's own park's ground, then the remembered park's ground, the box at the far end
+## of that park's street, where the remembered way overshoots, and the box of the junction where the
+## walk before arrived at its park, which the way on starts in. `Place.NONE` for any other tile, and
+## for a route that remembers no park, whose only place is its own park.
+func place_at(tile: Vector2i) -> Place:
+	if has_in_its_park(tile):
+		return Place.PARK
+	if _remembered_park.has_point(tile) and Tile.is_calm(_map.tile_at(tile)):
+		return Place.REMEMBERED_PARK
+	var remembered := _remembered_street()
+	if remembered == null:
+		return Place.NONE
+	if _box(_far_end(remembered)).has_point(tile):
+		return Place.DEAD_END
+	if _box(_near_end(remembered)).has_point(tile):
+		return Place.REMEMBERED_PARK_JUNCTION
+	return Place.NONE
+
+## The park street of the walk walked before, which this route leaves open and where the remembered
+## way overshoots: null for a route that remembers no park.
+func _remembered_street() -> StreetNetwork.Segment:
+	if not _remembered_park.has_area() or _also_open.is_empty():
+		return null
+	return _also_open[0]
 
 ## **Where the route touches the park**: the end cell, as a tile rect, the first sidewalk cell of the
 ## park street beside the last junction's box that touches the park (`CalmEdge`), where she steps

@@ -167,8 +167,8 @@ src/
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
 	tutorial_route.gd     one walk's tutorial route (day 1's, or day 2's), read off the ground the
 	                      generator laid: its lesson streets, the streets it leaves open, the side
-	                      streets and alley mouths off it, the ground it keeps and the cell where it
-	                      touches the park
+	                      streets and alley mouths off it, the ground it keeps, the cell where it
+	                      touches the park and the places day 2's milestones count (`place_at()`)
 	corridor.gd           the tree translated to a tile question: inside, rim, away, how deep;
 	                      and the view a whole street is in: on the route, route-adjacent, off it
 	seal_planner.gd       seals every street off the day's route tree (a share of them from the
@@ -526,7 +526,9 @@ src/
 	                      days 15 and 16, are each one of these
 	day_controller.gd     the clock, the two phases, the four ways a day ends, handed the day's
 	                      spec: her front door, the building's service exit or the city's two
-	                      ways out is its goal; ticked by `main` on the walk's physics tick
+	                      ways out is its goal; ticked by `main` on the walk's physics tick; tells
+	                      `EventBus` when she steps onto the road, onto calm ground or into a place
+	                      of the day's tutorial route
 	escape_walk_in.gd     the escape's last steps: once the city section is won at the threshold of
 	                      the tunnel or the bridge, leads her on by herself into the tunnel's
 	                      opening or across the deck and says when she is in; `main` freezes the
@@ -1295,7 +1297,7 @@ it each boot's flow, `listen_to_the_flow()`) or an `EventBus` signal — `run_be
 `resistance_step_completed`/`_step_failed`/`_mark_seen`, `event_sighted`, `event_lit_unmet`,
 `city_gone_dark`, `pursuit_warned`/`pursuit_began`/`pursuit_caught`/`pursuit_cut_short`/`pursuit_ended`, `poster_torn`, `poster_pursuit_sent`,
 `player_detained`, `escape_begun`/`escape_city_entered`/`escape_lost`/`escape_out`,
-`controls_chosen`, `run_mode_chosen` and `went_back_to_a_checkpoint` — decides nothing and writes nothing back. Sends only on a released web build
+`tutorial_place_entered` (the places of day 2's route, told by `DayController`), `controls_chosen`, `run_mode_chosen` and `went_back_to_a_checkpoint` — decides nothing and writes nothing back. Sends only on a released web build
 with `?debug=1` unasked and `window.goatcounter.count` actually present — `GoatCounterOutbox.may_ever_send()` and `send()`'s `present` are the gate, and
 `tests/test_visit_counter.gd` drives its truth table through them and the event names through a bus
 the counter is handed with `listen(bus)`, and what reaches the page through the outbox it is handed

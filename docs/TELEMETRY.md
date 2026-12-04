@@ -277,6 +277,21 @@ The events:
   and a return to checkpoint day 1 each begin one (the run flow's `day_started`) — and on no other day. The last
   milestone, home, is the existing `nappy-day-1-won`. *(striped-marten, the player: "agree with the
   goat measuring", curly-moose #819.)*
+- `nappy-day-2-old-park-reached` / `nappy-day-2-old-park-entered` / `nappy-day-2-dead-end` /
+  `nappy-day-2-park-reached` / `nappy-day-2-asleep` — day two's milestones, the same shape as day one's,
+  so `tools/goatcounter.sh` shows where a player stops on the tutorial route she walks again: she stands
+  in the box of the junction where day 1 arrived at its park (`old-park-reached`, the box her way on to
+  the second park starts in), on that park's ground (`old-park-entered`), in the box at the far end of
+  that park's street, where the remembered way overshoots into a dead end (`dead-end`), in the second
+  park (`park-reached`), and the baby is put to sleep (`asleep`, `EventBus.return_phase_started`, as day
+  1's). `DayController.tick()` emits the four places as she steps into each
+  (`EventBus.tutorial_place_entered`, naming a `TutorialRoute.Place`), and only on a day whose dawn
+  handed the day a route: a day 2 that is an ordinary day (she settled in the second park on day 1)
+  sends its `asleep` and none of the four. The calm ground she steps onto on day 2 is no day-1
+  `park-reached`. Each is sent **once per attempt at day 2** — a fresh day 2, a retry after a lost day
+  and a return to checkpoint day 2 each begin one — and on no other day. The last milestone, home, is
+  the existing `nappy-day-2-won`. *(Proposed, not asked for: the player agreed to the measuring for day
+  1, curly-moose #819; extending it to day 2 is the day-2 design's, record merry-lark.)*
 - `nappy-day-N-restarted` — a held restart, on the day it abandoned. Not fired for the ordinary
   return to the title after an ending already reported through `nappy-ending-*`.
 - `nappy-ending-bad` / `nappy-ending-neutral` / `nappy-ending-good` — the ending reached. `bad` is a
@@ -308,7 +323,7 @@ Every signal named above that exists purely for this page — `event_sighted`,
 `resistance_mark_seen`, `player_detained`, `poster_torn`, `poster_pursuit_sent`, `run_mode_chosen`,
 `went_back_to_a_checkpoint`, `pelican_spawned`,
 `pelican_sighted`, `pelican_excited_her`, `pelican_struck_her`, `encounter_seen`,
-`encounter_influenced`, `encounter_passed`, `road_entered`, `calm_ground_entered`, `run_bout_began` — is listen-only: it rolls no RNG and
+`encounter_influenced`, `encounter_passed`, `road_entered`, `calm_ground_entered`, `tutorial_place_entered`, `run_bout_began` — is listen-only: it rolls no RNG and
 changes nothing gameplay reads, and carries a doc comment on `EventBus` saying so. The day's and
 the escape's own events are the run flow's facts, each emitted where it happens, and no listener is
 called inline. A walk begins on the run flow (`RunFlow`), the same way for a day, an authored
@@ -677,7 +692,7 @@ is made as the warning goes up, so the first line already knows.
 
 | Kind | Written by | Answers |
 | --- | --- | --- |
-| `plan` | `RunSession`, `main.gd`, `City`, `ClosurePlanner`, `EventScheduler`, the dawn's phases (`DawnPhase`) | What today is: what is shut, where the calm is, what the dawn placed and the units drawn as the day starts (each unit draws as she comes near it, so the dusk map shows what the walk drew), and the region wall's own shape — how many boundary segments, walls and doors, and which regions hold calm; and, on the escape's city, how many marbles its bag drew for how many rows |
+| `plan` | `RunSession`, `main.gd`, `City`, `ClosurePlanner`, `EventScheduler`, the dawn's phases (`DawnPhase`), `HintWatch` | What today is: what is shut, where the calm is, what the dawn placed and the units drawn as the day starts (each unit draws as she comes near it, so the dusk map shows what the walk drew), and the region wall's own shape — how many boundary segments, walls and doors, and which regions hold calm; and, on the escape's city, how many marbles its bag drew for how many rows; and, as every walk starts, how many shows each thought-bubble hint has left (`hint shows left: use_zebra 3, ..., back_to_route every time`, `HintWatch.begin_walk()`, in the order the hints rank: a count for a hint that shows a few times a run, `every time` for the wrong-way hint), so a day 2 whose bubble stayed down is read against what day 1 spent |
 | `roll` | the dawn's phases (`DawnPhase`), `ResistanceDirector`, `PosterWalls`, `EventManager` | Which way a run-branching roll went, with the number and the threshold — and, for a one-shot, that the day owes it her walk (none is rolled for). A torn poster's marble is one: which marble the tear drew and how many are left in the bag, and, on a pursuit marble, who was sent after her, from where and whether with a clear run at her (or that nobody was, with no ground out of her sight). So is the bag day 6's, day 7's or day 11's mark rigs her route with: which marbles the next events on it are drawn from |
 | `arc` | `CityState` | Which block became something else, and what caused it |
 | `scar` | `EventManager`, `PosterWalls` | Where the city stopped being recomputable — a scar an event left, a crew starting and finishing a wall, a poster she tore down |

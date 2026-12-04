@@ -43,6 +43,9 @@ var _hard_fail_reason := ""
 
 var _map: CityMap
 var _player: Node2D
+## The day's tutorial route, handed once the dawn has decided it (`use_the_route()`), null for a walk
+## with none: the places she is told of entering (`_tell_of_arrivals()`).
+var _route: TutorialRoute = null
 ## The run she settles in, which is told where she found her calm
 ## (`RunState.calendar().remember_where_she_settled()`), handed in by `setup()`.
 var _run: RunState
@@ -59,6 +62,9 @@ var _last_emitted_second := -1
 ## every `start()`, so what she stands on at dawn is not an arrival.
 var _was_on_road := false
 var _was_on_calm := false
+## The place of the route she stood in at the last tick, `TutorialRoute.Place.NONE` for none, so a step
+## into a place is one `EventBus.tutorial_place_entered` and standing in it is none.
+var _was_in_place := TutorialRoute.Place.NONE
 ## `--invincible`, handed in by whoever builds the day: nothing but a win ends it and its clock
 ## stands still (`set_invincible()`). See `tick()` and `_ignores_loss()`.
 var _invincible := false
@@ -80,6 +86,12 @@ func setup(run: RunState) -> void:
 func use_the_walk(home_map: CityMap, player: Node2D) -> void:
 	_map = home_map
 	_player = player
+	_route = null
+
+## Hands the clock the tutorial route of the walk about to start (null for none), before `start()`,
+## once the dawn has decided it: the places of it she is told of entering.
+func use_the_route(route: TutorialRoute) -> void:
+	_route = route
 
 ## Hands the clock the day about to be walked (`DaySpec`: its goal and its clock), before `start()`.
 func use_the_spec(the_spec: DaySpec) -> void:
@@ -108,6 +120,7 @@ func start(length: float) -> void:
 	_last_emitted_second = int(_time_remaining)
 	_was_on_road = _standing_on_road()
 	_was_on_calm = _standing_on_calm()
+	_was_in_place = _standing_in_place()
 	EventBus.day_time_changed.emit(_time_remaining, _time_total)
 
 ## 1.0 at dawn, 0.0 at dusk. Drives the light.
@@ -196,8 +209,9 @@ func tick(delta: float) -> void:
 	if _reached_the_goal():
 		_end(GameEnums.DayResult.WON)
 
-## Says on `EventBus` when she steps onto the road or onto calm ground, for `VisitCounter`'s day-one
-## milestones. It reads her tile and changes nothing: no map (the building) means nothing to say.
+## Says on `EventBus` when she steps onto the road or onto calm ground, or into a place of the day's
+## tutorial route, for `VisitCounter`'s milestones of days 1 and 2. It reads her tile and changes
+## nothing: no map (the building) means nothing to say.
 func _tell_of_arrivals() -> void:
 	var on_road := _standing_on_road()
 	if on_road and not _was_on_road:
@@ -207,10 +221,19 @@ func _tell_of_arrivals() -> void:
 	if on_calm and not _was_on_calm:
 		EventBus.calm_ground_entered.emit()
 	_was_on_calm = on_calm
+	var place := _standing_in_place()
+	if place != TutorialRoute.Place.NONE and place != _was_in_place:
+		EventBus.tutorial_place_entered.emit(place)
+	_was_in_place = place
 
 func _standing_on_road() -> bool:
 	return _map != null and _player != null \
 			and Tile.is_road(_map.tile_type_at_world(_player.global_position))
+
+func _standing_in_place() -> TutorialRoute.Place:
+	if _route == null or _map == null or _player == null:
+		return TutorialRoute.Place.NONE
+	return _route.place_at(_map.world_to_tile(_player.global_position))
 
 func _standing_on_calm() -> bool:
 	return _map != null and _player != null and _map.is_calm_zone(_player.global_position)

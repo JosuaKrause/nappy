@@ -83,11 +83,23 @@ func setup(ledger: HintLedger, watchers: Array[HintWatcher], pictures: HintPictu
 	_counted_after = counted_after
 
 ## Starts a walk: every watcher armed afresh with the walk's tutorial route (null for none), and
-## the bubble down. The day director calls it at each walk's start, a retry included.
+## the bubble down, and the shows each hint has left said in the run log. The day director calls it at
+## each walk's start, a retry included.
 func begin_walk(route: TutorialRoute) -> void:
 	for watcher in _watchers:
 		watcher.begin_walk(route)
 	_take_down()
+	_trace.note("plan", "hint shows left: %s" % _shows_left_summary())
+
+## What each watcher's hint has left to show, in the watchers' order: a number of shows for a hint the
+## ledger limits (`Tuning.HINT_SHOWS_PER_LESSON`), `every time` for one that shows whenever it applies.
+func _shows_left_summary() -> String:
+	var parts: Array[String] = []
+	for watcher in _watchers:
+		var id := HintKind.id_of(watcher.kind())
+		parts.append("%s %s" % [id, "every time" if watcher.every_time()
+				else str(_ledger.shows_left(id, Tuning.HINT_SHOWS_PER_LESSON))])
+	return ", ".join(parts)
 
 ## Hands the watch her, and stands the bubble over her head. Called each time she walks the world;
 ## the same her again changes nothing.

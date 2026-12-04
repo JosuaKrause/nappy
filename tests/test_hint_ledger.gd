@@ -5,6 +5,7 @@ extends RefCounted
 
 func run(t: TestRunner) -> void:
 	_test_a_hint_has_a_few_shows_and_then_none(t)
+	_test_the_shows_left_count_down_to_none(t)
 	_test_a_refunded_show_is_not_counted(t)
 	_test_a_lost_attempt_gives_its_shows_back(t)
 	_test_the_ledger_survives_the_save(t)
@@ -18,6 +19,18 @@ func _test_a_hint_has_a_few_shows_and_then_none(t: TestRunner) -> void:
 	t.check(ledger.record_show(&"use_zebra") == 2, "a show answers how many the hint has had")
 	t.check(not ledger.has_shows_left(&"use_zebra", limit), "the limit is the last show")
 	t.check(ledger.has_shows_left(&"walk_wide", limit), "another hint's shows are its own")
+
+func _test_the_shows_left_count_down_to_none(t: TestRunner) -> void:
+	var ledger := RunState.new().hints()
+	t.check(ledger.shows_left(&"use_zebra", 3) == 3, "a hint never shown has all its shows left")
+	ledger.record_show(&"use_zebra")
+	t.check(ledger.shows_left(&"use_zebra", 3) == 2, "each show takes one off")
+	ledger.refund_show(&"use_zebra")
+	t.check(ledger.shows_left(&"use_zebra", 3) == 3, "a show given back is left again")
+	for show in 5:
+		ledger.record_show(&"use_zebra")
+	t.check(ledger.shows_left(&"use_zebra", 3) == 0, "past its limit a hint has none, never fewer")
+	t.check(ledger.shows_left(&"walk_wide", 3) == 3, "another hint's shows are its own")
 
 func _test_a_refunded_show_is_not_counted(t: TestRunner) -> void:
 	var ledger := RunState.new().hints()

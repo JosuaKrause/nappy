@@ -91,6 +91,7 @@ func run(t: TestRunner) -> void:
 	_test_an_escape_section_is_counted_as_a_day_of_its_own(t)
 	_test_every_event_opts_out_of_sessions(t)
 	_test_day_one_milestones_are_sent_once_an_attempt_and_only_on_day_one(t)
+	_test_day_two_milestones_are_the_places_of_the_route_and_are_sent_once_an_attempt(t)
 	_test_a_release_candidates_page_counts_nothing(t)
 
 ## The gate's truth table: `may_ever_send()` is the four inputs that never change (on the web, a
@@ -496,14 +497,64 @@ func _test_day_one_milestones_are_sent_once_an_attempt_and_only_on_day_one(t: Te
 	counter.bus.return_phase_started.emit()
 	t.check(counter.sent == [obstacle, asleep],
 		"a retry of day 1 is a new attempt and counts the milestones again (%s)" % [counter.sent])
-	for day: int in [2, DaySpec.BUILDING_DAY, DaySpec.CITY_DAY]:
+	for place: TutorialRoute.Place in TutorialRoute.Place.values():
+		counter.bus.tutorial_place_entered.emit(place)
+	t.check(counter.sent == [obstacle, asleep],
+		"the places of a route are day 2's and send nothing on day 1 (%s)" % [counter.sent])
+	for day: int in [3, DaySpec.BUILDING_DAY, DaySpec.CITY_DAY]:
 		counter.begin(day)
 		counter.sent.clear()
 		counter.bus.encounter_passed.emit(day, "fallen_tree")
 		counter.bus.road_entered.emit()
 		counter.bus.calm_ground_entered.emit()
 		counter.bus.return_phase_started.emit()
+		for place: TutorialRoute.Place in TutorialRoute.Place.values():
+			counter.bus.tutorial_place_entered.emit(place)
 		t.check(counter.sent.is_empty(), "no milestone is sent on day %d (%s)" % [day, counter.sent])
+	_done(counter)
+
+## Day two's milestones, the places of the route she walks again (`TutorialRoute.Place`, told on
+## `EventBus.tutorial_place_entered`) and the baby asleep: each once an attempt however often it comes
+## and in whatever order she meets them, a retry counting them again, and on day 2 alone. The calm
+## ground she steps onto on day 2 is no day-1 `park-reached`, the road she crosses no crossing, and a
+## place that is no milestone (`NONE`) sends nothing.
+func _test_day_two_milestones_are_the_places_of_the_route_and_are_sent_once_an_attempt(
+		t: TestRunner) -> void:
+	var counter := RecordingCounter.new()
+	var old_park_reached := "nappy-day-2-old-park-reached"
+	var old_park_entered := "nappy-day-2-old-park-entered"
+	var dead_end := "nappy-day-2-dead-end"
+	var park := "nappy-day-2-park-reached"
+	var asleep := "nappy-day-2-asleep"
+	counter.begin(2)
+	counter.sent.clear()
+	for _i in 3:
+		counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.NONE)
+		counter.bus.encounter_passed.emit(2, "fallen_tree")
+		counter.bus.road_entered.emit()
+		counter.bus.calm_ground_entered.emit()
+	t.check(counter.sent.is_empty(),
+		"nothing but a place of the route counts on day 2, and no place is none (%s)" % [counter.sent])
+	for _i in 3:
+		counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.REMEMBERED_PARK_JUNCTION)
+		counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.REMEMBERED_PARK)
+		counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.DEAD_END)
+		counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.PARK)
+		counter.bus.return_phase_started.emit()
+	t.check(counter.sent == [old_park_reached, old_park_entered, dead_end, park, asleep],
+		"each place and the sleep is sent once however often it comes (%s)" % [counter.sent])
+	counter.begin(2)
+	counter.sent.clear()
+	counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.PARK)
+	counter.bus.tutorial_place_entered.emit(TutorialRoute.Place.REMEMBERED_PARK_JUNCTION)
+	t.check(counter.sent == [park, old_park_reached],
+		"a retry of day 2 is a new attempt, and the places come in the order she meets them (%s)"
+		% [counter.sent])
+	counter.begin(2)
+	counter.sent.clear()
+	counter.bus.return_phase_started.emit()
+	t.check(counter.sent == [asleep],
+		"a day 2 with no route to walk (no place told) still counts its sleep (%s)" % [counter.sent])
 	_done(counter)
 
 ## The fold this counter makes: the day's end's own cause becomes part of the one event a lost day

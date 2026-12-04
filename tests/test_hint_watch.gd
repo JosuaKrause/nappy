@@ -200,6 +200,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_bubble_is_told_the_winners_sign_with_its_picture(t)
 	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
 	await _test_the_pictures_are_asked_with_the_way_the_watcher_points(t)
+	_test_a_walk_says_the_shows_each_hint_has_left(t)
 	await _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t)
 	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
@@ -351,8 +352,44 @@ func _test_a_walk_starts_afresh(t: TestRunner) -> void:
 	var handed: Array[TutorialRoute] = [route]
 	t.check(cue.walks() == handed, "and hands every watcher the walk's route")
 	await _frames(t, 3)
-	t.check(not bubble.is_shown_now() and lines.size() == 1, "and nothing of the last walk goes up again")
+	t.check(not bubble.is_shown_now() and _shows_in(lines) == 1,
+			"and nothing of the last walk goes up again")
 	_finish(her, watch)
+
+## How many bubbles the run log says went up in `lines`.
+func _shows_in(lines: Array[String]) -> int:
+	var shows := 0
+	for line in lines:
+		if line.begins_with("cue thought bubble:") and line.contains("(show "):
+			shows += 1
+	return shows
+
+## A walk's start says in the run log how many shows each hint has left, in the watchers' order: a
+## count for a hint the ledger limits, `every time` for one that shows whenever it applies, whatever
+## the ledger holds for it.
+func _test_a_walk_says_the_shows_each_hint_has_left(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	ledger.record_show(&"way_to_park")
+	ledger.record_show(&"back_to_route")
+	var watchers: Array[HintWatcher] = [
+		_Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true),
+		_Cue.new(HintKind.Kind.WALK_WIDE, false),
+		_Cue.new(HintKind.Kind.WAY_TO_PARK, false),
+	]
+	var watch := _watch(t, watchers, lines, _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	watch.begin_walk(null)
+	var limit := Tuning.HINT_SHOWS_PER_LESSON
+	var expected := "plan hint shows left: back_to_route every time, walk_wide %d, way_to_park %d" % [
+			limit, limit - 1]
+	t.check(lines == [expected], "a walk's start says what each hint has left (%s)" % [lines])
+	lines.clear()
+	ledger.record_show(&"walk_wide")
+	watch.begin_walk(null)
+	t.check(lines.size() == 1 and lines[0].contains("walk_wide %d," % (limit - 1)),
+			"and says it again at the next walk's start with the shows since (%s)" % [lines])
+	watch.free()
 
 func _test_the_bubble_is_the_watchs_and_stands_over_her_once(t: TestRunner) -> void:
 	var lines: Array[String] = []

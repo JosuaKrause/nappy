@@ -81,6 +81,13 @@ extends Node
 ##   `nappy-day-1-asleep` — day one's
 ##   milestones, each at most once per attempt at day 1 and sent on no other day; `nappy-day-1-won`
 ##   is the last of them, home.
+## - `nappy-day-2-old-park-reached` / `nappy-day-2-old-park-entered` / `nappy-day-2-dead-end` /
+##   `nappy-day-2-park-reached` / `nappy-day-2-asleep` — day two's, the same shape, so the funnel shows
+##   where a player stops on the tutorial route: she stands in the box of the junction at yesterday's
+##   park, on that park's ground, in the box at the end of its street (the dead end the remembered way
+##   overshoots into), in the second park, and the baby is asleep. Each at most once per attempt at day 2
+##   and sent on no other day, and only on a day 2 that walks the route
+##   (`EventBus.tutorial_place_entered`; `asleep` is every day 2's); `nappy-day-2-won` is the last, home.
 ## - `nappy-controls-joystick` / `nappy-controls-tap` / `nappy-controls-keys` — the "etc.": which
 ##   button began the run on the title screen, or that a key did, cheap to answer and part of "how
 ##   far people get" in its own way.
@@ -150,6 +157,7 @@ func _handlers(bus: _BUS) -> Array:
 		[bus.encounter_passed, _on_encounter_passed],
 		[bus.road_entered, _on_road_entered],
 		[bus.calm_ground_entered, _on_calm_ground_entered],
+		[bus.tutorial_place_entered, _on_tutorial_place_entered],
 		[bus.return_phase_started, _on_baby_asleep],
 		[bus.run_mode_chosen, _on_run_mode_chosen],
 		[bus.went_back_to_a_checkpoint, _on_went_back_to_a_checkpoint],
@@ -329,31 +337,59 @@ func _on_day_started(spec: DaySpec) -> void:
 	for name in _day_began_names(_day, _run != null and _run.calendar().in_hard_mode()):
 		_send_event(name)
 
-## The day-one milestones this attempt has already sent, by name: an attempt is one `day_started`
-## to the next (a fresh day 1, a retry after a lost day, a return to checkpoint day 1), so each
-## milestone is sent once per attempt and a retry counts them again.
+## The days that count milestones, the tutorial's two: day 1's are the page's `first-obstacle`,
+## `first-crossing`, `park-reached` and `asleep`, day 2's `old-park-reached`, `old-park-entered`,
+## `dead-end`, `park-reached` and `asleep`.
+const MILESTONE_DAYS: Array[int] = [1, 2]
+
+## The milestones this attempt has already sent, by name (`nappy-day-<day>-<suffix>`): an attempt is one
+## `day_started` to the next (a fresh day, a retry after a lost day, a return to a checkpoint day), so
+## each milestone is sent once per attempt and a retry counts them again.
 var _milestones_reached := {}
 
-## Sends `milestone` — `nappy-day-1-<suffix>` — if it is day 1 and this attempt has not sent it yet.
+## Sends `nappy-day-<day>-<suffix>` if the walk counted is `day` and this attempt has not sent it yet.
 ## `baby asleep` can come more than once an attempt (she wakes on the way home and is put down again),
 ## and she can step onto a road or into a park again and again.
-func _reach_a_milestone(suffix: String) -> void:
-	if _counted_day() != 1 or _milestones_reached.has(suffix):
+func _reach_a_milestone(day: int, suffix: String) -> void:
+	var name := _day_event_name(day, suffix)
+	if _counted_day() != day or _milestones_reached.has(name):
 		return
-	_milestones_reached[suffix] = true
-	_send_event(_day_event_name(1, suffix))
+	_milestones_reached[name] = true
+	_send_event(name)
 
 func _on_encounter_passed(_day_of_it: int, _name_of_it: String) -> void:
-	_reach_a_milestone("first-obstacle")
+	_reach_a_milestone(1, "first-obstacle")
 
 func _on_road_entered() -> void:
-	_reach_a_milestone("first-crossing")
+	_reach_a_milestone(1, "first-crossing")
 
 func _on_calm_ground_entered() -> void:
-	_reach_a_milestone("park-reached")
+	_reach_a_milestone(1, "park-reached")
 
 func _on_baby_asleep() -> void:
-	_reach_a_milestone("asleep")
+	for day in MILESTONE_DAYS:
+		_reach_a_milestone(day, "asleep")
+
+## Day 2's places on the route she walks again, told by `DayController` as she steps into each; the
+## calm ground she enters on day 2 is not counted a second time as day 1's `park-reached`, since that
+## one is day 1's alone.
+func _on_tutorial_place_entered(place: TutorialRoute.Place) -> void:
+	var suffix := _place_milestone(place)
+	if not suffix.is_empty():
+		_reach_a_milestone(2, suffix)
+
+## The milestone a place of the route is, `""` for none.
+static func _place_milestone(place: TutorialRoute.Place) -> String:
+	match place:
+		TutorialRoute.Place.REMEMBERED_PARK_JUNCTION:
+			return "old-park-reached"
+		TutorialRoute.Place.REMEMBERED_PARK:
+			return "old-park-entered"
+		TutorialRoute.Place.DEAD_END:
+			return "dead-end"
+		TutorialRoute.Place.PARK:
+			return "park-reached"
+	return ""
 
 ## A fresh run's mode, from its title. **The day behind that title has already begun** — the first
 ## morning is built and its walk begun before the title is dismissed, while the run still
