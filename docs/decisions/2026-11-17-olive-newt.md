@@ -24,6 +24,12 @@ her walk turned at the map's ends, where a cyclist or a cat sent ahead of her fi
 later (`_send_what_waited()`), so events handed out meanwhile came before the patrol's bag. The walk now turns
 `FAR_FROM_AN_END` short of the ends, as the forced-interval check's does, so every marble finds room.
 
+## Filed from the review
+
+The review found that the return patrols are sent-ahead marbles too, so at a map end a patrol can come later than
+its bag; whether it should be exempt is the entry spry-finch, A return patrol owed after she is let go can come
+later than its bag at a map end.
+
 ## Open to the player's overturn
 
 Mocking the bag over renaming the check, and the rows chosen for the mock, are the builder's pick (the

@@ -19,9 +19,10 @@ const RETURN_DAY := 13
 ## One `due()` call's slice of a walk, as `EventsAhead.place_what_is_owed_ahead()` asks it every
 ## physics tick (the director only counts seconds handed in, so this is a simulated walk).
 const STEP := 0.1
-## How far short of the map's ends the forced-interval walk turns round: a cyclist sited near an
-## end waits for room (`EventDirector` refuses him where his place under his badge would be off the
-## map), which is no fixed interval. Past the badge's reach, the view's half height and the furthest
+## How far short of the map's ends the forced-interval walk and the rigged-bag walk turn round: a
+## cyclist sited near an end waits for room (`EventDirector` refuses him where his place under his
+## badge would be off the map), which is no fixed interval, and a patrol that waits for room comes
+## later than its bag. Past the badge's reach, the view's half height and the furthest
 ## a place is moved down her line.
 const FAR_FROM_AN_END := 1200.0
 
