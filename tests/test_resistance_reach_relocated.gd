@@ -202,9 +202,10 @@ func _plan_the_day(day: int, seed_value: int) -> void:
 ## cost down: a relocation is linear in the alley count per tick.
 ##
 ## **A region door counts as a way through**, for the director and for the tile walk alike, so a
-## mark reachable only by crossing a district door passes here. That is the player's own rule
-## (crisp-moose, statement 2: *"the alley must be next to a path. if there is no path to it it
-## shouldn't appear"*): a door always lets her through after its hold, so it is a path.
+## mark reachable only by crossing a district door passes here. The player's rule is that
+## *"the alley must be next to a path. if there is no path to it it shouldn't appear"* (crisp-moose,
+## statement 2), and that *"a district door counts as path"* (busy-ibis, statement 10): a door
+## always lets her through after its hold, so it is a path.
 func _test_a_relocated_mark_is_never_placed_in_an_alley_she_cannot_reach(t: TestRunner) -> void:
 	var seeds: Array[int] = [4242, 2295276695]
 	var checked := 0

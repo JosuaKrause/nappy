@@ -527,10 +527,10 @@ func _named(step: ResistanceSteps.Step) -> String:
 ## finale's, is the last `_begin_step()` of the day, so nothing else ever overwrites
 ## `_resistance_label`'s "out there:" line on its own, and clearing it here is what keeps
 ## it from naming an already-finished task for the rest of the day. `_refresh_resistance()` still
-## runs for every completion, pickup or perform, so a pickup's own follow-up perform (`_begin_
-## step()` activating it a frame later, through `_on_contact_available()`) overwrites this blank
-## the moment it fires — the momentary blank in between is not a line the player is meant to read
-## anything into.
+## runs for every completion, pickup or perform. A pickup's own follow-up perform is activated in the
+## same call that completes the mark (`ResistanceDirector._begin_step()` then announces it through
+## `_on_contact_available()`), so its line replaces this one before a frame is drawn and no blank
+## is ever shown between them.
 func _on_resistance_step_completed(step_index: int) -> void:
 	var step := ResistanceSteps.by_index(step_index)
 	if step and step.is_pickup and step.brief != "":

@@ -13,5 +13,5 @@ checks each relocation target against a plain walk from the doorstep around all 
 fails if the relocation's reachability refusals are removed. A probe found no unreachable mark in 48
 dawn marks and 20,661 relocation targets. Most dawn marks on days 9 to 13 are reached only through a
 district door, which may be what read as sealed; a door always lets her through after its hold, so
-it is a path and such a mark stays, as the player's answer allows. The review item for M213 asks the
-player to watch for a mark with no path to it.
+it is a path and such a mark stays. The player has since said so: "a district door counts as path"
+([busy-ibis](../playtests/2026-10-03-busy-ibis.md), statement 10).

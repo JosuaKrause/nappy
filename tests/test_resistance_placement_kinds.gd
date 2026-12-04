@@ -488,7 +488,8 @@ static func _copy_of_step(step: ResistanceSteps.Step) -> ResistanceSteps.Step:
 ## so the mark's own touched `ContactPoint` and its guard both stay standing through the rest of
 ## the attempt, the task expiring included, and both are let go — the contact freed outright, the
 ## guard's own tracking reference dropped — the moment the day is retried or a new one starts,
-## which is what stops either from piling up.
+## which is what stops either from piling up: three failed attempts in a row leave the alley one
+## chalk mark and one robber each time.
 func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t)
 	# No task carries a deadline, so the director is handed a calendar whose door task does
@@ -536,15 +537,29 @@ func _test_a_completed_marks_own_contact_and_guard_survive_to_the_day_end(t: Tes
 	t.check(mark_contact.is_queued_for_deletion(), "the read mark is freed at the day's end")
 	t.check(director.read_mark() == null, "and no mark is tracked as read")
 
-	# The same day given back with the lost day places its own mark, with a guard of its own: a
-	# fresh one, once the old one is retired as the real game's clear does.
-	for guard in guards:
-		RunCity.events(_city).retire(guard)
-	_run.resistance().give_back()
-	var before := _live("alley_robbery")
-	director.start_day(9, _rng(9, "resistance"), 300.0)
-	t.check(_new_one("alley_robbery", before) != null,
-			"and the retried day's mark is guarded afresh, not by the old guard")
+	# The day given back with the lost day places its own mark, with a guard of its own: a fresh
+	# one, once the old one is retired as the real game's clear does. Three failed attempts in a row,
+	# each one read as far as the mark, so a leak that adds one mark or one robber per attempt shows
+	# on the second or third, not only on the first retry: after every attempt the alley holds exactly
+	# one chalk mark and one robber, the attempt's own.
+	for attempt in 3:
+		for guard in _live("alley_robbery"):
+			RunCity.events(_city).retire(guard)
+		_run.resistance().give_back()
+		var before := _live("alley_robbery")
+		director.start_day(9, _rng(9, "resistance"), 300.0)
+		t.check(_new_one("alley_robbery", before) != null,
+				"attempt %d: the mark is guarded afresh, not by the old guard" % [attempt + 1])
+		t.check(_live_chalk_marks() == 1,
+				"attempt %d: exactly one chalk mark stands before it is read (%d)"
+				% [attempt + 1, _live_chalk_marks()])
+		_read_the_mark(director)
+		t.check(_live_chalk_marks() == 1,
+				"attempt %d: and exactly one once it is read, crossed through (%d)"
+				% [attempt + 1, _live_chalk_marks()])
+		t.check(_live("alley_robbery").size() == 1,
+				"attempt %d: and one robber stands, no leftover from an earlier attempt (%d)"
+				% [attempt + 1, _live("alley_robbery").size()])
 
 	director.free()
 	_end_the_day(the_day)
