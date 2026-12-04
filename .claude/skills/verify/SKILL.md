@@ -30,8 +30,10 @@ prints numbers, an assertion in a suite, or a `check.sh` boot beats a screenshot
 is not a picture. When a picture genuinely is the question, take it once with everything you need
 already in the flags rather than iterating live.
 
-**An agent's run always carries a dev flag or `--no-save`.** Every checkout and worktree of this
-repository shares one `user://`, so the player's save is in reach of any game an agent starts.
+**An agent's run always carries a dev flag or `--no-save`.** The main checkout's runs use the
+player's `user://` folder, and an agent worktree's runs use the folder its `override.cfg` names when
+`tools/agent-setup.sh` wrote one (`orchestrating/references/worktrees-and-disk.md`), so the player's save
+is in reach of any game an agent starts in a worktree without one.
 `GameSave._uses_save()` already refuses a headless run and any run carrying a dev flag; `--no-save`
 is what a flagless `tools/run.sh` session needs to say the same thing.
 
