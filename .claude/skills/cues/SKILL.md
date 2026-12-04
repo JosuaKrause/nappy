@@ -19,7 +19,7 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
 - **Everything the game tells the player reaches them through at least two channels** (a picture
   and words, a picture and a sound, a colour and a shape, a motion and a mark), never one alone
-  (inbox #1976). Audio is one case: it is never one of the two, since the game plays identically
+  (inbox #1976 in dotted-heron). Audio is one case: it is never one of the two, since the game plays identically
   with the sound off.
 - **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret and
   no ring**: the signs are the bubble's own row of the vocabulary.
@@ -256,7 +256,7 @@ pulse says. A new sign is a new symbol: it joins the bubble's row and is a desig
 **Whatever the game tells the player — a danger, a cause, a state, a direction, a result — reaches
 them through at least two channels**: a picture and words, a picture and a sound, a colour and a
 shape, a motion and a mark. Never one alone, so a moment that one channel leaves ambiguous is still
-clear through the other (inbox #1976). Asking of a new cue, message or screen "what carries this if
+clear through the other (inbox #1976 in dotted-heron). Asking of a new cue, message or screen "what carries this if
 the player misses, or cannot read, the first channel?" is part of designing it.
 
 How it sits beside the other rules, which it does not overturn:
