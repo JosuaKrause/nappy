@@ -167,6 +167,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	var hints := HintWatch.new()
 	hints.name = "Hints"
 	hints.equip(_trace)
+	hints.use_bus(_bus)
 	var bubble := ThoughtBubble.new()
 	bubble.name = "ThoughtBubble"
 	bubble.use_atlas(_atlas)

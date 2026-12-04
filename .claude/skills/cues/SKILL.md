@@ -21,8 +21,9 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   with the sound off** (a picture and words, a colour and a shape, a motion and a mark), never one
   alone (inbox #1976 in dotted-heron). Sound is a further channel and the game plays identically
   with it off (see "Proposed, not asked for" for how sound counts).
-- **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret and
-  no ring**: the signs are the bubble's own row of the vocabulary.
+- **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret, no
+  ring and no words**: the signs are the bubble's own row of the vocabulary, and its second
+  channel is her thought in words on the HUD while the cloud stands (below).
 
 Three reference files beside this one are read whole before the first edit in their area:
 `references/halo-and-projection.md` before touching `ExcitementHalo`, `EntityHalo` or what a caret
@@ -197,6 +198,20 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 ## The thought bubble is a cloud, a picture and at most one sign
 
+**The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
+dotted-heron): while the cloud is up, one short line in her voice, for the two of them, stands in a
+second label above the teaching line (`HintWords` says which hint says what, from `Texts`).
+`HintWatch` reports what the cloud says through one place (`EventBus.thought_put_up` with the hint's
+id and its arrow's direction, `thought_taken_down`), so the line mirrors the cloud exactly: up when it
+goes up, changed when its arrow turns or a higher hint replaces it, down when it comes down, and
+down while the exclamation mark has the column, with no timer and no tail of its own. The line shows
+whether or not the control lessons are learned, since the bubble is already rationed by the run's
+`HintLedger`. It names a direction only for the wrong way on day 1, built from the direction the arrow
+was made from, unturned: on a screen turned for a portrait phone the HUD and the world turn by the same
+quarter, so the arrow's own way is the way the player sees it point and the words stay true as they
+are. Its box stands between the two corners the on-screen controls cover, and every line fits it on one
+line.
+
 The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
 shape and colour, holding the picture of the thing as the street draws it (the crosswalk's
@@ -269,13 +284,6 @@ How it sits beside the other rules:
   a screen that can hold them, a motion on a mark).
 - **No rings** is unchanged: a second channel is never a ring.
 
-**Known open work, cues that today have one channel** (to be given a second, which is a design
-decision for each):
-
-- **The thought bubble.** It holds no words: the player liked bubbles because a bubble needs no
-  reading and saw them making on-screen text obsolete (curly-moose #819). It is one cloud, one
-  picture and at most one sign, so a hint is a single channel today; its second channel is open.
-
 ### Sound comes on top of a visual that works alone
 
 Every cue that will eventually be audio must **also** exist visually, and the visual must be
@@ -292,7 +300,8 @@ actually warned. See `docs/EVENTS.md`, "Showing the danger".
 already exists.** The vocabulary is deliberately short and adding to it is a design decision, not a
 drawing one. Never a ring.
 
-**Add a HUD element** — `scenes/ui/hud.tscn` plus `src/ui/hud.gd`. The HUD listens to `EventBus`, hears
+**Add a HUD element** — `scenes/ui/hud.tscn` plus `src/ui/hud.gd` (her thought line is one: it hears
+`EventBus.thought_put_up` and `thought_taken_down` and asks `HintWords`, holding nothing of the world). The HUD listens to `EventBus`, hears
 the day being walked from the run flow (`use_the_day()`, which `main` connects to
 `RunFlow.day_started`) and holds **no reference to the world or the event system**; it keeps the
 run it is handed (a `RunState`, through `use_run()`) and the baby and the stroller, each found by a
@@ -325,6 +334,22 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **A thought bubble's hint is also said as a short line of words on the HUD, every time the bubble
+  shows**: the player asked for multiple channels for what the game tells them (inbox #1976 in
+  dotted-heron) and, on the lost day, for the reason in words so ambiguous scenes are explained
+  (inbox #1974 in tall-lemur). The orchestrator's reading, open to the player's overturn: the
+  later word governs over the player's liking for bubbles that need no reading and the thought that
+  they might make text obsolete (curly-moose #819), as it did on the lost day, and the bubble
+  itself stays wordless. The alternatives are a motion on the sign (the arrow slides its way, the
+  question mark bobs; three of the eight hints have no sign) and words only where an icon cannot
+  say it. The line's other picks, each open to the player's overturn: it mirrors the cloud exactly
+  with no tail; it is a second label above the teaching line, never the teaching line (which holds
+  one control lesson on a timer; day 1's walking lesson and the way-to-the-park thought are up in
+  the same seconds), in the same lettering at a smaller size so the longest line fits between the
+  controls' corners; the wrong way's direction is also said in words, from the arrow's own
+  direction, as one of "to the left", "to the right", "up from here", "down from here"; and the
+  lines are drafts in her voice (the design's, after the player's own example in curly-moose #819).
 
 - **The telegraph phase's second channel is the caret drawn hollow until its thing starts, round a
   pale middle, with the flash kept** (amber-yak): the player asked for at least two channels and
