@@ -1,6 +1,6 @@
 priority: later
 
-# sunny-lemur — Her arrival on the road and on calm ground is worked out once · filed 2026-12-04
+# sunny-lemur — Her arrival on the road and on calm ground is worked out in two places · filed 2026-12-04
 
 The moment she steps from anywhere else onto a carriageway tile, and the moment she steps onto
 calm ground, are derived twice, separately. `TelemetryObserver._watch_the_ground()` writes the run
