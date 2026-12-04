@@ -8,6 +8,8 @@ var started := -1
 var previous_cars: Dictionary = {}
 var output := OS.get_environment("ENTITY_PROFILE_OUTPUT")
 var metadata: Dictionary = {}
+## The result that ended the day ("lost_crying", "lost_timeout", ...), "" while it has not ended.
+var day_end := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -34,6 +36,9 @@ func _ready() -> void:
 		"count_columns": ["walkers", "cars", "visible_walkers", "visible_cars",
 			"events", "visible_events"]}
 
+func _on_day_finished(result: GameEnums.DayResult) -> void:
+	day_end = String(GameEnums.DayResult.keys()[result]).to_lower()
+
 func _process(_delta: float) -> void:
 	_sample()
 
@@ -42,6 +47,8 @@ func _sample() -> void:
 	var day: DayController = main.get("_day")
 	if day == null:
 		return
+	if not day.day_finished.is_connected(_on_day_finished):
+		day.day_finished.connect(_on_day_finished)
 	if started < 0:
 		if not day.is_running() or get_tree().paused:
 			return
@@ -75,6 +82,7 @@ func _sample() -> void:
 		get_tree().quit()
 
 func _exit_tree() -> void:
+	metadata["day_end"] = day_end
 	metadata["rows"] = rows
 	var file := FileAccess.open(output + "-scene.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(metadata))

@@ -97,6 +97,15 @@ snapshot_burst={
 ]
 }
 
+[network]
+
+; The remote debugger carries every script's compile warnings and every function signature of a
+; profiled run; the defaults (400 warnings a second, 2048 queued messages) drop some of both once
+; the tree's scripts compile together, and a frame profile then names functions it never learned
+; (tests/probes/entity_frame_profile.gd). Debug builds only; a release build has no debugger.
+limits/debugger/max_warnings_per_second=2000
+limits/debugger/max_queued_messages=32768
+
 [physics]
 
 ; The tick runs slower than the render loop draws, so interpolation is what keeps a
