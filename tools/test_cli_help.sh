@@ -776,7 +776,7 @@ fi
 # unrelated prerequisite is stubbed; flag validation, process supervision and log checks stay real.
 recipe_project="$work_dir/recipe-project"
 mkdir -p "$recipe_project/tools" "$recipe_project/src/dev"
-cp tools/scene-recipes.sh tools/shot.sh tools/lib_dev_flags.sh tools/lib_disk_headroom.sh tools/lib_import_restore.sh tools/lib_quiet_machine.sh "$recipe_project/tools/"
+cp tools/scene-recipes.sh tools/shot.sh tools/lib_dev_flags.sh tools/lib_disk_headroom.sh tools/lib_quiet_machine.sh "$recipe_project/tools/"
 cp src/dev/dev_flags.gd "$recipe_project/src/dev/"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$recipe_project/tools/bake-atlases.sh"
 chmod +x "$recipe_project/tools/bake-atlases.sh"
@@ -951,7 +951,7 @@ check_that "test.sh --help lists --shuffle and --repeat" \
 # scene and the flag.
 pt_root="$work_dir/passthrough"
 mkdir -p "$pt_root/tools" "$pt_root/tests"
-cp tools/test.sh tools/lib_import_restore.sh tools/lib_suite_costs.sh "$pt_root/tools/"
+cp tools/test.sh tools/lib_godot_import.sh tools/lib_suite_costs.sh "$pt_root/tools/"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$pt_root/tools/bake-atlases.sh"
 chmod +x "$pt_root/tools/bake-atlases.sh"
 pt_log="$work_dir/passthrough-launches"
@@ -1489,52 +1489,52 @@ status=$?
 check_that "update-pr.sh refuses a branch that adds its own whitespace error" \
     '[[ $status -ne 0 && "$out" == *"branch.txt"* && "$out" == *"git diff --cached --check"* ]]'
 
-# ------------------- lib_import_restore.sh puts back a rewrite and keeps a deliberate edit -------------
-# A throwaway repo with the two files committed. A rewrite (spaces to tabs in ARCHITECTURE.md,
-# stripped comments and a dropped stretch key in project.godot) is reverted; a deliberate edit made
-# during the run survives with one line on stderr; a file that was already dirty is left alone.
-ir_repo="$(mktemp -d)"
-(
-    cd "$ir_repo" && git init -q . && mkdir docs \
-        && printf '; comment\n\n[display]\nwindow/stretch/aspect="keep"\nsize=1\n' > project.godot \
-        && printf 'a    b\n' > docs/ARCHITECTURE.md \
-        && git add . && git -c user.name=t -c user.email=t@example.com commit -q -m init
-)
-# shellcheck source=tools/lib_import_restore.sh
-source "$root/tools/lib_import_restore.sh"
-ir_rewrite() {
-    printf '\n[display]\nsize=1\n' > "$ir_repo/project.godot"
-    printf 'a\tb\n' > "$ir_repo/docs/ARCHITECTURE.md"
-}
-import_restore_arm "$ir_repo"
-ir_rewrite
-import_restore_run 2>/dev/null
-check_that "lib_import_restore.sh reverts the known rewrite of both files" \
-    '[[ -z "$(git -C "$ir_repo" status --porcelain)" ]]'
-import_restore_arm "$ir_repo"
-printf '; comment\n\n[display]\nwindow/stretch/aspect="keep"\nsize=2\n' > "$ir_repo/project.godot"
-printf 'a    b\nnew line\n' > "$ir_repo/docs/ARCHITECTURE.md"
-ir_err="$(import_restore_run 2>&1)"
-check_that "lib_import_restore.sh keeps a deliberate edit made during the run and says so" \
-    '[[ "$(cat "$ir_repo/project.godot")" == *"size=2"* && "$(cat "$ir_repo/docs/ARCHITECTURE.md")" == *"new line"* \
-        && "$ir_err" == *"project.godot changed during the run"* && "$ir_err" == *"ARCHITECTURE.md changed during the run"* ]]'
-git -C "$ir_repo" checkout -q -- .
-printf 'mine\n' > "$ir_repo/project.godot"
-import_restore_arm "$ir_repo"
-ir_rewrite
-import_restore_run 2>/dev/null
-check_that "lib_import_restore.sh leaves a file that was already dirty alone" \
-    '[[ "$(cat "$ir_repo/project.godot")" == "$(printf "\n[display]\nsize=1")" && -z "$(git -C "$ir_repo" status --porcelain -- docs/ARCHITECTURE.md)" ]]'
-rm -rf "$ir_repo"
-# Every script the helper's header lists as covered sources it and arms it.
-for ir_script in check test cost-table bake-atlases export-web scene-draft scene-recipes record trailer shot; do
-    # A trap line carries the run step; export-web.sh, record.sh and trailer.sh trap a function that does.
-    ir_run='^[[:space:]]*trap .*import_restore_run'
-    case "$ir_script" in export-web|record|trailer) ir_run='^    import_restore_run$';; esac
-    check_that "$ir_script.sh sources lib_import_restore.sh and arms it" \
-        'grep -Fq "tools/lib_import_restore.sh\"" "$root/tools/$ir_script.sh" \
-         && grep -Eq "^[[:space:]]*import_restore_arm " "$root/tools/$ir_script.sh" \
-         && grep -Eq "$ir_run" "$root/tools/$ir_script.sh"'
+# ------------------- godot_import runs the import pass under a settings directory of its own -------------
+# The editor restores the script editor's open tabs on an `--import` and saves them on the way out,
+# converting indentation to the player's setting (tools/lib_godot_import.sh says why). The helper's
+# promise is that the pass sees `convert_indent_on_save = false` in the editor settings it finds, that
+# those settings are in a directory the helper makes and removes, that the caller's own environment is
+# left alone, and that Godot's exit status comes back. The stub records what an `--import` run saw.
+gi_log="$work_dir/godot-import-log"
+gi_stub="$work_dir/godot-import-stub.sh"
+cat > "$gi_stub" <<'STUB'
+#!/usr/bin/env bash
+if [[ "$1" == "--version" ]]; then echo "4.7.2.stable.official.0000000"; exit 0; fi
+{
+    echo "args: $*"
+    echo "home: $HOME"
+    echo "xdg: ${XDG_CONFIG_HOME:-}"
+    cat "$HOME"/Library/Application\ Support/Godot/editor_settings-4.7.tres "${XDG_CONFIG_HOME:-/nonexistent}"/godot/editor_settings-4.7.tres 2>/dev/null
+} > "$GI_LOG"
+exit "${GI_EXIT:-0}"
+STUB
+chmod +x "$gi_stub"
+# shellcheck source=tools/lib_godot_import.sh
+source "$root/tools/lib_godot_import.sh"
+gi_home_before="$HOME"
+GI_LOG="$gi_log" godot_import "$gi_stub" "$work_dir/project" >/dev/null 2>&1
+gi_status=$?
+check_that "godot_import runs the headless import pass on the project and returns Godot's status" \
+    '[[ $gi_status -eq 0 && "$(sed -n 1p "$gi_log")" == "args: --headless --import --path $work_dir/project" ]]'
+check_that "godot_import's import pass sees convert_indent_on_save turned off" \
+    'grep -Fxq "text_editor/behavior/files/convert_indent_on_save = false" "$gi_log"'
+gi_seen_dir="$(sed -n 's/^home: //p;s/^xdg: //p' "$gi_log" | grep godot-import-config | head -1)"
+check_that "godot_import's settings directory is its own and is gone after the call" \
+    '[[ -n "$gi_seen_dir" && "$gi_seen_dir" != "$gi_home_before" && ! -e "$gi_seen_dir" && "$HOME" == "$gi_home_before" ]]'
+GI_LOG="$gi_log" GI_EXIT=7 godot_import "$gi_stub" "$work_dir/project" >/dev/null 2>&1
+gi_status=$?
+check_that "godot_import returns a failing Godot's exit status" '[[ $gi_status -eq 7 ]]'
+# Every pass that imports goes through the helper; a bare `--import` brings the rewrite back. Caught:
+# `--import` on any line of a tools/*.sh or tools/*.py that is not a whole-line comment, in any argument
+# order and quoting, outside the helper and the tests. Not caught: an import started without that word
+# (a variable holding it, or a different entry point such as `--editor`).
+check_that "no tool names --import outside godot_import" \
+    '! grep -nH -e "--import" "$root"/tools/*.sh "$root"/tools/*.py | grep -v -e "/lib_godot_import\.sh:" -e "/test_[^:]*:" | grep -Ev "^[^:]*:[0-9]+:[[:space:]]*#" | grep -q .'
+gi_call='godot_import "$GODOT" '
+for gi_script in check test cost-table bake-atlases; do
+    check_that "$gi_script.sh sources lib_godot_import.sh and calls godot_import" \
+        'grep -Fq "tools/lib_godot_import.sh\"" "$root/tools/$gi_script.sh" \
+         && grep -Fq -e "$gi_call" "$root/tools/$gi_script.sh"'
 done
 
 # ------------------- ci-costs-merge.sh blends, and refuses a run that did not measure every suite ---

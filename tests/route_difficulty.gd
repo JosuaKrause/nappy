@@ -30,6 +30,9 @@ extends RefCounted
 ##   rise is too small to tell a harder scheduler from one that is not); the probe does.
 ##
 ## One instance prices each row once and keeps the price, so a probe asks it for every day it reads.
+##
+## **A private read, for a stated reason**: `Reading.plus()` merges two instances of its own class, so it
+## reads the other's fields, which no accessor needs to give since nothing else adds readings.
 
 const UNPRICED := -1.0
 

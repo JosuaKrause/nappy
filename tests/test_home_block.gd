@@ -157,15 +157,15 @@ static func _escape_windows_by_part() -> Dictionary:
 			counts[part] = int(counts.get(part, 0)) + 1
 	return counts
 
-## Her own building, the one her street door stands in front of, shows the escape's building from
-## outside: as many floors above the ground as the escape walks (the lobby and each hallway) and, on
-## each, as many windows as that floor has in the escape (the lobby none, each hallway the same
-## number), drawn as the district draws a window over the district's own wall, with no picture of
-## the escape's walls anywhere on the front.
+## Her own building, the one her street door stands in front of, looks like an ordinary house from
+## outside: as many floors above the ground as the escape walks (the lobby and each hallway), a window
+## in every column of every floor but the columns her door stands in front of on the ground floor, and
+## no picture of the escape's walls anywhere. The inside may differ in how many windows a floor has (the
+## neighbor's boarded window, for one, is only outside): each hallway and the lobby just has windows
+## along its wall.
 func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> void:
 	var escape := _escape_windows_by_part()
 	var floors: Array[String] = ["lobby", "hallway_first", "hallway_second", "hallway_third"]
-	# The floors the escape walks above the ground, counted off its plan: the lobby and every hallway.
 	var walked := 0
 	var seen := {}
 	for tile: Vector2i in InteriorMap.build().floor_tiles():
@@ -176,7 +176,10 @@ func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> voi
 	t.check(walked == City.HOME_BUILDING_WALL_ROWS and walked == floors.size(),
 			"her building's wall rows (%d) are the floors the escape walks above the ground (%d)"
 			% [City.HOME_BUILDING_WALL_ROWS, walked])
-	t.check(int(escape.get("hallway_third", 0)) > 0, "the escape's hallways have windows to count")
+	for floor_part in floors:
+		t.check(int(escape.get(floor_part, 0)) >= 8, "the escape's %s has windows along its wall (%d)"
+				% [floor_part, int(escape.get(floor_part, 0))])
+	_check_the_hallway_wall_pattern(t)
 	for seed_value: int in [SHORT_SEED, OTHER_SEED]:
 		var library := AtlasLibrary.new()
 		var city := _city_for(t, seed_value, library)
@@ -196,9 +199,10 @@ func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> voi
 			for col in building.columns():
 				if front.window_at(col, row) != &"":
 					windows += 1
-			t.check(windows == int(escape.get(floors[row], 0)),
-					"seed %d: floor %d (%s) has the escape's %d windows (%d)"
-					% [seed_value, row, floors[row], int(escape.get(floors[row], 0)), windows])
+			var expected := building.columns() - (2 if row == 0 else 0)
+			t.check(windows == expected,
+					"seed %d: floor %d has a window in every column but her door's (%d of %d)"
+					% [seed_value, row, windows, expected])
 		var walls := 0
 		for entry in front.painted():
 			var picture: StringName = entry.picture
@@ -209,6 +213,34 @@ func _test_her_building_has_the_escapes_floors_and_windows(t: TestRunner) -> voi
 		t.check(walls == building.wall_tiles() * building.columns(),
 				"seed %d: every wall cell is the district's wall (%d)" % [seed_value, walls])
 		city.free()
+
+## Each hallway's north wall is the player's pattern, window and wall lamp three times, a window, the
+## lift, a window, wall lamp and window three times (inbox #1971 in merry-swan): fifteen tiles, eight windows, six
+## lamps, the lift in the middle, read off the escape's own plan for each of the three hallways.
+func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
+	var plan := InteriorMap.build()
+	var pattern := "WLWLWLWEWLWLWLW"
+	var parts: Array[String] = ["hallway_first", "hallway_second", "hallway_third"]
+	for part: String in parts:
+		var row := {}
+		for tile: Vector2i in plan.wall_tiles():
+			if InteriorMap.part_at(tile) != part:
+				continue
+			row[tile.x] = plan.wall_kind_at(tile)
+		var xs: Array = row.keys()
+		xs.sort()
+		var drawn := ""
+		for x: int in xs:
+			match row[x]:
+				InteriorTile.Kind.WINDOW:
+					drawn += "W"
+				InteriorTile.Kind.WALL_LAMP:
+					drawn += "L"
+				InteriorTile.Kind.LIFT_DOOR:
+					drawn += "E"
+				_:
+					drawn += "."
+		t.check(drawn == pattern, "%s's north wall reads %s (%s)" % [part, pattern, drawn])
 
 # ------------------------------------------------------------- the lot geometry ---
 

@@ -25,7 +25,8 @@ parentheses under `src/`, `tests/` and `tools/`, every `get("name")`-style use o
 engine types as a Variant (a Dictionary's value, an untyped var) is not seen by the engine, and nor is a use inside a
 string a suite writes out and boots; the remaining-uses list is how those are found.
 
-A scratch copy needs the engine's class cache, so it runs `godot --headless --import` first. Godot is
+A scratch copy needs the engine's class cache, so it runs the import pass first, through
+`tools/lib_godot_import.sh`'s `godot_import`. Godot is
 `$GODOT`, or `/Applications/Godot.app/Contents/MacOS/Godot`; `--godot` names another.
 
 usage: tools/field_to_method.py [--help|-h] [--dry-run] [--godot PATH] [--root DIR] CLASS_FILE FIELD[=METHOD] [...]
@@ -56,6 +57,7 @@ from pathlib import Path
 DEFAULT_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 PROBE_SCENE = "res://tools/field_to_method_probe.tscn"
 PROBE_FILES = ("field_to_method_probe.gd", "field_to_method_probe.tscn")
+GODOT_IMPORT_LIB = Path(__file__).resolve().parent / "lib_godot_import.sh"
 SCAN_ROOTS = ("src", "tests", "tools")
 # The top-level entries of a checkout the scratch copy leaves out: they hold no script the parser loads.
 SKIP_TOP = {".git", ".venv", ".claude", ".agents", ".codex", ".github", "docs", "art", "build"}
@@ -414,7 +416,9 @@ def plan(
         log("copying the project to a scratch directory")
         make_scratch(root, copy)
         log("importing the scratch copy")
-        subprocess.run([godot, "--headless", "--import", "--path", str(copy)], capture_output=True, check=False)
+        script = 'source "$1" && godot_import "$2" "$3"'
+        args = ["bash", "-c", script, "godot_import", str(GODOT_IMPORT_LIB), godot, str(copy)]
+        subprocess.run(args, capture_output=True, check=False)
         log("loading every script before the rename")
         baseline = run_probe(godot, copy)
         scratch_class = copy / class_path
