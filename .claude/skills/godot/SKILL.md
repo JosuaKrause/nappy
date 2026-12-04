@@ -15,6 +15,7 @@ These are not obvious and the engine does not warn about most of them. **The one
 - **A feature is tied to a flag the environment informs, never to the environment** (PLAYTEST-25 1).
 - **`process_mode` is inherited**: a node added under `Main` needs `main._pauses_with_the_game()`.
 - **`SomeNode.new()` has no name, and a `Node` is not refcounted**: name it, and free a test double.
+- **A script method called through a name typed as its class, on a node freed during an `await`, crashes the engine** (signal 11): guard with `is_instance_valid`.
 - **`_draw()` is retained, and `draw_set_transform` replaces** the transform somebody else set.
 - **A picture is an asset, never code** (the **cues** skill).
 - **`art/`, `docs/` and `tools/` keep no `.import` sidecars; `.godot/` is never committed.**
@@ -170,6 +171,14 @@ node is looked up by path.**
 
 **Nodes are not refcounted.** A test double extending a `Node` class must be `free()`d by hand or it
 leaks. `RefCounted` doubles do not.
+
+**A script-defined method called through a name typed as its class, on a node freed while the code
+awaited, crashes Godot 4.7.2 with signal 11, not a script error** (busy-hawk). A loop such as
+`while hold.is_running():` over a node that frees itself meets it; the receiver is guarded in the same
+condition, before the call: `while is_instance_valid(hold) and hold.is_running():`. A native method or a
+script var read on the same freed node reports "previously freed instance" cleanly, and a call right after
+a synchronous `free()` is untried. The headless run that dies this way still opens macOS's crash dialog on
+the player's screen.
 
 **Never commit `.godot/`** — the **committing** skill, "Never commit", says why and what a fresh
 clone needs instead.
