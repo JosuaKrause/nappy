@@ -72,6 +72,7 @@ run uv run python tools/test_synthesize_sfx.py
 run uv run python tools/test_cli_help.py
 run uv run python tools/test_machine_quiet.py
 run uv run python tools/test_experiment_preflight.py
+run uv run python tools/test_entity_frame_profile_analyze.py
 run uv run python tools/test_prune_merged.py
 run uv run python tools/test_sweep_agent_leftovers.py
 run uv run python tools/test_disk_headroom.py

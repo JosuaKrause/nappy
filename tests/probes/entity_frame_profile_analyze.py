@@ -63,16 +63,20 @@ def analyze(prefix, profiler_disabled=False):
         reasons.append("receiver timeout")
     if not selected or rows[-1][4] < 11000000:
         reasons.append("truncated window")
-    if any(not r[5] or r[6] for r in rows):
+    day_end = scene.get("day_end", "")
+    if day_end:
+        # The day's end is the cause of everything the lines below would say about a short walk.
+        reasons.append(f"day ended before the window closed: {day_end}")
+    elif any(not r[5] or r[6] for r in rows):
         reasons.append("paused or ended day")
     distance = sum(
         math.dist(a[7:9], b[7:9]) for a, b in zip(selected, selected[1:])
     )
     north_distance = selected[0][8] - selected[-1][8] if selected else 0
-    if north_distance < 450:
+    if north_distance < 450 and not day_end:
         reasons.append("northward net movement below 450 pixels; expected about 552")
     input_evidence = all(r[12] for r in selected) if selected and len(selected[0]) > 12 else None
-    if input_evidence is False:
+    if input_evidence is False and not day_end:
         reasons.append("north input not held throughout retained window")
     if distance < 50:
         reasons.append("player travels less than 50 pixels in measured window")
@@ -109,7 +113,7 @@ def analyze(prefix, profiler_disabled=False):
                          if "baby.gd" in s and s.endswith("._physics_process"))
         if baby_calls != ticks[r[0]]:
             mismatches.append(r[0])
-    if mismatches:
+    if mismatches and not day_end:
         reasons.append("profiler physics callback counts disagree with scene tick deltas")
     summary = {
         "prefix": str(prefix), "accepted": not reasons, "rejections": reasons,
