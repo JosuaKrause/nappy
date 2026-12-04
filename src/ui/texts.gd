@@ -116,15 +116,15 @@ const CITY_WENT_QUIET := "The loudspeakers cut out mid-sentence."
 # in her voice, for the two of them. The cloud holds none of it. Open to the player's overturn.
 
 ## Turn back at a barrier: with an arrow (a true way back), and without one.
-const THOUGHT_BLOCKED_GO_BACK := "This street is blocked. Let's go back."
-const THOUGHT_BLOCKED := "This street is blocked."
+const THOUGHT_BLOCKED_GO_BACK := "The sidewalk is blocked. Let's go back."
+const THOUGHT_BLOCKED := "The sidewalk is blocked."
 ## The wrong way on day 1: `%s` is the way the bubble's arrow points, as one of the four phrases
 ## below; with no arrow the line names none.
 const THOUGHT_WRONG_WAY := "Wrong way. The way to the park is %s."
 const THOUGHT_WRONG_WAY_NO_ARROW := "Wrong way. Let's find the way to the park."
 const THOUGHT_USE_CROSSWALK := "Not on the road. Let's use the crosswalk."
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. Let's cross the street."
-const THOUGHT_LOUD := "That is loud. Let's keep our distance."
+const THOUGHT_LOUD := "That's loud. Let's keep our distance."
 const THOUGHT_PARK := "A park will get her to sleep."
 const THOUGHT_CHALK_MARK := "What is that mark?"
 const THOUGHT_GUARD_HUT := "We can walk through the guard hut."

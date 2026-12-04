@@ -6,9 +6,9 @@ extends RefCounted
 ## and the way its arrow points to the line (`Texts`) the HUD shows while the bubble stands.
 ##
 ## **A line is true whenever it is said, as the arrow is**: the one hint whose line names a way, the
-## wrong way on day 1, names it only when handed one, and names the way as the player sees it on the
-## screen (the caller turns a world direction for a rotated presentation,
-## `ScreenOrientation.to_presented_direction()`). A hint with no arrow says its line with no direction.
+## wrong way on day 1, names it only when handed one, and names the arrow's own way, which is the
+## way the player sees it on every presentation, since the HUD turns with the world. A hint with no
+## arrow says its line with no direction.
 ## An id no hint has says nothing.
 
 ## What each hint says, by id, for a hint that has one line whatever its arrow does.

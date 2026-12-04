@@ -207,9 +207,10 @@ goes up, changed when its arrow turns or a higher hint replaces it, down when it
 down while the exclamation mark has the column, with no timer and no tail of its own. The line shows
 whether or not the control lessons are learned, since the bubble is already rationed by the run's
 `HintLedger`. It names a direction only for the wrong way on day 1, built from the direction the arrow
-was made from and turned with the presentation (`ScreenOrientation.to_presented_direction()`) so it
-reads true on a screen turned for a portrait phone; its box stands between the two corners the
-on-screen controls cover, and every line fits it on one line.
+was made from, unturned: on a screen turned for a portrait phone the HUD and the world turn by the same
+quarter, so the arrow's own way is the way the player sees it point and the words stay true as they
+are. Its box stands between the two corners the on-screen controls cover, and every line fits it on one
+line.
 
 The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
@@ -282,7 +283,6 @@ How it sits beside the other rules:
   is not needed to meet the rule; the channel is added to the row's own cue or beside it (words on
   a screen that can hold them, a motion on a mark).
 - **No rings** is unchanged: a second channel is never a ring.
-
 
 ### Sound comes on top of a visual that works alone
 

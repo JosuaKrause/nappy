@@ -349,12 +349,10 @@ func _say(line: String, seconds: float) -> void:
 # control lessons being learned, since the bubble is rationed by the run's `HintLedger`.
 
 ## Which hint's bubble stands, as the last report said (`&""` for none), and the way its arrow points
-## in the world.
+## in the world, which on a turned screen is the way the player sees it point too: the HUD and the
+## world turn by the same quarter.
 var _thought_hint := &""
 var _thought_direction := Vector2i.ZERO
-## Whether the screen is presented turned, so a direction in the world is another on the glass
-## (`ScreenOrientation.to_presented_direction()`).
-var _rotated := false
 var _words := HintWords.new()
 ## Where the line stands over the teaching line, as it was last placed: the teaching line's top while
 ## it says something, its own bottom edge otherwise, so the thought never covers the lesson.
@@ -370,10 +368,9 @@ func _on_thought_taken_down() -> void:
 	_thought_direction = Vector2i.ZERO
 	_say_the_thought()
 
-## Shows the line the standing thought says, as the player sees its arrow, or none.
+## Shows the line the standing thought says, or none.
 func _say_the_thought() -> void:
-	var way := ScreenOrientation.to_presented_direction(_thought_direction, _rotated)
-	_thought.show_line(_words.line_for(_thought_hint, way) if _thought_hint != &"" else "")
+	_thought.show_line(_words.line_for(_thought_hint, _thought_direction) if _thought_hint != &"" else "")
 
 ## Stands the line directly above the teaching line while that says something, and in its place when
 ## it is empty. The teaching line grows upward when its text wraps, so its top is read each frame.
@@ -598,8 +595,6 @@ func _task_text(named: String) -> String:
 ## pinned anchors, so it needs to know when to correct for the rotation the same way `DangerEdge`
 ## does — see `ScreenOrientation`'s class doc. Both instances need it, home and task alike.
 func set_rotated(rotate: bool) -> void:
-	_rotated = rotate
-	_say_the_thought()
 	_home_arrow.use_rotated(rotate)
 	_task_arrow.use_rotated(rotate)
 

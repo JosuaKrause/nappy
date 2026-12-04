@@ -53,7 +53,7 @@ func run(t: TestRunner) -> void:
 	await _test_unlearned_lessons_are_all_said(t)
 	await _test_her_thought_stands_in_words_while_the_cloud_does(t)
 	await _test_her_thought_and_the_teaching_line_stand_together(t)
-	_test_her_thought_is_said_for_the_screen_it_is_seen_on(t)
+	_test_turning_the_screen_leaves_her_thought_as_it_was(t)
 	await _test_her_thought_stands_over_the_teaching_line_and_clear_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
@@ -904,20 +904,20 @@ func _test_her_thought_and_the_teaching_line_stand_together(t: TestRunner) -> vo
 	hud.free()
 	await t.get_tree().process_frame
 
-## A rotated presentation turns the arrow on the glass, so the words name the way as it is seen there,
-## and turning the screen mid-show says the line again.
-func _test_her_thought_is_said_for_the_screen_it_is_seen_on(t: TestRunner) -> void:
+## The HUD and the world turn by the same quarter on a turned screen, so the arrow's way and the words
+## agree whatever the presentation: turning the screen leaves the line as it was.
+func _test_turning_the_screen_leaves_her_thought_as_it_was(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	var thought := _thought(hud)
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT)
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
 			"upright, a world arrow pointing left is said to the left")
 	hud.set_rotated(true)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_UP,
-			"turned, the same arrow points up on the glass and is said so, at once")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
+			"turned, the arrow and the words turn together, so it is still said to the left")
 	hud.set_rotated(false)
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY % Texts.THOUGHT_LEFT,
-			"turned back, it is said to the left again")
+			"turned back, it is said to the left still")
 	hud.free()
 
 ## The thought stands directly above the teaching line while that says something, in its place when
