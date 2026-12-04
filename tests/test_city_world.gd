@@ -43,7 +43,7 @@ func _test_a_walk_is_handed_only_while_its_park_is_unused(t: TestRunner, city: C
 		t.check(false, "the city's map lays a tutorial ground")
 		return
 	city.use_tutorial_walks(TutorialWalks.on(map))
-	var first_park := ground.first_walk().park_block()
+	var first_park := ground.walks()[0].park_block()
 	var second_park := ground.walks()[1].park_block()
 	run.header().set_day(2)
 	var day_two := DaySpec.for_day(2)

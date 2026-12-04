@@ -25,8 +25,8 @@ func run(t: TestRunner) -> void:
 		var map := CityGenerator.generate(seed_value)
 		var ground := map.tutorial_ground()
 		print("TG_BLOCKS seed %d | main road at corridor %d | first walk %s to %s | second walk %s to %s"
-				% [seed_value, map.main_road_corridor(), ground.first_walk().junctions(),
-				ground.first_walk().park_block(), ground.walks()[1].junctions(),
+				% [seed_value, map.main_road_corridor(), ground.walks()[0].junctions(),
+				ground.walks()[0].park_block(), ground.walks()[1].junctions(),
 				ground.walks()[1].park_block()])
 		for y in Tuning.CITY_BLOCKS.y:
 			var row := ""
@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 func _letter(map: CityMap, ground: TutorialGround, block: Vector2i) -> String:
 	if block == map.home_block_coordinate():
 		return "H"
-	if block == ground.first_walk().park_block():
+	if block == ground.walks()[0].park_block():
 		return "T"
 	if block == ground.walks()[1].park_block():
 		return "U"

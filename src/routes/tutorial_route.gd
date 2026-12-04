@@ -263,15 +263,15 @@ const NO_JUNCTION := Vector2i(-1, -1)
 ## along the park is no lesson street, since a field on it would reach the park she has not used yet,
 ## which no row may (`UnusedCalmRule`). *Proposed, not asked for:* the street each of day 1's lessons
 ## takes is the builder's reading of the progression.
-func lesson_street(lesson: TutorialLessons.Lesson) -> StreetNetwork.Segment:
+func _lesson_street(lesson: TutorialLessons.Lesson) -> StreetNetwork.Segment:
 	var index := _index_of(lesson)
 	return _streets[index] if index >= 0 else null
 
-## **Whether `tile` is on the street `lesson` stands on** (`lesson_street()`): what the director
+## **Whether `tile` is on the street `lesson` stands on** (`_lesson_street()`): what the director
 ## asks before it sends lesson (3)'s dog walker. False for a crossing, or on a route too short for
 ## the lesson.
 func is_on_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
-	var street := lesson_street(lesson)
+	var street := _lesson_street(lesson)
 	return street != null and street.tile_rect().has_point(tile)
 
 ## **Whether `tile` is on her way to `lesson`'s street or on it**, going to the park or
@@ -318,7 +318,7 @@ func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> boo
 ## for it.
 func way_toward_her_along(lesson: TutorialLessons.Lesson,
 		homeward := false) -> PackedVector2Array:
-	var street := lesson_street(lesson)
+	var street := _lesson_street(lesson)
 	if street == null:
 		return PackedVector2Array()
 	var band := _map.tile_rect_to_world(line_sidewalk(street))
@@ -356,47 +356,11 @@ func far_sidewalk(segment: StreetNetwork.Segment) -> Rect2i:
 func lesson_slots() -> Array[TutorialLessons.Slot]:
 	return _layout.slots()
 
-## **The tiles of `slot`**, in the order they are offered: the tiles of the slot's sidewalk of its street
-## (the line's or the far one), nearest the place its offers start from (the middle of the sidewalk,
-## the junction box she comes onto the street by, or the box at its far end), ties in reading order.
-## Empty where the route has no such street.
-func tiles_for(slot: TutorialLessons.Slot) -> Array[Vector2i]:
-	var tiles: Array[Vector2i] = []
-	if slot.street() < 0 or slot.street() >= _streets.size():
-		return tiles
-	var street := _streets[slot.street()]
-	var band := line_sidewalk(street) if slot.sidewalk() == TutorialLessons.Sidewalk.LINE \
-			else far_sidewalk(street)
-	var from := Vector2(band.get_center())
-	if slot.from() == TutorialLessons.From.ARRIVAL_BOX:
-		from = _box_centre(_junctions[slot.street()])
-	elif slot.from() == TutorialLessons.From.FAR_BOX:
-		from = _box_centre(_junctions[slot.street() + 1])
-	for y in range(band.position.y, band.end.y):
-		for x in range(band.position.x, band.end.x):
-			tiles.append(Vector2i(x, y))
-	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var da := (Vector2(a) - from).length_squared()
-		var db := (Vector2(b) - from).length_squared()
-		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
-	return tiles
-
-## The centre of `junction`'s box, in tiles.
-static func _box_centre(junction: Vector2i) -> Vector2:
-	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
-
 ## **Whether she has walked this route's first streets before**: the route remembers the park of the
 ## walk walked before it (day 2's remembers day 1's), so she is heading for a park she knows and the
 ## way-to-park bubble does not spend its show at the start (`WayToParkWatcher`).
 func is_walked_again() -> bool:
 	return _remembered_park.has_area()
-
-## **The junction where lesson (4) is crossed**, at the start of its street: the line arrives there
-## on the sidewalk the van shuts just past the box and leaves on the other, so it crosses the
-## street's carriageway. `NO_JUNCTION` on a route too short for it.
-func crossing_with_no_cars() -> Vector2i:
-	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
-	return _junctions[index] if index >= 0 else NO_JUNCTION
 
 ## **The ground past the crossing with no cars**, as tile rects: the sidewalk the line leaves lesson
 ## (4)'s junction on (`line_sidewalk()` of its street), every lesson street after it, and every

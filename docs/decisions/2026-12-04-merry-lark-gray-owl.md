@@ -13,14 +13,15 @@ built as the design's pick, and is open to the player's overturn.** None has bee
   alternative (the tint turns one street before the park) is kept in the set-aside ideas, minty-badger.
 - **Day 2's route is the same wherever she settled, unless she settled in the second park** (pick 5):
   `City.tutorial_route_for()` hands null when the route's park is among the parks settled this act,
-  and `Main` asks it, so that day 2 is then ordinary, faces south and plays no opening shot.
+  and `Main` asks it, so that day 2 is then ordinary, faces south.
 - **She faces along her street toward the route on day 2, and the way-to-park bubble does not spend its
   show at the start** (pick 9): `TutorialRoute.is_walked_again()` is true for a route that remembers
   the walk walked before it.
-- **Cars wait from the first frame on day 2** (pick 10): `DaySpec.starts_car_free()` is true on both
-  tutorial days.
-- **The opening shot plays on day 2's route**: `DaySpec.opens_on_a_shot()` (the player closed the
-  day-2 shot as not set aside, design section 11).
+- **Cars come from the first frame on day 2** (pick 10): `DaySpec.starts_car_free()` is true on day 1
+  alone.
+- **Day 2 opens on no shot, day 1 alone does** (`DaySpec.opens_on_a_shot()`): the player's words are
+  "no opening shots after day 1" (inbox #1954 in cozy-squirrel), and design section 11 closed the
+  day-2 shot.
 
 ## Picks the design left to the build
 

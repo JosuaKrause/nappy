@@ -2,7 +2,7 @@ class_name DawnTutorial
 extends DawnPhase
 ## **The lessons, stood on the tutorial route at dawn** (`TutorialRoute`, handed in on the day
 ## whose spec walks one, `DawnContext.tutorial_route()`), the rows its walk's table names
-## (`TutorialRoute.lesson_slots()`, `TutorialLessons`). Day 1's: the market stall on the sidewalk across
+## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the market stall on the sidewalk across
 ## from the line for (2), a noise she can pass wide; the delivery van shutting the line's sidewalk just
 ## past the box where the line crosses for (4); the yeller pacing the line's sidewalk for (6), the
 ## last street before the park. (3)'s dog walker is sent toward her by the director, never placed
@@ -54,7 +54,7 @@ func run(context: DawnContext) -> void:
 		var row_id := slot.row_id()
 		var def := context.rows().heated(context.rows().by_id(row_id),
 				context.heat()).for_day(day)
-		var plan := _stand(def, route.tiles_for(slot), map, ground, locations, judged, events)
+		var plan := _stand(def, _tiles_for(route, slot), map, ground, locations, judged, events)
 		context.note("plan", "day %d's tutorial: %s %s" % [day, row_id,
 				("at " + RunTrace.tile(map.world_to_tile(plan.placed_at()))) if plan
 				else "has no tile of its slot the day's rules allow"])
@@ -66,6 +66,36 @@ func run(context: DawnContext) -> void:
 	for location in locations.open_locations():
 		if units.has(location.part_of()):
 			locations.record(location, null)
+
+## **The tiles of `slot` on `route`**, in the order they are offered: the tiles of the slot's sidewalk of
+## its street (the line's or the far one), nearest the place its offers start from (the middle of the
+## sidewalk, the junction box she comes onto the street by, or the box at its far end), ties in reading
+## order. Empty where the route has no such street.
+static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	var streets := route.lesson_streets()
+	if slot.street() < 0 or slot.street() >= streets.size():
+		return tiles
+	var street := streets[slot.street()]
+	var band := route.line_sidewalk(street) if slot.sidewalk() == TutorialLessons.Sidewalk.LINE \
+			else route.far_sidewalk(street)
+	var from := Vector2(band.get_center())
+	if slot.from() == TutorialLessons.From.ARRIVAL_BOX:
+		from = _box_centre(route.arrives_at(street))
+	elif slot.from() == TutorialLessons.From.FAR_BOX:
+		from = _box_centre(route.junctions()[slot.street() + 1])
+	for y in range(band.position.y, band.end.y):
+		for x in range(band.position.x, band.end.x):
+			tiles.append(Vector2i(x, y))
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := (Vector2(a) - from).length_squared()
+		var db := (Vector2(b) - from).length_squared()
+		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	return tiles
+
+## The centre of `junction`'s box, in tiles.
+static func _box_centre(junction: Vector2i) -> Vector2:
+	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
 
 ## Stands `def` on the first tile of `tiles` that is its ground for the day and that the day's
 ## rules allow, assigned to the location holding it; answers the plan, or null where none is.

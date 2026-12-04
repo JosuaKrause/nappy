@@ -33,29 +33,26 @@ func run(t: TestRunner) -> void:
 static func _box_centre(junction: Vector2i) -> Vector2:
 	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
 
-## Where each lesson's row is to stand on `route`: `[row id, its band, its anchor, how far from
-## the anchor it may be]`. The stall on the far sidewalk of (2)'s street, offered from its middle
-## out, so within the middle half; the van on the far sidewalk of (4)'s street, offered from the
-## box she crosses at, so in the half by that box; the yeller on the line's sidewalk of (6)'s
-## street, offered from the end she arrives at, so in the half at that end. The box's centre lies
-## off the band's end, and the band's centre off its edge, so each reach adds that much.
+## Where each lesson's row is to stand on `route`: `[row id, its band, its anchor, how far from the
+## anchor it may be]`, read off the route's slots. A slot that starts at the middle of its sidewalk
+## is offered from its middle out, so within the middle half; one that starts at a junction box is
+## offered from that box, so within the half of the sidewalk by it. The box's centre lies off the
+## band's end, and the band's centre off its edge, so each reach adds that much.
 static func _wanted(route: TutorialRoute) -> Array[Array]:
 	var wanted: Array[Array] = []
-	var wide := route.lesson_street(TutorialLessons.Lesson.NOISE_PASSED_WIDE)
-	if wide:
-		var band := route.far_sidewalk(wide)
-		wanted.append([TutorialLessons.NOISE_PASSED_WIDE, band, Vector2(band.get_center()),
-				_length(band) * 0.25 + mini(band.size.x, band.size.y)])
-	var shut := route.lesson_street(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
-	if shut:
-		var band := route.far_sidewalk(shut)
-		wanted.append([TutorialLessons.SHUTS_HER_SIDEWALK, band,
-				_box_centre(route.crossing_with_no_cars()), _length(band) * 0.5 + Tuning.STREET_WIDTH])
-	var paced := route.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER)
-	if paced:
-		var band := route.line_sidewalk(paced)
-		wanted.append([TutorialLessons.PACES_HER_SIDEWALK, band, _box_centre(route.arrives_at(paced)),
-				_length(band) * 0.5 + Tuning.STREET_WIDTH])
+	var streets := route.lesson_streets()
+	for slot in route.lesson_slots():
+		if slot.street() >= streets.size():
+			continue
+		var street := streets[slot.street()]
+		var band := route.line_sidewalk(street) if slot.sidewalk() == TutorialLessons.Sidewalk.LINE \
+				else route.far_sidewalk(street)
+		if slot.from() == TutorialLessons.From.MIDDLE:
+			wanted.append([slot.row_id(), band, Vector2(band.get_center()),
+					_length(band) * 0.25 + mini(band.size.x, band.size.y)])
+		else:
+			wanted.append([slot.row_id(), band, _box_centre(route.arrives_at(street)),
+					_length(band) * 0.5 + Tuning.STREET_WIDTH])
 	return wanted
 
 ## The length of `band`, a sidewalk, along its street, in tiles.

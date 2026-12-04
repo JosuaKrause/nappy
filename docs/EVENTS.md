@@ -1639,7 +1639,7 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   sidewalk of the last lesson street, the last street before the park, the delivery van shuts the far
   sidewalk just past the box at the start of the street before his, the dog walker comes on the
   street before that, and the market stall stands on the far sidewalk of the street before that. The
-  dawn stands the layout's slots (`TutorialRoute.lesson_slots()`, `tiles_for()`) and nothing of
+  dawn stands the layout's slots (`TutorialRoute.lesson_slots()`, `DawnTutorial`) and nothing of
   its own: day 2's list is empty, so day 2's route streets are drawn empty.
 - **The rows.** (2) is the market stall on the far sidewalk: free on the line, a loud wall on its own
   sidewalk. A noise whose cost reaches across the carriageway, as the leaf blower's does (165px),

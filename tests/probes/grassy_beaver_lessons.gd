@@ -23,21 +23,20 @@ static func _seeds() -> Array[int]:
 		found.append(i)
 	return found
 
-## The lesson rows the route has a street for, as a set.
+## The lesson rows the route's layout stands, as a set.
 static func _lessons(route: TutorialRoute) -> Dictionary:
 	var found := {}
-	if route.lesson_street(TutorialLessons.Lesson.NOISE_PASSED_WIDE):
-		found[TutorialLessons.NOISE_PASSED_WIDE] = true
-	if route.lesson_street(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS):
-		found[TutorialLessons.SHUTS_HER_SIDEWALK] = true
-	if route.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER):
-		found[TutorialLessons.PACES_HER_SIDEWALK] = true
+	for slot in route.lesson_slots():
+		found[slot.row_id()] = true
 	return found
 
 ## Whole tiles between the nearest end of `beat`, the yeller's route, and the box of the junction
 ## she comes onto his street at (lesson (5)'s): 0 for an end on the box or beside it.
 static func _beat_gap(map: CityMap, route: TutorialRoute, beat: PackedVector2Array) -> int:
-	var junction := route.arrives_at(route.lesson_street(TutorialLessons.Lesson.TIMING_THE_YELLER))
+	var junction := Vector2i.ZERO
+	for slot in route.lesson_slots():
+		if slot.row_id() == TutorialLessons.PACES_HER_SIDEWALK:
+			junction = route.arrives_at(route.lesson_streets()[slot.street()])
 	var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
 	var nearest := 1 << 30
 	for point in beat:
