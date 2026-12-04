@@ -17,7 +17,10 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
-- **Audio is never the only channel**: the game plays identically with the sound off.
+- **Everything the game tells the player reaches them through at least two channels** (a picture
+  and words, a picture and a sound, a colour and a shape, a motion and a mark), never one alone
+  (inbox #1976). Audio is one case: it is never one of the two, since the game plays identically
+  with the sound off.
 - **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret and
   no ring**: the signs are the bubble's own row of the vocabulary.
 
@@ -248,7 +251,31 @@ beside the picture (the move arrow, on it, at the picture's middle), never drawn
 arcs in its two colours, drawn for a small seat, so a bubble about a noise says what the mast's
 pulse says. A new sign is a new symbol: it joins the bubble's row and is a design decision.
 
-## Audio is never the only channel
+## Two channels at least
+
+**Whatever the game tells the player — a danger, a cause, a state, a direction, a result — reaches
+them through at least two channels**: a picture and words, a picture and a sound, a colour and a
+shape, a motion and a mark. Never one alone, so a moment that one channel leaves ambiguous is still
+clear through the other (inbox #1976). Asking of a new cue, message or screen "what carries this if
+the player misses, or cannot read, the first channel?" is part of designing it.
+
+How it sits beside the other rules, which it does not overturn:
+
+- **The vocabulary stays short and one picture per row.** A second channel is not a second cue: a
+  caret already tells by its shape and its colour, and a mark by its place and its size. A new row
+  is not needed to meet the rule; the channel is added to the row's own cue or beside it (words on
+  the loss beat, a sound under the picture).
+- **"No words" on the thought bubble is about the bubble.** Its picture and sign are one channel
+  among the game's; the words belong to the surfaces that hold them (the day brief, the loss beat's
+  reason line), so a hint is still met by the scene it points at.
+- **"A colour is the wrong channel for a phase"** (above) is the rule at work: the flash carries the
+  phase and the colour carries the cost, so neither is asked to do both.
+- **No rings** is unchanged: a second channel is never a ring.
+
+### Sound is never one of the two
+
+The channels that count are the ones available with the sound off: the pair is two channels
+besides sound, and sound is added as a third.
 
 Every cue that will eventually be audio must **also** exist visually, and the visual must be
 sufficient on its own — **the game has to play identically with the sound off.** Build the visual

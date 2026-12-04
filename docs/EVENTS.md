@@ -3258,6 +3258,10 @@ costs.
 
 ### Audio is never the only channel
 
+This is one case of the wider rule that everything the game tells the player reaches them through at
+least two channels (a picture and words, a colour and a shape, a motion and a mark), never one alone
+(inbox #1976). Sound is never one of the two: the pair is two channels besides sound.
+
 **Every cue that will eventually be audio must also exist visually, and the visual must be
 sufficient on its own.** Audio reinforces; it never carries. A player with the sound off, or
 who cannot hear it, must be able to play the game exactly as well.
