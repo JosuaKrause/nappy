@@ -1502,8 +1502,8 @@ func _agents_in_front_of(focus: Vector2) -> int:
 ## `CrowdField.corridor_range` clamps to the city and the population does not clamp with it, so a
 ## box that is half wall put the same two hundred people on half the streets: measured before the
 ## fix, the corridor against the west wall showed as many walkers as mid-map on about half the
-## ground, and read as 1.7 to 2.0 times an ordinary middle corridor, beating the main road on two seeds
-## of five.
+## ground, and read as 1.6x an ordinary middle corridor per screen, beating the main road on two seeds of
+## five.
 ##
 ## Two checks, because the mechanism and the thing the player feels are different statements and
 ## either could hold while the other fails. The first is the rule itself and is free. The second
