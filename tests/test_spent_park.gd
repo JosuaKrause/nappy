@@ -19,6 +19,9 @@ extends RefCounted
 
 const SEEDS := 6
 const BASE_SEED := 14040
+## The sweep `_test_a_carried_fence_keeps_two_calm_areas_on_the_tree` walks, on the same seed
+## spacing: a carried fence needs a fence chosen first, so it takes more seeds than the others.
+const CARRIED_SEEDS := 40
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 
@@ -48,6 +51,7 @@ func run(t: TestRunner) -> void:
 	_test_a_used_courtyard_keeps_what_was_put_in_it(t)
 	_test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t)
 	_test_shutting_is_refused_rather_than_breaking_a_guarantee(t)
+	_test_a_carried_fence_keeps_two_calm_areas_on_the_tree(t)
 	_test_the_swing_park_is_never_shut_or_fenced_on_its_day(t)
 	_test_shutting_is_deterministic_and_forgotten_by_the_next_repaint(t)
 	await _test_the_city_stands_a_barrier_body_along_the_fenced_park(t)
@@ -684,6 +688,60 @@ func _test_shutting_is_refused_rather_than_breaking_a_guarantee(t: TestRunner) -
 					"seed %d day %d: only the fenced park, if any, leaves the calm blocks (%d calm, "
 					% [map.city_seed(), day, calm.size()] + "%d left, fenced %s)"
 					% [map.calm_blocks_now().size(), map.fenced_park_block()])
+
+## A fence carried into the days after the one that chose it is known before the day judges its
+## used areas: its ground counts as closed and its area as not calm, so every carried day keeps at
+## least `ClosurePlanner.MIN_CALM_AREAS_REACHABLE` calm areas the tree may grow a branch to, each
+## reachable from the doorstep with the fenced ground shut, and the tree grows that many branches.
+## Walked over act III with the fence carried day to day the way `DayDirector.start()` carries it,
+## twice per seed on `CARRIED_SEEDS` seeds: one used area a day, and every calm area used. The
+## tests above that force a fresh fence (`_force_a_fence`) never see a carried one.
+func _test_a_carried_fence_keeps_two_calm_areas_on_the_tree(t: TestRunner) -> void:
+	var carried := 0
+	var short := 0
+	var act_three := range(Tuning.ACT_START_DAYS[2], Tuning.ACT_START_DAYS[3])
+	for i in CARRIED_SEEDS:
+		var map := CityGenerator.generate(BASE_SEED + i * 37)
+		var home := map.world_to_tile(map.doorstep_world_position())
+		for every_area_used: bool in [false, true]:
+			var fenced := Vector2i(-1, -1)
+			var fenced_act := 0
+			for day: int in act_three:
+				var used: Array[Vector2i] = _calm_on(map, day) if every_area_used \
+						else _used_by(map, day)
+				var carries := fenced.x >= 0 and fenced_act == Tuning.act_for_day(day)
+				var result := _repaint(map, day, used, fenced, fenced_act)
+				fenced = result[0]
+				fenced_act = result[1]
+				if not carries:
+					continue
+				carried += 1
+				t.check(map.fenced_park_block() == fenced, "seed %d day %d carries the fence at %s"
+						% [map.city_seed(), day, fenced])
+				var field := map.walk_field(home, map.closed_tile_set())
+				var growable := 0
+				for area in ClosurePlanner.calm_areas(map):
+					if area.block in map.shut_calm():
+						continue
+					for tile in map.rect_tiles(area.rect):
+						if Tile.is_calm(map.tile_at(tile)) and map.reaches(field, tile):
+							growable += 1
+							break
+				var branches := RouteTree.for_day(map, day, null).branches().size()
+				if growable < ClosurePlanner.MIN_CALM_AREAS_REACHABLE:
+					short += 1
+				t.check(growable >= ClosurePlanner.MIN_CALM_AREAS_REACHABLE,
+						"seed %d day %d (%s): %d calm areas left on the tree and reachable with the "
+						% [map.city_seed(), day, "every area used" if every_area_used else "one a day",
+						growable] + "fence at %s carried, need %d (off the tree %s)"
+						% [fenced, ClosurePlanner.MIN_CALM_AREAS_REACHABLE, map.shut_calm()])
+				t.check(branches >= ClosurePlanner.MIN_CALM_AREAS_REACHABLE,
+						"seed %d day %d: the tree grows %d branches with the fence carried, need %d"
+						% [map.city_seed(), day, branches, ClosurePlanner.MIN_CALM_AREAS_REACHABLE])
+	t.check(carried > 0, "the sweep carried a fence into a later day (%d)" % carried)
+	print("  spent parks: %d carried-fence days over %d seeds, %d with fewer than %d calm areas "
+			% [carried, CARRIED_SEEDS, short, ClosurePlanner.MIN_CALM_AREAS_REACHABLE]
+			+ "on the tree")
 
 ## Day 12's park is where the day's task is, so it is never taken off the tree or fenced on its day,
 ## even when she used it.

@@ -302,23 +302,39 @@ static func _queue_walkable_neighbours(map: CityMap, tile: Vector2i, visited: Di
 ##
 ## `protected` is never excluded: day 12's park, whose swing is the day's task. An area that is not
 ## calm today (requisitioned since, or never calm) is not in `map.calm_blocks_now()` and is passed over.
+##
+## **`fenced` is the fence carried into today, or `Vector2i(-1, -1)` when none is** (`CityMap.
+## fenced_park_block()`, still in `map.calm_blocks_now()` here because the repaint closes its ground
+## only after this returns). It is known before anything is judged: its area is already off the
+## tree, so it is not in the count of open areas nor reached by the doorstep, and its ground is
+## already impassable in the field every candidate is compared with. It is never a candidate, and
+## never in what this returns.
 ## A refused area is still one she has used, so `DawnSpoilers` spoils it
 ## — which every accepted area not chosen as `CityMap.fenced_park_block()` also gets, since exclusion from
 ## the tree is the only thing accepting an area here actually does.
 static func calm_to_shut(map: CityMap, spent: Array[Vector2i],
-		protected: Array[Vector2i] = [], trace: RunTrace = null) -> Array[Vector2i]:
+		protected: Array[Vector2i] = [], trace: RunTrace = null,
+		fenced: Vector2i = Vector2i(-1, -1)) -> Array[Vector2i]:
 	var shut: Array[Vector2i] = []
 	var candidates: Array[Vector2i] = []
 	for block in spent:
-		if block in map.calm_blocks_now() and not block in protected and not block in candidates:
+		if block in map.calm_blocks_now() and not block in protected and not block == fenced \
+				and not block in candidates:
 			candidates.append(block)
 	if candidates.is_empty():
 		return shut
 	var home := _home_tile(map)
-	var before := map.walk_field(home)
+	# Every area already off the tree, the carried fence and then each one accepted below.
+	var off: Array[Vector2i] = []
 	var blocked := {}
+	if fenced in map.calm_blocks_now():
+		off.append(fenced)
+		for tile in map.rect_tiles(calm_area_rect(map, fenced)):
+			if map.is_walkable(tile):
+				blocked[tile] = true
+	var before := map.walk_field(home, blocked)
 	for block in candidates:
-		if map.calm_blocks_now().size() - shut.size() - 1 < MIN_CALM_AREAS_REACHABLE:
+		if map.calm_blocks_now().size() - off.size() - 1 < MIN_CALM_AREAS_REACHABLE:
 			_note(trace, "plan", "the calm area she used at %s stays open: shutting it would "
 					% RunTrace.tile(block) + "leave fewer than %d open"
 					% MIN_CALM_AREAS_REACHABLE)
@@ -333,12 +349,13 @@ static func calm_to_shut(map: CityMap, spent: Array[Vector2i],
 			_note(trace, "plan", "the calm area she used at %s stays open: shutting it would cut "
 					% RunTrace.tile(block) + "%d tiles off from the doorstep" % cut)
 			continue
-		if _open_calm_reached(map, after, shut, block) < MIN_CALM_AREAS_REACHABLE:
+		if _open_calm_reached(map, after, off, block) < MIN_CALM_AREAS_REACHABLE:
 			_note(trace, "plan", "the calm area she used at %s stays open: shutting it would "
 					% RunTrace.tile(block) + "leave fewer than %d reachable"
 					% MIN_CALM_AREAS_REACHABLE)
 			continue
 		shut.append(block)
+		off.append(block)
 		blocked = trial
 		_note(trace, "plan", "the calm area she used at %s is shut today"
 				% RunTrace.tile(block))

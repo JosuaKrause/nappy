@@ -1766,8 +1766,9 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 ## day's own task is in it.
 ##
 ## **An existing fence outlives the day that chose it.** If `run.facts().fenced_park()` already names a
-## block fenced this act, it is protected from `calm_to_shut()`'s own candidate pass — asking the
-## guarantees about ground already fenced would be asking twice — and carried into `_shut_calm` and
+## block fenced this act, `calm_to_shut()` is handed it as already off the tree and its ground as
+## already closed, so every guarantee it asks of a used area is asked with the fence standing, and it
+## is carried into `_shut_calm` and
 ## `_fenced_tiles` unconditionally, so the barriers stand every day of the act regardless of whether
 ## it is still in `spent`. **A new fence needs act III or later and nothing chosen yet**: the first
 ## area `calm_to_shut()` accepts is the one the run ever fences, and every other used area — today's
@@ -1787,9 +1788,8 @@ func _shut_the_spent_calm(state: CityState, trace: RunTrace = null) -> void:
 	for block in _calm_blocks:
 		if state.is_forced_open(block):
 			protected.append(block)
-	if already_fenced:
-		protected.append(_fenced_park)
-	_shut_calm = ClosurePlanner.calm_to_shut(self, spent, protected, trace)
+	var carried := _fenced_park if already_fenced else Vector2i(-1, -1)
+	_shut_calm = ClosurePlanner.calm_to_shut(self, spent, protected, trace, carried)
 	if already_fenced:
 		_shut_calm.append(_fenced_park)
 	elif not has_fenced_this_run and _act_for_the_next_repaint >= 3 and not _shut_calm.is_empty():
