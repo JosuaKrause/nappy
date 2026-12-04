@@ -354,10 +354,10 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		var key := segment.key()
 		if skip.has(key) or walk_left_open.has(key):
 			continue
-		# The street along the tutorial park is off the tree (the route ends at its junction) and
-		# stays open and empty on the day she walks the route: a body beside open grass closes
-		# nothing, and would stand a tile or two from the one cell she steps off on.
-		if tutorial != null and tutorial.is_the_park_street(segment):
+		# The streets the tutorial route leaves open are off the tree (the route ends at its park's
+		# junction) and stay open and empty on the day she walks the route: a body beside open grass
+		# closes nothing, and would stand a tile or two from the one cell she steps off on.
+		if tutorial != null and tutorial.leaves_open(segment):
 			continue
 		# A side street's mouth is sealed even where a branch runs along the street's far half (a
 		# calm area that opens onto it): the mouth half is the route's kept ground, which no branch

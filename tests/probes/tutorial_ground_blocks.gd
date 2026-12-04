@@ -1,6 +1,7 @@
 extends RefCounted
 ## Prints a few cities' blocks as a character map, the route's junctions beside it, so the
-## neighbourhood round the door can be read without a window: `H` the home, `T` the tutorial park,
+## neighbourhood round the door can be read without a window: `H` the home, `T` the first walk's
+## park, `U` the second walk's park,
 ## `r` a block kept plain residential beside the route, `R` any other residential, `P` park,
 ## `F` forest, `Q` quiet square, `Y` courtyard, `C` commercial, `I` industrial, `V` civic and
 ## `B` a big building; a block a zone absorbed prints its zone's letter in lower case.
@@ -23,8 +24,10 @@ func run(t: TestRunner) -> void:
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
 		var ground := map.tutorial_ground()
-		print("TG_BLOCKS seed %d | main road at corridor %d | junctions %s | park %s" % [
-				seed_value, map.main_road_corridor(), ground.junctions(), ground.park_block()])
+		print("TG_BLOCKS seed %d | main road at corridor %d | first walk %s to %s | second walk %s to %s"
+				% [seed_value, map.main_road_corridor(), ground.first_walk().junctions(),
+				ground.first_walk().park_block(), ground.second_walk().junctions(),
+				ground.second_walk().park_block()])
 		for y in Tuning.CITY_BLOCKS.y:
 			var row := ""
 			for x in Tuning.CITY_BLOCKS.x:
@@ -35,8 +38,10 @@ func run(t: TestRunner) -> void:
 func _letter(map: CityMap, ground: TutorialGround, block: Vector2i) -> String:
 	if block == map.home_block_coordinate():
 		return "H"
-	if block == ground.park_block():
+	if block == ground.first_walk().park_block():
 		return "T"
+	if block == ground.second_walk().park_block():
+		return "U"
 	if ground.claims(block):
 		return "r"
 	var anchor := map.anchor_of(block)

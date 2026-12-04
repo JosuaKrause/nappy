@@ -89,7 +89,7 @@ func run(t: TestRunner) -> void:
 	var chain_streets := 0
 	for seed_value in _seeds():
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map)
+		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)

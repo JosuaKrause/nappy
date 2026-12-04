@@ -65,7 +65,7 @@ func run(t: TestRunner) -> void:
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)
 		counts["cities"] += 1
-		var route := TutorialRoute.on(map)
+		var route := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 		if route == null:
 			counts["no route"] += 1
 			continue

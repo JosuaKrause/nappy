@@ -204,13 +204,13 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 ## **Day 1 is tinted where its tree walks, and not along the park's street** (inbox #1953 in
 ## misty-panda: the tint is on all days): with the run's tutorial route handed to the city as `main` hands it, every kerb tile of each of the four
 ## lesson streets is drawn as its route twin, and none of the street the route ends beside is, since
-## the yellow stops at the box on the park's corner (`TutorialRoute.park_street_units()`).
+## the yellow stops at the box on the park's corner (`TutorialRoute.left_open_units()`).
 func _test_day_one_is_tinted_on_the_lesson_streets_and_not_on_the_parks_street(t: TestRunner) -> void:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, run, CityGenerator.generate(90210))
-	var route := TutorialRoute.on(city.map())
+	var route := TutorialRoute.on(city.map(), city.map().tutorial_ground().first_walk())
 	t.check(route != null, "the city lays a tutorial route")
 	if route == null:
 		city.free()
@@ -232,7 +232,7 @@ func _test_day_one_is_tinted_on_the_lesson_streets_and_not_on_the_parks_street(t
 	t.check(lesson_kerbs > 0, "the sweep found lesson-street kerb tiles to check (%d)" % lesson_kerbs)
 
 	var park_kerbs := 0
-	var park_units := route.park_street_units()
+	var park_units := route.left_open_units()
 	if not park_units.is_empty():
 		var drawn := _kerb_cells_drawn(city, park_units[0])
 		for tile: Vector2i in drawn:

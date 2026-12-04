@@ -64,7 +64,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	t.add_child(city)
 	var map := CityGenerator.generate(seed_value)
 	RunCity.build(city, run, map)
-	var route := TutorialRoute.on(city.map())
+	var route := TutorialRoute.on(city.map(), city.map().tutorial_ground().first_walk())
 	city.use_tutorial_route(route)
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), DAY)

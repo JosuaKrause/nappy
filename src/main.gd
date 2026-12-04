@@ -893,7 +893,8 @@ func _build_the_city(dark_from_the_start := false) -> void:
 	var map := _the_run_city()
 	# Day 1's tutorial route, read once from the ground the generator laid on the run's city and
 	# handed down in the city.
-	_tutorial_route = TutorialRoute.on(map)
+	var ground := map.tutorial_ground()
+	_tutorial_route = TutorialRoute.on(map, ground.first_walk()) if ground else null
 	_city.use_tutorial_route(_tutorial_route)
 	_city.build(_rows, map)
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),

@@ -95,8 +95,8 @@ src/
   city/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
-	tutorial_ground.gd    where day 1's tutorial stands, laid before anything else of the city that
-	                      lasts: the route's junctions, the park, the blocks kept plain and the
+	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
+	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
 	                      refuse its ground
 	through_roads.gd      the stretches of carriageway a car can drive into and go on from without
@@ -163,9 +163,10 @@ src/
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
 	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
 	                      cells of the edge beside a junction's box, where a route steps off to it
-	tutorial_route.gd     day 1's tutorial route, read once off the ground the generator laid: its
-	                      lesson streets, the park street it ends beside, the side streets and alley
-	                      mouths off it, the ground it keeps and the cell where it touches the park
+	tutorial_route.gd     one walk's tutorial route (day 1's, or day 2's), read off the ground the
+	                      generator laid: its lesson streets, the streets it leaves open, the side
+	                      streets and alley mouths off it, the ground it keeps and the cell where it
+	                      touches the park
 	corridor.gd           the tree translated to a tile question: inside, rim, away, how deep;
 	                      and the view a whole street is in: on the route, route-adjacent, off it
 	seal_planner.gd       seals every street off the day's route tree (a share of them from the

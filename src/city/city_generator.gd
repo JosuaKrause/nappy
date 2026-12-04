@@ -359,17 +359,19 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 	# be swallowed by a calm zone (`_zone_fits` requires a wholly unclaimed footprint), cannot be
 	# rolled as calm below, and is not in `remaining`, so no courtyard is cut into it either.
 	purposes[home_block()] = GameEnums.BlockPurpose.RESIDENTIAL
-	# **The tutorial's blocks are claimed the same way, right after the home's**: the park, and the
-	# blocks round the route as plain residential (`TutorialGround`). A claimed block cannot be
+	# **The tutorial's blocks are claimed the same way, right after the home's**: both walks' parks,
+	# and the blocks round the walks as plain residential (`TutorialGround`). A claimed block cannot be
 	# swallowed by a calm zone or the apartment complex, cannot be rolled calm, is handed no built
-	# kind and gets no courtyard, so no open ground, square or archway opens onto the route.
+	# kind and gets no courtyard, so no open ground, square or archway opens onto a walk. Both parks
+	# count toward the city's calm areas, so a city rolls that many calm blocks fewer elsewhere.
 	var ground := map.tutorial_ground()
-	var tutorial_park := 0
+	var tutorial_parks := 0
 	if ground:
 		for block in ground.plain_blocks():
 			purposes[block] = GameEnums.BlockPurpose.RESIDENTIAL
-		purposes[ground.park_block()] = GameEnums.BlockPurpose.PARK
-		tutorial_park = 1
+		for park in ground.park_blocks():
+			purposes[park] = GameEnums.BlockPurpose.PARK
+			tutorial_parks += 1
 	var pinned_calm := 0
 	var pinned_courts := 0
 	var pinned_complexes := 0
@@ -405,7 +407,7 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices: 
 				pinned_courts += 1
 
 	var areas := _place_calm_zones(purposes, zones, shuffled, rng, map.main_road_corridor(),
-			map.precinct_stretches(), pinned_zones, pinned_square) + pinned_calm + tutorial_park
+			map.precinct_stretches(), pinned_zones, pinned_square) + pinned_calm + tutorial_parks
 	_place_apartment_complexes(purposes, zones, shuffled, rng, map.main_road_corridor(), map.precinct_stretches(), pinned_complexes)
 
 	var calm_target := rng.randi_range(MIN_CALM_BLOCKS, Tuning.MAX_CALM_BLOCKS)
@@ -1963,11 +1965,13 @@ static func validation_problems(map: CityMap, all_problems: bool = true) -> Arra
 
 ## Why the city's tutorial ground does not hold, or "" when it does (or when the map was generated
 ## without one): every marked street is a real street still standing and ordinary along the whole
-## of it; every junction box the route passes, and the park street's far one, is unpaved on both
-## its corridors; every claimed block
-## is a single plain residential block, with no calm ground or square in it; the park stands where
-## calm ground may go and is a single-block park with a playground; and a second calm area is
-## reached from the doorstep's street with the route's ground taken out. See `TutorialGround`.
+## of it; every junction box either walk passes, and both park streets' far ones, is unpaved on both
+## its corridors; every claimed block is a single plain residential block, with no calm ground or
+## square in it; each walk's park stands where calm ground may go and is a single-block park with a
+## playground; each walk's route is read off the map; and from the doorstep's street a calm area is
+## reached that is not the walk's park, with the walk's kept ground out and, for day 2's walk, day 1's
+## park taken as closed and not counted, since on day 2 it is spoiled and off the tree. See
+## `TutorialGround`.
 static func _tutorial_ground_problem(map: CityMap) -> String:
 	var ground := map.tutorial_ground()
 	if not ground:
@@ -1980,33 +1984,46 @@ static func _tutorial_ground_problem(map: CityMap) -> String:
 		for tile in map.rect_tiles(segment.tile_rect()):
 			if map.street_kind_at(not segment.horizontal, tile) != GameEnums.StreetKind.ORDINARY:
 				return "the tutorial's street %s is not an ordinary street at %s" % [key, tile]
-	# Every junction box the route passes, on both of the corridors that cross in it: paving on
+	for block in ground.plain_blocks():
+		if map.lot_blocks(block) != Rect2i(block, Vector2i.ONE) \
+				or map.starting_purpose(block) != GameEnums.BlockPurpose.RESIDENTIAL:
+			return "the tutorial's block %s is not plain residential" % [block]
+	var names: Array[String] = ["first", "second"]
+	var walks := ground.walks()
+	for index in walks.size():
+		var problem := _tutorial_walk_problem(map, walks[index])
+		if problem != "":
+			return "the tutorial's %s walk: %s" % [names[index], problem]
+	return ""
+
+## Why one walk of the tutorial's ground does not hold, or "" when it does: its junction boxes and
+## its park street's far one unpaved, its park a one-block park with a playground where calm ground
+## may go, its route read off the map, and a calm area other than its park reached with its kept
+## ground out (`TutorialRoute.reaches_a_second_area()`). See `_tutorial_ground_problem`.
+static func _tutorial_walk_problem(map: CityMap, walk: TutorialGround.Walk) -> String:
+	# Every junction box the walk passes, on both of the corridors that cross in it: paving on
 	# either one stands a row of posts across the carriageway.
-	var boxes: Array[Vector2i] = ground.junctions()
-	boxes.append(ground.park_street_far_junction())
+	var boxes: Array[Vector2i] = walk.junctions()
+	boxes.append(walk.park_street_far_junction())
 	for junction in boxes:
 		var box := Rect2i(junction * CityMap.period(),
 				Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
 		for tile in map.rect_tiles(box):
 			if not map.is_driveable_at(true, tile):
-				return "the tutorial's junction %s is paved at %s" % [junction, tile]
-	for block in ground.plain_blocks():
-		if map.lot_blocks(block) != Rect2i(block, Vector2i.ONE) \
-				or map.starting_purpose(block) != GameEnums.BlockPurpose.RESIDENTIAL:
-			return "the tutorial's block %s is not plain residential" % [block]
-	var park := ground.park_block()
+				return "its junction %s is paved at %s" % [junction, tile]
+	var park := walk.park_block()
 	if not _calm_may_sit_here(Rect2i(park, Vector2i.ONE), map.main_road_corridor()):
-		return "the tutorial's park %s stands where calm ground may not" % [park]
+		return "its park %s stands where calm ground may not" % [park]
 	var layout := map.layout_of(park)
 	if map.lot_blocks(park) != Rect2i(park, Vector2i.ONE) \
 			or map.starting_purpose(park) != GameEnums.BlockPurpose.PARK \
 			or not layout or not layout.has_playground():
-		return "the tutorial's park %s is not a one-block park with a playground" % [park]
-	var route := TutorialRoute.on(map)
+		return "its park %s is not a one-block park with a playground" % [park]
+	var route := TutorialRoute.on(map, walk)
 	if not route:
-		return "the tutorial's route has no park or no doorstep to start from"
+		return "its route has a street or a park missing, or no doorstep to start from"
 	if not route.reaches_a_second_area():
-		return "no second calm area is reached from the doorstep with the tutorial's ground out"
+		return "no other calm area is reached from the doorstep with its ground out"
 	return ""
 
 ## Why the city's power station breaks its guarantee, or "" when it keeps it: one of the big

@@ -281,7 +281,7 @@ func run(t: TestRunner) -> void:
 	var standing_while_walking_back := 0
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
-		var tutorial := TutorialRoute.on(map)
+		var tutorial := TutorialRoute.on(map, map.tutorial_ground().first_walk())
 		if tutorial == null:
 			print("TURN_BACK seed %d: no tutorial route" % seed_value)
 			continue
@@ -460,7 +460,7 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	var map := CityGenerator.generate(seed_value)
 	dawn.map = map
 	var spec := DaySpec.for_day(day)
-	var tutorial: TutorialRoute = TutorialRoute.on(map) if day == 1 else null
+	var tutorial: TutorialRoute = TutorialRoute.on(map, map.tutorial_ground().first_walk()) if day == 1 else null
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)

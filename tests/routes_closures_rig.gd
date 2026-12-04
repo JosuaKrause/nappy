@@ -582,7 +582,7 @@ func _tutorial_for(map: CityMap, day: int) -> TutorialRoute:
 	if not DaySpec.for_day(day).walks_the_tutorial():
 		return null
 	if not _tutorial_cache.has(map.city_seed()):
-		_tutorial_cache[map.city_seed()] = TutorialRoute.on(map)
+		_tutorial_cache[map.city_seed()] = TutorialRoute.on(map, map.tutorial_ground().first_walk())
 	return _tutorial_cache[map.city_seed()]
 
 func _todays_tree(map: CityMap, day: int) -> RouteTree:

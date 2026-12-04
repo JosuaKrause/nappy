@@ -394,7 +394,7 @@ func _tutorial_for(map: CityMap, day: int) -> TutorialRoute:
 	if not DaySpec.for_day(day).walks_the_tutorial():
 		return null
 	if not _tutorial_cache.has(map.city_seed()):
-		_tutorial_cache[map.city_seed()] = TutorialRoute.on(map)
+		_tutorial_cache[map.city_seed()] = TutorialRoute.on(map, map.tutorial_ground().first_walk())
 	return _tutorial_cache[map.city_seed()]
 
 func _tree_for(map: CityMap, day: int) -> RouteTree:
@@ -428,7 +428,7 @@ func _candidate_segments(map: CityMap, tree: RouteTree,
 		if map.is_main_road(not segment.horizontal, segment.a.x):
 			continue
 		# The street along the tutorial park stays open and empty on the day she walks the route.
-		if tutorial and tutorial.is_the_park_street(segment):
+		if tutorial and tutorial.leaves_open(segment):
 			continue
 		found[key] = true
 	if tutorial:

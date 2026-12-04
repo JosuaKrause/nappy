@@ -3,7 +3,9 @@ extends RefCounted
 ## that reads the same on the generator before and after it: over seeds 1 to 400 and 166299 (or the
 ## 144 seeds of the city suites), how many attempts `generate()` walks per city and what refuses
 ## each attempt, the calm areas a city holds by kind, the hard-blocked streets and
-## big buildings, and the milliseconds a city takes.
+## big buildings, the calm areas and courtyards a city (least and median), in how many cities each
+## laid park is day 12's swing park, and the milliseconds a city takes. A refusal of the tutorial's
+## ground names the walk it is about.
 ##
 ## Not a suite: it prints rather than asserts. Run by name, on either tree:
 ##
@@ -41,6 +43,9 @@ func run(t: TestRunner) -> void:
 			"parks": 0}
 	var started := Time.get_ticks_msec()
 	var worst := 0
+	var areas_a_city: Array[int] = []
+	var courtyards_a_city: Array[int] = []
+	var swings: Array[int] = [0, 0]
 	for seed_value in seeds():
 		var began := Time.get_ticks_msec()
 		var map: CityMap = null
@@ -58,14 +63,42 @@ func run(t: TestRunner) -> void:
 		counts["cities"] += 1
 		if not valid:
 			counts["no valid city"] += 1
+		var courts_before: int = calm["courtyards"]
+		var areas_before: int = calm["areas"]
 		_count_the_calm(map, calm)
+		areas_a_city.append(int(calm["areas"]) - areas_before)
+		courtyards_a_city.append(int(calm["courtyards"]) - courts_before)
+		_count_the_swing(map, swings)
 	print("TG_CITIES counts | %s" % [counts])
 	print("TG_CITIES calm and blockers over all cities | %s" % [calm])
 	print("TG_CITIES refusals by reason | %s" % [reasons])
+	print("TG_CITIES a city, least and median | calm areas %s | courtyards %s" % [
+			_least_and_median(areas_a_city), _least_and_median(courtyards_a_city)])
+	print("TG_CITIES day 12's swing park | the first walk's park in %d cities | the second's in %d" % [
+			swings[0], swings[1]])
 	_print_the_recipe_cities()
 	print("TG_CITIES time | %d ms for %d cities | slowest %d ms" % [
 			Time.get_ticks_msec() - started, counts["cities"], worst])
 	t.check(true, "a probe asserts nothing")
+
+## Counts, for each laid park, whether it is the city's day-12 swing park (`CityGenerator.swing_park()`).
+func _count_the_swing(map: CityMap, swings: Array[int]) -> void:
+	var ground := map.tutorial_ground()
+	if ground == null:
+		return
+	var swing := CityGenerator.swing_park(map)
+	var parks := ground.park_blocks()
+	for index in parks.size():
+		if parks[index] == swing:
+			swings[index] += 1
+
+## The least and the median of `values`, as text.
+static func _least_and_median(values: Array[int]) -> String:
+	var sorted := values.duplicate()
+	sorted.sort()
+	if sorted.is_empty():
+		return "none"
+	return "%d, %d" % [int(sorted[0]), int(sorted[sorted.size() / 2])]
 
 ## A hash of the tiles of a recipe-style city (made from pins, `context_seed` alone here) for each of a
 ## few seeds: the same numbers on both trees say a recipe city is tile for tile what it was.

@@ -84,7 +84,7 @@ extends Node
 ## save "the running build cannot read": a newer build with the same format keeps finding an older
 ## build's save, and only a format change drops one.** The build string below is recorded for a
 ## person to read, not for this comparison.
-const FORMAT_VERSION := 2
+const FORMAT_VERSION := 3
 
 ## The name `main` gives it under the `Sitting`, and what the next boot looks for there.
 const NODE_NAME := "GameSave"
