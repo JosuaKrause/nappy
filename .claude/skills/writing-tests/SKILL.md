@@ -91,11 +91,11 @@ a string included.
 
 It skips comment lines and reads every file under `tests/` but the measurement probes (the rigs, the
 fixtures and the helpers the suites share as well as the suites). A file it prints is a file with a
-private read, and each such file states its reason in its `##` header: the read is fixed, or the
-exception is stated there (a suite that holds a private bound apart from the choice it serves, a
-runner that reads a table of statics by name because comparing them is its job, a suite that changes
-one input at a time where no game path does, to prove a cache notices). A printed file whose header
-states no reason is looked at again, and its read fixed or its exception written. The list of files is
+private read. Its `##` header states why where there is a reason (a suite that holds a private bound
+apart from the choice it serves, a runner that reads a table of statics by name because comparing them
+is its job, a suite that changes one input at a time where no game path does, to prove a cache
+notices, a helper that merges two instances of its own class and reads the other's fields). A printed
+file whose header states none is looked at again, and its read fixed or its exception written. The list of files is
 read from the command, not from this file. **What it does not see** is a private name held in
 a variable, an override of a private method, a game collection edited by hand, and a public member
 only tests call (`tools/check_test_only_members.py`, below, holds that last one).
