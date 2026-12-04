@@ -60,6 +60,10 @@ const _ALLOWED_LITERALS := {
 	"res://src/player/hints/hint_watch.gd": {
 		"every time": "the run log's hint line says a hint that shows whenever it applies (`HintWatch.begin_walk()`)",
 	},
+	"res://src/routes/seal_planner.gd": {
+		"day %d's tutorial: the %s is refused its tile at the mouth of street %s":
+				"a run-log line saying a named seal picture was refused its tile",
+	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",
 		"crying - day lost": "the debug HUD's state line",

@@ -1,0 +1,35 @@
+DAY_TWO seeds 1-30 | cities with a route 30, none 0 | first park off the tree 30
+DAY_TWO lesson streets off the tree 0 | seals or closures on the route or the open streets 0
+DAY_TWO rows on the route and the open streets { "food_cart": 30, "repair_van": 29 } | lesson streets shut 0 | slots 60, stood 59
+DAY_TWO named mouths 30, the crash stands on 29
+DAY_TWO slot not stood seed 27: repair_van on street 2
+DAY_TWO named mouth refused seed 30: day 2's tutorial: the car_accident_seal is refused its tile at the mouth of street (7, 6, 0), so the mouth takes a rolled soft pairDAY_TWO seed 1 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 2 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 3 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 4 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 5 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 6 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 7 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 8 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 9 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 10 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 11 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 12 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 13 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 14 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 15 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 16 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 17 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 18 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 19 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 20 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 21 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 22 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 23 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 24 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 25 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 26 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 27 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 28 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 29 | off the tree 0 | rows on the route 2 | lesson streets shut 0
+DAY_TWO seed 30 | off the tree 0 | rows on the route 2 | lesson streets shut 0

@@ -44,6 +44,8 @@ func run(t: TestRunner) -> void:
 	_test_the_route_is_read_from_the_laid_ground(t)
 	_test_the_second_walks_route_is_read_from_the_laid_ground(t)
 	_test_the_second_walks_line_passes_the_first_park_on_the_far_side(t)
+	_test_the_second_walks_line_changes_side_across_the_street_its_crew_shuts(t)
+	_test_a_named_mouth_is_the_street_straight_on_at_its_junction(t)
 	_test_the_second_walk_remembers_the_first_park_and_its_junction(t)
 	_test_the_places_a_route_walked_again_counts(t)
 	_test_a_map_without_the_ground_or_its_streets_has_no_route(t)
@@ -680,6 +682,83 @@ func _test_the_second_walks_line_passes_the_first_park_on_the_far_side(t: TestRu
 					% [label, last])
 			t.check(not _nearer_the(park, second, second.lesson_streets()[last]),
 					"%s: the second walk walks the same street on the side away from the park" % label)
+
+## **Day 2's line changes side across lesson (8)'s street at its start**, as day 1's does across lesson
+## (4)'s: the sidewalk she arrives toward, the one the crew's van shuts just past the box, is on the side
+## the line walked on the street before, and the line walks the other. On each of the four shapes the
+## street before it and the street itself run the same way (the long run), so a side is the same
+## index on both. A line with no such rule walks wherever the fewest carriageways are crossed, which
+## is the sidewalk she arrives toward.
+func _test_the_second_walks_line_changes_side_across_the_street_its_crew_shuts(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var route := TutorialRoute.on(map, map.tutorial_ground().walks()[1],
+					TutorialLessons.layout_for(DaySpec.TutorialWalk.SECOND))
+			var streets := route.lesson_streets()
+			var crew := -1
+			for i in streets.size():
+				if route.is_on_lesson(TutorialLessons.Lesson.CROSSING_IN_TRAFFIC,
+						streets[i].tile_rect().get_center()):
+					crew = i
+			t.check(crew > 0, "%s: the route has a street for lesson (8), after the first" % label)
+			if crew <= 0:
+				continue
+			var before := streets[crew - 1]
+			t.check(before.horizontal == streets[crew].horizontal,
+					"%s: the street before lesson (8)'s runs the same way" % label)
+			t.check(_side(streets[crew], route.far_sidewalk(streets[crew]))
+					== _side(before, route.line_sidewalk(before)),
+					"%s: the sidewalk she arrives toward on lesson (8)'s street, where its row stands, "
+					% label + "is the side the line walked before")
+			t.check(_side(streets[crew], route.line_sidewalk(streets[crew]))
+					!= _side(before, route.line_sidewalk(before)),
+					"%s: the line changes side across lesson (8)'s street at its start" % label)
+
+## **A named mouth is the street straight on at its junction**, whichever way the route turns there:
+## the layout names a junction of the route past the first and a picture, and the route answers that
+## street's end on the route with the picture, one of its side-street mouths. At a junction the route
+## goes straight on through, the street straight on is the route's own and no mouth is named; the
+## first junction and one past the route's end name none; a route handed no layout names none.
+func _test_a_named_mouth_is_the_street_straight_on_at_its_junction(t: TestRunner) -> void:
+	for east: bool in [true, false]:
+		for south: bool in [true, false]:
+			var label := "east %s, south %s" % [east, south]
+			var map := _laid_map(east, south)
+			var walk := map.tutorial_ground().walks()[1]
+			var junctions := walk.junctions()
+			var bend := _named_at(map, walk, 1)
+			t.check(bend.size() == 1, "%s: the bend names one mouth (%d)" % [label, bend.size()])
+			for key: Vector4i in bend:
+				var segment := map.street_network().by_key(Vector3i(key.x, key.y, key.z))
+				var junction := segment.a if key.w == 1 else segment.b
+				t.check(junction == junctions[1]
+						and segment.other_end(junction) - junction == junctions[1] - junctions[0],
+						"%s: the named mouth is the street straight on at the bend, on the route's end of it"
+						% label)
+				t.check(str(bend[key]) == "a_picture", "%s: it is named with the layout's picture" % label)
+				var is_a_mouth := false
+				for mouth in _named_route(map, walk, 1).side_street_mouths():
+					var arm: StreetNetwork.Segment = mouth[0]
+					is_a_mouth = is_a_mouth or (arm.key() == segment.key()
+							and TutorialRoute.mouth_key(arm, bool(mouth[1])) == key)
+				t.check(is_a_mouth, "%s: and it is one of the route's side-street mouths" % label)
+			t.check(_named_at(map, walk, 2).is_empty(),
+					"%s: where the route goes straight on the street straight on is its own: none named"
+					% label)
+			t.check(_named_at(map, walk, 0).is_empty() and _named_at(map, walk, junctions.size()).is_empty(),
+					"%s: the first junction and one past the end name none" % label)
+			t.check(TutorialRoute.on(map, walk).named_mouths().is_empty(),
+					"%s: a route handed no layout names none" % label)
+
+## The mouths `_named_route()` names for a layout that names junction `at`'s with "a_picture".
+func _named_at(map: CityMap, walk: TutorialGround.Walk, at: int) -> Dictionary:
+	return _named_route(map, walk, at).named_mouths()
+
+func _named_route(map: CityMap, walk: TutorialGround.Walk, at: int) -> TutorialRoute:
+	var named: Array[TutorialLessons.NamedMouth] = [TutorialLessons.NamedMouth.new(at, "a_picture")]
+	return TutorialRoute.on(map, walk, TutorialLessons.Layout.new({}, [], named))
 
 ## **Day 2's route remembers day 1's park and the junction it passes at that park's corner**
 ## (`TutorialRoute.remembered_park()`, `remembered_park_junction()`, what `DawnContext.seen_from()`

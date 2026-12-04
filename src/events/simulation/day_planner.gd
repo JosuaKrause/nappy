@@ -192,6 +192,10 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
 			streets.tutorial_route(), region_plan.door_plans())
+	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
+	# rolled soft pair where its tile was refused.
+	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):
+		world.trace().note("plan", note)
 	# Each says it is a seal, one of the city's fixed parts (`EventPlan.is_a_fixed_part()`), which day
 	# 13's swap never takes.
 	for seal in seals:

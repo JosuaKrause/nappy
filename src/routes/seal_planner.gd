@@ -68,7 +68,8 @@ extends RefCounted
 ## **On the days she walks a tutorial route, nothing leaves it past its first block**
 ## (`DaySpec.tutorial_walk()`, `TutorialRoute`, handed in by `DayPlanner`): the day's tree has
 ## no other branch there, so every side street off it is already one this pass seals, and it seals
-## each at its mouth on the route, never thinned (`_seal_a_mouth()`), and walls every through-alley
+## each at its mouth on the route, never thinned (`_seal_a_mouth()`), a mouth the route names a picture
+## for taking that picture where it is placed (`_seal_a_named_mouth()`), and walls every through-alley
 ## mouth on a lesson street (`_seal_alley_mouths()`). Both stand between the route and ground the
 ## route's kept ground already cuts off from the first block, so the second calm area
 ## the generator's second opinion asked of the laid route (`TutorialRoute.reaches_a_second_area()`)
@@ -340,6 +341,8 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 	# The side streets off the tutorial route past its first block, each with the end (or both)
 	# that opens onto the route; empty on a day that does not walk it.
 	var mouths := _mouths_of(tutorial)
+	# The mouths whose picture the route names (`TutorialRoute.named_mouths()`), by `mouth_key()`.
+	var named: Dictionary = tutorial.named_mouths() if tutorial != null else {}
 	for segment in map.street_network().segments():
 		var key := segment.key()
 		if skip.has(key):
@@ -357,7 +360,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			var ends: Array = mouths[key]
 			for at_a: bool in ends:
 				var at_mouth := _seal_a_mouth(rows, map, segment, at_a, pictures, day, rng,
-						trees)
+						trees, route, str(named.get(TutorialRoute.mouth_key(segment, at_a), "")))
 				if not at_mouth:
 					continue
 				planned.append_array(at_mouth.bodies())
@@ -447,22 +450,104 @@ static func _mouths_of(tutorial: TutorialRoute) -> Dictionary:
 ## the route the seal is there to close. No side street of the route is a precinct (the generator
 ## keeps precinct paving off the marked streets, `TutorialGround`), so a pair always closes it.
 ##
+## **A mouth the route names a picture for** (`TutorialRoute.named_mouths()`) takes that picture where it
+## is placed (`_seal_a_named_mouth()`), and the rolled pair where it is refused. The pair's roll is
+## drawn first, whether or not the named picture stands, so the other mouths' rolls are the ones they would be.
+##
 ## **At the mouth rather than mid-street**, so a step into a side street meets the seal at once
 ## rather than a dead end a few seconds later, which is day 2's lesson. It stands as near the
 ## route's junction box as it can while its body, and her own beside it, stay out of the box
 ## (`_mouth_along_tile()`), so it never narrows the route's own line through the junction.
 static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		at_a: bool, pictures: Array[Candidate], day: int, rng: RandomNumberGenerator,
-		trees: Dictionary) -> SitedSeal:
+		trees: Dictionary, route: RouteSource, named_picture := "") -> SitedSeal:
 	var eligible: Array[Candidate] = []
 	for candidate in pictures:
 		if offers(rows, candidate, day, false, false) and _seals_a_tutorial_mouth(rows, candidate):
 			eligible.append(candidate)
-	if eligible.is_empty():
+	# The pair's roll is drawn first and always, whether or not the named picture then stands, so the
+	# stream every later seal rolls from is the one it would be with no named mouth.
+	var picked: Candidate = null
+	if not eligible.is_empty():
+		picked = eligible[rng.randi_range(0, eligible.size() - 1)]
+	if named_picture != "":
+		var named := _seal_a_named_mouth(rows, map, segment, at_a, named_picture, day, trees, route)
+		if named:
+			return named
+	if picked == null:
 		return null
-	var picked := eligible[rng.randi_range(0, eligible.size() - 1)]
 	var along := _mouth_along_tile(segment, at_a, _reach_of(rows, picked), trees)
 	return SitedSeal.new(segment, picked, along, _place(rows, map, segment, picked, along))
+
+## **A mouth's named picture, standing where it teaches**, or null where it is refused. The picture is
+## the lesson, so it is never swapped for a narrower one: the caller rolls the soft pair instead. It
+## stands on the first tile in from the junction box whose centre is past how far the picture's field
+## reaches along the street (`EventDef.heard_within()`, 96px for the crash, so the fourth tile, 112px
+## in) and past its bodies and hers, so the field reaches no tile of the box and the box and her line
+## through it are free: the crash is felt walking up to the mouth, never from the route. It is also the
+## last tile of the mouth's half of the street, which is the route's kept ground, so no other branch
+## runs there. Refused where a street tree stands across that tile, where a body with hers beside it
+## covers a cell the walk carries (`RouteSource.carries_a_route()`), where a tile of the box lies in the
+## field, where the picture is not offered on that day or on that street, and where the mouth is a
+## pedestrian street the picture does not close.
+static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
+		at_a: bool, picture: String, day: int, trees: Dictionary, route: RouteSource) -> SitedSeal:
+	var candidate := candidate_named(picture)
+	if candidate == null or not offers(rows, candidate, day, false,
+			TutorialRoute.is_a_precinct(map, segment)):
+		return null
+	var field_reach := 0.0
+	for id in candidate.def_ids:
+		field_reach = maxf(field_reach, rows.by_id(id).heard_within())
+	var steps_in := maxi(ceili(field_reach / float(Tuning.TILE_SIZE) - 0.5),
+			ceili(_reach_of(rows, candidate) / float(Tuning.TILE_SIZE) - 0.5))
+	var base: int = (segment.mouth_rect(at_a).position.x if segment.horizontal
+			else segment.mouth_rect(at_a).position.y)
+	var along := base + (1 if at_a else -1) * steps_in
+	if _crosses_a_tree(segment, along, trees):
+		return null
+	var bodies := _place(rows, map, segment, candidate, along)
+	if _reaches_a_tile(map, bodies, func(tile: Vector2i) -> bool:
+			return route != null and route.carries_a_route(tile)):
+		return null
+	var junction := segment.a if at_a else segment.b
+	var box_tiles := map.rect_tiles(Rect2i(junction * CityMap.period(),
+			Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)))
+	for body in bodies:
+		for tile in box_tiles:
+			if _is_along_the_field(map, body, tile, segment, field_reach):
+				return null
+	return SitedSeal.new(segment, candidate, along, bodies)
+
+## Whether `tile`'s centre lies in the field of a body standing on `segment`, whose spine runs across the
+## street: within `field_reach` of it along the street.
+static func _is_along_the_field(map: CityMap, body: EventPlan, tile: Vector2i,
+		segment: StreetNetwork.Segment, field_reach: float) -> bool:
+	var offset := map.tile_to_world(tile) - body.body_at()
+	return absf(offset.x if segment.horizontal else offset.y) <= field_reach
+
+## One line for the run log of each mouth `tutorial` names a picture for that the day's `seals` do not
+## stand it in: the log says a named picture was refused its tile. Empty
+## where every named picture stands, and on a day that walks no such route.
+static func named_mouth_notes(map: CityMap, seals: Array[EventPlan], tutorial: TutorialRoute,
+		day: int) -> Array[String]:
+	var notes: Array[String] = []
+	if tutorial == null:
+		return notes
+	var named := tutorial.named_mouths()
+	for key: Vector4i in named:
+		var segment := map.street_network().by_key(Vector3i(key.x, key.y, key.z))
+		var candidate := candidate_named(str(named[key]))
+		if segment == null or candidate == null:
+			continue
+		var stands := false
+		for plan in seals:
+			stands = stands or (plan.row_id() == candidate.def_ids[0]
+					and segment.tile_rect().has_point(map.world_to_tile(plan.body_at())))
+		if not stands:
+			notes.append("day %d's tutorial: the %s is refused its tile at the mouth of street %s"
+					% [day, candidate.id, segment.key()])
+	return notes
 
 ## Whether `candidate` may seal a side street's mouth on the tutorial route: a soft pair not left out
 ## (`_is_left_out_of_a_mouth()`).
@@ -742,7 +827,14 @@ static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: Street
 	var ends := route.end_tiles()
 	if ends.is_empty() or not _holds_an_end_tile(map, segment, ends):
 		return false
-	for body in _place(rows, map, segment, candidate, along):
+	return _reaches_a_tile(map, _place(rows, map, segment, candidate, along),
+			func(tile: Vector2i) -> bool:
+				return ends.has(tile) if end_cells_only else route.carries_a_route(tile))
+
+## Whether a body of `bodies`, with her own beside it, reaches the centre of a tile `counts` answers
+## true for.
+static func _reaches_a_tile(map: CityMap, bodies: Array[EventPlan], counts: Callable) -> bool:
+	for body in bodies:
 		var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 		var centre := body.body_at()
 		var tiles := int(ceil(reach / Tuning.TILE_SIZE))
@@ -750,8 +842,7 @@ static func _covers_the_walk(rows: EventCatalogue, map: CityMap, segment: Street
 		for y in range(at.y - tiles, at.y + tiles + 1):
 			for x in range(at.x - tiles, at.x + tiles + 1):
 				var tile := Vector2i(x, y)
-				var counts := ends.has(tile) if end_cells_only else route.carries_a_route(tile)
-				if counts and map.tile_to_world(tile).distance_to(centre) <= reach:
+				if bool(counts.call(tile)) and map.tile_to_world(tile).distance_to(centre) <= reach:
 					return true
 	return false
 
