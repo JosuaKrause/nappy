@@ -62,12 +62,28 @@ var _bumps := 0
 var _strikes := 0
 var _lines := 0
 
+## The counts are read off the bus with named callables, connected for the runs and disconnected
+## when they end, so the probe leaves `EventBus` as it found it (the runner fails a suite that does not).
 func run(t: TestRunner) -> void:
-	EventBus.car_near_miss.connect(func(_at: Vector2) -> void: _horns += 1)
-	EventBus.crowd_bumped.connect(func(_at: Vector2) -> void: _bumps += 1)
-	EventBus.hard_fail_triggered.connect(func(cause: String) -> void:
-		if cause == "car_strike":
-			_strikes += 1)
+	EventBus.car_near_miss.connect(_on_horn)
+	EventBus.crowd_bumped.connect(_on_bump)
+	EventBus.hard_fail_triggered.connect(_on_hard_fail)
+	_the_runs(t)
+	EventBus.car_near_miss.disconnect(_on_horn)
+	EventBus.crowd_bumped.disconnect(_on_bump)
+	EventBus.hard_fail_triggered.disconnect(_on_hard_fail)
+
+func _on_horn(_at: Vector2) -> void:
+	_horns += 1
+
+func _on_bump(_at: Vector2) -> void:
+	_bumps += 1
+
+func _on_hard_fail(cause: String) -> void:
+	if cause == "car_strike":
+		_strikes += 1
+
+func _the_runs(t: TestRunner) -> void:
 	for seed_value in _listed("PROBE_SEEDS", SEEDS):
 		var run := RunCity.started_run(RUN_SEED)
 		var library := AtlasLibrary.new()
