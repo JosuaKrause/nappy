@@ -28,12 +28,12 @@ extends RefCounted
 ## is the street straight on from the leg along the second park, as the first walk's park street is
 ## the street straight on from its last lesson street, so the newly claimed blocks stay off the map's
 ## outermost ring. The leg runs along neither park, so the walk's last junction is the first junction
-## of the second park it reaches (inbox #1954; inbox #1950 in lilac-koala).
+## of the second park it reaches (inbox #1954 in cozy-squirrel; inbox #1950 in lilac-koala).
 ##
 ## *Proposed, not asked for:* the split, the park's side, the park's size, the plain blocks, and the
 ## second park's place and street; the player asked for a park that can always be the tutorial's, a
 ## route of one bend and its streets marked (inbox #1838 in merry-wombat), and for day 2 tutorialized
-## too (inbox #1954).
+## too (inbox #1954 in cozy-squirrel).
 
 ## Lesson streets along the doorstep's corridor before the bend.
 const FIRST_RUN_STREETS := 1
