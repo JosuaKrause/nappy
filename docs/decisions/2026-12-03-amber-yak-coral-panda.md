@@ -53,11 +53,10 @@ player: delete one listener and a handful of strings.
 
 ## The lines (drafts, in her voice for the two of them, American English, each open to the player's overturn)
 
-Turn back with an arrow: "The sidewalk is blocked. Let's go back." Turn back with no true direction: "The sidewalk is
-blocked." (The first drafts said "This street is blocked": the turn-back bubble also stands pressed against a van or
-a stall on her sidewalk, where the street is not blocked, so the line says what is, and so the cross-the-street line
-and this one name the same thing; the reviewer's alternative is "The way is blocked.", true of a closure, a seal and
-a van alike.) The wrong way on day 1: "Wrong way. The way to the park is to the left." (or "to the right", "up from here",
+Turn back with an arrow: "The way is blocked. Let's go back." Turn back with no true direction: "The way is
+blocked." (The first drafts said "This street is blocked", which is false pressed against a van or a stall on her
+sidewalk; "The sidewalk is blocked." was the next pick, false at a road closure or the fenced park. "The way" is true
+at a van, a closure, a seal and the fenced park alike.) The wrong way on day 1: "Wrong way. The way to the park is to the left." (or "to the right", "up from here",
 "down from here"); with no arrow, which the bubble never has, "Wrong way. Let's find the way to the park." Use the
 crosswalk: "Not on the road. Let's use the crosswalk." Cross the street: "The sidewalk is blocked. Let's cross the
 street." Walk wide of a noise: "That's loud. Let's keep our distance." The way to the park: "A park will get her to

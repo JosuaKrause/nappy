@@ -18,7 +18,7 @@ the exclamation mark has the column. The cloud itself holds no words.
    and does it help the street she is deciding about, or crowd it?
 2. Do its words match what the cloud says, every time, and does it come and go with the cloud, never earlier,
    never later?
-3. Do the words sound like her: "The sidewalk is blocked. Let's go back.", "Wrong way. The way to the park is to the
+3. Do the words sound like her: "The way is blocked. Let's go back.", "Wrong way. The way to the park is to the
    left." (right, up from here, down from here), "Not on the road. Let's use the crosswalk.", "The sidewalk is
    blocked. Let's cross the street.", "That's loud. Let's keep our distance.", "A park will get her to sleep.",
    "What is that mark?", "We can walk through the guard hut."?
