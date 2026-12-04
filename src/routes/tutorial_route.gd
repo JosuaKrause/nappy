@@ -251,10 +251,6 @@ func _streets_left_open() -> Array[StreetNetwork.Segment]:
 func _far_end(segment: StreetNetwork.Segment) -> Vector2i:
 	return segment.b if _junctions.has(segment.a) else segment.a
 
-## The end of `segment`, a street the route leaves open, that is one of the route's junctions.
-func _near_end(segment: StreetNetwork.Segment) -> Vector2i:
-	return segment.a if _junctions.has(segment.a) else segment.b
-
 func _ground_past_the_first_block() -> Dictionary:
 	var found := {}
 	for segment in _streets:
@@ -376,6 +372,35 @@ func lesson_slots() -> Array[TutorialLessons.Slot]:
 ## way-to-park bubble does not spend its show at the start (`WayToParkWatcher`).
 func is_walked_again() -> bool:
 	return _remembered_park.has_area()
+
+## **The calm ground of the park of the walk walked before**, as a tile rect, empty for none: day 2's
+## is day 1's park, which the day's dawn spoils (`DawnSpoilers`) and the line passes the corner of.
+func remembered_park() -> Rect2i:
+	return _remembered_park
+
+## **The tiles of the junction box the route passes at the remembered park's corner**: the park
+## junction, where day 1's route ended and day 2's line goes on across, the place she is to see the
+## remembered park from (`DawnContext.seen_from()`). Empty for a route with no remembered park, or
+## whose junctions none touches it.
+func remembered_park_junction() -> Array[Vector2i]:
+	var box := _remembered_park_junction_box()
+	var none: Array[Vector2i] = []
+	return _map.rect_tiles(box) if box.has_area() else none
+
+## The box of the junction the route passes at the remembered park's corner as a tile rect, empty for
+## none: the one reading of it, for `remembered_park_junction()` and `place_at()`.
+func _remembered_park_junction_box() -> Rect2i:
+	if not _remembered_park.has_area():
+		return Rect2i()
+	for i in range(1, _junctions.size()):
+		if _touches_the_remembered_park(_junctions[i]):
+			return _box(_junctions[i])
+	return Rect2i()
+
+## Whether the box of `junction` touches the remembered park grown by a street's width: the one reading
+## of which junction is the park's, for `remembered_park_junction()` and `_far_from_the_remembered_park()`.
+func _touches_the_remembered_park(junction: Vector2i) -> bool:
+	return _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(junction))
 
 ## **The ground past the crossing with no cars**, as tile rects: the sidewalk the line leaves lesson
 ## (4)'s junction on (`line_sidewalk()` of its street), every lesson street after it, and every
@@ -559,13 +584,11 @@ func place_at(tile: Vector2i) -> Place:
 		return Place.PARK
 	if _remembered_park.has_point(tile) and Tile.is_calm(_map.tile_at(tile)):
 		return Place.REMEMBERED_PARK
-	var remembered := _remembered_street()
-	if remembered == null:
-		return Place.NONE
-	if _box(_far_end(remembered)).has_point(tile):
-		return Place.DEAD_END
-	if _box(_near_end(remembered)).has_point(tile):
+	if _remembered_park_junction_box().has_point(tile):
 		return Place.REMEMBERED_PARK_JUNCTION
+	var remembered := _remembered_street()
+	if remembered != null and _box(_far_end(remembered)).has_point(tile):
+		return Place.DEAD_END
 	return Place.NONE
 
 ## The park street of the walk walked before, which this route leaves open and where the remembered
@@ -671,7 +694,7 @@ const NEAR_SIDE_COST := 10000.0
 func _far_from_the_remembered_park(index: int) -> int:
 	if not _remembered_park.has_area():
 		return -1
-	if not _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(_junctions[index + 1])):
+	if not _touches_the_remembered_park(_junctions[index + 1]):
 		return -1
 	var street := _streets[index]
 	var park_at := Vector2(_remembered_park.get_center())

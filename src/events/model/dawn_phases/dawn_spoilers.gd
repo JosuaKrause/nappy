@@ -65,6 +65,15 @@ extends DawnPhase
 ## is next to the loop. A merely-`shut_calm` area is not skipped: it is still calm ground, and this
 ## is exactly what stands in it.
 ##
+## **One thing more stands in sight of a park she is to see spoiled** (`DawnContext.seen_from()`: the
+## remembered park of day 2's tutorial route, seen from the junction box at its corner as she
+## arrives): the grid of a one-block park asks one to four things, and the nearest can stand out of
+## view of the far side of that box, so the lawn she remembers would not read as spoiled where she
+## walks. The extra spoiler is rolled from the same pool on the same stream after the grid's rolls,
+## so the grid is the grid it would be without it, and it stands on the open tile of the park nearest
+## the box that the day's routes allow (`_stand_one_in_sight()`). It is left out where a spoiler of
+## the grid already stands within `SIGHT_STRIP` of that tile.
+##
 ## Model: no node.
 
 ## The rate a source has to beat before it is counted as denying the calm ground near it —
@@ -106,6 +115,11 @@ const OBSTRUCTION_A_PARK_CAN_HOLD := 16.0
 const SPOILERS_TO_DENY_A_PARK := 9
 ## The phase's stream salt off the day's seed (`DawnContext.stream()`).
 const SALT := 3
+## How near, in tiles, a spoiler of the grid has to stand to the tile of a park nearest the ground she
+## is to see it from for the park to count as spoiled in sight (`_stand_one_in_sight()`): a thing
+## standing in the corner strip beside her is seen from the box, and a thing four tiles in is not
+## seen from the far side of it.
+const SIGHT_STRIP := 2.0
 
 ## Overrides DawnPhase.run.
 func run(context: DawnContext) -> void:
@@ -142,6 +156,7 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 		return
 
 	var placed: Array[String] = []
+	var standing: Array[Vector2i] = []
 	var cells := _spoiling_grid(ground, pool)
 	for cell in cells:
 		var def := _pick_by_what_it_denies(pool, rng)
@@ -157,10 +172,55 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 				continue
 		events.add(plan)
 		placed.append(def.id())
-	if placed.is_empty():
+		standing.append(map.world_to_tile(plan.placed_at()))
+	var in_sight := _stand_one_in_sight(context, rng, context.seen_from(block), pool, open, standing)
+	if in_sight != null:
+		events.add(in_sight)
+	if placed.is_empty() and in_sight == null:
 		return
-	context.note("roll", "%s in the park she used yesterday, %s"
-			% [", ".join(placed), RunTrace.tile(block)])
+	var line := ""
+	if not placed.is_empty():
+		line = "%s " % ", ".join(placed)
+	line += "in the park she used yesterday, %s" % RunTrace.tile(block)
+	if in_sight != null:
+		line += ", %s at %s in sight of the way on" % [in_sight.row_id(),
+				RunTrace.tile(map.world_to_tile(in_sight.placed_at()))]
+	context.note("roll", line)
+
+## **One spoiler on the open tile of the park nearest `seen_from` that leaves the day's routes their
+## ground** (`DawnContext.keeps_the_routes()`), rolled from `pool` on `rng`, or null: where `seen_from`
+## is empty (every park but the remembered one), where a spoiler of the grid already stands within
+## `SIGHT_STRIP` of the park's nearest tile (`standing`, the tiles the grid's spoilers stand on), or
+## where no tile of the park allows its body. Nothing is rolled in the first two cases, so a park
+## that is not seen from anywhere rolls exactly what it did. Tiles are asked nearest first, ties by
+## row and then column, so the body is checked before it is accepted and nothing is repaired after.
+static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator,
+		seen_from: Array[Vector2i], pool: Array[EventDef], open: Array[Vector2i],
+		standing: Array[Vector2i]) -> EventPlan:
+	if seen_from.is_empty():
+		return null
+	var nearness := {}
+	for tile in open:
+		var nearest := INF
+		for from in seen_from:
+			nearest = minf(nearest, Vector2(tile - from).length_squared())
+		nearness[tile] = nearest
+	var order := open.duplicate()
+	order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if nearness[a] != nearness[b]:
+			return nearness[a] < nearness[b]
+		return a.y < b.y if a.y != b.y else a.x < b.x)
+	var edge: Vector2i = order[0]
+	for tile in standing:
+		if Vector2(tile - edge).length() <= SIGHT_STRIP:
+			return null
+	var def := _pick_by_what_it_denies(pool, rng)
+	var map := context.map()
+	for tile: Vector2i in order:
+		var plan := EventPlan.new(def, map.tile_to_world(tile))
+		if context.keeps_the_routes(plan):
+			return plan
+	return null
 
 ## **`def` stood on the open tile of `cell`'s own ground nearest its centre that leaves the day's
 ## routes their ground** (`DawnContext.keeps_the_routes()`), or null where every tile of the cell

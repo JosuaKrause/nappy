@@ -15,6 +15,38 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_with_no_corridor_is_laid_out_along_its_streets(t)
 	_test_the_ground_she_starts_on_is_kept_where_the_home_streets_are_not_held(t)
 	_test_a_dawn_keeps_the_main_road_open_by_its_walks_own_spec(t)
+	_test_only_the_park_a_route_remembers_is_seen_from_its_junction(t)
+
+## The calm areas of the park case: two blocks with the calm ground each is handed, nothing else.
+class _Areas extends CalmAreas:
+	var grounds := {}
+
+	## Overrides CalmAreas.rect_of.
+	func rect_of(block: Vector2i) -> Rect2i:
+		return grounds.get(block, Rect2i())
+
+## A tutorial route that answers what the park case asks of one: whether it is walked again, the park
+## it remembers and the box it passes there.
+class _Remembering extends TutorialRoute:
+	var again := true
+	var remembered := Rect2i()
+	var box: Array[Vector2i] = []
+
+	func _init() -> void:
+		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
+				Vector2i(-1, -1), Rect2i())
+
+	## Overrides TutorialRoute.is_walked_again.
+	func is_walked_again() -> bool:
+		return again
+
+	## Overrides TutorialRoute.remembered_park.
+	func remembered_park() -> Rect2i:
+		return remembered
+
+	## Overrides TutorialRoute.remembered_park_junction.
+	func remembered_park_junction() -> Array[Vector2i]:
+		return box
 
 ## The corridor of the hand-drawn map the main-road case runs on.
 const SPINE := 3
@@ -112,6 +144,29 @@ func _test_the_ground_she_starts_on_is_kept_where_the_home_streets_are_not_held(
 	t.check(of_the_escape.ground_she_starts_on() == walk.begins,
 			"a walk that does not keeps the ground she starts on clear (%s)"
 			% of_the_escape.ground_she_starts_on())
+
+## **Only the park a route remembers is seen from its junction** (`DawnContext.seen_from()`): the
+## route's box at that park's corner for the calm area whose ground is the park the route remembers,
+## and nothing for another area, for a route that is not walked again and for a day with no route.
+func _test_only_the_park_a_route_remembers_is_seen_from_its_junction(t: TestRunner) -> void:
+	var remembered_block := Vector2i(3, 1)
+	var other_block := Vector2i(5, 1)
+	var areas := _Areas.new()
+	areas.grounds = {remembered_block: Rect2i(40, 8, 20, 20), other_block: Rect2i(80, 8, 20, 20)}
+	var route := _Remembering.new()
+	route.remembered = Rect2i(40, 8, 20, 20)
+	route.box = [Vector2i(38, 29), Vector2i(39, 29), Vector2i(38, 30), Vector2i(39, 30)]
+	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(2), 7, null, null, areas, null,
+			Callable())
+	t.check(context.seen_from(remembered_block).is_empty(), "a day with no route sees no park from anywhere")
+	context.use_the_tutorial_route(route)
+	t.check(context.seen_from(remembered_block) == route.box,
+			"the park the route remembers is seen from the box the route passes at its corner")
+	t.check(context.seen_from(other_block).is_empty(), "no other park is seen from there")
+	t.check(context.seen_from(Vector2i(9, 9)).is_empty(), "nor is a block that is no calm area")
+	route.again = false
+	t.check(context.seen_from(remembered_block).is_empty(),
+			"a route that is not walked again, day 1's, sees no park from anywhere")
 
 ## **A dawn composes the main road's rule by its walk's own spec** (`DaySpec.seals_off_the_main_road()`):
 ## on a hand-drawn lattice whose spine is corridor `SPINE`, the rules of an ordinary day's dawn
