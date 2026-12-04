@@ -59,11 +59,25 @@ func run(t: TestRunner) -> void:
 		seeds = []
 		for word in OS.get_environment("CADENCE_SEEDS").split(","):
 			seeds.append(int(word))
-	EventBus.car_near_miss.connect(func(_at: Vector2) -> void: _horns += 1)
-	EventBus.crowd_bumped.connect(func(_at: Vector2) -> void: _bumps += 1)
-	EventBus.hard_fail_triggered.connect(func(cause: String) -> void:
-		if cause == "car_strike":
-			_strikes += 1)
+	EventBus.car_near_miss.connect(_on_horn)
+	EventBus.crowd_bumped.connect(_on_bump)
+	EventBus.hard_fail_triggered.connect(_on_hard_fail)
+	_the_runs(t, seeds, frames)
+	EventBus.car_near_miss.disconnect(_on_horn)
+	EventBus.crowd_bumped.disconnect(_on_bump)
+	EventBus.hard_fail_triggered.disconnect(_on_hard_fail)
+
+func _on_horn(_at: Vector2) -> void:
+	_horns += 1
+
+func _on_bump(_at: Vector2) -> void:
+	_bumps += 1
+
+func _on_hard_fail(cause: String) -> void:
+	if cause == "car_strike":
+		_strikes += 1
+
+func _the_runs(t: TestRunner, seeds: Array[int], frames: Array[int]) -> void:
 	var rig := Stroller.new()
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"

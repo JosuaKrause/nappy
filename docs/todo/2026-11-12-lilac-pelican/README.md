@@ -8,7 +8,7 @@ under `tests/probes/` that run only by path (`tools/test.sh probes/<name>.gd`) a
 runner's own sweep or in CI. Each pass ran every probe it typed on `main` and at its head, and its
 brief typed a probe and fixed nothing else, so a probe that failed the same way on both was left as
 it was and named in the pass's record: the records 2026-10-18-minty-quail-lilac-chipmunk (the dog
-sprinkle and the two crowd probes), 2026-10-18-minty-quail-snowy-magpie (the park beats and the tick
+sprinkle), 2026-10-18-minty-quail-snowy-magpie (the park beats and the tick
 sweep) and 2026-10-18-minty-quail-breezy-ferret (the event strides sheet). Two stale comments in
 `tests/probes/m174_pass.gd`, a probe the second of those passes typed, are filed with them. They are
 filed here so they are not lost, as an entry of their own after minty-quail, whose list is frozen
