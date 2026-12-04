@@ -263,7 +263,7 @@ func _covers(map: CityMap, bodies: Array[EventPlan], tiles: Dictionary) -> bool:
 ## days before the burnt-out car) holds an end cell at one end and a box a route runs through at the
 ## other, so no site of either picture clears the whole walk there. Found with
 ## `tests/probes/seal_end_cells.gd`'s count, on the suite's own planning (`_seals_for()`).
-const _END_CELL_CASES: Array[Vector2i] = [Vector2i(27918, 3), Vector2i(162337, 3)]
+const _END_CELL_CASES: Array[Vector2i] = [Vector2i(178151, 1), Vector2i(312570, 2)]
 
 ## **No seal covers a tile of a route's end cell, on any day** (inbox #1950 in lilac-koala: a route stops where it
 ## touches its park, and the end cell is where it touches): on every day of the run on the suite's cities, every seal body, with hers beside it, is clear of every tile `RouteTree.end_tiles()`

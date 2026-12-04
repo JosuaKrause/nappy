@@ -115,7 +115,7 @@ func _test_each_shapes_second_walk_is_the_design_table(t: TestRunner) -> void:
 		var newly: Array = row[8]
 		var ground := TutorialGround.for_city(main_road, int(_seeds(main_road)[turn]), HOME)
 		var first := ground.first_walk()
-		var second := ground.second_walk()
+		var second := ground.walks()[1]
 		t.check(first.park_block() == first_park
 				and first.junctions()[first.junctions().size() - 1] == park_junction,
 				"%s: the first park and the park junction are the table's" % label)
@@ -135,7 +135,7 @@ func _test_each_shapes_second_walk_is_the_design_table(t: TestRunner) -> void:
 func _test_the_second_walk_starts_with_the_first_and_adds_the_leg(t: TestRunner) -> void:
 	for ground in _every_shape():
 		var first := ground.first_walk()
-		var second := ground.second_walk()
+		var second := ground.walks()[1]
 		var keys := second.lesson_street_keys()
 		t.check(second.walked_before() == first, "the second walk is walked after the first")
 		t.check(second.junctions().slice(0, 5) == first.junctions()
@@ -154,7 +154,7 @@ func _test_the_leg_runs_beside_neither_park_and_the_second_park_street_beside_th
 		t: TestRunner) -> void:
 	for ground in _every_shape():
 		var first := ground.first_walk()
-		var second := ground.second_walk()
+		var second := ground.walks()[1]
 		var leg := second.lesson_street_keys()[4]
 		var beside_leg := _beside(leg)
 		t.check(not beside_leg.has(first.park_block()) and not beside_leg.has(second.park_block()),
@@ -191,8 +191,8 @@ func _test_the_walks_leave_on_the_side_the_main_road_is_not_on(t: TestRunner) ->
 	for main_road in range(3, 9):
 		for seed_value: int in _seeds(main_road).values():
 			var ground := TutorialGround.for_city(main_road, seed_value, HOME)
-			var junctions := ground.second_walk().junctions()
-			junctions.append(ground.second_walk().park_street_far_junction())
+			var junctions := ground.walks()[1].junctions()
+			junctions.append(ground.walks()[1].park_street_far_junction())
 			var east := junctions[1].x > junctions[0].x
 			t.check(east == (main_road < HOME.x + 1),
 					"main road %d: the walks leave %s" % [main_road, "east" if east else "west"])
@@ -269,7 +269,7 @@ func _test_the_seed_picks_the_bend_and_nothing_else(t: TestRunner) -> void:
 			and north.first_walk().junctions()[4].y < HOME.y + 1,
 			"the second run goes south for one seed and north for the other")
 	var again := TutorialGround.for_city(4, seeds["south"], HOME)
-	t.check(again.second_walk().junctions() == south.second_walk().junctions()
+	t.check(again.walks()[1].junctions() == south.walks()[1].junctions()
 			and again.plain_blocks() == south.plain_blocks()
 			and again.marked_streets() == south.marked_streets(),
 			"the same numbers give the same ground")

@@ -1075,7 +1075,7 @@ func _test_the_second_opinion_sees_a_tutorial_street_gone(t: TestRunner) -> void
 	var problems := CityGenerator.validation_problems(map)
 	t.check(problems.any(func(problem: String) -> bool: return problem.contains("tutorial")),
 			"a marked street taken out of the lattice is named a tutorial problem: %s" % [problems])
-	copy.mark_street_absent(copy.tutorial_ground().second_walk().park_street_key())
+	copy.mark_street_absent(copy.tutorial_ground().walks()[1].park_street_key())
 	var second := CityGenerator.validation_problems(copy)
 	t.check(second.any(func(problem: String) -> bool: return problem.contains("tutorial")),
 			"the second walk's park street taken out is named a tutorial problem: %s" % [second])

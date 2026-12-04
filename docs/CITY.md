@@ -171,11 +171,11 @@ the city that lasts**, so every later placement refuses their ground (`TutorialG
 merry-wombat; inbox #1954). The ground is a pure function of the main road's corridor, the city's
 seed and the home's block, worked out once after the main road is rolled and held by the map
 (`CityMap.tutorial_ground()`); a recipe city, made from exact pins, lays none. Each walk is a value of
-the ground (`TutorialGround.first_walk()`, `second_walk()`): its junctions, lesson streets, park, park
+the ground (`TutorialGround.walks()`, day 1's first): its junctions, lesson streets, park, park
 street and that street's far junction. **Day 1 walks the first walk's route**, which
 `TutorialRoute.on()` reads off the map: nothing searches a city for one, and no city is drawn again
 for want of one. The second walk's route is read by the generator's second opinion and the tests;
-nothing in play is handed it yet, and day 2 plays as an ordinary act-I day.
+nothing in play is handed it, and day 2 plays as an ordinary act-I day.
 
 - **The first walk's route** is one lesson street along the doorstep's corridor, away from the main road, one
   bend at its far end, and three more north or south as the seed's hash picks, five junctions in

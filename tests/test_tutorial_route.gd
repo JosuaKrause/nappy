@@ -587,7 +587,7 @@ func _test_a_map_without_the_ground_or_its_streets_has_no_route(t: TestRunner) -
 	t.check(TutorialRoute.on(_laid_map(true, true), null) == null, "no walk has no route")
 	var cut := _laid_map(true, true)
 	var first := cut.tutorial_ground().first_walk()
-	var second := cut.tutorial_ground().second_walk()
+	var second := cut.tutorial_ground().walks()[1]
 	t.check(TutorialRoute.on(cut, first) != null and TutorialRoute.on(cut, second) != null,
 			"the map they are cut from has both walks' routes")
 	cut.mark_street_absent(second.park_street_key())
@@ -610,7 +610,7 @@ func _test_the_second_walks_route_is_read_from_the_laid_ground(t: TestRunner) ->
 			var label := "east %s, south %s" % [east, south]
 			var map := _laid_map(east, south)
 			var first_walk := map.tutorial_ground().first_walk()
-			var walk := map.tutorial_ground().second_walk()
+			var walk := map.tutorial_ground().walks()[1]
 			var first := TutorialRoute.on(map, first_walk)
 			var route := TutorialRoute.on(map, walk)
 			t.check(route != null and first != null, "%s: the map has both walks' routes" % label)
@@ -639,7 +639,7 @@ func _test_the_second_walks_route_is_read_from_the_laid_ground(t: TestRunner) ->
 			t.check(route.reaches_a_second_area(),
 					"%s: with a third park standing a calm area other than its own is reached" % label)
 			var two := _laid_map(east, south, false)
-			t.check(not TutorialRoute.on(two, two.tutorial_ground().second_walk()).reaches_a_second_area(),
+			t.check(not TutorialRoute.on(two, two.tutorial_ground().walks()[1]).reaches_a_second_area(),
 					"%s: with only the first park left to reach, and it closed, none is reached" % label)
 			t.check(TutorialRoute.on(two, two.tutorial_ground().first_walk()).reaches_a_second_area(),
 					"%s: the first walk's route reaches the second park there" % label)
