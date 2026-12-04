@@ -13,7 +13,7 @@ enum Piece {
 	FENCE,   ## One panel of barrier.
 	SIGN,    ## The panel in the middle, with the sign on it.
 	CAUSE,   ## What closed the street, lying in the middle of it.
-	POST,    ## The post a run of barrier ends on, or turns a corner on (`RoadClosure.posts()`).
+	POST,    ## The post a run of barrier ends on, or turns a corner on (`RoadClosure.posts()`): only `ParkFenceMarker` draws it, since a street's line has no posts.
 	TOWER,   ## What stands up from the cause, over the roofs behind it (`TOWERS`).
 }
 

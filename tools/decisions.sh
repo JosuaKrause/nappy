@@ -11,7 +11,7 @@
 # A line is `<path>  <title>`, the title being the file's first heading (a todo entry's is its
 # README.md's). Titles that match come first, then the records that match only in their text,
 # each group oldest first -- a name starts with its date, and an old PLAYTEST-NN sorts before
-# every dated playtest. A citation such as "`DECISIONS.md`, M129, a spent park is closed" in a
+# every dated playtest. A citation such as "`DECISIONS.md`, M129, regular spent parks are spoiled; one late park is fenced" in a
 # code comment resolves with `tools/decisions.sh M129` and the title.
 #
 # Uses rg for the text search. Bash 3.2-safe, like the rest of tools/ -- see tools/lint.sh.

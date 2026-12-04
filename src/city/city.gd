@@ -1339,7 +1339,7 @@ func _spawn_closure(closure: RoadClosure) -> void:
 	# Supports precede the rails mounted on them. The sign's panel draws its composite
 	# after the rail, at the run midpoint rather than at a panel endpoint.
 	for feet in closure.posts(_map):
-		var post := ParkFenceMarker.new() if closure is ParkClosure else ClosureMarker.new()
+		var post := ParkFenceMarker.new()
 		post.use_atlas(_atlas)
 		post.draw_through(_scenery_drawer)
 		post.stand_as(ClosureMarker.Piece.POST, closure.kind(), true)
