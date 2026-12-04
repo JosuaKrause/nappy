@@ -1,12 +1,13 @@
-# spry-lynx — The second day's tutorial ground: a second park two blocks from day 1's, in every city · 2026-12-04 · not from an entry
+# merry-lark — The second day's tutorial ground: a second park two blocks from day 1's, in every city · 2026-12-04
 
-Inbox #1954 asks that day 2 is tutorialized too, and that a lesson shows the previous day's park spoiled. The design
-for it (the orchestrating session's, for #1954) splits the work into four pull requests; this record is the first's,
-"The second day's ground": the generator lays a second walk and a second park in every city, and nothing in play is
-handed the second walk's route yet, so day 2 plays as an ordinary act-I day. The queue entry for #1954 is the filing
-pull request's, which had not landed when this was built, so the record is drawn not from an entry; the agent
-contract's scope line keeps a builder out of the records, and the brief's task line asked for this one, which is
-what was followed.
+Inbox #1954 in cozy-squirrel asks that day 2 is tutorialized too, and that a lesson shows the previous day's park
+spoiled. Queue entry merry-lark, day 2 teaches that yesterday's park is spoiled, is filed in the same pull request as
+this build; its `design.md` is the design Fable wrote for it, which splits the work into five pull requests (its
+section 12). This record is the first's, "The second day's ground": the generator lays a second walk and a second
+park in every city, and nothing in play is handed the second walk's route yet, so day 2 plays as an ordinary act-I
+day. The other four parts are the entry's items. What the design set aside is record minty-badger. The agent
+contract's scope line keeps a builder out of the records; the brief's task line asked for this one, which is what
+was followed.
 
 ## What was built
 
@@ -116,8 +117,9 @@ Where the design left the builder a choice:
   - `test_burnt_door`'s city, day 8's doors with some touched from a side tile and some on a held street, over cities
     1 to 30: 14 of 30 → 9 of 30; 7 → 6.
   - `test_city_buildings`' cul-de-sac walls north of the power station, over cities 1 to 800: a wall over the yard on 22
-    → 33, over the hall on 23 → 30; [26, 24] → [32, 52], the first of each. Its pinned roof at (20, 6) of seed 61400 is
-    recorded again from the city laid round it: one vent at (2, 3).
+    → 33, over the hall on 23 → 30; [26, 24] → [32, 52], the first of each. Its second pinned roof of seed 61400 moves
+    from (20, 6), which now carries one piece, to (48, 6), recorded from the city laid round it with four pieces, as
+    many as (20, 6) carried on main.
   - `test_events_scheduler`'s choice city, a scar that would cut the clean calm area off, over cities 1 to 40: 14 of 40
     → 11 of 40; 8 → 4.
   - `test_resistance_crossing`, day 9's inspected crossing, over cities 4242 to 4271: 21 of 30 → 20 of 30; the rig's
@@ -132,19 +134,24 @@ Where the design left the builder a choice:
     22 → 17 of 22; 3265820891 → 4244.
   - `test_spent_park`'s used courtyard of seed 61028 on day 14, over every calm courtyard of cities 61028 to 61057: every
     one holds on both; block (6, 2), no longer a calm courtyard, → (6, 8), the city's 16-tile courtyard. The catalogue
-    case on the same courtyard (`_test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler`) moves with it: on (6, 2)
-    its check asked an empty lot.
-- **A finding the poster floors show:** `tests/probes/merry_elk_poster_density.gd` over its eight cities, main →
-  branch: day 4's fewest distinct sheets a route passes 2 → 1, and day 14's mean a route 70.8 → 62.6 (fewest 14 → 14).
-  The first day's route floor (two sheets) is now above the probe's fewest, and `test_posters`' comment says so; no
-  floor moves.
+    case on the same courtyard (`_test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler`) moves with it, and now holds the
+    courtyard to be a counted, unfenced calm area first: on (6, 2) its check asked an empty lot and passed.
+- **What the poster floors show:** the first day's route floor in `test_posters` (every route passes at least two
+  distinct posters) is the merry-elk build's own guard, and on main it already held on only 24 of the 30 candidate
+  cities above. `tests/probes/merry_elk_poster_density.gd` over its eight cities, main → branch, day 4: posters in
+  view per route step 1.98 → 2.03, route steps with no poster in view 39.7% → 36.1%, distinct posters a route passes
+  20.8 → 20.7, routes passing fewer than three 1.6% → 1.6%; only the single fewest route moves, 2 → 1. Days 5 and 6
+  improve (the fewest 2 → 4 and 2 → 3, routes passing fewer than three 1.7% → 0% and 0.8% → 0%). The later days'
+  means a route move both ways with the length of the cities' routes (day 9 53.4 → 57.8, day 10 69.6 → 50.5) while
+  the share of steps with no poster in view stays within a few points. No floor moves, and `test_posters`' comment
+  says the probe's fewest on day 4 is under its route floor.
 
 ## The density
 
 No rule and no number moves, so the expectation was the same distributions on different cities. Measured on main
 (fecf5cfe2, the same generator as 29675fabf) and on the branch, over the 18 cities and the streams of
 `tests/probes/placement_rows.gd`: that probe's placed plans and those on the route (its view 0), summed over the
-cities, and `tests/probes/spry_lynx_four_measures.gd`'s four measures on the same dawns, averaged a city (main → branch):
+cities, and `tests/probes/merry_lark_four_measures.gd`'s four measures on the same dawns, averaged a city (main → branch):
 
 | day | placed (rows probe) | on the route (rows probe) | placed a city | on the route a city | inside the stream radius, most / mean | on screen, most / mean |
 |---|---|---|---|---|---|---|

@@ -85,7 +85,8 @@ func _test_a_roof_with_nothing_to_cover_lands_its_furniture_where_main_does(t: T
 	var main_layouts := {
 		Vector2i(6, 6): [[Vector2i(5, 2), Building.WATER_TANK], [Vector2i(2, 2), Building.SERVICE_BULKHEAD],
 				[Vector2i(2, 1), Building.SERVICE_BULKHEAD]],
-		Vector2i(20, 6): [[Vector2i(2, 3), Building.VENT_HOUSING]],
+		Vector2i(48, 6): [[Vector2i(5, 4), Building.PIPE_MANIFOLD], [Vector2i(2, 3), Building.WATER_TANK],
+				[Vector2i(2, 2), Building.EXHAUST_FAN], [Vector2i(1, 1), Building.WATER_TANK]],
 	}
 	var pinned := 0
 	var ordered := 0

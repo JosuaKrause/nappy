@@ -1,4 +1,4 @@
-# The second day's tutorial ground on seed 1 — day 1 and day 2 (record spry-lynx)
+# The second day's tutorial ground on seed 1 — day 1 and day 2 (record merry-lark)
 
 **Claim:** in a generated city the second tutorial park stands two blocks along the row from day 1's
 park, past the first walk's four lesson streets, and day 2 plays as an ordinary act-I day on that

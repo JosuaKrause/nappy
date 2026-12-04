@@ -2818,7 +2818,7 @@ Top-down camera with a fake vertical extrusion:
   among them from day 6), whole walls of the dark uniform sheet from day 8, and from day 12 the
   wanted notice and the portrait nearly everywhere. The rates are set against what she sees along
   her routes: on the first poster day a sheet is in view along at least 45% of the way
-  over all the routes (a single route can pass as few as two sheets), and `tests/test_posters.gd`
+  over all the routes (a single route can pass as few as one sheet), and `tests/test_posters.gd`
   pins a floor for that day and a higher one for the last. A new sheet on an old one
   mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to
   read as pasted over. What is on the walls is run state

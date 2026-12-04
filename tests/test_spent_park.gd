@@ -549,7 +549,7 @@ func _a_body_stands_inside(map: CityMap, events: DayEvents, calm: CalmAreas, blo
 	return false
 
 ## **A used area keeps what the spoil pass put in it.** The city is seed 61028 on day 14, with the
-## four-tile courtyard at block (6, 8) used yesterday: something stands inside it at the end of
+## 16-tile courtyard at block (6, 8) used yesterday: something stands inside it at the end of
 ## the day's plan. (That the pass never offers a row her walk sites is the case after the catalogue
 ## below.)
 func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
@@ -600,7 +600,8 @@ class OnlyWhatHerWalkSites extends EventCatalogue:
 ## empty, against PLAYTEST-140 8 (a used park is shut by the events placed in it). The dawn's spoil
 ## pass runs on the used courtyard of seed 61028 on day 14 over a catalogue whose only recurring row
 ## is the poster crew, so the refusal is the one thing between the crew and the lot: with it, the
-## pass stands nothing in the lot, and without it the crew would stand in it.
+## pass stands nothing in the lot, and without it the crew would stand in it. The courtyard is held
+## to be a counted, unfenced calm area that day first, so a lot no park stands on fails the case.
 func _test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t: TestRunner) -> void:
 	var map := CityGenerator.generate(61028)
 	var day := 14
@@ -614,6 +615,10 @@ func _test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t: TestRunner) 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("events:%d:%d" % [map.city_seed(), day])
 	var calm := CalmAreas.of(map, used)
+	t.check(block in calm.blocks() and block != map.fenced_park_block(),
+			"the courtyard is a counted, unfenced calm area that day, so the lot asked about is a park's")
+	if block not in calm.blocks():
+		return
 	var rows := OnlyWhatHerWalkSites.new()
 	t.check(not rows.of_kind(GameEnums.EventKind.RECURRING, day).is_empty(),
 			"a recurring row is handed to her walk on day %d, so there is one to refuse" % day)

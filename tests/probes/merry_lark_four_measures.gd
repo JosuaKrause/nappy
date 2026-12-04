@@ -5,7 +5,7 @@ extends RefCounted
 ## 1, 2, 4, 9 and 14. Not a suite: it prints rather than asserting, so it lives here under
 ## `tests/probes/`, where the runner never discovers it, and runs only by name, on either tree:
 ##
-##     tools/test.sh probes/spry_lynx_four_measures.gd   (prints ZZM lines)
+##     tools/test.sh probes/merry_lark_four_measures.gd   (prints ZZM lines)
 ##
 ## Per day, averaged over the cities: the placed plans; those on a tile of the day's route corridor
 ## (`Corridor.depth()` 0); and, standing her at the centre of every cell of the day's route tree
@@ -13,7 +13,7 @@ extends RefCounted
 ## those whose placed point lies inside her view (`Tuning.VIEW_HALF_EXTENT` about her, the camera's
 ## look-ahead and the picture's extent left out), the most at one cell and the mean over the cells.
 ## The route tree is the ordinary day's (`RouteTree.for_day(map, day, null)`), as both placement
-## probes plan it. The record spry-lynx compares it before and after the second tutorial park.
+## probes plan it. The record merry-lark compares it before and after the second tutorial park.
 
 const SEEDS := 18
 const DAYS: Array[int] = [1, 2, 4, 9, 14]
