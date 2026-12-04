@@ -1,6 +1,6 @@
 # Report the segfault to Godot
 
-The player decides whether this is sent; the text below is drafted, not sent. The engine is 4.7.2.stable.official (ed1daf0bf), macOS arm64, headless.
+Proposed, not asked for: the engine crash is reported upstream with the reproduction. The plainer alternative is the record alone, and this item deleted. The player decides whether this is sent; the text below is drafted, not sent. The engine is 4.7.2.stable.official (ed1daf0bf), macOS arm64, headless.
 
 **Title:** Calling a GDScript-defined method on a freed typed instance crashes (signal 11) instead of raising "previously freed instance"
 
@@ -30,6 +30,6 @@ func run() -> void:
 				hold.queue_free()
 ```
 
-Expected: `Cannot call method 'is_running' on a previously freed instance.` Actual: `handle_crash: Program crashed with signal 11`, the GDScript frame being the `while` line. With `is_instance_valid(hold) and hold.is_running()` there is no crash. Not tried: other versions, other platforms.
+Expected: `Cannot call method 'is_running' on a previously freed instance.` Actual: `handle_crash: Program crashed with signal 11`; the GDScript backtrace names the loop's last body line rather than the `while` condition that makes the call. With `is_instance_valid(hold) and hold.is_running()` there is no crash. Not tried: other versions, other platforms.
 
 To check before sending: the reproduction was run inside the project's test runner only; confirm it crashes as a bare scene script too.
