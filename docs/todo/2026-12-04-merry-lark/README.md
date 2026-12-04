@@ -13,8 +13,7 @@ which is spoiled when she arrives, and one street on leads to a second park laid
 where the day ends. Nothing opens on a shot; going the remembered way is the lesson.
 
 **The design** is `design.md` in this folder (written for the orchestrator, reconciled with the
-route rules of records quiet-hedgehog, tiny-toad and spry-tapir). Its first part, the second day's
-ground in every city, is built (record merry-lark); each remaining part is an item here, built in
+route rules of records quiet-hedgehog, tiny-toad and spry-tapir). Each part of it still to build is an item here, built in
 order: walks-its-route first, then the other three in any order. The player judges day 2 once all
 are in. What the design set aside (the rigged first cyclist, the spoiled-park bubble, the general
 sight rule and pick 1's alternative) is record minty-badger.
