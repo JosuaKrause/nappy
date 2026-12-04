@@ -3751,6 +3751,31 @@ body a spoiler may have scales with the lot too — a sixteenth of its shortest 
 `DawnSpoilers.OBSTRUCTION_A_PARK_CAN_HOLD` — because a 28px market trestle is nothing in a 704px zone and a wall
 across a four-tile courtyard.
 
+#### The park she remembers is spoiled in sight of the route
+
+On a tutorial day that walks to a park she has not used, the route goes by the park she settled in
+the day before, and the day teaches that it is spoiled by what she sees there with the cues every day
+has: things standing in it, no squirrels on its lawn, the meter, halo and caret when she heads at one.
+Day 2 is that day: its route is day 1's four lesson streets
+and a leg on, so it crosses the junction at the corner of day 1's park (`TutorialRoute.remembered_park()`
+is that park's calm ground, `remembered_park_junction()` the tiles of the box). The grid of a
+one-block park asks one to four things, the nearest of which can stand four tiles in, out of view of
+the far side of that box, where the line crosses, so the phase **stands one thing more in
+sight of it**: `DawnContext.seen_from(block)` answers the box's tiles for the one park the day's route
+remembers and none for any other park, and for the park it names `DawnSpoilers` rolls one more spoiler
+from the same pool on the same stream after the grid's rolls, so the grid is the grid it would be
+without it, and stands it on the open tile of the park nearest the box that the day's routes allow
+(`DawnContext.keeps_the_routes()`). It is left out where a grid spoiler already stands within
+`DawnSpoilers.SIGHT_STRIP` (two tiles) of that tile. It is a row like any other of the pool, nothing
+that moves or ends the day, and it stands on no route tile.
+
+**It costs the line nothing.** The line crosses the box on its two columns farthest from the park, so
+a spoiler at the corner of the lot is farther from it than the field of any row of the pool
+reaches: walking the line at `Tuning.WALK_SPEED` nets the meter nothing from the park, while walking
+from the box into the corner of the park nets it points (`tests/test_remembered_park.gd` holds both). A park she
+did not settle in is not spoiled and has no such spoiler, and a park she settled in that the route does
+not remember (another park than day 1's) is spoiled by its grid alone.
+
 ## Pulsing events
 
 `homeless_yeller` and `protest` use an intensity envelope rather than a constant:

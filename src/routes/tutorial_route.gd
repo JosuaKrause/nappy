@@ -362,6 +362,24 @@ func lesson_slots() -> Array[TutorialLessons.Slot]:
 func is_walked_again() -> bool:
 	return _remembered_park.has_area()
 
+## **The calm ground of the park of the walk walked before**, as a tile rect, empty for none: day 2's
+## is day 1's park, which the day's dawn spoils (`DawnSpoilers`) and the line passes the corner of.
+func remembered_park() -> Rect2i:
+	return _remembered_park
+
+## **The tiles of the junction box the route passes at the remembered park's corner**: the park
+## junction, where day 1's route ended and day 2's line goes on across, the place she is to see the
+## remembered park from (`DawnContext.seen_from()`). Empty for a route with no remembered park, or
+## whose junctions none touches it.
+func remembered_park_junction() -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	if not _remembered_park.has_area():
+		return none
+	for i in range(1, _junctions.size()):
+		if _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(_junctions[i])):
+			return _map.rect_tiles(_box(_junctions[i]))
+	return none
+
 ## **The ground past the crossing with no cars**, as tile rects: the sidewalk the line leaves lesson
 ## (4)'s junction on (`line_sidewalk()` of its street), every lesson street after it, and every
 ## junction box past that junction, lesson (5)'s at the street's far end first. The sidewalk she
