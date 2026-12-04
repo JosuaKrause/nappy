@@ -1,6 +1,6 @@
 # merry-lark — Day 2's lessons: the picks the design left open · 2026-12-04
 
-Part 4 of the entry's design (section 12, "Day 2's lessons", with section 7, "The lessons on the
+Part 4 of the entry's design (record sandy-hawk, section 12, "Day 2's lessons", with section 7, "The lessons on the
 route") is built: day 2's layout is data (`TutorialLessons.layout_for(SECOND)`) with the pinch, the
 crossing in traffic and the loud crash at a named mouth. **Every pick below was left open by the
 design or by the player's words, is built as the design's pick, and is open to the player's

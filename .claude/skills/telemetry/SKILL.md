@@ -104,18 +104,18 @@ deferred markers, no branch that changes what the body does.
 
 **The other exception is the arrival check in `DayController.tick()`**: each step she takes onto a
 road or crossing, or onto calm ground, from anywhere else, sent as `EventBus.road_entered` and
-`calm_ground_entered`, and on a day 2 whose route remembers day 1's park, each step into one of the route's four
-places (the park junction, the remembered park, the dead end, the second park), sent as
-`EventBus.tutorial_place_entered`. `VisitCounter` counts the first of each in an attempt at day 1 as GoatCounter's
-day-one milestones (striped-marten) and the first of each place in an attempt at day 2 as day 2's
-(merry-lark-grassy-lynx). It cannot live in the observer, which is in the tree only while
+`calm_ground_entered`, and on a day that walks a tutorial route (day 1 and day 2), each step into one of the route's places
+(day 1's park; on day 2 the park junction, the remembered park, the dead end, the second park), sent as
+`EventBus.tutorial_place_entered`. `VisitCounter` counts the first of each of the road and calm-ground
+arrivals in an attempt at day 1 as GoatCounter's day-one milestones and the first of each place in an attempt
+at day 2 as day 2's, and ignores the place signal on day 1. It cannot live in the observer, which is in the tree only while
 a run is traced (docs/TELEMETRY.md), while GoatCounter counts the runs nobody traces. It lives in the
 day controller because that holds the home map, the player and every tick, which is what seeing a
 step takes. The exception covers these signals and no other check: it reads her tile, changes
 nothing gameplay reads, and `VisitCounter` only listens. A further arrival that GoatCounter needs is
 added to this paragraph by name. Unlike the first exception, no word of the player's accepts
-this one: it is the builder's placement, recorded under "Built" in striped-marten, and open to the
-player's overturn.
+this one: it is the builder's placement, recorded under "Built" in striped-marten and merry-lark-grassy-lynx,
+and open to the player's overturn.
 
 ## Game logic never names the run log
 

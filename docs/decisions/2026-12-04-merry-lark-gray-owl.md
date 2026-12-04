@@ -1,6 +1,6 @@
 # merry-lark — Day 2 walks its route: the picks the design left open · 2026-12-04
 
-Part 2 of the entry's design (section 12, "Day 2 walks its route"; sections 5 and 9 are its spec) is
+Part 2 of the entry's design (record sandy-hawk, section 12, "Day 2 walks its route"; sections 5 and 9 are its spec) is
 built: day 2's spec names the second walk, `City` hands the day's route to the tree, the seals, the
 dawn and the director, and day 1's lessons are data (`TutorialLessons`) instead of a count back from
 the route's last street. **Every pick below was left open by the design or by the player's words, is

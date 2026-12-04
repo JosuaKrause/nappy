@@ -1,6 +1,6 @@
 # merry-lark — Day 2's milestones and the run log's hint line: the picks the design left open · 2026-12-04
 
-Part 5 of the entry's design (section 12, "Day 2's milestones and the run log's lines"; section 10 is its
+Part 5 of the entry's design (record sandy-hawk, section 12, "Day 2's milestones and the run log's lines"; section 10 is its
 spec) is built: GoatCounter counts day 2's five milestones, `nappy-day-2-old-park-reached`,
 `-old-park-entered`, `-dead-end`, `-park-reached` and `-asleep`, and the run log says as every city walk
 starts how many shows each thought-bubble hint has left. **Every pick below was left open by the design,

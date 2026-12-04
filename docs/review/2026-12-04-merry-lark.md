@@ -26,7 +26,7 @@ milestones `nappy-day-2-old-park-reached`, `-old-park-entered`, `-dead-end`, `-p
 is to another park, with no opening shot?
 
 **The picks open to overturn.** Each was left open by the player's words, none has been put to the player, and each is
-built and judged by playing. They are numbered as the records merry-lark, merry-lark-gray-owl, merry-lark-fluffy-owl,
+built and judged by playing. They are numbered as in the design (record sandy-hawk, its section 11) and as the records merry-lark, merry-lark-gray-owl, merry-lark-fluffy-owl,
 merry-lark-mossy-plover and merry-lark-grassy-lynx number them.
 
 1. The route passes the spoiled park and goes on from its junction. The alternative turns the tint one street before the
