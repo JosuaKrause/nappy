@@ -212,6 +212,18 @@ func mast_sites() -> Array[MastSites.Site]:
 func tutorial_route() -> TutorialRoute:
 	return _tutorial
 
+## **The tiles the park of calm area `block` is to be seen from**: the junction box the day's
+## tutorial route passes at that park's corner, for the one park the route remembers
+## (`TutorialRoute.remembered_park()`: the park she walked to the day before, which she can see
+## spoiled as she arrives at it); empty for every other park and on every day with no such route.
+## What `DawnSpoilers` asks to stand one thing in sight of the way she goes by.
+func seen_from(block: Vector2i) -> Array[Vector2i]:
+	if _tutorial == null or _calm == null or not _tutorial.is_walked_again() \
+			or _calm.rect_of(block) != _tutorial.remembered_park():
+		var none: Array[Vector2i] = []
+		return none
+	return _tutorial.remembered_park_junction()
+
 ## Builds every plan the dawn sites at a tile.
 func builder() -> PlanBuilder:
 	return _builder
