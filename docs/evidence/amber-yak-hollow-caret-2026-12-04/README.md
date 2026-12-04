@@ -45,3 +45,28 @@ are those within half its width); its outline corners are rounded where the engi
 are not. The sheet is in full daylight: the dusk light and the escape's gloom are not drawn. It is
 a still: the flash, which takes the caret off the screen for part of every beat during the warning,
 is not in it. How the caret looks in play is the burst below.
+
+## The burst (after wiring)
+
+The day-3 charging dog (`charging_dog`, a thing that ends the day, so its caret is the doubled
+red), going from its warning into its charge in play, recorded frame-locked at 60fps through the
+game's movie writer at revision `030100860` (the wiring commit, clean tree):
+
+    tools/record.sh --out hollow-caret-dog.mp4 -- --recipe docs/evidence/amber-yak-hollow-caret-2026-12-04/dog-warning.json --invincible
+
+`dog-warning.json` is the scene: seed 11, day 3, the dog of `scene-recipes/trailer-dog.json` at the
+same place, with no crowd, her walking east for 1.55s and then standing. `--invincible` keeps the
+dog's catch from ending the day, which the burst is not about; it does not touch the caret, which is
+the dog's own projection. `dog-warning-manifest.json` and `dog-warning-settings.json` are the
+recorder's manifest (its one observation passed: the dog visible at tick 50, already charging) and
+its settings.
+
+- `dog-warning.mp4`: the whole 4.5s recording.
+- `dog-warning-frames.png`: five frames from it, cropped round the two of them and enlarged twice,
+  pixel for pixel, at about 1.35s, 1.52s, 1.6s, 1.68s and 1.85s into the recording (ffmpeg's twelve
+  frames a second from 0.6s). Top to bottom: the warning with its flash off (no caret, the
+  exclamation over her); the warning with the caret on, two small hollow chevrons with pale
+  middles; the same a frame later; the charge begun, the caret filled and swollen with the field it
+  now emits; still filled as he comes.
+
+**Limits.** One recording of one row on one ground (sidewalk, asphalt behind), in daylight.

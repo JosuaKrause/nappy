@@ -1,0 +1,14 @@
+{
+  "revision": "030100860e3feca98a0ed267683e4db481c9aade",
+  "tracked_tree": "46c19093667e0ec1412266de1ee11e7d2f31c97f",
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "engine_sha256": "c7cccbf8fb143e34e02fd6521e09be2c2b974f0d5db080b19071c9c570718ccf",
+  "project_settings_sha256": "f49f385b6bc90fa4c089c01a56081c19608ffcc045f8fbb8092dce0b7f5a252e",
+  "label": "recording",
+  "fps": 60,
+  "width": 1280,
+  "height": 720,
+  "capture": "Godot PNG movie writer",
+  "claim_scope": "same recipe, revision, assets, engine and settings"
+}
