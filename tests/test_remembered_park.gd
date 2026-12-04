@@ -9,6 +9,12 @@ extends RefCounted
 ## ground and the field each row charges (`EventDef.emission_at()`, what the meter is charged by), so
 ## the real cities of the city suites' seeds are planned. What the phase stands for the tiles it is
 ## handed is `tests/test_dawn_spoilers.gd`'s, on a hand-laid map.
+##
+## **The model's limits**: the line may pass a spoiler inside the reach of the widest rows (182 px of
+## 190 px in some cities), so the zero net rests on the model, not on geometry. It subtracts the flat
+## `Tuning.EXCITEMENT_DECAY_WALKING`, not the ground's own rate (`City.decay_multiplier()`), and reads
+## `emission_at()` with no clock, so the busker's pulse is not in it; at the edge of a field the
+## margin is wide.
 
 const TutorialWalkRig := preload("res://tests/tutorial_walk_rig.gd")
 

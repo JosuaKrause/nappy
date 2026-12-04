@@ -178,8 +178,10 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 		events.add(in_sight)
 	if placed.is_empty() and in_sight == null:
 		return
-	var line := "%s in the park she used yesterday, %s" \
-			% [", ".join(placed), RunTrace.tile(block)]
+	var line := ""
+	if not placed.is_empty():
+		line = "%s " % ", ".join(placed)
+	line += "in the park she used yesterday, %s" % RunTrace.tile(block)
 	if in_sight != null:
 		line += ", %s at %s in sight of the way on" % [in_sight.row_id(),
 				RunTrace.tile(map.world_to_tile(in_sight.placed_at()))]

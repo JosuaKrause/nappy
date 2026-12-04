@@ -3753,8 +3753,8 @@ across a four-tile courtyard.
 
 #### The park she remembers is spoiled in sight of the route
 
-On a tutorial day that walks to a park she has not used, the route goes by the park she settled in
-the day before, and the day teaches that it is spoiled by what she sees there with the cues every day
+On a tutorial day that walks to a park she has not used, the route goes by the park of the walk
+before it (day 1's, on day 2), which she settled in and which the dawn has spoiled, and the day teaches that it is spoiled by what she sees there with the cues every day
 has: things standing in it, no squirrels on its lawn, the meter, halo and caret when she heads at one.
 Day 2 is that day: its route is day 1's four lesson streets
 and a leg on, so it crosses the junction at the corner of day 1's park (`TutorialRoute.remembered_park()`
@@ -3769,9 +3769,10 @@ without it, and stands it on the open tile of the park nearest the box that the 
 `DawnSpoilers.SIGHT_STRIP` (two tiles) of that tile. It is a row like any other of the pool, nothing
 that moves or ends the day, and it stands on no route tile.
 
-**It costs the line nothing.** The line crosses the box on its two columns farthest from the park, so
-a spoiler at the corner of the lot is farther from it than the field of any row of the pool
-reaches: walking the line at `Tuning.WALK_SPEED` nets the meter nothing from the park, while walking
+**It costs the line nothing.** The line crosses the box on its two columns farthest from the park. A
+spoiler at the corner of the lot is out of the reach of every row of the pool from the line in most
+cities and inside the reach of the busker and the leaf blower (190 px) in some, where the line passes
+at 182 px, at the edge of their fields, which charge there less than walking decays the meter: walking the line at `Tuning.WALK_SPEED` nets the meter nothing from the park in both, while walking
 from the box into the corner of the park nets it points (`tests/test_remembered_park.gd` holds both). A park she
 did not settle in is not spoiled and has no such spoiler, and a park she settled in that the route does
 not remember (another park than day 1's) is spoiled by its grid alone.

@@ -14,6 +14,10 @@ extends RefCounted
 ## - **the points netted along the line**, and walking from the box into the park's corner, by a lone
 ##   spoiler of each row of the spoilers' pool standing where the sight spoiler stands.
 ##
+## **Limit**: "wholly in view" is the whole view rectangle, under the HUD's meter panel too, so a
+## spoiler counted in view a few tiles before the box can be partly under the meters then (the
+## seed-5165 still); the figures are an upper bound for a remembered park below and left of the box.
+##
 ## Not a suite: it prints rather than asserts. Run by name:
 ##
 ##     tools/test.sh probes/merry_lark_park_junction_sight.gd     (prints SIGHT lines)

@@ -376,9 +376,14 @@ func remembered_park_junction() -> Array[Vector2i]:
 	if not _remembered_park.has_area():
 		return none
 	for i in range(1, _junctions.size()):
-		if _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(_junctions[i])):
+		if _touches_the_remembered_park(_junctions[i]):
 			return _map.rect_tiles(_box(_junctions[i]))
 	return none
+
+## Whether the box of `junction` touches the remembered park grown by a street's width: the one reading
+## of which junction is the park's, for `remembered_park_junction()` and `_far_from_the_remembered_park()`.
+func _touches_the_remembered_park(junction: Vector2i) -> bool:
+	return _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(junction))
 
 ## **The ground past the crossing with no cars**, as tile rects: the sidewalk the line leaves lesson
 ## (4)'s junction on (`line_sidewalk()` of its street), every lesson street after it, and every
@@ -648,7 +653,7 @@ const NEAR_SIDE_COST := 10000.0
 func _far_from_the_remembered_park(index: int) -> int:
 	if not _remembered_park.has_area():
 		return -1
-	if not _remembered_park.grow(Tuning.STREET_WIDTH).intersects(_box(_junctions[index + 1])):
+	if not _touches_the_remembered_park(_junctions[index + 1]):
 		return -1
 	var street := _streets[index]
 	var park_at := Vector2(_remembered_park.get_center())

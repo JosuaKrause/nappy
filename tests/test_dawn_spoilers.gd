@@ -6,7 +6,9 @@ extends RefCounted
 ## game's context: what the tiles to be seen from are, which route a day has and what it keeps are
 ## `tests/test_dawn_context.gd`'s and `tests/test_tutorial_route.gd`'s; here the phase is asked what it
 ## stands for the tiles it is handed. What the grid of a park stands is the phase's own and is the
-## list a case reads the extra thing against.
+## list a case reads the extra thing against. The map's `CalmAreas` and `GamePlanBuilder` are real: they are the
+## dawn's own plumbing for a hand-laid map, handed in as the game hands them, not collaborators whose
+## answers a case sets.
 
 const SEED := 4711
 ## The one-block park she settled in, the other the day keeps clean.

@@ -5,8 +5,11 @@ the park's lot meets the junction the day's route turns in, so it is in the pict
 to that junction.
 
 **Limits.** Dated runtime captures of one build, not approved references.
-- Two seeds, one still each, with her standing two tiles before the junction on the day's line
-  (the developer readout is on).
+- Two seeds, one still each (the developer readout is on). Seed 4400: she stands on the leg's
+  crosswalk at the box's edge (tile 103, 45), the musician and pigeons at the park's corner top left.
+  Seed 5165: she stands about two tiles before the box (tile 103, 127), and the musician and the
+  leaf blower at the park's corner bottom left are partly under the sleepiness and excitement
+  meters at that step, so the picture understates what is in view a step on.
 - No dev flag starts day 2 with the first park settled, so the captures ran with a throwaway patch (not
   committed) that wrote day 1's park into the run's settled record before the city was built, and a
   throwaway `--spawn tile:x,y`. How far ahead a spoiler is wholly in view, and the points netted on
