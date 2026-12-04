@@ -14,6 +14,8 @@ shows one frame; the dark picture is the building's own blackout lighting.
 - `after-hallway-full.png`, `after-hallway-crop.png`: this branch (the bulbs are drawn over the stroller
   and the Z).
 
+The `before-` and `after-hallway` stills were taken with the chandelier at the hallway's waypoint column, where the pram stands under it. `after-merged-with-1973-*.png` is the same hallway after the chandelier moved one column west beside the lift (head 651993cd9 merged with main's #1973): the Zs and the pram are clear of it.
+
 Command, both: `RESOLUTION=1280x720 tools/shot.sh out.png 3 --no-save --start-escape hallway_second`
 (the seed differs per run; the hallway is the same). The crop is a 360x130 region at offset (460, 230)
 enlarged three times. Every still and crop is retained; scratch frames of other parts (lobby,

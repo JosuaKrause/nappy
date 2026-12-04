@@ -8,7 +8,7 @@ The player (inbox #1970 in woolly-gecko): the lamp in the escape was in front of
 
 **The wall lamps stay where they were.** `InteriorTile.Kind.WALL_LAMP` stays in the walls' layer (`BUILDINGS`) under her, since it is part of the wall. An earlier pass of this pull request moved them overhead through a per-tile-kind layer lookup, on the orchestrator's amendment after inbox #1971 set six wall lamps per hallway, not on the player's words; inbox #1980 reverses it, and the lookup is gone.
 
-**Open to the player's overturn: the chandelier covers the baby's sleep Zs.** Where she starts each hallway the pram stands under the chandelier, so the bulbs now cover the sleep Zs over the pram. The player asked for the chandelier always in front of her; covering the Zs is the orchestrator's pick (the baby's state still shows on the HUD), and the Zs could be raised above the chandelier if the player wants them readable there.
+**Where it hangs.** The chandelier hangs one row up and one column west of each hallway's waypoint (`InteriorScene.CHANDELIER_OFFSET`), beside the lift door, so it is clear of the pram and the baby's sleep Zs where she starts each hallway; it draws over whatever it overlaps, her and the pram included, wherever she walks under it.
 
 **Tried and rejected.** Keeping the chandelier in the entity layer and moving its sort point: it still sorts against her feet, so some position puts it behind her again. A `z_index` on the sprite: `DrawLayer` is the one place a `z_index` is written.
 
