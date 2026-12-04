@@ -114,6 +114,7 @@ func _build_meter_rig(t: TestRunner) -> _MeterRig:
 	t.add_child(rig.world)
 	rig.stroller = Stroller.new()
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.name = "Camera2D"
 	rig.stroller.add_child(camera)
 	t.add_child(rig.stroller)

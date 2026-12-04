@@ -30,6 +30,7 @@ class Pixel extends Stroller:
 		use_carrying_rig()
 		var camera := Camera2D.new()
 		camera.name = "Camera2D"
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 		camera.enabled = false
 		add_child(camera)
 	## Overrides Stroller.reset_at.

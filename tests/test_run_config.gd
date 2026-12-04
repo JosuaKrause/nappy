@@ -444,6 +444,7 @@ func _test_the_city_hands_each_value_to_its_part(t: TestRunner) -> void:
 	var she := Stroller.new()
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	she.add_child(camera)
 	t.add_child(she)
 	she.set_physics_process(false)

@@ -339,6 +339,7 @@ func _start_the_day(t: TestRunner, day: int, resistance: ResistanceDirector,
 	# In the tree, as the scene has her, so the baby takes the stroller she rides in from her parent.
 	var player := Stroller.new()
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.name = "Camera2D"
 	player.add_child(camera)
 	var baby := Baby.new()

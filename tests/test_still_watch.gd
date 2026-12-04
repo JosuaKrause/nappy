@@ -79,6 +79,7 @@ class Rig:
 		signals = TrafficSignals.new(city_map)
 		# Her camera is switched off, so the screen stays where the suite puts it.
 		var camera := Camera2D.new()
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 		camera.name = "Camera2D"
 		camera.enabled = false
 		player.add_child(camera)

@@ -53,6 +53,7 @@ class _Her extends Stroller:
 	func _init() -> void:
 		use_carrying_rig()
 		var camera := Camera2D.new()
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 		camera.name = "Camera2D"
 		# Never current, so what she sees from is where she stands.
 		camera.enabled = false

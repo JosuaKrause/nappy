@@ -148,6 +148,7 @@ func _time_to_full_sleep(t: TestRunner, city: City, busker_at: Vector2, standing
 
 	var stroller := Stroller.new()
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.name = "Camera2D"
 	stroller.add_child(camera)
 	t.add_child(stroller)
@@ -332,6 +333,7 @@ func _playground_settles(t: TestRunner) -> void:
 			RunCity.crowd(city).start_day(1, _rng(city_seed), at)
 			var stroller := Stroller.new()
 			var camera := Camera2D.new()
+			camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 			camera.name = "Camera2D"
 			stroller.add_child(camera)
 			t.add_child(stroller)
