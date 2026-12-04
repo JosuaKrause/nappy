@@ -15,7 +15,7 @@ These are not obvious and the engine does not warn about most of them. **The one
 - **A feature is tied to a flag the environment informs, never to the environment** (PLAYTEST-25 1).
 - **`process_mode` is inherited**: a node added under `Main` needs `main._pauses_with_the_game()`.
 - **`SomeNode.new()` has no name, and a `Node` is not refcounted**: name it, and free a test double.
-- **A script method called through its class's name on a node freed during an `await` crashes the engine** (signal 11): guard with `is_instance_valid`.
+- **A script method called through a name typed as its class, on a node freed during an `await`, crashes the engine** (signal 11): guard with `is_instance_valid`.
 - **`_draw()` is retained, and `draw_set_transform` replaces** the transform somebody else set.
 - **A picture is an asset, never code** (the **cues** skill).
 - **`art/`, `docs/` and `tools/` keep no `.import` sidecars; `.godot/` is never committed.**
