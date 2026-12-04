@@ -218,21 +218,28 @@ func _gaps(handed: Array) -> Array[float]:
 	return gaps
 
 ## *(inbox #561 in coral-bunny: "The return patrols in acts III and IV are added at the back of the route queue --
-## the marble bag approach will properly fix this" · "they will need rigged bags".)* On a real act
-## IV day, whose dawn bought dozens of route events, the return's patrols are not left behind them:
+## the marble bag approach will properly fix this" · "they will need rigged bags".)* On an act
+## IV day whose route owes dozens of events, the return's patrols are not left behind them:
 ## the director rigs the events after the return as bags of `EventDirector.RETURN_PATROL_WITHIN_THE_NEXT`
 ## marbles, one patrol in each, so the nth patrol is among the first n bags' events. A patrol is a
 ## marble of the ordinary bag too (`EventDef.is_sent_ahead()`), so a patrol may come early, and two
 ## patrols in a row can leave a gap longer than one bag before the next: the check counts each patrol
-## against the bags it is owed by, never against the patrol before it.
+## against the bags it is owed by, never against the patrol before it. The ordinary bag is mocked
+## (`start_recipe_route()` over two rows that are never a patrol), so a patrol met is one the
+## rig put there, and the check fails with `_rig_the_next_patrol()` removed from `owe_the_return()`.
 func _test_each_patrol_comes_within_its_rigged_bag(t: TestRunner) -> void:
 	var map := _map()
 	var director := _the_return_days_director(map, 29)
+	var marbles := []
+	for i in 30:
+		marbles.append_array(["cyclist", "cat_dash"])
+	director.start_recipe_route(marbles, [], marbles.size(), 0.0, 0)
 	var count: int = EventDirector.RETURN_PATROLS_PER_ACT[Tuning.act_for_day(RETURN_DAY) - 1]
 	var x := EventDirector.RETURN_PATROL_WITHIN_THE_NEXT
 	t.check(director.owed() > count * x, "the day owes more than the patrols' bags (%d)"
 			% director.owed())
 	var walk := Walk.new(director, map)
+	walk.turns_short_by = FAR_FROM_AN_END
 	# She walks a minute before the baby is asleep and the return is owed.
 	walk.hand_outs(60.0)
 	director.owe_the_return(RETURN_DAY, 0)
