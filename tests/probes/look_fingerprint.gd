@@ -43,7 +43,7 @@ extends RefCounted
 ## where either differs from the row, so the roadblock's guard who sets off, its far guard and the
 ## later-day charging dog are drawn, and the derived rows a day makes: the man a patrol car lets out,
 ## the policeman on day 1 (through day 8) and the guardsman on the last day, each as a stop and as a
-## hunt (`out_of_the_car`), and `building_fire`, `task_guard_sent`. The far guard's node places
+## hunt (`man_out_of()`), and `building_fire`, `task_guard_sent`. The far guard's node places
 ## itself on the engine's physics tick, which two runs do not share, so the `N` lines leave his
 ## place out; his `D` lines are stable.
 ## The cost pass stands events of its own, after the fingerprint, so asking the gate changes no line.
@@ -59,7 +59,7 @@ extends RefCounted
 ## guard's node found by its name `FarGuard`. Of the look made round a fake: `drawn_rect_now()`,
 ## `mark_rect()`, `current_bob()`. Of the rows: `EventDef.id()`, `look`,
 ## `speed`, `for_day()`, and `CatalogueRows.every()`, `heated()`, `heat_levels()`,
-## `out_of_the_car()`, `building_fire()`, `task_guard_sent()`. A later change which makes one
+## `man_out_of()`, `building_fire()`, `task_guard_sent()`. A later change which makes one
 ## of those private changes this probe with it.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
@@ -155,7 +155,7 @@ func run(t: TestRunner) -> void:
 
 ## The rows the game stands, each with its name: the catalogue's, each one's full-heat copy
 ## (`EventCatalogue.heated()`) and its copy on the last day (`EventDef.for_day()`)
-## where either differs from the row, and the derived rows a day makes (`out_of_the_car()`,
+## where either differs from the row, and the derived rows a day makes (`man_out_of()`,
 ## `building_fire()`, `task_guard_sent()`).
 func _stand_the_rows() -> void:
 	var last_day := DaySpec.for_day(Tuning.RUN_LENGTH_DAYS)
@@ -167,12 +167,14 @@ func _stand_the_rows() -> void:
 		var late := row.for_day(Tuning.RUN_LENGTH_DAYS)
 		if late != row:
 			_add_a_row(late, row.id() + "@late")
-	_add_a_row(Shipped.rows().out_of_the_car(last_day), "guardsman_out_of_the_car")
-	_add_a_row(Shipped.rows().out_of_the_car(last_day, false),
+	_add_a_row(Shipped.rows().man_out_of(Shipped.investigating_patrol(), last_day),
+			"guardsman_out_of_the_car")
+	_add_a_row(Shipped.rows().man_out_of(Shipped.hunting_van(), last_day),
 			"guardsman_out_of_the_car@hunts")
 	var first_day := DaySpec.for_day(1)
-	_add_a_row(Shipped.rows().out_of_the_car(first_day), "policeman_out_of_the_car")
-	_add_a_row(Shipped.rows().out_of_the_car(first_day, false),
+	_add_a_row(Shipped.rows().man_out_of(Shipped.investigating_patrol(), first_day),
+			"policeman_out_of_the_car")
+	_add_a_row(Shipped.rows().man_out_of(Shipped.hunting_van(), first_day),
 			"policeman_out_of_the_car@hunts")
 	_add_a_row(Shipped.rows().building_fire(), "building_fire")
 	_add_a_row(Shipped.rows().task_guard_sent(), "task_guard_sent")

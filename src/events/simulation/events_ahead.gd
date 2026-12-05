@@ -300,9 +300,9 @@ func send_a_pursuer() -> void:
 ## emerge and pursue her"; inbox #669 in coral-lark: "Van stops, men get out (Recommended)" · "Same
 ## as the police".)* Every vehicle that has just stopped for her (`EventInstance.officers_owed()`) —
 ## a patrol car's one, a hunting van's two — gets the day's pursuer on foot as he gets out of a
-## vehicle (`EventCatalogue.out_of_the_car()`: a policeman through day 8, a guardsman from day 9;
-## out of the patrol car on the `PRESSES` rung his catch is a stop, out of a `HUNTS` van it ends the
-## day) put down at its door on her side, spread along its flank `EventInstance.OFFICER_SPACING`
+## vehicle (`EventCatalogue.man_out_of()`: a policeman through day 8, a guardsman from day 9;
+## out of a vehicle whose live hunt presses, the patrol car's, his catch is a stop, out of a hunting
+## van it ends the day) put down at its door on her side, spread along its flank `EventInstance.OFFICER_SPACING`
 ## apart when there are two, or on the other side where hers is not ground he may stand on
 ## (`SpawnSiting.Rule.OPEN_TO_IT`), or at the vehicle itself where neither is
 ## (`EventInstance.where_its_officer_may_get_out()`, in that order). Every vehicle that lets men out
@@ -317,8 +317,7 @@ func let_the_officers_out() -> void:
 	for vehicle: EventInstance in world.instances().duplicate():
 		if not vehicle.lets_men_out():
 			continue
-		var def := world.rows().out_of_the_car(_spec,
-				not vehicle.hunts_for_her())
+		var def := world.rows().man_out_of(vehicle.row(), _spec)
 		# Handed every tick, before it may stop: whether its men would get out in her view is
 		# asked of the places this man may get out, as he is put down below.
 		vehicle.lets_out_as(def)
@@ -340,7 +339,7 @@ func let_the_officers_out() -> void:
 		var who := "a %s gets out" % def.noun_for(1) if owed == 1 \
 				else "%d %s get out" % [owed, def.noun_for(owed)]
 		world.trace().note("ahead", "%s at %s, %.0fpx from her, and %s"
-				% ["an investigating patrol stops" if vehicle.drives()
+				% ["%s stops" % vehicle.row_id() if vehicle.drives()
 						else "%s, standing," % vehicle.row_id(),
 				RunTrace.tile(world.map().world_to_tile(vehicle.global_position)),
 				vehicle.global_position.distance_to(world.player().global_position), who])

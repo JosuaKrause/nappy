@@ -838,7 +838,7 @@ func _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t: Test
 ## **The man a vehicle lets out raises his hand and stands still, then charges.** *(Inbox #764 in minty-lemur, the
 ## player: van guardsmen about to charge hold up their hands; events that spawn with the sole purpose
 ## of charging show an indicator that they are about to, with the same heads-up as off-screen
-## chargers.)* Every copy `EventCatalogue.out_of_the_car()` makes — out of a patrol
+## chargers.)* Every copy `EventCatalogue.man_out_of()` makes — out of a patrol
 ## car or a hunting van, the policeman through day 8 and the guardsman from day 9 — stands
 ## where he got out in his alert (`policeman_alert_*` or `guard_alert_*`) for
 ## `Tuning.WARNING_ALONE_MAX` while she walks away, and then lunges.
@@ -847,8 +847,8 @@ func _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t: TestRunner) 
 			"guardsman_giving_chase": Tuning.REGION_WALL_FIRST_DAY}
 	for id: String in day_of.keys():
 		for stops: bool in [true, false]:
-			var def := Shipped.rows().out_of_the_car(DaySpec.for_day(day_of[id]),
-					stops)
+			var vehicle := Shipped.investigating_patrol() if stops else Shipped.hunting_van()
+			var def := Shipped.rows().man_out_of(vehicle, DaySpec.for_day(day_of[id]))
 			var name := "%s out of %s" % [id, "a patrol car" if stops else "a hunting van"]
 			t.check(def.pursuit().stands_for_its_notice() and def.starts_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER)
 					and is_equal_approx(def.telegraphs_for(), Tuning.WARNING_ALONE_MAX),

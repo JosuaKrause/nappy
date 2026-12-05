@@ -744,13 +744,13 @@ func _test_a_warning_is_not_counted_as_a_chase(t: TestRunner) -> void:
 ## **A charger already in the world raises no screen-edge badge, wherever its charge begins**
 ## (`EventInstance.was_warned_of()`, which `DangerEdge` hands `BadgeModel`; velvet-marten #699,
 ## #705; bouncy-owl #1774): it warned her in her view, and only a charger from off screen comes
-## under a badge. The man a vehicle lets out (`EventCatalogue.out_of_the_car()`)
+## under a badge. The man a vehicle lets out (`EventCatalogue.man_out_of()`)
 ## stands with his hand raised for his notice and then charges from where he stood: she stands
 ## 150px off, past his stand-off, the camera's view about her, until half his notice has run,
 ## and then either stays there or has walked off 420px, which puts all he draws past the side of
 ## the view (`Tuning.VIEW_HALF_EXTENT`), before it runs out.
 func _test_a_charge_begun_out_of_her_sight_raises_no_badge(t: TestRunner) -> void:
-	var def := Shipped.rows().out_of_the_car(DaySpec.for_day(1))
+	var def := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(1))
 	for walks_off: bool in [false, true]:
 		var man_where := WhereSheIs.nowhere()
 		var man := _instance(t, def, Vector2.ZERO, PackedVector2Array(), null, man_where)

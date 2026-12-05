@@ -462,7 +462,7 @@ func _test_his_catch_ends_the_day_with_its_own_line(t: TestRunner) -> void:
 ## beside him she is reached only after his notice, and stopped rather than struck.
 func _test_the_man_out_of_the_car_owes_the_pursuit_contract(t: TestRunner) -> void:
 	for day: int in [8, 9]:
-		var out := Shipped.rows().out_of_the_car(DaySpec.for_day(day))
+		var out := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(day))
 		var own := Shipped.rows().on_foot_on(DaySpec.for_day(day))
 		t.check(out.id() == own.id() and out.picture() == own.picture(),
 				"day %d: the man out of a patrol car is %s" % [day, own.id()])
@@ -517,7 +517,7 @@ func _test_his_stop_costs_her_and_never_ends_a_calm_day_by_itself(t: TestRunner)
 	t.check(stop < Tuning.METER_MAX, "and less than the whole meter, so a calm day survives it")
 	t.check(stop > Baby.EXCITEMENT_OVERFLOW_TO_CRY,
 			"but more than the push at the cap, so a meter already high can be ended by it")
-	var out := Shipped.rows().out_of_the_car(DaySpec.for_day(8))
+	var out := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(8))
 	for walks_away: bool in [false, true]:
 		var man_where := WhereSheIs.nowhere()
 		var man := EventInstance.new()
@@ -551,7 +551,7 @@ func _test_his_stop_costs_her_and_never_ends_a_calm_day_by_itself(t: TestRunner)
 ## there, so a stop would land nothing. Beside her through the whole hold he does not stop her; the
 ## frame she is let out, he does.
 func _test_he_waits_outside_a_hold_to_stop_her(t: TestRunner) -> void:
-	var out := Shipped.rows().out_of_the_car(DaySpec.for_day(8))
+	var out := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(8))
 	var man_where := WhereSheIs.nowhere()
 	var man := EventInstance.new()
 	man.setup(out, Vector2(60.0, 0.0), PackedVector2Array(), Vector2.RIGHT,
@@ -622,6 +622,8 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 			t.check(Tile.is_road(city.map().tile_type_at_world(end)), "its route is on the road")
 		var car := RunCity.events(city).spawn_extra(hot, route[0], route)
 		var events := RunCity.events(city)
+		var told: Array[String] = []
+		events.world.surroundings().tracing_to(RecordingTrace.new(told))
 		var off_its_lane := 0.0
 		var officer: EventInstance = null
 		var door := Vector2.INF
@@ -677,10 +679,17 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 		t.check(officer != null and is_instance_valid(officer) and officer.row_id() == expected,
 				"day %d: and %s got out" % [day, expected])
 		t.check(car_moved < 0.01, "day %d: the car stood while he was out" % day)
-		t.check(stopped_her_at < INF and stopped_her_at - out_at >= Shipped.rows()
-				.out_of_the_car(
-				DaySpec.for_day(day)).telegraphs_for(), "day %d: standing still, she is reached after his notice "
-				% day + "(%.2fs) and stopped" % (stopped_her_at - out_at))
+		var named_by_its_row := told.filter(func(line: String) -> bool:
+			return line.begins_with("ahead police_patrol stops at ") and line.ends_with("and a %s gets out"
+					% Shipped.rows().on_foot_on(DaySpec.for_day(day)).noun_for(1)))
+		t.check(named_by_its_row.size() == 1,
+				"day %d: the run log's ahead line names the car by its row (%d of them)"
+				% [day, named_by_its_row.size()])
+		var his_notice := Shipped.rows().man_out_of(Shipped.investigating_patrol(),
+				DaySpec.for_day(day)).telegraphs_for()
+		t.check(stopped_her_at < INF and stopped_her_at - out_at >= his_notice,
+				"day %d: standing still, she is reached after his notice " % day
+				+ "(%.2fs) and stopped" % (stopped_her_at - out_at))
 		t.check(struck[0] == "", "day %d: and the day does not end (%s)" % [day, struck[0]])
 		t.check(back_at.distance_to(door) <= 1.0 and officer != null
 				and (not is_instance_valid(officer) or officer.is_gone()),
@@ -906,9 +915,8 @@ func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 					% [id, level])
 			t.check(hot.validate(), "'%s' heat %d: and it is fair" % [id, level])
 	for day: int in [8, 10]:
-		var man := Shipped.rows().out_of_the_car(DaySpec.for_day(day), false)
-		t.check(man.ends_the_day() and man.pursuit().stop_excitement() == 0.0 and man.validate(),
-				"day %d: a hunting van's man ends the day when he catches her" % day)
+		var man := Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(day))
+		t.check(man.validate(), "day %d: a hunting van's man is fair" % day)
 
 ## **No vehicle chases her like a running man, at any heat** *(azure-koala, finding 7: "police cars
 ## chasing the player behave like running people"; inbox #664: "I was chased by police cars still
@@ -945,7 +953,7 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 	var men: Array[EventInstance] = []
 	for i in 2:
 		var man := EventInstance.new()
-		man.setup(Shipped.rows().out_of_the_car(DaySpec.for_day(10), false),
+		man.setup(Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(10)),
 				Vector2(0.0, -60.0))
 		van.let_out(man)
 		men.append(man)

@@ -65,7 +65,7 @@ says of the abductions: "Masked men, unmarked vans."
   The person is the event's own scripted figure, never a `CrowdAgent` (the crowd is recycled as she moves), so the
   grab and the hold are drawn on the event's canvas, not in the crowd.
 - **The hunting copy** (`EventDef.HEAT_HUNTS_LEVEL` and above, `HuntSpec.letting_out(2)`) stays parked, solid and
-  lethal, and lets two men out at its door (`EventCatalogue.out_of_the_car()`, a policeman through day 8 and a
+  lethal, and lets two men out at its door (`EventCatalogue.man_out_of()`, a policeman through day 8 and a
   guardsman from day 9), whose catch ends the day. A cold van whose take shows someone getting out and a van that
   leaves is the hunting van's own gesture: the design says how a cold take differs from a hunt, and whether the
   hunting copy still stands (it reads as a different van doing a different thing) or also drives up.
