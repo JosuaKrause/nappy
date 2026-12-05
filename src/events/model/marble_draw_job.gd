@@ -294,9 +294,18 @@ func _take_the_marble() -> void:
 	_drawn.append(_lay_def)
 	_laid.assign(_lay_trial)
 	_bag.take()
+	if _is_the_directors(_lay_def):
+		_lay_active = false
+		return
 	_room.take(_share_of(_lay_def, _street))
 	_made += 1
 	_lay_active = false
+
+## **Whether the row is one the event director sends** (`hands_to_the_director`, the escape's trucks):
+## such a marble is taken and owed, and is not one of the street's marbles, so the street draws on
+## until a row it can stand fits, or nothing the bag holds does.
+func _is_the_directors(def: EventDef) -> bool:
+	return _hands_to_the_director.is_valid() and _hands_to_the_director.call(def)
 
 ## No place is left for a row among the others: the marble that is up is refused, and the draw goes
 ## on at the next marble. No backtracking.

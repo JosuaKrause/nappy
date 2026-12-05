@@ -61,7 +61,7 @@ const CASES: Array[String] = [
 	"_test_nothing_the_escape_stands_reaches_over_a_building",
 	"_test_a_restart_plans_the_same_escape",
 	"_test_the_escape_bag_keeps_the_players_order",
-	"_test_a_street_stands_its_marbles_and_a_refused_marble_stays",
+	"_test_a_street_stands_one_event_and_a_refused_marble_stays",
 	"_test_the_game_draws_the_escape_from_tunings_bag",
 	"_test_the_service_exit_is_beside_the_home_block",
 	"_test_nothing_the_finale_places_stands_where_she_comes_out",
@@ -1456,15 +1456,14 @@ func _test_the_escape_bag_keeps_the_players_order(t: TestRunner) -> void:
 ## left, so the mixed bag leaves a street empty only where its explosion is refused as well.
 const STREETS_A_MIXED_BAG_MAY_STILL_EMPTY := 3
 
-## **A street stands at most the marbles it draws of the escape's rows, and a marble its rules refuse
-## stays in the bag** (inbox #1185 in gentle-owl's board answer, of one marble a street: "one per
-## street. fill empty in if any segment or location in the street has an event"; the default bag
-## draws two a street now, the player's note in downy-owl asking for more things and less spacing).
-## Placing changes nothing by being noted; no street stands more rows than the spec's marbles a street; a bag of empty marbles stands nothing; and a bag of three roadblock marbles to one
+## **A street stands at most one of the escape's rows, and a marble its rules refuse stays in the bag**
+## (gentle-owl 57: "one per street. fill empty in if any segment or location in the street has an
+## event"). Placing changes nothing by being noted; no street stands more
+## than one row; a bag of empty marbles stands nothing; and a bag of three roadblock marbles to one
 ## explosion, where no two bands may stand where both guards can notice her, leaves no more streets
 ## with nothing than a bag of explosions alone (but a few): a roadblock a street refuses stays in
 ## the bag and the street draws the explosion.
-func _test_a_street_stands_its_marbles_and_a_refused_marble_stays(t: TestRunner) -> void:
+func _test_a_street_stands_one_event_and_a_refused_marble_stays(t: TestRunner) -> void:
 	var mixed_empty := 0
 	var explosions_empty := 0
 	var mixed_rows := 0
@@ -1486,8 +1485,7 @@ func _test_a_street_stands_its_marbles_and_a_refused_marble_stays(t: TestRunner)
 				if rect.has_point(placement.placed_at()):
 					here += 1
 			most = maxi(most, here)
-		t.check(most <= _city_spec().marbles_a_street(),
-				"seed %d: no street stands more of the escape's rows than it draws marbles (%d)"
+		t.check(most <= 1, "seed %d: no street stands more than one of the escape's rows (%d)"
 				% [seed_value, most])
 		t.check(_escape_rows_from(map, bare, {DaySpec.EMPTY_MARBLE: 1}).is_empty(),
 				"seed %d: a bag of empty marbles stands nothing" % seed_value)

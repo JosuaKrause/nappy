@@ -38,7 +38,9 @@ extends RefCounted
 ##   alone in it and an empty one leaves it with nothing; with two, a row and another, a row and an
 ##   empty one, or two empty ones. A row the bag's `accepts` refuses stays in the bag and the bag
 ##   offers the next marble inside the same draw, so a unit whose first row is refused draws again
-##   among the marbles left.
+##   among the marbles left. **A row handed to the director is not one of the marbles**: it is
+##   taken and owed, and the unit draws on, so a street of the escape stands its one event (or
+##   none where nothing the bag holds fits) however many trucks the draw owes on the way.
 ##
 ## A row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew) or to the director
 ## (`hands_to_the_director`, the escape's trucks) is drawn and laid as any other and kept with no

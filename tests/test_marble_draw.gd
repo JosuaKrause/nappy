@@ -44,6 +44,7 @@ func run(t: TestRunner) -> void:
 	_test_a_ground_with_no_keys_weighs_each_row_alone(t)
 	_test_a_row_handed_to_her_walk_is_recorded_unplaced(t)
 	_test_a_row_handed_to_the_director_is_recorded_unplaced(t)
+	_test_a_truck_handed_to_the_director_is_not_the_streets_marble(t)
 	_test_a_row_that_travels_a_sidewalk_takes_one_location(t)
 	_test_every_open_location_ends_drawn(t)
 	_test_a_location_that_held_a_beat_while_its_unit_filled_in_reads_drawn_once_given_back(t)
@@ -494,6 +495,30 @@ func _test_a_row_handed_to_the_director_is_recorded_unplaced(t: TestRunner) -> v
 			.draw(_street(), _Bag.new(["military_convoy"] as Array[String]), [])
 	t.check(kept.size() == 1 and kept[0].is_placed(),
 			"the same truck on a walk that hands the director none is placed on its street")
+
+## **A truck is not one of a street's marbles** (gentle-owl 57, "one per street"): a street that draws
+## one marble draws on past the truck it owes the director, and stands the row after it alone; a walk
+## that hands the director nothing counts the truck as the street's one marble.
+func _test_a_truck_handed_to_the_director_is_not_the_streets_marble(t: TestRunner) -> void:
+	var ids: Array[String] = ["military_convoy", "cafe_tables"]
+	var rows := _rows(ids)
+	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
+	var placed := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1, escape.hands_the_director) \
+			.draw(_street(), _Bag.new(ids), [])
+	var standing: Array[String] = []
+	var owed := 0
+	for plan in placed:
+		if plan.is_placed():
+			standing.append(plan.row_id())
+		else:
+			owed += 1
+	var expected: Array[String] = ["cafe_tables"]
+	t.check(owed == 1 and standing == expected,
+			"the street owes its truck and stands its one row (%d owed, standing %s)" % [owed, standing])
+	var counted := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1) \
+			.draw(_street(), _Bag.new(ids), [])
+	t.check(counted.size() == 1 and counted[0].row_id() == "military_convoy",
+			"a walk that hands the director nothing counts the truck as the street's one marble")
 
 ## A chatting mother, a row that paces its sidewalk, takes one sidewalk location and no more: drawn
 ## first, it leaves the street five more, so five more rows are placed beside it, each on a

@@ -1,44 +1,42 @@
-# striped-puffin — The escape's default bag is drawn twice a street, from a bag of twice the trucks and explosions · 2026-12-04
+# striped-puffin — Every street of the escape stands its one event, from a bag with no empty marble and a truck that is not a street's marble · 2026-12-04
 
 striped-puffin's `raise-the-escape-density.md`. The player, in downy-owl, right after the notes on the
 abduction vans: "also escape feels really empty right now -- we need more things and less spaced out".
 A re-report in part of curly-moose #803, whose record is `tools/decisions.sh lilac-marten-striped-stork`.
+The player's earlier answer on how many a street holds stands: "one per street. fill empty in if any
+segment or location in the street has an event" (gentle-owl 57).
 
-**Built.** `DaySpec.ESCAPE_BAGS` gains `E`, the default now: 31 army trucks, 27 explosions, 3 vans, 2
-roadblocks and 1 empty marble, drawn twice a street (`ESCAPE_MARBLES_A_STREET`). The vans, roadblocks and
-the one empty marble are bag `D`'s (the former default, which `--escape-bag D` still plays, one marble a
-street); the trucks and explosions are doubled, so the player's order (trucks > explosions > vans >
-roadblocks > empty, inbox #785 in minty-lemur) holds. `tests/probes/escape_winnable.gd` also prints the
-distance from each placed van, roadblock and explosion to the nearest other one.
+**Built.** (1) `MarbleDraw` does not count a row handed to the director (the escape's trucks) as one of
+a street's marbles: the marble is taken and owed and the street draws on, so a street stands one placed
+row whenever the bag holds one that fits. Before, a truck's marble was the street's one marble and the
+street stood nothing: that, and not the one empty marble, was the 45% of streets with nothing. (2)
+`DaySpec.ESCAPE_BAGS` gains `E`, the default: 27 trucks, 26 explosions, 3 vans, 2 roadblocks and no empty
+marble. The vans and roadblocks are bag `D`'s counts; the explosions fill the rest of a plan's streets
+and the trucks stay the most (the player's order, inbox #785 in minty-lemur). Bags `A` to `D` are drawn
+by the new rule too. `tests/probes/escape_winnable.gd` prints the distance from each placed van, roadblock
+and explosion to the nearest other one. The test that every bag holds as many marbles as the others is
+gone: trucks no longer count against a street, so a bag's size is no longer the marbles a plan draws.
 
-**What was measured** (the probe's plans over 24 seeds; walks over twelve seeds 4242, 1, 77, 9001, 23, 5,
-31337, 2024, 7, 808, 4216201080, 11, both exits, the game's own plain walker, which plays no lure):
+**What was measured** (plans over 24 seeds; walks over twelve seeds 4242, 1, 77, 9001, 23, 5, 31337, 2024,
+7, 808, 4216201080, 11, both exits, the game's plain walker, which plays no lure):
 
-| | D, before (one a street) | E1, D's marbles twice a street | E, the default (64 marbles, twice) |
-|---|---|---|---|
-| Dangers placed a street (vans, roadblocks, explosions) | 0.55 | 1.34 | 1.35 |
-| Streets standing none of the three | 45% | 1% | 0% |
-| Nearest other placed event, mean / median, tiles | 14.0 / 13.2 | 7.0 / 6.3 | 7.0 / 6.1 |
-| Vans and roadblocks placed a plan (12 seeds) | 2.8 and 1.9 | 9.1 and 6.1 | 8.1 and 5.1 |
-| Walks out, tunnel / bridge (of 12) | 3 / 6 | 0 / 1 | 0 / 0 |
-| Route streets holding something, tunnel / bridge | 70% / 64% | 99% / 100% | 100% / 100% |
-| Of those, a van or a roadblock | 17% / 15% | 50% / 50% | 41% / 46% |
-| Trucks met a walk, tunnel / bridge | 2.8 / 3.3 | 1.8 / 0.8 | 2.4 / 1.3 |
+| | D before (old rule) | E, the default |
+|---|---|---|
+| Placed events a street (vans, roadblocks, explosions) | 0.56 | 1.00 |
+| Streets standing none | 44% | 0% |
+| Nearest other placed event, mean / median, tiles | 14.4 / 13.0 | 10.7 / 10.6 |
+| Vans and roadblocks placed a plan | 2.9 and 1.9 | 3.0 and 1.9 |
+| Trucks met a walk, tunnel / bridge | 2.8 / 3.3 | 2.0 / 4.5 |
+| Walks out, tunnel / bridge (of 12) | 3 / 6 | 2 / 5 |
+| Route streets holding something, tunnel / bridge | 70% / 64% | 100% / 100% |
+| Of those, a van or a roadblock | 17% / 15% | 18% / 15% |
 
-**Why E and not E1.** The same marbles drawn twice a street (E1) tripled the vans and roadblocks: a unit
-holds at most one of a row (`MarbleDraw`), so the second marble is forced off the row the first drew and
-the rare rows come up far more than their share of the bag. E doubles only the trucks and explosions, which
-only wake the baby; the plain walker still wins none of 24 walks, so the lethal rows come up in about the
-same number of plans with either, and count in the bag moves them little (planned with counts of 100, 90, 3,
-2, 1: 7 vans a plan; 60, 55, 1, 1, 1: 4.5 vans and 4.7 roadblocks). **The lethal rows rise with the second
-marble whatever the counts**, so a fuller escape of this kind costs the plain walker its wins.
+**Not taken.** Two marbles a street (bags of 32 and 64 marbles tried) put 1.35 placed events on a street at
+7 tiles, but overturn gentle-owl 57, tripled the vans and roadblocks and left the walker 1 and 0 of 24
+walks out. A shorter handout wait (`ESCAPE_HANDOUT_WAIT_SHARE` 0.15 against 0.25) met no more trucks (1.9
+and 4.4 a walk) and made the baby cry more (the walker 5 of 24 out): the trucks she can meet are the
+lanes' (`docs/EVENTS.md`), so the wait stays 0.25. One placed event a street cannot stand closer than
+about ten tiles; a closer escape needs a second placed event a street, which the player's answer rules out.
 
-**Not taken.** One marble a street with the trucks and explosions given the empty marbles' share: the
-player's order (trucks > explosions) caps the placed share at about half of the streets, which is what D
-already stands. A shorter handout wait fills the gaps in time with trucks and moves nothing on the plan.
-
-**Open to the player.** (1) Two marbles a street overturns inbox #1185 in gentle-owl, "one per street",
-which the former test held; it is the orchestrator's pick that the later note asks for more. (2) Whether the
-plain walker's loss of every win is the right price: a player who plays the lure at a roadblock and waits
-for a van to drive off may win more, and only play says. `--escape-bag D` plays the former default and
-`--escape-bag C` the bag of nine empty marbles twice a street.
+**Open to the player.** The redraw rule and the bag `E` counts, the wait share left at 0.25, and the
+walker's two fewer wins. `--escape-bag D` plays the lilac-marten default under the new rule.
