@@ -1,12 +1,12 @@
 priority: next
 
-# brisk-marmot — The abduction van drives up, a man grabs the person, the van drives off · filed 2026-12-04
+# brisk-marmot — The abduction van drives up, a man grabs the person, the van drives off; a look-alike van comes for her · filed 2026-12-04
 
 **Needs a design before a build.** A stronger model writes the design (with enough context to build and to review
 it), another model builds it, Opus reviews it, and the drawing is Opus's (**svg-art**). A pick inside the design
 that the player's words do not settle is the designer's, named in the design as open to the player's overturn.
 
-**Where it comes from.** The player's note and their answer, in the playtest [downy-owl](../../playtests/2026-12-04-downy-owl.md):
+**Where it comes from.** The player's note, their answer, and a third statement (#2016), in the playtest [downy-owl](../../playtests/2026-12-04-downy-owl.md):
 
 > "I never understood the abduction vans. the driver is walking to it and gets in? how is that scary?"
 
@@ -15,10 +15,14 @@ the door slams); the player answered:
 
 > "wouldn't the abduction van come driving to a person and then someone getting out grabbing the person and taking them in and then the van driving off?"
 
+The third statement, filed as the note #2016 because #2013 was already closed:
+
+> "so also the question is who the van is abducting? if it's a random person then it shouldn't be obvious from the getgo that that person is about to be taken. also it would only make sense if there are other people around. the escape makes that not work. then there should be another van that attempts to grab the player with no normal person getting grabbed. they should be indistinguishable from each to other to imply the same risk even if one of them is not a danger to player"
+
 **Read as:** the take does not read as an abduction, because the one figure that walks alone to the van and
 vanishes into it looks like the van's own driver getting in. The ask is the whole sequence: the van **drives up to
 a person**, **someone gets out**, **grabs the person and takes them in**, and **the van drives off**. This replaces
-the orchestrator's pick, which is not built. The band `next` is the filer's proposal: the player named none.
+the orchestrator's pick, which is not built. The third statement, with the player's later correction that the look-alike van takes her and nobody else (it does not take nobody at all), adds, as read: (a) the person taken is a passer-by like any other until the grab, not a figure marked from the start; (b) a take needs other people around, so it does not work in the escape, which has none; (c) there is a **second van, a look-alike of the first, that comes for her and, if it catches her, takes her and nobody else**, and the two cannot be told apart, so every van carries the same risk even though the one that takes a passer-by is no danger to her. Where each appears (the taking one only where there is a crowd; the escape and empty streets only the one that comes for her), which is which, and what the harmless one does to her route are the design's to settle. The band `next` is the filer's proposal: the player named none.
 
 **What is true now.** The row is `abduction` (`EventCatalogue._abduction()`, from day 8): an unmarked van that is
 placed already parked on the sidewalk or crossing, with a solid body (`BodySpec.solid(...).walked_round().parked()`,
@@ -68,6 +72,11 @@ says of the abductions: "Masked men, unmarked vans."
 - **The escape.** `abduction` is one of the four rows of the escape's city bag (`DaySpec`, "the masked men in a
   van"), and the director sites every body of the walk for her route and its spacing (`SpawnSiting`, `Offscreen`): a
   van that drives and leaves moves that siting.
+- **The current van ends the day for everyone.** Its 54px core is lethal for every van of the row, taking a victim or not; a van that is no danger to her has no lethal core at all, while one that comes for her has one, and the two have to look and warn the same.
+- **The taker's victim is the van's own scripted figure, not a crowd pedestrian.** `EventAbduction` draws a figure that belongs to the event because the crowd is recycled as she moves and a taken pedestrian could never be a lasting fact of the world (`EventCatalogue._abduction()`'s header). A passer-by who looks like any other until the grab is drawn from the crowd's own pictures, and the design has to say how the event takes one without reaching into the crowd (`AbductionSpec` is drawing and telemetry only) and what it does with the crowd's real walkers around it.
+- **A take needs a crowd, and the escape has none.** The escape's city bag (`DaySpec.ESCAPE_BAGS`) draws the `abduction` row three times in its bag with nobody to take; only the van that comes for her works there. The design says where the taking van may be placed (the day's streets with a crowd) and that the escape and empty streets get only the other.
+- **The hunting copy already comes for her.** At `EventDef.HEAT_HUNTS_LEVEL` and above (day 8 on, at heat) the van stays parked and lets two men out at its door once she is within 225px along a clear line (`HuntSpec.letting_out(2)`); the look-alike that comes for her is that gesture or a successor to it, and the design says which, and how a cold taking van is told from a hunting one by nothing she can see.
+- **Fairness with no tell.** The cues skill asks for one picture per row and no tell that is not a danger cue; the two vans are one row's look by the player's words, so no cue separates them. The van that grabs her needs a telegraph she can read (`EventDef.validate()`, `Tuning.validate_event()`, and the pursuit contract for its men), and it has to be the same telegraph the harmless van shows. The harmless van therefore costs her the same route detour as the dangerous one; whether that is the design's pick or needs a cost of its own is open.
 - **The cues vocabulary.** One picture per row and no two looks share a silhouette (**cues**; **events**: "A new row
   owes a drawing of its own"): the man who gets out and the grabbed person are drawn for this row's look and
   checked against the other masked figures (`masked_pursuer`, the roadblock's guard, the hunting men). No new
