@@ -73,7 +73,7 @@ They are composites of source renders, not captures of the game. They do not sho
 ## Reproduce it
 
 From a checkout at `2c62c597166d889da5ff5b5844da03b1aa0b1ffe`, the commit that adds the forty pictures
-(fetch `refs/pull/<PR>/head` first if the branch is gone), with Godot at `/Applications/Godot.app` or `GODOT`
+(fetch `refs/pull/2026/head` first if the branch is gone), with Godot at `/Applications/Godot.app` or `GODOT`
 set, into a fresh directory, since a delivered picture is never overwritten:
 
 ```sh
