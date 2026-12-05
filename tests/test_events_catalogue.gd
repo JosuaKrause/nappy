@@ -50,6 +50,7 @@ func run(t: TestRunner) -> void:
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
+	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at
@@ -1036,3 +1037,30 @@ func _test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t: TestRunner
 						and rows.man_out_of(van, spec) == taker,
 						"day %d, heat %d: %s's man is %s, whose catch ends the day"
 						% [day, level, id, own.id()])
+
+## **Only the unmarked van's men get out no nearer her than their least gap**: the man its hunt
+## lets out keeps `PursuitSpec.least_gap_beside_her()` of his own lunge, whichever day's pursuer on
+## foot he is, and is the raid's man in nothing else; the raid's vans stand where they stand and the
+## patrol car's man is a stop, so neither keeps one.
+func _test_only_the_unmarked_vans_men_keep_a_least_gap(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var spec := DaySpec.for_day(day)
+		var own := rows.on_foot_on(spec)
+		var van := rows.man_out_of(Shipped.hunting_van(), spec)
+		var raid := rows.man_out_of(rows.heated(rows.by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL), spec)
+		var patrol := rows.man_out_of(Shipped.investigating_patrol(), spec)
+		t.check(is_equal_approx(van.gets_out_no_nearer_than(),
+				PursuitSpec.least_gap_beside_her(own.standoff_reach())),
+				"day %d: the van's man keeps the least gap of %s's lunge (%.0fpx)"
+				% [day, own.id(), van.gets_out_no_nearer_than()])
+		t.check(raid.gets_out_no_nearer_than() == 0.0 and patrol.gets_out_no_nearer_than() == 0.0,
+				"day %d: the raid's man and the patrol car's keep none" % day)
+		t.check(van.id() == raid.id() and van.ends_the_day() == raid.ends_the_day()
+				and is_equal_approx(van.pursuit().speed(), raid.pursuit().speed())
+				and is_equal_approx(van.telegraphs_for(), raid.telegraphs_for()),
+				"day %d: and he is the raid's man in nothing but the gap" % day)
+	for level in EventCatalogue.heat_levels():
+		var van := rows.heated(rows.by_id("abduction"), level)
+		t.check(van.keeps_its_mens_least_gap() == (level >= EventDef.HEAT_HUNTS_LEVEL),
+				"heat %d: the unmarked van keeps its men's gap exactly where it lets them out" % level)

@@ -929,6 +929,9 @@ const PURSUIT_SHAKEN_OFF := 0.35
 ##   inbox #788 in minty-lemur). Leaving the radius first is never charged, and once charged
 ##   walking loses and running wins by the speed clauses above. `tests/test_events_pursuit.gd`
 ##   walks it.
+## - **A pursuer put down beside her keeps a least gap** (`PursuitSpec.least_gap_beside_her()`) when its
+##   vehicle says so, and her answer to his raised hand is possible inside his notice: she can be running
+##   away at full speed by the time it is over.
 ## - **It stands off inside its own field.** A pursuer holding a stand-off outside `outer_radius`
 ##   emits nothing at her for the whole of the phase that is supposed to *be* the warning: no meter,
 ##   no `!` over her head, and a telemetry entry that cannot say what raised the mark. This one was
@@ -956,7 +959,7 @@ const PURSUIT_SHAKEN_OFF := 0.35
 ## `tests/test_events_pursuit.gd` that has to accelerate is what checks the half this cannot.
 func validate_pursuit(id: String, speed: float, chase_time: float, inner: float,
 		telegraph: float, notice_within := 0.0, outer := 0.0, standoff_from := 0.0,
-		arrives_chasing := false, sets_off_beside_her := false) -> bool:
+		arrives_chasing := false, sets_off_beside_her := false, least_gap := 0.0) -> bool:
 	if speed < WALK_SPEED + PURSUIT_MIN_MARGIN:
 		push_error("Unfair pursuit '%s': %.0fpx/s is not enough faster than a walk (%.0f)"
 				% [id, speed, WALK_SPEED])
@@ -1002,6 +1005,22 @@ func validate_pursuit(id: String, speed: float, chase_time: float, inner: float,
 		push_error("Unfair pursuit '%s': it stands off at %.0fpx and reaches %.0fpx, so its whole "
 				% [id, standoff, forward_reach] + "notice is spent outside its own field")
 		return false
+	# **A pursuer put down beside her keeps the least gap that leaves her room to answer his raised
+	# hand**: the lunge, the margin, her reaction and the about-turn of a walk toward him
+	# (`PursuitSpec.least_gap_beside_her()`), measured from the same reach his stand-off is. And it
+	# holds only while she can be running away at full speed by the time his notice is over.
+	if least_gap > 0.0:
+		var reach := standoff_from if standoff_from > 0.0 else inner
+		if not PursuitSpec.leaves_her_room_to_answer(least_gap, reach):
+			push_error("Unfair pursuit '%s': it is put down %.0fpx from her, less than the %.0fpx "
+					% [id, least_gap, PursuitSpec.least_gap_beside_her(reach)]
+					+ "that leaves her room to answer his raised hand")
+			return false
+		if not PursuitSpec.lasts_until_she_can_run(telegraph):
+			push_error("Unfair pursuit '%s': %.2fs of notice is less than the %.2fs she needs to be "
+					% [id, telegraph, PursuitSpec.time_to_run_from_a_walk()]
+					+ "running away from a walk toward him")
+			return false
 	if notice_within <= 0.0:
 		return true
 	if notice_within <= standoff:

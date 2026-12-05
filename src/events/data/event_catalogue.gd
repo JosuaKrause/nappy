@@ -268,8 +268,9 @@ func all() -> Array[EventDef]:
 		# notice is the sight of him (the patrol car's, whose catch is a stop, and a hunting van's,
 		# whose catch ends the day), validated for the same reason.
 		for on_foot_id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
-			_out_of(by_id(on_foot_id), true).validate()
-			_out_of(by_id(on_foot_id), false).validate()
+			_out_of(by_id(on_foot_id), true, false).validate()
+			_out_of(by_id(on_foot_id), false, false).validate()
+			_out_of(by_id(on_foot_id), false, true).validate()
 		escape_roadblock().validate()
 		# The rows of its own a row is met as on its one occasion: the day-3 lesson's dog and day
 		# 13's task guard, waiting and sent.
@@ -2232,7 +2233,9 @@ func _abduction() -> EventDef:
 	# city should feel *occupied*, not landmined. Four unmarked vans across forty-nine blocks is one
 	# every twelve; twelve would be a difficulty setting nobody asked for.
 	row.drawn(2.0, 4)
-	row.hunt(HuntSpec.letting_out(2))
+	# Its two men get out no nearer her than their least gap, so a hand raised beside her is always one
+	# she has room to answer.
+	row.hunt(HuntSpec.letting_out(2).keeping_his_least_gap())
 	return row.build()
 
 ## **A man in an alley who is worth crossing the road for, and who comes after you if you do not.**
@@ -2480,8 +2483,8 @@ func on_foot_on(spec: DaySpec) -> EventDef:
 	return by_id("guardsman_giving_chase" if spec.region_wall_stands()
 			else "policeman_giving_chase")
 
-## Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id and
-## whether his catch is a stop. See `man_out_of()`.
+## Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id, whether
+## his catch is a stop and whether he keeps his least gap. See `man_out_of()`.
 var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 
 ## **The man `vehicle` lets out on the walk `spec` describes** (`EventDef.investigates()`): the
@@ -2506,13 +2509,17 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## firing early, and then he chases under the pursuit contract (`Tuning.validate_pursuit()`, which
 ## `all()` holds this copy to on load). Every other number is his own row's.
 ##
+## **Out of a vehicle whose hunt keeps his least gap** (`EventDef.keeps_its_mens_least_gap()`, the
+## unmarked van's), he is put down no nearer her than `PursuitSpec.least_gap_beside_her()` of his own
+## lunge, 120px, so she is never too near to answer his raised hand (`EventInvestigation`).
+##
 ## A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
 func man_out_of(vehicle: EventDef, spec: DaySpec) -> EventDef:
-	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men())
+	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men(), vehicle.keeps_its_mens_least_gap())
 
 ## The man `man_out_of()` describes, made from the pursuer on foot `on_foot`.
-func _out_of(on_foot: EventDef, stops: bool) -> EventDef:
-	var key := on_foot.id() + (":stops" if stops else ":hunts")
+func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool) -> EventDef:
+	var key := on_foot.id() + (":stops" if stops else ":hunts") + (":clear" if keeps_his_gap else "")
 	if not _men_out_of_vehicles.has(key):
 		var draft := on_foot.redraft()
 		draft.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
@@ -2520,6 +2527,9 @@ func _out_of(on_foot: EventDef, stops: bool) -> EventDef:
 		if stops:
 			draft.lethal(LethalSpec.none())
 			chase = chase.stopping_her_for(OFFICER_STOP_EXCITEMENT)
+		if keeps_his_gap:
+			chase = chase.let_out_no_nearer_than(
+					PursuitSpec.least_gap_beside_her(on_foot.standoff_reach()))
 		draft.pursuit(chase)
 		_men_out_of_vehicles[key] = draft.build()
 	return _men_out_of_vehicles[key]
