@@ -12,6 +12,9 @@ file lists them). Writes, with VERSION (default v1) in each name:
   figures-VERSION@4x.png         every picture alone, per view: the held passer-by in two coats and both
                                  frames, then each man's gripping frames beside his lunging picture
   order-VERSION@4x.png           the two drawing orders for the front and back views, lettered
+  alert-VERSION@2x.png, @4x.png  each man's raised-hand alert picture beside his front and front diagonal
+                                 pairs (rows: the policeman, the guardsman; columns: alert front, front
+                                 pair in both frames, alert front diagonal, front diagonal pair in both frames)
 Write into a fresh directory: a delivered picture is never overwritten."""
 import math
 import sys
@@ -23,10 +26,13 @@ SIDEWALK = (0x8B, 0x84, 0x78)
 SHADOW = (0, 0, 0, 56)  # Palette.SHADOW, 0.22 alpha
 COAT_A = (0x6B, 0x7A, 0x8C)  # Palette.COATS[0]
 COAT_B = (0x94, 0x80, 0x6A)  # Palette.COATS[6]
-HELD_OFFSET = 12  # TakeSpec.held_offset(): the held passer-by stands this far behind the man
 VIEWS = ["front", "front_diagonal", "side", "back_diagonal", "back"]
-# The man's heading in each east-authored view (screen y grows south).
-HEADING = {"front": (0, 1), "front_diagonal": (1, 1), "side": (1, 0), "back_diagonal": (1, -1), "back": (0, -1)}
+# Where the held passer-by stands from the man in each east-authored view (screen y grows south): 12 px
+# behind him along his heading (the design's TakeSpec.held_offset()), except in the front view, where the
+# orchestrator's amendment gives it a sideways part to his near-hand side, (-10, -6.6), still 12 px long.
+_D = 12 / math.sqrt(2)
+HELD_AT = {"front": (-10.0, -6.6), "front_diagonal": (-_D, -_D), "side": (-12.0, 0.0),
+           "back_diagonal": (-_D, _D), "back": (0.0, 12.0)}
 LUNGE_HAS_B = {"policeman"}
 LUNGE_DIR = {"policeman": "policeman_lunging", "guard": "guard_lunging"}
 
@@ -53,15 +59,9 @@ def shadow(canvas, x, y, rx, ry, s):
     canvas.alpha_composite(layer)
 
 
-def unit(view):
-    dx, dy = HEADING[view]
-    n = math.hypot(dx, dy)
-    return dx / n, dy / n
-
-
 def held_over(view):
     """The figure nearer the viewer (further south) is drawn over; in the side view, where neither is, the man."""
-    return unit(view)[1] < 0
+    return HELD_AT[view][1] > 0
 
 
 # The held passer-by faces against its travel, so the walker it is compared with faces the same way:
@@ -89,9 +89,9 @@ def held(canvas, rdir, s, view, coat, frame, x, y):
 
 
 def pair(canvas, rdir, s, man, view, coat, frame, cx, cy, over=None):
-    ux, uy = unit(view)
-    mx, my = cx + ux * HELD_OFFSET / 2, cy + uy * HELD_OFFSET / 2
-    hx, hy = cx - ux * HELD_OFFSET / 2, cy - uy * HELD_OFFSET / 2
+    ox, oy = HELD_AT[view]
+    mx, my = cx - ox / 2, cy - oy / 2
+    hx, hy = cx + ox / 2, cy + oy / 2
     sfx = "_b" if frame == "b" else ""
     man_pic = load(rdir, f"{man}_gripping_{view}{sfx}", s)
     shadow(canvas, hx, hy, 7, 2.5, s)
@@ -168,6 +168,24 @@ def order_sheet(rdir, s):
     return out
 
 
+def alert_sheet(rdir, s):
+    pw, ph, gap = 64, 76, 3
+    alert_dir = {"policeman": "policeman_alert", "guard": "guard_alert"}
+    out = Image.new("RGBA", (6 * (pw + gap) * s - gap * s, 2 * (ph + gap) * s - gap * s), (40, 40, 44, 255))
+    for j, (man, coat) in enumerate([("policeman", COAT_A), ("guard", COAT_B)]):
+        cells = [("alert", "front"), ("a", "front"), ("b", "front"),
+                 ("alert", "front_diagonal"), ("a", "front_diagonal"), ("b", "front_diagonal")]
+        for i, (what, view) in enumerate(cells):
+            c = panel(pw, ph, s)
+            if what == "alert":
+                shadow(c, pw / 2, ph - 18, 9, 3, s)
+                stand(c, load(rdir, f"{alert_dir[man]}_{view}", s), pw / 2, ph - 18, s)
+            else:
+                pair(c, rdir, s, man, view, coat, what, pw / 2, ph - 18)
+            out.alpha_composite(c, (i * (pw + gap) * s, j * (ph + gap) * s))
+    return out
+
+
 def main():
     if len(sys.argv) not in (3, 4) or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -179,6 +197,8 @@ def main():
         pairs_sheet(rdir, s).save(odir / f"pairs-{version}@{s}x.png")
     figures_sheet(rdir, 4).save(odir / f"figures-{version}@4x.png")
     order_sheet(rdir, 4).save(odir / f"order-{version}@4x.png")
+    for s in (2, 4):
+        alert_sheet(rdir, s).save(odir / f"alert-{version}@{s}x.png")
 
 
 if __name__ == "__main__":

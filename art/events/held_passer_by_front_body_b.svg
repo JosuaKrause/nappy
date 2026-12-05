@@ -1,11 +1,11 @@
-<!-- Held passer-by, front, feet scrabbling: the same coat pulled over a little less; the arms flailing the other way. Ground anchor (9,38). -->
+<!-- Held passer-by, front, feet scrabbling: the same coat a pixel higher as it tries to stand; the arms swung a little higher. Ground anchor (9,38). Drawn to stand 12 px from the man, about 10 px to his near-hand side and 6.6 px behind him, so it shows beside him rather than behind his head. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="38" viewBox="0 0 18 38" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
-  <g transform="translate(1 0) rotate(-3 9 28)">
+  <g transform="rotate(-1 9 31) translate(0 3)">
   
   <path d="M5 10 Q9 8 13 10 L16 13 L16 27 Q9 30 2 27 L2 13 Z" fill="#ffffff"/>
   <path d="M2 23 Q9 25 16 23 L16 28 Q9 30 2 28 Z" fill="#e0e0e0"/>
   <path d="M9 10 L9 28" stroke="#c9c9c9" stroke-width="1.2" fill="none"/>
-  <path d="M4.6 11.6 L2.2 13.8 L1.4 10.6 L1.6 6.6 L3.8 6.6 L3.8 10 Z" fill="#f2f2f2"/>
-  <path d="M13.4 11.4 L16 14 L16.8 11.6 L16.6 5.6 L14.4 5.8 L14.8 9.8 Z" fill="#f2f2f2"/>
+  <path d="M4.6 11.6 L2.6 13.6 L1.6 15 L2.8 16.4 L4.4 14.8 Z" fill="#f2f2f2"/>
+  <path d="M16 13 Q18 14.6 17.6 19.6 L15 20.4 L13.4 15 Z" fill="#f2f2f2"/>
   </g>
 </svg>
