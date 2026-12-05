@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_no_vehicle_pursues_her(t)
 	_test_a_hunting_van_stops_and_lets_men_out(t)
 	_test_a_hunting_van_waits_for_its_men(t)
+	await _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t)
 
 # ------------------------------------------------------------------ the rig ---
 
@@ -901,7 +902,8 @@ func _body_on_a_junction(map: CityMap, car: EventInstance) -> bool:
 ## **A hunting van stops and lets men out** *(inbox #669 in coral-lark: "Van stops, men get out (Recommended)",
 ## and for the unmarked van "Same as the police")*: the night raid's and the unmarked van's hunting
 ## copies no longer pursue her themselves — they investigate, keeping their cold row's catch — and
-## let two men out, whose catch ends the day ("Ends the day (M56)"); cold each is what it always was.
+## let their men out, whose catch ends the day ("Ends the day (M56)"); cold the night raid is what it
+## always was, and the unmarked van already stops, its man taking a passer-by.
 func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 	for id: String in ["night_raid", "abduction"]:
 		var cold := Shipped.rows().by_id(id)
@@ -911,7 +913,8 @@ func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 			t.check(not hot.pursues() and hot.ends_the_day() == cold.ends_the_day(),
 					"'%s' heat %d: the van itself never chases her, and is as lethal as cold"
 					% [id, level])
-			t.check(hot.investigates() == hunts, "'%s' heat %d: it lets men out iff it hunts"
+			t.check(hot.investigates() == (hunts or cold.investigates()),
+				"'%s' heat %d: it lets men out iff it hunts or stops for a take"
 					% [id, level])
 			t.check(hot.validate(), "'%s' heat %d: and it is fair" % [id, level])
 	for day: int in [8, 10]:
@@ -939,7 +942,6 @@ func _test_no_vehicle_pursues_her(t: TestRunner) -> void:
 func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"),
 			Tuning.RESISTANCE_GOAL)
-	t.check(hot.lasts_for() > 0.0, "the hunting van has a duration of its own (%.0fs)" % hot.lasts_for())
 	var van_where := WhereSheIs.nowhere()
 	var van := EventInstance.new()
 	van.setup(hot, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
@@ -949,9 +951,9 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 	var far := Vector2(hot.notice_within() - 10.0, 0.0)
 	van_where.tell(far)
 	van.step(STEP)
-	t.check(van.officers_owed() == 2, "it notices her and owes two men")
+	t.check(van.officers_owed() == hot.lets_out(), "it notices her and owes its men")
 	var men: Array[EventInstance] = []
-	for i in 2:
+	for i in hot.lets_out():
 		var man := EventInstance.new()
 		man.setup(Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(10)),
 				Vector2(0.0, -60.0))
@@ -967,13 +969,12 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 			"%.0fs after its notice, past its own %.0fs, it still stands with its men out"
 			% [elapsed, hot.telegraphs_for() + hot.lasts_for()])
 	var events := EventManager.new(Shipped.rows(), EventSurroundings.new())
-	events.retire(men[0])
+	for i in men.size():
+		t.check(not van.is_gone() and not van.is_on_its_way_out(), "with a man still out it still stands")
+		events.retire(men[i])
+		van.step(STEP)
 	van.step(STEP)
-	t.check(not van.is_gone() and not van.is_on_its_way_out(), "with one man still out it still stands")
-	events.retire(men[1])
-	van.step(STEP)
-	van.step(STEP)
-	t.check(van.is_gone() or van.is_on_its_way_out(), "once both are back in, it leaves")
+	t.check(not van.is_gone(), "once all are back in, it is not taken off the street at once")
 	events.free()
 	for man in men:
 		man.free()
@@ -1024,9 +1025,9 @@ func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 				t.check(events.pending_warnings().is_empty(),
 						"'%s': they get out with no off-screen badge" % id)
 		EventBus.hard_fail_triggered.disconnect(on_struck)
-		t.check(men.size() == 2 and men.all(func(man: EventInstance) -> bool:
+		t.check(men.size() == hot.lets_out() and men.all(func(man: EventInstance) -> bool:
 				return is_instance_valid(man) and man.row_id() == "guardsman_giving_chase"),
-				"'%s': two guardsmen got out of the van (%d)" % [id, men.size()])
+				"'%s': its guardsmen got out of the van (%d)" % [id, men.size()])
 		t.check(moved < 0.01, "'%s': the van never moved (%.2fpx)" % [id, moved])
 		t.check(struck[0] == "guardsman_giving_chase",
 				"'%s': standing still she is caught and the day ends in his name (%s)"
@@ -1084,3 +1085,107 @@ func _a_hidden_spot(map: CityMap, reach: float) -> Array:
 					if blocked:
 						return [lane, her]
 	return []
+
+# ------------------------------------------------------- the walking test, on the real meter ---
+
+## A world that charges her what one man's field does where she stands: the one thing the real
+## `Baby` asks of the world here (`WorldContext.excitement_sources_at()`), so the meter the walk reads
+## is the game's own, fed by the man's own source.
+class ManWorld extends WorldContext:
+	var man: EventInstance
+
+	## Overrides WorldContext.decay_multiplier.
+	func decay_multiplier(_world_position: Vector2) -> float:
+		return 1.0
+
+	## Overrides WorldContext.excitement_sources_at.
+	func excitement_sources_at(world_position: Vector2) -> Array:
+		if man == null or not is_instance_valid(man):
+			return []
+		var points := man.source().contribution_at(world_position)
+		return [[man.source(), points]] if points > 0.0 else []
+
+## **Walking into the raised hand of the man a van lets out, on the real meter** (inbox #2016 in
+## downy-owl: the two men are one picture, so the one who comes for her must be fair to meet). He
+## gets out no nearer her than his least gap (`EventDef.gets_out_no_nearer_than()`), she walks at him
+## through his raised-hand second, which is his notice and starts as he gets out, reacts `PursuitSpec.PURSUIT_REACTION` or none after his hand goes up
+## and turns into a run under `Tuning.ACCELERATION`, with a real `Baby` stepped on real physics ticks
+## and charged by his field. Held: she is never caught and he never comes within his lunge; he gives up;
+## the meter never fills from an empty start and the running costs under 30 points. And doing nothing
+## still loses: she walks on and he catches her.
+func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner) -> void:
+	var man_def := Shipped.rows().man_out_of(Shipped.rows().escape_van(), DaySpec.for_day(10))
+	var lunge := man_def.standoff_reach()
+	for reaction: float in [0.0, PursuitSpec.PURSUIT_REACTION]:
+		var ran := await _walk_into_the_hand(t, man_def, reaction, true)
+		t.check(not ran["caught"] and float(ran["closest"]) > lunge,
+				"reacting after %.1fs she is never caught and he never comes within his %.0fpx lunge (closest %.0fpx)"
+				% [reaction, lunge, float(ran["closest"])])
+		t.check(ran["gave_up"], "reacting after %.1fs he gives up" % reaction)
+		t.check(float(ran["meter"]) < Tuning.METER_MAX,
+				"reacting after %.1fs the meter never fills from empty (peak %.1f)" % [reaction, float(ran["meter"])])
+		t.check(float(ran["running"]) * Baby.EXCITEMENT_FROM_RUNNING < 30.0,
+				"and the running costs under 30 points (%.1f)" % (float(ran["running"]) * Baby.EXCITEMENT_FROM_RUNNING))
+	var nothing := await _walk_into_the_hand(t, man_def, 0.0, false)
+	t.check(nothing["caught"], "doing nothing, she walks on and the man who comes for her catches her")
+
+## One walk, answered `{caught, closest, gave_up, meter, running}`: her at his least gap, walking at
+## him at `WALK_SPEED`; once his hand is up she waits `reaction` seconds and, if `runs`, turns and runs
+## away under `Tuning.ACCELERATION`, else walks on. Stepped by `PhysicsTicks` with a real `Baby` on
+## her real `Stroller`, the man by hand on each tick.
+func _walk_into_the_hand(t: TestRunner, man_def: EventDef, reaction: float, runs: bool) -> Dictionary:
+	var world := ManWorld.new()
+	t.add_child(world)
+	var rig := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	rig.add_child(camera)
+	t.add_child(rig)
+	# The walk sets her velocity and position, and only the baby runs.
+	rig.set_physics_process(false)
+	var baby := Baby.new()
+	baby.name = "Baby"
+	rig.add_child(baby)
+	baby.set_world(world)
+	var where := WhereSheIs.nowhere()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(&"events")
+	var man := EventInstance.new()
+	man.setup(man_def, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).hearing(where)
+					.drawn_from(atlas).drawing_through(EventDrawer.new(atlas)))
+	t.add_child(man)
+	man.set_process(false)
+	world.man = man
+	var her := Vector2(man_def.gets_out_no_nearer_than(), 0.0)
+	var state := {"speed": -Tuning.WALK_SPEED, "since_hand": 0.0, "caught": false,
+			"closest": INF, "gave_up": false, "meter": 0.0, "running": 0.0, "done": false}
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var each := func(_ticks: int) -> bool:
+		var wanted := -Tuning.WALK_SPEED
+		if runs and float(state["since_hand"]) >= reaction and not man.is_on_its_way_out():
+			wanted = Tuning.RUN_SPEED
+		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.ACCELERATION * dt)
+		if float(state["speed"]) > Tuning.WALK_SPEED:
+			state["running"] = float(state["running"]) + dt
+		her.x += float(state["speed"]) * dt
+		rig.global_position = her
+		rig.velocity = Vector2(float(state["speed"]), 0.0)
+		where.tell(her, Vector2.INF, null, float(state["speed"]) > Tuning.WALK_SPEED)
+		man.step(dt)
+		state["since_hand"] = float(state["since_hand"]) + dt
+		state["closest"] = minf(float(state["closest"]), man.global_position.distance_to(her))
+		state["meter"] = maxf(float(state["meter"]), baby.excitement_level())
+		if man.is_lethal_at(her):
+			state["caught"] = true
+		state["gave_up"] = man.has_given_up()
+		return state["caught"] or man.is_on_its_way_out()
+	await PhysicsTicks.pass_ticks(t, int(14.0 / dt), each)
+	var result := {"caught": state["caught"], "closest": state["closest"],
+			"gave_up": state["gave_up"], "meter": state["meter"], "running": state["running"]}
+	rig.free()
+	man.free()
+	world.free()
+	atlas.release(&"events")
+	return result

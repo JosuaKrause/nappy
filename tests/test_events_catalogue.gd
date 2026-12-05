@@ -51,6 +51,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
 	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
+	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at
@@ -1062,5 +1063,24 @@ func _test_only_the_unmarked_vans_men_keep_a_least_gap(t: TestRunner) -> void:
 				"day %d: and he is the raid's man in nothing but the gap" % day)
 	for level in EventCatalogue.heat_levels():
 		var van := rows.heated(rows.by_id("abduction"), level)
-		t.check(van.keeps_its_mens_least_gap() == (level >= EventDef.HEAT_HUNTS_LEVEL),
-				"heat %d: the unmarked van keeps its men's gap exactly where it lets them out" % level)
+		t.check(van.keeps_its_mens_least_gap(),
+				"heat %d: the unmarked van keeps its men's gap, whether he takes a passer-by or comes for her" % level)
+
+## **Below the hunting rung the unmarked van's man takes a passer-by and never ends her day or stops
+## her; from it he comes for her, and the escape's van always does.** The same two men look the same
+## (`EventDef.man_out_of()` is one man made two ways).
+func _test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var spec := DaySpec.for_day(8)
+	for level in EventCatalogue.heat_levels():
+		var van := rows.heated(rows.by_id("abduction"), level)
+		var man := rows.man_out_of(van, spec)
+		var hunts := level >= EventDef.HEAT_HUNTS_LEVEL
+		t.check(man.is_after_a_passer_by() == not hunts and man.ends_the_day() == hunts,
+				"heat %d: the van's man %s" % [level, "comes for her" if hunts else "takes a passer-by"])
+	var escape := rows.man_out_of(rows.escape_van(), spec)
+	t.check(escape.ends_the_day() and not escape.is_after_a_passer_by(),
+			"the escape's van's man comes for her")
+	for level in EventCatalogue.heat_levels():
+		t.check(rows.heated(rows.escape_van(), level) == rows.escape_van(),
+				"heat %d: the escape's van answers to no heat" % level)

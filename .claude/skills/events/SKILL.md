@@ -191,11 +191,17 @@ half of, and being walked into is the event). `tests/test_events_solid.gd` requi
 walk around does not close a park; one you have to route around does. **If a rule tests
 `obstructs_within() > 0`, ask whether it means *has a body* or *closes ground*.**
 
-**A car that drives is the one body that moves** (`VehicleSpec`: the patrol car and the fire
-engine). It never moves into her, its `obstructs_within()` stays zero, and its lethality is a strike
+**A car that drives is the one body that moves** (`VehicleSpec`: the patrol car, the fire
+engine and the unmarked van). It never moves into her, its `obstructs_within()` stays zero, and its lethality is a strike
 area ahead of its nose, only while it drives its route, only with her on the carriageway, under the
 crowd car's contract of the carriageway and the horn instead of a telegraph. It gives way where the
 crowd's cars do. `references/event-cars.md` owns that rule and the seven traps.
+
+**The unmarked van (`abduction`) is such a car with no lethal core**: it drives up and stops for her, and
+its one man gets out no nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`, stated over
+distance and measured from his lunge, never from his catch). Below the hunting rung he takes a passer-by
+and is never dangerous; from it he comes for her. No van stands at dawn: it is sent ahead and warned first
+in its lane.
 
 ## A fixture can move, and a pacing route (`RouteSpec.pacing()`) is how
 

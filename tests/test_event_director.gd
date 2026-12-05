@@ -86,6 +86,7 @@ func run(t: TestRunner) -> void:
 	for vertical: bool in [true, false]:
 		_test_the_patrol_comes_down_the_lane_that_drives_toward_her(t, vertical)
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
+		_test_the_van_comes_in_the_lane_beside_her_toward_her(t, vertical)
 	_test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(t)
 	_test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(t)
 	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
@@ -101,6 +102,8 @@ func run(t: TestRunner) -> void:
 	_test_a_sent_row_keeps_out_of_a_field_kept_clear(t)
 	_test_a_further_leg_keeps_out_of_a_field_kept_clear_and_a_doors_ground(t)
 	_test_a_sent_row_starts_clear_of_a_placed_plan(t)
+	_test_a_van_starts_clear_of_a_placed_plan(t)
+	_test_the_escapes_van_is_the_one_that_comes_for_her_at_every_run_heat(t)
 	_test_a_sent_row_with_no_room_lets_the_next_marbles_through(t)
 	_test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t)
 	_test_a_placed_plan_behind_her_is_asked_again_and_one_that_was_live_never(t)
@@ -280,6 +283,40 @@ func _test_the_convoy_comes_in_the_lane_beside_her_toward_her(t: TestRunner,
 				"" if wrong.is_empty() else ": " + "; ".join(wrong)))
 	t.check(with_her == 0 and at_her > 0,
 			"and it comes toward her (%d toward her, %d from behind her)" % [at_her, with_her])
+
+## **The unmarked van is sent as the convoy is**: warned of first in the lane beside her, its place up
+## the road out of sight, over the director's streams always on the way toward her and never from
+## behind (inbox #2013 in downy-owl: the van drives up and stops for her).
+func _test_the_van_comes_in_the_lane_beside_her_toward_her(t: TestRunner, vertical: bool) -> void:
+	var map := _street(vertical)
+	var half := Tuning.VIEW_HALF_EXTENT.y if vertical else Tuning.VIEW_HALF_EXTENT.x
+	var name := "north-south" if vertical else "east-west"
+	var with_her := 0
+	var at_her := 0
+	var wrong: Array[String] = []
+	for seed_value in range(1, 13):
+		var due := _due(_director(map, "abduction", _no_plans(), seed_value), vertical)
+		if due.size() < 2:
+			wrong.append("seed %d: none sited" % seed_value)
+			continue
+		var def := due[0] as EventDef
+		var path := due[1] as PackedVector2Array
+		var going := (path[path.size() - 1] - path[0]).normalized()
+		var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical,
+				going.y if vertical else going.x))
+		var across := path[0].x if vertical else path[0].y
+		var up_the_road := (path[0] - _her(vertical)).dot(going)
+		if not (def.is_warned_in_its_lane() and def.warns_before_it_exists()
+				and is_equal_approx(across, lane) and up_the_road < -half):
+			wrong.append("seed %d: %s" % [seed_value, path])
+		if going.dot(_walking(vertical)) > 0.0:
+			with_her += 1
+		else:
+			at_her += 1
+	t.check(wrong.is_empty(), "on a street running %s, every van is warned of in its lane up the road, "
+			% name + "out of sight%s" % ("" if wrong.is_empty() else ": " + "; ".join(wrong)))
+	t.check(with_her == 0 and at_her > 0,
+			"and comes toward her (%d toward her, %d from behind her)" % [at_her, with_her])
 
 ## **A convoy is sited only where it could be created from wherever the camera is once its badge
 ## has been up** (`EventDirector._holds_while_its_badge_is_up()`): its badge is up alone for
@@ -911,7 +948,51 @@ func _test_a_sent_row_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 	var far: Array[EventPlan] = [EventPlan.new(cafe,
 			start + Vector2(0.0, -EventScheduler.EVENT_SPACING_ANY - 2.0 * TILE))]
 	t.check(not _due(_director(map, "dog_walker", far)).is_empty(),
+			"and one beyond both their fields does not")
+
+## **A van, like any row sent ahead, waits for room**: a café right by the place it would be sited
+## refuses it, and one beyond the two rows' fields does not.
+func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
+	var map := _street()
+	var open := _due(_director(map, "abduction", _no_plans()))
+	if open.size() < 2:
+		t.check(false, "the van is handed out with nothing standing")
+		return
+	var start := (open[1] as PackedVector2Array)[0]
+	var cafe := Shipped.rows().by_id("cafe_tables")
+	var near: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -TILE))]
+	t.check(_due(_director(map, "abduction", near)).is_empty(),
+			"a café a tile from where it would be sited refuses the van")
+	var apart := Shipped.rows().by_id("abduction").heard_within() + cafe.heard_within() + 2.0 * TILE
+	var far: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -apart))]
+	t.check(not _due(_director(map, "abduction", far)).is_empty(),
 			"and one further off than the spacing does not")
+
+## **The escape's van comes for her at every heat of the run**: the plan's unplaced van is the row as it
+## comes for her whatever the heat the director is started at, after the heat cache has been filled
+## with the cold van's heated copies (the cache is keyed on a row's id and a level, which the escape's
+## van shares with the cold row).
+func _test_the_escapes_van_is_the_one_that_comes_for_her_at_every_run_heat(t: TestRunner) -> void:
+	var escape := Shipped.rows().escape_van()
+	for level in EventCatalogue.heat_levels():
+		Shipped.rows().heated(Shipped.rows().by_id("abduction"), level)
+	for level in range(0, EventCatalogue.heat_levels()):
+		var plans: Array[EventPlan] = [EventPlan.new(escape, Vector2.INF)]
+		var director := EventDirector.new(Shipped.rows(), _street())
+		director.use_way_on(FakeWayOn.new())
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		director.start_day(DAY, FakeWalkEvents.new().set_plans(plans), rng,
+				DaySpec.DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN, null, level)
+		var sent: EventDef = null
+		for _tick in 12:
+			var due := director.due(10.0, _her(), Vector2.UP * Tuning.WALK_SPEED)
+			if not due.is_empty():
+				sent = due[0]
+				break
+		t.check(sent != null and sent.id() == escape.id() and sent.takes_a_passer_by_by() == null
+				and Shipped.rows().man_out_of(sent, DaySpec.for_day(DAY)).ends_the_day(),
+				"heat %d: the van she is sent is the escape's, whose man comes for her" % level)
 
 ## **A marble of her route sent ahead of her that has no room does not hold the route**
 ## (calm-pelican-6): with a lethal row's kept-clear field over the street round her, her bag rigged

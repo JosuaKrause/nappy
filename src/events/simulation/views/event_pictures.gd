@@ -294,23 +294,6 @@ const CAFE_SITTER_BY_VIEW_B := {
 	"front_diagonal": "events/cafe_sitter_front_diagonal_b",
 	"back_diagonal": "events/cafe_sitter_back_diagonal_b",
 }
-const VAN_VICTIM_BY_VIEW := {
-	"front": "events/van_victim_front",
-	"back": "events/van_victim_back",
-	"side": "events/van_victim_side",
-	"front_diagonal": "events/van_victim_front_diagonal",
-	"back_diagonal": "events/van_victim_back_diagonal",
-}
-## See `PERSON_BY_VIEW_B` for the frame-authoring rule. Read by `EventVehicleLook._draw_abduction()`
-## off `EventVehicleLook.victim_gait_is_stepping()`, her own short scripted walk to the van rather than the
-## ordinary distance-driven gait — see that function's doc.
-const VAN_VICTIM_BY_VIEW_B := {
-	"front": "events/van_victim_front_b",
-	"back": "events/van_victim_back_b",
-	"side": "events/van_victim_side_b",
-	"front_diagonal": "events/van_victim_front_diagonal_b",
-	"back_diagonal": "events/van_victim_back_diagonal_b",
-}
 const PROTESTER_BY_VIEW := {
 	"front": "events/protester_front",
 	"back": "events/protester_back",
@@ -1327,8 +1310,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
 					GUARD_LUNGING_BY_VIEW])
 		EventDef.Look.UNMARKED_VAN:
-			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW,
-					VAN_VICTIM_BY_VIEW, VAN_VICTIM_BY_VIEW_B])
+			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.ROBBER:
 			_collect_views(sources, [ROBBER_WAITING_BY_VIEW, ROBBER_ALERT_BY_VIEW,
 					ROBBER_ALERT_BY_VIEW_B, ROBBER_LUNGING_BY_VIEW, ROBBER_LUNGING_BY_VIEW_B])
@@ -1491,16 +1473,35 @@ const FIRE_ENGINE_CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 4.0,
 }
 
-## The canvas margins of the car family `look` belongs to — a patrol car's or the fire engine's —
-## both bodies a segment `EventDef.drives()` lays along the heading and a picture anchored over it.
+## The same for the unmarked van's views (`art/events/unmarked_van*.svg`, tyres included): the side
+## view's tyres touch its canvas's bottom row, the front and back views' wheels end five rows above
+## theirs and the diagonals' four.
+const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
+	"front": 5.0,
+	"back": 5.0,
+	"side": 0.0,
+	"front_diagonal": 4.0,
+	"back_diagonal": 4.0,
+}
+
+## The canvas margins of the car family `look` belongs to — a patrol car's, the fire engine's or the
+## unmarked van's — each a body `EventDef.drives()` lays along the heading and a picture anchored
+## over it.
 static func canvas_margins(look: EventDef.Look) -> Dictionary:
-	return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN if look == EventDef.Look.FIRE_ENGINE \
-			else POLICE_CAR_CANVAS_BOTTOM_MARGIN
+	match look:
+		EventDef.Look.FIRE_ENGINE:
+			return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN
+		EventDef.Look.UNMARKED_VAN:
+			return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN
+		_:
+			return POLICE_CAR_CANVAS_BOTTOM_MARGIN
 
 ## Whether `look` is a body whose picture is anchored over it by `EventLook.body_anchor()`: the
-## patrol car's and the fire engine's, the two looks of a car that drives (`EventDef.drives()`).
+## patrol car's, the fire engine's and the unmarked van's, the looks of a car that drives
+## (`EventDef.drives()`).
 static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
-	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE
+	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE \
+			or look == EventDef.Look.UNMARKED_VAN
 
 ## **Whether what a look trails (`LookSpec.trailing()`) is strung out behind it along whichever
 ## way it heads**: the schoolchildren's pack, whose children stand back along the ground their leader

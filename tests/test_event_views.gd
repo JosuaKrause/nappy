@@ -51,7 +51,6 @@ const FAMILY_DICTS := {
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
 	"cafe_sitter": EventPictures.CAFE_SITTER_BY_VIEW,
-	"van_victim": EventPictures.VAN_VICTIM_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
 	"leaf_blower": EventPictures.LEAF_BLOWER_BY_VIEW,
 	"robber_waiting": EventPictures.ROBBER_WAITING_BY_VIEW,

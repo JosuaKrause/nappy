@@ -46,7 +46,6 @@ const CASES: Array[String] = [
 	"_test_both_exits_are_reachable_through_the_open_cells_alone",
 	"_test_both_exits_are_reachable_past_every_body_the_escape_stands",
 	"_test_both_exits_are_reachable_past_every_standing_lethal_reach",
-	"_test_a_street_of_vans_leaves_a_walk_past_every_reach",
 	"_test_no_street_of_the_walk_stands_two_roadblocks",
 	"_test_a_roadblock_band_costs_nothing",
 	"_test_the_far_guard_leaves_with_his_partner",
@@ -355,8 +354,8 @@ func _test_both_exits_are_reachable_past_every_standing_lethal_reach(t: TestRunn
 			t.check(found, "seed %d: the %s is reached from the door past every standing lethal reach"
 					% [seed_value, "tunnel" if kind == CityExit.Kind.TUNNEL else "bridge"])
 	t.check(reaches > 0, "there were standing lethal reaches to keep out of (%d)" % reaches)
-	# The rule's own reading of one van and one roadblock, on open sidewalk: the van holds her off
-	# its 54px reach as well as its body, the roadblock its guard's catch as well as its band.
+	# The rule's own reading of one roadblock, on open sidewalk: it holds her off its guard's catch as
+	# well as its band.
 	var map: CityMap = _plan_for(SEEDS[0])["map"]
 	var ground := WalkGround.new(map)
 	var tile := Vector2i.ZERO
@@ -364,16 +363,6 @@ func _test_both_exits_are_reachable_past_every_standing_lethal_reach(t: TestRunn
 		if not map.is_on_home_block(candidate):
 			tile = candidate
 			break
-	var van := EventPlan.new(Shipped.rows().by_id("abduction"),
-			map.tile_to_world(tile))
-	var held := ground.held_by(van)
-	t.check(held.size() == ground.solids_of(van).size() + 1,
-			"a van holds one piece more than its body: its reach")
-	var reach: WalkGround.Solid = held[held.size() - 1]
-	var lethal := Shipped.rows().by_id("abduction").lethal_reach()
-	t.check(reach.stops_her_at(reach.centre + Vector2.RIGHT * (lethal - 2.0))
-			and not reach.stops_her_at(reach.centre + Vector2.RIGHT * (lethal + 2.0)),
-			"and that piece takes her centre exactly within %.0fpx" % lethal)
 	var band := EventPlan.new(Shipped.rows().escape_roadblock(),
 			map.tile_to_world(tile))
 	var band_held := ground.held_by(band)
@@ -393,64 +382,6 @@ func _test_both_exits_are_reachable_past_every_standing_lethal_reach(t: TestRunn
 	t.check(inside_the_band == 24,
 			"and every point of a ring just inside that catch is stopped by the band's own pieces "
 			+ "(%d of 24)" % inside_the_band)
-
-## **Where the reach is what decides it, the walk still gets through.** A bag of vans alone, a van on
-## every street that takes one (`_escape_rows_from()` with a bag of `{"abduction": 1}`, one marble a
-## street), packs the walk with parked vans; a placement that kept a sidewalk open past each van's
-## 22px body but not past its 54px reach could cut the walk to one exit. So with the rule
-## (`WalkGround.held_by()`), both exits are reached from the door past every body and every reach,
-## and this is what fails if the walk is not kept open (`WalkOpenRule` answering yes leaves a tunnel
-## or a bridge unreached on each of these seeds, with a van and a roadblock a street).
-const VAN_STREET_SEEDS := [1, 7, 8, 39]
-
-func _test_a_street_of_vans_leaves_a_walk_past_every_reach(t: TestRunner) -> void:
-	_vans_leave_a_walk_past_every_reach(t, "D", {"abduction": 1}, "a van a street")
-	# The bag drawn twice a street (`C`) stands a van, a roadblock or both on a street: the two
-	# marbles of a unit leave trial layouts standing in the walk's ground, which only ever gains
-	# bodies.
-	_vans_leave_a_walk_past_every_reach(t, "C", {"abduction": 1, "roadblock": 1},
-			"a van and a roadblock a street")
-
-func _vans_leave_a_walk_past_every_reach(t: TestRunner, bag_name: String, counts: Dictionary,
-		label: String) -> void:
-	var vans := 0
-	var roadblocks := 0
-	for seed_value: int in VAN_STREET_SEEDS:
-		var map := MapCache.of(seed_value)
-		_paint_day_one(map)
-		var bare := _bare_plan(map, seed_value)
-		var placed := _escape_rows_from(map, bare, counts, bag_name)
-		for row: EventPlan in placed:
-			if row.row_id() == "roadblock":
-				roadblocks += 1
-			else:
-				vans += 1
-		var whole: Array[EventPlan] = []
-		whole.assign((bare["seals"] as Array[EventPlan]).duplicate())
-		whole.append_array(placed)
-		var blocked := {}
-		_block_every_body(t, map, whole, blocked)
-		_block_every_standing_reach(t, map, whole, blocked)
-		var reached := _flood_past_the_bodies(map, blocked,
-				FinalePlanner.service_exit_world_position(map))
-		for kind: CityExit.Kind in [CityExit.Kind.TUNNEL, CityExit.Kind.BRIDGE]:
-			var exit := map.tile_to_world(FinalePlanner.exit_tile(map, kind))
-			var at := Vector2i(roundi(exit.x / BODY_FLOOD_STEP), roundi(exit.y / BODY_FLOOD_STEP))
-			var found := false
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
-					if reached.has(at + Vector2i(dx, dy)):
-						found = true
-			t.check(found, "seed %d, %s: the %s is reached past every van's reach"
-					% [seed_value, label, "tunnel" if kind == CityExit.Kind.TUNNEL else "bridge"])
-	t.check(vans > 80, "there were streets full of vans to walk past (%d)" % vans)
-	if counts.has("roadblock"):
-		# A van stands on about every street, so a roadblock on more than a third as many says the
-		# roadblock marbles were placed beside the vans, not refused (the case would otherwise be
-		# the vans' alone).
-		t.check(roadblocks * 3 > vans,
-				"and roadblocks stood on more than a third of those streets (%d beside %d vans)"
-				% [roadblocks, vans])
 
 ## Marks every grid point within the catch of a row the plan stands that is not mobile and ends the
 ## day, a pursuer waiting at its post included, measured from where its `EventInstance` stands, and
@@ -1298,10 +1229,10 @@ func _test_the_escape_stands_its_rows_on_the_days_own_ground(t: TestRunner) -> v
 		var placements: Array[EventPlan] = built["placements"]
 		var offered := {}
 		for placement in placements:
-			# An army truck is the director's to send ahead of her, left with no place of its own;
+			# An army truck or a van is the director's to send ahead of her, left with no place of its own;
 			# any other row left unplaced fails the check below.
 			if not ESCAPE_ROWS.has(placement.row_id()) \
-					or (placement.row_id() == "military_convoy" and not placement.is_placed()):
+					or (placement.is_sent_ahead() and not placement.is_placed()):
 				continue
 			asked += 1
 			var key := placement.row().get_instance_id()
@@ -1316,20 +1247,23 @@ func _test_the_escape_stands_its_rows_on_the_days_own_ground(t: TestRunner) -> v
 					% [seed_value, placement.row_id(), at])
 	t.check(asked > 0, "there were escape rows to ask about (%d)" % asked)
 
-## **The escape's trucks are the director's, not the dawn's**: each marble of the bag that draws the
-## army truck is a plan left with no place (the director sends it ahead of her as she walks), so no
-## truck stands on a street at dawn, and there are as many left for the director as the bag drew.
+## **The escape's trucks and vans are the director's, not the dawn's**: each marble of the bag that draws the
+## army truck or the van is a plan left with no place (the director sends it ahead of her as she walks),
+## so none stands on a street at dawn, and there are as many left for the director as the bag drew.
 ## The barrier trucks that seal the streets off her walk are another row and stay placed.
 func _test_the_escape_leaves_its_trucks_to_the_director(t: TestRunner) -> void:
 	var owed := 0
+	var vans := 0
 	for seed_value: int in SEEDS:
 		var placements: Array[EventPlan] = _plan_for(seed_value)["placements"]
 		for placement in placements:
-			if placement.row_id() == "military_convoy":
+			if placement.row_id() == "military_convoy" or placement.row_id() == "abduction":
 				owed += 1
 				t.check(not placement.is_placed(),
-						"seed %d: an army truck of the bag is not placed at dawn" % seed_value)
-	t.check(owed > 0, "the bag drew trucks for the director to send (%d)" % owed)
+						"seed %d: a truck or a van of the bag is not placed at dawn" % seed_value)
+				vans += 1 if placement.row_id() == "abduction" else 0
+	t.check(owed > 0 and vans > 0, "the bag drew trucks and vans for the director to send (%d, %d vans)"
+			% [owed, vans])
 
 ## The escape stands no mast: the game hands its dawn no mast site (`DayPlanner.plan_the_escape_city()`).
 const _NO_MASTS: Array[MastSites.Site] = []

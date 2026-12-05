@@ -2,8 +2,8 @@ extends RefCounted
 ## M108, "every living thing that moves has a stride" — the event half. `tests/test_event_views.gd`
 ## already pins each family's own five-view table and heading source; this suite pins the second
 ## frame every listed family gained beside it, and the alternation that picks between the two —
-## `EventInstance._advance_gait()`, and the look's `EventLook.gait_is_stepping()`,
-## `victim_gait_is_stepping()` and `idle_is_stepping()`.
+## `EventInstance._advance_gait()`, and the look's `EventLook.gait_is_stepping()`
+## and `idle_is_stepping()`.
 ##
 ## **The look's queries are asked of a look made round a fake event** (`FakeEvent.look_for()`),
 ## its stride set to what a real dog walker answers at that ground (`WALK`, read off one walked on
@@ -46,7 +46,6 @@ const GAIT_FAMILY_DICTS := {
 	"robber_alert": [EventPictures.ROBBER_ALERT_BY_VIEW, EventPictures.ROBBER_ALERT_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
 	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
-	"van_victim": [EventPictures.VAN_VICTIM_BY_VIEW, EventPictures.VAN_VICTIM_BY_VIEW_B],
 	"chatting_mother_walking":
 			[EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW, EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW_B],
 	"cat_running": [EventPictures.CAT_RUNNING_BY_VIEW, EventPictures.CAT_RUNNING_BY_VIEW_B],
@@ -75,7 +74,6 @@ func run(t: TestRunner) -> void:
 	_test_the_normal_dog_has_three_pictures_in_four_beats(t)
 	_test_a_walking_normal_dog_steps_rests_and_steps_the_other_way(t)
 	await _test_a_standing_normal_dog_rests(t)
-	_test_victim_gait_starts_on_frame_a_and_later_steps(t)
 	_test_idle_families_alternate_on_time_without_moving(t)
 	_test_idle_phase_offset_differs_by_siting(t)
 	_test_gait_and_idle_phase_reset_on_setup(t)
@@ -357,31 +355,6 @@ func _the_dog_drawn(instance: EventInstance) -> Array[String]:
 		if picture.begins_with("events/dog"):
 			pictures.append(picture)
 	return pictures
-
-## The victim's own scripted walk to the van is a straight lerp over `AbductionSpec.taken_over()` seconds
-## rather than anything that touches `_path_travelled`, so it gets its own derived query
-## (`victim_gait_is_stepping()`) instead of sharing `_gait_phase` — see that function's own doc. It
-## must start on frame a (`sin(0) == 0`) and later step, the same shape the distance-driven gait
-## has, over the fixed walk rather than an open-ended one.
-func _test_victim_gait_starts_on_frame_a_and_later_steps(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("abduction")
-	var event := FakeEvent.new()
-	# A third of the way into the walk, so a look that ignored whether a take is running would be
-	# stepping.
-	event.victim_walked = def.takes_a_victim_by().taken_over() * 0.37
-	var look := event.look_for(def)
-	t.check(not look.victim_gait_is_stepping(), "no take is running yet")
-	event.taking_a_victim = true
-	event.victim_walked = 0.0
-	t.check(not look.victim_gait_is_stepping(), "the walk starts on frame a")
-	var saw_b := false
-	var steps := int(def.takes_a_victim_by().taken_over() / STEP)
-	for i in steps:
-		event.victim_walked += STEP
-		if look.victim_gait_is_stepping():
-			saw_b = true
-	t.check(saw_b, "the walk steps into its own mid-stride frame before it finishes")
-	event.free()
 
 # ------------------------------------------------------------------- the idle timer ---
 

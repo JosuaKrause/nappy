@@ -1,0 +1,141 @@
+extends RefCounted
+## **The man a van lets out who takes a passer-by** (`EventGrab`), through the event he is: his notice
+## through, he runs at the nearest passer-by the crowd names, takes the one he reaches and walks back
+## with them, or gives up and walks back with nobody, each with one `taken` line. The crowd is a
+## `PassersBy` whose two answers are this suite's own, as the composition root hands the real ones in
+## (`PassersBy.use()`); the man is a real event over open ground, stepped by hand, where she stands
+## far from him so nothing but the take decides what he does.
+
+const STEP := 1.0 / 60.0
+## Where she stands: far from him, and her view is not asked of a rig with no camera.
+const HER_PLACE := Vector2(900.0, 0.0)
+
+func run(t: TestRunner) -> void:
+	_test_he_takes_the_one_he_reaches(t)
+	_test_he_walks_back_with_nobody_when_none_is_near(t)
+	_test_he_gives_up_after_a_walker_he_cannot_catch(t)
+	_test_he_gives_up_when_the_crowd_lets_none_go(t)
+	_test_he_never_goes_for_her(t)
+	_test_his_run_round_trips(t)
+
+## The man a cold unmarked van lets out, on day 1's ground.
+static func _man() -> EventDef:
+	var rows := Shipped.rows()
+	return rows.man_out_of(rows.by_id("abduction"), DaySpec.for_day(1))
+
+## A man standing at the origin whose crowd answers with `nearest` and `take`, his trace read into
+## `lines`, her place told to `where`.
+func _man_with(passers: PassersBy, lines: Array[String], where: WhereSheIs) -> EventInstance:
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+			.tracing_to(RecordingTrace.new(lines))
+	var crowd := surroundings.passers_by()
+	crowd.use(func(to: Vector2, within: float, inside: Rect2) -> Vector2:
+				return passers.nearest(to, within, inside),
+			func(at: Vector2, within: float) -> PasserBy:
+				return passers.take(at, within))
+	var instance := EventInstance.new()
+	instance.setup(_man(), Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT, surroundings)
+	where.tell(HER_PLACE)
+	return instance
+
+## A crowd with one walker standing where `walker` says, who is given up when asked for.
+static func _crowd_of_one(walker: Vector2) -> PassersBy:
+	var crowd := PassersBy.new()
+	crowd.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return walker,
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+	return crowd
+
+func _advance(instance: EventInstance, seconds: float) -> void:
+	for i in int(round(seconds / STEP)):
+		instance.step(STEP)
+
+## How many of `lines` are a take, and the lines.
+static func _takes(lines: Array[String]) -> Array[String]:
+	var takes: Array[String] = []
+	for line in lines:
+		if line.begins_with("taken "):
+			takes.append(line)
+	return takes
+
+func _test_he_takes_the_one_he_reaches(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var take := _man().pursuit().take()
+	var instance := _man_with(_crowd_of_one(Vector2(take.grabs_within() * 0.5, 0.0)), lines,
+			WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() + 0.2)
+	t.check(_takes(lines).is_empty(), "nothing is taken while his hand is raised")
+	_advance(instance, 3.0)
+	var takes := _takes(lines)
+	t.check(takes.size() == 1 and takes[0].contains("takes a passer-by"),
+			"he takes the walker he reaches, once (%s)" % str(takes))
+	t.check(instance.is_on_its_way_out() or instance.is_gone(), "and walks back to the van's door")
+	_advance(instance, 5.0)
+	t.check(_takes(lines).size() == 1, "and says so only once")
+	instance.free()
+
+func _test_he_walks_back_with_nobody_when_none_is_near(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var instance := _man_with(PassersBy.new(), lines, WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() + 1.0)
+	var takes := _takes(lines)
+	t.check(takes.size() == 1 and takes[0].contains("takes nobody"),
+			"with nobody in reach when his second ends he takes nobody, once (%s)" % str(takes))
+	t.check(instance.is_on_its_way_out() or instance.is_gone(), "and walks back to the van")
+	instance.free()
+
+## A walker who stays the same distance ahead of him however far he runs.
+func _test_he_gives_up_after_a_walker_he_cannot_catch(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var take := _man().pursuit().take()
+	var ahead := PassersBy.new()
+	var instance := _man_with(ahead, lines, WhereSheIs.nowhere())
+	ahead.use(func(to: Vector2, _within: float, _inside: Rect2) -> Vector2:
+				return to + Vector2(take.grabs_within() * 0.9, 0.0),
+			func(_at: Vector2, _within: float) -> PasserBy: return null)
+	_advance(instance, _man().telegraphs_for() + take.gives_up_after() * 0.5)
+	t.check(_takes(lines).is_empty(), "he is still running at one before his time is up")
+	_advance(instance, take.gives_up_after() * 0.5 + 1.0)
+	var takes := _takes(lines)
+	t.check(takes.size() == 1 and takes[0].contains("none reached in time"),
+			"and walks back with nobody once it is, once (%s)" % str(takes))
+	instance.free()
+
+func _test_he_gives_up_when_the_crowd_lets_none_go(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var take := _man().pursuit().take()
+	var crowd := PassersBy.new()
+	var instance := _man_with(crowd, lines, WhereSheIs.nowhere())
+	crowd.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2:
+				return Vector2(take.grabs_within() * 0.5, 0.0),
+			func(_at: Vector2, _within: float) -> PasserBy: return null)
+	_advance(instance, _man().telegraphs_for() + 3.0)
+	var takes := _takes(lines)
+	t.check(takes.size() == 1 and takes[0].contains("none reached in time"),
+			"a walker the crowd will not give up is nobody he holds (%s)" % str(takes))
+	instance.free()
+
+## Her place is nowhere he runs to: he takes his errand to the walker, and she stays where she is.
+func _test_he_never_goes_for_her(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var take := _man().pursuit().take()
+	var instance := _man_with(_crowd_of_one(Vector2(-take.grabs_within() * 0.5, 0.0)), lines,
+			WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() + 3.0)
+	t.check(instance.global_position.x <= 1.0,
+			"he went the other way from her (%.0f)" % instance.global_position.x)
+	t.check(not instance.has_stopped_her(), "and stopped nobody")
+	instance.free()
+
+func _test_his_run_round_trips(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var take := _man().pursuit().take()
+	var first := _man_with(_crowd_of_one(Vector2(take.grabs_within() * 0.5, 0.0)), lines,
+			WhereSheIs.nowhere())
+	_advance(first, _man().telegraphs_for() + 3.0)
+	var state := first.save()
+	var second := _man_with(PassersBy.new(), [], WhereSheIs.nowhere())
+	second.restore(state)
+	t.check(second.save().state_of("EventGrab") == state.state_of("EventGrab"),
+			"what he held and how long he ran come back")
+	first.free()
+	second.free()

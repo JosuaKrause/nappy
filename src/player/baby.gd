@@ -59,7 +59,7 @@ const EXCITEMENT_NEARLY_CRYING := 80.0
 ## **Tightened once**, on playtest 128's "we can make the extra push needed to end the day a tiny
 ## bit more aggressive/tighter" (M100, `docs/TODO.md`). `tests/probes/m96_crying_at_the_top.gd`
 ## swept 9.5/3s, 10/4s and 9.5/4s against one bump at the cap and the loudest stationary rows
-## (`night_raid`, `curfew_announce`, `abduction`), walked past and stood in: widening the window to
+## (`night_raid`, `curfew_announce`), walked past and stood in: widening the window to
 ## 4s changed no measured outcome, since every scenario's own mass already clears its threshold
 ## well inside 3s once she is actually in a source's field, so only the mass moved. 9.5 still
 ## leaves one bump at the cap (8.9 points of overflow, the same measurement M96 made) a real 0.6

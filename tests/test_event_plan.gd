@@ -120,12 +120,8 @@ func _test_what_stands_clear_of_it(t: TestRunner) -> void:
 ## post, nothing for a row that moves.
 func _test_the_ground_it_shuts(t: TestRunner) -> void:
 	var at := Vector2(320, 320)
-	var van_def := Shipped.rows().by_id("abduction")
-	var van := EventPlan.new(van_def, at)
-	t.check(van_def.obstructs_within() < van_def.lethal_reach()
-			and is_equal_approx(van.blocking_radius(), van_def.lethal_reach()) and van.obstructs(),
-			"a van shuts the ground its catch covers, wider than its body (%.0fpx)"
-			% van.blocking_radius())
+	var driving := EventPlan.new(Shipped.rows().by_id("abduction"), at)
+	t.check(not driving.obstructs(), "a van that drives and never kills shuts no ground")
 	var hunting_def := Shipped.rows().heated(Shipped.rows()
 			.by_id("roadblock"),
 			EventDef.HEAT_HUNTS_LEVEL)

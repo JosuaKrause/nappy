@@ -7,11 +7,6 @@ extends RefCounted
 ## her: its own physics ticks hand every instance where she is and start the hold
 ## (`CheckpointController.check_detentions()`), and hers run the lock down, on real frames of one
 ## tick each (`PhysicsTicks`).
-##
-## Plus the van: `abduction` draws its own scripted victim rather than touching a real `CrowdAgent`
-## (docs/TODO.md, M56) -- drawing and telemetry only, so a data-level rig can drive the whole scene
-## by hand -- and a `HuntSpec` on the `HUNTS` rung, which turns the same row into a pursuer past
-## `EventDef.HEAT_HUNTS_LEVEL` (docs/EVENTS.md, "The heat"), stated against the fully heated copy.
 
 const STEP := 1.0 / 60.0
 ## The seed of the run each test hands its manager.
@@ -28,31 +23,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_conversation_only_starts_inside_detain_radius(t)
 	await _test_a_conversation_happens_once_per_instance(t)
 	await _test_a_mother_streamed_out_after_her_chat_does_not_come_back(t)
-	_test_the_take_begins_only_once_she_is_close(t)
-	_test_a_completed_take_is_logged_exactly_once(t)
-	_test_a_hunting_van_draws_no_victim(t)
-	_test_a_hunting_van_stays_solid_once_it_notices_her(t)
 
-
-## A live event of `def`, set up as `EventSpawner.create()` sets one up: its `trace`, where one is
-## given, handed in before `setup()`, which hands it on to its behaviours.
-func _instance(t: TestRunner, def: EventDef, at := Vector2.ZERO,
-		path := PackedVector2Array(), where: WhereSheIs = null,
-		trace: RunTrace = null) -> EventInstance:
-	var instance := EventInstance.new()
-	var surroundings := EventSurroundings.new().reading(Shipped.rows())
-	if where != null:
-		surroundings.hearing(where)
-	if trace:
-		surroundings.tracing_to(trace)
-	instance.setup(def, at, path, Vector2.RIGHT, surroundings)
-	t.add_child(instance)
-	instance.set_process(false)
-	return instance
-
-func _advance(instance: EventInstance, seconds: float) -> void:
-	for i in int(round(seconds / STEP)):
-		instance.step(STEP)
 
 ## A manager over a bare map and a run of its own, set up as the escape's building is
 ## (`EventSurroundings.on()`, then `EventManager.setup()`), and in the tree: its own physics tick
@@ -325,98 +296,3 @@ func _test_a_mother_streamed_out_after_her_chat_does_not_come_back(t: TestRunner
 			"and walking back past her place brings no second conversation")
 	stroller.free()
 	_free_manager(manager)
-
-# `abduction` draws its own scripted victim rather than touching a real `CrowdAgent` — see
-# docs/TODO.md, M56. Drawing and telemetry only, so a data-level rig can drive the whole scene by
-# hand: `WhereSheIs.tell()` is the same call `EventManager` makes every frame in the real game.
-
-## The design's own sentence is that the take "only means anything where she can see it happen" —
-## a van she never comes near takes nobody, and it begins the moment she does.
-func _test_the_take_begins_only_once_she_is_close(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("abduction")
-	var instance_where := WhereSheIs.nowhere()
-	var instance := _instance(t, def, Vector2.ZERO, PackedVector2Array(), instance_where)
-	instance_where.tell(Vector2(def.heard_within() + 40.0, 0.0))
-	_advance(instance, 2.0)
-	t.check(not instance.is_taking_a_victim(), "outside the field, nothing has started")
-
-	instance_where.tell(Vector2(def.heard_within() - 20.0, 0.0))
-	instance.step(STEP)
-	t.check(instance.is_taking_a_victim(), "and it begins the frame she comes inside it")
-	instance.free()
-
-## One telemetry entry, written once — not per frame, and not before the walk actually finishes.
-func _test_a_completed_take_is_logged_exactly_once(t: TestRunner) -> void:
-	var lines: Array[String] = []
-	var def := Shipped.rows().by_id("abduction")
-	var instance_where := WhereSheIs.nowhere()
-	var instance := _instance(t, def, Vector2.ZERO, PackedVector2Array(), instance_where,
-			RecordingTrace.new(lines))
-	instance_where.tell(Vector2(def.heard_within() - 20.0, 0.0))
-	_advance(instance, instance.row().takes_a_victim_by().taken_over() * 0.5)
-	t.check(_takes(lines) == 0, "nothing is logged while the walk is still happening")
-
-	_advance(instance, instance.row().takes_a_victim_by().taken_over())
-	t.check(_takes(lines) == 1, "exactly one entry once it completes (%d)" % _takes(lines))
-
-	# Long past the completion, the count must not grow — the flag latches rather than re-firing.
-	_advance(instance, 5.0)
-	t.check(_takes(lines) == 1, "and it never logs a second time (%d)" % _takes(lines))
-	instance.free()
-
-## How many of the instance's own lines are a take.
-static func _takes(lines: Array[String]) -> int:
-	var takes := 0
-	for line in lines:
-		takes += 1 if line.begins_with("taken ") else 0
-	return takes
-
-# a `HuntSpec` on the `HUNTS` rung turns the same row into a hunter on foot past `EventDef.HEAT_HUNTS_LEVEL` — see
-# docs/EVENTS.md, "The heat". Stated against the fully heated copy, the way `tests/test_heat.gd`'s
-# own pursuit tests are.
-
-func _hunting_abduction() -> EventDef:
-	return Shipped.rows().heated(Shipped.rows().by_id("abduction"),
-			Tuning.RESISTANCE_GOAL)
-
-## A hunting van has other business: the moment it stops waiting, an in-progress take is
-## abandoned rather than finished — no victim drawn again, taken or not, and nothing logged for a
-## take that never completed.
-func _test_a_hunting_van_draws_no_victim(t: TestRunner) -> void:
-	var lines: Array[String] = []
-	var hot := _hunting_abduction()
-	var instance_where := WhereSheIs.nowhere()
-	var instance := _instance(t, hot, Vector2.ZERO, PackedVector2Array(), instance_where,
-			RecordingTrace.new(lines))
-	# Inside the field but outside the trigger, so it is only waiting — the take may begin exactly
-	# as it would for a cold van.
-	instance_where.tell(Vector2(hot.notice_within() + 20.0, 0.0))
-	instance.step(STEP)
-	t.check(instance.is_taking_a_victim(), "waiting, it takes a bystander exactly like a cold van")
-
-	# Now she comes inside the trigger: it notices her and stops waiting, in the same frame.
-	instance_where.tell(Vector2(hot.notice_within() - 10.0, 0.0))
-	instance.step(STEP)
-	t.check(not instance.is_waiting(), "she is inside the trigger, so it turns and notices her")
-	t.check(not instance.is_taking_a_victim(), "and the take it was running is abandoned")
-
-	_advance(instance, 5.0)
-	t.check(_takes(lines) == 0, "nothing is ever logged for a take that never finished")
-	instance.free()
-
-## Anything that stands still is solid at the width it is drawn, and a hunting van stands still:
-## it hunts on foot (`HuntSpec.letting_out()`, inbox #669 in coral-lark: "Same as the
-## police"), letting its men out rather than moving, so its body stays where it is once it has
-## noticed her too.
-func _test_a_hunting_van_stays_solid_once_it_notices_her(t: TestRunner) -> void:
-	var hot := _hunting_abduction()
-	var instance_where := WhereSheIs.nowhere()
-	var instance := _instance(t, hot, Vector2.ZERO, PackedVector2Array(), instance_where)
-	t.check(instance.is_solid(), "a hunting van still parked is solid, exactly like a cold one")
-
-	instance_where.tell(Vector2(hot.notice_within() - 10.0, 0.0))
-	instance.step(STEP)
-	t.check(not instance.is_waiting(), "she is inside the trigger, so it stops waiting")
-	t.check(instance.is_solid() and instance.officers_owed() == 2,
-			"and it stays solid where it stands, owing the two men it lets out")
-	instance.free()
