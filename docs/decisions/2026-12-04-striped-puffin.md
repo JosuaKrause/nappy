@@ -14,7 +14,7 @@ bag in about one street a plan: 23 of 712 draws over 24 seeds owed six, and the 
 the bag), the truck is judged alone
 among the plans handed in and laid nowhere in the street, and the street draws on, so it stands one placed
 row whenever the bag holds one that fits. Before, a truck's marble was the street's one marble and the
-street stood nothing: that, and not the one empty marble, was the 44% of streets with nothing. (2)
+street stood nothing: that, and not the one empty marble, was the 45% of streets with nothing. (2)
 `DaySpec.ESCAPE_BAGS` gains `E`, the default: 36 trucks, 26 explosions, 3 vans, 2 roadblocks and 1 empty
 marble. The vans, roadblocks and empty marble are bag `D`'s counts; the explosions fill the rest of a
 plan's streets and the trucks are the most. Bags `A` to `D` are drawn by the new rule too.

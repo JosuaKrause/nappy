@@ -2728,7 +2728,7 @@ her, past an explosion's crater by the street's other lane, since the crater is 
 (`lane_crater`), and through the box behind her by the way out that goes on, never into a sealed
 street. **The player's frequency order, trucks, then explosions, then vans, then barriers (inbox #785 in
 minty-lemur), holds in the default bag's counts and not in what her walk meets**: under the default bag
-and its predecessor a walk hears more explosions than it meets trucks, and owing more trucks or a shorter
+a walk hears more explosions than it meets trucks, and owing more trucks or a shorter
 handout wait does not change that, where a truck can come being the lanes'. Whether the order is the
 bag's or what she meets is the player's to say. The figures are the record striped-puffin's. The trucks'
 noise is what a walk with more trucks costs: more walks end in crying and fewer get out. Every other danger the escape
