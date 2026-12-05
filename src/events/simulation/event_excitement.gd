@@ -168,7 +168,10 @@ func _projected_field(sample: Vector2, velocity: Vector2) -> float:
 ## building still stands between them; whether it should ask is open to overturn (the polite-rabbit
 ## record says why it does not). **Without the telegraph gate**: a `cyclist` ridden straight at her
 ## through its telegraph reads red, or the doubled caret would come only in its last fraction of a
-## second. Waiting, finished or leaving refuses it: there is no course to be lethal on.
+## second. Waiting, finished or leaving refuses it: there is no course to be lethal on. **So does the
+## raised hand of the man an unmarked van lets out** (the escape van's included,
+## `EventInstance.is_warning_by_his_raised_hand_alone()`): he cannot catch her before his warning is
+## over, and the two kinds of van look alike until the dangerous man charges.
 ##
 ## **A car that drives asks its own strike along its own course** (`EventCarDriving.will_strike()`).
 ##
@@ -176,8 +179,9 @@ func _projected_field(sample: Vector2, velocity: Vector2) -> float:
 func will_be_lethal(player_position: Vector2) -> bool:
 	if _row.drives():
 		return _event.will_strike(player_position)
-	# The doubled caret, hollow or filled, is held down through a raised hand that warns alone: he
-	# cannot catch her before his warning is over, and the two men of a van look alike until then.
+	# The doubled caret, hollow or filled, is held down through the raised hand of the man an
+	# unmarked van lets out: he cannot catch her before his warning is over, and the two kinds of van
+	# look alike until then.
 	if _event.is_warning_by_his_raised_hand_alone():
 		return false
 	if _event.is_gone() or _event.is_on_its_way_out() or _event.is_waiting() \

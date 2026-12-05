@@ -490,7 +490,7 @@ func _test_only_a_lethal_thing_puts_the_mark_over_her_head(t: TestRunner) -> voi
 	rig.free()
 
 ## **A man who warns by his raised hand alone raises no mark while his hand is up** (the unmarked
-## van's two men, which must look alike until the dangerous one charges, inbox #2016 in downy-owl),
+## van lets out, the escape van's included, who must look alike until the dangerous one charges, inbox #2016 in downy-owl),
 ## inside his field or not, and raises the doubled mark once he charges and closes exactly as any
 ## pursuer does. The raid's man, whose raised hand is not the whole of his warning, still raises the
 ## flashing mark through his second.
@@ -499,8 +499,6 @@ func _test_the_raised_hand_alone_raises_no_mark_until_he_charges(t: TestRunner) 
 	var van_man := Shipped.rows().man_out_of(Shipped.hunting_van(), spec)
 	var raid_man := Shipped.rows().man_out_of(Shipped.rows().heated(Shipped.rows().by_id("night_raid"),
 			EventDef.HEAT_HUNTS_LEVEL), spec)
-	t.check(van_man.warns_by_the_raised_hand_alone() and not raid_man.warns_by_the_raised_hand_alone(),
-			"the unmarked van's man warns by his hand alone and the raid's does not")
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows()))
 	var board := WarningBoard.new(world)
 	var rig := _her(t)

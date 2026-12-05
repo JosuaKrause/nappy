@@ -1393,7 +1393,7 @@ func is_standing_for_its_notice() -> bool:
 	return (stands or _stands_for_this_notice) and is_telegraphing() \
 			and (_def.waits_for_her() or _def.starts_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER))
 
-## **Whether it is a man standing for his notice who warns by his raised hand alone**
+## **Whether it is the man an unmarked van lets out, standing for his notice, who warns by his raised hand alone**
 ## (`EventDef.warns_by_the_raised_hand_alone()`): while true, neither the mark over her head nor the
 ## doubled red caret is raised for him, and from his first charging frame both are as for any pursuer.
 func is_warning_by_his_raised_hand_alone() -> bool:

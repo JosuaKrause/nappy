@@ -739,6 +739,13 @@ func presses_by_its_men() -> bool:
 func keeps_its_mens_least_gap() -> bool:
 	return _hunting != null and _hunting.keeps_his_least_gap()
 
+## **Whether the man this copy lets out warns by his raised hand alone**: its live hunt (`_hunting`) says so
+## (`HuntSpec.warning_by_his_raised_hand_alone()`), as the unmarked van's and the escape van's do. What
+## `EventCatalogue.man_out_of()` reads to give the man `WarningSpec.by_the_raised_hand_alone()`; false for a
+## copy with no live hunt.
+func its_man_warns_by_his_raised_hand_alone() -> bool:
+	return _hunting != null and _hunting.warns_by_his_raised_hand_alone()
+
 ## How many men this copy lets out once it stops for her (`HuntSpec.lets_out()`), or 0.
 func lets_out() -> int:
 	return _hunting.lets_out() if _hunting else 0
@@ -1330,6 +1337,10 @@ func validate() -> bool:
 	if _hunts != null and (_hunts.lets_out() > 0) == (_hunts.pursuit() != null):
 		push_error("event '%s' hunts neither by letting men out nor by pursuing, or both" % _id)
 		return false
+	for each_hunt: HuntSpec in [_hunts, _hunting]:
+		if each_hunt != null and each_hunt.warns_by_his_raised_hand_alone() and each_hunt.lets_out() == 0:
+			push_error("event '%s' has its man warn by his raised hand alone but lets no man out" % _id)
+			return false
 	if _hunts != null and _hunts.keeps_his_least_gap() and _hunts.lets_out() == 0:
 		push_error("event '%s' keeps its men's least gap but lets no man out" % _id)
 		return false
@@ -2140,7 +2151,8 @@ func telegraphs_its_coming() -> bool:
 
 ## **Whether the man it is warns by his raised hand alone while he stands for his notice**
 ## (`WarningSpec.by_the_raised_hand_alone()`): no mark over her head and no doubled red caret
-## until he charges. The unmarked van's two men.
+## until he charges. The man an unmarked van lets out, the escape van's included
+## (`its_man_warns_by_his_raised_hand_alone()`).
 func warns_by_the_raised_hand_alone() -> bool:
 	return _warning.warns_by_the_raised_hand_alone()
 

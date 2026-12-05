@@ -44,8 +44,8 @@ var _badge_notice := Tuning.OFFSCREEN_NOTICE
 ## **Whether the man this warns of warns by his raised hand alone**: through the seconds he stands
 ## for his notice (`PursuitSpec.stands_for_its_notice()`) he raises neither the mark over her head
 ## nor the doubled red caret, hollow or filled, and from his first charging frame he raises both as
-## any pursuer does. True of the two men an unmarked van lets out, who must look alike until the
-## one who comes for her charges (inbox #2016 in downy-owl: the two vans cannot be told apart).
+## any pursuer does. True of the man an unmarked van lets out, the escape van's included: the one who
+## comes for her and the one who takes a passer-by must look alike until the dangerous one charges (inbox #2016 in downy-owl: the two vans cannot be told apart).
 var _by_the_raised_hand_alone := false
 
 ## A warning that lasts `seconds`: announced, moving through it, not warned of first, with the

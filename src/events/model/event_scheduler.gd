@@ -300,7 +300,8 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 ## *(2026-09-19: "I still spawn with flashing !!! in the city.")* The doubled exclamation mark over
 ## her head means *this will end your day*, and `WarningBoard.warn_about_the_ground_she_is_on()`
 ## raises it for any lethal row still telegraphing — or still waiting to notice her — whose
-## **outer** radius covers her, because that radius is exactly what the fairness contract promises
+## **outer** radius covers her (the man an unmarked van lets out, whom no placement puts down, is the
+## one exception while his hand is up), because that radius is exactly what the fairness contract promises
 ## her time to walk out of. A row placed inside it has therefore already spent her notice before
 ## she has taken a step, which is the same defect as a body on her spawn read one field wider: on
 ## the seed the player walked, an `abduction` van stood 143px away with a 250px field.

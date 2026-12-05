@@ -13,7 +13,7 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   charging now, never sized to its reach, and nothing else gets one by analogy.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
-- **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark, and a man who warns by his raised hand alone (`WarningSpec.by_the_raised_hand_alone()`, the unmarked van's two men) raises neither it nor the doubled caret while his hand is up.**
+- **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
 - **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
@@ -52,9 +52,9 @@ since it is a warning put up before its thing exists.
 - the **entity itself** carries most of it
 - a **caret above the entity** for anything projected to net her that much if both keep doing what
   they are doing — amber at `Tuning.EXPECTED_IMPACT_POINTS`; doubled deep red when the source's own
-  course, her position held fixed, reaches its lethal reach, except while a man's raised hand is
-  his whole warning; flashing and hollow while it has not started yet, steady and filled once it
-  has
+  course, her position held fixed, reaches its lethal reach, except for the man an unmarked van
+  lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`) while his hand is up;
+  flashing and hollow while it has not started yet, steady and filled once it has
 - a **badge at the screen edge** for something lethal or faster than a walk that is warned of
   before it exists, and for the escape city's explosion, the player's explicit ask
   (minty-lemur #785), as the loose dog is their explicit exception the other way: up for the
@@ -172,7 +172,7 @@ Nothing in `tests/test_danger.gd` can see a moment, which is why the `cue` telem
 Every other cue says *a thing exists*. That one says **the fairness contract is now about you and
 the clock has started**, which is the difference between information and instruction.
 
-**Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise it, and not a man whose raised hand is his whole warning while it is up** (the unmarked van's two men look alike until the one who comes for her charges, inbox #2016 in downy-owl; he raises it from his first charging frame). Raised for every telegraph it would mean "a
+**Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise it, and not the man an unmarked van lets out (the escape van's included) while his hand is up**: the man who comes for her and the man who takes a passer-by look alike until the dangerous one charges, and he raises it from his first charging frame. His warning in that second is still two channels with the sound off, the raised hand (a picture) and the van stopping to let him out (a motion), after the van's badge, so the two-channel rule holds and only the mark is withheld. Raised for every telegraph it would mean "a
 number is about to move faster" for most of the catalogue — which the meter already says, and the
 player's verdict on that (PLAYTEST-05 3) was that she can just keep doing what she was doing.
 
@@ -335,6 +335,16 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **The man an unmarked van lets out raises neither the mark over her head nor the doubled caret
+  while his hand is up** (the escape van's included): the orchestrator's pick in the design of the
+  abduction van, open to the player's overturn. The player's words it extends are
+  PLAYTEST-05 3 (the mark that does nothing is ignored) and inbox #2016 in downy-owl (the two vans
+  cannot be told apart); neither says how to make them look alike. The alternatives are the mark for
+  both men, which says something false on every day below the hunting rung and rebuilds the
+  PLAYTEST-05 3 complaint, and the mark for the dangerous man only, which is honest and is the tell a
+  second before the lunge. The setting is the vehicle's own (`HuntSpec.warning_by_his_raised_hand_alone()`),
+  the alternative being every man a vehicle lets out, the raid's included.
 
 - **A thought bubble's hint is also said as a short line of words on the HUD, every time the bubble
   shows**: the player asked for multiple channels for what the game tells them (inbox #1976 in

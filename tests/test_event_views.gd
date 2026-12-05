@@ -905,10 +905,15 @@ func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) 
 	var alike := true
 	var never_doubled := true
 	var frames := 0
-	for i in int(round((comes_for_her.telegraphs_for() - 0.05) / STEP)):
+	var standing := true
+	while standing:
 		var seen: Array = []
 		for k in men.size():
 			_hold(men[k], wheres[k], her, STEP)
+			standing = standing and men[k].is_standing_for_its_notice()
+		if not standing:
+			break
+		for k in men.size():
 			var drawer := DrawnEvent.drawer_of(men[k])
 			if not men[k].is_inside_tree():
 				t.add_child(men[k])
@@ -918,11 +923,12 @@ func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) 
 			for entry in drawer.shown():
 				calls.append([entry["kind"], entry["picture"], entry["hollow"], entry["colour"], entry["size"]])
 			seen.append(calls)
-			never_doubled = never_doubled and men[k].is_standing_for_its_notice() \
-					and men[k].source().caret_strength() != 2
+			never_doubled = never_doubled and men[k].source().caret_strength() != 2
 		alike = alike and seen[0] == seen[1]
 		frames += 1
-	t.check(frames > 0 and alike, "through his raised hand the two men issue the same draw calls (%d frames)" % frames)
+	var notice_frames := int(round(comes_for_her.telegraphs_for() / STEP))
+	t.check(frames >= notice_frames - 1 and alike,
+			"through his whole notice, to the frame before he charges, the two men issue the same draw calls (%d of %d frames)" % [frames, notice_frames])
 	t.check(never_doubled, "and neither carries the doubled red caret while he stands, though she is inside his reach")
 	for k in men.size():
 		_hold(men[k], wheres[k], her, 0.2)

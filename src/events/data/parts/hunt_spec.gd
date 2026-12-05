@@ -51,6 +51,13 @@ var _catch := LethalSpec.none()
 ## vans stand where they stand.
 var _keeps_his_least_gap := false
 
+## **Whether the man it lets out warns by his raised hand alone** (`WarningSpec.by_the_raised_hand_alone()`):
+## through the second he stands with his hand up he raises neither the mark over her head nor the doubled
+## caret. Said by the unmarked van and the escape van, whose man comes for her or takes a passer-by and must
+## look the same either way; a setting of its own, so a vehicle given a least gap for its own reasons does
+## not silently lose the mark for a lethal man.
+var _its_man_warns_by_his_hand_alone := false
+
 ## **Whom the men it lets out come after**: a passer-by (`TakeSpec`), or null for a man who comes for her.
 ## Said by the van's cold copy, whose man's errand is a passer-by and never her day; until the crowd answers
 ## `PassersBy` he finds nobody and walks back. The rung's copy leaves it out and its man comes for her.
@@ -87,6 +94,12 @@ func keeping_his_least_gap() -> HuntSpec:
 	spec._keeps_his_least_gap = true
 	return spec
 
+## The same hunt whose man warns by his raised hand alone.
+func warning_by_his_raised_hand_alone() -> HuntSpec:
+	var spec := _copy()
+	spec._its_man_warns_by_his_hand_alone = true
+	return spec
+
 ## The same hunt whose men take a passer-by as `take` says, instead of coming for her.
 func taking_a_passer_by(take: TakeSpec) -> HuntSpec:
 	assert(take != null, "a hunt that takes a passer-by says how")
@@ -119,6 +132,10 @@ func catch() -> LethalSpec:
 func keeps_his_least_gap() -> bool:
 	return _keeps_his_least_gap
 
+## Whether the man it lets out warns by his raised hand alone.
+func warns_by_his_raised_hand_alone() -> bool:
+	return _its_man_warns_by_his_hand_alone
+
 ## How the men it lets out take a passer-by, or null when they come for her.
 func take() -> TakeSpec:
 	return _take
@@ -130,5 +147,6 @@ func _copy() -> HuntSpec:
 	spec._pursuit = _pursuit
 	spec._catch = _catch
 	spec._keeps_his_least_gap = _keeps_his_least_gap
+	spec._its_man_warns_by_his_hand_alone = _its_man_warns_by_his_hand_alone
 	spec._take = _take
 	return spec
