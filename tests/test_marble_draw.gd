@@ -498,8 +498,7 @@ func _test_a_row_handed_to_the_director_is_recorded_unplaced(t: TestRunner) -> v
 
 ## **A truck is not one of a street's marbles** (inbox #1185 in gentle-owl, "one per street"): a street
 ## that draws one marble draws on past every truck it owes the director, and stands the row after them
-## alone, on a location of its own that no truck took; a walk that hands the director nothing counts
-## the truck as the street's one marble.
+## alone; a walk that hands the director nothing counts the truck as the street's one marble.
 func _test_a_truck_handed_to_the_director_is_not_the_streets_marble(t: TestRunner) -> void:
 	var ids: Array[String] = ["military_convoy", "military_convoy", "cafe_tables"]
 	var rows := _rows(ids)

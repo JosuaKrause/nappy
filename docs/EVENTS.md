@@ -2679,7 +2679,7 @@ street draws a set number of marbles, one in every bag but `C`, and so stands th
 (`marbles_a_street()`), and every street is drawn before she sets off, in the order the walk names
 its streets, each judged among everything drawn before it (`draws_before_she_sets_off()`). The bag is one of `DaySpec.ESCAPE_BAGS`,
 `DaySpec.DEFAULT_ESCAPE_BAG` unless `--escape-bag` names another: 36 army trucks, 26 explosions, 3
-vans, 2 roadblocks and 1 empty marble, so that every open street but about one stands its one event *(downy-owl:
+vans, 2 roadblocks and 1 empty marble, so that every open street but about one stands its one event *(inbox #2015 in downy-owl:
 "escape feels really empty right now -- we need more things and less spaced out")*, the
 orchestrator's pick among five measured bags and open to the player (bag `A` is the 10, 8, 3, 2 and
 9 the escape shipped with, `B` the player's order with the freed marbles spread over the other rows,
@@ -2727,14 +2727,11 @@ lane beside her, or down the crossing street at the box ahead of her and round t
 her, past an explosion's crater by the street's other lane, since the crater is one lane wide
 (`lane_crater`), and through the box behind her by the way out that goes on, never into a sealed
 street. **The player's frequency order, trucks, then explosions, then vans, then barriers (inbox #785 in
-minty-lemur), holds in the default bag's counts** (36, 26, 3, 2) **and not in what her walk meets**: the
-probe's twelve seeds and both exits give 3.3 trucks met a walk against 4.9 explosions heard on the tunnel
-walk and 4.0 against 6.3 on the bridge, and the bag the escape played before gave 2.8 against 3.9 and 3.3
-against 3.7. More trucks owed (13 to 53 a plan) and a shorter handout wait (down to 0.10 of the interval)
-leave the trucks met at three to four a walk, where a truck can come being the lanes', while every street
-that stands its one row stands an explosion most of the time. Whether the order is the bag's or what she
-meets is the player's to say; the trucks' noise is what a walk with more trucks costs: more walks end in
-crying and fewer get out. Every other danger the escape
+minty-lemur), holds in the default bag's counts and not in what her walk meets**: under the default bag
+and its predecessor a walk hears more explosions than it meets trucks, and owing more trucks or a shorter
+handout wait does not change that, where a truck can come being the lanes'. Whether the order is the
+bag's or what she meets is the player's to say. The figures are the record striped-puffin's. The trucks'
+noise is what a walk with more trucks costs: more walks end in crying and fewer get out. Every other danger the escape
 holds is placed before she sets off.
 
 **The escape's roadblock is passed by luring its guard off.** *(Inbox #771 in minty-lemur: "it should be in a way

@@ -34,13 +34,14 @@ extends RefCounted
 ## draws on the way (at most `MarbleDrawJob.OWED_A_UNIT_AT_MOST`), laid nowhere in the street, so a
 ## plan owes about 29 of the default bag's 36 trucks. `DEFAULT_ESCAPE_BAG` is the one the game plays:
 ## **one empty marble**, with the vans and roadblocks as they were (3 and 2) and as many explosions
-## as a plan has streets besides, so that every street but about one stands its one event
-## *(inbox #1185 in gentle-owl: "one per street. fill empty in
-## if any segment or location in the street has an event"; downy-owl: "escape feels really empty right
-## now -- we need more things and less spaced out")* and the bag holds the most trucks. **That order is
-## the bag's**: a walk meets about three or four trucks and hears four to six explosions, whichever
-## the bag's counts, and whether the player's order (inbox #785 in minty-lemur) is the bag's or what
-## she meets is the player's to say. It is the orchestrator's pick, open to the player. The others are what `--escape-bag` plays, to compare:
+## as a plan has streets besides, so that a street stands at most one placed event (inbox #1185 in
+## gentle-owl: "one per street. fill empty in if any segment or location in the street has an event")
+## and every street but about one stands it *(inbox #2015 in downy-owl: "escape feels really empty
+## right now -- we need more things and less spaced out")*. The bag holds the most trucks, then
+## explosions, then vans, then roadblocks, then the one empty marble, the player's order (inbox #785
+## in minty-lemur). Under bags `D` and `E` her walk meets three to four trucks and hears more
+## explosions than that (the record striped-puffin has the figures). It is the orchestrator's pick,
+## open to the player. The others are what `--escape-bag` plays, to compare:
 ## `A` the bag the escape shipped with (nine empty marbles), `B` the player's order with the freed
 ## marbles spread over the other rows in proportion, `C` the bag of `A` drawn twice a street
 ## (`ESCAPE_MARBLES_A_STREET`), `D` the default of the lilac-marten entry (one empty marble).

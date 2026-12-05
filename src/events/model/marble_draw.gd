@@ -83,7 +83,8 @@ func begin(unit: PlacementUnit, bag: ViewBag, among: Array[EventPlan]) -> Marble
 			_hands_to_the_director)
 
 ## **Draws `unit`'s marbles from `bag` and lays its rows out**, judged among `among`: answers the
-## events placed, in the order drawn, a row handed to her walk among them with no position. Every
+## events placed, in the order drawn, a row handed to her walk among them with no position, and the
+## rows owed to the director after them. Every
 ## location of the unit left open is recorded as drawn, and so is one holding a beat her walk stood
 ## on it (what stands there is left, so given back it reads drawn-empty); one else not open
 ## (unavailable, taken or drawn) is left as it is. `among` is left as handed. The job `begin()`

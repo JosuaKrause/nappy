@@ -62,8 +62,9 @@ var _marbles_a_unit := 0
 var _hands_to_the_director := Callable()
 
 ## **The most rows a unit owes the director**: a street draws trucks until a row it can stand fits,
-## and a bag of nothing else would draw them for ever. A street draws about one a marble of the
-## bag's share, so this is a guard that a draw does not meet, not a density.
+## and a bag of nothing else would draw them for ever. Under the default bag it binds: about one
+## street a plan (23 of 712 draws over the probe's 24 seeds) owes the six, and the trucks it refuses
+## stay in the bag for the streets after it.
 const OWED_A_UNIT_AT_MOST := 6
 
 var _unit: PlacementUnit
@@ -150,8 +151,8 @@ func is_done() -> bool:
 func unit() -> PlacementUnit:
 	return _unit
 
-## **What it will record, in the order drawn**, a row handed to her walk among them unplaced. Only
-## once the draw is worked out.
+## **What it will record**: the placed rows in the order drawn, the rows owed to the director after
+## them, and a row handed to her walk among the placed ones unplaced. Only once the draw is worked out.
 func placed() -> Array[EventPlan]:
 	assert(_done, "MarbleDrawJob.placed(): the draw is not worked out")
 	return _placed.duplicate()
@@ -214,7 +215,8 @@ func _next_marble() -> void:
 		return
 	_begin_layout(def)
 
-## The draw is worked out: `_placed` is what it records, in the order drawn.
+## The draw is worked out: `_placed` is what it records, the placed rows in the order drawn and the
+## rows owed to the director after them.
 func _finish_up() -> void:
 	for def in _drawn:
 		for placing in _laid:
