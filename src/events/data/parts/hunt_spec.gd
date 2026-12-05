@@ -51,6 +51,11 @@ var _catch := LethalSpec.none()
 ## vans stand where they stand.
 var _keeps_his_least_gap := false
 
+## **Whom the men it lets out come after**: a passer-by (`TakeSpec`), or null for a man who comes for her.
+## Said by the van's cold copy, whose man's errand is a passer-by and never her day; until the crowd answers
+## `PassersBy` he finds nobody and walks back. The rung's copy leaves it out and its man comes for her.
+var _take: TakeSpec = null
+
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop
 ## and not the end of the day.
 static func pressing() -> HuntSpec:
@@ -82,6 +87,13 @@ func keeping_his_least_gap() -> HuntSpec:
 	spec._keeps_his_least_gap = true
 	return spec
 
+## The same hunt whose men take a passer-by as `take` says, instead of coming for her.
+func taking_a_passer_by(take: TakeSpec) -> HuntSpec:
+	assert(take != null, "a hunt that takes a passer-by says how")
+	var spec := _copy()
+	spec._take = take
+	return spec
+
 ## Whether it is the patrol rung's hunt, which investigates and never hunts.
 func presses() -> bool:
 	return _rung == Rung.PRESSES
@@ -107,6 +119,10 @@ func catch() -> LethalSpec:
 func keeps_his_least_gap() -> bool:
 	return _keeps_his_least_gap
 
+## How the men it lets out take a passer-by, or null when they come for her.
+func take() -> TakeSpec:
+	return _take
+
 func _copy() -> HuntSpec:
 	var spec := HuntSpec.new()
 	spec._rung = _rung
@@ -114,4 +130,5 @@ func _copy() -> HuntSpec:
 	spec._pursuit = _pursuit
 	spec._catch = _catch
 	spec._keeps_his_least_gap = _keeps_his_least_gap
+	spec._take = _take
 	return spec

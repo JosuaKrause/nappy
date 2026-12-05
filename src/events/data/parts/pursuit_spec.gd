@@ -87,6 +87,12 @@ var _lunge_reach := 0.0
 ## man may get out is nearer her than this (`EventInvestigation`).
 var _least_gap := 0.0
 
+## **Whom he comes after when it is not her**: a passer-by on a sidewalk (`TakeSpec`, `EventGrab`), or null
+## for a man who comes for her. A mode of the pursuit, set when the man's copy is derived
+## (`EventCatalogue.man_out_of()`): after his notice he runs at the nearest passer-by, never at her, and
+## never ends her day or stops her.
+var _take: TakeSpec = null
+
 ## **A catch that is a stop rather than the end of the day**, in points of the excitement meter, or
 ## 0 for a catch that is what the row's `LethalSpec` says. When he reaches her he stops, his own field
 ## lands this much on her standing beside him over `Tuning.OFFICER_STOP_SECONDS`, and he walks back to
@@ -166,6 +172,13 @@ func let_out_no_nearer_than(px: float) -> PursuitSpec:
 	spec._least_gap = px
 	return spec
 
+## The same pursuer, coming after a passer-by as `take` says instead of after her.
+func after_a_passer_by(take: TakeSpec) -> PursuitSpec:
+	assert(take != null, "a pursuit after a passer-by says how it takes one")
+	var spec := _copy()
+	spec._take = take
+	return spec
+
 ## The same pursuer whose catch is a stop costing her `points` of the excitement meter.
 func stopping_her_for(points: float) -> PursuitSpec:
 	var spec := _copy()
@@ -218,6 +231,14 @@ func lunge_reach() -> float:
 func least_gap() -> float:
 	return _least_gap
 
+## Whether he comes after a passer-by and not after her.
+func is_after_a_passer_by() -> bool:
+	return _take != null
+
+## How he takes a passer-by, or null for a man who comes for her.
+func take() -> TakeSpec:
+	return _take
+
 ## What its catch costs her when it is a stop rather than the end of the day, in points of the
 ## excitement meter, or 0 for a catch that is what the row's `LethalSpec` says.
 func stop_excitement() -> float:
@@ -244,6 +265,7 @@ func _copy() -> PursuitSpec:
 	spec._walk_speed = _walk_speed
 	spec._lunge_reach = _lunge_reach
 	spec._least_gap = _least_gap
+	spec._take = _take
 	spec._stop_excitement = _stop_excitement
 	spec._leaves_its_body = _leaves_its_body
 	spec._warns_over_the_street = _warns_over_the_street

@@ -322,7 +322,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_navigator = _surroundings.navigator()
 	_mover = mover_for(definition)
 	_composed = EventBehaviours.compose(definition, _where, _figure, _map, _navigator, _mover,
-			_surroundings.trace(), _surroundings.lights(), _move)
+			_surroundings.trace(), _surroundings.lights(), _move, _surroundings.passers_by())
 	_move.use_body_radius(_mover.body_reach())
 	_sight = Mover.of(_mover.layers_blocked() & ~Mover.STREETS)
 	# A pursuer whose row walks round buildings to her (the roadblock's posted guard) holds his way
@@ -333,7 +333,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	position = stance.center()
 	_heading = face
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
-			definition.takes_a_victim_by(), _surroundings.drawer(), not _surroundings.draws(),
+			_surroundings.drawer(), not _surroundings.draws(),
 			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail())
 	_look.face(face)
 	_look.stand_as(stance)
@@ -764,8 +764,8 @@ func _tick(delta: float) -> void:
 		# The pursuit's own note on its step says why a moving pursuer may not keep a body
 		# (`EventPursuit`): giving a pursuer one would let a moving wall pin her against a
 		# building on a two-tile pavement.
-		# A hunting `abduction` or raid never gets here: it lets its men out
-		# (`EventDef.investigates()`) and stays parked, solid, while its men come after her.
+		# A raid never gets here: it lets its men out (`EventDef.investigates()`) and stays parked,
+		# solid, while its men come after her.
 		#
 		# **`PursuitSpec.leaves_its_body_standing()` is the other case, and it is not an exception to that rule.** The
 		# body still stops moving with the pursuer; it stops moving at all. A barrier built across
@@ -935,6 +935,8 @@ func let_out(officer: EventInstance) -> void:
 func walk_back_to(vehicle: EventInstance) -> void:
 	if _composed.on_foot():
 		_composed.on_foot().let_out_of(vehicle)
+	if _composed.grab():
+		_composed.grab().let_out_of(vehicle.row_id())
 
 ## **One of its men has stopped her: every man it let out walks back to it** (inbox #669 in
 ## coral-lark), so a vehicle that let out more than one man whose catch is a stop costs her once,
@@ -1214,20 +1216,6 @@ func move_to(at: Vector2) -> void:
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()
-
-# ------------------------------------------------------------------- the take ---
-
-## Whether the van's take of a bystander is running right now (`EventAbduction`), for
-## `EventVehicleLook._draw_abduction` and for a test to drive by hand.
-func is_taking_a_victim() -> bool:
-	return _composed.abduction() != null and _composed.abduction().is_taking()
-
-## How long the victim of the van's take has been walking to it, in seconds, while the take runs
-## (`EventAbduction.walked_for()`): what the van's look places and strides the victim by. Nothing,
-## 0, for a row with no take and between takes, as an event without a part answers that part's
-## questions.
-func how_long_its_victim_has_walked() -> float:
-	return _composed.abduction().walked_for() if is_taking_a_victim() else 0.0
 
 # ------------------------------------------------------------------ the flock ---
 
@@ -2378,6 +2366,10 @@ func was_warned_of() -> bool:
 func pursues() -> bool:
 	return _def.pursues()
 
+## Whether it is the man a van lets out for a passer-by, whose errand is never her (`EventDef.is_after_a_passer_by()`).
+func is_after_a_passer_by() -> bool:
+	return _def.is_after_a_passer_by()
+
 ## **Forgets how long she has been running from it** (`EventPursuit.forget_her_run()`), so its
 ## chase does not give up because she ran; nothing for an event with no pursuit. A scene recipe's
 ## relentless pursuer, every tick.
@@ -2505,7 +2497,7 @@ func solid_reach() -> float:
 
 ## **How far round where it holds its place its catch shuts the ground** while it is in the world
 ## (`EventDef.catch_shuts_within()`), and 0 once it is gone or when its row moves or does not end
-## the day. A guard over a mark, an idling van, a reversing lorry: a hazard a route can go round
+## the day. A guard over a mark, a firefight, a reversing lorry: a hazard a route can go round
 ## once and stay clear of, where a mover is somewhere else by the time the route gets there.
 func catch_shuts_within() -> float:
 	return 0.0 if is_gone() else _def.catch_shuts_within()

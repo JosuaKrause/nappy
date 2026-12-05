@@ -202,6 +202,12 @@ func _street_counts(map: CityMap, plan: FinalePlanner.Plan,
 		dangers += here
 		if here == 0:
 			empty += 1
+	# The escape's vans are sent, not placed: a marble that drew one hands it to the director, so it is
+	# counted as a danger of the walk beside the placed ones and stands on no street.
+	for placement in placements:
+		if placement.row_id() == "abduction" and not placement.is_placed():
+			dangers += 1
+			rows["abduction"] = int(rows["abduction"]) + 1
 	return {"streets": plan.open_streets.size(), "empty": empty, "dangers": dangers, "rows": rows}
 
 func _print_plans(mix: String, rows: Array[Dictionary]) -> void:

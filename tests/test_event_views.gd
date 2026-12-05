@@ -51,7 +51,6 @@ const FAMILY_DICTS := {
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
 	"cafe_sitter": EventPictures.CAFE_SITTER_BY_VIEW,
-	"van_victim": EventPictures.VAN_VICTIM_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
 	"leaf_blower": EventPictures.LEAF_BLOWER_BY_VIEW,
 	"robber_waiting": EventPictures.ROBBER_WAITING_BY_VIEW,
@@ -177,6 +176,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walking_event_keeps_its_stride_bob(t)
 	_test_a_vehicle_badge_draws_its_wheels(t)
 	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
+	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
 
 func _heading_for_sector(sector: int) -> Vector2:
 	return Vector2.from_angle(deg_to_rad(sector * 45.0))
@@ -1589,6 +1589,47 @@ func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> v
 	for parked: EventDef.Look in [EventDef.Look.DELIVERY_VAN, EventDef.Look.ICE_CREAM_VAN]:
 		t.check(not EventPictures.WHEELS_BY_LOOK.has(parked),
 				"a parked van (look %d) keeps its wheels in its one picture" % parked)
+
+## **The unmarked van, a car that drives, is drawn with its wheels in the view its heading selects**: a real
+## `abduction` instance driving along each of the eight headings, drawn through a recording drawer, stands its
+## body and wheels pictures of that view on its own canvas, the wheels first where the tables put them
+## behind the body (`EventPictures.WHEELS_BEHIND_THE_BODY`) and after it otherwise, and no other picture.
+func _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("abduction")
+	var wheels_by_view: Dictionary = EventPictures.WHEELS_BY_LOOK[EventDef.Look.UNMARKED_VAN]
+	var body_by_view: Dictionary = EventPictures.UNMARKED_VAN_BY_VIEW
+	for sector in 8:
+		var heading := _heading_for_sector(sector)
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]), heading,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+		instance.arrive_from_its_warning()
+		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.set_physics_process(false)
+		_hold(instance, where, heading * 3000.0, 0.5)
+		await DrawnEvent.frames(t)
+		var stood: Array[String] = []
+		for entry in DrawnEvent.shown(instance):
+			if entry["canvas"] == instance and entry["kind"] == &"stand":
+				stood.append(str(entry["picture"]))
+		var view: String = EXPECTED_VIEW[sector]
+		var wheels := str(wheels_by_view[view])
+		var body := str(body_by_view[view])
+		var expected: Array[String] = [body, wheels]
+		if wheels in EventPictures.WHEELS_BEHIND_THE_BODY:
+			expected = [wheels, body]
+		t.check(stood == expected,
+				"heading %d degrees: the van stands its %s body and wheels in the order the tables give (stood %s)"
+				% [sector * 45, view, stood])
+		var scenery := DrawnEvent.drawer_of(instance).canvases()
+		instance.free()
+		for canvas in scenery:
+			if is_instance_valid(canvas) and canvas != instance and not canvas.is_inside_tree():
+				canvas.free()
 
 ## **A moving vehicle's body rides about a pixel over its wheels, on a phase of ground covered,
 ## and a stopped one sits still.** A police patrol's look, round an event that covers ground

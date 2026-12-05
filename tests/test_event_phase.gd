@@ -569,8 +569,8 @@ func _test_the_loose_dog_costs_more_to_pass_than_the_dog_walker(t: TestRunner) -
 
 func _test_duration_and_finish(t: TestRunner) -> void:
 	# An event that was a *place* is simply over. Nothing to leave, and nowhere to go.
-	var def := Shipped.rows().by_id("abduction")
-	t.check(def.departure_speed() <= 0.0, "the van that was parked there does not drive off")
+	var def := Shipped.rows().by_id("protest")
+	t.check(def.departure_speed() <= 0.0, "the protest that was held there does not walk off")
 	var instance := _emission_instance(t, def)
 	_emission_advance(instance, def.telegraphs_for() + def.lasts_for() + 0.1)
 	t.check(instance.is_gone(), "an event with a duration finishes")

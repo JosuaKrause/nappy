@@ -37,6 +37,7 @@ var _trace := RunTrace.new()
 var _lights: TrafficSignals = null
 var _where_protests_point := Callable()
 var _rows: EventCatalogue = null
+var _passers_by := PassersBy.new()
 
 # ------------------------------------------------------------------- built with ---
 
@@ -174,6 +175,12 @@ func drawn_view() -> DrawnView:
 ## a suite's world whose events look no row up.
 func rows() -> EventCatalogue:
 	return _rows
+
+## **The crowd's passers-by the men a van lets out ask for** (`PassersBy`): one for the world's whole
+## life, which answers nobody until the composition root hands it the crowd's answers
+## (`PassersBy.use()`) after the events exist.
+func passers_by() -> PassersBy:
+	return _passers_by
 
 ## Whether it draws at all.
 func draws() -> bool:

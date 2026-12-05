@@ -347,7 +347,7 @@ static func _nearest_of(tiles: Array[Vector2i], to: Vector2i) -> Vector2i:
 ## The things that may be put in the park she used yesterday.
 ##
 ## Deliberately narrow: nothing lethal, nothing that closes the ground, nothing mobile. A spoiled
-## park has to be a park she can *see* is spoiled and walk away from — an abduction sitting in it
+## park has to be a park she can *see* is spoiled and walk away from — a firefight sitting in it
 ## would be a punishment for having settled there, and a barricade would be the ground taken
 ## away rather than made noisy, which is the thing this rule promises not to do.
 ##

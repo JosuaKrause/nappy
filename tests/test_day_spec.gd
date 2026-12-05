@@ -1,7 +1,8 @@
 extends RefCounted
 ## `DaySpec`: whether the region wall stands on a day is worked out once, by the spec, on the days
-## around the wall's first, and the escape's sections never have it. What each planner does with
-## the answer is its own suite's (`tests/test_seals.gd`, `tests/routes_closures_rig.gd`).
+## around the wall's first, and the escape's sections never have it; and whether guards walk the city, which
+## picks the man a van lets out. What each planner does with the answer is its own suite's
+## (`tests/test_seals.gd`, `tests/routes_closures_rig.gd`).
 
 func run(t: TestRunner) -> void:
 	_test_the_region_wall_stands_from_its_first_day(t)
@@ -10,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_every_marble_of_a_walk_bag_names_a_row(t)
 	_test_the_escape_plays_the_bag_with_the_fewest_empty_marbles(t)
 	_test_every_named_bag_is_a_whole_bag(t)
+	_test_guards_walk_the_city_on_the_days_the_region_wall_stands_and_in_the_escape(t)
 
 ## Every marble of a walk's bag but the empty one names a row, for every spec the run builds, and
 ## the empty marble is the string the bag itself calls empty, one string two layers each name.
@@ -86,6 +88,21 @@ func _test_neither_section_of_the_escape_has_the_region_wall(t: TestRunner) -> v
 		t.check(not spec.region_wall_stands(),
 				"the escape's section %d (day %d) has no region wall" % [which, spec.day_number()])
 
+## The pursuer on foot is the guardsman where guards walk the city: the days the region wall stands and
+## the escape's city, so the escape's van lets out a guardsman and never a policeman. Read off the real
+## catalogue (`EventCatalogue.on_foot_on()`, `man_out_of()`) because what the answer is for is that choice.
+func _test_guards_walk_the_city_on_the_days_the_region_wall_stands_and_in_the_escape(t: TestRunner) -> void:
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var spec := DaySpec.for_day(day)
+		t.check(spec.guards_walk_the_city() == spec.region_wall_stands(),
+				"day %d: guards walk the city exactly when the region wall stands" % day)
+	var escape := DaySpec.for_section(DaySpec.Section.CITY, 60.0)
+	t.check(escape.guards_walk_the_city(), "guards walk the escape's city")
+	var rows := Shipped.rows()
+	t.check(rows.on_foot_on(escape).id() == "guardsman_giving_chase",
+			"the escape's pursuer on foot is the guardsman, not the policeman (got %s)" % rows.on_foot_on(escape).id())
+	t.check(rows.man_out_of(rows.escape_van(), escape).id().begins_with("guardsman_giving_chase"),
+			"the man the escape's van lets out is the guardsman (got %s)" % rows.man_out_of(rows.escape_van(), escape).id())
 ## The catalogue's walls are thinned on exactly the days the region wall stands: the spec's own
 ## share follows its own answer, over every day of the run.
 func _test_the_walls_kept_follow_the_region_wall(t: TestRunner) -> void:

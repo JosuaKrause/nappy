@@ -941,9 +941,10 @@ func _watch_the_chase(here: Vector2, delta: float) -> void:
 	for instance in _live():
 		# A pursuer that has not noticed her is not a chase, it is scenery with teeth. The span
 		# starts the moment it comes for her, which for a robbery is the whole finding; for one that
-		# warns by radius, that is its charge rather than its warning.
-		if not instance.pursues() or instance.is_gone() or instance.is_waiting() \
-				or _is_warning(instance):
+		# warns by radius, that is its charge rather than its warning. The man a van lets out for a passer-by
+		# never comes for her: what he does is his own `taken` line.
+		if not instance.pursues() or instance.is_after_a_passer_by() or instance.is_gone() \
+				or instance.is_waiting() or _is_warning(instance):
 			continue
 		var id := instance.get_instance_id()
 		seen[id] = true

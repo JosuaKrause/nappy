@@ -7,11 +7,11 @@ extends RefCounted
 
 ## Every behaviour of the event, in the order it ticks.
 var _ticking: Array[EventBehaviour] = []
-var _abduction: EventAbduction = null
 var _barrier_post: EventBarrierPost = null
 var _car: EventCarDriving = null
 var _departure: EventDeparture = null
 var _flock: EventFlock = null
+var _grab: EventGrab = null
 var _hold: EventHold = null
 var _investigation: EventInvestigation = null
 var _notice_run: EventNoticeRun = null
@@ -19,10 +19,6 @@ var _on_foot: EventOfficer = null
 var _pursuit: EventPursuit = null
 var _route: EventRouteWalk = null
 var _trail: EventTrail = null
-
-## The unmarked van's take of a bystander, null for a row that takes none.
-func abduction() -> EventAbduction:
-	return _abduction
 
 ## A barrier its guards stand at and walk out of, null for a row with no post.
 func barrier_post() -> EventBarrierPost:
@@ -39,6 +35,10 @@ func departure() -> EventDeparture:
 ## A flock's birds, null for a row that is not a flock.
 func flock() -> EventFlock:
 	return _flock
+
+## The man who takes a passer-by, null for a row that takes nobody.
+func grab() -> EventGrab:
+	return _grab
 
 ## A conversation or a door's hold, null for a row that detains no one.
 func hold() -> EventHold:
@@ -83,15 +83,22 @@ func in_tick_order() -> Array[EventBehaviour]:
 ## pursuer's chase runs before its man's stop is looked for, a row a place set off runs its line,
 ## and a row that runs nothing else walks its route. The trail of a row that trails along its
 ## heading ticks last, so it keeps the place each tick ends at, whatever moved it. A vehicle that
-## investigates is never also a pursuer (`EventDef.validate()`).
+## investigates is never also a pursuer (`EventDef.validate()`). **A man who takes a passer-by ticks his
+## grab just after his pursuit and before his walk back** (pursuit, grab, officer): the pursuit stands
+## him through his notice and leaves him alone once it is over, and the grab runs him then.
 static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figure,
 		map: WorldMap, navigator: Navigator, mover: Mover, trace: RunTrace, lights: TrafficSignals,
-		move: MoveProposal) -> EventBehaviours:
+		move: MoveProposal, passers_by: PassersBy = null) -> EventBehaviours:
 	var made := EventBehaviours.new()
 	# The siblings another behaviour is handed are made first; each ticks in its own place below.
 	var on_foot: EventOfficer = null
 	if row.pursues():
 		on_foot = EventOfficer.new(figure, where, row, row.pursuit(), navigator, mover)
+	var grab: EventGrab = null
+	if row.is_after_a_passer_by():
+		grab = EventGrab.new(figure, where, row, map, navigator, mover,
+				passers_by if passers_by != null else PassersBy.new(), trace)
+		made._grab = grab
 	var barrier_post: EventBarrierPost = null
 	if row.leaves_its_body():
 		barrier_post = EventBarrierPost.new(figure, where, row, row.look(), map, navigator, mover)
@@ -131,8 +138,10 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 		out.append(investigation)
 	if row.pursues():
 		made._pursuit = EventPursuit.new(figure, where, row, row.pursuit(), navigator, mover, route,
-				on_foot, barrier_post)
+				on_foot, barrier_post, grab)
 		out.append(made._pursuit)
+		if grab != null:
+			out.append(grab)
 		made._on_foot = on_foot
 		out.append(on_foot)
 	if barrier_post != null:
@@ -153,9 +162,6 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 		out.append(made._hold)
 	if row.comes_down_her_line() and not row.telegraphs_its_coming():
 		out.append(EventUnreachable.new(figure, where, row.out_of_sight_beyond()))
-	if row.takes_a_victim_by() != null:
-		made._abduction = EventAbduction.new(figure, where, row, row.takes_a_victim_by(), trace)
-		out.append(made._abduction)
 	if row.look().trails_behind() > 0.0 \
 			and EventPictures.trails_along_its_heading(row.look().picture()):
 		made._trail = EventTrail.new(figure, row.look().trails_behind())

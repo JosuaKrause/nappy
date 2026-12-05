@@ -326,7 +326,7 @@ func spoils(ground: Rect2) -> bool:
 
 ## **Whether this event blocks the way**: placed, not a region door's body (`is_door()`), and
 ## either a body she cannot pass (`obstructs_within()`) or a catch that shuts ground
-## (`catch_shuts_within()`). An abduction in progress is not something she walks through to
+## (`catch_shuts_within()`). A firefight in progress is not something she walks through to
 ## reach the park behind it; a door is a crossing she walks through. What the day's reach
 ## (`DayReach`) stands as discs (`blocking_radius()`).
 ##

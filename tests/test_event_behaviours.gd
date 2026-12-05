@@ -21,7 +21,6 @@ func run(t: TestRunner) -> void:
 	_test_the_departure_round_trips(t)
 	_test_the_unreachable_dog_round_trips(t)
 	_test_the_pack_trail_round_trips(t)
-	_test_the_take_round_trips(t)
 	_test_the_barrier_post_round_trips(t)
 	_test_a_car_is_composed_of_its_vehicle(t)
 	_test_the_route_walk_has_no_state_of_its_own(t)
@@ -73,7 +72,7 @@ func _round_trip(t: TestRunner, first: EventInstance, what: String, behaviour: S
 ## heated roadblock's barrier post and pursuit, has every one compared.
 const STATEFUL := [
 	"EventPursuit", "EventNoticeRun", "EventHold", "EventFlock", "EventInvestigation",
-	"EventOfficer", "EventDeparture", "EventUnreachable", "EventAbduction", "EventBarrierPost",
+	"EventOfficer", "EventDeparture", "EventUnreachable", "EventGrab", "EventBarrierPost",
 	"EventTrail",
 ]
 
@@ -280,20 +279,6 @@ func _test_the_pack_trail_round_trips(t: TestRunner) -> void:
 	first.free()
 	second.free()
 	dog.free()
-
-# ----------------------------------------------------------------------- take ---
-
-func _test_the_take_round_trips(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("abduction")
-	var first_where := WhereSheIs.nowhere()
-	var first := _instance(t, def, Vector2.ZERO, PackedVector2Array(), first_where)
-	first_where.tell(Vector2(def.heard_within() - 20.0, 0.0))
-	_advance(first, 0.5)
-	t.check(first.is_taking_a_victim(), "she is close, and the take is under way")
-	var second := _round_trip(t, first, "take", &"EventAbduction")
-	t.check(second.is_taking_a_victim(), "streamed back in, it is still under way")
-	first.free()
-	second.free()
 
 # ----------------------------------------------------------------- route walk ---
 
