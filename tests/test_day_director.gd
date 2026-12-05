@@ -683,15 +683,16 @@ func _test_the_day_hands_the_map_the_runs_fence_and_remembers_the_first_choice(
 	_put_the_start_away(kept)
 	var none := _start_rig(t, spec)
 	var chosen_block := Vector2i(5, 6)
+	var chosen_act := today + 1
 	var none_map: _FakeMap = none["map"]
-	none_map.choose_when_dressed(chosen_block, today)
+	none_map.choose_when_dressed(chosen_block, chosen_act)
 	(none["director"] as DayDirector).start(spec)
 	t.check(none_map.fenced_state_handed() == [Vector2i(-1, -1), 0, today],
 			"a run that remembers none hands the map the no-fence values and today's act (%s)"
 			% [none_map.fenced_state_handed()])
-	t.check(_run.facts().fenced_park() == chosen_block and _run.facts().fenced_park_act() == today,
-			"and the first choice the map made is remembered afterwards, with the act it was "
-			+ "made in (%s, %d)" % [_run.facts().fenced_park(), _run.facts().fenced_park_act()])
+	t.check(_run.facts().fenced_park() == chosen_block and _run.facts().fenced_park_act() == chosen_act,
+			"and the first choice the map made is remembered afterwards, with the act it made it "
+			+ "in, not today's (%s, %d)" % [_run.facts().fenced_park(), _run.facts().fenced_park_act()])
 	_put_the_start_away(none)
 
 ## What `spec`'s `setting` says, as the yes or no `_started_on()` reads: the stream's is whether it

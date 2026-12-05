@@ -17,14 +17,14 @@ being set by the wrong call; `set_spent_calm()` alone sets it now.
 `_test_the_day_hands_the_map_the_runs_fence_and_remembers_the_first_choice` starts day 1 twice:
 a run that remembers a fence (block (3, 4), chosen in act 2, today in act 1) sees exactly
 `[(3, 4), 2, 1]` arrive, the act that chose it kept apart from today's; a run that remembers none
-sees `[(-1, -1), 0, 1]` arrive, and the block and act the map then chose are what the run
-remembers afterwards.
+sees `[(-1, -1), 0, 1]` arrive, and the block and act the map then chose (act 2, not today's act) are
+what the run remembers afterwards.
 
 ## Shown failing
 
 In `day_director.gd`, handing today's act and the remembered act in the other order, handing
-`calendar.current_act()` in place of `_facts.fenced_park_act()`, and deleting the
-`remember_fenced_park()` call each fail the new checks (the first two both handed-values checks,
+`calendar.current_act()` in place of `_facts.fenced_park_act()`, deleting the
+`remember_fenced_park()` call, and remembering `calendar.current_act()` in place of the map's act each fail the new checks (the first two both handed-values checks,
 the third the remembered-afterwards check); the file was restored after each.
 
 ## Open to the player's overturn
