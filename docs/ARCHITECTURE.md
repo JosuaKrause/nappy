@@ -458,6 +458,8 @@ src/
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
+	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
+	                         handed to a pursuer's look with its event and its drawer;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings

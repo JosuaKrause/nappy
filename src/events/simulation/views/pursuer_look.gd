@@ -3,6 +3,14 @@ extends EventLook
 ## A man on foot who comes after her: the robbers, the policeman, the masked man and the guards who
 ## give chase, each drawn by the stage he is in (waiting, warning with a hand raised, running).
 
+## The passer-by he holds, drawn beside him in his gripping pictures (`_draw_gripping()`).
+var _held: HeldPasserByLook
+
+func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
+		skip_draw: bool, drawn_view: DrawnView) -> void:
+	super(owner, look, body, drawer, skip_draw, drawn_view)
+	_held = HeldPasserByLook.new(owner, drawer)
+
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
@@ -56,6 +64,10 @@ func _robber_pictures() -> Dictionary:
 ## (`EventPursuit` keeps `EventInstance.facing_now()` on her) and his vehicle's door as he walks
 ## back (`EventOfficer.walk_back()`); which picture is `_policeman_pictures()`.
 func _draw_policeman(canvas: CanvasItem) -> void:
+	if event.is_holding_someone():
+		_draw_gripping(canvas, EventPictures.POLICEMAN_GRIPPING_BY_VIEW,
+				EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B)
+		return
 	_draw_body_shadow(canvas)
 	var by_view := _policeman_pictures()
 	var view := select_view(event.facing_now())
@@ -92,6 +104,10 @@ func _stands_still_now() -> bool:
 ## is east-authored, the same as every person/animal family. Its own body shadow — `def.ground_shape()`, a
 ## 9px point, at local origin — is exactly what `_draw_eight_view()` draws by default.
 func _draw_masked_pursuer(canvas: CanvasItem) -> void:
+	if event.is_holding_someone():
+		_draw_gripping(canvas, EventPictures.GUARD_GRIPPING_BY_VIEW,
+				EventPictures.GUARD_GRIPPING_BY_VIEW_B)
+		return
 	_draw_eight_view(_masked_pursuer_pictures(), event.facing_now(), canvas)
 
 ## The guard-drawn pursuer's picture for this frame. **The alert, hand raised, is every notice one
@@ -108,3 +124,24 @@ func _masked_pursuer_pictures() -> Dictionary:
 		return EventPictures.GUARD_ALERT_BY_VIEW
 	return EventPictures.GUARD_STANDING_BY_VIEW if _stands_still_now() \
 			else EventPictures.GUARD_LUNGING_BY_VIEW
+
+## **A man walking back to his van's door with the passer-by he took by the collar**: his gripping picture
+## for the view he walks in, in its stride frame (`by_view_b` while `gait_is_stepping()`), the passer-by
+## beside him (`HeldPasserByLook`) in the frame he is in, and both shadows under both figures. The
+## passer-by is drawn first where he is the farther of the two (`HeldPasserByLook.is_under_the_man()`) and
+## after him where they are the nearer, so the figure nearer the viewer is the one in front. Read off his
+## own travel heading through `select_view()`, as every moving family is, so the pair turns on every step
+## of the way to the door.
+func _draw_gripping(canvas: CanvasItem, by_view: Dictionary, by_view_b: Dictionary) -> void:
+	var view := select_view(event.facing_now())
+	var mirrored := is_mirrored()
+	var stepping := gait_is_stepping()
+	_draw_body_shadow(canvas)
+	_draw_shadow(canvas, _held.feet_in(view, mirrored), EventPictures.HELD_SHADOW_RADIUS)
+	var under := _held.is_under_the_man(view)
+	if under:
+		_held.draw(canvas, view, mirrored, stepping)
+	var man: Dictionary = by_view_b if stepping else by_view
+	_drawer.stand(canvas, str(man[view]), Vector2.ZERO, Vector2.ZERO, mirrored)
+	if not under:
+		_held.draw(canvas, view, mirrored, stepping)

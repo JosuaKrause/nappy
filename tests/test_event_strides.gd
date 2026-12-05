@@ -22,6 +22,7 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const HoldingMan := preload("res://tests/holding_man.gd")
 
 ## What a real dog walker answers walking its route, read off one set up on open ground and walked
 ## eight and three-quarter pixels at a time (half a beat of its stride, `PI / 2 / GAIT_RATE` being
@@ -54,6 +55,10 @@ const GAIT_FAMILY_DICTS := {
 	"cyclist": [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B],
 	"pelican_cyclist": [EventPictures.PELICAN_BY_VIEW, EventPictures.PELICAN_BY_VIEW_B],
 	"mouse": [EventPictures.MOUSE_BY_VIEW, EventPictures.MOUSE_BY_VIEW_B],
+	"policeman_gripping": [EventPictures.POLICEMAN_GRIPPING_BY_VIEW, EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B],
+	"guard_gripping": [EventPictures.GUARD_GRIPPING_BY_VIEW, EventPictures.GUARD_GRIPPING_BY_VIEW_B],
+	"held_passer_by_body": [EventPictures.HELD_PASSER_BY_BODY_BY_VIEW, EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B],
+	"held_passer_by_trim": [EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW, EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B],
 }
 
 const IDLE_FAMILY_DICTS := {
@@ -78,6 +83,7 @@ func run(t: TestRunner) -> void:
 	_test_idle_phase_offset_differs_by_siting(t)
 	_test_gait_and_idle_phase_reset_on_setup(t)
 	_test_gait_query_is_stable_within_a_tick(t)
+	await _test_the_held_passer_by_steps_with_the_man_who_holds_them(t)
 
 # ------------------------------------------------------------------- the tables ---
 
@@ -454,3 +460,49 @@ static func _walk_to(event: FakeEvent, point: Vector2) -> void:
 static func _on_a_step(instance: EventInstance, second_half: bool) -> bool:
 	var turn := instance.gait_phase() - (PI if second_half else 0.0)
 	return instance.gait_is_moving() and turn > 0.2 and turn < PI / 2.0 - 0.2
+
+## **The held passer-by changes frame when the man who holds them does**: both alternate on the ground he
+## covers walking back (`EventLook.gait_is_stepping()`), so the pair is never drawn with one at rest and
+## the other mid-stride, and over a walk of a few strides each frame is seen. A real man who has taken a
+## walker, walked on by hand and drawn over real frames through a recording drawer, read off the
+## pictures it was told to stand.
+func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -> void:
+	for day: int in [Tuning.REGION_WALL_FIRST_DAY - 1, Tuning.REGION_WALL_FIRST_DAY]:
+		var row := HoldingMan.row_on(day)
+		var drawer := RecordingEventDrawer.new()
+		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
+		var gripping_b: Array = EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B.values() \
+				if day < Tuning.REGION_WALL_FIRST_DAY else EventPictures.GUARD_GRIPPING_BY_VIEW_B.values()
+		t.add_child(man)
+		var together := true
+		var man_steps := 0
+		var man_rests := 0
+		var sampled := 0
+		for sample in 60:
+			for i in 6:
+				man.step(STEP)
+			if man.is_gone() or not man.is_holding_someone():
+				break
+			man.queue_redraw()
+			await t.get_tree().process_frame
+			var man_frame := ""
+			var held_frame := ""
+			for drawn in drawer.shown():
+				var picture: String = drawn["picture"]
+				if picture in gripping_b:
+					man_frame = "b"
+				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body_b"):
+					held_frame = "b"
+				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body"):
+					held_frame = "a"
+				elif picture.contains("gripping"):
+					man_frame = "a"
+			sampled += 1
+			together = together and man_frame != "" and man_frame == held_frame
+			man_steps += 1 if man_frame == "b" else 0
+			man_rests += 1 if man_frame == "a" else 0
+		t.check(sampled > 10, "the man walked back holding them long enough to be sampled (%d, day %d)" % [sampled, day])
+		t.check(together, "the passer-by is in the frame of the stride the man is in, at every sample (day %d)" % day)
+		t.check(man_steps > 0 and man_rests > 0,
+				"and both frames were drawn over the walk (%d mid-stride, %d at rest)" % [man_steps, man_rests])
+		man.free()

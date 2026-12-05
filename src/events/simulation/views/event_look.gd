@@ -260,6 +260,8 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
 	flags = flags * 2 + (1 if EventPictures.gate_runs_north_south(event.facing_now()) else 0)
 	flags = flags * 2 + (1 if flashed_off else 0)
+	# A man holding a passer-by is drawn gripping them, with them beside him (`PursuerLook`).
+	flags = flags * 2 + (1 if event.is_holding_someone() else 0)
 	# A mast's lamp and arcs (`FigureLook._draw_mast()`): amber in the telegraph that opens every
 	# broadcast cycle, green with the arcs while it speaks, and neither once silenced — read off the
 	# city's broadcast clock rather than `is_telegraphing()`, which a mast passes once at creation.

@@ -2376,6 +2376,19 @@ func pursues() -> bool:
 func is_after_a_passer_by() -> bool:
 	return _def.is_after_a_passer_by()
 
+## Whether this man holds a passer-by he took (`EventGrab`): from the frame the crowd gives the walker up
+## until he goes in at the van's door. He is drawn gripping them and they beside him
+## (`HeldPasserByLook`).
+func is_holding_someone() -> bool:
+	return _composed.grab() != null and _composed.grab().is_holding()
+
+## The color of the coat of the passer-by this man holds, as the walker wore it: white for nobody
+## (`is_holding_someone()`).
+func held_coat() -> Color:
+	if not is_holding_someone():
+		return Color.WHITE
+	return _composed.grab().held().coat()
+
 ## **Forgets how long she has been running from it** (`EventPursuit.forget_her_run()`), so its
 ## chase does not give up because she ran; nothing for an event with no pursuit. A scene recipe's
 ## relentless pursuer, every tick.
