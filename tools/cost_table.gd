@@ -391,7 +391,7 @@ func _header_text() -> String:
 			"`EventsAhead._send_down_her_line()`), coming at " +
 			"her at its own intensity. So its pass is " +
 			"simulated from that creation, at the closest it can be made on any heading " +
-			"(`SpawnSiting.least_distance()`, the view's half height, so the figure " +
+			"(`Offscreen.min_boundary()`, the view's half height, so the figure " +
 			"does not depend on which way a walk was going), moving as it moves. Such a row is " +
 			"measured once rather than averaged over 8 pulse phases: it is created at the age that " +
 			"has it reach her, walking into it from where it is created closest, at the loud of " +

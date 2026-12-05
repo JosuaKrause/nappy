@@ -416,7 +416,7 @@ func _test_walking_away_is_caught_before_the_cap_and_running_shakes_him_off(t: T
 		for running: bool in [false, true]:
 			var pursuer_where := WhereSheIs.nowhere()
 			var pursuer := EventInstance.new()
-			pursuer.setup(def, Vector2(0.0, -SpawnSiting.least_distance() - 40.0),
+			pursuer.setup(def, Vector2(0.0, -Offscreen.min_boundary() - 40.0),
 					PackedVector2Array(), Vector2.RIGHT,
 					EventSurroundings.new().reading(Shipped.rows()) \
 					.hearing(pursuer_where))

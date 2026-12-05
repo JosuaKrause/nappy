@@ -1174,7 +1174,7 @@ func _test_the_column_comes_down_the_main_road(t: TestRunner) -> void:
 	t.check(warning != null, "and its badge has somewhere to point")
 	var body := _her_for_the_events(t, her)
 	RunCity.events(_city).use_player(body)
-	var lead := SpawnSiting.least_distance()
+	var lead := Offscreen.min_boundary()
 	if warning:
 		t.check(CrowdLanes.corridor_at(warning.points_at().x) == _city.map().main_road_corridor(),
 				"pointing up the main road")

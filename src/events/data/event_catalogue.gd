@@ -1257,7 +1257,7 @@ func _loose_dog() -> EventDef:
 ## **The field reaches past the lanes and stops short of where it is made**: the inner 34px is more
 ## than the 32px between a sidewalk's two lanes, so the far lane of her own sidewalk does not dodge
 ## it (the cyclist's reasoning, PLAYTEST-25 7), and the outer 120px is under the 180px at which a row
-## sent down her line is created (`SpawnSiting.least_distance()`), which `validate()` requires. One
+## sent down her line is created (`Offscreen.min_boundary()`), which `validate()` requires. One
 ## pass with her standing on its line nets this row's line in `docs/COSTS.md`, between the
 ## cyclist's and the dog's, and running past costs more than walking past
 ## (`tests/test_events_costs.gd`).
@@ -1572,7 +1572,7 @@ func _pigeon_flock() -> EventDef:
 ## The fairness contract does the work: from the badge to his reach, walking into him, she is owed
 ## the flat `Tuning.OFFSCREEN_WARNING_MIN` (1.0s) every warning from off screen is owed, which
 ## `EventDef.warning_time()` measures. `EventDef.validate()` also refuses a field that reaches where
-## he is created closest, `SpawnSiting.least_distance()` (180px, the view's short axis); 90 sits far
+## he is created closest, `Offscreen.min_boundary()` (180px, the view's short axis); 90 sits far
 ## under it.
 ##
 ## **inner radius is 33px, not the 26 a bike's own width would suggest** (PLAYTEST-25 7). 26px sits
