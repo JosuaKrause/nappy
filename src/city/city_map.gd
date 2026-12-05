@@ -922,6 +922,7 @@ func tiles_snapshot() -> PackedByteArray:
 ## Puts back the tile bytes `tiles_snapshot()` copied (`_tiles`).
 func restore_tiles(snapshot: PackedByteArray) -> void:
 	_tiles = snapshot
+	_tiles_by_type.clear()
 
 ## Whether `corridor` on the given axis is the spine — a fact about this city, read off the map
 ## rather than re-derived. There is one main road and it runs north to south, so `vertical` has to
@@ -1239,7 +1240,12 @@ func tile_at(tile: Vector2i) -> GameEnums.TileType:
 
 func set_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 	if in_bounds(tile):
-		_tiles[tile.y * _size.x + tile.x] = type
+		var index := tile.y * _size.x + tile.x
+		# Only the lists of the type the tile leaves and the type it becomes can change, so the
+		# per-tile writers of a repaint drop two entries and rescan nothing.
+		_tiles_by_type.erase(_tiles[index])
+		_tiles_by_type.erase(type)
+		_tiles[index] = type
 
 func fill_rect(rect: Rect2i, type: GameEnums.TileType) -> void:
 	for y in range(rect.position.y, rect.end.y):
@@ -2036,8 +2042,8 @@ func perimeter_tiles(block: Vector2i) -> Array[Vector2i]:
 	return found
 
 ## Every tile of a given type, as `tile_at()` answers it. Cached, since the scheduler samples these
-## every day; the cache is dropped wherever the ground or what `tile_at()` shows of it changes
-## (the tiles, the recipe window, the stretch and its switch).
+## every day; each writer of the tiles drops the lists it can change, and each switch of the recipe
+## window or the stretch drops them all, so a list is never the other state's.
 func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
 	if _tiles_by_type.has(type):
 		return _tiles_by_type[type]
