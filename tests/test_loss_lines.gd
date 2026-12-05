@@ -33,18 +33,14 @@ static func _ending_row_ids(rows: EventCatalogue) -> Array[String]:
 	for def: EventDef in candidates:
 		# A car that drives strikes her without its field ending the day (`EventDef.drives()`), and
 		# the id it is named by is the cause all the same (`EventInstance.loss_cause()`).
-		if (def.ends_the_day() or def.drives()) and not found.has(_named_at_a_loss(def)):
-			found.append(_named_at_a_loss(def))
+		if (def.ends_the_day() or def.drives()) and not found.has(def.loss_named_as()):
+			found.append(def.loss_named_as())
 		# A man a vehicle lets out whose catch ends the day is named by his vehicle where it says so.
 		if def.lets_out() > 0:
 			var man := rows.man_out_of(def, spec)
-			if man.ends_the_day() and not found.has(_named_at_a_loss(man)):
-				found.append(_named_at_a_loss(man))
+			if man.ends_the_day() and not found.has(man.loss_named_as()):
+				found.append(man.loss_named_as())
 	return found
-
-## The id a loss to `def` is named by, as `EventInstance.loss_cause()` answers it.
-static func _named_at_a_loss(def: EventDef) -> String:
-	return def.catch_named_as() if def.catch_named_as() != "" else def.id()
 
 func _test_every_row_that_ends_the_day_has_a_line_of_its_own(t: TestRunner) -> void:
 	var ids := _ending_row_ids(Shipped.rows())

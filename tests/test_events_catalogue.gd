@@ -1076,17 +1076,17 @@ func _test_a_catch_by_the_vans_man_is_the_vans(t: TestRunner) -> void:
 	var spec := DaySpec.for_day(10)
 	for van: EventDef in [Shipped.hunting_van(), rows.escape_van()]:
 		var man := rows.man_out_of(van, spec)
-		t.check(man.catch_named_as() == "abduction" and man.charges_counted_as() == "van_hunter",
+		t.check(man.loss_named_as() == "abduction" and man.charges_counted_as() == "van_hunter",
 				"the man out of '%s' who comes for her is the van's: caught as '%s', counted as '%s'"
-				% [van.id(), man.catch_named_as(), man.charges_counted_as()])
+				% [van.id(), man.loss_named_as(), man.charges_counted_as()])
 	var cold := rows.man_out_of(rows.heated(rows.by_id("abduction"), 0), spec)
-	t.check(cold.catch_named_as() == "" and cold.charges_counted_as() == "van_taker",
+	t.check(cold.loss_named_as() == cold.id() and cold.charges_counted_as() == "van_taker",
 			"the man who takes a passer-by is counted as the taker and names no catch (%s, %s)"
-			% [cold.catch_named_as(), cold.charges_counted_as()])
+			% [cold.loss_named_as(), cold.charges_counted_as()])
 	var raid := rows.man_out_of(rows.heated(rows.by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL), spec)
 	var patrol := rows.man_out_of(Shipped.investigating_patrol(), spec)
 	for other: EventDef in [raid, patrol]:
-		t.check(other.catch_named_as() == "" and other.charges_counted_as() == "",
+		t.check(other.loss_named_as() == other.id() and other.charges_counted_as() == "",
 				"'%s' out of the raid's van or the patrol car keeps his own row's name and count" % other.id())
 
 ## **Below the hunting rung the unmarked van's man takes a passer-by and never ends her day or stops

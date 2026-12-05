@@ -216,8 +216,9 @@ func charges_counted_as(row_id: String) -> void:
 	_counts_charges_as = row_id
 
 
-## The id a day lost to this row's catch is named by, when it is not its own: the vehicle a man was let
-## out of.
+## The id a day lost to this row's own catch or strike is named by, when it is not its own id: the vehicle a
+## man was let out of (`EventCatalogue.man_out_of()`), or, for a van that drives, the id its own run-over
+## strike is told as, which is not the id its man's catch is named by.
 func catch_named_as(row_id: String) -> void:
 	_catch_named_as = row_id
 

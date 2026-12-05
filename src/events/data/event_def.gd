@@ -1105,9 +1105,11 @@ func charges_counted_as() -> String:
 ## be the id its man's catch is named by.
 var _catch_named_as: String
 
-## The id a loss to this row's catch is named by when it is not its own, or `""`.
-func catch_named_as() -> String:
-	return _catch_named_as
+## **The id a day lost to this row's own catch or strike is named by**: the id its row drafted as the one it
+## is named by (`EventDraft.catch_named_as()`), otherwise its own `id()`. The one place the rule is stated;
+## `EventInstance.loss_cause()` and the loss line's table ask it.
+func loss_named_as() -> String:
+	return _catch_named_as if _catch_named_as != "" else _id
 
 ## **The rows this one brings after it** — see `Aftermath`; empty for a row that brings none.
 var _aftermath: Aftermath
