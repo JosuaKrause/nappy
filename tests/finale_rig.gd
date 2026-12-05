@@ -46,6 +46,7 @@ const CASES: Array[String] = [
 	"_test_both_exits_are_reachable_through_the_open_cells_alone",
 	"_test_both_exits_are_reachable_past_every_body_the_escape_stands",
 	"_test_both_exits_are_reachable_past_every_standing_lethal_reach",
+	"_test_a_street_of_roadblocks_leaves_a_walk_past_every_reach",
 	"_test_no_street_of_the_walk_stands_two_roadblocks",
 	"_test_a_roadblock_band_costs_nothing",
 	"_test_the_far_guard_leaves_with_his_partner",
@@ -382,6 +383,54 @@ func _test_both_exits_are_reachable_past_every_standing_lethal_reach(t: TestRunn
 	t.check(inside_the_band == 24,
 			"and every point of a ring just inside that catch is stopped by the band's own pieces "
 			+ "(%d of 24)" % inside_the_band)
+
+## **Where the reach is what decides it, the walk still gets through.** A bag of roadblocks alone, one on
+## every street that takes one (`_escape_rows_from()` with a bag of `{"roadblock": 1}`, one marble a
+## street), packs the walk with bands and their guards; a placement that kept a sidewalk open past each
+## band's body but not past its guard's catch could cut the walk to one exit. So with the rule
+## (`WalkGround.held_by()`), both exits are reached from the door past every body and every reach, and
+## this is what fails if the walk is not kept open (`WalkOpenRule` answering yes leaves a tunnel or a
+## bridge unreached on these seeds). It was a street of standing vans before the vans were sent; the
+## roadblocks are the escape's standing lethal reaches now.
+const ROADBLOCK_STREET_SEEDS := [1, 7, 8, 39]
+
+func _test_a_street_of_roadblocks_leaves_a_walk_past_every_reach(t: TestRunner) -> void:
+	_roadblocks_leave_a_walk_past_every_reach(t, "D", {"roadblock": 1}, "a roadblock a street")
+	# The bag drawn twice a street (`C`) stands roadblocks and explosions on a street: the two marbles of
+	# a unit leave trial layouts standing in the walk's ground, which only ever gains bodies.
+	_roadblocks_leave_a_walk_past_every_reach(t, "C", {"roadblock": 1, "finale_explosion": 1},
+			"a roadblock and an explosion a street")
+
+func _roadblocks_leave_a_walk_past_every_reach(t: TestRunner, bag_name: String, counts: Dictionary,
+		label: String) -> void:
+	var roadblocks := 0
+	for seed_value: int in ROADBLOCK_STREET_SEEDS:
+		var map := MapCache.of(seed_value)
+		_paint_day_one(map)
+		var bare := _bare_plan(map, seed_value)
+		var placed := _escape_rows_from(map, bare, counts, bag_name)
+		for row: EventPlan in placed:
+			if row.row_id() == "roadblock":
+				roadblocks += 1
+		var whole: Array[EventPlan] = []
+		whole.assign((bare["seals"] as Array[EventPlan]).duplicate())
+		whole.append_array(placed)
+		var blocked := {}
+		_block_every_body(t, map, whole, blocked)
+		_block_every_standing_reach(t, map, whole, blocked)
+		var reached := _flood_past_the_bodies(map, blocked,
+				FinalePlanner.service_exit_world_position(map))
+		for kind: CityExit.Kind in [CityExit.Kind.TUNNEL, CityExit.Kind.BRIDGE]:
+			var exit := map.tile_to_world(FinalePlanner.exit_tile(map, kind))
+			var at := Vector2i(roundi(exit.x / BODY_FLOOD_STEP), roundi(exit.y / BODY_FLOOD_STEP))
+			var found := false
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					if reached.has(at + Vector2i(dx, dy)):
+						found = true
+			t.check(found, "seed %d, %s: the %s is reached past every roadblock's reach"
+					% [seed_value, label, "tunnel" if kind == CityExit.Kind.TUNNEL else "bridge"])
+	t.check(roadblocks > 40, "there were streets of roadblocks to walk past (%d)" % roadblocks)
 
 ## Marks every grid point within the catch of a row the plan stands that is not mobile and ends the
 ## day, a pursuer waiting at its post included, measured from where its `EventInstance` stands, and

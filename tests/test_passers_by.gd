@@ -24,3 +24,20 @@ func run(t: TestRunner) -> void:
 			"each question reaches the crowd with its own radius")
 	var later := PassersBy.new()
 	t.check(later.nearest(Vector2.ZERO, 1.0, view) == Vector2.INF, "a second, unhanded one still answers nobody")
+	_test_a_crowd_handed_in_late_answers_to_the_one_already_held(t, view)
+
+## The composition root hands the crowd's answers in after the events exist: what a man holds of
+## `EventSurroundings.passers_by()` before that answers nobody, and the very same object answers through
+## what is handed in afterwards, with nothing re-made.
+func _test_a_crowd_handed_in_late_answers_to_the_one_already_held(t: TestRunner, view: Rect2) -> void:
+	var surroundings := EventSurroundings.new()
+	var held_by_the_man := surroundings.passers_by()
+	t.check(held_by_the_man.nearest(Vector2.ZERO, 500.0, view) == Vector2.INF,
+			"before the crowd is handed in, what the man holds answers nobody")
+	surroundings.passers_by().use(
+			func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return Vector2(3.0, 4.0),
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.BLUE))
+	t.check(held_by_the_man.nearest(Vector2.ZERO, 500.0, view) == Vector2(3.0, 4.0),
+			"and once it is, the same object answers through it")
+	var taken := held_by_the_man.take(Vector2(3.0, 4.0), 22.0)
+	t.check(taken != null and taken.coat() == Color.BLUE, "and gives up who the late crowd gives up")

@@ -5,6 +5,12 @@ extends RefCounted
 ## `PassersBy` whose two answers are this suite's own, as the composition root hands the real ones in
 ## (`PassersBy.use()`); the man is a real event over open ground, stepped by hand, where she stands
 ## far from him so nothing but the take decides what he does.
+##
+## **Why this suite combines modules** (**writing-tests**): `EventGrab` is composed only by
+## `EventBehaviours.compose()` for the `EventInstance` that is the man, and asks that event's own narrow view of
+## itself for where he stands, his heading and his stride, so a fake figure would assert the fake. The man, his
+## map and his mover are therefore real, over open ground; what is faked is the one thing that is not his:
+## the crowd (`PassersBy`, whose answers are this suite's own) and where she stands.
 
 const STEP := 1.0 / 60.0
 ## Where she stands: far from him, and her view is not asked of a rig with no camera.

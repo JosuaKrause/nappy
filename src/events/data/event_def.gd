@@ -711,7 +711,7 @@ var _hunting: HuntSpec
 ##   the day by itself (`PursuitSpec.stop_excitement()`).
 ## - **`abduction`, a car that drives, at every heat**: it stops on its route as the patrol does
 ##   (never inside a junction box, and only where its man gets out no nearer her than his least gap,
-##   `gets_out_no_nearer_than()`) and lets one man out, who takes a passer-by below the hunting rung and
+##   `gets_out_no_nearer_than()`) and lets one man out, whose errand below the hunting rung is a passer-by and
 ##   comes for her from it; once he is back in, the van drives on.
 ## - **`night_raid`'s hunting copy**, a van that stands at the kerb: it stops nowhere, since it never
 ##   moves, and lets two men out, whose catch ends the day; men who give up walk back, and the van
@@ -897,7 +897,7 @@ func answers_to_heat() -> bool:
 	return _hunts != null
 
 ## **A car that drives**, or null for anything else — see `VehicleSpec`: `police_patrol` and every
-## copy of it, and `fire_truck`.
+## copy of it, `fire_truck` and `abduction`, the unmarked van, with its escape copy.
 var _vehicle: VehicleSpec
 
 ## Which lane of a two-tile sidewalk an event wants. Almost nothing cares, and `ANY` is the default.

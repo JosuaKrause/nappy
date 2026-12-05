@@ -199,8 +199,9 @@ crowd's cars do. `references/event-cars.md` owns that rule and the seven traps.
 
 **The unmarked van (`abduction`) is such a car with no lethal core**: it drives up and stops for her, and
 its one man gets out no nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`, stated over
-distance and measured from his lunge, never from his catch). Below the hunting rung he takes a passer-by
-and is never dangerous; from it he comes for her. No van stands at dawn: it is sent ahead and warned first
+distance and measured from his lunge, never from his catch). Below the hunting rung his errand is a passer-by,
+whom nothing hands him until the crowd answers `PassersBy`, so he walks back with nobody and is never
+dangerous; from it he comes for her. No van stands at dawn: it is sent ahead and warned first
 in its lane.
 
 ## A fixture can move, and a pacing route (`RouteSpec.pacing()`) is how

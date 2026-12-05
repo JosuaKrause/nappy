@@ -2227,8 +2227,8 @@ func _roadblock_draft(id: String, reach: float, picture: EventDef.Look) -> Event
 ## other to imply the same risk even if one of them is not a danger to player"). It stops for her once
 ## she is within its notice along a clear line, whole in her view with the place its man gets out, no
 ## nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`), and lets one man out at its
-## door on her side who raises his hand for a second. Cold, that man takes a passer-by
-## (`HuntSpec.taking_a_passer_by()`) and never comes for her; from the resistance's `HUNTS` rung
+## door on her side who raises his hand for a second. Cold, that man's errand is a passer-by
+## (`HuntSpec.taking_a_passer_by()`), never her: he looks for one through `PassersBy` and, until the crowd answers it, walks back with nobody; from the resistance's `HUNTS` rung
 ## (`EventDef.HEAT_HUNTS_LEVEL`) the live hunt is the rung's, and he comes for her
 ## (`EventDef.at_heat()`), his catch the end of the day. The escape's van answers to no heat and
 ## always comes for her (`escape_van()`).
@@ -2253,7 +2253,7 @@ func _abduction() -> EventDef:
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 2)
 	# One man, who gets out no nearer her than his least gap so a hand raised beside her is always one
-	# she has room to answer. At its rung he comes for her; cold, the van takes a passer-by.
+	# she has room to answer. At its rung he comes for her; cold, his errand is a passer-by.
 	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap()
 	row.hunt(its_man)
 	row.hunting(its_man.taking_a_passer_by(TakeSpec.a_passer_by()))
