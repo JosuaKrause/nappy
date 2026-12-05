@@ -1,6 +1,6 @@
 priority: next
 
-# brisk-marmot — The abduction van drives up, a man grabs the person, the van drives off; a look-alike van comes for her · filed 2026-12-04
+# brisk-marmot — The abduction van drives up, someone grabs the person, the van drives off; a look-alike van comes for her · filed 2026-12-04
 
 **Needs a design before a build.** A stronger model writes the design (with enough context to build and to review
 it), another model builds it, Opus reviews it, and the drawing is Opus's (**svg-art**). A pick inside the design
@@ -66,7 +66,7 @@ says of the abductions: "Masked men, unmarked vans."
   grab and the hold are drawn on the event's canvas, not in the crowd.
 - **The hunting copy** (`EventDef.HEAT_HUNTS_LEVEL` and above, `HuntSpec.letting_out(2)`) stays parked, solid and
   lethal, and lets two men out at its door (`EventCatalogue.out_of_the_car()`, a policeman through day 8 and a
-  guardsman from day 9), whose catch ends the day. A cold van whose take shows a man getting out and a van that
+  guardsman from day 9), whose catch ends the day. A cold van whose take shows someone getting out and a van that
   leaves is the hunting van's own gesture: the design says how a cold take differs from a hunt, and whether the
   hunting copy still stands (it reads as a different van doing a different thing) or also drives up.
 - **The escape.** `abduction` is one of the four rows of the escape's city bag (`DaySpec`, "the masked men in a
@@ -78,7 +78,7 @@ says of the abductions: "Masked men, unmarked vans."
 - **The hunting copy already comes for her.** At `EventDef.HEAT_HUNTS_LEVEL` and above (day 8 on, at heat) the van stays parked and lets two men out at its door once she is within 225px along a clear line (`HuntSpec.letting_out(2)`); the look-alike that comes for her is that gesture or a successor to it, and the design says which, and how a cold taking van is told from a hunting one by nothing she can see.
 - **Fairness with no tell.** The cues skill asks for one picture per row and no tell that is not a danger cue; the two vans are one row's look by the player's words, so no cue separates them. The van that grabs her needs a telegraph she can read (`EventDef.validate()`, `Tuning.validate_event()`, and the pursuit contract for its men), and it has to be the same telegraph the harmless van shows. The harmless van therefore costs her the same route detour as the dangerous one; whether that is the design's pick or needs a cost of its own is open.
 - **The cues vocabulary.** One picture per row and no two looks share a silhouette (**cues**; **events**: "A new row
-  owes a drawing of its own"): the man who gets out and the grabbed person are drawn for this row's look and
+  owes a drawing of its own"): whoever gets out and the grabbed person are drawn for this row's look and
   checked against the other masked figures (`masked_pursuer`, the roadblock's guard, the hunting men). No new
   danger cue is added.
 
@@ -90,5 +90,5 @@ leaving. The change is judged by the player in play.
 
 **Proposed, not asked for:** none of the above names a mechanism the player did not state; every mechanism choice
 (where the van comes from, whether it drives on the carriageway, when its core is live, whether a person the van
-takes is always a passer-by, whether the man is masked as the narrative has it, one man or two) is the
+takes is always a passer-by, who gets out and how many (the narrative says "Masked men", the player said "someone"), whether they are masked) is the
 designer's, open to the player's overturn, and is stated in the design with the words it rests on.
