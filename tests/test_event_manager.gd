@@ -530,7 +530,16 @@ func _test_a_catch_by_the_vans_man_is_lost_to_the_van(t: TestRunner) -> void:
 	events.check_hard_fails()
 	t.check(events.what_struck_her() == "abduction",
 			"the day's end names the van (%s)" % events.what_struck_her())
+	var man_cause := man.loss_cause()
 	events.retire(man)
+	# Run over by the van itself, a car that drives, the loss is a car's and not the van door's.
+	var van := events.spawn_extra(rows.by_id("abduction"), her + Vector2(0.0, 400.0))
+	t.check(van.loss_cause() == "unmarked_van" and van.logged_name_at_a_loss() == "unmarked_van",
+			"the van running her over is named the car's strike, not its man's catch (%s, %s)"
+			% [van.loss_cause(), van.logged_name_at_a_loss()])
+	t.check(Texts.HARD_FAIL_TEXT[van.loss_cause()] != Texts.HARD_FAIL_TEXT[man_cause],
+			"and says another line")
+	events.retire(van)
 	events.use_player(null)
 	rig.free()
 

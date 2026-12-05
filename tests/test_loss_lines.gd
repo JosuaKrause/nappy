@@ -28,18 +28,23 @@ static func _ending_row_ids(rows: EventCatalogue) -> Array[String]:
 			rows.building_fire(), rows.explosion_outside(), rows.lesson_of(rows.by_id("charging_dog"))])
 	for id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
 		candidates.append(rows.by_id(id))
-	# A man a van lets out, whose catch the day is lost to as the van's (`EventDef.catch_named_as()`).
+	candidates.append(rows.escape_van())
 	var spec := DaySpec.for_day(10)
-	for van: EventDef in [Shipped.hunting_van(), rows.escape_van()]:
-		var man := rows.man_out_of(van, spec)
-		if man.ends_the_day() and man.catch_named_as() != "" and not found.has(man.catch_named_as()):
-			found.append(man.catch_named_as())
 	for def: EventDef in candidates:
 		# A car that drives strikes her without its field ending the day (`EventDef.drives()`), and
-		# its id is the cause all the same (`EventInstance.is_lethal_at()`).
-		if (def.ends_the_day() or def.drives()) and not found.has(def.id()):
-			found.append(def.id())
+		# the id it is named by is the cause all the same (`EventInstance.loss_cause()`).
+		if (def.ends_the_day() or def.drives()) and not found.has(_named_at_a_loss(def)):
+			found.append(_named_at_a_loss(def))
+		# A man a vehicle lets out whose catch ends the day is named by his vehicle where it says so.
+		if def.lets_out() > 0:
+			var man := rows.man_out_of(def, spec)
+			if man.ends_the_day() and not found.has(_named_at_a_loss(man)):
+				found.append(_named_at_a_loss(man))
 	return found
+
+## The id a loss to `def` is named by, as `EventInstance.loss_cause()` answers it.
+static func _named_at_a_loss(def: EventDef) -> String:
+	return def.catch_named_as() if def.catch_named_as() != "" else def.id()
 
 func _test_every_row_that_ends_the_day_has_a_line_of_its_own(t: TestRunner) -> void:
 	var ids := _ending_row_ids(Shipped.rows())

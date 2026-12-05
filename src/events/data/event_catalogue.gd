@@ -270,8 +270,8 @@ func all() -> Array[EventDef]:
 		for on_foot_id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
 			_out_of(by_id(on_foot_id), true, false, false, null, "", "").validate()
 			_out_of(by_id(on_foot_id), false, false, false, null, "", "").validate()
-			_out_of(by_id(on_foot_id), false, true, true, null, "van_hunter", "abduction").validate()
-			_out_of(by_id(on_foot_id), false, true, true, TakeSpec.a_passer_by(), "van_taker", "").validate()
+			_out_of(by_id(on_foot_id), false, true, true, null, "", "").validate()
+			_out_of(by_id(on_foot_id), false, true, true, TakeSpec.a_passer_by(), "", "").validate()
 		escape_roadblock().validate()
 		escape_van().validate()
 		# The rows of its own a row is met as on its one occasion: the day-3 lesson's dog and day
@@ -2252,6 +2252,9 @@ func _abduction() -> EventDef:
 	row.warning(WarningSpec.lasting(VAN_TELEGRAPH))
 	row.sent_ahead(SentAhead.warned_first())
 	row.drawn(2.0, 2)
+	# Run over by the van as a car that drives, the loss is the car's, not its man's catch (`man_out_of()`
+	# names that one by this row's id).
+	row.catch_named_as("unmarked_van")
 	# One man, who gets out no nearer her than his least gap so a hand raised beside her is always one
 	# she has room to answer. At its rung he comes for her; cold, his errand is a passer-by.
 	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap().warning_by_his_raised_hand_alone()

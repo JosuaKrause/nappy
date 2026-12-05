@@ -983,7 +983,8 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 ## **The van stands, two men get out, and they hunt her.** On a real city on day 10, each hunting
 ## van's copy at the kerb with her along the sidewalk from it: once she is within its reach along a
 ## clear line, two guardsmen get out at its door with no badge, and the van never moves; standing
-## still she is caught by one of them, and the day ends in his name.
+## still she is caught by one of them, and the day ends in the raid's guardsman's name, or in the unmarked
+## van's where the man is the van's (the loss line is the van's own).
 func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 	for id: String in ["night_raid", "abduction"]:
 		var rig := _city_with_her(t, 10)
@@ -1029,9 +1030,8 @@ func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 				return is_instance_valid(man) and man.row_id() == "guardsman_giving_chase"),
 				"'%s': its guardsmen got out of the van (%d)" % [id, men.size()])
 		t.check(moved < 0.01, "'%s': the van never moved (%.2fpx)" % [id, moved])
-		# A van whose row names its men's catch (`EventDef.names_its_mens_catch()`) is the day's loss; the raid's
-		# men are caught under their own row.
-		var lost_to := id if hot.names_its_mens_catch() else "guardsman_giving_chase"
+		# The raid's men are caught under their own row; the unmarked van's catch is the van's own.
+		var lost_to: String = {"night_raid": "guardsman_giving_chase", "abduction": "abduction"}[id]
 		t.check(struck[0] == lost_to,
 				"'%s': standing still she is caught and the day ends in his (or his van's) name (%s)"
 				% [id, struck[0]])
