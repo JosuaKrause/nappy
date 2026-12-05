@@ -92,4 +92,4 @@ uv run python $d/composite.py "$out/render" "$out/pictures"
 ```
 
 It writes the v1 pictures byte for byte as they are here, and the v2 ones. The men, the walker and the van are read
-from `main` at `4139d4fe2`, the commit this branch starts from.
+from `main` at `4139d4fe28f2ff02487e47012a0e76bcdbc59025`, the commit this branch starts from.
