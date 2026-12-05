@@ -1,0 +1,11 @@
+<!-- Held passer-by, front: dragged south toward the viewer by whoever holds the collar, so it faces north and its back is seen, the crowd walker's back view (walker_back_body.svg), the upper body pulled over to one side; both arms bent up, flailing. Tinted per walker like walker_back_body.svg. Ground anchor (9,38). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="38" viewBox="0 0 18 38" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(1 0) rotate(-6 9 28)">
+  
+  <path d="M5 10 Q9 8 13 10 L16 13 L16 27 Q9 30 2 27 L2 13 Z" fill="#ffffff"/>
+  <path d="M2 23 Q9 25 16 23 L16 28 Q9 30 2 28 Z" fill="#e0e0e0"/>
+  <path d="M9 10 L9 28" stroke="#c9c9c9" stroke-width="1.2" fill="none"/>
+  <path d="M4.6 11.6 L2.2 13.8 L1.6 9.6 L2.6 5.4 L4.8 5.8 L4.2 9.6 Z" fill="#f2f2f2"/>
+  <path d="M13.4 11.4 L16.2 14.2 L17.6 12.8 L18 7.4 L15.6 7.2 L15.4 10.6 Z" fill="#f2f2f2"/>
+  </g>
+</svg>

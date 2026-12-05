@@ -1,0 +1,23 @@
+<!-- Guardsman walking back to his vehicle with someone held, front diagonal, east-authored: the near (right) hand reaches back over his shoulder to the collar of the held passer-by behind him, the fist beside his head; the far arm swings forward; the legs and head are guard_lunging_front_diagonal.svg's, on its canvas. Ground anchor (17,44). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M12 29 L17 31 L10 40 L6 39Z M18 28 L22 30 L28 42 L22 43Z" fill="#394237"/>
+  <path d="M4 39 L11 39 L11 42 L3 42Z M21 41 L29 41 L31 44 L22 44Z" fill="#221f28"/>
+  
+  <path d="M11 15 L18 12 L24 16 L25 30 L17 33 L10 29Z" fill="#5f6b47"/>
+  <path d="M11 15 L17 14 L17 32 L10 29Z" fill="#4a5438"/>
+  <path d="M10 26 L18 28 L25 26 L25 31 L17 33 L10 30Z" fill="#4a5438"/>
+  <path d="M20 17 L24.8 21 L27.2 28 L24.6 29.4 L22 24 L18.6 21 Z" fill="#4a5438"/>
+  <circle cx="26.2" cy="29.4" r="2" fill="#d9a878"/>
+  <path d="M17 18 L23 19" fill="none" stroke="#858a70" stroke-width="1.5"/>
+  <path d="M13.4 17.6 L9.2 17 L7.4 13.6 L10.2 9 L12.8 10.2 L10.8 13.4 L13.8 15 Z" fill="#4a5438"/>
+  <circle cx="11.8" cy="9.8" r="2" fill="#d9a878"/>
+  <g transform="translate(18 9)">
+  <path d="M-5 -4 Q0 -8 5 -4 L5 0 L6.5 2 L5 3 Q3 7 -1 6 Q-6 5 -6 0Z" fill="#d9a878"/>
+  <path d="M-6 0 Q-6 -7 0 -7 Q5 -7 5 -3 Q1 -4 -1 -2 L-3 2Z" fill="#46513d"/>
+  <circle cx="3" cy="0" r="0.5" fill="#221f28"/>
+  <circle cx="-0.5" cy="-0.3" r="0.6" fill="#221f28"/>
+  </g>
+  <g transform="translate(18 9)">
+  <path d="M-6 -2 L6 -1 L7 1 L-1 2Z" fill="#394237"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<!-- Held passer-by, front diagonal, trim, feet scrabbling: the far leg thrust further out with its heel dragging, the near knee kicked up and its foot off the ground; head and hands as in the first frame. Ground anchor (9,38). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="38" viewBox="0 0 18 38" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M12.6 28 L8.6 28 L8.6 32.6 L11.8 33.4 Z M7 27 L3.8 26.2 L1.4 34.2 L4.2 35.2 Z" fill="#46506b"/>
+  <path d="M11.8 34.4 L7.8 33.6 L8 31.8 L11.8 32.6 Z M4.2 36.6 L0.8 35.2 L1.2 33.6 L4.6 34.8 Z" fill="#2f2a2c"/>
+  <g transform="rotate(3 9 28)">
+  <circle cx="2" cy="4.8" r="1.2" fill="#d9a878"/>
+  <circle cx="15.2" cy="21.6" r="1.2" fill="#d9a878"/>
+  
+  <path d="M5 3 Q2 4 3 8 L5 10 L7 7 Z" fill="#d9a878"/>
+  <path d="M14 6 Q14 0.5 8 0.5 Q4 0.5 3 4 L5 5 L5 9 Q8 12 12 10 Z" fill="#3a2b26"/>
+  <path d="M13 2 Q9 0 5 2 M12 9 Q9 11 6 9" fill="none" stroke="#654039"/>
+  <ellipse cx="3.6" cy="8.4" rx="0.45" ry="0.65" fill="#221f28" stroke="none"/>
+  </g>
+</svg>
