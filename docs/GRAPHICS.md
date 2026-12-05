@@ -94,8 +94,19 @@ not at all otherwise. Each `SceneryWater` surface, on its own canvas absent from
 TileSet and composed sheet, repeats that tile over its cells in world coordinates, so the chunks the
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
-screen size. Every other water, the burst water main's spray included, keeps its own drawing. The
-bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
+screen size. Every other water, the burst water main's spray included, keeps its own drawing.
+The sea wall's face takes the water's white up it: `SeaWallSplash`
+(`src/city/sea_wall_splash.gd`), a child of the TileMap chunk that lays the wall, so it draws over
+the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
+pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
+a `SceneryWater` cell directly south of it, and none over the corners' grass or forest or the
+bridge's columns. `assets/shaders/sea_wall_splash.gdshader` reads, for each column, the tile's
+pixel on the first row of water below the foot, in the same world coordinates as the water, and
+whitens the strip up to `whiteness × 4` pixels (full white the whole 4, dimmer values
+proportionally less), in the water's line colour and with no blue base, so the splash is the
+outlines carried up the wall, flickers as they drift and holds still with the water when the city
+clock pauses. Only the strip's few rows run that shader, never the water's pixels, so the water's
+cost above is unchanged. The bulkhead, bridge and other ground stay still. `art/tiles/bulkhead.svg` is the sea wall, an opaque
 tile in the three-quarter view: the coping at the promenade's level in its rows 0 to 6 and the
 wall's face below, three courses of ashlar darkening to the wet at its foot. It has no transfer,
 so both bakes draw it from the SVG; the transfer that drew the course of stone it replaced is in

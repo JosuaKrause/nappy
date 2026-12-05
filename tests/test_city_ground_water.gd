@@ -81,6 +81,22 @@ func _test_water_ownership(t: TestRunner) -> void:
 			if x < bridge_left or x >= bridge_right:
 				t.check(actual.has(Vector2i(x, y)),
 						"water fills the complete requested shore, south-west and south-east corners included")
+	# The splash stands over exactly the wall cells that have water south of them, none at the
+	# bridge's columns.
+	var splashed: Dictionary[Vector2i, bool] = {}
+	for chunk: TileMapLayer in city.scenery_ground.chunks().values():
+		for child in chunk.get_children():
+			if child is SeaWallSplash:
+				for tile: Vector2i in (child as SeaWallSplash).cells:
+					splashed[tile] = true
+					t.check(not actual.has(tile) and actual.has(tile + Vector2i.DOWN),
+							"the splash stands on a wall cell with open water directly south (%s)"
+							% tile)
+	var wall_set: Dictionary[Vector2i, bool] = {}
+	for tile in sea_wall:
+		wall_set[tile] = true
+	t.check(splashed == wall_set,
+			"the splash stands over every sea-wall cell and none at the bridge's columns")
 	# The escape's route tint repaints every resident chunk, shore included, as the game does.
 	city.tint_the_route(null)
 	t.check(not is_instance_valid(water), "repaint releases the prior water surfaces")
