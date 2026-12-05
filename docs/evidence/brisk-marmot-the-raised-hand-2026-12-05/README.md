@@ -1,39 +1,44 @@
 # The raised hand warns alone (brisk-marmot, "the raised hand warns alone")
 
-Two contact sheets from one real walk on the generated city of seed 78, day 8, silent stills (a still carries no
-sound; the game plays the same with the sound off, since a picture and a motion are the two channels).
-Each sheet is the left 640x360 of 960x540 frames, read left to right, top to bottom.
+One real walk on the generated city of seed 80, day 8, west, run twice from the same flags: once on this pull
+request's head (`this-pr-hand-up-seed80-west.png`) and once on main at `35bee0b79` (`main-hand-up-seed80-west.png`).
+Each sheet is five frames of a burst (frames 11, 14, 17, 20 and 22 of one 36-frame burst, 0.83 s to 1.76 s in), the
+middle 500x340 of 960x540 frames, read left to right. Silent stills: a still carries no sound, and the game plays the
+same with the sound off, since a picture (the raised hand) and a motion (the van stopping to let him out) are the
+two channels.
 
-- `hand-up-no-mark-seed78.png`: frames 24, 27, 30, 33 and 36 of the second burst. The unmarked van has stopped in its
-  lane and one policeman has got out at its door with his hand raised. Through the second there is **no exclamation
-  mark over her head and no doubled red caret over him**; the one amber hollow caret in frame 30 is the amber caret
-  his field earns, which stays (the design: "the amber caret his field earns is untouched").
-- `charging-doubled-caret-seed78.png`: frames 1, 6, 11, 16, 21 and 26 of the third burst: a later van's man, once
-  his hand has come down, runs at her under the **doubled red caret, filled and steady** (the man who comes for her
-  raises it when he charges). The first man stands with his hand still up in the lower frames. No exclamation mark is
-  up over her head in these frames because the charging man is not yet within a step of the end of the day.
+The van stops at (62,87), **145 px from her on this pull request's run and 146 px on main's**, inside the 200 px field
+where main raises the mark, and the policeman gets out at its door.
+
+- **Main** (`main-hand-up-seed80-west.png`): through his raised hand the **doubled red caret flashes hollow over him**
+  (frames 11 and 14) and the run log says `the mark over her head: soon for 0.0s (0.5s of it on the road) |
+  policeman_giving_chase 131px`.
+- **This pull request** (`this-pr-hand-up-seed80-west.png`): the same moment, the same policeman, the same raised hand,
+  **no caret over him and no mark over her head** (the run log has no `the mark over her head` line in the whole run).
+  In frame 22, once he charges, the doubled red caret is up over him, as on main.
+
+The cloaked man standing at the right of every frame, hand up for the whole burst, is a different event's man
+(a robber who waits for her, not a van's man); he is in both runs alike and is not the subject.
+
+## Which van's man has his hand up
+
+The run log's `abduction stops at (62,87), 14xpx from her, and a policeman gets out for her` is the hunting van's man:
+in the frames he gets out at 0.76 s, his hand is up through frame 17 (1.33 s) and he moves from frame 18 (1.42 s), so
+his hand is up for under his one second of notice (`Tuning.WARNING_ALONE_MAX`, 1.0 s) in every burst taken. A second
+van of the day drives up from the right in the last frames of the earlier burst; no man holds his hand past his notice
+in any frame of the five bursts of the first run (`burst.json` frame times were read against the frames).
 
 ## Source
 
-- **Revision**: `35bee0b79` plus this pull request's change, built dirty (the HUD's build tag reads `-dirty`), and one
-  throwaway line, reverted before committing and not part of the pull request: `EventDirector._take_the_forced_row()`
-  heated the forced row to `Tuning.RESISTANCE_GOAL`, since `--force` sends the row cold and a cold van's man takes
-  a passer-by and so raises no mark in either version. The run log's "a policeman gets out for her" is the hunting
-  van's man.
-- **Command**: `RESOLUTION=960x540 tools/shot.sh <out>/walk.png 20 --seed 78 --day 8 --force abduction 4 --walk east --invincible --press snapshot_burst 3 --press snapshot_burst 6 --press snapshot_burst 9 --press snapshot_burst 12 --press snapshot_burst 15`
-  (the real clock, one run; a second run puts the vans a little differently).
-- **Run log** (the lines about the vans and the mark; no `the mark over her head` line is written in the whole run):
-
-```
-57:   0.0  ahead    abduction stops at (97,86), 215px from her, and a policeman gets out for her
-58:   0.0  chase    policeman_giving_chase came for her at (97,85) | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
-78:   0.0  ahead    abduction stops at (111,86), 213px from her, and a policeman gets out for her
-79:   0.0  chase    policeman_giving_chase came for her at (111,85) | exc 0, in 0.0/s (crowd 1.1, events 16.9), sleep 6
-```
+- **Revision**: this pull request's head built dirty, and main at `35bee0b79` built dirty, each with one throwaway line,
+  reverted before committing and not part of the pull request: `EventDirector._take_the_forced_row()` heated the forced
+  row to `Tuning.RESISTANCE_GOAL`, since `--force` sends the row cold and a cold van's man takes a passer-by and so raises
+  no mark in either version.
+- **Command**: `RESOLUTION=960x540 tools/shot.sh <out>/walk.png 13 --seed 80 --day 8 --force abduction 4 --walk west --invincible --press snapshot_burst 6.6`
+  (the real clock; a second run puts the vans a little differently).
 
 ## What it shows, and what it does not
 
-- It shows the two states the design asks for in a real city: no mark and no doubled caret through the raised hand,
-  and the doubled caret once he charges.
-- It does not show a second of video, the exact frame the hand goes up, or the sound. A first run on seed 77 had a
-  charging dog's mark over her head in the same second, a different row's, and was not kept.
+- It shows the same moment on main and on this change, her 145 px from him: the mark and the hollow doubled caret
+  through the raised hand on main, neither on this change, and the doubled caret from his first charging frame on both.
+- It does not show a second of video, the exact frame the hand goes up, or the sound.
