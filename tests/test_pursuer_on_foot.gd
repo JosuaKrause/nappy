@@ -1139,7 +1139,9 @@ const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
 ## **Reported, not held** (the gap is priced for a walk): her running toward the van when the hand goes up, then
 ## turning away after her reaction, printed only from the stops that are ahead of her. Where the van stops behind
 ## her she runs away from him the whole walk, and the walk is labelled so and is not that case. He gets out at the
-## van's door beside her line, so a runner passes him outside his catch in his raised-hand second.
+## van's door beside her line, so at the 133px place a runner passes him outside his catch in his raised-hand
+## second, when he cannot catch; at the 216px place her closest approach comes during his charge, 9px outside his
+## 26px catch.
 func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner) -> void:
 	var man_def := Shipped.rows().man_out_of(Shipped.rows().escape_van(), DaySpec.for_day(10))
 	var gap := man_def.gets_out_no_nearer_than()
