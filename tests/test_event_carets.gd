@@ -297,7 +297,7 @@ func _test_a_cat_dashing_at_her_is_unmarked(t: TestRunner) -> void:
 
 ## **A pack of schoolchildren carries the amber caret only as its projection says**, the cue the
 ## design gives it (minty-hedgehog 13; it has no badge): coming down her line at a standing player,
-## from where a row sent down her line is created (`SpawnSiting.least_distance()`), its caret is
+## from where a row sent down her line is created (`Offscreen.min_boundary()`), its caret is
 ## drawn exactly when what it projects reaches `Tuning.EXPECTED_IMPACT_POINTS`, and it projects more
 ## there than on the far sidewalk's nearer lane, three tiles across, where it carries no caret at all.
 func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> void:
@@ -311,7 +311,7 @@ func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> 
 		instance.arrive_from_its_warning()
 		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
 		_advance(instance, STEP)
-		var her := instance.global_position + Vector2(SpawnSiting.least_distance(), offset)
+		var her := instance.global_position + Vector2(Offscreen.min_boundary(), offset)
 		where.tell(her)
 		impacts.append(instance.source().expected_impact_at(her))
 		marked.append(not (await _carets(t, instance)).is_empty())
@@ -325,7 +325,7 @@ func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> 
 
 ## **The robber and the policeman running straight at a standing player are never marked red**
 ## *(minty-hedgehog 13: "not lethal")*: from where a row sent down her line is created
-## (`SpawnSiting.least_distance()`) until the pair is past her, nothing about it reaches a radius
+## (`Offscreen.min_boundary()`) until the pair is past her, nothing about it reaches a radius
 ## that ends the day (`will_be_lethal()`), no frame draws a chevron in the lethal colour, and the
 ## amber caret it may carry is drawn exactly as its projection says, over the robber, where its field
 ## stands.
@@ -336,7 +336,7 @@ func _test_the_street_chase_running_at_her_is_never_red(t: TestRunner) -> void:
 	instance.arrive_from_its_warning()
 	instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
 	_advance(instance, STEP)
-	var her := instance.global_position + Vector2(SpawnSiting.least_distance(), 0.0)
+	var her := instance.global_position + Vector2(Offscreen.min_boundary(), 0.0)
 	where.tell(her)
 	var lethal := false
 	var red := false

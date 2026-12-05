@@ -17,7 +17,7 @@ extends RefCounted
 ## - `OPEN_TO_IT`: ground the thing can stand on today (`is_open_to()`): on the map and passable for
 ##   its `Mover` — no closure, no soft seal, no stationary body on it;
 ## - `OUT_OF_SIGHT`: everything the thing can draw, standing there, wholly outside the camera's
-##   whole view and at least `least_distance()` from her (`is_out_of_sight()`);
+##   whole view and at least `Offscreen.min_boundary()` from her (`is_out_of_sight()`);
 ## - `OFF_THE_VIEW`: the point itself nowhere in the camera's whole view right now, the covered
 ##   corners included (`on_the_view()`) *(olive-hedgehog, inbox #598, the player: "off screen is not
 ##   the same as visible -- the corners get removed for visible not for off screen")*;
@@ -34,8 +34,8 @@ extends RefCounted
 ##
 ## **The sight geometry is here too**, static, for every caller that places out of her sight
 ## without a siting of its own (`PendingWarning`'s places): just out of sight along a bearing
-## (`just_out_of_sight()`), the camera's whole view placement is measured against (`seen_from()`),
-## and the least distance anything arriving from off screen is created at (`least_distance()`).
+## (`just_out_of_sight()`), the camera's whole view placement is measured against (`seen_from()`).
+## The least distance anything arriving from off screen is created at is `Offscreen.min_boundary()`.
 ## A thing's drawing is its box about its feet (`EventFootprints.footprint_of()`), handed in as a
 ## `Rect2`, so nothing here names a row.
 
@@ -399,14 +399,10 @@ const ACROSS: Array[Rule] = [Rule.LEGAL_GROUND, Rule.OFF_THE_VIEW, Rule.REACHES_
 
 # ------------------------------------------------------------------ sight geometry ---
 
-## The least distance from her anything arriving from off screen is created at:
-## `Offscreen.min_boundary()`, the view's half height — the worst case `EventDef.validate()`
-## checks a row's field against.
-static func least_distance() -> float:
-	return Offscreen.min_boundary()
-
 ## **Just off screen** along `direction` (unit) from `her`: the nearest point at which a drawing of
-## `box` about its feet is wholly outside the camera's view, never nearer than `least_distance()`.
+## `box` about its feet is wholly outside the camera's view, never nearer than
+## `Offscreen.min_boundary()` (the view's half height, the worst case `EventDef.validate()` checks a
+## row's field against).
 ## *(Amendment 6 of M226, the player: "objects don't spawn \"at the edge of the screen\" they spawn
 ## *offscreen*" · "I don't want any pop in".)* `view` is the camera's whole view (`seen_from()`),
 ## whatever the input scheme: a corner the joystick's controls cover is out of sight for the badge
@@ -414,14 +410,14 @@ static func least_distance() -> float:
 ## counts it.
 static func just_out_of_sight(view: VisibleView, box: Rect2, her: Vector2,
 		direction: Vector2) -> Vector2:
-	return her + direction * view.clear_of_sight(her, direction, box, least_distance())
+	return her + direction * view.clear_of_sight(her, direction, box, Offscreen.min_boundary())
 
 ## About how far up a lane the front of a column is created from her, just out of sight: the
-## view's half height (`least_distance()`) and the height of what it draws (`box`). What a caller
+## view's half height (`Offscreen.min_boundary()`) and the height of what it draws (`box`). What a caller
 ## asks to know whether the map holds a column's start before it asks where the start is
 ## (`PendingWarning.in_its_lane()` answers that).
 static func lead_up_a_lane(box: Rect2) -> float:
-	return least_distance() + box.size.y
+	return Offscreen.min_boundary() + box.size.y
 
 ## The camera's whole view placement is measured against: `view`'s own rect with no covered
 ## corners, or, where there is none or it has never been looked through — a caller that only asks
@@ -435,9 +431,9 @@ static func seen_from(view: VisibleView, her: Vector2) -> VisibleView:
 	return VisibleView.around(her, null)
 
 ## Whether a drawing of `box` about its feet, standing at `at`, is wholly outside `view` (the
-## camera's whole view, `seen_from()`), and at least `least_distance()` from her.
+## camera's whole view, `seen_from()`), and at least `Offscreen.min_boundary()` from her.
 static func is_out_of_sight(view: VisibleView, box: Rect2, her: Vector2, at: Vector2) -> bool:
-	if at.distance_to(her) + 0.5 < least_distance():
+	if at.distance_to(her) + 0.5 < Offscreen.min_boundary():
 		return false
 	var drawn := Rect2(at + box.position, box.size) if box.has_area() \
 			else Rect2(at - Vector2.ONE * 0.5, Vector2.ONE)

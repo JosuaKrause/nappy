@@ -103,7 +103,7 @@ func _test_out_of_sight_and_off_the_view(t: TestRunner) -> void:
 	var blind := _siting(map, null)
 	t.check(blind.allows(SpawnSiting.Rule.OFF_THE_VIEW, blind.ask(BOX, Mover.on_foot(), her), her),
 			"with no view, nothing is on it")
-	var near := SpawnSiting.least_distance() - 10.0
+	var near := Offscreen.min_boundary() - 10.0
 	var around_her := SpawnSiting.seen_from(null, her)
 	t.check(not SpawnSiting.is_out_of_sight(around_her, Rect2(), her, her + Vector2(0.0, -near)),
 			"nothing is out of sight nearer her than the least distance")
@@ -393,5 +393,5 @@ func _test_a_siting_over_a_fixed_view(t: TestRunner) -> void:
 			and not siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, her),
 			"over a fixed view, just out of sight is out of sight and her own spot is not")
 	t.check(is_equal_approx(SpawnSiting.lead_up_a_lane(BOX),
-			SpawnSiting.least_distance() + BOX.size.y),
+			Offscreen.min_boundary() + BOX.size.y),
 			"a column's lead up a lane is the view's half height and its drawing's height")

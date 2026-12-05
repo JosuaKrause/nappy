@@ -149,13 +149,13 @@ func _answer_rig(def: EventDef, reaction: float) -> Dictionary:
 ## A pursuer sent at her — the day-3 dog, the resistance's own two — is warned of first and created
 ## just out of sight (`PendingWarning`), which depends on the way it comes and on what she can see,
 ## so this asks for the worst case over every heading and either control scheme rather than one of
-## them — `SpawnSiting.least_distance()`, the view's half height, which is the least ground the
+## them — `Offscreen.min_boundary()`, the view's half height, which is the least ground the
 ## contract can ever rely on. A rig checked against a more generous heading would pass on an
 ## encounter the game can still produce on a worse one.
 func _sited_at(def: EventDef) -> float:
 	if def.notice_within() > 0.0:
 		return def.notice_within() - 10.0
-	return SpawnSiting.least_distance()
+	return Offscreen.min_boundary()
 
 ## Walks one answer to a pursuit and reports what happened. `player_speed` is along the line between
 ## them: positive is away from it, negative is into it.
@@ -380,7 +380,7 @@ func _test_the_answer_is_priced_by_how_soon_it_is_given(t: TestRunner) -> void:
 ##
 ## Two things have to agree and neither knows about the other: the stand-off is where it stops, and
 ## the warning decides where it starts. If the stand-off ever grows past the least it could ever be
-## created at — `SpawnSiting.least_distance()`, the worst case over every heading she might be
+## created at — `Offscreen.min_boundary()`, the worst case over every heading she might be
 ## walking and either control scheme — a pursuer *backs away* through its own telegraph instead of
 ## closing, which is a dog that visibly reverses down the street in front of her.
 ##
@@ -394,7 +394,7 @@ func _test_a_pursuer_is_sited_where_it_can_be_seen(t: TestRunner) -> void:
 		if not def.pursues() or def.starts_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER) or def.starts_by(PursuitSpec.Start.ARRIVES_CHASING) or def.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE):
 			continue
 		var standoff := PursuitSpec.standoff(def.chase_speed(), def.standoff_reach())
-		var floor_lead := SpawnSiting.least_distance()
+		var floor_lead := Offscreen.min_boundary()
 		t.check(standoff < floor_lead,
 				"'%s' stands off at %.0fpx, inside the %.0fpx it is sited at even on the worst axis"
 				% [def.id(), standoff, floor_lead])

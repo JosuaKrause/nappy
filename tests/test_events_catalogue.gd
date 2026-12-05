@@ -559,7 +559,7 @@ func _test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t: TestRunner) -> voi
 	var walker := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 	t.check(walker.comes_down_her_line() and not walker.warns_before_it_exists()
 			and not walker.announces_its_coming(Tuning.WALK_SPEED)
-			and walker.heard_within() < SpawnSiting.least_distance(),
+			and walker.heard_within() < Offscreen.min_boundary(),
 			"the dog walker comes down her line created at once, with no badge, outside its own field")
 	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
 	t.check(patrol.spawn_mode_on(Tuning.RUN_LENGTH_DAYS) == EventDef.SpawnMode.TOWARD_PLAYER

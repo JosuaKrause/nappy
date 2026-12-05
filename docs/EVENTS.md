@@ -201,7 +201,7 @@ charges her and gives up if she runs; `TOWARD_PLAYER` is traffic, not an ambush 
 sited on, at its route's own speed, whether or not she is in it. The same two rules bind it as bind
 `AHEAD_OF_PLAYER`: the clock only runs while she is walking, and `EventDef.validate()` refuses one
 whose `obstructs_within()` is nonzero, or whose outer radius reaches the closest it is ever created,
-`SpawnSiting.least_distance()` (the view's half height, 180px, for a row warned of first) — a
+`Offscreen.min_boundary()` (the view's half height, 180px, for a row warned of first) — a
 field that wide would already be on her the moment it existed, which is the one thing "she gets close
 and it arrives" cannot mean.
 
@@ -803,7 +803,7 @@ rim) is wholly outside the camera's view, 640x360 of world about where the camer
 her look-ahead in it. **The whole view, whatever the input scheme**: a corner the joystick's controls
 cover is out of sight for the badge and every "has she seen it" (`VisibleView`), but a thing placed
 under it would still be drawn there, so placement never counts it. And **never nearer her than the
-view's half height** (`SpawnSiting.least_distance()`, 180px), the worst case `EventDef.validate()`
+view's half height** (`Offscreen.min_boundary()`, 180px), the worst case `EventDef.validate()`
 checks a field against. So nothing of it is drawn on the frame it exists, and it comes into view the
 moment it moves toward her. `tests/test_no_pop_in.gd` holds this over every bearing, camera lead,
 scheme and a turned window, on open ground and real cities.
@@ -3070,7 +3070,7 @@ met with its telegraph already spent and has none to hold to a floor.
 held against the minimum is the whole warning, from the badge to the earliest it can reach her —
 `EventDef.warning_time()`: its badge alone (`EventDef.warned_for()`, at most
 `Tuning.WARNING_ALONE_MAX`), with nothing in the world, plus the time it takes from where it is
-created closest (`SpawnSiting.least_distance()`, just off screen on the view's short axis) to
+created closest (`Offscreen.min_boundary()`, just off screen on the view's short axis) to
 reach her walking into it, at its lethal reach for a lethal row and its field's forward reach
 for any other. For every other row it is `telegraphs_for()`, the time between appearing and being at
 full strength.
@@ -3184,7 +3184,7 @@ hours over and the pass is the whole field at full strength. A row the director 
 line is warned of before it exists, or created at once where it does not telegraph its coming, and
 created just off screen with its telegraph spent, so it meets her at its own intensity from its
 first frame; the pass columns of `docs/COSTS.md` are measured from that creation, at the closest it
-is ever made (`SpawnSiting.least_distance()`), and a pulsing one at the point of its beat it is
+is ever made (`Offscreen.min_boundary()`), and a pulsing one at the point of its beat it is
 created at (`EventSpawner.age_when_warned()`). The dog walker the director sends is the row she
 would come upon, put just ahead of her, and is created at a point of its bark drawn on the
 director's stream, so it is priced as the row she walks up to is, its pass averaged over its bark
