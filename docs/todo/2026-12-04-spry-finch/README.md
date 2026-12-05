@@ -24,7 +24,7 @@ hand-out fine for it?
 - **Fine: the late hand-out stands for it.** Rests on the sent-ahead wait's own source: the `due()` comment in
   `EventDirector` (a marble of her route sent ahead of her that has no room never holds the route, its slot and
   marble are spent, and it waits for room) and the sent-ahead pace question, inbox #1460 in silky-lemur ("just spawn
-  in the car just ahead of the player"), which made the car, the dog walker and the patrol sent-ahead rows at all.
+  in the car just ahead of the player"), which made the police patrol, the dog walker and the military convoy sent-ahead rows at all.
   calm-pelican-6, A place marble that cannot be sited
   never blocks the route, is what that wait extends (a place marble waiting for its site), and the `due()`
   comment cites it only by analogy. **Read as:** the wait was designed for every sent-ahead row, and no
