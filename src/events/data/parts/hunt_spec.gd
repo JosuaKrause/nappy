@@ -52,8 +52,8 @@ var _catch := LethalSpec.none()
 var _keeps_his_least_gap := false
 
 ## **Whom the men it lets out come after**: a passer-by (`TakeSpec`), or null for a man who comes for her.
-## Said by the van's cold copy, whose man takes somebody off the sidewalk and never ends her day; the
-## rung's copy leaves it out and its man comes for her.
+## Said by the van's cold copy, whose man's errand is a passer-by and never her day; until the crowd answers
+## `PassersBy` he finds nobody and walks back. The rung's copy leaves it out and its man comes for her.
 var _take: TakeSpec = null
 
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop

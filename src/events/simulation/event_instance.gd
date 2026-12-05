@@ -2366,6 +2366,10 @@ func was_warned_of() -> bool:
 func pursues() -> bool:
 	return _def.pursues()
 
+## Whether it is the man a van lets out for a passer-by, whose errand is never her (`EventDef.is_after_a_passer_by()`).
+func is_after_a_passer_by() -> bool:
+	return _def.is_after_a_passer_by()
+
 ## **Forgets how long she has been running from it** (`EventPursuit.forget_her_run()`), so its
 ## chase does not give up because she ran; nothing for an event with no pursuit. A scene recipe's
 ## relentless pursuer, every tick.

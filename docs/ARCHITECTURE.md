@@ -445,7 +445,7 @@ src/
 	                         door holds her; told once a tick by the manager, handed to every live
 	                         event, which hands it on to its behaviours and its excitement
 	  passers_by.gd         who in the crowd a man may take (`PassersBy`): the nearest walker to a place within
-	                         a reach and out of her view, and the taking of him; answers nobody until the
+	                         a reach and wholly inside her view, and the taking of him; answers nobody until the
 	                         composition root hands it the crowd's answer
 	  event_sources.gd      a day's live events as one set of things that charge her
 	                         (`EventSources`): the door's toll alone inside a held door, a region
