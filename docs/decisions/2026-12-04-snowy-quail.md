@@ -30,6 +30,9 @@ the first row of water below the foot for every pixel of its column (one height 
 per strip pixel and a second copy of the clock); baking the splash into the wall's tile (the static
 ground stays still).
 
-**Known edge.** The strip is laid by the chunk that holds the wall row; where the water row below
-belongs to a chunk not yet resident, the strip draws against the wall with its water not yet there,
-for the frames until that chunk is laid.
+**Not a defect: a strip without its water.** The strip is laid by the chunk that holds the wall row,
+and the water row below it can belong to the next chunk, but a strip pixel on screen puts that water
+row inside the residency's ring: `SceneryResidency.update()` lays every chunk within `GUARD_MARGIN`
+(96 px) of the view whole, before the frame draws. Only a chunk 96 to 256 px off screen can have a
+strip without its water, and the strip's picture is right even then, since the shader samples the
+water's tile directly and not the water surface. Nothing is to be queued for it.

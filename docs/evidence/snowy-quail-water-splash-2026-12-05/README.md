@@ -8,7 +8,7 @@ values less, and it moves with the outlines.
 
 | File | What it is |
 |---|---|
-| `after-edge-s.png`, `after-corner-sw.png` | Stills at the bridge and at the corner. The bridge deck and the grass corner carry no splash. |
+| `after-edge-s.png`, `after-corner-sw.png` | Stills at the bridge and at the corner. The bridge's carriageway columns carry no splash (no water lies south of them); at the corner the splash still runs along the wall under the grass band, since the water lies south of the wall there too. |
 | `splash-crop.png`, `no-splash-crop.png` | The same frame (burst frame 10) of the wall west of the bridge, with and without the splash, 480x200 screen pixels at 3x. |
 | `water-splash.gif`, `water-splash.burst.json` | A 3 s burst of the same crop at 12 fps and the game's own timing record (36 frames). |
 | `frame-time.md` | Frame time with the splash and without it. |

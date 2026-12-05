@@ -87,7 +87,7 @@ func _test_water_ownership(t: TestRunner) -> void:
 	for chunk: TileMapLayer in city.scenery_ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SeaWallSplash:
-				for tile: Vector2i in (child as SeaWallSplash).cells:
+				for tile: Vector2i in (child as SeaWallSplash).wall_cells():
 					splashed[tile] = true
 					t.check(not actual.has(tile) and actual.has(tile + Vector2i.DOWN),
 							"the splash stands on a wall cell with open water directly south (%s)"

@@ -22,8 +22,9 @@ const CELL_SIZE := 24.0
 ## sixteen cells of `CELL_SIZE` make a 384-texel side, twelve ground cells, so a ground cell never
 ## straddles the tile's edge (`region_for()`).
 const CELLS := 16
-## The water's blue and its outlines' white, with the outlines' opacity in the alpha: what a texel
-## of the tile is read against to tell how white it is (`SeaWallSplash`).
+## The water's blue, #215979, and its outlines' white with their opacity in the alpha: the one
+## place the water's colours are stated (`lines_material()` hands them to the shader), and what a
+## texel of the tile is read against to tell how white it is (`SeaWallSplash`).
 const BASE_COLOR := Color(0.129, 0.349, 0.475, 1.0)
 const LINE_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 

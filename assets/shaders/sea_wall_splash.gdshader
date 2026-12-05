@@ -8,16 +8,17 @@ shader_type canvas_item;
 
 // `SouthWaterTile`'s texture: the tile's lines drawn a texel a world pixel.
 uniform sampler2D lines : filter_linear, repeat_enable;
+// Every value below is set by `SeaWallSplash` from the water's and the ground's own constants.
 // The tile's side in texels, and a ground cell's side in world pixels.
-uniform float tile_side = 384.0;
-uniform float cell_size = 32.0;
+uniform float tile_side;
+uniform float cell_size;
 // The wall's face to splash, in world pixels above its foot, at full white.
-uniform float reach = 4.0;
+uniform float reach;
 // The red of the water's base and of its fullest line, which a texel's whiteness is read between.
-uniform float base_red = 0.129;
-uniform float line_red = 0.869;
+uniform float base_red;
+uniform float line_red;
 // The splash's colour: the water's line colour.
-uniform vec4 splash_color : source_color = vec4(1.0, 1.0, 1.0, 0.85);
+uniform vec4 splash_color : source_color;
 
 varying vec2 world;
 

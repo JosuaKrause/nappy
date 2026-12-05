@@ -99,8 +99,9 @@ The sea wall's face takes the water's white up it: `SeaWallSplash`
 (`src/city/sea_wall_splash.gd`), a child of the TileMap chunk that lays the wall, so it draws over
 the wall's tile and under the bridge, the guard rail and the lanterns, draws a strip of 4 world
 pixels (an eighth of a ground cell, `SeaWallSplash.REACH`) over the foot of each wall cell that has
-a `SceneryWater` cell directly south of it, and none over the corners' grass or forest or the
-bridge's columns. `assets/shaders/sea_wall_splash.gdshader` reads, for each column, the tile's
+a `SceneryWater` cell directly south of it: the wall and the water run the map's full width, so
+that is every wall cell but the bridge's columns, and the splash continues under the grass and
+forest bands at the corners. `assets/shaders/sea_wall_splash.gdshader` reads, for each column, the tile's
 pixel on the first row of water below the foot, in the same world coordinates as the water, and
 whitens the strip up to `whiteness × 4` pixels (full white the whole 4, dimmer values
 proportionally less), in the water's line colour and with no blue base, so the splash is the

@@ -10,8 +10,9 @@ extends Node2D
 ##
 ## A child of the chunk's TileMap that lays the wall, so it draws over the wall's tile, under the
 ## bridge and under the guard rail and lanterns, which stand in the entities' layer. It stands
-## over no wall cell without water south of it, so the bridge's columns and the corners over
-## grass or forest have none.
+## over no wall cell without water south of it, so only the bridge's columns have none: the wall
+## and the water run the map's full width, and the splash continues under the grass and forest
+## bands at the corners.
 
 const SPLASH_SHADER: Shader = preload("res://assets/shaders/sea_wall_splash.gdshader")
 ## World pixels above the wall's foot that full white reaches: an eighth of a ground cell
@@ -19,7 +20,7 @@ const SPLASH_SHADER: Shader = preload("res://assets/shaders/sea_wall_splash.gdsh
 const REACH := Tuning.TILE_SIZE / 8.0
 
 ## The sea-wall cells the strip stands over.
-var cells: Array[Vector2i] = []
+var _cells: Array[Vector2i] = []
 
 func _init() -> void:
 	name = "SeaWallSplash"
@@ -31,9 +32,13 @@ func use_tile(tile: SouthWaterTile) -> void:
 	queue_redraw()
 
 func configure(wall_cells: Array[Vector2i]) -> void:
-	if cells != wall_cells:
-		cells.assign(wall_cells)
+	if _cells != wall_cells:
+		_cells.assign(wall_cells)
 	queue_redraw()
+
+## The sea-wall cells the strip stands over.
+func wall_cells() -> Array[Vector2i]:
+	return _cells
 
 ## The strip over wall cell `tile`'s foot, in world pixels.
 static func _strip_for(tile: Vector2i) -> Rect2:
@@ -42,7 +47,7 @@ static func _strip_for(tile: Vector2i) -> Rect2:
 			Vector2(Tuning.TILE_SIZE, REACH))
 
 func _draw() -> void:
-	for tile in cells:
+	for tile in _cells:
 		draw_rect(_strip_for(tile), Color.WHITE)
 
 ## The shader's material, its whiteness range taken from the water's own colours so the two never
