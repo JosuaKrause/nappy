@@ -17,8 +17,9 @@ where main raises the mark, and the policeman gets out at its door.
   **no caret over him and no mark over her head** (the run log has no `the mark over her head` line in the whole run).
   In frame 22, once he charges, the doubled red caret is up over him, as on main.
 
-The cloaked man standing at the right of every frame, hand up for the whole burst, is a different event's man
-(a robber who waits for her, not a van's man); he is in both runs alike and is not the subject.
+The cloaked man standing at the left of each frame, hand up for the whole burst, is the homeless yeller (the run
+log's "near homeless_yeller at (57,85), 113px"), a different event's man and not a van's; he is in both runs alike
+and is not the subject.
 
 ## Which van's man has his hand up
 
