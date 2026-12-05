@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_an_event_caret_reads_where_its_instance_says_she_is(t)
 	_test_the_caret_strength_follows_her_place_and_motion(t)
 	_test_a_muted_caret_answers_none_until_it_is_put_back(t)
+	_test_the_raised_hand_alone_holds_the_doubled_caret_down(t)
 	_test_an_outranked_source_projects_nothing(t)
 	_test_a_crowd_body_is_never_cached(t)
 	_test_a_crowd_body_jolt_widens_its_set(t)
@@ -152,6 +153,38 @@ func _test_an_event_caret_reads_where_its_instance_says_she_is(t: TestRunner) ->
 	t.check(instance.source().caret_strength() == 0,
 			"and the answer moves with her inside one tick, keyed on where she is")
 	instance.free()
+
+## **A man who warns by his raised hand alone carries no doubled caret while his hand is up**, though
+## she stands inside his reach, and carries it from his first charging frame: the unmarked van's two
+## men look alike until the one who comes for her charges. The same man without the setting is
+## doubled red through his raised hand, so the check tells the setting from the man's field.
+func _test_the_raised_hand_alone_holds_the_doubled_caret_down(t: TestRunner) -> void:
+	var van_man := Shipped.rows().man_out_of(Shipped.hunting_van(),
+			DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY))
+	var unsilenced_draft := van_man.redraft()
+	unsilenced_draft.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
+	var unsilenced := unsilenced_draft.build()
+	var strengths := {}
+	for label: String in ["alone", "marked"]:
+		var def := van_man if label == "alone" else unsilenced
+		var her := WhereSheIs.nowhere()
+		var man := EventInstance.new()
+		man.setup(def, Vector2(20.0, 0.0), PackedVector2Array(), Vector2.RIGHT,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(her))
+		her.tell(Vector2.ZERO)
+		man.step(0.1)
+		var through_the_hand := man.is_standing_for_its_notice() and man.is_telegraphing()
+		var standing := man.source().caret_strength()
+		for _i in int(ceil(def.telegraphs_for() / 0.1)) + 1:
+			her.tell(Vector2.ZERO)
+			man.step(0.1)
+		strengths[label] = [through_the_hand, standing, man.source().caret_strength()]
+		man.free()
+	t.check(strengths["alone"][0] and strengths["alone"][1] != 2 and strengths["alone"][2] == 2,
+			"the man who warns by his hand alone is not doubled while it is up, and is once he charges (%s)"
+			% [strengths["alone"]])
+	t.check(strengths["marked"][1] == 2,
+			"the same man without the setting is doubled through his raised hand (%s)" % [strengths["marked"]])
 
 func _test_an_outranked_source_projects_nothing(t: TestRunner) -> void:
 	var instance := EventInstance.new()

@@ -1343,6 +1343,14 @@ func validate() -> bool:
 		return false
 	var waits_on_some_day := _notice != null \
 			or (_from_day_after != null and _from_day_after.notice() != null)
+	# Warning by the raised hand alone silences the mark and the doubled caret for the notice, so it
+	# is only ever honest on a man who sets off beside her and stands in his alert pose through it.
+	if _warning.warns_by_the_raised_hand_alone() and not (_pursuit != null
+			and _pursuit.stands_for_its_notice()
+			and _pursuit.start() == PursuitSpec.Start.SETS_OFF_BESIDE_HER):
+		push_error("event '%s' warns by its raised hand alone but is not a man who sets off beside her "
+				% _id + "and stands for his notice: it would silence a warning that has no picture")
+		return false
 	if _pursuit:
 		# Standing for a notice is a decision about a pursuer that takes one.
 		if _pursuit.stands_for_its_notice() and not waits_on_some_day \
@@ -2129,6 +2137,12 @@ func telegraphs_for() -> float:
 ## that telegraphs its coming (`WarningSpec.telegraphs_its_coming()`).
 func telegraphs_its_coming() -> bool:
 	return _warning.telegraphs_its_coming()
+
+## **Whether the man it is warns by his raised hand alone while he stands for his notice**
+## (`WarningSpec.by_the_raised_hand_alone()`): no mark over her head and no doubled red caret
+## until he charges. The unmarked van's two men.
+func warns_by_the_raised_hand_alone() -> bool:
+	return _warning.warns_by_the_raised_hand_alone()
 
 ## Seconds from one of its instances coming to the next, kept on its own clock, or 0 for a row that
 ## does not come again on a clock (`_repeat_every`). A plan made of it starts from this.

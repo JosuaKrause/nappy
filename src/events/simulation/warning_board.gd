@@ -178,6 +178,11 @@ func warn_about_the_ground_she_is_on() -> void:
 			continue
 		if instance.is_gone() or not instance.ends_the_day():
 			continue
+		# A man who warns by his raised hand alone raises no mark while his hand is up: the hand is
+		# the warning both men of an unmarked van give alike, and the mark goes up when the one who
+		# comes for her charges and closes.
+		if instance.is_warning_by_his_raised_hand_alone():
+			continue
 		# A barrier whose guard has left his post for good is waiting for nobody: he never notices
 		# her or charges again (`EventBarrierPost.is_spent()`), so it has nothing to warn of.
 		if instance.has_lost_its_guard():

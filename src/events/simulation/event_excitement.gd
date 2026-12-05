@@ -176,6 +176,10 @@ func _projected_field(sample: Vector2, velocity: Vector2) -> float:
 func will_be_lethal(player_position: Vector2) -> bool:
 	if _row.drives():
 		return _event.will_strike(player_position)
+	# The doubled caret, hollow or filled, is held down through a raised hand that warns alone: he
+	# cannot catch her before his warning is over, and the two men of a van look alike until then.
+	if _event.is_warning_by_his_raised_hand_alone():
+		return false
 	if _event.is_gone() or _event.is_on_its_way_out() or _event.is_waiting() \
 			or not _row.ends_the_day():
 		return false

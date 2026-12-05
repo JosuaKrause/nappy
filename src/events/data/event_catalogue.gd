@@ -2559,7 +2559,10 @@ func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, take: TakeSpec
 			+ (":takes" if take != null else "")
 	if not _men_out_of_vehicles.has(key):
 		var draft := on_foot.redraft()
-		draft.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
+		var warning := WarningSpec.lasting(Tuning.WARNING_ALONE_MAX)
+		# The unmarked van's two men, the one who comes for her and the one who takes a passer-by, warn
+		# by the raised hand alone, so the two vans look alike until the dangerous man charges.
+		draft.warning(warning.by_the_raised_hand_alone() if keeps_his_gap else warning)
 		var chase := on_foot.pursuit().starting_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER).standing()
 		if stops:
 			draft.lethal(LethalSpec.none())
