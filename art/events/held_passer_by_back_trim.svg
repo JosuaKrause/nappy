@@ -1,0 +1,14 @@
+<!-- Held passer-by, back, trim: legs thrust out toward the viewer and braced wide, heels dug in; the walker's face, eyes wide and mouth open; the hands at the ends of the flung arms. Ground anchor (9,38). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="38" viewBox="0 0 18 38" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4 27 L8 27 L6.2 35.4 L2.8 35.2 Z M10 27 L14 27 L15.2 35.2 L11.8 35.4 Z" fill="#46506b"/>
+  <path d="M6.8 35 L1.8 34.8 L1.4 37.6 L6.6 37.8 Z M11.2 35 L16.2 34.8 L16.6 37.6 L11.4 37.8 Z" fill="#2f2a2c"/>
+  <circle cx="1.8" cy="7.1" r="1.2" fill="#d9a878"/>
+  <circle cx="16.1" cy="23.2" r="1.2" fill="#d9a878"/>
+  
+  <path d="M3.5 6 Q4 0 9 0 Q14 0 14.5 6 Q13 11 9 11 Q5 11 3.5 6 Z" fill="#d9a878"/>
+  <path d="M3.5 6 Q4 0 9 0 Q14 0 14.5 6 Q11 4 9 5 Q6 4 3.5 6 Z" fill="#3a2b26"/>
+  <path d="M5 2 Q9 -1 13 2" fill="none" stroke="#67443a" stroke-width="0.8"/>
+  <circle cx="7" cy="6.2" r="0.8" fill="#221f28"/>
+  <circle cx="11" cy="6.2" r="0.8" fill="#221f28"/>
+  <ellipse cx="9" cy="9" rx="0.9" ry="1.1" fill="#221f28" stroke="none"/>
+</svg>
