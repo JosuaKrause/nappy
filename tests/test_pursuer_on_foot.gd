@@ -1137,9 +1137,9 @@ const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
 ## and he never comes within his lunge, he gives up, the meter never fills from an empty start, and her running
 ## costs under 30 points on the meter. **Doing nothing still loses.** The van stops in most of the walks.
 ## **Reported, not held** (the gap is priced for a walk): her running toward the van when the hand goes up, then
-## turning away after her reaction, with the latest reaction tried at each stop that still escapes his catch. The
-## game's own shake-off applies (her running for `Tuning.PURSUIT_SHAKEN_OFF` ends his chase, and the rig tells
-## the man she runs whenever she is above a walk, as the game does), so a run at him ends the chase early.
+## turning away after her reaction, printed only from the stops that are ahead of her. Where the van stops behind
+## her she runs away from him the whole walk, and the walk is labelled so and is not that case. He gets out at the
+## van's door beside her line, so a runner passes him outside his catch in his raised-hand second.
 func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner) -> void:
 	var man_def := Shipped.rows().man_out_of(Shipped.rows().escape_van(), DaySpec.for_day(10))
 	var gap := man_def.gets_out_no_nearer_than()
@@ -1180,11 +1180,13 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 			var tried := 0
 			var stop_gap := INF
 			var closest_running := INF
+			var behind := false
 			for reaction: float in RUNNING_REACTIONS:
 				var at_him := await _street_walk(t, vertical, place, Answer.RUN_AT_HIM, reaction)
 				if not at_him["stopped"]:
 					continue
 				stop_gap = minf(stop_gap, float(at_him["gap"]))
+				behind = bool(at_him["behind"])
 				tried += 1
 				gave_up_in += 1 if at_him["gave_up"] else 0
 				closest_running = minf(closest_running, float(at_him["closest"]))
@@ -1194,7 +1196,7 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 					escaped = maxf(escaped, reaction)
 			if stop_gap < INF:
 				report[name] = {"escaped": escaped, "caught": caught_at, "gap": stop_gap, "closest": closest_running,
-						"gave_up": "%d of %d" % [gave_up_in, tried]}
+						"gave_up": "%d of %d" % [gave_up_in, tried], "behind": behind}
 	t.check(stops * 2 > walks and stops_by_orientation[0] > 0 and stops_by_orientation[1] > 0,
 			"the van stopped for her in most of the walks, in both orientations (%d of %d; %d north-south, %d east-west)"
 			% [stops, walks, stops_by_orientation[0], stops_by_orientation[1]])
@@ -1208,12 +1210,18 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 	for key: String in report:
 		var seen: Dictionary = report[key]
 		var latest: float = seen["escaped"]
-		print("WALKING_TEST running at him, %s (gap %.0fpx): latest reaction that escapes %s, caught at %s, closest %.0fpx, he gave up in %s (reported, not held)"
-				% [key, float(seen["gap"]), "none" if latest < 0.0 else "%.2fs" % latest,
-				"nowhere" if (seen["caught"] as Array).is_empty() else ", ".join(seen["caught"]),
-				float(seen["closest"]), seen["gave_up"]])
+		if seen["behind"]:
+			print("WALKING_TEST %s (gap %.0fpx): the van stopped behind her, she runs away from him the whole walk, closest %.0fpx (not running at him)"
+					% [key, float(seen["gap"]), float(seen["closest"])])
+			continue
+		var outcome := "every reaction tried escaped (up to %.2fs)" % RUNNING_REACTIONS.back() \
+				if (seen["caught"] as Array).is_empty() \
+				else "latest reaction that escapes %s, caught at %s" % [
+				"none" if latest < 0.0 else "%.2fs" % latest, ", ".join(seen["caught"])]
+		print("WALKING_TEST running at him, %s (gap %.0fpx): %s, closest %.0fpx, he gave up in %s (reported, not held)"
+				% [key, float(seen["gap"]), outcome, float(seen["closest"]), seen["gave_up"]])
 
-## One walk, answered `{stopped, gap, caught, closest, gave_up, meter, rise}`: the van sent down the lane
+## One walk, answered `{stopped, gap, caught, closest, gave_up, behind, meter, rise}`: the van sent down the lane
 ## toward her, her walking at it from `place`; `gap` is the nearest of his places to her as he got out;
 ## `rise` is how far the meter went up from the moment she began to run. Stepped by `PhysicsTicks`, the van
 ## and the man by hand on each tick. `answer` says how she approaches (a walk, or a run for `RUN_AT_HIM`)
@@ -1258,7 +1266,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	# be the place the next tick starts from.
 	var approach := Tuning.RUN_SPEED if answer == Answer.RUN_AT_HIM else Tuning.WALK_SPEED
 	var state := {"her": cross * across + axis * along, "speed": -approach, "since_hand": 0.0, "man": null, "stopped": false, "gap": INF,
-			"caught": false, "closest": INF, "gave_up": false, "meter": 0.0, "at_run": -1.0, "rise": 0.0}
+			"caught": false, "closest": INF, "gave_up": false, "behind": false, "meter": 0.0, "at_run": -1.0, "rise": 0.0}
 	var each := func(_ticks: int) -> bool:
 		# A tick's step in game seconds: the faster ticks are `time_scale` times as long each.
 		var dt := Engine.time_scale / float(Engine.physics_ticks_per_second)
@@ -1292,6 +1300,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 			for feet: Vector2 in places:
 				nearest = minf(nearest, feet.distance_to(her))
 			state["gap"] = nearest
+			state["behind"] = (at - her).dot(axis) > 0.0
 		if man != null:
 			man.step(dt)
 			state["since_hand"] = float(state["since_hand"]) + dt
@@ -1308,7 +1317,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 		return state["caught"] or (man != null and man.is_on_its_way_out()) or van.is_gone() or passed_by
 	await PhysicsTicks.pass_ticks_faster(t, int(14.0 * 60.0), PhysicsTicks.FASTER, each)
 	var result := {"stopped": state["stopped"], "gap": state["gap"], "caught": state["caught"],
-			"closest": state["closest"], "gave_up": state["gave_up"], "meter": state["meter"],
+			"closest": state["closest"], "gave_up": state["gave_up"], "behind": state["behind"], "meter": state["meter"],
 			"rise": state["rise"]}
 	rig.free()
 	if state["man"] != null and is_instance_valid(state["man"]):

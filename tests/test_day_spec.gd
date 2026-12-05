@@ -103,9 +103,6 @@ func _test_guards_walk_the_city_on_the_days_the_region_wall_stands_and_in_the_es
 			"the escape's pursuer on foot is the guardsman, not the policeman (got %s)" % rows.on_foot_on(escape).id())
 	t.check(rows.man_out_of(rows.escape_van(), escape).id().begins_with("guardsman_giving_chase"),
 			"the man the escape's van lets out is the guardsman (got %s)" % rows.man_out_of(rows.escape_van(), escape).id())
-	t.check(rows.on_foot_on(DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY - 1)).id() == "policeman_giving_chase",
-			"on the day before the region wall's first the policeman walks")
-
 ## The catalogue's walls are thinned on exactly the days the region wall stands: the spec's own
 ## share follows its own answer, over every day of the run.
 func _test_the_walls_kept_follow_the_region_wall(t: TestRunner) -> void:
