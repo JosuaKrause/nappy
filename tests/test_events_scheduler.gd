@@ -1319,7 +1319,7 @@ func _test_a_day_has_enough_in_it_to_meet(t: TestRunner) -> void:
 ## the cities below, the last day places no fewer events than the first. What does ramp is what stands on
 ## the streets of every route of the day's route tree (`RouteDifficulty`), the ground the route decision
 ## meets: act IV's days (12 to 14) hold a larger share of rows that turn into hunters at the top heat (the
-## roadblock's guard and the two vans, `EventDef.hunts_for_her()`, ordinary places at every lower heat)
+## roadblock's guard and the two vans, `Shipped.is_on_the_lethal_rung()`, ordinary places at every lower heat)
 ## than act I's days (1 to 3), by at least `_SHARE_RISE`.
 ##
 ## **What this holds, and what it does not.** It holds *which rows are on her route*, not how hard an

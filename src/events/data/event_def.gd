@@ -887,11 +887,6 @@ func starts_by(start: PursuitSpec.Start) -> bool:
 func answers_to_heat() -> bool:
 	return _hunts != null
 
-## Whether, at the heat that hunts, it stops being a place and starts being a hunter, the lethal
-## rung (`HuntSpec.presses()` false): `roadblock`'s guard and the two vans.
-func hunts_for_her() -> bool:
-	return _hunts != null and not _hunts.presses()
-
 ## **A car that drives**, or null for anything else — see `VehicleSpec`: `police_patrol` and every
 ## copy of it, and `fire_truck`.
 var _vehicle: VehicleSpec

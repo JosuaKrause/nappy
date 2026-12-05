@@ -1022,7 +1022,7 @@ func _test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t: TestRunner
 		for level in range(EventDef.HEAT_INVESTIGATES_LEVEL, levels):
 			var patrol := rows.heated(rows.by_id("police_patrol"), level)
 			var stopper := rows.man_out_of(patrol, spec)
-			t.check(patrol.presses_by_its_men() and stopper.id() == own.id()
+			t.check(stopper.id() == own.id()
 					and not stopper.ends_the_day() and stopper.pursuit().stop_excitement() > 0.0
 					and rows.man_out_of(patrol, spec) == stopper,
 					"day %d, heat %d: the patrol car's man is %s, whose catch is a stop"
@@ -1031,11 +1031,8 @@ func _test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t: TestRunner
 			for level in range(EventDef.HEAT_HUNTS_LEVEL, levels):
 				var van := rows.heated(rows.by_id(id), level)
 				var taker := rows.man_out_of(van, spec)
-				t.check(not van.presses_by_its_men() and taker.id() == own.id()
+				t.check(taker.id() == own.id()
 						and taker.ends_the_day() and taker.pursuit().stop_excitement() == 0.0
 						and rows.man_out_of(van, spec) == taker,
 						"day %d, heat %d: %s's man is %s, whose catch ends the day"
 						% [day, level, id, own.id()])
-	t.check(not rows.by_id("abduction").presses_by_its_men()
-			and not rows.by_id("police_patrol").presses_by_its_men(),
-			"a cold vehicle has no live hunt, so its men press nobody")

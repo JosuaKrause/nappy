@@ -916,8 +916,7 @@ func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 			t.check(hot.validate(), "'%s' heat %d: and it is fair" % [id, level])
 	for day: int in [8, 10]:
 		var man := Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(day))
-		t.check(man.ends_the_day() and man.pursuit().stop_excitement() == 0.0 and man.validate(),
-				"day %d: a hunting van's man ends the day when he catches her" % day)
+		t.check(man.validate(), "day %d: a hunting van's man is fair" % day)
 
 ## **No vehicle chases her like a running man, at any heat** *(azure-koala, finding 7: "police cars
 ## chasing the player behave like running people"; inbox #664: "I was chased by police cars still

@@ -14,6 +14,15 @@ static func rows() -> EventCatalogue:
 		_shipped = EventCatalogue.new(EventCatalogue.shipped_charger_timing())
 	return _shipped
 
+## **Whether `def` is on the lethal rung of the heat ladder**, read off what its copy at the heat that
+## hunts does: the roadblock's guard pursues, a vehicle lets out men whose catch ends the day. The
+## patrol car's men press, so it is not.
+static func is_on_the_lethal_rung(def: EventDef) -> bool:
+	if not def.answers_to_heat():
+		return false
+	var hot := rows().heated(def, EventDef.HEAT_HUNTS_LEVEL)
+	return hot.pursues() or (hot.investigates() and not hot.presses_by_its_men())
+
 ## **The patrol car as it is sent once it investigates** (`EventDef.HEAT_INVESTIGATES_LEVEL`): a
 ## vehicle whose live hunt presses, so the man it lets out stops her and does not end the day.
 static func investigating_patrol() -> EventDef:
