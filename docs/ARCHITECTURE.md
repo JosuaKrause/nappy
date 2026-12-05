@@ -247,7 +247,8 @@ src/
 	    sent_ahead.gd         how the director sends a row ahead of her: at once or warned first
 	    aftermath.gd          the rows one brings after it: its scar, what it leaves, what it calls in
 	    vehicle_spec.gd       a car that drives: solid in every state, lethal only in front of it
-	    abduction_spec.gd     the unmarked van's take of a bystander
+	    take_spec.gd          how a man a van lets out takes a passer-by: how far he looks, his contact, when he gives up
+	    passer_by.gd          a passer-by the crowd gave up to the man who took them: where they stood and their coat
 	    lethal_spec.gd        whether contact ends her day and the reach it is measured from
 	    hold_spec.gd          whether a row holds her when she comes to it: its seconds, its reach, whether it holds again
 	    warning_spec.gd       what a row does before it acts: its telegraph, whether it holds still, whether its coming is announced, whether it is warned first
@@ -443,6 +444,9 @@ src/
 	                         camera's view, whether she runs, whether the baby is awake, whether a
 	                         door holds her; told once a tick by the manager, handed to every live
 	                         event, which hands it on to its behaviours and its excitement
+	  passers_by.gd         who in the crowd a man may take (`PassersBy`): the nearest walker to a place within
+	                         a reach and wholly inside her view, and the taking of him; answers nobody until the
+	                         composition root hands it the crowd's answer
 	  event_sources.gd      a day's live events as one set of things that charge her
 	                         (`EventSources`): the door's toll alone inside a held door, a region
 	                         boundary's structures as their strongest
@@ -452,8 +456,7 @@ src/
 	                         tables that pick one; `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
-	                         its event, its look part, its body part and its drawer (the van's
-	                         look its abduction part) as it is made, which holds the
+	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
@@ -462,7 +465,7 @@ src/
 	  behaviours/           what an event does, one rule and its state each, composed per row
 	                         by `EventBehaviours.compose()` from the row's data: a pursuit, a
 	                         line run, a route, a flock, a hold, a stop, a departure, a car's
-	                         driving, a barrier's posts, a van's take, ...; each saves and restores
+	                         driving, a barrier's posts, a man's grab of a passer-by (`EventGrab`), ...; each saves and restores
 	                         its own state, which a streamed-out plan carries; each is handed what
 	                         never changes as it is composed and asks its event what changes through
 	                         the event's narrow view of itself (`EventInstance.Figure`); none holds

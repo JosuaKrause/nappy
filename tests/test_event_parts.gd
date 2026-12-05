@@ -438,17 +438,17 @@ func _test_only_a_lethal_thing_puts_the_mark_over_her_head(t: TestRunner) -> voi
 			"a dog walker whose radius covers her raises nothing over her head")
 
 	# A lethal one, still telegraphing: the contract is now about her and the clock has started.
-	var lethal := _a_live(Shipped.rows().by_id("abduction"), rig.global_position)
+	var lethal := _a_live(Shipped.rows().by_id("alley_robbery"), rig.global_position)
 	world.take_in(lethal)
 	board.warn_about_the_ground_she_is_on()
 	t.check(rig.alert_level() == Stroller.Alert.SOON,
-			"an unmarked van telegraphing over her is the flashing mark")
+			"a robber telegraphing over her is the flashing mark")
 
 	# And once it is live, the second level: one step left.
 	lethal.telegraphing = false
 	board.warn_about_the_ground_she_is_on()
 	t.check(rig.alert_level() == Stroller.Alert.NOW,
-			"and the same van live around her is the doubled one")
+			"and the same robber live around her is the doubled one")
 
 	# Far enough away and it is somebody else's problem again.
 	rig.global_position = lethal.global_position + Vector2(lethal.heard_within() + 50.0, 0.0)

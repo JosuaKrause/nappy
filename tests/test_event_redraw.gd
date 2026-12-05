@@ -70,7 +70,6 @@ func run(t: TestRunner) -> void:
 	_test_a_leaving_event_moves_its_key(t)
 	_test_the_flock_and_the_drawn_flames_are_never_gated(t)
 	await _test_a_firefights_flashes_move_without_its_gunmen(t)
-	_test_a_van_mid_take_is_never_gated_and_says_so_afterwards(t)
 	_test_the_key_is_stable_within_a_tick(t)
 
 # ------------------------------------------------------------------ the still ---
@@ -545,22 +544,6 @@ func _test_a_firefights_flashes_move_without_its_gunmen(t: TestRunner) -> void:
 	holder.free()
 	await t.get_tree().process_frame
 	atlas.release(&"events")
-
-## The van's victim slides to the van over `AbductionSpec.taken_over()` seconds, so it is never gated while
-## the take runs — and the *end* of the take is a change the key itself has to carry, or the last
-## frame of the walk would stay on the screen with nobody in it.
-func _test_a_van_mid_take_is_never_gated_and_says_so_afterwards(t: TestRunner) -> void:
-	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("abduction"))
-	t.check(not _never_settles(look), "an idle van is gated like any other vehicle")
-	event.taking_a_victim = true
-	event.tick(STEP, 0.0)
-	t.check(_never_settles(look), "a van mid-take is never gated")
-	event.taking_a_victim = false
-	event.tick(STEP, 0.0)
-	t.check(_asks(look),
-			"and the end of the take is a key change, so the victim is actually cleared")
-	event.free()
 
 # ------------------------------------------------------------------ consistency ---
 

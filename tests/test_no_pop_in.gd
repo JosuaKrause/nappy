@@ -193,12 +193,14 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
 ## The fire engine on its road, from every point up its street she may stand at, day 13's column
-## in its lane, and the convoy the director sends in the lane of an east-west street beside her,
+## in its lane, the unmarked van in the same lane, and the convoy the director sends in the lane of an east-west street beside her,
 ## through every camera.
 func _test_the_road_and_the_lane(t: TestRunner) -> void:
 	var truck := Shipped.rows().by_id("fire_truck")
 	var column := EventSpawner.as_warned(Shipped.rows().by_id("military_convoy"))
 	var sent := Shipped.rows().by_id("military_convoy").as_sent_ahead()
+	var vans: Array[EventDef] = [Shipped.rows().by_id("abduction").as_sent_ahead(),
+			Shipped.rows().escape_van().as_sent_ahead()]
 	var kerb := Vector2(2000.0, 4000.0)
 	var placed := 0
 	var popped: Array[String] = []
@@ -232,6 +234,16 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 				if _drawn_in(view, sent_truck) and popped.size() < 3:
 					popped.append("sent convoy at %v with her at %v" % [across, her])
 				sent_truck.free()
+				# The unmarked van, cold and as the escape sends it, in the same lanes.
+				for van in vans:
+					var van_at := PendingWarning.in_its_lane(van, her, Vector2(0.0, her.y - 40.0),
+							Vector2(going, 0.0), -1.0e6, 1.0e6, view)
+					var sent_van := _arrival(van, van_at, her,
+							PackedVector2Array([van_at, van_at + Vector2(going * 4000.0, 0.0)]))
+					placed += 1
+					if _drawn_in(view, sent_van) and popped.size() < 3:
+						popped.append("van at %v with her at %v" % [van_at, her])
+					sent_van.free()
 	t.check(placed > 0 and popped.is_empty(),
 			"on the road and in the lane, nothing any of %d arrivals draws is in view on its first "
 			% placed + "frame%s" % ("" if popped.is_empty() else ": " + "; ".join(popped)))

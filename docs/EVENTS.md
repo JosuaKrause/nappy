@@ -57,9 +57,9 @@ each setting of the row means; a part a row says nothing of holds that part's pl
 | `body()` | A `BodySpec` (`src/events/data/parts/body_spec.gd`), written once by `EventDraft.body()` and never changed (a refinement returns a new value; the row's copies share it): **what the row is on the ground**, as one value. It is made by `BodySpec.none()` (nothing on the ground), `footprint(shape)` (a shape drawn and cast as a shadow with nothing solid under it) or `solid(shape)`, and refined by `reshaped(shape)`, `in_pieces()`, `once_it_starts()`, `while_lowered()`, `walked_through()`, `walked_round()`, `unmet()`, `parked()`, `going_on()`, `as_a_spread()`, `along_its_street()` and `across_its_street()`. **The body is the shape**: its `ground_shape()` is a `GroundShape` (`src/ground_shape.gd`, a point or a segment, independent of the picture) that its shadow and, when it is solid, its collision body are both derived from, and the ground it closes (`obstructs_within()`, the row answers it too) is that shape's reach, never a second number chosen to match it. **A thing that stands still is solid at the width it is drawn** — see "Solid things are solid". `none()` is a row with no picture on the ground (`Look.NONE`). *When it is solid to her* (`solid_from()`): always, every row but two; `once_it_starts()`, the body arrives at the end of the row's own notice rather than with the instance and is withheld while she stands in the footprint, for a row that turns on where she may already be — `basement_steam` is the only one — see "Solid things are solid"; `while_lowered()`, a **boom**, a bar across a door's carriageway that the cars raise and lower, solid to her only while it is down, and never an inspection — `checkpoint_gate` is the one row, see "Checkpoints". *What its figure is to a crowd walker that meets it standing still*, declared by every row (`validate()` refuses a body that does not say): `walked_through()`, a person or an animal, which a walker may walk through while it stands; `walked_round()`, an object or a vehicle, which a walker walks round (inbox #905 in freckled-moose); `unmet()`, no picture on the ground — `Look.NONE`, the fire on a facade, a crater, a steam vent — walked through like a person. A figure under way is given way to whatever it is — see `docs/MECHANICS.md`, "The crowd gives way to event figures". *Whether its figure, once it stands, stands there for good*, declared by every row (`validate()` refuses a body that does not say): `parked()`, a crowd car standing behind it in its lane turns round as at a blocked street (inbox #909 in freckled-moose) — a row that never moves, or one whose route parks where it arrives (`parking_where_it_arrives()`, which requires it); `going_on()`, a car behind it waits for it to move — anything that drives on, leaves, chases her or wheels as a flock (`validate()` refuses `parked()` for a row that moves any other way). The instance says when it has parked (`MoveProposal.has_parked()`): from the start for a row that never moves, and only once it has stopped where it arrives for one that drives. See `docs/MECHANICS.md`, "The crowd gives way to event figures". *How it lies on its street*, one choice, so two cannot be written (`lies()`): as it faces (nothing said); `as_a_spread()`, drawn as a **spread** laid along its street's axis, segments or one scene fitted across the body's reach (`construction`, `burnt_shell`, `market_stall`, `roadblock`, `barricade`, `scaffolding`, `collapsed_frontage`, `cafe_tables`, and the wide seal scenes `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence`), which the row answers as `lies_as_a_spread()`, kept by every copy, and which is never offered a corner (`RowGround.tiles_for()`); `along_its_street()`, standing along its street like a spread without being drawn as one, `protest` and `firefight`, whose drawn box and body's spine follow the street's axis (`EventFootprints.drawn_box_of()`, `BodyStance.spine_along()`) and which never ask a spread's corner question; `across_its_street()`, a stationary body lying across its street rather than along it: the vehicle `burnt_out_car`, where `moving_van` stands along the kerb (`BodyStance.stands_side_on()`), and the boom `checkpoint_gate`'s arm |
 | `pavement_side` | Which lane of a two-tile pavement it wants: `ANY`, `AT_THE_KERB`, `AGAINST_THE_BUILDING` |
 | `lethal()` | A `LethalSpec` (`src/events/data/parts/lethal_spec.gd`), written once by `EventDraft.lethal()` and never changed: **whether contact ends the day, and from how close**, as one value. It is made by `LethalSpec.none()` (contact costs points and nothing more), `at_its_core()` (contact with the core of its field ends the day immediately) and `within(reach)` (ends the day within a reach of its own, where that is not the field's core), and asked as `ends_the_day()` and `reach_from(core)`. The row answers `ends_the_day()` and `lethal_reach()`, the distance its catch is measured from, which is what every caller asks. A pursuer's catch is the row's own: a hunting copy takes it from the hunt (`HuntSpec.pursuing(chase, catches)`) |
-| `vehicle` | A `VehicleSpec`, or null: a **car that drives**, solid at its own `shape` in every state and lethal only in front of it while it drives its route — `police_patrol` and every copy of it, and `fire_truck`. `field().is_priced_from_its_centre()` prices its field from its centre rather than its body (`fire_truck`), a setting of the field and not of the vehicle — see "Solid things are solid" |
+| `vehicle` | A `VehicleSpec`, or null: a **car that drives**, solid at its own `shape` in every state and lethal only in front of it while it drives its route — `police_patrol` and every copy of it, `fire_truck`, and `abduction`, the unmarked van, with its escape copy. `field().is_priced_from_its_centre()` prices its field from its centre rather than its body (`fire_truck`), a setting of the field and not of the vehicle — see "Solid things are solid" |
 | `aftermath` | An `Aftermath`, empty on most rows, never null: the rows this one brings after it — `scar_id()`, left at its position for the rest of the run (a fire's `burnt_shell`); `leaves_behind()`, spawned where it goes off, the moment its telegraph is over (the escape's explosion's `lane_crater`); `calls_in()`, called in the moment she first sees it (the burning building's `fire_truck`). `EventCatalogue.without_its_aftermath()` takes all three off for the escape |
-| `abduction` | An `AbductionSpec`, or null: it takes a bystander first, walked to it over `taken_over()` seconds from `standing_offset()` px aside (`abduction`, the unmarked van) |
+| `take()` | A `TakeSpec` (`src/events/data/parts/take_spec.gd`), or null, on the pursuit of the man a van lets out when he takes a passer-by instead of coming for her (`PursuitSpec.after_a_passer_by()`, `HuntSpec.taking_a_passer_by()`; `abduction`'s cold hunt): how near a passer-by must stand for him to run at it when his raised-hand second ends (`grabs_within()`), how near he must come to grab it (`contact()`) and how long he runs before he walks back with nobody (`gives_up_after()`). He is the other kind's man in everything else, so the two cannot be told apart by looking; `EventGrab` runs his errand and asks the crowd through `PassersBy`, which nothing answers yet, so he looks for a passer-by, finds none and walks back with nobody |
 | `counts_charges_as` | The name its charges are counted under when that is not its own id: `task_guard` on day 13's task guard sent from out of her view (`EventCatalogue.task_guard_sent()`). `""` for every other row |
 | `role` | The part the row plays in a system beside the catalogue, which that system finds it by rather than by its id (`EventDef.Role`): `SCENERY` (`pigeon_flock`, exempt from the cost rule's wall and friction placement) and `MAST` (`loudspeaker`, which the masts' sites, the day's masts and the resistance's mast task ask for, `EventCatalogue.mast()`). `NONE` for every other row |
 | `hold()` | A `HoldSpec` (`src/events/data/parts/hold_spec.gd`), written once by `EventDraft.hold()` and never changed: **whether the row holds her when she comes to it**, as one value. It is made by `HoldSpec.none()` (holds nobody) and `HoldSpec.for_seconds(seconds)` (her movement input is locked that long), and refined by `from(past_its_edge)` (how close she has to come to the row's own solid edge) and `again()` (armed again once she is released and outside `detain_distance()`, rather than spent after one conversation: only the two region-door rows that inspect her, `checkpoint_hut` and `checkpoint_post` — see "Checkpoints"), and asked as `detains_her()`, `detains_for()`, `past_its_edge()` and `detains_again()` (the row answers the first, second and fourth, and `detain_distance()`) |
@@ -552,7 +552,7 @@ the loose dog's 24 is not. Applied to every row by its numbers:
   points a pass; it ends the day only as a car does, in front of it on the carriageway, warned the
   way a car warns — see "Solid things are solid"). The loose dog, the schoolchildren and the street chase are created at once just off screen down her own sidewalk, a
   pass costing what it would under a warning; the cat crouches and crosses her line as it always has.
-- **Stand still, so nothing comes**: the reversing lorry, the cold abduction and raid, the firefight.
+- **Stand still, so nothing comes**: the reversing lorry, the cold raid, the firefight.
   There is no coming to telegraph, and they keep their in-world telegraph before full strength, which
   the contract below holds.
 
@@ -566,7 +566,7 @@ the loose dog's 24 is not. Applied to every row by its numbers:
 | Waiting robber, door guard, hunting roadblock | 130 | Once charged | Ends the day | Yes, its warning in the world | Pursuit approaches her |
 | `masked_pursuer`, set off by a place on the escape's stairs | 130 | Up his shaft at her | Ends the day | Yes, his badge before he exists | Fast, approaching, lethal |
 | `finale_explosion`, set off by a place on the escape's streets | 0 | Its noise is on her the moment it goes off | 24 a second for 1.2s | Yes, its badge before it exists | Comes all at once, so the badge is its only notice; the player's explicit ask (minty-lemur #785) |
-| The men a hunting van lets out — the raid's two, the unmarked van's two | 130 | After their raised hand, once out | Ends the day | Yes, in her view | Pursuit approaches her |
+| The men a hunting van lets out — the raid's two, the unmarked van's one | 130 | After their raised hand, once out | Ends the day | Yes, in her view | Pursuit approaches her |
 | The man an investigating patrol car lets out | 130 | After his raised hand, once out | A 40-point stop | Yes, in her view | Pursuit approaches her; his catch is a cost |
 | `loose_dog` | 132 | Down her sidewalk | 24% a pass | No | Below the heavy-hit line; the player's explicit exception |
 | `schoolchildren` | 120 | Down her sidewalk | 14% a pass | No | Below the heavy-hit line: fast and toward her, but a pass is not a heavy hit |
@@ -576,7 +576,7 @@ the loose dog's 24 is not. Applied to every row by its numbers:
 | `pigeon_flock` | Stationary | No | 45% walked through | No | Heavy hit, but she approaches it; keeps its in-world wait |
 | `dog_walker`, as the director sends it | 32 | Down her sidewalk | Under a heavy hit | No | Slower than a walk and never lethal; created past its telegraph, outside its own field |
 | `police_patrol`, as the director sends it (the return's among them) and the investigating one | 74 | Along her road | About 3% a pass; ends the day in front of it on the carriageway while it drives | No | Slower than a walk; its strike is a car's, warned by its horn |
-| Reversing lorry, cold abduction and raid, firefight | 0 | No | Ends the day | In-world telegraph only | They stand; their fairness contract remains |
+| Reversing lorry, cold raid, firefight | 0 | No | Ends the day | In-world telegraph only | They stand; their fairness contract remains |
 
 ### Every charger that does not arrive charging warns first
 
@@ -1060,7 +1060,7 @@ whole of its life. `basement_steam` is placed indoors, where there is no lattice
 hitbox"; leafy-puffin, inbox #648, offered "solid in every state, lethal only in front while
 driving": "yes to the police car hitbox".)* `police_patrol` and every copy of it — the return's
 down the road, the raid's pacing at her door, the investigating one at heat — carry
-`VehicleSpec`, as the fire engine does (below), which makes them the only bodies that move.
+`VehicleSpec`, as the fire engine and the unmarked van do (below), which makes them the only bodies that move.
 **The body is the car's drawn ground contact**: its `shape`, a capsule 42px long (the side view's
 body, bumper to bumper) and 24px wide (the end views', flank to flank), centred on the node and laid along the car's heading,
 turning as it turns (`EventInstance.solid_axis()`). The same shape is its shadow, and its picture
@@ -2368,16 +2368,29 @@ contract is per event" below.
 **The two vans hunt on foot** (their `HuntSpec` lets men out): no vehicle chases her like a running man
 *(azure-koala, finding 7: "police cars chasing the player behave like running people"; inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md),
 on the raid: "Van stops, men get out (Recommended)", and on the unmarked van: "Same as the
-police")*. At and above its threshold each derived copy `investigates()` instead: the van stands where
-it always stands, as lethal as it is cold — `abduction`'s own 54px still takes her once its
-telegraph is over, `night_raid` never does — and once she is within `EventDef.HEAT_HUNTS_WITHIN`
+police")*. At and above its threshold the night raid's derived copy `investigates()`: the van stands where
+it always stands, never lethal itself, and once she is within `EventDef.HEAT_HUNTS_WITHIN`
 (225px) of it along a clear line it lets two men out at its door on her side, the day's
 pursuer on foot (a policeman on day 8, a guardsman from day 9), who pursue her under the pursuit
-contract; the unmarked van waits to let its men out until all three places they may get out are 120px or more from her, so
-a raised hand is always one she has room to answer. **Their catch ends the day** *(inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md), on the raid's men: "Ends the day (M56)"; the
-unmarked van's men keep the lethality its own hunt had)*. A man who gives up or runs out his chase
-walks back the way he came and gets in, and the van stands where it stood, as its cold row does —
-never leaving while a man of its own is still out, whatever its `duration` says.
+contract. **Their catch ends the day** *(inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md), on the raid's men: "Ends the day (M56)")*.
+A man who gives up or runs out his chase walks back the way he came and gets in, and the van stands
+where it stood — never leaving while a man of its own is still out, whatever its `duration` says.
+
+**The unmarked van drives, stops for her and lets one man out, whatever the heat** (inbox #2013 in
+[downy-owl](playtests/2026-12-04-downy-owl.md): "someone getting out grabbing the person and taking them in"; inbox #2016: "they
+should be indistinguishable from each to other to imply the same risk even if one of them is not a
+danger to player"). It is a car that drives (`VehicleSpec.driving()`, never dangerous itself), sent
+ahead of her and warned first in its lane like the army truck, created just out of view. Once she is
+within its notice along a clear line, with it and the place its man gets out whole in her view and
+that place no nearer her than `PursuitSpec.least_gap_beside_her()`, it stops, and one man gets out at
+its door on her side and raises his hand for a second. **Below the resistance's `HUNTS` rung that man's
+errand is a passer-by** (`TakeSpec`, `EventGrab`) and never her: he looks for the nearest walker in her
+view through `PassersBy`, which the crowd does not answer yet, so he finds nobody, walks back to the van
+and the van drives off; he never ends her day or stops her.
+**From the rung the same man comes for her** under the pursuit contract and his catch ends the day. The
+two are one picture and one raised hand, so the one cannot be told from the other until he moves. The
+escape's van always comes for her (`EventCatalogue.escape_van()`: the row at full heat with no rung,
+so no heat moves it), and no van stands at dawn, on a day or in the escape.
 
 **`night_raid`'s own threshold is a calendar fact rather than a design one.** The tasks before it
 fall on days 6 to 9, so on day 10 — the only day the row ever appears — the most progress anybody
@@ -2440,12 +2453,11 @@ about **a thing that stands still**, and it is stated that way rather than excep
 the inference only holds while the body and the killer are the same point, and no pursuer's are —
 each of them either drops its body or walks out of one it leaves standing.
 
-**A hunting `abduction` or `roadblock` is briefly less dangerous than the encounter it is about to
+**A hunting `roadblock` is briefly less dangerous than the encounter it is about to
 become, and that is the escalation working rather than a bug.** `EventInstance.is_lethal_at()`
-returns false for the whole time a row that waits for her (`EventDef.waits_for_her()`) is only `is_waiting()`, so a heated van
-standing at the kerb or a heated roadblock still manned can be brushed past for free until she
-comes inside its own trigger — the same shape `alley_robbery` already has, now arriving in both
-once they hunt. A heated raid's van is never lethal itself; its men are.
+returns false for the whole time a row that waits for her (`EventDef.waits_for_her()`) is only `is_waiting()`, so a heated roadblock still manned can be brushed past for free until she
+comes inside its own trigger — the same shape `alley_robbery` already has, now arriving in it
+once it hunts. A heated raid's van is never lethal itself; its men are.
 
 ### The density, and why it is a declared table
 
@@ -2564,7 +2576,7 @@ neighbourhood's own rather than a patrol's.
 
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |
-| `abduction` **`hunts` on the `HUNTS` rung** | RECURRING | 8 | An unmarked van idles first — that idling *is* the telegraph, and it runs 4.6s because the inner radius is lethal. Getting close does not excite the baby; it takes you. Solid at 22px, comfortably inside the 54 that takes her, so the metal is metal and touching it is still fatal. While she is close enough to watch (outer radius), it draws its own bystander walked to it and taken — a scripted figure rather than a `CrowdAgent`, since the crowd is recycled as she moves and could never be a lasting fact about the world. Below `EventDef.HEAT_HUNTS_LEVEL` that is all it ever does; at or above it, it stops idling for a stranger and **hunts on foot** (its `hunts` lets men out, inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md): "Same as the police"): it stays parked, solid and lethal as cold, and once she comes within 225px along a clear line (`EventDef.HEAT_HUNTS_WITHIN` at the run's charger reach) it lets two men out at its door, who pursue her at 130px/s and whose catch ends the day ("The heat" above). |
+| `abduction` **`hunts` on the `HUNTS` rung** | RECURRING | 8 | An unmarked van that **drives**: a car (`VehicleSpec.driving()`, never dangerous itself) at the slowest pace of the crowd's cars, sent ahead of her down her own lane, warned first (its badge for a second) and created just out of view, never standing at dawn. Its telegraph, `EventCatalogue.VAN_TELEGRAPH`, is the least `EventDef.validate()` accepts. Once she is within its notice along a clear line, with it and its man's place whole in her view and no nearer her than his least gap, it stops and one man gets out and raises his hand for a second. Below `EventDef.HEAT_HUNTS_LEVEL` his errand is a passer-by (`TakeSpec`, `EventGrab`), whom nothing yet hands him, so he walks back with nobody and the van drives off; from it he comes for her and his catch ends the day ("The heat" above). Nothing about the van or its man says which. The escape's van always comes for her (`EventCatalogue.escape_van()`). |
 | `alley_robbery` **lethal** | RECURRING | 8 | **A man who is worth crossing the road for, and who comes after you if you do not.** Three numbers for three sentences: intensity 16 over a **245px** field, twenty pixels past his notice, so the far end of an alley is already expensive and the meter tells her he is there before he has noticed her; lethal inside 26px with nothing between them, and the robbers sent from his row lunge from a 116px stand-off (`PursuitSpec.lunge_reach()` 38), 90px from the catch; and `EventDef.notice_within()` 225 (180 written, drawn at the run's charger reach, `ChargerTiming`), his one radius, inside which he turns to face her and walks at her slowly, at 40px/s (`PursuitSpec.walk_speed()`; *"we can increase the noticing if the robber starts walking slowly"*, inbox #761 in minty-lemur), holding at his stand-off, once his alert picture would stand in her view, and charges if she is still inside it once his 1.75s warning has run (`PursuitSpec.warns_for()`; inbox #788 in minty-lemur: one radius and a warning inside it), and then chases at 130px/s (walked with the real `EventInstance` in `tests/test_events_pursuit.gd`). **Walking or running away from his warning is safe**: at 92px/s she leaves his 40px/s walk, and once she is outside his radius he stops where he is and waits there *(inbox #764 in minty-lemur, the player: the robber walking slowly stops if she gets out of the radius)*, and warns again from there if she comes back. Walking away once he has lunged is caught; running shakes him off. His notice is twenty pixels inside his field at whatever reach the run draws it. The resistance never places his chalk-mark and task copies within his notice of her or in her view (brisk-wombat), and never moves a mark into an alley whose guard would stand within his notice of her (`ResistanceDirector._nearest_alley_among()`), so a moved mark always has its guard. **He catches her only by touching her** (*"Only if the Robert touches the player should it end instantly"*, freckled-goose): his catch needs a clear line to her, so from the alley he never takes her round the building's corner at the mouth. **He notices her and charges only along a clear line too** (*"yes noticing needs a clear line"*, leafy-puffin; *"obviously it needs a clear line"*, mossy-beaver): round the corner he has not seen her, and a late notice at the mouth, with her already near him, is answered by his warning's whole 1.75s to leave in. If his warning runs out with the alley's wall between them, he goes on warning until the line clears or she leaves his radius; where the wall keeps the line from clearing until she has walked out of it, he never charges and waits again. Walking past the mouth with him 20 to 90px inside the alley, she is never charged and he waits again, as `tests/test_events_pursuit.gd` prints. **Three pictures for his three stages**: hood up and hands in his coat while he waits (`robber_waiting_*`), drawn facing her only along a clear line; both hands out of his coat while he walks at her through his warning, a two-frame walk on his stride (`robber_alert_*` and `robber_alert_*_b`) — the one charger that moves while it warns *(inbox #748: "robber can walk towards her")*; and the lunge (`robber_lunging_*`, with its stride frame). The resistance's chalk-mark guard is this row, and day 13's roadblock-task guard is this row under an id of its own, `task_guard` (`EventCatalogue.task_guard()`, so GoatCounter tells them apart); both change with it. Every pursuer's notice, lunge and catch are the same (`docs/MECHANICS.md`, "Running that matters"). The alley is the warning and it is not the only one — a lethal thing that does nothing at all until it does everything is a thing with no telegraph. |
 | `night_raid` **`hunts` on the `HUNTS` rung** | SCRIPTED | 10 | Enormous, static, pulsing, and it closes the block (`obstructs_within()` 44). Below `EventDef.HEAT_HUNTS_LEVEL` that is all it ever does; at or above it, it **hunts on foot** (its `hunts` lets men out, inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md): "Van stops, men get out (Recommended)"): the van stays where it stands, never lethal itself, and once she comes within 225px of it along a clear line (`EventDef.HEAT_HUNTS_WITHIN` at the run's charger reach) it lets two men out at its door on her side — guardsmen on day 10 — who pursue her at 130px/s and whose catch ends the day, as M56 built the hunting raid (inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md): "Ends the day (M56)"; "The heat" above). The tasks before it fall on days 6 to 9, so on day 10 the most progress anybody can hold is four, which is `HEAT_HUNTS_LEVEL`: the raid hunts only a player who has done every task on time. **The raid at her own building is this row too**: two vans on the far sidewalk of her street, `RAID_VAN_OFFSET_TILES` either side of her door, with a `police_patrol` pacing the carriageway between them, placed by `ResistanceHappenings` once she is out of sight of her door — always cold, since men sent after her from her own door would make the doorstep the one place she is hunted. Her own sidewalk stays open past the door both ways. |
 
@@ -2633,8 +2645,8 @@ the walk filled before she sets off"). His notice, stand-off and lunge are every
 Two rows the ordinary roll never reaches (`SCRIPTED`, `scripted_day` 0), sent by
 `EventManager.send_a_pursuer()` the moment a torn poster draws its pursuit marble ("A torn poster
 can send a pursuer on foot, at once" above), and the same man gets out of an investigating police
-vehicle that has stopped near her — one from a patrol car (`police_patrol` below), two from a
-hunting van (`night_raid` and `abduction` below). **Out of a vehicle he is met in her view**, so he has no
+vehicle that has stopped near her — one from a patrol car (`police_patrol` below), one from the unmarked van (`abduction` below), two from a
+hunting raid van (`night_raid` below). **Out of a vehicle he is met in her view**, so he has no
 badge and does not arrive chasing: `EventCatalogue.man_out_of()` is a derived copy of the day's
 row that gets out beside her (`PursuitSpec.Start.SETS_OFF_BESIDE_HER`). **He gets out to
 charge her, so he first shows that he is about to** (inbox #764 in minty-lemur): he stands where he got out with
@@ -2662,7 +2674,7 @@ day 9")*.
 The city section's walk is drawn from the section's own bag (`DaySpec.bag`) and holds four rows,
 planned and run by the day's `EventManager` like any walk (`start_day()` with the section's spec).
 Three are rows a day uses: `military_convoy` is the army truck, traffic in the escape as on a day,
-`abduction` is the masked men in a van, and `roadblock` at full heat (`EventCatalogue.escape_roadblock()`)
+`abduction` is the unmarked van that comes for her (`EventCatalogue.escape_van()`), and `roadblock` at full heat (`EventCatalogue.escape_roadblock()`)
 is the masked man on foot who leaves the post — the barrier he was standing at stays where it is and
 stays shut. `finale_explosion` is the one row of the four that is `SCRIPTED` with `scripted_day` 0, the
 same gate the seal pictures use, so the ordinary catalogue roll can never reach it. The building's own
@@ -2897,7 +2909,7 @@ row's line reach covers a tile a route runs along (`RouteGroundRule`), which is 
 for a way round: a body or a cost never stands on a route tile there even where a detour exists.
 And on a day's walk, a street of her routes never has both its sidewalks closed by bodies a draw
 put on them (`OneSidewalkOpenRule`). Hard-fail events count
-as bodies for both, by the ground their catch shuts where they hold their place: an abduction in
+as bodies for both, by the ground their catch shuts where they hold their place: a firefight in
 progress is not something you walk through to reach the park behind it. The hunting roadblock's
 catch lies inside its band, so the one-sidewalk rule reads every row at `blocking_radius()` with no
 exception for the roadblock (`docs/CITY.md`, "A street of her routes keeps one sidewalk past its
@@ -3130,7 +3142,7 @@ density breaks quietly, and which half of it is a problem is worth being exact a
 
 So the rule the scheduler enforces at placement is: **nothing else happens inside a lethal
 event's field.** A lethal event keeps its whole outer radius clear of every other event,
-and it is the one spacing rule with no fallback — an abduction that cannot find room is simply
+and it is the one spacing rule with no fallback — a firefight that cannot find room is simply
 not placed. `tests/test_masts.gd` holds one case of it (a queued mast is never generated inside a
 planned lethal field) and `tests/test_events_costs.gd` holds who is exempt. **No suite walks a
 planned day for the rule, because a walk would find no field to ask.** `EventScheduler.role_for()`
@@ -3574,8 +3586,8 @@ Three rules underneath the table, in the order they matter:
    side-on sprite mirrored east and west shows a patrol car heading north its own flank, so every
    vehicle row draws a front, a back, a side and two diagonals through the same
    `EventLook._draw_eight_view()` every other eight-view family in the catalogue uses.
-   `police_patrol`, `fire_truck` and `military_convoy` read the octant from their own actual
-   travel, turning corners along their routes; `abduction`, `night_raid`, `delivery_van`,
+   `police_patrol`, `fire_truck`, `abduction` (the unmarked van) and `military_convoy` read the octant from their own actual
+   travel, turning corners along their routes; `night_raid`, `delivery_van`,
    `ice_cream_van` and `reversing_lorry` read it from their own
    placement heading too, which in play never actually turns away from the kerb or the wall the
    lorry backs into, so only their side view is ever seen. Each is *its own* picture rather than
@@ -3628,7 +3640,7 @@ Two things it does **not** announce, each for its own reason:
   order waits; a vehicle stops for her only with its men's place all in sight, so they get out where
   she can see them, hand raised; and the checkpoint guard's warning is the raised hand of a hut
   guard she can see all of. A charger that warned her in view and whose charge runs on out of
-  it, or that falls behind out of it and closes again, carries none. A stationary abduction two
+  it, or that falls behind out of it and closes again, carries none. A stationary firefight two
   streets away is a place, and
   finding out it is there is what walking a street is for; her own footsteps are not news.
 - **Anything that does not telegraph its coming** (`EventDef.telegraphs_its_coming()`, "What telegraphs"). The
@@ -3839,7 +3851,7 @@ Defs live in code, not in `.tres` files — see "Where events are defined".
 6. Run the project. `EventDef.validate()` rejects unfair geometry, a body on something sited
    ahead of the player, and a lethal radius its own body would hide, all on load.
 7. If it needs behaviour no setting covers, add a **setting of the part that owns the rule**
-   (`PursuitSpec`, `VehicleSpec`, `AbductionSpec`, `LethalSpec`, `HoldSpec`, `WarningSpec`, ...),
+   (`PursuitSpec`, `VehicleSpec`, `TakeSpec`, `LethalSpec`, `HoldSpec`, `WarningSpec`, ...),
    with the draft statement that writes it where a row says it, or a new part with its own
    statement on `EventDraft`, and handle it in the behaviour that owns that rule under
    `src/events/simulation/behaviours/`, or in a new `EventBehaviour` that `EventBehaviours.compose()` adds

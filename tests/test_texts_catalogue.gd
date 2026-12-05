@@ -53,6 +53,10 @@ const _ALLOWED_LITERALS := {
 		"roof_fixtures.lot: no complete production building at the authored footprint":
 				"the scene recipe's setup problem, printed by main when the scene fails to set up",
 	},
+	"res://src/events/simulation/behaviours/event_grab.gd": {
+		"no passer-by in reach": "the run log's `taken` line says why the man took nobody",
+		"none reached in time": "the run log's `taken` line says why the man took nobody",
+	},
 	"res://src/finale/finale_planner.gd": {
 		"%s via %d calm, %d cells%s": "the planner's summary line, written to the run log",
 		"%d open streets, %d placements": "the planner's summary line, written to the run log",

@@ -313,6 +313,9 @@ const EMPTY_MARBLE := ""
 ## Whether the region wall divides the city today, set by `for_day()` and read through
 ## `region_wall_stands()`.
 var _region_wall_stands := false
+## Whether guardsmen walk the city rather than policemen, set by `for_day()` and `for_section()` and read
+## through `guards_walk_the_city()`.
+var _guards_walk_the_city := false
 ## Which of the run's laid tutorial walks the day walks, set by `for_day()` and read through
 ## `tutorial_walk()`.
 var _tutorial_walk := TutorialWalk.NONE
@@ -325,6 +328,7 @@ static func for_day(day: int, day_length := Tuning.DAY_LENGTH_SECONDS) -> DaySpe
 	spec._tutorial_walk = TutorialWalk.FIRST if day == 1 \
 			else (TutorialWalk.SECOND if day == 2 else TutorialWalk.NONE)
 	spec._region_wall_stands = day >= Tuning.REGION_WALL_FIRST_DAY
+	spec._guards_walk_the_city = spec._region_wall_stands
 	if spec.region_wall_stands():
 		spec.wall_row_share = GATEHOUSE_DAY_WALL_ROW_SHARE
 	return spec
@@ -369,6 +373,7 @@ static func for_section(which: int, section_length: float, section_title := "",
 		spec._start = Start.SERVICE_EXIT
 		spec._events_stream = "finale"
 		spec._director_sends = DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN
+		spec._guards_walk_the_city = true
 		spec._handout_wait_share = ESCAPE_HANDOUT_WAIT_SHARE
 		_place_the_escape_city(spec, escape_bag)
 	return spec
@@ -488,12 +493,23 @@ func walk_bag() -> Dictionary:
 
 ## The rows the walk bag's marbles stand, a marble -> its row in `rows`, the run's catalogue;
 ## `EMPTY_MARBLE` has none (`_bag_rows`). The roadblock is the escape's own
-## (`EventCatalogue.escape_roadblock()`), the row at full heat.
+## (`EventCatalogue.escape_roadblock()`), the row at full heat, and the van the escape's own too.
 func walk_bag_rows(rows: EventCatalogue) -> Dictionary:
 	var found := {}
 	for marble: String in _bag_rows:
-		found[marble] = rows.escape_roadblock() if marble == "roadblock" else rows.by_id(marble)
+		found[marble] = _row_of_marble(rows, marble)
 	return found
+
+## The row a marble of the walk's bag stands: the escape's own roadblock (the row at full heat) and
+## van (the row as it comes for her, `EventCatalogue.escape_van()`), the catalogue's row otherwise.
+static func _row_of_marble(rows: EventCatalogue, marble: String) -> EventDef:
+	match marble:
+		"roadblock":
+			return rows.escape_roadblock()
+		"abduction":
+			return rows.escape_van()
+		_:
+			return rows.by_id(marble)
 
 ## How many marbles a unit of the walk draws (`_marbles_a_street`), and so how many events a street
 ## of it stands at most (`MarbleDraw`): zero where a unit draws until its room is spoken for.
@@ -615,6 +631,12 @@ func pastes_the_posters() -> bool:
 ## 4: "when the guard houses are set up the city gets much harder to navigate".)*
 func region_wall_stands() -> bool:
 	return _region_wall_stands
+
+## **Whether guardsmen are in the city on this walk** and not policemen: every day the region wall
+## stands (`region_wall_stands()`), and the escape's city, whose walls are the gatehouses' too.
+## What `EventCatalogue.on_foot_on()` reads to choose the man a van lets out and the pursuer on foot.
+func guards_walk_the_city() -> bool:
+	return _guards_walk_the_city
 
 ## Whether losing it spends a Nerve, in this run's mode.
 func a_loss_costs_a_nerve(hard_mode: bool) -> bool:

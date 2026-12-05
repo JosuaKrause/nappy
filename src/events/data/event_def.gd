@@ -262,7 +262,6 @@ func _init(draft: EventDraft) -> void:
 	_hunts = draft.drafted_hunt()
 	_hunting = draft.drafted_hunting()
 	_vehicle = draft.drafted_vehicle()
-	_abduction = draft.drafted_abduction()
 	_aftermath = draft.drafted_aftermath()
 
 ## **A new draft holding every setting and part of this row**: how every copy of a row is made.
@@ -710,10 +709,14 @@ var _hunting: HuntSpec
 ##   there. It lets one man out; once he is back in, the car drives on along its route as a patrol
 ##   does, and the end of its route is where it leaves. Its man's catch costs her and never ends
 ##   the day by itself (`PursuitSpec.stop_excitement()`).
-## - **`night_raid`'s and `abduction`'s hunting copies**, vans that stand at the kerb: they stop
-##   nowhere, since they never move, and let two men out, whose catch ends the day; men who give up
-##   walk back, and the van stands where it stood. No vehicle chases her like a running man; the van
-##   keeps whatever catch it has cold.
+## - **`abduction`, a car that drives, at every heat**: it stops on its route as the patrol does
+##   (never inside a junction box, and only where its man gets out no nearer her than his least gap,
+##   `gets_out_no_nearer_than()`) and lets one man out, whose errand below the hunting rung is a passer-by and
+##   comes for her from it; once he is back in, the van drives on.
+## - **`night_raid`'s hunting copy**, a van that stands at the kerb: it stops nowhere, since it never
+##   moves, and lets two men out, whose catch ends the day; men who give up walk back, and the van
+##   stands where it stood. No vehicle chases her like a running man; the van keeps whatever catch it
+##   has cold.
 ##
 ## **It is not a pursuer**, so `validate()` refuses the two together: the vehicle stands, as a car
 ## stands for her, while its men (`EventCatalogue.man_out_of()`, a policeman through day 8 and
@@ -894,7 +897,7 @@ func answers_to_heat() -> bool:
 	return _hunts != null
 
 ## **A car that drives**, or null for anything else — see `VehicleSpec`: `police_patrol` and every
-## copy of it, and `fire_truck`.
+## copy of it, `fire_truck` and `abduction`, the unmarked van, with its escape copy.
 var _vehicle: VehicleSpec
 
 ## Which lane of a two-tile sidewalk an event wants. Almost nothing cares, and `ANY` is the default.
@@ -1059,14 +1062,12 @@ enum Role {
 
 var _role: Role
 
-## **It takes a bystander first**, or null for a row that takes nobody — see `AbductionSpec`:
-## `_abduction`, the unmarked van.
-var _abduction: AbductionSpec
-
-## How it takes a victim (`AbductionSpec`), or null for a row that takes nobody: what the van's look
-## draws the walk and the standing place from.
-func takes_a_victim_by() -> AbductionSpec:
-	return _abduction
+## **Whom the men this copy lets out come after, when it is a passer-by and not her**: how they take
+## one (`TakeSpec`), or null for a copy whose men come for her or that lets nobody out. Read off its
+## live hunt (`_hunting`), so the cold unmarked van takes and its rung's copy, whose hunt leaves it out,
+## does not. What `EventCatalogue.man_out_of()` reads to make the man who takes.
+func takes_a_passer_by_by() -> TakeSpec:
+	return _hunting.take() if _hunting else null
 
 ## The name its charges are counted under when it is not its own id
 ## (`EventInstance._charger_name()`): `task_guard` for the task guard sent from out of her view,
@@ -1332,6 +1333,11 @@ func validate() -> bool:
 	if _hunts != null and _hunts.keeps_his_least_gap() and _hunts.lets_out() == 0:
 		push_error("event '%s' keeps its men's least gap but lets no man out" % _id)
 		return false
+	for each_hunt: HuntSpec in [_hunts, _hunting]:
+		if each_hunt != null and each_hunt.take() != null and (each_hunt.lets_out() == 0
+				or each_hunt.presses()):
+			push_error("event '%s' takes a passer-by but lets no man out, or presses" % _id)
+			return false
 	if _hunts != null and _hunts.presses() and ends_the_day():
 		push_error("event '%s' presses but would end the day or chase her itself" % _id)
 		return false
@@ -2023,6 +2029,12 @@ func drives() -> bool:
 ## Whether it comes after her (`_pursuit`), however its chase starts.
 func pursues() -> bool:
 	return _pursuit != null
+
+## **Whether it is a man who comes after a passer-by and not after her** (`PursuitSpec.after_a_passer_by()`):
+## the man a van that takes lets out, who runs at the nearest passer-by once his notice is over
+## (`EventGrab`) and never ends her day.
+func is_after_a_passer_by() -> bool:
+	return _pursuit != null and _pursuit.is_after_a_passer_by()
 
 ## Whether it stops where its route ends and stands there for the rest of the day
 ## (`RouteSpec.parking_where_it_arrives()`): day 10's neighbor home before she reached them.

@@ -1,19 +1,8 @@
 class_name EventVehicleLook
 extends EventLook
-## A row drawn as a vehicle: the parked vans and trucks, the cars that drive (the patrol car and the
-## fire engine, drawn over their own bodies on wheels that stay on the ground), the van that takes
-## a victim, and the stationary wrecks, the moving van and the repair van at its manhole.
-
-## What it takes a victim by (`AbductionSpec`): how long its victim walks to it and where they stand to
-## be taken, or null for a row that takes nobody. Handed when the look is made, as the abduction
-## behaviour is its own.
-var _abduction: AbductionSpec
-
-## Handed, as its event is set up, what every look is handed and the abduction part of its row.
-func _init(owner: EventInstance, look: LookSpec, body: BodySpec, abduction: AbductionSpec,
-		drawer: EventDrawer, skip_draw: bool, drawn_view: DrawnView) -> void:
-	super(owner, look, body, drawer, skip_draw, drawn_view)
-	_abduction = abduction
+## A row drawn as a vehicle: the parked vans and trucks, the cars that drive (the patrol car, the
+## fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground),
+## and the stationary wrecks, the moving van and the repair van at its manhole.
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -54,7 +43,14 @@ func _draw_figure(canvas: CanvasItem) -> void:
 					{}, false,
 					body_anchor(view))
 		EventDef.Look.UNMARKED_VAN:
-			_draw_abduction(canvas)
+			# West-authored, like `delivery_van` and `fire_engine` above — see
+			# `_draw_eight_view()`'s own doc comment on `side_faces_west` — and drawn over its own
+			# body like the patrol car: the van drives, so its body is its `shape` and its
+			# shadow, which is that shape, stays under the node.
+			var van_view := select_view(event.facing_now())
+			_draw_body_shadow(canvas, Vector2(0.0, -current_bob()))
+			_draw_eight_view(EventPictures.UNMARKED_VAN_BY_VIEW, event.facing_now(), canvas, true,
+					{}, false, body_anchor(van_view))
 		EventDef.Look.RIOT_VAN:
 			# West-authored, like `unmarked_van` and `army_truck` — see
 			# `EventPictures.RIOT_VAN_BY_VIEW`'s own doc comment for why the side view needs the
@@ -194,64 +190,3 @@ func _draw_stationary_vehicle(look: EventDef.Look, side_width: float,
 	_draw_body_shadow(canvas)
 	_drawer.stand(canvas, picture, Vector2.ZERO, extent,
 			event.stands_side_on() and _heading_is_west())
-
-## The van, and the bystander it is taking while there is one to draw.
-##
-## `FigureLook._draw_dog_walker` above is the precedent for a second figure with its own offset;
-## here the second figure has a scene rather than a fixed span, sliding from its standing offset to
-## the van's own position over the take's length — see `EventAbduction`, the one place that starts
-## it. Drawn first so the van's own silhouette is what she is left looking at once the walk ends,
-## the same order `RankLook._draw_cafe` draws its sitters before its tables.
-##
-## The van itself goes through `_draw_eight_view` rather than `_draw_simple`: a parked van never
-## needed more than one side-on picture, but a hunting one steers straight at her and that is not
-## always down a pavement, so it draws the full front/back/side/diagonal set the same way
-## `police_car` does once it turns off its own axis. The victim and the van share one `_view_sector`
-## field — safely, because both headings are always exactly east or west by construction while they
-## can ever be drawn together. `is_taking_a_victim()` is only ever true while the van `is_waiting()`
-## (`EventAbduction` abandons it the instant a `HUNTS`-heated copy starts hunting), and idling the
-## van's own `EventInstance.facing_now()` is the plan's untouched facing (what `EventPlan.faces()` answers until `face()` sets it), always due east —
-## so the van's own `select_view(event.facing_now())` call below, after the victim's, only ever
-## asks for exactly the sector the victim's own call left it on (both facing the same way) or its
-## exact opposite (180° apart, always past `EightDirection`'s hold), never anything a stale hold
-## could get wrong.
-func _draw_abduction(canvas: CanvasItem) -> void:
-	if event.is_taking_a_victim():
-		var through := _victim_walk_share()
-		var offset := _abduction.standing_offset()
-		var standing := Vector2(-offset if _heading_is_west() else offset, 0.0)
-		var at := standing.lerp(Vector2.ZERO, through)
-		_draw_shadow(canvas, at, 8.0)
-		# She faces the van, which is the only place she is walking to — a pure east/west direction
-		# by construction (`standing` never has a Y component), so this always resolves to the same
-		# side view `_heading_is_west()` picked before, now read off the shared table.
-		var view := select_view(-standing)
-		var by_view := EventPictures.VAN_VICTIM_BY_VIEW_B if victim_gait_is_stepping() \
-				else EventPictures.VAN_VICTIM_BY_VIEW
-		_drawer.stand(canvas, by_view[view], at, Vector2.ZERO,
-				is_mirrored())
-	# West-authored, like `delivery_van` and `fire_engine` above — see `_draw_eight_view()`'s own
-	# doc comment on `side_faces_west`.
-	_draw_eight_view(EventPictures.UNMARKED_VAN_BY_VIEW, event.facing_now(), canvas, true)
-
-## How far through its walk to the van the victim is, from 0 where the walk starts to 1 at the van:
-## the time it has walked (`EventInstance.how_long_its_victim_has_walked()`) over the walk's length
-## (`AbductionSpec.taken_over()`). The one place the two are divided.
-func _victim_walk_share() -> float:
-	return event.how_long_its_victim_has_walked() / _abduction.taken_over()
-
-## The victim's own short scripted walk to the van (`EventAbduction`) is a straight-line lerp on
-## `age` rather than anything that touches the ground travelled, so it gets its own derived stride
-## instead of sharing `gait_phase()` — a persistent field would have nothing to reset between takes
-## that the walk's own time restarting at zero does not already give it. The walk is at a constant
-## speed by construction (linear interpolation over a fixed time), so the distance covered by
-## moment `t` is exactly its share of the way (`_victim_walk_share()`) times
-## `AbductionSpec.standing_offset()`, fed through the same `GAIT_RATE` and doubled-phase test
-## `gait_is_stepping()` uses. `sin(0) == 0`, so the walk always starts on frame a rather than
-## mid-stride.
-## Overrides EventLook.victim_gait_is_stepping.
-func victim_gait_is_stepping() -> bool:
-	if not event.is_taking_a_victim():
-		return false
-	var covered := _victim_walk_share() * _abduction.standing_offset()
-	return sin(covered * EventInstance.GAIT_RATE * 2.0) > 0.0

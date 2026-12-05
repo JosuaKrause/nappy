@@ -96,7 +96,7 @@ var _picture := Vector4i(-1, 0, 0, 0)
 ## a continuous function of the clock and could not be named by a key at all.
 ##
 ## The key is stored on every drawn frame whether or not it asked for a draw, so the *transition out of*
-## a never-settling state — a van that has finished taking its victim — is still a change the
+## a never-settling state — a picture that was a function of the clock and has stopped being one — is still a change the
 ## comparison can see.
 ##
 ## **Off screen none of it runs** (`DrawnView`, `_drawn_reach()`): no key, no caret projection and
@@ -170,20 +170,17 @@ const SWELL_STEPS := 128.0
 ## Whether this row's picture keeps moving between one tick and the next whatever the key says, so
 ## that gating it on the key at all would freeze an animation.
 ##
-## Three, and each is a continuous function of the clock rather than a frame chosen from a set: a
-## **flock**, whose eleven birds each hold their own position, lift and wingbeat phase; a **burning
+## Two, and each is a continuous function of the clock rather than a frame chosen from a set: a
+## **flock**, whose eleven birds each hold their own position, lift and wingbeat phase; and a **burning
 ## building**, whose every flame is sized off `sin(age × k)` and is drawn rather than authored, so
-## no part of a street fire's picture holds still but its smoke; and an **abduction mid-take**, whose
-## victim slides from her standing offset to the van over `AbductionSpec.taken_over()` seconds.
-## Every one of them is a handful of instances on a day at most. A **firefight** is not one: its
+## no part of a street fire's picture holds still but its smoke. Every one of them is a handful of
+## instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
 ## with the ground it covers in a way no key can name adds itself in its override (`FigureLook`'s
 ## schoolchildren and street chase while they run).
 func _picture_never_settles() -> bool:
 	if not event.birds().is_empty():
-		return true
-	if event.is_taking_a_victim():
 		return true
 	return _look.picture() == EventDef.Look.BURNING_BUILDING
 
@@ -258,8 +255,6 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_chatting() else 0)
 	flags = flags * 2 + (1 if event.has_stopped_her() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_inside() else 0)
-	flags = flags * 2 + (1 if event.is_taking_a_victim() else 0)
-	flags = flags * 2 + (1 if victim_gait_is_stepping() else 0)
 	flags = flags * 2 + (1 if idle else 0)
 	flags = flags * 2 + (1 if event.is_raised() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
@@ -377,11 +372,6 @@ func gait_is_stepping() -> bool:
 ## loose dog's 132px/s, where the dog is running.
 func gait_is_second_half() -> bool:
 	return event.gait_phase() >= PI
-
-## Whether a victim walking to the van is mid-stride (`EventVehicleLook.victim_gait_is_stepping()`,
-## the unmarked van's): false for every look that takes nobody.
-func victim_gait_is_stepping() -> bool:
-	return false
 
 ## Whether the café sitters' or the busker's own idle frame is up right now: a plain 50/50 split of
 ## `period` seconds, offset per event by `idle_offset()` so two placed the same day do not

@@ -63,7 +63,6 @@ var _notice: NoticeSpec = null
 var _hunts: HuntSpec = null
 var _hunting: HuntSpec = null
 var _vehicle: VehicleSpec = null
-var _abduction: AbductionSpec = null
 var _aftermath := Aftermath.none()
 
 
@@ -114,7 +113,6 @@ func copy() -> EventDraft:
 	twin._hunts = _hunts
 	twin._hunting = _hunting
 	twin._vehicle = _vehicle
-	twin._abduction = _abduction
 	twin._aftermath = _aftermath
 	twin._ground_weights = _ground_weights.duplicate()
 	twin._placement.assign(_placement)
@@ -339,11 +337,6 @@ func hunting(spec: HuntSpec) -> void:
 	_hunting = spec
 
 
-## How it takes a bystander first; null for a row that takes nobody.
-func abduction(spec: AbductionSpec) -> void:
-	_abduction = spec
-
-
 ## The rows it brings after it.
 func aftermath(spec: Aftermath) -> void:
 	_aftermath = spec
@@ -518,10 +511,6 @@ func drafted_hunt() -> HuntSpec:
 
 func drafted_hunting() -> HuntSpec:
 	return _hunting
-
-
-func drafted_abduction() -> AbductionSpec:
-	return _abduction
 
 
 func drafted_aftermath() -> Aftermath:

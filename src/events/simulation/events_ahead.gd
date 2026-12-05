@@ -338,6 +338,12 @@ func let_the_officers_out() -> void:
 		# noticed her. See docs/TELEMETRY.md, "The entry kinds".
 		var who := "a %s gets out" % def.noun_for(1) if owed == 1 \
 				else "%d %s get out" % [owed, def.noun_for(owed)]
+		# Whom they come after: a passer-by, or her where their catch ends the day (the patrol car's
+		# man, whose catch is a stop, comes for nobody in particular).
+		if def.is_after_a_passer_by():
+			who += " for a passer-by"
+		elif def.ends_the_day():
+			who += " for her"
 		world.trace().note("ahead", "%s at %s, %.0fpx from her, and %s"
 				% ["%s stops" % vehicle.row_id() if vehicle.drives()
 						else "%s, standing," % vehicle.row_id(),
