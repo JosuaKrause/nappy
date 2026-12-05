@@ -9,9 +9,10 @@ shader_type canvas_item;
 // jitter of at most 0.8 of a cell and an intensity of at most 0.3 of one keep the true nearest
 // and second-nearest centroids inside those nine.
 
-// The water's blue, #215979, under the outlines.
-uniform vec4 base_color : source_color = vec4(0.129, 0.349, 0.475, 1.0);
-uniform vec4 line_color : source_color = vec4(1.0, 1.0, 1.0, 0.85);
+// The water's blue under the outlines and the outlines' colour, with their opacity in the alpha:
+// `SouthWaterTile.lines_material()` sets both from `BASE_COLOR` and `LINE_COLOR`, which own them.
+uniform vec4 base_color : source_color;
+uniform vec4 line_color : source_color;
 // Pixels between neighbouring centroids, on average. The tile is drawn a texel a world pixel.
 uniform float cell_size = 24.0;
 // How far a centroid may sit from its cell's centre, as a share of the cell.
