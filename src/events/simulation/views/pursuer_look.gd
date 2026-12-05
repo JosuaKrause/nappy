@@ -134,7 +134,7 @@ func _masked_pursuer_pictures() -> Dictionary:
 ## for the view he walks in, in its stride frame (`by_view_b` while `gait_is_stepping()`), the passer-by
 ## beside him (`HeldPasserByLook`) in the frame he is in, and both shadows under both figures, where the
 ## look has walked the passer-by to (`HeldPasserByLook.follow()`). The passer-by is drawn first where he is
-## the farther of the two (`HeldPasserByLook.is_under_the_man()`) and after him where they are the nearer,
+## the farther of the two (`HeldPasserByLook.is_under_the_man()`, read off where they are drawn now) and after him where they are the nearer,
 ## so the figure nearer the viewer is the one in front. Read off his
 ## own travel heading through `select_view()`, as every moving family is, so the pair turns on every step
 ## of the way to the door.
@@ -145,7 +145,7 @@ func _draw_gripping(canvas: CanvasItem, by_view: Dictionary, by_view_b: Dictiona
 	_draw_body_shadow(canvas)
 	var at := _held.follow(view, mirrored)
 	_draw_shadow(canvas, at, EventPictures.HELD_SHADOW_RADIUS)
-	var under := _held.is_under_the_man(view)
+	var under := _held.is_under_the_man(at)
 	if under:
 		_held.draw(canvas, at, view, mirrored, stepping)
 	var man: Dictionary = by_view_b if stepping else by_view

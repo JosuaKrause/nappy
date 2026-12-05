@@ -40,10 +40,11 @@ func _init(owner: EventInstance, drawer: EventDrawer) -> void:
 	_drawer = drawer
 
 ## Whether the passer-by is drawn before the man, so that he stands over them: unless their feet stand
-## lower on the screen than his, where they are the nearer to the viewer. Where neither is nearer (the
-## side view) he is on top.
-func is_under_the_man(view: String) -> bool:
-	return EventPictures.held_feet(view, false).y <= 0.0
+## lower on the screen than his, where they are the nearer to the viewer. It reads where they are drawn now
+## (`at`, from `follow()`), not the view's place they are walking to, so the order is true of every frame
+## of the walk. Level with him (`at.y` zero) he is on top, which is also the side view's place.
+func is_under_the_man(at: Vector2) -> bool:
+	return at.y <= 0.0
 
 ## **Where their feet stand from the man's now**, in whole pixels, in `view` drawn `mirrored`: where the walker
 ## stood on the frame he took hold, and from then on that offset walked toward the view's place by the ground

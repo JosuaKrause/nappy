@@ -186,6 +186,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t)
 	await _test_the_held_passer_by_stands_beside_the_man_in_every_view(t)
 	_test_the_held_passer_by_is_walked_to_its_place_and_never_jumps(t)
+	_test_the_order_follows_the_drawn_offset_through_a_turn(t)
 	_test_the_box_of_a_man_who_takes_a_passer_by_holds_the_passer_by(t)
 
 func _heading_for_sector(sector: int) -> Vector2:
@@ -1990,7 +1991,7 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 					and hand["foot"] == Vector2.ZERO,
 					"%s: on the frame he takes hold they stand where the walker stood (%s)" % [name, walker_from_him])
 			var over: bool = bodies[0] > hands[0]
-			t.check(trims[0] == bodies[0] + 1 and over == (EventPictures.held_feet(view, false).y > 0.0),
+			t.check(trims[0] == bodies[0] + 1 and over == ((body["foot"] as Vector2).y > 0.0),
 					"%s: the one nearer the viewer is drawn over the other (%s, passer-by %s him)"
 							% [name, view, "over" if over else "under"])
 			man.free()
@@ -2059,10 +2060,32 @@ func _test_the_held_passer_by_stands_beside_the_man_in_every_view(t: TestRunner)
 		var turned := EventPictures.held_feet(view, true)
 		t.check(turned == Vector2(-place.x, place.y) and feet[i] == EventPictures.held_feet(view, mirrored).round(),
 				"%s: the place is the view's, its x turned for a mirrored view, and whole pixels (%s)" % [name, feet[i]])
-		t.check(held.is_under_the_man(view) == (place.y <= 0.0),
+		t.check(held.is_under_the_man(feet[i]) == (feet[i].y <= 0.0),
 				"%s: the passer-by is drawn %s him, as their feet stand %s his" % [name,
-				"under" if place.y <= 0.0 else "over", "no lower than" if place.y <= 0.0 else "lower than"])
+				"under" if feet[i].y <= 0.0 else "over", "no lower than" if feet[i].y <= 0.0 else "lower than"])
 	canvas.free()
+	fake.free()
+
+## **The order follows where the passer-by is drawn, not where they are walking to**: after a turn from a
+## back view to the side view they still stand lower on the screen than him for the ground the ease takes,
+## and are drawn over him all that way; level with him, or above, they are drawn under him.
+func _test_the_order_follows_the_drawn_offset_through_a_turn(t: TestRunner) -> void:
+	var fake := FakeEvent.new()
+	fake.holding = true
+	var held := HeldPasserByLook.new(fake, RecordingEventDrawer.new())
+	held.follow("back", false)
+	fake.position += Vector2(300.0, 0.0)
+	var behind := held.follow("back", false)
+	t.check(behind.y > 0.0 and not held.is_under_the_man(behind), "in a back view they stand lower and are drawn over him")
+	fake.position += Vector2(10.0, 0.0)
+	var mid := held.follow("side", false)
+	t.check(mid.y > 0.0 and mid.y < behind.y and not held.is_under_the_man(mid),
+			"mid-ease after the turn to the side view they still stand lower, so still over him (%s)" % mid)
+	fake.position += Vector2(300.0, 0.0)
+	var arrived := held.follow("side", false)
+	t.check(arrived.y == 0.0 and held.is_under_the_man(arrived), "and level with him they are under him")
+	t.check(held.is_under_the_man(arrived) == held.is_under_the_man(held.follow("side", false)),
+			"the order holds from frame to frame at rest, so it does not flicker")
 	fake.free()
 
 ## **The held passer-by is walked to its place and never moved faster than the man**: on the frame they
