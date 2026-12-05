@@ -48,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_the_building_section_starts_with_no_city(t)
 	_test_an_authored_scene_installs_in_place_of_the_plan(t)
 	_test_each_start_setting_does_what_it_says(t)
+	_test_the_day_hands_the_map_the_runs_fence_and_remembers_the_first_choice(t)
 	_test_the_start_flags_decide_only_a_walk_from_her_doorstep(t)
 	_test_the_start_hands_on_the_ways_out_of_the_world(t)
 	_test_the_start_hands_the_clock_her_and_her_front_door(t)
@@ -657,6 +658,43 @@ func _test_each_start_setting_does_what_it_says(t: TestRunner) -> void:
 				"%s exactly where the spec says so (%s on a day, %s in the escape)"
 				% [said[setting], on_a_day, in_the_escape])
 
+## **The map is handed the run's remembered fence and its act, with today's act beside them, and a
+## fence it then chooses is remembered.** The fenced park barriers ever stand around is the run's
+## to remember (`RunFacts.fenced_park()` and its act), the map's to keep for the act it was chosen in:
+## the director hands the map the remembered block, the act that chose it and today's act, in that
+## order, before the repaint. A run that remembers a fence sees that block and act arrive, the act it
+## was chosen in kept apart from today's; a run that remembers none sees the no-fence values arrive
+## (no block, act 0), and the choice the map then makes is remembered once the repaint is done.
+func _test_the_day_hands_the_map_the_runs_fence_and_remembers_the_first_choice(
+		t: TestRunner) -> void:
+	var spec := DaySpec.for_day(1, 210.0)
+	var remembered_block := Vector2i(3, 4)
+	var remembered_act := 2
+	var kept := _start_rig(t, spec)
+	_run.facts().remember_fenced_park(remembered_block, remembered_act)
+	var today: int = _run.calendar().current_act()
+	(kept["director"] as DayDirector).start(spec)
+	var kept_map: _FakeMap = kept["map"]
+	t.check(today != remembered_act, "the fence was chosen in an act other than today's (%d, %d)"
+			% [remembered_act, today])
+	t.check(kept_map.fenced_state_handed() == [remembered_block, remembered_act, today],
+			"a run that remembers a fence hands the map its block, the act that chose it and "
+			+ "today's act (%s)" % [kept_map.fenced_state_handed()])
+	_put_the_start_away(kept)
+	var none := _start_rig(t, spec)
+	var chosen_block := Vector2i(5, 6)
+	var chosen_act := today + 1
+	var none_map: _FakeMap = none["map"]
+	none_map.choose_when_dressed(chosen_block, chosen_act)
+	(none["director"] as DayDirector).start(spec)
+	t.check(none_map.fenced_state_handed() == [Vector2i(-1, -1), 0, today],
+			"a run that remembers none hands the map the no-fence values and today's act (%s)"
+			% [none_map.fenced_state_handed()])
+	t.check(_run.facts().fenced_park() == chosen_block and _run.facts().fenced_park_act() == chosen_act,
+			"and the first choice the map made is remembered afterwards, with the act it made it "
+			+ "in, not today's (%s, %d)" % [_run.facts().fenced_park(), _run.facts().fenced_park_act()])
+	_put_the_start_away(none)
+
 ## What `spec`'s `setting` says, as the yes or no `_started_on()` reads: the stream's is whether it
 ## is the run's events stream.
 func _says(spec: DaySpec, setting: String) -> bool:
@@ -859,11 +897,15 @@ class _FakeWorlds extends DayWorldSource:
 		_asked.append("stand %d" % spec.day_number())
 		return _world
 
-## A map that notes whether the act's spent calm was handed to it, and whose one home tile is at
+## A map that notes whether the act's spent calm was handed to it and what the run's remembered fence
+## was handed as, and that answers a fence of its own choosing once dressed; its one home tile is at
 ## `home`, every other point a road.
 class _FakeMap extends CityMap:
 	var handed_spent := false
 	var home := Vector2.INF
+	var _handed_fence: Array = []
+	var _chosen_block := Vector2i(-1, -1)
+	var _chosen_act := 0
 
 	## Overrides CityMap.tile_type_at_world.
 	func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
@@ -876,8 +918,26 @@ class _FakeMap extends CityMap:
 		handed_spent = true
 
 	## Overrides CityMap.set_fenced_park_state.
-	func set_fenced_park_state(_block: Vector2i, _act: int, _today_act: int) -> void:
-		handed_spent = true
+	func set_fenced_park_state(block: Vector2i, act: int, today_act: int) -> void:
+		_handed_fence = [block, act, today_act]
+
+	## Overrides CityMap.fenced_park_block.
+	func fenced_park_block() -> Vector2i:
+		return _chosen_block
+
+	## Overrides CityMap.fenced_park_act.
+	func fenced_park_act() -> int:
+		return _chosen_act
+
+	## The block, the act that chose it and today's act, as `set_fenced_park_state()` was handed
+	## them, or empty when it was not.
+	func fenced_state_handed() -> Array:
+		return _handed_fence
+
+	## Makes the repaint choose `block` in `act`, as the first choice the run has not yet made.
+	func choose_when_dressed(block: Vector2i, act: int) -> void:
+		_chosen_block = block
+		_chosen_act = act
 
 ## Events that note how they are planned and streamed, and plan nothing.
 class _FakeEvents extends EventManager:
