@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 func _water_stands() -> bool:
 	for layer: TileMapLayer in _chunks.values() + _pending_layers():
 		for child: Node in layer.get_children():
-			if child is SceneryWater:
+			if child is SceneryWater or child is SeaWallSplash:
 				return true
 	return false
 
@@ -136,10 +136,12 @@ func _prepare_whole(key: Vector2i) -> void:
 	_chunks[key] = layer
 	add_child(layer)
 	var water_cells: Array[Vector2i] = []
+	var wall_cells: Array[Vector2i] = []
 	for y in range(key.y * CHUNK_TILES, (key.y + 1) * CHUNK_TILES):
 		for x in range(key.x * CHUNK_TILES, (key.x + 1) * CHUNK_TILES):
-			_lay(layer, Vector2i(x, y), water_cells)
+			_lay(layer, Vector2i(x, y), water_cells, wall_cells)
 	_stand_water(layer, water_cells)
+	_stand_splash(layer, wall_cells)
 
 ## One bounded quadrant, including TileMap renderer command preparation, for STEPPED alone. The
 ## residency owner advances each region once per process frame; prepare() drains it for the
@@ -161,10 +163,12 @@ func prepare_step(key: Vector2i) -> bool:
 	var step: int = job.step
 	var origin := key * CHUNK_TILES + Vector2i(step % side, step / side) * STEP_TILES
 	var water_cells: Array[Vector2i] = []
+	var wall_cells: Array[Vector2i] = []
 	for y in range(origin.y, origin.y + STEP_TILES):
 		for x in range(origin.x, origin.x + STEP_TILES):
-			_lay(layer, Vector2i(x, y), water_cells)
+			_lay(layer, Vector2i(x, y), water_cells, wall_cells)
 	_stand_water(layer, water_cells)
+	_stand_splash(layer, wall_cells)
 	# set_cell defers engine work. Flush this quadrant now so the timer includes that work,
 	# and the last frame cannot inherit creation of all the preceding quadrants.
 	layer.update_internals()
@@ -177,12 +181,18 @@ func prepare_step(key: Vector2i) -> bool:
 	return complete
 
 ## Lays one cell: its source on `layer`, or, for a cell of open water, the cell in `water_cells`,
-## which the south water's surface draws and the TileMap does not.
-func _lay(layer: TileMapLayer, tile: Vector2i, water_cells: Array[Vector2i]) -> void:
+## which the south water's surface draws and the TileMap does not. A sea-wall cell with open water
+## directly south of it is laid and also kept in `wall_cells`, which the splash stands over.
+func _lay(layer: TileMapLayer, tile: Vector2i, water_cells: Array[Vector2i],
+		wall_cells: Array[Vector2i]) -> void:
 	var source: int = _source_of.call(tile)
 	if source == GroundTiles.WATER:
 		water_cells.append(tile)
-	elif source >= 0:
+		return
+	if source == GroundTiles.BULKHEAD \
+			and _source_of.call(tile + Vector2i.DOWN) == GroundTiles.WATER:
+		wall_cells.append(tile)
+	if source >= 0:
 		layer.set_cell(tile, source,
 				GroundLayers.atlas_coords_for(source, _map.city_seed(), tile, _tile_set))
 
@@ -195,6 +205,17 @@ func _stand_water(layer: TileMapLayer, water_cells: Array[Vector2i]) -> void:
 	water.use_tile(_water_tile())
 	layer.add_child(water)
 	water.configure(water_cells)
+	_tile.keep_drawing(true)
+
+## Stands the sea wall's splash for `wall_cells` on `layer`, the TileMap that lays the wall, so it
+## draws over the wall's tile; it reads the south water's tile, kept drawing while it stands.
+func _stand_splash(layer: TileMapLayer, wall_cells: Array[Vector2i]) -> void:
+	if wall_cells.is_empty():
+		return
+	var splash := SeaWallSplash.new()
+	splash.use_tile(_water_tile())
+	layer.add_child(splash)
+	splash.configure(wall_cells)
 	_tile.keep_drawing(true)
 
 func _pending_layers() -> Array:
