@@ -931,7 +931,7 @@ func call_back_its_officers(stopped_by: EventInstance) -> void:
 			if officer != stopped_by:
 				officer._be_done()
 
-## **Takes the man this vehicle lets out** (`EventCatalogue.out_of_the_car()`: the day's pursuer on
+## **Takes the man this vehicle lets out** (`EventCatalogue.man_out_of()`: the day's pursuer on
 ## foot, whose catch is a stop out of the patrol car and ends the day out of a hunting van), as
 ## `EventsAhead.let_the_officers_out()` hands it every tick. Where he gets out
 ## (`where_its_officer_may_get_out()`) is worked out from his own row, both for whether the vehicle

@@ -716,12 +716,19 @@ var _hunting: HuntSpec
 ##   keeps whatever catch it has cold.
 ##
 ## **It is not a pursuer**, so `validate()` refuses the two together: the vehicle stands, as a car
-## stands for her, while its men (`EventCatalogue.out_of_the_car()`, a policeman through day 8 and
+## stands for her, while its men (`EventCatalogue.man_out_of()`, a policeman through day 8 and
 ## a guardsman from day 9, put down at its door on her side by `EventManager`) pursue her under the
 ## pursuit contract and walk back to it when they are done. While a car stands for them it is not
 ## driving, so it neither warns nor strikes.
 func investigates() -> bool:
 	return _hunting != null and _hunting.lets_out() > 0
+
+## **Whether the men this copy lets out cost her a stop and never end the day**: its live hunt
+## (`_hunting`) is the patrol rung's pressing one (`HuntSpec.presses()`), as the patrol car's is,
+## where the hunting vans' men end the day. What `EventCatalogue.man_out_of()` reads to choose the
+## man; false for a copy with no live hunt.
+func presses_by_its_men() -> bool:
+	return _hunting != null and _hunting.presses()
 
 ## How many men this copy lets out once it stops for her (`HuntSpec.lets_out()`), or 0.
 func lets_out() -> int:

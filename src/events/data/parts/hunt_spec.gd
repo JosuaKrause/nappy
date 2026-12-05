@@ -41,7 +41,7 @@ var _pursuit: PursuitSpec = null
 ## **Whether the hunting copy's own catch ends the day**, which the copy takes as its
 ## `EventDef.lethal()`: the roadblock's guard, a man whose catch is a pursuer's, at a man's reach rather
 ## than at his band's core. A vehicle that lets men out keeps its cold row's lethality; its men's
-## catch is their own row's (`EventCatalogue.out_of_the_car()`).
+## catch is their own row's (`EventCatalogue.man_out_of()`).
 var _catch := LethalSpec.none()
 
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop

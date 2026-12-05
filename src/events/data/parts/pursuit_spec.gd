@@ -44,7 +44,7 @@ enum Start {
 	## (the day-3 dog).
 	NOTICES,
 	## **It is put down beside her, inside its own stand-off, to charge her** — the men a vehicle
-	## lets out (`EventCatalogue.out_of_the_car()`). Its notice is the ground it holds: it never
+	## lets out (`EventCatalogue.man_out_of()`). Its notice is the ground it holds: it never
 	## lunges early and never backs off, and it charges when its notice has run its whole length.
 	SETS_OFF_BESIDE_HER,
 	## **It charges from its first frame, because its warning came before it was set on her** — the
@@ -85,7 +85,7 @@ var _lunge_reach := 0.0
 ## 0 for a catch that is what the row's `LethalSpec` says. When he reaches her he stops, his own field
 ## lands this much on her standing beside him over `Tuning.OFFICER_STOP_SECONDS`, and he walks back to
 ## the vehicle that let him out (inbox #669 in coral-lark). Only the man an investigating patrol car
-## lets out sets it (`EventCatalogue.out_of_the_car()`); `EventDef.validate()` holds it under the
+## lets out sets it (`EventCatalogue.man_out_of()`); `EventDef.validate()` holds it under the
 ## whole meter and refuses it on a row that ends the day.
 var _stop_excitement := 0.0
 
