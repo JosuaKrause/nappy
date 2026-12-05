@@ -819,7 +819,8 @@ func _test_every_charger_has_its_own_counter(t: TestRunner) -> void:
 			"robber_giving_chase": "robber-giving-chase",
 			"van_guard_giving_chase": "van-guard-giving-chase",
 			"policeman_giving_chase": "policeman-giving-chase",
-			"guardsman_giving_chase": "guardsman-giving-chase"}
+			"guardsman_giving_chase": "guardsman-giving-chase",
+			"van_hunter": "van-hunter", "van_taker": "van-taker"}
 	var counter := RecordingCounter.new()
 	var day := counter.run.header().day()
 	for id: String in names.keys():

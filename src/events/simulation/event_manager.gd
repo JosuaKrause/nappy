@@ -742,7 +742,7 @@ func check_hard_fails() -> void:
 	for instance in world.instances():
 		if instance.is_lethal_at(world.player().global_position):
 			_hard_failed = true
-			_struck_by = instance.logged_name()
+			_struck_by = instance.logged_name_at_a_loss()
 			_striker = instance
 			_tell_the_watch_of_the_catch(instance)
 			# The charge's own catch, counted whatever the day does (`EventInstance.report_the_catch()`).
@@ -750,7 +750,7 @@ func check_hard_fails() -> void:
 			# Ahead of the hard fail, which ends the day and sends its loss.
 			if instance.is_drawn_as_a_pelican():
 				world.reports().tell_pelican_struck_her(instance)
-			world.reports().tell_hard_fail_triggered(instance.row_id())
+			world.reports().tell_hard_fail_triggered(instance.loss_cause())
 			return
 
 # ------------------------------------------------------------ the doors' intents ---

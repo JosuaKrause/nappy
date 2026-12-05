@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 		_test_a_burst_leaves_its_crater_as_it_goes_off,
 		_test_excitement_sums_over_instances,
 		_test_the_instance_behind_a_hard_fail_is_the_one_that_struck_her,
+		_test_a_catch_by_the_vans_man_is_lost_to_the_van,
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
 		_test_an_event_that_has_run_does_not_run_again,
@@ -511,6 +512,27 @@ func _test_excitement_sums_over_instances(t: TestRunner) -> void:
 	var far := Vector2(-10000.0, -10000.0)
 	t.close_to(_stage.events().excitement_sources().total_at(far), 0.0,
 			"nothing reaches a point outside every radius")
+
+## **A catch by the man a van let out is lost to the van** (`EventInstance.loss_cause()`): the day's end is
+## named `abduction` and told as `abduction`'s own hard fail, which selects the van's loss line, while the
+## man's own row is still the policeman or guardsman.
+func _test_a_catch_by_the_vans_man_is_lost_to_the_van(t: TestRunner) -> void:
+	var events := _stage.events()
+	var rows := Shipped.rows()
+	var def := rows.man_out_of(rows.escape_van(), DaySpec.for_day(10))
+	var her := CrowdLanes.arterial_pavement(_stage.map())
+	var rig := Rig.walker(t, _stage, her)
+	var man := events.spawn_extra(def, her)
+	man.restore(man.save().at_age(man.age() + def.telegraphs_for() + 0.1))
+	t.check(man.loss_cause() == "abduction" and man.row_id() != "abduction",
+			"his loss is the van's though his row is his own (%s, %s)" % [man.loss_cause(), man.row_id()])
+	t.check(man.is_lethal_at(her), "he stands on her and his catch ends the day")
+	events.check_hard_fails()
+	t.check(events.what_struck_her() == "abduction",
+			"the day's end names the van (%s)" % events.what_struck_her())
+	events.retire(man)
+	events.use_player(null)
+	rig.free()
 
 ## **The instance behind a hard fail is the one whose reach ended the day** (`the_instance_behind()`,
 ## asked by the director in the frame the day ends): remembered when `check_hard_fails()` finds it,

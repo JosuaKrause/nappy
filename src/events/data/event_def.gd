@@ -248,6 +248,7 @@ func _init(draft: EventDraft) -> void:
 	_drawn_to_sack_piles = draft.drafted_is_drawn_to_sack_piles()
 	_role = draft.drafted_role()
 	_counts_charges_as = draft.drafted_charges_counted_as()
+	_catch_named_as = draft.drafted_catch_named_as()
 	_set_off_within = draft.drafted_set_off_within()
 	_look = draft.drafted_look()
 	_body = draft.drafted_body()
@@ -746,6 +747,18 @@ func keeps_its_mens_least_gap() -> bool:
 func its_man_warns_by_his_raised_hand_alone() -> bool:
 	return _hunting != null and _hunting.warns_by_his_raised_hand_alone()
 
+## **Whether a catch by the men this copy lets out is this copy's**: its live hunt says so
+## (`HuntSpec.naming_its_mens_catch()`), as the unmarked van's and the escape van's do. What
+## `EventCatalogue.man_out_of()` reads to name the man's catch by this row's id; false for a copy with no
+## live hunt.
+func names_its_mens_catch() -> bool:
+	return _hunting != null and _hunting.names_its_mens_catch()
+
+## What the men this copy lets out are counted as (`HuntSpec.counting_its_men_as()`), or `""` when they
+## are counted by their own row.
+func counts_its_men_as() -> String:
+	return _hunting.its_men_counted_as() if _hunting else ""
+
 ## How many men this copy lets out once it stops for her (`HuntSpec.lets_out()`), or 0.
 func lets_out() -> int:
 	return _hunting.lets_out() if _hunting else 0
@@ -1085,6 +1098,14 @@ var _counts_charges_as: String
 ## under its own.
 func charges_counted_as() -> String:
 	return _counts_charges_as
+
+## The id a day lost to this row's catch is named by when it is not its own, or `""`: the vehicle the
+## man was let out of (`EventCatalogue.man_out_of()`), whose line the loss shows.
+var _catch_named_as: String
+
+## The id a loss to this row's catch is named by when it is not its own, or `""`.
+func catch_named_as() -> String:
+	return _catch_named_as
 
 ## **The rows this one brings after it** — see `Aftermath`; empty for a row that brings none.
 var _aftermath: Aftermath

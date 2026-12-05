@@ -268,10 +268,10 @@ func all() -> Array[EventDef]:
 		# notice is the sight of him (the patrol car's, whose catch is a stop, and a hunting van's,
 		# whose catch ends the day), validated for the same reason.
 		for on_foot_id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
-			_out_of(by_id(on_foot_id), true, false, false, null).validate()
-			_out_of(by_id(on_foot_id), false, false, false, null).validate()
-			_out_of(by_id(on_foot_id), false, true, true, null).validate()
-			_out_of(by_id(on_foot_id), false, true, true, TakeSpec.a_passer_by()).validate()
+			_out_of(by_id(on_foot_id), true, false, false, null, "", "").validate()
+			_out_of(by_id(on_foot_id), false, false, false, null, "", "").validate()
+			_out_of(by_id(on_foot_id), false, true, true, null, "van_hunter", "abduction").validate()
+			_out_of(by_id(on_foot_id), false, true, true, TakeSpec.a_passer_by(), "van_taker", "").validate()
 		escape_roadblock().validate()
 		escape_van().validate()
 		# The rows of its own a row is met as on its one occasion: the day-3 lesson's dog and day
@@ -2255,8 +2255,9 @@ func _abduction() -> EventDef:
 	# One man, who gets out no nearer her than his least gap so a hand raised beside her is always one
 	# she has room to answer. At its rung he comes for her; cold, his errand is a passer-by.
 	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap().warning_by_his_raised_hand_alone()
-	row.hunt(its_man)
-	row.hunting(its_man.taking_a_passer_by(TakeSpec.a_passer_by()))
+	# The two kinds of man are counted apart; a catch by the one who comes for her is the van's.
+	row.hunt(its_man.counting_its_men_as("van_hunter").naming_its_mens_catch())
+	row.hunting(its_man.counting_its_men_as("van_taker").taking_a_passer_by(TakeSpec.a_passer_by()))
 	row.notice(NoticeSpec.at(minf(_chargers.notice(EventDef.HEAT_HUNTS_WITHIN), 250.0)))
 	return row.build()
 
@@ -2556,15 +2557,19 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
 func man_out_of(vehicle: EventDef, spec: DaySpec) -> EventDef:
 	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men(), vehicle.keeps_its_mens_least_gap(),
-			vehicle.its_man_warns_by_his_raised_hand_alone(), vehicle.takes_a_passer_by_by())
+			vehicle.its_man_warns_by_his_raised_hand_alone(), vehicle.takes_a_passer_by_by(),
+			vehicle.counts_its_men_as(), vehicle.id() if vehicle.names_its_mens_catch() else "")
 
 ## The man `man_out_of()` describes, made from the pursuer on foot `on_foot`: one whose catch is a
 ## stop (`stops`), one who keeps his least gap (`keeps_his_gap`), one who warns by his raised hand alone
-## (`hand_alone`), or one who takes a passer-by and never comes for her (`take`, null for a man who does).
+## (`hand_alone`), or one who takes a passer-by and never comes for her (`take`, null for a man who does),
+## counted under `counted_as` where that is not his row and whose catch the day is lost to as
+## `named_as`, the vehicle's id, where it is not his own (both `""` for neither).
 func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, hand_alone: bool,
-		take: TakeSpec) -> EventDef:
+		take: TakeSpec, counted_as: String, named_as: String) -> EventDef:
 	var key := on_foot.id() + (":stops" if stops else ":hunts") + (":clear" if keeps_his_gap else "") \
-			+ (":hand" if hand_alone else "") + (":takes" if take != null else "")
+			+ (":hand" if hand_alone else "") + (":takes" if take != null else "") \
+			+ ":" + counted_as + ":" + named_as
 	if not _men_out_of_vehicles.has(key):
 		var draft := on_foot.redraft()
 		var warning := WarningSpec.lasting(Tuning.WARNING_ALONE_MAX)
@@ -2581,6 +2586,10 @@ func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, hand_alone: bo
 			chase = chase.let_out_no_nearer_than(
 					PursuitSpec.least_gap_beside_her(on_foot.standoff_reach()))
 		draft.pursuit(chase)
+		if counted_as != "":
+			draft.charges_counted_as(counted_as)
+		if named_as != "":
+			draft.catch_named_as(named_as)
 		_men_out_of_vehicles[key] = draft.build()
 	return _men_out_of_vehicles[key]
 

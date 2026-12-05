@@ -178,6 +178,17 @@ func is_chasing() -> bool:
 func logged_name() -> String:
 	return named_for_the_log(_def.id(), _is_pelican)
 
+## **What a day lost to this instance's catch is named by**: the vehicle's id for a man let out of a van
+## whose row names its men's catch (`EventDef.catch_named_as()`), so the loss shows the van's line and
+## counts as the van's, otherwise the row's own `id()`. What `EventBus.hard_fail_triggered` carries.
+func loss_cause() -> String:
+	return _def.catch_named_as() if _def.catch_named_as() != "" else _def.id()
+
+## `logged_name()` for the loss: the vehicle's id where `loss_cause()` is one, else `logged_name()`. What the
+## day's end sends as its cause (`EventManager.what_struck_her()`). Telemetry only.
+func logged_name_at_a_loss() -> String:
+	return _def.catch_named_as() if _def.catch_named_as() != "" else logged_name()
+
 ## `logged_name()` for a row id and a pelican choice that may not have an instance yet — a warning
 ## still up (`PendingWarning.logged_name()`).
 static func named_for_the_log(id: String, pelican: bool) -> String:

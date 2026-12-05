@@ -46,6 +46,7 @@ var _closes_its_street := false
 var _drawn_to_sack_piles := false
 var _role := EventDef.Role.NONE
 var _counts_charges_as := ""
+var _catch_named_as := ""
 var _set_off_within := 0.0
 
 # ------------------------------------------------------------------------ the parts ---
@@ -99,6 +100,7 @@ func copy() -> EventDraft:
 	twin._drawn_to_sack_piles = _drawn_to_sack_piles
 	twin._role = _role
 	twin._counts_charges_as = _counts_charges_as
+	twin._catch_named_as = _catch_named_as
 	twin._set_off_within = _set_off_within
 	twin._look = _look
 	twin._body = _body
@@ -212,6 +214,12 @@ func counted_as(noun: String, noun_plural: String) -> void:
 ## The name its charges are counted under when it is not its own id.
 func charges_counted_as(row_id: String) -> void:
 	_counts_charges_as = row_id
+
+
+## The id a day lost to this row's catch is named by, when it is not its own: the vehicle a man was let
+## out of.
+func catch_named_as(row_id: String) -> void:
+	_catch_named_as = row_id
 
 
 ## Seconds at full strength; 0 lasts the whole day.
@@ -455,6 +463,10 @@ func drafted_role() -> EventDef.Role:
 
 func drafted_charges_counted_as() -> String:
 	return _counts_charges_as
+
+
+func drafted_catch_named_as() -> String:
+	return _catch_named_as
 
 
 func drafted_set_off_within() -> float:

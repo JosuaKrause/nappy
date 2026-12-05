@@ -106,7 +106,9 @@ The events:
   (`EventManager.check_hard_fails()`), hyphenated the same way every other name here is — a
   caught `charging_dog` is `lost-hard-fail-charging-dog`, the day-3 lesson's dog
   `lost-hard-fail-charging-dog-tutorial` and day 13's task guard `lost-hard-fail-task-guard` or,
-  sent at her, `lost-hard-fail-task-guard-sent` — and a pelican is `pelican` rather than
+  sent at her, `lost-hard-fail-task-guard-sent`; a catch by a man the unmarked van let out is
+  `lost-hard-fail-abduction`, the van's (`HuntSpec.naming_its_mens_catch()`, `EventInstance.loss_cause()`), which is also
+  what selects the van's loss line, while the raid's men are caught under their own rows — and a pelican is `pelican` rather than
   its row's `cyclist` (`EventManager.what_struck_her()`). A crying loss names whichever source
   landed the most on her over every source's own window (`ExcitementSource.WINDOW`, 5s) at the moment she
   cried: the row id of the event that landed it (`ExcitementSource.landed()` on the event's source, grouped by
@@ -170,8 +172,12 @@ The events:
   `task-guard`**, waiting at his roadblock or sent from out of her view: his own rows,
   `task_guard` (`EventCatalogue.task_guard()`) and `task_guard_sent`, whose charges count as his
   (`EventDef.charges_counted_as()`), apart from every other alley robber and sent robber. A man out of a
-  patrol car or a hunting van counts under his row, `policeman-giving-chase` or
-  `guardsman-giving-chase`, as the one a torn poster sends does.
+  patrol car or the raid's hunting van counts under his row, `policeman-giving-chase` or
+  `guardsman-giving-chase`, as the one a torn poster sends does. **The unmarked van's two kinds of man
+  are counted apart** (`HuntSpec.counting_its_men_as()`, `EventDef.charges_counted_as()`): the man who comes for her
+  counts as `van-hunter` (`-warned`, `-chased` and one of `-caught`, `-shaken`, `-outlasted`, `-ended`) and the man
+  who takes a passer-by as `van-taker` (`-warned`). Neither counts under `policeman-giving-chase` or
+  `guardsman-giving-chase` any more, so those names count the torn poster's pursuer and the patrol car's man alone.
   **The day-3 lesson's dog has its own set**, `nappy-day-3-dog-tutorial-chased`, `-caught`,
   `-shaken`, `-outlasted` and `-ended` *(PLAYTEST-141: "we need to record like dog tutorial")*, and
   does not also send the dog's: `charging_dog`'s `max_per_day` of 3 holds on day 3 for the dogs the

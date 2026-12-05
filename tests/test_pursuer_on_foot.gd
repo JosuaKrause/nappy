@@ -1029,8 +1029,11 @@ func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 				return is_instance_valid(man) and man.row_id() == "guardsman_giving_chase"),
 				"'%s': its guardsmen got out of the van (%d)" % [id, men.size()])
 		t.check(moved < 0.01, "'%s': the van never moved (%.2fpx)" % [id, moved])
-		t.check(struck[0] == "guardsman_giving_chase",
-				"'%s': standing still she is caught and the day ends in his name (%s)"
+		# A van whose row names its men's catch (`EventDef.names_its_mens_catch()`) is the day's loss; the raid's
+		# men are caught under their own row.
+		var lost_to := id if hot.names_its_mens_catch() else "guardsman_giving_chase"
+		t.check(struck[0] == lost_to,
+				"'%s': standing still she is caught and the day ends in his (or his van's) name (%s)"
 				% [id, struck[0]])
 		_done(city, her)
 

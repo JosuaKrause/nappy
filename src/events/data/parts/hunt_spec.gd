@@ -63,6 +63,16 @@ var _its_man_warns_by_his_hand_alone := false
 ## `PassersBy` he finds nobody and walks back. The rung's copy leaves it out and its man comes for her.
 var _take: TakeSpec = null
 
+## **What the counter calls the men it lets out**, or "" for men counted under their own row
+## (`EventDef.charges_counted_as()`). Said by the unmarked van, whose two kinds of man are counted apart
+## for analysis though she cannot tell them apart.
+var _counts_its_men_as := ""
+
+## **Whether a catch by the men it lets out is the vehicle's**: the day is lost to the vehicle's id
+## (`EventInstance.loss_cause()`), which selects the vehicle's own line and counts under the vehicle's
+## name, where the raid's men are caught under their own.
+var _names_its_mens_catch := false
+
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop
 ## and not the end of the day.
 static func pressing() -> HuntSpec:
@@ -107,6 +117,19 @@ func taking_a_passer_by(take: TakeSpec) -> HuntSpec:
 	spec._take = take
 	return spec
 
+## The same hunt whose men are counted under `name` (`EventDef.charges_counted_as()`).
+func counting_its_men_as(name: String) -> HuntSpec:
+	assert(name != "", "a hunt that counts its men says under what name")
+	var spec := _copy()
+	spec._counts_its_men_as = name
+	return spec
+
+## The same hunt whose men's catch is named as the vehicle's.
+func naming_its_mens_catch() -> HuntSpec:
+	var spec := _copy()
+	spec._names_its_mens_catch = true
+	return spec
+
 ## Whether it is the patrol rung's hunt, which investigates and never hunts.
 func presses() -> bool:
 	return _rung == Rung.PRESSES
@@ -140,6 +163,14 @@ func warns_by_his_raised_hand_alone() -> bool:
 func take() -> TakeSpec:
 	return _take
 
+## What the counter calls the men it lets out, or "" when it calls them by their row.
+func its_men_counted_as() -> String:
+	return _counts_its_men_as
+
+## Whether a catch by the men it lets out is the vehicle's.
+func names_its_mens_catch() -> bool:
+	return _names_its_mens_catch
+
 func _copy() -> HuntSpec:
 	var spec := HuntSpec.new()
 	spec._rung = _rung
@@ -149,4 +180,6 @@ func _copy() -> HuntSpec:
 	spec._keeps_his_least_gap = _keeps_his_least_gap
 	spec._its_man_warns_by_his_hand_alone = _its_man_warns_by_his_hand_alone
 	spec._take = _take
+	spec._counts_its_men_as = _counts_its_men_as
+	spec._names_its_mens_catch = _names_its_mens_catch
 	return spec
