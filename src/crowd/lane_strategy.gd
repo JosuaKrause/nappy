@@ -293,6 +293,11 @@ func hide_the_spine_entry() -> void:
 func on_recycled() -> void:
 	pass
 
+## Whether this body is inside a checkpoint hut now, held there and not drawn: nobody can see it, so
+## nobody can take it (`Crowd.walker_near()`). Only a walker is ever held so.
+func is_held_at_a_door() -> bool:
+	return false
+
 ## Takes up a lane and a speed at a stretch's end, the axis, corridor and direction already set.
 ## False when this kind has no lane there.
 func enter_at_an_end(_along_tile: int) -> bool:

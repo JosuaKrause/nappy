@@ -59,8 +59,8 @@ var _keeps_his_least_gap := false
 var _its_man_warns_by_his_hand_alone := false
 
 ## **Whom the men it lets out come after**: a passer-by (`TakeSpec`), or null for a man who comes for her.
-## Said by the van's cold copy, whose man's errand is a passer-by and never her day; until the crowd answers
-## `PassersBy` he finds nobody and walks back. The rung's copy leaves it out and its man comes for her.
+## Said by the van's cold copy, whose man's errand is a passer-by and never her day; he asks the crowd through
+## `PassersBy` and walks back with nobody only when none is reached. The rung's copy leaves it out and its man comes for her.
 var _take: TakeSpec = null
 
 ## **What the counter calls the men it lets out**, or "" for men counted under their own row

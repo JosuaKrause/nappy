@@ -304,6 +304,10 @@ func forget_the_detour() -> void:
 ## be standing on. And it draws a fresh answer, here, before the placement's rolls, for the reason
 ## `draw_the_door_answer()` gives: the entry point is checked against ground this walker may walk.
 ##
+## Overrides LaneStrategy.is_held_at_a_door.
+func is_held_at_a_door() -> bool:
+	return _is_inside_a_hut()
+
 ## Overrides LaneStrategy.on_recycled.
 func on_recycled() -> void:
 	_mover.restart_the_picture()

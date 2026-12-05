@@ -148,6 +148,7 @@ func _handlers(bus: _BUS) -> Array:
 		[bus.pelican_struck_her, _on_pelican_struck_her],
 		[bus.poster_torn, _on_poster_torn],
 		[bus.poster_pursuit_sent, _on_poster_pursuit_sent],
+		[bus.passer_by_taken, _on_passer_by_taken],
 		[bus.player_detained, _on_player_detained],
 		[bus.escape_begun, _on_escape_begun],
 		[bus.escape_city_entered, _on_escape_city_entered],
@@ -521,6 +522,12 @@ func _on_poster_torn() -> void:
 ## ripping").
 func _on_poster_pursuit_sent() -> void:
 	_send_event(_day_event_name(_counted_day(), "poster-pursuit"))
+
+## A take the unmarked van's man completed: the crowd gave a walker up to him and he holds them. Beside
+## his `van-taker-warned`, which every man of the van's cold kind counts, so the two tell how many vans'
+## men stood and how many took somebody.
+func _on_passer_by_taken() -> void:
+	_send_event(_day_event_name(_counted_day(), "van-took-a-passer-by"))
 
 ## Every hold: `CheckpointController.check_detentions()` emits once per catch, a mother only
 ## ever chats once, and a checkpoint that holds her again is a second stop she paid for.

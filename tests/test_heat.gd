@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_a_van_lets_no_man_out_under_a_covered_corner(t)
 	_test_a_van_stops_only_where_its_men_get_out_clear_of_her(t)
 	_test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t)
+	_test_a_taking_van_stops_only_where_a_passer_by_is_in_reach(t)
 	_test_a_streamed_patrol_resumes_where_it_left_off(t)
 	_test_a_streamed_patrol_mid_chase(t)
 	_test_every_waiting_row_resumes_the_notice(t)
@@ -599,8 +600,12 @@ func _test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t: TestR
 		var her := Vector2(0.0, beside)
 		var instance_where := WhereSheIs.nowhere()
 		var instance := EventInstance.new()
-		instance.setup(van, path[0], path, Vector2.RIGHT,
-				EventSurroundings.new().reading(Shipped.rows()).hearing(instance_where))
+		var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(instance_where)
+		# Somebody stands wherever the van asks, so the gap is the one thing that holds it.
+		surroundings.passers_by().use(
+				func(to: Vector2, _within: float, _inside: Rect2) -> Vector2: return to,
+				func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+		instance.setup(van, path[0], path, Vector2.RIGHT, surroundings)
 		t.add_child(instance)
 		instance.set_process(false)
 		instance.lets_out_as(man)
@@ -621,6 +626,64 @@ func _test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t: TestR
 					% [beside, worst, gap])
 		instance.free()
 	t.check(stopped_somewhere > 0, "the van stopped for her at some distance from its lane (%d of 3)" % stopped_somewhere)
+
+## **A van that takes a passer-by stops only where one is in reach of where its man gets out**
+## (`EventInvestigation`, `TakeSpec.stops_within()`): driven past her with the crowd answering nobody it never
+## stops, and with somebody it stops on the first frame the crowd says so, the other conditions held; a van whose
+## man comes for her stops without asking the crowd. The crowd here is the answer a `PassersBy` is handed.
+func _test_a_taking_van_stops_only_where_a_passer_by_is_in_reach(t: TestRunner) -> void:
+	var van := Shipped.rows().by_id("abduction")
+	var man := Shipped.rows().man_out_of(van, DaySpec.for_day(10))
+	var in_reach := {"somebody": false}
+	var stopped_at := _drive_a_van_past_her(t, van, man, in_reach, 40.0)
+	t.check(stopped_at == INF, "with nobody in reach the van drives on by and never stops for her")
+	in_reach["somebody"] = true
+	var stop_x := _drive_a_van_past_her(t, van, man, in_reach, 40.0)
+	t.check(stop_x < INF, "with somebody in reach it stops for her")
+	# The same van, nobody in reach until it is well past where it stopped: still within its notice, in
+	# her view and clear of her, it stops on the frame the crowd first has somebody.
+	var late := _drive_a_van_past_her(t, van, man, in_reach, 40.0, stop_x + 30.0)
+	t.check(late >= stop_x + 30.0 and late < stop_x + 30.0 + 1.0,
+			"it stops on the first frame somebody is in reach once the rest holds (%.1f, asked at %.1f)"
+			% [late, stop_x + 30.0])
+	var hunting := Shipped.rows().heated(van, Tuning.RESISTANCE_GOAL)
+	var hunter := Shipped.rows().man_out_of(hunting, DaySpec.for_day(10))
+	in_reach["somebody"] = false
+	t.check(_drive_a_van_past_her(t, hunting, hunter, in_reach, 40.0) < INF,
+			"a van whose man comes for her stops with nobody in reach")
+
+## Drives the van `row` along a lane 130px from her, in her view, for `seconds`, handing it the man `man`
+## and a crowd that has somebody in reach of wherever it is asked once `in_reach["somebody"]` is true and, if
+## `from_x` is given, the van is at least that far along. Answers where it was when it stopped for her, or
+## `INF` if it never did.
+func _drive_a_van_past_her(t: TestRunner, row: EventDef, man: EventDef, in_reach: Dictionary,
+		seconds: float, from_x := -INF) -> float:
+	var path := PackedVector2Array([Vector2(-600.0, 0.0), Vector2(600.0, 0.0)])
+	var her := Vector2(0.0, 130.0)
+	var where := WhereSheIs.nowhere()
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where)
+	var van := EventInstance.new()
+	var asked_at := [-INF]
+	surroundings.passers_by().use(
+			func(to: Vector2, _within: float, _inside: Rect2) -> Vector2:
+				return to if in_reach["somebody"] and asked_at[0] >= from_x else Vector2.INF,
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+	van.setup(row, path[0], path, Vector2.RIGHT, surroundings)
+	t.add_child(van)
+	van.set_process(false)
+	van.lets_out_as(man)
+	var view := VisibleView.new()
+	view.look(Rect2(Vector2(-1000.0, -600.0), Vector2(2000.0, 1200.0)), null)
+	var stopped := INF
+	for i in int(round(seconds / STEP)):
+		where.tell(her, Vector2.INF, view)
+		asked_at[0] = van.global_position.x
+		van.step(STEP)
+		if not van.is_waiting() and van.officers_owed() > 0:
+			stopped = van.global_position.x
+			break
+	van.free()
+	return stopped
 
 ## The fully heated unmarked van `hot`, parked at the origin facing right, hearing where she is from
 ## `where`, and handed the man it lets out the way `EventsAhead.let_the_officers_out()` hands

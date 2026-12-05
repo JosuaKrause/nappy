@@ -1489,6 +1489,56 @@ func recycle_cars_on(tiles: Array[Vector2i]) -> void:
 				agent.leave_if_unseen()
 				break
 
+# ------------------------------------------------------------ passers-by ---
+# The one thing an event asks of the crowd and has done to it (`PassersBy`, wired by the composition
+# root): which walker is a passer-by it may take, and the crowd giving that walker up. The crowd does all
+# the choosing and all the moving (plaid-raven #884 stands: an event never reads the crowd but through
+# these two answers).
+
+## **Where the nearest passer-by to `to` within `within` stands**, `Vector2.INF` for nobody: a walker on a
+## sidewalk tile, not held inside a checkpoint hut (nobody sees it), whose whole picture
+## (`CrowdAgent.picture_box()`) is inside the world rect `inside` (her view). Nobody where the crowd is on a
+## stretch (`CrowdField.has_stretch()`: a recycle in view there turns the walker round instead of removing
+## it) and nobody before the day's crowd stands.
+func walker_near(to: Vector2, within: float, inside: Rect2) -> Vector2:
+	var found := _passer_by_near(to, within, inside, true)
+	return found.position if found != null else Vector2.INF
+
+## **Gives up the passer-by nearest `at` within `within`** (the walker `walker_near()` named a moment ago, in
+## her view then) and answers where it stood and the coat it wore, or null for nobody. The walker leaves
+## through the crowd's one recycle path (`LaneMover.be_given_up()`): the population stays the day's, every
+## slot and door hold it had is released by the function that always releases them, and it comes back in at
+## the field's edge out of anybody's sight, in a new coat.
+func give_up_the_walker_at(at: Vector2, within: float) -> PasserBy:
+	var taken := _passer_by_near(at, within, Rect2(), false)
+	if taken == null:
+		return null
+	var passer_by := PasserBy.standing_at(taken.position, taken.clothing_colour())
+	taken.be_given_up()
+	return passer_by
+
+## The walker `walker_near()` and `give_up_the_walker_at()` mean: the nearest of the crowd's walkers within
+## `within` of `to` that stands on a sidewalk tile and is not held inside a hut and, where `in_view`, whose
+## whole picture is inside `inside`; null for none.
+func _passer_by_near(to: Vector2, within: float, inside: Rect2, in_view: bool) -> CrowdAgent:
+	if _field == null or _field.has_stretch():
+		return null
+	var found: CrowdAgent = null
+	var nearest := within
+	for agent in _agents:
+		if agent.is_car() or agent.is_held_at_a_door():
+			continue
+		var distance := agent.position.distance_to(to)
+		if distance > nearest:
+			continue
+		if _map.tile_type_at_world(agent.position) != GameEnums.TileType.SIDEWALK:
+			continue
+		if in_view and not inside.encloses(agent.picture_box()):
+			continue
+		found = agent
+		nearest = distance
+	return found
+
 # ------------------------------------------------------------ car-free start ---
 
 ## Hands the crowd what says when new cars are held and let in (`CarFreeStart`), ticked with her

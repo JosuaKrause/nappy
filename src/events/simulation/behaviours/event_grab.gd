@@ -41,6 +41,8 @@ var _navigator: Navigator
 var _mover: Mover
 ## Where his one `taken` line goes (`EventSurroundings.trace()`).
 var _trace: RunTrace
+## Where a take is told to whoever counts them (`EventReports`, the world's).
+var _reports: EventReports
 
 var _stage := Stage.WAITING
 ## How long he has run at one, in seconds.
@@ -51,9 +53,11 @@ var _held: PasserBy = null
 var _vehicle_id := ""
 
 ## Handed, as his event is set up, the figure he moves, where she is, his row, how he takes, the map
-## and ground he runs over, the passers-by he may ask for and where his one run-log line goes.
+## and ground he runs over, the passers-by he may ask for, where his one run-log line goes and where a
+## take is reported.
 func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, map: WorldMap,
-		navigator: Navigator, mover: Mover, passers_by: PassersBy, trace: RunTrace) -> void:
+		navigator: Navigator, mover: Mover, passers_by: PassersBy, trace: RunTrace,
+		reports: EventReports) -> void:
 	_figure = figure
 	_where = where
 	_row = row
@@ -64,6 +68,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, map: 
 	_mover = mover
 	_passers_by = passers_by
 	_trace = trace
+	_reports = reports
 
 ## Let out of the van whose row is `vehicle_id`, which his line names.
 func let_out_of(vehicle_id: String) -> void:
@@ -128,6 +133,7 @@ func _grab(quarry: Vector2) -> void:
 	_stage = Stage.HOLDING
 	_trace.note("taken", "'%s' takes a passer-by at %s, %.0fpx from her" % [_vehicle_id,
 			RunTrace.tile(_map.world_to_tile(_figure.place())), _distance_from_her()])
+	_reports.tell_passer_by_taken()
 	_figure.be_done()
 
 ## He has nobody: he walks back and gets in as a man who was shaken off does.

@@ -17,6 +17,10 @@ func run(t: TestRunner) -> void:
 	t.check(man > walker, "he runs faster than a walk, or he could never catch one")
 	t.check(take.gives_up_after() * (man - walker) >= take.grabs_within() - take.contact(),
 			"he tries long enough to cover his reach after a walker walking away")
+	# A passer-by in reach when the van stops is still in reach when his second ends, though a walker
+	# walks on at the crowd's fastest in that second.
+	t.check(take.grabs_within() >= take.stops_within() + Tuning.PEDESTRIAN_SPEED.y * Tuning.WARNING_ALONE_MAX,
+			"a passer-by in reach at the stop is still in reach when his raised-hand second ends")
 	# Contact is inside the reach, and clear of the bodies of him and the walker by the margin, so the
 	# grab does not wait on the crowd's own separation.
 	var his_body := EventInstance.FIGURE_RADIUS

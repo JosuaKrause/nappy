@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_he_gives_up_when_the_crowd_lets_none_go(t)
 	_test_he_never_goes_for_her(t)
 	_test_his_run_round_trips(t)
+	_test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t)
 
 ## The man a cold unmarked van lets out, on day 1's ground.
 static func _man() -> EventDef:
@@ -31,7 +32,8 @@ static func _man() -> EventDef:
 
 ## A man standing at the origin whose crowd answers with `nearest` and `take`, his trace read into
 ## `lines`, her place told to `where`.
-func _man_with(passers: PassersBy, lines: Array[String], where: WhereSheIs) -> EventInstance:
+func _man_with(passers: PassersBy, lines: Array[String], where: WhereSheIs,
+		reports: EventReports = null) -> EventInstance:
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
 			.tracing_to(RecordingTrace.new(lines))
 	var crowd := surroundings.passers_by()
@@ -39,7 +41,7 @@ func _man_with(passers: PassersBy, lines: Array[String], where: WhereSheIs) -> E
 				return passers.nearest(to, within, inside),
 			func(at: Vector2, within: float) -> PasserBy:
 				return passers.take(at, within))
-	var instance := EventInstance.new()
+	var instance := EventInstance.new(reports)
 	instance.setup(_man(), Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT, surroundings)
 	where.tell(HER_PLACE)
 	return instance
@@ -131,6 +133,27 @@ func _test_he_never_goes_for_her(t: TestRunner) -> void:
 			"he went the other way from her (%.0f)" % instance.global_position.x)
 	t.check(not instance.has_stopped_her(), "and stopped nobody")
 	instance.free()
+
+## The count of takes the page keeps (`EventBus.passer_by_taken`) is told once a take, and never for a man
+## who walks back with nobody.
+func _test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t: TestRunner) -> void:
+	var told := [0]
+	var count := func() -> void: told[0] += 1
+	EventBus.passer_by_taken.connect(count)
+	var reports := EventReports.new()
+	reports.use_bus(EventBus)
+	var take := _man().pursuit().take()
+	var nobody := _man_with(PassersBy.new(), [], WhereSheIs.nowhere(), reports)
+	_advance(nobody, _man().telegraphs_for() + 3.0)
+	t.check(told[0] == 0, "a man who walks back with nobody is not counted as having taken somebody")
+	var takes := _man_with(_crowd_of_one(Vector2(take.grabs_within() * 0.5, 0.0)), [], WhereSheIs.nowhere(),
+			reports)
+	_advance(takes, _man().telegraphs_for() + 3.0)
+	_advance(takes, 5.0)
+	t.check(told[0] == 1, "a man who takes one is counted once (%d)" % told[0])
+	EventBus.passer_by_taken.disconnect(count)
+	nobody.free()
+	takes.free()
 
 func _test_his_run_round_trips(t: TestRunner) -> void:
 	var lines: Array[String] = []

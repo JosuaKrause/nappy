@@ -24,6 +24,13 @@ var _colour := Color.WHITE
 func clothing_colour() -> Color:
 	return _colour
 
+## The world rect its picture fills: its canvas is anchored bottom-centre on its position, so it reaches half
+## its width either side and its whole height north of it (`WalkerLook.entry_clearance()`).
+func picture_box() -> Rect2:
+	var half_width := _look.entry_clearance(false)
+	var height := _look.entry_clearance(true)
+	return Rect2(position - Vector2(half_width, height), Vector2(half_width * 2.0, height))
+
 ## `--skip crowd`, handed in by the `Crowd` that makes this agent: `_draw()` returns before
 ## drawing anything.
 var _skip_draw := false

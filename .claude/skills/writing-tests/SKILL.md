@@ -74,6 +74,10 @@ each for the reason its header states:
 - **`tests/test_event_manager.gd` stands the event manager on drawn streets, on a generated map for
   the cases that start a day through it, and in a real `City` for the one case that asks the city's
   own dawn**; its header says which and why.
+- **`tests/test_van_takes_a_passer_by.gd`** stands a real van, its man and a real crowd on a generated map's
+  street, wired through the one seam the composition root hands them (`PassersBy`): the guarantee spans the
+  events and the crowd, that the walker the crowd gives up is the one the man holds, in its coat, on the frame
+  it leaves the crowd, and that the crowd's count is the day's afterwards.
 - **`tests/test_full_run_a.gd`, `_b.gd` and `_c.gd`** (one seed each, the run in
   `tests/full_run_rig.gd`) play three seeds through all 14 days with time actually advancing: the
   game's composition is what they test. Keep it that way: a version that only *plans* each day
