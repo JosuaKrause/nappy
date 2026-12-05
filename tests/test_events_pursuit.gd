@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_the_robber_keeps_his_stand_off_at_an_alley_mouth(t)
 	_test_the_red_caret_is_measured_from_the_catch(t)
 	_test_the_robber_catches_her_by_coming_round_the_corner(t)
+	_test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t)
 
 
 ## A bare instance of `def` at `at`, in the tree, its frames stepped by the test (`_advance()`), on
@@ -1401,3 +1402,63 @@ func _sampled_line_is_walkable(map: CityMap, from: Vector2, to: Vector2, per_px 
 		if not map.is_walkable(map.world_to_tile(from.lerp(to, float(i) / float(samples)))):
 			return false
 	return true
+
+## **A man put down beside her keeps the least gap that leaves her room to answer his raised hand**
+## (`PursuitSpec.least_gap_beside_her()`): the man an unmarked van lets out, whose lunge is measured
+## from 38px and whose catch is 26px, is priced from his lunge as every distance rule he has is, so
+## a gap priced from his catch is too small for him. His notice lasts until she can be running away
+## from a walk toward him. And the contract is walked, not asserted: she walks straight at him, reacts
+## `PURSUIT_REACTION` after his hand goes up, and has to brake and turn under `Tuning.ACCELERATION`;
+## from his least gap he never comes within his lunge of her and never catches her, while from a third
+## of it the same answer is caught.
+func _test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t: TestRunner) -> void:
+	for day: int in [8, 10]:
+		var man := Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(day))
+		var gap := man.gets_out_no_nearer_than()
+		t.check(PursuitSpec.leaves_her_room_to_answer(gap, man.standoff_reach()),
+				"day %d: his gap (%.0fpx) leaves her room to answer from his %.0fpx lunge"
+				% [day, gap, man.standoff_reach()])
+		t.check(man.standoff_reach() > man.lethal_reach()
+				and not PursuitSpec.leaves_her_room_to_answer(
+						PursuitSpec.least_gap_beside_her(man.lethal_reach()), man.standoff_reach()),
+				"day %d: a gap priced from his %.0fpx catch is too small for a man who lunges from %.0f"
+				% [day, man.lethal_reach(), man.standoff_reach()])
+		t.check(not PursuitSpec.leaves_her_room_to_answer(gap - 1.0, man.standoff_reach()),
+				"day %d: and a pixel less is refused" % day)
+		t.check(PursuitSpec.lasts_until_she_can_run(man.telegraphs_for())
+				and not PursuitSpec.lasts_until_she_can_run(PursuitSpec.PURSUIT_REACTION),
+				"day %d: his %.1fs notice lasts until she can be running away; her reaction alone does not"
+				% [day, man.telegraphs_for()])
+		var answered := _answer_a_man_put_down(man, gap, PursuitSpec.PURSUIT_REACTION)
+		t.check(not answered["caught"], "day %d: walking at him from %.0fpx and answering after %.1fs, "
+				% [day, gap, PursuitSpec.PURSUIT_REACTION] + "she is not caught")
+		t.check(answered["closest"] >= man.standoff_reach() + Tuning.PURSUIT_MIN_MARGIN - 1.0,
+				"day %d: and he never comes within his lunge of her by the margin (closest %.0fpx)"
+				% [day, answered["closest"]])
+		var too_near := _answer_a_man_put_down(man, gap / 3.0, PursuitSpec.PURSUIT_REACTION)
+		t.check(too_near["caught"],
+				"day %d: put down at %.0fpx, the same answer is too late" % [day, gap / 3.0])
+
+## One man put down at the origin and the answer a player gives to his raised hand, walked in one
+## dimension: she stands `gap` px from him walking at him, and `reaction` seconds after his hand goes up
+## turns and runs away, accelerating as she does in play. Whether he caught her and the closest he came.
+func _answer_a_man_put_down(man: EventDef, gap: float, reaction: float) -> Dictionary:
+	var man_where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	instance.setup(man, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).hearing(man_where))
+	var her := Vector2(gap, 0.0)
+	var speed := -Tuning.WALK_SPEED
+	var elapsed := 0.0
+	var result := {"caught": false, "closest": INF}
+	while elapsed < 8.0 and not instance.is_gone() and not result["caught"]:
+		var wanted := Tuning.RUN_SPEED if elapsed >= reaction else -Tuning.WALK_SPEED
+		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		her.x += speed * STEP
+		man_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
+		instance.step(STEP)
+		elapsed += STEP
+		result["closest"] = minf(float(result["closest"]), instance.global_position.distance_to(her))
+		result["caught"] = instance.is_lethal_at(her)
+	instance.free()
+	return result

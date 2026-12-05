@@ -81,6 +81,12 @@ var _walk_speed := 0.0
 ## alley robber catches at 26px and lunges from 38px. `EventDef.standoff_reach()` reads it.
 var _lunge_reach := 0.0
 
+## **How near her a man may get out**, in px, or 0 for a man who may get out anywhere: the least gap
+## `least_gap_beside_her()` derives, which the man a vehicle lets out is given when the vehicle's hunt
+## keeps it (`HuntSpec.keeping_his_least_gap()`). The vehicle does not stop for her while a place his
+## man may get out is nearer her than this (`EventInvestigation`).
+var _least_gap := 0.0
+
 ## **A catch that is a stop rather than the end of the day**, in points of the excitement meter, or
 ## 0 for a catch that is what the row's `LethalSpec` says. When he reaches her he stops, his own field
 ## lands this much on her standing beside him over `Tuning.OFFICER_STOP_SECONDS`, and he walks back to
@@ -154,6 +160,12 @@ func lunging_from(reach: float) -> PursuitSpec:
 	spec._lunge_reach = reach
 	return spec
 
+## The same pursuer, put down no nearer her than `px` (`least_gap()`).
+func let_out_no_nearer_than(px: float) -> PursuitSpec:
+	var spec := _copy()
+	spec._least_gap = px
+	return spec
+
 ## The same pursuer whose catch is a stop costing her `points` of the excitement meter.
 func stopping_her_for(points: float) -> PursuitSpec:
 	var spec := _copy()
@@ -202,6 +214,10 @@ func walk_speed() -> float:
 func lunge_reach() -> float:
 	return _lunge_reach
 
+## How near her it may be put down, in px, or 0 for anywhere.
+func least_gap() -> float:
+	return _least_gap
+
 ## What its catch costs her when it is a stop rather than the end of the day, in points of the
 ## excitement meter, or 0 for a catch that is what the row's `LethalSpec` says.
 func stop_excitement() -> float:
@@ -227,6 +243,7 @@ func _copy() -> PursuitSpec:
 	spec._stands = _stands
 	spec._walk_speed = _walk_speed
 	spec._lunge_reach = _lunge_reach
+	spec._least_gap = _least_gap
 	spec._stop_excitement = _stop_excitement
 	spec._leaves_its_body = _leaves_its_body
 	spec._warns_over_the_street = _warns_over_the_street
@@ -255,3 +272,39 @@ func _copy() -> PursuitSpec:
 ## priced by `Tuning.PURSUIT_SHAKEN_OFF` instead.
 static func standoff(pursue_speed: float, inner: float) -> float:
 	return inner + pursue_speed * PURSUIT_REACTION
+
+## **The least gap a man may be put down from her**, in px, for a pursuer whose lunge is measured from
+## `standoff_reach` (`EventDef.standoff_reach()`: the lunge where a row keeps one, the catch otherwise).
+## It is the gap that keeps her outside his lunge by `Tuning.PURSUIT_MIN_MARGIN` when she walks straight at
+## him, reacts `PURSUIT_REACTION` after his hand goes up, and has to brake her walk before she can run the
+## other way:
+##
+##     standoff_reach + PURSUIT_MIN_MARGIN + WALK_SPEED × PURSUIT_REACTION
+##             + WALK_SPEED² / (2 × ACCELERATION)
+##
+## rounded up to a whole pixel, 120 for the robber's 38px lunge. **It is measured from his lunge and not
+## from his catch**, as every distance rule this man has is (`standoff()`; azure-tapir #526: "Keep the
+## stand-off at 108px"). Derived, never chosen: `Tuning.validate_pursuit()` refuses a copy that keeps a
+## lower one.
+##
+## **What it does not price: her running at him.** Like `standoff()`, it is priced for a walk; answering
+## a raised hand is never done by running at it.
+static func least_gap_beside_her(standoff_reach: float) -> float:
+	return ceilf(standoff_reach + Tuning.PURSUIT_MIN_MARGIN + Tuning.WALK_SPEED * PURSUIT_REACTION
+			+ Tuning.WALK_SPEED * Tuning.WALK_SPEED / (2.0 * Tuning.ACCELERATION))
+
+## Whether a man put down `gap` from her leaves her room to answer his raised hand, for a pursuer
+## whose lunge is measured from `standoff_reach`: the gap is no less than `least_gap_beside_her()`.
+static func leaves_her_room_to_answer(gap: float, standoff_reach: float) -> bool:
+	return gap >= least_gap_beside_her(standoff_reach)
+
+## Whether a notice of `notice` seconds lasts until she can be running away at full speed from a walk
+## toward him (`time_to_run_from_a_walk()`): the least gap is sound only then.
+static func lasts_until_she_can_run(notice: float) -> bool:
+	return notice >= time_to_run_from_a_walk()
+
+## **How long she needs, from the frame his hand goes up, to be running away from him at full speed**,
+## in seconds: her reaction, then the about-turn from a walk toward him into a run. The least gap is
+## sound only while this is no more than his notice (`Tuning.validate_pursuit()`).
+static func time_to_run_from_a_walk() -> float:
+	return PURSUIT_REACTION + (Tuning.WALK_SPEED + Tuning.RUN_SPEED) / Tuning.ACCELERATION

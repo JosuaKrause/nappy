@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_a_hunting_van_lets_its_men_out_only_in_her_view(t)
 	_test_a_van_that_saw_her_out_of_view_never_stops_past_its_notice(t)
 	_test_a_van_lets_no_man_out_under_a_covered_corner(t)
+	_test_a_van_stops_only_where_its_men_get_out_clear_of_her(t)
 	_test_a_streamed_patrol_resumes_where_it_left_off(t)
 	_test_a_streamed_patrol_mid_chase(t)
 	_test_every_waiting_row_resumes_the_notice(t)
@@ -528,6 +529,61 @@ func _test_a_van_lets_no_man_out_under_a_covered_corner(t: TestRunner) -> void:
 			t.check(not instance.is_waiting() and instance.officers_owed() == 2,
 					"in the tap scheme, under the same view, it stops and owes its two men")
 		instance.free()
+
+## **The unmarked van does not stop for her while a place its men may get out is nearer her than their
+## least gap**, and stops on the first frame none is, whichever side of it she walks away on
+## (`EventInvestigation`, `PursuitSpec.least_gap_beside_her()`): a man who comes for her is never put
+## down too near for her to answer his raised hand. The fully heated van, parked, with her inside its
+## notice along a clear line and the van and every door in her view, starting nearer its doors than the
+## gap and walking off at her walk, below it, above it and along its flank. The night raid's van, whose
+## men keep no gap, stops for her at once from the same spot.
+func _test_a_van_stops_only_where_its_men_get_out_clear_of_her(t: TestRunner) -> void:
+	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"), Tuning.RESISTANCE_GOAL)
+	var man := Shipped.rows().man_out_of(hot, DaySpec.for_day(10))
+	var gap := man.gets_out_no_nearer_than()
+	var stride := Tuning.WALK_SPEED * STEP
+	for direction: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT]:
+		var instance_where := WhereSheIs.nowhere()
+		var instance := _parked_van(t, hot, instance_where)
+		var view := VisibleView.new()
+		view.look(Rect2(direction * 100.0 - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+		var her := direction * 60.0
+		var nearest := INF
+		for i in int(round(1.0 / STEP)):
+			instance_where.tell(her, Vector2.INF, view)
+			instance.step(STEP)
+		t.check(her.length() <= hot.notice_within() and instance.is_waiting(),
+				"%s: %.0fpx from it, inside its notice and in view, but with its doors nearer her than %.0fpx, it does not stop"
+				% [direction, her.length(), gap])
+		while instance.is_waiting() and her.length() < hot.notice_within():
+			her += direction * stride
+			instance_where.tell(her, Vector2.INF, view)
+			instance.step(STEP)
+		nearest = INF
+		for i in hot.lets_out():
+			for feet: Vector2 in instance.where_its_officer_may_get_out(man, i, hot.lets_out()):
+				nearest = minf(nearest, feet.distance_to(her))
+		t.check(not instance.is_waiting() and instance.officers_owed() == hot.lets_out(),
+				"%s: walking off, it stops and owes its men once she is %.0fpx from every place" % [direction, nearest])
+		t.check(nearest >= gap and nearest < gap + 2.0 * stride,
+				"%s: on the first frame no place is nearer her than %.0fpx (nearest %.1fpx)"
+				% [direction, gap, nearest])
+		instance.free()
+	var raid := Shipped.rows().heated(Shipped.rows().by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL)
+	var raid_where := WhereSheIs.nowhere()
+	var raid_van := EventInstance.new()
+	raid_van.setup(raid, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).hearing(raid_where))
+	t.add_child(raid_van)
+	raid_van.set_process(false)
+	raid_van.lets_out_as(Shipped.rows().man_out_of(raid, DaySpec.for_day(10)))
+	var raid_view := VisibleView.new()   # wide enough for the raid's larger picture and doors
+	raid_view.look(Rect2(Vector2.DOWN * 100.0 - Tuning.VIEW_HALF_EXTENT * 2.0, Tuning.VIEW_HALF_EXTENT * 4.0), null)
+	raid_where.tell(Vector2.DOWN * 60.0, Vector2.INF, raid_view)
+	raid_van.step(STEP)
+	t.check(not raid_van.is_waiting() and raid_van.officers_owed() == raid.lets_out(),
+			"the raid's van, whose men keep no gap, stops for her at once from 60px")
+	raid_van.free()
 
 ## The fully heated unmarked van `hot`, parked at the origin facing right, hearing where she is from
 ## `where`, and handed the man it lets out the way `EventsAhead.let_the_officers_out()` hands

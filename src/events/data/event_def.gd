@@ -730,6 +730,12 @@ func investigates() -> bool:
 func presses_by_its_men() -> bool:
 	return _hunting != null and _hunting.presses()
 
+## **Whether the men this copy lets out get out no nearer her than their least gap**: its live hunt
+## (`_hunting`) keeps it (`HuntSpec.keeping_his_least_gap()`). What `EventCatalogue.man_out_of()` reads
+## to give the man his gap; false for a copy with no live hunt.
+func keeps_its_mens_least_gap() -> bool:
+	return _hunting != null and _hunting.keeps_his_least_gap()
+
 ## How many men this copy lets out once it stops for her (`HuntSpec.lets_out()`), or 0.
 func lets_out() -> int:
 	return _hunting.lets_out() if _hunting else 0
@@ -1021,6 +1027,11 @@ func standoff_reach() -> float:
 	if _pursuit and _pursuit.lunge_reach() > 0.0:
 		return _pursuit.lunge_reach()
 	return lethal_reach()
+
+## **How near her this man may be put down**, in px, or 0 for a man who may get out anywhere
+## (`PursuitSpec.least_gap()`): what the vehicle that lets him out asks before it stops for her.
+func gets_out_no_nearer_than() -> float:
+	return _pursuit.least_gap() if _pursuit else 0.0
 
 ## Whether its lunge is measured from inside its own catch, which would leave her less than
 ## `PursuitSpec.PURSUIT_REACTION` of the pursuer's approach between its lunge and the moment it takes
@@ -1318,6 +1329,9 @@ func validate() -> bool:
 	if _hunts != null and (_hunts.lets_out() > 0) == (_hunts.pursuit() != null):
 		push_error("event '%s' hunts neither by letting men out nor by pursuing, or both" % _id)
 		return false
+	if _hunts != null and _hunts.keeps_his_least_gap() and _hunts.lets_out() == 0:
+		push_error("event '%s' keeps its men's least gap but lets no man out" % _id)
+		return false
 	if _hunts != null and _hunts.presses() and ends_the_day():
 		push_error("event '%s' presses but would end the day or chase her itself" % _id)
 		return false
@@ -1457,7 +1471,7 @@ func validate() -> bool:
 			telegraphs_for(), notice_within(), heard_within(), standoff_reach(),
 			_pursuit.start() == PursuitSpec.Start.ARRIVES_CHASING
 					or _pursuit.start() == PursuitSpec.Start.CHARGES_AT_ONCE,
-			_pursuit.start() == PursuitSpec.Start.SETS_OFF_BESIDE_HER):
+			_pursuit.start() == PursuitSpec.Start.SETS_OFF_BESIDE_HER, gets_out_no_nearer_than()):
 		return false
 		# The notice after the day switch is a second shape of the same contract:
 		# `EventCatalogue.all()` validates every heat shape, but the day axis is orthogonal.

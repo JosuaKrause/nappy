@@ -44,6 +44,13 @@ var _pursuit: PursuitSpec = null
 ## catch is their own row's (`EventCatalogue.man_out_of()`).
 var _catch := LethalSpec.none()
 
+## **Whether the men it lets out get out no nearer her than their least gap**
+## (`PursuitSpec.least_gap_beside_her()`): the vehicle does not stop for her while a place they may get
+## out is nearer her than that, so a man who charges her never gets out too near for her to answer his
+## raised hand. Said by the van whose men come for her; the patrol car's catch is a stop and the raid's
+## vans stand where they stand.
+var _keeps_his_least_gap := false
+
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop
 ## and not the end of the day.
 static func pressing() -> HuntSpec:
@@ -69,6 +76,12 @@ static func pursuing(chase: PursuitSpec, catches: LethalSpec) -> HuntSpec:
 	spec._catch = catches
 	return spec
 
+## The same hunt whose men get out no nearer her than their least gap.
+func keeping_his_least_gap() -> HuntSpec:
+	var spec := _copy()
+	spec._keeps_his_least_gap = true
+	return spec
+
 ## Whether it is the patrol rung's hunt, which investigates and never hunts.
 func presses() -> bool:
 	return _rung == Rung.PRESSES
@@ -89,3 +102,16 @@ func ends_the_day() -> bool:
 ## ends the day by it (`ends_the_day()`).
 func catch() -> LethalSpec:
 	return _catch
+
+## Whether the men it lets out get out no nearer her than their least gap.
+func keeps_his_least_gap() -> bool:
+	return _keeps_his_least_gap
+
+func _copy() -> HuntSpec:
+	var spec := HuntSpec.new()
+	spec._rung = _rung
+	spec._lets_out = _lets_out
+	spec._pursuit = _pursuit
+	spec._catch = _catch
+	spec._keeps_his_least_gap = _keeps_his_least_gap
+	return spec

@@ -470,6 +470,22 @@ func _would_let_its_men_out_in(view: VisibleView) -> bool:
 				return false
 	return true
 
+## **Whether every place its men may get out is at least his least gap from her**
+## (`EventDef.gets_out_no_nearer_than()`, 0 for a man who may get out anywhere), as
+## `_would_stand_in_her_view()` asks of the same places: a vehicle stops for her only where a hand
+## raised beside her is one she has room to answer. True with nobody to measure from.
+func _would_let_its_men_out_clear_of_her() -> bool:
+	var her := _where.at()
+	if _its_officer == null or her == Vector2.INF:
+		return true
+	var gap := _its_officer.gets_out_no_nearer_than()
+	var count := _def.lets_out()
+	for i in count:
+		for feet: Vector2 in where_its_officer_may_get_out(_its_officer, i, count):
+			if feet.distance_to(her) < gap:
+				return false
+	return true
+
 ## The world rect his warning picture fills, at the widest and tallest of its views, standing on his
 ## feet: a roadblock's guard at the post on her side of the band
 ## (`EventFootprints.warning_guard_rect()`), anyone else where he stands.
@@ -2115,6 +2131,11 @@ class Figure:
 	## view (`EventInstance._would_stand_in_her_view()`).
 	func would_stand_in_her_view() -> bool:
 		return _of._would_stand_in_her_view()
+
+	## Whether every place the men a vehicle lets out may get out is at least his least gap from her
+	## (`EventInstance._would_let_its_men_out_clear_of_her()`).
+	func would_let_its_men_out_clear_of_her() -> bool:
+		return _of._would_let_its_men_out_clear_of_her()
 
 	## Whether it warns by radius rather than by a clock (`EventInstance.warns_by_radius()`).
 	func warns_by_radius() -> bool:
