@@ -412,9 +412,8 @@ func _test_an_area_cleared_of_its_rows_draws_first(t: TestRunner) -> void:
 				else events.take_away_within(one.bounds, [id] as Array[String])
 		events.draw_the_ground_round(Vector2.ZERO, INF)
 		var standing := 0
-		for plan in events.plans():
-			if plan.row_id() == id and plan.is_placed() and not plan.is_spent() \
-					and one.bounds.has_point(plan.placed_at()):
+		for plan in events.walk_events().placed_and_unspent():
+			if plan.row_id() == id and one.bounds.has_point(plan.placed_at()):
 				standing += 1
 		var how := "of what is not in the world" if unseen else "of its %s" % id
 		t.check(was_undrawn and taken > 0 and unit.is_drawn(),

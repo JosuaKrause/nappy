@@ -26,7 +26,7 @@
   - `src/events/simulation/event_director.gd` `start_day()`: reads every plan for what the day owes, placed or not.
   - `src/telemetry/telemetry_observer.gd` `_watch_met_events()`: asks placed plans in the world, not whether spent.
   - `src/events/model/walk_events.gd`: `is_clear_at()` walks the pre-sorted plans that keep ground clear; `_catch_up()` sorts the raw list.
-  - `tests/park_cordon_sweep.gd` (placed, unspent plans outside an area) and `tests/test_route_rig.gd` (placed, unspent, not in the world, fixed-body plans) asked the same set and ask `placed_and_unspent()` now. Other loops under `tests/` are test helpers with their own questions and are not converted.
+  - `tests/park_cordon_sweep.gd` (placed, unspent plans outside an area) and `tests/test_route_rig.gd` (placed, unspent, not in the world, fixed-body plans) and `tests/test_event_manager_units.gd` (a row's placed, unspent plans inside a rect, read back after a cordon takes plans away) asked the same set and ask `placed_and_unspent()` now. Other loops under `tests/` are test helpers with their own questions and are not converted.
 - `tests/test_pursuer_on_foot.gd` is also in the fence of the live `SpawnSiting.least_distance()` removal; one call-site line changed there.
 
 ## Behaviour
