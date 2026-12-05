@@ -284,8 +284,8 @@ static func standoff(pursue_speed: float, inner: float) -> float:
 ##
 ## rounded up to a whole pixel, 120 for the robber's 38px lunge. **It is measured from his lunge and not
 ## from his catch**, as every distance rule this man has is (`standoff()`; azure-tapir #526: the
-## player's last answer there is a 116px stand-off with every rule kept, which is why his lunge is 38px). Derived, never chosen: `Tuning.validate_pursuit()` refuses a copy that keeps a
-## lower one.
+## player's last answer there is a 116px stand-off with every rule kept, which is why his lunge is
+## 38px). Derived, never chosen: `Tuning.validate_pursuit()` refuses a copy that keeps a lower one.
 ##
 ## **What it does not price: her running at him.** Like `standoff()`, it is priced for a walk; answering
 ## a raised hand is never done by running at it.
