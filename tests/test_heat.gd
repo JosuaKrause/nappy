@@ -535,7 +535,7 @@ func _test_a_van_lets_no_man_out_under_a_covered_corner(t: TestRunner) -> void:
 ## (`EventInvestigation`, `PursuitSpec.least_gap_beside_her()`): a man who comes for her is never put
 ## down too near for her to answer his raised hand. The fully heated van, parked, with her inside its
 ## notice along a clear line and the van and every door in her view, starting nearer its doors than the
-## gap and walking off at her walk, below it, above it and along its flank. The night raid's van, whose
+## gap and walking off at her walk, below it, above it and ahead of its nose. The night raid's van, whose
 ## men keep no gap, stops for her at once from the same spot.
 func _test_a_van_stops_only_where_its_men_get_out_clear_of_her(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"), Tuning.RESISTANCE_GOAL)

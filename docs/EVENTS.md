@@ -2373,7 +2373,7 @@ it always stands, as lethal as it is cold — `abduction`'s own 54px still takes
 telegraph is over, `night_raid` never does — and once she is within `EventDef.HEAT_HUNTS_WITHIN`
 (225px) of it along a clear line it lets two men out at its door on her side, the day's
 pursuer on foot (a policeman on day 8, a guardsman from day 9), who pursue her under the pursuit
-contract; the unmarked van's do not stop for her while a place they may get out is nearer her than 120px, so
+contract; the unmarked van waits to let its men out until all three places they may get out are 120px or more from her, so
 a raised hand is always one she has room to answer. **Their catch ends the day** *(inbox #669 in [coral-lark](playtests/2026-10-11-coral-lark.md), on the raid's men: "Ends the day (M56)"; the
 unmarked van's men keep the lethality its own hunt had)*. A man who gives up or runs out his chase
 walks back the way he came and gets in, and the van stands where it stood, as its cold row does —
