@@ -158,6 +158,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_roadblock_guard_raises_his_hand_at_his_post(t)
 	await _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t)
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
+	await _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t)
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
 	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
@@ -875,6 +876,67 @@ func _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t: TestRunner) 
 			t.check(not man.is_telegraphing() and not await _drawn_from(t, man, [alert_pictures]),
 					"then he charges")
 			man.free()
+
+## **The same-warning test, as far as the raised hand's second**: the two men an unmarked van lets out
+## (the one who comes for her and the one who takes a passer-by) are drawn through the same draw
+## calls, frame for frame, from the moment they get out until their notice has run, and neither
+## carries the doubled red caret, hollow or filled, while his hand is up, though she stands inside
+## his reach: the hand is the warning both give alike (inbox #2016 in downy-owl: the two vans cannot
+## be told apart). From his first charging frame the man who comes for her carries it; the other
+## never does.
+func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) -> void:
+	var spec := DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY)
+	var comes_for_her := Shipped.rows().man_out_of(Shipped.hunting_van(), spec)
+	var takes_somebody := Shipped.rows().man_out_of(Shipped.rows().by_id("abduction"), spec)
+	t.check(comes_for_her.warns_by_the_raised_hand_alone() and takes_somebody.warns_by_the_raised_hand_alone()
+			and comes_for_her.ends_the_day() and not takes_somebody.ends_the_day(),
+			"one man who ends the day and one who does not, both warning by the raised hand alone")
+	var her := Vector2(-20.0, 0.0)
+	var men: Array[EventInstance] = []
+	var wheres: Array[WhereSheIs] = []
+	for def: EventDef in [comes_for_her, takes_somebody]:
+		var man_where := WhereSheIs.nowhere()
+		var man := EventInstance.new()
+		man.setup(def, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(man_where)
+					.drawing_through(DrawnEvent.recording(man, RecordingEventDrawer.new())))
+		men.append(man)
+		wheres.append(man_where)
+	var alike := true
+	var never_doubled := true
+	var frames := 0
+	var standing := true
+	while standing:
+		var seen: Array = []
+		for k in men.size():
+			_hold(men[k], wheres[k], her, STEP)
+			standing = standing and men[k].is_standing_for_its_notice()
+		if not standing:
+			break
+		for k in men.size():
+			var drawer := DrawnEvent.drawer_of(men[k])
+			if not men[k].is_inside_tree():
+				t.add_child(men[k])
+			men[k].queue_redraw()
+			await t.get_tree().process_frame
+			var calls: Array = []
+			for entry in drawer.shown():
+				calls.append([entry["kind"], entry["picture"], entry["hollow"], entry["colour"], entry["size"]])
+			seen.append(calls)
+			never_doubled = never_doubled and men[k].source().caret_strength() != 2
+		alike = alike and seen[0] == seen[1]
+		frames += 1
+	var notice_frames := int(round(comes_for_her.telegraphs_for() / STEP))
+	t.check(frames >= notice_frames - 1 and alike,
+			"through his whole notice, to the frame before he charges, the two men issue the same draw calls (%d of %d frames)" % [frames, notice_frames])
+	t.check(never_doubled, "and neither carries the doubled red caret while he stands, though she is inside his reach")
+	for k in men.size():
+		_hold(men[k], wheres[k], her, 0.2)
+	t.check(not men[0].is_telegraphing() and men[0].source().caret_strength() == 2,
+			"the man who comes for her carries the doubled caret once he charges")
+	t.check(men[1].source().caret_strength() != 2, "the man who takes somebody never does")
+	for man in men:
+		man.free()
 
 ## Whether `instance`, drawn in a real frame through the recording drawer it was handed before
 ## `setup()`, as its manager's spawner hands the real one, stands a picture of one of `families`

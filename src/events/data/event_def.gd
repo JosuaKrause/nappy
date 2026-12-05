@@ -739,6 +739,13 @@ func presses_by_its_men() -> bool:
 func keeps_its_mens_least_gap() -> bool:
 	return _hunting != null and _hunting.keeps_his_least_gap()
 
+## **Whether the man this copy lets out warns by his raised hand alone**: its live hunt (`_hunting`) says so
+## (`HuntSpec.warning_by_his_raised_hand_alone()`), as the unmarked van's and the escape van's do. What
+## `EventCatalogue.man_out_of()` reads to give the man `WarningSpec.by_the_raised_hand_alone()`; false for a
+## copy with no live hunt.
+func its_man_warns_by_his_raised_hand_alone() -> bool:
+	return _hunting != null and _hunting.warns_by_his_raised_hand_alone()
+
 ## How many men this copy lets out once it stops for her (`HuntSpec.lets_out()`), or 0.
 func lets_out() -> int:
 	return _hunting.lets_out() if _hunting else 0
@@ -1330,6 +1337,10 @@ func validate() -> bool:
 	if _hunts != null and (_hunts.lets_out() > 0) == (_hunts.pursuit() != null):
 		push_error("event '%s' hunts neither by letting men out nor by pursuing, or both" % _id)
 		return false
+	for each_hunt: HuntSpec in [_hunts, _hunting]:
+		if each_hunt != null and each_hunt.warns_by_his_raised_hand_alone() and each_hunt.lets_out() == 0:
+			push_error("event '%s' has its man warn by his raised hand alone but lets no man out" % _id)
+			return false
 	if _hunts != null and _hunts.keeps_his_least_gap() and _hunts.lets_out() == 0:
 		push_error("event '%s' keeps its men's least gap but lets no man out" % _id)
 		return false
@@ -1343,6 +1354,14 @@ func validate() -> bool:
 		return false
 	var waits_on_some_day := _notice != null \
 			or (_from_day_after != null and _from_day_after.notice() != null)
+	# Warning by the raised hand alone silences the mark and the doubled caret for the notice, so it
+	# is only ever honest on a man who sets off beside her and stands in his alert pose through it.
+	if _warning.warns_by_the_raised_hand_alone() and not (_pursuit != null
+			and _pursuit.stands_for_its_notice()
+			and _pursuit.start() == PursuitSpec.Start.SETS_OFF_BESIDE_HER):
+		push_error("event '%s' warns by its raised hand alone but is not a man who sets off beside her "
+				% _id + "and stands for his notice: it would silence a warning that has no picture")
+		return false
 	if _pursuit:
 		# Standing for a notice is a decision about a pursuer that takes one.
 		if _pursuit.stands_for_its_notice() and not waits_on_some_day \
@@ -2129,6 +2148,13 @@ func telegraphs_for() -> float:
 ## that telegraphs its coming (`WarningSpec.telegraphs_its_coming()`).
 func telegraphs_its_coming() -> bool:
 	return _warning.telegraphs_its_coming()
+
+## **Whether the man it is warns by his raised hand alone while he stands for his notice**
+## (`WarningSpec.by_the_raised_hand_alone()`): no mark over her head and no doubled red caret
+## until he charges. The man an unmarked van lets out, the escape van's included
+## (`its_man_warns_by_his_raised_hand_alone()`).
+func warns_by_the_raised_hand_alone() -> bool:
+	return _warning.warns_by_the_raised_hand_alone()
 
 ## Seconds from one of its instances coming to the next, kept on its own clock, or 0 for a row that
 ## does not come again on a clock (`_repeat_every`). A plan made of it starts from this.

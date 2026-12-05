@@ -41,6 +41,13 @@ var _warned_first := false
 ## resistance's two pursuers read the dog's own.
 var _badge_notice := Tuning.OFFSCREEN_NOTICE
 
+## **Whether the man this warns of warns by his raised hand alone**: through the seconds he stands
+## for his notice (`PursuitSpec.stands_for_its_notice()`) he raises neither the mark over her head
+## nor the doubled red caret, hollow or filled, and from his first charging frame he raises both as
+## any pursuer does. True of the man an unmarked van lets out, the escape van's included: the one who
+## comes for her and the one who takes a passer-by must look alike until the dangerous one charges (inbox #2016 in downy-owl: the two vans cannot be told apart).
+var _by_the_raised_hand_alone := false
+
 ## A warning that lasts `seconds`: announced, moving through it, not warned of first, with the
 ## default notice.
 static func lasting(seconds: float) -> WarningSpec:
@@ -73,6 +80,12 @@ func badged_for(seconds: float) -> WarningSpec:
 	spec._badge_notice = seconds
 	return spec
 
+## The same warning given by the raised hand alone (see `_by_the_raised_hand_alone`).
+func by_the_raised_hand_alone() -> WarningSpec:
+	var spec := _copy()
+	spec._by_the_raised_hand_alone = true
+	return spec
+
 ## The same warning, no longer than `seconds`: the copy warned first has its badge cut to
 ## `Tuning.WARNING_ALONE_MAX`.
 func cut_to(seconds: float) -> WarningSpec:
@@ -96,6 +109,10 @@ func telegraphs_its_coming() -> bool:
 func is_warned_first() -> bool:
 	return _warned_first
 
+## Whether the man warns by his raised hand alone while he stands for his notice.
+func warns_by_the_raised_hand_alone() -> bool:
+	return _by_the_raised_hand_alone
+
 ## How many seconds of notice it gives from off screen: its badge alone, for a row warned of first.
 func badge_notice() -> float:
 	return _badge_notice
@@ -107,4 +124,5 @@ func _copy() -> WarningSpec:
 	spec._announced = _announced
 	spec._warned_first = _warned_first
 	spec._badge_notice = _badge_notice
+	spec._by_the_raised_hand_alone = _by_the_raised_hand_alone
 	return spec

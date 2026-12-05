@@ -268,10 +268,10 @@ func all() -> Array[EventDef]:
 		# notice is the sight of him (the patrol car's, whose catch is a stop, and a hunting van's,
 		# whose catch ends the day), validated for the same reason.
 		for on_foot_id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
-			_out_of(by_id(on_foot_id), true, false, null).validate()
-			_out_of(by_id(on_foot_id), false, false, null).validate()
-			_out_of(by_id(on_foot_id), false, true, null).validate()
-			_out_of(by_id(on_foot_id), false, true, TakeSpec.a_passer_by()).validate()
+			_out_of(by_id(on_foot_id), true, false, false, null).validate()
+			_out_of(by_id(on_foot_id), false, false, false, null).validate()
+			_out_of(by_id(on_foot_id), false, true, true, null).validate()
+			_out_of(by_id(on_foot_id), false, true, true, TakeSpec.a_passer_by()).validate()
 		escape_roadblock().validate()
 		escape_van().validate()
 		# The rows of its own a row is met as on its one occasion: the day-3 lesson's dog and day
@@ -2254,7 +2254,7 @@ func _abduction() -> EventDef:
 	row.drawn(2.0, 2)
 	# One man, who gets out no nearer her than his least gap so a hand raised beside her is always one
 	# she has room to answer. At its rung he comes for her; cold, his errand is a passer-by.
-	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap()
+	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap().warning_by_his_raised_hand_alone()
 	row.hunt(its_man)
 	row.hunting(its_man.taking_a_passer_by(TakeSpec.a_passer_by()))
 	row.notice(NoticeSpec.at(minf(_chargers.notice(EventDef.HEAT_HUNTS_WITHIN), 250.0)))
@@ -2517,7 +2517,7 @@ func on_foot_on(spec: DaySpec) -> EventDef:
 			else "policeman_giving_chase")
 
 ## Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id, whether
-## his catch is a stop and whether he keeps his least gap. See `man_out_of()`.
+## his catch is a stop, whether he keeps his least gap and whether he warns by his raised hand alone. See `man_out_of()`.
 var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 
 ## **The man `vehicle` lets out on the walk `spec` describes** (`EventDef.investigates()`): the
@@ -2546,20 +2546,29 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## unmarked van's), he is put down no nearer her than `PursuitSpec.least_gap_beside_her()` of his own
 ## lunge, 120px, so she is never too near to answer his raised hand (`EventInvestigation`).
 ##
+## **Out of a vehicle whose hunt says its man warns by his raised hand alone**
+## (`EventDef.its_man_warns_by_his_raised_hand_alone()`, the unmarked van's and the escape van's, a setting
+## of its own and not the least gap's), he raises neither the mark over her head nor the doubled red caret
+## through his raised-hand second (`WarningSpec.by_the_raised_hand_alone()`), so the man who comes for her and
+## the man who takes a passer-by look the same until the dangerous one charges. The raid's men and the patrol
+## car's man keep the mark.
+##
 ## A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
 func man_out_of(vehicle: EventDef, spec: DaySpec) -> EventDef:
 	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men(), vehicle.keeps_its_mens_least_gap(),
-			vehicle.takes_a_passer_by_by())
+			vehicle.its_man_warns_by_his_raised_hand_alone(), vehicle.takes_a_passer_by_by())
 
 ## The man `man_out_of()` describes, made from the pursuer on foot `on_foot`: one whose catch is a
-## stop (`stops`), one who keeps his least gap (`keeps_his_gap`), or one who takes a passer-by and
-## never comes for her (`take`, null for a man who does).
-func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, take: TakeSpec) -> EventDef:
+## stop (`stops`), one who keeps his least gap (`keeps_his_gap`), one who warns by his raised hand alone
+## (`hand_alone`), or one who takes a passer-by and never comes for her (`take`, null for a man who does).
+func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, hand_alone: bool,
+		take: TakeSpec) -> EventDef:
 	var key := on_foot.id() + (":stops" if stops else ":hunts") + (":clear" if keeps_his_gap else "") \
-			+ (":takes" if take != null else "")
+			+ (":hand" if hand_alone else "") + (":takes" if take != null else "")
 	if not _men_out_of_vehicles.has(key):
 		var draft := on_foot.redraft()
-		draft.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
+		var warning := WarningSpec.lasting(Tuning.WARNING_ALONE_MAX)
+		draft.warning(warning.by_the_raised_hand_alone() if hand_alone else warning)
 		var chase := on_foot.pursuit().starting_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER).standing()
 		if stops:
 			draft.lethal(LethalSpec.none())
