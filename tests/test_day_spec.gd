@@ -55,12 +55,22 @@ func _test_every_named_bag_is_a_whole_bag(t: TestRunner) -> void:
 		t.check(spec.marbles_a_street() > 0, "bag %s draws a set number of marbles" % bag_name)
 	var sizes := {}
 	for bag_name: String in DaySpec.ESCAPE_BAGS:
+		var spec := DaySpec.for_section(DaySpec.Section.CITY, 60.0, "", bag_name)
+		if spec.marbles_a_street() > 1:
+			continue
 		var size := 0
 		for count: int in (DaySpec.ESCAPE_BAGS[bag_name] as Dictionary).values():
 			size += count
 		sizes[size] = true
 	t.check(sizes.size() == 1,
-			"every named bag is as many marbles as the others (%s)" % [sizes.keys()])
+			"every bag drawn once a street is as many marbles as the others (%s)" % [sizes.keys()])
+	var once := DaySpec.for_section(DaySpec.Section.CITY, 60.0, "", "D")
+	var default_bag := DaySpec.for_section(DaySpec.Section.CITY, 60.0)
+	for marble: String in ["abduction", "roadblock", DaySpec.EMPTY_MARBLE]:
+		t.check(default_bag.walk_bag()[marble] == once.walk_bag()[marble],
+				"the default bag holds as many %s marbles as bag D, the lethal rows kept" % marble)
+	t.check(default_bag.marbles_a_street() > once.marbles_a_street(),
+			"the default bag draws more marbles a street than bag D")
 	var shipped := DaySpec.for_section(DaySpec.Section.CITY, 60.0, "", "A")
 	var twice := DaySpec.for_section(DaySpec.Section.CITY, 60.0, "", "C")
 	t.check(twice.walk_bag() == shipped.walk_bag()
