@@ -31,6 +31,9 @@ const SCENE := "res://scene-recipes/task-07-package.json"
 const _NOT_COMPARED: Array[String] = ["world", "_navigator", "moves", "separation", "_network",
 		"_tiles_by_type"]
 
+## The hand-drawn map the tiles-of-a-type case switches the scene's edges on.
+const _SCENE_EDGE_SIZE := Vector2i(30, 12)
+
 ## How far apart the tiles are that `_answers()` asks one tile at a time, each way.
 const _STRIDE := 3
 
@@ -50,6 +53,55 @@ func run(t: TestRunner) -> void:
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
 	_test_a_new_day_moves_the_day_record(t)
+	_test_the_tiles_of_a_type_follow_the_scene_edges(t)
+
+## `tiles_of_type()` answers what `tile_at()` answers now. Every writer of the ground and every
+## switch of the recipe window or the stretch is asked on both sides: the lists are asked first, so
+## a stale one is cached, then the writer or switch runs, then each list equals a fresh scan. A
+## missing drop in any one of them fails its own pair. Hand-drawn, since each case is a few tiles.
+func _test_the_tiles_of_a_type_follow_the_scene_edges(t: TestRunner) -> void:
+	var map := CityMap.new(_SCENE_EDGE_SIZE)
+	_around(t, map, "set_tile", func() -> void:
+		map.set_tile(Vector2i(3, 3), GameEnums.TileType.SIDEWALK))
+	_around(t, map, "fill_rect", func() -> void:
+		map.fill_rect(Rect2i(6, 6, 3, 2), GameEnums.TileType.ALLEY))
+	var snapshot := map.tiles_snapshot()
+	map.set_tile(Vector2i(10, 7), GameEnums.TileType.SIDEWALK)
+	_around(t, map, "restore_tiles", func() -> void:
+		map.restore_tiles(snapshot))
+	_around(t, map, "show_recipe_window", func() -> void:
+		map.show_recipe_window(Rect2i(2, 2, 10, 6)))
+	map.begin_stretch()
+	_around(t, map, "add_stretch_tile", func() -> void:
+		map.add_stretch_tile(Vector2i(4, 4), GameEnums.TileType.SIDEWALK))
+	_around(t, map, "show_stretch", func() -> void:
+		map.show_stretch())
+	var kept := {}
+	_around(t, map, "witness_only", func() -> void:
+		kept["edges"] = map.witness_only())
+	_around(t, map, "restore_edges", func() -> void:
+		var edges: Array[bool] = []
+		edges.assign(kept["edges"] as Array)
+		map.restore_edges(edges))
+	_around(t, map, "drop_the_stretch", func() -> void:
+		map.drop_the_stretch())
+
+## Asks every list, runs `change`, and asks every list again, each against a fresh scan.
+func _around(t: TestRunner, map: CityMap, name: String, change: Callable) -> void:
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "before %s" % name)
+	change.call()
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "after %s" % name)
+
+func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: String) -> void:
+	for type: GameEnums.TileType in [GameEnums.TileType.ALLEY, GameEnums.TileType.SIDEWALK,
+			GameEnums.TileType.BUILDING]:
+		var scan: Array[Vector2i] = []
+		for y in _SCENE_EDGE_SIZE.y:
+			for x in _SCENE_EDGE_SIZE.x:
+				if map.tile_at(Vector2i(x, y)) == type:
+					scan.append(Vector2i(x, y))
+		t.check(map.tiles_of_type(type) == scan,
+				"%s: the tiles of type %d are a fresh scan" % [when, type])
 
 ## A new day repaints the map, which replaces the day's records with no closure to write them, so
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)
