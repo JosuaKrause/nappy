@@ -28,17 +28,28 @@ extends RefCounted
 ##
 ## The empty marbles, where the street that draws one stands nothing, are counted apart from that
 ## order, since a marble a street's rules refuse stays in the bag (`ViewBag`), so the empty marbles
-## are what leaves a street with nothing. `DEFAULT_ESCAPE_BAG` is the one the game plays: **one
-## empty marble, the fewest of the five and under the roadblocks' two** (the lilac-marten entry:
-## *"the escape is basically empty now"*, curly-moose #803), with the vans and roadblocks as they
-## were and the marbles the empty ones left to trucks and explosions. It is the orchestrator's pick
-## among the four measured, open to the player. The others are what `--escape-bag` plays, to
-## compare: `A` the bag the escape shipped with (nine empty marbles, about half the streets with
-## nothing), `B` the player's order with the freed marbles spread over the other rows in
-## proportion, `C` the bag of `A` drawn twice a street (`ESCAPE_MARBLES_A_STREET`).
+## are what leaves a street with nothing. **A truck's marble is not one of a street's marbles**
+## (`MarbleDraw`): it is taken and owed to the event director and the street draws on, so a street
+## stands one placed row whenever the bag holds one that fits, and a street owes every truck marble it
+## draws on the way (at most `MarbleDrawJob.OWED_A_UNIT_AT_MOST`), laid nowhere in the street, so a
+## plan owes about 29 of the default bag's 36 trucks. `DEFAULT_ESCAPE_BAG` is the one the game plays:
+## **one empty marble**, with the vans and roadblocks as they were (3 and 2) and as many explosions
+## as a plan has streets besides, so that a street stands at most one placed event (inbox #1185 in
+## gentle-owl: "one per street. fill empty in if any segment or location in the street has an event")
+## and every street but about one stands it *(inbox #2015 in downy-owl: "escape feels really empty
+## right now -- we need more things and less spaced out")*. The bag holds the most trucks, then
+## explosions, then vans, then roadblocks, then the one empty marble, the player's order (inbox #785
+## in minty-lemur). Under bags `D` and `E` her walk meets three to four trucks and hears more
+## explosions than that (the record striped-puffin has the figures). It is the orchestrator's pick,
+## open to the player. The others are what `--escape-bag` plays, to compare:
+## `A` the bag the escape shipped with (nine empty marbles), `B` the player's order with the freed
+## marbles spread over the other rows in proportion, `C` the bag of `A` drawn twice a street
+## (`ESCAPE_MARBLES_A_STREET`), `D` the default of the lilac-marten entry (one empty marble).
 ## One fill is the sum of the five, and a plan has about 31 open streets.
 const _BAG_A := {"military_convoy": 10, "finale_explosion": 8, "abduction": 3, "roadblock": 2,
 		EMPTY_MARBLE: 9}
+const _BAG_E := {"military_convoy": 36, "finale_explosion": 26, "abduction": 3, "roadblock": 2,
+		EMPTY_MARBLE: 1}
 const ESCAPE_BAGS := {
 	"A": _BAG_A,
 	"B": {"military_convoy": 13, "finale_explosion": 11, "abduction": 4, "roadblock": 3,
@@ -46,17 +57,18 @@ const ESCAPE_BAGS := {
 	"C": _BAG_A,
 	"D": {"military_convoy": 14, "finale_explosion": 12, "abduction": 3, "roadblock": 2,
 			EMPTY_MARBLE: 1},
+	"E": _BAG_E,
 }
 ## The bag the escape plays when no `--escape-bag` names another.
-const DEFAULT_ESCAPE_BAG := "D"
+const DEFAULT_ESCAPE_BAG := "E"
 ## How many marbles each street of a bag draws: one, but for the bag `C`, which draws two.
-const ESCAPE_MARBLES_A_STREET := {"A": 1, "B": 1, "C": 2, "D": 1}
+const ESCAPE_MARBLES_A_STREET := {"A": 1, "B": 1, "C": 2, "D": 1, "E": 1}
 
 ## **The share of the director's usual wait between two handouts that the escape city lets
-## pass** (`handout_wait_share()`). The escape is one walk of about a minute and the ten army
-## trucks its bag draws are all owed to it, so at a day's pace of 11 to 26 seconds between
-## handouts she would meet about half the trucks the escape met while they stood on its streets,
-## and none at all in over half her walks. The filer's proposal, set by measurement
+## pass** (`handout_wait_share()`). The escape is one walk of about a minute and the army
+## trucks its plan owes (about 29 under the default bag) are all owed to it, so at a day's pace of
+## 11 to 26 seconds between handouts she would meet about half the trucks the escape met while they
+## stood on its streets, and none at all in over half her walks. The filer's proposal, set by measurement
 ## (`tests/probes/escape_winnable.gd`, twelve seeds and both exits) so that she meets as many
 ## trucks a minute as with the trucks placed; open to the player. It sets how many she meets,
 ## not which walks meet one: where a truck can come is the lanes' (`docs/EVENTS.md`, the
@@ -209,8 +221,8 @@ var bag := {}
 ## none. Read as rows of the run's catalogue through `walk_bag_rows()`.
 var _bag_rows: Array[String] = []
 ## How many marbles a unit of the walk draws and no more (`MarbleDraw`), `ESCAPE_MARBLES_A_STREET`
-## for the escape's bag: with one, a row's stands alone in the unit and an empty one leaves it with
-## nothing. *(Inbox #1185 in gentle-owl's board answer: "one
+## for the escape's bag: with one, a placed row stands alone in the unit (the trucks owed to the
+## director stand nowhere in it) and an empty one leaves it with nothing. *(Inbox #1185 in gentle-owl's board answer: "one
 ## per street. fill empty in if any segment or location in the street has an event".)* It also
 ## stands one roadblock a street at most, so a crossing is one band and one guard on her side of it
 ## to lure *(inbox #771 in minty-lemur: "Luring away one guard (the challenge) is not enough to make
