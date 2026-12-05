@@ -533,7 +533,7 @@ the geometry is untouched — a block is a lap and a zone is a route.
 
 The rest of the calm stays single-block on purpose. Which calm area to head for is a real question
 only when they are different from each other: a small quiet square two streets away against a big
-park across the city is the decision that shutting yesterday's park exists to make matter, and a
+park across the city is the decision that spoiling yesterday's park exists to make matter, and a
 city of nothing but zones would flatten it again.
 
 ### Where calm ground may go
@@ -678,18 +678,26 @@ are in `docs/EVENTS.md`, "The city remembers where she went".
 from `CityMap.repaint()` before the day's route tree is grown, decides which used areas the tree
 neither grows a branch to nor routes through — `CityMap.shut_calm()` names which, `CityMap.is_shut()`
 which tiles — so the tree, the region plan and the street closures all plan around them. *(PLAYTEST-
-140, statement 8: "no route of the day goes through it".)* This costs the area nothing physical: it
+140, statement 8: "no route of the day goes through it".)* **A day's path ends in an available calm
+area**, which is why the tree refuses a branch that ends at a used area as well as one that passes
+through it. *(2026-09-26, brisk-heron statement 2: "a path should end in an available calm zone".)* This costs the area nothing physical: it
 stays exactly as open as any other calm ground, in `CityMap.calm_blocks_now()`, reachable by anyone who
 walks there without a route pointing the way.
 
 - **It is the ones she used, not a roll over the map.** A calm area she has never settled in is
   left alone by a rule of its own: nothing is *placed* near unvisited calm in the first place, and
   nothing takes it off the tree either.
+- **A spoiler is a crowd of ordinary events covering the ground**, not one event standing in it.
+  Calm ground is denied by out-emitting the decay on it, which a single source does over a fraction
+  of a lot. Outside what the spoilers deny, the lot keeps its calm multipliers.
 - **Checked one area at a time before it is accepted, the way a street closure is** — never exclude
   everything and then reinclude until the day is legal. An area stays fully on the tree's table when
   excluding it would leave fewer than `MIN_CALM_AREAS_REACHABLE` calm areas on it, or would cut any
   tile off from the doorstep — so the park that is the only way between two parts of the city is
-  never taken off.
+  never taken off. **A fence carried in from an earlier day is known first**: its area is already
+  off the tree and not counted as open, and its ground is already closed, in the field every
+  candidate is judged against, so the day keeps two calm areas the tree can still reach with the
+  fence standing.
 - **The day 12 swing is never taken off the tree or fenced on its day**, whatever she has settled in:
   the day's own task is in it, and `CityState.is_forced_open()` is what `CityMap.repaint()` reads to
   protect it.
@@ -697,11 +705,14 @@ walks there without a route pointing the way.
   first used area `calm_to_shut()` accepts on a day in act III or later, closed the way a street is
   for the rest of that act and never chosen again. *(PLAYTEST-140, statement 9: "doing it for one
   park, sure, more towards the later stages of the game once but not for regular".)* `ParkClosure`
-  stands amber-and-white barrier rails and the street closure's `closed` sign at every entrance to
+  stands amber-and-white barrier rails and a mounted `park_sign.svg` at every entrance to
   the fenced area's own ground; nothing is spoiled inside it, since its fence is the whole of what it
   shows. `ParkFenceMarker` draws both rails above one ground line: side runs show their narrow top
   surfaces mounted inward of visible upright poles, and corners share one pole with rail collars.
-  Each run's closed sign is mounted on a support at its exact midpoint.
+  Each run's `park_sign.svg` is mounted on a support at its exact midpoint. **The night escape
+  needs no fence in a park**: its repaint comes with no handover and shuts nothing, so a fence
+  chosen on day 13 or 14 is dropped there. *(2026-09-26, brisk-heron statement 3: "night escape
+  doesn't need a fence in a park".)*
   The run (`run.facts()`) retains the first fenced block and its act for the whole run, including saves;
   `CityMap` exposes a physical fence only during that act. An expired fence spends the run's
   allowance even when no barrier stands today.
@@ -1655,8 +1666,8 @@ rules would be an event.
 
 **One kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
 fenced_park`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
-park") — drawn with broadside barrier panels, dedicated end-on rails and the street closure's
-`closed` sign, plus one upright `park_post.svg` at each corner and unjoined end. **Where two sides'
+park") — drawn with broadside barrier panels, dedicated end-on rails and a
+mounted `park_sign.svg` at each run's midpoint, plus one upright `park_post.svg` at each corner and unjoined end. **Where two sides'
 runs meet at a corner they turn on that one post**: each line stops exactly at the corner of the
 two fence lines, so neither stops short of the other nor runs past it. The upper and lower rails
 meet at their own elevations; end-on, the upper rail hides most of the lower one. An unjoined

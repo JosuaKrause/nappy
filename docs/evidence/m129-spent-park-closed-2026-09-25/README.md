@@ -1,14 +1,16 @@
-# M129 — a spent park is closed
+# M129 — the park fence
 
-`poles-*` is the current visual proposal: square upright poles with two collars, broad feet,
-and narrow end-on rails mounted on the poles' inward side. Each run's sign is one composite
-plate and support, centered on the run. It draws after the overlapping rail surfaces so those
-surfaces cannot cover the white bar. These images establish rendering, not player approval.
+`poles-*` is the accepted fence: square upright poles with two collars, broad feet, and narrow
+end-on rails mounted on the poles' inward side. Each run's sign is one composite plate and
+support, centered on the run. It draws after the overlapping rail surfaces so those surfaces
+cannot cover the white bar. The player accepted these graphics (`tools/decisions.sh
+fence-graphics-accepted`); the pictures themselves establish rendering.
 
 The game permits one physically fenced calm area, once per run in act III or later. Other used
 areas keep their event spoiling and route exclusion. The pictures inspect the fence's projection,
 corners and short entrance, not that policy or the outcome of a played day. The player's design
-is in PLAYTEST-140, statements 8–10; visual feedback is recorded in `docs/DECISIONS.md`.
+is in PLAYTEST-140, statements 8–10; the visual feedback is in the records `tools/decisions.sh
+M129` finds.
 
 ## Current runtime pictures
 
@@ -49,4 +51,4 @@ approved visual references.
 
 `before-*`, `attempt3-*`, `draft-*` and `fence-draft/` are also retained review material.
 The draft SVGs are unbound and are not runtime assets. The decisions and visual feedback for
-those pictures belong to `docs/DECISIONS.md`; the current proposal is the `poles-*` set above.
+those pictures belong to the M129 records; the accepted fence is the `poles-*` set above.

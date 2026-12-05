@@ -13,7 +13,7 @@ enum Piece {
 	FENCE,   ## One panel of barrier.
 	SIGN,    ## The panel in the middle, with the sign on it.
 	CAUSE,   ## What closed the street, lying in the middle of it.
-	POST,    ## The post a run of barrier ends on, or turns a corner on (`RoadClosure.posts()`).
+	POST,    ## The post a run of barrier ends on, or turns a corner on (`RoadClosure.posts()`): only `ParkFenceMarker` draws it, since a street's line has no posts.
 	TOWER,   ## What stands up from the cause, over the roofs behind it (`TOWERS`).
 }
 
@@ -24,7 +24,6 @@ enum Piece {
 const FENCE_ACROSS := &"closures/barrier_across"
 const FENCE_ALONG := &"closures/barrier_along"
 const SIGN := &"closures/sign_closed"
-const POST := &"closures/barrier_post"
 
 ## What each kind leaves in the road, drawn lying left to right across the screen, which is
 ## across a north-south street. `CORDON` has nothing: an order is not an object, and the
@@ -142,8 +141,6 @@ func _draw() -> void:
 		Piece.TOWER:
 			_drawer.draw(self, _atlas.region(tower_picture(_kind, _across)), tower_rect(_kind),
 					Rect2())
-		Piece.POST:
-			_stand(_atlas.region(POST), Vector2.ZERO)
 		_:
 			_draw_panel()
 			if _piece == Piece.SIGN:

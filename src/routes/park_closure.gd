@@ -8,8 +8,8 @@ extends RoadClosure
 ##
 ## **It is a `RoadClosure` so that it is drawn, and stands in her way, exactly as a closed street's
 ## barriers do.** `ClosurePlanner.plan_day` hands these to `City` beside the day's street closures,
-## and `City._spawn_closure()` stands a line of `ParkFenceMarker` panels, with the
-## `closed` sign on the middle one and one static body behind the line — at every point
+## and `City._spawn_closure()` stands a line of `ParkFenceMarker` panels, with a
+## mounted `park_sign.svg` at the run's midpoint and one static body behind the line — at every point
 ## `mouth_centres()` answers, lying the way `barrier_runs_across()` says. The kind is `PARK`, which
 ## like `CORDON` leaves nothing lying anywhere. So the one fenced park reads the way a shut street
 ## reads, from the pavement beside it, before she has taken a step onto it.
