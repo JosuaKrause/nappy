@@ -217,9 +217,8 @@ func stream_around(at: Vector2) -> void:
 ## when she walks off again. The plan's own instance rather than a second one beside it, so its
 ## field is counted once.
 func keep_live(id: String, at: Vector2) -> EventInstance:
-	for plan in _walk.plans():
-		if plan.row_id() != id or plan.is_spent() or not plan.is_placed() \
-				or plan.placed_at().distance_to(at) >= Tuning.TILE_SIZE:
+	for plan in _walk.placed_and_unspent():
+		if plan.row_id() != id or plan.placed_at().distance_to(at) >= Tuning.TILE_SIZE:
 			continue
 		if event_of(plan) == null:
 			stream_in(plan)
@@ -312,9 +311,8 @@ func stream_out(plan: EventPlan) -> void:
 ## Returns how many plans it took.
 func take_away_within(rect: Rect2, ids: Array[String]) -> int:
 	var taken := 0
-	for plan in _walk.plans():
-		if plan.is_spent() or not plan.is_placed() or not (plan.row_id() in ids) \
-				or not rect.has_point(plan.placed_at()):
+	for plan in _walk.placed_and_unspent():
+		if not (plan.row_id() in ids) or not rect.has_point(plan.placed_at()):
 			continue
 		taken += 1
 		var live := event_of(plan)
@@ -396,11 +394,7 @@ func silence_all_masts() -> int:
 ## number that answers "is thirteen events on day one a city or a gauntlet"; `EventManager.active_count()`
 ## answers "what is she standing in".
 func planned_count() -> int:
-	var total := 0
-	for plan in _walk.plans():
-		if plan.is_placed() and not plan.is_spent():
-			total += 1
-	return total
+	return _walk.placed_and_unspent().size()
 
 ## **Takes every finished instance out of the world, and puts in what one leaves as it goes off**
 ## (`EventInstance.take_what_it_leaves()`, `EventSpawner.successor_of()`): the escape's explosion's
