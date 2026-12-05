@@ -1458,9 +1458,8 @@ func _test_a_plan_stood_elsewhere_is_given_its_clearance_again(t: TestRunner,
 		fixture: Dictionary) -> void:
 	var city: City = fixture["city"]
 	var planned: Array[EventPlan] = []
-	for plan in RunCity.events(city).plans():
-		if not plan.is_in_the_world() and plan.is_placed() and not plan.is_spent() \
-				and plan.stands_as_a_fixed_body():
+	for plan in RunCity.events(city).walk_events().placed_and_unspent():
+		if not plan.is_in_the_world() and plan.stands_as_a_fixed_body():
 			planned.append(plan)
 	t.check(planned.size() >= 2, "the day has planned bodies not yet in the world (%d)" % planned.size())
 	if planned.size() < 2:

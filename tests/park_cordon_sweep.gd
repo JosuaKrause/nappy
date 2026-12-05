@@ -353,8 +353,8 @@ func _measure_the_gap(city: City, director: ResistanceDirector, cordon: ParkCord
 			out = out or map.reaches(field, tile + stretch.outward)
 		reaches = reaches and out
 		var point := (stretch.a + stretch.b) * 0.5 + Vector2(stretch.outward) * Tuning.TILE_SIZE
-		for plan in RunCity.events(city).plans():
-			if plan.is_spent() or not plan.is_placed() or area.has_point(plan.placed_at()):
+		for plan in RunCity.events(city).walk_events().placed_and_unspent():
+			if area.has_point(plan.placed_at()):
 				continue
 			var def := plan.row()
 			if def.obstructs_within() <= 0.0 and not def.ends_the_day():

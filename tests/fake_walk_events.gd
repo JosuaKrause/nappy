@@ -26,6 +26,14 @@ func add(plan: EventPlan) -> void:
 func plans() -> Array[EventPlan]:
 	return _fake_plans
 
+## Overrides WalkEvents.placed_and_unspent.
+func placed_and_unspent() -> Array[EventPlan]:
+	var live: Array[EventPlan] = []
+	for plan in _fake_plans:
+		if plan.is_placed() and not plan.is_spent():
+			live.append(plan)
+	return live
+
 ## Overrides WalkEvents.everything_but.
 func everything_but(besides: EventPlan = null) -> Array[EventPlan]:
 	var others: Array[EventPlan] = []

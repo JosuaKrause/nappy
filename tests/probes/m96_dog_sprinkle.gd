@@ -48,7 +48,7 @@ func _measure_sprinkle_rate() -> void:
 			var director := EventDirector.new(Shipped.rows(), map)
 			var director_rng := RandomNumberGenerator.new()
 			director_rng.seed = hash("m96:ahead:%d:%d" % [map.city_seed(), day])
-			director.start_day(day, planned, director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+			director.start_day(day, FakeWalkEvents.new().set_plans(planned), director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 			for queued: EventDef in director._owed:
 				if queued and queued.id() == "charging_dog":
 					offered_this_run += 1

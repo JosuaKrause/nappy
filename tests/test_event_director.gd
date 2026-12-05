@@ -169,7 +169,7 @@ static func _director(map: CityMap, row: String, plans: Array[EventPlan],
 	director.force(row, 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	director.start_day(DAY, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	return director
 
 ## What the director hands out once its wait has passed, with her at her tile walking along the
@@ -464,7 +464,7 @@ static func _restarted(director: EventDirector) -> EventDirector:
 	director.force("cyclist", 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	return director
 
 ## What `director` hands out with her at `her` walking along `heading`.
@@ -934,7 +934,7 @@ func _test_a_sent_row_with_no_room_lets_the_next_marbles_through(t: TestRunner) 
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	director.start_day(DAY, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var patrols: Array[String] = ["police_patrol", "police_patrol"]
 	director.rig_her_route(patrols, 2)
 	var step := 0.1
@@ -994,7 +994,7 @@ static func _director_with_a_siting(plans: Array[EventPlan], siting: FakeWalkSit
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	director.start_day(DAY, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS, siting)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS, siting)
 	return director
 
 ## **A look asks each plan owed once**, between one `begin_look()` and one `end_look()`, and no oftener
@@ -1114,7 +1114,7 @@ func _test_nothing_is_rigged_under_force(t: TestRunner) -> void:
 	director.force("dog_walker", 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS, siting)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS, siting)
 	var rigged := director.rig_her_route(["homeless_yeller"] as Array[String], 1, 0, siting, true)
 	t.check(rigged.is_empty(), "a forced day rigs no marbles (%s)" % [rigged])
 	for _tick in int((EventDirector.ON_HER_WAY_AFTER + 2.0 * EventDirector.AHEAD_INTERVAL.y) / 0.1):
@@ -1133,7 +1133,7 @@ func _test_the_copy_on_her_route_shares_its_rows_body(t: TestRunner) -> void:
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var ids: Array[String] = [Shipped.rows().mast().id(), "car_accident"]
 	director.rig_her_route(ids, 2)
 	for id in ids:
@@ -1156,7 +1156,7 @@ func _test_the_row_her_route_would_have_is_the_row_the_rigging_keeps(t: TestRunn
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	director.start_day(DAY, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var mast := Shipped.rows().mast()
 	var next: Variant = director.route_bag().peek()
 	var left := director.route_bag().left()
@@ -1184,7 +1184,7 @@ func _test_a_rigged_route_is_owed_its_count_and_pre_bag(t: TestRunner) -> void:
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	director.start_day(7, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(7, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	director.start_recipe_route(["cyclist", "cyclist"], ["cat_dash"], 3, 2.0, 0)
 	t.check(director.owed() == 3, "the route is owed what the recipe says")
 	t.check(director.route_bag().peek() == "cat_dash", "and the pre-bag is drawn first")
@@ -1226,7 +1226,7 @@ static func _started(day: int, plans: Array[EventPlan], sends: DaySpec.DirectorS
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	director.start_day(day, plans, rng, sends, null, 0, share)
+	director.start_day(day, FakeWalkEvents.new().set_plans(plans), rng, sends, null, 0, share)
 	return director
 
 ## **The share of the usual wait a walk names is the share of it that passes before the first
@@ -1297,7 +1297,7 @@ func _test_on_day_3_nothing_owed_as_itself_comes_between_the_lesson_and_the_chas
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	director.start_day(3, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(3, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var handed: Array[String] = []
 	var walked := 0.0
 	while handed.size() < 1 + EventDirector.CHASE_WITHIN and walked < 400.0:
@@ -1324,7 +1324,7 @@ func _test_a_sparse_day_3_is_no_denser_for_the_chase(t: TestRunner) -> void:
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
-		director.start_day(3, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+		director.start_day(3, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 		t.check(director.owed() == n, "a day 3 owing %d moments owes %d once started (%d)"
 				% [n, n, director.owed()])
 		var handed: Array[String] = []
@@ -1347,7 +1347,7 @@ static func _a_days_moments(day: int) -> Array[EventPlan]:
 	asked.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	asked.start_day(day, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	asked.start_day(day, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var plans: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("charging_dog"), Vector2.INF)]
 	for id: String in ["dog_walker", "cat_dash", "cyclist", "loose_dog"]:
 		if asked.route_row(id) != null:
@@ -1363,7 +1363,8 @@ static func _walked_director(day: int, seed_value: int, spec: DaySpec) -> EventD
 	director.use_way_on(FakeWayOn.new())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	director.start_day(day, _no_plans(), rng, spec.director_sends())
+	director.start_day(day, FakeWalkEvents.new().set_plans(_no_plans()), rng,
+			spec.director_sends())
 	return director
 
 ## Walks her on the street past `ON_HER_WAY_AFTER`, rigs the man shouting as the next marble on her
@@ -1446,7 +1447,7 @@ static func _day_one(map: CityMap, route: TutorialRoute) -> EventDirector:
 		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	director.start_day(1, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(1, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	return director
 
 ## What the director hands out with her at `tile` walking `way` (north unless given), after
@@ -1562,7 +1563,7 @@ func _test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t: Test
 		plans.append(EventPlan.new(Shipped.rows().by_id("cat_dash"), Vector2.INF))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	director.start_day(2, plans, rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(2, FakeWalkEvents.new().set_plans(plans), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var before := ""
 	for _i in 5:
 		before += _handed_at(director, Vector2i(4, 70))
@@ -1603,7 +1604,7 @@ func _test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t: TestRunne
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
-		director.start_day(day, _no_plans(), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+		director.start_day(day, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 		var held := director.route_row("schoolchildren") != null
 		if held != (day >= 2 and day <= 7):
 			wrong.append(day)
@@ -1622,7 +1623,7 @@ func _test_the_street_chase_is_rigged_on_day_3_alone(t: TestRunner) -> void:
 		director.use_way_on(FakeWayOn.new())
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
-		director.start_day(day, _a_days_moments(day), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+		director.start_day(day, FakeWalkEvents.new().set_plans(_a_days_moments(day)), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 		var bag := director.route_bag()
 		if bag.left() > 0 and bag.bag_in_front() == ["charging_dog"]:
 			bag.skip(1)
@@ -1640,6 +1641,6 @@ func _test_the_street_chase_is_rigged_on_day_3_alone(t: TestRunner) -> void:
 	forced_three.force("cyclist", 1.0)
 	var rng_three := RandomNumberGenerator.new()
 	rng_three.seed = 5
-	forced_three.start_day(3, _no_plans(), rng_three, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	forced_three.start_day(3, FakeWalkEvents.new().set_plans(_no_plans()), rng_three, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	t.check(forced_three.route_bag().left() == 0 and forced.route_bag().left() == 0,
 			"under --force nothing is rigged into her route's bag, day 3 included")

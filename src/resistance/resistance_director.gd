@@ -2055,9 +2055,8 @@ func _a_roadblock_the_day_placed(id: String, paths: Dictionary,
 		reach: float) -> EventPlan:
 	var nearest: EventPlan = null
 	var nearest_distance := INF
-	for plan in _walk.plans():
-		if plan.row_id() != id or not plan.is_placed() or plan.is_spent() or plan.is_door() \
-				or plan.is_in_the_wall():
+	for plan in _walk.placed_and_unspent():
+		if plan.row_id() != id or plan.is_door() or plan.is_in_the_wall():
 			continue
 		var from := _touched_from(plan, paths, reach)
 		var distance := float(paths[from]) if from != NO_TILE else INF
