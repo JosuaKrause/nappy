@@ -17,7 +17,7 @@ extends RefCounted
 ##
 ## - **The share that are the top rung's hunters** (`share_that_hunts()`): rows that hunt for her once her
 ##   heat reaches the rung where the roadblock's guard and the two vans hunt her
-##   (`EventDef.hunts_for_her()`), ordinary places at every lower heat. Read off the rows' own answers, not
+##   (`Shipped.is_on_the_lethal_rung()`), ordinary places at every lower heat. Read off the rows' own answers, not
 ##   off a dawn planned at that heat (which would place more patrols, a different day).
 ## - **The share that end the day or pursue her** (`share_that_ends_or_pursues()`): rows that
 ##   `ends_the_day()` or `pursues()` as they stand cold, with no heat. A reading beside the first, which
@@ -50,7 +50,7 @@ func reading(events: Array[EventPlan], map: CityMap, corridor: Corridor, priced 
 			continue
 		var def := plan.row()
 		read.take(_price_of(def) if priced else UNPRICED, def.ends_the_day() or def.pursues(),
-				def.hunts_for_her())
+				Shipped.is_on_the_lethal_rung(def))
 	return read
 
 func _is_on_her_route(plan: EventPlan, map: CityMap, corridor: Corridor) -> bool:

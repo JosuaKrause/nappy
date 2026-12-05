@@ -928,7 +928,7 @@ func _test_a_raised_hand_is_counted_warned_and_the_charge_chased(t: TestRunner) 
 	counter.listen(EventBus)
 	var day := counter.run.header().day()
 	var def := Shipped.rows() \
-			.out_of_the_car(DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY))
+			.man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY))
 	var man_where := WhereSheIs.nowhere()
 	var man := _charger(t, def, man_where)
 	man.global_position = Vector2(150.0, 0.0)

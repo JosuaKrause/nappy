@@ -61,15 +61,11 @@ func _test_every_shape_of_every_row_is_fair(t: TestRunner) -> void:
 ## does at every heat, `EventDef.drives()`, which is not a rung — `tests/test_police_car.gd`.)
 func _test_the_ladder_has_a_top(t: TestRunner) -> void:
 	for def in CatalogueRows.every():
-		if not def.answers_to_heat() or def.hunts_for_her():
+		if not def.answers_to_heat() or Shipped.is_on_the_lethal_rung(def):
 			continue
 		for level in EventCatalogue.heat_levels():
 			t.check(not Shipped.rows().heated(def, level).ends_the_day(),
 					"'%s' presses without ever ending the day (heat %d)" % [def.id(), level])
-	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-		var out := Shipped.rows().out_of_the_car(DaySpec.for_day(day))
-		t.check(not out.ends_the_day() and out.pursuit().stop_excitement() > 0.0,
-				"day %d: the man a patrol car lets out stops her rather than ending the day" % day)
 
 ## The lethal rung: below its own threshold a `HUNTS` row is untouched, and at or above it, it
 ## pursues, keeps ending the day, and its derived numbers satisfy the pursuit contract measured from
@@ -81,7 +77,7 @@ func _test_the_ladder_has_a_top(t: TestRunner) -> void:
 func _test_a_hunts_row_wakes_up_at_its_own_threshold(t: TestRunner) -> void:
 	var checked := 0
 	for def in CatalogueRows.every():
-		if not def.hunts_for_her():
+		if not Shipped.is_on_the_lethal_rung(def):
 			continue
 		checked += 1
 		for level in EventCatalogue.heat_levels():
@@ -92,7 +88,8 @@ func _test_a_hunts_row_wakes_up_at_its_own_threshold(t: TestRunner) -> void:
 						and hot.ends_the_day() == def.ends_the_day(),
 						"'%s' heat %d: it lets its men out iff at or past its own threshold, never "
 						% [def.id(), level] + "chasing her itself")
-				var man := Shipped.rows().out_of_the_car(DaySpec.for_day(10), false)
+				var man := Shipped.rows().man_out_of(
+						Shipped.rows().heated(def, EventDef.HEAT_HUNTS_LEVEL), DaySpec.for_day(10))
 				t.check(man.ends_the_day(), "'%s': and its men's catch ends the day" % def.id())
 				var reach := PursuitSpec.standoff(man.chase_speed(), man.standoff_reach())
 				t.check(not should_hunt or (reach < hot.notice_within()
@@ -139,7 +136,7 @@ func _cold_raid() -> EventDef:
 ## above.
 func _test_the_raid_hunts_past_its_own_threshold(t: TestRunner) -> void:
 	var cold := _cold_raid()
-	t.check(cold.hunts_for_her(),
+	t.check(Shipped.is_on_the_lethal_rung(cold),
 			"the raid answers to the resistance, on the hunting rung")
 	for level in EventCatalogue.heat_levels():
 		var hot := Shipped.rows().heated(cold, level)
@@ -173,7 +170,7 @@ func _cold_roadblock() -> EventDef:
 ## for the reason given on the raid above.
 func _test_the_roadblock_hunts_past_its_own_threshold(t: TestRunner) -> void:
 	var cold := _cold_roadblock()
-	t.check(cold.hunts_for_her(),
+	t.check(Shipped.is_on_the_lethal_rung(cold),
 			"the roadblock answers to the resistance, the lethal way")
 	t.check(not cold.ends_the_day(), "cold, it is still only a closed street")
 	for level in EventCatalogue.heat_levels():
@@ -255,7 +252,7 @@ func _cold_patrol() -> EventDef:
 ## not just cold vs. full heat, which would pass even if the ladder dipped in the middle.
 func _test_the_patrol_presses_more_and_louder(t: TestRunner) -> void:
 	var cold := _cold_patrol()
-	t.check(cold.answers_to_heat() and not cold.hunts_for_her(),
+	t.check(cold.answers_to_heat() and not Shipped.is_on_the_lethal_rung(cold),
 			"the patrol answers to the resistance, the way that never hunts")
 	var last_population := cold.most_in_a_day()
 	var last_intensity := cold.peak()
@@ -295,7 +292,7 @@ func _test_the_patrol_investigates_past_the_threshold(t: TestRunner) -> void:
 		t.check(not hot.pursues(), "heat %d: and the car itself never pursues her" % level)
 		if should_investigate:
 			for day: int in [8, 9]:
-				var officer := Shipped.rows().out_of_the_car(DaySpec.for_day(day))
+				var officer := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(day))
 				var standoff := PursuitSpec.standoff(officer.chase_speed(),
 						officer.standoff_reach())
 				t.check(standoff < hot.notice_within() and hot.notice_within() <= hot.heard_within(),
@@ -377,7 +374,7 @@ func _test_the_patrol_stops_once_it_notices(t: TestRunner) -> void:
 	var stopped_at := instance.position
 	var officer_where := WhereSheIs.nowhere()
 	var officer := EventInstance.new()
-	var out := Shipped.rows().out_of_the_car(DaySpec.for_day(6))
+	var out := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(6))
 	officer.setup(out, instance.where_its_officer_may_get_out(out, 0, 1)[0], PackedVector2Array(),
 			Vector2.RIGHT,
 			EventSurroundings.new().reading(Shipped.rows()).hearing(officer_where))
@@ -494,7 +491,7 @@ func _test_a_van_that_saw_her_out_of_view_never_stops_past_its_notice(t: TestRun
 func _test_a_van_lets_no_man_out_under_a_covered_corner(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"),
 			Tuning.RESISTANCE_GOAL)
-	var man := Shipped.rows().out_of_the_car(DaySpec.for_day(10), false)
+	var man := Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(10))
 	var cover := TouchCover.joystick()
 	var corner_width := cover.left_corner().end.x * Tuning.VIEW_HALF_EXTENT.x * 2.0 \
 			/ cover.design_box().x
@@ -541,7 +538,7 @@ func _parked_van(t: TestRunner, hot: EventDef, where: WhereSheIs) -> EventInstan
 			EventSurroundings.new().reading(Shipped.rows()).hearing(where))
 	t.add_child(instance)
 	instance.set_process(false)
-	instance.lets_out_as(Shipped.rows().out_of_the_car(DaySpec.for_day(10), false))
+	instance.lets_out_as(Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(10)))
 	return instance
 
 ## `EventInstance.restore()` restores age and distance travelled so a streamed-out event picks up

@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 	_test_the_silhouette_is_the_badges_body_and_wheels(t)
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
+	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at
@@ -1005,3 +1006,33 @@ func _test_every_copy_of_a_row_keeps_its_ground_weights(t: TestRunner) -> void:
 		t.check(copy != row and set_under_one, "'%s' is copied, and weighed under one on a ground"
 				% row.id())
 		t.check(kept, "and its copy keeps its weight on every kind of ground")
+
+## **The man a vehicle lets out is chosen from the vehicle's live hunt**, so each vehicle that lets
+## men out today gets the man it gets today: out of the patrol car at every level it investigates
+## his catch is a stop and never the end of the day, out of the night raid's van and the unmarked
+## van at every level they hunt it ends the day, and the day's pursuer on foot is the man either
+## way. The same vehicle on the same day is handed the same man, and a copy that lets nobody out
+## presses by no man.
+func _test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var levels := EventCatalogue.heat_levels()
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var spec := DaySpec.for_day(day)
+		var own := rows.on_foot_on(spec)
+		for level in range(EventDef.HEAT_INVESTIGATES_LEVEL, levels):
+			var patrol := rows.heated(rows.by_id("police_patrol"), level)
+			var stopper := rows.man_out_of(patrol, spec)
+			t.check(stopper.id() == own.id()
+					and not stopper.ends_the_day() and stopper.pursuit().stop_excitement() > 0.0
+					and rows.man_out_of(patrol, spec) == stopper,
+					"day %d, heat %d: the patrol car's man is %s, whose catch is a stop"
+					% [day, level, own.id()])
+		for id: String in ["night_raid", "abduction"]:
+			for level in range(EventDef.HEAT_HUNTS_LEVEL, levels):
+				var van := rows.heated(rows.by_id(id), level)
+				var taker := rows.man_out_of(van, spec)
+				t.check(taker.id() == own.id()
+						and taker.ends_the_day() and taker.pursuit().stop_excitement() == 0.0
+						and rows.man_out_of(van, spec) == taker,
+						"day %d, heat %d: %s's man is %s, whose catch ends the day"
+						% [day, level, id, own.id()])

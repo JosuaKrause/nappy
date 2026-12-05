@@ -1899,7 +1899,7 @@ func _charging_dog() -> EventDef:
 ## `RunState.resistance().progress()`, more of them and louder, and past
 ## `EventDef.HEAT_INVESTIGATES_LEVEL` it stops merely patrolling and starts investigating: it stops
 ## on its road once she is close and a policeman gets out and pursues her
-## (`EventDef.investigates()`, `out_of_the_car()`), whose catch costs her and never ends the day by
+## (`EventDef.investigates()`, `man_out_of()`), whose catch costs her and never ends the day by
 ## itself. The car never ends the day, whatever the heat, and never strikes her while it
 ## stands for him; the unmarked van is the rung that hunts.
 func _police_patrol() -> EventDef:
@@ -2207,7 +2207,7 @@ func _roadblock_draft(id: String, reach: float, picture: EventDef.Look) -> Event
 ## (population and intensity are `PRESSES`'s axes). At and above it, the derived copy stops idling
 ## for a stranger and hunts her with its men: it stays parked and solid, and once she is within
 ## `EventDef.HEAT_HUNTS_WITHIN` of it along a clear line it lets two men out at its door,
-## `out_of_the_car()`'s hunting copy, whose catch ends the day (inbox #669 in coral-lark). The van
+## `man_out_of()`'s hunting copy, whose catch ends the day (inbox #669 in coral-lark). The van
 ## keeps ending the day throughout, so its own 54px still takes her once its telegraph is over, as the
 ## cold van's does. See `EventDef.at_heat()`.
 func _abduction() -> EventDef:
@@ -2481,15 +2481,17 @@ func on_foot_on(spec: DaySpec) -> EventDef:
 			else "policeman_giving_chase")
 
 ## Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id and
-## whether his catch is a stop. See `out_of_the_car()`.
-var _out_of_the_car: Dictionary[String, EventDef] = {}
+## whether his catch is a stop. See `man_out_of()`.
+var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 
-## **The man an investigating vehicle lets out** (`EventDef.investigates()`): the patrol car's one,
-## the hunting raid's and unmarked van's two. The day's pursuer on foot (`on_foot_on()`, a policeman
-## through day 8, a guardsman from day 9), his own row, getting out at the vehicle's door in her
-## view (merry-stork; inbox #669 in coral-lark).
+## **The man `vehicle` lets out on the walk `spec` describes** (`EventDef.investigates()`): the
+## patrol car's one, the hunting raid's and unmarked van's two. `vehicle` is the row as it is sent, and
+## the man is chosen from its live hunt (`EventDef.presses_by_its_men()`), so a vehicle that hunts
+## under no heat is asked what it does and not what rung it stands on. He is the day's pursuer on foot
+## (`on_foot_on()`, a policeman through day 8, a guardsman from day 9), his own row, getting out at the
+## vehicle's door in her view (merry-stork; inbox #669 in coral-lark).
 ##
-## **Out of the patrol car (`stops`), his catch is a stop, not the end of the day**
+## **Out of a vehicle whose hunt presses (the patrol car), his catch is a stop, not the end of the day**
 ## (`PursuitSpec.stop_excitement()`, `OFFICER_STOP_EXCITEMENT`): when he reaches her he stops, his
 ## field lands a substantial cost on her, and he and every man his vehicle let out walk back to it.
 ## **Out of a hunting van his catch ends the day**, as the van's own hunt did (the unmarked van's
@@ -2505,13 +2507,13 @@ var _out_of_the_car: Dictionary[String, EventDef] = {}
 ## `all()` holds this copy to on load). Every other number is his own row's.
 ##
 ## A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
-func out_of_the_car(spec: DaySpec, stops := true) -> EventDef:
-	return _out_of(on_foot_on(spec), stops)
+func man_out_of(vehicle: EventDef, spec: DaySpec) -> EventDef:
+	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men())
 
-## The man `out_of_the_car()` describes, made from the pursuer on foot `on_foot`.
+## The man `man_out_of()` describes, made from the pursuer on foot `on_foot`.
 func _out_of(on_foot: EventDef, stops: bool) -> EventDef:
 	var key := on_foot.id() + (":stops" if stops else ":hunts")
-	if not _out_of_the_car.has(key):
+	if not _men_out_of_vehicles.has(key):
 		var draft := on_foot.redraft()
 		draft.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
 		var chase := on_foot.pursuit().starting_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER).standing()
@@ -2519,8 +2521,8 @@ func _out_of(on_foot: EventDef, stops: bool) -> EventDef:
 			draft.lethal(LethalSpec.none())
 			chase = chase.stopping_her_for(OFFICER_STOP_EXCITEMENT)
 		draft.pursuit(chase)
-		_out_of_the_car[key] = draft.build()
-	return _out_of_the_car[key]
+		_men_out_of_vehicles[key] = draft.build()
+	return _men_out_of_vehicles[key]
 
 ## **Day 13's task guard, sent at her from out of her view**
 ## (`ResistanceDirector._set_the_task_guard_on_her()`): the robber a task sends
@@ -2550,7 +2552,7 @@ var _task_guard_sent: EventDef = null
 ## the derived copy `investigates`: the van stays where it stands, and the moment she is within
 ## `EventDef.HEAT_HUNTS_WITHIN` (at the run's charger reach, 225px as shipped) of it along a clear
 ## line it lets two men out at its door on her side, who pursue her under the pursuit contract
-## (`EventCatalogue.out_of_the_car()`'s hunting copy, a guardsman on day 10) and whose catch ends
+## (`EventCatalogue.man_out_of()`'s hunting copy, a guardsman on day 10) and whose catch ends
 ## the day (inbox #669 in coral-lark). Men who give up or run out their chase walk back to the van,
 ## which stands over its block for the rest of the day. The van itself never ends the day, cold or
 ## hot. See `EventDef.at_heat()`.

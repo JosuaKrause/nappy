@@ -110,9 +110,10 @@ func run(t: TestRunner) -> void:
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 		var spec := DaySpec.for_day(day)
 		_variant("on_foot@day%d" % day, Shipped.rows().on_foot_on(spec))
-		_variant("out_of_the_car@day%d" % day, Shipped.rows().out_of_the_car(spec))
+		_variant("out_of_the_car@day%d" % day,
+				Shipped.rows().man_out_of(Shipped.investigating_patrol(), spec))
 		_variant("out_of_the_car_goes@day%d" % day,
-				Shipped.rows().out_of_the_car(spec, false))
+				Shipped.rows().man_out_of(Shipped.hunting_van(), spec))
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value)
 		for day in DAYS:

@@ -931,7 +931,7 @@ func call_back_its_officers(stopped_by: EventInstance) -> void:
 			if officer != stopped_by:
 				officer._be_done()
 
-## **Takes the man this vehicle lets out** (`EventCatalogue.out_of_the_car()`: the day's pursuer on
+## **Takes the man this vehicle lets out** (`EventCatalogue.man_out_of()`: the day's pursuer on
 ## foot, whose catch is a stop out of the patrol car and ends the day out of a hunting van), as
 ## `EventsAhead.let_the_officers_out()` hands it every tick. Where he gets out
 ## (`where_its_officer_may_get_out()`) is worked out from his own row, both for whether the vehicle
@@ -2356,11 +2356,6 @@ func was_warned_of() -> bool:
 ## Whether it comes after her (its row's `pursuit`).
 func pursues() -> bool:
 	return _def.pursues()
-
-## Whether it hunts for her (`EventDef.hunts_for_her()`): at the heat that hunts it stops being a place
-## and starts being a hunter, the roadblock's guard or a van that lets out men who pursue her.
-func hunts_for_her() -> bool:
-	return _def.hunts_for_her()
 
 ## **Forgets how long she has been running from it** (`EventPursuit.forget_her_run()`), so its
 ## chase does not give up because she ran; nothing for an event with no pursuit. A scene recipe's
