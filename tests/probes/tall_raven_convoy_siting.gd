@@ -67,7 +67,7 @@ func _walk(forced: bool) -> Dictionary:
 				director.force("military_convoy", FORCED_INTERVAL)
 			var director_rng := RandomNumberGenerator.new()
 			director_rng.seed = hash("tall-raven:ahead:%d:%d" % [map.city_seed(), day])
-			director.start_day(day, planned, director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+			director.start_day(day, FakeWalkEvents.new().set_plans(planned), director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 			_walk_a_day(map, director, day, FORCED_SECONDS if forced else Tuning.day_length(day), out)
 	return out
 

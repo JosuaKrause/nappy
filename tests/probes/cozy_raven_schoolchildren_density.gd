@@ -58,7 +58,7 @@ func _walk(map: CityMap, day: int) -> Dictionary:
 	var director := EventDirector.new(Shipped.rows(), map)
 	var director_rng := RandomNumberGenerator.new()
 	director_rng.seed = hash("olive-badger:ahead:%d:%d" % [map.city_seed(), day])
-	director.start_day(day, planned, director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+	director.start_day(day, FakeWalkEvents.new().set_plans(planned), director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 	var y_max: float = map.world_size().y
 	var pos := CrowdLanes.arterial_pavement(map)
 	pos.y = y_max * 0.5

@@ -204,12 +204,22 @@ func ground() -> RowGround:
 func unit_draw() -> UnitDraw:
 	return _unit_draw
 
+## **The walk's plans that are placed and not yet spent**, in the order of `plans()`: what a row is
+## kept clear of, and what a question about the day's standing plans is asked of, so no caller filters
+## the raw list itself. A new array each call, since a plan places and spends as she walks.
+func placed_and_unspent() -> Array[EventPlan]:
+	var live: Array[EventPlan] = []
+	for plan in _plans:
+		if plan.is_placed() and not plan.is_spent():
+			live.append(plan)
+	return live
+
 ## **The walk's placed, unspent plans standing inside `area`** (world space), by where each was
 ## placed: what a section holds, which day 13's swap spends when it puts its roadblock across the
 ## section (`EventsAhead.swap_in_a_section()`).
 func placed_within(area: Rect2) -> Array[EventPlan]:
 	var found: Array[EventPlan] = []
-	for plan in _plans:
-		if plan.is_placed() and not plan.is_spent() and area.has_point(plan.placed_at()):
+	for plan in placed_and_unspent():
+		if area.has_point(plan.placed_at()):
 			found.append(plan)
 	return found
