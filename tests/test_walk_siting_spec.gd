@@ -380,7 +380,7 @@ class _RecordingDirector extends EventDirector:
 	var sitings: Array[WalkSiting] = []
 
 	## Overrides EventDirector.start_day.
-	func start_day(_day: int, _plans: Array[EventPlan], _rng: RandomNumberGenerator,
+	func start_day(_day: int, _walk: WalkEvents, _rng: RandomNumberGenerator,
 			sends: DaySpec.DirectorSends, siting: WalkSiting = null, _heat: int = 0,
 			wait_share := 1.0) -> void:
 		handed.append(sends)

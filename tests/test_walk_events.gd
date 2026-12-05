@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_a_point_is_clear_of_the_walk_past_each_plans_clearance(t)
 	_test_the_walk_asks_only_the_plans_that_keep_ground_clear_and_keeps_up_with_the_walk(t)
 	_test_what_stands_inside_an_area(t)
+	_test_the_plans_placed_and_not_yet_spent(t)
 	_test_the_walk_sorts_the_plans_a_place_sets_off_and_the_ones_that_call_in(t)
 	_test_the_walk_holds_the_days_locations(t)
 
@@ -119,6 +120,25 @@ func _test_what_stands_inside_an_area(t: TestRunner) -> void:
 	walk.take([inside, outside, spent, unplaced] as Array[EventPlan])
 	t.check(walk.placed_within(Rect2(64, 64, 128, 128)) == ([inside] as Array[EventPlan]),
 			"what stands inside an area is the placed, unspent plans standing in it")
+
+## **The live plans** (`placed_and_unspent()`, what the director keeps a row sent ahead of her clear of):
+## the placed ones not yet spent, in the walk's order, one a plan placed later joins and one spent
+## since drops out, and not one never placed.
+func _test_the_plans_placed_and_not_yet_spent(t: TestRunner) -> void:
+	var first := _row("busker", Vector2(100, 100))
+	var second := _row("cafe_tables", Vector2(400, 100))
+	var spent := _row("cafe_tables", Vector2(120, 120))
+	spent.spend()
+	var unplaced := _row("cat_dash", Vector2.INF)
+	var walk := WalkEvents.new()
+	walk.take([first, spent, unplaced, second] as Array[EventPlan])
+	t.check(walk.placed_and_unspent() == ([first, second] as Array[EventPlan]),
+			"the live plans are the placed ones not yet spent, in the walk's order")
+	var later := _row("cat_dash", Vector2(900, 100))
+	walk.add(later)
+	first.spend()
+	t.check(walk.placed_and_unspent() == ([second, later] as Array[EventPlan]),
+			"a plan added joins them and one spent since leaves them")
 
 ## The plans the set-off watch and the summon visit each tick are the walk's plans of those rows, in
 ## the walk's order, with every plan added since sorted too and a new walk sorted afresh.

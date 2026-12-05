@@ -166,10 +166,10 @@ var _return_owed := false
 ## for the rest of the day. Set by `owe_the_return()` and never cleared until `start_day()`: once
 ## the return owes its pressure, the pacing stays tight even if the phase drops back to walking.
 var _return_pacing := false
-## The walk's plans, as `start_day()` was handed them (the walk's own store, which a unit's draw
-## adds to as she walks): what a row the director sends ahead of her is kept clear of
-## (`_clear_of_the_plans()`).
-var _plans: Array[EventPlan] = []
+## The walk's events, as `start_day()` was handed them (the walk's own store of plans, which a unit's
+## draw adds to as she walks): asked which plans are placed and not yet spent, which a row the
+## director sends ahead of her is kept clear of (`_clear_of_the_plans()`).
+var _walk := WalkEvents.new()
 ## What the sweep in hand asks of the day's plans (`_begin_a_sweep()`), null outside one.
 var _nearby: NearbyPlans = null
 ## Where today's region-door bodies stand — a hut, a boom or an alley post. Read off the day's own
@@ -234,7 +234,7 @@ func _init(rows: EventCatalogue, map: CityMap, navigator: Navigator = null) -> v
 ## rows its plan left unplaced, in a route bag of those alone. There is no default: a caller
 ## says what its walk sends. `wait_share` is the share of `AHEAD_INTERVAL` the walk lets pass
 ## between two handouts (`DaySpec.handout_wait_share()`).
-func start_day(day: int, plans: Array[EventPlan],
+func start_day(day: int, walk: WalkEvents,
 		rng: RandomNumberGenerator, sends: DaySpec.DirectorSends,
 		siting: WalkSiting = null, heat: int = 0, wait_share := 1.0) -> void:
 	_owed.clear()
@@ -265,10 +265,10 @@ func start_day(day: int, plans: Array[EventPlan],
 	_walked = 0.0
 	_since_the_last_look = 0.0
 	_siting = siting
-	_plans = plans
+	_walk = walk
 	# The first pursuer the day owes, for day 3's lesson — see `_teach_the_run()`.
 	var lesson: EventDef = null
-	for plan in plans:
+	for plan in walk.plans():
 		# A door body is read off the same list, so "where do today's doors stand" is answered once,
 		# by the plan (`EventPlan.is_door()`), rather than by a second wire from the region planner to
 		# here. The huts and posts are the bodies that inspect her and the boom is the one that does
@@ -1625,21 +1625,14 @@ func _clear_of_the_plans(path: PackedVector2Array, def: EventDef) -> bool:
 ## hand where there is one (`_begin_a_sweep()`) and worked out from the day's plans where not.
 func _live_plans_near(path: PackedVector2Array) -> Array[EventPlan]:
 	if _nearby == null:
-		return _placed_and_unspent()
+		return _walk.placed_and_unspent()
 	return _nearby.near(path)
-
-func _placed_and_unspent() -> Array[EventPlan]:
-	var live: Array[EventPlan] = []
-	for plan in _plans:
-		if plan.is_placed() and not plan.is_spent():
-			live.append(plan)
-	return live
 
 ## **Opens a sweep of asks** made while nothing they depend on changes: the day's plans asked of
 ## are worked out once (`_live_plans_near()`), and so is each leg the way on gives
 ## (`WayOn.begin_a_sweep()`). Closed by `_end_the_sweep()`.
 func _begin_a_sweep() -> void:
-	_nearby = NearbyPlans.new(_placed_and_unspent(), EventScheduler.EVENT_SPACING_ANY)
+	_nearby = NearbyPlans.new(_walk.placed_and_unspent(), EventScheduler.EVENT_SPACING_ANY)
 	way_on().begin_a_sweep()
 
 func _end_the_sweep() -> void:

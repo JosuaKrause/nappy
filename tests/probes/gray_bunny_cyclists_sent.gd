@@ -68,7 +68,7 @@ func _measure() -> int:
 			var director := EventDirector.new(Shipped.rows(), map)
 			var director_rng := RandomNumberGenerator.new()
 			director_rng.seed = hash("gray-bunny:ahead:%d:%d" % [map.city_seed(), day])
-			director.start_day(day, planned, director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
+			director.start_day(day, FakeWalkEvents.new().set_plans(planned), director_rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
 			var counts := _walk_a_day(map, navigator, director, day, planned)
 			sent_total += int(counts["all"])
 			print("GB seed %d day %2d: sent %2d, cyclists %2d, in a field kept clear %2d, withdrawn %d (a plan in the field %d), other lethal %2d (in a field %d)"
