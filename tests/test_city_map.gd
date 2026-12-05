@@ -31,6 +31,9 @@ const SCENE := "res://scene-recipes/task-07-package.json"
 const _NOT_COMPARED: Array[String] = ["world", "_navigator", "moves", "separation", "_network",
 		"_tiles_by_type"]
 
+## The hand-drawn map the tiles-of-a-type case switches the scene's edges on.
+const _SCENE_EDGE_SIZE := Vector2i(30, 12)
+
 ## How far apart the tiles are that `_answers()` asks one tile at a time, each way.
 const _STRIDE := 3
 
@@ -50,6 +53,36 @@ func run(t: TestRunner) -> void:
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
 	_test_a_new_day_moves_the_day_record(t)
+	_test_the_tiles_of_a_type_follow_the_scene_edges(t)
+
+## `tiles_of_type()` answers what `tile_at()` answers now: its cached list is dropped each time the
+## recipe window or the stretch is switched, whichever of `show_stretch()`, `witness_only()`,
+## `restore_edges()` and `drop_the_stretch()` switches it. Each answer equals a fresh scan, asked
+## before and after every switch. Hand-drawn, since the case is one tile in a bounded recipe.
+func _test_the_tiles_of_a_type_follow_the_scene_edges(t: TestRunner) -> void:
+	var map := CityMap.new(_SCENE_EDGE_SIZE)
+	map.show_recipe_window(Rect2i(2, 2, 10, 6))
+	map.begin_stretch()
+	map.add_stretch_tile(Vector2i(4, 4), GameEnums.TileType.SIDEWALK)
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "a map with a recipe window and a stretch")
+	map.show_stretch()
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "once the stretch is shown")
+	var edges := map.witness_only()
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "with the edges switched off")
+	map.restore_edges(edges)
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "with the edges restored")
+	map.drop_the_stretch()
+	_check_the_tiles_of_a_type_are_a_scan(t, map, "once the stretch is dropped")
+
+func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: String) -> void:
+	for type: GameEnums.TileType in [GameEnums.TileType.ALLEY, GameEnums.TileType.SIDEWALK,
+			GameEnums.TileType.BUILDING]:
+		var scan: Array[Vector2i] = []
+		for y in _SCENE_EDGE_SIZE.y:
+			for x in _SCENE_EDGE_SIZE.x:
+				if map.tile_at(Vector2i(x, y)) == type:
+					scan.append(Vector2i(x, y))
+		t.check(map.tiles_of_type(type) == scan, "%s: the tiles of type %d are a fresh scan" % [when, type])
 
 ## A new day repaints the map, which replaces the day's records with no closure to write them, so
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)

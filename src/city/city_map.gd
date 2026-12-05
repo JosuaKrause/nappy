@@ -91,11 +91,13 @@ func witness_only() -> Array[bool]:
 	var was: Array[bool] = [_recipe_exterior, _stretch_active]
 	_recipe_exterior = false
 	_stretch_active = false
+	_tiles_by_type.clear()
 	return was
 
 func restore_edges(was: Array[bool]) -> void:
 	_recipe_exterior = was[0]
 	_stretch_active = was[1]
+	_tiles_by_type.clear()
 ## Block coordinate -> BlockPlan. The arc each block may travel, fixed at generation.
 ##
 ## Keyed by the block that **anchors a lot**, which is not always one block: a four-block calm zone
@@ -711,6 +713,7 @@ func tree_move_sources() -> Array[Vector2i]:
 func show_recipe_window(window: Rect2i) -> void:
 	_recipe_bounds = window
 	_recipe_exterior = true
+	_tiles_by_type.clear()
 
 ## Lists the road closure `closure` among those a recipe hands the city (`_recipe_closures`).
 func add_recipe_closure(closure: RoadClosure) -> void:
@@ -731,6 +734,7 @@ func add_stretch_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 	var index := tile.y * _size.x + tile.x
 	_stretch[index] = 1
 	_tiles[index] = type
+	_tiles_by_type.clear()
 
 ## Replaces the lots of buildings the city stands (`_building_rects`).
 func set_building_lots(lots: Array[Rect2i]) -> void:
@@ -765,12 +769,14 @@ func keep_dawn_ground() -> void:
 ## Makes the stretch what the single-tile questions answer (`_stretch_active`).
 func show_stretch() -> void:
 	_stretch_active = true
+	_tiles_by_type.clear()
 
 ## Empties the stretch and stops showing it, so the single-tile questions answer the whole map
 ## again (`_stretch`, `_stretch_active`).
 func drop_the_stretch() -> void:
 	_stretch_active = false
 	_stretch = PackedByteArray()
+	_tiles_by_type.clear()
 
 # ------------------------------------------------------ what the generator fixes in it ---
 # The generator and the recipe builders fill a map in as they decide each fact; each fact has a
@@ -2029,7 +2035,9 @@ func perimeter_tiles(block: Vector2i) -> Array[Vector2i]:
 				found.append(tile)
 	return found
 
-## Every tile of a given type. Cached, since the scheduler samples these every day.
+## Every tile of a given type, as `tile_at()` answers it. Cached, since the scheduler samples these
+## every day; the cache is dropped wherever the ground or what `tile_at()` shows of it changes
+## (the tiles, the recipe window, the stretch and its switch).
 func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
 	if _tiles_by_type.has(type):
 		return _tiles_by_type[type]
