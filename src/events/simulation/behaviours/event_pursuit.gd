@@ -36,7 +36,7 @@ extends EventBehaviour
 var _lunge_held := false
 ## How long the gap to her has been opening while she runs, in seconds; the chase ends at
 ## `Tuning.PURSUIT_SHAKEN_OFF`, and anything that is not her running puts it back to zero.
-var outrun_for := 0.0
+var _outrun_for := 0.0
 ## The gap to her on the previous tick, `INF` before the first.
 var last_range := INF
 
@@ -193,10 +193,10 @@ func pause_a_held_notice(delta: float) -> void:
 	if _figure.place().distance_to(her) < _figure.charge_radius():
 		_figure.hold_the_notice(delta)
 
-## Forgets how long she has been running from it (`outrun_for`), so it does not give up yet: a
+## Forgets how long she has been running from it (`_outrun_for`), so it does not give up yet: a
 ## scene recipe's relentless pursuer, through its event (`EventInstance.forget_her_run()`).
 func forget_her_run() -> void:
-	outrun_for = 0.0
+	_outrun_for = 0.0
 
 ## **She ran, so it backs off**: seconds of her running, not seconds of the gap opening, since a
 ## corner, a kerb or a body in the way resets a gap-based timer while she is plainly running. A
@@ -206,14 +206,14 @@ func forget_her_run() -> void:
 ## running counts while it is still off screen (tall-owl).
 func _shaken_off(delta: float, range_to_her: float) -> bool:
 	if _where.is_running() and not (_figure.warns_by_radius() and _figure.is_telegraphing()):
-		outrun_for += delta
+		_outrun_for += delta
 	else:
-		outrun_for = 0.0
+		_outrun_for = 0.0
 	last_range = range_to_her
 	var may_give_up: bool = _row.starts_by(PursuitSpec.Start.ARRIVES_CHASING) \
 			or _row.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE) or _figure.warns_by_radius() \
 			or _figure.chase_age() >= Tuning.PURSUIT_MIN_NOTICE
-	return outrun_for >= Tuning.PURSUIT_SHAKEN_OFF and may_give_up
+	return _outrun_for >= Tuning.PURSUIT_SHAKEN_OFF and may_give_up
 
 ## **How far it closes this tick while its telegraph runs, and whether it lunges.** It closes to the
 ## stand-off, holds it, and lunges when she reaches it, whichever comes first of her and the clock:
@@ -255,10 +255,10 @@ func _close_through_the_telegraph(delta: float, step: float, range_to_her: float
 
 ## Overrides EventBehaviour.save.
 func save() -> Dictionary:
-	return {"lunge_held": _lunge_held, "outrun_for": outrun_for, "last_range": last_range}
+	return {"lunge_held": _lunge_held, "outrun_for": _outrun_for, "last_range": last_range}
 
 ## Overrides EventBehaviour.restore.
 func restore(state: Dictionary) -> void:
 	_lunge_held = bool(state.get("lunge_held", false))
-	outrun_for = float(state.get("outrun_for", 0.0))
+	_outrun_for = float(state.get("outrun_for", 0.0))
 	last_range = float(state.get("last_range", INF))
