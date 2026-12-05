@@ -489,18 +489,19 @@ func _test_a_row_handed_to_the_director_is_recorded_unplaced(t: TestRunner) -> v
 			.draw(_street(), _Bag.new(["military_convoy"] as Array[String]), [])
 	t.check(handed.size() == 1 and not handed[0].is_placed(),
 			"a truck the walk hands the director is answered with no position")
-	t.check(handed.size() == 1 and locations.recorded.values().has(handed[0]),
-			"and it is what its location records, so its street stands nothing else")
+	t.check(handed.size() == 1 and not locations.recorded.values().has(handed[0]),
+			"and no location records it, since a truck is laid nowhere in its street")
 	var kept := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1) \
 			.draw(_street(), _Bag.new(["military_convoy"] as Array[String]), [])
 	t.check(kept.size() == 1 and kept[0].is_placed(),
 			"the same truck on a walk that hands the director none is placed on its street")
 
-## **A truck is not one of a street's marbles** (gentle-owl 57, "one per street"): a street that draws
-## one marble draws on past the truck it owes the director, and stands the row after it alone; a walk
-## that hands the director nothing counts the truck as the street's one marble.
+## **A truck is not one of a street's marbles** (inbox #1185 in gentle-owl, "one per street"): a street
+## that draws one marble draws on past every truck it owes the director, and stands the row after them
+## alone, on a location of its own that no truck took; a walk that hands the director nothing counts
+## the truck as the street's one marble.
 func _test_a_truck_handed_to_the_director_is_not_the_streets_marble(t: TestRunner) -> void:
-	var ids: Array[String] = ["military_convoy", "cafe_tables"]
+	var ids: Array[String] = ["military_convoy", "military_convoy", "cafe_tables"]
 	var rows := _rows(ids)
 	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
 	var placed := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1, escape.hands_the_director) \
@@ -513,8 +514,9 @@ func _test_a_truck_handed_to_the_director_is_not_the_streets_marble(t: TestRunne
 		else:
 			owed += 1
 	var expected: Array[String] = ["cafe_tables"]
-	t.check(owed == 1 and standing == expected,
-			"the street owes its truck and stands its one row (%d owed, standing %s)" % [owed, standing])
+	t.check(owed == 2 and standing == expected,
+			"the street owes both its trucks and stands its one row (%d owed, standing %s)"
+			% [owed, standing])
 	var counted := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1) \
 			.draw(_street(), _Bag.new(ids), [])
 	t.check(counted.size() == 1 and counted[0].row_id() == "military_convoy",

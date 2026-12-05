@@ -1457,7 +1457,7 @@ func _test_the_escape_bag_keeps_the_players_order(t: TestRunner) -> void:
 const STREETS_A_MIXED_BAG_MAY_STILL_EMPTY := 3
 
 ## **A street stands at most one of the escape's rows, and a marble its rules refuse stays in the bag**
-## (gentle-owl 57: "one per street. fill empty in if any segment or location in the street has an
+## (inbox #1185 in gentle-owl: "one per street. fill empty in if any segment or location in the street has an
 ## event"). Placing changes nothing by being noted; no street stands more
 ## than one row; a bag of empty marbles stands nothing; and a bag of three roadblock marbles to one
 ## explosion, where no two bands may stand where both guards can notice her, leaves no more streets

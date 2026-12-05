@@ -202,8 +202,12 @@ func _street_counts(map: CityMap, plan: FinalePlanner.Plan,
 		dangers += here
 		if here == 0:
 			empty += 1
+	var owed := 0
+	for placement in placements:
+		if placement.row_id() == "military_convoy" and not placement.is_placed():
+			owed += 1
 	return {"streets": plan.open_streets.size(), "empty": empty, "dangers": dangers, "rows": rows,
-			"gaps": _nearest_gaps(placements)}
+			"gaps": _nearest_gaps(placements), "owed": owed}
 
 ## Each placed event's distance, in tiles, to the nearest other placed event of the three rows a plan
 ## stands (vans, roadblocks, explosions; the trucks are the director's): how spaced out the escape
@@ -229,7 +233,9 @@ func _print_plans(mix: String, rows: Array[Dictionary]) -> void:
 	var dangers := 0
 	var each := {}
 	var gaps: Array[float] = []
+	var owed := 0
 	for row in rows:
+		owed += int(row["owed"])
 		gaps.append_array(row["gaps"])
 		streets += int(row["streets"])
 		empty += int(row["empty"])
@@ -243,6 +249,8 @@ func _print_plans(mix: String, rows: Array[Dictionary]) -> void:
 	print("ESCAPE_WINNABLE [%s] | %d seeds | %.2f dangers a street, %.0f%% of streets with none | %s"
 			% [mix, rows.size(), float(dangers) / maxf(1.0, streets),
 			100.0 * empty / maxf(1.0, streets), _counts(each)])
+	print("ESCAPE_WINNABLE [%s] | trucks owed to the director a plan: %.1f" % [mix,
+			float(owed) / maxf(1.0, rows.size())])
 	if not gaps.is_empty():
 		print("ESCAPE_WINNABLE [%s] | nearest other placed event, tiles: mean %.1f, median %.1f"
 				% [mix, mean_gap, gaps[gaps.size() / 2]])
