@@ -100,6 +100,11 @@ var pursuing := false
 var raised := false
 var silenced := false
 var pelican := false
+## Whether it holds a passer-by (`is_holding_someone()`), the coat they wear (`held_coat()`) and where the
+## walker stood from its feet when it took hold (`where_the_held_stood()`).
+var holding := false
+var held_in := Color.WHITE
+var held_stood := Vector2.ZERO
 ## Where a protest points its placards (`where_its_placards_point()`); nothing to point at until
 ## set.
 var placards_point := Vector2.INF
@@ -177,6 +182,9 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.raised = instance.is_raised()
 	fake.silenced = instance.is_silenced()
 	fake.pelican = instance.is_drawn_as_a_pelican()
+	fake.holding = instance.is_holding_someone()
+	fake.held_in = instance.held_coat()
+	fake.held_stood = instance.where_the_held_stood()
 	fake.placards_point = instance.where_its_placards_point()
 	fake.flock = instance.birds()
 	fake.map = instance.world_map()
@@ -411,6 +419,18 @@ func is_silenced() -> bool:
 ## Overrides EventInstance.is_drawn_as_a_pelican.
 func is_drawn_as_a_pelican() -> bool:
 	return pelican
+
+## Overrides EventInstance.is_holding_someone.
+func is_holding_someone() -> bool:
+	return holding
+
+## Overrides EventInstance.held_coat.
+func held_coat() -> Color:
+	return held_in
+
+## Overrides EventInstance.where_the_held_stood.
+func where_the_held_stood() -> Vector2:
+	return held_stood
 
 ## Overrides EventInstance.where_its_placards_point.
 func where_its_placards_point() -> Vector2:

@@ -260,6 +260,8 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
 	flags = flags * 2 + (1 if EventPictures.gate_runs_north_south(event.facing_now()) else 0)
 	flags = flags * 2 + (1 if flashed_off else 0)
+	# A man holding a passer-by is drawn gripping them, with them beside him (`PursuerLook`).
+	flags = flags * 2 + (1 if event.is_holding_someone() else 0)
 	# A mast's lamp and arcs (`FigureLook._draw_mast()`): amber in the telegraph that opens every
 	# broadcast cycle, green with the arcs while it speaks, and neither once silenced — read off the
 	# city's broadcast clock rather than `is_telegraphing()`, which a mast passes once at creation.
@@ -272,11 +274,24 @@ func _picture_key() -> Vector4i:
 	# crosses into another sector. Whole degrees, above the protest's own poses.
 	var turn := posmod(roundi(rad_to_deg(event.facing_now().angle())),
 			360) if event.drives() else 0
+	var beside := _beside_the_figure(EventPictures.EIGHT_VIEW_BY_SECTOR[sector],
+			EightDirection.is_mirrored(sector))
 	return Vector4i(
 			flags,
-			sector + 8 * caret + 32 * _protest_pose() + 320 * turn,
+			sector + 8 * caret + 32 * _protest_pose() + 320 * turn + BESIDE_STEP * beside,
 			roundi(current_bob() * BOB_STEPS_PER_PX),
 			roundi(swell * SWELL_STEPS))
+
+## What a look that draws something beside its figure, somewhere that moves by the ground it covers, adds
+## to the key: a number that names where it stands now in whole pixels, in the view and mirror the next draw
+## lands on (`_picture_key()`'s `sector`). Zero for every look with nothing beside its figure. It rides in
+## the key's `y`, above everything `y` already carries (`BESIDE_STEP`).
+func _beside_the_figure(_view: String, _mirrored: bool) -> int:
+	return 0
+
+## What one step of `_beside_the_figure()` is worth in the key's `y`: above the largest `turn`
+## (359 * 320) plus the sector, the caret and the protest pose below it.
+const BESIDE_STEP := 131072
 
 ## The whole frame on the event's own canvas: the body, lifted by its bob, and the caret over it,
 ## unless a node of the look's own carries the caret over what stands on the event
