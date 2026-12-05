@@ -185,6 +185,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
 	await _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t)
 	await _test_the_held_passer_by_stands_beside_the_man_in_every_view(t)
+	_test_the_held_passer_by_is_walked_to_its_place_and_never_jumps(t)
 	_test_the_box_of_a_man_who_takes_a_passer_by_holds_the_passer_by(t)
 
 func _heading_for_sector(sector: int) -> Vector2:
@@ -1919,8 +1920,8 @@ func _test_a_whole_scene_spans_its_obstruction(t: TestRunner) -> void:
 ## real man who has taken a walker (`tests/holding_man.gd`), drawn over a real frame through a recording
 ## drawer. Read off the drawer: one gripping picture of his own in place of his lunge, one held
 ## passer-by's coat layer in the coat they wore and its trim above it untinted, all in the view and the
-## stride frame he is in, the passer-by 12px from him where the view says (`EventPictures.held_feet()`), and
-## the figure nearer the viewer drawn over the other.
+## stride frame he is in, the passer-by on the frame he took hold standing where the walker stood, and the
+## figure nearer the viewer (the one whose feet stand lower on the screen) drawn over the other.
 func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -> void:
 	var men := {
 		"policeman": [Tuning.REGION_WALL_FIRST_DAY - 1, EventPictures.POLICEMAN_GRIPPING_BY_VIEW,
@@ -1983,12 +1984,14 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 					"%s: their coat layer is tinted by the coat they wore, and the trim is not" % name)
 			t.check(body["mirrored"] == hand["mirrored"] and trim["mirrored"] == hand["mirrored"],
 					"%s: they are mirrored when he is" % name)
-			t.check(body["foot"] == EventPictures.held_feet(view, hand["mirrored"])
-					and trim["foot"] == body["foot"] and hand["foot"] == Vector2.ZERO,
-					"%s: they stand beside him where the %s view places them" % [name, view])
+			var row := HoldingMan.row_on(int(entry[0]))
+			var walker_from_him := (HoldingMan.walker_at(row) - man.global_position).round()
+			t.check(body["foot"] == walker_from_him and trim["foot"] == body["foot"]
+					and hand["foot"] == Vector2.ZERO,
+					"%s: on the frame he takes hold they stand where the walker stood (%s)" % [name, walker_from_him])
 			var over: bool = bodies[0] > hands[0]
-			t.check(over == EventPictures.HELD_OVER_THE_MAN.has(view) and trims[0] == bodies[0] + 1,
-					"%s: the figure nearer the viewer is drawn over the other (%s, passer-by %s him)"
+			t.check(trims[0] == bodies[0] + 1 and over == (EventPictures.held_feet(view, false).y > 0.0),
+					"%s: the one nearer the viewer is drawn over the other (%s, passer-by %s him)"
 							% [name, view, "over" if over else "under"])
 			man.free()
 
@@ -2002,12 +2005,11 @@ static func _view_named(picture: String, tables: Array[Dictionary]) -> String:
 
 ## **The held passer-by in every view the man is drawn in**, round a fake event that holds one in a
 ## coat (`FakeEvent.holding`), through a recording drawer, in a real draw pass: for each view, the sectors
-## that draw it east-authored and the west ones that mirror it, in each frame of the stride. The coat
-## layer and the trim are the view's two pictures of that frame, placed by `EventPictures.HELD_AT_BY_VIEW`
-## with the x turned for a mirrored view: in the front view 10px to the man's near-hand side and 6.6px
-## behind him, in the four others 12px straight behind him along his heading. In the back views the
-## passer-by is nearer the viewer than he is, so it is drawn over him, and in every other it is drawn
-## under him.
+## that draw it east-authored and the west ones that mirror it, in each frame of the stride, once the man has
+## walked far enough for them to have come to their place (`HeldPasserByLook.follow()`). The coat layer and
+## the trim are the view's two pictures of that frame, drawn where `follow()` says, mirrored with the man; a
+## mirrored view turns the x of the place and keeps its y; and the figure nearer the viewer, the one whose
+## feet stand lower on the screen, is drawn over the other.
 func _test_the_held_passer_by_stands_beside_the_man_in_every_view(t: TestRunner) -> void:
 	var coat := Color("94806a")
 	var fake := FakeEvent.new()
@@ -2015,16 +2017,21 @@ func _test_the_held_passer_by_stands_beside_the_man_in_every_view(t: TestRunner)
 	fake.held_in = coat
 	var drawer := RecordingEventDrawer.new()
 	var held := HeldPasserByLook.new(fake, drawer)
+	held.follow("side", false)
 	var cases: Array[Array] = []
 	for view: String in ["front", "back", "side", "front_diagonal", "back_diagonal"]:
 		for mirrored: bool in [false, true] if view in ["side", "front_diagonal", "back_diagonal"] else [false]:
 			for stepping: bool in [false, true]:
 				cases.append([view, mirrored, stepping])
+	var feet: Array[Vector2] = []
+	for one in cases:
+		fake.position += Vector2(200.0, 0.0)
+		feet.append(held.follow(one[0], one[1]))
 	var canvas := Node2D.new()
 	canvas.name = "HeldCanvas"
 	canvas.draw.connect(func() -> void:
-		for one in cases:
-			held.draw(canvas, one[0], one[1], one[2]))
+		for i in cases.size():
+			held.draw(canvas, feet[i], cases[i][0], cases[i][1], cases[i][2]))
 	t.add_child(canvas)
 	await t.get_tree().process_frame
 	var stood := drawer.shown_on(canvas)
@@ -2046,31 +2053,91 @@ func _test_the_held_passer_by_stands_beside_the_man_in_every_view(t: TestRunner)
 		t.check(body["colour"] == coat and trim["colour"] == Color.WHITE
 				and body["mirrored"] == mirrored and trim["mirrored"] == mirrored,
 				"%s: the coat layer in the coat, the trim as it is, both mirrored with the man" % name)
-		var expected: Vector2 = Vector2(-10.0 if not mirrored else 10.0, -6.6) if view == "front" \
-				else Vector2(0.0, 12.0) if view == "back" \
-				else Vector2(-12.0 if not mirrored else 12.0, 0.0) if view == "side" \
-				else Vector2(-8.5 if not mirrored else 8.5, -8.5) if view == "front_diagonal" \
-				else Vector2(-8.5 if not mirrored else 8.5, 8.5)
-		t.check(body["foot"] == expected and trim["foot"] == expected,
-				"%s: it stands at %s from his feet (%s)" % [name, expected, body["foot"]])
-		t.check(held.is_under_the_man(view) == not (view in ["back", "back_diagonal"]),
-				"%s: drawn %s him" % [name, "over" if view in ["back", "back_diagonal"] else "under"])
+		t.check(body["foot"] == feet[i] and trim["foot"] == feet[i],
+				"%s: both layers stand where the look walked them to (%s)" % [name, feet[i]])
+		var place := EventPictures.held_feet(view, false)
+		var turned := EventPictures.held_feet(view, true)
+		t.check(turned == Vector2(-place.x, place.y) and feet[i] == EventPictures.held_feet(view, mirrored).round(),
+				"%s: the place is the view's, its x turned for a mirrored view, and whole pixels (%s)" % [name, feet[i]])
+		t.check(held.is_under_the_man(view) == (place.y <= 0.0),
+				"%s: the passer-by is drawn %s him, as their feet stand %s his" % [name,
+				"under" if place.y <= 0.0 else "over", "no lower than" if place.y <= 0.0 else "lower than"])
 	canvas.free()
+	fake.free()
+
+## **The held passer-by is walked to its place and never moved faster than the man**: on the frame they
+## are taken they stand where the walker stood (`where_the_held_stood()`), whichever way and however far
+## off, and while the man walks back along his trail, turning through each view in turn, no frame moves
+## them on the ground more than the man moves plus a pixel and a half (whole-pixel rounding of both axes),
+## a man who stands still leaves them where they are, and where he has walked far enough they stand in the
+## place of the view he is in. Asked of a look round a fake that holds one: no tree, no row and no frames.
+func _test_the_held_passer_by_is_walked_to_its_place_and_never_jumps(t: TestRunner) -> void:
+	var walker_stood: Array[Vector2] = [Vector2(22.0, 0.0), Vector2(-22.0, 0.0), Vector2(0.0, 22.0),
+			Vector2(0.0, -22.0), Vector2(15.0, 15.0), Vector2(-15.0, 15.0), Vector2.ZERO]
+	var turns: Array[Array] = [["side", false], ["front_diagonal", true], ["front", false],
+			["front_diagonal", false], ["side", false], ["back_diagonal", false], ["back", false],
+			["back_diagonal", true], ["side", true]]
+	for stood in walker_stood:
+		var fake := FakeEvent.new()
+		fake.holding = true
+		fake.held_stood = stood
+		var held := HeldPasserByLook.new(fake, RecordingEventDrawer.new())
+		var first := held.follow("side", false)
+		t.check(first == stood.round(), "taken, they stand where the walker stood (%s: %s)" % [stood, first])
+		var before_man := fake.position
+		var before_them := before_man + first
+		var steady := true
+		for turn in turns:
+			for step in 30:
+				# A frame of the walk back: the man covers 1.5px, or none on every fifth.
+				fake.position += Vector2(0.0 if step % 5 == 4 else 1.5, 0.0)
+				var at := held.follow(turn[0], turn[1])
+				var man_moved := fake.position - before_man
+				var them_moved := fake.position + at - before_them
+				steady = steady and them_moved.length() <= man_moved.length() + 1.5
+				steady = steady and (man_moved != Vector2.ZERO or them_moved == Vector2.ZERO)
+				before_man = fake.position
+				before_them = fake.position + at
+		t.check(steady, "no frame of the walk moves them more than the man does and a pixel and a half, nor while he stands (%s)" % stood)
+		fake.position += Vector2(300.0, 0.0)
+		var last: Array = turns[turns.size() - 1]
+		t.check(held.follow(last[0], last[1]) == EventPictures.held_feet(last[0], last[1]).round(),
+				"and walked far enough they stand in the place of the view he is in (%s)" % stood)
+		fake.free()
+	# Letting go forgets the walk, and taking hold of another starts it where that walker stood.
+	var fake := FakeEvent.new()
+	fake.holding = true
+	fake.held_stood = Vector2(10.0, 0.0)
+	var held := HeldPasserByLook.new(fake, RecordingEventDrawer.new())
+	held.follow("side", false)
+	fake.position += Vector2(300.0, 0.0)
+	held.follow("side", false)
+	fake.holding = false
+	t.check(held.follow("side", false) == Vector2.ZERO, "holding nobody they stand nowhere")
+	fake.holding = true
+	t.check(held.follow("side", false) == Vector2(10.0, 0.0), "and the next one starts where that walker stood")
 	fake.free()
 
 ## **The box a man who takes a passer-by draws holds the passer-by beside him in every view**
 ## (`EventFootprints.drawn_box_of()`, which the redraw gate's reach and `drawn_rect_now()` read), where
 ## the same man a torn poster sends, who holds nobody, draws his own pictures alone.
 func _test_the_box_of_a_man_who_takes_a_passer_by_holds_the_passer_by(t: TestRunner) -> void:
-	var takes := EventFootprints.drawn_box_of(HoldingMan.row_on(1), false)
-	var held := EventPictures.held_passer_by_box()
+	var row := HoldingMan.row_on(1)
+	var reach := row.pursuit().take().contact()
+	var takes := EventFootprints.drawn_box_of(row, false)
+	var held := EventPictures.held_passer_by_box(reach)
 	t.check(held.has_area() and takes.encloses(held),
 			"the man who takes somebody draws the box the passer-by can stand in, %s in %s" % [held, takes])
+	var size := EventPictures.native_size(EventPictures.HELD_PASSER_BY_BODY_BY_VIEW["front"])
+	var places: Array[Vector2] = []
 	for view: String in EventPictures.HELD_AT_BY_VIEW:
-		var size := EventPictures.native_size(EventPictures.HELD_PASSER_BY_BODY_BY_VIEW[view])
 		for mirrored: bool in [false, true]:
-			var feet := EventPictures.held_feet(view, mirrored)
-			t.check(takes.encloses(Rect2(feet.x - size.x * 0.5, feet.y - size.y, size.x, size.y)),
-					"%s%s: the passer-by's whole picture is inside it" % [view, " mirrored" if mirrored else ""])
+			places.append(EventPictures.held_feet(view, mirrored))
+	# Where the walker can have stood when he took hold, the whole reach round him.
+	for corner: Vector2 in [Vector2(reach, 0.0), Vector2(-reach, 0.0), Vector2(0.0, reach), Vector2(0.0, -reach)]:
+		places.append(corner)
+	for feet in places:
+		t.check(takes.encloses(Rect2(feet.x - size.x * 0.5, feet.y - size.y, size.x, size.y)),
+				"the passer-by's whole picture standing at %s is inside it" % feet)
 	var alone := EventFootprints.drawn_box_of(Shipped.rows().by_id("policeman_giving_chase"), false)
 	t.check(not alone.encloses(held), "and the man who holds nobody draws less than that")

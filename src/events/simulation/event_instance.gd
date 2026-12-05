@@ -2382,6 +2382,16 @@ func is_after_a_passer_by() -> bool:
 func is_holding_someone() -> bool:
 	return _composed.grab() != null and _composed.grab().is_holding()
 
+## Where the walker he took stood, from his feet: where the passer-by he holds is first drawn, on the frame
+## the crowd gives them up (`HeldPasserByLook`). Held to the reach he takes hold from
+## (`TakeSpec.contact()`), which is all it ever is while he is the man who took them, so a man put back
+## after he has walked on (`EventGrab.restore()`) draws them no further off than that. Nothing for nobody.
+func where_the_held_stood() -> Vector2:
+	if not is_holding_someone():
+		return Vector2.ZERO
+	var from_him: Vector2 = _composed.grab().held().place() - global_position
+	return from_him.limit_length(_def.pursuit().take().contact())
+
 ## The color of the coat of the passer-by this man holds, as the walker wore it: white for nobody
 ## (`is_holding_someone()`).
 func held_coat() -> Color:

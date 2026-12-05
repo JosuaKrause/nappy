@@ -459,7 +459,7 @@ src/
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
-	                         handed to a pursuer's look with its event and its drawer;
+	                         which a pursuer's look builds from the event and the drawer it is handed;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings

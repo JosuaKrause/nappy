@@ -56,8 +56,8 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 	if row.is_a_flock():
 		box = box.grow(row.flock().spread())
 	if row.is_after_a_passer_by():
-		# The passer-by he walks back with, beside him (`EventPictures.held_passer_by_box()`).
-		box = box.merge(EventPictures.held_passer_by_box())
+		# The passer-by he walks back with, from where the walker stood to beside him.
+		box = box.merge(EventPictures.held_passer_by_box(row.pursuit().take().contact()))
 	return box
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it

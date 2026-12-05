@@ -31,8 +31,6 @@ extends RefCounted
 
 const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
-const HoldingMan := preload("res://tests/holding_man.gd")
-const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 
 ## What a real dog walker answers walking its route, read off one set up on open ground and
 ## walked eight and three-quarter pixels at a time (half a beat of its stride, `PI / 2 /
@@ -617,30 +615,38 @@ static func _never_settles(look: EventLook) -> bool:
 	return _asks(look)
 
 ## **A man who takes hold of a passer-by is drawn again**: he swaps his lunging picture for his gripping
-## one and the passer-by appears beside him, so the key names whether he holds one, and what the gate
-## stands the look's reach over holds the passer-by too (`drawn_rect_now()`, which reads the same box as
-## the gate's `_drawn_reach()`: `EventInstance.drawn_box()`). The fake answers as a real man who has
-## taken a walker answers, read off him once (`FakeEvent.answering_as()`); the key is then asked of
-## the same fake before and after it holds.
+## one and the passer-by appears beside him, so the key names whether he holds one; and the passer-by
+## comes to its place by the ground he covers (`HeldPasserByLook.follow()`), so the key names where it
+## stands, in whole pixels, and moves with every pixel it moves and with nothing after it has come to
+## rest. What the gate stands the look's reach over holds the passer-by too (`drawn_rect_now()`).
+## The fake holds what a real man who has taken a walker answers: that he holds one, the coat they wore
+## and the walker standing the whole reach he takes hold from (`TakeSpec.contact()`) away; where he
+## stands is the fake's to move.
 func _test_a_man_taking_hold_of_a_passer_by_moves_his_key_and_his_reach(t: TestRunner) -> void:
 	for day: int in [Tuning.REGION_WALL_FIRST_DAY - 1, Tuning.REGION_WALL_FIRST_DAY]:
-		var row := HoldingMan.row_on(day)
-		var man := HoldingMan.holding(row, Color("6b7a8c"), RecordingEventDrawer.new())
-		var fake := FakeEvent.answering_as(man)
-		t.check(fake.holding and fake.held_in == Color("6b7a8c"),
-				"the fake answers as the man who holds a walker does (day %d)" % day)
-		fake.holding = false
+		var rows := Shipped.rows()
+		var row := rows.man_out_of(rows.by_id("abduction"), DaySpec.for_day(day))
+		var contact := row.pursuit().take().contact()
+		var fake := FakeEvent.new()
+		fake.held_in = Color("6b7a8c")
+		fake.held_stood = Vector2(contact, 0.0)
+		fake.box = EventFootprints.drawn_box_of(row, false)
 		var look := fake.look_for(row)
 		_asks(look)
 		t.check(not _asks(look), "while he holds nobody a second ask draws nothing (day %d)" % day)
 		fake.holding = true
 		t.check(_asks(look), "the frame he takes hold of one is drawn again (day %d)" % day)
-		t.check(not _asks(look), "and the frames after it, with nothing else changed, are not")
+		t.check(not _asks(look), "and the frames after it, with him standing still, are not")
+		fake.position += Vector2(6.0, 0.0)
+		t.check(_asks(look), "a step he takes with them moves them toward their place, so it is drawn again")
+		fake.position += Vector2(400.0, 0.0)
+		_asks(look)
+		fake.position += Vector2(50.0, 0.0)
+		t.check(not _asks(look), "and once they stand in their place, more ground moves nothing")
 		fake.holding = false
 		t.check(_asks(look), "and the frame he lets go of them is drawn again")
 		# The whole rect is lifted by his stride's bob, which the box it is made of leaves out.
 		var reach := look.drawn_rect_now().grow(EventPictures.BOB_HEIGHT)
-		t.check(reach.encloses(EventPictures.held_passer_by_box()),
-				"what his look puts on the screen holds the passer-by in every view (day %d)" % day)
+		t.check(reach.encloses(EventPictures.held_passer_by_box(contact)),
+				"what his look puts on the screen holds the passer-by, from where the walker stood to every view's place (day %d)" % day)
 		fake.free()
-		man.free()

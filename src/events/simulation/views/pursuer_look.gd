@@ -3,6 +3,11 @@ extends EventLook
 ## A man on foot who comes after her: the robbers, the policeman, the masked man and the guards who
 ## give chase, each drawn by the stage he is in (waiting, warning with a hand raised, running).
 
+## The farthest the passer-by stands from the man's feet on either axis, which `_beside_the_figure()` packs
+## the offset in: where the walker stood is at most `TakeSpec.contact()` from him and every view's place is
+## nearer.
+const HELD_RANGE := 30
+
 ## The passer-by he holds, drawn beside him in his gripping pictures (`_draw_gripping()`).
 var _held: HeldPasserByLook
 
@@ -127,9 +132,10 @@ func _masked_pursuer_pictures() -> Dictionary:
 
 ## **A man walking back to his van's door with the passer-by he took by the collar**: his gripping picture
 ## for the view he walks in, in its stride frame (`by_view_b` while `gait_is_stepping()`), the passer-by
-## beside him (`HeldPasserByLook`) in the frame he is in, and both shadows under both figures. The
-## passer-by is drawn first where he is the farther of the two (`HeldPasserByLook.is_under_the_man()`) and
-## after him where they are the nearer, so the figure nearer the viewer is the one in front. Read off his
+## beside him (`HeldPasserByLook`) in the frame he is in, and both shadows under both figures, where the
+## look has walked the passer-by to (`HeldPasserByLook.follow()`). The passer-by is drawn first where he is
+## the farther of the two (`HeldPasserByLook.is_under_the_man()`) and after him where they are the nearer,
+## so the figure nearer the viewer is the one in front. Read off his
 ## own travel heading through `select_view()`, as every moving family is, so the pair turns on every step
 ## of the way to the door.
 func _draw_gripping(canvas: CanvasItem, by_view: Dictionary, by_view_b: Dictionary) -> void:
@@ -137,11 +143,25 @@ func _draw_gripping(canvas: CanvasItem, by_view: Dictionary, by_view_b: Dictiona
 	var mirrored := is_mirrored()
 	var stepping := gait_is_stepping()
 	_draw_body_shadow(canvas)
-	_draw_shadow(canvas, _held.feet_in(view, mirrored), EventPictures.HELD_SHADOW_RADIUS)
+	var at := _held.follow(view, mirrored)
+	_draw_shadow(canvas, at, EventPictures.HELD_SHADOW_RADIUS)
 	var under := _held.is_under_the_man(view)
 	if under:
-		_held.draw(canvas, view, mirrored, stepping)
+		_held.draw(canvas, at, view, mirrored, stepping)
 	var man: Dictionary = by_view_b if stepping else by_view
 	_drawer.stand(canvas, str(man[view]), Vector2.ZERO, Vector2.ZERO, mirrored)
 	if not under:
-		_held.draw(canvas, view, mirrored, stepping)
+		_held.draw(canvas, at, view, mirrored, stepping)
+
+## The place the passer-by he holds stands at from him now, which the redraw gate compares: it walks him
+## there as the key is asked for (`HeldPasserByLook.follow()`, which lets go of the offset when he holds
+## nobody), and a frame that draws them somewhere else draws again.
+##
+## Overrides EventLook._beside_the_figure.
+func _beside_the_figure(view: String, mirrored: bool) -> int:
+	var at := _held.follow(view, mirrored)
+	if not event.is_holding_someone():
+		return 0
+	var side := HELD_RANGE * 2 + 1
+	return 1 + clampi(roundi(at.x) + HELD_RANGE, 0, side - 1) * side \
+			+ clampi(roundi(at.y) + HELD_RANGE, 0, side - 1)

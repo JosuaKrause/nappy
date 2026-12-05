@@ -19,6 +19,11 @@ static func row_on(day: int) -> EventDef:
 	var rows := Shipped.rows()
 	return rows.man_out_of(rows.by_id("abduction"), DaySpec.for_day(day))
 
+## Where the walker he takes stands, from the origin he starts at: half his reach from him along the ground, which
+## he runs at until he is within contact of it (`TakeSpec.contact()`).
+static func walker_at(row: EventDef) -> Vector2:
+	return Vector2(row.pursuit().take().grabs_within() * 0.5, 0.0)
+
 ## A man of `row`, standing at the origin, who has taken a walker in `coat` and holds them, drawn
 ## through `drawer` (`DrawnEvent.recording()`), not in the tree. Freed by the caller.
 static func holding(row: EventDef, coat: Color, drawer: RecordingEventDrawer) -> EventInstance:
@@ -27,7 +32,7 @@ static func holding(row: EventDef, coat: Color, drawer: RecordingEventDrawer) ->
 			.hearing(WhereSheIs.nowhere())
 	surroundings.passers_by().use(
 			func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2:
-				return Vector2(take.grabs_within() * 0.5, 0.0),
+				return walker_at(row),
 			func(at: Vector2, _within: float) -> PasserBy:
 				return PasserBy.standing_at(at, coat))
 	var man := EventInstance.new()

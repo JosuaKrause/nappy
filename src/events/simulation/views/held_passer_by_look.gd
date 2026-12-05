@@ -2,40 +2,71 @@ class_name HeldPasserByLook
 extends RefCounted
 ## **The passer-by a man holds, drawn beside him** while he walks them back to the van's door
 ## (`EventInstance.is_holding_someone()`): the walker the crowd gave up, in the coat it wore
-## (`EventInstance.held_coat()`), standing where `EventPictures.HELD_AT_BY_VIEW` says in the view the man
-## is drawn in, in the frame of its stride his own is in, and either under him or over him
+## (`EventInstance.held_coat()`), in the frame of its stride his own is in, either under him or over him
 ## (`is_under_the_man()`). It draws the passer-by and nothing of the man: his gripping pictures are his
-## own look's (`PursuerLook`), which asks this one when to draw the pair and in what order.
+## own look's (`PursuerLook`), which asks this one where they stand and in what order to draw the pair.
 ##
-## Handed the event it belongs to and the drawer it paints through, and holding nothing of its own: every
-## answer is read off the event on the frame it is asked, so there is no state for the redraw key to miss
-## beyond what `EventLook._picture_key()` already names (the view, the stride, whether he holds anyone).
-## The figure is a picture of the passer-by in the one place it is ever seen, so it has no behaviour of
-## its own: the crowd gave the walker up (`PassersBy`) and nothing here moves it.
+## **Where they stand is walked to, never jumped to.** On the frame the crowd gives the walker up they are
+## drawn where the walker stood (`EventInstance.where_the_held_stood()`), so nothing moves on that frame
+## but the man, and from there the offset comes to the place the view the man is drawn in says
+## (`EventPictures.HELD_AT_BY_VIEW`) by the ground he covers, `EASE_PER_PX` of a pixel for every pixel he
+## walks, which is also what carries it from one view's place to the next's where he turns. No clock: a
+## man who stands still leaves it where it is. The offset is drawn in whole pixels, which is also what
+## `follow()` answers and the redraw key names (`EventLook._picture_key()`), so a frame that draws it
+## somewhere else asks for a draw.
+##
+## Handed the event it belongs to and the drawer it paints through. The one thing it keeps is the offset it
+## has come to and where the man stood when it last moved, since the offset is the history of the walk.
 
-## The event whose man holds the passer-by, asked who is held and in what coat.
+## How far the offset moves toward its place for each pixel the man covers: less than the man's own step, so
+## that the passer-by never moves more than the man does and a pixel, whichever way it is easing.
+const EASE_PER_PX := 0.3
+
+## The event whose man holds the passer-by, asked who is held, in what coat and where the walker stood.
 var _event: EventInstance
 
 ## What the pictures are painted through.
 var _drawer: EventDrawer
 
+## Where their feet stand from the man's now, before it is rounded to whole pixels.
+var _at := Vector2.ZERO
+
+## Where the man stood when `_at` last moved, and whether he has held anyone since it was set.
+var _man_was := Vector2.ZERO
+var _holds := false
+
 func _init(owner: EventInstance, drawer: EventDrawer) -> void:
 	_event = owner
 	_drawer = drawer
 
-## Whether the passer-by is drawn before the man, so that he stands over them: in every view but the two
-## where they are nearer the viewer (`EventPictures.HELD_OVER_THE_MAN`).
+## Whether the passer-by is drawn before the man, so that he stands over them: unless their feet stand
+## lower on the screen than his, where they are the nearer to the viewer. Where neither is nearer (the
+## side view) he is on top.
 func is_under_the_man(view: String) -> bool:
-	return not EventPictures.HELD_OVER_THE_MAN.has(view)
+	return EventPictures.held_feet(view, false).y <= 0.0
 
-## Where their feet stand from the man's in `view` drawn `mirrored`.
-func feet_in(view: String, mirrored: bool) -> Vector2:
-	return EventPictures.held_feet(view, mirrored)
+## **Where their feet stand from the man's now**, in whole pixels, in `view` drawn `mirrored`: where the walker
+## stood on the frame he took hold, and from then on that offset walked toward the view's place by the ground
+## he has covered since this was last asked (a man who has not moved moves nothing, so asking twice in one
+## frame agrees). Zero while he holds nobody, and the offset starts again the next time he holds one.
+func follow(view: String, mirrored: bool) -> Vector2:
+	if not _event.is_holding_someone():
+		_holds = false
+		return Vector2.ZERO
+	var man := _event.global_position
+	if not _holds:
+		_holds = true
+		_at = _event.where_the_held_stood()
+	else:
+		_at = _at.move_toward(EventPictures.held_feet(view, mirrored),
+				man.distance_to(_man_was) * EASE_PER_PX)
+	_man_was = man
+	return _at.round()
 
-## Draws the passer-by on `canvas` in `view`, mirrored when the man is, in the frame of the stride
-## `stepping` says: the coat layer tinted by the coat they wore, the trim above it as it is.
-func draw(canvas: CanvasItem, view: String, mirrored: bool, stepping: bool) -> void:
-	var at := feet_in(view, mirrored)
+## Draws the passer-by on `canvas` with their feet at `at` (`follow()`) in `view`, mirrored when the man is,
+## in the frame of the stride `stepping` says: the coat layer tinted by the coat they wore, the trim above it
+## as it is.
+func draw(canvas: CanvasItem, at: Vector2, view: String, mirrored: bool, stepping: bool) -> void:
 	var body: Dictionary = EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B if stepping \
 			else EventPictures.HELD_PASSER_BY_BODY_BY_VIEW
 	var trim: Dictionary = EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B if stepping \

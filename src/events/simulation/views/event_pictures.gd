@@ -954,7 +954,7 @@ const HELD_PASSER_BY_TRIM_BY_VIEW_B := {
 	"front_diagonal": "events/held_passer_by_front_diagonal_trim_b",
 	"back_diagonal": "events/held_passer_by_back_diagonal_trim_b",
 }
-## Where the held passer-by's feet stand from the man's, in the east-authored view each key names (a west
+## Where the held passer-by's feet come to stand from the man's, in the east-authored view each key names (a west
 ## sector mirrors the x of it, `held_feet()`): 12px from him, straight behind him along his heading, which
 ## on a diagonal is 8.5px on each axis. **In the front view, the man walking toward the viewer, it stands to
 ## his near-hand side** (10px over and 6.6px behind, still 12px away), so it clears his cap and his gripping
@@ -967,10 +967,6 @@ const HELD_AT_BY_VIEW := {
 	"front_diagonal": Vector2(-8.5, -8.5),
 	"back_diagonal": Vector2(-8.5, 8.5),
 }
-## The views the held passer-by is drawn over the man in: where it is nearer the viewer than he is. In the
-## others it is drawn under him, and in the side view, where neither is nearer, he is on top (the
-## orchestrator's pick, open to the player's overturn).
-const HELD_OVER_THE_MAN: Array[String] = ["back", "back_diagonal"]
 ## The radius of the shadow under a held passer-by: a crowd walker's own, a 7px point.
 const HELD_SHADOW_RADIUS := 7.0
 
@@ -1312,19 +1308,19 @@ static func held_feet(view: String, mirrored: bool) -> Vector2:
 	var at: Vector2 = HELD_AT_BY_VIEW[view]
 	return Vector2(-at.x if mirrored else at.x, at.y)
 
-## The box, about the man's feet, every picture of a held passer-by can stand in beside him: its
-## canvas at each view's offset, both ways round. What a row whose man takes a passer-by adds to the
-## box it draws (`EventFootprints.drawn_box_of()`).
-static func held_passer_by_box() -> Rect2:
+## The box, about the man's feet, every picture of a held passer-by can stand in beside him: its canvas
+## anywhere within `reach` of his feet, which holds where the walker stood when he took hold (at most
+## `TakeSpec.contact()` from him), the way the figure eases to its view's place (`HeldPasserByLook`) and
+## every view's place itself. What a row whose man takes a passer-by adds to the box it draws
+## (`EventFootprints.drawn_box_of()`).
+static func held_passer_by_box(reach: float) -> Rect2:
 	var box := Rect2()
-	var any := false
 	for view: String in HELD_AT_BY_VIEW:
 		var size := native_size(str(HELD_PASSER_BY_BODY_BY_VIEW[view]))
-		for mirrored: bool in [false, true]:
-			var feet := held_feet(view, mirrored)
-			var one := Rect2(feet.x - size.x * 0.5, feet.y - size.y, size.x, size.y)
-			box = one if not any else box.merge(one)
-			any = true
+		var canvas := Rect2(-size.x * 0.5, -size.y, size.x, size.y)
+		var at: Vector2 = HELD_AT_BY_VIEW[view]
+		var most := maxf(reach, maxf(absf(at.x), absf(at.y)))
+		box = canvas.grow(most) if not box.has_area() else box.merge(canvas.grow(most))
 	return box
 
 ## The basement vent's floor grate, for the building to lay at every vent
