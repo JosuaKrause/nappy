@@ -331,9 +331,8 @@ func take_away_within(rect: Rect2, ids: Array[String]) -> int:
 ## otherwise. Only ever a removal. Returns how many plans it took.
 func take_away_the_unseen_within(rect: Rect2) -> int:
 	var taken := 0
-	for plan in _walk.plans():
-		if plan.is_spent() or plan.is_in_the_world() or not plan.is_placed() \
-				or not rect.has_point(plan.placed_at()) \
+	for plan in _walk.placed_and_unspent():
+		if plan.is_in_the_world() or not rect.has_point(plan.placed_at()) \
 				or plan.is_ambient():
 			continue
 		taken += 1

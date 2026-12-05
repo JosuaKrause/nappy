@@ -652,8 +652,8 @@ func door_tiles() -> Dictionary:
 	var here := _player.global_position
 	var near := {}
 	var lines := {}
-	for plan: EventPlan in _events.plans():
-		if not plan.is_placed() or plan.is_spent() or not plan.detains_again():
+	for plan: EventPlan in _events.walk_events().placed_and_unspent():
+		if not plan.detains_again():
 			continue
 		var door := BodyStance.of_plan(_map, plan).center()
 		var facing := plan.faces()
@@ -689,8 +689,8 @@ var _latched_doors := {}
 func latch_the_doors_round_her() -> void:
 	_latched_doors = {}
 	var here := _player.global_position
-	for plan: EventPlan in _events.plans():
-		if not plan.is_placed() or plan.is_spent() or not plan.detains_again():
+	for plan: EventPlan in _events.walk_events().placed_and_unspent():
+		if not plan.detains_again():
 			continue
 		if here.distance_to(_door_now(plan)) <= plan.detain_distance():
 			_latched_doors[plan] = true
@@ -729,8 +729,8 @@ func _gate_ground() -> Dictionary:
 	var doors: Array[EventPlan] = []
 	# Every door body (`EventPlan.is_door()`: the huts, the posts and the boom), since the ground
 	# kept off is the ground nearer the boom than any of the others.
-	for plan: EventPlan in _events.plans():
-		if plan.is_placed() and not plan.is_spent() and plan.is_door():
+	for plan: EventPlan in _events.walk_events().placed_and_unspent():
+		if plan.is_door():
 			doors.append(plan)
 	for gate in doors:
 		if gate.gate() == null:
@@ -1213,9 +1213,8 @@ func _body_pieces_near(point: Vector2, radius: float) -> Array[StandingPiece]:
 	for instance: EventInstance in _events.instances():
 		if _is_standing_body(instance):
 			_add_pieces_near(pieces, instance.standing_pieces(), point, radius)
-	for planned: EventPlan in _events.plans():
-		if planned.is_in_the_world() or not planned.is_placed() or planned.is_spent() \
-				or not planned.stands_as_a_fixed_body():
+	for planned: EventPlan in _events.walk_events().placed_and_unspent():
+		if planned.is_in_the_world() or not planned.stands_as_a_fixed_body():
 			continue
 		var bound := radius + planned.ground_shape().reach() * 2.0
 		if BodyStance.of_plan(_map, planned).center().distance_to(point) > bound:
@@ -1268,8 +1267,8 @@ func unstick_order(away: Vector2, reach: float) -> Array[Vector2]:
 ## Whether `point` lies inside the circle a door body takes her in from
 ## (`EventPlan.detain_distance()` of a hut or a post, `EventPlan.detains_again()`).
 func _into_a_door(point: Vector2) -> bool:
-	for planned: EventPlan in _events.plans():
-		if not planned.is_placed() or planned.is_spent() or not planned.detains_again():
+	for planned: EventPlan in _events.walk_events().placed_and_unspent():
+		if not planned.detains_again():
 			continue
 		if point.distance_to(_door_now(planned)) <= planned.detain_distance():
 			return true
