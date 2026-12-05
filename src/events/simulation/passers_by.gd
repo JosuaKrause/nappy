@@ -16,6 +16,10 @@ extends RefCounted
 ## It asks the provider on every question and keeps no answer, so one handed in after the first
 ## question is the one the next question reaches.
 
+## A rect that holds every picture, for asking where a walker already chosen stands now, in her view or
+## out of it (`EventGrab` keeps hold of the one he runs at when it leaves her view).
+const ANYWHERE := Rect2(Vector2(-1.0e7, -1.0e7), Vector2(2.0e7, 2.0e7))
+
 var _nearest := Callable()
 var _take := Callable()
 

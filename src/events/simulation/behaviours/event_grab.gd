@@ -6,6 +6,8 @@ extends EventBehaviour
 ## (`EventPursuit` stands him through his notice as it stands the man who comes for her); then he runs at
 ## the nearest passer-by in her view who is within `TakeSpec.grabs_within()` of him, and:
 ##
+## - **the one he runs at stays his when it leaves her view**: he keeps running at that walker, asked for
+##   by where it stood a tick ago (`PassersBy.ANYWHERE`), until he takes it or his time is up;
 ## - within `TakeSpec.contact()` of one, the crowd gives that walker up (`PassersBy.take()`) and he
 ##   holds them, writing one `taken` line, and walks back to the van's door along his own trail
 ##   (`EventOfficer`, `EventDeparture`);
@@ -44,7 +46,14 @@ var _trace: RunTrace
 ## Where a take is told to whoever counts them (`EventReports`, the world's).
 var _reports: EventReports
 
+## How far a walker he runs at can have moved between two of his ticks, in px: how near the place he last saw
+## it is asked for when it is no longer in her view (the crowd's fastest walk over a tick is a tenth of it).
+const QUARRY_MOVES_WITHIN := 24.0
+
 var _stage := Stage.WAITING
+## Where the walker he runs at stood on his last tick, `Vector2.INF` before he runs at one. Not saved: a
+## run put back picks the nearest in her view again.
+var _quarry_at := Vector2.INF
 ## How long he has run at one, in seconds.
 var _runs_for := 0.0
 ## Whom he holds, or null.
@@ -101,6 +110,10 @@ func step(delta: float) -> void:
 			_give_up("no passer-by in reach")
 			return
 		_stage = Stage.RUNNING
+	elif quarry == Vector2.INF and _quarry_at != Vector2.INF:
+		# The one he runs at has left her view (or none other is in it): it stays his, wherever it walks.
+		quarry = _passers_by.nearest(_quarry_at, QUARRY_MOVES_WITHIN, PassersBy.ANYWHERE)
+	_quarry_at = quarry
 	_runs_for += delta
 	if quarry == Vector2.INF or _runs_for >= _take.gives_up_after():
 		_give_up("none reached in time")

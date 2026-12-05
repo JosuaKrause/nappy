@@ -22,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_he_gives_up_after_a_walker_he_cannot_catch(t)
 	_test_he_gives_up_when_the_crowd_lets_none_go(t)
 	_test_he_never_goes_for_her(t)
+	_test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t)
 	_test_his_run_round_trips(t)
 	_test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t)
 
@@ -121,6 +122,38 @@ func _test_he_gives_up_when_the_crowd_lets_none_go(t: TestRunner) -> void:
 	t.check(takes.size() == 1 and takes[0].contains("none reached in time"),
 			"a walker the crowd will not give up is nobody he holds (%s)" % str(takes))
 	instance.free()
+
+## The walker he runs at walks out of her view while he runs: it is still the one he takes, and a walker he never ran at
+## is not taken out of view.
+func _test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t: TestRunner) -> void:
+	var take := _man().pursuit().take()
+	var walker := Vector2(take.grabs_within() * 0.9, 0.0)
+	var in_view := [true]
+	var crowd := PassersBy.new()
+	crowd.use(func(to: Vector2, within: float, inside: Rect2) -> Vector2:
+				if inside != PassersBy.ANYWHERE and not in_view[0]:
+					return Vector2.INF
+				return walker if to.distance_to(walker) <= within else Vector2.INF,
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+	var lines: Array[String] = []
+	var instance := _man_with(crowd, lines, WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() + 0.2)
+	in_view[0] = false
+	_advance(instance, 3.0)
+	var takes := _takes(lines)
+	t.check(takes.size() == 1 and takes[0].contains("takes a passer-by"),
+			"he takes the walker he was running at though it left her view (%s)" % str(takes))
+	instance.free()
+	var unseen := PassersBy.new()
+	unseen.use(func(_to: Vector2, _within: float, inside: Rect2) -> Vector2:
+				return Vector2.INF if inside != PassersBy.ANYWHERE else walker,
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+	var other_lines: Array[String] = []
+	var never_seen := _man_with(unseen, other_lines, WhereSheIs.nowhere())
+	_advance(never_seen, _man().telegraphs_for() + 3.0)
+	t.check(_takes(other_lines).size() == 1 and _takes(other_lines)[0].contains("takes nobody"),
+			"a walker he never saw in her view is nobody he goes for")
+	never_seen.free()
 
 ## Her place is nowhere he runs to: he takes his errand to the walker, and she stays where she is.
 func _test_he_never_goes_for_her(t: TestRunner) -> void:

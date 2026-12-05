@@ -106,7 +106,9 @@ func _a_pass(t: TestRunner, city: City, player: Stroller, spot: Array, day: int,
 	var crowd := RunCity.crowd(city)
 	var key := "day %d, the van that %s" % [day, kind]
 	var counts: Dictionary = _tally.get(key, {"sent": 0, "none": 0, "stopped": 0, "took": 0, "nobody": 0,
-			"ahead": 0, "past": 0, "nearest": INF})
+			"ahead": 0, "past": 0, "nearest": INF,
+			"held_n": 0, "held_v": 0, "held_g": 0, "held_t": 0, "held_nvg": 0, "held_nvgt": 0,
+			"held_box": 0, "held_line": 0, "held_five": 0, "frames_nvg": 0, "frames_nvgt": 0})
 	_tally[key] = counts
 	var going := -axis if (int(label.spot) % 2 == 0) else axis
 	var director := EventDirector.new(Shipped.rows(), map)
@@ -149,11 +151,34 @@ func _a_pass(t: TestRunner, city: City, player: Stroller, spot: Array, day: int,
 	var took := false
 	var ticks := int(DRIVEN / STEP)
 	var tick := 0
+	# Which of the stop's conditions held on some frame of this pass, alone and together.
+	var held := {"n": false, "v": false, "g": false, "t": false, "nvg": false, "nvgt": false, "box": false,
+			"line": false, "five": false}
 	while tick < ticks:
 		tick += 1
 		her += going * Tuning.WALK_SPEED * STEP
 		player.global_position = her
 		view_of.call(her)
+		# What the van's stop would ask on this tick, read before its step.
+		if not stopped and is_instance_valid(van) and van.is_waiting():
+			var near := van.global_position.distance_to(her) <= def.notice_within()
+			var whole: bool = van._would_stand_in_her_view()
+			var gap: bool = van._would_let_its_men_out_clear_of_her()
+			var someone: bool = van._has_someone_to_take()
+			var investigation: EventInvestigation = van._composed.investigation()
+			var noticed: bool = investigation._notices_her()
+			var in_box: bool = investigation._stands_in_a_junction()
+			held["box"] = held["box"] or (near and whole and gap and not in_box)
+			held["five"] = held["five"] or (noticed and not in_box and whole and gap and someone)
+			held["line"] = held["line"] or (noticed and not in_box and whole and gap)
+			held["n"] = held["n"] or near
+			held["v"] = held["v"] or whole
+			held["g"] = held["g"] or gap
+			held["t"] = held["t"] or someone
+			held["nvg"] = held["nvg"] or (near and whole and gap)
+			held["nvgt"] = held["nvgt"] or (near and whole and gap and someone)
+			counts["frames_nvg"] += 1 if (near and whole and gap) else 0
+			counts["frames_nvgt"] += 1 if (near and whole and gap and someone) else 0
 		events.step_the_encounters(STEP)
 		crowd._physics_process(STEP)
 		if not stopped and is_instance_valid(van) and not van.is_waiting():
@@ -168,6 +193,8 @@ func _a_pass(t: TestRunner, city: City, player: Stroller, spot: Array, day: int,
 				took = true
 		if took:
 			break
+	for flag: String in held:
+		counts["held_" + flag] += 1 if held[flag] else 0
 	if stopped:
 		counts["took" if took else "nobody"] += 1
 	for item: Variant in events.instances().duplicate():
@@ -181,6 +208,11 @@ func _print(key: String, c: Dictionary) -> void:
 	print("PASSERS_BY %s: %d vans sent (%d places with none); %d stopped (%.0f%%): %d ahead of her, %d past her, nearest %.0fpx; of the stops %d ended with somebody held (%.0f%%) and %d with nobody (%.0f%%)"
 			% [key, c["sent"], c["none"], c["stopped"], 100.0 * c["stopped"] / sent, c["ahead"], c["past"],
 			c["nearest"], c["took"], 100.0 * c["took"] / stopped, c["nobody"], 100.0 * c["nobody"] / stopped])
+	print("PASSERS_BY_CONDITIONS %s: of %d passes the condition held on some frame: within notice %d, whole in view %d, least gap %d, somebody in reach %d; together (same frame): notice+view+gap %d (%d frames), and with somebody in reach %d (%d frames)"
+			% [key, c["sent"], c["held_n"], c["held_v"], c["held_g"], c["held_t"], c["held_nvg"],
+			c["frames_nvg"], c["held_nvgt"], c["frames_nvgt"]])
+	print("PASSERS_BY_CONDITIONS %s: of %d passes, on some frame: notice+view+gap and no junction box %d; with a clear line (all but somebody in reach) %d; all five (the stop's whole test) %d"
+			% [key, c["sent"], c["held_box"], c["held_line"], c["held_five"]])
 
 func _spots(city: City) -> Array[Array]:
 	var map := city.map()
