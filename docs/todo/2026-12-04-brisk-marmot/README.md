@@ -1,0 +1,85 @@
+priority: next
+
+# brisk-marmot — The abduction van drives up, a man grabs the person, the van drives off · filed 2026-12-04
+
+**Needs a design before a build.** A stronger model writes the design (with enough context to build and to review
+it), another model builds it, Opus reviews it, and the drawing is Opus's (**svg-art**). A pick inside the design
+that the player's words do not settle is the designer's, named in the design as open to the player's overturn.
+
+**Where it comes from.** The player's note and their answer, in the playtest [downy-owl](../../playtests/2026-12-04-downy-owl.md):
+
+> "I never understood the abduction vans. the driver is walking to it and gets in? how is that scary?"
+
+The orchestrator proposed a pick in conversation (a masked man steps out of the parked van, pulls a passer-by in,
+the door slams); the player answered:
+
+> "wouldn't the abduction van come driving to a person and then someone getting out grabbing the person and taking them in and then the van driving off?"
+
+**Read as:** the take does not read as an abduction, because the one figure that walks alone to the van and
+vanishes into it looks like the van's own driver getting in. The ask is the whole sequence: the van **drives up to
+a person**, **someone gets out**, **grabs the person and takes them in**, and **the van drives off**. This replaces
+the orchestrator's pick, which is not built. The band `next` is the filer's proposal: the player named none.
+
+**What is true now.** The row is `abduction` (`EventCatalogue._abduction()`, from day 8): an unmarked van that is
+placed already parked on the sidewalk or crossing, with a solid body (`BodySpec.solid(...).walked_round().parked()`,
+22px, comfortably inside the lethal reach, so the metal is metal). Its idling is its telegraph
+(`WarningSpec.lasting(4.6)`, sized so that a player who starts walking away the instant it is visible clears the
+250px outer radius before the 54px core, which ends the day, can reach her; `Tuning.validate_event()` holds that on
+load). It lasts 34s (`row.lasts(34.0)`). The first time she comes within the 250px outer radius, `EventAbduction`
+starts the take, and `EventVehicleLook._draw_abduction()` draws one figure (`EventPictures.VAN_VICTIM_BY_VIEW`,
+stepping frames `VAN_VICTIM_BY_VIEW_B`) walking alone from `AbductionSpec.standing_offset()` (32px aside) to the van
+over `AbductionSpec.taken_over()` (2.5s) and vanishing into it. Nobody steps out, nothing grabs or struggles, and
+the van never moves. The take is drawing and telemetry only (`AbductionSpec`'s header): nothing in it changes the van's
+field, its body or what it charges her, and it stops the moment a hunting copy notices her. `docs/NARRATIVE.md`
+says of the abductions: "Masked men, unmarked vans."
+
+**What the ask collides with.** Each is a fact of the code or a skill's rule, for the designer to resolve.
+
+- **A van that arrives while she watches is a moving lethal body.** Today the van is parked from the moment it is
+  placed and its 54px core is a fixed ground. The events skill's rule is that nothing appears in her view and nothing
+  vanishes while she is looking at it (the one exception is a figure going in at a door, `go_in_at()`), and
+  `tests/test_no_pop_in.gd` holds it: a van that drives up must come from off screen or from a street end she can
+  see, never be created in view. Its telegraph fairness contract (`EventDef.validate()`, `Tuning.validate_event()`) is
+  stated over where it is when she first sees it and how fast she gets clear, and a moving row is checked by walking,
+  not by a flat idling time; a pursuit-like approach is held to the pursuit contract as well, and the day-3-style
+  notice floors exist so that a thing coming at her is warned first. A driving van is also the one body that
+  moves: `VehicleSpec` (the patrol car, the fire engine) is the only moving body, never moves into her, keeps
+  `obstructs_within()` at zero and is lethal only as a strike area ahead of its nose, on the carriageway
+  (`references/event-cars.md` in the events skill). An unmarked van that parks on a sidewalk is not that, so
+  whether it drives on the carriageway and stops at the kerb, and when its lethal body begins, is the design's.
+- **The idling is the telegraph.** The 4.6s idle before the core can end the day is the warning. A van that has
+  just driven up has no idle to spend unless the take's stop beside the person is the idle, and the design has to
+  say when the 54px core is live: from arrival, from the stop, or only once the van stands.
+- **A van that drives off ends the event early, and opens what it closed.** Today the event lasts 34s and its body
+  stands for all of it. The body is a route cost (`walked_round()`: ground she walks round while it stands, and the
+  sidewalk tiles it shuts); a van that leaves hands those tiles back mid-event, a route effect, so the day's
+  closures and the route-redundancy guarantee (**city**) have to hold with the van both standing and gone, and
+  `EventDef.lasts()` has to say how long it stays (a tail after it has gone, or none).
+- **The take starts when she comes within 250px.** The sequence runs for her, not for nobody: the take today
+  starts on her arrival at the outer radius, so a van that drives up must time its arrival so that she sees it
+  come (the person it takes stands where she can watch), without making it a pursuit of her (it is not set on her).
+  The person is the event's own scripted figure, never a `CrowdAgent` (the crowd is recycled as she moves), so the
+  grab and the hold are drawn on the event's canvas, not in the crowd.
+- **The hunting copy** (`EventDef.HEAT_HUNTS_LEVEL` and above, `HuntSpec.letting_out(2)`) stays parked, solid and
+  lethal, and lets two men out at its door (`EventCatalogue.out_of_the_car()`, a policeman through day 8 and a
+  guardsman from day 9), whose catch ends the day. A cold van whose take shows a man getting out and a van that
+  leaves is the hunting van's own gesture: the design says how a cold take differs from a hunt, and whether the
+  hunting copy still stands (it reads as a different van doing a different thing) or also drives up.
+- **The escape.** `abduction` is one of the four rows of the escape's city bag (`DaySpec`, "the masked men in a
+  van"), and the director sites every body of the walk for her route and its spacing (`SpawnSiting`, `Offscreen`): a
+  van that drives and leaves moves that siting.
+- **The cues vocabulary.** One picture per row and no two looks share a silhouette (**cues**; **events**: "A new row
+  owes a drawing of its own"): the man who gets out and the grabbed person are drawn for this row's look and
+  checked against the other masked figures (`masked_pursuer`, the roadblock's guard, the hunting men). No new
+  danger cue is added.
+
+**What it costs.** New figure pictures in every view the take is drawn in (front, back, side and the two diagonals,
+with stepping frames), authored under **svg-art** by Opus, and a van that is drawn driving and parking in them
+(the van already has the eight views, `_draw_eight_view`); a first picture comes back early for the player to judge
+by eye. The take's timings (`AbductionSpec`) are reshaped for arrival, getting out, the grab, getting in and
+leaving. The change is judged by the player in play.
+
+**Proposed, not asked for:** none of the above names a mechanism the player did not state; every mechanism choice
+(where the van comes from, whether it drives on the carriageway, when its core is live, whether a person the van
+takes is always a passer-by, whether the man is masked as the narrative has it, one man or two) is the
+designer's, open to the player's overturn, and is stated in the design with the words it rests on.
