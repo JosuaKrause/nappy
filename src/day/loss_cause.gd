@@ -29,14 +29,15 @@ static func names_one_thing(cause: String) -> bool:
 
 ## What ended a hard-fail day: `car` for the one hard fail that is not a catalogue row
 ## (`EventBus.hard_fail_triggered("car_strike")`, `Crowd._strike()`), otherwise the id off whatever
-## row actually struck her (`EventBus.hard_fail_triggered(instance.row_id())`,
-## `EventManager.check_hard_fails()`) — hyphenated the same way every other cause name is, so a new
+## struck her (`EventBus.hard_fail_triggered(instance.loss_cause())`, `EventManager.check_hard_fails()`):
+## the row's own id, or the vehicle's for a man whose vehicle names his catch, or the unmarked van's
+## own strike's — hyphenated the same way every other cause name is, so a new
 ## hard-fail row is covered without a second list naming it here.
 ##
 ## `struck_by` is `EventManager.what_struck_her()` — the name the logs give the instance whose reach
 ## ended the day — and names it in place of `reason` when there is one, so a day lost to the
 ## pelican is `pelican` rather than its row's `cyclist` *(inbox #527 in azure-tapir)*. `reason` stays
-## the row's id for `DayController`'s own sentence, which is the cyclist's either way.
+## the id the loss's sentence is chosen by (`EventInstance.loss_cause()`), which is the cyclist's either way.
 static func _hard_fail_suffix(reason: String, struck_by := "") -> String:
 	if reason == "car_strike":
 		return "car"

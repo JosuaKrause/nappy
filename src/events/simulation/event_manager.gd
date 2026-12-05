@@ -474,7 +474,9 @@ func use_view_focus(focus: ViewFocus) -> void:
 var _view_focus: ViewFocus = null
 
 ## What the run log and the page's counter call the event whose lethal reach ended today
-## (`EventInstance.logged_name()` — `pelican` for a pelican, otherwise its row's id), or "" when no
+## (`EventInstance.logged_name_at_a_loss()`: `pelican` for a pelican, the vehicle's id for a man a van let
+## out whose vehicle names his catch (`abduction`, so the page's `lost-hard-fail-abduction`), the van's
+## own strike's id for the unmarked van itself, otherwise its row's id), or "" when no
 ## event's reach has (a car, or nothing yet). Set by `check_hard_fails()` with the
 ## `hard_fail_triggered` it sends, read by `DayDirector.finish_day()` for `EventBus.day_ended`, and
 ## reset with `_hard_failed` when a day starts. Telemetry only.
@@ -742,7 +744,7 @@ func check_hard_fails() -> void:
 	for instance in world.instances():
 		if instance.is_lethal_at(world.player().global_position):
 			_hard_failed = true
-			_struck_by = instance.logged_name()
+			_struck_by = instance.logged_name_at_a_loss()
 			_striker = instance
 			_tell_the_watch_of_the_catch(instance)
 			# The charge's own catch, counted whatever the day does (`EventInstance.report_the_catch()`).
@@ -750,7 +752,7 @@ func check_hard_fails() -> void:
 			# Ahead of the hard fail, which ends the day and sends its loss.
 			if instance.is_drawn_as_a_pelican():
 				world.reports().tell_pelican_struck_her(instance)
-			world.reports().tell_hard_fail_triggered(instance.row_id())
+			world.reports().tell_hard_fail_triggered(instance.loss_cause())
 			return
 
 # ------------------------------------------------------------ the doors' intents ---

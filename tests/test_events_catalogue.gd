@@ -52,6 +52,7 @@ func run(t: TestRunner) -> void:
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
 	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
+	_test_a_catch_by_the_vans_man_is_the_vans(t)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at
@@ -1065,6 +1066,28 @@ func _test_only_the_unmarked_vans_men_keep_a_least_gap(t: TestRunner) -> void:
 		var van := rows.heated(rows.by_id("abduction"), level)
 		t.check(van.keeps_its_mens_least_gap(),
 				"heat %d: the unmarked van keeps its men's gap, whether he takes a passer-by or comes for her" % level)
+
+## **A catch by the man who comes for her is the van's, and the van's two men are counted apart**: the
+## hunting van's man and the escape van's name their catch as `abduction` and count as `van_hunter`, the man
+## who takes a passer-by counts as `van_taker` and catches nobody, and the raid's men and the patrol car's
+## keep their own row's name and count.
+func _test_a_catch_by_the_vans_man_is_the_vans(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var spec := DaySpec.for_day(10)
+	for van: EventDef in [Shipped.hunting_van(), rows.escape_van()]:
+		var man := rows.man_out_of(van, spec)
+		t.check(man.loss_named_as() == "abduction" and man.charges_counted_as() == "van_hunter",
+				"the man out of '%s' who comes for her is the van's: caught as '%s', counted as '%s'"
+				% [van.id(), man.loss_named_as(), man.charges_counted_as()])
+	var cold := rows.man_out_of(rows.heated(rows.by_id("abduction"), 0), spec)
+	t.check(cold.loss_named_as() == cold.id() and cold.charges_counted_as() == "van_taker",
+			"the man who takes a passer-by is counted as the taker and names no catch (%s, %s)"
+			% [cold.loss_named_as(), cold.charges_counted_as()])
+	var raid := rows.man_out_of(rows.heated(rows.by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL), spec)
+	var patrol := rows.man_out_of(Shipped.investigating_patrol(), spec)
+	for other: EventDef in [raid, patrol]:
+		t.check(other.loss_named_as() == other.id() and other.charges_counted_as() == "",
+				"'%s' out of the raid's van or the patrol car keeps his own row's name and count" % other.id())
 
 ## **Below the hunting rung the unmarked van's man takes a passer-by and never ends her day or stops
 ## her; from it he comes for her, and the escape's van always does.** The same two men look the same
