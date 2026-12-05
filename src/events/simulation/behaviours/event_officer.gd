@@ -12,10 +12,10 @@ const TRAIL_STEP := 10.0
 
 ## The vehicle that let this man out, or null for everything else — a torn poster's man included.
 ## **Not carried across a stream-out**: it is an instance of its own.
-var vehicle: EventInstance = null
+var _vehicle: EventInstance = null
 ## The way he came, laid down every `TRAIL_STEP` px while he is out, from the door: walked back in
 ## reverse, it is ground he has already walked, so no building stands between him and his vehicle.
-var trail := PackedVector2Array()
+var _trail := PackedVector2Array()
 ## The event's age at which he reached her and stopped her, or `INF`.
 var _stopped_her_at := INF
 ## Its row: how near he has to come to catch her.
@@ -49,8 +49,8 @@ func take_its_departure(departure: EventDeparture) -> void:
 
 ## Let out of `by` at the door he stands at, which is where he walks back to.
 func let_out_of(by: EventInstance) -> void:
-	vehicle = by
-	trail = PackedVector2Array([_figure.place()])
+	_vehicle = by
+	_trail = PackedVector2Array([_figure.place()])
 
 ## Whether he has reached her and stopped her.
 func has_stopped_her() -> bool:
@@ -92,18 +92,18 @@ func _stop_her_if_he_has_reached_her() -> void:
 	if _figure.place().distance_to(her) > _row.lethal_reach() or not _figure.clear_line_to(her):
 		return
 	_stopped_her_at = _figure.age()
-	_figure.stopped_her(vehicle if is_instance_valid(vehicle) else null)
+	_figure.stopped_her(_vehicle if is_instance_valid(_vehicle) else null)
 	_figure.turn_to((her - _figure.place()).normalized())
 
 func _lay_the_trail() -> void:
-	if trail.is_empty():
+	if _trail.is_empty():
 		return
-	if _figure.place().distance_to(trail[trail.size() - 1]) >= TRAIL_STEP:
-		trail.append(_figure.place())
+	if _figure.place().distance_to(_trail[_trail.size() - 1]) >= TRAIL_STEP:
+		_trail.append(_figure.place())
 
 ## Whether he has a trail to walk back along.
 func walks_back() -> bool:
-	return not trail.is_empty()
+	return not _trail.is_empty()
 
 ## **He walks back the way he came, and gets in**: toward the last point of his trail, dropping each
 ## point as he reaches it, and gone once he is at the door. Back along his own trail rather than
@@ -112,24 +112,24 @@ func walks_back() -> bool:
 ## the trail (`Navigator.path()`), and where nothing goes round, he gets in from there. True while he
 ## is still walking back.
 func walk_back(step: float) -> bool:
-	if not trail.is_empty():
-		var back := trail.duplicate()
+	if not _trail.is_empty():
+		var back := _trail.duplicate()
 		back.reverse()
 		var walked: Navigator.Walked = _navigator.walk(_figure.place(), back, step, _mover)
 		var departure: EventDeparture = _departure.get_ref()
 		departure.take_the_walk(walked)
-		trail = walked.points
-		trail.reverse()
+		_trail = walked.points
+		_trail.reverse()
 		if walked.stopped:
 			var round: PackedVector2Array = _navigator.path(_figure.place(),
-					trail[trail.size() - 1], _mover)
+					_trail[_trail.size() - 1], _mover)
 			if round.is_empty():
-				trail.clear()
+				_trail.clear()
 			# The way round ends at the trail point itself; the rest goes on the trail's end,
 			# nearest last, since the trail is walked from its end.
 			for i in range(round.size() - 2, -1, -1):
-				trail.append(round[i])
-		if not trail.is_empty():
+				_trail.append(round[i])
+		if not _trail.is_empty():
 			return true
 	_figure.begin(EventInstance.Phase.DONE)
 	return false
@@ -138,11 +138,11 @@ func walk_back(step: float) -> bool:
 ##
 ## Overrides EventBehaviour.save.
 func save() -> Dictionary:
-	return {"trail": trail,
+	return {"trail": _trail,
 			"stopped_ago": _figure.age() - _stopped_her_at if _stopped_her_at != INF else INF}
 
 ## Overrides EventBehaviour.restore.
 func restore(state: Dictionary) -> void:
-	trail = state.get("trail", PackedVector2Array())
+	_trail = state.get("trail", PackedVector2Array())
 	var ago := float(state.get("stopped_ago", INF))
 	_stopped_her_at = _figure.age() - ago if ago != INF else INF
