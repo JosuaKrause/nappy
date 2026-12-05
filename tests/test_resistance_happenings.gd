@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_test_the_raid_seals_her_street_door(t)
 	_test_the_raid_waits_at_her_building_with_the_doorstep_open(t)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
+	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
 	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
@@ -190,6 +191,49 @@ func _test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t: Test
 	happenings.tick(STEP, away, Vector2.ZERO)
 	t.check(_raid_since(events, before).size() == 3, "and arrives the moment none of it would be")
 	events.free()
+
+## **Each van is held to the view on its own**, apart from the patrol car's beat: the mirror of
+## the beat's case above. The vans stand `RAID_VAN_OFFSET_TILES` either side of her door, nearer it
+## than the beat's ends (`RAID_PATROL_REACH_TILES`), so a view that is one van's own drawing box
+## holds neither end of the beat, and only the vans' check (`ResistanceHappenings._maybe_raid()`)
+## can refuse it: the raid holds back while the view holds the van, and the same tick brings it with
+## the view looking at nothing. Checked for each van with a view of its own, and the premises
+## first, or the test would pass on the patrol car's check alone: the van would be drawn in that
+## view and neither end of the beat would.
+func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> void:
+	var map := CityGenerator.generate(SEED)
+	var door := map.doorstep_world_position()
+	var door_tile := map.world_to_tile(door)
+	var corridor := door_tile.y - CityMap.corridor_offset(door_tile.y)
+	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+	var lane := corridor + Tuning.SIDEWALK_WIDTH
+	var van_box := EventFootprints.footprint_of(Shipped.rows().by_id("night_raid"))
+	var car_box := EventFootprints.footprint_of(Shipped.rows().by_id("police_patrol"))
+	var away := door + Vector2(0.0, Tuning.OUT_OF_SIGHT + 64.0)
+	for side: int in [-1, 1]:
+		var view := VisibleView.new()
+		var siting := SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view)
+		var events := FakeEventManager.new()
+		var happenings := _raid_happenings(map, events, siting)
+		var van_at := map.tile_to_world(
+				Vector2i(door_tile.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side))
+		view.look(Rect2(van_at + van_box.position, van_box.size), null)
+		var beat_in_view := false
+		for end: int in [-1, 1]:
+			var beat_end := map.tile_to_world(Vector2i(
+					door_tile.x + end * ResistanceHappenings.RAID_PATROL_REACH_TILES, lane))
+			beat_in_view = beat_in_view or _would_show(siting, car_box, beat_end)
+		t.check(_would_show(siting, van_box, van_at) and not beat_in_view,
+				"the view holds the van at %d and neither end of the patrol car's beat, or this test checks the beat alone" % side)
+		var before := events.instances()
+		happenings.tick(STEP, away, Vector2.ZERO)
+		t.check(_raid_since(events, before).is_empty(),
+				"the raid waits while the van at %d would be drawn in her view, the beat out of it" % side)
+		view.look(Rect2(), null)
+		happenings.tick(STEP, away, Vector2.ZERO)
+		t.check(_raid_since(events, before).size() == 3,
+				"and arrives the moment the view moves off the van at %d" % side)
+		events.free()
 
 ## Happenings on day 10 over `map`, handed `events` and `siting`, with its own run and the fronts
 ## stand-in, started.
