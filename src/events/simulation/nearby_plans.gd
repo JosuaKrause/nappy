@@ -25,6 +25,13 @@ var _boxes: PlanBoxes
 var _seen := Rect2(Vector2.ZERO, Vector2(-1.0, -1.0))
 var _room := Rect2(Vector2.ONE * 1.0e12, Vector2.ZERO)
 var _near: Array[EventPlan] = []
+## What `_boxes` read of each of `_plans`, once, at the first question (`_widen_to()`): a sweep whose
+## routes are all refused before one is asked of the plans reads none. Nothing a sweep asks moves a
+## plan, so the plans are as they stood when this was made.
+var _every_row := PackedFloat64Array()
+var _read := false
+## What `_boxes` read of each of `_near`, once (`PlanBoxes.rows_of()`): a route asks it, and no plan.
+var _rows := PackedFloat64Array()
 
 ## Made over `plans` (placed and unspent), each of which matters to a route within `spacing` of it
 ## or within its own field's reach (`EventPlan.field_reach()`), whichever is more. `boxes` reads the
@@ -33,7 +40,6 @@ func _init(plans: Array[EventPlan], spacing: float, boxes: PlanBoxes = null) -> 
 	_spacing = spacing
 	_plans = plans
 	_boxes = boxes if boxes else PlanBoxes.new()
-	_boxes.read_ahead(plans)
 
 ## The plans `path` could be within reach of: every plan it is, and some it is not.
 func near(path: PackedVector2Array) -> Array[EventPlan]:
@@ -44,10 +50,14 @@ func near(path: PackedVector2Array) -> Array[EventPlan]:
 		high = Vector2(maxf(high.x, point.x), maxf(high.y, point.y))
 	if not _room.encloses(Rect2(low, high - low)):
 		_widen_to(Rect2(low, high - low))
-	return _boxes.near(Rect2(low, high - low), _spacing, _near)
+	return _boxes.near_in(_rows, _near, Rect2(low, high - low), _spacing)
 
 ## Chooses the few again for a box round `ROOM` more than the routes asked so far and `box`.
 func _widen_to(box: Rect2) -> void:
+	if not _read:
+		_every_row = _boxes.rows_of(_plans)
+		_read = true
 	_seen = box if _seen.size.x < 0.0 else _seen.merge(box)
 	_room = _seen.grow(ROOM)
-	_near = _boxes.near(_room, _spacing, _plans)
+	_near = _boxes.near_in(_every_row, _plans, _room, _spacing)
+	_rows = _boxes.rows_of(_near)

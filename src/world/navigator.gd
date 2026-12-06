@@ -382,6 +382,29 @@ func keeps_a_leg(route: PackedVector2Array, mover: Mover) -> bool:
 			return true
 	return false
 
+## **Whether `trim()` keeps `route` whole**: every leg kept to its last point, the last point cut
+## off only by less than the tolerance of `Vector2.is_equal_approx()`. A caller asking only that
+## reads nothing of where a cut route ends, so a leg that is not open is answered at the first one
+## that is not, without the search for the farthest share `trim()` makes of it, which is the
+## whole of the cost of a refusal. The last leg alone is cut as `trim()` cuts it, since a cut
+## within the tolerance of its end keeps the route whole. A route of no point is whole, and a world
+## with no ground keeps every route.
+func keeps_whole(route: PackedVector2Array, mover: Mover) -> bool:
+	if route.is_empty() or not _map.has_ground():
+		return true
+	if not passable_at(route[0], mover):
+		return false
+	for i in range(1, route.size()):
+		var from := route[i - 1]
+		var leg := route[i] - from
+		if _sweep_is_clear(from, leg, mover):
+			continue
+		if i < route.size() - 1:
+			return false
+		var reach := _farthest_along(from, leg, mover)
+		return reach > 0.0 and (from + leg * reach).is_equal_approx(route[i])
+	return true
+
 ## The largest share of `leg` from `from` whose swept step is open to `mover`, to within a
 ## pixel: a shorter step down the same line asks a prefix of the same ground, so the open share is
 ## one interval from zero and a halving search finds its end.
