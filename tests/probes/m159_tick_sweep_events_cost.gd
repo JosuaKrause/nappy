@@ -8,7 +8,10 @@ extends RefCounted
 ## `--force` flag does; `TICK_SWEEP_SPOT=1` starts her on a straight sidewalk beside a carriageway and centres her view on her (so `van_in_view` can be true), and `TICK_SWEEP_VANS=1` does that and puts an unmarked van into her view every `VAN_EVERY` ticks (`_send_a_van()`); each report then counts the most vans and the most men (the man a van lets out, for her or for a passer-by) live at once, and each
 ## row says whether a van was live (`van_live`) and in her view (`van_in_view`) on that tick); each report also counts the ticks a live
 ## unmarked van stood in the world (`van_ticks`) and in her view (`van_in_view_ticks`); one `TICK_SWEEP_JSON`
-## line per run is printed, and the evidence's `analyse.py` reads them.
+## line per run is printed. Its `columns` name each value of a row: a reader sums the tick's parts by name and leaves
+## out the flag columns `van_live`, `van_in_view` and `crying` (the older `docs/evidence/m159-tick-sweep-events-2026-10-12/
+## analyse.py` reads the last column as `crying` and must skip the two van flags before it); this probe's own figures
+## are in `docs/evidence/brisk-marmot-measure-2026-12-06/` (`tick-summary.txt`, `van-in-view/summary.txt`).
 ##
 ## Every run starts the seed's city on the day the way `main._start()` does — the day's
 ## closures and region plan (`City.start_day()`), the day's events planned and streamed around the
