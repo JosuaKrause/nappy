@@ -394,10 +394,16 @@ for trailer_reuse_mode in selected-reuse selected-remix; do
     fi
 done
 # The unchanged shot list passes that check and reaches the retained-footage check instead (past
-# the uv, ffmpeg and editorial-font requirements, so only where all three are installed; the
+# the uv, ffmpeg and editorial-font requirements and current atlases, so only where all are present; the
 # refusals above need none of them, and the case says `skip` where one is missing).
 checks=$(( checks + 1 ))
-trailer_cut_output="$(TRAILER_OUT="$trailer_cut_dir/out" ./tools/trailer.sh --selected-remix 2>&1)"
+# trailer.sh rebuilds stale atlases through tools/check.sh, which the stubbed GODOT here cannot do,
+# so a checkout whose atlases were never baked never reaches the check and the case says `skip`.
+atlases_current() { ./tools/bake-atlases.sh --check >/dev/null 2>&1; }
+trailer_cut_output=""
+if atlases_current; then
+    trailer_cut_output="$(TRAILER_OUT="$trailer_cut_dir/out" ./tools/trailer.sh --selected-remix 2>&1)"
+fi
 trailer_font=""
 trailer_font_got=""
 if command -v jq >/dev/null 2>&1; then
@@ -416,6 +422,8 @@ elif ! command -v fc-match >/dev/null 2>&1; then
     echo "skip trailer.sh --selected-remix retained-footage check (no fc-match on PATH)"
 elif ! grep -Fixq -- "$trailer_font" <<<"${trailer_font_got//,/$'\n'}"; then
     echo "skip trailer.sh --selected-remix retained-footage check (font $trailer_font not installed)"
+elif ! atlases_current; then
+    echo "skip trailer.sh --selected-remix retained-footage check (no current atlases in this checkout)"
 elif [[ "$trailer_cut_output" == *"requires the retained selected base"* ]]; then
     echo "ok   trailer.sh --selected-remix with the recorded timeline reaches the retained-footage check"
 else
@@ -519,7 +527,6 @@ assert_launch() {
 # and says so loudly where it is not. What a skip costs is only the proof that a leading `--` is
 # dropped and the flags still arrive; the --help and rejection cases above cover both scripts
 # everywhere, including on a runner with nothing built.
-atlases_current() { ./tools/bake-atlases.sh --check >/dev/null 2>&1; }
 
 # A page whose group no longer exists is staleness, and --check has to say so by name -- the case
 # that reaches the player is a group folded into another (head_indicators into ui), whose page
