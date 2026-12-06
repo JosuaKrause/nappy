@@ -1,0 +1,53 @@
+# A pinned static ffmpeg and ffprobe on PATH, restored from a cache keyed on the build's file name
+# and downloaded only on a miss (BtbN/FFmpeg-Builds). It replaces an apt install from Ubuntu's
+# mirrors, whose stalled fetch once failed `test` with nothing wrong in the code. The download is
+# bounded per attempt (--max-time) and across attempts (--retry-max-time); the whole step is
+# bounded by the calling step's timeout-minutes, which a composite action's own steps cannot set.
+# Its SHA-256 is checked before it is unpacked. The pin
+# is ci.yml's `env`, passed in so this action holds no copy of it.
+name: setup-ffmpeg
+description: Put a pinned static ffmpeg and ffprobe on PATH.
+
+inputs:
+  release:
+    description: The BtbN/FFmpeg-Builds release the build is published in.
+    required: true
+  build:
+    description: The build's file name without its extension, which is also the cache key.
+    required: true
+  sha256:
+    description: The SHA-256 of the build's .tar.xz, from the release's checksums.sha256.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Cache ffmpeg
+      id: ffmpeg-cache
+      uses: actions/cache@v6
+      with:
+        path: ~/ffmpeg
+        key: ${{ inputs.build }}
+
+    - name: Download ffmpeg
+      if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        FFMPEG_RELEASE: ${{ inputs.release }}
+        FFMPEG_BUILD: ${{ inputs.build }}
+        FFMPEG_SHA256: ${{ inputs.sha256 }}
+      run: |
+        mkdir -p ~/ffmpeg
+        curl -sSL --fail --retry 3 --max-time 120 --retry-max-time 240 -o ~/ffmpeg/ffmpeg.tar.xz \
+          "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_RELEASE}/${FFMPEG_BUILD}.tar.xz"
+        echo "${FFMPEG_SHA256}  $HOME/ffmpeg/ffmpeg.tar.xz" | sha256sum --check -
+        tar -xf ~/ffmpeg/ffmpeg.tar.xz -C ~/ffmpeg --strip-components=2 \
+          "${FFMPEG_BUILD}/bin/ffmpeg" "${FFMPEG_BUILD}/bin/ffprobe"
+        rm ~/ffmpeg/ffmpeg.tar.xz
+        chmod +x ~/ffmpeg/ffmpeg ~/ffmpeg/ffprobe
+
+    - name: Put ffmpeg on PATH
+      shell: bash
+      run: |
+        echo "$HOME/ffmpeg" >> "$GITHUB_PATH"
+        ~/ffmpeg/ffmpeg -version | head -1

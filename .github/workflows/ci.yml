@@ -15,6 +15,8 @@
 #   cost-table  cost-table.sh --check, the one consistency check that needs Godot, on every run:
 #               docs/COSTS.md against the code it is generated from.
 #   game        the game's own gates, skipped on a docs-only pull request: check.sh's boot check,
+#               then test_cli_help.sh again with the atlases baked and uv, ffmpeg and ripgrep on PATH,
+#               which `gates` has no atlases for,
 #               then the two negative fixtures tools/test.sh must fail the gate on rather than hang
 #               or pass -- everything that needs no more than one process, run beside the sharded
 #               suite rather than inside it.
@@ -43,8 +45,9 @@
 #               changing.
 # The Godot tools all honour GODOT=..., which is how CI points them at the downloaded Linux
 # binary instead of the macOS default path. uv is installed in `classify` and `gates`, the jobs
-# that run the Python tooling, and in `browser` for the template compiler; ffmpeg only in `gates`,
-# a pinned static build restored from a cache keyed on its name (downloaded on a miss);
+# that run the Python tooling, and in `browser` for the template compiler and in `game`, for the
+# trailer check of test_cli_help.sh; ffmpeg in `gates` and `game`, a pinned static build restored
+# from a cache keyed on its name (downloaded on a miss, .github/actions/setup-ffmpeg);
 # Godot is downloaded (or restored from cache) in `cost-table`, `game`, `shards` and `browser`,
 # since each boots the engine.
 name: ci
@@ -81,7 +84,7 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.2
-  # The static ffmpeg build `gates` uses, from BtbN/FFmpeg-Builds: the release it is published in,
+  # The static ffmpeg build `gates` and `game` use, from BtbN/FFmpeg-Builds: the release it is published in,
   # its file name (the cache key) and that file's SHA-256, from the release's checksums.sha256.
   # Changing any of the three fetches it again; nothing else does. The pin is a month-end build
   # because BtbN deletes its daily autobuilds after about two weeks and keeps the month-end ones,
@@ -191,35 +194,14 @@ jobs:
 
       # tools/test_clip.py encodes a real burst through ffmpeg and reads it back with ffprobe,
       # which the runner image does not ship; without them that test skips and the converter is
-      # never actually exercised. They are a pinned static build restored from a cache keyed on
-      # its name, like Godot, rather than an apt install from Ubuntu's mirrors on every run,
-      # whose stalled fetch once failed `test` with nothing wrong in the code. The download runs
-      # only on a miss, with a timeout so a stalled fetch fails fast, and its SHA-256 is checked
-      # before it is unpacked.
-      - name: Cache ffmpeg
-        id: ffmpeg-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/ffmpeg
-          key: ${{ env.FFMPEG_BUILD }}
-
-      - name: Download ffmpeg
-        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+      # never actually exercised.
+      - name: Install ffmpeg
         timeout-minutes: 5
-        run: |
-          mkdir -p ~/ffmpeg
-          curl -sSL --fail --retry 3 -o ~/ffmpeg/ffmpeg.tar.xz \
-            "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_RELEASE}/${FFMPEG_BUILD}.tar.xz"
-          echo "${FFMPEG_SHA256}  $HOME/ffmpeg/ffmpeg.tar.xz" | sha256sum --check -
-          tar -xf ~/ffmpeg/ffmpeg.tar.xz -C ~/ffmpeg --strip-components=2 \
-            "${FFMPEG_BUILD}/bin/ffmpeg" "${FFMPEG_BUILD}/bin/ffprobe"
-          rm ~/ffmpeg/ffmpeg.tar.xz
-          chmod +x ~/ffmpeg/ffmpeg ~/ffmpeg/ffprobe
-
-      - name: Put ffmpeg on PATH
-        run: |
-          echo "$HOME/ffmpeg" >> "$GITHUB_PATH"
-          ~/ffmpeg/ffmpeg -version | head -1
+        uses: ./.github/actions/setup-ffmpeg
+        with:
+          release: ${{ env.FFMPEG_RELEASE }}
+          build: ${{ env.FFMPEG_BUILD }}
+          sha256: ${{ env.FFMPEG_SHA256 }}
 
       - name: Check the Python tools
         run: ./tools/pycheck.sh
@@ -445,6 +427,32 @@ jobs:
 
       - name: Boot check
         run: GODOT="$HOME/godot/godot-bin" ./tools/check.sh
+
+      # The shell tools' help and rejection cases again, now that the boot check has baked the
+      # atlases and imported the project: `gates` runs them on a checkout with neither, so its run
+      # says `skip` for the cases that need them (the orphan atlas page, run.sh and shot.sh with a
+      # leading `--`, trailer.sh's retained-footage check), and with no uv, ffmpeg or ripgrep on
+      # the runner image for the retained-footage check and decisions.sh's search cases. This run
+      # has all of them, so none of those cases skips here. GODOT stays the test's own stub.
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install ffmpeg
+        timeout-minutes: 5
+        uses: ./.github/actions/setup-ffmpeg
+        with:
+          release: ${{ env.FFMPEG_RELEASE }}
+          build: ${{ env.FFMPEG_BUILD }}
+          sha256: ${{ env.FFMPEG_SHA256 }}
+
+      - name: Install ripgrep
+        timeout-minutes: 3
+        uses: ./.github/actions/setup-ripgrep
+
+      - name: Check --help/-h and rejection on every shell tool, with the atlases baked
+        run: ./tools/test_cli_help.sh
 
       # tests/runner_fixtures/engine_error.gd emits one push_error() sentinel while its own
       # check() still passes -- proof that tools/test.sh's classifier refuses a Godot engine
