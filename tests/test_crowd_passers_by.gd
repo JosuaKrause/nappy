@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 	var street := a_straight_run(map, Tuning.BLOCK_SIZE)
 	t.check(street.x >= 0, "this city has a straight run of ordinary street to stand walkers on")
 	if street.x >= 0:
-		_test_it_answers_only_a_walker_on_the_sidewalk_inside_the_view_and_the_reach(t, crowd, map, street)
+		_test_it_answers_only_a_walker_inside_the_view_and_the_reach(t, crowd, map, street)
 		_test_it_answers_the_nearest_walker(t, crowd, map, street)
 		_test_each_question_answers_the_ground_it_is_asked_on(t, crowd, map, street)
 		_test_a_walker_given_up_leaves_the_crowd_and_the_count_is_the_days(t, crowd, map, street)
@@ -33,7 +33,7 @@ func _place(crowd: Crowd, map: CityMap, street: Vector2i, along: float, kind := 
 static func _view_round(at: Vector2) -> Rect2:
 	return Rect2(at - Vector2(200.0, 200.0), Vector2(400.0, 400.0))
 
-func _test_it_answers_only_a_walker_on_the_sidewalk_inside_the_view_and_the_reach(t: TestRunner,
+func _test_it_answers_only_a_walker_inside_the_view_and_the_reach(t: TestRunner,
 		crowd: Crowd, map: CityMap, street: Vector2i) -> void:
 	crowd.clear()
 	var walker := _place(crowd, map, street, 3.0)
@@ -52,6 +52,10 @@ func _test_it_answers_only_a_walker_on_the_sidewalk_inside_the_view_and_the_reac
 	var car := _place(crowd, map, street, 3.0, CrowdAgent.Kind.CAR, CrowdLanes.road_lane(true, 1.0))
 	t.check(crowd.walker_near(car.position, 400.0, _view_round(car.position)) == Vector2.INF,
 			"a car is never a passer-by")
+	t.check(crowd.walker_still_near(car.position, 400.0) == Vector2.INF,
+			"nor the one he already runs at")
+	t.check(crowd.give_up_the_walker_at(car.position, 400.0) == null and crowd.agents().has(car),
+			"nor is it given up, and it stays on its lane")
 
 ## The tile at the middle of `tile`, in world px.
 static func _centre_of(tile: Vector2i) -> Vector2:

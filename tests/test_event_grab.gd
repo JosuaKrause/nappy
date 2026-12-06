@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t)
 	_test_the_walker_he_runs_at_stays_his_though_another_stands_nearer(t)
 	_test_the_walker_he_runs_at_is_let_go_beyond_his_reach(t)
-	_test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_the_pursuits(t)
+	_test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_his_departure_pace(t)
 	_test_his_run_round_trips(t)
 	_test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t)
 
@@ -258,8 +258,9 @@ func _test_the_walker_he_runs_at_is_let_go_beyond_his_reach(t: TestRunner) -> vo
 					"with nobody else in reach he walks back with nobody, at once (%s)" % str(takes))
 		instance.free()
 
-## He runs at a passer-by at `TakeSpec.runs_at()` and walks back with the one he holds at the pursuit's own pace.
-func _test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_the_pursuits(t: TestRunner) -> void:
+## He runs at a passer-by at `TakeSpec.runs_at()` and walks back with the one he holds at his own departure pace
+## (`EventDef.departure_speed()`, 100 px/s for the man on foot), the first tick after the grab.
+func _test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_his_departure_pace(t: TestRunner) -> void:
 	var take := _man().pursuit().take()
 	var lines: Array[String] = []
 	var instance := _man_with(_crowd_of_one(Vector2(take.grabs_within() * 0.9, 0.0)), lines,
@@ -270,12 +271,16 @@ func _test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_the_pursuits
 	t.check(is_equal_approx(instance.global_position.distance_to(before), take.runs_at() * STEP),
 			"in one tick of running at a passer-by he covers `runs_at()` times the tick (%.3f)"
 			% instance.global_position.distance_to(before))
-	_advance(instance, take.gives_up_after())
+	var ticks := 0
+	while _takes(lines).is_empty() and ticks < int(take.gives_up_after() / STEP):
+		instance.step(STEP)
+		ticks += 1
 	t.check(_takes(lines).size() == 1 and _takes(lines)[0].contains("takes a passer-by"), "and he takes them")
 	var back_from := instance.global_position
 	instance.step(STEP)
-	t.check(instance.global_position.distance_to(back_from) <= _man().pursuit().speed() * STEP + 0.001,
-			"on the walk back he goes no faster than the pursuit's own pace")
+	t.check(is_equal_approx(instance.global_position.distance_to(back_from), _man().departure_speed() * STEP),
+			"the first tick after the grab he walks back at his departure pace, %.3f of %.3f (a faster walk back fails)"
+			% [instance.global_position.distance_to(back_from), _man().departure_speed() * STEP])
 	instance.free()
 
 ## Her place is nowhere he runs to: he takes his errand to the walker, and she stays where she is.

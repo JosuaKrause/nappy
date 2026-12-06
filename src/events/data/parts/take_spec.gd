@@ -46,8 +46,8 @@ func stops_within() -> float:
 func grabs_within() -> float:
 	return _grabs_within
 
-## How fast he runs at a passer-by, in px/s. The walk back with the one he holds is the pursuit's pace
-## (`PursuitSpec.speed()`).
+## How fast he runs at a passer-by, in px/s. The walk back with the one he holds is his own departure pace
+## (`EventDef.departure_speed()`).
 func runs_at() -> float:
 	return _runs_at
 

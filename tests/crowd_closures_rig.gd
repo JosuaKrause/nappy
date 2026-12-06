@@ -1061,6 +1061,9 @@ func _test_a_walker_the_crowd_gives_up_lets_go_of_its_hut(t: TestRunner, scene: 
 		var view := Rect2(hut.stands_at() - Vector2(400.0, 400.0), Vector2(800.0, 800.0))
 		t.check(crowd.walker_near(hut.stands_at(), 400.0, view) == Vector2.INF,
 				"a walker inside the hut is not drawn, and is nobody's passer-by")
+		t.check(crowd.walker_still_near(hut.stands_at(), 400.0) == Vector2.INF
+				and crowd.give_up_the_walker_at(hut.stands_at(), 400.0) == null,
+				"nor the one he already runs at, nor one the crowd gives up")
 	crowd.clear()
 
 ## M110, the last item: a walker held at a door goes through the player's four states in order —

@@ -500,7 +500,7 @@ func _would_let_its_men_out_clear_of_her() -> bool:
 				return false
 	return true
 
-## **Whether a van that takes a passer-by has one to take**: a walker on a sidewalk, whole in her view, within
+## **Whether a van that takes a passer-by has one to take**: a walker on a sidewalk or a crossing, whole in her view, within
 ## `TakeSpec.stops_within()` of the door her side its man gets out at, as the crowd answers
 ## (`PassersBy.nearest()`); the stop's last condition (`EventInvestigation`). Always true for a vehicle whose
 ## man comes for her or that lets nobody out, and for one not yet handed its man: nobody is owed a take
