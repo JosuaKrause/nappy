@@ -1,0 +1,24 @@
+# A pinned static ripgrep on PATH: the runner image does not ship it, and tools/decisions.sh's
+# search cases need it. About two megabytes, so no cache; the download has a timeout and its
+# SHA-256 is checked before it is unpacked.
+name: setup-ripgrep
+description: Put a pinned static ripgrep on PATH.
+
+runs:
+  using: composite
+  steps:
+    - name: Install ripgrep
+      shell: bash
+      timeout-minutes: 3
+      env:
+        RG_VERSION: 14.1.1
+        RG_SHA256: 4cf9f2741e6c465ffdb7c26f38056a59e2a2544b51f7cc128ef28337eeae4d8e
+      run: |
+        mkdir -p ~/ripgrep
+        curl -sSL --fail --retry 3 -o ~/ripgrep/rg.tar.gz \
+          "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VERSION}/ripgrep-${RG_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+        echo "${RG_SHA256}  $HOME/ripgrep/rg.tar.gz" | sha256sum --check -
+        tar -xzf ~/ripgrep/rg.tar.gz -C ~/ripgrep --strip-components=1 \
+          "ripgrep-${RG_VERSION}-x86_64-unknown-linux-musl/rg"
+        echo "$HOME/ripgrep" >> "$GITHUB_PATH"
+        ~/ripgrep/rg --version | head -1

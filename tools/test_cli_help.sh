@@ -394,36 +394,36 @@ for trailer_reuse_mode in selected-reuse selected-remix; do
     fi
 done
 # The unchanged shot list passes that check and reaches the retained-footage check instead (past
-# the uv, ffmpeg and editorial-font requirements and current atlases, so only where all are present; the
-# refusals above need none of them, and the case says `skip` where one is missing).
+# the uv and ffmpeg requirements and current atlases, so only where all are present; the refusals
+# above need none of them, and the case says `skip` where one is missing). CI's `game` job, which
+# has the baked atlases, uv and ffmpeg, is where it runs on every pull request. The editorial font
+# is not a precondition: the check is about the retained manifests, which trailer.sh reads after it
+# has resolved the font, so a stub `fc-match` answers the family asked for with a file that exists
+# (Georgia is a proprietary font a Linux runner does not ship).
 checks=$(( checks + 1 ))
 # trailer.sh rebuilds stale atlases through tools/check.sh, which the stubbed GODOT here cannot do,
 # so a checkout whose atlases were never baked never reaches the check and the case says `skip`.
 atlases_current() { ./tools/bake-atlases.sh --check >/dev/null 2>&1; }
+trailer_font_stub="$work_dir/trailer-font-stub"
+mkdir -p "$trailer_font_stub"
+cat > "$trailer_font_stub/fc-match" <<'STUB'
+#!/usr/bin/env bash
+# fc-match -f FORMAT FAMILY: the file is this script, the family is the one asked for.
+if [[ "$2" == *'%{file}'* ]]; then echo "$0"; else echo "$3"; fi
+STUB
+chmod +x "$trailer_font_stub/fc-match"
 trailer_cut_output=""
-if atlases_current; then
-    trailer_cut_output="$(TRAILER_OUT="$trailer_cut_dir/out" ./tools/trailer.sh --selected-remix 2>&1)"
-fi
-trailer_font=""
-trailer_font_got=""
-if command -v jq >/dev/null 2>&1; then
-    trailer_font="$(jq -r '.style.font_family' tools/trailer/shots.json)"
-fi
-if command -v fc-match >/dev/null 2>&1 && [[ -n "$trailer_font" ]]; then
-    trailer_font_got="$(fc-match -f '%{family}\n' "$trailer_font" 2>/dev/null | head -1)"
+if atlases_current && command -v jq >/dev/null 2>&1; then
+    trailer_cut_output="$(PATH="$trailer_font_stub:$PATH" TRAILER_OUT="$trailer_cut_dir/out" ./tools/trailer.sh --selected-remix 2>&1)"
 fi
 if ! command -v uv >/dev/null 2>&1; then
-    echo "skip trailer.sh --selected-remix retained-footage check (no uv on PATH)"
+    echo "skip trailer.sh --selected-remix retained-footage check (no uv on PATH; CI's game job runs it)"
 elif ! command -v ffmpeg >/dev/null 2>&1; then
-    echo "skip trailer.sh --selected-remix retained-footage check (no ffmpeg on PATH)"
+    echo "skip trailer.sh --selected-remix retained-footage check (no ffmpeg on PATH; CI's game job runs it)"
 elif ! command -v jq >/dev/null 2>&1; then
-    echo "skip trailer.sh --selected-remix retained-footage check (no jq on PATH)"
-elif ! command -v fc-match >/dev/null 2>&1; then
-    echo "skip trailer.sh --selected-remix retained-footage check (no fc-match on PATH)"
-elif ! grep -Fixq -- "$trailer_font" <<<"${trailer_font_got//,/$'\n'}"; then
-    echo "skip trailer.sh --selected-remix retained-footage check (font $trailer_font not installed)"
+    echo "skip trailer.sh --selected-remix retained-footage check (no jq on PATH; CI's game job runs it)"
 elif ! atlases_current; then
-    echo "skip trailer.sh --selected-remix retained-footage check (no current atlases in this checkout)"
+    echo "skip trailer.sh --selected-remix retained-footage check (no current atlases in this checkout; CI's game job bakes them and runs it)"
 elif [[ "$trailer_cut_output" == *"requires the retained selected base"* ]]; then
     echo "ok   trailer.sh --selected-remix with the recorded timeline reaches the retained-footage check"
 else
@@ -558,18 +558,18 @@ if atlases_current; then
         failures=$(( failures + 1 ))
     fi
 else
-    echo "skip bake-atlases.sh --check orphan page (no current atlases in this checkout)"
+    echo "skip bake-atlases.sh --check orphan page (no current atlases in this checkout; CI's game job runs it)"
 fi
 
 if [[ -f "$root/.godot/global_script_class_cache.cfg" ]] && atlases_current; then
     assert_launch "run.sh -- --overview (separator dropped)" ./tools/run.sh -- --overview
 else
-    echo "skip run.sh -- --overview (no import cache or no current atlases in this checkout)"
+    echo "skip run.sh -- --overview (no import cache or no current atlases in this checkout; CI's game job runs it)"
 fi
 if atlases_current; then
     assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh "$work_dir/shot-sep.png" 1 -- --overview
 else
-    echo "skip shot.sh ... -- --overview (no current atlases in this checkout)"
+    echo "skip shot.sh ... -- --overview (no current atlases in this checkout; CI's game job runs it)"
 fi
 # And only there: a `--` after a flag is not a separator, it is a stray word.
 assert_exit "run.sh --overview -- (late separator)"  nonzero ./tools/run.sh --overview -- --debug
@@ -1104,7 +1104,7 @@ if command -v rg >/dev/null 2>&1; then
     status=$?
     check_that "decisions.sh exits non-zero when nothing matches" '[[ $status -ne 0 ]]'
 else
-    echo "skip decisions.sh's search cases: rg is not on PATH"
+    echo "skip decisions.sh's search cases: rg is not on PATH (CI's game job installs it)"
 fi
 
 # ------------------------------------ new-name.sh checks the open pull requests' branches too ---
