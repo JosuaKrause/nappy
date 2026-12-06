@@ -1,0 +1,130 @@
+nappy rig log  2026-12-06T10:19:47  version v0.30.0-rc.11-198-gb3ae78d8b-dirty
+   0.0  texture  atlas page 'ui' loaded in the escape: 1.2 ms, 522 x 310
+   0.0  texture  atlas page 'stroller' loaded in the escape: 0.3 ms, 104 x 66
+   0.0  texture  atlas page 'buildings' loaded in the escape: 2.8 ms, 570 x 394
+   0.0  texture  atlas page 'street_kit' loaded in the escape: 2.1 ms, 534 x 392
+   0.0  texture  atlas page 'ground' loaded in the escape: 1.4 ms, 206 x 240
+   0.0  texture  atlas page 'decoration' loaded in the escape: 0.9 ms, 190 x 220
+   0.0  texture  atlas page 'crowd' loaded in the escape: 0.6 ms, 194 x 250
+   0.0  texture  atlas page 'events' loaded in the escape: 16.4 ms, 1290 x 792
+   0.0  texture  atlas page 'shadows' loaded in the escape: 0.3 ms, 100 x 100
+   0.0  texture  atlas page 'interior' loaded in the escape: 1.4 ms, 428 x 326
+   0.0  texture  atlas page 'mother' loaded in the escape: 1.2 ms, 168 x 242
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 28.0 ms
+
+day 16 Escape the city  run seed 2024  length 180.0s
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 27.9 ms
+   0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+   0.0  plan     every unit drawn before she sets off: 22 units, 46 rows
+   0.0  plan     finale: tunnel via 3 calm, 92 cells | bridge via 3 calm, 102 cells | 22 open streets, 648 placements
+   0.0  start    entered the city at (75,80), facing 180°
+   0.0  cue      edge badge: finale_explosion at 885px, closing 0px/s
+   0.7  frame    fps 65, worst frame 278.0ms, draws 0, objects 0, primitives 0, process 3.05ms, physics 91.49ms
+   1.7  frame    fps 145, worst frame 9.4ms, draws 0, objects 0, primitives 0, process 4.53ms, physics 4.71ms
+   2.0  cross    stepped into the road at (75,86), at a zebra
+   2.7  frame    fps 145, worst frame 9.4ms, draws 0, objects 0, primitives 0, process 3.14ms, physics 4.81ms
+   3.3  cue      edge badge gone: finale_explosion after 3.2s, no longer in the world
+   3.8  cross    stepped into the road at (73,89), at a zebra
+   3.8  frame    fps 144, worst frame 15.3ms, draws 0, objects 0, primitives 0, process 4.22ms, physics 11.08ms
+   4.8  frame    fps 145, worst frame 17.9ms, draws 0, objects 0, primitives 0, process 4.01ms, physics 15.04ms
+   5.5  cue      edge badge: finale_explosion at 888px, closing 0px/s
+   5.8  frame    fps 138, worst frame 59.3ms, draws 0, objects 0, primitives 0, process 3.80ms, physics 56.13ms
+   6.4  cue      edge badge: military_convoy at 418px, closing 120px/s
+   6.8  frame    fps 142, worst frame 28.1ms, draws 0, objects 0, primitives 0, process 4.22ms, physics 25.50ms
+   7.4  ahead    military_convoy comes down the road at her from ahead of her, 418px up it, at (63,89), its warning over
+   7.5  cue      edge badge gone: military_convoy after 1.1s, now 400px away
+   7.5  near     military_convoy at (51,87), 386px, exc 0, in 0.2/s (crowd 0.0, events 1.0), sleep 100
+   7.6  cue      edge badge gone: finale_explosion after 2.2s, no longer in the world
+   7.8  frame    fps 145, worst frame 12.0ms, draws 0, objects 0, primitives 0, process 5.61ms, physics 8.74ms
+   8.4  near     military_convoy at (54,87), 207px, exc 1, in 10.3/s (crowd 0.0, events 18.9), sleep 100
+   8.6  cross    stepped into the road at (59,89), at a zebra
+   8.8  frame    fps 145, worst frame 9.9ms, draws 0, objects 0, primitives 0, process 3.90ms, physics 6.76ms
+   8.9  near     military_convoy at (56,87), 111px, exc 4, in 12.0/s (crowd 0.0, events 21.9), sleep 100
+   9.6  cue      edge badge: finale_explosion at 887px, closing 0px/s
+   9.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 4.61ms, physics 7.14ms
+  10.4  cue      edge badge: military_convoy at 418px, closing 120px/s
+  10.8  frame    fps 141, worst frame 20.7ms, draws 0, objects 0, primitives 0, process 17.23ms, physics 16.36ms
+  11.3  ahead    military_convoy comes down the road at her from ahead of her, 418px up it, at (52,89), its warning over
+  11.4  cue      edge badge gone: military_convoy after 1.1s, now 400px away
+  11.5  near     military_convoy at (39,87), 386px, exc 3, in 0.2/s (crowd 0.0, events 1.0), sleep 100
+  11.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 3.85ms, physics 8.30ms
+  11.9  near     lane_crater at (48,86), 119px, exc 2, in 5.6/s (crowd 0.0, events 10.6), sleep 100
+  12.4  near     military_convoy at (43,87), 207px, exc 4, in 10.3/s (crowd 0.0, events 18.9), sleep 100
+  12.6  cue      edge badge gone: finale_explosion after 3.1s, no longer in the world
+  12.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 4.15ms, physics 4.83ms
+  12.9  near     military_convoy at (44,87), 111px, exc 7, in 12.0/s (crowd 0.0, events 21.9), sleep 100
+  13.0  cue      edge badge: finale_explosion at 889px, closing 0px/s
+  13.5  cross    stepped into the road at (45,89), at a signalled crossing
+  13.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 3.98ms, physics 5.01ms
+  14.3  near     lane_crater at (41,86), 119px, exc 21, in 3.2/s (crowd 0.0, events 4.9), sleep 100
+  14.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 3.89ms, physics 4.65ms
+  15.2  cue      edge badge: military_convoy at 414px, closing 120px/s
+  15.4  cue      edge badge gone: finale_explosion after 2.4s, no longer in the world
+  15.8  frame    fps 143, worst frame 27.6ms, draws 0, objects 0, primitives 0, process 5.90ms, physics 27.10ms
+  16.1  ahead    military_convoy comes down the road at her from ahead of her, 350px up it, at (38,89), its warning over
+  16.2  near     military_convoy at (31,97), 347px, exc 14, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  16.6  cue      edge badge gone: military_convoy after 1.4s, now 281px away
+  16.8  frame    fps 144, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 3.93ms, physics 7.74ms
+  17.2  near     military_convoy at (31,94), 190px, exc 11, in 10.5/s (crowd 0.0, events 19.2), sleep 100
+  17.8  near     military_convoy at (31,91), 100px, exc 14, in 12.1/s (crowd 0.0, events 22.0), sleep 100
+  17.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 4.36ms, physics 4.86ms
+  18.3  cue      edge badge: finale_explosion at 888px, closing 0px/s
+  18.8  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 4.59ms, physics 4.38ms
+  19.1  cue      edge badge: military_convoy at 311px, closing 120px/s
+  19.5  near     lane_crater at (30,96), 120px, exc 22, in 7.2/s (crowd 0.0, events 13.0), sleep 100
+  19.8  frame    fps 142, worst frame 13.8ms, draws 0, objects 0, primitives 0, process 6.66ms, physics 17.65ms
+  20.1  ahead    military_convoy comes down the road at her from ahead of her, 312px up it, at (33,96), its warning over
+  20.1  near     military_convoy at (31,105), 308px, exc 20, in 0.0/s (crowd 0.0, events 10.8), sleep 100
+  20.4  cue      edge badge gone: military_convoy after 1.3s, now 253px away
+  20.5  cue      edge badge gone: finale_explosion after 2.2s, no longer in the world
+  20.8  near     military_convoy at (31,102), 166px, exc 22, in 11.4/s (crowd 0.0, events 20.8), sleep 100
+  20.9  frame    fps 140, worst frame 19.1ms, draws 0, objects 0, primitives 0, process 9.98ms, physics 13.00ms
+  21.3  near     military_convoy at (31,101), 88px, exc 25, in 12.1/s (crowd 0.0, events 22.0), sleep 100
+  21.5  cross    stepped into the road at (33,100), at a zebra
+  21.9  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 11.14ms, physics 7.43ms
+  22.1  cue      edge badge: finale_explosion at 888px, closing 0px/s
+  22.9  frame    fps 144, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 5.62ms, physics 4.97ms
+  23.9  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 5.94ms, physics 5.41ms
+  24.2  cue      edge badge gone: finale_explosion after 2.2s, no longer in the world
+  24.4  cue      edge badge: finale_explosion at 888px, closing 0px/s
+  24.6  cue      edge badge: military_convoy at 312px, closing 120px/s
+  24.7  near     lane_crater at (30,111), 119px, exc 17, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  24.9  frame    fps 141, worst frame 20.7ms, draws 0, objects 0, primitives 0, process 18.54ms, physics 5.09ms
+  25.5  ahead    military_convoy comes down the road at her from ahead of her, 313px up it, at (33,111), its warning over
+  25.6  near     military_convoy at (31,121), 309px, exc 12, in 0.0/s (crowd 0.0, events 10.7), sleep 100
+  25.8  cue      edge badge gone: military_convoy after 1.3s, now 254px away
+  25.9  frame    fps 144, worst frame 13.8ms, draws 0, objects 0, primitives 0, process 5.58ms, physics 18.96ms
+  26.3  near     military_convoy at (31,118), 167px, exc 15, in 11.3/s (crowd 0.0, events 20.7), sleep 100
+  26.4  cross    stepped into the road at (33,114), at a zebra
+  26.6  cue      edge badge gone: finale_explosion after 2.2s, no longer in the world
+  26.7  near     military_convoy at (31,116), 89px, exc 17, in 12.1/s (crowd 0.0, events 22.0), sleep 100
+  26.9  frame    fps 144, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 5.98ms, physics 11.97ms
+  27.2  near     lane_crater at (30,118), 119px, exc 20, in 12.1/s (crowd 0.0, events 22.0), sleep 100
+  27.9  frame    fps 145, worst frame 6.9ms, draws 0, objects 0, primitives 0, process 5.76ms, physics 5.80ms
+  28.9  frame    fps 144, worst frame 13.8ms, draws 0, objects 0, primitives 0, process 4.69ms, physics 13.57ms
+  29.8  cue      edge badge: finale_explosion at 889px, closing 0px/s
+  29.9  frame    fps 138, worst frame 55.2ms, draws 0, objects 0, primitives 0, process 5.81ms, physics 55.25ms
+  30.9  frame    fps 134, worst frame 75.9ms, draws 0, objects 0, primitives 0, process 4.67ms, physics 77.97ms
+  31.2  cross    stepped into the road at (33,128), at a zebra
+  31.9  frame    fps 142, worst frame 27.6ms, draws 0, objects 0, primitives 0, process 7.69ms, physics 32.33ms
+  32.0  cue      edge badge gone: finale_explosion after 2.2s, no longer in the world
+  32.2  cue      thought bubble: cross_street (show 1)
+  32.9  near     impact_crater at (39,132), 119px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  32.9  frame    fps 131, worst frame 96.5ms, draws 0, objects 0, primitives 0, process 7.11ms, physics 97.82ms
+  33.4  near     lane_crater at (40,128), 118px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  33.9  near     impact_crater at (39,132), 65px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  33.9  frame    fps 129, worst frame 111.7ms, draws 0, objects 0, primitives 0, process 5.87ms, physics 107.75ms
+  34.0  near     roadblock at (44,136), 247px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  34.9  frame    fps 129, worst frame 117.2ms, draws 0, objects 0, primitives 0, process 4.99ms, physics 114.16ms
+  35.3  chase    roadblock warned her at (44,135) | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  35.5  near     roadblock (telegraph) at (44,135), 136px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  35.9  frame    fps 108, worst frame 206.9ms, draws 0, objects 0, primitives 0, process 8.32ms, physics 208.85ms
+  36.0  cross    stepped into the road at (44,131), at a signalled crossing
+  36.9  frame    fps 132, worst frame 94.2ms, draws 0, objects 0, primitives 0, process 5.79ms, physics 91.04ms
+  37.0  cue      the mark over her head: soon for 2.6s (0.7s of it on the road) | roadblock 223px
+  37.0  chase    roadblock's warning ended in its charge after 1.8s — closest 128px | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  37.0  chase    roadblock came for her at (44,135) | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  37.3  near     roadblock at (44,134), 74px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  37.5  near     roadblock at (45,133), 37px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  37.6  lost     lost_hard_fail in the city after 37.6s to roadblock — The roadblock's guard caught up with you. They took you in. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100 | near: roadblock 25px
+  37.6  route    day 16: day ended (LOST_HARD_FAIL) before reaching 'bridge', 37.6s (day time)

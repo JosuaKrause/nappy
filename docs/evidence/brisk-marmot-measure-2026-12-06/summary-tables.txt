@@ -98,13 +98,13 @@ LIVE INSIDE EVENT_STREAM_RADIUS AND ON SCREEN AT ONCE (walk_rows.gd WX: placed r
   day 14: all placed rows live 6.67 -> 6.87, on screen 0.61 -> 0.62; vans placed live 0.38 (most 3) -> 0
      rows live-mean up by more than a third: chatting_mother live 0.27->0.40 (most 3->2), on screen 0.04->0.05; delivery_van live 0.16->0.22 (most 2->2), on screen 0.02->0.02; ice_cream_van live 0.16->0.22 (most 2->2), on screen 0.01->0.01; protest live 0.20->0.32 (most 3->4), on screen 0.00->0.00
 
-MET ON A ROUTE (walk_rows.gd WH: what the director hands out on her walk over 18 cities; WD streamed within the stream radius)
+MET ON A ROUTE (walk_rows.gd WH: what the director hands out on her walk, counts summed over 18 cities, one walk a city and day; WD: placed rows that came within the stream radius, summed the same way)
   day 8: handed abduction 0->26, cat_dash 41->34, charging_dog 1->1, cyclist 20->24, dog_walker 84->68, loose_dog 56->46, police_patrol 38->42; placed rows that came within the stream radius 1039 -> 1054
   day 10: handed abduction 0->23, cat_dash 42->44, charging_dog 4->4, cyclist 23->21, dog_walker 71->68, loose_dog 50->49, police_patrol 44->29; placed rows that came within the stream radius 575 -> 612
   day 12: handed abduction 0->22, cat_dash 41->29, charging_dog 4->4, cyclist 26->25, dog_walker 69->64, loose_dog 45->44, police_patrol 42->36; placed rows that came within the stream radius 650 -> 672
   day 14: handed abduction 0->21, cat_dash 40->37, charging_dog 8->8, cyclist 23->20, dog_walker 70->60, loose_dog 48->39, military_convoy 15->14, police_patrol 32->37; placed rows that came within the stream radius 679 -> 710
 
-HOW OFTEN A VAN IS MET (olive_badger_route_mix.gd, 12 seeds, a day of continuous walking): per day mean met rows, mean vans met, most vans met
+HOW OFTEN A VAN IS MET (olive_badger_route_mix.gd, 12 seeds, a day of continuous walking; "met" there means the director handed the row to her walk, not that she saw it): per day mean rows handed, mean vans handed, most vans handed in one day
   day 1: met/day 11.0 -> 11.0; vans/day 0.00 -> 0.00 (most 0 -> 0)
   day 2: met/day 10.8 -> 10.8; vans/day 0.00 -> 0.00 (most 0 -> 0)
   day 3: met/day 11.3 -> 11.3; vans/day 0.00 -> 0.00 (most 0 -> 0)
@@ -115,7 +115,7 @@ HOW OFTEN A VAN IS MET (olive_badger_route_mix.gd, 12 seeds, a day of continuous
   day 12: met/day 9.2 -> 8.8; vans/day 0.00 -> 1.08 (most 0 -> 2)
   day 14: met/day 8.8 -> 9.0; vans/day 0.00 -> 1.00 (most 0 -> 2)
 
-SHARE OF EVERYTHING MET, all 108 days, baseline -> main (percentage points):
+SHARE OF EVERYTHING HANDED TO HER WALK (the route mix's "met"), all 108 days (9 days x 12 seeds), baseline -> main (percentage points):
   cat_dash                  15.7% ->  12.6%  (-3.1)
   dog_walker                33.7% ->  32.4%  (-1.3)
   loose_dog                 20.9% ->  20.5%  (-0.4)
@@ -147,3 +147,8 @@ SECTION 11.3 (whole city from placement_rows.gd; her route from round_yak_route_
   IV (days 12-14): placed per city-day 101 -> 105; vans placed per city-day 10.0 -> 0.0; share of placements that end the day or pursue: with vans 15.4%, baseline without vans 6.2%, main 6.9%
   act 3 her route: placed 1222->1265 (10 cities); share that end the day or pursue 0.2% -> 0.4%; share that hunts at the top rung 13.8% -> 13.6%; paid-an-event ratio 2.84 -> 2.83
   act 4 her route: placed 929->957 (10 cities); share that end the day or pursue 0.4% -> 0.4%; share that hunts at the top rung 16.5% -> 15.3%; paid-an-event ratio 2.89 -> 2.92
+READING THE ROWS THAT RISE BY MORE THAN A THIRD (design 11.2: no row rises by more than a third unexplained)
+  Act III: pigeon_flock +53%, charging_dog +54%, reversing_lorry +40%. Act IV: protest +53%, charging_dog +50%, reversing_lorry +35%, closing_roadblock +49%.
+  Real, not noise, for the flock, the dog and the protest: the same rows rise in the by-cell table (pigeon_flock +37%, protest +53%, charging_dog +53%), which counts the units' own draws, and the flock's and the protest's counts are in the hundreds and thousands. Probable cause: the vans leave the dawn, the abduction cell drew 1147 rows on the baseline and the units that drew it now draw other cells; no declared density changed. This cause is read from the by-cell table, not isolated by a run that changes only that.
+  Named, not cleared, for the small counts: reversing_lorry (+38% by cell, 191 -> 263), closing_roadblock (+25% by cell, 134 -> 167) and every per-day rise on a count under 60 over the 18 cities (reversing_lorry 21->30, charging_dog 25->46, repair_van 20->27, closing_roadblock 20->31): a count that small can move by a third between two draws of the same cities. No second set of 18 cities was drawn on the baseline, so there is no measured noise floor.
+  What the player would see: the live-and-on-screen means move by 0.04 to 0.5 rows at a day (0.54 to 0.91 rows of everything on screen at once), and no row's on-screen mean passes 0.09 rows, so a third more of a row is not seen more than a few percent more often.

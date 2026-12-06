@@ -1,0 +1,18 @@
+diff --git i/src/events/simulation/day_planner.gd w/src/events/simulation/day_planner.gd
+index 91480c02e..a753c6aeb 100644
+--- i/src/events/simulation/day_planner.gd
++++ w/src/events/simulation/day_planner.gd
+@@ -317,7 +317,13 @@ static func plan_the_escape_city(rows: EventCatalogue, map: CityMap, walk: Final
+ 		dawn.use_trace(trace)
+ 		EventScheduler.build_day(dawn)
+ 		placements.append_array(dawn.events().placements())
+-	return placements
++	# MEASUREMENT ONLY (brisk-marmot, the matched escape run): the plan as drawn, less every unmarked van it
++	# stands or owes, so the walks with and without the escape's vans share one dawn plan in all else.
++	var without_vans: Array[EventPlan] = []
++	for placement in placements:
++		if placement.row_id() != "abduction":
++			without_vans.append(placement)
++	return without_vans
+ 
+ # --------------------------------------------------------------- the building ---

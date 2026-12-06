@@ -1,0 +1,20 @@
+THE TICK, whole mode (EventManager._physics_process + Baby._physics_process, microseconds per tick, the crying ticks' sweep left out); median over the 3 repetitions of each repetition's median / p99 / worst; baseline -> main
+
+478156010/d1/street    median 655 -> 602; p99 1096 -> 1048; worst 10021 -> 9398; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+478156010/d1/events    median 697 -> 637; p99 8955 -> 8355; worst 16645 -> 15145; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+478156010/d9/street    median 979 -> 911; p99 1456 -> 1223; worst 2368 -> 2384; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+478156010/d9/events    median 918 -> 853; p99 3513 -> 3265; worst 39523 -> 28695; unmarked van live ticks 363 -> 0 (in her view 0 -> 0)
+478156010/d14/street   median 794 -> 836; p99 1139 -> 1151; worst 1237 -> 2535; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+478156010/d14/events   median 860 -> 895; p99 5845 -> 5133; worst 13547 -> 13765; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+4242/d1/street         median 634 -> 650; p99 982 -> 1065; worst 1050 -> 28685; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+4242/d1/events         median 669 -> 686; p99 1626 -> 1680; worst 21137 -> 21049; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+4242/d9/street         median 949 -> 929; p99 1245 -> 1392; worst 1354 -> 2592; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+4242/d9/events         median 692 -> 694; p99 2494 -> 2563; worst 8463 -> 4847; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+4242/d14/street        median 908 -> 822; p99 1328 -> 1164; worst 3289 -> 2630; unmarked van live ticks 0 -> 0 (in her view 0 -> 0)
+4242/d14/events        median 761 -> 669; p99 2299 -> 2016; worst 2878 -> 2574; unmarked van live ticks 388 -> 0 (in her view 0 -> 0)
+
+THE WORST TICK OF THE DAY 9 AND 14 STREET SWEEPS, split mode: the tick, and the owed-row step (EventsAhead.place_what_is_owed_ahead(), which asks EventDirector.due()) at least 700 us, baseline -> main
+478156010/d9/street: baseline none; main tick 725: 1422 us, owed 29->29, arrived [] | tick 725: 1412 us, owed 29->29, arrived [] | tick 725: 1371 us, owed 29->29, arrived []; column worst (us) owed 304 -> 1422, unit_draw 294 -> 479, stream 1058 -> 667, step 8623 -> 579, event_sources 560 -> 624
+478156010/d14/street: baseline none; main tick 470: 1361 us, owed 32->31, arrived [dog_walker] | tick 470: 1384 us, owed 32->31, arrived [dog_walker] | tick 470: 1383 us, owed 32->31, arrived [dog_walker]; column worst (us) owed 355 -> 1384, unit_draw 499 -> 510, stream 370 -> 1084, step 594 -> 1139, event_sources 358 -> 1998
+4242/d9/street: baseline none; main tick 725: 1726 us, owed 29->29, arrived [] | tick 725: 1592 us, owed 29->29, arrived [] | tick 725: 1579 us, owed 29->29, arrived []; column worst (us) owed 295 -> 1726, unit_draw 589 -> 755, stream 871 -> 846, step 1393 -> 1446, event_sources 1372 -> 1646
+4242/d14/street: baseline none; main tick 470: 1445 us, owed 32->31, arrived [dog_walker] | tick 470: 1420 us, owed 32->31, arrived [dog_walker] | tick 470: 1395 us, owed 32->31, arrived [dog_walker]; column worst (us) owed 395 -> 1445, unit_draw 505 -> 337, stream 535 -> 806, step 715 -> 1325, event_sources 557 -> 401
