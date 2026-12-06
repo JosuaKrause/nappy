@@ -24,7 +24,7 @@ var _map: CityMap
 var _corridor: Corridor
 var _rules: Array[StreetRule] = []
 ## The box round each plan the room is weighed among (`room_around()`).
-var _boxes := PlanBoxes.new()
+var _boxes: PlanBoxes
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
 var _refusals := {}
 
@@ -33,12 +33,15 @@ var _refusals := {}
 ## has not used, `doors` where the region doors' bodies stand, `one_notice` the plan builder where
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
 ## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question.
+## `boxes` is the day's one reading of the plans' boxes where a caller keeps one for the same plans
+## (`WalkSiting.plan_boxes()`, which the director reads too), else this makes its own.
 ## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
 ## which seals the main road itself.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
-		keeps_the_main_road_open: bool = true) -> void:
+		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null) -> void:
+	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_corridor = corridor
 	_rules.append(UnusedCalmRule.new(leave_alone))

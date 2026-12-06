@@ -80,6 +80,9 @@ var _locations: DayLocations
 var _judge: LocationGround
 ## The tiles a row may stand on (`SitedGround`).
 var _ground: SitedGround
+## The box round each of the walk's plans, read once for the day and shared by whoever asks a question
+## of the plans' places: the judge's rules, and the director's sweeps (`plan_boxes()`).
+var _boxes: PlanBoxes
 ## Where she is and which way she is going, as `begin_look()` was told.
 var _at := Vector2.ZERO
 var _heading := Vector2.ZERO
@@ -102,15 +105,22 @@ var _waits := {}
 
 ## `tree` is the day's route tree, `walk` the walk's events (its plans,
 ## which every beat is spaced and judged among, its doors and its calm), `locations` the day's
-## locations, `judge` the day's rules over them and `ground` the tiles a row may stand on.
+## locations, `judge` the day's rules over them, `ground` the tiles a row may stand on and `boxes` the
+## day's one reading of the plans' boxes, the one the judge's rules keep (`plan_boxes()`).
 func _init(map: CityMap, tree: RouteTree, walk: WalkEvents, locations: DayLocations,
-		judge: LocationGround, ground: SitedGround) -> void:
+		judge: LocationGround, ground: SitedGround, boxes: PlanBoxes = null) -> void:
+	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_tree = tree
 	_walk = walk
 	_locations = locations
 	_judge = judge
 	_ground = ground
+
+## The day's one reading of the plans' boxes (`PlanBoxes`): its entries stand across the asks of the
+## walk, so what one reader made the other finds made.
+func plan_boxes() -> PlanBoxes:
+	return _boxes
 
 ## Does the scan the first ask for `def` would do (`SitedGround.prepare()`), and the judge's own
 ## (`LocationGround.prepare()`: the junction boxes the line rule floods, which the siting's own rules

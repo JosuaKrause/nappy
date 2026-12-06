@@ -18,6 +18,9 @@ var _facing := Vector2.RIGHT
 ## stands, its route, whether it is a door's or a mast's), so a reading kept of it is known to be
 ## current (`line_version()`).
 var _line_version := 0
+## Where its body stands (`body_at()`), worked out the first time it is asked after the plan's place
+## changes: every reading of the plan's geometry asks it, the walk's ask of every plan among them.
+var _body_at := Vector2.INF
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -55,6 +58,10 @@ var _arrives_aged := 0.0
 ## Whether its row is set off by a place (`EventDef.is_set_off_by_a_place()`), read once: the streaming
 ## asks it of every plan of the walk each tick.
 var _set_off_by_a_place := false
+## Whether its row ends the day and does not pursue (`EventDef.ends_the_day()`, `EventDef.pursues()`),
+## read once: the walk asks `keeps_its_field_clear()` of every plan it holds each time it sends a row
+## ahead of her, and what is left of the question is the role, which a judge gives later.
+var _lethal_and_standing := false
 
 func _init(definition: EventDef, at: Vector2,
 		route := PackedVector2Array()) -> void:
@@ -65,6 +72,7 @@ func _init(definition: EventDef, at: Vector2,
 		_repeat_every = definition.comes_again_every()
 		_repeat_after = definition.comes_again_after()
 		_set_off_by_a_place = definition.is_set_off_by_a_place()
+		_lethal_and_standing = definition.ends_the_day() and not definition.pursues()
 
 ## Whether this plan's instance comes again once it is done (`comes_again_every()`,
 ## `comes_again_after()`).
@@ -149,7 +157,9 @@ func placed_at() -> Vector2:
 ## read where it is drawn and solid, leaving the far sidewalk whole. `OneSidewalkOpenRule` holds
 ## the map and reads a body where it stands (`BodyStance.of_plan()`), its band's middle included.
 func body_at() -> Vector2:
-	return BodyStance.stands_without_a_map(_def, _position)
+	if _body_at == Vector2.INF:
+		_body_at = BodyStance.stands_without_a_map(_def, _position)
+	return _body_at
 
 ## **Whether this body is one of a region door's**: a `checkpoint_hut` or the `checkpoint_gate`
 ## at a street door's mouth, or a `checkpoint_post` at an alley door's. What makes a body a door
@@ -240,6 +250,7 @@ func walks() -> PackedVector2Array:
 ## role. What her walk's siting tells a beat once a location takes it.
 func stand_where(sited: EventPlan) -> void:
 	_line_version += 1
+	_body_at = Vector2.INF
 	_position = sited._position
 	_path = sited._path
 	_facing = sited._facing
@@ -249,6 +260,7 @@ func stand_where(sited: EventPlan) -> void:
 ## explosion outside's charge, which `EventStreaming` brings back on her spot each time.
 func came_at(at: Vector2) -> void:
 	_line_version += 1
+	_body_at = Vector2.INF
 	_position = at
 
 ## Turns the plan to face `direction`: a crew faces the wall it pastes, the plan builder backs a
@@ -557,7 +569,7 @@ func reach_box(reach: float) -> Rect2:
 ## pursuer the role logic does not happen to route through `WALL` — a lethal `SET_PIECE` pursuer,
 ## say, which `EventScheduler.role_for` would classify ahead of the lethal check.
 func keeps_its_field_clear() -> bool:
-	return _def.ends_the_day() and _role != GameEnums.BlockerRole.WALL and not _def.pursues()
+	return _lethal_and_standing and _role != GameEnums.BlockerRole.WALL
 
 # ----------------------------------------------------- what a caller asks ---
 # The questions a caller outside the events asks a plan, answered for its row where the
