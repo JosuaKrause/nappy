@@ -179,6 +179,10 @@ var _return_pacing := false
 var _walk := WalkEvents.new()
 ## What the sweep in hand asks of the day's plans (`_begin_a_sweep()`), null outside one.
 var _nearby: NearbyPlans = null
+## The box round each of the walk's plans, kept for the day across sweeps: a plan's entry is made again
+## only where the plan changed (`PlanBoxes`), so a sweep after the day's first reads the entries and
+## builds none, where a fresh one would build every plan's again on each refused turn.
+var _plan_boxes := PlanBoxes.new()
 ## Where today's region-door bodies stand — a hut, a boom or an alley post. Read off the day's own
 ## plan in `start_day()` below, so the director needs no second channel to the region plan, and
 ## used by `due()` to refuse a siting whose path would run through a door's own clear ground. Empty
@@ -254,6 +258,7 @@ func start_day(day: int, walk: WalkEvents,
 	_rng = rng
 	_day = day
 	_met_today.clear()
+	_plan_boxes = PlanBoxes.new()
 	_kind_bags.clear()
 	_cold_copies.clear()
 	_placed_from_the_route.clear()
@@ -1671,7 +1676,7 @@ func _live_plans_near(path: PackedVector2Array) -> Array[EventPlan]:
 ## are worked out once (`_live_plans_near()`), and so is each leg the way on gives
 ## (`WayOn.begin_a_sweep()`). Closed by `_end_the_sweep()`.
 func _begin_a_sweep() -> void:
-	_nearby = NearbyPlans.new(_walk.placed_and_unspent(), EventScheduler.EVENT_SPACING_ANY)
+	_nearby = NearbyPlans.new(_walk.placed_and_unspent(), EventScheduler.EVENT_SPACING_ANY, _plan_boxes)
 	way_on().begin_a_sweep()
 
 func _end_the_sweep() -> void:

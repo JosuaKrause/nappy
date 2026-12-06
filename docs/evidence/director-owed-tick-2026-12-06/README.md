@@ -43,9 +43,40 @@ and `came_at()`, the only writers of a plan's place after it is made, reset it),
 already does for the streaming. `tests/test_event_plan.gd` holds that a plan's body follows a plan
 stood where another was judged and a plan that came where she stands.
 
-Tried and not kept: holding one `PlanBoxes` in the director and asking `near()` instead of every plan.
-Warm, its question costs about 175 us for the 294 plans, no less than the scan after the caches above,
-and built cold at the handout it costs about 1250 us.
+Tried and not kept for the handout's own check: asking `PlanBoxes.near()` instead of every plan. Warm,
+it costs about 175 us for the 294 plans, no less than the scan after the caches above, and built cold at
+the handout it costs about 1250 us. Kept for the sweeps (below).
+
+## The refused turns of a row sent down a lane (the van asked for often)
+
+The coordinator's reading from #2036's van-in-view sweep (the director forced to hand the van out
+every 5 seconds, its siting refused, the p99 tick at 2.6 to 7.6 ms) is the same kind of cost, in
+another path. A row warned in its lane (the van) is sited inside `_begin_a_sweep()`, which made a
+`NearbyPlans` over a new `PlanBoxes`, so every turn built the box of each of the 294 plans again
+(about 1200 us cold; about 290 us once the entries are kept: the 294 lookups and the list of live
+plans), and a refused turn is asked again after a second. `EventDirector` now keeps one `PlanBoxes` for
+the day and hands it to each sweep (`NearbyPlans` already takes one); a plan's entry is made again only
+where `line_version()` says it changed, so what the sweep answers is what it answered (`PlanBoxes` is
+exact, its `near()` leaves out only plans that cannot matter).
+
+Measured with the same probe plus one line before `events.start_day()`
+(`events._ahead._director.force("abduction", 5.0)`, what `--force abduction 5` does), the street walk,
+days 9 and 14, both seeds, 3 repetitions (digests identical before and after on all four cities, the same
+as with the first change alone). Owed step, p99 over the timed ticks / summed over the window, three
+repetitions each:
+
+| city | parent of this change | the two caches | and the day's boxes |
+|---|---|---|---|
+| seed 478156010, day 9 | 2223 to 2264 us / 37.5 ms | 1921 to 2008 / 30.3 to 31.9 ms | 1301 to 1309 / 17.4 to 17.7 ms |
+| seed 478156010, day 14 | 2178 to 2200 / 37.8 to 38.3 ms | 1936 to 1958 / 32.2 ms | 1189 to 1195 / 16.7 to 17.1 ms |
+| seed 4242, day 9 | 5024 to 5138 / 62.6 to 67.2 ms | 5125 to 5209 / 58.9 to 60.3 ms | 4358 to 4521 / 43.3 to 44.1 ms |
+| seed 4242, day 14 | 2254 to 2266 / 39.4 to 40.5 ms | 1918 to 2011 / 33.1 to 33.5 ms | 1049 to 1116 / 15.8 to 16.4 ms |
+
+Not covered: on seed 4242, day 9, about one refused turn in four spends 4.0 to 4.2 ms in the lane's own
+search (`_in_the_lane_beside_her()`, 4233 us and 4021 us in two turns of one profiled run), and the
+rest of its turns 6 us after the sweep's 290 us; that is route finding for the lane, not the plans, and
+is not changed here. A turn that is refused is still asked again after one second; spacing them out
+would change when the director hands the row out, so it is not done.
 
 ## Results
 
@@ -88,6 +119,8 @@ handed out. The final digest of each city is identical in all 160 runs (`runs.cs
   the digest. To run it again, copy it to `tests/probes/director_owed_tick.gd` and run
   `tools/test.sh probes/director_owed_tick.gd`; it is not left in `tests/probes/`, where the other
   agent's work on the tick probe is.
+- The forced-van variant is the probe above with the one line named in its section; its logs are not
+  kept (the table has every number read from them).
 - Not kept: the 160 runs' raw lines (about 10 MB; every number the tables read is in `runs.csv` and
   the owed columns can be had again by the command above), the per-piece timers used to profile
   (temporary prints in `EventDirector` and `EventsAhead`).
