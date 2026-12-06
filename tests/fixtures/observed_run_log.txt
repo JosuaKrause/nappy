@@ -96,8 +96,8 @@ begin_section 16 Escape the city 4243 180.0
 0.0 arc block (7,2) commercial -> boarded_up (scheduled)
 0.0 arc block (6,2) courtyard -> requisitioned (scheduled)
 0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
-0.0 plan every unit drawn before she sets off: 28 units, 27 rows
-0.0 plan finale: tunnel via 2 calm, 152 cells | bridge via 2 calm, 72 cells | 28 open streets, 630 placements
+0.0 plan every unit drawn before she sets off: 28 units, 59 rows
+0.0 plan finale: tunnel via 2 calm, 152 cells | bridge via 2 calm, 72 cells | 28 open streets, 662 placements
 0.0 start entered the city at (84,80), facing 180°
 0.0 home escaped by the tunnel, 180.0s to spare | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
 0.0 ending neutral on day 14 — resistance 0/5, sabotage not done, played 0:00.000

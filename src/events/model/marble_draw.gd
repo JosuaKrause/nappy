@@ -35,15 +35,18 @@ extends RefCounted
 ##
 ## - **Where the walk draws a set number of marbles a unit** (`marbles_a_unit`,
 ##   `DaySpec.marbles_a_street()`), the unit draws that many and stops: with one, a row's stands
-##   alone in it and an empty one leaves it with nothing; with two, a row and another, a row and an
+##   alone in it (the trucks owed to the director stand nowhere in it) and an empty one leaves it with nothing; with two, a row and another, a row and an
 ##   empty one, or two empty ones. A row the bag's `accepts` refuses stays in the bag and the bag
 ##   offers the next marble inside the same draw, so a unit whose first row is refused draws again
-##   among the marbles left.
+##   among the marbles left. **A row handed to the director is not one of the marbles**: it is
+##   taken and owed, as often as it comes up (`MarbleDrawJob.OWED_A_UNIT_AT_MOST`), laid nowhere in the
+##   unit, and the unit draws on, so a street of the escape stands its one event (or
+##   none where nothing the bag holds fits) however many trucks the draw owes on the way.
 ##
-## A row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew) or to the director
-## (`hands_to_the_director`, the escape's trucks) is drawn and laid as any other and kept with no
-## position, for her walk or the director to site (`_as_drawn()`), so the rows laid after it are
-## judged without it. Every location of the unit left open, or holding a beat her
+## A row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew) is drawn and laid as any
+## other and kept with no position, for her walk to site (`_as_drawn()`), so the rows laid after it
+## are judged without it. A row handed to the director (`hands_to_the_director`, the escape's trucks and vans)
+## is judged alone among the plans handed in, kept with no position, and laid nowhere in the unit. Every location of the unit left open, or holding a beat her
 ## walk stood on it, ends recorded as drawn.
 ##
 ## **The work is `MarbleDrawJob`'s** (the underscored names above are its private methods):
@@ -80,7 +83,8 @@ func begin(unit: PlacementUnit, bag: ViewBag, among: Array[EventPlan]) -> Marble
 			_hands_to_the_director)
 
 ## **Draws `unit`'s marbles from `bag` and lays its rows out**, judged among `among`: answers the
-## events placed, in the order drawn, a row handed to her walk among them with no position. Every
+## events placed, in the order drawn, a row handed to her walk among them with no position, and the
+## rows owed to the director after them. Every
 ## location of the unit left open is recorded as drawn, and so is one holding a beat her walk stood
 ## on it (what stands there is left, so given back it reads drawn-empty); one else not open
 ## (unavailable, taken or drawn) is left as it is. `among` is left as handed. The job `begin()`

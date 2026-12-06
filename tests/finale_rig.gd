@@ -89,6 +89,7 @@ const CASES: Array[String] = [
 	"_test_a_posted_guard_follows_her_round_the_corner",
 	"_test_the_game_walks_her_in_and_the_ending_waits_for_it",
 	"_test_the_escape_leaves_its_trucks_to_the_director",
+	"_test_an_escape_draws_at_least_two_full_bags",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -1314,6 +1315,27 @@ func _test_the_escape_leaves_its_trucks_to_the_director(t: TestRunner) -> void:
 	t.check(owed > 0 and vans > 0, "the bag drew trucks and vans for the director to send (%d, %d vans)"
 			% [owed, vans])
 
+## **A plan draws a couple of full bags over the whole escape** *(inbox #2030 in leafy-yak: "it's the
+## bag count. I would expect her to draw a couple of full bags during the entire escape")*: the
+## whole walk draws from one bag, and the rows the plan holds (the trucks and vans owed to the director and
+## the roadblocks and explosions placed) are marbles taken from it, so at least two bags' worth of
+## them were drawn, on average over the seeds (a small city draws a little less than two bags). The
+## empty marbles a street draws are no row of the plan and are left out of the count, so the bound is
+## a floor.
+func _test_an_escape_draws_at_least_two_full_bags(t: TestRunner) -> void:
+	var bag_size := 0
+	for count: int in _city_spec().walk_bag().values():
+		bag_size += count
+	var drawn := 0
+	for seed_value: int in SEEDS:
+		var placements: Array[EventPlan] = _plan_for(seed_value)["placements"]
+		for placement in placements:
+			if ESCAPE_ROWS.has(placement.row_id()):
+				drawn += 1
+	t.check(drawn >= 2 * bag_size * SEEDS.size(),
+			"the plans of %d seeds hold %d rows drawn from a bag of %d, at least two bags' worth each"
+			% [SEEDS.size(), drawn, bag_size])
+
 ## The escape stands no mast: the game hands its dawn no mast site (`DayPlanner.plan_the_escape_city()`).
 const _NO_MASTS: Array[MastSites.Site] = []
 
@@ -1433,6 +1455,10 @@ func _test_the_escape_bag_keeps_the_players_order(t: TestRunner) -> void:
 				and int(bag["finale_explosion"]) > int(bag["abduction"])
 				and int(bag["abduction"]) > int(bag["roadblock"]),
 				"bag %s holds more trucks than explosions, than vans, than roadblocks" % bag_name)
+	var played: Dictionary = DaySpec.ESCAPE_BAGS[DaySpec.DEFAULT_ESCAPE_BAG]
+	t.check(int(played["roadblock"]) > int(played[DaySpec.EMPTY_MARBLE])
+			and int(played[DaySpec.EMPTY_MARBLE]) >= 1,
+			"the bag the game plays holds fewer empty marbles than roadblocks, and at least one")
 
 ## How many more streets a bag that mixes roadblocks into explosions may leave with nothing than a
 ## bag of explosions alone: a street whose roadblock marble is refused draws on among the marbles
@@ -1440,8 +1466,8 @@ func _test_the_escape_bag_keeps_the_players_order(t: TestRunner) -> void:
 const STREETS_A_MIXED_BAG_MAY_STILL_EMPTY := 3
 
 ## **A street stands at most one of the escape's rows, and a marble its rules refuse stays in the bag**
-## (inbox #1185 in gentle-owl's board answer: "one per street. fill empty in if any segment or
-## location in the street has an event"). Placing changes nothing by being noted; no street stands more
+## (inbox #1185 in gentle-owl: "one per street. fill empty in if any segment or location in the street has an
+## event"). Placing changes nothing by being noted; no street stands more
 ## than one row; a bag of empty marbles stands nothing; and a bag of three roadblock marbles to one
 ## explosion, where no two bands may stand where both guards can notice her, leaves no more streets
 ## with nothing than a bag of explosions alone (but a few): a roadblock a street refuses stays in

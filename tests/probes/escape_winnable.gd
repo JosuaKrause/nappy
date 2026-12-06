@@ -208,22 +208,64 @@ func _street_counts(map: CityMap, plan: FinalePlanner.Plan,
 		if placement.row_id() == "abduction" and not placement.is_placed():
 			dangers += 1
 			rows["abduction"] = int(rows["abduction"]) + 1
-	return {"streets": plan.open_streets.size(), "empty": empty, "dangers": dangers, "rows": rows}
+	var owed := 0
+	var owed_vans := 0
+	for placement in placements:
+		if placement.row_id() == "military_convoy" and not placement.is_placed():
+			owed += 1
+		elif placement.row_id() == "abduction" and not placement.is_placed():
+			owed_vans += 1
+	return {"streets": plan.open_streets.size(), "empty": empty, "dangers": dangers, "rows": rows,
+			"gaps": _nearest_gaps(placements), "owed": owed, "owed_vans": owed_vans}
+
+## Each placed event's distance, in tiles, to the nearest other placed event of the three rows a plan
+## stands (vans, roadblocks, explosions; the trucks are the director's): how spaced out the escape
+## stands. A plan holds the events of both exits' chains, so it reads the whole plan and not one walk.
+func _nearest_gaps(placements: Array[EventPlan]) -> Array[float]:
+	var spots: Array[Vector2] = []
+	for placement in placements:
+		if ROWS.has(placement.row_id()) and placement.row_id() != "military_convoy" \
+				and placement.is_placed():
+			spots.append(placement.placed_at())
+	var gaps: Array[float] = []
+	for i in spots.size():
+		var nearest := INF
+		for j in spots.size():
+			if i != j:
+				nearest = minf(nearest, spots[i].distance_to(spots[j]))
+		if nearest < INF:
+			gaps.append(nearest / float(Tuning.TILE_SIZE))
+	return gaps
 
 func _print_plans(mix: String, rows: Array[Dictionary]) -> void:
 	var streets := 0
 	var empty := 0
 	var dangers := 0
 	var each := {}
+	var gaps: Array[float] = []
+	var owed := 0
+	var owed_vans := 0
 	for row in rows:
+		owed += int(row["owed"])
+		owed_vans += int(row["owed_vans"])
+		gaps.append_array(row["gaps"])
 		streets += int(row["streets"])
 		empty += int(row["empty"])
 		dangers += int(row["dangers"])
 		for id in ROWS:
 			each[id] = int(each.get(id, 0)) + int(row["rows"][id])
+	gaps.sort()
+	var mean_gap := 0.0
+	for gap in gaps:
+		mean_gap += gap / maxf(1.0, gaps.size())
 	print("ESCAPE_WINNABLE [%s] | %d seeds | %.2f dangers a street, %.0f%% of streets with none | %s"
 			% [mix, rows.size(), float(dangers) / maxf(1.0, streets),
 			100.0 * empty / maxf(1.0, streets), _counts(each)])
+	print("ESCAPE_WINNABLE [%s] | owed to the director a plan: %.1f trucks, %.1f vans" % [mix,
+			float(owed) / maxf(1.0, rows.size()), float(owed_vans) / maxf(1.0, rows.size())])
+	if not gaps.is_empty():
+		print("ESCAPE_WINNABLE [%s] | nearest other placed event, tiles: mean %.1f, median %.1f"
+				% [mix, mean_gap, gaps[gaps.size() / 2]])
 
 static func _counts(counts: Dictionary) -> String:
 	var parts: Array[String] = []

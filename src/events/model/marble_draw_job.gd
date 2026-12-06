@@ -61,6 +61,11 @@ var _marbles_a_unit := 0
 ## `(row: EventDef) -> bool`: whether a drawn row is the director's to send ahead of her.
 var _hands_to_the_director := Callable()
 
+## **The most rows a unit owes the director**: a street draws trucks and vans until a row it can stand
+## fits, and a bag of nothing else would draw them for ever. Under the default bag it binds about once
+## a plan, and the rows it refuses stay in the bag for the streets after it.
+const OWED_A_UNIT_AT_MOST := 6
+
 var _unit: PlacementUnit
 var _bag: ViewBag
 var _street := true
@@ -84,6 +89,8 @@ var _weights_alike := {}
 ## The rows drawn, the layout they stand in (where `_drawn` stood), and the marbles made.
 var _drawn: Array[EventDef] = []
 var _laid: Array[_Placing] = []
+## The rows owed to the director, drawn as often as the bag offers them: laid nowhere in the unit.
+var _owed: Array[_Placing] = []
 var _made := 0
 ## Whether the draw is worked out, whether it is recorded, and what it records.
 var _done := false
@@ -143,8 +150,8 @@ func is_done() -> bool:
 func unit() -> PlacementUnit:
 	return _unit
 
-## **What it will record, in the order drawn**, a row handed to her walk among them unplaced. Only
-## once the draw is worked out.
+## **What it will record**: the placed rows in the order drawn, the rows owed to the director after
+## them, and a row handed to her walk among the placed ones unplaced. Only once the draw is worked out.
 func placed() -> Array[EventPlan]:
 	assert(_done, "MarbleDrawJob.placed(): the draw is not worked out")
 	return _placed.duplicate()
@@ -196,24 +203,35 @@ func _next_marble() -> void:
 		_made += 1
 		return
 	var def: EventDef = _rows[marble]
+	if _is_the_directors(def):
+		if _owed.size() >= OWED_A_UNIT_AT_MOST:
+			_bag.refuse()
+			return
+		_begin_layout(def)
+		return
 	if _drawn.has(def) or not _room.fits(_share_of(def, _street)):
 		_bag.refuse()
 		return
 	_begin_layout(def)
 
-## The draw is worked out: `_placed` is what it records, in the order drawn.
+## The draw is worked out: `_placed` is what it records, the placed rows in the order drawn and the
+## rows owed to the director after them.
 func _finish_up() -> void:
 	for def in _drawn:
 		for placing in _laid:
 			if placing.row() == def:
 				_placed.append(placing.plan())
+	for placing in _owed:
+		_placed.append(placing.plan())
 	_done = true
 
 ## **Begins the layout of `_drawn` and `def`**, largest first: the rows laid before `def` stand as
 ## they stood, since they are laid in the same order among the same plans and the judge is a
 ## function of what it is handed (`LocationGround`); `def` and the rows after it are laid again.
 func _begin_layout(def: EventDef) -> void:
-	var rows: Array[EventDef] = _drawn.duplicate()
+	var rows: Array[EventDef] = []
+	if not _is_the_directors(def):
+		rows.assign(_drawn)
 	rows.append(def)
 	_lay_def = def
 	_lay_rows = _largest_first(rows, _street)
@@ -291,12 +309,24 @@ func _laid_here(plan: EventPlan) -> void:
 ## The layout holds every row: the marble that is up is taken, and the rows stand where the
 ## layout put them.
 func _take_the_marble() -> void:
+	_bag.take()
+	if _is_the_directors(_lay_def):
+		_owed.append(_lay_trial[0])
+		_lay_active = false
+		return
 	_drawn.append(_lay_def)
 	_laid.assign(_lay_trial)
-	_bag.take()
 	_room.take(_share_of(_lay_def, _street))
 	_made += 1
 	_lay_active = false
+
+## **Whether the row is one the event director sends** (`hands_to_the_director`, the escape's trucks and vans):
+## such a marble is taken and owed, as many times as it comes up, laid nowhere in the street (alone
+## among the plans handed in, to be judged, and held in `_owed` outside the layout) and not one of
+## the street's marbles, so the street draws on until a row it can stand fits, or nothing the bag
+## holds does.
+func _is_the_directors(def: EventDef) -> bool:
+	return _hands_to_the_director.is_valid() and _hands_to_the_director.call(def)
 
 ## No place is left for a row among the others: the marble that is up is refused, and the draw goes
 ## on at the next marble. No backtracking.

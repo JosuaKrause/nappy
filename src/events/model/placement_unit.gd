@@ -111,8 +111,8 @@ func stream() -> RandomNumberGenerator:
 func is_drawn() -> bool:
 	return _drawn
 
-## What its draw placed, in the order drawn, a row handed to her walk among them unplaced; empty
-## until it has drawn.
+## What its draw placed, in the order drawn, a row handed to her walk among them unplaced and the
+## rows owed to the director after them; empty until it has drawn.
 func drawn() -> Array[EventPlan]:
 	return _placed.duplicate()
 

@@ -1952,11 +1952,11 @@ so the line on the screen and the line in the HUD are one instruction rather tha
 
 **Section two is the city she knows with the men in it.** Army trucks, off-screen explosions,
 unmarked vans and roadblocks at full resistance progress stand on the streets either chain walks,
-drawn from one marble bag for the whole escape: each street draws one marble and holds one row at
+drawn from one marble bag for the whole escape: each street draws one marble and stands one row at
 most, and the bag holds the most trucks, then explosions, then vans, then roadblocks
-(`DaySpec.ESCAPE_BAGS`, the default bag's counts), beside the one empty marble that leaves a street
-with nothing. A danger a street has no room for stays in the bag for a later
-street, so most streets stand one danger and the rest stand none. *(Inbox #785 in minty-lemur: "a marble bag is absolutely needed with empty events (nothing
+(`DaySpec.ESCAPE_BAGS`, the default bag's counts), beside one empty marble, and a plan draws about two full bags over its streets (inbox #2030 in leafy-yak). The trucks are the event
+director's and not a street's marble (a street owes every truck it draws and draws on), so every street
+but about one stands its one row where the bag holds one that fits. A danger a street has no room for stays in the bag for a later street. *(Inbox #785 in minty-lemur: "a marble bag is absolutely needed with empty events (nothing
 happening) as well. we need a fair mix"; "frequency order is trucks > explosions > vans >
 barriers > empty".)* See `docs/EVENTS.md`, "The escape — the walk filled before she sets off". A roadblock
 is a barrier with a guard standing at it from
