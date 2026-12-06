@@ -1,0 +1,10 @@
+THE VANS AND THEIR MEN LIVE AT ONCE UNDER THE DIRECTOR'S OWN PACING (tests/probes/brisk_marmot_van_pacing.gd on this branch's head; walk_rows.gd's 18 cities (seeds 90210 + 31 i) and longest routes out and home, the game's own stack each tick, nothing forced)
+PACING day walks van_ticks most_vans most_stopped most_men ticks_with_two_vans ticks_with_two_stopped ticks_with_two_men (ticks walked)
+EXCEEDS day city_seed tick at vans stopped men: the first tick on which a count passes one on a city and day
+EXCEEDS 8 90613 tick 9067 at (1824, 4129) vans 2 stopped 1 men 0
+PACING 8 18 1736 2 1 1 169 0 0 (ticks 140906)
+PACING 10 18 5573 1 1 1 0 0 0 (ticks 139515)
+PACING 12 18 3931 1 1 1 0 0 0 (ticks 139463)
+PACING 14 18 7057 1 1 1 0 0 0 (ticks 141196)
+1 checks, 0 failures
+READING. Stopped at once: at most 1 on every day, never two. Men out at once: at most 1 on every day. Vans live at once: 1 on days 10, 12 and 14, and 2 on day 8, on one city only (seed 90613, tick 9067 of its walk, at (1824, 4129), 169 ticks of the 140906 walked on day 8 had two live), where the second van was driving and not stopped (stopped 1, men 0). The design's check is on PassersBy.nearest(), which a van asks only while stopped and a man asks once a tick of his run, and holds on all four days: never more than one asker of each kind. Vans live at once exceeded one only on day 8, in one city, for 169 ticks (5.6 s).
