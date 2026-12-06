@@ -340,18 +340,25 @@ func trim(route: PackedVector2Array, mover: Mover) -> PackedVector2Array:
 		return route
 	if not passable_at(route[0], mover):
 		return PackedVector2Array()
-	var kept := PackedVector2Array([route[0]])
-	for i in range(1, route.size()):
-		var from := kept[kept.size() - 1]
-		var leg := route[i] - from
-		if _sweep_is_clear(from, leg, mover):
-			kept.append(route[i])
-			continue
-		var reach := _farthest_along(from, leg, mover)
+	var shut := _first_shut_leg(route, mover)
+	var kept := route.slice(0, shut)
+	if shut < route.size():
+		var from := route[shut - 1]
+		var reach := _farthest_along(from, route[shut] - from, mover)
 		if reach > 0.0:
-			kept.append(from + leg * reach)
-		break
+			kept.append(from + (route[shut] - from) * reach)
 	return kept
+
+## **The index of the first leg of `route` whose swept step is not open to `mover`**, the leg
+## ending at `route[index]`, or `route.size()` where every leg is open: the one place that decides
+## which leg of a route a solid stops, for `trim()`, which cuts it, and `keeps_whole()`, which only
+## asks whether there is one. The route starts on ground the mover may stand on.
+func _first_shut_leg(route: PackedVector2Array, mover: Mover) -> int:
+	for i in range(1, route.size()):
+		var from := route[i - 1]
+		if not _sweep_is_clear(from, route[i] - from, mover):
+			return i
+	return route.size()
 
 ## **Whether `trim()` keeps a first leg of `route`**: two points or more of what it hands back, which
 ## is all a caller asking only whether a route can be walked at all reads of the cut. `trim()` keeps
@@ -381,6 +388,29 @@ func keeps_a_leg(route: PackedVector2Array, mover: Mover) -> bool:
 		if _sweep_is_clear(from, leg * share, mover):
 			return true
 	return false
+
+## **Whether `trim()` keeps `route` whole**: every leg open (`_first_shut_leg()`), or only the last
+## shut and cut by `_farthest_along()` within the tolerance of `Vector2.is_equal_approx()` of its end.
+## A caller asking only that reads nothing of where a cut route ends, so a route with a shut leg
+## before the last is answered without the search for the farthest open share `trim()` makes of
+## it, which is the whole of the cost of a refusal. The last leg's cut is kept so that the answer
+## is `trim()`'s for every route; the search stops 0.5 to 1px short of a leg's end, so on a map
+## of ordinary size it never answers whole. A route of no point is whole, and a world with no
+## ground keeps every route.
+func keeps_whole(route: PackedVector2Array, mover: Mover) -> bool:
+	if route.is_empty() or not _map.has_ground():
+		return true
+	if not passable_at(route[0], mover):
+		return false
+	var shut := _first_shut_leg(route, mover)
+	if shut == route.size():
+		return true
+	if shut < route.size() - 1:
+		return false
+	var from := route[shut - 1]
+	var leg := route[shut] - from
+	var reach := _farthest_along(from, leg, mover)
+	return reach > 0.0 and (from + leg * reach).is_equal_approx(route[shut])
 
 ## The largest share of `leg` from `from` whose swept step is open to `mover`, to within a
 ## pixel: a shorter step down the same line asks a prefix of the same ground, so the open share is

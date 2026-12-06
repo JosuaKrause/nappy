@@ -66,7 +66,7 @@ var _stood_on := {}
 ## tile, the line's axis and its index and the layers the row is stopped by: the first and last tile
 ## index.
 var _found_whole := {}
-## Whether `Navigator.trim()` kept the stretch of a path from a turn on whole, by row and stretch
+## Whether `Navigator.keeps_whole()` held the stretch of a path from a turn on, by row and stretch
 ## (`_is_kept_whole_in_a_sweep()`).
 var _kept_whole := {}
 
@@ -145,7 +145,7 @@ func driven(row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
 ## **Whether `row` may drive `path`**: every point of it, asked every half tile, is carriageway
 ## (`CityMap.is_carriageway()`, so no street a calm zone absorbed) that is no precinct's paving
 ## (`CityMap.is_driveable_at()`), and nothing on it stops the row as it moves
-## (`Navigator.trim()` keeps it whole: a solid, a closed street, the map's edge).
+## (`Navigator.keeps_whole()`: a solid, a closed street, the map's edge).
 func _drives_clear(row: EventDef, path: PackedVector2Array) -> bool:
 	if path.size() < 2:
 		return false
@@ -178,15 +178,14 @@ func _drives_clear(row: EventDef, path: PackedVector2Array) -> bool:
 	return _is_kept_whole(path, mv)
 
 func _is_kept_whole(path: PackedVector2Array, mv: Mover) -> bool:
-	var kept := _navigator.trim(path, mv)
-	return kept.size() == path.size() \
-			and kept[kept.size() - 1].is_equal_approx(path[path.size() - 1])
+	return _navigator.keeps_whole(path, mv)
 
-## **Whether `Navigator.trim()` keeps `path` whole**, in a sweep. Its legs along an axis over ground
-## the row may stand on are plainly open and need no asking (`_plainly_open()`). The rest of the path
-## from the first leg off an axis (a turn's pieces and what follows) is asked of `trim()` itself, and
-## answered once for the sweep: trim answers it as it would that stretch on its own, since each leg
-## it keeps starts where the one before ended, and that point is ground the row may stand on.
+## **Whether `Navigator.keeps_whole()` keeps `path` whole**, in a sweep. Its legs along an axis over
+## ground the row may stand on are plainly open and need no asking (`_plainly_open()`). The rest of
+## the path from the first leg off an axis (a turn's pieces and what follows) is asked of
+## `keeps_whole()` itself, and answered once for the sweep: it answers as it would that stretch on
+## its own, since each leg it keeps starts where the one before ended, and that point is ground the
+## row may stand on.
 func _is_kept_whole_in_a_sweep(row: EventDef, path: PackedVector2Array, mv: Mover) -> bool:
 	var turn := 0
 	while turn < path.size() - 1 and (path[turn + 1].x == path[turn].x \
@@ -228,10 +227,10 @@ func _stands_on(tile: Vector2i, mover: Mover) -> bool:
 	return stands
 
 ## **Whether a straight stretch of `path` is plainly open**: each of its legs runs along an axis over
-## tiles of the map `mover` may stand on, a tile past each end besides, so `Navigator.trim()` keeps
-## the leg whole whatever it asks beyond that (its swept step is open where every tile it crosses
-## may be stood on, and it reaches less than a tile past the leg's end). A leg off an axis is not
-## plainly open: a turn is asked of `trim()` itself.
+## tiles of the map `mover` may stand on, a tile past each end besides, so `Navigator.keeps_whole()`
+## keeps the leg whole whatever it asks beyond that (its swept step is open where every tile it
+## crosses may be stood on, and it reaches less than a tile past the leg's end). A leg off an axis is not
+## plainly open: a turn is asked of `keeps_whole()` itself.
 func _plainly_open(path: PackedVector2Array, mover: Mover) -> bool:
 	for i in range(1, path.size()):
 		var piece := path[i] - path[i - 1]

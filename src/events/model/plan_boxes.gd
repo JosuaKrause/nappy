@@ -25,6 +25,9 @@ const _BOTTOM := 4
 const _FIELD_REACH := 5
 const _PLACED := 6
 
+## How many numbers a plan has in `rows_of()`.
+const ROW := 5
+
 ## Plan -> its entry.
 var _entries := {}
 
@@ -44,6 +47,43 @@ func near(box: Rect2, spacing: float, plans: Array[EventPlan]) -> Array[EventPla
 		var down := maxf(maxf(entry[_TOP] - bottom, box.position.y - entry[_BOTTOM]), 0.0)
 		if across * across + down * down < reach * reach:
 			found.append(plan)
+	return found
+
+## **The entries of `plans` as one run of numbers**, for `near_in()`: five to a plan, its box's left,
+## top, right and bottom and the reach of its field, a field of -1 for a plan that is not placed.
+## Read once for the plans as they stand, so a run of questions about them reads no plan again.
+func rows_of(plans: Array[EventPlan]) -> PackedFloat64Array:
+	var rows := PackedFloat64Array()
+	rows.resize(plans.size() * ROW)
+	var at := 0
+	for plan in plans:
+		var entry := _entry_of(plan)
+		rows[at] = entry[_LEFT]
+		rows[at + 1] = entry[_TOP]
+		rows[at + 2] = entry[_RIGHT]
+		rows[at + 3] = entry[_BOTTOM]
+		rows[at + 4] = entry[_FIELD_REACH] if entry[_PLACED] != 0.0 else -1.0
+		at += ROW
+	return rows
+
+## **`near()` over `rows`**, the run `rows_of()` made of `plans`: the same plans in the same order
+## by the same comparison, without asking a plan or the entries again. The plans are as they stood
+## when `rows` was read.
+func near_in(rows: PackedFloat64Array, plans: Array[EventPlan], box: Rect2,
+		spacing: float) -> Array[EventPlan]:
+	var found: Array[EventPlan] = []
+	var right := box.end.x
+	var bottom := box.end.y
+	var at := 0
+	for i in plans.size():
+		var field := rows[at + 4]
+		if field >= 0.0:
+			var reach := maxf(spacing, field) + SLACK
+			var across := maxf(maxf(rows[at] - right, box.position.x - rows[at + 2]), 0.0)
+			var down := maxf(maxf(rows[at + 1] - bottom, box.position.y - rows[at + 3]), 0.0)
+			if across * across + down * down < reach * reach:
+				found.append(plans[i])
+		at += ROW
 	return found
 
 ## **Makes the entries of `plans` now**, at a moment the caller picks, so the question that would

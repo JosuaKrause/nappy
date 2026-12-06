@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_a_mover_on_blocked_ground_may_walk_off_it(t)
 	_test_a_route_is_cut_where_a_solid_stands(t)
 	_test_a_route_keeps_a_leg_exactly_where_trim_does(t)
+	_test_a_route_is_kept_whole_exactly_where_trim_keeps_it_whole(t)
 	_test_a_walk_goes_round_what_was_put_down(t)
 	_test_a_car_sees_her_off_street_ground(t)
 	_test_a_cut_crossing_still_meets_her_line_on_time(t)
@@ -345,6 +346,60 @@ func _test_a_route_keeps_a_leg_exactly_where_trim_does(t: TestRunner) -> void:
 	t.check(Navigator.new().keeps_a_leg(PackedVector2Array([Vector2.ZERO, Vector2.ONE]), cat)
 			and not Navigator.new().keeps_a_leg(PackedVector2Array([Vector2.ZERO]), cat),
 			"over open ground a route of two points keeps its leg")
+
+## **`keeps_whole()` answers whether `trim()` hands back the whole route**, whatever the ground: routes of
+## one, two and three legs, open whole, or with a solid across their first, middle (the second of
+## three, after an open first leg) or last leg, a start inside a building, a route of one point or
+## none, and a world with no ground. The start stands at each half pixel from a wall out past the
+## body's reach, down legs of every length, so a bound one step out answers differently from
+## `trim()` somewhere.
+func _test_a_route_is_kept_whole_exactly_where_trim_keeps_it_whole(t: TestRunner) -> void:
+	var cat := Mover.on_foot(7.0)
+	var map := _yard()
+	map.fill_rect(Rect2i(6, 0, 6, 12), GameEnums.TileType.BUILDING)
+	var navigator := Navigator.new(map)
+	var whole := 0
+	var cut := 0
+	var disagreed := 0
+	for length: float in [0.5, 1.0, 3.0, 9.0, 33.0, 100.0, 190.0]:
+		for gap in range(0, 41):
+			var start := Vector2(6.0 * TILE - 0.5 * float(gap + 1), _centre(Vector2i(2, 5)).y)
+			var routes: Array[PackedVector2Array] = [
+				PackedVector2Array([start, start + Vector2.RIGHT * length]),
+				PackedVector2Array([start, start + Vector2.LEFT * length,
+						start + Vector2.LEFT * length + Vector2.DOWN * 40.0]),
+				PackedVector2Array([start + Vector2.LEFT * 50.0, start, start + Vector2.DOWN * length]),
+				PackedVector2Array([start + Vector2.LEFT * 50.0, start + Vector2.RIGHT * length,
+						start + Vector2.RIGHT * length + Vector2.DOWN * 40.0]),
+				PackedVector2Array([start + Vector2.LEFT * 50.0, start + Vector2.LEFT * 20.0,
+						start + Vector2.RIGHT * length]),
+				# Three legs, the second into the wall after an open first, and a third after it.
+				PackedVector2Array([start + Vector2.LEFT * 100.0, start + Vector2.LEFT * 50.0,
+						start + Vector2.RIGHT * length,
+						start + Vector2.RIGHT * length + Vector2.DOWN * 40.0]),
+			]
+			for route in routes:
+				var trimmed := navigator.trim(route, cat)
+				var by_trim := trimmed.size() == route.size() \
+						and trimmed[trimmed.size() - 1].is_equal_approx(route[route.size() - 1])
+				if navigator.keeps_whole(route, cat) != by_trim:
+					disagreed += 1
+				if by_trim:
+					whole += 1
+				else:
+					cut += 1
+	t.check(disagreed == 0, "keeps_whole() says what trim() keeping the whole route does (%d differ)"
+			% disagreed)
+	t.check(whole > 0 and cut > 0, "the routes held are kept whole (%d) and cut (%d)" % [whole, cut])
+	var shut_in := _yard()
+	shut_in.fill_rect(Rect2i(0, 0, 1, 12), GameEnums.TileType.BUILDING)
+	var inside := PackedVector2Array([_centre(Vector2i(0, 5)), _centre(Vector2i(6, 5))])
+	t.check(not Navigator.new(shut_in).keeps_whole(inside, cat), "a route starting inside a building is not whole")
+	t.check(navigator.keeps_whole(PackedVector2Array(), cat)
+			and navigator.keeps_whole(PackedVector2Array([_centre(Vector2i(2, 5))]), cat),
+			"a route of no leg is whole")
+	t.check(Navigator.new().keeps_whole(PackedVector2Array([Vector2.ZERO, Vector2.ONE * 500.0]), cat),
+			"over open ground a route is whole")
 
 ## A walk down points goes round a body put across it since: stopped whole, it asks for a way round
 ## to its next point and the way round never enters the body.
