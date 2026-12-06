@@ -228,9 +228,8 @@ func _stands_on(tile: Vector2i, mover: Mover) -> bool:
 
 ## **Whether a straight stretch of `path` is plainly open**: each of its legs runs along an axis over
 ## tiles of the map `mover` may stand on, a tile past each end besides, so `Navigator.keeps_whole()`
-## keeps
-## the leg whole whatever it asks beyond that (its swept step is open where every tile it crosses
-## may be stood on, and it reaches less than a tile past the leg's end). A leg off an axis is not
+## keeps the leg whole whatever it asks beyond that (its swept step is open where every tile it
+## crosses may be stood on, and it reaches less than a tile past the leg's end). A leg off an axis is not
 ## plainly open: a turn is asked of `keeps_whole()` itself.
 func _plainly_open(path: PackedVector2Array, mover: Mover) -> bool:
 	for i in range(1, path.size()):

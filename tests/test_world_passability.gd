@@ -348,11 +348,11 @@ func _test_a_route_keeps_a_leg_exactly_where_trim_does(t: TestRunner) -> void:
 			"over open ground a route of two points keeps its leg")
 
 ## **`keeps_whole()` answers whether `trim()` hands back the whole route**, whatever the ground: routes of
-## one, two and three legs, open whole, cut short at a solid in their first, middle or last leg, a
-## last leg cut within a pixel of its end (the one leg `keeps_whole()` still searches), a start inside
-## a building, a route of one point or none, and a world with no ground. The start stands at each half
-## pixel from a wall out past the body's reach, down legs of every length, so a bound one step out
-## answers differently from `trim()` somewhere.
+## one, two and three legs, open whole, or with a solid across their first, middle (the second of
+## three, after an open first leg) or last leg, a start inside a building, a route of one point or
+## none, and a world with no ground. The start stands at each half pixel from a wall out past the
+## body's reach, down legs of every length, so a bound one step out answers differently from
+## `trim()` somewhere.
 func _test_a_route_is_kept_whole_exactly_where_trim_keeps_it_whole(t: TestRunner) -> void:
 	var cat := Mover.on_foot(7.0)
 	var map := _yard()
@@ -373,6 +373,10 @@ func _test_a_route_is_kept_whole_exactly_where_trim_keeps_it_whole(t: TestRunner
 						start + Vector2.RIGHT * length + Vector2.DOWN * 40.0]),
 				PackedVector2Array([start + Vector2.LEFT * 50.0, start + Vector2.LEFT * 20.0,
 						start + Vector2.RIGHT * length]),
+				# Three legs, the second into the wall after an open first, and a third after it.
+				PackedVector2Array([start + Vector2.LEFT * 100.0, start + Vector2.LEFT * 50.0,
+						start + Vector2.RIGHT * length,
+						start + Vector2.RIGHT * length + Vector2.DOWN * 40.0]),
 			]
 			for route in routes:
 				var trimmed := navigator.trim(route, cat)
