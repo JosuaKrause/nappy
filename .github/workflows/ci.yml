@@ -196,6 +196,7 @@ jobs:
       # which the runner image does not ship; without them that test skips and the converter is
       # never actually exercised.
       - name: Install ffmpeg
+        timeout-minutes: 5
         uses: ./.github/actions/setup-ffmpeg
         with:
           release: ${{ env.FFMPEG_RELEASE }}
@@ -439,6 +440,7 @@ jobs:
           enable-cache: true
 
       - name: Install ffmpeg
+        timeout-minutes: 5
         uses: ./.github/actions/setup-ffmpeg
         with:
           release: ${{ env.FFMPEG_RELEASE }}
@@ -446,6 +448,7 @@ jobs:
           sha256: ${{ env.FFMPEG_SHA256 }}
 
       - name: Install ripgrep
+        timeout-minutes: 3
         uses: ./.github/actions/setup-ripgrep
 
       - name: Check --help/-h and rejection on every shell tool, with the atlases baked
