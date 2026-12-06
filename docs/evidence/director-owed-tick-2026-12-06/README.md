@@ -54,8 +54,10 @@ every 5 seconds, its siting refused, the p99 tick at 2.6 to 7.6 ms) is the same 
 another path. A row warned in its lane (the van) is sited inside `_begin_a_sweep()`, which made a
 `NearbyPlans` over a new `PlanBoxes`, so every turn built the box of each of the 294 plans again
 (about 1200 us cold; about 290 us once the entries are kept: the 294 lookups and the list of live
-plans), and a refused turn is asked again after a second. `EventDirector` now keeps one `PlanBoxes` for
-the day and hands it to each sweep (`NearbyPlans` already takes one); a plan's entry is made again only
+plans), and a refused turn is asked again after a second. One `PlanBoxes` is now made for the walk's day where the siting is
+assembled (`SitingMaker`), handed to the placement rules (`StreetInvalidation`, which already kept one
+of its own) and read by the director through `WalkSiting.plan_boxes()`, which hands it to each sweep
+(`NearbyPlans` already takes one); a director with no siting keeps its own; a plan's entry is made again only
 where `line_version()` says it changed, so what the sweep answers is what it answered (`PlanBoxes` is
 exact, its `near()` leaves out only plans that cannot matter).
 
@@ -65,12 +67,19 @@ days 9 and 14, both seeds, 3 repetitions (digests identical before and after on 
 as with the first change alone). Owed step, p99 over the timed ticks / summed over the window, three
 repetitions each:
 
-| city | parent of this change | the two caches | and the day's boxes |
+| city | parent of this change (`927515222`) | the two caches (`2aadb5393`) | and the day's boxes held by the director itself (`9ebbb560c`) |
 |---|---|---|---|
 | seed 478156010, day 9 | 2223 to 2264 us / 37.5 ms | 1921 to 2008 / 30.3 to 31.9 ms | 1301 to 1309 / 17.4 to 17.7 ms |
 | seed 478156010, day 14 | 2178 to 2200 / 37.8 to 38.3 ms | 1936 to 1958 / 32.2 ms | 1189 to 1195 / 16.7 to 17.1 ms |
 | seed 4242, day 9 | 5024 to 5138 / 62.6 to 67.2 ms | 5125 to 5209 / 58.9 to 60.3 ms | 4358 to 4521 / 43.3 to 44.1 ms |
 | seed 4242, day 14 | 2254 to 2266 / 39.4 to 40.5 ms | 1918 to 2011 / 33.1 to 33.5 ms | 1049 to 1116 / 15.8 to 16.4 ms |
+
+At the head of the pull request (the boxes shared with the siting, not the director's own), one repetition
+per city: p99 971, 858, 3377 and 824 us (same order as the table), summed owed time not read.
+
+**Forced-van digests**, the same at the parent `927515222`, at `9ebbb560c` and at the head (first 16 of 64
+hex characters): seed 478156010 day 9 `16c8876141675522`, day 14 `9e0fa401627434bb`; seed 4242 day 9
+`8169b43a1f349ca3`, day 14 `4b4fb45c0c74fe34`. The unforced sweep's digests at the head are the ones above.
 
 Not covered: on seed 4242, day 9, about one refused turn in four spends 4.0 to 4.2 ms in the lane's own
 search (`_in_the_lane_beside_her()`, 4233 us and 4021 us in two turns of one profiled run), and the
@@ -127,6 +136,11 @@ handed out. The final digest of each city is identical in all 160 runs (`runs.cs
 
 ## Source and command
 
-Base `927515222` (main after #2035), the change on top of it in the same pull request. Engine
+Base `927515222` (main after #2035). **The 80 "after" runs of Results measured `2aadb5393`**, the first
+commit of the pull request (the two caches on `EventPlan`); the "before" runs measured `927515222`. The
+later commits do not reach the spike tick, because the dog walker's handout (`_toward_her()`) does not
+open a sweep, so only the first commit's change is in that figure; the head's sweep probe was run once
+more (one repetition per city) and its four digests and spike ticks (725 and 470) are the same. The
+forced-van section is measured at the commits it names. Engine
 Godot 4.7.2, headless, on the machine's own `tools/test.sh probes/director_owed_tick.gd`, one Godot
 process of mine at a time, the other agent's one running.

@@ -52,8 +52,9 @@ static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteT
 	var corridor := tree.corridor() if tree else Corridor.of(null)
 	var calm := walk.calm()
 	var leave_alone: Array[Rect2] = calm.unused_ground() if calm else ([] as Array[Rect2])
+	var boxes := PlanBoxes.new()
 	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null,
-			keeps_the_main_road_open)
+			keeps_the_main_road_open, boxes)
 	var fit := LocationFit.new(day, map, builder, ground)
 	var standing: Array[EventPlan] = []
 	var judge := RuledLocationGround.new(day, base, map, standing, corridor, fit, rules, ground,
@@ -62,4 +63,4 @@ static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteT
 	if not locations:
 		locations = DayLocations.lay_out(map, corridor)
 	return WalkSiting.new(map, tree, walk, locations, judge,
-			SitedGround.new(rows, map, ground, fronts))
+			SitedGround.new(rows, map, ground, fronts), boxes)
