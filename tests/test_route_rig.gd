@@ -54,6 +54,7 @@ var _stroller: Stroller
 var _clock: DayController
 
 func run(t: TestRunner) -> void:
+	_test_she_runs_along_the_street_away_from_the_mans_raised_hand(t)
 	_build_day(t)
 	_test_a_plan_never_cuts_a_true_diagonal(t)
 	_test_a_straight_run_on_plain_road_is_never_cut(t)
@@ -366,6 +367,19 @@ func _find_open_square(t: TestRunner, size: int) -> Vector2i:
 ## one step diagonally across the middle of an open square, all of it cuttable ground clear by more
 ## than a cut's own clearance, keeps its corner, which is what makes this a test of the rule and not
 ## of the ground.
+## The way the rig runs from a van's man whose hand has gone up is along the street and away from him: the
+## farther axis wins, in either direction, so a run is never across the sidewalks into a wall or a lane.
+func _test_she_runs_along_the_street_away_from_the_mans_raised_hand(t: TestRunner) -> void:
+	var man := Vector2(500.0, 500.0)
+	t.check(RouteRig.heading_away_from(man, man + Vector2(10.0, 90.0)) == Vector2.DOWN,
+			"south of him and further along the street than across it, she runs south")
+	t.check(RouteRig.heading_away_from(man, man + Vector2(10.0, -90.0)) == Vector2.UP,
+			"north of him, she runs north")
+	t.check(RouteRig.heading_away_from(man, man + Vector2(-90.0, 20.0)) == Vector2.LEFT,
+			"west of him on an east-west street, she runs west")
+	t.check(RouteRig.heading_away_from(man, man + Vector2(90.0, -20.0)) == Vector2.RIGHT,
+			"east of him, she runs east")
+
 func _test_a_plan_never_cuts_a_true_diagonal(t: TestRunner) -> void:
 	var square := _find_open_square(t, 5)
 	if square == Vector2i(-1, -1):

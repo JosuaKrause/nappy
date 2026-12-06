@@ -379,6 +379,8 @@ func _read_the_walk(path: String, streets: Array) -> Dictionary:
 	time_pattern.compile("(\\d+\\.\\d+)s \\(day time\\)")
 	var at_pattern := RegEx.new()
 	at_pattern.compile(" at \\((\\d+),(\\d+)\\)")
+	var cause_pattern := RegEx.new()
+	cause_pattern.compile(" to ([\\w-]+) ")
 	var sleep_pattern := RegEx.new()
 	sleep_pattern.compile("sleep (\\d+)")
 	var excite_pattern := RegEx.new()
@@ -399,6 +401,9 @@ func _read_the_walk(path: String, streets: Array) -> Dictionary:
 		var excite_match := excite_pattern.search(line)
 		if excite_match:
 			found["max_exc"] = maxi(int(found["max_exc"]), int(excite_match.get_string(1)))
+		if kind == "lost":
+			var cause_match := cause_pattern.search(line)
+			found["cause"] = cause_match.get_string(1) if cause_match else "none"
 		if kind == "taken":
 			found["taken"] = int(found["taken"]) + 1
 		elif kind == "cue" and line.contains("edge badge: finale_explosion"):
@@ -454,6 +459,7 @@ func _read_the_walk(path: String, streets: Array) -> Dictionary:
 func _print_walks(rows: Array[Dictionary]) -> void:
 	for exit in EXITS:
 		var outcomes := {}
+		var causes := {}
 		var out := 0
 		var seconds := 0.0
 		var walks := 0
@@ -467,6 +473,8 @@ func _print_walks(rows: Array[Dictionary]) -> void:
 			walks += 1
 			var outcome: String = row["outcome"]
 			outcomes[outcome] = int(outcomes.get(outcome, 0)) + 1
+			if row.has("cause"):
+				causes[row["cause"]] = int(causes.get(row["cause"], 0)) + 1
 			if outcome == "out":
 				out += 1
 				seconds += float(row.get("seconds", 0.0))
@@ -482,6 +490,7 @@ func _print_walks(rows: Array[Dictionary]) -> void:
 				totals[key] = int(totals[key]) + int(row[key])
 		print("ESCAPE_WINNABLE walks to the %s | %s | out in %.1fs on average"
 				% [exit, outcomes, seconds / maxf(1.0, out)])
+		print("ESCAPE_WINNABLE losses to the %s by what ended the day | %s" % [exit, causes])
 		var each := maxf(1.0, walks)
 		var streets := maxf(1.0, int(totals["route_streets"]))
 		print(("ESCAPE_WINNABLE met on the %s | %d walks | per walk: %.2f trucks, %.2f vans, "
