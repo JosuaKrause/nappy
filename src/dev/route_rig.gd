@@ -899,7 +899,9 @@ func _runs_from_the_raised_hand() -> bool:
 				break
 	if _flees_from == null:
 		return false
-	var direction := _heading_away_from(_flees_from.global_position, _player.global_position)
+	var here := _player.global_position
+	var direction := _heading_away_from(_flees_from.global_position, here,
+			_map.street_runs_along(_map.world_to_tile(here)))
 	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
 	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
 	Input.action_press(&"run")
@@ -916,12 +918,20 @@ func _is_still_after_her(man: EventInstance) -> bool:
 ## charge, so a man she has outrun is let go and a man who never gives up cannot hold the walk.
 const _FLIGHT_ENDS_BEYOND := 480.0
 
-## The way she runs from a man at `from`, standing at `here`: along the street, the axis she is
-## farther from him on, away from him. A street's two sidewalks and its carriageway run one way,
-## and a run across them is a run into a building wall or a lane of cars; on the diagonal the
-## longer side wins, so the heading is always one of the four compass points.
-static func _heading_away_from(from: Vector2, here: Vector2) -> Vector2:
+## The way she runs from a man at `from`, standing at `here` on a street that runs `along`
+## (`CityMap.street_runs_along()`: right for a street across the screen, down for one up it): along
+## that street, to whichever end of it is away from him, however far across it he stands. A street's
+## two sidewalks and its carriageway run one way, and a run across them is a run into a building wall
+## or a lane of cars. Where she stands in a junction box or an alley no street runs (`along` is
+## zero), and the axis she is farther from him on wins; the heading is always one of the four
+## compass points.
+static func _heading_away_from(from: Vector2, here: Vector2, along: Vector2i) -> Vector2:
 	var offset := here - from
-	if absf(offset.x) >= absf(offset.y):
+	var horizontal := absf(offset.x) >= absf(offset.y)
+	if along == Vector2i.RIGHT:
+		horizontal = true
+	elif along == Vector2i.DOWN:
+		horizontal = false
+	if horizontal:
 		return Vector2.RIGHT if offset.x >= 0.0 else Vector2.LEFT
 	return Vector2.DOWN if offset.y >= 0.0 else Vector2.UP
