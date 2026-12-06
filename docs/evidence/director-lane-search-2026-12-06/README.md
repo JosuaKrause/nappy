@@ -2,14 +2,14 @@
 
 **Claim.** On seed 4242, day 9, with the unmarked van asked for every 5 seconds (`--force abduction 5`),
 8 of the 20 turns that ask for the van are refused at the last step of the lane search, each spending
-about 3 ms there (2.9 ms of a turn's 3.7 to 4.5 ms in the first profile below); the owed step's 99th percentile over the
-window was 3.4 ms. After the change it is 2.0 ms (the sum of the owed step over 600 ticks, 32.6 ms to
-19.7 ms), the other three cities' owed step is 11 to 14 percent lower in its p99, and the director
+about 3 ms there (2.9 ms of a turn's 3.7 to 4.5 ms in the first profile below); the owed step's 99th
+percentile over the window was 3.8 ms. After the change it is 2.2 ms (the sum of the owed step over
+600 ticks, 36.2 ms to 21.9 ms), the other three cities' owed step is 13 to 14 percent lower in its p99, and the director
 hands out the same rows on the same ticks in the same places: the forced-van and the unforced digests
 of every city are the same before and after, and the same as the ones #2037's evidence records.
 
 **Limits.** A headless workload on one machine that was running other work (the one-minute load
-average read 2.1 to 4 around the runs, column `load_avg_1min` of `runs.csv`), not a phone frame. The
+average is the column `load_avg_1min`, column `load_avg_1min` of `runs.csv`), not a phone frame. The
 cost is not gone: a refused turn on 4242 day 9 still spends about 1.4 ms in the leg and the rest in
 the sweep's own setup; the three remaining pieces are listed below. Only seed 4242, day 9 was
 profiled piece by piece; the other three cities' turns were measured as a whole, and what they
@@ -31,6 +31,14 @@ from can be driven); the rest are refused in about 6 us after the sweep's setup.
 | `PendingWarning.in_its_lane()` | 64 |
 | `_across_the_next_box()` after the lane in her street was refused | 397 |
 
+**Why this city.** A closing roadblock (`closing_roadblock`, a solid body of 96 px reach on the carriageway)
+stands at tile (87, 25), and its body covers tile (86, 25) of the lane (read by stopping the probe at
+the blocked leg: the tile is `obstructed`, today's blocked record). Every one of the 24 refused legs of
+the run (8 turns, 3 set-off places each) is stopped at that tile, so each is a leg that is open for
+most of its length and shut near its end, which is what makes `trim()`'s search long. The set-off
+places differ by a tile each, so none of them gets clear of it. The other three cities were not read
+for what stops them.
+
 **What the cost is.** `Navigator.trim()` cuts a route at the first leg its swept step does not
 clear and then searches for the farthest open share of that leg (`_farthest_along()`, a halving of
 about 10 swept steps). The director asks `trim()` only whether the route is kept whole
@@ -43,11 +51,13 @@ in the director.
 ## The change
 
 - `src/world/navigator.gd`, `Navigator.keeps_whole()`: what `trim()` handing back the whole route
-  is, without cutting it. A leg that is not open ends the answer there, unless it is the last, where
-  `trim()`'s cut can come within `is_equal_approx()` of the end (one pixel of search at most): that
-  leg alone is cut as `trim()` cuts it, so the answer is the same for every route. `WayOn._is_kept_whole()`
-  asks it. `tests/test_world_passability.gd` holds it against `trim()` over routes of one to three legs
-  with the wall at every half pixel, and the cases `keeps_a_leg()` is held on.
+  is, without cutting it. `_first_shut_leg()` is the one place that says which leg of a route a solid
+  stops, and `trim()` and `keeps_whole()` both ask it. A shut leg before the last ends the answer
+  there; the last is cut by `_farthest_along()` as `trim()` cuts it, so the answer is `trim()`'s for
+  every route (the search stops 0.5 to 1 px short of a leg's end, so on a map of ordinary size a cut
+  last leg is never whole). `WayOn._is_kept_whole()` asks it. `tests/test_world_passability.gd`
+  holds it against `trim()` over routes of one, two and three legs (three with an open first leg and
+  a second into the wall) with the wall at every half pixel, and the cases `keeps_a_leg()` is held on.
 - `src/events/model/plan_boxes.gd`, `rows_of()` and `near_in()`, and `src/events/simulation/nearby_plans.gd`:
   a sweep's `NearbyPlans` read every plan's entry when it was made (about 300 plans, a method call
   each) and again when its first route was asked, whether or not one was. It reads the plans once, at
@@ -71,23 +81,23 @@ differ only in the first point.
 
 Equal windows: 150 ticks of warmup and 600 timed, `split` mode of the probe over four (seed, day)
 cities, the street walk, the unmarked van forced every 5 seconds, 3 repetitions of each city per
-pass, 5 passes of before and after alternating (which went first alternates by pass): **60 runs
-before and 60 after** (`runs.csv`). `python3 -I analyse.py runs.csv` prints it; medians of the 15 runs
+pass, 3 passes of before and after alternating (which went first alternates by pass): **36 runs
+before and 36 after** (`runs.csv`). `python3 -I analyse.py runs.csv` prints it; medians of the 9 runs
 of a city and side, p99 as (min..max):
 
 | city | owed p99 us, before | after | worst tick us, before | after | owed summed over the window us, before | after |
 |---|---|---|---|---|---|---|
-| seed 4242, day 9 | 3393 (3357..3677) | 1973 (1947..1992) | 4104 | 2689 | 32620 | 19667 |
-| seed 4242, day 14 | 821 (802..865) | 705 (679..718) | 920 | 731 | 11280 | 8836 |
-| seed 478156010, day 9 | 967 (949..993) | 856 (841..883) | 1083 | 899 | 12256 | 9958 |
-| seed 478156010, day 14 | 875 (862..908) | 768 (747..785) | 1016 | 812 | 11611 | 9330 |
+| seed 4242, day 9 | 3759 (3512..3780) | 2187 (2059..2197) | 4520 | 2968 | 36216 | 21901 |
+| seed 4242, day 14 | 930 (866..961) | 804 (751..811) | 1019 | 881 | 12740 | 10111 |
+| seed 478156010, day 9 | 1095 (1021..1138) | 946 (913..982) | 1232 | 986 | 14054 | 11181 |
+| seed 478156010, day 14 | 996 (940..1005) | 869 (815..882) | 1130 | 888 | 13223 | 10479 |
 
-Ticks over 1 ms in a window: 4242 day 9, 8 before and 8 after (the eight refused turns, now each
-about 2 ms); seed 478156010 day 9, 2 before and 0 after.
+Ticks over 1 ms in a window (medians): 4242 day 9, 8 before and 8 after (the eight refused turns, now
+each about 2 ms); 4242 day 14, 1 and 0; seed 478156010 day 9, 8 and 0; day 14, 4 and 0.
 
 **The same handouts.** The probe chains a SHA-256 over every event's and agent's state, her alert, the
 baby's meters and the director's own state (what is owed in order, what waits for room, its clock to
-the microsecond, the day's count of each row handed out) after every tick. Every one of the 120 runs
+the microsecond, the day's count of each row handed out) after every tick. Every one of the 72 runs
 of a city, both sides, has one final digest and the same chain every 150 ticks. Forced van (first 16 of
 64 hex characters): seed 478156010 day 9 `16c8876141675522`, day 14 `9e0fa401627434bb`; seed 4242 day 9
 `8169b43a1f349ca3`, day 14 `4b4fb45c0c74fe34`. Not forced, one repetition per city and side, before
@@ -108,6 +118,9 @@ and after identical at every 150 ticks: 478156010 day 9 `8d4782c9c722bc93`, day 
 
 ## Source and command
 
-Before: `444073db0` (main after #2037), a detached worktree. After: the first commit of the pull
-request, whose `src/` the runs measured (the later edits are comments). Godot 4.7.2, headless, the
-repository's `tools/test.sh`, one Godot of mine at a time, the two trees' runs alternating.
+Before: `444073db0` (main after #2037), a detached worktree. After: `049418c72`, the commit of this pull
+request whose `src/` the runs measured (the head adds this folder's files and no `src/` change).
+Godot 4.7.2, headless, the repository's `tools/test.sh`, one Godot of mine at a time, the two trees'
+runs alternating. The first draft of the change (`958631d01`, with `keeps_whole()` written beside
+`trim()`) was measured the same way, 5 passes: 4242 day 9 p99 3393 to 1973 us; the figures above
+replace it for the commit named.
