@@ -6,6 +6,11 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/brisk_marmot_van_stops.gd      (prints VAN_STOPS lines)
 ##
+## **The van is the one that comes for her** (`EventCatalogue.escape_van()`), driven down the leg the director
+## gave its marble: it stops wherever its man has a place to get out and no passer-by is asked for, so the shares are
+## the van's own stop rule's. The van that takes a passer-by stops only with somebody in reach, which needs the crowd
+## and is measured with the real crowd by `brisk_marmot_passers_by.gd`.
+##
 ## **What it does.** On a hand-drawn street (`TestEventDirector._street()`: the real block and
 ## junction-box sizes, both orientations), for every 8 px of her place along one lattice period on each of
 ## her street's two sidewalk tiles, the real `EventDirector` is owed the unmarked van and sites it as it does
@@ -45,7 +50,7 @@ func run(t: TestRunner) -> void:
 ## of one, or mid-block. The van is sent by the director as in a walk, driven while she walks at it.
 func _print_city(t: TestRunner, seed_value: int) -> void:
 	var map := MapCache.of(seed_value)
-	var van := Shipped.rows().by_id("abduction")
+	var van := Shipped.rows().escape_van()
 	var man := Shipped.rows().man_out_of(van, DaySpec.for_day(10))
 	var tally := {}
 	var index := 0
@@ -100,7 +105,7 @@ func _print_city(t: TestRunner, seed_value: int) -> void:
 				if due.size() < 2:
 					counts["unsent"] += 1
 				else:
-					var result := _drive(t, map, due[0] as EventDef, man, due[1] as PackedVector2Array, her, true)
+					var result := _drive(t, map, van, man, due[1] as PackedVector2Array, her, true)
 					counts[result[0]] += 1
 				tally[kind] = counts
 	for tag: String in tally:
@@ -112,7 +117,7 @@ func _print_city(t: TestRunner, seed_value: int) -> void:
 
 func _print_sweep(t: TestRunner, vertical: bool, column: int, walking: bool) -> void:
 	var map := Director._street(vertical)
-	var van := Shipped.rows().by_id("abduction")
+	var van := Shipped.rows().escape_van()
 	var man := Shipped.rows().man_out_of(van, DaySpec.for_day(10))
 	var first_row := CityMap.period() * 2
 	var unsent := 0
@@ -132,9 +137,8 @@ func _print_sweep(t: TestRunner, vertical: bool, column: int, walking: bool) -> 
 		if due.size() < 2:
 			unsent += 1
 			continue
-		var def := due[0] as EventDef
 		var path := due[1] as PackedVector2Array
-		var result := _drive(t, map, def, man, path, her, walking)
+		var result := _drive(t, map, van, man, path, her, walking)
 		match result[0]:
 			"ahead":
 				ahead += 1
