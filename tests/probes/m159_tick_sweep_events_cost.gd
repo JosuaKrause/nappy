@@ -2,8 +2,11 @@ extends RefCounted
 ## What the baby's influence sweep (`Baby._physics_process()`) and the events' physics step
 ## (`EventManager._physics_process()`) cost per 30/s tick, on fixed seeds and days — a headless
 ## workload on this machine, not a phone frame.
-## Run explicitly: `tools/test.sh probes/m159_tick_sweep_events_cost.gd` (`TICK_SWEEP_SEEDS` and
-## `TICK_SWEEP_DAYS`, comma-separated, narrow it to some sweeps); each report also counts the ticks a live
+## Run explicitly: `tools/test.sh probes/m159_tick_sweep_events_cost.gd` (`TICK_SWEEP_SEEDS`,
+## `TICK_SWEEP_DAYS` and `TICK_SWEEP_WALKS`, comma-separated, narrow it to some sweeps; `TICK_SWEEP_FORCE=<row>`
+## makes the director hand out that one row every `TICK_SWEEP_FORCE_SECONDS` seconds (5 when unset), as the game's
+## `--force` flag does; `TICK_SWEEP_SPOT=1` starts her on a straight sidewalk beside a carriageway and centres her view on her (so `van_in_view` can be true), and `TICK_SWEEP_VANS=1` does that and puts an unmarked van into her view every `VAN_EVERY` ticks (`_send_a_van()`); each report then counts the most vans and the most men (the man a van lets out, for her or for a passer-by) live at once, and each
+## row says whether a van was live (`van_live`) and in her view (`van_in_view`) on that tick); each report also counts the ticks a live
 ## unmarked van stood in the world (`van_ticks`) and in her view (`van_in_view_ticks`); one `TICK_SWEEP_JSON`
 ## line per run is printed, and the evidence's `analyse.py` reads them.
 ##
@@ -47,6 +50,12 @@ const WALKS: Array[String] = ["street", "events"]
 const CHASE_FROM := 90
 const REPETITIONS := 3
 const WARMUP := 150
+## `TICK_SWEEP_VANS` sends an unmarked van every this many ticks from `VAN_FROM` ticks into the window, alternately the
+## one that comes for her and the one that takes a passer-by (`_send_a_van()`).
+const VAN_FROM := 30
+const VAN_EVERY := 150
+## The progress the van that comes for her is heated to (the passers-by probe's own).
+const HUNT_PROGRESS := 4
 ## A split tick's owed-row step at least this slow (microseconds) is reported with what it did (`slow_owed_steps`).
 const SLOW_OWED_USEC := 700
 const WINDOW := 600
@@ -72,7 +81,7 @@ func run(t: TestRunner) -> void:
 		t.add_child(city)
 		RunCity.build(city, run, CityGenerator.generate(city_seed))
 		for day in _listed("TICK_SWEEP_DAYS", DAYS):
-			for walk in WALKS:
+			for walk in _listed_words("TICK_SWEEP_WALKS", WALKS):
 				for repetition in REPETITIONS:
 					var chains := {}
 					for mode: String in ["whole", "split"]:
@@ -100,9 +109,21 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), day)
 	city.start_day(state, day, _rng("closures", city_seed, day))
-	var start := city.map().doorstep_world_position()
+	var sends_vans := OS.get_environment("TICK_SWEEP_VANS") != ""
+	# A sweep that sends vans starts her on a straight sidewalk beside a carriageway, where a van's lane is, and walks her
+	# along it (`_a_sidewalk_beside_a_carriageway()`); the others start at the doorstep.
+	var on_the_spot := sends_vans or OS.get_environment("TICK_SWEEP_SPOT") != ""
+	var spot := _a_sidewalk_beside_a_carriageway(city.map()) if on_the_spot else []
+	var start := city.map().doorstep_world_position() if spot.is_empty() else (spot[0] as Vector2)
 	var consumed: Array[String] = []
 	var events := RunCity.events(city)
+	# Her view is centred on her (the game hands its camera's place of the tick, which this rig does not step), so
+	# what is in her view is answered where a sweep sends vans or asks for it; the other sweeps keep the rig's own camera.
+	events.use_view_focus(_HerView.new(rig) if on_the_spot or OS.get_environment("TICK_SWEEP_VIEW") != "" else null)
+	var forced := OS.get_environment("TICK_SWEEP_FORCE")
+	if forced != "":
+		var seconds := OS.get_environment("TICK_SWEEP_FORCE_SECONDS")
+		events.force(forced, float(seconds) if seconds != "" else 5.0)
 	events.start_day(DaySpec.for_day(day), _rng("events", city_seed, day), consumed, start)
 	events.stream_around(start)
 	var crowd := RunCity.crowd(city)
@@ -132,12 +153,20 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 	var most_live := 0
 	var van_ticks := 0
 	var van_in_view_ticks := 0
+	var most_vans := 0
+	var most_men := 0
+	var most_vans_waiting := 0
 	var owed_steps: Array[Dictionary] = []
 	var crying_ticks := 0
 	var reached := {}
 	for tick in WARMUP + WINDOW:
-		var going := _street_heading(tick) if walk == "street" or tick < CHASE_FROM \
-				else _heading_at_the_next_event(events, here, reached)
+		var going := _street_heading(tick) if spot.is_empty() else _along(spot[2], tick)
+		if walk != "street" and tick >= CHASE_FROM:
+			going = _heading_at_the_next_event(events, here, reached)
+		if sends_vans and tick >= WARMUP + VAN_FROM and (tick - WARMUP - VAN_FROM) % VAN_EVERY == 0:
+			_send_a_van(events, here, going if spot.is_empty() else spot[2],
+					Vector2.ZERO if spot.is_empty() else (spot[3] - spot[0]) as Vector2,
+					(tick - WARMUP - VAN_FROM) / VAN_EVERY % 2 == 0)
 		here += going * Tuning.WALK_SPEED * STEP
 		rig.global_position = here
 		rig.velocity = going * Tuning.WALK_SPEED
@@ -179,15 +208,29 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 		most_live = maxi(most_live, events.active_count())
 		var van_here := false
 		var van_seen := false
+		var vans := 0
+		var vans_waiting := 0
+		var men := 0
 		for instance: EventInstance in events.instances():
-			if instance.row_id() == "abduction" and not instance.is_gone():
+			if instance.is_gone():
+				continue
+			if instance.row_id() == "abduction":
+				vans += 1
+				vans_waiting += int(instance.is_waiting())
 				van_here = true
 				van_seen = van_seen or events.world.visible_view().sees(instance.global_position)
+			elif instance.is_after_a_passer_by() or instance.row().warns_by_the_raised_hand_alone():
+				men += 1
+		most_vans = maxi(most_vans, vans)
+		most_vans_waiting = maxi(most_vans_waiting, vans_waiting)
+		most_men = maxi(most_men, men)
 		van_ticks += int(van_here)
 		van_in_view_ticks += int(van_seen)
 		if tick >= WARMUP:
 			# Whether the sweep ran for a crying baby, which it returns from at once: the analysis
 			# leaves those ticks out of the sweep's times.
+			row.append(int(van_here))
+			row.append(int(van_seen))
 			row.append(int(was_crying))
 			rows.append(row)
 		if (tick + 1) % 150 == 0:
@@ -196,11 +239,12 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 	return {"schema_version": 1, "seed": city_seed, "day": day, "mode": mode, "walk": walk,
 		"reached_ticks": reached_ticks, "alert_ticks": alert_ticks, "crying_ticks": crying_ticks,
 		"most_live_events": most_live, "van_ticks": van_ticks, "van_in_view_ticks": van_in_view_ticks,
+		"most_vans_live": most_vans, "most_vans_waiting": most_vans_waiting, "most_men_live": most_men, "forced": forced,
 		"slow_owed_steps": owed_steps,
 		"planned_events": events.planned_count(), "agents": crowd.agent_count(),
 		"step_seconds": STEP, "warmup_ticks": WARMUP, "window_ticks": WINDOW,
 		"columns": (["events", "influence"] if mode == "whole" else EVENT_PARTS + SWEEP_PARTS) \
-				+ ["crying"],
+				+ ["van_live", "van_in_view", "crying"],
 		"rows": rows, "chain": chain.hex_encode(), "chain_every_150_ticks": marks,
 		"engine": Engine.get_version_info().string, "os": OS.get_name(),
 		"processor": OS.get_processor_name()}
@@ -215,6 +259,38 @@ func _listed(name: String, wanted: Array[int]) -> Array[int]:
 	for word in given.split(",", false):
 		found.append(int(word))
 	return found
+
+## `wanted`, or the comma-separated words in the environment variable `name` when it is set.
+func _listed_words(name: String, wanted: Array[String]) -> Array[String]:
+	var given := OS.get_environment(name)
+	if given == "":
+		return wanted
+	var found: Array[String] = []
+	for word in given.split(",", false):
+		found.append(word)
+	return found
+
+## One unmarked van put into the world the way the passers-by probe does (`EventManager.spawn_extra()`), driving at her
+## down the lane beside her (`lane` the offset to it, or a tile to her side) from 600px ahead of her to 300px behind her, the one that comes for her when
+## `for_her` and the one that takes a passer-by otherwise.
+func _send_a_van(events: EventManager, here: Vector2, going: Vector2, lane: Vector2, for_her: bool) -> void:
+	var row := Shipped.rows().by_id("abduction")
+	if for_her:
+		row = Shipped.rows().heated(row, HUNT_PROGRESS)
+	var side := lane if lane != Vector2.ZERO else going.rotated(PI / 2.0) * Tuning.TILE_SIZE
+	var path := PackedVector2Array([here + going * 600.0 + side, here - going * 300.0 + side])
+	events.spawn_extra(row, path[0], path)
+
+## Her view centred on her.
+class _HerView extends ViewFocus:
+	var _her: Stroller
+
+	func _init(her: Stroller) -> void:
+		_her = her
+
+	## Overrides ViewFocus.where.
+	func where() -> Vector2:
+		return _her.global_position
 
 func _rng(stream: String, city_seed: int, day: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -300,6 +376,39 @@ func _split_sweep(city: City, baby: Baby, her: Vector2) -> Array[int]:
 	for i in range(1, stamps.size()):
 		parts.append(stamps[i] - stamps[i - 1])
 	return parts
+
+## Two-second legs along `axis` and back, from where a sweep that sends vans starts her.
+func _along(axis: Vector2, tick: int) -> Vector2:
+	return axis if tick / 60 % 2 == 0 else -axis
+
+## A sidewalk tile off the home block with a carriageway beside it for the next six tiles, the middle one of the
+## map's: `[her place, the way to the carriageway, the street's axis, the carriageway tile's place]`, as the passers-by
+## probe finds its spots. Empty where the map has none.
+func _a_sidewalk_beside_a_carriageway(map: CityMap) -> Array:
+	var found: Array[Array] = []
+	for y in map.size_in_tiles().y:
+		for x in map.size_in_tiles().x:
+			var tile := Vector2i(x, y)
+			if map.tile_at(tile) != GameEnums.TileType.SIDEWALK or not map.is_walkable(tile) \
+					or map.is_on_home_block(tile):
+				continue
+			for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if map.tile_at(tile + way) != GameEnums.TileType.ROAD:
+					continue
+				var axis := Vector2(absf(float(way.y)), absf(float(way.x)))
+				var clear := true
+				for k in range(-1, 6):
+					var step := Vector2i(roundi(axis.x) * k, roundi(axis.y) * k)
+					if map.tile_at(tile + way + step) != GameEnums.TileType.ROAD \
+							or map.tile_at(tile + step) != GameEnums.TileType.SIDEWALK:
+						clear = false
+						break
+				if clear:
+					found.append([map.tile_to_world(tile), -Vector2(way), axis, map.tile_to_world(tile + way)])
+				break
+	if found.is_empty():
+		return []
+	return found[found.size() / 2]
 
 ## Down from the doorstep for three seconds, then two-second legs east and west along the street.
 func _street_heading(tick: int) -> Vector2:
