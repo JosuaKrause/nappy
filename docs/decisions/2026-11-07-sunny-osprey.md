@@ -4,7 +4,7 @@
 road lanes step by step) should move onto the map's one navigator, the piece that steers her and the
 pursuers. The player asked what it would gain, whether walkers and cars would move better or worse,
 and what would be remeasured (inbox #1155 in gray-dolphin). Told the answers below, the player
-closed it with no change (inbox #2031).
+closed it with no change (inbox #2031 in speckled-panda).
 
 **What a design found** (the orchestrator's agent; nothing was built):
 
@@ -21,10 +21,14 @@ closed it with no change (inbox #2031).
   one blocked record. The lane rules the map does not hold (held streets, the checkpoint door,
   pedestrian streets, cars leaving by the tunnel and the bridge) would keep their own check beside
   the navigator, so one code path for everything that moves cannot be had.
-- **What it costs.** An estimated 1 to 2 ms more on a tick frame on days 1 to 3 (the navigator's
-  step, about 4 to 6 µs per walker or car per tick), more than the last cut of the crowd's step
-  saved, against the player's lag note (speckled-elk #1811). Days 2 and 3 of that estimate were not
-  measured.
+- **What it costs.** With 234 walkers and cars (days 1 to 3), the agents' own steps take 2.25 to
+  2.41 ms a tick in the headless step probe, about 10 microseconds each, and in the windowed game the
+  crowd's share of a frame that carries a tick is 4.0 to 4.3 ms at the median on days 1 and 3. Counted
+  from the calls the navigator's step makes, an open step costs about 4 to 6 microseconds for each
+  agent on each tick: about 0.9 to 1.4 ms more a tick in the step probe (40 to 60 percent more) and
+  about 1 to 2 ms more on the windowed tick frame's crowd share. That is more than the last cut of the
+  crowd's step took off (0.5 to 0.7 ms of the windowed share, the record polite-plover), against the
+  player's lag note (speckled-elk #1811). Day 2 of the windowed share was not measured.
 
 **What would make it pay, and bring it back.** A crowd step longer than a tile (a slower tick or a
 faster walker or car), or a walker or car seen tunnelling through a solid in play.
