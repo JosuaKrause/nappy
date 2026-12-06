@@ -1,0 +1,107 @@
+ESCAPE_WINNABLE [as built] seed 4242 | 27 streets, 11 with none, 16 dangers | military_convoy 0, finale_explosion 14, abduction 0, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 4242 | 27 streets, 15 with none, 16 dangers | military_convoy 0, finale_explosion 8, abduction 4, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 4242 | 27 streets, 18 with none, 14 dangers | military_convoy 0, finale_explosion 6, abduction 5, roadblock 3
+ESCAPE_WINNABLE [0,0,0,0,1] seed 4242 | 27 streets, 27 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 1 | 33 streets, 19 with none, 17 dangers | military_convoy 0, finale_explosion 12, abduction 3, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 1 | 33 streets, 19 with none, 20 dangers | military_convoy 0, finale_explosion 9, abduction 6, roadblock 5
+ESCAPE_WINNABLE [6,5,4,3,2] seed 1 | 33 streets, 17 with none, 20 dangers | military_convoy 0, finale_explosion 10, abduction 4, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 1 | 33 streets, 33 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 77 | 30 streets, 14 with none, 19 dangers | military_convoy 0, finale_explosion 14, abduction 3, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 77 | 30 streets, 18 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 77 | 30 streets, 20 with none, 17 dangers | military_convoy 0, finale_explosion 6, abduction 7, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 77 | 30 streets, 30 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 9001 | 37 streets, 21 with none, 19 dangers | military_convoy 0, finale_explosion 13, abduction 3, roadblock 3
+ESCAPE_WINNABLE [5,4,3,2,1] seed 9001 | 37 streets, 17 with none, 22 dangers | military_convoy 0, finale_explosion 14, abduction 2, roadblock 6
+ESCAPE_WINNABLE [6,5,4,3,2] seed 9001 | 37 streets, 19 with none, 22 dangers | military_convoy 0, finale_explosion 12, abduction 4, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 9001 | 37 streets, 37 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 23 | 27 streets, 11 with none, 18 dangers | military_convoy 0, finale_explosion 14, abduction 2, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 23 | 27 streets, 15 with none, 15 dangers | military_convoy 0, finale_explosion 8, abduction 3, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 23 | 27 streets, 17 with none, 15 dangers | military_convoy 0, finale_explosion 7, abduction 5, roadblock 3
+ESCAPE_WINNABLE [0,0,0,0,1] seed 23 | 27 streets, 27 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 5 | 25 streets, 12 with none, 15 dangers | military_convoy 0, finale_explosion 11, abduction 2, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 5 | 25 streets, 13 with none, 17 dangers | military_convoy 0, finale_explosion 8, abduction 5, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 5 | 25 streets, 15 with none, 16 dangers | military_convoy 0, finale_explosion 7, abduction 6, roadblock 3
+ESCAPE_WINNABLE [0,0,0,0,1] seed 5 | 25 streets, 25 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 31337 | 35 streets, 20 with none, 18 dangers | military_convoy 0, finale_explosion 13, abduction 3, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 31337 | 35 streets, 21 with none, 21 dangers | military_convoy 0, finale_explosion 9, abduction 7, roadblock 5
+ESCAPE_WINNABLE [6,5,4,3,2] seed 31337 | 35 streets, 20 with none, 21 dangers | military_convoy 0, finale_explosion 10, abduction 6, roadblock 5
+ESCAPE_WINNABLE [0,0,0,0,1] seed 31337 | 35 streets, 35 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 2024 | 22 streets, 13 with none, 10 dangers | military_convoy 0, finale_explosion 7, abduction 1, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 2024 | 22 streets, 12 with none, 13 dangers | military_convoy 0, finale_explosion 7, abduction 3, roadblock 3
+ESCAPE_WINNABLE [6,5,4,3,2] seed 2024 | 22 streets, 13 with none, 13 dangers | military_convoy 0, finale_explosion 5, abduction 4, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 2024 | 22 streets, 22 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 7 | 32 streets, 19 with none, 18 dangers | military_convoy 0, finale_explosion 11, abduction 5, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 7 | 32 streets, 17 with none, 19 dangers | military_convoy 0, finale_explosion 9, abduction 4, roadblock 6
+ESCAPE_WINNABLE [6,5,4,3,2] seed 7 | 32 streets, 18 with none, 20 dangers | military_convoy 0, finale_explosion 9, abduction 6, roadblock 5
+ESCAPE_WINNABLE [0,0,0,0,1] seed 7 | 32 streets, 32 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 808 | 27 streets, 13 with none, 17 dangers | military_convoy 0, finale_explosion 12, abduction 3, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 808 | 27 streets, 16 with none, 15 dangers | military_convoy 0, finale_explosion 7, abduction 4, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 808 | 27 streets, 17 with none, 15 dangers | military_convoy 0, finale_explosion 6, abduction 5, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 808 | 27 streets, 27 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 4216201080 | 29 streets, 16 with none, 15 dangers | military_convoy 0, finale_explosion 12, abduction 2, roadblock 1
+ESCAPE_WINNABLE [5,4,3,2,1] seed 4216201080 | 29 streets, 17 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 4216201080 | 29 streets, 20 with none, 16 dangers | military_convoy 0, finale_explosion 6, abduction 7, roadblock 3
+ESCAPE_WINNABLE [0,0,0,0,1] seed 4216201080 | 29 streets, 29 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 11 | 26 streets, 15 with none, 12 dangers | military_convoy 0, finale_explosion 9, abduction 1, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 11 | 26 streets, 17 with none, 14 dangers | military_convoy 0, finale_explosion 7, abduction 5, roadblock 2
+ESCAPE_WINNABLE [6,5,4,3,2] seed 11 | 26 streets, 15 with none, 15 dangers | military_convoy 0, finale_explosion 8, abduction 4, roadblock 3
+ESCAPE_WINNABLE [0,0,0,0,1] seed 11 | 26 streets, 26 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 13 | 25 streets, 12 with none, 13 dangers | military_convoy 0, finale_explosion 12, abduction 0, roadblock 1
+ESCAPE_WINNABLE [5,4,3,2,1] seed 13 | 25 streets, 14 with none, 16 dangers | military_convoy 0, finale_explosion 8, abduction 5, roadblock 3
+ESCAPE_WINNABLE [6,5,4,3,2] seed 13 | 25 streets, 14 with none, 15 dangers | military_convoy 0, finale_explosion 7, abduction 4, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 13 | 25 streets, 25 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 17 | 33 streets, 17 with none, 18 dangers | military_convoy 0, finale_explosion 14, abduction 2, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 17 | 33 streets, 19 with none, 20 dangers | military_convoy 0, finale_explosion 10, abduction 6, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 17 | 33 streets, 20 with none, 19 dangers | military_convoy 0, finale_explosion 7, abduction 6, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 17 | 33 streets, 33 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 19 | 27 streets, 14 with none, 15 dangers | military_convoy 0, finale_explosion 12, abduction 2, roadblock 1
+ESCAPE_WINNABLE [5,4,3,2,1] seed 19 | 27 streets, 15 with none, 17 dangers | military_convoy 0, finale_explosion 8, abduction 5, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 19 | 27 streets, 14 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 5, roadblock 5
+ESCAPE_WINNABLE [0,0,0,0,1] seed 19 | 27 streets, 27 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 29 | 28 streets, 14 with none, 16 dangers | military_convoy 0, finale_explosion 12, abduction 2, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 29 | 28 streets, 16 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 29 | 28 streets, 14 with none, 19 dangers | military_convoy 0, finale_explosion 8, abduction 5, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 29 | 28 streets, 28 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 31 | 28 streets, 15 with none, 16 dangers | military_convoy 0, finale_explosion 11, abduction 3, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 31 | 28 streets, 15 with none, 18 dangers | military_convoy 0, finale_explosion 9, abduction 5, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 31 | 28 streets, 16 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 31 | 28 streets, 28 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 37 | 28 streets, 15 with none, 15 dangers | military_convoy 0, finale_explosion 11, abduction 2, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 37 | 28 streets, 17 with none, 17 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 3
+ESCAPE_WINNABLE [6,5,4,3,2] seed 37 | 28 streets, 17 with none, 18 dangers | military_convoy 0, finale_explosion 7, abduction 7, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 37 | 28 streets, 28 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 41 | 32 streets, 16 with none, 18 dangers | military_convoy 0, finale_explosion 13, abduction 2, roadblock 3
+ESCAPE_WINNABLE [5,4,3,2,1] seed 41 | 32 streets, 18 with none, 20 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 6
+ESCAPE_WINNABLE [6,5,4,3,2] seed 41 | 32 streets, 17 with none, 21 dangers | military_convoy 0, finale_explosion 10, abduction 6, roadblock 5
+ESCAPE_WINNABLE [0,0,0,0,1] seed 41 | 32 streets, 32 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 43 | 35 streets, 18 with none, 20 dangers | military_convoy 0, finale_explosion 14, abduction 3, roadblock 3
+ESCAPE_WINNABLE [5,4,3,2,1] seed 43 | 35 streets, 18 with none, 23 dangers | military_convoy 0, finale_explosion 11, abduction 6, roadblock 6
+ESCAPE_WINNABLE [6,5,4,3,2] seed 43 | 35 streets, 19 with none, 24 dangers | military_convoy 0, finale_explosion 10, abduction 8, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 43 | 35 streets, 35 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 47 | 34 streets, 18 with none, 19 dangers | military_convoy 0, finale_explosion 14, abduction 3, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 47 | 34 streets, 19 with none, 21 dangers | military_convoy 0, finale_explosion 9, abduction 6, roadblock 6
+ESCAPE_WINNABLE [6,5,4,3,2] seed 47 | 34 streets, 19 with none, 22 dangers | military_convoy 0, finale_explosion 9, abduction 7, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 47 | 34 streets, 34 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 53 | 31 streets, 16 with none, 15 dangers | military_convoy 0, finale_explosion 13, abduction 0, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 53 | 31 streets, 18 with none, 19 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 5
+ESCAPE_WINNABLE [6,5,4,3,2] seed 53 | 31 streets, 18 with none, 19 dangers | military_convoy 0, finale_explosion 7, abduction 6, roadblock 6
+ESCAPE_WINNABLE [0,0,0,0,1] seed 53 | 31 streets, 31 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 59 | 31 streets, 16 with none, 18 dangers | military_convoy 0, finale_explosion 12, abduction 3, roadblock 3
+ESCAPE_WINNABLE [5,4,3,2,1] seed 59 | 31 streets, 17 with none, 19 dangers | military_convoy 0, finale_explosion 10, abduction 5, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 59 | 31 streets, 19 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 4
+ESCAPE_WINNABLE [0,0,0,0,1] seed 59 | 31 streets, 31 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] seed 61 | 30 streets, 16 with none, 16 dangers | military_convoy 0, finale_explosion 12, abduction 2, roadblock 2
+ESCAPE_WINNABLE [5,4,3,2,1] seed 61 | 30 streets, 18 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 6, roadblock 4
+ESCAPE_WINNABLE [6,5,4,3,2] seed 61 | 30 streets, 19 with none, 18 dangers | military_convoy 0, finale_explosion 8, abduction 7, roadblock 3
+ESCAPE_WINNABLE [0,0,0,0,1] seed 61 | 30 streets, 30 with none, 0 dangers | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [as built] | 24 seeds | 0.55 dangers a street, 52% of streets with none | military_convoy 0, finale_explosion 292, abduction 52, roadblock 49
+ESCAPE_WINNABLE [as built] | owed to the director a plan: 12.1 trucks, 2.2 vans
+ESCAPE_WINNABLE [as built] | nearest other placed event, tiles: mean 15.8, median 13.5
+ESCAPE_WINNABLE [5,4,3,2,1] | 24 seeds | 0.61 dangers a street, 56% of streets with none | military_convoy 0, finale_explosion 207, abduction 123, roadblock 104
+ESCAPE_WINNABLE [5,4,3,2,1] | owed to the director a plan: 9.5 trucks, 5.1 vans
+ESCAPE_WINNABLE [5,4,3,2,1] | nearest other placed event, tiles: mean 16.3, median 14.0
+ESCAPE_WINNABLE [6,5,4,3,2] | 24 seeds | 0.61 dangers a street, 58% of streets with none | military_convoy 0, finale_explosion 189, abduction 136, roadblock 108
+ESCAPE_WINNABLE [6,5,4,3,2] | owed to the director a plan: 8.7 trucks, 5.7 vans
+ESCAPE_WINNABLE [6,5,4,3,2] | nearest other placed event, tiles: mean 16.6, median 14.2
+ESCAPE_WINNABLE [0,0,0,0,1] | 24 seeds | 0.00 dangers a street, 100% of streets with none | military_convoy 0, finale_explosion 0, abduction 0, roadblock 0
+ESCAPE_WINNABLE [0,0,0,0,1] | owed to the director a plan: 0.0 trucks, 0.0 vans

@@ -1,0 +1,195 @@
+bake_atlases: buildings          73 members  570x394  extrude padding  88% fill
+bake_atlases: crowd              35 members  194x250  transparent padding  92% fill
+bake_atlases: decoration         17 members  190x220  transparent padding  73% fill
+bake_atlases: events            530 members  951x1021  transparent padding  93% fill
+bake_atlases: father             30 members  168x242  transparent padding  96% fill
+bake_atlases: ground             42 members  206x240  extrude padding  98% fill
+bake_atlases: interior           33 members  428x326  extrude padding  96% fill
+bake_atlases: mother             30 members  168x242  transparent padding  96% fill
+bake_atlases: shadows             1 members  100x100  transparent padding  96% fill
+bake_atlases: street_kit         26 members  534x392  transparent padding  85% fill
+bake_atlases: stroller            5 members  104x66  transparent padding  83% fill
+bake_atlases: ui                 22 members  522x310  transparent padding  96% fill
+bake_atlases: 844 regions over 12 pages in png mode, 7128 ms
+The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md
+
+
+== olive-badger route mix: 12 seeds x days [1, 2, 3, 4, 6, 8, 10, 12, 14], a whole day of continuous walking ==
+  seed 772041 day  1: bought 26, met 10, mismatch   25%, longest run 3  dog dog dog cat dog loo dog dog loo dog
+  seed 772041 day  2: bought 26, met 11, mismatch   16%, longest run 2  loo dog loo cat dog dog sch cat sch dog cat
+  seed 772041 day  3: bought 26, met 11, mismatch   30%, longest run 3  cha loo cha dog str cat cha dog dog dog loo
+  seed 772041 day  4: bought 27, met  9, mismatch   23%, longest run 2  dog pol cat sch loo loo cat dog loo
+  seed 772041 day  6: bought 27, met  9, mismatch   17%, longest run 1  dog cat loo dog cat dog cyc loo pol
+  seed 772041 day  8: bought 29, met  9, mismatch   21%, longest run 2  cat cat pol pol dog dog cyc dog pol
+  seed 772041 day 10: bought 29, met  9, mismatch   25%, longest run 4  loo cat cyc dog pol dog dog dog dog
+  seed 772041 day 12: bought 32, met  8, mismatch   21%, longest run 3  dog dog pol cat loo loo loo pol
+  seed 772041 day 14: bought 32, met  8, mismatch   24%, longest run 2  mil loo dog pol pol loo cat cat
+  seed 772072 day  1: bought 26, met 12, mismatch   22%, longest run 4  dog dog dog loo loo dog loo cat dog dog dog dog
+  seed 772072 day  2: bought 26, met 11, mismatch   20%, longest run 3  dog cat dog loo dog dog dog cat cyc sch dog
+  seed 772072 day  3: bought 26, met 11, mismatch   28%, longest run 1  cha dog str dog cha dog loo dog loo cyc loo
+  seed 772072 day  4: bought 27, met 10, mismatch   36%, longest run 2  dog sch cyc cat cat cyc dog sch cat pol
+  seed 772072 day  6: bought 27, met  7, mismatch   10%, longest run 1  dog cat sch loo cyc dog pol
+  seed 772072 day  8: bought 29, met  9, mismatch   28%, longest run 3  dog dog dog loo pol loo pol loo pol
+  seed 772072 day 10: bought 29, met  9, mismatch   30%, longest run 3  cat loo dog pol cat pol loo loo loo
+  seed 772072 day 12: bought 32, met  9, mismatch   17%, longest run 2  loo dog dog cyc loo pol pol loo dog
+  seed 772072 day 14: bought 32, met  8, mismatch   30%, longest run 1  loo cat loo dog pol cyc loo pol
+  seed 772103 day  1: bought 26, met 12, mismatch   22%, longest run 5  dog dog loo dog dog dog dog dog loo dog cat cat
+  seed 772103 day  2: bought 26, met 11, mismatch   17%, longest run 2  dog dog cat dog sch loo sch dog cat loo dog
+  seed 772103 day  3: bought 26, met 11, mismatch   22%, longest run 2  cha dog cat str dog dog cyc dog cat sch cha
+  seed 772103 day  4: bought 27, met 10, mismatch   14%, longest run 1  dog loo dog cyc sch loo sch dog pol cat
+  seed 772103 day  6: bought 27, met  9, mismatch   19%, longest run 2  pol pol dog dog cyc cat cat sch dog
+  seed 772103 day  8: bought 29, met  8, mismatch   22%, longest run 1  cha pol cat loo dog cat cyc dog
+  seed 772103 day 10: bought 29, met  9, mismatch   30%, longest run 2  cyc cat cat pol pol dog cat dog pol
+  seed 772103 day 12: bought 32, met  9, mismatch   27%, longest run 4  dog dog dog dog loo pol cyc loo dog
+  seed 772103 day 14: bought 32, met 10, mismatch   34%, longest run 2  loo mil loo pol dog pol dog loo loo pol
+  seed 772134 day  1: bought 26, met 10, mismatch    5%, longest run 3  dog dog dog cat loo loo dog cat loo dog
+  seed 772134 day  2: bought 26, met 10, mismatch   25%, longest run 2  cat dog sch dog cat cyc dog sch dog dog
+  seed 772134 day  3: bought 26, met 11, mismatch   22%, longest run 3  cha str cyc loo cha loo loo sch dog dog dog
+  seed 772134 day  4: bought 27, met 12, mismatch   15%, longest run 2  dog cyc pol loo loo cat cyc pol cat dog dog loo
+  seed 772134 day  6: bought 27, met  9, mismatch   20%, longest run 1  cha dog pol sch cyc loo dog cat dog
+  seed 772134 day  8: bought 29, met  9, mismatch   20%, longest run 2  cat dog loo pol dog dog pol pol cat
+  seed 772134 day 10: bought 29, met  8, mismatch   29%, longest run 2  cha dog pol dog loo pol pol cat
+  seed 772134 day 12: bought 32, met  9, mismatch   26%, longest run 4  pol dog loo dog dog dog dog pol cat
+  seed 772134 day 14: bought 32, met  8, mismatch   30%, longest run 1  cat loo mil dog cat dog cat loo
+  seed 772165 day  1: bought 26, met 12, mismatch    3%, longest run 2  dog loo dog loo cat dog dog loo cat dog cat loo
+  seed 772165 day  2: bought 26, met 11, mismatch   16%, longest run 2  dog cat dog dog cyc loo loo dog cat cyc cat
+  seed 772165 day  3: bought 26, met 11, mismatch   30%, longest run 2  cha dog cha str dog dog cha sch loo dog cyc
+  seed 772165 day  4: bought 27, met 10, mismatch   32%, longest run 2  cha loo cat sch cyc cyc dog dog loo loo
+  seed 772165 day  6: bought 27, met 10, mismatch   46%, longest run 2  cat cat sch dog cat sch pol sch pol pol
+  seed 772165 day  8: bought 29, met 10, mismatch    3%, longest run 2  loo dog dog pol cat cat pol dog cyc loo
+  seed 772165 day 10: bought 29, met  9, mismatch   20%, longest run 2  cat cat dog pol dog pol dog loo dog
+  seed 772165 day 12: bought 32, met  9, mismatch   10%, longest run 1  pol dog loo cat dog loo dog cat pol
+  seed 772165 day 14: bought 32, met  9, mismatch   23%, longest run 1  cha dog mil dog loo pol dog cyc loo
+  seed 772196 day  1: bought 26, met 11, mismatch   16%, longest run 3  dog dog dog cat loo loo dog loo dog loo dog
+  seed 772196 day  2: bought 26, met 12, mismatch   10%, longest run 2  loo cat dog loo sch dog dog cat loo cyc loo dog
+  seed 772196 day  3: bought 26, met 11, mismatch   33%, longest run 2  cha str dog cha sch cat cat loo cyc sch cat
+  seed 772196 day  4: bought 27, met 10, mismatch   14%, longest run 1  cha pol sch cyc loo dog cat dog loo dog
+  seed 772196 day  6: bought 27, met  9, mismatch   22%, longest run 2  loo sch pol dog loo loo cat pol cyc
+  seed 772196 day  8: bought 29, met  8, mismatch   36%, longest run 3  cha dog cat pol dog dog dog pol
+  seed 772196 day 10: bought 29, met 10, mismatch   23%, longest run 2  cyc cat cat loo pol pol cat cat loo dog
+  seed 772196 day 12: bought 32, met 11, mismatch   12%, longest run 2  dog loo dog dog cyc dog cat loo pol loo pol
+  seed 772196 day 14: bought 32, met  9, mismatch   24%, longest run 1  pol cat cyc mil pol dog cat loo pol
+  seed 772227 day  1: bought 26, met 12, mismatch   17%, longest run 4  dog dog dog dog cat loo loo loo dog loo dog dog
+  seed 772227 day  2: bought 26, met 10, mismatch   28%, longest run 2  loo dog loo dog cyc loo loo cat cat loo
+  seed 772227 day  3: bought 26, met 13, mismatch   22%, longest run 2  cha str loo dog dog loo cha sch dog cat loo dog cha
+  seed 772227 day  4: bought 27, met 10, mismatch   28%, longest run 3  dog dog dog cat dog dog pol cat pol cyc
+  seed 772227 day  6: bought 27, met  9, mismatch   17%, longest run 3  loo loo pol dog dog dog cat cat cyc
+  seed 772227 day  8: bought 29, met 10, mismatch   22%, longest run 3  dog cat cyc cat loo dog dog dog pol dog
+  seed 772227 day 10: bought 29, met  9, mismatch   19%, longest run 1  cha dog pol cat loo pol dog cat loo
+  seed 772227 day 12: bought 32, met  9, mismatch   21%, longest run 2  loo cat dog dog cat loo cyc cat dog
+  seed 772227 day 14: bought 32, met  9, mismatch   32%, longest run 2  pol cyc mil loo pol loo loo cat pol
+  seed 772258 day  1: bought 26, met 10, mismatch    5%, longest run 3  loo dog dog dog loo loo dog dog cat cat
+  seed 772258 day  2: bought 26, met 11, mismatch   11%, longest run 3  dog cyc dog cyc loo loo loo dog cat cat sch
+  seed 772258 day  3: bought 26, met 11, mismatch   32%, longest run 1  cha str dog cha dog sch dog cyc cha cyc loo
+  seed 772258 day  4: bought 27, met 10, mismatch   24%, longest run 4  cha cat loo dog dog dog dog sch pol loo
+  seed 772258 day  6: bought 27, met  9, mismatch   42%, longest run 1  cha loo dog loo dog loo dog cat loo
+  seed 772258 day  8: bought 29, met 10, mismatch   12%, longest run 1  loo cat pol cyc cat dog loo dog cyc dog
+  seed 772258 day 10: bought 29, met  9, mismatch   16%, longest run 2  dog cat loo dog pol dog dog pol loo
+  seed 772258 day 12: bought 32, met 10, mismatch   22%, longest run 3  dog loo cat cat cat cyc pol dog dog dog
+  seed 772258 day 14: bought 32, met  9, mismatch   17%, longest run 2  cat loo pol mil dog dog pol cat dog
+  seed 772289 day  1: bought 26, met 11, mismatch   19%, longest run 4  cat dog dog dog cat loo dog dog dog dog loo
+  seed 772289 day  2: bought 26, met 11, mismatch   21%, longest run 1  sch loo cat dog cat sch cat cyc dog cyc loo
+  seed 772289 day  3: bought 26, met 10, mismatch   27%, longest run 2  cha str cyc cat loo dog dog cha loo cha
+  seed 772289 day  4: bought 27, met 11, mismatch    9%, longest run 2  dog dog sch cyc cat pol loo dog sch pol loo
+  seed 772289 day  6: bought 27, met  9, mismatch   26%, longest run 3  dog loo dog dog pol cat cat cat pol
+  seed 772289 day  8: bought 29, met  9, mismatch   20%, longest run 2  cha pol cat dog cat dog dog loo loo
+  seed 772289 day 10: bought 29, met  8, mismatch   21%, longest run 2  cha loo dog loo dog pol pol cat
+  seed 772289 day 12: bought 32, met 11, mismatch   21%, longest run 2  dog loo dog dog loo cyc dog cat loo pol loo
+  seed 772289 day 14: bought 32, met  9, mismatch   10%, longest run 1  loo cyc dog mil pol loo cat pol dog
+  seed 772320 day  1: bought 26, met 11, mismatch   37%, longest run 7  loo dog dog dog dog dog dog dog cat dog dog
+  seed 772320 day  2: bought 26, met 11, mismatch   22%, longest run 3  dog loo loo cat dog cat dog sch loo loo loo
+  seed 772320 day  3: bought 26, met 12, mismatch   25%, longest run 3  cha str cat sch cha dog cyc cyc dog loo loo loo
+  seed 772320 day  4: bought 27, met 10, mismatch   19%, longest run 2  dog pol cyc cat dog cat dog pol sch sch
+  seed 772320 day  6: bought 27, met  9, mismatch   29%, longest run 3  loo sch cyc dog dog sch pol pol pol
+  seed 772320 day  8: bought 29, met  9, mismatch   20%, longest run 2  cha dog dog cat loo pol cat loo dog
+  seed 772320 day 10: bought 29, met  9, mismatch    9%, longest run 1  loo cyc loo dog cat dog pol cat pol
+  seed 772320 day 12: bought 32, met  8, mismatch   29%, longest run 2  cha pol loo cat loo loo dog dog
+  seed 772320 day 14: bought 32, met  8, mismatch   36%, longest run 2  cha cyc mil loo cyc dog pol pol
+  seed 772351 day  1: bought 26, met 11, mismatch   25%, longest run 3  loo dog dog dog loo dog loo dog loo dog loo
+  seed 772351 day  2: bought 26, met 11, mismatch   19%, longest run 2  sch dog dog sch loo dog dog loo loo cyc cyc
+  seed 772351 day  3: bought 26, met 11, mismatch   39%, longest run 1  cha sch loo cyc str loo cha cyc loo cat loo
+  seed 772351 day  4: bought 27, met  9, mismatch   12%, longest run 1  dog cat cyc sch pol dog loo pol dog
+  seed 772351 day  6: bought 27, met  9, mismatch   12%, longest run 1  dog loo dog loo pol dog cyc sch cat
+  seed 772351 day  8: bought 29, met 10, mismatch   31%, longest run 2  loo dog dog cat cat cyc dog cat dog cyc
+  seed 772351 day 10: bought 29, met 10, mismatch   19%, longest run 2  dog loo pol dog cat dog dog loo pol dog
+  seed 772351 day 12: bought 32, met  8, mismatch   25%, longest run 1  dog loo cat pol loo dog loo cat
+  seed 772351 day 14: bought 32, met 10, mismatch   21%, longest run 4  cat loo pol dog dog dog dog cat loo pol
+  seed 772382 day  1: bought 26, met 10, mismatch    5%, longest run 2  dog cat dog dog loo cat loo loo dog dog
+  seed 772382 day  2: bought 26, met 10, mismatch   22%, longest run 2  dog dog sch sch loo dog loo cyc dog cyc
+  seed 772382 day  3: bought 26, met 12, mismatch   21%, longest run 2  cha str dog loo cat cyc dog dog loo sch cha cha
+  seed 772382 day  4: bought 27, met 10, mismatch   18%, longest run 1  cat loo cyc pol dog cyc dog pol cat dog
+  seed 772382 day  6: bought 27, met 10, mismatch   24%, longest run 2  cha sch loo dog cyc loo dog loo pol pol
+  seed 772382 day  8: bought 29, met  8, mismatch   27%, longest run 2  dog cat loo pol cyc cat cat loo
+  seed 772382 day 10: bought 29, met  9, mismatch   10%, longest run 2  loo loo dog pol cat dog dog cat cyc
+  seed 772382 day 12: bought 32, met  9, mismatch   31%, longest run 2  cha dog dog cat cat pol pol dog dog
+  seed 772382 day 14: bought 32, met  9, mismatch   17%, longest run 3  mil dog dog dog cat pol loo cat loo
+
+-- over 108 days --
+  mean bought/day 28.2, mean met/day 9.8
+  mismatch: mean 21.8%, worst day 46%
+  longest run of one row: mean 2.20, worst 7
+  cat_dash      met  166, intended  188.9 (-12.1%)
+  dog_walker    met  357, intended  340.0 (+5.0%)
+  loose_dog     met  221, intended  226.6 (-2.5%)
+  schoolchildren met   50, intended   50.1 (-0.1%)
+  cyclist       met   77, intended   93.5 (-17.7%)
+  street_chase  met   12, intended    4.5 (+164.9%)
+  charging_dog  met   35, intended   12.7 (+175.9%)
+  charging_dog_tutorial met   12, intended    0.0 (+1199900.0%)
+  police_patrol met  119, intended  129.9 (-8.4%)
+  military_convoy met   10, intended   12.8 (-22.2%)
+
+== return patrols: 12 seeds x act III/IV days, owed { 3: 33.0, 4: 47.0 } s before the day ends ==
+  seed 772041 day  8 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772041 day 10 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772041 day 12 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772041 day 14 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772072 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772072 day 10 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772072 day 12 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772072 day 14 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772103 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772103 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772103 day 12 (act 4): 3 of 3 return patrols land in the 47s leg
+  seed 772103 day 14 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772134 day  8 (act 3): 3 of 2 return patrols land in the 33s leg
+  seed 772134 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772134 day 12 (act 4): 3 of 3 return patrols land in the 47s leg
+  seed 772134 day 14 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772165 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772165 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772165 day 12 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772165 day 14 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772196 day  8 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772196 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772196 day 12 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772196 day 14 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772227 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772227 day 10 (act 3): 0 of 2 return patrols land in the 33s leg
+  seed 772227 day 12 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772227 day 14 (act 4): 0 of 3 return patrols land in the 47s leg
+  seed 772258 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772258 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772258 day 12 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772258 day 14 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772289 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772289 day 10 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772289 day 12 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772289 day 14 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772320 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772320 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772320 day 12 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772320 day 14 (act 4): 3 of 3 return patrols land in the 47s leg
+  seed 772351 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772351 day 10 (act 3): 2 of 2 return patrols land in the 33s leg
+  seed 772351 day 12 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772351 day 14 (act 4): 1 of 3 return patrols land in the 47s leg
+  seed 772382 day  8 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772382 day 10 (act 3): 1 of 2 return patrols land in the 33s leg
+  seed 772382 day 12 (act 4): 2 of 3 return patrols land in the 47s leg
+  seed 772382 day 14 (act 4): 2 of 3 return patrols land in the 47s leg
+  over 48 legs: 75 of 120 owed patrols land, 46 legs meet at least one
+-- olive_badger_route_mix.gd             190721 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/olive_badger_route_mix.gd. Not a green build.

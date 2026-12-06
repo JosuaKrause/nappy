@@ -89,6 +89,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_mark_leg_follows_the_mark_when_it_moves(t)
 	await _test_a_door_hold_is_not_a_stall_and_its_far_side_is_planned_from(t)
 	await _test_a_real_leg_walks_her_there_and_reports_it(t)
+	await _test_she_runs_from_the_raised_hand_along_the_street_until_he_gives_up(t)
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
 	_test_what_the_planner_keeps_follows_the_bodies(t)
@@ -199,6 +200,7 @@ func _fixture_planner(fixture: Dictionary) -> RouteRigPlanner:
 			fixture["resistance"], _clock)
 
 func _release() -> void:
+	Input.action_release(&"run")
 	TouchControls.set_axis(&"move_left", &"move_right", 0.0)
 	TouchControls.set_axis(&"move_up", &"move_down", 0.0)
 
@@ -231,7 +233,7 @@ func _started_day(t: TestRunner, city: City, stroller: Stroller, run: RunState,
 ## written; `_end_rig()` gives the events back the trace they had. The rig's own frames run from
 ## here on.
 func _started_rig(t: TestRunner, city: City, stroller: Stroller, resistance: ResistanceDirector,
-		day: DayController, run: RunState, words: Array) -> RouteRig:
+		day: DayController, run: RunState, words: Array, events: EventManager = null) -> RouteRig:
 	var rig := RouteRigNoQuit.new()
 	t.add_child(rig)
 	var baby: Baby = stroller.get_node("Baby")
@@ -243,7 +245,8 @@ func _started_rig(t: TestRunner, city: City, stroller: Stroller, resistance: Res
 	_rig_city = city
 	_city_trace = RunCity.events(city).world.trace()
 	RunCity.events(city).world.surroundings().tracing_to(trace)
-	rig.setup(city.map(), RunCity.events(city), _no_spawn, stroller, baby, resistance, day, targets, run)
+	rig.setup(city.map(), events if events != null else RunCity.events(city), _no_spawn, stroller, baby,
+			resistance, day, targets, run)
 	rig.start_day(day.spec())
 	return rig
 
@@ -1413,6 +1416,114 @@ func _test_a_real_leg_walks_her_there_and_reports_it(t: TestRunner) -> void:
 			"she actually stands on HOME ground once the leg reports done")
 	_end_rig(rig, day)
 	_stroller.reset_at(_city.map().doorstep_world_position())
+
+## The live events of the street the flight below is run in: the ones it is brought, and the rig's
+## own questions of them (`RouteRig._runs_from_the_raised_hand()`) are all it answers. A man is brought
+## after the leg is planned and taken out before the plan is made again, since a plan reads rows a
+## fake man has none of.
+class _Street extends FakeEventManager:
+	var live: Array[EventInstance] = []
+
+	## Overrides FakeEventManager.instances.
+	func instances() -> Array[EventInstance]:
+		return live
+
+## The man an unmarked van lets out, by what the rig asks of him: whether his hand is up, whether it
+## is a passer-by he is after, and whether his chase is over.
+class _Man extends FakeEvent:
+	var hand_is_up := true
+	var after_a_passer_by := false
+	var chase_is_over := false
+
+	## Overrides EventInstance.is_warning_by_his_raised_hand_alone.
+	func is_warning_by_his_raised_hand_alone() -> bool:
+		return hand_is_up
+
+	## Overrides EventInstance.is_after_a_passer_by.
+	func is_after_a_passer_by() -> bool:
+		return after_a_passer_by
+
+	## Overrides EventInstance.has_given_up.
+	func has_given_up() -> bool:
+		return chase_is_over
+
+## **She runs from the raised hand of the man who comes for her, along the street and away from him,
+## until he gives up** *(the van's man: his hand goes up for a second before he charges)*: the rig
+## walking a leg is handed, through `setup()`'s events, a man whose hand is up and who is after a
+## passer-by, which it lets be; then one who is after her, from whom it runs at her run speed along the
+## street's own axis though he stands more across the street than along it (a run across is a run into
+## a wall or a lane); and when his chase is over it walks its leg on again, at a walk, and runs from
+## the next man the other way. A rig that never looks for the hand, runs from the passer-by's man,
+## runs across the street or does not stop fails here.
+func _test_she_runs_from_the_raised_hand_along_the_street_until_he_gives_up(t: TestRunner) -> void:
+	var map := _city.map()
+	var start := _a_street_tile_far_from_home(map)
+	t.check(start != Vector2i(-1, -1), "there is a street tile a leg to 'home' is long from")
+	if start == Vector2i(-1, -1):
+		return
+	var along := Vector2(map.street_runs_along(start))
+	var across := Vector2(along.y, along.x)
+	_stroller.reset_at(map.tile_to_world(start))
+	var street := _Street.new()
+	t.add_child(street)
+	var day := _started_day(t, _city, _stroller, _run)
+	var rig := _started_rig(t, _city, _stroller, _resistance, day, _run, ["home"], street)
+	await _steps(t, 3)
+	t.check(_pressed() != Vector2.ZERO and not Input.is_action_pressed(&"run"),
+			"with no man about she walks her leg (%s)" % _pressed())
+	var taker := _Man.new()
+	taker.after_a_passer_by = true
+	taker.position = _stroller.global_position + along * 40.0 + across * 80.0
+	street.live.append(taker)
+	await _steps(t, 2)
+	t.check(_count("runs from the raised hand") == 0 and not Input.is_action_pressed(&"run"),
+			"the man who takes a passer-by is not run from")
+	street.live.clear()
+	var man := _Man.new()
+	man.position = _stroller.global_position + along * 40.0 + across * 80.0
+	street.live.append(man)
+	await _steps(t, 2)
+	t.check(_count("runs from the raised hand") == 1 and Input.is_action_pressed(&"run"),
+			"she runs from the man whose hand is up (%s)" % [_route_lines()])
+	t.check(_pressed().is_equal_approx(-along),
+			"along the street and away from him, though he stands further across it than along: "
+			+ "wanted %s, pressing %s" % [-along, _pressed()])
+	street.live.clear()
+	man.chase_is_over = true
+	await _steps(t, 2)
+	t.check(not Input.is_action_pressed(&"run") and _pressed() != Vector2.ZERO,
+			"when his chase is over she walks her leg on")
+	var next := _Man.new()
+	next.position = _stroller.global_position - along * 40.0 + across * 80.0
+	street.live.append(next)
+	await _steps(t, 2)
+	t.check(_count("runs from the raised hand") == 2 and _pressed().is_equal_approx(along),
+			"and runs from the next man, the other way along the street: wanted %s, pressing %s"
+			% [along, _pressed()])
+	street.live.clear()
+	_end_rig(rig, day)
+	for node: Node in [taker, man, next]:
+		node.free()
+	street.free()
+	_stroller.reset_at(_city.map().doorstep_world_position())
+
+## A street tile (`CityMap.street_runs_along()` is not zero) she can stand on, at least twelve tiles from
+## the doorstep so a leg to 'home' from it outlasts a few frames, nearest first.
+func _a_street_tile_far_from_home(map: CityMap) -> Vector2i:
+	var door := map.world_to_tile(map.doorstep_world_position())
+	var best := Vector2i(-1, -1)
+	var best_distance := INF
+	for y in range(door.y - 40, door.y + 41):
+		for x in range(door.x - 40, door.x + 41):
+			var tile := Vector2i(x, y)
+			if not map.is_open(tile) or map.is_obstructed(tile) or not map.is_street(tile) \
+					or map.street_runs_along(tile) == Vector2i.ZERO:
+				continue
+			var distance := Vector2(tile - door).length()
+			if distance >= 12.0 and distance < best_distance:
+				best = tile
+				best_distance = distance
+	return best
 
 ## **What the planner keeps between asks is the answer to the same question asked again.** One day-6
 ## city streamed as in play (the game's own stream radius round her door, so most plans stand

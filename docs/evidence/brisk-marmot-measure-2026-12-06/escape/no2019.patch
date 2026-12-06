@@ -1,0 +1,500 @@
+diff --git a/src/day/day_spec.gd b/src/day/day_spec.gd
+index 42e8b47ae..eb01a4bff 100644
+--- a/src/day/day_spec.gd
++++ b/src/day/day_spec.gd
+@@ -28,17 +28,39 @@ extends RefCounted
+ ##
+ ## The empty marbles, where the street that draws one stands nothing, are counted apart from that
+ ## order, since a marble a street's rules refuse stays in the bag (`ViewBag`), so the empty marbles
+-## are what leaves a street with nothing. `DEFAULT_ESCAPE_BAG` is the one the game plays: **one
+-## empty marble, the fewest of the five and under the roadblocks' two** (the lilac-marten entry:
+-## *"the escape is basically empty now"*, curly-moose #803), with the vans and roadblocks as they
+-## were and the marbles the empty ones left to trucks and explosions. It is the orchestrator's pick
+-## among the four measured, open to the player. The others are what `--escape-bag` plays, to
+-## compare: `A` the bag the escape shipped with (nine empty marbles, about half the streets with
+-## nothing), `B` the player's order with the freed marbles spread over the other rows in
+-## proportion, `C` the bag of `A` drawn twice a street (`ESCAPE_MARBLES_A_STREET`).
+-## One fill is the sum of the five, and a plan has about 31 open streets.
++## are what leaves a street with nothing. **A truck's or a van's marble is not one of a street's marbles**
++## (`MarbleDraw`): it is taken and owed to the event director and the street draws on, so a street
++## stands one placed row whenever the bag holds one that fits, and a street owes every truck and van
++## marble it draws on the way (at most `MarbleDrawJob.OWED_A_UNIT_AT_MOST`), laid nowhere in the street.
++## **The default bag is drawn about two full bags over the escape, two to three on the median seed**
++## *(inbox #2030 in leafy-yak: "it's the bag count. I would expect her to draw a couple of full bags
++## during the entire escape", of the order "trucks > explosions > vans > barriers > empty", inbox
++## #785 in minty-lemur)*: the whole walk draws from one bag, a plan draws a marble for each of its
++## streets and one for every truck or van it owes on the way, and the bag fills again where it holds
++## nothing (`ViewBag`). With about 29 open streets that is a bag of 25 marbles, drawn two and a half
++## times on the median plan (both exits' streets, drawn before she sets off): the order kept strict with the fewest marbles it allows for the vans, the
++## roadblocks and the one empty marble (3, 2 and 1), and the trucks to the explosions as in bag `F`
++## (36 to 26) as whole marbles allow (11 to 8), the trucks the most. `DEFAULT_ESCAPE_BAG` is the one
++## the game plays; **the size is the orchestrator's pick, open to the player**: a plan draws the
++## marbles of its streets and what it owes, so the vans and roadblocks it draws rise with the bags it
++## draws, to about seven owed vans and five placed roadblocks (the record striped-puffin has the figures).
++## Two and a half rather than two is the reading of "a couple of full bags" as at least two whole bags on
++## nearly every escape, so the median sits above two; a size between 25 and 32 marbles is not measured.
++## The others are what `--escape-bag` plays, to compare: `A` the bag the escape shipped with (nine
++## empty marbles), `B` the player's order with the freed marbles spread over the other rows in
++## proportion, `C` the bag of `A` drawn twice a street (`ESCAPE_MARBLES_A_STREET`), `D` the
++## default of the lilac-marten entry (one empty marble), `F` the 36, 26, 3, 2 and 1 whose plan
++## draws less than one bag, and `G` the default with one van fewer and one roadblock fewer (11, 8, 2, 1
++## and 1), which gives the plain walker more walks out and holds as many empty marbles as roadblocks, so
++## it leaves the order's "barriers > empty".
+ const _BAG_A := {"military_convoy": 10, "finale_explosion": 8, "abduction": 3, "roadblock": 2,
+ 		EMPTY_MARBLE: 9}
++const _BAG_E := {"military_convoy": 11, "finale_explosion": 8, "abduction": 3, "roadblock": 2,
++		EMPTY_MARBLE: 1}
++const _BAG_F := {"military_convoy": 36, "finale_explosion": 26, "abduction": 3, "roadblock": 2,
++		EMPTY_MARBLE: 1}
++const _BAG_G := {"military_convoy": 11, "finale_explosion": 8, "abduction": 2, "roadblock": 1,
++		EMPTY_MARBLE: 1}
+ const ESCAPE_BAGS := {
+ 	"A": _BAG_A,
+ 	"B": {"military_convoy": 13, "finale_explosion": 11, "abduction": 4, "roadblock": 3,
+@@ -46,17 +68,20 @@ const ESCAPE_BAGS := {
+ 	"C": _BAG_A,
+ 	"D": {"military_convoy": 14, "finale_explosion": 12, "abduction": 3, "roadblock": 2,
+ 			EMPTY_MARBLE: 1},
++	"E": _BAG_E,
++	"F": _BAG_F,
++	"G": _BAG_G,
+ }
+ ## The bag the escape plays when no `--escape-bag` names another.
+-const DEFAULT_ESCAPE_BAG := "D"
++const DEFAULT_ESCAPE_BAG := "E"
+ ## How many marbles each street of a bag draws: one, but for the bag `C`, which draws two.
+-const ESCAPE_MARBLES_A_STREET := {"A": 1, "B": 1, "C": 2, "D": 1}
++const ESCAPE_MARBLES_A_STREET := {"A": 1, "B": 1, "C": 2, "D": 1, "E": 1, "F": 1, "G": 1}
+ 
+ ## **The share of the director's usual wait between two handouts that the escape city lets
+-## pass** (`handout_wait_share()`). The escape is one walk of about a minute and the ten army
+-## trucks its bag draws are all owed to it, so at a day's pace of 11 to 26 seconds between
+-## handouts she would meet about half the trucks the escape met while they stood on its streets,
+-## and none at all in over half her walks. The filer's proposal, set by measurement
++## pass** (`handout_wait_share()`). The escape is one walk of about a minute and the army
++## trucks and vans its plan owes (about 27 and 7 under the default bag) are all owed to it, so at a day's pace of
++## 11 to 26 seconds between handouts she would meet about half the trucks the escape met while they
++## stood on its streets, and none at all in over half her walks. The filer's proposal, set by measurement
+ ## (`tests/probes/escape_winnable.gd`, twelve seeds and both exits) so that she meets as many
+ ## trucks a minute as with the trucks placed; open to the player. It sets how many she meets,
+ ## not which walks meet one: where a truck can come is the lanes' (`docs/EVENTS.md`, the
+@@ -209,8 +234,8 @@ var bag := {}
+ ## none. Read as rows of the run's catalogue through `walk_bag_rows()`.
+ var _bag_rows: Array[String] = []
+ ## How many marbles a unit of the walk draws and no more (`MarbleDraw`), `ESCAPE_MARBLES_A_STREET`
+-## for the escape's bag: with one, a row's stands alone in the unit and an empty one leaves it with
+-## nothing. *(Inbox #1185 in gentle-owl's board answer: "one
++## for the escape's bag: with one, a placed row stands alone in the unit (the trucks and vans owed to
++## the director stand nowhere in it) and an empty one leaves it with nothing. *(Inbox #1185 in gentle-owl's board answer: "one
+ ## per street. fill empty in if any segment or location in the street has an event".)* It also
+ ## stands one roadblock a street at most, so a crossing is one band and one guard on her side of it
+ ## to lure *(inbox #771 in minty-lemur: "Luring away one guard (the challenge) is not enough to make
+@@ -544,8 +569,8 @@ func director_sends() -> DirectorSends:
+ ## **Whether a marble of the walk's bag that stands `row` is the director's to send ahead of
+ ## her** rather than a place on the street that drew it
+ ## (`DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN`): a row the director sends ahead of her on a day
+-## (`EventDef.is_sent_ahead()`), the army truck. The street that draws one stands nothing, as
+-## for the poster crew's marble, and the director is owed the truck
++## (`EventDef.is_sent_ahead()`), the army truck and the unmarked van. The street that draws one stands
++## nothing of it, as for the poster crew's marble, and the director is owed the truck or the van
+ ## (`EventDirector.start_day()`); the barrier trucks that seal the streets off her walk stay
+ ## placed (`SealPlanner`).
+ func hands_the_director(row: EventDef) -> bool:
+diff --git a/src/dev/dev_flags.gd b/src/dev/dev_flags.gd
+index b56ba637c..599fcfc31 100644
+--- a/src/dev/dev_flags.gd
++++ b/src/dev/dev_flags.gd
+@@ -482,7 +482,7 @@ static func _blackout_from_query(query: String) -> bool:
+ 			return true
+ 	return false
+ 
+-## `--escape-bag A|B|C|D` (or `?escapebag=` in the open bundle): which of `DaySpec.ESCAPE_BAGS` the
++## `--escape-bag A|B|C|D|E|F|G` (or `?escapebag=` in the open bundle): which of `DaySpec.ESCAPE_BAGS` the
+ ## escape's city is drawn from, `DaySpec.DEFAULT_ESCAPE_BAG` when none is given. It chooses what
+ ## stands on the escape's streets, to play the measured bags against each other.
+ func escape_bag() -> String:
+diff --git a/src/events/model/marble_draw.gd b/src/events/model/marble_draw.gd
+index 893bff690..52c59ee1e 100644
+--- a/src/events/model/marble_draw.gd
++++ b/src/events/model/marble_draw.gd
+@@ -35,15 +35,18 @@ extends RefCounted
+ ##
+ ## - **Where the walk draws a set number of marbles a unit** (`marbles_a_unit`,
+ ##   `DaySpec.marbles_a_street()`), the unit draws that many and stops: with one, a row's stands
+-##   alone in it and an empty one leaves it with nothing; with two, a row and another, a row and an
++##   alone in it (the trucks owed to the director stand nowhere in it) and an empty one leaves it with nothing; with two, a row and another, a row and an
+ ##   empty one, or two empty ones. A row the bag's `accepts` refuses stays in the bag and the bag
+ ##   offers the next marble inside the same draw, so a unit whose first row is refused draws again
+-##   among the marbles left.
++##   among the marbles left. **A row handed to the director is not one of the marbles**: it is
++##   taken and owed, as often as it comes up (`MarbleDrawJob.OWED_A_UNIT_AT_MOST`), laid nowhere in the
++##   unit, and the unit draws on, so a street of the escape stands its one event (or
++##   none where nothing the bag holds fits) however many trucks the draw owes on the way.
+ ##
+-## A row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew) or to the director
+-## (`hands_to_the_director`, the escape's trucks) is drawn and laid as any other and kept with no
+-## position, for her walk or the director to site (`_as_drawn()`), so the rows laid after it are
+-## judged without it. Every location of the unit left open, or holding a beat her
++## A row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew) is drawn and laid as any
++## other and kept with no position, for her walk to site (`_as_drawn()`), so the rows laid after it
++## are judged without it. A row handed to the director (`hands_to_the_director`, the escape's trucks and vans)
++## is judged alone among the plans handed in, kept with no position, and laid nowhere in the unit. Every location of the unit left open, or holding a beat her
+ ## walk stood on it, ends recorded as drawn.
+ ##
+ ## **The work is `MarbleDrawJob`'s** (the underscored names above are its private methods):
+@@ -80,7 +83,8 @@ func begin(unit: PlacementUnit, bag: ViewBag, among: Array[EventPlan]) -> Marble
+ 			_hands_to_the_director)
+ 
+ ## **Draws `unit`'s marbles from `bag` and lays its rows out**, judged among `among`: answers the
+-## events placed, in the order drawn, a row handed to her walk among them with no position. Every
++## events placed, in the order drawn, a row handed to her walk among them with no position, and the
++## rows owed to the director after them. Every
+ ## location of the unit left open is recorded as drawn, and so is one holding a beat her walk stood
+ ## on it (what stands there is left, so given back it reads drawn-empty); one else not open
+ ## (unavailable, taken or drawn) is left as it is. `among` is left as handed. The job `begin()`
+diff --git a/src/events/model/marble_draw_job.gd b/src/events/model/marble_draw_job.gd
+index fca6e97cb..3f715fd73 100644
+--- a/src/events/model/marble_draw_job.gd
++++ b/src/events/model/marble_draw_job.gd
+@@ -61,6 +61,11 @@ var _marbles_a_unit := 0
+ ## `(row: EventDef) -> bool`: whether a drawn row is the director's to send ahead of her.
+ var _hands_to_the_director := Callable()
+ 
++## **The most rows a unit owes the director**: a street draws trucks and vans until a row it can stand
++## fits, and a bag of nothing else would draw them for ever. Under the default bag it binds about once
++## a plan, and the rows it refuses stay in the bag for the streets after it.
++const OWED_A_UNIT_AT_MOST := 6
++
+ var _unit: PlacementUnit
+ var _bag: ViewBag
+ var _street := true
+@@ -84,6 +89,8 @@ var _weights_alike := {}
+ ## The rows drawn, the layout they stand in (where `_drawn` stood), and the marbles made.
+ var _drawn: Array[EventDef] = []
+ var _laid: Array[_Placing] = []
++## The rows owed to the director, drawn as often as the bag offers them: laid nowhere in the unit.
++var _owed: Array[_Placing] = []
+ var _made := 0
+ ## Whether the draw is worked out, whether it is recorded, and what it records.
+ var _done := false
+@@ -143,8 +150,8 @@ func is_done() -> bool:
+ func unit() -> PlacementUnit:
+ 	return _unit
+ 
+-## **What it will record, in the order drawn**, a row handed to her walk among them unplaced. Only
+-## once the draw is worked out.
++## **What it will record**: the placed rows in the order drawn, the rows owed to the director after
++## them, and a row handed to her walk among the placed ones unplaced. Only once the draw is worked out.
+ func placed() -> Array[EventPlan]:
+ 	assert(_done, "MarbleDrawJob.placed(): the draw is not worked out")
+ 	return _placed.duplicate()
+@@ -196,24 +203,35 @@ func _next_marble() -> void:
+ 		_made += 1
+ 		return
+ 	var def: EventDef = _rows[marble]
++	if _is_the_directors(def):
++		if _owed.size() >= OWED_A_UNIT_AT_MOST:
++			_bag.refuse()
++			return
++		_begin_layout(def)
++		return
+ 	if _drawn.has(def) or not _room.fits(_share_of(def, _street)):
+ 		_bag.refuse()
+ 		return
+ 	_begin_layout(def)
+ 
+-## The draw is worked out: `_placed` is what it records, in the order drawn.
++## The draw is worked out: `_placed` is what it records, the placed rows in the order drawn and the
++## rows owed to the director after them.
+ func _finish_up() -> void:
+ 	for def in _drawn:
+ 		for placing in _laid:
+ 			if placing.row() == def:
+ 				_placed.append(placing.plan())
++	for placing in _owed:
++		_placed.append(placing.plan())
+ 	_done = true
+ 
+ ## **Begins the layout of `_drawn` and `def`**, largest first: the rows laid before `def` stand as
+ ## they stood, since they are laid in the same order among the same plans and the judge is a
+ ## function of what it is handed (`LocationGround`); `def` and the rows after it are laid again.
+ func _begin_layout(def: EventDef) -> void:
+-	var rows: Array[EventDef] = _drawn.duplicate()
++	var rows: Array[EventDef] = []
++	if not _is_the_directors(def):
++		rows.assign(_drawn)
+ 	rows.append(def)
+ 	_lay_def = def
+ 	_lay_rows = _largest_first(rows, _street)
+@@ -291,13 +309,25 @@ func _laid_here(plan: EventPlan) -> void:
+ ## The layout holds every row: the marble that is up is taken, and the rows stand where the
+ ## layout put them.
+ func _take_the_marble() -> void:
++	_bag.take()
++	if _is_the_directors(_lay_def):
++		_owed.append(_lay_trial[0])
++		_lay_active = false
++		return
+ 	_drawn.append(_lay_def)
+ 	_laid.assign(_lay_trial)
+-	_bag.take()
+ 	_room.take(_share_of(_lay_def, _street))
+ 	_made += 1
+ 	_lay_active = false
+ 
++## **Whether the row is one the event director sends** (`hands_to_the_director`, the escape's trucks and vans):
++## such a marble is taken and owed, as many times as it comes up, laid nowhere in the street (alone
++## among the plans handed in, to be judged, and held in `_owed` outside the layout) and not one of
++## the street's marbles, so the street draws on until a row it can stand fits, or nothing the bag
++## holds does.
++func _is_the_directors(def: EventDef) -> bool:
++	return _hands_to_the_director.is_valid() and _hands_to_the_director.call(def)
++
+ ## No place is left for a row among the others: the marble that is up is refused, and the draw goes
+ ## on at the next marble. No backtracking.
+ func _refuse_the_marble() -> void:
+diff --git a/src/events/model/placement_unit.gd b/src/events/model/placement_unit.gd
+index 53ec1c336..252098591 100644
+--- a/src/events/model/placement_unit.gd
++++ b/src/events/model/placement_unit.gd
+@@ -111,8 +111,8 @@ func stream() -> RandomNumberGenerator:
+ func is_drawn() -> bool:
+ 	return _drawn
+ 
+-## What its draw placed, in the order drawn, a row handed to her walk among them unplaced; empty
+-## until it has drawn.
++## What its draw placed, in the order drawn, a row handed to her walk among them unplaced and the
++## rows owed to the director after them; empty until it has drawn.
+ func drawn() -> Array[EventPlan]:
+ 	return _placed.duplicate()
+ 
+diff --git a/tests/finale_rig.gd b/tests/finale_rig.gd
+index 8e5447705..b0a644a5d 100644
+--- a/tests/finale_rig.gd
++++ b/tests/finale_rig.gd
+@@ -89,6 +89,7 @@ const CASES: Array[String] = [
+ 	"_test_a_posted_guard_follows_her_round_the_corner",
+ 	"_test_the_game_walks_her_in_and_the_ending_waits_for_it",
+ 	"_test_the_escape_leaves_its_trucks_to_the_director",
++	"_test_an_escape_draws_at_least_two_full_bags",
+ ]
+ 
+ ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
+@@ -1314,6 +1315,27 @@ func _test_the_escape_leaves_its_trucks_to_the_director(t: TestRunner) -> void:
+ 	t.check(owed > 0 and vans > 0, "the bag drew trucks and vans for the director to send (%d, %d vans)"
+ 			% [owed, vans])
+ 
++## **A plan draws a couple of full bags over the whole escape** *(inbox #2030 in leafy-yak: "it's the
++## bag count. I would expect her to draw a couple of full bags during the entire escape")*: the
++## whole walk draws from one bag, and the rows the plan holds (the trucks and vans owed to the director and
++## the roadblocks and explosions placed) are marbles taken from it, so at least two bags' worth of
++## them were drawn, on average over the seeds (a small city draws a little less than two bags). The
++## empty marbles a street draws are no row of the plan and are left out of the count, so the bound is
++## a floor.
++func _test_an_escape_draws_at_least_two_full_bags(t: TestRunner) -> void:
++	var bag_size := 0
++	for count: int in _city_spec().walk_bag().values():
++		bag_size += count
++	var drawn := 0
++	for seed_value: int in SEEDS:
++		var placements: Array[EventPlan] = _plan_for(seed_value)["placements"]
++		for placement in placements:
++			if ESCAPE_ROWS.has(placement.row_id()):
++				drawn += 1
++	t.check(drawn >= 2 * bag_size * SEEDS.size(),
++			"the plans of %d seeds hold %d rows drawn from a bag of %d, at least two bags' worth each"
++			% [SEEDS.size(), drawn, bag_size])
++
+ ## The escape stands no mast: the game hands its dawn no mast site (`DayPlanner.plan_the_escape_city()`).
+ const _NO_MASTS: Array[MastSites.Site] = []
+ 
+@@ -1433,6 +1455,10 @@ func _test_the_escape_bag_keeps_the_players_order(t: TestRunner) -> void:
+ 				and int(bag["finale_explosion"]) > int(bag["abduction"])
+ 				and int(bag["abduction"]) > int(bag["roadblock"]),
+ 				"bag %s holds more trucks than explosions, than vans, than roadblocks" % bag_name)
++	var played: Dictionary = DaySpec.ESCAPE_BAGS[DaySpec.DEFAULT_ESCAPE_BAG]
++	t.check(int(played["roadblock"]) > int(played[DaySpec.EMPTY_MARBLE])
++			and int(played[DaySpec.EMPTY_MARBLE]) >= 1,
++			"the bag the game plays holds fewer empty marbles than roadblocks, and at least one")
+ 
+ ## How many more streets a bag that mixes roadblocks into explosions may leave with nothing than a
+ ## bag of explosions alone: a street whose roadblock marble is refused draws on among the marbles
+@@ -1440,8 +1466,8 @@ func _test_the_escape_bag_keeps_the_players_order(t: TestRunner) -> void:
+ const STREETS_A_MIXED_BAG_MAY_STILL_EMPTY := 3
+ 
+ ## **A street stands at most one of the escape's rows, and a marble its rules refuse stays in the bag**
+-## (inbox #1185 in gentle-owl's board answer: "one per street. fill empty in if any segment or
+-## location in the street has an event"). Placing changes nothing by being noted; no street stands more
++## (inbox #1185 in gentle-owl: "one per street. fill empty in if any segment or location in the street has an
++## event"). Placing changes nothing by being noted; no street stands more
+ ## than one row; a bag of empty marbles stands nothing; and a bag of three roadblock marbles to one
+ ## explosion, where no two bands may stand where both guards can notice her, leaves no more streets
+ ## with nothing than a bag of explosions alone (but a few): a roadblock a street refuses stays in
+diff --git a/tests/fixtures/observed_run_log.txt b/tests/fixtures/observed_run_log.txt
+index 09393a9e0..47a9eb547 100644
+--- a/tests/fixtures/observed_run_log.txt
++++ b/tests/fixtures/observed_run_log.txt
+@@ -96,8 +96,8 @@ begin_section 16 Escape the city 4243 180.0
+ 0.0 arc block (7,2) commercial -> boarded_up (scheduled)
+ 0.0 arc block (6,2) courtyard -> requisitioned (scheduled)
+ 0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+-0.0 plan every unit drawn before she sets off: 28 units, 27 rows
+-0.0 plan finale: tunnel via 2 calm, 152 cells | bridge via 2 calm, 72 cells | 28 open streets, 630 placements
++0.0 plan every unit drawn before she sets off: 28 units, 59 rows
++0.0 plan finale: tunnel via 2 calm, 152 cells | bridge via 2 calm, 72 cells | 28 open streets, 662 placements
+ 0.0 start entered the city at (84,80), facing 180°
+ 0.0 home escaped by the tunnel, 180.0s to spare | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+ 0.0 ending neutral on day 14 — resistance 0/5, sabotage not done, played 0:00.000
+diff --git a/tests/probes/escape_winnable.gd b/tests/probes/escape_winnable.gd
+index 3d2eb290c..3bdb6227b 100644
+--- a/tests/probes/escape_winnable.gd
++++ b/tests/probes/escape_winnable.gd
+@@ -208,22 +208,64 @@ func _street_counts(map: CityMap, plan: FinalePlanner.Plan,
+ 		if placement.row_id() == "abduction" and not placement.is_placed():
+ 			dangers += 1
+ 			rows["abduction"] = int(rows["abduction"]) + 1
+-	return {"streets": plan.open_streets.size(), "empty": empty, "dangers": dangers, "rows": rows}
++	var owed := 0
++	var owed_vans := 0
++	for placement in placements:
++		if placement.row_id() == "military_convoy" and not placement.is_placed():
++			owed += 1
++		elif placement.row_id() == "abduction" and not placement.is_placed():
++			owed_vans += 1
++	return {"streets": plan.open_streets.size(), "empty": empty, "dangers": dangers, "rows": rows,
++			"gaps": _nearest_gaps(placements), "owed": owed, "owed_vans": owed_vans}
++
++## Each placed event's distance, in tiles, to the nearest other placed event of the three rows a plan
++## stands (vans, roadblocks, explosions; the trucks are the director's): how spaced out the escape
++## stands. A plan holds the events of both exits' chains, so it reads the whole plan and not one walk.
++func _nearest_gaps(placements: Array[EventPlan]) -> Array[float]:
++	var spots: Array[Vector2] = []
++	for placement in placements:
++		if ROWS.has(placement.row_id()) and placement.row_id() != "military_convoy" \
++				and placement.is_placed():
++			spots.append(placement.placed_at())
++	var gaps: Array[float] = []
++	for i in spots.size():
++		var nearest := INF
++		for j in spots.size():
++			if i != j:
++				nearest = minf(nearest, spots[i].distance_to(spots[j]))
++		if nearest < INF:
++			gaps.append(nearest / float(Tuning.TILE_SIZE))
++	return gaps
+ 
+ func _print_plans(mix: String, rows: Array[Dictionary]) -> void:
+ 	var streets := 0
+ 	var empty := 0
+ 	var dangers := 0
+ 	var each := {}
++	var gaps: Array[float] = []
++	var owed := 0
++	var owed_vans := 0
+ 	for row in rows:
++		owed += int(row["owed"])
++		owed_vans += int(row["owed_vans"])
++		gaps.append_array(row["gaps"])
+ 		streets += int(row["streets"])
+ 		empty += int(row["empty"])
+ 		dangers += int(row["dangers"])
+ 		for id in ROWS:
+ 			each[id] = int(each.get(id, 0)) + int(row["rows"][id])
++	gaps.sort()
++	var mean_gap := 0.0
++	for gap in gaps:
++		mean_gap += gap / maxf(1.0, gaps.size())
+ 	print("ESCAPE_WINNABLE [%s] | %d seeds | %.2f dangers a street, %.0f%% of streets with none | %s"
+ 			% [mix, rows.size(), float(dangers) / maxf(1.0, streets),
+ 			100.0 * empty / maxf(1.0, streets), _counts(each)])
++	print("ESCAPE_WINNABLE [%s] | owed to the director a plan: %.1f trucks, %.1f vans" % [mix,
++			float(owed) / maxf(1.0, rows.size()), float(owed_vans) / maxf(1.0, rows.size())])
++	if not gaps.is_empty():
++		print("ESCAPE_WINNABLE [%s] | nearest other placed event, tiles: mean %.1f, median %.1f"
++				% [mix, mean_gap, gaps[gaps.size() / 2]])
+ 
+ static func _counts(counts: Dictionary) -> String:
+ 	var parts: Array[String] = []
+diff --git a/tests/test_day_spec.gd b/tests/test_day_spec.gd
+index c040c0875..d3be158e5 100644
+--- a/tests/test_day_spec.gd
++++ b/tests/test_day_spec.gd
+@@ -55,14 +55,6 @@ func _test_every_named_bag_is_a_whole_bag(t: TestRunner) -> void:
+ 					or spec.walk_bag_rows(Shipped.rows()).has(marble),
+ 					"bag %s's marble %s names a row" % [bag_name, marble])
+ 		t.check(spec.marbles_a_street() > 0, "bag %s draws a set number of marbles" % bag_name)
+-	var sizes := {}
+-	for bag_name: String in DaySpec.ESCAPE_BAGS:
+-		var size := 0
+-		for count: int in (DaySpec.ESCAPE_BAGS[bag_name] as Dictionary).values():
+-			size += count
+-		sizes[size] = true
+-	t.check(sizes.size() == 1,
+-			"every named bag is as many marbles as the others (%s)" % [sizes.keys()])
+ 	var shipped := DaySpec.for_section(DaySpec.Section.CITY, 60.0, "", "A")
+ 	var twice := DaySpec.for_section(DaySpec.Section.CITY, 60.0, "", "C")
+ 	t.check(twice.walk_bag() == shipped.walk_bag()
+diff --git a/tests/test_finale_a.gd b/tests/test_finale_a.gd
+index 077e68dec..f3d89a4d7 100644
+--- a/tests/test_finale_a.gd
++++ b/tests/test_finale_a.gd
+@@ -5,5 +5,5 @@ extends RefCounted
+ const Rig := preload("res://tests/finale_rig.gd")
+ 
+ func run(t: TestRunner) -> void:
+-	var cases: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 8]
++	var cases: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 50]
+ 	await Rig.new().run_cases(t, cases)
+diff --git a/tests/test_marble_draw.gd b/tests/test_marble_draw.gd
+index d8fe4b388..dbc048daa 100644
+--- a/tests/test_marble_draw.gd
++++ b/tests/test_marble_draw.gd
+@@ -44,6 +44,7 @@ func run(t: TestRunner) -> void:
+ 	_test_a_ground_with_no_keys_weighs_each_row_alone(t)
+ 	_test_a_row_handed_to_her_walk_is_recorded_unplaced(t)
+ 	_test_a_row_handed_to_the_director_is_recorded_unplaced(t)
++	_test_a_truck_handed_to_the_director_is_not_the_streets_marble(t)
+ 	_test_a_row_that_travels_a_sidewalk_takes_one_location(t)
+ 	_test_every_open_location_ends_drawn(t)
+ 	_test_a_location_that_held_a_beat_while_its_unit_filled_in_reads_drawn_once_given_back(t)
+@@ -488,13 +489,38 @@ func _test_a_row_handed_to_the_director_is_recorded_unplaced(t: TestRunner) -> v
+ 			.draw(_street(), _Bag.new(["military_convoy"] as Array[String]), [])
+ 	t.check(handed.size() == 1 and not handed[0].is_placed(),
+ 			"a truck the walk hands the director is answered with no position")
+-	t.check(handed.size() == 1 and locations.recorded.values().has(handed[0]),
+-			"and it is what its location records, so its street stands nothing else")
++	t.check(handed.size() == 1 and not locations.recorded.values().has(handed[0]),
++			"and no location records it, since a truck is laid nowhere in its street")
+ 	var kept := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1) \
+ 			.draw(_street(), _Bag.new(["military_convoy"] as Array[String]), [])
+ 	t.check(kept.size() == 1 and kept[0].is_placed(),
+ 			"the same truck on a walk that hands the director none is placed on its street")
+ 
++## **A truck is not one of a street's marbles** (inbox #1185 in gentle-owl, "one per street"): a street
++## that draws one marble draws on past every truck it owes the director, and stands the row after them
++## alone; a walk that hands the director nothing counts the truck as the street's one marble.
++func _test_a_truck_handed_to_the_director_is_not_the_streets_marble(t: TestRunner) -> void:
++	var ids: Array[String] = ["military_convoy", "military_convoy", "cafe_tables"]
++	var rows := _rows(ids)
++	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
++	var placed := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1, escape.hands_the_director) \
++			.draw(_street(), _Bag.new(ids), [])
++	var standing: Array[String] = []
++	var owed := 0
++	for plan in placed:
++		if plan.is_placed():
++			standing.append(plan.row_id())
++		else:
++			owed += 1
++	var expected: Array[String] = ["cafe_tables"]
++	t.check(owed == 2 and standing == expected,
++			"the street owes both its trucks and stands its one row (%d owed, standing %s)"
++			% [owed, standing])
++	var counted := MarbleDraw.new(_Locations.new(), rows, _Ground.new(), 1) \
++			.draw(_street(), _Bag.new(ids), [])
++	t.check(counted.size() == 1 and counted[0].row_id() == "military_convoy",
++			"a walk that hands the director nothing counts the truck as the street's one marble")
++
+ ## A chatting mother, a row that paces its sidewalk, takes one sidewalk location and no more: drawn
+ ## first, it leaves the street five more, so five more rows are placed beside it, each on a
+ ## location of its own.

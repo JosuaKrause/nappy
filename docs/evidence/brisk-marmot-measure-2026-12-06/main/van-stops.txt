@@ -1,0 +1,22 @@
+VAN_STOPS north-south street, sidewalk tile 4, she standing: 56 places, 0 with no van sent; of 56 sent: 28 stop ahead of her (50%), 0 after passing her (0%), 28 never (50%); nearest man to her at a stop 124px
+VAN_STOPS north-south street, sidewalk tile 4, she walking at it: 56 places, 0 with no van sent; of 56 sent: 28 stop ahead of her (50%), 19 after passing her (34%), 9 never (16%); nearest man to her at a stop 120px
+VAN_STOPS north-south street, sidewalk tile 5, she standing: 56 places, 0 with no van sent; of 56 sent: 30 stop ahead of her (54%), 0 after passing her (0%), 26 never (46%); nearest man to her at a stop 125px
+VAN_STOPS north-south street, sidewalk tile 5, she walking at it: 56 places, 0 with no van sent; of 56 sent: 29 stop ahead of her (52%), 18 after passing her (32%), 9 never (16%); nearest man to her at a stop 122px
+VAN_STOPS east-west street, sidewalk tile 4, she standing: 56 places, 0 with no van sent; of 56 sent: 38 stop ahead of her (68%), 0 after passing her (0%), 18 never (32%); nearest man to her at a stop 126px
+VAN_STOPS east-west street, sidewalk tile 4, she walking at it: 56 places, 0 with no van sent; of 56 sent: 33 stop ahead of her (59%), 23 after passing her (41%), 0 never (0%); nearest man to her at a stop 124px
+VAN_STOPS east-west street, sidewalk tile 5, she standing: 56 places, 0 with no van sent; of 56 sent: 38 stop ahead of her (68%), 0 after passing her (0%), 18 never (32%); nearest man to her at a stop 124px
+VAN_STOPS east-west street, sidewalk tile 5, she walking at it: 56 places, 0 with no van sent; of 56 sent: 34 stop ahead of her (61%), 22 after passing her (39%), 0 never (0%); nearest man to her at a stop 120px
+VAN_STOPS city seed 4242, she walking at it, within two tiles of a box: 266 places, 2 with no van sent; of 264 sent: 172 stop ahead of her (65%), 42 after passing her (16%), 50 never (19%)
+VAN_STOPS city seed 4242, she walking at it, in a junction box: 308 places, 0 with no van sent; of 308 sent: 289 stop ahead of her (94%), 0 after passing her (0%), 19 never (6%)
+VAN_STOPS city seed 4242, she walking at it, in a block, box ahead 02-03 tiles: 119 places, 0 with no van sent; of 119 sent: 15 stop ahead of her (13%), 64 after passing her (54%), 40 never (34%)
+VAN_STOPS city seed 4242, she walking at it, in a block, box ahead 04-05 tiles: 119 places, 2 with no van sent; of 117 sent: 1 stop ahead of her (1%), 115 after passing her (98%), 1 never (1%)
+VAN_STOPS city seed 1, she walking at it, within two tiles of a box: 264 places, 2 with no van sent; of 262 sent: 165 stop ahead of her (63%), 44 after passing her (17%), 53 never (20%)
+VAN_STOPS city seed 1, she walking at it, in a junction box: 268 places, 0 with no van sent; of 268 sent: 254 stop ahead of her (95%), 0 after passing her (0%), 14 never (5%)
+VAN_STOPS city seed 1, she walking at it, in a block, box ahead 02-03 tiles: 131 places, 1 with no van sent; of 130 sent: 11 stop ahead of her (8%), 68 after passing her (52%), 51 never (39%)
+VAN_STOPS city seed 1, she walking at it, in a block, box ahead 04-05 tiles: 131 places, 2 with no van sent; of 129 sent: 6 stop ahead of her (5%), 121 after passing her (94%), 2 never (2%)
+VAN_STOPS city seed 77, she walking at it, within two tiles of a box: 256 places, 4 with no van sent; of 252 sent: 157 stop ahead of her (62%), 40 after passing her (16%), 55 never (22%)
+VAN_STOPS city seed 77, she walking at it, in a junction box: 336 places, 0 with no van sent; of 336 sent: 318 stop ahead of her (95%), 0 after passing her (0%), 18 never (5%)
+VAN_STOPS city seed 77, she walking at it, in a block, box ahead 02-03 tiles: 116 places, 0 with no van sent; of 116 sent: 11 stop ahead of her (9%), 61 after passing her (53%), 44 never (38%)
+VAN_STOPS city seed 77, she walking at it, in a block, box ahead 04-05 tiles: 116 places, 2 with no van sent; of 114 sent: 0 stop ahead of her (0%), 113 after passing her (99%), 1 never (1%)
+-- brisk_marmot_van_stops.gd              22198 ms
+1 checks, 0 failures
