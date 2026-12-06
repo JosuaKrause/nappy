@@ -1,0 +1,42 @@
+SEED 4242, DAY 1, STREET AND EVENTS SWEEP RERUN ALONE (nothing else running; TICK_SWEEP_SEEDS=4242 TICK_SWEEP_DAYS=1, three runs a tree, three repetitions a run, whole mode, microseconds per tick of EventManager._physics_process + Baby._physics_process, crying ticks left out)
+tree run walk rep: worst tick (window tick, the events column / the influence column), median, p99
+main run 1 street rep 1: worst 916 (tick 386; 910 / 6), median 563, p99 817
+main run 1 street rep 2: worst 1143 (tick 571; 1133 / 10), median 565, p99 850
+main run 1 street rep 3: worst 1724 (tick 53; 1714 / 10), median 568, p99 961
+main run 1 events rep 1: worst 18609 (tick 114; 18603 / 6), median 598, p99 1707
+main run 1 events rep 2: worst 18555 (tick 114; 18550 / 5), median 601, p99 1368
+main run 1 events rep 3: worst 18591 (tick 114; 18585 / 6), median 604, p99 1630
+main run 2 street rep 1: worst 2285 (tick 460; 2254 / 31), median 562, p99 847
+main run 2 street rep 2: worst 912 (tick 386; 906 / 6), median 563, p99 806
+main run 2 street rep 3: worst 1555 (tick 459; 1545 / 10), median 565, p99 827
+main run 2 events rep 1: worst 18414 (tick 114; 18408 / 6), median 599, p99 1327
+main run 2 events rep 2: worst 18392 (tick 114; 18387 / 5), median 600, p99 1335
+main run 2 events rep 3: worst 19022 (tick 114; 19014 / 8), median 599, p99 1531
+main run 3 street rep 1: worst 945 (tick 386; 939 / 6), median 561, p99 801
+main run 3 street rep 2: worst 1130 (tick 508; 1120 / 10), median 563, p99 835
+main run 3 street rep 3: worst 1021 (tick 592; 1013 / 8), median 567, p99 815
+main run 3 events rep 1: worst 18513 (tick 114; 18507 / 6), median 598, p99 1361
+main run 3 events rep 2: worst 18424 (tick 114; 18419 / 5), median 600, p99 1498
+main run 3 events rep 3: worst 19582 (tick 32; 19571 / 11), median 599, p99 1371
+baseline run 1 street rep 1: worst 1371 (tick 581; 1356 / 15), median 565, p99 962
+baseline run 1 street rep 2: worst 901 (tick 386; 895 / 6), median 559, p99 806
+baseline run 1 street rep 3: worst 909 (tick 386; 903 / 6), median 559, p99 807
+baseline run 1 events rep 1: worst 18529 (tick 114; 18523 / 6), median 594, p99 1341
+baseline run 1 events rep 2: worst 19964 (tick 32; 19952 / 12), median 595, p99 1318
+baseline run 1 events rep 3: worst 18555 (tick 114; 18549 / 6), median 597, p99 1538
+baseline run 2 street rep 1: worst 928 (tick 386; 923 / 5), median 561, p99 802
+baseline run 2 street rep 2: worst 906 (tick 386; 900 / 6), median 561, p99 806
+baseline run 2 street rep 3: worst 904 (tick 386; 899 / 5), median 563, p99 805
+baseline run 2 events rep 1: worst 18582 (tick 114; 18576 / 6), median 597, p99 1302
+baseline run 2 events rep 2: worst 18640 (tick 114; 18635 / 5), median 598, p99 1295
+baseline run 2 events rep 3: worst 18677 (tick 114; 18671 / 6), median 600, p99 1361
+baseline run 3 street rep 1: worst 1081 (tick 268; 1071 / 10), median 561, p99 826
+baseline run 3 street rep 2: worst 903 (tick 386; 897 / 6), median 561, p99 792
+baseline run 3 street rep 3: worst 982 (tick 461; 974 / 8), median 560, p99 803
+baseline run 3 events rep 1: worst 18506 (tick 114; 18500 / 6), median 597, p99 1294
+baseline run 3 events rep 2: worst 18411 (tick 114; 18405 / 6), median 596, p99 1310
+baseline run 3 events rep 3: worst 18430 (tick 114; 18424 / 6), median 596, p99 1267
+
+Probe checks: 6 checks, 0 failures on each of the six runs.
+
+READING. The 28685 us worst tick of the first full sweep does not reproduce. Nine street repetitions on main alone have a worst tick of 912 to 2285 us (median 1130), the baseline's nine 901 to 1371 (median 928); no repetition on either tree is above 2.3 ms. In the first full sweep the three repetitions' worst ticks were at ticks 28 (2317 us), 272 (63907 us) and 115 (28648 us): different ticks each time, on a deterministic simulation (the chain digests agree), in the events column and not the influence column. A cost that moves from tick to tick between identical runs is the machine stalling the process, not a system of the game; the split mode (which times each system apart) shows nothing of the size in that sweep (the largest part of any split tick is 674 us, unit_draw). The first take of the sweep read 881 to 902, as the reruns do. The events sweep on this day has a one-off 18.4 to 19.6 ms tick at window tick 114 on both trees in every run (the same on the baseline), unrelated to the vans.
