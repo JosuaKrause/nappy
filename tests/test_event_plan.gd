@@ -278,6 +278,17 @@ func _test_where_its_body_stands(t: TestRunner) -> void:
 			lane).body_at() == lane, "a sidewalk row stands where it was placed")
 	t.check(_sealed("roadblock", lane).body_at() == lane,
 			"and so does the region wall's pinned roadblock")
+	# A body is asked again after the plan's place changes: where the plan is judged to stand
+	# (`stand_where()`) and where it last came (`came_at()`).
+	var other_lane := lane + Vector2(0.0, tile)
+	var other_kerb := CityMap.kerb_beside(other_lane)
+	t.check(other_kerb != kerb, "the lane point beside it has a kerb of its own")
+	var moved := EventPlan.new(Shipped.rows().by_id("roadblock"), lane)
+	t.check(moved.body_at() == kerb, "a roadblock stands on its kerb before it is moved")
+	moved.stand_where(EventPlan.new(Shipped.rows().by_id("roadblock"), other_lane))
+	t.check(moved.body_at() == other_kerb, "a plan stood where another was judged stands on that one's kerb")
+	moved.came_at(lane)
+	t.check(moved.body_at() == kerb, "and a plan that came where she stands stands on that one's kerb")
 
 func _test_a_plan_stands_where_a_candidate_was_judged(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("poster_crew")
