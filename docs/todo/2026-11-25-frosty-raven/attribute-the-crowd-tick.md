@@ -6,4 +6,4 @@ What the attribution leaves open:
 - **Yielding to event figures**, where only a cheaper way to ask would be a change.
 - **World passability**, spread over the shared navigator and the one WorldMap, with no single change identified.
 
-Unmeasured: a windowed frame, and days 2 and 3 of the sunny-osprey design's estimate of the crowd's share of a tick frame.
+Unmeasured: a windowed frame, and days 2 and 3 of the crowd's share of a tick frame that the record sunny-osprey estimates (`tools/decisions.sh sunny-osprey`).
