@@ -19,12 +19,11 @@ extends RefCounted
 ## candidate rather than of a junction box and the sidewalks to it — `keeps_the_walk_joined()`. The
 ## day's rules themselves are stated over a day's `Corridor`, which a walk that is not a tree has
 ## none of; and the line rule alone would not be enough if it could: a chain also joins a street in the
-## middle of a block, out of an alley, a park or a courtyard, and a van and a roadblock either side
-## of that mouth shut it while the street's far sidewalk stays open from junction to junction.
+## middle of a block, out of an alley, a park or a courtyard, and a roadblock and a burst's crater either
+## side of that mouth shut it while the street's far sidewalk stays open from junction to junction.
 ##
-## **Everything is counted as it stands for the whole walk, at the body it actually has.** A van
-## that hunts stays parked and solid until long after it has noticed her, a roadblock's band stands
-## after its guard has left (`EventBarrierPost.stand_as_the_barrier()`), and a burst leaves its
+## **Everything is counted as it stands for the whole walk, at the body it actually has.** A roadblock's
+## band stands after its guard has left (`EventBarrierPost.stand_as_the_barrier()`), and a burst leaves its
 ## crater where it went off for the rest of the sequence — so a row that spawns a solid successor
 ## is counted at the successor's body too (`solids_of()`). Mobile rows are traffic and close no
 ## ground. Each body is where `BodyStance.pieces()` puts it, as `EventInstance.setup()` will —
