@@ -50,7 +50,7 @@ A **day** is one level: leave home, get the baby asleep, return home.
 | --- | --- |
 | **Day won** | Baby reaches `sleepiness = 100`, then the stroller returns to the home tile with the baby still asleep. |
 | **Day lost** | `excitement` reaches 100 → the baby starts crying and cannot fall asleep this day. |
-| **Day lost** | A hard-fail event fires (e.g. alley robbery, being abducted). |
+| **Day lost** | A hard-fail event fires (e.g. alley robbery, the catch of a man an unmarked van lets out). |
 | **Day lost** | The day timer runs out (dusk). |
 
 Losing a day is not losing the run. It costs one point of **Nerves** (start of run: 5).

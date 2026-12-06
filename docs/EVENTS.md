@@ -2888,13 +2888,13 @@ would leave neither sidewalk of a chain street walkable from end to end
 up everything it joined without it (`WalkGround.keeps_the_walk_joined()`, the day's line rule at a
 junction asked of a box round the placement, its whole rim the arms) — which is what keeps an alley's mouth
 in the middle of a block open as well as the street it opens onto. The bodies are counted as they
-stand for the whole walk and at the body they have: the hunting van parked, the roadblock's band
+stand for the whole walk and at the body they have: the roadblock's band
 after its guard has gone, a burst at the crater it leaves, each recentred and laid along the street
 the way a live event's body (`EventBody`) builds it, and the seals with them. **The ground a
 deadly row's catch shuts where it holds its place is counted as ground she cannot cross**, as
-well as the body under it: the parked van's 54px round where it stands (`WalkGround.held_by()`,
-`EventDef.catch_shuts_within()`), since a sidewalk left open past its 22px body but inside its
-reach is a walk that ends the section. A pursuer's post counts, since he notices her before she
+well as the body under it (`WalkGround.held_by()`, `EventDef.catch_shuts_within()`), since a
+sidewalk left open past a body but inside its catch is a walk that ends the section. A car that
+drives, the escape's unmarked van included, moves and so closes no ground. A pursuer's post counts, since he notices her before she
 could come within his catch, and the hunting roadblock's guard catches inside his band, so a
 roadblock counts at its band. A refused candidate is never a fallback, so a street with no such
 ground simply carries one fewer. The rule is one class

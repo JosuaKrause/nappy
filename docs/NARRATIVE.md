@@ -85,8 +85,10 @@ is now something the player can see rather than only feel: the pavement they wal
 day 1 shoulder to shoulder is empty. The city gets easier to put a baby to sleep in,
 because there is nobody left in it.
 
-Abductions begin. Masked men, unmarked vans. Getting close is a hard fail — you and the
-baby are taken, day over, one Nerve gone.
+Abductions begin. Masked men, unmarked vans. A van that stops for her lets one man out, who
+usually takes a passer-by and, as the resistance's progress grows, comes for her on one van in
+two. His catch is the hard fail — you and the baby are taken, day over, one Nerve gone; getting
+close to the van is not.
 
 **Day 10 is the raid on her own building.** Once she has left, vans pull up across the street from
 her door with a patrol car pacing between them, and that is what she comes home to; the doorstep
