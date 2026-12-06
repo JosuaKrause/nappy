@@ -148,6 +148,13 @@ var _route_rows := {}
 var _met_today := {}
 ## The ids the ordinary bag is filled with today.
 var _ordinary_rows := {}
+## Row id -> the bag that says, for each of that row's vehicles handed out, whether it is the kind
+## that comes for her (`_of_its_kind()`): a row whose copy today shares its vehicles between two
+## errands (`EventDef.comes_for_her_one_in()`). Its own stream, off the route bag's seed.
+var _kind_bags := {}
+## Row id -> the row's cold copy as it is sent, which the other vehicles of a shared row are
+## (`_of_its_kind()`).
+var _cold_copies := {}
 ## The plans a marble put on her route (`_place_on_her_route()`). Not in the day's plan until first
 ## sited: `EventManager` adds one there then (`is_from_her_route()`).
 var _placed_from_the_route := {}
@@ -247,6 +254,8 @@ func start_day(day: int, walk: WalkEvents,
 	_rng = rng
 	_day = day
 	_met_today.clear()
+	_kind_bags.clear()
+	_cold_copies.clear()
 	_placed_from_the_route.clear()
 	_rigged_just_ahead.clear()
 	_just_ahead.clear()
@@ -650,6 +659,8 @@ func start_recipe_route(marbles: Array, pre_bag: Array, owed: int, first_after: 
 	_owed.clear()
 	_route_rows.clear()
 	_ordinary_rows.clear()
+	_kind_bags.clear()
+	_cold_copies.clear()
 	_return_patrols_left = 0
 	_patrol_bag_left = 0
 	for id: String in marbles + pre_bag:
@@ -1147,8 +1158,7 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 		# again a second later, of the next marble, as a turn whose row found no room otherwise
 		# is. Rolled as a wait, every row that waited would cost her a thing met on her walk.
 		if from_the_bag and next.is_sent_ahead():
-			_hand_out(next, true)
-			_sent_waiting.append(next)
+			_sent_waiting.append(_hand_out(next, true))
 			_next_in = SENT_RETRY
 			return []
 		# Nowhere to put it — she is in the middle of a park, or against the map edge. Try
@@ -1366,7 +1376,33 @@ func _hand_out(next: EventDef, from_the_bag: bool) -> EventDef:
 	if _lesson and handed.id() == _lesson.id():
 		handed = _rows.lesson_of(handed)
 		_lesson = null
+	if from_the_bag:
+		handed = _of_its_kind(handed)
 	return handed
+
+## **Which of its two kinds a vehicle of `def` is**, for a row whose copy today shares its vehicles
+## (`EventDef.comes_for_her_one_in()` above 1: the unmarked van from the hunting rung): one marble
+## from the row's own bag of that many, one of them "for her", so of any that many handed out exactly
+## one comes for her and the rest are the row's cold copy, whose man takes a passer-by. `def` itself
+## where the marble says "for her" and for every row that shares nothing. The cold copy is sited as
+## `def` was: the two differ in nothing a siting reads.
+func _of_its_kind(def: EventDef) -> EventDef:
+	var share := def.comes_for_her_one_in()
+	if share <= 1:
+		return def
+	if not _kind_bags.has(def.id()):
+		var marbles := [true]
+		for _i in share - 1:
+			marbles.append(false)
+		_kind_bags[def.id()] = MarbleBag.new([], marbles,
+				hash("%d:route-bag:%s" % [_rng.seed, def.id()]))
+	var kind_bag: MarbleBag = _kind_bags[def.id()]
+	var for_her: bool = kind_bag.draw()
+	if for_her:
+		return def
+	if not _cold_copies.has(def.id()):
+		_cold_copies[def.id()] = _routed(_rows.by_id(def.id()), 0)
+	return _cold_copies[def.id()]
 
 func _roll_interval() -> float:
 	# Fixed rather than rolled under `--force`, and it does not touch `_rng`: the flag is for

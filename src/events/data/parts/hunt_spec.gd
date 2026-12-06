@@ -73,6 +73,14 @@ var _counts_its_men_as := ""
 ## name, where the raid's men are caught under their own.
 var _names_its_mens_catch := false
 
+## **How many of the vehicles this hunt is on come for her, as one in this many**: the other vehicles,
+## which are the row's cold copy, take a passer-by (`EventDirector` draws which each one is from a bag of
+## this many marbles, one of them "for her", so of any this many handed out exactly one comes for her).
+## 1 for a hunt that every vehicle keeps. Said by the unmarked van's rung, whose live hunt is the
+## taker's below the rung and the one that comes for her from it (`one_in()`); the escape's van is
+## the same hunt at one in one.
+var _comes_for_her_one_in := 1
+
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop
 ## and not the end of the day.
 static func pressing() -> HuntSpec:
@@ -130,9 +138,20 @@ func naming_its_mens_catch() -> HuntSpec:
 	spec._names_its_mens_catch = true
 	return spec
 
+## The same hunt on one vehicle in `share`, the rest taking the row's cold copy's errand instead.
+func one_in(share: int) -> HuntSpec:
+	assert(share >= 1, "a hunt is on one vehicle in at least one")
+	var spec := _copy()
+	spec._comes_for_her_one_in = share
+	return spec
+
 ## Whether it is the patrol rung's hunt, which investigates and never hunts.
 func presses() -> bool:
 	return _rung == Rung.PRESSES
+
+## Of how many vehicles one is on this hunt (`one_in()`): 1 when every vehicle is.
+func comes_for_her_one_in() -> int:
+	return _comes_for_her_one_in
 
 ## How many men the vehicle lets out once it stops for her, or 0 for a hunt that pursues.
 func lets_out() -> int:
@@ -182,4 +201,5 @@ func _copy() -> HuntSpec:
 	spec._take = _take
 	spec._counts_its_men_as = _counts_its_men_as
 	spec._names_its_mens_catch = _names_its_mens_catch
+	spec._comes_for_her_one_in = _comes_for_her_one_in
 	return spec
