@@ -368,16 +368,19 @@ func _find_open_square(t: TestRunner, size: int) -> Vector2i:
 ## than a cut's own clearance, keeps its corner, which is what makes this a test of the rule and not
 ## of the ground.
 ## The way the rig runs from a van's man whose hand has gone up is along the street and away from him: the
-## farther axis wins, in either direction, so a run is never across the sidewalks into a wall or a lane.
+## farther axis wins, in either direction, so a run is never across the sidewalks into a wall or a lane. The
+## heading is the one pure choice of the flight, held apart from the frames that press it (a raised hand needs a
+## van's man standing for his notice, which only the whole events stack makes); the walks of
+## `tests/probes/escape_winnable.gd` are what run the flight whole.
 func _test_she_runs_along_the_street_away_from_the_mans_raised_hand(t: TestRunner) -> void:
 	var man := Vector2(500.0, 500.0)
-	t.check(RouteRig.heading_away_from(man, man + Vector2(10.0, 90.0)) == Vector2.DOWN,
+	t.check(RouteRig._heading_away_from(man, man + Vector2(10.0, 90.0)) == Vector2.DOWN,
 			"south of him and further along the street than across it, she runs south")
-	t.check(RouteRig.heading_away_from(man, man + Vector2(10.0, -90.0)) == Vector2.UP,
+	t.check(RouteRig._heading_away_from(man, man + Vector2(10.0, -90.0)) == Vector2.UP,
 			"north of him, she runs north")
-	t.check(RouteRig.heading_away_from(man, man + Vector2(-90.0, 20.0)) == Vector2.LEFT,
+	t.check(RouteRig._heading_away_from(man, man + Vector2(-90.0, 20.0)) == Vector2.LEFT,
 			"west of him on an east-west street, she runs west")
-	t.check(RouteRig.heading_away_from(man, man + Vector2(90.0, -20.0)) == Vector2.RIGHT,
+	t.check(RouteRig._heading_away_from(man, man + Vector2(90.0, -20.0)) == Vector2.RIGHT,
 			"east of him, she runs east")
 
 func _test_a_plan_never_cuts_a_true_diagonal(t: TestRunner) -> void:

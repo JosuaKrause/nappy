@@ -1,0 +1,82 @@
+ESCAPE_WINNABLE [as built] seed 4242 | 27 streets, 3 with none, 30 dangers | military_convoy 0, finale_explosion 19, abduction 6, roadblock 5
+ESCAPE_WINNABLE [as built] seed 1 | 33 streets, 3 with none, 39 dangers | military_convoy 0, finale_explosion 24, abduction 9, roadblock 6
+ESCAPE_WINNABLE [as built] seed 77 | 30 streets, 3 with none, 35 dangers | military_convoy 0, finale_explosion 22, abduction 8, roadblock 5
+ESCAPE_WINNABLE [as built] seed 9001 | 37 streets, 4 with none, 42 dangers | military_convoy 0, finale_explosion 27, abduction 9, roadblock 6
+ESCAPE_WINNABLE [as built] seed 23 | 27 streets, 3 with none, 31 dangers | military_convoy 0, finale_explosion 19, abduction 7, roadblock 5
+ESCAPE_WINNABLE [as built] seed 5 | 25 streets, 2 with none, 29 dangers | military_convoy 0, finale_explosion 18, abduction 6, roadblock 5
+ESCAPE_WINNABLE [as built] seed 31337 | 35 streets, 4 with none, 40 dangers | military_convoy 0, finale_explosion 24, abduction 9, roadblock 7
+ESCAPE_WINNABLE [as built] seed 2024 | 22 streets, 2 with none, 26 dangers | military_convoy 0, finale_explosion 16, abduction 6, roadblock 4
+ESCAPE_WINNABLE [as built] seed 7 | 32 streets, 4 with none, 36 dangers | military_convoy 0, finale_explosion 22, abduction 8, roadblock 6
+ESCAPE_WINNABLE [as built] seed 808 | 27 streets, 3 with none, 29 dangers | military_convoy 0, finale_explosion 20, abduction 5, roadblock 4
+ESCAPE_WINNABLE [as built] seed 4216201080 | 29 streets, 3 with none, 32 dangers | military_convoy 0, finale_explosion 21, abduction 6, roadblock 5
+ESCAPE_WINNABLE [as built] seed 11 | 26 streets, 2 with none, 29 dangers | military_convoy 0, finale_explosion 19, abduction 5, roadblock 5
+ESCAPE_WINNABLE [as built] seed 13 | 25 streets, 4 with none, 27 dangers | military_convoy 0, finale_explosion 17, abduction 6, roadblock 4
+ESCAPE_WINNABLE [as built] seed 17 | 33 streets, 3 with none, 39 dangers | military_convoy 0, finale_explosion 24, abduction 9, roadblock 6
+ESCAPE_WINNABLE [as built] seed 19 | 27 streets, 3 with none, 30 dangers | military_convoy 0, finale_explosion 19, abduction 6, roadblock 5
+ESCAPE_WINNABLE [as built] seed 29 | 28 streets, 3 with none, 31 dangers | military_convoy 0, finale_explosion 20, abduction 6, roadblock 5
+ESCAPE_WINNABLE [as built] seed 31 | 28 streets, 3 with none, 33 dangers | military_convoy 0, finale_explosion 21, abduction 8, roadblock 4
+ESCAPE_WINNABLE [as built] seed 37 | 28 streets, 2 with none, 32 dangers | military_convoy 0, finale_explosion 21, abduction 6, roadblock 5
+ESCAPE_WINNABLE [as built] seed 41 | 32 streets, 3 with none, 38 dangers | military_convoy 0, finale_explosion 23, abduction 9, roadblock 6
+ESCAPE_WINNABLE [as built] seed 43 | 35 streets, 3 with none, 41 dangers | military_convoy 0, finale_explosion 25, abduction 9, roadblock 7
+ESCAPE_WINNABLE [as built] seed 47 | 34 streets, 4 with none, 38 dangers | military_convoy 0, finale_explosion 24, abduction 8, roadblock 6
+ESCAPE_WINNABLE [as built] seed 53 | 31 streets, 3 with none, 36 dangers | military_convoy 0, finale_explosion 23, abduction 8, roadblock 5
+ESCAPE_WINNABLE [as built] seed 59 | 31 streets, 3 with none, 35 dangers | military_convoy 0, finale_explosion 23, abduction 7, roadblock 5
+ESCAPE_WINNABLE [as built] seed 61 | 30 streets, 3 with none, 35 dangers | military_convoy 0, finale_explosion 22, abduction 8, roadblock 5
+ESCAPE_WINNABLE [as built] | 24 seeds | 1.14 dangers a street, 10% of streets with none | military_convoy 0, finale_explosion 513, abduction 174, roadblock 126
+ESCAPE_WINNABLE [as built] | owed to the director a plan: 26.8 trucks, 7.2 vans
+ESCAPE_WINNABLE [as built] | nearest other placed event, tiles: mean 11.3, median 11.0
+ESCAPE_WINNABLE walk seed 4242 tunnel | LOST_HARD_FAIL at 9.5s
+ESCAPE_WINNABLE walk seed 1 tunnel | LOST_HARD_FAIL at 84.5s
+ESCAPE_WINNABLE walk seed 77 tunnel | LOST_HARD_FAIL at 11.5s
+ESCAPE_WINNABLE walk seed 9001 tunnel | LOST_HARD_FAIL at 6.1s
+ESCAPE_WINNABLE walk seed 23 tunnel | LOST_HARD_FAIL at 47.9s
+ESCAPE_WINNABLE walk seed 5 tunnel | LOST_HARD_FAIL at 61.5s
+ESCAPE_WINNABLE walk seed 31337 tunnel | LOST_HARD_FAIL at 34.4s
+ESCAPE_WINNABLE walk seed 2024 tunnel | LOST_HARD_FAIL at 28.3s
+ESCAPE_WINNABLE walk seed 7 tunnel | LOST_HARD_FAIL at 7.1s
+ESCAPE_WINNABLE walk seed 808 tunnel | LOST_HARD_FAIL at 26.3s
+ESCAPE_WINNABLE walk seed 4216201080 tunnel | out at 46.5s
+ESCAPE_WINNABLE walk seed 11 tunnel | LOST_HARD_FAIL at 6.0s
+ESCAPE_WINNABLE walk seed 13 tunnel | LOST_HARD_FAIL at 19.9s
+ESCAPE_WINNABLE walk seed 17 tunnel | LOST_HARD_FAIL at 25.3s
+ESCAPE_WINNABLE walk seed 19 tunnel | out at 58.5s
+ESCAPE_WINNABLE walk seed 29 tunnel | LOST_HARD_FAIL at 7.7s
+ESCAPE_WINNABLE walk seed 31 tunnel | LOST_HARD_FAIL at 35.7s
+ESCAPE_WINNABLE walk seed 37 tunnel | LOST_HARD_FAIL at 27.1s
+ESCAPE_WINNABLE walk seed 41 tunnel | LOST_HARD_FAIL at 5.8s
+ESCAPE_WINNABLE walk seed 43 tunnel | LOST_HARD_FAIL at 58.8s
+ESCAPE_WINNABLE walk seed 47 tunnel | LOST_HARD_FAIL at 6.2s
+ESCAPE_WINNABLE walk seed 53 tunnel | LOST_HARD_FAIL at 49.3s
+ESCAPE_WINNABLE walk seed 59 tunnel | LOST_HARD_FAIL at 4.6s
+ESCAPE_WINNABLE walk seed 61 tunnel | LOST_CRYING at 23.9s
+ESCAPE_WINNABLE walk seed 4242 bridge | LOST_HARD_FAIL at 28.9s
+ESCAPE_WINNABLE walk seed 1 bridge | LOST_HARD_FAIL at 3.8s
+ESCAPE_WINNABLE walk seed 77 bridge | LOST_HARD_FAIL at 6.9s
+ESCAPE_WINNABLE walk seed 9001 bridge | LOST_HARD_FAIL at 19.2s
+ESCAPE_WINNABLE walk seed 23 bridge | LOST_HARD_FAIL at 34.2s
+ESCAPE_WINNABLE walk seed 5 bridge | LOST_HARD_FAIL at 24.7s
+ESCAPE_WINNABLE walk seed 31337 bridge | LOST_HARD_FAIL at 4.5s
+ESCAPE_WINNABLE walk seed 2024 bridge | LOST_HARD_FAIL at 37.7s
+ESCAPE_WINNABLE walk seed 7 bridge | LOST_HARD_FAIL at 33.9s
+ESCAPE_WINNABLE walk seed 808 bridge | LOST_HARD_FAIL at 17.7s
+ESCAPE_WINNABLE walk seed 4216201080 bridge | LOST_HARD_FAIL at 48.6s
+ESCAPE_WINNABLE walk seed 11 bridge | LOST_HARD_FAIL at 21.9s
+ESCAPE_WINNABLE walk seed 13 bridge | LOST_HARD_FAIL at 23.3s
+ESCAPE_WINNABLE walk seed 17 bridge | LOST_HARD_FAIL at 9.4s
+ESCAPE_WINNABLE walk seed 19 bridge | LOST_HARD_FAIL at 18.9s
+ESCAPE_WINNABLE walk seed 29 bridge | LOST_HARD_FAIL at 36.5s
+ESCAPE_WINNABLE walk seed 31 bridge | LOST_HARD_FAIL at 15.3s
+ESCAPE_WINNABLE walk seed 37 bridge | LOST_HARD_FAIL at 4.1s
+ESCAPE_WINNABLE walk seed 41 bridge | LOST_HARD_FAIL at 55.9s
+ESCAPE_WINNABLE walk seed 43 bridge | LOST_HARD_FAIL at 7.3s
+ESCAPE_WINNABLE walk seed 47 bridge | LOST_HARD_FAIL at 7.3s
+ESCAPE_WINNABLE walk seed 53 bridge | LOST_HARD_FAIL at 4.3s
+ESCAPE_WINNABLE walk seed 59 bridge | LOST_HARD_FAIL at 6.2s
+ESCAPE_WINNABLE walk seed 61 bridge | LOST_HARD_FAIL at 16.2s
+ESCAPE_WINNABLE walks to the tunnel | { "LOST_HARD_FAIL": 21, "out": 2, "LOST_CRYING": 1 } | out in 52.5s on average
+ESCAPE_WINNABLE losses to the tunnel by what ended the day | { "roadblock": 21, "abduction": 1 }
+ESCAPE_WINNABLE met on the tunnel | 24 walks | per walk: 1.67 trucks, 0.75 vans, 0.96 guards, 4.12 blasts heard, 0.00 bystanders taken | 91% of the route's streets held something (16% a van or a roadblock) | lowest sleep 96, highest excitement 13.5/s | 9 walks met no truck
+ESCAPE_WINNABLE walks to the bridge | { "LOST_HARD_FAIL": 24 } | out in 0.0s on average
+ESCAPE_WINNABLE losses to the bridge by what ended the day | { "roadblock": 23, "unmarked-van": 1 }
+ESCAPE_WINNABLE met on the bridge | 24 walks | per walk: 1.38 trucks, 0.38 vans, 1.04 guards, 3.88 blasts heard, 0.00 bystanders taken | 92% of the route's streets held something (18% a van or a roadblock) | lowest sleep 100, highest excitement 9.0/s | 10 walks met no truck
+1 checks, 0 failures

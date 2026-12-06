@@ -899,7 +899,7 @@ func _runs_from_the_raised_hand() -> bool:
 				break
 	if _flees_from == null:
 		return false
-	var direction := heading_away_from(_flees_from.global_position, _player.global_position)
+	var direction := _heading_away_from(_flees_from.global_position, _player.global_position)
 	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
 	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
 	Input.action_press(&"run")
@@ -920,7 +920,7 @@ const _FLIGHT_ENDS_BEYOND := 480.0
 ## farther from him on, away from him. A street's two sidewalks and its carriageway run one way,
 ## and a run across them is a run into a building wall or a lane of cars; on the diagonal the
 ## longer side wins, so the heading is always one of the four compass points.
-static func heading_away_from(from: Vector2, here: Vector2) -> Vector2:
+static func _heading_away_from(from: Vector2, here: Vector2) -> Vector2:
 	var offset := here - from
 	if absf(offset.x) >= absf(offset.y):
 		return Vector2.RIGHT if offset.x >= 0.0 else Vector2.LEFT

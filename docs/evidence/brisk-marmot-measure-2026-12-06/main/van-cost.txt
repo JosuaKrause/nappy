@@ -1,0 +1,16 @@
+VAN_COST pass police_patrol, awake, at offsets [0.0, 20.0, 40.0, 80.0, 120.0] px: net [3.3, 3.1, 2.9, 1.0, -1.9], landed before the decay [16.7, 16.4, 15.9, 13.1, 8.3] (peak 10.0, outer 185)
+VAN_COST pass police_patrol, asleep, at offsets [0.0, 20.0, 40.0, 80.0, 120.0] px: net [-4.2, -4.3, -4.3, -4.9, -5.6], landed before the decay [9.2, 9.0, 8.7, 7.2, 4.6] (peak 10.0, outer 185)
+VAN_COST pass abduction, awake, at offsets [0.0, 20.0, 40.0, 80.0, 120.0] px: net [6.5, 6.4, 6.2, 5.0, 2.8], landed before the decay [20.0, 19.9, 19.5, 17.8, 14.7] (peak 12.0, outer 250)
+VAN_COST pass abduction, asleep, at offsets [0.0, 20.0, 40.0, 80.0, 120.0] px: net [-2.5, -2.5, -2.6, -3.0, -3.8], landed before the decay [11.0, 11.0, 10.7, 9.8, 8.1] (peak 12.0, outer 250)
+VAN_COST pass escape_van, awake, at offsets [0.0, 20.0, 40.0, 80.0, 120.0] px: net [6.5, 6.4, 6.2, 5.0, 2.8], landed before the decay [20.0, 19.9, 19.5, 17.8, 14.7] (peak 12.0, outer 250)
+VAN_COST pass escape_van, asleep, at offsets [0.0, 20.0, 40.0, 80.0, 120.0] px: net [-2.5, -2.5, -2.6, -3.0, -3.8], landed before the decay [11.0, 11.0, 10.7, 9.8, 8.1] (peak 12.0, outer 250)
+VAN_COST_BAR drive-by abduction, awake: 5 of 5 offsets within twice a patrol car's pass | 0px holds (van lands 20.0 against twice the patrol's 33.3); 20px holds (van lands 19.9 against twice the patrol's 32.9); 40px holds (van lands 19.5 against twice the patrol's 31.7); 80px holds (van lands 17.8 against twice the patrol's 26.2); 120px holds (van lands 14.7 against twice the patrol's 16.6)
+VAN_COST_BAR drive-by abduction, asleep: 5 of 5 offsets within twice a patrol car's pass | 0px holds (van lands 11.0 against twice the patrol's 18.3); 20px holds (van lands 11.0 against twice the patrol's 18.1); 40px holds (van lands 10.7 against twice the patrol's 17.5); 80px holds (van lands 9.8 against twice the patrol's 14.4); 120px holds (van lands 8.1 against twice the patrol's 9.1)
+VAN_COST_BAR drive-by escape_van, awake: 5 of 5 offsets within twice a patrol car's pass | 0px holds (van lands 20.0 against twice the patrol's 33.3); 20px holds (van lands 19.9 against twice the patrol's 32.9); 40px holds (van lands 19.5 against twice the patrol's 31.7); 80px holds (van lands 17.8 against twice the patrol's 26.2); 120px holds (van lands 14.7 against twice the patrol's 16.6)
+VAN_COST_BAR drive-by escape_van, asleep: 5 of 5 offsets within twice a patrol car's pass | 0px holds (van lands 11.0 against twice the patrol's 18.3); 20px holds (van lands 11.0 against twice the patrol's 18.1); 40px holds (van lands 10.7 against twice the patrol's 17.5); 80px holds (van lands 9.8 against twice the patrol's 14.4); 120px holds (van lands 8.1 against twice the patrol's 9.1)
+VAN_COST watched take, standing 120px from the van, awake: lands 10.64 a second, net of the walking decay 4.64
+VAN_COST watched take, standing 120px from the van, asleep: lands 5.85 a second, net of the walking decay -0.15
+VAN_COST watched take, standing 120px from the man, awake: lands 11.33 a second, net of the walking decay 5.33
+VAN_COST watched take, standing 120px from the man, asleep: lands 6.23 a second, net of the walking decay 0.23
+-- brisk_marmot_van_cost.gd               10830 ms
+1 checks, 0 failures
