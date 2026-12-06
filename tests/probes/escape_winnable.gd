@@ -10,7 +10,8 @@ extends RefCounted
 ## replace the seeds and the mixes; `ESCAPE_WINNABLE_WALK` set to `0` leaves the walking out and
 ## prints the plans alone; `ESCAPE_WINNABLE_PARALLEL` sets how many walks run at once
 ## (`PARALLEL`); `ESCAPE_WINNABLE_BAG` names the bag (`DaySpec.ESCAPE_BAGS`) the plans and the walks
-## use, the game's default when it is unset.
+## use, the game's default when it is unset; `ESCAPE_WINNABLE_KEEP` names a directory every walk's run log is copied
+## into, as `<seed>-<exit>.log`, for the traces of the walks that differ between two runs.
 ##
 ## **What it measures, per seed.** The section's plan as a straight city boot builds it
 ## (`--start-escape city`: `RunState.start_run(seed)`, the city built from the run seed, the plan
@@ -332,11 +333,21 @@ func _walk_batch(batch: Array[Dictionary]) -> Array[Dictionary]:
 			if log_path == "":
 				walk["outcome"] = "no run log"
 			else:
+				_keep_the_log(log_path, walk)
 				walk.merge(_read_the_walk(log_path,
 						_exit_streets.get("%d|%s" % [walk["seed"], walk["exit"]], [])), true)
 		print("ESCAPE_WINNABLE walk seed %d %s | %s%s" % [walk["seed"], walk["exit"],
 				walk["outcome"], " at %.1fs" % float(walk["seconds"]) if walk.has("seconds") else ""])
 	return batch
+
+## Copies a walk's run log to `ESCAPE_WINNABLE_KEEP`, where that is set.
+func _keep_the_log(log_path: String, walk: Dictionary) -> void:
+	var keep := OS.get_environment("ESCAPE_WINNABLE_KEEP")
+	if keep == "":
+		return
+	DirAccess.make_dir_recursive_absolute(keep)
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(log_path),
+			"%s/%d-%s.log" % [keep, int(walk["seed"]), walk["exit"]])
 
 ## The `run.log` the seed's own run wrote, found by folder name and modification time, the way
 ## `tests/probes/m184_route_timing.gd` finds its own.

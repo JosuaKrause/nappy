@@ -12,10 +12,12 @@ extends RefCounted
 ## real instance moved along a straight route at its own speed, her walking the opposite way, the net being what its
 ## `source()` lands less the walking decay. The van row is moved without a stop, so this is the drive-by. Each is
 ## averaged over the row's pulse as the table does. **The bar** (design 4.4): a van that drives by costs her no more
-## than twice a patrol car's pass; printed as VAN_COST_BAR per offset and per sleep state. **The bar is read on
-## what the pass lands, before the walking decay** (the same pass with a decay of 0): a net figure that has the
-## decay taken off goes negative for a pass that lands a little, and twice a negative number is a smaller one, so a
-## ratio of nets says nothing. The nets are printed beside it, as `docs/COSTS.md` prints them.
+## than twice a patrol car's pass, read two ways and printed as two lines per offset and per sleep state. **The net
+## reading** (VAN_COST_BAR_NET), the one `docs/COSTS.md` prices a pass in and so the one "costs her" names: the van's
+## net against twice the patrol's, where the patrol's net is above zero; where it is zero or below, the patrol's pass
+## costs her nothing and twice nothing is nothing, so the van's net is printed beside it and the bar is stated as not
+## defined there (asleep, and 120 px awake). **The gross reading** (VAN_COST_BAR), what the pass lands before the walking
+## decay (the same pass with a decay of 0), which has no sign to lose.
 ##
 ## **The watched take** is the net rate a second at a fixed distance, as the table's "walking at a fixed distance"
 ## columns price a row (`EventDef.emission_at()`, pulse-averaged, times the sleeping sensitivity, less the walking
@@ -30,6 +32,7 @@ func run(t: TestRunner) -> void:
 	var defs := {"police_patrol": rows.by_id("police_patrol"), "abduction": rows.by_id("abduction"),
 			"escape_van": rows.escape_van()}
 	var passes := {}
+	var nets := {}
 	for name: String in defs:
 		var def: EventDef = defs[name]
 		for asleep: bool in [false, true]:
@@ -40,11 +43,30 @@ func run(t: TestRunner) -> void:
 				line.append(M174Pass.pass_net_averaged(def, offset, Tuning.EXCITEMENT_DECAY_WALKING, sensitivity))
 				landed.append(M174Pass.pass_net_averaged(def, offset, 0.0, sensitivity))
 			passes["%s|%s" % [name, "asleep" if asleep else "awake"]] = landed
+			nets["%s|%s" % [name, "asleep" if asleep else "awake"]] = line
 			print("VAN_COST pass %s, %s, at offsets %s px: net %s, landed before the decay %s (peak %.1f, outer %.0f)" % [name,
 					"asleep" if asleep else "awake", M174Pass.OFFSETS, _fixed(line), _fixed(landed), def.peak(),
 					def.heard_within()])
 	for name: String in ["abduction", "escape_van"]:
 		for state: String in ["awake", "asleep"]:
+			var van_net: Array = nets["%s|%s" % [name, state]]
+			var patrol_net: Array = nets["police_patrol|%s" % state]
+			var net_within := 0
+			var net_defined := 0
+			var net_parts: Array[String] = []
+			for i in van_net.size():
+				if float(patrol_net[i]) <= 0.0:
+					net_parts.append("%.0fpx not defined (van nets %.2f, the patrol's pass nets %.2f)"
+							% [M174Pass.OFFSETS[i], float(van_net[i]), float(patrol_net[i])])
+					continue
+				net_defined += 1
+				var net_limit := 2.0 * float(patrol_net[i])
+				var net_held: bool = float(van_net[i]) <= net_limit
+				net_within += 1 if net_held else 0
+				net_parts.append("%.0fpx %s (van nets %.2f against twice the patrol's %.2f)" % [M174Pass.OFFSETS[i],
+						"holds" if net_held else "FAILS", float(van_net[i]), net_limit])
+			print("VAN_COST_BAR_NET drive-by %s, %s: %d of %d offsets where the patrol's pass nets above zero are within twice it | %s"
+					% [name, state, net_within, net_defined, "; ".join(net_parts)])
 			var van: Array = passes["%s|%s" % [name, state]]
 			var patrol: Array = passes["police_patrol|%s" % state]
 			var within := 0
