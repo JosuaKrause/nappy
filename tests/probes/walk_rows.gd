@@ -25,7 +25,7 @@ extends RefCounted
 ## (`EventDirector.due()`) row by row, summed over the seeds; `WD day seeds streamed`,
 ## `WV day row view count`, `WK day row kind count` and `WM day met at-the-door late-out`, where the capped rows are met (`CAPPED`: within
 ## the stream radius of her door, and in the second half of the walk out), summed over the seeds,
-## and per seed and day `WT day seed siting ticks median p99 worst total`, the director's siting's
+## `WX day row live-mean live-peak screen-mean screen-peak`, the placed rows alive inside the stream radius of her and on her screen at once, by row, sampled every tenth tick of every seed's walk (the mean at a sample, and the most at one), and per seed and day `WT day seed siting ticks median p99 worst total`, the director's siting's
 ## tick costs in microseconds, and `WP day seed microseconds`, the dawn's planning of each
 ## (`EventScheduler.build_day()`, which draws no unit). **And where the beats her walk laid stand**:
 ## per day, summed over the seeds, `WS day laid in-undrawn in-empty nearest`, the beats the
@@ -379,6 +379,13 @@ func _walk_every_day(reach: float) -> void:
 		# Where on her walk the capped rows are met: within the stream radius of her door at the
 		# start, and in the second half of the walk out.
 		var capped_met := 0
+		# Live inside the stream radius and on screen at once, by row: the sum of the samples (every tenth
+		# tick of every seed's walk), the number of samples and the most seen at one sample.
+		var live_sum := {}
+		var screen_sum := {}
+		var live_peak := {}
+		var screen_peak := {}
+		var samples := 0
 		var capped_at_the_door := 0
 		var capped_late_out := 0
 		# Route tiles cut off from home, after the dawn's plan and at the end of her walk.
@@ -497,6 +504,23 @@ func _walk_every_day(reach: float) -> void:
 						elif holding:
 							in_empty += 1
 					if tick % 10 == 0:
+						var live_now := {}
+						var screen_now := {}
+						var view_rect := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+						for plan in walk.plans():
+							if not plan.is_placed() or plan.is_a_fixed_part():
+								continue
+							if plan.placed_at().distance_to(at) <= Tuning.EVENT_STREAM_RADIUS:
+								live_now[plan.row_id()] = int(live_now.get(plan.row_id(), 0)) + 1
+								if view_rect.has_point(plan.placed_at()):
+									screen_now[plan.row_id()] = int(screen_now.get(plan.row_id(), 0)) + 1
+						samples += 1
+						for row_id: String in live_now:
+							live_sum[row_id] = int(live_sum.get(row_id, 0)) + int(live_now[row_id])
+							live_peak[row_id] = maxi(int(live_peak.get(row_id, 0)), int(live_now[row_id]))
+						for row_id: String in screen_now:
+							screen_sum[row_id] = int(screen_sum.get(row_id, 0)) + int(screen_now[row_id])
+							screen_peak[row_id] = maxi(int(screen_peak.get(row_id, 0)), int(screen_now[row_id]))
 						for plan in walk.plans():
 							if counted.has(plan) or not plan.is_placed() or plan.is_a_fixed_part():
 								continue
@@ -558,6 +582,10 @@ func _walk_every_day(reach: float) -> void:
 			continue
 		print("WD %d %d %d" % [day, SEEDS, placed])
 		print("WC %d %d %d" % [day, cut_at_dawn, cut_after_walk])
+		for row_id: String in live_sum:
+			print("WX %d %s live-mean %.3f live-peak %d screen-mean %.3f screen-peak %d" % [day, row_id,
+					float(live_sum[row_id]) / maxf(samples, 1), int(live_peak[row_id]),
+					float(screen_sum.get(row_id, 0)) / maxf(samples, 1), int(screen_peak.get(row_id, 0))])
 		print("WZ %d %d %d %d %d" % [day, marbles[0], marbles[1], marbles[2], marbles[3]])
 		for k in marbles.size():
 			all_marbles[k] += marbles[k]

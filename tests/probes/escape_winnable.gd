@@ -10,7 +10,8 @@ extends RefCounted
 ## replace the seeds and the mixes; `ESCAPE_WINNABLE_WALK` set to `0` leaves the walking out and
 ## prints the plans alone; `ESCAPE_WINNABLE_PARALLEL` sets how many walks run at once
 ## (`PARALLEL`); `ESCAPE_WINNABLE_BAG` names the bag (`DaySpec.ESCAPE_BAGS`) the plans and the walks
-## use, the game's default when it is unset.
+## use, the game's default when it is unset; `ESCAPE_WINNABLE_KEEP` names a directory every walk's run log is copied
+## into, as `<seed>-<exit>.log`, for the traces of the walks that differ between two runs.
 ##
 ## **What it measures, per seed.** The section's plan as a straight city boot builds it
 ## (`--start-escape city`: `RunState.start_run(seed)`, the city built from the run seed, the plan
@@ -332,11 +333,21 @@ func _walk_batch(batch: Array[Dictionary]) -> Array[Dictionary]:
 			if log_path == "":
 				walk["outcome"] = "no run log"
 			else:
+				_keep_the_log(log_path, walk)
 				walk.merge(_read_the_walk(log_path,
 						_exit_streets.get("%d|%s" % [walk["seed"], walk["exit"]], [])), true)
 		print("ESCAPE_WINNABLE walk seed %d %s | %s%s" % [walk["seed"], walk["exit"],
 				walk["outcome"], " at %.1fs" % float(walk["seconds"]) if walk.has("seconds") else ""])
 	return batch
+
+## Copies a walk's run log to `ESCAPE_WINNABLE_KEEP`, where that is set.
+func _keep_the_log(log_path: String, walk: Dictionary) -> void:
+	var keep := OS.get_environment("ESCAPE_WINNABLE_KEEP")
+	if keep == "":
+		return
+	DirAccess.make_dir_recursive_absolute(keep)
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(log_path),
+			"%s/%d-%s.log" % [keep, int(walk["seed"]), walk["exit"]])
 
 ## The `run.log` the seed's own run wrote, found by folder name and modification time, the way
 ## `tests/probes/m184_route_timing.gd` finds its own.
@@ -379,6 +390,8 @@ func _read_the_walk(path: String, streets: Array) -> Dictionary:
 	time_pattern.compile("(\\d+\\.\\d+)s \\(day time\\)")
 	var at_pattern := RegEx.new()
 	at_pattern.compile(" at \\((\\d+),(\\d+)\\)")
+	var cause_pattern := RegEx.new()
+	cause_pattern.compile(" to ([\\w-]+) ")
 	var sleep_pattern := RegEx.new()
 	sleep_pattern.compile("sleep (\\d+)")
 	var excite_pattern := RegEx.new()
@@ -399,6 +412,9 @@ func _read_the_walk(path: String, streets: Array) -> Dictionary:
 		var excite_match := excite_pattern.search(line)
 		if excite_match:
 			found["max_exc"] = maxi(int(found["max_exc"]), int(excite_match.get_string(1)))
+		if kind == "lost":
+			var cause_match := cause_pattern.search(line)
+			found["cause"] = cause_match.get_string(1) if cause_match else "none"
 		if kind == "taken":
 			found["taken"] = int(found["taken"]) + 1
 		elif kind == "cue" and line.contains("edge badge: finale_explosion"):
@@ -454,6 +470,7 @@ func _read_the_walk(path: String, streets: Array) -> Dictionary:
 func _print_walks(rows: Array[Dictionary]) -> void:
 	for exit in EXITS:
 		var outcomes := {}
+		var causes := {}
 		var out := 0
 		var seconds := 0.0
 		var walks := 0
@@ -467,6 +484,8 @@ func _print_walks(rows: Array[Dictionary]) -> void:
 			walks += 1
 			var outcome: String = row["outcome"]
 			outcomes[outcome] = int(outcomes.get(outcome, 0)) + 1
+			if row.has("cause"):
+				causes[row["cause"]] = int(causes.get(row["cause"], 0)) + 1
 			if outcome == "out":
 				out += 1
 				seconds += float(row.get("seconds", 0.0))
@@ -482,6 +501,7 @@ func _print_walks(rows: Array[Dictionary]) -> void:
 				totals[key] = int(totals[key]) + int(row[key])
 		print("ESCAPE_WINNABLE walks to the %s | %s | out in %.1fs on average"
 				% [exit, outcomes, seconds / maxf(1.0, out)])
+		print("ESCAPE_WINNABLE losses to the %s by what ended the day | %s" % [exit, causes])
 		var each := maxf(1.0, walks)
 		var streets := maxf(1.0, int(totals["route_streets"]))
 		print(("ESCAPE_WINNABLE met on the %s | %d walks | per walk: %.2f trucks, %.2f vans, "

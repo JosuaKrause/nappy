@@ -1,0 +1,414 @@
+WD 1 18 970
+WC 1 0 0
+WX 1 alley_mouse live-mean 0.292 live-peak 2 screen-mean 0.027 screen-peak 1
+WX 1 homeless_yeller live-mean 0.913 live-peak 5 screen-mean 0.118 screen-peak 2
+WX 1 cafe_tables live-mean 2.392 live-peak 8 screen-mean 0.296 screen-peak 3
+WX 1 delivery_van live-mean 0.708 live-peak 4 screen-mean 0.091 screen-peak 2
+WX 1 pigeon_flock live-mean 0.720 live-peak 4 screen-mean 0.098 screen-peak 3
+WX 1 leaf_blower live-mean 1.271 live-peak 5 screen-mean 0.098 screen-peak 2
+WX 1 market_stall live-mean 1.071 live-peak 5 screen-mean 0.128 screen-peak 3
+WX 1 chatting_mother live-mean 0.326 live-peak 3 screen-mean 0.050 screen-peak 2
+WZ 1 0 1681 28021 26340
+WM 1 166 33 51
+WS 1 0 0 0 inf
+WR 1 7737 0 0 0 0
+WH 1 dog_walker 162
+WH 1 cat_dash 64
+WH 1 loose_dog 70
+WD 2 18 922
+WC 2 0 0
+WX 2 homeless_yeller live-mean 0.750 live-peak 4 screen-mean 0.097 screen-peak 2
+WX 2 market_stall live-mean 0.844 live-peak 4 screen-mean 0.091 screen-peak 2
+WX 2 cafe_tables live-mean 1.861 live-peak 8 screen-mean 0.211 screen-peak 3
+WX 2 alley_mouse live-mean 0.213 live-peak 2 screen-mean 0.026 screen-peak 1
+WX 2 pigeon_flock live-mean 0.566 live-peak 4 screen-mean 0.054 screen-peak 2
+WX 2 food_cart live-mean 0.257 live-peak 3 screen-mean 0.055 screen-peak 1
+WX 2 delivery_van live-mean 0.607 live-peak 4 screen-mean 0.097 screen-peak 1
+WX 2 repair_van live-mean 0.222 live-peak 3 screen-mean 0.036 screen-peak 1
+WX 2 construction live-mean 0.819 live-peak 6 screen-mean 0.109 screen-peak 2
+WX 2 chatting_mother live-mean 0.252 live-peak 3 screen-mean 0.044 screen-peak 2
+WX 2 leaf_blower live-mean 0.734 live-peak 3 screen-mean 0.064 screen-peak 2
+WX 2 busker live-mean 0.240 live-peak 3 screen-mean 0.023 screen-peak 1
+WX 2 ice_cream_van live-mean 0.318 live-peak 3 screen-mean 0.017 screen-peak 2
+WZ 2 0 1577 26707 25130
+WM 2 134 21 53
+WS 2 0 0 0 inf
+WR 2 7737 0 0 0 0
+WH 2 loose_dog 62
+WH 2 schoolchildren 36
+WH 2 cat_dash 55
+WH 2 dog_walker 89
+WH 2 cyclist 30
+WD 3 18 908
+WC 3 0 0
+WX 3 cafe_tables live-mean 1.866 live-peak 9 screen-mean 0.205 screen-peak 3
+WX 3 leaf_blower live-mean 0.781 live-peak 5 screen-mean 0.057 screen-peak 2
+WX 3 construction live-mean 0.729 live-peak 5 screen-mean 0.107 screen-peak 2
+WX 3 homeless_yeller live-mean 0.738 live-peak 4 screen-mean 0.093 screen-peak 2
+WX 3 busker live-mean 0.292 live-peak 3 screen-mean 0.016 screen-peak 1
+WX 3 pigeon_flock live-mean 0.440 live-peak 4 screen-mean 0.051 screen-peak 1
+WX 3 delivery_van live-mean 0.403 live-peak 3 screen-mean 0.052 screen-peak 2
+WX 3 food_cart live-mean 0.324 live-peak 3 screen-mean 0.034 screen-peak 2
+WX 3 reversing_lorry live-mean 0.069 live-peak 1 screen-mean 0.003 screen-peak 1
+WX 3 market_stall live-mean 0.810 live-peak 5 screen-mean 0.120 screen-peak 3
+WX 3 alley_mouse live-mean 0.186 live-peak 3 screen-mean 0.009 screen-peak 2
+WX 3 chatting_mother live-mean 0.387 live-peak 3 screen-mean 0.064 screen-peak 2
+WX 3 ice_cream_van live-mean 0.371 live-peak 3 screen-mean 0.032 screen-peak 1
+WX 3 burning_building live-mean 0.379 live-peak 1 screen-mean 0.129 screen-peak 1
+WX 3 repair_van live-mean 0.151 live-peak 2 screen-mean 0.023 screen-peak 1
+WZ 3 0 1545 26723 25178
+WM 3 128 14 48
+WS 3 149 42 107 64
+WR 3 7737 3 3 0 0
+WH 3 charging_dog_tutorial 18
+WH 3 cat_dash 35
+WH 3 loose_dog 50
+WH 3 street_chase 18
+WH 3 dog_walker 76
+WH 3 charging_dog 24
+WH 3 schoolchildren 25
+WH 3 cyclist 29
+WD 4 18 1037
+WC 4 0 0
+WX 4 pigeon_flock live-mean 0.697 live-peak 4 screen-mean 0.085 screen-peak 2
+WX 4 leaf_blower live-mean 0.839 live-peak 5 screen-mean 0.072 screen-peak 2
+WX 4 market_stall live-mean 0.894 live-peak 4 screen-mean 0.114 screen-peak 2
+WX 4 busker live-mean 0.272 live-peak 3 screen-mean 0.020 screen-peak 1
+WX 4 reversing_lorry live-mean 0.148 live-peak 2 screen-mean 0.004 screen-peak 1
+WX 4 food_cart live-mean 0.339 live-peak 3 screen-mean 0.049 screen-peak 1
+WX 4 ice_cream_van live-mean 0.383 live-peak 3 screen-mean 0.031 screen-peak 2
+WX 4 homeless_yeller live-mean 1.060 live-peak 5 screen-mean 0.160 screen-peak 2
+WX 4 chatting_mother live-mean 0.421 live-peak 4 screen-mean 0.058 screen-peak 2
+WX 4 repair_van live-mean 0.234 live-peak 2 screen-mean 0.047 screen-peak 1
+WX 4 charging_dog live-mean 0.153 live-peak 2 screen-mean 0.009 screen-peak 1
+WX 4 cafe_tables live-mean 2.065 live-peak 7 screen-mean 0.289 screen-peak 3
+WX 4 alley_mouse live-mean 0.236 live-peak 2 screen-mean 0.028 screen-peak 1
+WX 4 construction live-mean 0.780 live-peak 4 screen-mean 0.114 screen-peak 2
+WX 4 delivery_van live-mean 0.511 live-peak 4 screen-mean 0.080 screen-peak 2
+WX 4 poster_crew_square live-mean 0.009 live-peak 1 screen-mean 0.000 screen-peak 1
+WZ 4 0 1868 24006 22138
+WM 4 183 30 56
+WS 4 0 0 0 inf
+WR 4 7737 0 0 0 0
+WH 4 cyclist 31
+WH 4 cat_dash 36
+WH 4 dog_walker 83
+WH 4 schoolchildren 24
+WH 4 loose_dog 42
+WH 4 police_patrol 46
+WH 4 charging_dog 5
+WD 5 18 1006
+WC 5 0 0
+WX 5 alley_mouse live-mean 0.240 live-peak 3 screen-mean 0.033 screen-peak 2
+WX 5 homeless_yeller live-mean 0.894 live-peak 6 screen-mean 0.110 screen-peak 2
+WX 5 leaf_blower live-mean 0.734 live-peak 5 screen-mean 0.060 screen-peak 2
+WX 5 busker live-mean 0.278 live-peak 3 screen-mean 0.030 screen-peak 2
+WX 5 market_stall live-mean 0.898 live-peak 4 screen-mean 0.117 screen-peak 2
+WX 5 cafe_tables live-mean 1.752 live-peak 9 screen-mean 0.219 screen-peak 3
+WX 5 charging_dog live-mean 0.221 live-peak 2 screen-mean 0.022 screen-peak 1
+WX 5 pigeon_flock live-mean 0.707 live-peak 5 screen-mean 0.095 screen-peak 2
+WX 5 construction live-mean 0.724 live-peak 4 screen-mean 0.078 screen-peak 2
+WX 5 chatting_mother live-mean 0.410 live-peak 3 screen-mean 0.064 screen-peak 2
+WX 5 ice_cream_van live-mean 0.265 live-peak 4 screen-mean 0.019 screen-peak 1
+WX 5 delivery_van live-mean 0.448 live-peak 3 screen-mean 0.071 screen-peak 1
+WX 5 food_cart live-mean 0.353 live-peak 3 screen-mean 0.053 screen-peak 1
+WX 5 repair_van live-mean 0.302 live-peak 3 screen-mean 0.043 screen-peak 1
+WX 5 reversing_lorry live-mean 0.062 live-peak 2 screen-mean 0.001 screen-peak 1
+WX 5 poster_crew_square live-mean 0.006 live-peak 1 screen-mean 0.000 screen-peak 0
+WZ 5 0 1816 24216 22400
+WM 5 194 38 57
+WS 5 0 0 0 inf
+WR 5 7737 0 0 0 0
+WH 5 charging_dog 3
+WH 5 cyclist 28
+WH 5 loose_dog 48
+WH 5 police_patrol 39
+WH 5 schoolchildren 27
+WH 5 dog_walker 84
+WH 5 cat_dash 41
+WD 6 18 980
+WC 6 0 0
+WX 6 construction live-mean 0.858 live-peak 5 screen-mean 0.125 screen-peak 2
+WX 6 cafe_tables live-mean 1.863 live-peak 9 screen-mean 0.249 screen-peak 3
+WX 6 alley_mouse live-mean 0.250 live-peak 2 screen-mean 0.024 screen-peak 1
+WX 6 ice_cream_van live-mean 0.223 live-peak 3 screen-mean 0.012 screen-peak 1
+WX 6 homeless_yeller live-mean 0.965 live-peak 5 screen-mean 0.140 screen-peak 2
+WX 6 food_cart live-mean 0.317 live-peak 3 screen-mean 0.025 screen-peak 1
+WX 6 busker live-mean 0.223 live-peak 2 screen-mean 0.009 screen-peak 1
+WX 6 delivery_van live-mean 0.486 live-peak 3 screen-mean 0.076 screen-peak 2
+WX 6 market_stall live-mean 0.871 live-peak 6 screen-mean 0.093 screen-peak 2
+WX 6 leaf_blower live-mean 0.806 live-peak 4 screen-mean 0.061 screen-peak 2
+WX 6 repair_van live-mean 0.303 live-peak 2 screen-mean 0.046 screen-peak 1
+WX 6 pigeon_flock live-mean 0.750 live-peak 4 screen-mean 0.078 screen-peak 2
+WX 6 charging_dog live-mean 0.210 live-peak 2 screen-mean 0.017 screen-peak 1
+WX 6 chatting_mother live-mean 0.286 live-peak 3 screen-mean 0.029 screen-peak 1
+WX 6 reversing_lorry live-mean 0.092 live-peak 3 screen-mean 0.003 screen-peak 1
+WX 6 poster_crew_square live-mean 0.010 live-peak 1 screen-mean 0.002 screen-peak 1
+WZ 6 0 1871 24309 22438
+WM 6 176 34 55
+WS 6 0 0 0 inf
+WR 6 7737 0 0 0 0
+WH 6 dog_walker 70
+WH 6 loose_dog 50
+WH 6 schoolchildren 26
+WH 6 police_patrol 38
+WH 6 cat_dash 42
+WH 6 cyclist 24
+WH 6 charging_dog 6
+WD 7 18 1105
+WC 7 0 0
+WX 7 market_stall live-mean 0.865 live-peak 5 screen-mean 0.111 screen-peak 2
+WX 7 busker live-mean 0.304 live-peak 3 screen-mean 0.031 screen-peak 1
+WX 7 cafe_tables live-mean 1.912 live-peak 8 screen-mean 0.255 screen-peak 2
+WX 7 homeless_yeller live-mean 0.901 live-peak 5 screen-mean 0.120 screen-peak 3
+WX 7 charging_dog live-mean 0.117 live-peak 3 screen-mean 0.012 screen-peak 1
+WX 7 pigeon_flock live-mean 0.610 live-peak 3 screen-mean 0.077 screen-peak 1
+WX 7 chatting_mother live-mean 0.420 live-peak 2 screen-mean 0.066 screen-peak 1
+WX 7 food_cart live-mean 0.347 live-peak 4 screen-mean 0.040 screen-peak 1
+WX 7 repair_van live-mean 0.163 live-peak 2 screen-mean 0.023 screen-peak 2
+WX 7 reversing_lorry live-mean 0.063 live-peak 2 screen-mean 0.002 screen-peak 1
+WX 7 leaf_blower live-mean 1.005 live-peak 5 screen-mean 0.075 screen-peak 2
+WX 7 construction live-mean 0.560 live-peak 4 screen-mean 0.065 screen-peak 1
+WX 7 closing_roadblock live-mean 0.053 live-peak 2 screen-mean 0.003 screen-peak 1
+WX 7 alley_mouse live-mean 0.228 live-peak 2 screen-mean 0.014 screen-peak 1
+WX 7 roadblock live-mean 0.366 live-peak 5 screen-mean 0.050 screen-peak 2
+WX 7 delivery_van live-mean 0.331 live-peak 4 screen-mean 0.053 screen-peak 1
+WX 7 ice_cream_van live-mean 0.288 live-peak 2 screen-mean 0.018 screen-peak 1
+WZ 7 93 1739 24122 22290
+WM 7 234 35 78
+WS 7 0 0 0 inf
+WR 7 7737 0 0 0 0
+WH 7 cyclist 32
+WH 7 police_patrol 51
+WH 7 dog_walker 92
+WH 7 loose_dog 58
+WH 7 schoolchildren 33
+WH 7 cat_dash 42
+WH 7 charging_dog 5
+WD 8 18 1039
+WC 8 0 0
+WX 8 cafe_tables live-mean 2.156 live-peak 8 screen-mean 0.261 screen-peak 3
+WX 8 leaf_blower live-mean 0.714 live-peak 5 screen-mean 0.057 screen-peak 2
+WX 8 roadblock live-mean 0.668 live-peak 4 screen-mean 0.104 screen-peak 2
+WX 8 homeless_yeller live-mean 0.982 live-peak 5 screen-mean 0.143 screen-peak 2
+WX 8 abduction live-mean 0.464 live-peak 4 screen-mean 0.007 screen-peak 2
+WX 8 ice_cream_van live-mean 0.405 live-peak 3 screen-mean 0.024 screen-peak 1
+WX 8 market_stall live-mean 0.920 live-peak 4 screen-mean 0.109 screen-peak 2
+WX 8 delivery_van live-mean 0.632 live-peak 5 screen-mean 0.091 screen-peak 2
+WX 8 construction live-mean 0.664 live-peak 5 screen-mean 0.092 screen-peak 2
+WX 8 repair_van live-mean 0.261 live-peak 3 screen-mean 0.044 screen-peak 2
+WX 8 pigeon_flock live-mean 0.459 live-peak 3 screen-mean 0.057 screen-peak 1
+WX 8 charging_dog live-mean 0.139 live-peak 2 screen-mean 0.025 screen-peak 1
+WX 8 chatting_mother live-mean 0.420 live-peak 3 screen-mean 0.056 screen-peak 2
+WX 8 alley_robbery live-mean 0.287 live-peak 3 screen-mean 0.038 screen-peak 1
+WX 8 alley_mouse live-mean 0.280 live-peak 2 screen-mean 0.037 screen-peak 1
+WX 8 busker live-mean 0.279 live-peak 2 screen-mean 0.024 screen-peak 1
+WX 8 reversing_lorry live-mean 0.072 live-peak 2 screen-mean 0.000 screen-peak 0
+WX 8 closing_roadblock live-mean 0.069 live-peak 2 screen-mean 0.003 screen-peak 1
+WZ 8 120 1991 23309 21198
+WM 8 284 48 85
+WS 8 0 0 0 inf
+WR 8 7732 0 0 0 0
+WH 8 dog_walker 84
+WH 8 loose_dog 56
+WH 8 cat_dash 41
+WH 8 police_patrol 38
+WH 8 cyclist 20
+WH 8 charging_dog 1
+WD 9 18 670
+WC 9 0 0
+WX 9 busker live-mean 0.303 live-peak 2 screen-mean 0.023 screen-peak 1
+WX 9 roadblock live-mean 0.372 live-peak 3 screen-mean 0.050 screen-peak 2
+WX 9 cafe_tables live-mean 1.040 live-peak 5 screen-mean 0.124 screen-peak 2
+WX 9 repair_van live-mean 0.143 live-peak 2 screen-mean 0.018 screen-peak 1
+WX 9 alley_mouse live-mean 0.300 live-peak 2 screen-mean 0.041 screen-peak 2
+WX 9 market_stall live-mean 0.476 live-peak 4 screen-mean 0.051 screen-peak 2
+WX 9 abduction live-mean 0.251 live-peak 3 screen-mean 0.001 screen-peak 1
+WX 9 homeless_yeller live-mean 0.628 live-peak 4 screen-mean 0.074 screen-peak 2
+WX 9 delivery_van live-mean 0.309 live-peak 4 screen-mean 0.058 screen-peak 2
+WX 9 pigeon_flock live-mean 0.504 live-peak 4 screen-mean 0.053 screen-peak 1
+WX 9 construction live-mean 0.404 live-peak 4 screen-mean 0.047 screen-peak 1
+WX 9 leaf_blower live-mean 0.338 live-peak 3 screen-mean 0.019 screen-peak 2
+WX 9 closing_roadblock live-mean 0.012 live-peak 1 screen-mean 0.000 screen-peak 0
+WX 9 ice_cream_van live-mean 0.142 live-peak 2 screen-mean 0.010 screen-peak 1
+WX 9 chatting_mother live-mean 0.286 live-peak 3 screen-mean 0.045 screen-peak 1
+WX 9 reversing_lorry live-mean 0.040 live-peak 1 screen-mean 0.002 screen-peak 1
+WX 9 charging_dog live-mean 0.083 live-peak 2 screen-mean 0.002 screen-peak 1
+WX 9 alley_robbery live-mean 0.100 live-peak 3 screen-mean 0.009 screen-peak 1
+WZ 9 102 1219 23906 22585
+WM 9 229 29 90
+WS 9 0 0 0 inf
+WR 9 7727 0 0 0 0
+WH 9 charging_dog 4
+WH 9 cat_dash 52
+WH 9 dog_walker 87
+WH 9 loose_dog 54
+WH 9 cyclist 27
+WH 9 police_patrol 53
+WD 10 18 575
+WC 10 0 0
+WX 10 pigeon_flock live-mean 0.607 live-peak 4 screen-mean 0.075 screen-peak 2
+WX 10 alley_mouse live-mean 0.248 live-peak 3 screen-mean 0.017 screen-peak 1
+WX 10 homeless_yeller live-mean 0.645 live-peak 4 screen-mean 0.093 screen-peak 2
+WX 10 charging_dog live-mean 0.057 live-peak 1 screen-mean 0.002 screen-peak 1
+WX 10 market_stall live-mean 0.331 live-peak 2 screen-mean 0.047 screen-peak 1
+WX 10 reversing_lorry live-mean 0.079 live-peak 2 screen-mean 0.002 screen-peak 1
+WX 10 chatting_mother live-mean 0.267 live-peak 3 screen-mean 0.043 screen-peak 2
+WX 10 cafe_tables live-mean 0.944 live-peak 6 screen-mean 0.107 screen-peak 2
+WX 10 construction live-mean 0.375 live-peak 2 screen-mean 0.054 screen-peak 2
+WX 10 abduction live-mean 0.265 live-peak 4 screen-mean 0.002 screen-peak 1
+WX 10 busker live-mean 0.373 live-peak 3 screen-mean 0.023 screen-peak 1
+WX 10 delivery_van live-mean 0.185 live-peak 2 screen-mean 0.027 screen-peak 1
+WX 10 leaf_blower live-mean 0.421 live-peak 3 screen-mean 0.026 screen-peak 1
+WX 10 night_raid live-mean 0.116 live-peak 1 screen-mean 0.002 screen-peak 1
+WX 10 roadblock live-mean 0.266 live-peak 3 screen-mean 0.040 screen-peak 2
+WX 10 alley_robbery live-mean 0.206 live-peak 2 screen-mean 0.018 screen-peak 1
+WX 10 ice_cream_van live-mean 0.168 live-peak 2 screen-mean 0.012 screen-peak 1
+WX 10 repair_van live-mean 0.128 live-peak 2 screen-mean 0.026 screen-peak 2
+WX 10 closing_roadblock live-mean 0.085 live-peak 2 screen-mean 0.002 screen-peak 1
+WX 10 poster_crew_square live-mean 0.003 live-peak 1 screen-mean 0.000 screen-peak 0
+WZ 10 92 1212 23676 22372
+WM 10 189 27 57
+WS 10 0 0 0 inf
+WR 10 7718 0 0 0 0
+WH 10 charging_dog 4
+WH 10 loose_dog 50
+WH 10 cyclist 23
+WH 10 dog_walker 71
+WH 10 police_patrol 44
+WH 10 cat_dash 42
+WD 11 18 571
+WC 11 0 0
+WX 11 alley_mouse live-mean 0.400 live-peak 3 screen-mean 0.040 screen-peak 1
+WX 11 market_stall live-mean 0.298 live-peak 2 screen-mean 0.037 screen-peak 1
+WX 11 abduction live-mean 0.291 live-peak 3 screen-mean 0.002 screen-peak 1
+WX 11 cafe_tables live-mean 0.838 live-peak 4 screen-mean 0.098 screen-peak 2
+WX 11 reversing_lorry live-mean 0.079 live-peak 1 screen-mean 0.000 screen-peak 1
+WX 11 roadblock live-mean 0.342 live-peak 2 screen-mean 0.042 screen-peak 1
+WX 11 pigeon_flock live-mean 0.430 live-peak 4 screen-mean 0.047 screen-peak 1
+WX 11 busker live-mean 0.251 live-peak 2 screen-mean 0.014 screen-peak 1
+WX 11 chatting_mother live-mean 0.268 live-peak 3 screen-mean 0.050 screen-peak 1
+WX 11 charging_dog live-mean 0.089 live-peak 2 screen-mean 0.010 screen-peak 1
+WX 11 leaf_blower live-mean 0.325 live-peak 3 screen-mean 0.032 screen-peak 1
+WX 11 homeless_yeller live-mean 0.538 live-peak 3 screen-mean 0.075 screen-peak 2
+WX 11 delivery_van live-mean 0.225 live-peak 2 screen-mean 0.042 screen-peak 1
+WX 11 closing_roadblock live-mean 0.071 live-peak 1 screen-mean 0.005 screen-peak 1
+WX 11 alley_robbery live-mean 0.087 live-peak 3 screen-mean 0.007 screen-peak 1
+WX 11 construction live-mean 0.233 live-peak 2 screen-mean 0.024 screen-peak 1
+WX 11 ice_cream_van live-mean 0.150 live-peak 2 screen-mean 0.007 screen-peak 1
+WX 11 repair_van live-mean 0.064 live-peak 2 screen-mean 0.010 screen-peak 1
+WZ 11 92 1189 23637 22356
+WM 11 220 39 74
+WS 11 0 0 0 inf
+WR 11 7712 0 0 0 0
+WH 11 cat_dash 35
+WH 11 cyclist 28
+WH 11 loose_dog 55
+WH 11 dog_walker 70
+WH 11 charging_dog 7
+WH 11 police_patrol 41
+WD 12 18 650
+WC 12 0 0
+WX 12 chatting_mother live-mean 0.303 live-peak 3 screen-mean 0.055 screen-peak 2
+WX 12 pigeon_flock live-mean 0.676 live-peak 5 screen-mean 0.060 screen-peak 2
+WX 12 market_stall live-mean 0.593 live-peak 4 screen-mean 0.077 screen-peak 2
+WX 12 cafe_tables live-mean 1.156 live-peak 5 screen-mean 0.145 screen-peak 2
+WX 12 abduction live-mean 0.177 live-peak 3 screen-mean 0.001 screen-peak 1
+WX 12 construction live-mean 0.338 live-peak 3 screen-mean 0.039 screen-peak 1
+WX 12 roadblock live-mean 0.582 live-peak 3 screen-mean 0.093 screen-peak 2
+WX 12 leaf_blower live-mean 0.393 live-peak 2 screen-mean 0.020 screen-peak 1
+WX 12 repair_van live-mean 0.180 live-peak 3 screen-mean 0.034 screen-peak 2
+WX 12 protest live-mean 0.216 live-peak 2 screen-mean 0.001 screen-peak 1
+WX 12 delivery_van live-mean 0.242 live-peak 2 screen-mean 0.047 screen-peak 2
+WX 12 busker live-mean 0.173 live-peak 2 screen-mean 0.019 screen-peak 1
+WX 12 homeless_yeller live-mean 0.731 live-peak 4 screen-mean 0.115 screen-peak 2
+WX 12 charging_dog live-mean 0.068 live-peak 2 screen-mean 0.002 screen-peak 1
+WX 12 alley_mouse live-mean 0.272 live-peak 3 screen-mean 0.033 screen-peak 2
+WX 12 ice_cream_van live-mean 0.153 live-peak 2 screen-mean 0.010 screen-peak 1
+WX 12 alley_robbery live-mean 0.060 live-peak 1 screen-mean 0.005 screen-peak 1
+WX 12 reversing_lorry live-mean 0.046 live-peak 2 screen-mean 0.000 screen-peak 0
+WX 12 closing_roadblock live-mean 0.024 live-peak 1 screen-mean 0.001 screen-peak 1
+WZ 12 131 1512 23422 21779
+WM 12 222 33 95
+WS 12 0 0 0 inf
+WR 12 7721 0 0 0 0
+WH 12 charging_dog 4
+WH 12 dog_walker 69
+WH 12 loose_dog 45
+WH 12 cyclist 26
+WH 12 cat_dash 41
+WH 12 police_patrol 42
+WD 13 18 943
+WC 13 0 0
+WX 13 roadblock live-mean 2.731 live-peak 10 screen-mean 0.208 screen-peak 2
+WX 13 leaf_blower live-mean 0.298 live-peak 4 screen-mean 0.022 screen-peak 1
+WX 13 construction live-mean 0.363 live-peak 3 screen-mean 0.050 screen-peak 2
+WX 13 homeless_yeller live-mean 0.786 live-peak 3 screen-mean 0.108 screen-peak 2
+WX 13 market_stall live-mean 0.523 live-peak 4 screen-mean 0.069 screen-peak 2
+WX 13 pigeon_flock live-mean 0.593 live-peak 5 screen-mean 0.078 screen-peak 2
+WX 13 protest live-mean 0.294 live-peak 3 screen-mean 0.003 screen-peak 1
+WX 13 busker live-mean 0.270 live-peak 3 screen-mean 0.023 screen-peak 1
+WX 13 ice_cream_van live-mean 0.130 live-peak 2 screen-mean 0.004 screen-peak 1
+WX 13 cafe_tables live-mean 1.277 live-peak 5 screen-mean 0.143 screen-peak 2
+WX 13 chatting_mother live-mean 0.292 live-peak 2 screen-mean 0.045 screen-peak 1
+WX 13 firefight live-mean 0.023 live-peak 1 screen-mean 0.000 screen-peak 0
+WX 13 abduction live-mean 0.270 live-peak 3 screen-mean 0.000 screen-peak 0
+WX 13 alley_mouse live-mean 0.392 live-peak 2 screen-mean 0.038 screen-peak 1
+WX 13 repair_van live-mean 0.155 live-peak 2 screen-mean 0.015 screen-peak 1
+WX 13 alley_robbery live-mean 0.135 live-peak 2 screen-mean 0.016 screen-peak 1
+WX 13 charging_dog live-mean 0.084 live-peak 1 screen-mean 0.007 screen-peak 1
+WX 13 reversing_lorry live-mean 0.049 live-peak 2 screen-mean 0.000 screen-peak 0
+WX 13 delivery_van live-mean 0.300 live-peak 3 screen-mean 0.052 screen-peak 2
+WX 13 poster_crew_square live-mean 0.016 live-peak 1 screen-mean 0.003 screen-peak 1
+WX 13 closing_roadblock live-mean 0.042 live-peak 1 screen-mean 0.000 screen-peak 0
+WZ 13 20 1637 22212 20555
+WM 13 443 61 162
+WS 13 0 0 0 inf
+WR 13 7699 0 0 0 0
+WH 13 cat_dash 36
+WH 13 dog_walker 70
+WH 13 cyclist 27
+WH 13 military_convoy 16
+WH 13 loose_dog 37
+WH 13 police_patrol 39
+WH 13 charging_dog 6
+WD 14 18 679
+WC 14 0 0
+WX 14 alley_mouse live-mean 0.288 live-peak 3 screen-mean 0.022 screen-peak 1
+WX 14 construction live-mean 0.443 live-peak 3 screen-mean 0.040 screen-peak 2
+WX 14 repair_van live-mean 0.118 live-peak 2 screen-mean 0.010 screen-peak 1
+WX 14 cafe_tables live-mean 1.205 live-peak 7 screen-mean 0.146 screen-peak 2
+WX 14 busker live-mean 0.192 live-peak 2 screen-mean 0.011 screen-peak 1
+WX 14 homeless_yeller live-mean 0.816 live-peak 4 screen-mean 0.077 screen-peak 2
+WX 14 market_stall live-mean 0.557 live-peak 2 screen-mean 0.058 screen-peak 2
+WX 14 chatting_mother live-mean 0.268 live-peak 3 screen-mean 0.041 screen-peak 1
+WX 14 abduction live-mean 0.377 live-peak 3 screen-mean 0.005 screen-peak 1
+WX 14 leaf_blower live-mean 0.538 live-peak 4 screen-mean 0.034 screen-peak 2
+WX 14 roadblock live-mean 0.406 live-peak 3 screen-mean 0.063 screen-peak 2
+WX 14 charging_dog live-mean 0.188 live-peak 2 screen-mean 0.018 screen-peak 1
+WX 14 pigeon_flock live-mean 0.537 live-peak 5 screen-mean 0.053 screen-peak 2
+WX 14 protest live-mean 0.197 live-peak 3 screen-mean 0.001 screen-peak 1
+WX 14 closing_roadblock live-mean 0.053 live-peak 2 screen-mean 0.002 screen-peak 1
+WX 14 reversing_lorry live-mean 0.076 live-peak 1 screen-mean 0.001 screen-peak 1
+WX 14 alley_robbery live-mean 0.097 live-peak 2 screen-mean 0.004 screen-peak 1
+WX 14 ice_cream_van live-mean 0.161 live-peak 2 screen-mean 0.009 screen-peak 1
+WX 14 delivery_van live-mean 0.156 live-peak 2 screen-mean 0.016 screen-peak 1
+WZ 14 102 1518 22886 21266
+WM 14 230 38 74
+WS 14 0 0 0 inf
+WR 14 7699 0 0 0 0
+WH 14 charging_dog 8
+WH 14 cat_dash 40
+WH 14 cyclist 23
+WH 14 loose_dog 48
+WH 14 military_convoy 15
+WH 14 dog_walker 70
+WH 14 police_patrol 32
+WU all 0 96179 11988 35 30
+WC all 0 0
+WZ all 752 22375 341152 318025
+WS all 149 42 107 64
+WR all 108167 3 3 0 0
+WU all 270 100091 8076 33 33
+-- walk_rows.gd                         1701370 ms
+1 checks, 0 failures

@@ -2,7 +2,9 @@ extends RefCounted
 ## What the baby's influence sweep (`Baby._physics_process()`) and the events' physics step
 ## (`EventManager._physics_process()`) cost per 30/s tick, on fixed seeds and days — a headless
 ## workload on this machine, not a phone frame.
-## Run explicitly: `tools/test.sh probes/m159_tick_sweep_events_cost.gd`; one `TICK_SWEEP_JSON`
+## Run explicitly: `tools/test.sh probes/m159_tick_sweep_events_cost.gd` (`TICK_SWEEP_SEEDS` and
+## `TICK_SWEEP_DAYS`, comma-separated, narrow it to some sweeps); each report also counts the ticks a live
+## unmarked van stood in the world (`van_ticks`) and in her view (`van_in_view_ticks`); one `TICK_SWEEP_JSON`
 ## line per run is printed, and the evidence's `analyse.py` reads them.
 ##
 ## Every run starts the seed's city on the day the way `main._start()` does — the day's
@@ -45,11 +47,13 @@ const WALKS: Array[String] = ["street", "events"]
 const CHASE_FROM := 90
 const REPETITIONS := 3
 const WARMUP := 150
+## A split tick's owed-row step at least this slow (microseconds) is reported with what it did (`slow_owed_steps`).
+const SLOW_OWED_USEC := 700
 const WINDOW := 600
 ## The events' step's calls, in `EventManager._tick_the_events()`'s order.
-const EVENT_PARTS: Array[String] = ["retire", "camera", "site", "stream", "owed", "sighted",
-		"pelicans", "encounters", "warnings", "tell", "step", "officers", "ground", "door_lines",
-		"detentions", "hard_fails"]
+const EVENT_PARTS: Array[String] = ["broadcast", "repeats", "camera", "unit_draw", "site", "stream",
+		"owed", "sighted", "pelicans", "encounters", "set_off", "warnings", "tell", "step", "officers",
+		"ground", "doors", "hard_fails"]
 ## The sweep's queries, then the baby's whole step.
 const SWEEP_PARTS: Array[String] = ["event_sources", "door", "crowd_sources", "baby"]
 
@@ -62,12 +66,12 @@ func run(t: TestRunner) -> void:
 	t.add_child(rig)
 	rig.set_physics_process(false)
 	rig.set_process(false)
-	for city_seed in SEEDS:
+	for city_seed in _listed("TICK_SWEEP_SEEDS", SEEDS):
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
 		RunCity.build(city, run, CityGenerator.generate(city_seed))
-		for day in DAYS:
+		for day in _listed("TICK_SWEEP_DAYS", DAYS):
 			for walk in WALKS:
 				for repetition in REPETITIONS:
 					var chains := {}
@@ -126,6 +130,9 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 	var reached_ticks := 0
 	var alert_ticks := 0
 	var most_live := 0
+	var van_ticks := 0
+	var van_in_view_ticks := 0
+	var owed_steps: Array[Dictionary] = []
 	var crying_ticks := 0
 	var reached := {}
 	for tick in WARMUP + WINDOW:
@@ -137,6 +144,10 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 		crowd._physics_process(STEP)
 		var was_crying := baby.condition() == GameEnums.BabyState.CRYING
 		var row: Array[int] = []
+		var owed_before := events.owed_ahead()
+		var live_before := {}
+		for instance: EventInstance in events.instances():
+			live_before[instance] = true
 		if mode == "whole":
 			var began := Time.get_ticks_usec()
 			events._physics_process(STEP)
@@ -147,6 +158,15 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 		else:
 			row = _split_events(events, STEP)
 			row.append_array(_split_sweep(city, baby, rig.global_position))
+		if mode == "split" and row[EVENT_PARTS.find("owed")] >= SLOW_OWED_USEC:
+			# A tick whose owed-row step was slow: what the director owed before and after it, and the
+			# rows live after it that were not before (what it, or the stream beside it, brought).
+			var arrived: Array[String] = []
+			for instance: EventInstance in events.instances():
+				if not live_before.has(instance):
+					arrived.append(instance.row_id())
+			owed_steps.append({"tick": tick, "usec": row[EVENT_PARTS.find("owed")],
+					"owed_before": owed_before, "owed_after": events.owed_ahead(), "arrived": arrived})
 		# Wherever the step left her: a door's release sets her down somewhere else.
 		here = rig.global_position
 		chain = _chain(chain, city, rig, baby)
@@ -157,6 +177,14 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 		if rig._alert != Stroller.Alert.NONE:
 			alert_ticks += 1
 		most_live = maxi(most_live, events.active_count())
+		var van_here := false
+		var van_seen := false
+		for instance: EventInstance in events.instances():
+			if instance.row_id() == "abduction" and not instance.is_gone():
+				van_here = true
+				van_seen = van_seen or events.world.visible_view().sees(instance.global_position)
+		van_ticks += int(van_here)
+		van_in_view_ticks += int(van_seen)
 		if tick >= WARMUP:
 			# Whether the sweep ran for a crying baby, which it returns from at once: the analysis
 			# leaves those ticks out of the sweep's times.
@@ -167,7 +195,8 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 	baby.free()
 	return {"schema_version": 1, "seed": city_seed, "day": day, "mode": mode, "walk": walk,
 		"reached_ticks": reached_ticks, "alert_ticks": alert_ticks, "crying_ticks": crying_ticks,
-		"most_live_events": most_live,
+		"most_live_events": most_live, "van_ticks": van_ticks, "van_in_view_ticks": van_in_view_ticks,
+		"slow_owed_steps": owed_steps,
 		"planned_events": events.planned_count(), "agents": crowd.agent_count(),
 		"step_seconds": STEP, "warmup_ticks": WARMUP, "window_ticks": WINDOW,
 		"columns": (["events", "influence"] if mode == "whole" else EVENT_PARTS + SWEEP_PARTS) \
@@ -176,39 +205,61 @@ func _run_once(city: City, rig: Stroller, city_seed: int, day: int, mode: String
 		"engine": Engine.get_version_info().string, "os": OS.get_name(),
 		"processor": OS.get_processor_name()}
 
+## `wanted`, or the comma-separated whole numbers in the environment variable `name` when it is set:
+## a rerun of one sweep, as `TICK_SWEEP_SEEDS=478156010 TICK_SWEEP_DAYS=14`.
+func _listed(name: String, wanted: Array[int]) -> Array[int]:
+	var given := OS.get_environment(name)
+	if given == "":
+		return wanted
+	var found: Array[int] = []
+	for word in given.split(",", false):
+		found.append(int(word))
+	return found
+
 func _rng(stream: String, city_seed: int, day: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("tick-sweep-events-cost:%s:%d:%d" % [stream, city_seed, day])
 	return rng
 
 ## `EventManager._tick_the_events()`, call by call in its own order. Returns each call's
-## microseconds in `EVENT_PARTS` order; a call the step skips this tick reads 0.
+## microseconds in `EVENT_PARTS` order; a call the step skips this tick reads 0. **A call the tick
+## gains is copied here in the same commit**: the digest check in `run()` fails the split step until it
+## is, which is what keeps this the step the game runs.
 func _split_events(events: EventManager, delta: float) -> Array[int]:
 	var stamps: Array[int] = [Time.get_ticks_usec()]
 	events._streaming.advance_the_broadcast(delta)
-	events._streaming.retire_finished()
+	stamps.append(Time.get_ticks_usec())
+	events.step_the_repeats(delta)
 	stamps.append(Time.get_ticks_usec())
 	var found := events.world.has_player()
+	var directed := found and not events._recipe_plan and events._ahead.has_director()
 	if found:
 		events._look_through_the_camera()
 	stamps.append(Time.get_ticks_usec())
-	if found and not events._recipe_plan:
+	if found:
+		events._ahead.draw_what_comes_near(events.world.player().global_position,
+				events._streaming.stream_radius())
+	stamps.append(Time.get_ticks_usec())
+	if directed:
 		events._ahead.site_what_is_on_her_way(delta)
 	stamps.append(Time.get_ticks_usec())
 	if found:
-		events.stream_around(events.world.player().global_position)
+		events._streaming.stream_around(events.world.player().global_position)
 	stamps.append(Time.get_ticks_usec())
-	if found and not events._recipe_plan:
+	if directed:
 		events._ahead.place_what_is_owed_ahead(delta)
 	stamps.append(Time.get_ticks_usec())
 	if found:
-		events._spawner.summon_what_has_been_sighted(events.plans())
+		events._spawner.summon_what_has_been_sighted(events._walk_events.plans_that_call_in())
 	stamps.append(Time.get_ticks_usec())
 	if found:
 		events._spawner.report_the_pelicans_in_view()
 	stamps.append(Time.get_ticks_usec())
 	if found:
 		events._watch_the_encounters(delta)
+	stamps.append(Time.get_ticks_usec())
+	if found:
+		events._set_off.watch(events.world.player().global_position)
 	stamps.append(Time.get_ticks_usec())
 	if found:
 		events._warnings.run(delta, events.world.player().global_position)
@@ -224,11 +275,7 @@ func _split_events(events: EventManager, delta: float) -> Array[int]:
 	if found:
 		events._warnings.warn_about_the_ground_she_is_on()
 	stamps.append(Time.get_ticks_usec())
-	if found:
-		events._checkpoints.watch_the_door_lines()
-	stamps.append(Time.get_ticks_usec())
-	if found:
-		events._checkpoints.check_detentions()
+	events.step_the_doors(delta)
 	stamps.append(Time.get_ticks_usec())
 	events.check_hard_fails()
 	stamps.append(Time.get_ticks_usec())

@@ -2272,8 +2272,10 @@ func _abduction() -> EventDef:
 const VAN_BODY_RADIUS := 11.0
 const VAN_BODY_HALF_LENGTH := 14.0
 ## The peak of the van's field, in points a second: lower than a wall's, since it is a car that
-## passes her in a lane and not a place she is kept away from. Measured (`docs/COSTS.md`).
-const VAN_PEAK := 12.0
+## passes her in a lane and not a place she is kept away from, and low enough that a drive-by costs her
+## no more than twice a patrol car's pass where that pass nets above zero (`docs/COSTS.md` prices the
+## pass net of the walking decay). Measured (`tests/probes/brisk_marmot_van_cost.gd`).
+const VAN_PEAK := 9.5
 ## The van's telegraph: the least `EventDef.validate()` and `Tuning.validate_event()` accept for the
 ## row at this speed and field.
 const VAN_TELEGRAPH := 4.4

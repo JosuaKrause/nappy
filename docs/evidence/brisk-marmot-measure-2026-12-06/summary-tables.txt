@@ -1,0 +1,149 @@
+PLACED PER CITY-DAY BY ROW, acts III and IV (placement_rows.gd, 18 cities a day; baseline e1794a69f -> main 927515222)
+
+Act III (days 8-11): row, placed per city-day baseline -> main, change; * = rises by more than a third
+  pigeon_flock           6.21 ->   9.50    +53%  *
+  homeless_yeller        8.17 ->  10.43    +28%
+  charging_dog           1.97 ->   3.04    +54%  *
+  leaf_blower            5.46 ->   6.40    +17%
+  construction           3.93 ->   4.68    +19%
+  cafe_tables           12.92 ->  13.49     +4%
+  reversing_lorry        1.43 ->   2.00    +40%  *
+  delivery_van           3.46 ->   4.01    +16%
+  ice_cream_van          2.24 ->   2.74    +22%
+  chatting_mother        3.28 ->   3.76    +15%
+  roadblock              4.65 ->   5.00     +7%
+  market_stall           5.11 ->   5.26     +3%
+  closing_roadblock      0.99 ->   1.01     +3%
+  repair_van             1.67 ->   1.68     +1%
+  alley_mouse            3.21 ->   3.21     +0%
+  alley_robbery          2.42 ->   2.42     +0%
+  busker                 4.10 ->   4.10     +0%
+  loudspeaker            5.72 ->   5.72     +0%
+  night_raid             0.25 ->   0.25     +0%
+  playground             2.88 ->   2.88     +0%
+  poster_crew_square     0.04 ->   0.04     +0%
+  squirrels              1.89 ->   1.89     +0%
+  abduction              8.46 ->   0.00   -100%
+
+Act IV (days 12-14): row, placed per city-day baseline -> main, change; * = rises by more than a third
+  protest                7.37 ->  11.24    +53%  *
+  homeless_yeller        8.48 ->  10.17    +20%
+  pigeon_flock           7.41 ->   8.78    +19%
+  charging_dog           2.06 ->   3.09    +50%  *
+  cafe_tables           11.35 ->  12.28     +8%
+  leaf_blower            5.61 ->   6.52    +16%
+  reversing_lorry        1.63 ->   2.20    +35%  *
+  closing_roadblock      1.17 ->   1.74    +49%  *
+  chatting_mother        2.87 ->   3.39    +18%
+  construction           3.81 ->   4.22    +11%
+  market_stall           4.46 ->   4.85     +9%
+  repair_van             1.50 ->   1.85    +23%
+  delivery_van           2.91 ->   3.26    +12%
+  roadblock             10.35 ->  10.59     +2%
+  ice_cream_van          1.83 ->   2.02    +10%
+  alley_mouse            4.37 ->   4.37     +0%
+  alley_robbery          1.63 ->   1.63     +0%
+  busker                 4.33 ->   4.33     +0%
+  firefight              0.33 ->   0.33     +0%
+  loudspeaker            5.74 ->   5.74     +0%
+  playground             2.00 ->   2.00     +0%
+  poster_crew_square     0.04 ->   0.04     +0%
+  abduction              9.96 ->   0.00   -100%
+
+PER DAY, rows that rise by more than a third on a day (placed over 18 cities, baseline -> main):
+  day 8: charging_dog 53->82 (+55%); pigeon_flock 113->189 (+67%); reversing_lorry 33->49 (+48%)
+  day 9: charging_dog 25->46 (+84%); homeless_yeller 123->188 (+53%); pigeon_flock 114->157 (+38%); reversing_lorry 21->30 (+43%)
+  day 10: charging_dog 27->47 (+74%); delivery_van 41->56 (+37%); pigeon_flock 121->176 (+45%); reversing_lorry 25->35 (+40%)
+  day 11: construction 37->57 (+54%); ice_cream_van 31->48 (+55%); pigeon_flock 99->162 (+64%); repair_van 20->27 (+35%)
+  day 12: charging_dog 30->59 (+97%); closing_roadblock 20->31 (+55%); protest 125->179 (+43%); reversing_lorry 16->39 (+144%)
+  day 13: charging_dog 37->57 (+54%); closing_roadblock 20->35 (+75%); protest 158->234 (+48%); repair_van 27->42 (+56%)
+  day 14: protest 115->194 (+69%)
+
+BY CELL (placement_cells.gd): rows drawn by the units, days 8-14 summed over 18 cities, baseline -> main
+  cafe_tables           1543 ->  1634  +6%
+  homeless_yeller       1046 ->  1300  +24%
+  pigeon_flock           847 ->  1158  +37%
+  leaf_blower            696 ->   813  +17%
+  market_stall           609 ->   641  +5%
+  protest                398 ->   607  +53%
+  poster_crew            538 ->   570  +6%
+  construction           489 ->   565  +16%
+  roadblock              525 ->   563  +7%
+  busker                 529 ->   529  +0%
+  alley_mouse            467 ->   467  +0%
+  delivery_van           406 ->   465  +15%
+  chatting_mother        391 ->   454  +16%
+  charging_dog           253 ->   386  +53%
+  ice_cream_van          260 ->   306  +18%
+  reversing_lorry        191 ->   263  +38%
+  alley_robbery          262 ->   262  +0%
+  repair_van             201 ->   221  +10%
+  closing_roadblock      134 ->   167  +25%
+  poster_crew_square       5 ->     5  +0%
+  abduction             1147 ->     0  -100%
+
+LIVE INSIDE EVENT_STREAM_RADIUS AND ON SCREEN AT ONCE (walk_rows.gd WX: placed rows, mean at a sample / most at one sample; baseline -> main)
+  day 8: all placed rows live 9.87 -> 10.14, on screen 1.17 -> 1.23; vans placed live 0.46 (most 4) -> 0
+     rows live-mean up by more than a third: charging_dog live 0.14->0.23 (most 2->2), on screen 0.03->0.01; pigeon_flock live 0.46->0.75 (most 3->4), on screen 0.06->0.08; reversing_lorry live 0.07->0.10 (most 2->3), on screen 0.00->0.00
+  day 9: all placed rows live 5.73 -> 5.98, on screen 0.63 -> 0.68; vans placed live 0.25 (most 3) -> 0
+     rows live-mean up by more than a third: homeless_yeller live 0.63->0.95 (most 4->5), on screen 0.07->0.09; pigeon_flock live 0.50->0.69 (most 4->5), on screen 0.05->0.09
+  day 10: all placed rows live 5.77 -> 6.17, on screen 0.62 -> 0.69; vans placed live 0.27 (most 4) -> 0
+     rows live-mean up by more than a third: charging_dog live 0.06->0.13 (most 1->3), on screen 0.00->0.01; delivery_van live 0.18->0.27 (most 2->2), on screen 0.03->0.04; market_stall live 0.33->0.44 (most 2->3), on screen 0.05->0.06
+  day 11: all placed rows live 4.98 -> 5.48, on screen 0.54 -> 0.58; vans placed live 0.29 (most 3) -> 0
+     rows live-mean up by more than a third: chatting_mother live 0.27->0.37 (most 3->3), on screen 0.05->0.04; ice_cream_van live 0.15->0.28 (most 2->3), on screen 0.01->0.01; pigeon_flock live 0.43->0.67 (most 4->5), on screen 0.05->0.08
+  day 12: all placed rows live 6.38 -> 6.62, on screen 0.76 -> 0.77; vans placed live 0.18 (most 3) -> 0
+     rows live-mean up by more than a third: chatting_mother live 0.30->0.46 (most 3->3), on screen 0.06->0.06; leaf_blower live 0.39->0.53 (most 2->3), on screen 0.02->0.02; protest live 0.22->0.32 (most 2->2), on screen 0.00->0.00; reversing_lorry live 0.05->0.13 (most 2->2), on screen 0.00->0.00
+  day 13: all placed rows live 9.02 -> 9.35, on screen 0.88 -> 0.91; vans placed live 0.27 (most 3) -> 0
+     rows live-mean up by more than a third: protest live 0.29->0.43 (most 3->4), on screen 0.00->0.00
+  day 14: all placed rows live 6.67 -> 6.87, on screen 0.61 -> 0.62; vans placed live 0.38 (most 3) -> 0
+     rows live-mean up by more than a third: chatting_mother live 0.27->0.40 (most 3->2), on screen 0.04->0.05; delivery_van live 0.16->0.22 (most 2->2), on screen 0.02->0.02; ice_cream_van live 0.16->0.22 (most 2->2), on screen 0.01->0.01; protest live 0.20->0.32 (most 3->4), on screen 0.00->0.00
+
+MET ON A ROUTE (walk_rows.gd WH: what the director hands out on her walk over 18 cities; WD streamed within the stream radius)
+  day 8: handed abduction 0->26, cat_dash 41->34, charging_dog 1->1, cyclist 20->24, dog_walker 84->68, loose_dog 56->46, police_patrol 38->42; placed rows that came within the stream radius 1039 -> 1054
+  day 10: handed abduction 0->23, cat_dash 42->44, charging_dog 4->4, cyclist 23->21, dog_walker 71->68, loose_dog 50->49, police_patrol 44->29; placed rows that came within the stream radius 575 -> 612
+  day 12: handed abduction 0->22, cat_dash 41->29, charging_dog 4->4, cyclist 26->25, dog_walker 69->64, loose_dog 45->44, police_patrol 42->36; placed rows that came within the stream radius 650 -> 672
+  day 14: handed abduction 0->21, cat_dash 40->37, charging_dog 8->8, cyclist 23->20, dog_walker 70->60, loose_dog 48->39, military_convoy 15->14, police_patrol 32->37; placed rows that came within the stream radius 679 -> 710
+
+HOW OFTEN A VAN IS MET (olive_badger_route_mix.gd, 12 seeds, a day of continuous walking): per day mean met rows, mean vans met, most vans met
+  day 1: met/day 11.0 -> 11.0; vans/day 0.00 -> 0.00 (most 0 -> 0)
+  day 2: met/day 10.8 -> 10.8; vans/day 0.00 -> 0.00 (most 0 -> 0)
+  day 3: met/day 11.3 -> 11.3; vans/day 0.00 -> 0.00 (most 0 -> 0)
+  day 4: met/day 10.1 -> 10.1; vans/day 0.00 -> 0.00 (most 0 -> 0)
+  day 6: met/day 9.0 -> 9.0; vans/day 0.00 -> 0.00 (most 0 -> 0)
+  day 8: met/day 9.1 -> 9.1; vans/day 0.00 -> 1.00 (most 0 -> 2)
+  day 10: met/day 9.0 -> 8.9; vans/day 0.00 -> 1.42 (most 0 -> 2)
+  day 12: met/day 9.2 -> 8.8; vans/day 0.00 -> 1.08 (most 0 -> 2)
+  day 14: met/day 8.8 -> 9.0; vans/day 0.00 -> 1.00 (most 0 -> 2)
+
+SHARE OF EVERYTHING MET, all 108 days, baseline -> main (percentage points):
+  cat_dash                  15.7% ->  12.6%  (-3.1)
+  dog_walker                33.7% ->  32.4%  (-1.3)
+  loose_dog                 20.9% ->  20.5%  (-0.4)
+  schoolchildren             4.7% ->   4.7%  (+0.0)
+  cyclist                    7.3% ->   8.2%  (+1.0)
+  street_chase               1.1% ->   1.1%  (+0.0)
+  charging_dog               3.3% ->   3.3%  (+0.0)
+  charging_dog_tutorial      1.1% ->   1.1%  (+0.0)
+  police_patrol             11.2% ->  10.0%  (-1.3)
+  military_convoy            0.9% ->   0.9%  (-0.1)
+  abduction                  0.0% ->   5.1%  (+5.1)
+
+THE TICK (m159_tick_sweep_events_cost.gd, whole mode, microseconds of EventManager._physics_process per tick; median over the 3 repetitions of the median / p99 / worst tick; baseline -> main)
+  478156010/d1/street      median 572 -> 574; p99 925 -> 939; worst 9040 -> 8995
+  478156010/d1/events      median 602 -> 609; p99 7836 -> 7818; worst 14274 -> 14386
+  478156010/d9/street      median 854 -> 878; p99 1078 -> 1100; worst 1158 -> 2198
+  478156010/d9/events      median 824 -> 822; p99 3130 -> 3128; worst 34739 -> 27580
+  478156010/d14/street     median 705 -> 772; p99 959 -> 1012; worst 1065 -> 2287
+  478156010/d14/events     median 762 -> 805; p99 4437 -> 4627; worst 12394 -> 12476
+  4242/d1/street           median 552 -> 553; p99 791 -> 789; worst 881 -> 902
+  4242/d1/events           median 589 -> 589; p99 1452 -> 1609; worst 20195 -> 18559
+  4242/d9/street           median 826 -> 812; p99 1059 -> 1072; worst 1115 -> 2254
+  4242/d9/events           median 603 -> 602; p99 2104 -> 2175; worst 7416 -> 4245
+  4242/d14/street          median 700 -> 725; p99 943 -> 966; worst 999 -> 2307
+  4242/d14/events          median 661 -> 598; p99 1845 -> 1840; worst 2438 -> 2291
+
+SECTION 11.3 (whole city from placement_rows.gd; her route from round_yak_route_difficulty.gd, 10 cities)
+  III (days 8-11): placed per city-day 90 -> 94; vans placed per city-day 8.5 -> 0.0; share of placements that end the day or pursue: with vans 15.8%, baseline without vans 7.1%, main 8.0%
+  IV (days 12-14): placed per city-day 101 -> 105; vans placed per city-day 10.0 -> 0.0; share of placements that end the day or pursue: with vans 15.4%, baseline without vans 6.2%, main 6.9%
+  act 3 her route: placed 1222->1265 (10 cities); share that end the day or pursue 0.2% -> 0.4%; share that hunts at the top rung 13.8% -> 13.6%; paid-an-event ratio 2.84 -> 2.83
+  act 4 her route: placed 929->957 (10 cities); share that end the day or pursue 0.4% -> 0.4%; share that hunts at the top rung 16.5% -> 15.3%; paid-an-event ratio 2.89 -> 2.92

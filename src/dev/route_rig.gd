@@ -310,6 +310,8 @@ func _steer_the_walk(delta: float) -> void:
 	if _settling:
 		_check_settled()
 		return
+	if _runs_from_the_raised_hand():
+		return
 	# A door that takes her while she waits or works herself free is a crossing like any other: the
 	# hold is counted and the far side planned from (`_held_at_a_door()`), rather than the maneuver
 	# reading the jump as having come free and planning on as if nothing had happened.
@@ -864,5 +866,72 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 	_quit()
 
 func _release() -> void:
+	Input.action_release(&"run")
 	TouchControls.set_axis(&"move_left", &"move_right", 0.0)
 	TouchControls.set_axis(&"move_up", &"move_down", 0.0)
+
+# ----------------------------------------------------- running from a raised hand ---
+
+## The man whose raised hand she is running from: the man an unmarked van lets out for her, from
+## the moment his hand goes up until he has given up, gone or left. Null while she walks her plan.
+var _flees_from: EventInstance
+
+## Whether this tick is spent running from a raised hand rather than walking the plan. **The
+## answer a player gives the van's man**: his hand goes up for a second before he charges, and she
+## runs away from him at `Tuning.RUN_SPEED` through the second and his charge until he gives up,
+## then plans on from where she stands (`_replan()`). Without it a walk meets the man who comes for
+## her at walking pace, and a loss to him measures the walker's missing answer, not the route.
+## The man who takes a passer-by is no danger to her (`EventInstance.is_after_a_passer_by()`) and
+## is not run from.
+func _runs_from_the_raised_hand() -> bool:
+	if _flees_from != null and not _is_still_after_her(_flees_from):
+		_flees_from = null
+		_release()
+		if not _waypoints.is_empty():
+			_replan()
+		return false
+	if _flees_from == null:
+		for instance: EventInstance in _events.instances():
+			if instance.is_warning_by_his_raised_hand_alone() and not instance.is_after_a_passer_by():
+				_flees_from = instance
+				_trace.note("route", "day %d: runs from the raised hand at %s (%.1fs)"
+						% [_day_number, RunTrace.tile(_map.world_to_tile(instance.global_position)), _elapsed()])
+				break
+	if _flees_from == null:
+		return false
+	var here := _player.global_position
+	var direction := _heading_away_from(_flees_from.global_position, here,
+			_map.street_runs_along(_map.world_to_tile(here)))
+	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
+	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	Input.action_press(&"run")
+	return true
+
+## Whether `man` is still a reason to run: alive in the world, not yet given up, not on his way
+## out and within the reach of a chase.
+func _is_still_after_her(man: EventInstance) -> bool:
+	return is_instance_valid(man) and not man.is_gone() and not man.is_on_its_way_out() \
+			and not man.has_given_up() \
+			and man.global_position.distance_to(_player.global_position) < _FLIGHT_ENDS_BEYOND
+
+## How far from the man she runs before he is no longer a chase, in px: past his notice and his
+## charge, so a man she has outrun is let go and a man who never gives up cannot hold the walk.
+const _FLIGHT_ENDS_BEYOND := 480.0
+
+## The way she runs from a man at `from`, standing at `here` on a street that runs `along`
+## (`CityMap.street_runs_along()`: right for a street across the screen, down for one up it): along
+## that street, to whichever end of it is away from him, however far across it he stands. A street's
+## two sidewalks and its carriageway run one way, and a run across them is a run into a building wall
+## or a lane of cars. Where she stands in a junction box or an alley no street runs (`along` is
+## zero), and the axis she is farther from him on wins; the heading is always one of the four
+## compass points.
+static func _heading_away_from(from: Vector2, here: Vector2, along: Vector2i) -> Vector2:
+	var offset := here - from
+	var horizontal := absf(offset.x) >= absf(offset.y)
+	if along == Vector2i.RIGHT:
+		horizontal = true
+	elif along == Vector2i.DOWN:
+		horizontal = false
+	if horizontal:
+		return Vector2.RIGHT if offset.x >= 0.0 else Vector2.LEFT
+	return Vector2.DOWN if offset.y >= 0.0 else Vector2.UP
