@@ -268,9 +268,12 @@ func all() -> Array[EventDef]:
 		# notice is the sight of him (the patrol car's, whose catch is a stop, and a hunting van's,
 		# whose catch ends the day), validated for the same reason.
 		for on_foot_id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
-			_out_of(by_id(on_foot_id), true).validate()
-			_out_of(by_id(on_foot_id), false).validate()
+			_out_of(by_id(on_foot_id), true, false, false, null, "", "").validate()
+			_out_of(by_id(on_foot_id), false, false, false, null, "", "").validate()
+			_out_of(by_id(on_foot_id), false, true, true, null, "", "").validate()
+			_out_of(by_id(on_foot_id), false, true, true, TakeSpec.a_passer_by(), "", "").validate()
 		escape_roadblock().validate()
+		escape_van().validate()
 		# The rows of its own a row is met as on its one occasion: the day-3 lesson's dog and day
 		# 13's task guard, waiting and sent.
 		lesson_of(by_id("charging_dog")).validate()
@@ -296,6 +299,22 @@ func heated(def: EventDef, level: int) -> EventDef:
 ## the guard at the far post walks off too, as on every day (`_roadblock()`, `RoadblockFarGuard`).
 func escape_roadblock() -> EventDef:
 	return heated(by_id("roadblock"), Tuning.RESISTANCE_GOAL)
+
+## **The van the escape sends**: the unmarked van as it comes for her, every one, at every run heat
+## (inbox #2016 in downy-owl: "there should be another van that attempts to grab the player with no
+## normal person getting grabbed"; the escape has no people, so nobody is there to take). It is the
+## row at full heat redrafted with no rung, so it answers to no heat (`EventDef.answers_to_heat()`) and
+## `heated()` hands it back as it is whatever the run's resistance, the cache keyed on a row's id and
+## the level never reaching it. A derived copy, built once and validated in `all()`.
+func escape_van() -> EventDef:
+	if _escape_van == null:
+		var hot := heated(by_id("abduction"), Tuning.RESISTANCE_GOAL)
+		var draft := hot.redraft()
+		draft.hunt(null)
+		_escape_van = draft.build()
+	return _escape_van
+
+var _escape_van: EventDef = null
 
 ## **A row with the marks it leaves on a run taken off it**: the scar it records, the row it spawns
 ## when it finishes and the row it calls in when it is first seen. What the escape's rows are made
@@ -875,7 +894,7 @@ func _dog_walker() -> EventDef:
 	row.look(LookSpec.of(EventDef.Look.DOG_WALKER))
 	row.body(BodySpec.footprint(GroundShape.point(8.0)).walked_through().going_on())
 	# The walker's own point, not the dog's: the dog on its lead is a per-part shadow drawn at its
-	# own literal radius, as the abduction's victim or the checkpoint hut's guard, since a two-body
+	# own literal radius, as the checkpoint hut's guard, since a two-body
 	# composite has no single shape to be either of its bodies.
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(33.0, 26.0, 105.0).pulsing_every(3.5))
@@ -2193,47 +2212,68 @@ func _roadblock_draft(id: String, reach: float, picture: EventDef.Look) -> Event
 # --------------------------------------------------------- Act III: vans (8-11) ---
 
 
-## An unmarked van idles first; that idling IS the telegraph, and it runs long because the inner
-## radius ends the day. Getting close does not excite the baby; it takes you.
+## **The unmarked van: a car that drives up to a person, stops, and lets a man out** (inbox #2013 in
+## downy-owl: "wouldn't the abduction van come driving to a person and then someone getting out
+## grabbing the person and taking them in and then the van driving off?"). It is no longer a place
+## the dawn stands on the map: the director sends it ahead of her, warned of first by its badge in the
+## lane that drives toward her and created out of her view (`SentAhead.warned_first()`, as the
+## military convoy is), and it drives at `Tuning.CAR_SPEED`'s slowest pace, a car among the crowd's
+## cars: solid at its own shape, lethal only as a car is, ahead of its nose to her on the carriageway,
+## warned by the horn, giving way at zebras and red lights, never in a junction box. **It has no
+## lethal core**: what takes her is its man's catch, and a car that drives may not end the day by being
+## stood near.
 ##
-## **And it takes somebody else first.** While she is close enough to watch (outer radius), it
-## draws its own bystander walked to it and taken (`EventAbduction`). A scripted figure that belongs
-## to the event, never a real `CrowdAgent`: the crowd is recycled as she moves, so a taken
-## pedestrian could never be a lasting fact about the world. Drawing and telemetry only; nothing
-## here changes `contribution_at()`, spawns a body, or reaches into the crowd.
+## **Two men, one picture** (inbox #2016 in downy-owl: "they should be indistinguishable from each to
+## other to imply the same risk even if one of them is not a danger to player"). It stops for her once
+## she is within its notice along a clear line, whole in her view with the place its man gets out, no
+## nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`), and lets one man out at its
+## door on her side who raises his hand for a second. Cold, that man's errand is a passer-by
+## (`HuntSpec.taking_a_passer_by()`), never her: he looks for one through `PassersBy` and, until the crowd answers it, walks back with nobody; from the resistance's `HUNTS` rung
+## (`EventDef.HEAT_HUNTS_LEVEL`) the live hunt is the rung's, and he comes for her
+## (`EventDef.at_heat()`), his catch the end of the day. The escape's van answers to no heat and
+## always comes for her (`escape_van()`).
 ##
-## **The `HUNTS` rung, the lethal rung of the resistance's ladder, hunted on foot**
-## (`HuntSpec.letting_out()`). Below `EventDef.HEAT_HUNTS_LEVEL` it is untouched
-## (population and intensity are `PRESSES`'s axes). At and above it, the derived copy stops idling
-## for a stranger and hunts her with its men: it stays parked and solid, and once she is within
-## `EventDef.HEAT_HUNTS_WITHIN` of it along a clear line it lets two men out at its door,
-## `man_out_of()`'s hunting copy, whose catch ends the day (inbox #669 in coral-lark). The van
-## keeps ending the day throughout, so its own 54px still takes her once its telegraph is over, as the
-## cold van's does. See `EventDef.at_heat()`.
+## **How often**: weight 2.0, at most two a day, about one a day of continuous walking from day 8,
+## on the player's "I don't mind a higher rate" (silky-lemur #1464) and "still early enough to happen
+## more than just once" (M56).
 func _abduction() -> EventDef:
 	var row := EventDraft.new("abduction")
+	row.vehicle(VehicleSpec.driving())
 	row.look(LookSpec.of(EventDef.Look.UNMARKED_VAN))
-	row.body(BodySpec.solid(GroundShape.point(VEHICLE_BODY)).walked_round().parked())
-	row.abduction(AbductionSpec.standard())
+	# **The body is its drawn ground contact**: the picture's own 50px by 22px, an 11px capsule round
+	# a 28px spine laid along its heading.
+	row.body(BodySpec.footprint(GroundShape.segment(VAN_BODY_RADIUS, VAN_BODY_HALF_LENGTH))
+			.walked_round().going_on())
 	row.from_day(8)
-	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING])
-	row.field(FieldSpec.of(20.0, 54.0, 250.0))
-	row.lasts(34.0)
-	# Ending the day doubles the required margin: (250-54)/92 * 2 = 4.26s. It stays this long once the
-	# van hunts: the hunting van is still a place she can walk out of, and its 54px takes her only
-	# once this telegraph after its notice is over; its men carry their own notice.
-	row.warning(WarningSpec.lasting(4.6))
-	# A van is a van: 22 + her own 14 leaves the 54 that takes her comfortably reachable, so the
-	# body never shields her from the van's own reach. It keeps the body at every heat: hunting, it
-	# stays parked and lets its men out (`EventDef.investigates()`), so nothing about a
-	# moving wall applies.
-	row.lethal(LethalSpec.at_its_core())
-	# The caps on the rows that end the day rise with the rest, but by half as much: at one event per block the late
-	# city should feel *occupied*, not landmined. Four unmarked vans across forty-nine blocks is one
-	# every twelve; twelve would be a difficulty setting nobody asked for.
-	row.drawn(2.0, 4)
-	row.hunt(HuntSpec.letting_out(2))
+	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
+	row.field(FieldSpec.of(VAN_PEAK, 54.0, 250.0))
+	# At the slowest pace of the crowd's own cars, so it reads as traffic.
+	row.route(RouteSpec.at(Tuning.CAR_SPEED.x, RouteSpec.Kind.ALONG_STREET).up_to_tiles(50))
+	row.warning(WarningSpec.lasting(VAN_TELEGRAPH))
+	row.sent_ahead(SentAhead.warned_first())
+	row.drawn(2.0, 2)
+	# Run over by the van as a car that drives, the loss is the car's, not its man's catch (`man_out_of()`
+	# names that one by this row's id).
+	row.catch_named_as("unmarked_van")
+	# One man, who gets out no nearer her than his least gap so a hand raised beside her is always one
+	# she has room to answer. At its rung he comes for her; cold, his errand is a passer-by.
+	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap().warning_by_his_raised_hand_alone()
+	# The two kinds of man are counted apart; a catch by the one who comes for her is the van's.
+	row.hunt(its_man.counting_its_men_as("van_hunter").naming_its_mens_catch())
+	row.hunting(its_man.counting_its_men_as("van_taker").taking_a_passer_by(TakeSpec.a_passer_by()))
+	row.notice(NoticeSpec.at(minf(_chargers.notice(EventDef.HEAT_HUNTS_WITHIN), 250.0)))
 	return row.build()
+
+## The van's body: a capsule of this radius round a spine of this half length, the picture's own
+## 50px by 22px, laid along its heading.
+const VAN_BODY_RADIUS := 11.0
+const VAN_BODY_HALF_LENGTH := 14.0
+## The peak of the van's field, in points a second: lower than a wall's, since it is a car that
+## passes her in a lane and not a place she is kept away from. Measured (`docs/COSTS.md`).
+const VAN_PEAK := 12.0
+## The van's telegraph: the least `EventDef.validate()` and `Tuning.validate_event()` accept for the
+## row at this speed and field.
+const VAN_TELEGRAPH := 4.4
 
 ## **A man in an alley who is worth crossing the road for, and who comes after you if you do not.**
 ##
@@ -2473,15 +2513,15 @@ func _guardsman_giving_chase() -> EventDef:
 	draft.counted_as("guardsman", "guardsmen")
 	return draft.build()
 
-## The pursuer on foot on the walk `spec` describes: the policeman until the region wall stands, the
-## guardsman once it does (`DaySpec.region_wall_stands()`, from day 9 on a day's, never in the
-## escape).
+## The pursuer on foot on the walk `spec` describes: the policeman until guards walk the city, the
+## guardsman once they do (`DaySpec.guards_walk_the_city()`: from day 9 on a day's, and in the escape's
+## city).
 func on_foot_on(spec: DaySpec) -> EventDef:
-	return by_id("guardsman_giving_chase" if spec.region_wall_stands()
+	return by_id("guardsman_giving_chase" if spec.guards_walk_the_city()
 			else "policeman_giving_chase")
 
-## Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id and
-## whether his catch is a stop. See `man_out_of()`.
+## Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id, whether
+## his catch is a stop, whether he keeps his least gap and whether he warns by his raised hand alone. See `man_out_of()`.
 var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 
 ## **The man `vehicle` lets out on the walk `spec` describes** (`EventDef.investigates()`): the
@@ -2506,21 +2546,53 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## firing early, and then he chases under the pursuit contract (`Tuning.validate_pursuit()`, which
 ## `all()` holds this copy to on load). Every other number is his own row's.
 ##
+## **Out of a vehicle whose hunt keeps his least gap** (`EventDef.keeps_its_mens_least_gap()`, the
+## unmarked van's), he is put down no nearer her than `PursuitSpec.least_gap_beside_her()` of his own
+## lunge, 120px, so she is never too near to answer his raised hand (`EventInvestigation`).
+##
+## **Out of a vehicle whose hunt says its man warns by his raised hand alone**
+## (`EventDef.its_man_warns_by_his_raised_hand_alone()`, the unmarked van's and the escape van's, a setting
+## of its own and not the least gap's), he raises neither the mark over her head nor the doubled red caret
+## through his raised-hand second (`WarningSpec.by_the_raised_hand_alone()`), so the man who comes for her and
+## the man who takes a passer-by look the same until the dangerous one charges. The raid's men and the patrol
+## car's man keep the mark.
+##
 ## A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
 func man_out_of(vehicle: EventDef, spec: DaySpec) -> EventDef:
-	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men())
+	return _out_of(on_foot_on(spec), vehicle.presses_by_its_men(), vehicle.keeps_its_mens_least_gap(),
+			vehicle.its_man_warns_by_his_raised_hand_alone(), vehicle.takes_a_passer_by_by(),
+			vehicle.counts_its_men_as(), vehicle.id() if vehicle.names_its_mens_catch() else "")
 
-## The man `man_out_of()` describes, made from the pursuer on foot `on_foot`.
-func _out_of(on_foot: EventDef, stops: bool) -> EventDef:
-	var key := on_foot.id() + (":stops" if stops else ":hunts")
+## The man `man_out_of()` describes, made from the pursuer on foot `on_foot`: one whose catch is a
+## stop (`stops`), one who keeps his least gap (`keeps_his_gap`), one who warns by his raised hand alone
+## (`hand_alone`), or one who takes a passer-by and never comes for her (`take`, null for a man who does),
+## counted under `counted_as` where that is not his row and whose catch the day is lost to as
+## `named_as`, the vehicle's id, where it is not his own (both `""` for neither).
+func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, hand_alone: bool,
+		take: TakeSpec, counted_as: String, named_as: String) -> EventDef:
+	var key := on_foot.id() + (":stops" if stops else ":hunts") + (":clear" if keeps_his_gap else "") \
+			+ (":hand" if hand_alone else "") + (":takes" if take != null else "") \
+			+ ":" + counted_as + ":" + named_as
 	if not _men_out_of_vehicles.has(key):
 		var draft := on_foot.redraft()
-		draft.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX))
+		var warning := WarningSpec.lasting(Tuning.WARNING_ALONE_MAX)
+		draft.warning(warning.by_the_raised_hand_alone() if hand_alone else warning)
 		var chase := on_foot.pursuit().starting_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER).standing()
 		if stops:
 			draft.lethal(LethalSpec.none())
 			chase = chase.stopping_her_for(OFFICER_STOP_EXCITEMENT)
+		if take != null:
+			# He takes somebody and never ends her day or stops her.
+			draft.lethal(LethalSpec.none())
+			chase = chase.after_a_passer_by(take)
+		if keeps_his_gap:
+			chase = chase.let_out_no_nearer_than(
+					PursuitSpec.least_gap_beside_her(on_foot.standoff_reach()))
 		draft.pursuit(chase)
+		if counted_as != "":
+			draft.charges_counted_as(counted_as)
+		if named_as != "":
+			draft.catch_named_as(named_as)
 		_men_out_of_vehicles[key] = draft.build()
 	return _men_out_of_vehicles[key]
 
@@ -2547,7 +2619,7 @@ var _task_guard_sent: EventDef = null
 
 ## A building goes in the night. Enormous, static, and it closes the block.
 ##
-## **The `HUNTS` rung `abduction` climbs, but it hunts on foot** (`HuntSpec.letting_out()`). Below
+## **The `HUNTS` rung `night_raid` climbs, but it hunts on foot** (`HuntSpec.letting_out()`). Below
 ## `EventDef.HEAT_HUNTS_LEVEL` it is untouched: a closed block and nothing more. At and above it,
 ## the derived copy `investigates`: the van stays where it stands, and the moment she is within
 ## `EventDef.HEAT_HUNTS_WITHIN` (at the run's charger reach, 225px as shipped) of it along a clear

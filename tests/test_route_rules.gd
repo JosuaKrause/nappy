@@ -286,11 +286,11 @@ func _test_a_body_on_a_routes_ground_off_the_streets_is_refused(t: TestRunner) -
 			"a body on the alley a route runs down is refused")
 	t.check(rule.allows(_standing(map, "barricade", beside), beside, NONE, NONE),
 			"the same body on the alley four tiles beside the route stands")
-	var abduction := _standing(map, "abduction", lethal_at)
-	t.check(abduction.row().obstructs_within() < Tuning.TILE_SIZE
-			and abduction.blocking_radius() >= Tuning.TILE_SIZE,
-			"the abduction's body stops short of the route a tile away, and its inner disc reaches it")
-	t.check(not rule.allows(abduction, lethal_at, NONE, NONE),
+	var lorry := _standing(map, "reversing_lorry", lethal_at)
+	t.check(lorry.row().obstructs_within() < Tuning.TILE_SIZE
+			and lorry.blocking_radius() >= Tuning.TILE_SIZE,
+			"the lorry's body stops short of the route a tile away, and its inner disc reaches it")
+	t.check(not rule.allows(lorry, lethal_at, NONE, NONE),
 			"a lethal row whose inner disc reaches the route's alley is refused")
 	var walker := _standing(map, "dog_walker", on_it)
 	t.check(not walker.obstructs() and not walker.counts_against_the_line(),

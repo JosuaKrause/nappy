@@ -28,11 +28,18 @@ static func _ending_row_ids(rows: EventCatalogue) -> Array[String]:
 			rows.building_fire(), rows.explosion_outside(), rows.lesson_of(rows.by_id("charging_dog"))])
 	for id: String in ["policeman_giving_chase", "guardsman_giving_chase"]:
 		candidates.append(rows.by_id(id))
+	candidates.append(rows.escape_van())
+	var spec := DaySpec.for_day(10)
 	for def: EventDef in candidates:
 		# A car that drives strikes her without its field ending the day (`EventDef.drives()`), and
-		# its id is the cause all the same (`EventInstance.is_lethal_at()`).
-		if (def.ends_the_day() or def.drives()) and not found.has(def.id()):
-			found.append(def.id())
+		# the id it is named by is the cause all the same (`EventInstance.loss_cause()`).
+		if (def.ends_the_day() or def.drives()) and not found.has(def.loss_named_as()):
+			found.append(def.loss_named_as())
+		# A man a vehicle lets out whose catch ends the day is named by his vehicle where it says so.
+		if def.lets_out() > 0:
+			var man := rows.man_out_of(def, spec)
+			if man.ends_the_day() and not found.has(man.loss_named_as()):
+				found.append(man.loss_named_as())
 	return found
 
 func _test_every_row_that_ends_the_day_has_a_line_of_its_own(t: TestRunner) -> void:

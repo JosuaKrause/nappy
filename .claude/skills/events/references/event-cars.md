@@ -1,7 +1,8 @@
 # A car that drives is a body that moves, and its strike is not the body
 
 Read this before touching `VehicleSpec`, `EventCarDriving`, `EventInvestigation`, the patrol
-car (`police_patrol` and every copy of it) or the fire engine (`fire_truck`).
+car (`police_patrol` and every copy of it), the fire engine (`fire_truck`) or the unmarked van
+(`abduction` and `escape_van()`).
 
 `VehicleSpec` makes the only bodies that move, and it answers the pin the mobile exemption is
 for by **never moving into her**: every event's step is proposed, checked and then committed

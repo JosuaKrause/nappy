@@ -1,0 +1,16 @@
+<!-- Held passer-by, back diagonal, trim, feet scrabbling: the near knee kicked up with its foot off the ground, the far leg thrust further out; face as in the first frame. Ground anchor (9,38). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="38" viewBox="0 0 18 38" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M13 28 L9.6 29 L9.4 33 L12.6 33.4 Z M8 29 L4 28 L1.6 36 L4.8 36.8 Z" fill="#46506b"/>
+  <path d="M12.8 34.6 L8.6 34.2 L9 32.2 L12.8 32.6 Z M4.6 38 L0.8 37.2 L1.2 35.2 L4.8 35.8 Z" fill="#2f2a2c"/>
+  <g transform="rotate(1 9 28)">
+  <circle cx="1.8" cy="10.4" r="1.2" fill="#d9a878"/>
+  <circle cx="15.8" cy="22.6" r="1.2" fill="#d9a878"/>
+  
+  <path d="M14 5 Q13 0.5 8 0.5 Q4 0.5 3 5 L2 7 L4 8 Q5 11 8 11 Q13 10 14 5 Z" fill="#d9a878"/>
+  <path d="M14 6 Q14 0.5 8 0.5 Q4 0.5 3 4 L7 3.5 L10 6 L11 9 Q14 8 14 6 Z" fill="#3a2b26"/>
+  <path d="M13 2 Q9 0 5 2" fill="none" stroke="#67443a"/>
+  <circle cx="5.5" cy="5.8" r="0.7" fill="#221f28"/>
+  <circle cx="8.6" cy="5.8" r="0.6" fill="#221f28"/>
+  <ellipse cx="5.4" cy="8.8" rx="0.7" ry="0.9" fill="#221f28" stroke="none"/>
+  </g>
+</svg>

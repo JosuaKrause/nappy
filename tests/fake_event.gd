@@ -88,10 +88,6 @@ var spread_points: Dictionary[float, Vector2] = {}
 var side_on := false
 ## Which of its look's pictures it is drawn in (`picture_variant()`): the first until set.
 var variant := 0
-## How far a victim has been walked (`how_long_its_victim_has_walked()`) and whether it is
-## taking one (`is_taking_a_victim()`).
-var victim_walked := 0.0
-var taking_a_victim := false
 ## Whether its guard has his hand raised (`is_its_guard_warning()`), is inside
 ## (`is_its_guard_inside()`), whether a conversation holds it (`is_chatting()`), it has stopped
 ## her (`has_stopped_her()`), it pursues (`pursues()`), its boom is up (`is_raised()`), it is a
@@ -104,6 +100,11 @@ var pursuing := false
 var raised := false
 var silenced := false
 var pelican := false
+## Whether it holds a passer-by (`is_holding_someone()`), the coat they wear (`held_coat()`) and where the
+## walker stood from its feet when it took hold (`where_the_held_stood()`).
+var holding := false
+var held_in := Color.WHITE
+var held_stood := Vector2.ZERO
 ## Where a protest points its placards (`where_its_placards_point()`); nothing to point at until
 ## set.
 var placards_point := Vector2.INF
@@ -173,8 +174,6 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.spread_direction = instance.spread_axis()
 	fake.side_on = instance.stands_side_on()
 	fake.variant = instance.picture_variant()
-	fake.victim_walked = instance.how_long_its_victim_has_walked()
-	fake.taking_a_victim = instance.is_taking_a_victim()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
 	fake.chatting = instance.is_chatting()
@@ -183,6 +182,9 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.raised = instance.is_raised()
 	fake.silenced = instance.is_silenced()
 	fake.pelican = instance.is_drawn_as_a_pelican()
+	fake.holding = instance.is_holding_someone()
+	fake.held_in = instance.held_coat()
+	fake.held_stood = instance.where_the_held_stood()
 	fake.placards_point = instance.where_its_placards_point()
 	fake.flock = instance.birds()
 	fake.map = instance.world_map()
@@ -204,7 +206,7 @@ func tick(delta: float, moved: float) -> void:
 ## gate over what is off screen hands in (one that shows everything otherwise). It is facing the
 ## way this fake faces now.
 func look_for(row: EventDef, drawer: EventDrawer = null, drawn_view: DrawnView = null) -> EventLook:
-	var made := EventLooks.for_row(self, row.look(), row.body(), row.takes_a_victim_by(),
+	var made := EventLooks.for_row(self, row.look(), row.body(),
 			drawer if drawer != null else EventDrawer.new(null), false,
 			drawn_view if drawn_view != null else DrawnView.new(), null, null)
 	made.face(heading)
@@ -386,14 +388,6 @@ func stands_side_on() -> bool:
 func picture_variant() -> int:
 	return variant
 
-## Overrides EventInstance.how_long_its_victim_has_walked.
-func how_long_its_victim_has_walked() -> float:
-	return victim_walked
-
-## Overrides EventInstance.is_taking_a_victim.
-func is_taking_a_victim() -> bool:
-	return taking_a_victim
-
 ## Overrides EventInstance.is_its_guard_warning.
 func is_its_guard_warning() -> bool:
 	return guard_warning
@@ -425,6 +419,18 @@ func is_silenced() -> bool:
 ## Overrides EventInstance.is_drawn_as_a_pelican.
 func is_drawn_as_a_pelican() -> bool:
 	return pelican
+
+## Overrides EventInstance.is_holding_someone.
+func is_holding_someone() -> bool:
+	return holding
+
+## Overrides EventInstance.held_coat.
+func held_coat() -> Color:
+	return held_in
+
+## Overrides EventInstance.where_the_held_stood.
+func where_the_held_stood() -> Vector2:
+	return held_stood
 
 ## Overrides EventInstance.where_its_placards_point.
 func where_its_placards_point() -> Vector2:

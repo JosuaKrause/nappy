@@ -46,6 +46,7 @@ var _closes_its_street := false
 var _drawn_to_sack_piles := false
 var _role := EventDef.Role.NONE
 var _counts_charges_as := ""
+var _catch_named_as := ""
 var _set_off_within := 0.0
 
 # ------------------------------------------------------------------------ the parts ---
@@ -63,7 +64,6 @@ var _notice: NoticeSpec = null
 var _hunts: HuntSpec = null
 var _hunting: HuntSpec = null
 var _vehicle: VehicleSpec = null
-var _abduction: AbductionSpec = null
 var _aftermath := Aftermath.none()
 
 
@@ -100,6 +100,7 @@ func copy() -> EventDraft:
 	twin._drawn_to_sack_piles = _drawn_to_sack_piles
 	twin._role = _role
 	twin._counts_charges_as = _counts_charges_as
+	twin._catch_named_as = _catch_named_as
 	twin._set_off_within = _set_off_within
 	twin._look = _look
 	twin._body = _body
@@ -114,7 +115,6 @@ func copy() -> EventDraft:
 	twin._hunts = _hunts
 	twin._hunting = _hunting
 	twin._vehicle = _vehicle
-	twin._abduction = _abduction
 	twin._aftermath = _aftermath
 	twin._ground_weights = _ground_weights.duplicate()
 	twin._placement.assign(_placement)
@@ -214,6 +214,13 @@ func counted_as(noun: String, noun_plural: String) -> void:
 ## The name its charges are counted under when it is not its own id.
 func charges_counted_as(row_id: String) -> void:
 	_counts_charges_as = row_id
+
+
+## The id a day lost to this row's own catch or strike is named by, when it is not its own id: the vehicle a
+## man was let out of (`EventCatalogue.man_out_of()`), or, for a van that drives, the id its own run-over
+## strike is told as, which is not the id its man's catch is named by.
+func catch_named_as(row_id: String) -> void:
+	_catch_named_as = row_id
 
 
 ## Seconds at full strength; 0 lasts the whole day.
@@ -339,11 +346,6 @@ func hunting(spec: HuntSpec) -> void:
 	_hunting = spec
 
 
-## How it takes a bystander first; null for a row that takes nobody.
-func abduction(spec: AbductionSpec) -> void:
-	_abduction = spec
-
-
 ## The rows it brings after it.
 func aftermath(spec: Aftermath) -> void:
 	_aftermath = spec
@@ -464,6 +466,10 @@ func drafted_charges_counted_as() -> String:
 	return _counts_charges_as
 
 
+func drafted_catch_named_as() -> String:
+	return _catch_named_as
+
+
 func drafted_set_off_within() -> float:
 	return _set_off_within
 
@@ -518,10 +524,6 @@ func drafted_hunt() -> HuntSpec:
 
 func drafted_hunting() -> HuntSpec:
 	return _hunting
-
-
-func drafted_abduction() -> AbductionSpec:
-	return _abduction
 
 
 func drafted_aftermath() -> Aftermath:

@@ -55,12 +55,17 @@ var _on_foot: EventOfficer
 ## The barrier its guard walks out of (`EventBarrierPost`), which he is back at when she leaves his
 ## warning; null for any pursuer but a roadblock's guard.
 var _barrier_post: EventBarrierPost
+## The man's grab of a passer-by (`EventGrab`), who moves him once his notice is over: the pursuit
+## stands him through his notice as it stands the man who comes for her, and leaves him alone after
+## it, so he is never moved at her, shaken off by her running or counted as a charge. Null for a
+## pursuer who comes for her.
+var _grab: EventGrab
 
 ## Handed, as its event is set up, the figure it moves, where she is, its row, how it comes after
 ## her, the ground and how it moves over it, and the three behaviours beside it it works with.
 func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, pursuit: PursuitSpec,
 		navigator: Navigator, mover: Mover, route: EventRouteWalk, on_foot: EventOfficer,
-		barrier_post: EventBarrierPost) -> void:
+		barrier_post: EventBarrierPost, grab: EventGrab = null) -> void:
 	_figure = figure
 	_where = where
 	_row = row
@@ -70,6 +75,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, pursu
 	_route = route
 	_on_foot = on_foot
 	_barrier_post = barrier_post
+	_grab = grab
 
 ## One tick: stand with her once its man has stopped her (`EventOfficer`), else walk its route while
 ## it still waits, then the chase.
@@ -107,6 +113,9 @@ func _chase(delta: float) -> void:
 	var warning: bool = _figure.notice_is_a_warning()
 	if _figure.is_telegraphing() and warning:
 		_figure.warning_went_up()
+	# A man who takes a passer-by is moved by his grab once his notice is over, never at her.
+	if _grab != null and not _figure.is_telegraphing():
+		return
 	# `VisitCounter`'s "-chased": actually coming for her (docs/TELEMETRY.md, "The page counts
 	# visits"); a warning she can walk out of is not a chase. Said once, however often it is told.
 	if not (warning and _figure.is_telegraphing()):

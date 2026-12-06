@@ -231,6 +231,9 @@ static func crying_reason(cause: String) -> String:
 	return CRYING_BY_GROUP.get(cause, DAY_LOST_CRYING)
 const HARD_FAIL_TEXT := {
 	"abduction": "The van door opened. Nobody saw where you went.",
+	# The unmarked van's own strike, driving down the street she stood in: a car's line with the van
+	# named, never the van door's, which is its man's catch.
+	"unmarked_van": "The van never slowed down. You were in the road.",
 	"alley_robbery": "They were waiting in the alley.",
 	# Day 13's task guard, the alley robber under a row of his own, and his line.
 	"task_guard": "They were waiting in the alley.",

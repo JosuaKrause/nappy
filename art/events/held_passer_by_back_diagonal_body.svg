@@ -1,0 +1,12 @@
+<!-- Held passer-by, back diagonal, east-authored: dragged north-east by whoever holds the collar, so it faces south-west, the crowd walker's front three-quarter view (walker_front_diagonal_body.svg) mirrored, leant back toward the pull; the far arm flung out forward, the near arm trailing back toward the holder. Tinted per walker. Ground anchor (9,38). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="38" viewBox="0 0 18 38" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(2 9 28)">
+  <path d="M5 11 Q1 13 0.8 19.6 L3 21 L5.6 16 Z" fill="#e0e0e0"/>
+  
+  <path d="M13 10 Q8 8 4 11 L3 14 L3 28 L10 30 L15 26 L15 13 Z" fill="#ffffff"/>
+  <path d="M13 10 L10 14 L10 30 L15 26 L15 13 Z" fill="#e0e0e0"/>
+  <path d="M10 25 L3 23 L3 28 L10 30 L15 26 L15 22 Z" fill="#e0e0e0"/>
+  <path d="M9 12 L6 14 L4 12 M6 14 L6 25" fill="none" stroke="#c9c9c9"/>
+  <path d="M15 12 Q17.6 16 17 23 L14.2 24 L12 15 Z" fill="#f2f2f2"/>
+  </g>
+</svg>

@@ -134,7 +134,11 @@ func run(delta: float, here: Vector2) -> void:
 ## not happened yet and walking out is the answer, which is exactly what the fairness contract
 ## promises her time to do. `NOW` is one of them live with her inside its reach: one step left
 ## between her and the end of the day. A patrol car that drives (`EventDef.drives()`) raises `SOON`
-## the way a crowd car's horn does, while it is closing on her in its lane.
+## the way a crowd car's horn does, while it is closing on her in its lane. **The one lethal thing
+## that raises neither level through its telegraph is the man an unmarked van lets out** (the escape
+## van's included, `EventInstance.is_warning_by_his_raised_hand_alone()`): while his hand is up he is
+## skipped, so the man who comes for her and the man who takes a passer-by look alike, and he raises
+## `NOW` like any pursuer from his first charging frame.
 ##
 ## **Raising it for any telegraphing event whose radius reaches her is the mistake to avoid.** Most
 ## of the catalogue does not end the day, and for those the mark would mean *a number is about to
@@ -177,6 +181,11 @@ func warn_about_the_ground_she_is_on() -> void:
 				body.warn(Stroller.Alert.SOON, WARNING_HOLD, WARNING_SOURCE)
 			continue
 		if instance.is_gone() or not instance.ends_the_day():
+			continue
+		# The man an unmarked van lets out raises no mark while his hand is up: the hand and the van
+		# stopping to let him out are the warning both kinds of van give alike, and the mark goes up
+		# when the man who comes for her charges and closes.
+		if instance.is_warning_by_his_raised_hand_alone():
 			continue
 		# A barrier whose guard has left his post for good is waiting for nobody: he never notices
 		# her or charges again (`EventBarrierPost.is_spent()`), so it has nothing to warn of.

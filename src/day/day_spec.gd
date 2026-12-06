@@ -35,15 +35,15 @@ extends RefCounted
 ## **The default bag is drawn about two full bags over the escape, two to three on the median seed**
 ## *(inbox #2030 in leafy-yak: "it's the bag count. I would expect her to draw a couple of full bags
 ## during the entire escape", of the order "trucks > explosions > vans > barriers > empty", inbox
-## #785 in minty-lemur)*: the whole walk draws from one bag, a plan draws the marbles of its streets
-## and the trucks it owes on the way, and the bag fills again where it holds nothing (`ViewBag`). With
-## about 29 open streets that is a bag of 20 marbles, the order kept strict with the fewest marbles
-## it allows for the vans, the roadblocks and the one empty marble (3, 2 and 1), the explosions as
-## many as keep the trucks to the explosions about as in bag `F` (36 to 26) and
-## the trucks the most. `DEFAULT_ESCAPE_BAG` is the one the game plays; **the size is the
-## orchestrator's pick, open to the player**: a plan draws the marbles of its streets, so a bag
-## drawn twice holds about as many non-truck marbles as half the plan's streets, and a bag of 20
-## stands about seven vans and five roadblocks a plan (the record striped-puffin has the figures).
+## #785 in minty-lemur)*: the whole walk draws from one bag, a plan draws a marble for each of its
+## streets and one for every truck or van it owes on the way, and the bag fills again where it holds
+## nothing (`ViewBag`). With about 29 open streets that is a bag of 25 marbles, drawn two and a half
+## times on the median seed: the order kept strict with the fewest marbles it allows for the vans, the
+## roadblocks and the one empty marble (3, 2 and 1), and the trucks to the explosions as in bag `F`
+## (36 to 26) as whole marbles allow (11 to 8), the trucks the most. `DEFAULT_ESCAPE_BAG` is the one
+## the game plays; **the size is the orchestrator's pick, open to the player**: a plan draws the
+## marbles of its streets and what it owes, so the vans and roadblocks it draws rise with the bags it
+## draws, to about seven owed vans and five placed roadblocks (the record striped-puffin has the figures).
 ## The others are what `--escape-bag` plays, to compare: `A` the bag the escape shipped with (nine
 ## empty marbles), `B` the player's order with the freed marbles spread over the other rows in
 ## proportion, `C` the bag of `A` drawn twice a street (`ESCAPE_MARBLES_A_STREET`), `D` the
@@ -51,7 +51,7 @@ extends RefCounted
 ## draws less than one bag.
 const _BAG_A := {"military_convoy": 10, "finale_explosion": 8, "abduction": 3, "roadblock": 2,
 		EMPTY_MARBLE: 9}
-const _BAG_E := {"military_convoy": 8, "finale_explosion": 6, "abduction": 3, "roadblock": 2,
+const _BAG_E := {"military_convoy": 11, "finale_explosion": 8, "abduction": 3, "roadblock": 2,
 		EMPTY_MARBLE: 1}
 const _BAG_F := {"military_convoy": 36, "finale_explosion": 26, "abduction": 3, "roadblock": 2,
 		EMPTY_MARBLE: 1}
@@ -72,7 +72,7 @@ const ESCAPE_MARBLES_A_STREET := {"A": 1, "B": 1, "C": 2, "D": 1, "E": 1, "F": 1
 
 ## **The share of the director's usual wait between two handouts that the escape city lets
 ## pass** (`handout_wait_share()`). The escape is one walk of about a minute and the army
-## trucks its plan owes (about 19 under the default bag) are all owed to it, so at a day's pace of
+## trucks and vans its plan owes (about 27 and 7 under the default bag) are all owed to it, so at a day's pace of
 ## 11 to 26 seconds between handouts she would meet about half the trucks the escape met while they
 ## stood on its streets, and none at all in over half her walks. The filer's proposal, set by measurement
 ## (`tests/probes/escape_winnable.gd`, twelve seeds and both exits) so that she meets as many
@@ -331,6 +331,9 @@ const EMPTY_MARBLE := ""
 ## Whether the region wall divides the city today, set by `for_day()` and read through
 ## `region_wall_stands()`.
 var _region_wall_stands := false
+## Whether guardsmen walk the city rather than policemen, set by `for_day()` and `for_section()` and read
+## through `guards_walk_the_city()`.
+var _guards_walk_the_city := false
 ## Which of the run's laid tutorial walks the day walks, set by `for_day()` and read through
 ## `tutorial_walk()`.
 var _tutorial_walk := TutorialWalk.NONE
@@ -343,6 +346,7 @@ static func for_day(day: int, day_length := Tuning.DAY_LENGTH_SECONDS) -> DaySpe
 	spec._tutorial_walk = TutorialWalk.FIRST if day == 1 \
 			else (TutorialWalk.SECOND if day == 2 else TutorialWalk.NONE)
 	spec._region_wall_stands = day >= Tuning.REGION_WALL_FIRST_DAY
+	spec._guards_walk_the_city = spec._region_wall_stands
 	if spec.region_wall_stands():
 		spec.wall_row_share = GATEHOUSE_DAY_WALL_ROW_SHARE
 	return spec
@@ -387,6 +391,7 @@ static func for_section(which: int, section_length: float, section_title := "",
 		spec._start = Start.SERVICE_EXIT
 		spec._events_stream = "finale"
 		spec._director_sends = DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN
+		spec._guards_walk_the_city = true
 		spec._handout_wait_share = ESCAPE_HANDOUT_WAIT_SHARE
 		_place_the_escape_city(spec, escape_bag)
 	return spec
@@ -506,12 +511,23 @@ func walk_bag() -> Dictionary:
 
 ## The rows the walk bag's marbles stand, a marble -> its row in `rows`, the run's catalogue;
 ## `EMPTY_MARBLE` has none (`_bag_rows`). The roadblock is the escape's own
-## (`EventCatalogue.escape_roadblock()`), the row at full heat.
+## (`EventCatalogue.escape_roadblock()`), the row at full heat, and the van the escape's own too.
 func walk_bag_rows(rows: EventCatalogue) -> Dictionary:
 	var found := {}
 	for marble: String in _bag_rows:
-		found[marble] = rows.escape_roadblock() if marble == "roadblock" else rows.by_id(marble)
+		found[marble] = _row_of_marble(rows, marble)
 	return found
+
+## The row a marble of the walk's bag stands: the escape's own roadblock (the row at full heat) and
+## van (the row as it comes for her, `EventCatalogue.escape_van()`), the catalogue's row otherwise.
+static func _row_of_marble(rows: EventCatalogue, marble: String) -> EventDef:
+	match marble:
+		"roadblock":
+			return rows.escape_roadblock()
+		"abduction":
+			return rows.escape_van()
+		_:
+			return rows.by_id(marble)
 
 ## How many marbles a unit of the walk draws (`_marbles_a_street`), and so how many events a street
 ## of it stands at most (`MarbleDraw`): zero where a unit draws until its room is spoken for.
@@ -546,8 +562,8 @@ func director_sends() -> DirectorSends:
 ## **Whether a marble of the walk's bag that stands `row` is the director's to send ahead of
 ## her** rather than a place on the street that drew it
 ## (`DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN`): a row the director sends ahead of her on a day
-## (`EventDef.is_sent_ahead()`), the army truck. The street that draws one stands nothing, as
-## for the poster crew's marble, and the director is owed the truck
+## (`EventDef.is_sent_ahead()`), the army truck and the unmarked van. The street that draws one stands
+## nothing of it, as for the poster crew's marble, and the director is owed the truck or the van
 ## (`EventDirector.start_day()`); the barrier trucks that seal the streets off her walk stay
 ## placed (`SealPlanner`).
 func hands_the_director(row: EventDef) -> bool:
@@ -633,6 +649,12 @@ func pastes_the_posters() -> bool:
 ## 4: "when the guard houses are set up the city gets much harder to navigate".)*
 func region_wall_stands() -> bool:
 	return _region_wall_stands
+
+## **Whether guardsmen are in the city on this walk** and not policemen: every day the region wall
+## stands (`region_wall_stands()`), and the escape's city, whose walls are the gatehouses' too.
+## What `EventCatalogue.on_foot_on()` reads to choose the man a van lets out and the pursuer on foot.
+func guards_walk_the_city() -> bool:
+	return _guards_walk_the_city
 
 ## Whether losing it spends a Nerve, in this run's mode.
 func a_loss_costs_a_nerve(hard_mode: bool) -> bool:

@@ -2,8 +2,8 @@ extends RefCounted
 ## M108, "every living thing that moves has a stride" — the event half. `tests/test_event_views.gd`
 ## already pins each family's own five-view table and heading source; this suite pins the second
 ## frame every listed family gained beside it, and the alternation that picks between the two —
-## `EventInstance._advance_gait()`, and the look's `EventLook.gait_is_stepping()`,
-## `victim_gait_is_stepping()` and `idle_is_stepping()`.
+## `EventInstance._advance_gait()`, and the look's `EventLook.gait_is_stepping()`
+## and `idle_is_stepping()`.
 ##
 ## **The look's queries are asked of a look made round a fake event** (`FakeEvent.look_for()`),
 ## its stride set to what a real dog walker answers at that ground (`WALK`, read off one walked on
@@ -22,6 +22,7 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
+const HoldingMan := preload("res://tests/holding_man.gd")
 
 ## What a real dog walker answers walking its route, read off one set up on open ground and walked
 ## eight and three-quarter pixels at a time (half a beat of its stride, `PI / 2 / GAIT_RATE` being
@@ -46,7 +47,6 @@ const GAIT_FAMILY_DICTS := {
 	"robber_alert": [EventPictures.ROBBER_ALERT_BY_VIEW, EventPictures.ROBBER_ALERT_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
 	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
-	"van_victim": [EventPictures.VAN_VICTIM_BY_VIEW, EventPictures.VAN_VICTIM_BY_VIEW_B],
 	"chatting_mother_walking":
 			[EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW, EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW_B],
 	"cat_running": [EventPictures.CAT_RUNNING_BY_VIEW, EventPictures.CAT_RUNNING_BY_VIEW_B],
@@ -55,6 +55,10 @@ const GAIT_FAMILY_DICTS := {
 	"cyclist": [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B],
 	"pelican_cyclist": [EventPictures.PELICAN_BY_VIEW, EventPictures.PELICAN_BY_VIEW_B],
 	"mouse": [EventPictures.MOUSE_BY_VIEW, EventPictures.MOUSE_BY_VIEW_B],
+	"policeman_gripping": [EventPictures.POLICEMAN_GRIPPING_BY_VIEW, EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B],
+	"guard_gripping": [EventPictures.GUARD_GRIPPING_BY_VIEW, EventPictures.GUARD_GRIPPING_BY_VIEW_B],
+	"held_passer_by_body": [EventPictures.HELD_PASSER_BY_BODY_BY_VIEW, EventPictures.HELD_PASSER_BY_BODY_BY_VIEW_B],
+	"held_passer_by_trim": [EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW, EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW_B],
 }
 
 const IDLE_FAMILY_DICTS := {
@@ -75,11 +79,11 @@ func run(t: TestRunner) -> void:
 	_test_the_normal_dog_has_three_pictures_in_four_beats(t)
 	_test_a_walking_normal_dog_steps_rests_and_steps_the_other_way(t)
 	await _test_a_standing_normal_dog_rests(t)
-	_test_victim_gait_starts_on_frame_a_and_later_steps(t)
 	_test_idle_families_alternate_on_time_without_moving(t)
 	_test_idle_phase_offset_differs_by_siting(t)
 	_test_gait_and_idle_phase_reset_on_setup(t)
 	_test_gait_query_is_stable_within_a_tick(t)
+	await _test_the_held_passer_by_steps_with_the_man_who_holds_them(t)
 
 # ------------------------------------------------------------------- the tables ---
 
@@ -358,31 +362,6 @@ func _the_dog_drawn(instance: EventInstance) -> Array[String]:
 			pictures.append(picture)
 	return pictures
 
-## The victim's own scripted walk to the van is a straight lerp over `AbductionSpec.taken_over()` seconds
-## rather than anything that touches `_path_travelled`, so it gets its own derived query
-## (`victim_gait_is_stepping()`) instead of sharing `_gait_phase` — see that function's own doc. It
-## must start on frame a (`sin(0) == 0`) and later step, the same shape the distance-driven gait
-## has, over the fixed walk rather than an open-ended one.
-func _test_victim_gait_starts_on_frame_a_and_later_steps(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("abduction")
-	var event := FakeEvent.new()
-	# A third of the way into the walk, so a look that ignored whether a take is running would be
-	# stepping.
-	event.victim_walked = def.takes_a_victim_by().taken_over() * 0.37
-	var look := event.look_for(def)
-	t.check(not look.victim_gait_is_stepping(), "no take is running yet")
-	event.taking_a_victim = true
-	event.victim_walked = 0.0
-	t.check(not look.victim_gait_is_stepping(), "the walk starts on frame a")
-	var saw_b := false
-	var steps := int(def.takes_a_victim_by().taken_over() / STEP)
-	for i in steps:
-		event.victim_walked += STEP
-		if look.victim_gait_is_stepping():
-			saw_b = true
-	t.check(saw_b, "the walk steps into its own mid-stride frame before it finishes")
-	event.free()
-
 # ------------------------------------------------------------------- the idle timer ---
 
 ## Neither the café sitters nor the busker ever move — `EventCatalogue._cafe_tables()`
@@ -481,3 +460,49 @@ static func _walk_to(event: FakeEvent, point: Vector2) -> void:
 static func _on_a_step(instance: EventInstance, second_half: bool) -> bool:
 	var turn := instance.gait_phase() - (PI if second_half else 0.0)
 	return instance.gait_is_moving() and turn > 0.2 and turn < PI / 2.0 - 0.2
+
+## **The held passer-by changes frame when the man who holds them does**: both alternate on the ground he
+## covers walking back (`EventLook.gait_is_stepping()`), so the pair is never drawn with one at rest and
+## the other mid-stride, and over a walk of a few strides each frame is seen. A real man who has taken a
+## walker, walked on by hand and drawn over real frames through a recording drawer, read off the
+## pictures it was told to stand.
+func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -> void:
+	for day: int in [Tuning.REGION_WALL_FIRST_DAY - 1, Tuning.REGION_WALL_FIRST_DAY]:
+		var row := HoldingMan.row_on(day)
+		var drawer := RecordingEventDrawer.new()
+		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
+		var gripping_b: Array = EventPictures.POLICEMAN_GRIPPING_BY_VIEW_B.values() \
+				if day < Tuning.REGION_WALL_FIRST_DAY else EventPictures.GUARD_GRIPPING_BY_VIEW_B.values()
+		t.add_child(man)
+		var together := true
+		var man_steps := 0
+		var man_rests := 0
+		var sampled := 0
+		for sample in 60:
+			for i in 6:
+				man.step(STEP)
+			if man.is_gone() or not man.is_holding_someone():
+				break
+			man.queue_redraw()
+			await t.get_tree().process_frame
+			var man_frame := ""
+			var held_frame := ""
+			for drawn in drawer.shown():
+				var picture: String = drawn["picture"]
+				if picture in gripping_b:
+					man_frame = "b"
+				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body_b"):
+					held_frame = "b"
+				elif picture.begins_with("events/held_passer_by_") and picture.ends_with("_body"):
+					held_frame = "a"
+				elif picture.contains("gripping"):
+					man_frame = "a"
+			sampled += 1
+			together = together and man_frame != "" and man_frame == held_frame
+			man_steps += 1 if man_frame == "b" else 0
+			man_rests += 1 if man_frame == "a" else 0
+		t.check(sampled > 10, "the man walked back holding them long enough to be sampled (%d, day %d)" % [sampled, day])
+		t.check(together, "the passer-by is in the frame of the stride the man is in, at every sample (day %d)" % day)
+		t.check(man_steps > 0 and man_rests > 0,
+				"and both frames were drawn over the walk (%d mid-stride, %d at rest)" % [man_steps, man_rests])
+		man.free()

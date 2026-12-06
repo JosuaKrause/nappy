@@ -220,6 +220,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_turn_lines_follow_the_tick_and_not_the_frame(t)
 	await _test_a_badge_it_is_handed_is_written_as_it_goes_up_and_comes_down(t)
 	await _test_the_log_names_the_patrol_for_its_mark(t)
+	await _test_the_man_out_for_a_passer_by_is_not_written_as_a_chase(t)
 	await _test_the_log_and_the_day_clock_tell_the_same_arrivals(t)
 	for made in _made:
 		made.free()
@@ -907,6 +908,43 @@ func _test_the_log_names_the_patrol_for_its_mark(t: TestRunner) -> void:
 	var out_of_lane := await _the_mark_cue(rig, _log)
 	t.check(out_of_lane != "" and not out_of_lane.contains("| police_patrol"),
 			"and out of its lane it names nothing of it (%s)" % out_of_lane)
+	_log.end_run()
+	rig.free_all()
+	day.free_all()
+
+## The chase span is the exchange of her and a man who comes for her. The man a van lets out for a passer-by
+## (`PursuitSpec.after_a_passer_by()`) never does: the log writes no `came for her` line for him, his own
+## `taken` line says what he did (`EventGrab`), and the man a van lets out who does come for her is
+## still a chase. Two live men stand in the same place, the van's cold man and the escape van's.
+func _test_the_man_out_for_a_passer_by_is_not_written_as_a_chase(t: TestRunner) -> void:
+	var day := WatchedDayParts.new(StreetMap.full())
+	var at := _on_a_sidewalk(day.map)
+	var rows := Shipped.rows()
+	var errand := rows.man_out_of(rows.by_id("abduction"), DaySpec.for_day(8))
+	var hunter := rows.man_out_of(rows.escape_van(), DaySpec.for_day(10))
+	t.check(errand.is_after_a_passer_by() and not hunter.is_after_a_passer_by() and errand.id() != hunter.id(),
+			"the two men differ in their errand and in their row (%s, %s)" % [errand.id(), hunter.id()])
+	for def: EventDef in [errand, hunter]:
+		var man := EventInstance.new()
+		man.setup(def, at + Vector2(0.0, 300.0), PackedVector2Array(), Vector2.UP,
+				EventSurroundings.new().reading(rows).on(day.map).hearing(WhereSheIs.nowhere()) \
+				.drawing_through(RecordingEventDrawer.new()))
+		t.add_child(man)
+		man.set_process(false)
+		day.events.made.append(man)
+	_fresh_log()
+	var rig := Rig.new(t, _log, null, day)
+	rig.player.reset_at(at, Vector2.UP)
+	_log.begin_run(1, false)
+	_log.begin_day(1, 1, 1, 1, 180.0)
+	await rig.frame()
+	await rig.frame()
+	var came: Array[String] = []
+	for line in _lines_of("chase"):
+		if line.contains("came for her"):
+			came.append(line)
+	t.check(came.size() == 1 and came[0].contains(hunter.id()),
+			"the man who comes for her is a chase and the man out for a passer-by is not (%s)" % [came])
 	_log.end_run()
 	rig.free_all()
 	day.free_all()

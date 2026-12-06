@@ -375,7 +375,7 @@ func _draw_dog_walker(canvas: CanvasItem) -> void:
 	var to_the_dog := Vector2(-reach if _heading_is_west() else reach, 0.0)
 	_draw_body_shadow(canvas)
 	# The dog's own shadow, not the row's shape — a two-body composite has no single shape to be
-	# either of its bodies, so this one is a per-part point like the abduction's victim.
+	# either of its bodies, so this one is a per-part point like the checkpoint hut's guard.
 	_draw_shadow(canvas, to_the_dog, 9.0)
 	# Slack in the middle, so it reads as a lead rather than as a bar.
 	canvas.draw_line(Vector2(0.0, -26.0), to_the_dog + Vector2(0.0, -6.0), Palette.OUTLINE, 2.0)

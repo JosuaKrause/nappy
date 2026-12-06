@@ -44,6 +44,35 @@ var _pursuit: PursuitSpec = null
 ## catch is their own row's (`EventCatalogue.man_out_of()`).
 var _catch := LethalSpec.none()
 
+## **Whether the men it lets out get out no nearer her than their least gap**
+## (`PursuitSpec.least_gap_beside_her()`): the vehicle does not stop for her while a place they may get
+## out is nearer her than that, so a man who charges her never gets out too near for her to answer his
+## raised hand. Said by the van whose men come for her; the patrol car's catch is a stop and the raid's
+## vans stand where they stand.
+var _keeps_his_least_gap := false
+
+## **Whether the man it lets out warns by his raised hand alone** (`WarningSpec.by_the_raised_hand_alone()`):
+## through the second he stands with his hand up he raises neither the mark over her head nor the doubled
+## caret. Said by the unmarked van and the escape van, whose man comes for her or takes a passer-by and must
+## look the same either way; a setting of its own, so a vehicle given a least gap for its own reasons does
+## not silently lose the mark for a lethal man.
+var _its_man_warns_by_his_hand_alone := false
+
+## **Whom the men it lets out come after**: a passer-by (`TakeSpec`), or null for a man who comes for her.
+## Said by the van's cold copy, whose man's errand is a passer-by and never her day; until the crowd answers
+## `PassersBy` he finds nobody and walks back. The rung's copy leaves it out and its man comes for her.
+var _take: TakeSpec = null
+
+## **What the counter calls the men it lets out**, or "" for men counted under their own row
+## (`EventDef.charges_counted_as()`). Said by the unmarked van, whose two kinds of man are counted apart
+## for analysis though she cannot tell them apart.
+var _counts_its_men_as := ""
+
+## **Whether a catch by the men it lets out is the vehicle's**: the day is lost to the vehicle's id
+## (`EventInstance.loss_cause()`), which selects the vehicle's own line and counts under the vehicle's
+## name, where the raid's men are caught under their own.
+var _names_its_mens_catch := false
+
 ## **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop
 ## and not the end of the day.
 static func pressing() -> HuntSpec:
@@ -69,6 +98,38 @@ static func pursuing(chase: PursuitSpec, catches: LethalSpec) -> HuntSpec:
 	spec._catch = catches
 	return spec
 
+## The same hunt whose men get out no nearer her than their least gap.
+func keeping_his_least_gap() -> HuntSpec:
+	var spec := _copy()
+	spec._keeps_his_least_gap = true
+	return spec
+
+## The same hunt whose man warns by his raised hand alone.
+func warning_by_his_raised_hand_alone() -> HuntSpec:
+	var spec := _copy()
+	spec._its_man_warns_by_his_hand_alone = true
+	return spec
+
+## The same hunt whose men take a passer-by as `take` says, instead of coming for her.
+func taking_a_passer_by(take: TakeSpec) -> HuntSpec:
+	assert(take != null, "a hunt that takes a passer-by says how")
+	var spec := _copy()
+	spec._take = take
+	return spec
+
+## The same hunt whose men are counted under `name` (`EventDef.charges_counted_as()`).
+func counting_its_men_as(name: String) -> HuntSpec:
+	assert(name != "", "a hunt that counts its men says under what name")
+	var spec := _copy()
+	spec._counts_its_men_as = name
+	return spec
+
+## The same hunt whose men's catch is named as the vehicle's.
+func naming_its_mens_catch() -> HuntSpec:
+	var spec := _copy()
+	spec._names_its_mens_catch = true
+	return spec
+
 ## Whether it is the patrol rung's hunt, which investigates and never hunts.
 func presses() -> bool:
 	return _rung == Rung.PRESSES
@@ -89,3 +150,36 @@ func ends_the_day() -> bool:
 ## ends the day by it (`ends_the_day()`).
 func catch() -> LethalSpec:
 	return _catch
+
+## Whether the men it lets out get out no nearer her than their least gap.
+func keeps_his_least_gap() -> bool:
+	return _keeps_his_least_gap
+
+## Whether the man it lets out warns by his raised hand alone.
+func warns_by_his_raised_hand_alone() -> bool:
+	return _its_man_warns_by_his_hand_alone
+
+## How the men it lets out take a passer-by, or null when they come for her.
+func take() -> TakeSpec:
+	return _take
+
+## What the counter calls the men it lets out, or "" when it calls them by their row.
+func its_men_counted_as() -> String:
+	return _counts_its_men_as
+
+## Whether a catch by the men it lets out is the vehicle's.
+func names_its_mens_catch() -> bool:
+	return _names_its_mens_catch
+
+func _copy() -> HuntSpec:
+	var spec := HuntSpec.new()
+	spec._rung = _rung
+	spec._lets_out = _lets_out
+	spec._pursuit = _pursuit
+	spec._catch = _catch
+	spec._keeps_his_least_gap = _keeps_his_least_gap
+	spec._its_man_warns_by_his_hand_alone = _its_man_warns_by_his_hand_alone
+	spec._take = _take
+	spec._counts_its_men_as = _counts_its_men_as
+	spec._names_its_mens_catch = _names_its_mens_catch
+	return spec

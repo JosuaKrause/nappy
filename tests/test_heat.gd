@@ -35,6 +35,8 @@ func run(t: TestRunner) -> void:
 	_test_a_hunting_van_lets_its_men_out_only_in_her_view(t)
 	_test_a_van_that_saw_her_out_of_view_never_stops_past_its_notice(t)
 	_test_a_van_lets_no_man_out_under_a_covered_corner(t)
+	_test_a_van_stops_only_where_its_men_get_out_clear_of_her(t)
+	_test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t)
 	_test_a_streamed_patrol_resumes_where_it_left_off(t)
 	_test_a_streamed_patrol_mid_chase(t)
 	_test_every_waiting_row_resumes_the_notice(t)
@@ -84,9 +86,9 @@ func _test_a_hunts_row_wakes_up_at_its_own_threshold(t: TestRunner) -> void:
 			var hot := Shipped.rows().heated(def, level)
 			var should_hunt := level >= EventDef.HEAT_HUNTS_LEVEL
 			if Shipped.rows().heated(def, EventDef.HEAT_HUNTS_LEVEL).investigates():
-				t.check(hot.investigates() == should_hunt and not hot.pursues()
+				t.check(hot.investigates() == (should_hunt or def.investigates()) and not hot.pursues()
 						and hot.ends_the_day() == def.ends_the_day(),
-						"'%s' heat %d: it lets its men out iff at or past its own threshold, never "
+						"'%s' heat %d: it lets its men out at or past its own threshold (a van that takes a passer-by, from its first), never "
 						% [def.id(), level] + "chasing her itself")
 				var man := Shipped.rows().man_out_of(
 						Shipped.rows().heated(def, EventDef.HEAT_HUNTS_LEVEL), DaySpec.for_day(10))
@@ -422,7 +424,7 @@ func _test_the_patrol_stops_once_it_notices(t: TestRunner) -> void:
 func _test_a_hunting_van_lets_its_men_out_only_in_her_view(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"),
 			Tuning.RESISTANCE_GOAL)
-	t.check(hot.investigates() and hot.lets_out() == 2, "the fully heated van lets out two men")
+	t.check(hot.investigates() and hot.lets_out() > 0, "the fully heated van lets its man out")
 	var instance_where := WhereSheIs.nowhere()
 	var instance := _parked_van(t, hot, instance_where)
 	var her := Vector2(0.0, hot.notice_within() - 10.0)
@@ -438,8 +440,8 @@ func _test_a_hunting_van_lets_its_men_out_only_in_her_view(t: TestRunner) -> voi
 			Tuning.VIEW_HALF_EXTENT * 2.0), null)
 	instance_where.tell(her, Vector2.INF, holding_it)
 	instance.step(STEP)
-	t.check(not instance.is_waiting() and instance.officers_owed() == 2,
-			"with it and its doors in her view, it stops for her and owes its two men")
+	t.check(not instance.is_waiting() and instance.officers_owed() == hot.lets_out(),
+			"with it and its doors in her view, it stops for her and owes its man")
 	instance.free()
 
 ## **A vehicle that noticed her out of her view never stops later once she is past its notice**
@@ -474,8 +476,8 @@ func _test_a_van_that_saw_her_out_of_view_never_stops_past_its_notice(t: TestRun
 	her = Vector2(150.0, 140.0)
 	instance_where.tell(her, Vector2.INF, holding_it)
 	instance.step(STEP)
-	t.check(not instance.is_waiting() and instance.officers_owed() == 2,
-			"back inside its notice (%.0fpx) under the same view, it stops and owes its two men"
+	t.check(not instance.is_waiting() and instance.officers_owed() == hot.lets_out(),
+			"back inside its notice (%.0fpx) under the same view, it stops and owes its man"
 			% her.length())
 	instance.free()
 
@@ -525,9 +527,100 @@ func _test_a_van_lets_no_man_out_under_a_covered_corner(t: TestRunner) -> void:
 			t.check(instance.is_waiting() and instance.officers_owed() == 0,
 					"with a man's place under the corner the joystick covers, it does not stop")
 		else:
-			t.check(not instance.is_waiting() and instance.officers_owed() == 2,
-					"in the tap scheme, under the same view, it stops and owes its two men")
+			t.check(not instance.is_waiting() and instance.officers_owed() == hot.lets_out(),
+					"in the tap scheme, under the same view, it stops and owes its man")
 		instance.free()
+
+## **The unmarked van does not stop for her while a place its men may get out is nearer her than their
+## least gap**, and stops on the first frame none is, whichever side of it she walks away on
+## (`EventInvestigation`, `PursuitSpec.least_gap_beside_her()`): a man who comes for her is never put
+## down too near for her to answer his raised hand. The fully heated van, parked, with her inside its
+## notice along a clear line and the van and every door in her view, starting nearer its doors than the
+## gap and walking off at her walk, below it, above it and ahead of its nose. The night raid's van, whose
+## men keep no gap, stops for her at once from the same spot.
+func _test_a_van_stops_only_where_its_men_get_out_clear_of_her(t: TestRunner) -> void:
+	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"), Tuning.RESISTANCE_GOAL)
+	var man := Shipped.rows().man_out_of(hot, DaySpec.for_day(10))
+	var gap := man.gets_out_no_nearer_than()
+	var stride := Tuning.WALK_SPEED * STEP
+	for direction: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT]:
+		var instance_where := WhereSheIs.nowhere()
+		var instance := _parked_van(t, hot, instance_where)
+		var view := VisibleView.new()
+		view.look(Rect2(direction * 100.0 - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+		var her := direction * 60.0
+		var nearest := INF
+		for i in int(round(1.0 / STEP)):
+			instance_where.tell(her, Vector2.INF, view)
+			instance.step(STEP)
+		t.check(her.length() <= hot.notice_within() and instance.is_waiting(),
+				"%s: %.0fpx from it, inside its notice and in view, but with its doors nearer her than %.0fpx, it does not stop"
+				% [direction, her.length(), gap])
+		while instance.is_waiting() and her.length() < hot.notice_within():
+			her += direction * stride
+			instance_where.tell(her, Vector2.INF, view)
+			instance.step(STEP)
+		nearest = INF
+		for i in hot.lets_out():
+			for feet: Vector2 in instance.where_its_officer_may_get_out(man, i, hot.lets_out()):
+				nearest = minf(nearest, feet.distance_to(her))
+		t.check(not instance.is_waiting() and instance.officers_owed() == hot.lets_out(),
+				"%s: walking off, it stops and owes its men once she is %.0fpx from every place" % [direction, nearest])
+		t.check(nearest >= gap and nearest < gap + 2.0 * stride,
+				"%s: on the first frame no place is nearer her than %.0fpx (nearest %.1fpx)"
+				% [direction, gap, nearest])
+		instance.free()
+	var raid := Shipped.rows().heated(Shipped.rows().by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL)
+	var raid_where := WhereSheIs.nowhere()
+	var raid_van := EventInstance.new()
+	raid_van.setup(raid, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).hearing(raid_where))
+	t.add_child(raid_van)
+	raid_van.set_process(false)
+	raid_van.lets_out_as(Shipped.rows().man_out_of(raid, DaySpec.for_day(10)))
+	var raid_view := VisibleView.new()   # wide enough for the raid's larger picture and doors
+	raid_view.look(Rect2(Vector2.DOWN * 100.0 - Tuning.VIEW_HALF_EXTENT * 2.0, Tuning.VIEW_HALF_EXTENT * 4.0), null)
+	raid_where.tell(Vector2.DOWN * 60.0, Vector2.INF, raid_view)
+	raid_van.step(STEP)
+	t.check(not raid_van.is_waiting() and raid_van.officers_owed() == raid.lets_out(),
+			"the raid's van, whose men keep no gap, stops for her at once from 60px")
+	raid_van.free()
+
+## **The van that drives stops only where its man gets out clear of her too**: driven along a lane past
+## her at three distances from it, in her view, the van stops on the frame no place its man may get out
+## is nearer her than his least gap, never before.
+func _test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t: TestRunner) -> void:
+	var van := Shipped.rows().by_id("abduction")
+	var man := Shipped.rows().man_out_of(van, DaySpec.for_day(10))
+	var gap := man.gets_out_no_nearer_than()
+	var path := PackedVector2Array([Vector2(-600.0, 0.0), Vector2(600.0, 0.0)])
+	var stopped_somewhere := 0
+	for beside: float in [60.0, 130.0, 190.0]:
+		var her := Vector2(0.0, beside)
+		var instance_where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(van, path[0], path, Vector2.RIGHT,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(instance_where))
+		t.add_child(instance)
+		instance.set_process(false)
+		instance.lets_out_as(man)
+		var view := VisibleView.new()
+		view.look(Rect2(Vector2(-1000.0, -600.0), Vector2(2000.0, 1200.0)), null)
+		var worst := INF
+		for i in int(round(40.0 / STEP)):
+			instance_where.tell(her, Vector2.INF, view)
+			instance.step(STEP)
+			if not instance.is_waiting() and instance.officers_owed() > 0:
+				for feet: Vector2 in instance.where_its_officer_may_get_out(man, 0, van.lets_out()):
+					worst = minf(worst, feet.distance_to(her))
+				break
+		if worst < INF:
+			stopped_somewhere += 1
+			t.check(worst >= gap,
+					"%.0fpx from its lane: it stops with its man's place %.0fpx from her, no nearer than %.0fpx"
+					% [beside, worst, gap])
+		instance.free()
+	t.check(stopped_somewhere > 0, "the van stopped for her at some distance from its lane (%d of 3)" % stopped_somewhere)
 
 ## The fully heated unmarked van `hot`, parked at the origin facing right, hearing where she is from
 ## `where`, and handed the man it lets out the way `EventsAhead.let_the_officers_out()` hands

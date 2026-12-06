@@ -37,7 +37,8 @@ static func _standing_box(look: EventDef.Look, size: Vector2) -> Rect2:
 ## (`EventPictures.icon_for()`) standing on its feet at the origin, stretched along the run a
 ## spread or a rank standing along its street (`BodySpec.along_its_street()`) covers on a
 ## street laid down the screen (`spread_vertical`) or
-## across it, and grown by the wheel of a flock. An empty box for a row that draws nothing of its own
+## across it, and grown by the wheel of a flock, and for the man a van lets out for a passer-by by where the
+## passer-by he holds stands beside him. An empty box for a row that draws nothing of its own
 ## (`Look.NONE`). Not pixel-exact — no halo, no badge, no bob, the view a mover is drawn in this frame
 ## aside — and it does not need to be: `EncounterWatch` asks only whether most of it is in view.
 static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
@@ -54,6 +55,9 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 		box = box.merge(Rect2(-half, -size.y, half * 2.0, size.y))
 	if row.is_a_flock():
 		box = box.grow(row.flock().spread())
+	if row.is_after_a_passer_by():
+		# The passer-by he walks back with, from where the walker stood to beside him.
+		box = box.merge(EventPictures.held_passer_by_box(row.pursuit().take().contact()))
 	return box
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it

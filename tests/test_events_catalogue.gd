@@ -50,6 +50,9 @@ func run(t: TestRunner) -> void:
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
+	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
+	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
+	_test_a_catch_by_the_vans_man_is_the_vans(t)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at
@@ -1036,3 +1039,71 @@ func _test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t: TestRunner
 						and rows.man_out_of(van, spec) == taker,
 						"day %d, heat %d: %s's man is %s, whose catch ends the day"
 						% [day, level, id, own.id()])
+
+## **Only the unmarked van's men get out no nearer her than their least gap**: the man its hunt
+## lets out keeps `PursuitSpec.least_gap_beside_her()` of his own lunge, whichever day's pursuer on
+## foot he is, and is the raid's man in nothing else; the raid's vans stand where they stand and the
+## patrol car's man is a stop, so neither keeps one.
+func _test_only_the_unmarked_vans_men_keep_a_least_gap(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var spec := DaySpec.for_day(day)
+		var own := rows.on_foot_on(spec)
+		var van := rows.man_out_of(Shipped.hunting_van(), spec)
+		var raid := rows.man_out_of(rows.heated(rows.by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL), spec)
+		var patrol := rows.man_out_of(Shipped.investigating_patrol(), spec)
+		t.check(is_equal_approx(van.gets_out_no_nearer_than(),
+				PursuitSpec.least_gap_beside_her(own.standoff_reach())),
+				"day %d: the van's man keeps the least gap of %s's lunge (%.0fpx)"
+				% [day, own.id(), van.gets_out_no_nearer_than()])
+		t.check(raid.gets_out_no_nearer_than() == 0.0 and patrol.gets_out_no_nearer_than() == 0.0,
+				"day %d: the raid's man and the patrol car's keep none" % day)
+		t.check(van.id() == raid.id() and van.ends_the_day() == raid.ends_the_day()
+				and is_equal_approx(van.pursuit().speed(), raid.pursuit().speed())
+				and is_equal_approx(van.telegraphs_for(), raid.telegraphs_for()),
+				"day %d: and he is the raid's man in nothing but the gap" % day)
+	for level in EventCatalogue.heat_levels():
+		var van := rows.heated(rows.by_id("abduction"), level)
+		t.check(van.keeps_its_mens_least_gap(),
+				"heat %d: the unmarked van keeps its men's gap, whether he takes a passer-by or comes for her" % level)
+
+## **A catch by the man who comes for her is the van's, and the van's two men are counted apart**: the
+## hunting van's man and the escape van's name their catch as `abduction` and count as `van_hunter`, the man
+## who takes a passer-by counts as `van_taker` and catches nobody, and the raid's men and the patrol car's
+## keep their own row's name and count.
+func _test_a_catch_by_the_vans_man_is_the_vans(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var spec := DaySpec.for_day(10)
+	for van: EventDef in [Shipped.hunting_van(), rows.escape_van()]:
+		var man := rows.man_out_of(van, spec)
+		t.check(man.loss_named_as() == "abduction" and man.charges_counted_as() == "van_hunter",
+				"the man out of '%s' who comes for her is the van's: caught as '%s', counted as '%s'"
+				% [van.id(), man.loss_named_as(), man.charges_counted_as()])
+	var cold := rows.man_out_of(rows.heated(rows.by_id("abduction"), 0), spec)
+	t.check(cold.loss_named_as() == cold.id() and cold.charges_counted_as() == "van_taker",
+			"the man who takes a passer-by is counted as the taker and names no catch (%s, %s)"
+			% [cold.loss_named_as(), cold.charges_counted_as()])
+	var raid := rows.man_out_of(rows.heated(rows.by_id("night_raid"), EventDef.HEAT_HUNTS_LEVEL), spec)
+	var patrol := rows.man_out_of(Shipped.investigating_patrol(), spec)
+	for other: EventDef in [raid, patrol]:
+		t.check(other.loss_named_as() == other.id() and other.charges_counted_as() == "",
+				"'%s' out of the raid's van or the patrol car keeps his own row's name and count" % other.id())
+
+## **Below the hunting rung the unmarked van's man takes a passer-by and never ends her day or stops
+## her; from it he comes for her, and the escape's van always does.** The same two men look the same
+## (`EventDef.man_out_of()` is one man made two ways).
+func _test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var spec := DaySpec.for_day(8)
+	for level in EventCatalogue.heat_levels():
+		var van := rows.heated(rows.by_id("abduction"), level)
+		var man := rows.man_out_of(van, spec)
+		var hunts := level >= EventDef.HEAT_HUNTS_LEVEL
+		t.check(man.is_after_a_passer_by() == not hunts and man.ends_the_day() == hunts,
+				"heat %d: the van's man %s" % [level, "comes for her" if hunts else "takes a passer-by"])
+	var escape := rows.man_out_of(rows.escape_van(), spec)
+	t.check(escape.ends_the_day() and not escape.is_after_a_passer_by(),
+			"the escape's van's man comes for her")
+	for level in EventCatalogue.heat_levels():
+		t.check(rows.heated(rows.escape_van(), level) == rows.escape_van(),
+				"heat %d: the escape's van answers to no heat" % level)

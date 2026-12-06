@@ -1233,6 +1233,15 @@ Two rules answer it, and they are the same rule twice: the contract restated as 
   player doing exactly what the HUD asked and losing the day to the meter with the dog well behind
   her.
 
+**A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where
+he may be put down**: `PursuitSpec.least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what
+she walks in her `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him
+(`WALK_SPEED² / (2 × ACCELERATION)`), 120px for the robber's 38px lunge. The vehicle that lets him out
+does not stop while a place he may get out is nearer her (`EventInvestigation`), and
+`Tuning.validate_pursuit()` refuses a copy that keeps less or whose notice ends before she can be running
+away. It is priced for her walking at him; her running at him is the case it does not price, as
+`standoff()` does not.
+
 `charging_dog` is 130px/s and intensity 12 for two reasons worth keeping. 130 is *symmetric*:
 walking loses 38px a second and running gains 38, which is the version of "opposite outcomes" a
 player can feel. And it is lethal — it does not also need to be the loudest thing in act I.

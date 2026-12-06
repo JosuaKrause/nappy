@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_no_vehicle_pursues_her(t)
 	_test_a_hunting_van_stops_and_lets_men_out(t)
 	_test_a_hunting_van_waits_for_its_men(t)
+	await _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t)
 
 # ------------------------------------------------------------------ the rig ---
 
@@ -901,7 +902,8 @@ func _body_on_a_junction(map: CityMap, car: EventInstance) -> bool:
 ## **A hunting van stops and lets men out** *(inbox #669 in coral-lark: "Van stops, men get out (Recommended)",
 ## and for the unmarked van "Same as the police")*: the night raid's and the unmarked van's hunting
 ## copies no longer pursue her themselves — they investigate, keeping their cold row's catch — and
-## let two men out, whose catch ends the day ("Ends the day (M56)"); cold each is what it always was.
+## let their men out, whose catch ends the day ("Ends the day (M56)"); cold the night raid is what it
+## always was, and the unmarked van already stops, its man taking a passer-by.
 func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 	for id: String in ["night_raid", "abduction"]:
 		var cold := Shipped.rows().by_id(id)
@@ -911,7 +913,8 @@ func _test_the_hunting_vans_hunt_on_foot(t: TestRunner) -> void:
 			t.check(not hot.pursues() and hot.ends_the_day() == cold.ends_the_day(),
 					"'%s' heat %d: the van itself never chases her, and is as lethal as cold"
 					% [id, level])
-			t.check(hot.investigates() == hunts, "'%s' heat %d: it lets men out iff it hunts"
+			t.check(hot.investigates() == (hunts or cold.investigates()),
+				"'%s' heat %d: it lets men out iff it hunts or stops for a take"
 					% [id, level])
 			t.check(hot.validate(), "'%s' heat %d: and it is fair" % [id, level])
 	for day: int in [8, 10]:
@@ -939,7 +942,6 @@ func _test_no_vehicle_pursues_her(t: TestRunner) -> void:
 func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"),
 			Tuning.RESISTANCE_GOAL)
-	t.check(hot.lasts_for() > 0.0, "the hunting van has a duration of its own (%.0fs)" % hot.lasts_for())
 	var van_where := WhereSheIs.nowhere()
 	var van := EventInstance.new()
 	van.setup(hot, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
@@ -949,9 +951,9 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 	var far := Vector2(hot.notice_within() - 10.0, 0.0)
 	van_where.tell(far)
 	van.step(STEP)
-	t.check(van.officers_owed() == 2, "it notices her and owes two men")
+	t.check(van.officers_owed() == hot.lets_out(), "it notices her and owes its men")
 	var men: Array[EventInstance] = []
-	for i in 2:
+	for i in hot.lets_out():
 		var man := EventInstance.new()
 		man.setup(Shipped.rows().man_out_of(Shipped.hunting_van(), DaySpec.for_day(10)),
 				Vector2(0.0, -60.0))
@@ -967,13 +969,12 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 			"%.0fs after its notice, past its own %.0fs, it still stands with its men out"
 			% [elapsed, hot.telegraphs_for() + hot.lasts_for()])
 	var events := EventManager.new(Shipped.rows(), EventSurroundings.new())
-	events.retire(men[0])
+	for i in men.size():
+		t.check(not van.is_gone() and not van.is_on_its_way_out(), "with a man still out it still stands")
+		events.retire(men[i])
+		van.step(STEP)
 	van.step(STEP)
-	t.check(not van.is_gone() and not van.is_on_its_way_out(), "with one man still out it still stands")
-	events.retire(men[1])
-	van.step(STEP)
-	van.step(STEP)
-	t.check(van.is_gone() or van.is_on_its_way_out(), "once both are back in, it leaves")
+	t.check(not van.is_gone(), "once all are back in, it is not taken off the street at once")
 	events.free()
 	for man in men:
 		man.free()
@@ -982,7 +983,8 @@ func _test_a_hunting_van_waits_for_its_men(t: TestRunner) -> void:
 ## **The van stands, two men get out, and they hunt her.** On a real city on day 10, each hunting
 ## van's copy at the kerb with her along the sidewalk from it: once she is within its reach along a
 ## clear line, two guardsmen get out at its door with no badge, and the van never moves; standing
-## still she is caught by one of them, and the day ends in his name.
+## still she is caught by one of them, and the day ends in the raid's guardsman's name, or in the unmarked
+## van's where the man is the van's (the loss line is the van's own).
 func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 	for id: String in ["night_raid", "abduction"]:
 		var rig := _city_with_her(t, 10)
@@ -1024,12 +1026,14 @@ func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 				t.check(events.pending_warnings().is_empty(),
 						"'%s': they get out with no off-screen badge" % id)
 		EventBus.hard_fail_triggered.disconnect(on_struck)
-		t.check(men.size() == 2 and men.all(func(man: EventInstance) -> bool:
+		t.check(men.size() == hot.lets_out() and men.all(func(man: EventInstance) -> bool:
 				return is_instance_valid(man) and man.row_id() == "guardsman_giving_chase"),
-				"'%s': two guardsmen got out of the van (%d)" % [id, men.size()])
+				"'%s': its guardsmen got out of the van (%d)" % [id, men.size()])
 		t.check(moved < 0.01, "'%s': the van never moved (%.2fpx)" % [id, moved])
-		t.check(struck[0] == "guardsman_giving_chase",
-				"'%s': standing still she is caught and the day ends in his name (%s)"
+		# The raid's men are caught under their own row; the unmarked van's catch is the van's own.
+		var lost_to: String = {"night_raid": "guardsman_giving_chase", "abduction": "abduction"}[id]
+		t.check(struck[0] == lost_to,
+				"'%s': standing still she is caught and the day ends in his (or his van's) name (%s)"
 				% [id, struck[0]])
 		_done(city, her)
 
@@ -1084,3 +1088,265 @@ func _a_hidden_spot(map: CityMap, reach: float) -> Array:
 					if blocked:
 						return [lane, her]
 	return []
+
+# ------------------------------------------------------- the walking test, on the real meter ---
+
+## A world that charges her what the bodies in it do where she stands: the one thing the real `Baby`
+## asks of the world here (`WorldContext.excitement_sources_at()`), so the meter the walk reads is the
+## game's own, fed by the van's and the man's own sources.
+class StreetWorld extends WorldContext:
+	var bodies: Array[EventInstance] = []
+
+	## Overrides WorldContext.decay_multiplier.
+	func decay_multiplier(_world_position: Vector2) -> float:
+		return 1.0
+
+	## Overrides WorldContext.excitement_sources_at.
+	func excitement_sources_at(world_position: Vector2) -> Array:
+		var sources: Array = []
+		for body: EventInstance in bodies:
+			if not is_instance_valid(body):
+				continue
+			var points := body.source().contribution_at(world_position)
+			if points > 0.0:
+				sources.append([body.source(), points])
+		return sources
+
+## Where she stands along the block of the hand-drawn street, as tiles from the map's start: the block
+## between two junction boxes is tiles 34 to 41 (a lattice period is `CityMap.period()`, the box at the
+## start of each), and she walks toward smaller tiles, so the box ahead of her is the one at 28 to 33.
+## The three places are the block's far end, its middle and its near end, as the box ahead lies.
+const BLOCK_PLACES: Array[int] = [41, 38, 35]
+## How she answers the raised hand: walking toward the van until `reaction` seconds after it, then turning into
+## a run away from the man (`RUN_AWAY`); running toward the van at `Tuning.RUN_SPEED` through its arrival and
+## stop, then turning into a run away after the same seconds (`RUN_AT_HIM`, the case the least gap does not
+## price, design section 5); or walking on as she was (`DO_NOTHING`).
+enum Answer { RUN_AWAY, RUN_AT_HIM, DO_NOTHING }
+
+## The reactions the running-at-him report tries: none, 0.44s (what she can have from the least gap, design
+## section 5), the house's `PursuitSpec.PURSUIT_REACTION` (0.6s) and a slow 0.85s.
+const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
+
+## **The walking test, with the van, on the real meter** (design brisk-marmot, "running when the hand goes
+## up"): on a hand-drawn street with the real block and junction-box sizes, in both orientations, the real
+## escape van (whose man comes for her) is sent down the lane toward her from out of her view at each of three
+## places she can be along the block, and she walks toward it at `WALK_SPEED` through its arrival, its stop
+## and the raised-hand second; when his hand goes up she reacts after 0 s and after
+## `PursuitSpec.PURSUIT_REACTION`, turning into a run under `Tuning.ACCELERATION`, with a real `Baby` on her
+## real `Stroller` stepped on real physics ticks and charged by the van's and the man's fields. The badge's
+## second is not played: the van starts in its lane with her at her place.
+##
+## **Held**, wherever the van stops: his place is no nearer her than his least gap, she is never caught
+## and he never comes within his lunge, he gives up, the meter never fills from an empty start, and her running
+## costs under 30 points on the meter. **Doing nothing still loses.** The van stops in most of the walks.
+## **Reported, not held** (the gap is priced for a walk): her running toward the van when the hand goes up, then
+## turning away after her reaction, printed only from the stops that are ahead of her. Where the van stops behind
+## her she runs away from him the whole walk, and the walk is labelled so and is not that case. He gets out at the
+## van's door beside her line, so at the 133px place a runner passes him outside his catch in his raised-hand
+## second, when he cannot catch; at the 216px place her closest approach comes during his charge, 9px outside his
+## 26px catch.
+func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner) -> void:
+	var man_def := Shipped.rows().man_out_of(Shipped.rows().escape_van(), DaySpec.for_day(10))
+	var gap := man_def.gets_out_no_nearer_than()
+	var lunge := man_def.standoff_reach()
+	var stops := 0
+	var walks := 0
+	var stops_by_orientation := [0, 0]
+	var worst_meter := 0.0
+	var worst_rise := 0.0
+	var worst_gap := INF
+	var held_up: Array[String] = []
+	var report := {}
+	for vertical: bool in [true, false]:
+		for place: int in BLOCK_PLACES:
+			var name := "%s street, tile %d" % ["north-south" if vertical else "east-west", place]
+			for reaction: float in [0.0, PursuitSpec.PURSUIT_REACTION]:
+				var ran := await _street_walk(t, vertical, place, Answer.RUN_AWAY, reaction)
+				walks += 1
+				if not ran["stopped"]:
+					continue
+				stops += 1
+				stops_by_orientation[0 if vertical else 1] += 1
+				worst_gap = minf(worst_gap, float(ran["gap"]))
+				worst_meter = maxf(worst_meter, float(ran["meter"]))
+				worst_rise = maxf(worst_rise, float(ran["rise"]))
+				if ran["caught"] or float(ran["closest"]) <= lunge or not ran["gave_up"] \
+						or float(ran["gap"]) < gap:
+					held_up.append("%s, %.1fs: caught %s, closest %.0f, gave up %s, gap %.0f" % [name,
+							reaction, ran["caught"], float(ran["closest"]), ran["gave_up"], float(ran["gap"])])
+			var nothing := await _street_walk(t, vertical, place, Answer.DO_NOTHING, 0.0)
+			if nothing["stopped"] and not nothing["caught"]:
+				held_up.append("%s: doing nothing is not caught" % name)
+			# Running toward the van when the hand goes up, then turning away after the reaction: the
+			# latest reaction at this stop that still escapes his catch, and the ones that do not.
+			var escaped := -1.0
+			var caught_at: Array[String] = []
+			var gave_up_in := 0
+			var tried := 0
+			var stop_gap := INF
+			var closest_running := INF
+			var behind := false
+			for reaction: float in RUNNING_REACTIONS:
+				var at_him := await _street_walk(t, vertical, place, Answer.RUN_AT_HIM, reaction)
+				if not at_him["stopped"]:
+					continue
+				stop_gap = minf(stop_gap, float(at_him["gap"]))
+				behind = bool(at_him["behind"])
+				tried += 1
+				gave_up_in += 1 if at_him["gave_up"] else 0
+				closest_running = minf(closest_running, float(at_him["closest"]))
+				if at_him["caught"]:
+					caught_at.append("%.2fs" % reaction)
+				else:
+					escaped = maxf(escaped, reaction)
+			if stop_gap < INF:
+				report[name] = {"escaped": escaped, "caught": caught_at, "gap": stop_gap, "closest": closest_running,
+						"gave_up": "%d of %d" % [gave_up_in, tried], "behind": behind}
+	t.check(stops * 2 > walks and stops_by_orientation[0] > 0 and stops_by_orientation[1] > 0,
+			"the van stopped for her in most of the walks, in both orientations (%d of %d; %d north-south, %d east-west)"
+			% [stops, walks, stops_by_orientation[0], stops_by_orientation[1]])
+	t.check(held_up.is_empty(), "wherever it stopped, answered by running away: never caught, outside his %.0fpx lunge, he gave up, no nearer her than %.0fpx, and doing nothing is caught%s"
+			% [lunge, gap, "" if held_up.is_empty() else " -- " + "; ".join(held_up)])
+	t.check(worst_meter < Tuning.METER_MAX,
+			"the meter never fills from an empty start (peak %.1f of %.0f)" % [worst_meter, Tuning.METER_MAX])
+	t.check(worst_rise < 30.0, "her running costs under 30 points on the real meter (at most %.1f)" % worst_rise)
+	print("WALKING_TEST least gap seen %.0fpx; %d stops over 2 orientations and %d places; meter peak %.1f, running rise %.1f at most"
+			% [worst_gap, stops, BLOCK_PLACES.size(), worst_meter, worst_rise])
+	for key: String in report:
+		var seen: Dictionary = report[key]
+		var latest: float = seen["escaped"]
+		if seen["behind"]:
+			print("WALKING_TEST %s (gap %.0fpx): the van stopped behind her, she runs away from him the whole walk, closest %.0fpx (not running at him)"
+					% [key, float(seen["gap"]), float(seen["closest"])])
+			continue
+		var outcome := "every reaction tried escaped (up to %.2fs)" % RUNNING_REACTIONS.back() \
+				if (seen["caught"] as Array).is_empty() \
+				else "latest reaction that escapes %s, caught at %s" % [
+				"none" if latest < 0.0 else "%.2fs" % latest, ", ".join(seen["caught"])]
+		print("WALKING_TEST running at him, %s (gap %.0fpx): %s, closest %.0fpx, he gave up in %s (reported, not held)"
+				% [key, float(seen["gap"]), outcome, float(seen["closest"]), seen["gave_up"]])
+
+## One walk, answered `{stopped, gap, caught, closest, gave_up, behind, meter, rise}`: the van sent down the lane
+## toward her, her walking at it from `place`; `gap` is the nearest of his places to her as he got out;
+## `rise` is how far the meter went up from the moment she began to run. Stepped by `PhysicsTicks`, the van
+## and the man by hand on each tick. `answer` says how she approaches (a walk, or a run for `RUN_AT_HIM`)
+## and that she turns away `reaction` seconds after his hand goes up.
+func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, reaction: float) -> Dictionary:
+	var map := _drawn_street(vertical)
+	var van_row := Shipped.rows().escape_van()
+	var man_def := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
+	var axis := Vector2.DOWN if vertical else Vector2.RIGHT
+	var cross := Vector2.RIGHT if vertical else Vector2.DOWN
+	var across := (float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH) + 0.5) * Tuning.TILE_SIZE
+	var along := (float(place) + 0.5) * Tuning.TILE_SIZE
+	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical, 1.0))
+	var path := PackedVector2Array([cross * lane + axis * (along - 420.0), cross * lane + axis * (along + 200.0)])
+	var world := StreetWorld.new()
+	t.add_child(world)
+	var rig := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	rig.add_child(camera)
+	t.add_child(rig)
+	# The walk sets her velocity and place, and only the baby runs.
+	rig.set_physics_process(false)
+	var baby := Baby.new()
+	baby.name = "Baby"
+	rig.add_child(baby)
+	baby.set_world(world)
+	var where := WhereSheIs.nowhere()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(&"events")
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where).on(map) \
+			.drawn_from(atlas).drawing_through(EventDrawer.new(atlas))
+	var van := EventInstance.new()
+	van.setup(van_row, path[0], path, axis, surroundings)
+	t.add_child(van)
+	van.set_process(false)
+	van.lets_out_as(man_def)
+	world.bodies.append(van)
+	var view := VisibleView.new()
+	# Kept in the state: a lambda holds a copy of a local it captures, so a place moved inside it would not
+	# be the place the next tick starts from.
+	var approach := Tuning.RUN_SPEED if answer == Answer.RUN_AT_HIM else Tuning.WALK_SPEED
+	var state := {"her": cross * across + axis * along, "speed": -approach, "since_hand": 0.0, "man": null, "stopped": false, "gap": INF,
+			"caught": false, "closest": INF, "gave_up": false, "behind": false, "meter": 0.0, "at_run": -1.0, "rise": 0.0}
+	var each := func(_ticks: int) -> bool:
+		# A tick's step in game seconds: the faster ticks are `time_scale` times as long each.
+		var dt := Engine.time_scale / float(Engine.physics_ticks_per_second)
+		var man: EventInstance = state["man"]
+		var her: Vector2 = state["her"]
+		var wanted := -approach
+		if man != null and answer != Answer.DO_NOTHING and float(state["since_hand"]) >= reaction \
+				and not man.is_on_its_way_out():
+			var away := 1.0 if (her - man.global_position).dot(axis) >= 0.0 else -1.0
+			wanted = away * Tuning.RUN_SPEED
+		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.ACCELERATION * dt)
+		her += axis * float(state["speed"]) * dt
+		state["her"] = her
+		rig.global_position = her
+		rig.velocity = axis * float(state["speed"])
+		view.look(Rect2(her - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+		where.tell(her, Vector2.INF, view, absf(float(state["speed"])) > Tuning.WALK_SPEED)
+		van.step(dt)
+		if man == null and van.officers_owed() > 0:
+			var places := van.where_its_officer_may_get_out(man_def, 0, 1)
+			var at := places[0]
+			man = EventInstance.new()
+			man.setup(man_def, at, PackedVector2Array(), (her - at).normalized(), surroundings)
+			t.add_child(man)
+			man.set_process(false)
+			van.let_out(man)
+			world.bodies.append(man)
+			state["man"] = man
+			state["stopped"] = true
+			var nearest := INF
+			for feet: Vector2 in places:
+				nearest = minf(nearest, feet.distance_to(her))
+			state["gap"] = nearest
+			state["behind"] = (at - her).dot(axis) > 0.0
+		if man != null:
+			man.step(dt)
+			state["since_hand"] = float(state["since_hand"]) + dt
+			state["closest"] = minf(float(state["closest"]), man.global_position.distance_to(her))
+			if man.is_lethal_at(her):
+				state["caught"] = true
+			state["gave_up"] = man.has_given_up()
+		if absf(float(state["speed"])) > Tuning.WALK_SPEED and float(state["at_run"]) < 0.0:
+			state["at_run"] = baby.excitement_level()
+		state["meter"] = maxf(float(state["meter"]), baby.excitement_level())
+		if float(state["at_run"]) >= 0.0:
+			state["rise"] = maxf(float(state["rise"]), baby.excitement_level() - float(state["at_run"]))
+		var passed_by := man == null and (van.global_position - her).dot(axis) > 300.0
+		return state["caught"] or (man != null and man.is_on_its_way_out()) or van.is_gone() or passed_by
+	await PhysicsTicks.pass_ticks_faster(t, int(14.0 * 60.0), PhysicsTicks.FASTER, each)
+	var result := {"stopped": state["stopped"], "gap": state["gap"], "caught": state["caught"],
+			"closest": state["closest"], "gave_up": state["gave_up"], "behind": state["behind"], "meter": state["meter"],
+			"rise": state["rise"]}
+	rig.free()
+	if state["man"] != null and is_instance_valid(state["man"]):
+		(state["man"] as EventInstance).free()
+	van.free()
+	world.free()
+	atlas.release(&"events")
+	return result
+
+## One street a lattice period wide running north-south, or turned to run east-west: its sidewalk, its
+## carriageway and its other sidewalk (`CityMap.corridor_offset()` 0 to 5), buildings round it, 84 tiles
+## long, so the junction boxes stand at the lattice's own places.
+func _drawn_street(vertical: bool) -> CityMap:
+	var length := 84
+	var size := Vector2i(CityMap.period(), length)
+	var map := CityMap.new(size if vertical else Vector2i(size.y, size.x))
+	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+	var bands: Array[Array] = [
+		[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
+		[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH, GameEnums.TileType.ROAD],
+		[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK]]
+	for band in bands:
+		var from: int = band[0]
+		var wide: int = band[1]
+		var kind: GameEnums.TileType = band[2]
+		map.fill_rect(Rect2i(from, 0, wide, length) if vertical else Rect2i(0, from, length, wide), kind)
+	return map

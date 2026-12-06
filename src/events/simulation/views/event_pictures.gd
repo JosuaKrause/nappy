@@ -294,23 +294,6 @@ const CAFE_SITTER_BY_VIEW_B := {
 	"front_diagonal": "events/cafe_sitter_front_diagonal_b",
 	"back_diagonal": "events/cafe_sitter_back_diagonal_b",
 }
-const VAN_VICTIM_BY_VIEW := {
-	"front": "events/van_victim_front",
-	"back": "events/van_victim_back",
-	"side": "events/van_victim_side",
-	"front_diagonal": "events/van_victim_front_diagonal",
-	"back_diagonal": "events/van_victim_back_diagonal",
-}
-## See `PERSON_BY_VIEW_B` for the frame-authoring rule. Read by `EventVehicleLook._draw_abduction()`
-## off `EventVehicleLook.victim_gait_is_stepping()`, her own short scripted walk to the van rather than the
-## ordinary distance-driven gait — see that function's doc.
-const VAN_VICTIM_BY_VIEW_B := {
-	"front": "events/van_victim_front_b",
-	"back": "events/van_victim_back_b",
-	"side": "events/van_victim_side_b",
-	"front_diagonal": "events/van_victim_front_diagonal_b",
-	"back_diagonal": "events/van_victim_back_diagonal_b",
-}
 const PROTESTER_BY_VIEW := {
 	"front": "events/protester_front",
 	"back": "events/protester_back",
@@ -428,6 +411,24 @@ const POLICEMAN_LUNGING_BY_VIEW_B := {
 	"side": "events/policeman_lunging_side_b",
 	"front_diagonal": "events/policeman_lunging_front_diagonal_b",
 	"back_diagonal": "events/policeman_lunging_back_diagonal_b",
+}
+## **The policeman with a passer-by in his grip** (`art/events/policeman_gripping_*`): his lunging
+## picture's canvas, legs and head, with the near hand closed on the held passer-by's collar, drawn
+## while he holds one (`PursuerLook._draw_gripping()`) in place of the lunge, so nothing steps at the
+## swap. The `_B` table is his passing stride, alternated with the first by the ground he covers.
+const POLICEMAN_GRIPPING_BY_VIEW := {
+	"front": "events/policeman_gripping_front",
+	"back": "events/policeman_gripping_back",
+	"side": "events/policeman_gripping_side",
+	"front_diagonal": "events/policeman_gripping_front_diagonal",
+	"back_diagonal": "events/policeman_gripping_back_diagonal",
+}
+const POLICEMAN_GRIPPING_BY_VIEW_B := {
+	"front": "events/policeman_gripping_front_b",
+	"back": "events/policeman_gripping_back_b",
+	"side": "events/policeman_gripping_side_b",
+	"front_diagonal": "events/policeman_gripping_front_diagonal_b",
+	"back_diagonal": "events/policeman_gripping_back_diagonal_b",
 }
 ## **The robber the street chase sends down her sidewalk** (`art/events/robber_fleeing*`): the alley
 ## robber's own figure and clothes, so he is the man she meets in the alleys later, running upright
@@ -901,6 +902,74 @@ const GUARD_ALERT_BY_VIEW := {
 	"front_diagonal": "checkpoints/guard_alert_front_diagonal",
 	"back_diagonal": "checkpoints/guard_alert_back_diagonal",
 }
+## **The guardsman with a passer-by in his grip** (`art/checkpoints/guard_gripping_*`), the policeman's
+## gripping pictures (`POLICEMAN_GRIPPING_BY_VIEW`) on the guard's lunging canvas: the man a van lets out
+## from day 9 on and in the escape, walking back with the passer-by he took. His `_B` table is the
+## policeman's passing stride in the guardsman's colours, since his lunge has none.
+const GUARD_GRIPPING_BY_VIEW := {
+	"front": "checkpoints/guard_gripping_front",
+	"back": "checkpoints/guard_gripping_back",
+	"side": "checkpoints/guard_gripping_side",
+	"front_diagonal": "checkpoints/guard_gripping_front_diagonal",
+	"back_diagonal": "checkpoints/guard_gripping_back_diagonal",
+}
+const GUARD_GRIPPING_BY_VIEW_B := {
+	"front": "checkpoints/guard_gripping_front_b",
+	"back": "checkpoints/guard_gripping_back_b",
+	"side": "checkpoints/guard_gripping_side_b",
+	"front_diagonal": "checkpoints/guard_gripping_front_diagonal_b",
+	"back_diagonal": "checkpoints/guard_gripping_back_diagonal_b",
+}
+## **The passer-by a man holds** (`art/events/held_passer_by_*`), on the crowd walker's own canvas (18x38,
+## feet at the bottom-centre): the walker's coat in a `body` layer in its tintable white and greys, which is
+## drawn multiplied by the taken walker's coat (`EventInstance.held_coat()`) as a walker's is, and an
+## untinted `trim` layer above it. Pulled off balance and backward, so each file is named for the way the
+## pair travels and shows the passer-by facing against it; the `_B` tables are the frame with the feet
+## scrabbling, alternated with the first by the ground the man covers (`HeldPasserByLook`).
+const HELD_PASSER_BY_BODY_BY_VIEW := {
+	"front": "events/held_passer_by_front_body",
+	"back": "events/held_passer_by_back_body",
+	"side": "events/held_passer_by_side_body",
+	"front_diagonal": "events/held_passer_by_front_diagonal_body",
+	"back_diagonal": "events/held_passer_by_back_diagonal_body",
+}
+const HELD_PASSER_BY_BODY_BY_VIEW_B := {
+	"front": "events/held_passer_by_front_body_b",
+	"back": "events/held_passer_by_back_body_b",
+	"side": "events/held_passer_by_side_body_b",
+	"front_diagonal": "events/held_passer_by_front_diagonal_body_b",
+	"back_diagonal": "events/held_passer_by_back_diagonal_body_b",
+}
+const HELD_PASSER_BY_TRIM_BY_VIEW := {
+	"front": "events/held_passer_by_front_trim",
+	"back": "events/held_passer_by_back_trim",
+	"side": "events/held_passer_by_side_trim",
+	"front_diagonal": "events/held_passer_by_front_diagonal_trim",
+	"back_diagonal": "events/held_passer_by_back_diagonal_trim",
+}
+const HELD_PASSER_BY_TRIM_BY_VIEW_B := {
+	"front": "events/held_passer_by_front_trim_b",
+	"back": "events/held_passer_by_back_trim_b",
+	"side": "events/held_passer_by_side_trim_b",
+	"front_diagonal": "events/held_passer_by_front_diagonal_trim_b",
+	"back_diagonal": "events/held_passer_by_back_diagonal_trim_b",
+}
+## Where the held passer-by's feet come to stand from the man's, in the east-authored view each key names (a west
+## sector mirrors the x of it, `held_feet()`): 12px from him, straight behind him along his heading, which
+## on a diagonal is 8.5px on each axis. **In the front view, the man walking toward the viewer, it stands to
+## his near-hand side** (10px over and 6.6px behind, still 12px away), so it clears his cap and his gripping
+## hand reaches out from the shoulder, below the top of his head, and never in the outline of his
+## raised-hand picture (the orchestrator's pick, open to the player's overturn).
+const HELD_AT_BY_VIEW := {
+	"front": Vector2(-10.0, -6.6),
+	"back": Vector2(0.0, 12.0),
+	"side": Vector2(-12.0, 0.0),
+	"front_diagonal": Vector2(-8.5, -8.5),
+	"back_diagonal": Vector2(-8.5, 8.5),
+}
+## The radius of the shadow under a held passer-by: a crowd walker's own, a 7px point.
+const HELD_SHADOW_RADIUS := 7.0
+
 const BOOM_GATE_NS_LOWERED := "checkpoints/boom_gate_ns_lowered"
 const BOOM_GATE_NS_RAISED := "checkpoints/boom_gate_ns_raised"
 const BOOM_GATE_EW_LOWERED := "checkpoints/boom_gate_ew_lowered"
@@ -1233,6 +1302,27 @@ static func drawn(atlas: AtlasLibrary, picture: String) -> AtlasTexture:
 static func native_size(picture: String) -> Vector2:
 	return Vector2(AtlasTable.baked().native_size(StringName(picture)))
 
+## Where the held passer-by's feet stand from the man's when the view `view` is drawn `mirrored` (a west
+## sector mirrors its east-authored partner about the man's feet, so the x of the offset turns).
+static func held_feet(view: String, mirrored: bool) -> Vector2:
+	var at: Vector2 = HELD_AT_BY_VIEW[view]
+	return Vector2(-at.x if mirrored else at.x, at.y)
+
+## The box, about the man's feet, every picture of a held passer-by can stand in beside him: its canvas
+## anywhere within `reach` of his feet, which holds where the walker stood when he took hold (at most
+## `TakeSpec.contact()` from him), the way the figure eases to its view's place (`HeldPasserByLook`) and
+## every view's place itself. What a row whose man takes a passer-by adds to the box it draws
+## (`EventFootprints.drawn_box_of()`).
+static func held_passer_by_box(reach: float) -> Rect2:
+	var box := Rect2()
+	for view: String in HELD_AT_BY_VIEW:
+		var size := native_size(str(HELD_PASSER_BY_BODY_BY_VIEW[view]))
+		var canvas := Rect2(-size.x * 0.5, -size.y, size.x, size.y)
+		var at: Vector2 = HELD_AT_BY_VIEW[view]
+		var most := maxf(reach, maxf(absf(at.x), absf(at.y)))
+		box = canvas.grow(most) if not box.has_area() else box.merge(canvas.grow(most))
+	return box
+
 ## The basement vent's floor grate, for the building to lay at every vent
 ## (`BuildingPlan.grates()`, `SteamGrates.lay()`) — see `STEAM_GRATE`
 ## for why no instance draws it — as a region of `atlas`, the library the building's events hold the
@@ -1327,8 +1417,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
 					GUARD_LUNGING_BY_VIEW])
 		EventDef.Look.UNMARKED_VAN:
-			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW,
-					VAN_VICTIM_BY_VIEW, VAN_VICTIM_BY_VIEW_B])
+			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.ROBBER:
 			_collect_views(sources, [ROBBER_WAITING_BY_VIEW, ROBBER_ALERT_BY_VIEW,
 					ROBBER_ALERT_BY_VIEW_B, ROBBER_LUNGING_BY_VIEW, ROBBER_LUNGING_BY_VIEW_B])
@@ -1396,14 +1485,20 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			# footprint (`EventFootprints.footprint_of()`) is measured over these views alone.
 			_collect_views(sources, [GUARD_LUNGING_BY_VIEW])
 		EventDef.Look.GUARDSMAN_GIVING_CHASE:
-			# His notice out of a vehicle, and his stop.
+			# His notice out of a vehicle, and his stop, and his walk back gripping the passer-by he took.
 			_collect_views(sources, [GUARD_STANDING_BY_VIEW, GUARD_ALERT_BY_VIEW,
-					GUARD_LUNGING_BY_VIEW])
+					GUARD_LUNGING_BY_VIEW, GUARD_GRIPPING_BY_VIEW, GUARD_GRIPPING_BY_VIEW_B,
+					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
+					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
 		EventDef.Look.POLICEMAN_GIVING_CHASE:
 			# His alert is the man out of a vehicle's; the one a torn poster sends never shows it.
 			_collect_views(sources, [POLICEMAN_WAITING_BY_VIEW, POLICEMAN_ALERT_BY_VIEW,
 					POLICEMAN_LUNGING_BY_VIEW, POLICEMAN_LUNGING_BY_VIEW_B])
 			_collect(sources, [POLICEMAN_LUNGING])
+			# The man a van lets out walks back gripping the passer-by he took.
+			_collect_views(sources, [POLICEMAN_GRIPPING_BY_VIEW, POLICEMAN_GRIPPING_BY_VIEW_B,
+					HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
+					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
 		EventDef.Look.STEAM:
 			_collect(sources, [STEAM, STEAM_B])
 		EventDef.Look.LOUDSPEAKER_MAST:
@@ -1491,16 +1586,35 @@ const FIRE_ENGINE_CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 4.0,
 }
 
-## The canvas margins of the car family `look` belongs to — a patrol car's or the fire engine's —
-## both bodies a segment `EventDef.drives()` lays along the heading and a picture anchored over it.
+## The same for the unmarked van's views (`art/events/unmarked_van*.svg`, tyres included): the side
+## view's tyres touch its canvas's bottom row, the front and back views' wheels end five rows above
+## theirs and the diagonals' four.
+const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
+	"front": 5.0,
+	"back": 5.0,
+	"side": 0.0,
+	"front_diagonal": 4.0,
+	"back_diagonal": 4.0,
+}
+
+## The canvas margins of the car family `look` belongs to — a patrol car's, the fire engine's or the
+## unmarked van's — each a body `EventDef.drives()` lays along the heading and a picture anchored
+## over it.
 static func canvas_margins(look: EventDef.Look) -> Dictionary:
-	return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN if look == EventDef.Look.FIRE_ENGINE \
-			else POLICE_CAR_CANVAS_BOTTOM_MARGIN
+	match look:
+		EventDef.Look.FIRE_ENGINE:
+			return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN
+		EventDef.Look.UNMARKED_VAN:
+			return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN
+		_:
+			return POLICE_CAR_CANVAS_BOTTOM_MARGIN
 
 ## Whether `look` is a body whose picture is anchored over it by `EventLook.body_anchor()`: the
-## patrol car's and the fire engine's, the two looks of a car that drives (`EventDef.drives()`).
+## patrol car's, the fire engine's and the unmarked van's, the looks of a car that drives
+## (`EventDef.drives()`).
 static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
-	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE
+	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE \
+			or look == EventDef.Look.UNMARKED_VAN
 
 ## **Whether what a look trails (`LookSpec.trailing()`) is strung out behind it along whichever
 ## way it heads**: the schoolchildren's pack, whose children stand back along the ground their leader

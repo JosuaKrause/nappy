@@ -34,7 +34,7 @@ const WINDOWS := [3.0, 4.0]
 ## The loudest rows by `docs/COSTS.md`'s `walk_through_cost`, restricted to ones with no `speed` of
 ## their own — a stationary field is a straight line to walk through or a point to stand in;
 ## a pursuer's own notice and chase state belong to `M174Pass`'s rig, not this one.
-const LOUDEST_STATIONARY_ROWS := ["night_raid", "curfew_announce", "abduction"]
+const LOUDEST_STATIONARY_ROWS := ["night_raid", "curfew_announce"]
 
 class FakeWorld extends WorldContext:
 	var noise := 0.0

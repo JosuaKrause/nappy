@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_test_the_world_lists_the_parts_of_a_door(t)
 	await _test_the_manager_sees_her_only_once_she_is_handed_in(t)
 	_test_only_a_lethal_thing_puts_the_mark_over_her_head(t)
+	_test_the_raised_hand_alone_raises_no_mark_until_he_charges(t)
 
 ## The parts a case drives, made the way `EventManager._init()` makes them: one world over a map
 ## drawn in a world node (`EventSurroundings.on()`) with a run of its own, as the escape's
@@ -438,17 +439,17 @@ func _test_only_a_lethal_thing_puts_the_mark_over_her_head(t: TestRunner) -> voi
 			"a dog walker whose radius covers her raises nothing over her head")
 
 	# A lethal one, still telegraphing: the contract is now about her and the clock has started.
-	var lethal := _a_live(Shipped.rows().by_id("abduction"), rig.global_position)
+	var lethal := _a_live(Shipped.rows().by_id("alley_robbery"), rig.global_position)
 	world.take_in(lethal)
 	board.warn_about_the_ground_she_is_on()
 	t.check(rig.alert_level() == Stroller.Alert.SOON,
-			"an unmarked van telegraphing over her is the flashing mark")
+			"a robber telegraphing over her is the flashing mark")
 
 	# And once it is live, the second level: one step left.
 	lethal.telegraphing = false
 	board.warn_about_the_ground_she_is_on()
 	t.check(rig.alert_level() == Stroller.Alert.NOW,
-			"and the same van live around her is the doubled one")
+			"and the same robber live around her is the doubled one")
 
 	# Far enough away and it is somebody else's problem again.
 	rig.global_position = lethal.global_position + Vector2(lethal.heard_within() + 50.0, 0.0)
@@ -486,6 +487,46 @@ func _test_only_a_lethal_thing_puts_the_mark_over_her_head(t: TestRunner) -> voi
 	world.let_go_of_every_event()
 	ordinary.free()
 	lethal.free()
+	rig.free()
+
+## **A man who warns by his raised hand alone raises no mark while his hand is up** (the unmarked
+## van lets out, the escape van's included, who must look alike until the dangerous one charges, inbox #2016 in downy-owl),
+## inside his field or not, and raises the doubled mark once he charges and closes exactly as any
+## pursuer does. The raid's man, whose raised hand is not the whole of his warning, still raises the
+## flashing mark through his second.
+func _test_the_raised_hand_alone_raises_no_mark_until_he_charges(t: TestRunner) -> void:
+	var spec := DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY)
+	var van_man := Shipped.rows().man_out_of(Shipped.hunting_van(), spec)
+	var raid_man := Shipped.rows().man_out_of(Shipped.rows().heated(Shipped.rows().by_id("night_raid"),
+			EventDef.HEAT_HUNTS_LEVEL), spec)
+	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows()))
+	var board := WarningBoard.new(world)
+	var rig := _her(t)
+	world.use_player(rig)
+	rig.global_position = Vector2(1000.0, 1000.0)
+	var van := _a_live(van_man, rig.global_position + Vector2(40.0, 0.0))
+	van.standing_for_its_notice = true
+	world.take_in(van)
+	board.warn_about_the_ground_she_is_on()
+	t.check(rig.alert_level() == Stroller.Alert.NONE,
+			"standing a step from the man whose hand is up, nothing is raised over her head")
+	van.telegraphing = false
+	van.standing_for_its_notice = false
+	rig.velocity = Vector2(Tuning.WALK_SPEED, 0.0)
+	board.warn_about_the_ground_she_is_on()
+	t.check(rig.alert_level() == Stroller.Alert.NOW,
+			"once he charges and closes on her the doubled mark goes up")
+	world.let_go_of_every_event()
+	rig.stand_down(WarningBoard.WARNING_SOURCE)
+	var raid := _a_live(raid_man, rig.global_position + Vector2(40.0, 0.0))
+	raid.standing_for_its_notice = true
+	world.take_in(raid)
+	board.warn_about_the_ground_she_is_on()
+	t.check(rig.alert_level() == Stroller.Alert.SOON,
+			"the raid's man still raises the flashing mark through his raised hand")
+	world.let_go_of_every_event()
+	van.free()
+	raid.free()
 	rig.free()
 
 ## A live event of `row` standing at `at`, just made and so telegraphing. It answers what its row
