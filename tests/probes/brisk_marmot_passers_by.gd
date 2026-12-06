@@ -5,6 +5,7 @@ extends RefCounted
 ## rather than asserting, so it lives under tests/probes/ and runs only by name:
 ##
 ##     tools/test.sh probes/brisk_marmot_passers_by.gd      (prints PASSERS_BY, FIGURE and BAR lines)
+##     PROBE_ONLY=4242/8/2,77/8/8 tools/test.sh probes/brisk_marmot_passers_by.gd      (only those passes)
 ##
 ## **What it does.** In a city of each of CITY_SEEDS, built with its simulation as the game builds it (so the crowd is
 ## wired to the events through PassersBy), for each of DAYS and for SPOTS sidewalk tiles beside a carriageway, the
@@ -28,7 +29,8 @@ extends RefCounted
 ## car faster than CAR_STANDS_BELOW whose middle is within 18px along its lane and 12px across it of the place 12px
 ## behind the man; "a car stands for him" is a car slower than CAR_STANDS_BELOW with an event figure before it in its
 ## lane (CarStrategy.road_before_a_figure()), the man nearer it than the van and within CAR_NEAR_HIM of it; "whole in
-## her view at the grab" is the crowd's own answer (Crowd.walker_near()) for the walker he ran at on the tick before.
+## her view at the grab" is the walker's own answer, its whole picture inside her view, for the walker he ran at on the
+## tick before.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const Director := preload("res://tests/test_event_director.gd")
@@ -73,6 +75,10 @@ class Pass extends RefCounted:
 	var chosen_tile := -1
 	var take_tile := -1
 	var run_seconds := 0.0
+	## Where the grab was, where she was, and the view's nearest edge from the grab (negative: outside it).
+	var take_at := Vector2.INF
+	var her_at := Vector2.INF
+	var edge_from_the_take := 0.0
 	var let_go := false
 	var whole_in_view := false
 	var nearest_to_her := INF
@@ -124,6 +130,12 @@ func _note(kind: String, text: String) -> void:
 		_last_why = text.get_slice(": ", 1) if text.contains("takes nobody") else "somebody"
 		_last_trace = text
 
+## The passes to run, "seed/day/spot" words in the environment's PROBE_ONLY, or all of them when it is empty.
+var _only: PackedStringArray = OS.get_environment("PROBE_ONLY").split(",", false)
+
+func _wants(label: Dictionary) -> bool:
+	return _only.is_empty() or _only.has("%d/%d/%d" % [int(label.seed), int(label.day), int(label.spot)])
+
 func _a_day(t: TestRunner, city: City, run: RunState, seed_value: int, day: int) -> void:
 	var done: Array[int] = []
 	for step in ResistanceSteps.all():
@@ -154,7 +166,9 @@ func _a_day(t: TestRunner, city: City, run: RunState, seed_value: int, day: int)
 	var spots := _spots(city)
 	for i in spots.size():
 		for kind: String in ["comes for her", "takes a passer-by", "watching"]:
-			_a_pass(t, city, player, spots[i], day, kind, {"seed": seed_value, "day": day, "spot": i})
+			var label := {"seed": seed_value, "day": day, "spot": i}
+			if _wants(label):
+				_a_pass(t, city, player, spots[i], day, kind, label)
 	player.free()
 
 func _a_pass(t: TestRunner, city: City, player: Stroller, spot: Array, day: int, kind: String,
@@ -286,6 +300,11 @@ func _a_pass(t: TestRunner, city: City, player: Stroller, spot: Array, day: int,
 					result.run_seconds = grab._runs_for
 					result.whole_in_view = bool(grab_state["was_whole"])
 					result.take_tile = int(map.tile_at(map.world_to_tile(grab.held().place())))
+					result.take_at = grab.held().place()
+					result.her_at = her
+					var held_at: Vector2 = grab.held().place()
+					result.edge_from_the_take = minf(minf(held_at.x - view.position.x, view.end.x - held_at.x),
+							minf(held_at.y - view.position.y, view.end.y - held_at.y))
 					grab_state["took"] = true
 					var take_axis := (path[path.size() - 1] - path[0]).normalized()
 					var normal := Vector2(-take_axis.y, take_axis.x)
@@ -318,6 +337,20 @@ func _store(kind: String, result: Pass) -> void:
 	_passes[key] = result
 	_keys.append(key)
 
+## Whether the crowd's walker nearest `at` (within 24px, the most a walker moves between two ticks of his) has its whole
+## picture inside `view`, on whatever ground it stands: the walker's own answer, and not the question that chooses one.
+static func _is_whole_in_view(crowd: Crowd, at: Vector2, view: Rect2) -> bool:
+	var found: CrowdAgent = null
+	var nearest := 24.0
+	for agent: CrowdAgent in crowd._agents:
+		if agent.is_car() or agent.is_held_at_a_door():
+			continue
+		var distance := agent.position.distance_to(at)
+		if distance <= nearest:
+			found = agent
+			nearest = distance
+	return found != null and view.encloses(found.picture_box())
+
 ## What the man is doing on one tick after the van stopped: where he runs, what he costs her, what the cars do.
 func _after_the_stop(result: Pass, van: EventInstance, man: EventInstance, crowd: Crowd, map: CityMap,
 		her: Vector2, view: Rect2, grab_state: Dictionary, standing_cars: Dictionary, behind_cars: Dictionary,
@@ -342,7 +375,7 @@ func _after_the_stop(result: Pass, van: EventInstance, man: EventInstance, crowd
 			elif here.distance_to(previous) > van._its_officer.pursuit().take().grabs_within():
 				result.let_go = true
 			grab_state["quarry"] = quarry
-			grab_state["was_whole"] = crowd.walker_near(quarry, 24.0, view) != Vector2.INF
+			grab_state["was_whole"] = _is_whole_in_view(crowd, quarry, view)
 	var held_place := here - man._heading * 12.0
 	for agent: CrowdAgent in crowd._agents:
 		if not agent.is_car() or agent.position.distance_to(here) > CARS_WITHIN:
@@ -657,6 +690,11 @@ func _bars() -> void:
 		whole += 1 if item.whole_in_view else 0
 	print("BAR all days: takes whole in her view, standing still from the stop %d of %d (bar: at least nine in ten): %s"
 			% [whole, halt_takes.size(), _verdict(float(whole) >= 0.9 * float(halt_takes.size()))])
+	for item in halt_takes:
+		if not item.whole_in_view:
+			print("BAR all days: not whole in her view, standing: pass %s, the grab at %s with her at %s, %.0fpx inside the view's nearest edge, run %.1fs, from him to the one he chose %.0fpx, tile %s, %s"
+					% [item.key, item.take_at.round(), item.her_at.round(), item.edge_from_the_take, item.run_seconds,
+					item.chosen_distance, _tile_name(item.take_tile), item.trace])
 	var walking_whole := 0
 	for item in _took(taking_stops):
 		walking_whole += 1 if item.whole_in_view else 0

@@ -38,3 +38,12 @@ ticks before the manager has handed the van its man, since a van not yet handed 
 14, fourteen sidewalk places a city, her walking toward the real van, the crowd warm: per day, the van that takes a
 passer-by and the van that comes for her (the rung's copy at progress 4, whose man comes for her, so its "nobody" is not a
 failed take). Figures against the design's bar are in the pull request.
+## The probe against the stop-share design (section 7's bars)
+
+`probe-passers-by-stop-share-before.txt` and `probe-passers-by-stop-share-after.txt` are the `PASSERS_BY`, `FIGURE` and `BAR` lines of
+`tools/test.sh probes/brisk_marmot_passers_by.gd` (the probe as checked in on this pull request, which prints section 9's figures
+for both kinds on the same passes and her standing still from the stop), run on the approved head `34ff3383d` (before) and on the
+head that builds the stop-share amendment (after). Same cities (seeds 4242, 1 and 77), days 8, 10, 12 and 14, fourteen sidewalk
+places a city, 41 vans a day. A line shows the figure, the bar and whether it is met; a bar missed is reported and nothing is
+tuned. `PROBE_ONLY=<seed>/<day>/<place>,...` runs only those passes. One probe run is 17 minutes on the author's machine; the
+crowd is seeded, so a rerun on the same build prints the same lines.
