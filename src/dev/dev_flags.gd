@@ -482,7 +482,7 @@ static func _blackout_from_query(query: String) -> bool:
 			return true
 	return false
 
-## `--escape-bag A|B|C|D|E` (or `?escapebag=` in the open bundle): which of `DaySpec.ESCAPE_BAGS` the
+## `--escape-bag A|B|C|D|E|F` (or `?escapebag=` in the open bundle): which of `DaySpec.ESCAPE_BAGS` the
 ## escape's city is drawn from, `DaySpec.DEFAULT_ESCAPE_BAG` when none is given. It chooses what
 ## stands on the escape's streets, to play the measured bags against each other.
 func escape_bag() -> String:

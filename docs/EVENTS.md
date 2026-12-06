@@ -2678,13 +2678,24 @@ spec sets three things about it: the whole walk draws from one bag (`DaySpec.wal
 street draws a set number of marbles, one in every bag but `C`, and so stands that many placed events at most
 (`marbles_a_street()`), and every street is drawn before she sets off, in the order the walk names
 its streets, each judged among everything drawn before it (`draws_before_she_sets_off()`). The bag is one of `DaySpec.ESCAPE_BAGS`,
-`DaySpec.DEFAULT_ESCAPE_BAG` unless `--escape-bag` names another: 36 army trucks, 26 explosions, 3
-vans, 2 roadblocks and 1 empty marble, so that every open street but about one stands its one event *(inbox #2015 in downy-owl:
-"escape feels really empty right now -- we need more things and less spaced out")*, the
-orchestrator's pick among five measured bags and open to the player (bag `A` is the 10, 8, 3, 2 and
+`DaySpec.DEFAULT_ESCAPE_BAG` unless `--escape-bag` names another: 8 army trucks, 6 explosions, 3
+vans, 2 roadblocks and 1 empty marble. **The order trucks, explosions, vans, barriers, empty is the
+bag's counts, and the escape draws about two full bags** *(inbox #2030 in leafy-yak: "it's the bag count. I would
+expect her to draw a couple of full bags during the entire escape", answering what the order of inbox #785 in
+minty-lemur means)*: the whole walk draws from one bag that fills again where it holds nothing, and a plan of about
+29 streets draws a street marble for each and every truck it owes on the way, 38 to 62 marbles over the 24 probe
+seeds (two and a third bags on the median seed, 1.9 to 3.1 over the spread), so every open street but
+about one in twelve stands its one event *(inbox #2015 in downy-owl: "escape feels really empty right
+now -- we need more things and less spaced out")*. The bag's size is the orchestrator's pick, open to the
+player: the order is kept strict, so the bag holds at least 3 vans, 2 roadblocks and 1 empty marble, with
+explosions and trucks as the order and the trucks to explosions of the older bag `F` (36 to 26) allow, and a plan
+draws its streets' marbles and the trucks it owes, so a bag of about 20 is drawn twice; the vans and
+roadblocks a plan stands rise with the bags it draws, to about seven and five (the record striped-puffin
+has the figures). The others are what `--escape-bag` plays: bag `A` is the 10, 8, 3, 2 and
 9 the escape shipped with, `B` the player's order with the freed marbles spread over the other rows,
-`D` the 14, 12, 3, 2 and 1 of the lilac-marten entry, `C` the bag of `A` drawn twice a street, whose walk
-ground keeps the plans of its trial layouts standing, so it stays sound and leaves less room). **A
+`D` the 14, 12, 3, 2 and 1 of the lilac-marten entry, `F` the 36, 26, 3, 2 and 1 whose plan draws less than one
+bag, `C` the bag of `A` drawn twice a street, whose walk
+ground keeps the plans of its trial layouts standing, so it stays sound and leaves less room. **A
 truck's marble is the director's to send and is not one of the street's marbles**: the street owes every truck it
 draws (at most six, `MarbleDrawJob.OWED_A_UNIT_AT_MOST`), laid nowhere in it, and draws on, so it
 stands its one placed event whenever the bag holds a row that fits, the plan keeps the truck with no
@@ -2702,7 +2713,7 @@ rules refuse stays in the bag**, and the street draws again among the marbles le
 (`ViewBag.draw()`), so a danger one street cannot hold is met on a later one. The four rows are
 in the player's order of how many. The empty marbles are counted apart: with a refused marble
 staying in the bag, they are what leaves a street with nothing, and their count holds the share
-of streets that stand nothing: with one empty marble in the default bag, about one street a plan. The bag has its own stream off the plan's
+of streets that stand nothing: with one empty marble a bag and two bags drawn, about one street in twelve. The bag has its own stream off the plan's
 seed, so a lost section replans the same streets. `tests/probes/escape_winnable.gd` prints
 what the plan stands and walks the game's own plan with the game's own walker (`RouteRig`,
 `--start-escape city --route tunnel`). **That walker is a plain one**: it does not play the lure, so the
@@ -2726,13 +2737,11 @@ unmet. The pace sets how many she meets; where one can come is the convoy's siti
 lane beside her, or down the crossing street at the box ahead of her and round the corner toward
 her, past an explosion's crater by the street's other lane, since the crater is one lane wide
 (`lane_crater`), and through the box behind her by the way out that goes on, never into a sealed
-street. **The player's frequency order, trucks, then explosions, then vans, then barriers (inbox #785 in
-minty-lemur), holds in the default bag's counts and not in what her walk meets**: under the default bag
-a walk hears more explosions than it meets trucks, and owing more trucks or a shorter
-handout wait does not change that, where a truck can come being the lanes'. Whether the order is the
-bag's or what she meets is the player's to say. The figures are the record striped-puffin's. The trucks'
-noise is what a walk with more trucks costs: more walks end in crying and fewer get out. Every other danger the escape
-holds is placed before she sets off.
+street. **What she meets is not the order.** The player's order is the bag's counts (inbox #2030 in leafy-yak), and
+under the default bag a walk hears more explosions than it meets trucks: owing more trucks or a shorter
+handout wait does not change that, where a truck can come being the lanes'. The figures are the record
+striped-puffin's. The trucks' noise is what a walk with more trucks costs: more walks end in crying and
+fewer get out. Every other danger the escape holds is placed before she sets off.
 
 **The escape's roadblock is passed by luring its guard off.** *(Inbox #771 in minty-lemur: "it should be in a way
 that luring away the guard is enough. Right now there are for guards and the player adds

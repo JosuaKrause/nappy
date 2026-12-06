@@ -62,9 +62,9 @@ var _marbles_a_unit := 0
 var _hands_to_the_director := Callable()
 
 ## **The most rows a unit owes the director**: a street draws trucks until a row it can stand fits,
-## and a bag of nothing else would draw them for ever. Under the default bag it binds: about one
-## street a plan (23 of 712 draws over the probe's 24 seeds) owes the six, and the trucks it refuses
-## stay in the bag for the streets after it.
+## and a bag of nothing else would draw them for ever. Under the default bag it seldom binds (two
+## refusals in 1159 draws over the probe's 24 seeds), and the trucks it refuses stay in the bag for
+## the streets after it.
 const OWED_A_UNIT_AT_MOST := 6
 
 var _unit: PlacementUnit
