@@ -1493,34 +1493,56 @@ func recycle_cars_on(tiles: Array[Vector2i]) -> void:
 # The one thing an event asks of the crowd and has done to it (`PassersBy`, wired by the composition
 # root): which walker is a passer-by it may take, and the crowd giving that walker up. The crowd does all
 # the choosing and all the moving (plaid-raven #884 stands: an event never reads the crowd but through
-# these two answers).
+# these answers).
 
-## **Where the nearest passer-by to `to` within `within` stands**, `Vector2.INF` for nobody: a walker on a
-## sidewalk tile, not held inside a checkpoint hut (nobody sees it), whose whole picture
-## (`CrowdAgent.picture_box()`) is inside the world rect `inside` (her view). Nobody where the crowd is on a
-## stretch (`CrowdField.has_stretch()`: a recycle in view there turns the walker round instead of removing
-## it) and nobody before the day's crowd stands.
+## The ground a walker may be **chosen** on, as the van's stop and the man's choice ask (`walker_near()`): the
+## street's sidewalk and its crossings, where a crowd gathers at a corner. The crowd places walkers on every tile
+## that is not a road (`WalkerStrategy.may_be_placed_on()`), so the tiles a take may be made on are named here
+## and not left to where walkers happen to stand.
+const CHOSEN_ON: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING]
+## The ground the walker he already runs at, and the one the crowd gives up, may stand on: the chosen tiles and
+## the road, which a walker crossing the street walks over between a crossing's own tiles. Nobody is chosen on a
+## road tile.
+const KEPT_ON: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING,
+		GameEnums.TileType.ROAD]
+
+## **Where the nearest passer-by to `to` within `within` stands**, `Vector2.INF` for nobody: a walker the man may
+## choose, on a sidewalk or a crossing tile (`CHOSEN_ON`), not held inside a checkpoint hut (nobody sees it),
+## whose whole picture (`CrowdAgent.picture_box()`) is inside the world rect `inside` (her view). Nobody where the
+## crowd is on a stretch (`CrowdField.has_stretch()`: a recycle in view there turns the walker round instead of
+## removing it) and nobody before the day's crowd stands. It is the question of the van's stop and of the man's
+## choice; `walker_still_near()` is the one about the walker he already runs at.
 func walker_near(to: Vector2, within: float, inside: Rect2) -> Vector2:
-	var found := _passer_by_near(to, within, inside, true)
+	var found := _passer_by_near(to, within, CHOSEN_ON, inside)
 	return found.position if found != null else Vector2.INF
 
-## **Gives up the passer-by nearest `at` within `within`** (the walker `walker_near()` named a moment ago, in
-## her view then) and answers where it stood and the coat it wore, or null for nobody. The walker leaves
-## through the crowd's one recycle path (`LaneMover.be_given_up()`): the population stays the day's, every
-## slot and door hold it had is released by the function that always releases them, and it comes back in at
-## the field's edge out of anybody's sight, in a new coat.
+## **Where the walker a man already runs at stands now**, found within `within` of where it stood a tick ago:
+## `Vector2.INF` for nobody. Any walker on foot on a sidewalk, a crossing or a road tile (`KEPT_ON`: a walker
+## crossing the street passes over road tiles between the crossing's own and must not stop being his in the middle
+## of it), in her view or out of it, and not held at a hut. It is asked about the one he chose, never to choose.
+func walker_still_near(at: Vector2, within: float) -> Vector2:
+	var found := _passer_by_near(at, within, KEPT_ON, Rect2(), false)
+	return found.position if found != null else Vector2.INF
+
+## **Gives up the passer-by nearest `at` within `within`** (the walker `walker_still_near()` named a moment ago,
+## on a sidewalk, a crossing or a road tile) and answers where it stood and the coat it wore, or null for nobody.
+## The walker leaves through the crowd's one recycle path (`LaneMover.be_given_up()`): the population stays the
+## day's, every slot and door hold it had is released by the function that always releases them, and it comes
+## back in at the field's edge out of anybody's sight, in a new coat.
 func give_up_the_walker_at(at: Vector2, within: float) -> PasserBy:
-	var taken := _passer_by_near(at, within, Rect2(), false)
+	var taken := _passer_by_near(at, within, KEPT_ON, Rect2(), false)
 	if taken == null:
 		return null
 	var passer_by := PasserBy.standing_at(taken.position, taken.clothing_colour())
 	taken.be_given_up()
 	return passer_by
 
-## The walker `walker_near()` and `give_up_the_walker_at()` mean: the nearest of the crowd's walkers within
-## `within` of `to` that stands on a sidewalk tile and is not held inside a hut and, where `in_view`, whose
-## whole picture is inside `inside`; null for none.
-func _passer_by_near(to: Vector2, within: float, inside: Rect2, in_view: bool) -> CrowdAgent:
+## The walker an event's question means: the nearest of the crowd's walkers on foot within `within` of `to` that
+## stands on one of `tiles` and is not held inside a hut and, where `in_view`, whose whole picture is inside
+## `inside`; null for none. Anything on any other ground (a park, a square, a courtyard, an alley, a playground, a
+## forest) is nobody's passer-by: a take is a thing of the street.
+func _passer_by_near(to: Vector2, within: float, tiles: Array[GameEnums.TileType], inside: Rect2,
+		in_view := true) -> CrowdAgent:
 	if _field == null or _field.has_stretch():
 		return null
 	var found: CrowdAgent = null
@@ -1531,7 +1553,7 @@ func _passer_by_near(to: Vector2, within: float, inside: Rect2, in_view: bool) -
 		var distance := agent.position.distance_to(to)
 		if distance > nearest:
 			continue
-		if _map.tile_type_at_world(agent.position) != GameEnums.TileType.SIDEWALK:
+		if not tiles.has(_map.tile_type_at_world(agent.position)):
 			continue
 		if in_view and not inside.encloses(agent.picture_box()):
 			continue

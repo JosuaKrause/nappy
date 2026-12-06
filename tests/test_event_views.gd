@@ -914,6 +914,7 @@ func _test_the_two_vans_stop_on_the_same_frame_and_are_drawn_alike(t: TestRunner
 				.drawing_through(DrawnEvent.recording(van, RecordingEventDrawer.new()))
 		surroundings.passers_by().use(
 				func(to: Vector2, _within: float, _inside: Rect2) -> Vector2: return to,
+				func(at: Vector2, _within: float) -> Vector2: return at,
 				func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
 		van.setup(row, path[0], path, Vector2.RIGHT, surroundings)
 		t.add_child(van)

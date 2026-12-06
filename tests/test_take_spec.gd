@@ -15,8 +15,19 @@ func run(t: TestRunner) -> void:
 	# He runs faster than anyone walks away, so he gains on a walker walking from him and tries long
 	# enough to cover his whole reach at the gain.
 	t.check(man > walker, "he runs faster than a walk, or he could never catch one")
-	t.check(take.gives_up_after() * (man - walker) >= take.grabs_within() - take.contact(),
-			"he tries long enough to cover his reach after a walker walking away")
+	# He closes on a walker making way for him, who hurries (`WalkerStrategy.YIELD_HURRY` times its pace) while he is
+	# within the crowd's yield distance, and he runs inside the band every pursuer on foot is held to.
+	var hurry := Tuning.PEDESTRIAN_SPEED.y * WalkerStrategy.YIELD_HURRY
+	t.check(take.runs_at() > hurry, "he runs faster than a walker hurries out of his way")
+	t.check(take.runs_at() >= Tuning.pursuit_speed_floor() and take.runs_at() <= Tuning.pursuit_speed_ceiling(),
+			"he runs inside the band every pursuer on foot is held to")
+	# He tries long enough to cover his reach after a walker at the edge of it walking away, then the crowd's
+	# yield distance after one making way for him.
+	var gain := take.runs_at() - Tuning.PEDESTRIAN_SPEED.y
+	var gain_on_one_making_way := take.runs_at() - hurry
+	t.check(take.gives_up_after() >= (take.grabs_within() - Tuning.CROWD_YIELD_DISTANCE) / gain
+			+ (Tuning.CROWD_YIELD_DISTANCE - take.contact()) / gain_on_one_making_way,
+			"he tries long enough to cover his reach after a walker walking away and then making way")
 	# A passer-by in reach when the van stops is still in reach when his second ends, though a walker
 	# walks on at the crowd's fastest in that second.
 	t.check(take.grabs_within() >= take.stops_within() + Tuning.PEDESTRIAN_SPEED.y * Tuning.WARNING_ALONE_MAX,

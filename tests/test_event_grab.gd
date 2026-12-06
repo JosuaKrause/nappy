@@ -2,7 +2,7 @@ extends RefCounted
 ## **The man a van lets out who takes a passer-by** (`EventGrab`), through the event he is: his notice
 ## through, he runs at the nearest passer-by the crowd names, takes the one he reaches and walks back
 ## with them, or gives up and walks back with nobody, each with one `taken` line. The crowd is a
-## `PassersBy` whose two answers are this suite's own, as the composition root hands the real ones in
+## `PassersBy` whose three answers are this suite's own, as the composition root hands the real ones in
 ## (`PassersBy.use()`); the man is a real event over open ground, stepped by hand, where she stands
 ## far from him so nothing but the take decides what he does.
 ##
@@ -33,6 +33,8 @@ func run(t: TestRunner) -> void:
 	_test_he_never_goes_for_her(t)
 	_test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t)
 	_test_the_walker_he_runs_at_stays_his_though_another_stands_nearer(t)
+	_test_the_walker_he_runs_at_is_let_go_beyond_his_reach(t)
+	_test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_the_pursuits(t)
 	_test_his_run_round_trips(t)
 	_test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t)
 
@@ -50,6 +52,8 @@ func _man_with(passers: PassersBy, lines: Array[String], where: WhereSheIs,
 	var crowd := surroundings.passers_by()
 	crowd.use(func(to: Vector2, within: float, inside: Rect2) -> Vector2:
 				return passers.nearest(to, within, inside),
+			func(at: Vector2, within: float) -> Vector2:
+				return passers.the_one_at(at, within),
 			func(at: Vector2, within: float) -> PasserBy:
 				return passers.take(at, within))
 	var instance := EventInstance.new(reports)
@@ -61,6 +65,7 @@ func _man_with(passers: PassersBy, lines: Array[String], where: WhereSheIs,
 static func _crowd_of_one(walker: Vector2) -> PassersBy:
 	var crowd := PassersBy.new()
 	crowd.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return walker,
+			func(_at: Vector2, _within: float) -> Vector2: return walker,
 			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
 	return crowd
 
@@ -110,6 +115,8 @@ func _test_he_gives_up_after_a_walker_he_cannot_catch(t: TestRunner) -> void:
 	var instance := _man_with(ahead, lines, WhereSheIs.nowhere())
 	ahead.use(func(to: Vector2, _within: float, _inside: Rect2) -> Vector2:
 				return to + Vector2(take.grabs_within() * 0.9, 0.0),
+			func(at: Vector2, _within: float) -> Vector2:
+				return at + Vector2(take.grabs_within() * 0.9, 0.0),
 			func(_at: Vector2, _within: float) -> PasserBy: return null)
 	_advance(instance, _man().telegraphs_for() + take.gives_up_after() * 0.5)
 	t.check(_takes(lines).is_empty(), "he is still running at one before his time is up")
@@ -126,6 +133,8 @@ func _test_he_gives_up_when_the_crowd_lets_none_go(t: TestRunner) -> void:
 	var instance := _man_with(crowd, lines, WhereSheIs.nowhere())
 	crowd.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2:
 				return Vector2(take.grabs_within() * 0.5, 0.0),
+			func(_at: Vector2, _within: float) -> Vector2:
+				return Vector2(take.grabs_within() * 0.5, 0.0),
 			func(_at: Vector2, _within: float) -> PasserBy: return null)
 	_advance(instance, _man().telegraphs_for() + 3.0)
 	var takes := _takes(lines)
@@ -140,10 +149,12 @@ func _test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t: TestRunner
 	var walker := Vector2(take.grabs_within() * 0.9, 0.0)
 	var in_view := [true]
 	var crowd := PassersBy.new()
-	crowd.use(func(to: Vector2, within: float, inside: Rect2) -> Vector2:
-				if inside != PassersBy.ANYWHERE and not in_view[0]:
+	crowd.use(func(to: Vector2, within: float, _inside: Rect2) -> Vector2:
+				if not in_view[0]:
 					return Vector2.INF
 				return walker if to.distance_to(walker) <= within else Vector2.INF,
+			func(at: Vector2, within: float) -> Vector2:
+				return walker if at.distance_to(walker) <= within else Vector2.INF,
 			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
 	var lines: Array[String] = []
 	var instance := _man_with(crowd, lines, WhereSheIs.nowhere())
@@ -155,8 +166,8 @@ func _test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t: TestRunner
 			"he takes the walker he was running at though it left her view (%s)" % str(takes))
 	instance.free()
 	var unseen := PassersBy.new()
-	unseen.use(func(_to: Vector2, _within: float, inside: Rect2) -> Vector2:
-				return Vector2.INF if inside != PassersBy.ANYWHERE else walker,
+	unseen.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return Vector2.INF,
+			func(_at: Vector2, _within: float) -> Vector2: return walker,
 			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
 	var other_lines: Array[String] = []
 	var never_seen := _man_with(unseen, other_lines, WhereSheIs.nowhere())
@@ -174,19 +185,18 @@ func _test_the_walker_he_runs_at_stays_his_though_another_stands_nearer(t: TestR
 	var state := {"a_in_view": true, "b_there": false}
 	var taken_at: Array[Vector2] = []
 	var crowd := PassersBy.new()
-	crowd.use(func(to: Vector2, within: float, inside: Rect2) -> Vector2:
-				var in_view := inside != PassersBy.ANYWHERE
-				var best := Vector2.INF
+	crowd.use(func(to: Vector2, within: float, _inside: Rect2) -> Vector2:
 				var walkers: Array[Vector2] = []
-				if state["a_in_view"] or not in_view:
+				if state["a_in_view"]:
 					walkers.append(a_at)
 				if state["b_there"]:
 					walkers.append(b_at)
-				for walker in walkers:
-					if to.distance_to(walker) <= within \
-							and (best == Vector2.INF or to.distance_to(walker) < to.distance_to(best)):
-						best = walker
-				return best,
+				return _nearest_of(walkers, to, within),
+			func(at: Vector2, within: float) -> Vector2:
+				var walkers: Array[Vector2] = [a_at]
+				if state["b_there"]:
+					walkers.append(b_at)
+				return _nearest_of(walkers, at, within),
 			func(at: Vector2, _within: float) -> PasserBy:
 				taken_at.append(at)
 				return PasserBy.standing_at(at, Color.RED))
@@ -199,6 +209,73 @@ func _test_the_walker_he_runs_at_stays_his_though_another_stands_nearer(t: TestR
 	_advance(instance, 4.0)
 	t.check(taken_at.size() == 1 and taken_at[0] == a_at,
 			"he takes A, not B who stands nearer him in her view (%s)" % str(taken_at))
+	instance.free()
+
+## The nearest of `walkers` within `within` of `to`, or `Vector2.INF`.
+static func _nearest_of(walkers: Array[Vector2], to: Vector2, within: float) -> Vector2:
+	var best := Vector2.INF
+	for walker in walkers:
+		if to.distance_to(walker) <= within \
+				and (best == Vector2.INF or to.distance_to(walker) < to.distance_to(best)):
+			best = walker
+	return best
+
+## The walker he runs at flees faster than he runs, within the crowd's own lookup each tick, until it is farther
+## than his reach: it is no longer his. He then runs at the nearest in her view and in reach, and takes it; with
+## none he gives up.
+func _test_the_walker_he_runs_at_is_let_go_beyond_his_reach(t: TestRunner) -> void:
+	var take := _man().pursuit().take()
+	var a_at := Vector2(take.grabs_within() * 0.5, 0.0)
+	var b_at := Vector2(take.grabs_within() * 0.3, 40.0)
+	for with_another: bool in [true, false]:
+		var fleeing := [false]
+		var taken_at: Array[Vector2] = []
+		var crowd := PassersBy.new()
+		crowd.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2:
+					if not fleeing[0]:
+						return a_at
+					return b_at if with_another else Vector2.INF,
+				func(at: Vector2, within: float) -> Vector2:
+					if fleeing[0]:
+						return at + Vector2(within * 0.8, 0.0)
+					return a_at if at.distance_to(a_at) <= within else Vector2.INF,
+				func(at: Vector2, _within: float) -> PasserBy:
+					taken_at.append(at)
+					return PasserBy.standing_at(at, Color.RED))
+		var lines: Array[String] = []
+		var instance := _man_with(crowd, lines, WhereSheIs.nowhere())
+		_advance(instance, _man().telegraphs_for() + 0.1)
+		fleeing[0] = true
+		_advance(instance, take.gives_up_after() + 1.0)
+		var takes := _takes(lines)
+		if with_another:
+			t.check(takes.size() == 1 and takes[0].contains("takes a passer-by") and taken_at.size() == 1
+					and taken_at[0].distance_to(b_at) < take.contact() * 2.0,
+					"the walker beyond his reach is let go and he takes the nearest in view instead (%s, %s)"
+					% [str(takes), str(taken_at)])
+		else:
+			t.check(takes.size() == 1 and takes[0].contains("none reached in time"),
+					"with nobody else in reach he walks back with nobody, at once (%s)" % str(takes))
+		instance.free()
+
+## He runs at a passer-by at `TakeSpec.runs_at()` and walks back with the one he holds at the pursuit's own pace.
+func _test_he_runs_at_a_passer_by_at_his_own_pace_and_walks_back_at_the_pursuits(t: TestRunner) -> void:
+	var take := _man().pursuit().take()
+	var lines: Array[String] = []
+	var instance := _man_with(_crowd_of_one(Vector2(take.grabs_within() * 0.9, 0.0)), lines,
+			WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() + 0.2)
+	var before := instance.global_position
+	instance.step(STEP)
+	t.check(is_equal_approx(instance.global_position.distance_to(before), take.runs_at() * STEP),
+			"in one tick of running at a passer-by he covers `runs_at()` times the tick (%.3f)"
+			% instance.global_position.distance_to(before))
+	_advance(instance, take.gives_up_after())
+	t.check(_takes(lines).size() == 1 and _takes(lines)[0].contains("takes a passer-by"), "and he takes them")
+	var back_from := instance.global_position
+	instance.step(STEP)
+	t.check(instance.global_position.distance_to(back_from) <= _man().pursuit().speed() * STEP + 0.001,
+			"on the walk back he goes no faster than the pursuit's own pace")
 	instance.free()
 
 ## Her place is nowhere he runs to: he takes his errand to the walker, and she stays where she is.

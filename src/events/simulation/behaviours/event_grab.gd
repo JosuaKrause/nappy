@@ -4,12 +4,13 @@ extends EventBehaviour
 ## `TakeSpec`; inbox #2013 in downy-owl: "someone getting out grabbing the person and taking them in"). He
 ## is the other kind's man until his raised-hand second is over, everything about him the same
 ## (`EventPursuit` stands him through his notice as it stands the man who comes for her); then he runs at
-## the nearest passer-by in her view who is within `TakeSpec.grabs_within()` of him, and:
+## the nearest passer-by in her view who is within `TakeSpec.grabs_within()` of him, at `TakeSpec.runs_at()`, and:
 ##
 ## - **the one he runs at stays his**: once he runs at a walker he keeps running at that walker, asked for
-##   first on every tick by where it stood a tick ago (`PassersBy.ANYWHERE`: in her view or out of it, and
-##   whoever else stands nearer him), until he takes it, it is beyond his reach, the crowd has given it to
-##   another or his time is up; only then is the nearest in her view and in reach his quarry;
+##   first on every tick by where it stood a tick ago (`PassersBy.the_one_at()`: in her view or out of it, across
+##   a road tile on its way over the street, and whoever else stands nearer him), until he takes it, it is farther
+##   than `TakeSpec.grabs_within()` from him, the crowd has given it to another or his time is up; only then is
+##   the nearest in her view and in reach his quarry;
 ## - within `TakeSpec.contact()` of one, the crowd gives that walker up (`PassersBy.take()`) and he
 ##   holds them, writing one `taken` line, and walks back to the van's door along his own trail
 ##   (`EventOfficer`, `EventDeparture`);
@@ -49,7 +50,7 @@ var _trace: RunTrace
 var _reports: EventReports
 
 ## How far a walker he runs at can have moved between two of his ticks, in px: how near the place he last saw
-## it is asked for when it is no longer in her view (the crowd's fastest walk over a tick is a tenth of it).
+## it is asked for: more than the crowd's fastest walker covers in a tick.
 const QUARRY_MOVES_WITHIN := 24.0
 
 var _stage := Stage.WAITING
@@ -130,7 +131,7 @@ func step(delta: float) -> void:
 func _the_one_he_runs_at() -> Vector2:
 	if _quarry_at == Vector2.INF:
 		return Vector2.INF
-	var found := _passers_by.nearest(_quarry_at, QUARRY_MOVES_WITHIN, PassersBy.ANYWHERE)
+	var found := _passers_by.the_one_at(_quarry_at, QUARRY_MOVES_WITHIN)
 	if found == Vector2.INF or _figure.place().distance_to(found) > _take.grabs_within():
 		return Vector2.INF
 	return found
@@ -142,7 +143,7 @@ func _her_view() -> Rect2:
 
 func _run_at(quarry: Vector2, delta: float) -> void:
 	var toward := quarry - _figure.place()
-	var step := minf(_pursuit.speed() * delta, toward.length())
+	var step := minf(_take.runs_at() * delta, toward.length())
 	_figure.turn_to(toward.normalized())
 	var moved: Vector2 = _navigator.step(_figure.place(), _figure.heading() * step, _mover)
 	_figure.step_by(moved)

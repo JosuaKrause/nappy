@@ -604,6 +604,7 @@ func _test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t: TestR
 		# Somebody stands wherever the van asks, so the gap is the one thing that holds it.
 		surroundings.passers_by().use(
 				func(to: Vector2, _within: float, _inside: Rect2) -> Vector2: return to,
+				func(at: Vector2, _within: float) -> Vector2: return at,
 				func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
 		instance.setup(van, path[0], path, Vector2.RIGHT, surroundings)
 		t.add_child(instance)
@@ -667,6 +668,7 @@ func _drive_a_van_past_her(t: TestRunner, row: EventDef, man: EventDef, in_reach
 	surroundings.passers_by().use(
 			func(to: Vector2, _within: float, _inside: Rect2) -> Vector2:
 				return to if in_reach["somebody"] and asked_at[0] >= from_x else Vector2.INF,
+			func(at: Vector2, _within: float) -> Vector2: return at,
 			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
 	van.setup(row, path[0], path, Vector2.RIGHT, surroundings)
 	t.add_child(van)

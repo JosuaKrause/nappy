@@ -24,6 +24,14 @@ func _map() -> CityMap:
 	map.fill_rect(Rect2i(13, 10, 2, 8), GameEnums.TileType.ALLEY)
 	return map
 
+## A take that runs at the pace it is given, to hand a row a man outside the pursuers' band.
+class _PacedTake extends TakeSpec:
+	var pace := 0.0
+
+	## Overrides TakeSpec.runs_at.
+	func runs_at() -> float:
+		return pace
+
 func run(t: TestRunner) -> void:
 	_test_a_pursuer_leaves_room_to_answer(t)
 	_test_the_answer_is_priced_by_how_soon_it_is_given(t)
@@ -40,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_a_waiting_charger_under_a_covered_corner_does_not_warn(t)
 	_test_a_pursuer_stops_at_walls(t)
 	_test_the_robbers_lunge_is_further_out_than_his_catch(t)
+	_test_every_pursuer_on_foot_is_held_to_the_band_the_man_who_takes_a_passer_by_runs_in(t)
 	_test_the_robber_does_not_catch_her_through_a_wall(t)
 	_test_the_robber_does_not_notice_her_through_a_wall(t)
 	_test_the_robber_does_not_lunge_through_a_wall(t)
@@ -237,6 +246,38 @@ func _test_the_robbers_lunge_is_further_out_than_his_catch(t: TestRunner) -> voi
 	lunging.pursuit(robbery.pursuit().lunging_from(0.0))
 	var from_nowhere := lunging.build()
 	t.check(not from_nowhere.lunge_is_inside_the_catch(), "and 0 means the catch")
+
+## Every pursuer on foot runs at a pace a walker cannot end and a runner can (`Tuning.pursuit_speed_floor()` to
+## `Tuning.pursuit_speed_ceiling()`), and so does the man who takes a passer-by at a passer-by: a row whose man
+## runs at one faster or slower is refused on load (asked through the predicate, since the refusal is a
+## `push_error`, which fails the whole run).
+func _test_every_pursuer_on_foot_is_held_to_the_band_the_man_who_takes_a_passer_by_runs_in(t: TestRunner) -> void:
+	t.check(Tuning.pursuit_speed_floor() > Tuning.WALK_SPEED and Tuning.pursuit_speed_ceiling() < Tuning.RUN_SPEED
+			and Tuning.pursuit_speed_floor() < Tuning.pursuit_speed_ceiling(),
+			"the band is faster than a walk and slower than a run")
+	for def in CatalogueRows.every():
+		if def.pursues():
+			t.check(def.pursuit().speed() >= Tuning.pursuit_speed_floor()
+					and def.pursuit().speed() <= Tuning.pursuit_speed_ceiling(),
+					"'%s' pursues inside the band" % def.id())
+		t.check(not def.runs_at_a_passer_by_outside_the_band(), "'%s' runs at a passer-by inside the band" % def.id())
+	var rows := Shipped.rows()
+	var man := rows.man_out_of(rows.by_id("abduction"), DaySpec.for_day(1))
+	t.check(man.is_after_a_passer_by() and not man.runs_at_a_passer_by_outside_the_band(),
+			"the man the unmarked van lets out for a passer-by runs inside it")
+	var drafted := man.redraft()
+	for pace: float in [Tuning.pursuit_speed_floor() - 1.0, Tuning.pursuit_speed_ceiling() + 1.0]:
+		var take := _PacedTake.new()
+		take.pace = pace
+		drafted.pursuit(man.pursuit().after_a_passer_by(take))
+		t.check(drafted.build().runs_at_a_passer_by_outside_the_band(),
+				"a man who runs at a passer-by at %.0fpx/s is outside the band" % pace)
+	var at_the_ends := _PacedTake.new()
+	for pace: float in [Tuning.pursuit_speed_floor(), Tuning.pursuit_speed_ceiling()]:
+		at_the_ends.pace = pace
+		drafted.pursuit(man.pursuit().after_a_passer_by(at_the_ends))
+		t.check(not drafted.build().runs_at_a_passer_by_outside_the_band(),
+				"a man who runs at one at %.0fpx/s is inside it, ends included" % pace)
 
 ## **The one encounter in the game with a right answer, walked three ways.** *(M35, playtest 08
 ## finding 4: "I like the running tutorial on day 3 but I don't know how to solve it yet — I died

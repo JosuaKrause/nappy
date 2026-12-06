@@ -1063,6 +1063,16 @@ func gets_out_no_nearer_than() -> float:
 func lunge_is_inside_the_catch() -> bool:
 	return _pursuit != null and _pursuit.lunge_reach() > 0.0 and _pursuit.lunge_reach() < lethal_reach()
 
+## Whether the man who takes a passer-by runs at one at a pace outside the band every pursuer on foot is held to
+## (`Tuning.pursuit_speed_floor()` to `Tuning.pursuit_speed_ceiling()`, `TakeSpec.runs_at()`): below it a walker
+## walking away is never caught, above it he is a man who cannot be outrun and is drawn as the one who can be.
+## `validate()` refuses it; a predicate so a test can ask without raising the error.
+func runs_at_a_passer_by_outside_the_band() -> bool:
+	if _pursuit == null or not _pursuit.is_after_a_passer_by():
+		return false
+	var pace := _pursuit.take().runs_at()
+	return pace < Tuning.pursuit_speed_floor() or pace > Tuning.pursuit_speed_ceiling()
+
 ## **A part one row plays in a system beside the catalogue**, which that system finds it by rather
 ## than by its id: a renamed or derived row keeps its role.
 enum Role {
@@ -1501,6 +1511,10 @@ func validate() -> bool:
 	if lunge_is_inside_the_catch():
 		push_error("Unfair pursuit '%s': its lunge is measured from %.0fpx, inside its own %.0fpx catch"
 				% [_id, _pursuit.lunge_reach(), lethal_reach()])
+		return false
+	if runs_at_a_passer_by_outside_the_band():
+		push_error("Unfair pursuit '%s': its man runs at a passer-by at %.0fpx/s, outside the %.0f to %.0fpx/s every pursuer on foot is held to"
+				% [_id, _pursuit.take().runs_at(), Tuning.pursuit_speed_floor(), Tuning.pursuit_speed_ceiling()])
 		return false
 	# **A row a place sets off comes under a warning first**: a `MAP` row, warned of before it
 	# exists, that neither waits for her nor pursues her, since its place is its notice: the masked

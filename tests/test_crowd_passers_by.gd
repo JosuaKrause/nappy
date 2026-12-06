@@ -1,7 +1,8 @@
 extends "res://tests/crowd_street_rig.gd"
-## What the crowd answers the man a van lets out when he asks for a passer-by (`Crowd.walker_near()`)
-## and what it does when he takes one (`Crowd.give_up_the_walker_at()`, `LaneMover.be_given_up()`): the
-## crowd chooses and moves, and the event reads nothing of it but through these two answers.
+## What the crowd answers the man a van lets out when he asks for a passer-by (`Crowd.walker_near()` to choose
+## one, `Crowd.walker_still_near()` for the one he already runs at) and what it does when he takes one
+## (`Crowd.give_up_the_walker_at()`, `LaneMover.be_given_up()`): the crowd chooses and moves, and the event reads
+## nothing of it but through these answers.
 ## A crowd on a real generated map with no day planned on it, as `test_crowd_bodies.gd` has, since the
 ## walkers' lanes are the street network only the generator makes; walkers are placed by hand on a
 ## straight run of ordinary street this seed's map has.
@@ -17,6 +18,7 @@ func run(t: TestRunner) -> void:
 	if street.x >= 0:
 		_test_it_answers_only_a_walker_on_the_sidewalk_inside_the_view_and_the_reach(t, crowd, map, street)
 		_test_it_answers_the_nearest_walker(t, crowd, map, street)
+		_test_each_question_answers_the_ground_it_is_asked_on(t, crowd, map, street)
 		_test_a_walker_given_up_leaves_the_crowd_and_the_count_is_the_days(t, crowd, map, street)
 		_test_a_given_up_walker_comes_back_in_a_new_coat(t, crowd, map, street)
 		_test_it_gives_up_nobody_where_nobody_is_in_reach(t, crowd, map, street)
@@ -50,6 +52,54 @@ func _test_it_answers_only_a_walker_on_the_sidewalk_inside_the_view_and_the_reac
 	var car := _place(crowd, map, street, 3.0, CrowdAgent.Kind.CAR, CrowdLanes.road_lane(true, 1.0))
 	t.check(crowd.walker_near(car.position, 400.0, _view_round(car.position)) == Vector2.INF,
 			"a car is never a passer-by")
+
+## The tile at the middle of `tile`, in world px.
+static func _centre_of(tile: Vector2i) -> Vector2:
+	return (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
+
+## The first tile of `kind` this map has, or `(-1, -1)`.
+static func _a_tile_of(map: CityMap, kind: GameEnums.TileType) -> Vector2i:
+	var size := map.size_in_tiles()
+	for y in size.y:
+		for x in size.x:
+			if map.tile_at(Vector2i(x, y)) == kind:
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+## A walker is chosen on a sidewalk or a crossing and nowhere else; the one he already runs at, and the one the crowd
+## gives up, may also stand on the road a walker crosses between a crossing's tiles; nobody is anybody's passer-by
+## on a park, a square, a courtyard or any other ground, whatever the walker's own lane.
+func _test_each_question_answers_the_ground_it_is_asked_on(t: TestRunner, crowd: Crowd, map: CityMap,
+		street: Vector2i) -> void:
+	var may_be_chosen: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING]
+	var may_be_kept: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING,
+			GameEnums.TileType.ROAD]
+	var must_exist: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING,
+			GameEnums.TileType.ROAD, GameEnums.TileType.PARK]
+	for kind: GameEnums.TileType in GameEnums.TileType.values():
+		var tile := _a_tile_of(map, kind)
+		t.check(tile.x >= 0 or not must_exist.has(kind), "this city has a tile of kind %d to stand a walker on" % kind)
+		if tile.x < 0:
+			continue
+		crowd.clear()
+		var walker := _place(crowd, map, street, 3.0)
+		walker.position = _centre_of(tile)
+		var there := walker.position
+		t.check(map.tile_type_at_world(there) == kind, "the walker stands on a tile of kind %d" % kind)
+		t.check((crowd.walker_near(there, 10.0, _view_round(there)) == there) == may_be_chosen.has(kind),
+				"a walker on a tile of kind %d is chosen only on a sidewalk or a crossing" % kind)
+		t.check((crowd.walker_still_near(there, 10.0) == there) == may_be_kept.has(kind),
+				"and is the one he already runs at only on a sidewalk, a crossing or a road tile (%d)" % kind)
+		var given := crowd.give_up_the_walker_at(there, 10.0)
+		t.check((given != null) == may_be_kept.has(kind),
+				"and is given up only there too (%d)" % kind)
+	# The one he already runs at is asked for in her view or out of it, wherever it stands.
+	crowd.clear()
+	var walker := _place(crowd, map, street, 3.0)
+	var there := walker.position
+	var elsewhere := Rect2(there + Vector2(5000.0, 5000.0), Vector2(400.0, 400.0))
+	t.check(crowd.walker_near(there, 10.0, elsewhere) == Vector2.INF and crowd.walker_still_near(there, 10.0) == there,
+			"a walker out of her view is not chosen but is still the one he runs at")
 
 func _test_it_answers_the_nearest_walker(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i) -> void:
 	crowd.clear()

@@ -158,7 +158,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	events.door_holds().use(crowd.door_holds)
 	# The man a van lets out for a passer-by asks the crowd for the walker he runs at and is handed the one it
 	# gives up: the crowd answers, and does all the choosing and the moving.
-	events.passers_by().use(crowd.walker_near, crowd.give_up_the_walker_at)
+	events.passers_by().use(crowd.walker_near, crowd.walker_still_near, crowd.give_up_the_walker_at)
 
 	var blackout := Blackout.new()
 	blackout.name = "Blackout"

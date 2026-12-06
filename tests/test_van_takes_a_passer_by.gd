@@ -5,7 +5,7 @@ extends "res://tests/crowd_street_rig.gd"
 ##
 ## **Why this suite combines modules** (**writing-tests**): the guarantee spans the events and the crowd
 ## through the one seam the composition root wires between them (`SimulationBuilder`'s
-## `events.passers_by().use(crowd.walker_near, crowd.give_up_the_walker_at)`); a suite of either side fakes the
+## `events.passers_by().use(crowd.walker_near, crowd.walker_still_near, crowd.give_up_the_walker_at)`); a suite of either side fakes the
 ## other, so only both together show that the walker the crowd gives up is the one the event draws held, in its
 ## coat, on the frame it leaves the crowd, and that the crowd's count is the day's afterwards. The crowd walks
 ## the street network only a generated city has, so the map is one the generator made
@@ -63,7 +63,7 @@ func _test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t: TestRunner,
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
 			.in_the_city(map).tracing_to(RecordingTrace.new(lines))
 	# The wiring the composition root does (`SimulationBuilder`).
-	surroundings.passers_by().use(crowd.walker_near, crowd.give_up_the_walker_at)
+	surroundings.passers_by().use(crowd.walker_near, crowd.walker_still_near, crowd.give_up_the_walker_at)
 	var van_row := Shipped.rows().by_id("abduction")
 	var man_row := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
 	var her := Vector2(sidewalk_x, up + SHE_STANDS_AHEAD)
