@@ -43,8 +43,9 @@ outside the repository with its probes), reviewed by Opus, built by Sonnet.
   2 with nobody taken; 79 of 86 takes whole in her view while she stands (the bar nine in ten); what the man's own
   source lands on her within 20.6 points nine takes in ten (the bar 25); the costliest take 48.4 points, 5 of 86
   over 25.
-- Walking off when the hand goes up she is never caught at a reaction of 0.6 s or less; the nearest he comes is 89 px
-  against his 38 px lunge; running costs at most 19.2 points.
+- Walking off when the hand goes up she is never caught at a reaction of 0.6 s or less (the house's reaction), where
+  the nearest he comes is 89 px against his 38 px lunge; at a 1.0 s reaction he comes to 25 px and catches her 5
+  times. Running costs at most 19.2 points.
 - About one van met a day from day 8 (1.0, 1.4, 1.1, 1.0 on days 8, 10, 12, 14), never more than two.
 - A drive-by costs her no more than twice a patrol car's pass on the net reading `docs/COSTS.md` prices, after
   `VAN_PEAK` 9.5 (at 12.0 it netted 4.97 against 2.01 at 80 px).
@@ -59,16 +60,20 @@ outside the repository with its probes), reviewed by Opus, built by Sonnet.
 - The worst street tick roughly doubled on van days; the director's owed-row step was cut in #2037, and its lane
   search on a refused van turn is a separate perf fix.
 
-**Picks open to the player's overturn.** The designer's and the orchestrator's picks, each built and named in the
-design and its pull request:
-- The passer-by may be on either sidewalk; the door stays on her side for both kinds, so no door tells them apart.
-- One passer-by in reach is enough "other people around".
+**Picks open to the player's overturn.** Each pull request's description lists its own; the ones a player meets:
+- From the design (its picks 7, 8 and 14 and section 8): the passer-by may be on either sidewalk, and the door stays
+  on her side for both kinds, so no door tells them apart; one passer-by in reach is enough "other people around".
+- From #2029: the man runs at 148 px/s for at most 7.0 s and keeps the walker he chose within 320 px.
+- From #2026: in the front view the held passer-by stands at (-10, -6.6) from the man's feet; the figure nearer the
+  viewer is drawn over the other. From #2028: the held passer-by eases 0.3 px for each pixel the man walks.
+- From #2027: the van running her over is its own traffic loss, `unmarked_van`, with a car's line.
+- From #2025: the mark over her head is withheld for both men while the hand is up (the orchestrator's pick 9).
 - 240 px round the door, not 80 px (the orchestrator's reading of inbox #2013 against inbox #2016, both in
   downy-owl): 80 px would stop the van beside the person and mark them before the grab.
 - Exactly one of each kind per two vans (a bag of two), not a coin a van.
 - The man walks back at the on-foot man's departure pace, not the pursuit's.
 - A van the director forces is handed as it is; a van that waits for room keeps the kind its marble drew.
-- The van that takes a passer-by costs her the same route detour as the one that comes for her.
+- From the design: the van that takes a passer-by costs her the same route detour as the one that comes for her.
 
 **Rejected or not built.**
 - The orchestrator's first pick, a masked man stepping out of a parked van: the player's answer replaced it.
