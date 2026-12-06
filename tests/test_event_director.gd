@@ -1065,23 +1065,27 @@ func _test_vans_that_share_their_errands_are_drawn_one_per_run(t: TestRunner) ->
 						"share %d, seed %d: each is the van row, sent ahead as the van is"
 						% [share, seed_value])
 
-## **Which of a pair comes for her is drawn**, not alternated: over the streams 1 to 12 the van that
-## comes for her is the first of its pair on some and the second on others (streams 1 to 12 give six
-## and six as the bag draws them), so a director that always sent the van that comes for her first,
-## or strictly alternated, fails.
+## **Which of a pair comes for her is drawn**, not fixed: with four pairs of vans sent on each of the
+## streams 1 to 12, on some stream two of its pairs differ in which van of the pair comes for her. A
+## director that always sent the van that comes for her first, or second, or strictly alternated the
+## kinds from either start, gives every pair of every stream the same order and fails; so does a
+## stream-wide pick of the starting kind. Each pair holds one of each kind by the bag, which the case
+## above holds.
 func _test_which_of_a_pair_comes_for_her_is_drawn(t: TestRunner) -> void:
 	var row := _van_sharing(2)
-	var first_comes := 0
-	var second_comes := 0
+	var streams_that_differ := 0
 	for seed_value in range(1, 13):
-		var vans := _vans_sent(row, 2, EventDef.HEAT_HUNTS_LEVEL, seed_value)
-		if vans.size() == 2 and vans[0].takes_a_passer_by_by() == null:
-			first_comes += 1
-		elif vans.size() == 2:
-			second_comes += 1
-	t.check(first_comes > 0 and second_comes > 0,
-			"the van that comes for her is first on some streams and second on others (%d, %d)"
-			% [first_comes, second_comes])
+		var vans := _vans_sent(row, 8, EventDef.HEAT_HUNTS_LEVEL, seed_value)
+		if vans.size() != 8:
+			t.check(false, "stream %d: every van is handed out (%d)" % [seed_value, vans.size()])
+			continue
+		var firsts: Array[bool] = []
+		for pair in 4:
+			firsts.append(vans[2 * pair].takes_a_passer_by_by() == null)
+		if firsts.has(true) and firsts.has(false):
+			streams_that_differ += 1
+	t.check(streams_that_differ > 0,
+			"on some stream two pairs differ in which van comes for her (%d of 12)" % streams_that_differ)
 
 ## **The two kinds of van the hunting heat sends differ in nothing but the errand**: the director sites
 ## the leg with the hot copy and hands out either, so their speed, body, field, warning, ground,
