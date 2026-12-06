@@ -19,12 +19,11 @@ extends RefCounted
 ## candidate rather than of a junction box and the sidewalks to it — `keeps_the_walk_joined()`. The
 ## day's rules themselves are stated over a day's `Corridor`, which a walk that is not a tree has
 ## none of; and the line rule alone would not be enough if it could: a chain also joins a street in the
-## middle of a block, out of an alley, a park or a courtyard, and a van and a roadblock either side
-## of that mouth shut it while the street's far sidewalk stays open from junction to junction.
+## middle of a block, out of an alley, a park or a courtyard, and a roadblock and a burst's crater either
+## side of that mouth shut it while the street's far sidewalk stays open from junction to junction.
 ##
-## **Everything is counted as it stands for the whole walk, at the body it actually has.** A van
-## that hunts stays parked and solid until long after it has noticed her, a roadblock's band stands
-## after its guard has left (`EventBarrierPost.stand_as_the_barrier()`), and a burst leaves its
+## **Everything is counted as it stands for the whole walk, at the body it actually has.** A roadblock's
+## band stands after its guard has left (`EventBarrierPost.stand_as_the_barrier()`), and a burst leaves its
 ## crater where it went off for the rest of the sequence — so a row that spawns a solid successor
 ## is counted at the successor's body too (`solids_of()`). Mobile rows are traffic and close no
 ## ground. Each body is where `BodyStance.pieces()` puts it, as `EventInstance.setup()` will —
@@ -33,12 +32,12 @@ extends RefCounted
 ## decides whether a lane survives.
 ##
 ## **And the ground a catch shuts where its row holds its place is counted as ground she cannot
-## cross** (`held_by()`, `EventDef.catch_shuts_within()`): the van's 54px, round where it is parked,
-## takes her however open the ground under it is, so a sidewalk kept open past the van's 22px body
-## but not past its reach is a walk that ends the section. A pursuer's post counts, since he notices
-## her before she could come within his catch; the roadblock guard's 28px lies inside his band, so
-## the band is what holds her there. A row that moves is somewhere else by the time the walk
-## gets there.
+## cross** (`held_by()`, `EventDef.catch_shuts_within()`): a catch round where its row holds its place
+## takes her however open the ground under it is, so a sidewalk kept open past a body but not past
+## its catch is a walk that ends the section. A pursuer's post counts, since he notices her before
+## she could come within his catch; the roadblock guard's 28px lies inside his band, so the band is
+## what holds her there. A row that moves is somewhere else by the time the walk gets there, the
+## escape's unmarked van, which drives, included.
 ##
 ## **The seals are counted like everything else.** They stand on the streets and alleys the walk
 ## does not use, but an alley's mouth wall (`SealPlanner.alley_mouth_wall()`) lies along the street

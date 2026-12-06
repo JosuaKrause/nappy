@@ -177,7 +177,7 @@ The events:
   are counted apart** (`HuntSpec.counting_its_men_as()`, `EventDef.charges_counted_as()`): the man who comes for her
   counts as `van-hunter` (`-warned`, `-chased` and one of `-caught`, `-shaken`, `-outlasted`, `-ended`) and the man
   who takes a passer-by as `van-taker` (`-warned`). Neither counts under `policeman-giving-chase` or
-  `guardsman-giving-chase` any more, so those names count the torn poster's pursuer, the patrol car's man and the raid's men.
+  `guardsman-giving-chase`, so those names count the torn poster's pursuer, the patrol car's man and the raid's men.
   **The day-3 lesson's dog has its own set**, `nappy-day-3-dog-tutorial-chased`, `-caught`,
   `-shaken`, `-outlasted` and `-ended` *(PLAYTEST-141: "we need to record like dog tutorial")*, and
   does not also send the dog's: `charging_dog`'s `max_per_day` of 3 holds on day 3 for the dogs the

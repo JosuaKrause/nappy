@@ -55,7 +55,7 @@ const HEAT_PRESSES_POPULATION := 1.6
 ## **One look per row, and every look is a thing rather than a category.** A category is something
 ## one more row can always be put into, until a man shouting, a street musician, a poster crew, a
 ## protest and the robbery that ends the day are one `person.svg`, and a delivery van, a fire engine,
-## a police car and the unmarked van that takes the baby are one van. The entity itself carries most
+## a police car and the unmarked van are one van. The entity itself carries most
 ## of the visual vocabulary, so a shared picture makes a complaint about one row indistinguishable
 ## from a complaint about another.
 ##

@@ -2008,19 +2008,18 @@ above everything round him. See `docs/EVENTS.md`, "The escape — the walk fille
 
 **Nothing on the walk closes a street.** *(Inbox #747: "one sidewalk must be open if they're
 en-route. the escape's street should not have fully blocking events like in the normal game.")*
-A roadblock's band leaves the far sidewalk open past it, a parked van shuts the sidewalk it stands
-on, and a burst's crater narrows the road's edge — and every street either chain walks keeps at
+A roadblock's band leaves the far sidewalk open past it and a burst's crater narrows the road's edge — and every street either chain walks keeps at
 least one of its two sidewalks walkable from junction to junction past all of them together,
-and past a parked van's reach as well as its body, standing as they stand for the whole walk: the hunting van stays parked, the band stays after its
+and past the reach of a guard's catch as well as its body, standing as they stand for the whole walk: the band stays after its
 guard has gone, and the crater stays where the burst was. The seals off the chains count too: an
 unused alley's mouth wall stands in the alley's end tile, beside the chain street it opens onto, and
 can narrow that sidewalk's outer lane. **And nothing standing on the walk cuts it anywhere else**: where a chain leaves a street
 in the middle of a block, through an alley, a park or a courtyard, the ground around a placement
-still joins up everything it joined without it, so a van and a roadblock either side of an alley's
+still joins up everything it joined without it, so a roadblock and a burst's crater either side of an alley's
 mouth cannot shut it while the street's far sidewalk stays open. Each placement is checked before
 it is accepted (`WalkGround.accepts()`: the day's own sidewalk-band reading asked of both bands, and
-the day's line rule at a junction asked of the ground around the placement), so a van and a
-roadblock can stand on the same side of a street and never on opposite sides of it, and the walk
+the day's line rule at a junction asked of the ground around the placement), so a roadblock and a
+burst's crater can stand on the same side of a street and never on opposite sides of it, and the walk
 from the service exit reaches both exits past everything that stands on it.
 
 **And the streets of the walk carry the route's kerb tint**, the faint yellow on the curbstones a

@@ -24,7 +24,7 @@ extends RefCounted
 ## trucks > explosions > vans > barriers > empty")*: army trucks, off-screen explosions, unmarked
 ## vans and roadblocks (the barriers), then empty. **The two rows that take her have the fewest
 ## marbles of the four**, vans and roadblocks, and the trucks and explosions, which only wake the
-## baby, make up the rest: a van's catch and a guard's end the section.
+## baby, make up the rest: the catch of the man a van lets out and a guard's end the section.
 ##
 ## The empty marbles, where the street that draws one stands nothing, are counted apart from that
 ## order, since a marble a street's rules refuse stays in the bag (`ViewBag`), so the empty marbles
