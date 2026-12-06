@@ -1382,8 +1382,11 @@ func _hand_out(next: EventDef, from_the_bag: bool) -> EventDef:
 
 ## **Which of its two kinds a vehicle of `def` is**, for a row whose copy today shares its vehicles
 ## (`EventDef.comes_for_her_one_in()` above 1: the unmarked van from the hunting rung): one marble
-## from the row's own bag of that many, one of them "for her", so of any that many handed out exactly
-## one comes for her and the rest are the row's cold copy, whose man takes a passer-by. `def` itself
+## from the row's own bag of that many, one of them "for her", refilled when it runs empty: each run
+## of that many drawn in turn (the first two of the day, the next two, ...) holds exactly one that comes
+## for her, so no more than two that come for her and fewer than twice that many of the cold kind come in a row;
+## a window that straddles a refill holds no such thing, and a van that waits for room is met after
+## vans drawn later. The rest are the row's cold copy, whose man takes a passer-by. `def` itself
 ## where the marble says "for her" and for every row that shares nothing. The cold copy is sited as
 ## `def` was: the two differ in nothing a siting reads.
 func _of_its_kind(def: EventDef) -> EventDef:

@@ -250,7 +250,7 @@ marbles spent unmet. **A row whose copy today shares its vehicles between two er
 second bag of its own, of that many marbles, one of them "for her", drawn each time one of its marbles is
 handed out (`EventDirector._of_its_kind()`): the marble that says "for her" hands out the row as it is
 at the heat, the others its cold copy, whose man takes a passer-by. Its own stream, off the route bag's
-seed, so it draws nothing from the director's; of any that many vans handed out one comes for her. The
+seed, so it draws nothing from the director's; each run of that many vans drawn in turn (the first two of the day, the next two, and so on: the bag refills when it runs empty) holds exactly one that comes for her, so no more than two that come for her, and fewer than twice that many of the cold kind, come in a row; a van that waits for room is met after vans drawn later. The
 escape's van shares nothing (`EventCatalogue.escape_van()`). A row owed as itself — a sprinkled dog, a forced row — is not a marble; the
 return's patrols are rigged marbles (below).
 `tests/probes/olive_badger_route_mix.gd` measures the mix against the rows' weights over many seeds.
@@ -2398,7 +2398,7 @@ her day or stops her.
 the day; the other van of the two is the cold van, whose man takes a passer-by as below the rung. The
 director draws which each van is from a bag of two marbles, one of them "for her"
 (`HuntSpec.one_in()`, `EventDirector`'s kind bag, "What she meets on her route is drawn from a marble
-bag"), so of any two vans handed out from the rung one is each. The two are one picture and one raised hand, and neither raises the mark over her head or the doubled
+bag"), so each two vans drawn in turn from the rung (the first two of the day, the next two, ...) hold one of each kind, and no more than two of one kind come in a row. The two are one picture and one raised hand, and neither raises the mark over her head or the doubled
 red caret while his hand is up (`WarningSpec.by_the_raised_hand_alone()`, set by the van's own hunt, `HuntSpec.warning_by_his_raised_hand_alone()`), so the one cannot be told from the other until he moves. His warning in that second is the raised hand, a picture, and the van stopping to let him out, a motion. The
 escape's van always comes for her (`EventCatalogue.escape_van()`: the row at full heat with no rung,
 so no heat moves it), and no van stands at dawn, on a day or in the escape.

@@ -75,7 +75,9 @@ var _names_its_mens_catch := false
 
 ## **How many of the vehicles this hunt is on come for her, as one in this many**: the other vehicles,
 ## which are the row's cold copy, take a passer-by (`EventDirector` draws which each one is from a bag of
-## this many marbles, one of them "for her", so of any this many handed out exactly one comes for her).
+## this many marbles, one of them "for her", refilled when it runs empty: each run of this many drawn
+## in turn, the first of the day and the next, holds exactly one that comes for her; a run that
+## straddles a refill need not).
 ## 1 for a hunt that every vehicle keeps. Said by the unmarked van's rung, whose live hunt is the
 ## taker's below the rung and the one that comes for her from it (`one_in()`); the escape's van is
 ## the same hunt at one in one.
