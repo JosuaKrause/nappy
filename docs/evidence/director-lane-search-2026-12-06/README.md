@@ -8,8 +8,8 @@ percentile over the window was 3.8 ms. After the change it is 2.2 ms (the sum of
 hands out the same rows on the same ticks in the same places: the forced-van and the unforced digests
 of every city are the same before and after, and the same as the ones #2037's evidence records.
 
-**Limits.** A headless workload on one machine that was running other work (the one-minute load
-average is the column `load_avg_1min`, column `load_avg_1min` of `runs.csv`), not a phone frame. The
+**Limits.** A headless workload on one machine that was running other work (the machine's
+one-minute load average at each pass is the column `load_avg_1min` of `runs.csv`), not a phone frame. The
 cost is not gone: a refused turn on 4242 day 9 still spends about 1.4 ms in the leg and the rest in
 the sweep's own setup; the three remaining pieces are listed below. Only seed 4242, day 9 was
 profiled piece by piece; the other three cities' turns were measured as a whole, and what they
