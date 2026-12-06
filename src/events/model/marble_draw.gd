@@ -45,7 +45,7 @@ extends RefCounted
 ##
 ## A row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew) is drawn and laid as any
 ## other and kept with no position, for her walk to site (`_as_drawn()`), so the rows laid after it
-## are judged without it. A row handed to the director (`hands_to_the_director`, the escape's trucks)
+## are judged without it. A row handed to the director (`hands_to_the_director`, the escape's trucks and vans)
 ## is judged alone among the plans handed in, kept with no position, and laid nowhere in the unit. Every location of the unit left open, or holding a beat her
 ## walk stood on it, ends recorded as drawn.
 ##

@@ -1317,8 +1317,8 @@ func _test_the_escape_leaves_its_trucks_to_the_director(t: TestRunner) -> void:
 
 ## **A plan draws a couple of full bags over the whole escape** *(inbox #2030 in leafy-yak: "it's the
 ## bag count. I would expect her to draw a couple of full bags during the entire escape")*: the
-## whole walk draws from one bag, and the rows the plan holds (the trucks owed to the director and the
-## vans, roadblocks and explosions placed) are marbles taken from it, so at least two bags' worth of
+## whole walk draws from one bag, and the rows the plan holds (the trucks and vans owed to the director and
+## the roadblocks and explosions placed) are marbles taken from it, so at least two bags' worth of
 ## them were drawn, on average over the seeds (a small city draws a little less than two bags). The
 ## empty marbles a street draws are no row of the plan and are left out of the count, so the bound is
 ## a floor.

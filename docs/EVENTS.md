@@ -2709,7 +2709,7 @@ draws, to about seven vans owed and five roadblocks placed (the record striped-p
 others are what `--escape-bag` plays: bag `A` is the 10, 8, 3, 2 and
 9 the escape shipped with, `B` the player's order with the freed marbles spread over the other rows,
 `D` the 14, 12, 3, 2 and 1 of the lilac-marten entry, `F` the 36, 26, 3, 2 and 1 whose plan draws less than one
-bag, `C` the bag of `A` drawn twice a street, whose walk
+bag, `G` the default with 2 vans and 1 roadblock (11, 8, 2, 1 and 1, which holds as many empty marbles as roadblocks), `C` the bag of `A` drawn twice a street, whose walk
 ground keeps the plans of its trial layouts standing, so it stays sound and leaves less room. **A
 truck's or a van's marble is the director's to send and is not one of the street's marbles**: the street owes every one it
 draws (at most six, `MarbleDrawJob.OWED_A_UNIT_AT_MOST`, which binds about once a plan), laid nowhere in it, and draws on, so it
@@ -2734,9 +2734,9 @@ what the plan stands and walks the game's own plan with the game's own walker (`
 `--start-escape city --route tunnel`). **That walker is a plain one**: it does not play the lure, so the
 walks it loses are the walks into a posted roadblock band, whose guard charges a straight walker;
 a player who lures the guard off, as the next section says, is
-not the walker the probe measures. Under the default bag, which draws two roadblock bands and two vans'
-men a plan more than a bag of one draw, it is caught on every walk, by a roadblock's guard on most and
-by a van's man on the rest (the record striped-puffin has the walks). **The draw is the day's own**: `EventScheduler.build_day()`
+not the walker the probe measures. A posted roadblock band on its chain catches it, and the default bag stands 3.3 more roadblocks
+and owes the director 4.5 more vans a plan than bag `F`, which draws less than one bag, so it
+gets out of fewer walks (the record striped-puffin has the measured walks). **The draw is the day's own**: `EventScheduler.build_day()`
 runs the same dawn phases for the escape as for a day, the phases that place the catalogue's
 rows find none for a walk with a bag of its own (`DawnContext.catalogue_rows()`), and
 `DawnDraw` draws the walk's streets (`DayLocations.along()`, `DayUnits`, `MarbleDraw`) with

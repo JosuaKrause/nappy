@@ -61,10 +61,9 @@ var _marbles_a_unit := 0
 ## `(row: EventDef) -> bool`: whether a drawn row is the director's to send ahead of her.
 var _hands_to_the_director := Callable()
 
-## **The most rows a unit owes the director**: a street draws trucks until a row it can stand fits,
-## and a bag of nothing else would draw them for ever. Under the default bag it binds about once a
-## plan (29 refusals in 1530 draws over the probe's 24 seeds), and the rows it refuses stay in the
-## bag for the streets after it.
+## **The most rows a unit owes the director**: a street draws trucks and vans until a row it can stand
+## fits, and a bag of nothing else would draw them for ever. Under the default bag it binds about once
+## a plan, and the rows it refuses stay in the bag for the streets after it.
 const OWED_A_UNIT_AT_MOST := 6
 
 var _unit: PlacementUnit
@@ -321,7 +320,7 @@ func _take_the_marble() -> void:
 	_made += 1
 	_lay_active = false
 
-## **Whether the row is one the event director sends** (`hands_to_the_director`, the escape's trucks):
+## **Whether the row is one the event director sends** (`hands_to_the_director`, the escape's trucks and vans):
 ## such a marble is taken and owed, as many times as it comes up, laid nowhere in the street (alone
 ## among the plans handed in, to be judged, and held in `_owed` outside the layout) and not one of
 ## the street's marbles, so the street draws on until a row it can stand fits, or nothing the bag
