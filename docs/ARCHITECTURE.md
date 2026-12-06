@@ -247,7 +247,7 @@ src/
 	    sent_ahead.gd         how the director sends a row ahead of her: at once or warned first
 	    aftermath.gd          the rows one brings after it: its scar, what it leaves, what it calls in
 	    vehicle_spec.gd       a car that drives: solid in every state, lethal only in front of it
-	    take_spec.gd          how a man a van lets out takes a passer-by: how far he looks, his contact, when he gives up
+	    take_spec.gd          how a man a van lets out takes a passer-by: how far he looks, how fast he runs, his contact, when he gives up
 	    passer_by.gd          a passer-by the crowd gave up to the man who took them: where they stood and their coat
 	    lethal_spec.gd        whether contact ends her day and the reach it is measured from
 	    hold_spec.gd          whether a row holds her when she comes to it: its seconds, its reach, whether it holds again
@@ -445,8 +445,9 @@ src/
 	                         door holds her; told once a tick by the manager, handed to every live
 	                         event, which hands it on to its behaviours and its excitement
 	  passers_by.gd         who in the crowd a man may take (`PassersBy`): the nearest walker to a place within
-	                         a reach and wholly inside her view, and the taking of him; answers nobody until the
-	                         composition root hands it the crowd's answer
+	                         a reach and wholly inside her view, the walker he already runs at wherever it
+	                         walks, and the taking of one; answers nobody until the composition root hands it
+	                         the crowd's answers
 	  event_sources.gd      a day's live events as one set of things that charge her
 	                         (`EventSources`): the door's toll alone inside a held door, a region
 	                         boundary's structures as their strongest
@@ -1301,7 +1302,7 @@ method answers the run flow's `day_started` (a walk begun, its day read off the 
 it each boot's flow, `listen_to_the_flow()`) or an `EventBus` signal — `run_begun`, `day_ended`
 (which carries what ended the day), `run_restarted`, `run_ended`, the resistance's own `resistance_contact_available`/
 `resistance_step_completed`/`_step_failed`/`_mark_seen`, `event_sighted`, `event_lit_unmet`,
-`city_gone_dark`, `pursuit_warned`/`pursuit_began`/`pursuit_caught`/`pursuit_cut_short`/`pursuit_ended`, `poster_torn`, `poster_pursuit_sent`,
+`city_gone_dark`, `pursuit_warned`/`pursuit_began`/`pursuit_caught`/`pursuit_cut_short`/`pursuit_ended`, `poster_torn`, `poster_pursuit_sent`, `passer_by_taken`,
 `player_detained`, `escape_begun`/`escape_city_entered`/`escape_lost`/`escape_out`,
 `tutorial_place_entered` (the places of day 2's route, told by `DayController`), `controls_chosen`, `run_mode_chosen` and `went_back_to_a_checkpoint` — decides nothing and writes nothing back. Sends only on a released web build
 with `?debug=1` unasked and `window.goatcounter.count` actually present — `GoatCounterOutbox.may_ever_send()` and `send()`'s `present` are the gate, and

@@ -984,6 +984,12 @@ func start_recipe_route(marbles: Array, pre_bag: Array, owed: int, first_after: 
 func door_holds() -> DoorHolds:
 	return _door_holds
 
+## **The crowd's passers-by the men a van lets out ask for and take** (`PassersBy`): the one the world's
+## events are all set up in, answered nobody until the builder hands in the crowd's own
+## (`PassersBy.use()`); a rig with no crowd leaves it so.
+func passers_by() -> PassersBy:
+	return world.surroundings().passers_by()
+
 ## Hands in who is told the ground a body placed after dawn stands on, the crowd's call that
 ## recycles a car standing there (`EventStreaming.use_body_listener()`).
 func use_body_listener(listener: Callable) -> void:

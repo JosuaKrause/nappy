@@ -524,6 +524,19 @@ func re_enter() -> void:
 	_held_back = false
 	_recycle()
 
+## **Leaves the crowd because an event took it** (`Crowd.give_up_the_walker_at()`), through the one
+## recycle path every way a body leaves goes through (`_recycle()`), so the slot and the door hold it had
+## are given back by the function that always gives them back (`LaneStrategy.on_recycled()`), and it
+## comes back in at the field's edge **in a new coat** (`_dress()`, as a fresh placement rolls one), so
+## the person taken does not walk back in. The crowd's count stays the day's.
+func be_given_up() -> void:
+	_recycle()
+	_dress()
+
+## Whether this body is held inside a checkpoint hut and not drawn (`LaneStrategy.is_held_at_a_door()`).
+func is_held_at_a_door() -> bool:
+	return _strategy.is_held_at_a_door()
+
 ## Hands the strategy the collaborators its lane work uses every frame and that never change under it
 ## (the map, the crowd's field, the day's traffic and pockets, its own random stream and held move),
 ## so it holds them rather than asking for each one again every time it needs it.

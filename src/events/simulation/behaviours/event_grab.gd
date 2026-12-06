@@ -4,8 +4,13 @@ extends EventBehaviour
 ## `TakeSpec`; inbox #2013 in downy-owl: "someone getting out grabbing the person and taking them in"). He
 ## is the other kind's man until his raised-hand second is over, everything about him the same
 ## (`EventPursuit` stands him through his notice as it stands the man who comes for her); then he runs at
-## the nearest passer-by in her view who is within `TakeSpec.grabs_within()` of him, and:
+## the nearest passer-by in her view who is within `TakeSpec.grabs_within()` of him, at `TakeSpec.runs_at()`, and:
 ##
+## - **the one he runs at stays his**: once he runs at a walker he keeps running at that walker, asked for
+##   first on every tick by where it stood a tick ago (`PassersBy.the_one_at()`: in her view or out of it, across
+##   a road tile on its way over the street, and whoever else stands nearer him), until he takes it, it is farther
+##   than `TakeSpec.grabs_within()` from him, the crowd has given it to another or his time is up; only then is
+##   the nearest in her view and in reach his quarry;
 ## - within `TakeSpec.contact()` of one, the crowd gives that walker up (`PassersBy.take()`) and he
 ##   holds them, writing one `taken` line, and walks back to the van's door along his own trail
 ##   (`EventOfficer`, `EventDeparture`);
@@ -41,8 +46,17 @@ var _navigator: Navigator
 var _mover: Mover
 ## Where his one `taken` line goes (`EventSurroundings.trace()`).
 var _trace: RunTrace
+## Where a take is told to whoever counts them (`EventReports`, the world's).
+var _reports: EventReports
+
+## How far a walker he runs at can have moved between two of his ticks, in px: how near the place he last saw
+## it is asked for: more than the crowd's fastest walker covers in a tick.
+const QUARRY_MOVES_WITHIN := 24.0
 
 var _stage := Stage.WAITING
+## Where the walker he runs at stood on his last tick, `Vector2.INF` before he runs at one. Not saved: a
+## run put back picks the nearest in her view again.
+var _quarry_at := Vector2.INF
 ## How long he has run at one, in seconds.
 var _runs_for := 0.0
 ## Whom he holds, or null.
@@ -51,9 +65,11 @@ var _held: PasserBy = null
 var _vehicle_id := ""
 
 ## Handed, as his event is set up, the figure he moves, where she is, his row, how he takes, the map
-## and ground he runs over, the passers-by he may ask for and where his one run-log line goes.
+## and ground he runs over, the passers-by he may ask for, where his one run-log line goes and where a
+## take is reported.
 func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, map: WorldMap,
-		navigator: Navigator, mover: Mover, passers_by: PassersBy, trace: RunTrace) -> void:
+		navigator: Navigator, mover: Mover, passers_by: PassersBy, trace: RunTrace,
+		reports: EventReports) -> void:
 	_figure = figure
 	_where = where
 	_row = row
@@ -64,6 +80,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, map: 
 	_mover = mover
 	_passers_by = passers_by
 	_trace = trace
+	_reports = reports
 
 ## Let out of the van whose row is `vehicle_id`, which his line names.
 func let_out_of(vehicle_id: String) -> void:
@@ -81,8 +98,8 @@ func held() -> PasserBy:
 func is_running() -> bool:
 	return _stage == Stage.RUNNING
 
-## **One tick**: nothing through his notice; then the nearest passer-by in reach in her view is run
-## at, taken at contact, or none is and he walks back.
+## **One tick**: nothing through his notice; then the one he runs at (before he runs at one, the nearest
+## passer-by in reach in her view) is run at, taken at contact, or none is and he walks back.
 ##
 ## Overrides EventBehaviour.step.
 func step(delta: float) -> void:
@@ -90,12 +107,15 @@ func step(delta: float) -> void:
 		return
 	if _figure.is_gone() or _figure.is_on_its_way_out() or _figure.is_telegraphing():
 		return
-	var quarry := _passers_by.nearest(_figure.place(), _take.grabs_within(), _her_view())
+	var quarry := _the_one_he_runs_at()
+	if quarry == Vector2.INF:
+		quarry = _passers_by.nearest(_figure.place(), _take.grabs_within(), _her_view())
 	if _stage == Stage.WAITING:
 		if quarry == Vector2.INF:
 			_give_up("no passer-by in reach")
 			return
 		_stage = Stage.RUNNING
+	_quarry_at = quarry
 	_runs_for += delta
 	if quarry == Vector2.INF or _runs_for >= _take.gives_up_after():
 		_give_up("none reached in time")
@@ -105,6 +125,17 @@ func step(delta: float) -> void:
 		return
 	_run_at(quarry, delta)
 
+## Where the walker he ran at on his last tick stands now, wherever it walks (in her view or out of it,
+## and whoever else is nearer him), or `Vector2.INF` when he runs at none yet, it is beyond his reach or the
+## crowd has none there any more.
+func _the_one_he_runs_at() -> Vector2:
+	if _quarry_at == Vector2.INF:
+		return Vector2.INF
+	var found := _passers_by.the_one_at(_quarry_at, QUARRY_MOVES_WITHIN)
+	if found == Vector2.INF or _figure.place().distance_to(found) > _take.grabs_within():
+		return Vector2.INF
+	return found
+
 ## The world rect her view is, or none where nothing has looked through a camera.
 func _her_view() -> Rect2:
 	var view := _where.view()
@@ -112,7 +143,7 @@ func _her_view() -> Rect2:
 
 func _run_at(quarry: Vector2, delta: float) -> void:
 	var toward := quarry - _figure.place()
-	var step := minf(_pursuit.speed() * delta, toward.length())
+	var step := minf(_take.runs_at() * delta, toward.length())
 	_figure.turn_to(toward.normalized())
 	var moved: Vector2 = _navigator.step(_figure.place(), _figure.heading() * step, _mover)
 	_figure.step_by(moved)
@@ -128,6 +159,7 @@ func _grab(quarry: Vector2) -> void:
 	_stage = Stage.HOLDING
 	_trace.note("taken", "'%s' takes a passer-by at %s, %.0fpx from her" % [_vehicle_id,
 			RunTrace.tile(_map.world_to_tile(_figure.place())), _distance_from_her()])
+	_reports.tell_passer_by_taken()
 	_figure.be_done()
 
 ## He has nobody: he walks back and gets in as a man who was shaken off does.

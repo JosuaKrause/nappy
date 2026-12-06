@@ -336,7 +336,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_navigator = _surroundings.navigator()
 	_mover = mover_for(definition)
 	_composed = EventBehaviours.compose(definition, _where, _figure, _map, _navigator, _mover,
-			_surroundings.trace(), _surroundings.lights(), _move, _surroundings.passers_by())
+			_surroundings.trace(), _surroundings.lights(), _move, _surroundings.passers_by(), _reports)
 	_move.use_body_radius(_mover.body_reach())
 	_sight = Mover.of(_mover.layers_blocked() & ~Mover.STREETS)
 	# A pursuer whose row walks round buildings to her (the roadblock's posted guard) holds his way
@@ -499,6 +499,24 @@ func _would_let_its_men_out_clear_of_her() -> bool:
 			if feet.distance_to(her) < gap:
 				return false
 	return true
+
+## **Whether a van that takes a passer-by has one to take**: a walker on a sidewalk or a crossing, whole in her view, within
+## `TakeSpec.stops_within()` of the door her side its man gets out at, as the crowd answers
+## (`PassersBy.nearest()`); the stop's last condition (`EventInvestigation`). Always true for a vehicle whose
+## man comes for her or that lets nobody out, and for one not yet handed its man: nobody is owed a take
+## there. With no view told it nobody is in sight, as the man's own run asks (`EventGrab`).
+func _has_someone_to_take() -> bool:
+	if _its_officer == null or not _its_officer.is_after_a_passer_by():
+		return true
+	var view := _where.view()
+	var inside := view.camera_view() if view != null else Rect2()
+	var reach := _its_officer.pursuit().take().stops_within()
+	var count := _def.lets_out()
+	for i in count:
+		var door := where_its_officer_may_get_out(_its_officer, i, count)[0]
+		if _surroundings.passers_by().nearest(door, reach, inside) != Vector2.INF:
+			return true
+	return false
 
 ## The world rect his warning picture fills, at the widest and tallest of its views, standing on his
 ## feet: a roadblock's guard at the post on her side of the band
@@ -2144,6 +2162,11 @@ class Figure:
 	## (`EventInstance._would_let_its_men_out_clear_of_her()`).
 	func would_let_its_men_out_clear_of_her() -> bool:
 		return _of._would_let_its_men_out_clear_of_her()
+
+	## Whether a vehicle that takes a passer-by has one in reach of where its man gets out
+	## (`EventInstance._has_someone_to_take()`).
+	func has_someone_to_take() -> bool:
+		return _of._has_someone_to_take()
 
 	## Whether it warns by radius rather than by a clock (`EventInstance.warns_by_radius()`).
 	func warns_by_radius() -> bool:

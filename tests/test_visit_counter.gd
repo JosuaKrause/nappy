@@ -470,6 +470,9 @@ func _test_every_tear_and_every_hold_is_sent(t: TestRunner) -> void:
 	counter.bus.poster_pursuit_sent.emit()
 	t.check(counter.sent.back() == "nappy-day-%d-poster-pursuit" % day,
 		"a tear that sends a pursuer on foot sends its own poster-pursuit")
+	counter.bus.passer_by_taken.emit()
+	t.check(counter.sent.back() == "nappy-day-%d-van-took-a-passer-by" % day,
+		"a passer-by the unmarked van's man took sends its own van-took-a-passer-by")
 	_done(counter)
 
 ## Day one's milestones, each answered from its own `EventBus` signal: the first encounter left

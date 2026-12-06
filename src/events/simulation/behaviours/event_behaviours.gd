@@ -88,7 +88,7 @@ func in_tick_order() -> Array[EventBehaviour]:
 ## him through his notice and leaves him alone once it is over, and the grab runs him then.
 static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figure,
 		map: WorldMap, navigator: Navigator, mover: Mover, trace: RunTrace, lights: TrafficSignals,
-		move: MoveProposal, passers_by: PassersBy = null) -> EventBehaviours:
+		move: MoveProposal, passers_by: PassersBy = null, reports: EventReports = null) -> EventBehaviours:
 	var made := EventBehaviours.new()
 	# The siblings another behaviour is handed are made first; each ticks in its own place below.
 	var on_foot: EventOfficer = null
@@ -97,7 +97,8 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 	var grab: EventGrab = null
 	if row.is_after_a_passer_by():
 		grab = EventGrab.new(figure, where, row, map, navigator, mover,
-				passers_by if passers_by != null else PassersBy.new(), trace)
+				passers_by if passers_by != null else PassersBy.new(), trace,
+				reports if reports != null else EventReports.new())
 		made._grab = grab
 	var barrier_post: EventBarrierPost = null
 	if row.leaves_its_body():

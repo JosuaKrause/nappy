@@ -901,6 +901,17 @@ const PURSUIT_MIN_NOTICE := 1.5
 ## of what the whole answer costs her.
 const PURSUIT_SHAKEN_OFF := 0.35
 
+## **The slowest a pursuer on foot may go**, in px/s: `PURSUIT_MIN_MARGIN` faster than a walk, so walking away
+## cannot end a chase. The band's one statement: `validate_pursuit()` and the pace of the man who takes a passer-by
+## (`EventDef.runs_at_a_passer_by_outside_the_band()`) read it here.
+func pursuit_speed_floor() -> float:
+	return WALK_SPEED + PURSUIT_MIN_MARGIN
+
+## **The fastest a pursuer on foot may go**, in px/s: `PURSUIT_MIN_MARGIN` slower than a run, so running away always
+## ends a chase.
+func pursuit_speed_ceiling() -> float:
+	return RUN_SPEED - PURSUIT_MIN_MARGIN
+
 ## The pursuit fairness contract, and the one place it is stated.
 ##
 ## `validate_event`'s escape-distance rule is about walking out of a *field*, and a pursuer has no
@@ -960,11 +971,11 @@ const PURSUIT_SHAKEN_OFF := 0.35
 func validate_pursuit(id: String, speed: float, chase_time: float, inner: float,
 		telegraph: float, notice_within := 0.0, outer := 0.0, standoff_from := 0.0,
 		arrives_chasing := false, sets_off_beside_her := false, least_gap := 0.0) -> bool:
-	if speed < WALK_SPEED + PURSUIT_MIN_MARGIN:
+	if speed < pursuit_speed_floor():
 		push_error("Unfair pursuit '%s': %.0fpx/s is not enough faster than a walk (%.0f)"
 				% [id, speed, WALK_SPEED])
 		return false
-	if speed > RUN_SPEED - PURSUIT_MIN_MARGIN:
+	if speed > pursuit_speed_ceiling():
 		push_error("Unfair pursuit '%s': %.0fpx/s cannot be outrun (%.0f)"
 				% [id, speed, RUN_SPEED])
 		return false

@@ -1,0 +1,6 @@
+50:   0.0  ahead    abduction stops at (114,54), 135px from her, and a policeman gets out for a passer-by
+62:   0.0  taken    'abduction' takes a passer-by at (112,56), 88px from her
+81:   0.0  ahead    abduction stops at (114,37), 135px from her, and a policeman gets out for a passer-by
+92:   0.0  taken    'abduction' takes a passer-by at (112,35), 59px from her
+122:   0.0  ahead    abduction stops at (114,11), 126px from her, and a policeman gets out for a passer-by
+127:   0.0  taken    'abduction' takes nobody at (113,11): no passer-by in reach

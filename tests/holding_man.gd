@@ -33,6 +33,8 @@ static func holding(row: EventDef, coat: Color, drawer: RecordingEventDrawer) ->
 	surroundings.passers_by().use(
 			func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2:
 				return walker_at(row),
+			func(_at: Vector2, _within: float) -> Vector2:
+				return walker_at(row),
 			func(at: Vector2, _within: float) -> PasserBy:
 				return PasserBy.standing_at(at, coat))
 	var man := EventInstance.new()

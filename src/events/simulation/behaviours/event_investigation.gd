@@ -1,13 +1,15 @@
 class_name EventInvestigation
 extends EventBehaviour
 ## **A vehicle that investigates** (`EventDef.investigates()`): while it waits, a car drives its route.
-## It stops — where it is, on its route — on the first frame that has all four: she is within its
+## It stops — where it is, on its route — on the first frame that has all five: she is within its
 ## notice along a clear line, its body is clear of every junction box, **it and the men it lets
-## out would stand whole in her view** (`Figure.would_stand_in_her_view()`), **and no place they may
+## out would stand whole in her view** (`Figure.would_stand_in_her_view()`), **no place they may
 ## get out is nearer her than their least gap**, where their row keeps one
-## (`Figure.would_let_its_men_out_clear_of_her()`: the unmarked van's, 120px); and it owes those men.
+## (`Figure.would_let_its_men_out_clear_of_her()`: the unmarked van's, 120px), **and, for a van whose man takes
+## a passer-by, one is in reach of where he gets out** (`Figure.has_someone_to_take()`); and it owes those men.
 ## A vehicle held by the gap stops on the first frame she is further than the gap from every one of those
-## places, ahead of it or past it.
+## places, ahead of it or past it; a van that takes a passer-by drives on by while nobody is in reach and
+## stops on the frame somebody is, with the other conditions held.
 ## So a car that notices her with its body in a box drives on out of it and stops if she is still
 ## within its notice and in view, and a vehicle that noticed her out of her view never stops later
 ## past its notice, wherever she then sees it (merry-stork: it stops if close to her; bouncy-owl
@@ -90,7 +92,7 @@ func _investigate() -> void:
 		# frame she is within its notice: what it noticed on an earlier frame stops nothing once she
 		# is past it.
 		if _notices_her() and not _stands_in_a_junction() and _figure.would_stand_in_her_view() \
-				and _figure.would_let_its_men_out_clear_of_her():
+				and _figure.would_let_its_men_out_clear_of_her() and _figure.has_someone_to_take():
 			_figure.notice_her()
 			_officers_owed = _row.lets_out()
 		return

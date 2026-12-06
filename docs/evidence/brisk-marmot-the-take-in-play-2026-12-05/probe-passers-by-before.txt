@@ -1,0 +1,9 @@
+PASSERS_BY day 8, the van that takes a passer-by: 41 vans sent (1 places with none); 6 stopped (15%): 5 ahead of her, 1 past her, nearest 130px; of the stops 2 ended with somebody held (33%) and 4 with nobody (67%)
+PASSERS_BY day 8, the van that comes for her: 41 vans sent (1 places with none); 22 stopped (54%): 6 ahead of her, 16 past her, nearest 129px; of the stops 0 ended with somebody held (0%) and 22 with nobody (100%)
+PASSERS_BY day 10, the van that takes a passer-by: 41 vans sent (1 places with none); 5 stopped (12%): 3 ahead of her, 2 past her, nearest 134px; of the stops 4 ended with somebody held (80%) and 1 with nobody (20%)
+PASSERS_BY day 10, the van that comes for her: 41 vans sent (1 places with none); 25 stopped (61%): 6 ahead of her, 19 past her, nearest 129px; of the stops 0 ended with somebody held (0%) and 25 with nobody (100%)
+PASSERS_BY day 12, the van that takes a passer-by: 41 vans sent (1 places with none); 5 stopped (12%): 4 ahead of her, 1 past her, nearest 130px; of the stops 5 ended with somebody held (100%) and 0 with nobody (0%)
+PASSERS_BY day 12, the van that comes for her: 41 vans sent (1 places with none); 26 stopped (63%): 6 ahead of her, 20 past her, nearest 129px; of the stops 0 ended with somebody held (0%) and 26 with nobody (100%)
+PASSERS_BY day 14, the van that takes a passer-by: 41 vans sent (1 places with none); 4 stopped (10%): 2 ahead of her, 2 past her, nearest 130px; of the stops 1 ended with somebody held (25%) and 3 with nobody (75%)
+PASSERS_BY day 14, the van that comes for her: 41 vans sent (1 places with none); 24 stopped (59%): 6 ahead of her, 18 past her, nearest 129px; of the stops 0 ended with somebody held (0%) and 24 with nobody (100%)
+PASSERS_BY the reasons a man took nobody: {"no passer-by in reach":2,"none reached in time":6,"somebody":12}

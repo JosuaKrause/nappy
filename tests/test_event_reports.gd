@@ -25,6 +25,7 @@ static func _tellers(instance: EventInstance) -> Array[Array]:
 		["tell_event_lit_unmet", ["burning_building"], "event_lit_unmet"],
 		["tell_player_detained", ["chatting_mother"], "player_detained"],
 		["tell_poster_pursuit_sent", [], "poster_pursuit_sent"],
+		["tell_passer_by_taken", [], "passer_by_taken"],
 		["tell_pursuit_warned", ["door_guard"], "pursuit_warned"],
 		["tell_pursuit_began", ["robber"], "pursuit_began"],
 		["tell_pursuit_caught", ["dog"], "pursuit_caught"],

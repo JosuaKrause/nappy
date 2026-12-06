@@ -56,6 +56,10 @@ func tell_poster_pursuit_sent() -> void:
 	if _bus:
 		_bus.poster_pursuit_sent.emit()
 
+func tell_passer_by_taken() -> void:
+	if _bus:
+		_bus.passer_by_taken.emit()
+
 # ----------------------------------------------------------------- a charge ---
 
 func tell_pursuit_warned(id: String) -> void:

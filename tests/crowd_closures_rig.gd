@@ -229,6 +229,7 @@ func run_day_start(t: TestRunner) -> void:
 func run_door_day(t: TestRunner) -> void:
 	var door_day := _open_a_door_day(t)
 	_test_a_walker_is_held_at_a_door_in_four_states(t, door_day)
+	_test_a_walker_the_crowd_gives_up_lets_go_of_its_hut(t, door_day)
 	_test_a_line_at_a_door_stays_short(t, door_day)
 	_test_a_car_still_stops_for_the_boom(t, door_day)
 	if not door_day.is_empty():
@@ -1023,6 +1024,47 @@ func _walker_approaching(scene: Dictionary, hut_at: Vector2, back: float,
 ## coming, positive once it is through.
 func _past_the_hut(agent: CrowdAgent, hut: WalkerDoorHold) -> float:
 	return (agent.global_position - hut.stands_at()).dot(agent.heading())
+
+## **A walker an event takes lets go of the hut it stood in line at** (`Crowd.give_up_the_walker_at()`, which
+## goes through the crowd's one recycle path, `LaneStrategy.on_recycled()`): the line is as it was
+## before it joined, and a walker inside the hut, not drawn, is nobody's passer-by.
+func _test_a_walker_the_crowd_gives_up_lets_go_of_its_hut(t: TestRunner, scene: Dictionary) -> void:
+	if scene.is_empty():
+		return
+	var city: City = scene["city"]
+	var crowd := RunCity.crowd(city)
+	crowd.clear()
+	var hut: WalkerDoorHold = scene["huts"][0]
+	var waiting := _walker_approaching(scene, hut.stands_at(), 160.0, WalkerStrategy.DoorAnswer.HELD)
+	var joined := false
+	for frame in int(round(8.0 / STEP)):
+		crowd.step(STEP)
+		if hut.place_of(waiting) >= 0:
+			joined = true
+			break
+	t.check(joined, "a walker the door holds joins the hut's line")
+	if joined:
+		var taken := crowd.give_up_the_walker_at(waiting.position, 6.0)
+		t.check(taken != null, "the walker standing in the line is a passer-by the crowd gives up")
+		t.check(hut.place_of(waiting) < 0 and hut.committed() == 0,
+				"and the hut's line is as it was before it joined (%d held)" % hut.committed())
+	crowd.clear()
+	var inside := _walker_approaching(scene, hut.stands_at(), 120.0, WalkerStrategy.DoorAnswer.HELD)
+	var held := false
+	for frame in int(round(10.0 / STEP)):
+		crowd.step(STEP)
+		if _is_inside(hut, inside):
+			held = true
+			break
+	t.check(held, "a walker the door holds goes inside the hut")
+	if held:
+		var view := Rect2(hut.stands_at() - Vector2(400.0, 400.0), Vector2(800.0, 800.0))
+		t.check(crowd.walker_near(hut.stands_at(), 400.0, view) == Vector2.INF,
+				"a walker inside the hut is not drawn, and is nobody's passer-by")
+		t.check(crowd.walker_still_near(hut.stands_at(), 400.0) == Vector2.INF
+				and crowd.give_up_the_walker_at(hut.stands_at(), 400.0) == null,
+				"nor the one he already runs at, nor one the crowd gives up")
+	crowd.clear()
 
 ## M110, the last item: a walker held at a door goes through the player's four states in order —
 ## *("walking -> waiting -> inspection -> emerging on the other side (with cooldown to not go back

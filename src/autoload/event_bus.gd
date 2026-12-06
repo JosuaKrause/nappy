@@ -211,6 +211,10 @@ signal poster_torn()
 ## foot after her, as his warning goes up — never a marble drawn while one is still on his way or
 ## after her, and nothing during the escape. Listen-only, for `VisitCounter` — see docs/TELEMETRY.md, "The page counts visits".
 signal poster_pursuit_sent()
+## `EventGrab`'s own moment the man an unmarked van let out has a passer-by in his hands: the crowd has given
+## the walker up and he holds them, once per take, never for a man who walked back with nobody. Listen-only,
+## for `VisitCounter` — see docs/TELEMETRY.md, "The page counts visits".
+signal passer_by_taken()
 ## The blackout came and the masts went quiet with the power.
 signal city_went_quiet()
 ## `Blackout._go_dark()`'s own moment the city goes dark, whether or not there was a mast to
