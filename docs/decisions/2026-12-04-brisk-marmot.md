@@ -61,7 +61,7 @@ outside the repository with its probes), reviewed by Opus, built by Sonnet.
   search on a refused van turn is a separate perf fix.
 
 **Picks open to the player's overturn.** Each pull request's description lists its own; the ones a player meets:
-- From the design (its picks 7, 8 and 14 and section 8): the passer-by may be on either sidewalk, and the door stays
+- From the design (its picks 7 and 8): the passer-by may be on either sidewalk, and the door stays
   on her side for both kinds, so no door tells them apart; one passer-by in reach is enough "other people around".
 - From #2029: the man runs at 148 px/s for at most 7.0 s and keeps the walker he chose within 320 px.
 - From #2026: in the front view the held passer-by stands at (-10, -6.6) from the man's feet; the figure nearer the
@@ -73,7 +73,7 @@ outside the repository with its probes), reviewed by Opus, built by Sonnet.
 - Exactly one of each kind per two vans (a bag of two), not a coin a van.
 - The man walks back at the on-foot man's departure pace, not the pursuit's.
 - A van the director forces is handed as it is; a van that waits for room keeps the kind its marble drew.
-- From the design: the van that takes a passer-by costs her the same route detour as the one that comes for her.
+- From the design (section 5): the van that takes a passer-by costs her the same route detour as the one that comes for her.
 
 **Rejected or not built.**
 - The orchestrator's first pick, a masked man stepping out of a parked van: the player's answer replaced it.
