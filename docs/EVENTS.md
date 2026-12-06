@@ -2734,7 +2734,9 @@ what the plan stands and walks the game's own plan with the game's own walker (`
 `--start-escape city --route tunnel`). **That walker is a plain one**: it does not play the lure, so the
 walks it loses are the walks into a posted roadblock band, whose guard charges a straight walker;
 a player who lures the guard off, as the next section says, is
-not the walker the probe measures. **The draw is the day's own**: `EventScheduler.build_day()`
+not the walker the probe measures. Under the default bag, which draws two roadblock bands and two vans'
+men a plan more than a bag of one draw, it is caught on every walk, by a roadblock's guard on most and
+by a van's man on the rest (the record striped-puffin has the walks). **The draw is the day's own**: `EventScheduler.build_day()`
 runs the same dawn phases for the escape as for a day, the phases that place the catalogue's
 rows find none for a walk with a bag of its own (`DawnContext.catalogue_rows()`), and
 `DawnDraw` draws the walk's streets (`DayLocations.along()`, `DayUnits`, `MarbleDraw`) with
