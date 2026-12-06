@@ -33,12 +33,12 @@ extends RefCounted
 ## decides whether a lane survives.
 ##
 ## **And the ground a catch shuts where its row holds its place is counted as ground she cannot
-## cross** (`held_by()`, `EventDef.catch_shuts_within()`): the van's 54px, round where it is parked,
-## takes her however open the ground under it is, so a sidewalk kept open past the van's 22px body
-## but not past its reach is a walk that ends the section. A pursuer's post counts, since he notices
-## her before she could come within his catch; the roadblock guard's 28px lies inside his band, so
-## the band is what holds her there. A row that moves is somewhere else by the time the walk
-## gets there.
+## cross** (`held_by()`, `EventDef.catch_shuts_within()`): a catch round where its row holds its place
+## takes her however open the ground under it is, so a sidewalk kept open past a body but not past
+## its catch is a walk that ends the section. A pursuer's post counts, since he notices her before
+## she could come within his catch; the roadblock guard's 28px lies inside his band, so the band is
+## what holds her there. A row that moves is somewhere else by the time the walk gets there, the
+## escape's unmarked van, which drives, included.
 ##
 ## **The seals are counted like everything else.** They stand on the streets and alleys the walk
 ## does not use, but an alley's mouth wall (`SealPlanner.alley_mouth_wall()`) lies along the street
