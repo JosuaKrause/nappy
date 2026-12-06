@@ -1099,6 +1099,13 @@ var _role: Role
 func takes_a_passer_by_by() -> TakeSpec:
 	return _hunting.take() if _hunting else null
 
+## **Of how many of this row's vehicles one comes for her**, as one in this many (`HuntSpec.one_in()`),
+## read off its live hunt: 2 for the unmarked van from the hunting rung, where `EventDirector` sends the
+## row's cold copy, whose man takes a passer-by, for the other; 1 for a row whose every vehicle does what
+## the row does (the cold row, the escape's van, every other row).
+func comes_for_her_one_in() -> int:
+	return _hunting.comes_for_her_one_in() if _hunting else 1
+
 ## The name its charges are counted under when it is not its own id
 ## (`EventInstance._charger_name()`): `task_guard` for the task guard sent from out of her view,
 ## whose charges are the task guard's. `""` for every other row.
@@ -1383,6 +1390,12 @@ func validate() -> bool:
 		if each_hunt != null and each_hunt.take() != null and (each_hunt.lets_out() == 0
 				or each_hunt.presses()):
 			push_error("event '%s' takes a passer-by but lets no man out, or presses" % _id)
+			return false
+	for each_hunt: HuntSpec in [_hunts, _hunting]:
+		if each_hunt != null and each_hunt.comes_for_her_one_in() > 1 and (each_hunt.lets_out() == 0
+				or each_hunt.take() != null):
+			push_error("event '%s' shares its vehicles between two errands but lets no man out, or its "
+					% _id + "men take a passer-by: the share is the men who come for her")
 			return false
 	if _hunts != null and _hunts.presses() and ends_the_day():
 		push_error("event '%s' presses but would end the day or chase her itself" % _id)

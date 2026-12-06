@@ -311,6 +311,7 @@ func escape_van() -> EventDef:
 		var hot := heated(by_id("abduction"), Tuning.RESISTANCE_GOAL)
 		var draft := hot.redraft()
 		draft.hunt(null)
+		draft.hunting(draft.drafted_hunting().one_in(1))
 		_escape_van = draft.build()
 	return _escape_van
 
@@ -2230,7 +2231,9 @@ func _roadblock_draft(id: String, reach: float, picture: EventDef.Look) -> Event
 ## door on her side who raises his hand for a second. Cold, that man's errand is a passer-by
 ## (`HuntSpec.taking_a_passer_by()`), never her: he looks for one through `PassersBy`, which the crowd answers, and walks back with nobody only when none is reached; from the resistance's `HUNTS` rung
 ## (`EventDef.HEAT_HUNTS_LEVEL`) the live hunt is the rung's, and he comes for her
-## (`EventDef.at_heat()`), his catch the end of the day. The escape's van answers to no heat and
+## (`EventDef.at_heat()`), his catch the end of the day, on one van in two (`HuntSpec.one_in()`): the
+## director sends the other the cold row, whose man takes a passer-by, so a van she meets from the
+## rung is either and tells her nothing. The escape's van answers to no heat and
 ## always comes for her (`escape_van()`).
 ##
 ## **How often**: weight 2.0, at most two a day, about one a day of continuous walking from day 8,
@@ -2259,7 +2262,7 @@ func _abduction() -> EventDef:
 	# she has room to answer. At its rung he comes for her; cold, his errand is a passer-by.
 	var its_man := HuntSpec.letting_out(1).keeping_his_least_gap().warning_by_his_raised_hand_alone()
 	# The two kinds of man are counted apart; a catch by the one who comes for her is the van's.
-	row.hunt(its_man.counting_its_men_as("van_hunter").naming_its_mens_catch())
+	row.hunt(its_man.counting_its_men_as("van_hunter").naming_its_mens_catch().one_in(2))
 	row.hunting(its_man.counting_its_men_as("van_taker").taking_a_passer_by(TakeSpec.a_passer_by()))
 	row.notice(NoticeSpec.at(minf(_chargers.notice(EventDef.HEAT_HUNTS_WITHIN), 250.0)))
 	return row.build()

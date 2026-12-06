@@ -104,6 +104,11 @@ func run(t: TestRunner) -> void:
 	_test_a_sent_row_starts_clear_of_a_placed_plan(t)
 	_test_a_van_starts_clear_of_a_placed_plan(t)
 	_test_the_escapes_van_is_the_one_that_comes_for_her_at_every_run_heat(t)
+	_test_vans_that_share_their_errands_are_drawn_one_per_run(t)
+	_test_which_of_a_pair_comes_for_her_is_drawn(t)
+	_test_the_two_kinds_of_van_differ_only_in_their_errand(t)
+	_test_below_the_hunting_heat_every_van_takes_a_passer_by(t)
+	_test_every_van_of_the_escape_comes_for_her(t)
 	_test_a_sent_row_with_no_room_lets_the_next_marbles_through(t)
 	_test_a_look_asks_each_owed_plan_once_between_one_begin_and_one_end(t)
 	_test_a_placed_plan_behind_her_is_asked_again_and_one_that_was_live_never(t)
@@ -993,6 +998,154 @@ func _test_the_escapes_van_is_the_one_that_comes_for_her_at_every_run_heat(t: Te
 		t.check(sent != null and sent.id() == escape.id() and sent.takes_a_passer_by_by() == null
 				and Shipped.rows().man_out_of(sent, DaySpec.for_day(DAY)).ends_the_day(),
 				"heat %d: the van she is sent is the escape's, whose man comes for her" % level)
+
+## **The vans a day sends are handed out, `count` of them, by a walk whose plan leaves that many unplaced**
+## (`DaySpec.DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN`), the row of its plan `row`, at `level` of the
+## resistance and on the stream of `seed_value`: what each was handed out as, in order.
+func _vans_sent(row: EventDef, count: int, level: int, seed_value: int) -> Array[EventDef]:
+	var plans: Array[EventPlan] = []
+	for _i in count:
+		plans.append(EventPlan.new(row, Vector2.INF))
+	var director := EventDirector.new(Shipped.rows(), _street())
+	director.use_way_on(FakeWayOn.new())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	director.start_day(DAY, FakeWalkEvents.new().set_plans(plans), rng,
+			DaySpec.DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN, null, level)
+	var sent: Array[EventDef] = []
+	for _tick in 8 * count:
+		if sent.size() == count:
+			break
+		var due := director.due(10.0, _her(), Vector2.UP * Tuning.WALK_SPEED)
+		if not due.is_empty():
+			sent.append(due[0])
+	return sent
+
+## The unmarked van as a day at the hunting heat sends it, redrafted to answer to no heat and to come
+## for her on one vehicle in `share`: the director's draw is held over the share this row carries,
+## whatever number the catalogue's own rung says.
+static func _van_sharing(share: int) -> EventDef:
+	var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"), EventDef.HEAT_HUNTS_LEVEL)
+	var draft := hot.redraft()
+	draft.hunt(null)
+	draft.hunting(draft.drafted_hunting().one_in(share))
+	var row := draft.build()
+	row.validate()
+	return row
+
+## How many of `vans` come for her.
+static func _coming_for_her(vans: Array[EventDef]) -> int:
+	var count := 0
+	for van in vans:
+		if van.takes_a_passer_by_by() == null:
+			count += 1
+	return count
+
+## **A van that shares its vehicles between the two errands is handed out as the bag draws it**: each
+## run of `share` vans drawn in turn (the first, the next, ...) holds exactly one that comes for her,
+## over several streams and two shares, so both kinds are met, and each van is the van row sent ahead
+## as it is. A run that straddles a refill is not held: the bag refills when it runs empty.
+func _test_vans_that_share_their_errands_are_drawn_one_per_run(t: TestRunner) -> void:
+	var cold := Shipped.rows().by_id("abduction")
+	for share: int in [2, 3]:
+		var row := _van_sharing(share)
+		for seed_value: int in [1, 2, 3, 5, 8]:
+			var vans := _vans_sent(row, 4 * share, EventDef.HEAT_HUNTS_LEVEL, seed_value)
+			t.check(vans.size() == 4 * share, "share %d, seed %d: every van is handed out (%d)"
+					% [share, seed_value, vans.size()])
+			for first in range(0, vans.size() - share + 1, share):
+				var run: Array[EventDef] = vans.slice(first, first + share)
+				t.check(_coming_for_her(run) == 1, ("share %d, seed %d: of the %d vans from van %d "
+						+ "one comes for her (%d)") % [share, seed_value, share, first + 1,
+						_coming_for_her(run)])
+			t.check(_coming_for_her(vans) == 4 and vans.size() - _coming_for_her(vans) == 4 * (share - 1),
+					"share %d, seed %d: both kinds are met" % [share, seed_value])
+			for van in vans:
+				t.check(van.id() == cold.id() and van.is_sent_ahead(),
+						"share %d, seed %d: each is the van row, sent ahead as the van is"
+						% [share, seed_value])
+
+## **Which of a pair comes for her is drawn**, not fixed: with four pairs of vans sent on each of the
+## streams 1 to 12, on some stream two of its pairs differ in which van of the pair comes for her. A
+## director that always sent the van that comes for her first, or second, or strictly alternated the
+## kinds from either start, gives every pair of every stream the same order and fails; so does a
+## stream-wide pick of the starting kind. Each pair holds one of each kind by the bag, which the case
+## above holds.
+func _test_which_of_a_pair_comes_for_her_is_drawn(t: TestRunner) -> void:
+	var row := _van_sharing(2)
+	var streams_that_differ := 0
+	for seed_value in range(1, 13):
+		var vans := _vans_sent(row, 8, EventDef.HEAT_HUNTS_LEVEL, seed_value)
+		if vans.size() != 8:
+			t.check(false, "stream %d: every van is handed out (%d)" % [seed_value, vans.size()])
+			continue
+		var firsts: Array[bool] = []
+		for pair in 4:
+			firsts.append(vans[2 * pair].takes_a_passer_by_by() == null)
+		if firsts.has(true) and firsts.has(false):
+			streams_that_differ += 1
+	t.check(streams_that_differ > 0,
+			"on some stream two pairs differ in which van comes for her (%d of 12)" % streams_that_differ)
+
+## **The two kinds of van the hunting heat sends differ in nothing but the errand**: the director sites
+## the leg with the hot copy and hands out either, so their speed, body, field, warning, ground,
+## notice and look are the same and only `takes_a_passer_by_by()` differs, and the van she meets
+## costs her the same whichever it is (inbox #2016 in downy-owl: "indistinguishable ... to imply the
+## same risk").
+func _test_the_two_kinds_of_van_differ_only_in_their_errand(t: TestRunner) -> void:
+	var cold := Shipped.rows().by_id("abduction")
+	var vans := _vans_sent(cold, 4, EventDef.HEAT_HUNTS_LEVEL, 1)
+	var for_her: EventDef = null
+	var taking: EventDef = null
+	for van in vans:
+		if van.takes_a_passer_by_by() == null:
+			for_her = van
+		else:
+			taking = van
+	if for_her == null or taking == null:
+		t.check(false, "both kinds of van are handed out")
+		return
+	t.check(for_her.speed() == taking.speed() and for_her.ground_kinds() == taking.ground_kinds()
+			and for_her.out_of_sight_beyond() == taking.out_of_sight_beyond(),
+			"the two kinds drive at one speed over one ground")
+	t.check(for_her.body() == taking.body() and for_her.obstructs_within() == taking.obstructs_within(),
+			"the two kinds have one body")
+	t.check(for_her.field() == taking.field() and for_her.peak() == taking.peak()
+			and for_her.heard_within() == taking.heard_within(),
+			"the two kinds have one field")
+	t.check(for_her.warned_for() == taking.warned_for()
+			and for_her.telegraphs_for() == taking.telegraphs_for()
+			and for_her.warns_before_it_exists() == taking.warns_before_it_exists(),
+			"the two kinds give one warning")
+	t.check(for_her.notice_within() == taking.notice_within(), "the two kinds notice her from one distance")
+	t.check(for_her.look() == taking.look() and for_her.picture() == taking.picture(),
+			"the two kinds are one picture")
+
+## **Below the hunting heat every van takes a passer-by**, whatever the share the rung has.
+func _test_below_the_hunting_heat_every_van_takes_a_passer_by(t: TestRunner) -> void:
+	var cold := Shipped.rows().by_id("abduction")
+	for level in range(0, EventDef.HEAT_HUNTS_LEVEL):
+		var vans := _vans_sent(cold, 6, level, 4)
+		var taking := 0
+		for van in vans:
+			if van.takes_a_passer_by_by() != null:
+				taking += 1
+		t.check(vans.size() == 6 and taking == 6,
+				"heat %d: all %d vans take a passer-by (%d)" % [level, vans.size(), taking])
+
+## **In the escape every van comes for her**, at the heat the hunting rung is at and past it, where a
+## share the escape's van did not leave behind would send some of them to take a passer-by the
+## escape does not have.
+func _test_every_van_of_the_escape_comes_for_her(t: TestRunner) -> void:
+	var escape := Shipped.rows().escape_van()
+	for level in range(EventDef.HEAT_HUNTS_LEVEL, EventCatalogue.heat_levels()):
+		var vans := _vans_sent(escape, 6, level, 4)
+		var for_her := 0
+		for van in vans:
+			if van.takes_a_passer_by_by() == null:
+				for_her += 1
+		t.check(vans.size() == 6 and for_her == 6,
+				"heat %d: all %d of the escape's vans come for her (%d)" % [level, vans.size(), for_her])
 
 ## **A marble of her route sent ahead of her that has no room does not hold the route**
 ## (calm-pelican-6): with a lethal row's kept-clear field over the street round her, her bag rigged
