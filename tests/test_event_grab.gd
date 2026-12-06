@@ -13,6 +13,15 @@ extends RefCounted
 ## the crowd (`PassersBy`, whose answers are this suite's own) and where she stands.
 
 const STEP := 1.0 / 60.0
+
+## A teller that counts what the man tells it and sends nothing, in the place of the world's.
+class _CountingReports extends EventReports:
+	var taken := 0
+
+	## Overrides EventReports.tell_passer_by_taken.
+	func tell_passer_by_taken() -> void:
+		taken += 1
+
 ## Where she stands: far from him, and her view is not asked of a rig with no camera.
 const HER_PLACE := Vector2(900.0, 0.0)
 
@@ -23,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_he_gives_up_when_the_crowd_lets_none_go(t)
 	_test_he_never_goes_for_her(t)
 	_test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t)
+	_test_the_walker_he_runs_at_stays_his_though_another_stands_nearer(t)
 	_test_his_run_round_trips(t)
 	_test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t)
 
@@ -155,6 +165,42 @@ func _test_the_walker_he_runs_at_stays_his_when_it_leaves_her_view(t: TestRunner
 			"a walker he never saw in her view is nobody he goes for")
 	never_seen.free()
 
+## Two walkers: A, whom he runs at, walks out of her view, and B stands in view nearer him than A. He still
+## takes A: asked for where it stood a tick ago, in her view or out of it, A is his before the nearest in view.
+func _test_the_walker_he_runs_at_stays_his_though_another_stands_nearer(t: TestRunner) -> void:
+	var take := _man().pursuit().take()
+	var a_at := Vector2(take.grabs_within() * 0.8, 0.0)
+	var b_at := Vector2(10.0, 20.0)
+	var state := {"a_in_view": true, "b_there": false}
+	var taken_at: Array[Vector2] = []
+	var crowd := PassersBy.new()
+	crowd.use(func(to: Vector2, within: float, inside: Rect2) -> Vector2:
+				var in_view := inside != PassersBy.ANYWHERE
+				var best := Vector2.INF
+				var walkers: Array[Vector2] = []
+				if state["a_in_view"] or not in_view:
+					walkers.append(a_at)
+				if state["b_there"]:
+					walkers.append(b_at)
+				for walker in walkers:
+					if to.distance_to(walker) <= within \
+							and (best == Vector2.INF or to.distance_to(walker) < to.distance_to(best)):
+						best = walker
+				return best,
+			func(at: Vector2, _within: float) -> PasserBy:
+				taken_at.append(at)
+				return PasserBy.standing_at(at, Color.RED))
+	var lines: Array[String] = []
+	var instance := _man_with(crowd, lines, WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() + 0.2)
+	t.check(instance.global_position.x > 0.0 and taken_at.is_empty(), "he runs at A first")
+	state["a_in_view"] = false
+	state["b_there"] = true
+	_advance(instance, 4.0)
+	t.check(taken_at.size() == 1 and taken_at[0] == a_at,
+			"he takes A, not B who stands nearer him in her view (%s)" % str(taken_at))
+	instance.free()
+
 ## Her place is nowhere he runs to: he takes his errand to the walker, and she stays where she is.
 func _test_he_never_goes_for_her(t: TestRunner) -> void:
 	var lines: Array[String] = []
@@ -167,24 +213,19 @@ func _test_he_never_goes_for_her(t: TestRunner) -> void:
 	t.check(not instance.has_stopped_her(), "and stopped nobody")
 	instance.free()
 
-## The count of takes the page keeps (`EventBus.passer_by_taken`) is told once a take, and never for a man
+## The count of takes the page keeps (`EventReports.tell_passer_by_taken()`) is told once a take, and never for a man
 ## who walks back with nobody.
 func _test_a_take_is_told_to_whoever_counts_and_a_walk_back_with_nobody_is_not(t: TestRunner) -> void:
-	var told := [0]
-	var count := func() -> void: told[0] += 1
-	EventBus.passer_by_taken.connect(count)
-	var reports := EventReports.new()
-	reports.use_bus(EventBus)
+	var reports := _CountingReports.new()
 	var take := _man().pursuit().take()
 	var nobody := _man_with(PassersBy.new(), [], WhereSheIs.nowhere(), reports)
 	_advance(nobody, _man().telegraphs_for() + 3.0)
-	t.check(told[0] == 0, "a man who walks back with nobody is not counted as having taken somebody")
+	t.check(reports.taken == 0, "a man who walks back with nobody is not counted as having taken somebody")
 	var takes := _man_with(_crowd_of_one(Vector2(take.grabs_within() * 0.5, 0.0)), [], WhereSheIs.nowhere(),
 			reports)
 	_advance(takes, _man().telegraphs_for() + 3.0)
 	_advance(takes, 5.0)
-	t.check(told[0] == 1, "a man who takes one is counted once (%d)" % told[0])
-	EventBus.passer_by_taken.disconnect(count)
+	t.check(reports.taken == 1, "a man who takes one is counted once (%d)" % reports.taken)
 	nobody.free()
 	takes.free()
 

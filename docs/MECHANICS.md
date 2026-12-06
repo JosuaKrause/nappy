@@ -576,8 +576,9 @@ empty street.
   as a stopped car beyond the box does. Two cars are not held: one already within its braking distance
   of the box, which counts as in it, and one already inside the box when a figure comes into its lane,
   which stands there for as long as the figure stands. A car that stands for a figure is a stopped car to the strike,
-  the horn and the queue behind it. No figure reads the crowd, so a car waiting on a figure is never
-  one the figure waits on.
+  the horn and the queue behind it. No figure waits on the crowd (the one thing an event asks of it, a walker
+  to take, is asked through `PassersBy` and answered at once), so a car waiting on a figure is never one the
+  figure waits on.
 
 `SeparationPass` (`src/world/`) is the world's half: which movers are given way to and the geometry
 of clearing them. The crowd asks it at each body's own step, between the step's proposal and its

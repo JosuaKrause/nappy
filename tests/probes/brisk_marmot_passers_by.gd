@@ -14,6 +14,9 @@ extends RefCounted
 ## the manager's own tick (the events' step, the officers let out) and the crowd's, for `DRIVEN` seconds. The same
 ## is done for the van that comes for her (`EventCatalogue.heated()` at `HUNT_PROGRESS`).
 ##
+## **The "somebody in reach" count is read before the van's step on each tick, and as nobody on the ticks before
+## the manager has handed the van its man** (a van not yet handed one answers true, since nobody is owed a take there).
+##
 ## Per day and kind it prints the passes (vans sent), the share that stopped, the share of stops that ended with a
 ## passer-by held and the share that ended with nobody, the stops ahead of her and past her, and the nearest a stop
 ## was to her.
@@ -164,7 +167,9 @@ func _a_pass(t: TestRunner, city: City, player: Stroller, spot: Array, day: int,
 			var near := van.global_position.distance_to(her) <= def.notice_within()
 			var whole: bool = van._would_stand_in_her_view()
 			var gap: bool = van._would_let_its_men_out_clear_of_her()
-			var someone: bool = van._has_someone_to_take()
+			# True of a van not yet handed its man (nobody is owed a take there), which says nothing about
+			# the crowd: read as nobody until the manager has handed it its man.
+			var someone: bool = van._its_officer != null and van._has_someone_to_take()
 			var investigation: EventInvestigation = van._composed.investigation()
 			var noticed: bool = investigation._notices_her()
 			var in_box: bool = investigation._stands_in_a_junction()

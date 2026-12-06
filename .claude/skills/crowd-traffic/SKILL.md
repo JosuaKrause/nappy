@@ -13,7 +13,7 @@ description: Rules for the crowd and the traffic — separation, lanes and junct
 - **On the main road the light is the contract**: the side street's green is long enough to cross.
 - **Anything else that becomes lethal outside the catalogue needs its own stated contract.**
 - **Separation between bodies is positional, never a force**: move them apart.
-- **Between the crowd and an event figure only the crowd moves** (plaid-raven #884); an event asks the crowd only through `PassersBy`.
+- **Between the crowd and an event figure only the crowd moves** (plaid-raven #884); an event reaches the crowd only through the seams the composition root wires.
 - **Nothing enters a junction box it cannot leave.**
 - **A slot a body holds is given back on every way out**, through one function.
 - **A rig that steps the crowd calls `Crowd.step()`**, the whole tick, never the agents alone.
@@ -40,7 +40,7 @@ things must not be inside each other, move them apart; do not ask them to want t
 **Between the crowd and an event figure only the crowd moves** (plaid-raven #884): each
 crowd body's proposed step is cleared of, or held short of, the event figures, event cars and
 cordon officers at its own step, before its check (`LaneStrategy.give_way_on_the_step()`, through
-the map's `SeparationPass`), and an event reads nothing of the crowd but through `PassersBy`, the seam the composition root wires (`SimulationBuilder`): the nearest walker in her view that a man a van lets out may run at (`Crowd.walker_near()`) and the one walker the crowd gives up when he reaches them (`Crowd.give_up_the_walker_at()`, which re-enters that walker at the field's edge in a new coat, so the crowd's count is the day's), the crowd choosing and moving and the event only asking. **A move's body radius
+the map's `SeparationPass`), and an event reaches the crowd only through the seams the composition root wires (`SimulationBuilder`), three, the crowd choosing and moving in each and the event only asking: `PassersBy` (the nearest walker a man a van lets out may run at, `Crowd.walker_near()`, asked in her view for the first choice and anywhere for the walker he already runs at, and the one walker the crowd gives up when he reaches them, `Crowd.give_up_the_walker_at()`, which re-enters that walker at the field's edge in a new coat, so the crowd's count is the day's); `DoorHolds` (today's checkpoint huts as the crowd holds them, where the morning neighbor queues in the walkers' line); and the body listener (`Crowd.recycle_cars_on()`, which has the crowd recycle a car standing on the ground a body is placed on after dawn). **A move's body radius
 (`MoveProposal.body_radius()`) is the circle round the whole body**, which for a vehicle is its
 length: a car's lane test counts at most `CarStrategy.FIGURE_WIDEST` of it across the lane, or an
 event car in the next lane stops the traffic in this one.

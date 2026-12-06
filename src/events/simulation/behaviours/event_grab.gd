@@ -6,8 +6,10 @@ extends EventBehaviour
 ## (`EventPursuit` stands him through his notice as it stands the man who comes for her); then he runs at
 ## the nearest passer-by in her view who is within `TakeSpec.grabs_within()` of him, and:
 ##
-## - **the one he runs at stays his when it leaves her view**: he keeps running at that walker, asked for
-##   by where it stood a tick ago (`PassersBy.ANYWHERE`), until he takes it or his time is up;
+## - **the one he runs at stays his**: once he runs at a walker he keeps running at that walker, asked for
+##   first on every tick by where it stood a tick ago (`PassersBy.ANYWHERE`: in her view or out of it, and
+##   whoever else stands nearer him), until he takes it, it is beyond his reach, the crowd has given it to
+##   another or his time is up; only then is the nearest in her view and in reach his quarry;
 ## - within `TakeSpec.contact()` of one, the crowd gives that walker up (`PassersBy.take()`) and he
 ##   holds them, writing one `taken` line, and walks back to the van's door along his own trail
 ##   (`EventOfficer`, `EventDeparture`);
@@ -95,8 +97,8 @@ func held() -> PasserBy:
 func is_running() -> bool:
 	return _stage == Stage.RUNNING
 
-## **One tick**: nothing through his notice; then the nearest passer-by in reach in her view is run
-## at, taken at contact, or none is and he walks back.
+## **One tick**: nothing through his notice; then the one he runs at (before he runs at one, the nearest
+## passer-by in reach in her view) is run at, taken at contact, or none is and he walks back.
 ##
 ## Overrides EventBehaviour.step.
 func step(delta: float) -> void:
@@ -104,15 +106,14 @@ func step(delta: float) -> void:
 		return
 	if _figure.is_gone() or _figure.is_on_its_way_out() or _figure.is_telegraphing():
 		return
-	var quarry := _passers_by.nearest(_figure.place(), _take.grabs_within(), _her_view())
+	var quarry := _the_one_he_runs_at()
+	if quarry == Vector2.INF:
+		quarry = _passers_by.nearest(_figure.place(), _take.grabs_within(), _her_view())
 	if _stage == Stage.WAITING:
 		if quarry == Vector2.INF:
 			_give_up("no passer-by in reach")
 			return
 		_stage = Stage.RUNNING
-	elif quarry == Vector2.INF and _quarry_at != Vector2.INF:
-		# The one he runs at has left her view (or none other is in it): it stays his, wherever it walks.
-		quarry = _passers_by.nearest(_quarry_at, QUARRY_MOVES_WITHIN, PassersBy.ANYWHERE)
 	_quarry_at = quarry
 	_runs_for += delta
 	if quarry == Vector2.INF or _runs_for >= _take.gives_up_after():
@@ -122,6 +123,17 @@ func step(delta: float) -> void:
 		_grab(quarry)
 		return
 	_run_at(quarry, delta)
+
+## Where the walker he ran at on his last tick stands now, wherever it walks (in her view or out of it,
+## and whoever else is nearer him), or `Vector2.INF` when he runs at none yet, it is beyond his reach or the
+## crowd has none there any more.
+func _the_one_he_runs_at() -> Vector2:
+	if _quarry_at == Vector2.INF:
+		return Vector2.INF
+	var found := _passers_by.nearest(_quarry_at, QUARRY_MOVES_WITHIN, PassersBy.ANYWHERE)
+	if found == Vector2.INF or _figure.place().distance_to(found) > _take.grabs_within():
+		return Vector2.INF
+	return found
 
 ## The world rect her view is, or none where nothing has looked through a camera.
 func _her_view() -> Rect2:

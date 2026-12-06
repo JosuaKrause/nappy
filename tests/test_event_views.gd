@@ -163,6 +163,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_roadblock_guard_raises_his_hand_at_his_post(t)
 	await _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t)
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
+	await _test_the_two_vans_stop_on_the_same_frame_and_are_drawn_alike(t)
 	await _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t)
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
@@ -891,6 +892,67 @@ func _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t: TestRunner) 
 					"then he charges")
 			man.free()
 
+## **The same-warning test, the vans' half**: a van of each kind (the one whose man comes for her and the one
+## whose man takes a passer-by), created in the same lane, with somebody in reach of wherever the crowd is asked,
+## driven by the same frames past her, stop on the same frame and issue the same draw calls from creation through
+## the second the stopped van stands (the man's raised-hand second, drawn by the test above): a taker that stops a
+## frame later or draws a different van is a tell the player could learn (inbox #2016 in downy-owl).
+func _test_the_two_vans_stop_on_the_same_frame_and_are_drawn_alike(t: TestRunner) -> void:
+	var spec := DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY)
+	var hunting := Shipped.hunting_van()
+	var taking := Shipped.rows().by_id("abduction")
+	var path := PackedVector2Array([Vector2(-420.0, 0.0), Vector2(600.0, 0.0)])
+	var her := Vector2(0.0, 130.0)
+	var view := VisibleView.new()
+	view.look(Rect2(Vector2(-1000.0, -600.0), Vector2(2000.0, 1200.0)), null)
+	var vans: Array[EventInstance] = []
+	var wheres: Array[WhereSheIs] = []
+	for row: EventDef in [hunting, taking]:
+		var van_where := WhereSheIs.nowhere()
+		var van := EventInstance.new()
+		var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(van_where) \
+				.drawing_through(DrawnEvent.recording(van, RecordingEventDrawer.new()))
+		surroundings.passers_by().use(
+				func(to: Vector2, _within: float, _inside: Rect2) -> Vector2: return to,
+				func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+		van.setup(row, path[0], path, Vector2.RIGHT, surroundings)
+		t.add_child(van)
+		van.set_process(false)
+		van.lets_out_as(Shipped.rows().man_out_of(row, spec))
+		vans.append(van)
+		wheres.append(van_where)
+	var notice_frames := int(round(Shipped.rows().man_out_of(hunting, spec).telegraphs_for() / STEP))
+	var frame_cap := 2400
+	var stopped_at: Array[int] = [-1, -1]
+	var alike := true
+	var frame := 0
+	while frame < frame_cap:
+		var seen: Array = []
+		for k in vans.size():
+			wheres[k].tell(her, Vector2.INF, view)
+			vans[k].step(STEP)
+			if stopped_at[k] < 0 and not vans[k].is_waiting() and vans[k].officers_owed() > 0:
+				stopped_at[k] = frame
+			vans[k].queue_redraw()
+		await t.get_tree().process_frame
+		for k in vans.size():
+			var calls: Array = []
+			for entry in DrawnEvent.drawer_of(vans[k]).shown():
+				calls.append([entry["kind"], entry["picture"], entry["hollow"], entry["colour"], entry["size"]])
+			seen.append(calls)
+		alike = alike and seen[0] == seen[1]
+		frame += 1
+		if stopped_at[0] >= 0 and stopped_at[1] >= 0 and frame > maxi(stopped_at[0], stopped_at[1]) + notice_frames:
+			break
+		if (stopped_at[0] >= 0) != (stopped_at[1] >= 0) and frame > maxi(stopped_at[0], stopped_at[1]) + 5:
+			break
+	t.check(stopped_at[0] >= 0 and stopped_at[1] >= 0,
+			"both vans stop for her within %d frames (frames %s)" % [frame_cap, str(stopped_at)])
+	t.check(stopped_at[0] == stopped_at[1], "the two vans stop on the same frame (%s)" % str(stopped_at))
+	t.check(alike, "and issue the same draw calls, frame for frame, from creation through the second they stand")
+	for van in vans:
+		van.free()
+
 ## **The same-warning test, as far as the raised hand's second**: the two men an unmarked van lets out
 ## (the one who comes for her and the one who takes a passer-by) are drawn through the same draw
 ## calls, frame for frame, from the moment they get out until their notice has run, and neither
@@ -920,7 +982,11 @@ func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) 
 	var never_doubled := true
 	var frames := 0
 	var standing := true
+	var frame_cap := int(round(comes_for_her.telegraphs_for() / STEP)) * 3 + 60
 	while standing:
+		if frames > frame_cap:
+			t.check(false, "the two men's notice ends within %d frames (they still stand after %d)" % [frame_cap, frames])
+			break
 		var seen: Array = []
 		for k in men.size():
 			_hold(men[k], wheres[k], her, STEP)

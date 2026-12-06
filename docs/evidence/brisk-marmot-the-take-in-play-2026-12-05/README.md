@@ -32,9 +32,9 @@ I found none.
 
 `probe-passers-by-before.txt` is `tools/test.sh probes/brisk_marmot_passers_by.gd`'s output on the pull request's first
 commit; `probe-passers-by-after.txt` is the same probe, days and seeds on the commit that makes the quarry he runs at stay
-his when it leaves her view, with the stop's conditions counted (the `PASSERS_BY_CONDITIONS` lines, read before the van's
-step on each tick). `probe-conditions-read-after-the-step.txt` is the same counts of an earlier run that read each tick
-after the step (the remedy was in neither; the stops are the same). Three cities (seeds 4242, 1 and 77), days 8, 10, 12 and
+his, in her view or out of it and whoever stands nearer him, with the stop's conditions counted (the
+`PASSERS_BY_CONDITIONS` lines, read before the van's step on each tick; "somebody in reach" is read as nobody on the
+ticks before the manager has handed the van its man, since a van not yet handed one answers true). Three cities (seeds 4242, 1 and 77), days 8, 10, 12 and
 14, fourteen sidewalk places a city, her walking toward the real van, the crowd warm: per day, the van that takes a
 passer-by and the van that comes for her (the rung's copy at progress 4, whose man comes for her, so its "nobody" is not a
 failed take). Figures against the design's bar are in the pull request.
