@@ -21,10 +21,11 @@ extends HintWatcher
 ## crosswalk begins, a tile of both corridors, which has no one way off the carriageway), the stripes
 ## and the road read no direction, and the last one read is kept.
 ##
-## **Not while she already crosses** (inbox #2042 and #2043 in dappled-hawk): on the corner square,
-## the stripes or the road, or stepping toward the carriageway the arrow's way, the bubble does not ask,
-## and one that is up is obsolete (`is_obsolete()`): it goes after its second, the arrow staying while it
-## is true.
+## **Not while she already crosses** (inbox #2042 and #2043 in dappled-hawk): on the stripes or the road, on the corner square headed across, on the far sidewalk, or stepping toward the carriageway the arrow's
+## way, the bubble does not ask, and one that is up is obsolete (`is_obsolete()`): it goes after its second,
+## the arrow staying while it is true. Walking straight on over the corner square along her own street is not
+## crossing, so the thought stands (the narrowing of striped-llama's pick, open to the player's overturn): her
+## place is `HerPlace`'s, against her own street.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **the crossing gate**, which shows the
 ## crosswalk only where one is near enough to be the answer. Its cost: a sidewalk closed with no
@@ -47,6 +48,8 @@ var _crossings: NearestCrossing
 var _armed := true
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
+## Where she stands relative to her own street, the street last looked along; null before one was.
+var _place: HerPlace = null
 
 func _init(map: CityMap, events: EventManager, crossings: NearestCrossing) -> void:
 	_map = map
@@ -62,6 +65,7 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
+	_place = null
 
 ## The way across the street as of the last tick this watcher was asked; zero for none.
 ##
@@ -98,10 +102,17 @@ func shown() -> void:
 	_armed = false
 	_shown_direction = _direction
 
+## Whether she already crosses her own street: on its carriageway or stripes, on the junction's corner square only
+## headed across (walking straight on over it she is still on her sidewalk), on its far sidewalk, or stepping toward the
+## carriageway the arrow's way. The corner square and the far sidewalk are read from `HerPlace`, as the thoughts about a
+## seen thing read it.
 func _crosses(frame: HintFrame) -> bool:
-	var inward := _map.pavement_inward(_map.world_to_tile(frame.position()))
+	var tile := _map.world_to_tile(frame.position())
+	var inward := _map.pavement_inward(tile)
 	if inward == Vector2i.ZERO:
-		return true
+		if _place == null or _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
+			return true
+		return _place.at(frame) != HerPlace.Kind.ON_HER_SIDE or _place.street().is_headed_across(frame.heading())
 	return frame.heading().normalized().dot(Vector2(-inward)) >= ALONG_COSINE
 
 func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
@@ -113,6 +124,8 @@ func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
 		return false
 	var way := HerWay.straight_on(_map, frame.position(), frame.heading())
 	var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
+	if street.is_on_a_sidewalk():
+		_place = HerPlace.new(street, _map)
 	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, way.length()) \
 			and street.is_a_way_across(_events, _crossings, 0.0, way.length())
 

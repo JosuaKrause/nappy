@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_crossing_the_street_on_its_stripes_is_crossing_it(t)
 	_test_a_street_with_no_far_side_has_only_her_side(t)
 	_test_the_place_is_derived_once_a_frame(t)
+	_test_a_diagonal_across_the_street_is_headed_across(t)
 
 ## A street down the screen with her sidewalk on the left: its first row `p + 4`, 24 rows long.
 func _street() -> FakeStreetMap:
@@ -84,6 +85,29 @@ func _test_a_street_with_no_far_side_has_only_her_side(t: TestRunner) -> void:
 	var place := _place(map)
 	t.check(place.at(_frame(_across(1.5, 5), Vector2.RIGHT)) == HerPlace.Kind.ON_HER_SIDE,
 			"with no far sidewalk she is not crossing it on the carriageway")
+
+## **A diagonal toward the far sidewalk is headed across** (`FarSidewalk.ACROSS_SLACK`): both keyboard diagonals exactly,
+## and as `Stroller._turn_toward()` turns her onto them, where the two components are equal only to within float noise;
+## a diagonal back toward her own sidewalk is not, and walking along the street still reads her side.
+func _test_a_diagonal_across_the_street_is_headed_across(t: TestRunner) -> void:
+	var place := _place(_street())
+	var at := _across(1.5, 5)
+	for diagonal: Vector2 in [Vector2(1.0, 1.0), Vector2(1.0, -1.0)]:
+		t.check(place.at(_frame(at, diagonal.normalized())) == HerPlace.Kind.CROSSING_IT,
+				"the exact diagonal %s toward the far sidewalk is crossing it" % diagonal)
+		var facing := Vector2.DOWN
+		var every_frame_crosses := true
+		for _i in 240:
+			var step := Stroller.FACING_TURN_SPEED / 60.0
+			facing = facing.rotated(clampf(angle_difference(facing.angle(), diagonal.angle()), -step, step)).normalized()
+			if place.at(_frame(at, facing)) != HerPlace.Kind.CROSSING_IT and _i > 30:
+				every_frame_crosses = false
+		t.check(every_frame_crosses, "turned onto %s the way the game turns her, every frame reads crossing it" % diagonal)
+	t.check(place.at(_frame(at, Vector2(-1.0, 1.0).normalized())) == HerPlace.Kind.ON_HER_SIDE,
+			"a diagonal back toward her own sidewalk is not")
+	t.check(place.at(_frame(_her(5), Vector2(1.0, 1.0).normalized())) == HerPlace.Kind.ON_HER_SIDE,
+			"on her own sidewalk a diagonal is still her side")
+	t.check(place.at(_frame(at, Vector2.DOWN)) == HerPlace.Kind.ON_HER_SIDE, "and walking along the street is her side")
 
 ## **A place is derived once a frame**: the same frame is not read twice, a new one is.
 func _test_the_place_is_derived_once_a_frame(t: TestRunner) -> void:

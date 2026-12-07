@@ -97,7 +97,8 @@ src/
 	                        thing's case is decided), with seen_case.gd (the cases), her_way.gd and
 	                        route_line.gd (the sidewalk she walks for the next ten tiles, the route's line
 	                        on a tutorial day), far_sidewalk.gd (the street across it: lanes, room, the way
-	                        across) and seen_thing.gd (one sorted thing)
+	                        across), her_place.gd (where she stands relative to a thing's street, derived once
+	                        a frame) and seen_thing.gd (one sorted thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice

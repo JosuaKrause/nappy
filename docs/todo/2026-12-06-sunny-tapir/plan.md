@@ -79,7 +79,7 @@ come into view on a walk; nineteen to twenty-five of them are quiet (a field pea
   `src/ui/excitement_halo.gd:44`), at a floor strength while its net is zero (`MIN_MAGNITUDE`,
   `:94`). The man shouting's rim stays at that floor on two of six seeds. A rim at half strength
   or more (a net of about 3.7 points) is lit on day 1 by the man shouting's on three of the six
-  seeds, for 0.9 to 1.8 s as he falls behind her (from 19.7 s on seeds 71717 and 5165, from 21.1 s on
+  seeds, for 0.9 to 1.8 s as he falls behind her (from 19.8 s on seed 71717, 19.7 s on seed 5165, from 21.1 s on
   seed 4431), and by no other thing, the dog walker's included: his rim is drawn for 2.0 s on every
   seed and its net never rises above 0.0. The glow is first lit at the man
   shouting, as he falls behind her.

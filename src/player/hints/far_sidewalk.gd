@@ -18,6 +18,12 @@ const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
 ## hold only the other radius for her centre to pass.
 const FAR_ROOM := Tuning.PLAYER_BODY_RADIUS
 
+## How far, in the components of a unit heading, the across part may fall short of the along part for the heading
+## still to count as across: 0.01, about 0.4 degrees short of the diagonal. On a diagonal the two are equal
+## exactly with the keyboard and only to within float noise after `Stroller._turn_toward()` turns her, so a strict
+## comparison would decide a diagonal by rounding.
+const ACROSS_SLACK := 0.01
+
 var _map: CityMap
 var _on_way := Vector2.ZERO
 var _axis := Vector2.RIGHT
@@ -148,11 +154,12 @@ func is_between_the_sidewalks(point: Vector2) -> bool:
 	var near := (_edge_plus if toward > 0.0 else _edge_minus)
 	return offset >= near and offset <= _far_near_edge()
 
-## Whether `direction` is headed across the street toward its far sidewalk: more across the axis than along it.
+## Whether `direction` (a unit heading) is headed across the street toward its far sidewalk: the across part of it at
+## least the along part, less `ACROSS_SLACK`, so that a diagonal counts.
 func is_headed_across(direction: Vector2) -> bool:
-	if _far_lanes.is_empty():
+	if _far_lanes.is_empty() or direction.is_zero_approx():
 		return false
-	return direction.dot(_across) * _toward_the_far_side() > absf(direction.dot(_axis))
+	return direction.dot(_across) * _toward_the_far_side() >= absf(direction.dot(_axis)) - ACROSS_SLACK
 
 ## Which way across her line the far sidewalk lies, 1.0 or -1.0.
 func _toward_the_far_side() -> float:

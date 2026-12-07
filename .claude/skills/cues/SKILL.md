@@ -254,7 +254,7 @@ time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
 dappled-hawk). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
-stripes, on the sidewalk beyond them or on the road headed onto them, cross the street's on the junction's corner square, the road, the stripes or stepping toward the
+stripes, on the sidewalk beyond them or on the road headed onto them, cross the street's on the road, the stripes, the junction's corner square headed across (`HerPlace`) or stepping toward the
 carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
 bubble whose test starts to hold, or whose arrow is untrue, is **obsolete**: it stands `HintWatch.OBSOLETE_SECONDS` (1 s) more
 or what is left of its four seconds if that is less, and has its time back if she stops doing it before the fade begins. **Every bubble
@@ -450,6 +450,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   comes off at once while an arrow she is following stays to the end (the alternative is the arrow staying
   for the second); the per-hint tests, each hint owning its own (the alternative is one general "she moved
   the arrow's way" test, which fits the arrow bubbles and not the others); and the junction's corner square
-  counting as crossing for cross the street's bubble, so it goes a second after she steps onto it whether or
-  not she then crosses (the plan names only the carriageway, the stripes and stepping toward it; the
-  alternative is the corner square keeping the bubble up).
+  counting as crossing for cross the street's bubble only headed across, so walking straight on over it
+  leaves the bubble standing (the plan names only the carriageway, the stripes and stepping toward it; the
+  alternative is the corner square always counting, so the bubble goes a second after she steps onto it
+  whether or not she then crosses, which striped-llama picked and sunny-tapir narrowed).

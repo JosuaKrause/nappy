@@ -314,6 +314,7 @@ func run(t: TestRunner) -> void:
 	_test_the_zebra_stays_down_off_the_route_before_the_park(t)
 	_test_the_zebra_neither_asks_nor_stays_while_she_uses_the_crosswalk(t)
 	_test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t)
+	_test_cross_the_street_stands_walking_straight_on_over_a_corner_square_and_is_obsolete_crossing_from_it(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
@@ -663,6 +664,35 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 	watcher.shown()
 	t.check(not watcher.is_over(_frame_at(her + Vector2i(2, 1), 0.1, Vector2.RIGHT)),
 			"the arrow she is following stays true on the stripes")
+	events.free()
+
+## **The corner square counts as crossing only headed across**: her own street runs on through a junction, whose corner
+## square is a sidewalk tile of both corridors. Walking straight on over it she stays on her sidewalk and the thought stands;
+## stepping off it across the street, straight or on a diagonal, she crosses and it is obsolete.
+func _test_cross_the_street_stands_walking_straight_on_over_a_corner_square_and_is_obsolete_crossing_from_it(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	var x0 := period
+	var y0 := 2 * period - 6
+	for y in range(y0 - 12, y0 + 12):
+		for offset in range(Tuning.STREET_WIDTH):
+			var type := GameEnums.TileType.ROAD
+			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+				type = GameEnums.TileType.SIDEWALK
+			map.lay(Vector2i(x0 + offset, y), type)
+	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
+	var corner := Vector2i(x0, 2 * period)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), 40.0)
+	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
+	t.check(map.pavement_inward(corner) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
+	t.check(watcher.asks(_frame_at(Vector2i(x0, y0), 0.1, Vector2.DOWN)), "walking down her closed sidewalk it asks")
+	t.check(not watcher.is_obsolete(_frame_at(corner, 0.1, Vector2.DOWN)),
+			"walking straight on over the corner square it stands")
+	t.check(watcher.is_obsolete(_frame_at(corner, 0.1, Vector2.RIGHT)), "crossing from the corner square it is obsolete")
+	t.check(watcher.is_obsolete(_frame_at(corner, 0.1, Vector2(1.0, 1.0).normalized())),
+			"also on a diagonal across the street")
+	t.check(not watcher.is_obsolete(_frame_at(corner, 0.1, Vector2.LEFT)), "and not headed back away from the street")
 	events.free()
 
 ## **Going the wrong way is answered with the turn-around and never with the crosswalk**
