@@ -54,4 +54,4 @@ commit `28f1801172700cba989145d0c74f8e7276548929` (the game code of the pull req
   feet, read well is for the player, by eye.
 - **The probe's seeds are game seeds** (`RunCity.started_run` and the day's own streams), unlike the earlier probes' worlds,
   and its walks are a sample of two ways to walk day 1, not of players.
-- Footprint: 24 files, about 3.4 MB (the four stills of the bursts and the plan, probes and outputs above, none over 1 MB).
+- Footprint: 24 files, about 3.4 MB (the two bursts' contact sheets and their two timing files and the plan, probes and outputs above, none over 1 MB).
