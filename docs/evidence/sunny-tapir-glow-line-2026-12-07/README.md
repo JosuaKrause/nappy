@@ -4,8 +4,8 @@
 its cloud fades or has gone: the dog walker's (two sentences, "That's why we cross." for a thing to cross for) and the man
 shouting's (one sentence, for a thing to keep away from).
 
-**Source revision.** Branch `game-sunny-tapir-lines`, whose game code is the commit `dc3bf3e9d` plus nothing under `src/`
-since; the merge of `origin/main` at `00932f24b` (docs only) came after the stills.
+**Source revision.** Branch `game-sunny-tapir-lines`: the game code of the commit that adds this folder (nothing under `src/`
+changed after the stills were taken); the merge of `origin/main` at `00932f24b`, docs only, came after them.
 
 **Before the halo's net fix.** The rim round the thing is the halo as it stands: the walking decay is counted at its nominal
 rate while the bar is empty, so a rim from a calm bar stays at its floor strength (the entry bouncy-walrus). These two stills are
