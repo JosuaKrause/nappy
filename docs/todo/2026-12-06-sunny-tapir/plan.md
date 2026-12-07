@@ -525,16 +525,7 @@ Five forks. None blocks builds 0 to 3, which are built on the recommendation.
   seen, never after the failure. No thought can give her a move in 1.1 to 2.4 s that outlasts the walk to a crosswalk she passes within a second. How he is sent today is a
   recorded design (record grassy-beaver-golden-puffin): he is held back and sent just out of sight
   as she nears his street.
-- **Yes costs** a change to the director that sends him, so that he is in view from the junction
-  box where the crosswalk is, and a new measurement of that lesson across the seeds. A build of its
-  own.
-- **No costs** nothing to build: his thought still goes up at sight and names him as noise, with
-  "Let's cross at the crosswalk." said when she can no longer do it. She learns by walking into
-  him, which is what #2045 names as no tutorial.
-- **Still needed on the measured lead.** His lead is 1.1 s on the seeds where he is wholly in view at
-  once and 2.4 s where only the fallback sights him, and the crosswalk is within a second of her on
-  every seed, so the lead does not give her time to read the thought and cross at it. The
-  recommendation stays.
+- **Built, on the recommendation** (record `2026-12-06-sunny-tapir`): the director sends him so that he is wholly in view while she is 206 to 306 px short of the junction box before his street, on all 24 seeds, and he reaches her 3.0 to 4.1 s after he is wholly in view. The figures above are those of the send before the change.
 - **Recommended by both planners: yes.**
 
 ### 14.2 Draw the thing wearing its glow inside the cloud?

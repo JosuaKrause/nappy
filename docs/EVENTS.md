@@ -1677,9 +1677,12 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   the park, `EventDirector` hands out nothing but day one's two rigged dog walkers (PLAYTEST-05 6):
   the first toward her on lesson (3)'s street on her way out, the second on that street again on her
   walk home. Each is sent down her line where that has room and otherwise down the line's sidewalk
-  of the street from its far end, set off as she nears the corner (a street a block long is shorter
-  than the view is wide, so down her line is often past its far end, where a T or a calm zone has no
-  sidewalk), and each is created on the path it was sent on. `tests/test_tutorial_dog_walkers.gd`
+  of the street, from its far end or from the edge of her view where part of the street is in it (a
+  street a block long is shorter than the view is wide, so down her line is often past its far end,
+  where a T or a calm zone has no sidewalk). The first is set off 2.5 s of her walking before its
+  street comes into view, from her front step on, so that he is walking into her view while she is
+  still short of the junction box before the street, where its crosswalk is. Each is created on the
+  path it was sent on. `tests/test_tutorial_dog_walkers.gd`
   walks the city suites' seeds and holds both met close enough to pass before her door. Off the
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement

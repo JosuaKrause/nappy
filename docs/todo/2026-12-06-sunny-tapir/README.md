@@ -23,7 +23,6 @@ after: 2026-12-06-striped-llama
 
 - [the-things-in-sight.md](the-things-in-sight.md): what a thought says about a thing in view, and when (plan section 3); the pull request also builds quiet-bison's item.
 - [what-is-shown-at-once.md](what-is-shown-at-once.md): the order of what is shown at once, one line of text, and the glow's line (plan section 5).
-- [send-the-dog-walker-earlier.md](send-the-dog-walker-earlier.md): the dog walker is sent so that he is in view from the junction box where the crosswalk is (plan section 14.1), built on the planners' recommendation.
 
 **Open on the board, no item yet:** whether the thing wearing its glow is drawn inside the cloud (plan section 14.2).
 
