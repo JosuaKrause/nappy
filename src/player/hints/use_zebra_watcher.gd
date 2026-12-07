@@ -42,6 +42,10 @@ func _init(map: CityMap, crossings: NearestCrossing) -> void:
 func kind() -> HintKind.Kind:
 	return HintKind.Kind.USE_ZEBRA
 
+## Overrides HintWatcher.pre_empts.
+func pre_empts() -> bool:
+	return true
+
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(route: TutorialRoute) -> void:
 	_route = route

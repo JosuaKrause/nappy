@@ -90,8 +90,15 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
-	  walk_wide_watcher.gd, way_to_park_watcher.gd, chalk_mark_watcher.gd,
-	  walk_through_hut_watcher.gd   the eight watchers, in the order they win in
+	  seen_thing_watcher.gd (three instances: to avoid on her sidewalk, to avoid elsewhere, harmless),
+	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
+	  walk_through_hut_watcher.gd   the watchers, in the order they win in
+	  seen_things.gd        what she has seen ahead and the case each thing is to her way (the one place a
+	                        thing's case is decided), with seen_case.gd (the cases), her_way.gd and
+	                        route_line.gd (the sidewalk she walks for the next ten tiles, the route's line
+	                        on a tutorial day), far_sidewalk.gd (the street across it: lanes, room, the way
+	                        across), her_place.gd (where she stands relative to a thing's street, derived once
+	                        a frame) and seen_thing.gd (one sorted thing)
 	  nearest_crossing.gd   whether a zebra crossing lies near a tile, shared by the two hints about one
   city/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice

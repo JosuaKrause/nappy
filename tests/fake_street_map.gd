@@ -1,0 +1,38 @@
+class_name FakeStreetMap
+extends CityMap
+## A stand-in for a city's map, handed to what asks a map about the tiles of a street (`HerWay`,
+## `FarSidewalk`, `SeenThings`), so the check builds no city: it answers the tile types laid on it
+## (a building anywhere else) and the closures set on it, and the lattice's own answers about
+## corridors and sidewalks (`CityMap.pavement_inward()`, `corridor_offsets()`) as the real map gives
+## them, which is why a street is laid at a lattice position (`CityMap.period()`). A helper, not a
+## suite: the runner loads only `test_*.gd`.
+
+var _ground := {}
+var _closed := {}
+
+## Lays `type` on `tile`.
+func lay(tile: Vector2i, type: GameEnums.TileType) -> void:
+	_ground[tile] = type
+
+## Shuts `tile`, as a closure does.
+func close(tile: Vector2i) -> void:
+	_closed[tile] = true
+
+## Lays a street's corridor: sidewalk, carriageway, sidewalk across it, `length` tiles long from
+## `first`, running down the screen when `down` is true and across it otherwise. The sidewalk lanes are
+## the two tiles at offsets 0 and 1 and at the last two.
+func lay_a_street(first: Vector2i, length: int, down: bool) -> void:
+	for along in length:
+		for offset in Tuning.STREET_WIDTH:
+			var type := GameEnums.TileType.ROAD
+			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+				type = GameEnums.TileType.SIDEWALK
+			lay(first + (Vector2i(offset, along) if down else Vector2i(along, offset)), type)
+
+## Overrides CityMap.tile_at.
+func tile_at(tile: Vector2i) -> GameEnums.TileType:
+	return _ground.get(tile, GameEnums.TileType.BUILDING)
+
+## Overrides CityMap.is_open.
+func is_open(tile: Vector2i) -> bool:
+	return not _closed.has(tile) and Tile.is_walkable(tile_at(tile))

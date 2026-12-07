@@ -1,0 +1,1763 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 4400 [bare]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
+BUBBLES day 1 seed 4400 [bare]: 77 lines, walked 25.5 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.5 UP walk_past/fine_far/market_stall dir (0, 0), 361 px away
+    1.5 SIGHT fine_far/market_stall, 248 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view false asks false, 314 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view false asks false, 294 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
+    5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
+    5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
+    6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
+    6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
+    6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN delivery_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN delivery_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN delivery_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN delivery_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   12.9 VAN moving_van tile (102, 71) inward (0, 0) in view true asks false, 99 px away
+   13.2 VAN moving_van tile (102, 70) inward (0, 0) in view true asks false, 84 px away
+   13.5 VAN moving_van tile (102, 69) inward (1, 0) in view true asks false, 96 px away
+   13.8 VAN delivery_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN delivery_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.3 VAN delivery_van tile (102, 64) inward (1, 0) in view true asks false, 190 px away
+   15.4 VAN delivery_van tile (102, 64) inward (1, 0) in view false asks false, 197 px away
+   15.6 VAN delivery_van tile (102, 63) inward (1, 0) in view false asks false, 213 px away
+   15.8 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 226 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 223 px away
+   16.1 UP walk_wide/between/homeless_yeller dir (0, 0), 210 px away
+   16.1 SIGHT between/homeless_yeller, 210 px away
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 212 px away
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 208 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 209 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 212 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 208 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 209 px away
+   18.1 OBSOLETE (thought bubble: walk_wide obsolete after 2.00 s)
+   18.4 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 172 px away
+   18.8 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 136 px away
+   19.1 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 108 px away
+   19.2 DOWN
+   19.8 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 96 px away
+   20.2 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 120 px away
+   20.5 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 142 px away
+   20.9 VAN moving_van tile (99, 52) inward (-1, 0) in view true asks false, 173 px away
+   21.0 VAN moving_van tile (99, 52) inward (-1, 0) in view false asks false, 181 px away
+   21.2 VAN moving_van tile (99, 51) inward (-1, 0) in view false asks false, 198 px away
+   21.5 VAN moving_van tile (99, 50) inward (-1, 0) in view false asks false, 223 px away
+   21.8 VAN moving_van tile (99, 50) inward (-1, 0) in view true asks false, 238 px away
+   21.9 VAN moving_van tile (99, 49) inward (-1, 0) in view true asks false, 234 px away
+   22.3 VAN moving_van tile (99, 48) inward (-1, 0) in view true asks false, 220 px away
+   22.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   22.6 VAN moving_van tile (99, 47) inward (0, 0) in view true asks false, 212 px away
+   23.0 VAN moving_van tile (99, 46) inward (0, 0) in view true asks false, 208 px away
+   23.3 VAN moving_van tile (99, 45) inward (0, 0) in view true asks false, 209 px away
+   23.6 VAN moving_van tile (99, 44) inward (0, 0) in view true asks false, 213 px away
+   24.0 VAN moving_van tile (99, 43) inward (0, 0) in view true asks false, 208 px away
+   24.4 VAN moving_van tile (99, 42) inward (0, 0) in view true asks false, 210 px away
+   24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
+   25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
+   25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
+SHOWS day 1 seed 4400 [bare]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 5152 [bare]: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
+BUBBLES day 1 seed 5152 [bare]: 55 lines, walked 26.1 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.6 UP walk_past/fine_far/market_stall dir (0, 0), 338 px away
+    1.6 SIGHT fine_far/market_stall, 218 px away
+    5.0 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    5.0 SIGHT cross/dog_walker, 255 px away
+    6.4 SIGHT not_that_way/leaf_blower, 331 px away
+    6.7 SIGHT fine_far/cafe_tables, 360 px away
+    7.7 VAN moving_van tile (61, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (61, 90) inward (1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.2 VAN moving_van tile (61, 91) inward (1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (61, 92) inward (1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (61, 93) inward (1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (61, 93) inward (1, 0) in view true asks false, 214 px away
+    9.0 DOWN
+    9.2 VAN moving_van tile (61, 94) inward (1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (61, 95) inward (1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (61, 96) inward (1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (61, 97) inward (1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (61, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 330 px away
+   10.9 VAN moving_van tile (61, 99) inward (0, 0) in view true asks false, 82 px away
+   10.9 SIGHT not_that_way/leaf_blower, 316 px away
+   11.0 VAN moving_van tile (60, 99) inward (0, 0) in view true asks false, 91 px away
+   11.3 VAN moving_van tile (59, 99) inward (0, 0) in view true asks false, 118 px away
+   11.7 VAN moving_van tile (58, 99) inward (0, 0) in view true asks false, 136 px away
+   12.0 VAN moving_van tile (57, 99) inward (0, 0) in view true asks false, 108 px away
+   12.3 VAN moving_van tile (56, 99) inward (0, 0) in view true asks false, 82 px away
+   12.7 VAN moving_van tile (56, 100) inward (0, 0) in view true asks false, 83 px away
+   13.0 VAN moving_van tile (56, 101) inward (0, 0) in view true asks false, 93 px away
+   13.4 VAN moving_van tile (56, 102) inward (0, 0) in view true asks false, 81 px away
+   13.8 VAN moving_van tile (56, 103) inward (0, 0) in view true asks false, 84 px away
+   14.1 VAN moving_van tile (56, 104) inward (-1, 0) in view true asks false, 96 px away
+   14.4 VAN moving_van tile (56, 105) inward (-1, 0) in view true asks false, 113 px away
+   14.5 VAN delivery_van tile (56, 105) inward (-1, 0) in view true asks false, 115 px away
+   14.8 VAN delivery_van tile (56, 106) inward (-1, 0) in view true asks false, 124 px away
+   14.9 DOWN
+   15.1 VAN delivery_van tile (56, 107) inward (-1, 0) in view true asks false, 138 px away
+   15.5 VAN delivery_van tile (56, 108) inward (-1, 0) in view true asks false, 162 px away
+   15.9 VAN delivery_van tile (56, 109) inward (-1, 0) in view true asks false, 190 px away
+   16.0 VAN delivery_van tile (56, 109) inward (-1, 0) in view false asks false, 197 px away
+   16.2 VAN delivery_van tile (56, 110) inward (-1, 0) in view false asks false, 213 px away
+   16.5 VAN delivery_van tile (56, 111) inward (-1, 0) in view false asks false, 236 px away
+   16.8 UP walk_wide/between/homeless_yeller dir (0, 0), 198 px away
+   16.8 SIGHT between/homeless_yeller, 198 px away
+   16.9 VAN delivery_van tile (56, 112) inward (0, 0) in view false asks false, 269 px away
+   17.2 VAN delivery_van tile (56, 113) inward (0, 0) in view false asks false, 294 px away
+   18.5 OBSOLETE (thought bubble: walk_wide obsolete after 1.70 s)
+   19.6 DOWN
+   21.7 UP way_to_park/-/- dir (0, 0), 0 px away
+   25.2 VAN moving_van tile (61, 131) inward (0, 0) in view false asks false, 319 px away
+   25.3 VAN moving_van tile (61, 132) inward (1, 0) in view false asks false, 310 px away
+   25.6 VAN moving_van tile (61, 133) inward (1, 0) in view false asks false, 284 px away
+   25.7 DOWN
+   26.0 VAN moving_van tile (62, 133) inward (0, 0) in view false asks false, 264 px away
+SHOWS day 1 seed 5152 [bare]: way_to_park/-/- 0.1..1.6 | walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 71717 [bare]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
+BUBBLES day 1 seed 71717 [bare]: 81 lines, walked 26.1 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    2.1 UP walk_past/fine_far/market_stall dir (0, 0), 344 px away
+    2.1 SIGHT fine_far/market_stall, 248 px away
+    5.0 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    5.0 VAN moving_van tile (92, 89) inward (0, 1) in view false asks false, 314 px away
+    5.0 SIGHT cross/dog_walker, 255 px away
+    5.3 VAN moving_van tile (93, 89) inward (0, 1) in view false asks false, 294 px away
+    5.7 VAN moving_van tile (94, 89) inward (0, 1) in view false asks false, 269 px away
+    6.0 VAN moving_van tile (95, 89) inward (0, 1) in view false asks false, 253 px away
+    6.2 VAN moving_van tile (95, 89) inward (0, 1) in view false asks true, 243 px away
+    6.4 VAN moving_van tile (96, 89) inward (0, 1) in view false asks true, 234 px away
+    6.8 VAN moving_van tile (97, 89) inward (0, 1) in view false asks true, 220 px away
+    7.1 VAN moving_van tile (98, 89) inward (0, 0) in view false asks false, 212 px away
+    7.4 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 209 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 245 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 240 px away
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   10.9 SIGHT not_that_way/leaf_blower, 220 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 108 px away
+   12.7 VAN moving_van tile (102, 100) inward (0, 0) in view true asks false, 83 px away
+   13.0 VAN moving_van tile (102, 101) inward (0, 0) in view true asks false, 93 px away
+   13.4 VAN moving_van tile (102, 102) inward (0, 0) in view true asks false, 81 px away
+   13.8 VAN moving_van tile (102, 103) inward (0, 0) in view true asks false, 84 px away
+   14.1 VAN moving_van tile (102, 104) inward (1, 0) in view true asks false, 96 px away
+   14.4 VAN delivery_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN delivery_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   14.9 DOWN
+   15.1 VAN delivery_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN delivery_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.9 VAN delivery_van tile (102, 109) inward (1, 0) in view true asks false, 190 px away
+   16.0 VAN delivery_van tile (102, 109) inward (1, 0) in view false asks false, 197 px away
+   16.2 VAN delivery_van tile (102, 110) inward (1, 0) in view false asks false, 213 px away
+   16.4 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 226 px away
+   16.5 UP walk_wide/between/homeless_yeller dir (0, 0), 238 px away
+   16.5 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 223 px away
+   16.5 SIGHT between/homeless_yeller, 238 px away
+   16.9 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 212 px away
+   17.2 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 209 px away
+   17.6 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 172 px away
+   18.0 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
+   18.3 VAN moving_van tile (99, 113) inward (0, 0) in view true asks false, 108 px away
+   19.0 VAN moving_van tile (99, 114) inward (0, 0) in view true asks false, 83 px away
+   19.2 OBSOLETE (thought bubble: walk_wide obsolete after 2.70 s)
+   19.4 VAN moving_van tile (99, 115) inward (0, 0) in view true asks false, 89 px away
+   19.7 VAN moving_van tile (99, 116) inward (0, 0) in view true asks false, 81 px away
+   20.0 VAN moving_van tile (99, 117) inward (0, 0) in view true asks false, 82 px away
+   20.3 DOWN
+   20.4 VAN moving_van tile (99, 118) inward (-1, 0) in view true asks false, 96 px away
+   20.7 VAN moving_van tile (99, 119) inward (-1, 0) in view true asks false, 113 px away
+   21.1 VAN moving_van tile (99, 120) inward (-1, 0) in view true asks false, 142 px away
+   21.5 VAN moving_van tile (99, 121) inward (-1, 0) in view true asks false, 173 px away
+   21.6 VAN moving_van tile (99, 121) inward (-1, 0) in view false asks false, 181 px away
+   21.8 VAN moving_van tile (99, 122) inward (-1, 0) in view false asks false, 198 px away
+   22.1 VAN moving_van tile (99, 123) inward (-1, 0) in view false asks false, 223 px away
+   22.4 VAN moving_van tile (99, 123) inward (-1, 0) in view true asks false, 238 px away
+   22.5 VAN moving_van tile (99, 124) inward (-1, 0) in view true asks false, 234 px away
+   22.8 VAN moving_van tile (99, 125) inward (-1, 0) in view true asks false, 223 px away
+   23.1 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.2 VAN moving_van tile (99, 126) inward (0, 0) in view true asks false, 212 px away
+   23.6 VAN moving_van tile (99, 127) inward (0, 0) in view true asks false, 208 px away
+   23.9 VAN moving_van tile (99, 128) inward (0, 0) in view true asks false, 209 px away
+   24.2 VAN moving_van tile (99, 129) inward (0, 0) in view true asks false, 213 px away
+   24.6 VAN moving_van tile (99, 130) inward (0, 0) in view true asks false, 208 px away
+   25.0 VAN moving_van tile (99, 131) inward (0, 0) in view true asks false, 210 px away
+   25.3 VAN moving_van tile (99, 132) inward (-1, 0) in view true asks false, 215 px away
+   25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 223 px away
+   25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 232 px away
+   26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 260 px away
+SHOWS day 1 seed 71717 [bare]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 4431 [bare]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
+BUBBLES day 1 seed 4431 [bare]: 77 lines, walked 25.5 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.5 UP walk_past/fine_far/market_stall dir (0, 0), 361 px away
+    1.5 SIGHT fine_far/market_stall, 248 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view false asks false, 314 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view false asks false, 294 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
+    5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
+    5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
+    6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
+    6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
+    6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN delivery_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN delivery_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN delivery_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.6 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 342 px away
+   12.6 SIGHT not_that_way/leaf_blower, 327 px away
+   12.8 VAN delivery_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN delivery_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN delivery_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN delivery_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   14.9 SIGHT keep_away/leaf_blower, 235 px away
+   15.1 VAN moving_van tile (102, 65) inward (1, 0) in view true asks false, 172 px away
+   15.3 VAN moving_van tile (102, 64) inward (1, 0) in view true asks false, 157 px away
+   15.6 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 134 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 113 px away
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 91 px away
+   16.6 DOWN
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 80 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 83 px away
+   17.4 UP walk_wide/keep_away/homeless_yeller dir (0, 0), 226 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 89 px away
+   17.4 SIGHT keep_away/homeless_yeller, 223 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 81 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 82 px away
+   18.0 SIGHT not_that_way/cafe_tables, 139 px away
+   18.4 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 118 px away
+   18.8 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 154 px away
+   19.1 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 182 px away
+   19.8 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 215 px away
+   20.2 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 226 px away
+   20.5 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 239 px away
+   20.9 VAN moving_van tile (99, 52) inward (-1, 0) in view true asks false, 258 px away
+   21.0 VAN moving_van tile (99, 52) inward (-1, 0) in view false asks false, 264 px away
+   21.2 VAN moving_van tile (99, 51) inward (-1, 0) in view true asks false, 269 px away
+   21.4 DOWN
+   21.5 VAN moving_van tile (99, 50) inward (-1, 0) in view true asks false, 253 px away
+   21.9 VAN moving_van tile (99, 49) inward (-1, 0) in view true asks false, 234 px away
+   22.3 VAN moving_van tile (99, 48) inward (-1, 0) in view true asks false, 220 px away
+   22.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   22.6 VAN moving_van tile (99, 47) inward (0, 0) in view true asks false, 212 px away
+   23.0 VAN moving_van tile (99, 46) inward (0, 0) in view true asks false, 208 px away
+   23.3 VAN moving_van tile (99, 45) inward (0, 0) in view true asks false, 209 px away
+   23.6 VAN moving_van tile (99, 44) inward (0, 0) in view true asks false, 213 px away
+   24.0 VAN moving_van tile (99, 43) inward (0, 0) in view true asks false, 208 px away
+   24.4 VAN moving_van tile (99, 42) inward (0, 0) in view true asks false, 210 px away
+   24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
+   25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
+   25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
+SHOWS day 1 seed 4431 [bare]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 5165 [bare]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
+BUBBLES day 1 seed 5165 [bare]: 78 lines, walked 26.1 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    0.1 VAN moving_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.4 VAN moving_van tile (80, 85) inward (0, -1) in view true asks false, 245 px away
+    0.6 VAN moving_van tile (81, 85) inward (0, -1) in view true asks false, 263 px away
+    0.8 VAN moving_van tile (81, 85) inward (0, -1) in view false asks false, 282 px away
+    0.9 VAN moving_van tile (81, 86) inward (0, 0) in view false asks false, 291 px away
+    1.1 VAN moving_van tile (82, 86) inward (0, 0) in view false asks false, 309 px away
+    2.1 UP walk_past/fine_far/market_stall dir (0, 0), 344 px away
+    2.1 SIGHT fine_far/market_stall, 248 px away
+    5.0 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    5.0 SIGHT cross/dog_walker, 255 px away
+    6.6 SIGHT fine_far/chatting_mother, 363 px away
+    6.7 SIGHT not_that_way/market_stall, 336 px away
+    7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN delivery_van tile (102, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN delivery_van tile (102, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN delivery_van tile (102, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN delivery_van tile (102, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN delivery_van tile (102, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN delivery_van tile (102, 104) inward (1, 0) in view true asks false, 113 px away
+   14.4 VAN delivery_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN delivery_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   15.1 VAN delivery_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN delivery_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.7 VAN moving_van tile (102, 108) inward (1, 0) in view true asks false, 172 px away
+   15.9 VAN moving_van tile (102, 109) inward (1, 0) in view true asks false, 157 px away
+   16.2 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 134 px away
+   16.5 UP walk_wide/between/homeless_yeller dir (0, 0), 238 px away
+   16.5 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 113 px away
+   16.5 SIGHT between/homeless_yeller, 238 px away
+   16.9 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 91 px away
+   17.2 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 82 px away
+   17.2 SIGHT not_that_way/leaf_blower, 288 px away
+   17.6 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 118 px away
+   18.0 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
+   18.3 VAN moving_van tile (99, 113) inward (0, 0) in view true asks false, 108 px away
+   19.0 VAN moving_van tile (99, 114) inward (0, 0) in view true asks false, 83 px away
+   19.2 OBSOLETE (thought bubble: walk_wide obsolete after 2.70 s)
+   19.4 VAN moving_van tile (99, 115) inward (0, 0) in view true asks false, 89 px away
+   19.7 VAN moving_van tile (99, 116) inward (0, 0) in view true asks false, 81 px away
+   20.0 VAN moving_van tile (99, 117) inward (0, 0) in view true asks false, 82 px away
+   20.3 DOWN
+   20.4 VAN moving_van tile (99, 118) inward (-1, 0) in view true asks false, 96 px away
+   20.7 VAN moving_van tile (99, 119) inward (-1, 0) in view true asks false, 113 px away
+   21.1 VAN moving_van tile (99, 120) inward (-1, 0) in view true asks false, 142 px away
+   21.5 VAN moving_van tile (99, 121) inward (-1, 0) in view true asks false, 173 px away
+   21.6 VAN moving_van tile (99, 121) inward (-1, 0) in view false asks false, 181 px away
+   21.8 VAN moving_van tile (99, 122) inward (-1, 0) in view true asks false, 189 px away
+   22.1 VAN moving_van tile (99, 123) inward (-1, 0) in view true asks false, 165 px away
+   22.5 VAN moving_van tile (99, 124) inward (-1, 0) in view true asks false, 134 px away
+   22.8 VAN moving_van tile (99, 125) inward (-1, 0) in view true asks false, 113 px away
+   23.1 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.2 VAN moving_van tile (99, 126) inward (0, 0) in view true asks false, 91 px away
+   23.6 VAN moving_van tile (99, 127) inward (0, 0) in view true asks false, 80 px away
+   23.9 VAN moving_van tile (99, 128) inward (0, 0) in view true asks false, 83 px away
+   24.2 VAN moving_van tile (99, 129) inward (0, 0) in view true asks false, 93 px away
+   24.6 VAN moving_van tile (99, 130) inward (0, 0) in view true asks false, 81 px away
+   25.0 VAN moving_van tile (99, 131) inward (0, 0) in view true asks false, 84 px away
+   25.3 VAN moving_van tile (99, 132) inward (-1, 0) in view true asks false, 96 px away
+   25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 113 px away
+   25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 109 px away
+   26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 1 seed 5165 [bare]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 71808 [bare]: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
+BUBBLES day 1 seed 71808 [bare]: 72 lines, walked 25.5 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.2 UP walk_past/fine_far/market_stall dir (0, 0), 357 px away
+    1.2 SIGHT fine_far/market_stall, 218 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    6.4 SIGHT not_that_way/cafe_tables, 340 px away
+    7.1 VAN moving_van tile (61, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (61, 83) inward (1, 0) in view false asks false, 310 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    7.6 VAN moving_van tile (61, 82) inward (1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (61, 81) inward (1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (61, 80) inward (1, 0) in view true asks false, 214 px away
+    8.4 DOWN
+    8.6 VAN moving_van tile (61, 79) inward (1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (61, 78) inward (1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (61, 77) inward (1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (61, 76) inward (1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (61, 75) inward (0, 0) in view true asks false, 91 px away
+   10.4 VAN moving_van tile (61, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (61, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (61, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN delivery_van tile (61, 71) inward (0, 0) in view true asks false, 77 px away
+   11.8 VAN delivery_van tile (60, 71) inward (0, 0) in view true asks false, 48 px away
+   12.1 VAN delivery_van tile (59, 71) inward (0, 0) in view true asks false, 52 px away
+   12.5 VAN delivery_van tile (58, 71) inward (0, 0) in view true asks false, 75 px away
+   12.8 VAN delivery_van tile (57, 71) inward (0, 0) in view true asks false, 97 px away
+   12.9 VAN moving_van tile (57, 71) inward (0, 0) in view true asks false, 99 px away
+   13.1 VAN moving_van tile (56, 71) inward (0, 0) in view true asks false, 82 px away
+   13.2 VAN moving_van tile (56, 70) inward (0, 0) in view true asks false, 84 px away
+   13.5 VAN moving_van tile (56, 69) inward (-1, 0) in view true asks false, 96 px away
+   13.9 VAN delivery_van tile (56, 68) inward (-1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (56, 67) inward (-1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (56, 66) inward (-1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (56, 65) inward (-1, 0) in view true asks false, 162 px away
+   15.1 VAN moving_van tile (56, 65) inward (-1, 0) in view true asks false, 172 px away
+   15.3 VAN moving_van tile (56, 64) inward (-1, 0) in view true asks false, 157 px away
+   15.6 VAN moving_van tile (56, 63) inward (-1, 0) in view true asks false, 134 px away
+   15.9 VAN moving_van tile (56, 62) inward (-1, 0) in view true asks false, 113 px away
+   16.3 VAN moving_van tile (56, 61) inward (0, 0) in view true asks false, 91 px away
+   16.6 UP walk_wide/between/homeless_yeller dir (0, 0), 150 px away
+   16.6 SIGHT between/homeless_yeller, 150 px away
+   16.7 VAN moving_van tile (56, 60) inward (0, 0) in view true asks false, 80 px away
+   17.0 VAN moving_van tile (56, 59) inward (0, 0) in view true asks false, 83 px away
+   17.4 VAN moving_van tile (56, 58) inward (0, 0) in view true asks false, 89 px away
+   17.7 VAN moving_van tile (56, 57) inward (0, 0) in view true asks false, 81 px away
+   17.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.30 s)
+   18.0 VAN moving_van tile (56, 56) inward (0, 0) in view true asks false, 82 px away
+   18.4 VAN moving_van tile (56, 55) inward (-1, 0) in view true asks false, 96 px away
+   18.8 VAN moving_van tile (56, 54) inward (-1, 0) in view true asks false, 120 px away
+   19.0 DOWN
+   19.1 VAN moving_van tile (56, 53) inward (-1, 0) in view true asks false, 142 px away
+   19.5 VAN moving_van tile (56, 52) inward (-1, 0) in view true asks false, 173 px away
+   19.6 VAN moving_van tile (56, 52) inward (-1, 0) in view false asks false, 181 px away
+   19.8 VAN moving_van tile (56, 51) inward (-1, 0) in view true asks false, 189 px away
+   20.1 VAN moving_van tile (56, 50) inward (-1, 0) in view true asks false, 165 px away
+   20.5 VAN moving_van tile (56, 49) inward (-1, 0) in view true asks false, 134 px away
+   20.9 VAN moving_van tile (56, 48) inward (-1, 0) in view true asks false, 107 px away
+   21.1 UP way_to_park/-/- dir (0, 0), 0 px away
+   21.2 VAN moving_van tile (56, 47) inward (0, 0) in view true asks false, 91 px away
+   21.6 VAN moving_van tile (56, 46) inward (0, 0) in view true asks false, 80 px away
+   21.9 VAN moving_van tile (56, 45) inward (0, 0) in view true asks false, 83 px away
+   22.2 VAN moving_van tile (56, 44) inward (0, 0) in view true asks false, 93 px away
+   22.6 VAN moving_van tile (56, 43) inward (0, 0) in view true asks false, 81 px away
+   23.0 VAN moving_van tile (57, 43) inward (0, 0) in view true asks false, 91 px away
+   23.3 VAN moving_van tile (58, 43) inward (0, 0) in view true asks false, 118 px away
+   23.6 VAN moving_van tile (59, 43) inward (0, 0) in view true asks false, 145 px away
+   24.0 VAN moving_van tile (60, 43) inward (0, 0) in view true asks false, 108 px away
+   24.3 VAN moving_van tile (61, 43) inward (0, 0) in view true asks false, 82 px away
+   24.4 VAN moving_van tile (61, 42) inward (0, 0) in view true asks false, 84 px away
+   24.7 VAN moving_van tile (61, 41) inward (1, 0) in view true asks false, 96 px away
+   25.1 DOWN
+   25.4 VAN moving_van tile (62, 41) inward (0, 0) in view true asks false, 82 px away
+SHOWS day 1 seed 71808 [bare]: way_to_park/-/- 0.1..1.2 | walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 4400 [bare]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.55@18.4@
+BUBBLES day 2 seed 4400 [bare]: 70 lines, walked 29.0 s
+    0.1 VAN moving_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.5 VAN moving_van tile (81, 84) inward (0, -1) in view true asks false, 192 px away
+    0.8 VAN moving_van tile (82, 84) inward (0, -1) in view true asks false, 175 px away
+    1.2 VAN moving_van tile (83, 84) inward (0, -1) in view true asks false, 157 px away
+    1.5 VAN moving_van tile (84, 84) inward (0, 0) in view true asks false, 149 px away
+    2.0 VAN moving_van tile (85, 84) inward (0, 0) in view true asks false, 144 px away
+    2.3 VAN moving_van tile (86, 84) inward (0, 0) in view true asks false, 145 px away
+    2.6 VAN moving_van tile (87, 84) inward (0, 0) in view true asks false, 152 px away
+    3.0 VAN moving_van tile (88, 84) inward (0, 0) in view true asks false, 167 px away
+    3.3 VAN moving_van tile (89, 84) inward (0, 0) in view true asks false, 182 px away
+    3.7 VAN moving_van tile (90, 84) inward (0, -1) in view true asks false, 207 px away
+    4.1 VAN moving_van tile (91, 84) inward (0, -1) in view true asks false, 235 px away
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view true asks false, 257 px away
+    4.6 UP walk_past/fine_room/food_cart dir (0, 0), 260 px away
+    4.6 SIGHT fine_room/food_cart, 260 px away
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view true asks false, 280 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view true asks false, 312 px away
+    6.3 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.3 SIGHT not_that_way/car_accident, 324 px away
+    7.1 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 310 px away
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.3 DOWN
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN repair_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN repair_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN repair_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN repair_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN repair_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN repair_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN repair_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN repair_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN repair_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN repair_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.3 VAN repair_van tile (102, 64) inward (1, 0) in view true asks false, 190 px away
+   15.4 VAN repair_van tile (102, 64) inward (1, 0) in view false asks false, 197 px away
+   15.6 VAN repair_van tile (102, 63) inward (1, 0) in view false asks false, 213 px away
+   15.9 VAN repair_van tile (102, 62) inward (1, 0) in view false asks false, 236 px away
+   16.3 VAN repair_van tile (102, 61) inward (0, 0) in view false asks false, 269 px away
+   16.7 VAN repair_van tile (102, 60) inward (0, 0) in view false asks false, 303 px away
+   23.2 VAN moving_van tile (103, 43) inward (0, 0) in view true asks false, 319 px away
+   23.3 VAN moving_van tile (104, 43) inward (0, -1) in view true asks false, 310 px away
+   23.6 VAN moving_van tile (105, 43) inward (0, -1) in view true asks false, 284 px away
+   24.0 VAN moving_van tile (106, 43) inward (0, -1) in view true asks false, 248 px away
+   24.3 UP way_to_park/-/- dir (0, 0), 0 px away
+   24.3 VAN moving_van tile (107, 43) inward (0, -1) in view true asks false, 223 px away
+   24.7 VAN moving_van tile (108, 43) inward (0, -1) in view true asks false, 189 px away
+   25.1 VAN moving_van tile (109, 43) inward (0, -1) in view true asks false, 157 px away
+   25.4 VAN moving_van tile (110, 43) inward (0, -1) in view true asks false, 134 px away
+   25.7 VAN moving_van tile (111, 43) inward (0, -1) in view true asks false, 113 px away
+   26.1 VAN moving_van tile (112, 43) inward (0, 0) in view true asks false, 91 px away
+   26.4 VAN moving_van tile (113, 43) inward (0, 0) in view true asks false, 82 px away
+   26.8 VAN moving_van tile (114, 43) inward (0, 0) in view true asks false, 83 px away
+   27.2 VAN moving_van tile (115, 43) inward (0, 0) in view true asks false, 89 px away
+   27.5 VAN moving_van tile (116, 43) inward (0, 0) in view true asks false, 81 px away
+   27.8 VAN moving_van tile (117, 43) inward (0, 0) in view true asks false, 82 px away
+   28.2 VAN moving_van tile (118, 43) inward (0, -1) in view true asks false, 96 px away
+   28.3 DOWN
+   28.5 VAN moving_van tile (119, 43) inward (0, -1) in view true asks false, 113 px away
+   28.6 VAN moving_van tile (119, 42) inward (0, -1) in view true asks false, 109 px away
+   28.9 VAN moving_van tile (119, 41) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 2 seed 4400 [bare]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 5152 [bare]: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@270.0@0.55@161.6@
+BUBBLES day 2 seed 5152 [bare]: 74 lines, walked 29.6 s
+    0.1 VAN delivery_van tile (80, 84) inward (0, -1) in view true asks false, 301 px away
+    0.2 VAN delivery_van tile (79, 84) inward (0, -1) in view true asks false, 309 px away
+    4.9 UP walk_past/fine_room/food_cart dir (0, 0), 269 px away
+    4.9 SIGHT fine_room/food_cart, 269 px away
+    6.9 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.9 SIGHT not_that_way/car_accident, 324 px away
+    7.7 VAN moving_van tile (61, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (61, 90) inward (1, 0) in view false asks false, 310 px away
+    8.2 VAN moving_van tile (61, 91) inward (1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (61, 92) inward (1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (61, 93) inward (1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (61, 93) inward (1, 0) in view true asks false, 214 px away
+    9.2 VAN moving_van tile (61, 94) inward (1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (61, 95) inward (1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (61, 96) inward (1, 0) in view true asks false, 134 px away
+   10.1 SIGHT not_that_way/leaf_blower, 230 px away
+   10.3 VAN moving_van tile (61, 97) inward (1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (61, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 DOWN
+   10.9 VAN moving_van tile (61, 99) inward (0, 0) in view true asks false, 82 px away
+   11.0 VAN moving_van tile (60, 99) inward (0, 0) in view true asks false, 91 px away
+   11.3 VAN moving_van tile (59, 99) inward (0, 0) in view true asks false, 118 px away
+   11.7 VAN moving_van tile (58, 99) inward (0, 0) in view true asks false, 154 px away
+   12.0 VAN moving_van tile (57, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN repair_van tile (56, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN repair_van tile (56, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN repair_van tile (56, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN repair_van tile (56, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN repair_van tile (56, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN repair_van tile (56, 104) inward (-1, 0) in view true asks false, 113 px away
+   14.4 VAN repair_van tile (56, 105) inward (-1, 0) in view true asks false, 113 px away
+   14.8 VAN repair_van tile (56, 106) inward (-1, 0) in view true asks false, 124 px away
+   15.1 VAN repair_van tile (56, 107) inward (-1, 0) in view true asks false, 138 px away
+   15.5 VAN repair_van tile (56, 108) inward (-1, 0) in view true asks false, 162 px away
+   15.9 VAN repair_van tile (56, 109) inward (-1, 0) in view true asks false, 190 px away
+   16.0 VAN repair_van tile (56, 109) inward (-1, 0) in view false asks false, 197 px away
+   16.2 VAN repair_van tile (56, 110) inward (-1, 0) in view false asks false, 213 px away
+   16.4 VAN moving_van tile (56, 110) inward (-1, 0) in view true asks false, 226 px away
+   16.5 VAN moving_van tile (56, 111) inward (-1, 0) in view true asks false, 223 px away
+   16.9 VAN moving_van tile (56, 112) inward (0, 0) in view true asks false, 212 px away
+   17.2 VAN moving_van tile (56, 113) inward (0, 0) in view true asks false, 209 px away
+   17.6 VAN moving_van tile (56, 114) inward (0, 0) in view true asks false, 209 px away
+   18.0 VAN moving_van tile (56, 115) inward (0, 0) in view true asks false, 212 px away
+   18.3 VAN moving_van tile (56, 116) inward (0, 0) in view true asks false, 208 px away
+   18.6 VAN moving_van tile (56, 117) inward (0, 0) in view true asks false, 209 px away
+   19.0 VAN moving_van tile (56, 118) inward (-1, 0) in view true asks false, 215 px away
+   19.3 VAN moving_van tile (56, 119) inward (-1, 0) in view true asks false, 223 px away
+   19.7 VAN moving_van tile (56, 120) inward (-1, 0) in view true asks false, 239 px away
+   20.1 VAN moving_van tile (56, 121) inward (-1, 0) in view true asks false, 258 px away
+   20.2 VAN moving_van tile (56, 121) inward (-1, 0) in view false asks false, 264 px away
+   20.4 VAN moving_van tile (56, 122) inward (-1, 0) in view false asks false, 276 px away
+   20.7 VAN moving_van tile (56, 123) inward (-1, 0) in view false asks false, 294 px away
+   23.2 VAN moving_van tile (53, 126) inward (0, -1) in view false asks false, 314 px away
+   23.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.6 VAN moving_van tile (52, 126) inward (0, -1) in view false asks false, 288 px away
+   23.9 VAN moving_van tile (51, 126) inward (0, -1) in view false asks false, 269 px away
+   24.2 VAN moving_van tile (50, 126) inward (0, -1) in view false asks false, 253 px away
+   24.6 VAN moving_van tile (49, 126) inward (0, -1) in view false asks false, 234 px away
+   25.0 VAN moving_van tile (48, 126) inward (0, -1) in view false asks false, 220 px away
+   25.3 VAN moving_van tile (47, 126) inward (0, 0) in view false asks false, 212 px away
+   25.7 VAN moving_van tile (46, 126) inward (0, 0) in view false asks false, 208 px away
+   26.0 VAN moving_van tile (45, 126) inward (0, 0) in view false asks false, 209 px away
+   26.3 VAN moving_van tile (44, 126) inward (0, 0) in view false asks false, 213 px away
+   26.7 VAN moving_van tile (43, 126) inward (0, 0) in view false asks false, 208 px away
+   27.1 VAN moving_van tile (43, 127) inward (0, 0) in view false asks false, 199 px away
+   27.3 VAN moving_van tile (43, 127) inward (0, 0) in view true asks false, 181 px away
+   27.4 VAN moving_van tile (43, 128) inward (0, 0) in view true asks false, 172 px away
+   27.5 DOWN
+   27.7 VAN moving_van tile (43, 129) inward (0, 0) in view true asks false, 145 px away
+   28.1 VAN moving_van tile (43, 130) inward (0, 0) in view true asks false, 108 px away
+   28.5 VAN moving_van tile (42, 130) inward (0, 0) in view true asks false, 84 px away
+   28.8 VAN moving_van tile (41, 130) inward (0, 1) in view true asks false, 96 px away
+   29.2 VAN moving_van tile (41, 131) inward (0, 1) in view true asks false, 105 px away
+   29.5 VAN moving_van tile (41, 132) inward (0, 0) in view true asks false, 82 px away
+SHOWS day 2 seed 5152 [bare]: walk_past/fine_room/food_cart 4.9..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 71717 [bare]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@90.0@0.55@161.6@
+BUBBLES day 2 seed 71717 [bare]: 71 lines, walked 29.6 s
+    5.6 UP walk_past/fine_room/food_cart dir (0, 0), 252 px away
+    5.6 SIGHT fine_room/food_cart, 252 px away
+    6.9 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.9 SIGHT not_that_way/car_accident, 324 px away
+    7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 DOWN
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN repair_van tile (102, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN repair_van tile (102, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN repair_van tile (102, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN repair_van tile (102, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN repair_van tile (102, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN repair_van tile (102, 104) inward (1, 0) in view true asks false, 113 px away
+   14.4 VAN repair_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN repair_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   15.1 VAN repair_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN repair_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.9 VAN repair_van tile (102, 109) inward (1, 0) in view true asks false, 190 px away
+   16.0 VAN repair_van tile (102, 109) inward (1, 0) in view false asks false, 197 px away
+   16.2 VAN repair_van tile (102, 110) inward (1, 0) in view false asks false, 213 px away
+   16.4 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 226 px away
+   16.5 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 223 px away
+   16.9 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 212 px away
+   17.2 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 209 px away
+   17.6 VAN moving_van tile (102, 114) inward (0, 0) in view true asks false, 209 px away
+   18.0 VAN moving_van tile (102, 115) inward (0, 0) in view true asks false, 212 px away
+   18.3 VAN moving_van tile (102, 116) inward (0, 0) in view true asks false, 208 px away
+   18.6 VAN moving_van tile (102, 117) inward (0, 0) in view true asks false, 209 px away
+   19.0 VAN moving_van tile (102, 118) inward (1, 0) in view true asks false, 215 px away
+   19.3 VAN moving_van tile (102, 119) inward (1, 0) in view true asks false, 223 px away
+   19.7 VAN moving_van tile (102, 120) inward (1, 0) in view true asks false, 239 px away
+   20.1 VAN moving_van tile (102, 121) inward (1, 0) in view true asks false, 258 px away
+   20.2 VAN moving_van tile (102, 121) inward (1, 0) in view false asks false, 264 px away
+   20.4 VAN moving_van tile (102, 122) inward (1, 0) in view false asks false, 276 px away
+   20.7 VAN moving_van tile (102, 123) inward (1, 0) in view false asks false, 294 px away
+   23.2 VAN moving_van tile (106, 126) inward (0, -1) in view false asks false, 314 px away
+   23.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.5 VAN moving_van tile (107, 126) inward (0, -1) in view false asks false, 294 px away
+   23.9 VAN moving_van tile (108, 126) inward (0, -1) in view false asks false, 269 px away
+   24.3 VAN moving_van tile (109, 126) inward (0, -1) in view false asks false, 248 px away
+   24.6 VAN moving_van tile (110, 126) inward (0, -1) in view false asks false, 234 px away
+   24.9 VAN moving_van tile (111, 126) inward (0, -1) in view false asks false, 223 px away
+   25.3 VAN moving_van tile (112, 126) inward (0, 0) in view false asks false, 212 px away
+   25.6 VAN moving_van tile (113, 126) inward (0, 0) in view false asks false, 209 px away
+   26.0 VAN moving_van tile (114, 126) inward (0, 0) in view false asks false, 209 px away
+   26.4 VAN moving_van tile (115, 126) inward (0, 0) in view false asks false, 212 px away
+   26.7 VAN moving_van tile (116, 126) inward (0, 0) in view false asks false, 208 px away
+   27.0 VAN moving_van tile (117, 126) inward (0, 0) in view false asks false, 209 px away
+   27.1 VAN moving_van tile (117, 127) inward (0, 0) in view false asks false, 199 px away
+   27.3 VAN moving_van tile (117, 127) inward (0, 0) in view true asks false, 181 px away
+   27.4 VAN moving_van tile (117, 128) inward (0, 0) in view true asks false, 172 px away
+   27.5 DOWN
+   27.7 VAN moving_van tile (117, 129) inward (0, 0) in view true asks false, 145 px away
+   28.1 VAN moving_van tile (117, 130) inward (0, 0) in view true asks false, 108 px away
+   28.8 VAN moving_van tile (118, 130) inward (0, 1) in view true asks false, 96 px away
+   29.1 VAN moving_van tile (119, 130) inward (0, 1) in view true asks false, 113 px away
+   29.2 VAN moving_van tile (119, 131) inward (0, 1) in view true asks false, 109 px away
+   29.5 VAN moving_van tile (119, 132) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 2 seed 71717 [bare]: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 4431 [bare]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.55@18.4@
+BUBBLES day 2 seed 4431 [bare]: 53 lines, walked 29.0 s
+    4.6 UP walk_past/fine_room/food_cart dir (0, 0), 260 px away
+    4.6 SIGHT fine_room/food_cart, 260 px away
+    6.3 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.3 SIGHT not_that_way/car_accident, 324 px away
+    7.1 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 310 px away
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.6 SIGHT keep_away/leaf_blower, 260 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.0 SIGHT not_that_way/leaf_blower, 222 px away
+   10.3 DOWN
+   10.4 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 187 px away
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN repair_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   11.9 SIGHT not_that_way/ice_cream_van, 267 px away
+   12.1 VAN repair_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN repair_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN repair_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN repair_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN repair_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN repair_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN repair_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.4 DOWN
+   14.5 VAN repair_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN repair_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.3 VAN repair_van tile (102, 64) inward (1, 0) in view true asks false, 190 px away
+   15.4 VAN repair_van tile (102, 64) inward (1, 0) in view false asks false, 197 px away
+   15.6 VAN repair_van tile (102, 63) inward (1, 0) in view false asks false, 213 px away
+   15.8 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 226 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 223 px away
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 212 px away
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 208 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 209 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 212 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 208 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 209 px away
+   18.4 VAN moving_van tile (102, 55) inward (1, 0) in view true asks false, 215 px away
+   18.8 VAN moving_van tile (102, 54) inward (1, 0) in view true asks false, 226 px away
+   19.1 VAN moving_van tile (102, 53) inward (1, 0) in view true asks false, 239 px away
+   19.5 VAN moving_van tile (102, 52) inward (1, 0) in view true asks false, 258 px away
+   19.6 VAN moving_van tile (102, 52) inward (1, 0) in view false asks false, 264 px away
+   19.8 VAN moving_van tile (102, 51) inward (1, 0) in view false asks false, 276 px away
+   20.1 VAN moving_van tile (102, 50) inward (1, 0) in view false asks false, 294 px away
+   24.3 UP way_to_park/-/- dir (0, 0), 0 px away
+   28.3 DOWN
+SHOWS day 2 seed 4431 [bare]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 5165 [bare]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@90.0@0.55@161.6@
+BUBBLES day 2 seed 5165 [bare]: 71 lines, walked 29.6 s
+    0.1 VAN delivery_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.4 VAN delivery_van tile (80, 85) inward (0, -1) in view true asks false, 245 px away
+    0.6 VAN delivery_van tile (81, 85) inward (0, -1) in view true asks false, 263 px away
+    0.8 VAN delivery_van tile (81, 85) inward (0, -1) in view false asks false, 282 px away
+    0.9 VAN delivery_van tile (81, 86) inward (0, 0) in view false asks false, 291 px away
+    1.1 VAN delivery_van tile (82, 86) inward (0, 0) in view false asks false, 309 px away
+    5.6 UP walk_past/fine_room/food_cart dir (0, 0), 252 px away
+    5.6 SIGHT fine_room/food_cart, 252 px away
+    6.9 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.9 SIGHT not_that_way/car_accident, 324 px away
+    7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.1 SIGHT not_that_way/leaf_blower, 230 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 DOWN
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   11.1 UP walk_wide/not_that_way/ice_cream_van dir (0, 0), 337 px away
+   11.1 SIGHT not_that_way/ice_cream_van, 332 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN repair_van tile (102, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN repair_van tile (102, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN repair_van tile (102, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN repair_van tile (102, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN repair_van tile (102, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN repair_van tile (102, 104) inward (1, 0) in view true asks false, 113 px away
+   14.4 VAN repair_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN repair_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   15.1 DOWN
+   15.1 VAN repair_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN repair_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.9 VAN repair_van tile (102, 109) inward (1, 0) in view true asks false, 190 px away
+   16.0 VAN repair_van tile (102, 109) inward (1, 0) in view false asks false, 197 px away
+   16.2 VAN repair_van tile (102, 110) inward (1, 0) in view false asks false, 213 px away
+   16.5 VAN repair_van tile (102, 111) inward (1, 0) in view false asks false, 236 px away
+   16.9 VAN repair_van tile (102, 112) inward (0, 0) in view false asks false, 269 px away
+   17.2 VAN repair_van tile (102, 113) inward (0, 0) in view false asks false, 294 px away
+   22.4 VAN moving_van tile (103, 126) inward (0, 0) in view true asks false, 319 px away
+   22.5 VAN moving_van tile (104, 126) inward (0, -1) in view true asks false, 310 px away
+   22.8 VAN moving_van tile (105, 126) inward (0, -1) in view true asks false, 284 px away
+   23.2 VAN moving_van tile (106, 126) inward (0, -1) in view true asks false, 248 px away
+   23.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.5 VAN moving_van tile (107, 126) inward (0, -1) in view true asks false, 223 px away
+   23.9 VAN moving_van tile (108, 126) inward (0, -1) in view true asks false, 189 px away
+   24.3 VAN moving_van tile (109, 126) inward (0, -1) in view true asks false, 157 px away
+   24.6 VAN moving_van tile (110, 126) inward (0, -1) in view true asks false, 134 px away
+   24.9 VAN moving_van tile (111, 126) inward (0, -1) in view true asks false, 113 px away
+   25.3 VAN moving_van tile (112, 126) inward (0, 0) in view true asks false, 91 px away
+   25.6 VAN moving_van tile (113, 126) inward (0, 0) in view true asks false, 82 px away
+   26.0 VAN moving_van tile (114, 126) inward (0, 0) in view true asks false, 83 px away
+   26.4 VAN moving_van tile (115, 126) inward (0, 0) in view true asks false, 89 px away
+   26.7 VAN moving_van tile (116, 126) inward (0, 0) in view true asks false, 81 px away
+   27.0 VAN moving_van tile (117, 126) inward (0, 0) in view true asks false, 82 px away
+   27.1 VAN moving_van tile (117, 127) inward (0, 0) in view true asks false, 91 px away
+   27.4 VAN moving_van tile (117, 128) inward (0, 0) in view true asks false, 118 px away
+   27.5 DOWN
+   27.7 VAN moving_van tile (117, 129) inward (0, 0) in view true asks false, 145 px away
+   28.1 VAN moving_van tile (117, 130) inward (0, 0) in view true asks false, 108 px away
+   28.8 VAN moving_van tile (118, 130) inward (0, 1) in view true asks false, 96 px away
+   29.1 VAN moving_van tile (119, 130) inward (0, 1) in view true asks false, 113 px away
+   29.2 VAN moving_van tile (119, 131) inward (0, 1) in view true asks false, 109 px away
+   29.5 VAN moving_van tile (119, 132) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 2 seed 5165 [bare]: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.1..15.1 | way_to_park/-/- 23.5..27.5
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 71808 [bare]: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.55@18.4@
+BUBBLES day 2 seed 71808 [bare]: 51 lines, walked 29.0 s
+    4.6 UP walk_past/fine_room/food_cart dir (0, 0), 260 px away
+    4.6 SIGHT fine_room/food_cart, 260 px away
+    6.3 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.3 SIGHT not_that_way/car_accident, 324 px away
+    7.1 VAN moving_van tile (61, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (61, 83) inward (1, 0) in view false asks false, 310 px away
+    7.6 VAN moving_van tile (61, 82) inward (1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (61, 81) inward (1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (61, 80) inward (1, 0) in view true asks false, 214 px away
+    8.6 VAN moving_van tile (61, 79) inward (1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (61, 78) inward (1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (61, 77) inward (1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (61, 76) inward (1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (61, 75) inward (0, 0) in view true asks false, 91 px away
+   10.3 DOWN
+   10.4 VAN moving_van tile (61, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (61, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (61, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN repair_van tile (61, 71) inward (0, 0) in view true asks false, 77 px away
+   11.8 VAN repair_van tile (60, 71) inward (0, 0) in view true asks false, 48 px away
+   12.1 VAN repair_van tile (59, 71) inward (0, 0) in view true asks false, 52 px away
+   12.5 VAN repair_van tile (58, 71) inward (0, 0) in view true asks false, 75 px away
+   12.8 VAN repair_van tile (57, 71) inward (0, 0) in view true asks false, 97 px away
+   12.9 VAN moving_van tile (57, 71) inward (0, 0) in view true asks false, 99 px away
+   13.1 VAN moving_van tile (56, 71) inward (0, 0) in view true asks false, 82 px away
+   13.2 VAN moving_van tile (56, 70) inward (0, 0) in view true asks false, 84 px away
+   13.5 VAN moving_van tile (56, 69) inward (-1, 0) in view true asks false, 96 px away
+   13.9 VAN repair_van tile (56, 68) inward (-1, 0) in view true asks false, 115 px away
+   14.2 VAN repair_van tile (56, 67) inward (-1, 0) in view true asks false, 124 px away
+   14.5 VAN repair_van tile (56, 66) inward (-1, 0) in view true asks false, 138 px away
+   14.9 VAN repair_van tile (56, 65) inward (-1, 0) in view true asks false, 162 px away
+   15.3 VAN repair_van tile (56, 64) inward (-1, 0) in view true asks false, 190 px away
+   15.4 VAN repair_van tile (56, 64) inward (-1, 0) in view false asks false, 197 px away
+   15.6 VAN repair_van tile (56, 63) inward (-1, 0) in view false asks false, 213 px away
+   15.9 VAN repair_van tile (56, 62) inward (-1, 0) in view false asks false, 236 px away
+   16.1 VAN delivery_van tile (56, 62) inward (-1, 0) in view true asks false, 248 px away
+   16.3 VAN delivery_van tile (56, 61) inward (0, 0) in view true asks false, 244 px away
+   16.7 VAN delivery_van tile (56, 60) inward (0, 0) in view true asks false, 240 px away
+   17.0 VAN delivery_van tile (56, 59) inward (0, 0) in view true asks false, 241 px away
+   17.4 VAN delivery_van tile (56, 58) inward (0, 0) in view true asks false, 247 px away
+   17.7 VAN delivery_van tile (56, 57) inward (0, 0) in view true asks false, 255 px away
+   18.0 VAN delivery_van tile (56, 56) inward (0, 0) in view true asks false, 265 px away
+   18.4 VAN delivery_van tile (56, 55) inward (-1, 0) in view true asks false, 282 px away
+   18.6 VAN delivery_van tile (56, 55) inward (-1, 0) in view false asks false, 292 px away
+   18.8 VAN delivery_van tile (56, 54) inward (-1, 0) in view false asks false, 303 px away
+   24.3 UP way_to_park/-/- dir (0, 0), 0 px away
+   28.1 VAN moving_van tile (42, 43) inward (0, 0) in view true asks false, 319 px away
+   28.2 VAN moving_van tile (41, 43) inward (0, -1) in view true asks false, 310 px away
+   28.3 DOWN
+   28.6 VAN moving_van tile (41, 42) inward (0, -1) in view true asks false, 284 px away
+   28.9 VAN moving_van tile (41, 41) inward (0, 0) in view true asks false, 287 px away
+SHOWS day 2 seed 71808 [bare]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 4400 [crowd]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
+BUBBLES day 1 seed 4400 [crowd]: 77 lines, walked 25.5 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.5 UP walk_past/fine_far/market_stall dir (0, 0), 361 px away
+    1.5 SIGHT fine_far/market_stall, 248 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view false asks false, 314 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view false asks false, 294 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
+    5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
+    5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
+    6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
+    6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
+    6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN delivery_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN delivery_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN delivery_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN delivery_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   12.9 VAN moving_van tile (102, 71) inward (0, 0) in view true asks false, 99 px away
+   13.2 VAN moving_van tile (102, 70) inward (0, 0) in view true asks false, 84 px away
+   13.5 VAN moving_van tile (102, 69) inward (1, 0) in view true asks false, 96 px away
+   13.8 VAN delivery_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN delivery_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.3 VAN delivery_van tile (102, 64) inward (1, 0) in view true asks false, 190 px away
+   15.4 VAN delivery_van tile (102, 64) inward (1, 0) in view false asks false, 197 px away
+   15.6 VAN delivery_van tile (102, 63) inward (1, 0) in view false asks false, 213 px away
+   15.8 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 226 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 223 px away
+   16.1 UP walk_wide/between/homeless_yeller dir (0, 0), 210 px away
+   16.1 SIGHT between/homeless_yeller, 210 px away
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 212 px away
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 208 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 209 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 212 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 208 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 209 px away
+   18.1 OBSOLETE (thought bubble: walk_wide obsolete after 2.00 s)
+   18.4 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 172 px away
+   18.8 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 136 px away
+   19.1 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 108 px away
+   19.2 DOWN
+   19.8 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 96 px away
+   20.2 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 120 px away
+   20.5 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 142 px away
+   20.9 VAN moving_van tile (99, 52) inward (-1, 0) in view true asks false, 173 px away
+   21.0 VAN moving_van tile (99, 52) inward (-1, 0) in view false asks false, 181 px away
+   21.2 VAN moving_van tile (99, 51) inward (-1, 0) in view false asks false, 198 px away
+   21.5 VAN moving_van tile (99, 50) inward (-1, 0) in view false asks false, 223 px away
+   21.8 VAN moving_van tile (99, 50) inward (-1, 0) in view true asks false, 238 px away
+   21.9 VAN moving_van tile (99, 49) inward (-1, 0) in view true asks false, 234 px away
+   22.3 VAN moving_van tile (99, 48) inward (-1, 0) in view true asks false, 220 px away
+   22.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   22.6 VAN moving_van tile (99, 47) inward (0, 0) in view true asks false, 212 px away
+   23.0 VAN moving_van tile (99, 46) inward (0, 0) in view true asks false, 208 px away
+   23.3 VAN moving_van tile (99, 45) inward (0, 0) in view true asks false, 209 px away
+   23.6 VAN moving_van tile (99, 44) inward (0, 0) in view true asks false, 213 px away
+   24.0 VAN moving_van tile (99, 43) inward (0, 0) in view true asks false, 208 px away
+   24.4 VAN moving_van tile (99, 42) inward (0, 0) in view true asks false, 210 px away
+   24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
+   25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
+   25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
+SHOWS day 1 seed 4400 [crowd]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 5152 [crowd]: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
+BUBBLES day 1 seed 5152 [crowd]: 55 lines, walked 26.1 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.6 UP walk_past/fine_far/market_stall dir (0, 0), 338 px away
+    1.6 SIGHT fine_far/market_stall, 218 px away
+    5.0 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    5.0 SIGHT cross/dog_walker, 255 px away
+    6.4 SIGHT not_that_way/leaf_blower, 331 px away
+    6.7 SIGHT fine_far/cafe_tables, 360 px away
+    7.7 VAN moving_van tile (61, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (61, 90) inward (1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.2 VAN moving_van tile (61, 91) inward (1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (61, 92) inward (1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (61, 93) inward (1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (61, 93) inward (1, 0) in view true asks false, 214 px away
+    9.0 DOWN
+    9.2 VAN moving_van tile (61, 94) inward (1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (61, 95) inward (1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (61, 96) inward (1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (61, 97) inward (1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (61, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 330 px away
+   10.9 VAN moving_van tile (61, 99) inward (0, 0) in view true asks false, 82 px away
+   10.9 SIGHT not_that_way/leaf_blower, 316 px away
+   11.0 VAN moving_van tile (60, 99) inward (0, 0) in view true asks false, 91 px away
+   11.3 VAN moving_van tile (59, 99) inward (0, 0) in view true asks false, 118 px away
+   11.7 VAN moving_van tile (58, 99) inward (0, 0) in view true asks false, 136 px away
+   12.0 VAN moving_van tile (57, 99) inward (0, 0) in view true asks false, 108 px away
+   12.3 VAN moving_van tile (56, 99) inward (0, 0) in view true asks false, 82 px away
+   12.7 VAN moving_van tile (56, 100) inward (0, 0) in view true asks false, 83 px away
+   13.0 VAN moving_van tile (56, 101) inward (0, 0) in view true asks false, 93 px away
+   13.4 VAN moving_van tile (56, 102) inward (0, 0) in view true asks false, 81 px away
+   13.8 VAN moving_van tile (56, 103) inward (0, 0) in view true asks false, 84 px away
+   14.1 VAN moving_van tile (56, 104) inward (-1, 0) in view true asks false, 96 px away
+   14.4 VAN moving_van tile (56, 105) inward (-1, 0) in view true asks false, 113 px away
+   14.5 VAN delivery_van tile (56, 105) inward (-1, 0) in view true asks false, 115 px away
+   14.8 VAN delivery_van tile (56, 106) inward (-1, 0) in view true asks false, 124 px away
+   14.9 DOWN
+   15.1 VAN delivery_van tile (56, 107) inward (-1, 0) in view true asks false, 138 px away
+   15.5 VAN delivery_van tile (56, 108) inward (-1, 0) in view true asks false, 162 px away
+   15.9 VAN delivery_van tile (56, 109) inward (-1, 0) in view true asks false, 190 px away
+   16.0 VAN delivery_van tile (56, 109) inward (-1, 0) in view false asks false, 197 px away
+   16.2 VAN delivery_van tile (56, 110) inward (-1, 0) in view false asks false, 213 px away
+   16.5 VAN delivery_van tile (56, 111) inward (-1, 0) in view false asks false, 236 px away
+   16.8 UP walk_wide/between/homeless_yeller dir (0, 0), 198 px away
+   16.8 SIGHT between/homeless_yeller, 198 px away
+   16.9 VAN delivery_van tile (56, 112) inward (0, 0) in view false asks false, 269 px away
+   17.2 VAN delivery_van tile (56, 113) inward (0, 0) in view false asks false, 294 px away
+   18.5 OBSOLETE (thought bubble: walk_wide obsolete after 1.70 s)
+   19.6 DOWN
+   21.7 UP way_to_park/-/- dir (0, 0), 0 px away
+   25.2 VAN moving_van tile (61, 131) inward (0, 0) in view false asks false, 319 px away
+   25.3 VAN moving_van tile (61, 132) inward (1, 0) in view false asks false, 310 px away
+   25.6 VAN moving_van tile (61, 133) inward (1, 0) in view false asks false, 284 px away
+   25.7 DOWN
+   26.0 VAN moving_van tile (62, 133) inward (0, 0) in view false asks false, 264 px away
+SHOWS day 1 seed 5152 [crowd]: way_to_park/-/- 0.1..1.6 | walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 71717 [crowd]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
+BUBBLES day 1 seed 71717 [crowd]: 81 lines, walked 26.1 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    2.1 UP walk_past/fine_far/market_stall dir (0, 0), 344 px away
+    2.1 SIGHT fine_far/market_stall, 248 px away
+    5.0 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    5.0 VAN moving_van tile (92, 89) inward (0, 1) in view false asks false, 314 px away
+    5.0 SIGHT cross/dog_walker, 255 px away
+    5.3 VAN moving_van tile (93, 89) inward (0, 1) in view false asks false, 294 px away
+    5.7 VAN moving_van tile (94, 89) inward (0, 1) in view false asks false, 269 px away
+    6.0 VAN moving_van tile (95, 89) inward (0, 1) in view false asks false, 253 px away
+    6.2 VAN moving_van tile (95, 89) inward (0, 1) in view false asks true, 243 px away
+    6.4 VAN moving_van tile (96, 89) inward (0, 1) in view false asks true, 234 px away
+    6.8 VAN moving_van tile (97, 89) inward (0, 1) in view false asks true, 220 px away
+    7.1 VAN moving_van tile (98, 89) inward (0, 0) in view false asks false, 212 px away
+    7.4 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 209 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 245 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 240 px away
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   10.9 SIGHT not_that_way/leaf_blower, 220 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 108 px away
+   12.7 VAN moving_van tile (102, 100) inward (0, 0) in view true asks false, 83 px away
+   13.0 VAN moving_van tile (102, 101) inward (0, 0) in view true asks false, 93 px away
+   13.4 VAN moving_van tile (102, 102) inward (0, 0) in view true asks false, 81 px away
+   13.8 VAN moving_van tile (102, 103) inward (0, 0) in view true asks false, 84 px away
+   14.1 VAN moving_van tile (102, 104) inward (1, 0) in view true asks false, 96 px away
+   14.4 VAN delivery_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN delivery_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   14.9 DOWN
+   15.1 VAN delivery_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN delivery_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.9 VAN delivery_van tile (102, 109) inward (1, 0) in view true asks false, 190 px away
+   16.0 VAN delivery_van tile (102, 109) inward (1, 0) in view false asks false, 197 px away
+   16.2 VAN delivery_van tile (102, 110) inward (1, 0) in view false asks false, 213 px away
+   16.4 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 226 px away
+   16.5 UP walk_wide/between/homeless_yeller dir (0, 0), 238 px away
+   16.5 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 223 px away
+   16.5 SIGHT between/homeless_yeller, 238 px away
+   16.9 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 212 px away
+   17.2 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 209 px away
+   17.6 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 172 px away
+   18.0 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
+   18.3 VAN moving_van tile (99, 113) inward (0, 0) in view true asks false, 108 px away
+   19.0 VAN moving_van tile (99, 114) inward (0, 0) in view true asks false, 83 px away
+   19.2 OBSOLETE (thought bubble: walk_wide obsolete after 2.70 s)
+   19.4 VAN moving_van tile (99, 115) inward (0, 0) in view true asks false, 89 px away
+   19.7 VAN moving_van tile (99, 116) inward (0, 0) in view true asks false, 81 px away
+   20.0 VAN moving_van tile (99, 117) inward (0, 0) in view true asks false, 82 px away
+   20.3 DOWN
+   20.4 VAN moving_van tile (99, 118) inward (-1, 0) in view true asks false, 96 px away
+   20.7 VAN moving_van tile (99, 119) inward (-1, 0) in view true asks false, 113 px away
+   21.1 VAN moving_van tile (99, 120) inward (-1, 0) in view true asks false, 142 px away
+   21.5 VAN moving_van tile (99, 121) inward (-1, 0) in view true asks false, 173 px away
+   21.6 VAN moving_van tile (99, 121) inward (-1, 0) in view false asks false, 181 px away
+   21.8 VAN moving_van tile (99, 122) inward (-1, 0) in view false asks false, 198 px away
+   22.1 VAN moving_van tile (99, 123) inward (-1, 0) in view false asks false, 223 px away
+   22.4 VAN moving_van tile (99, 123) inward (-1, 0) in view true asks false, 238 px away
+   22.5 VAN moving_van tile (99, 124) inward (-1, 0) in view true asks false, 234 px away
+   22.8 VAN moving_van tile (99, 125) inward (-1, 0) in view true asks false, 223 px away
+   23.1 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.2 VAN moving_van tile (99, 126) inward (0, 0) in view true asks false, 212 px away
+   23.6 VAN moving_van tile (99, 127) inward (0, 0) in view true asks false, 208 px away
+   23.9 VAN moving_van tile (99, 128) inward (0, 0) in view true asks false, 209 px away
+   24.2 VAN moving_van tile (99, 129) inward (0, 0) in view true asks false, 213 px away
+   24.6 VAN moving_van tile (99, 130) inward (0, 0) in view true asks false, 208 px away
+   25.0 VAN moving_van tile (99, 131) inward (0, 0) in view true asks false, 210 px away
+   25.3 VAN moving_van tile (99, 132) inward (-1, 0) in view true asks false, 215 px away
+   25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 223 px away
+   25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 232 px away
+   26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 260 px away
+SHOWS day 1 seed 71717 [crowd]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 4431 [crowd]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
+BUBBLES day 1 seed 4431 [crowd]: 77 lines, walked 25.5 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.5 UP walk_past/fine_far/market_stall dir (0, 0), 361 px away
+    1.5 SIGHT fine_far/market_stall, 248 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view false asks false, 314 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view false asks false, 294 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
+    5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
+    5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
+    6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
+    6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
+    6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN delivery_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN delivery_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN delivery_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.6 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 342 px away
+   12.6 SIGHT not_that_way/leaf_blower, 327 px away
+   12.8 VAN delivery_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN delivery_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN delivery_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN delivery_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   14.9 SIGHT keep_away/leaf_blower, 235 px away
+   15.1 VAN moving_van tile (102, 65) inward (1, 0) in view true asks false, 172 px away
+   15.3 VAN moving_van tile (102, 64) inward (1, 0) in view true asks false, 157 px away
+   15.6 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 134 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 113 px away
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 91 px away
+   16.6 DOWN
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 80 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 83 px away
+   17.4 UP walk_wide/keep_away/homeless_yeller dir (0, 0), 226 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 89 px away
+   17.4 SIGHT keep_away/homeless_yeller, 223 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 81 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 82 px away
+   18.0 SIGHT not_that_way/cafe_tables, 139 px away
+   18.4 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 118 px away
+   18.8 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 154 px away
+   19.1 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 182 px away
+   19.8 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 215 px away
+   20.2 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 226 px away
+   20.5 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 239 px away
+   20.9 VAN moving_van tile (99, 52) inward (-1, 0) in view true asks false, 258 px away
+   21.0 VAN moving_van tile (99, 52) inward (-1, 0) in view false asks false, 264 px away
+   21.2 VAN moving_van tile (99, 51) inward (-1, 0) in view true asks false, 269 px away
+   21.4 DOWN
+   21.5 VAN moving_van tile (99, 50) inward (-1, 0) in view true asks false, 253 px away
+   21.9 VAN moving_van tile (99, 49) inward (-1, 0) in view true asks false, 234 px away
+   22.3 VAN moving_van tile (99, 48) inward (-1, 0) in view true asks false, 220 px away
+   22.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   22.6 VAN moving_van tile (99, 47) inward (0, 0) in view true asks false, 212 px away
+   23.0 VAN moving_van tile (99, 46) inward (0, 0) in view true asks false, 208 px away
+   23.3 VAN moving_van tile (99, 45) inward (0, 0) in view true asks false, 209 px away
+   23.6 VAN moving_van tile (99, 44) inward (0, 0) in view true asks false, 213 px away
+   24.0 VAN moving_van tile (99, 43) inward (0, 0) in view true asks false, 208 px away
+   24.4 VAN moving_van tile (99, 42) inward (0, 0) in view true asks false, 210 px away
+   24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
+   25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
+   25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
+SHOWS day 1 seed 4431 [crowd]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 5165 [crowd]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
+BUBBLES day 1 seed 5165 [crowd]: 78 lines, walked 26.1 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    0.1 VAN moving_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.4 VAN moving_van tile (80, 85) inward (0, -1) in view true asks false, 245 px away
+    0.6 VAN moving_van tile (81, 85) inward (0, -1) in view true asks false, 263 px away
+    0.8 VAN moving_van tile (81, 85) inward (0, -1) in view false asks false, 282 px away
+    0.9 VAN moving_van tile (81, 86) inward (0, 0) in view false asks false, 291 px away
+    1.1 VAN moving_van tile (82, 86) inward (0, 0) in view false asks false, 309 px away
+    2.1 UP walk_past/fine_far/market_stall dir (0, 0), 344 px away
+    2.1 SIGHT fine_far/market_stall, 248 px away
+    5.0 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    5.0 SIGHT cross/dog_walker, 255 px away
+    6.6 SIGHT fine_far/chatting_mother, 363 px away
+    6.7 SIGHT not_that_way/market_stall, 336 px away
+    7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN delivery_van tile (102, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN delivery_van tile (102, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN delivery_van tile (102, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN delivery_van tile (102, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN delivery_van tile (102, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN delivery_van tile (102, 104) inward (1, 0) in view true asks false, 113 px away
+   14.4 VAN delivery_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN delivery_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   15.1 VAN delivery_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN delivery_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.7 VAN moving_van tile (102, 108) inward (1, 0) in view true asks false, 172 px away
+   15.9 VAN moving_van tile (102, 109) inward (1, 0) in view true asks false, 157 px away
+   16.2 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 134 px away
+   16.5 UP walk_wide/between/homeless_yeller dir (0, 0), 238 px away
+   16.5 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 113 px away
+   16.5 SIGHT between/homeless_yeller, 238 px away
+   16.9 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 91 px away
+   17.2 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 82 px away
+   17.2 SIGHT not_that_way/leaf_blower, 288 px away
+   17.6 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 118 px away
+   18.0 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
+   18.3 VAN moving_van tile (99, 113) inward (0, 0) in view true asks false, 108 px away
+   19.0 VAN moving_van tile (99, 114) inward (0, 0) in view true asks false, 83 px away
+   19.2 OBSOLETE (thought bubble: walk_wide obsolete after 2.70 s)
+   19.4 VAN moving_van tile (99, 115) inward (0, 0) in view true asks false, 89 px away
+   19.7 VAN moving_van tile (99, 116) inward (0, 0) in view true asks false, 81 px away
+   20.0 VAN moving_van tile (99, 117) inward (0, 0) in view true asks false, 82 px away
+   20.3 DOWN
+   20.4 VAN moving_van tile (99, 118) inward (-1, 0) in view true asks false, 96 px away
+   20.7 VAN moving_van tile (99, 119) inward (-1, 0) in view true asks false, 113 px away
+   21.1 VAN moving_van tile (99, 120) inward (-1, 0) in view true asks false, 142 px away
+   21.5 VAN moving_van tile (99, 121) inward (-1, 0) in view true asks false, 173 px away
+   21.6 VAN moving_van tile (99, 121) inward (-1, 0) in view false asks false, 181 px away
+   21.8 VAN moving_van tile (99, 122) inward (-1, 0) in view true asks false, 189 px away
+   22.1 VAN moving_van tile (99, 123) inward (-1, 0) in view true asks false, 165 px away
+   22.5 VAN moving_van tile (99, 124) inward (-1, 0) in view true asks false, 134 px away
+   22.8 VAN moving_van tile (99, 125) inward (-1, 0) in view true asks false, 113 px away
+   23.1 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.2 VAN moving_van tile (99, 126) inward (0, 0) in view true asks false, 91 px away
+   23.6 VAN moving_van tile (99, 127) inward (0, 0) in view true asks false, 80 px away
+   23.9 VAN moving_van tile (99, 128) inward (0, 0) in view true asks false, 83 px away
+   24.2 VAN moving_van tile (99, 129) inward (0, 0) in view true asks false, 93 px away
+   24.6 VAN moving_van tile (99, 130) inward (0, 0) in view true asks false, 81 px away
+   25.0 VAN moving_van tile (99, 131) inward (0, 0) in view true asks false, 84 px away
+   25.3 VAN moving_van tile (99, 132) inward (-1, 0) in view true asks false, 96 px away
+   25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 113 px away
+   25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 109 px away
+   26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 1 seed 5165 [crowd]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+[RunState] run started, seed=2
+WALKSCRIPT day 1 seed 71808 [crowd]: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
+BUBBLES day 1 seed 71808 [crowd]: 72 lines, walked 25.5 s
+    0.1 UP way_to_park/-/- dir (0, 0), 0 px away
+    1.2 UP walk_past/fine_far/market_stall dir (0, 0), 357 px away
+    1.2 SIGHT fine_far/market_stall, 218 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    6.4 SIGHT not_that_way/cafe_tables, 340 px away
+    7.1 VAN moving_van tile (61, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (61, 83) inward (1, 0) in view false asks false, 310 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    7.6 VAN moving_van tile (61, 82) inward (1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (61, 81) inward (1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (61, 80) inward (1, 0) in view true asks false, 214 px away
+    8.4 DOWN
+    8.6 VAN moving_van tile (61, 79) inward (1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (61, 78) inward (1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (61, 77) inward (1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (61, 76) inward (1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (61, 75) inward (0, 0) in view true asks false, 91 px away
+   10.4 VAN moving_van tile (61, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (61, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (61, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN delivery_van tile (61, 71) inward (0, 0) in view true asks false, 77 px away
+   11.8 VAN delivery_van tile (60, 71) inward (0, 0) in view true asks false, 48 px away
+   12.1 VAN delivery_van tile (59, 71) inward (0, 0) in view true asks false, 52 px away
+   12.5 VAN delivery_van tile (58, 71) inward (0, 0) in view true asks false, 75 px away
+   12.8 VAN delivery_van tile (57, 71) inward (0, 0) in view true asks false, 97 px away
+   12.9 VAN moving_van tile (57, 71) inward (0, 0) in view true asks false, 99 px away
+   13.1 VAN moving_van tile (56, 71) inward (0, 0) in view true asks false, 82 px away
+   13.2 VAN moving_van tile (56, 70) inward (0, 0) in view true asks false, 84 px away
+   13.5 VAN moving_van tile (56, 69) inward (-1, 0) in view true asks false, 96 px away
+   13.9 VAN delivery_van tile (56, 68) inward (-1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (56, 67) inward (-1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (56, 66) inward (-1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (56, 65) inward (-1, 0) in view true asks false, 162 px away
+   15.1 VAN moving_van tile (56, 65) inward (-1, 0) in view true asks false, 172 px away
+   15.3 VAN moving_van tile (56, 64) inward (-1, 0) in view true asks false, 157 px away
+   15.6 VAN moving_van tile (56, 63) inward (-1, 0) in view true asks false, 134 px away
+   15.9 VAN moving_van tile (56, 62) inward (-1, 0) in view true asks false, 113 px away
+   16.3 VAN moving_van tile (56, 61) inward (0, 0) in view true asks false, 91 px away
+   16.6 UP walk_wide/between/homeless_yeller dir (0, 0), 150 px away
+   16.6 SIGHT between/homeless_yeller, 150 px away
+   16.7 VAN moving_van tile (56, 60) inward (0, 0) in view true asks false, 80 px away
+   17.0 VAN moving_van tile (56, 59) inward (0, 0) in view true asks false, 83 px away
+   17.4 VAN moving_van tile (56, 58) inward (0, 0) in view true asks false, 89 px away
+   17.7 VAN moving_van tile (56, 57) inward (0, 0) in view true asks false, 81 px away
+   17.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.30 s)
+   18.0 VAN moving_van tile (56, 56) inward (0, 0) in view true asks false, 82 px away
+   18.4 VAN moving_van tile (56, 55) inward (-1, 0) in view true asks false, 96 px away
+   18.8 VAN moving_van tile (56, 54) inward (-1, 0) in view true asks false, 120 px away
+   19.0 DOWN
+   19.1 VAN moving_van tile (56, 53) inward (-1, 0) in view true asks false, 142 px away
+   19.5 VAN moving_van tile (56, 52) inward (-1, 0) in view true asks false, 173 px away
+   19.6 VAN moving_van tile (56, 52) inward (-1, 0) in view false asks false, 181 px away
+   19.8 VAN moving_van tile (56, 51) inward (-1, 0) in view true asks false, 189 px away
+   20.1 VAN moving_van tile (56, 50) inward (-1, 0) in view true asks false, 165 px away
+   20.5 VAN moving_van tile (56, 49) inward (-1, 0) in view true asks false, 134 px away
+   20.9 VAN moving_van tile (56, 48) inward (-1, 0) in view true asks false, 107 px away
+   21.1 UP way_to_park/-/- dir (0, 0), 0 px away
+   21.2 VAN moving_van tile (56, 47) inward (0, 0) in view true asks false, 91 px away
+   21.6 VAN moving_van tile (56, 46) inward (0, 0) in view true asks false, 80 px away
+   21.9 VAN moving_van tile (56, 45) inward (0, 0) in view true asks false, 83 px away
+   22.2 VAN moving_van tile (56, 44) inward (0, 0) in view true asks false, 93 px away
+   22.6 VAN moving_van tile (56, 43) inward (0, 0) in view true asks false, 81 px away
+   23.0 VAN moving_van tile (57, 43) inward (0, 0) in view true asks false, 91 px away
+   23.3 VAN moving_van tile (58, 43) inward (0, 0) in view true asks false, 118 px away
+   23.6 VAN moving_van tile (59, 43) inward (0, 0) in view true asks false, 145 px away
+   24.0 VAN moving_van tile (60, 43) inward (0, 0) in view true asks false, 108 px away
+   24.3 VAN moving_van tile (61, 43) inward (0, 0) in view true asks false, 82 px away
+   24.4 VAN moving_van tile (61, 42) inward (0, 0) in view true asks false, 84 px away
+   24.7 VAN moving_van tile (61, 41) inward (1, 0) in view true asks false, 96 px away
+   25.1 DOWN
+   25.4 VAN moving_van tile (62, 41) inward (0, 0) in view true asks false, 82 px away
+SHOWS day 1 seed 71808 [crowd]: way_to_park/-/- 0.1..1.2 | walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 4400 [crowd]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.55@18.4@
+BUBBLES day 2 seed 4400 [crowd]: 70 lines, walked 29.0 s
+    0.1 VAN moving_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.5 VAN moving_van tile (81, 84) inward (0, -1) in view true asks false, 192 px away
+    0.8 VAN moving_van tile (82, 84) inward (0, -1) in view true asks false, 175 px away
+    1.2 VAN moving_van tile (83, 84) inward (0, -1) in view true asks false, 157 px away
+    1.5 VAN moving_van tile (84, 84) inward (0, 0) in view true asks false, 149 px away
+    2.0 VAN moving_van tile (85, 84) inward (0, 0) in view true asks false, 144 px away
+    2.3 VAN moving_van tile (86, 84) inward (0, 0) in view true asks false, 145 px away
+    2.6 VAN moving_van tile (87, 84) inward (0, 0) in view true asks false, 152 px away
+    3.0 VAN moving_van tile (88, 84) inward (0, 0) in view true asks false, 167 px away
+    3.3 VAN moving_van tile (89, 84) inward (0, 0) in view true asks false, 182 px away
+    3.7 VAN moving_van tile (90, 84) inward (0, -1) in view true asks false, 207 px away
+    4.1 VAN moving_van tile (91, 84) inward (0, -1) in view true asks false, 235 px away
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view true asks false, 257 px away
+    4.6 UP walk_past/fine_room/food_cart dir (0, 0), 260 px away
+    4.6 SIGHT fine_room/food_cart, 260 px away
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view true asks false, 280 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view true asks false, 312 px away
+    6.3 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.3 SIGHT not_that_way/car_accident, 324 px away
+    7.1 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 310 px away
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.3 DOWN
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN repair_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN repair_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN repair_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN repair_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN repair_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN repair_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN repair_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN repair_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN repair_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN repair_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.3 VAN repair_van tile (102, 64) inward (1, 0) in view true asks false, 190 px away
+   15.4 VAN repair_van tile (102, 64) inward (1, 0) in view false asks false, 197 px away
+   15.6 VAN repair_van tile (102, 63) inward (1, 0) in view false asks false, 213 px away
+   15.9 VAN repair_van tile (102, 62) inward (1, 0) in view false asks false, 236 px away
+   16.3 VAN repair_van tile (102, 61) inward (0, 0) in view false asks false, 269 px away
+   16.7 VAN repair_van tile (102, 60) inward (0, 0) in view false asks false, 303 px away
+   23.2 VAN moving_van tile (103, 43) inward (0, 0) in view true asks false, 319 px away
+   23.3 VAN moving_van tile (104, 43) inward (0, -1) in view true asks false, 310 px away
+   23.6 VAN moving_van tile (105, 43) inward (0, -1) in view true asks false, 284 px away
+   24.0 VAN moving_van tile (106, 43) inward (0, -1) in view true asks false, 248 px away
+   24.3 UP way_to_park/-/- dir (0, 0), 0 px away
+   24.3 VAN moving_van tile (107, 43) inward (0, -1) in view true asks false, 223 px away
+   24.7 VAN moving_van tile (108, 43) inward (0, -1) in view true asks false, 189 px away
+   25.1 VAN moving_van tile (109, 43) inward (0, -1) in view true asks false, 157 px away
+   25.4 VAN moving_van tile (110, 43) inward (0, -1) in view true asks false, 134 px away
+   25.7 VAN moving_van tile (111, 43) inward (0, -1) in view true asks false, 113 px away
+   26.1 VAN moving_van tile (112, 43) inward (0, 0) in view true asks false, 91 px away
+   26.4 VAN moving_van tile (113, 43) inward (0, 0) in view true asks false, 82 px away
+   26.8 VAN moving_van tile (114, 43) inward (0, 0) in view true asks false, 83 px away
+   27.2 VAN moving_van tile (115, 43) inward (0, 0) in view true asks false, 89 px away
+   27.5 VAN moving_van tile (116, 43) inward (0, 0) in view true asks false, 81 px away
+   27.8 VAN moving_van tile (117, 43) inward (0, 0) in view true asks false, 82 px away
+   28.2 VAN moving_van tile (118, 43) inward (0, -1) in view true asks false, 96 px away
+   28.3 DOWN
+   28.5 VAN moving_van tile (119, 43) inward (0, -1) in view true asks false, 113 px away
+   28.6 VAN moving_van tile (119, 42) inward (0, -1) in view true asks false, 109 px away
+   28.9 VAN moving_van tile (119, 41) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 2 seed 4400 [crowd]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 5152 [crowd]: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@270.0@0.55@161.6@
+BUBBLES day 2 seed 5152 [crowd]: 74 lines, walked 29.6 s
+    0.1 VAN delivery_van tile (80, 84) inward (0, -1) in view true asks false, 301 px away
+    0.2 VAN delivery_van tile (79, 84) inward (0, -1) in view true asks false, 309 px away
+    4.9 UP walk_past/fine_room/food_cart dir (0, 0), 269 px away
+    4.9 SIGHT fine_room/food_cart, 269 px away
+    6.9 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.9 SIGHT not_that_way/car_accident, 324 px away
+    7.7 VAN moving_van tile (61, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (61, 90) inward (1, 0) in view false asks false, 310 px away
+    8.2 VAN moving_van tile (61, 91) inward (1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (61, 92) inward (1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (61, 93) inward (1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (61, 93) inward (1, 0) in view true asks false, 214 px away
+    9.2 VAN moving_van tile (61, 94) inward (1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (61, 95) inward (1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (61, 96) inward (1, 0) in view true asks false, 134 px away
+   10.1 SIGHT not_that_way/leaf_blower, 230 px away
+   10.3 VAN moving_van tile (61, 97) inward (1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (61, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 DOWN
+   10.9 VAN moving_van tile (61, 99) inward (0, 0) in view true asks false, 82 px away
+   11.0 VAN moving_van tile (60, 99) inward (0, 0) in view true asks false, 91 px away
+   11.3 VAN moving_van tile (59, 99) inward (0, 0) in view true asks false, 118 px away
+   11.7 VAN moving_van tile (58, 99) inward (0, 0) in view true asks false, 154 px away
+   12.0 VAN moving_van tile (57, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN repair_van tile (56, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN repair_van tile (56, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN repair_van tile (56, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN repair_van tile (56, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN repair_van tile (56, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN repair_van tile (56, 104) inward (-1, 0) in view true asks false, 113 px away
+   14.4 VAN repair_van tile (56, 105) inward (-1, 0) in view true asks false, 113 px away
+   14.8 VAN repair_van tile (56, 106) inward (-1, 0) in view true asks false, 124 px away
+   15.1 VAN repair_van tile (56, 107) inward (-1, 0) in view true asks false, 138 px away
+   15.5 VAN repair_van tile (56, 108) inward (-1, 0) in view true asks false, 162 px away
+   15.9 VAN repair_van tile (56, 109) inward (-1, 0) in view true asks false, 190 px away
+   16.0 VAN repair_van tile (56, 109) inward (-1, 0) in view false asks false, 197 px away
+   16.2 VAN repair_van tile (56, 110) inward (-1, 0) in view false asks false, 213 px away
+   16.4 VAN moving_van tile (56, 110) inward (-1, 0) in view true asks false, 226 px away
+   16.5 VAN moving_van tile (56, 111) inward (-1, 0) in view true asks false, 223 px away
+   16.9 VAN moving_van tile (56, 112) inward (0, 0) in view true asks false, 212 px away
+   17.2 VAN moving_van tile (56, 113) inward (0, 0) in view true asks false, 209 px away
+   17.6 VAN moving_van tile (56, 114) inward (0, 0) in view true asks false, 209 px away
+   18.0 VAN moving_van tile (56, 115) inward (0, 0) in view true asks false, 212 px away
+   18.3 VAN moving_van tile (56, 116) inward (0, 0) in view true asks false, 208 px away
+   18.6 VAN moving_van tile (56, 117) inward (0, 0) in view true asks false, 209 px away
+   19.0 VAN moving_van tile (56, 118) inward (-1, 0) in view true asks false, 215 px away
+   19.3 VAN moving_van tile (56, 119) inward (-1, 0) in view true asks false, 223 px away
+   19.7 VAN moving_van tile (56, 120) inward (-1, 0) in view true asks false, 239 px away
+   20.1 VAN moving_van tile (56, 121) inward (-1, 0) in view true asks false, 258 px away
+   20.2 VAN moving_van tile (56, 121) inward (-1, 0) in view false asks false, 264 px away
+   20.4 VAN moving_van tile (56, 122) inward (-1, 0) in view false asks false, 276 px away
+   20.7 VAN moving_van tile (56, 123) inward (-1, 0) in view false asks false, 294 px away
+   23.2 VAN moving_van tile (53, 126) inward (0, -1) in view false asks false, 314 px away
+   23.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.6 VAN moving_van tile (52, 126) inward (0, -1) in view false asks false, 288 px away
+   23.9 VAN moving_van tile (51, 126) inward (0, -1) in view false asks false, 269 px away
+   24.2 VAN moving_van tile (50, 126) inward (0, -1) in view false asks false, 253 px away
+   24.6 VAN moving_van tile (49, 126) inward (0, -1) in view false asks false, 234 px away
+   25.0 VAN moving_van tile (48, 126) inward (0, -1) in view false asks false, 220 px away
+   25.3 VAN moving_van tile (47, 126) inward (0, 0) in view false asks false, 212 px away
+   25.7 VAN moving_van tile (46, 126) inward (0, 0) in view false asks false, 208 px away
+   26.0 VAN moving_van tile (45, 126) inward (0, 0) in view false asks false, 209 px away
+   26.3 VAN moving_van tile (44, 126) inward (0, 0) in view false asks false, 213 px away
+   26.7 VAN moving_van tile (43, 126) inward (0, 0) in view false asks false, 208 px away
+   27.1 VAN moving_van tile (43, 127) inward (0, 0) in view false asks false, 199 px away
+   27.3 VAN moving_van tile (43, 127) inward (0, 0) in view true asks false, 181 px away
+   27.4 VAN moving_van tile (43, 128) inward (0, 0) in view true asks false, 172 px away
+   27.5 DOWN
+   27.7 VAN moving_van tile (43, 129) inward (0, 0) in view true asks false, 145 px away
+   28.1 VAN moving_van tile (43, 130) inward (0, 0) in view true asks false, 108 px away
+   28.5 VAN moving_van tile (42, 130) inward (0, 0) in view true asks false, 84 px away
+   28.8 VAN moving_van tile (41, 130) inward (0, 1) in view true asks false, 96 px away
+   29.2 VAN moving_van tile (41, 131) inward (0, 1) in view true asks false, 105 px away
+   29.5 VAN moving_van tile (41, 132) inward (0, 0) in view true asks false, 82 px away
+SHOWS day 2 seed 5152 [crowd]: walk_past/fine_room/food_cart 4.9..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 71717 [crowd]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@90.0@0.55@161.6@
+BUBBLES day 2 seed 71717 [crowd]: 71 lines, walked 29.6 s
+    5.6 UP walk_past/fine_room/food_cart dir (0, 0), 252 px away
+    5.6 SIGHT fine_room/food_cart, 252 px away
+    6.9 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.9 SIGHT not_that_way/car_accident, 324 px away
+    7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 DOWN
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN repair_van tile (102, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN repair_van tile (102, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN repair_van tile (102, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN repair_van tile (102, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN repair_van tile (102, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN repair_van tile (102, 104) inward (1, 0) in view true asks false, 113 px away
+   14.4 VAN repair_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN repair_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   15.1 VAN repair_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN repair_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.9 VAN repair_van tile (102, 109) inward (1, 0) in view true asks false, 190 px away
+   16.0 VAN repair_van tile (102, 109) inward (1, 0) in view false asks false, 197 px away
+   16.2 VAN repair_van tile (102, 110) inward (1, 0) in view false asks false, 213 px away
+   16.4 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 226 px away
+   16.5 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 223 px away
+   16.9 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 212 px away
+   17.2 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 209 px away
+   17.6 VAN moving_van tile (102, 114) inward (0, 0) in view true asks false, 209 px away
+   18.0 VAN moving_van tile (102, 115) inward (0, 0) in view true asks false, 212 px away
+   18.3 VAN moving_van tile (102, 116) inward (0, 0) in view true asks false, 208 px away
+   18.6 VAN moving_van tile (102, 117) inward (0, 0) in view true asks false, 209 px away
+   19.0 VAN moving_van tile (102, 118) inward (1, 0) in view true asks false, 215 px away
+   19.3 VAN moving_van tile (102, 119) inward (1, 0) in view true asks false, 223 px away
+   19.7 VAN moving_van tile (102, 120) inward (1, 0) in view true asks false, 239 px away
+   20.1 VAN moving_van tile (102, 121) inward (1, 0) in view true asks false, 258 px away
+   20.2 VAN moving_van tile (102, 121) inward (1, 0) in view false asks false, 264 px away
+   20.4 VAN moving_van tile (102, 122) inward (1, 0) in view false asks false, 276 px away
+   20.7 VAN moving_van tile (102, 123) inward (1, 0) in view false asks false, 294 px away
+   23.2 VAN moving_van tile (106, 126) inward (0, -1) in view false asks false, 314 px away
+   23.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.5 VAN moving_van tile (107, 126) inward (0, -1) in view false asks false, 294 px away
+   23.9 VAN moving_van tile (108, 126) inward (0, -1) in view false asks false, 269 px away
+   24.3 VAN moving_van tile (109, 126) inward (0, -1) in view false asks false, 248 px away
+   24.6 VAN moving_van tile (110, 126) inward (0, -1) in view false asks false, 234 px away
+   24.9 VAN moving_van tile (111, 126) inward (0, -1) in view false asks false, 223 px away
+   25.3 VAN moving_van tile (112, 126) inward (0, 0) in view false asks false, 212 px away
+   25.6 VAN moving_van tile (113, 126) inward (0, 0) in view false asks false, 209 px away
+   26.0 VAN moving_van tile (114, 126) inward (0, 0) in view false asks false, 209 px away
+   26.4 VAN moving_van tile (115, 126) inward (0, 0) in view false asks false, 212 px away
+   26.7 VAN moving_van tile (116, 126) inward (0, 0) in view false asks false, 208 px away
+   27.0 VAN moving_van tile (117, 126) inward (0, 0) in view false asks false, 209 px away
+   27.1 VAN moving_van tile (117, 127) inward (0, 0) in view false asks false, 199 px away
+   27.3 VAN moving_van tile (117, 127) inward (0, 0) in view true asks false, 181 px away
+   27.4 VAN moving_van tile (117, 128) inward (0, 0) in view true asks false, 172 px away
+   27.5 DOWN
+   27.7 VAN moving_van tile (117, 129) inward (0, 0) in view true asks false, 145 px away
+   28.1 VAN moving_van tile (117, 130) inward (0, 0) in view true asks false, 108 px away
+   28.8 VAN moving_van tile (118, 130) inward (0, 1) in view true asks false, 96 px away
+   29.1 VAN moving_van tile (119, 130) inward (0, 1) in view true asks false, 113 px away
+   29.2 VAN moving_van tile (119, 131) inward (0, 1) in view true asks false, 109 px away
+   29.5 VAN moving_van tile (119, 132) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 2 seed 71717 [crowd]: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 4431 [crowd]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.55@18.4@
+BUBBLES day 2 seed 4431 [crowd]: 53 lines, walked 29.0 s
+    4.6 UP walk_past/fine_room/food_cart dir (0, 0), 260 px away
+    4.6 SIGHT fine_room/food_cart, 260 px away
+    6.3 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.3 SIGHT not_that_way/car_accident, 324 px away
+    7.1 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 310 px away
+    7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
+    8.6 SIGHT keep_away/leaf_blower, 260 px away
+    8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
+   10.0 SIGHT not_that_way/leaf_blower, 222 px away
+   10.3 DOWN
+   10.4 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 187 px away
+   10.4 VAN moving_van tile (99, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (99, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (99, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN repair_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   11.9 SIGHT not_that_way/ice_cream_van, 267 px away
+   12.1 VAN repair_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.4 VAN repair_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN repair_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN repair_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN repair_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN repair_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN repair_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.4 DOWN
+   14.5 VAN repair_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN repair_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.3 VAN repair_van tile (102, 64) inward (1, 0) in view true asks false, 190 px away
+   15.4 VAN repair_van tile (102, 64) inward (1, 0) in view false asks false, 197 px away
+   15.6 VAN repair_van tile (102, 63) inward (1, 0) in view false asks false, 213 px away
+   15.8 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 226 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 223 px away
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 212 px away
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 208 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 209 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 212 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 208 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 209 px away
+   18.4 VAN moving_van tile (102, 55) inward (1, 0) in view true asks false, 215 px away
+   18.8 VAN moving_van tile (102, 54) inward (1, 0) in view true asks false, 226 px away
+   19.1 VAN moving_van tile (102, 53) inward (1, 0) in view true asks false, 239 px away
+   19.5 VAN moving_van tile (102, 52) inward (1, 0) in view true asks false, 258 px away
+   19.6 VAN moving_van tile (102, 52) inward (1, 0) in view false asks false, 264 px away
+   19.8 VAN moving_van tile (102, 51) inward (1, 0) in view false asks false, 276 px away
+   20.1 VAN moving_van tile (102, 50) inward (1, 0) in view false asks false, 294 px away
+   24.3 UP way_to_park/-/- dir (0, 0), 0 px away
+   28.3 DOWN
+SHOWS day 2 seed 4431 [crowd]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 5165 [crowd]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@90.0@0.55@161.6@
+BUBBLES day 2 seed 5165 [crowd]: 71 lines, walked 29.6 s
+    0.1 VAN delivery_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.4 VAN delivery_van tile (80, 85) inward (0, -1) in view true asks false, 245 px away
+    0.6 VAN delivery_van tile (81, 85) inward (0, -1) in view true asks false, 263 px away
+    0.8 VAN delivery_van tile (81, 85) inward (0, -1) in view false asks false, 282 px away
+    0.9 VAN delivery_van tile (81, 86) inward (0, 0) in view false asks false, 291 px away
+    1.1 VAN delivery_van tile (82, 86) inward (0, 0) in view false asks false, 309 px away
+    5.6 UP walk_past/fine_room/food_cart dir (0, 0), 252 px away
+    5.6 SIGHT fine_room/food_cart, 252 px away
+    6.9 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.9 SIGHT not_that_way/car_accident, 324 px away
+    7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
+    7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
+    8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
+    8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
+    8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
+    9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
+    9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
+   10.1 SIGHT not_that_way/leaf_blower, 230 px away
+   10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
+   10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
+   10.9 DOWN
+   10.9 VAN moving_van tile (99, 99) inward (0, 0) in view true asks false, 82 px away
+   11.1 UP walk_wide/not_that_way/ice_cream_van dir (0, 0), 337 px away
+   11.1 SIGHT not_that_way/ice_cream_van, 332 px away
+   11.3 VAN moving_van tile (100, 99) inward (0, 0) in view true asks false, 118 px away
+   11.6 VAN moving_van tile (101, 99) inward (0, 0) in view true asks false, 145 px away
+   12.0 VAN moving_van tile (102, 99) inward (0, 0) in view true asks false, 182 px away
+   12.3 VAN repair_van tile (102, 99) inward (0, 0) in view true asks false, 209 px away
+   12.7 VAN repair_van tile (102, 100) inward (0, 0) in view true asks false, 179 px away
+   13.0 VAN repair_van tile (102, 101) inward (0, 0) in view true asks false, 158 px away
+   13.4 VAN repair_van tile (102, 102) inward (0, 0) in view true asks false, 135 px away
+   13.8 VAN repair_van tile (102, 103) inward (0, 0) in view true asks false, 119 px away
+   14.1 VAN repair_van tile (102, 104) inward (1, 0) in view true asks false, 113 px away
+   14.4 VAN repair_van tile (102, 105) inward (1, 0) in view true asks false, 113 px away
+   14.8 VAN repair_van tile (102, 106) inward (1, 0) in view true asks false, 124 px away
+   15.1 DOWN
+   15.1 VAN repair_van tile (102, 107) inward (1, 0) in view true asks false, 138 px away
+   15.5 VAN repair_van tile (102, 108) inward (1, 0) in view true asks false, 162 px away
+   15.9 VAN repair_van tile (102, 109) inward (1, 0) in view true asks false, 190 px away
+   16.0 VAN repair_van tile (102, 109) inward (1, 0) in view false asks false, 197 px away
+   16.2 VAN repair_van tile (102, 110) inward (1, 0) in view false asks false, 213 px away
+   16.5 VAN repair_van tile (102, 111) inward (1, 0) in view false asks false, 236 px away
+   16.9 VAN repair_van tile (102, 112) inward (0, 0) in view false asks false, 269 px away
+   17.2 VAN repair_van tile (102, 113) inward (0, 0) in view false asks false, 294 px away
+   22.4 VAN moving_van tile (103, 126) inward (0, 0) in view true asks false, 319 px away
+   22.5 VAN moving_van tile (104, 126) inward (0, -1) in view true asks false, 310 px away
+   22.8 VAN moving_van tile (105, 126) inward (0, -1) in view true asks false, 284 px away
+   23.2 VAN moving_van tile (106, 126) inward (0, -1) in view true asks false, 248 px away
+   23.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   23.5 VAN moving_van tile (107, 126) inward (0, -1) in view true asks false, 223 px away
+   23.9 VAN moving_van tile (108, 126) inward (0, -1) in view true asks false, 189 px away
+   24.3 VAN moving_van tile (109, 126) inward (0, -1) in view true asks false, 157 px away
+   24.6 VAN moving_van tile (110, 126) inward (0, -1) in view true asks false, 134 px away
+   24.9 VAN moving_van tile (111, 126) inward (0, -1) in view true asks false, 113 px away
+   25.3 VAN moving_van tile (112, 126) inward (0, 0) in view true asks false, 91 px away
+   25.6 VAN moving_van tile (113, 126) inward (0, 0) in view true asks false, 82 px away
+   26.0 VAN moving_van tile (114, 126) inward (0, 0) in view true asks false, 83 px away
+   26.4 VAN moving_van tile (115, 126) inward (0, 0) in view true asks false, 89 px away
+   26.7 VAN moving_van tile (116, 126) inward (0, 0) in view true asks false, 81 px away
+   27.0 VAN moving_van tile (117, 126) inward (0, 0) in view true asks false, 82 px away
+   27.1 VAN moving_van tile (117, 127) inward (0, 0) in view true asks false, 91 px away
+   27.4 VAN moving_van tile (117, 128) inward (0, 0) in view true asks false, 118 px away
+   27.5 DOWN
+   27.7 VAN moving_van tile (117, 129) inward (0, 0) in view true asks false, 145 px away
+   28.1 VAN moving_van tile (117, 130) inward (0, 0) in view true asks false, 108 px away
+   28.8 VAN moving_van tile (118, 130) inward (0, 1) in view true asks false, 96 px away
+   29.1 VAN moving_van tile (119, 130) inward (0, 1) in view true asks false, 113 px away
+   29.2 VAN moving_van tile (119, 131) inward (0, 1) in view true asks false, 109 px away
+   29.5 VAN moving_van tile (119, 132) inward (0, 0) in view true asks false, 102 px away
+SHOWS day 2 seed 5165 [crowd]: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.1..15.1 | way_to_park/-/- 23.5..27.5
+[RunState] run started, seed=2
+WALKSCRIPT day 2 seed 71808 [crowd]: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.55@18.4@
+BUBBLES day 2 seed 71808 [crowd]: 51 lines, walked 29.0 s
+    4.6 UP walk_past/fine_room/food_cart dir (0, 0), 260 px away
+    4.6 SIGHT fine_room/food_cart, 260 px away
+    6.3 UP walk_wide/not_that_way/car_accident dir (0, 0), 324 px away
+    6.3 SIGHT not_that_way/car_accident, 324 px away
+    7.1 VAN moving_van tile (61, 84) inward (0, 0) in view false asks false, 319 px away
+    7.2 VAN moving_van tile (61, 83) inward (1, 0) in view false asks false, 310 px away
+    7.6 VAN moving_van tile (61, 82) inward (1, 0) in view false asks false, 275 px away
+    7.9 VAN moving_van tile (61, 81) inward (1, 0) in view false asks false, 248 px away
+    8.3 VAN moving_van tile (61, 80) inward (1, 0) in view true asks false, 214 px away
+    8.6 VAN moving_van tile (61, 79) inward (1, 0) in view true asks false, 189 px away
+    8.9 VAN moving_van tile (61, 78) inward (1, 0) in view true asks false, 165 px away
+    9.3 VAN moving_van tile (61, 77) inward (1, 0) in view true asks false, 134 px away
+    9.7 VAN moving_van tile (61, 76) inward (1, 0) in view true asks false, 107 px away
+   10.0 VAN moving_van tile (61, 75) inward (0, 0) in view true asks false, 91 px away
+   10.3 DOWN
+   10.4 VAN moving_van tile (61, 74) inward (0, 0) in view true asks false, 80 px away
+   10.7 VAN moving_van tile (61, 73) inward (0, 0) in view true asks false, 83 px away
+   11.0 VAN moving_van tile (61, 72) inward (0, 0) in view true asks false, 93 px away
+   11.4 VAN repair_van tile (61, 71) inward (0, 0) in view true asks false, 77 px away
+   11.8 VAN repair_van tile (60, 71) inward (0, 0) in view true asks false, 48 px away
+   12.1 VAN repair_van tile (59, 71) inward (0, 0) in view true asks false, 52 px away
+   12.5 VAN repair_van tile (58, 71) inward (0, 0) in view true asks false, 75 px away
+   12.8 VAN repair_van tile (57, 71) inward (0, 0) in view true asks false, 97 px away
+   12.9 VAN moving_van tile (57, 71) inward (0, 0) in view true asks false, 99 px away
+   13.1 VAN moving_van tile (56, 71) inward (0, 0) in view true asks false, 82 px away
+   13.2 VAN moving_van tile (56, 70) inward (0, 0) in view true asks false, 84 px away
+   13.5 VAN moving_van tile (56, 69) inward (-1, 0) in view true asks false, 96 px away
+   13.9 VAN repair_van tile (56, 68) inward (-1, 0) in view true asks false, 115 px away
+   14.2 VAN repair_van tile (56, 67) inward (-1, 0) in view true asks false, 124 px away
+   14.5 VAN repair_van tile (56, 66) inward (-1, 0) in view true asks false, 138 px away
+   14.9 VAN repair_van tile (56, 65) inward (-1, 0) in view true asks false, 162 px away
+   15.3 VAN repair_van tile (56, 64) inward (-1, 0) in view true asks false, 190 px away
+   15.4 VAN repair_van tile (56, 64) inward (-1, 0) in view false asks false, 197 px away
+   15.6 VAN repair_van tile (56, 63) inward (-1, 0) in view false asks false, 213 px away
+   15.9 VAN repair_van tile (56, 62) inward (-1, 0) in view false asks false, 236 px away
+   16.1 VAN delivery_van tile (56, 62) inward (-1, 0) in view true asks false, 248 px away
+   16.3 VAN delivery_van tile (56, 61) inward (0, 0) in view true asks false, 244 px away
+   16.7 VAN delivery_van tile (56, 60) inward (0, 0) in view true asks false, 240 px away
+   17.0 VAN delivery_van tile (56, 59) inward (0, 0) in view true asks false, 241 px away
+   17.4 VAN delivery_van tile (56, 58) inward (0, 0) in view true asks false, 247 px away
+   17.7 VAN delivery_van tile (56, 57) inward (0, 0) in view true asks false, 255 px away
+   18.0 VAN delivery_van tile (56, 56) inward (0, 0) in view true asks false, 265 px away
+   18.4 VAN delivery_van tile (56, 55) inward (-1, 0) in view true asks false, 282 px away
+   18.6 VAN delivery_van tile (56, 55) inward (-1, 0) in view false asks false, 292 px away
+   18.8 VAN delivery_van tile (56, 54) inward (-1, 0) in view false asks false, 303 px away
+   24.3 UP way_to_park/-/- dir (0, 0), 0 px away
+   28.1 VAN moving_van tile (42, 43) inward (0, 0) in view true asks false, 319 px away
+   28.2 VAN moving_van tile (41, 43) inward (0, -1) in view true asks false, 310 px away
+   28.3 DOWN
+   28.6 VAN moving_van tile (41, 42) inward (0, -1) in view true asks false, 284 px away
+   28.9 VAN moving_van tile (41, 41) inward (0, 0) in view true asks false, 287 px away
+SHOWS day 2 seed 71808 [crowd]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+-- sunny_tapir_sight_two.gd               50427 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/sunny_tapir_sight_two.gd. Not a green build.

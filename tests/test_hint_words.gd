@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_the_four_directions_are_said_four_ways(t)
 	_test_an_id_no_hint_has_says_nothing(t)
 	_test_every_line_is_listed_once_and_is_one_a_hint_says(t)
+	_test_a_thought_about_a_thing_says_its_cases_words(t)
 
 ## The phrases a line says a direction with, one per screen direction.
 func _phrases() -> Array[String]:
@@ -28,6 +29,8 @@ func _names_a_direction(line: String) -> bool:
 func _test_every_hint_has_a_line_with_and_without_a_direction(t: TestRunner) -> void:
 	var words := HintWords.new()
 	for kind: HintKind.Kind in HintKind.Kind.values():
+		if kind == HintKind.Kind.WALK_PAST:
+			continue
 		var id := HintKind.id_of(kind)
 		t.check(words.line_for(id, Vector2i.ZERO) != "", "hint %s has a line with no arrow" % id)
 		for direction in FOUR:
@@ -75,8 +78,30 @@ func _test_every_line_is_listed_once_and_is_one_a_hint_says(t: TestRunner) -> vo
 		t.check(not seen.has(line), "the line '%s' is listed once" % line)
 		seen[line] = true
 	for kind: HintKind.Kind in HintKind.Kind.values():
+		if kind == HintKind.Kind.WALK_PAST:
+			continue
 		var id := HintKind.id_of(kind)
 		t.check(listed.has(words.line_for(id, Vector2i.ZERO)), "hint %s's line with no arrow is listed" % id)
 		for direction in FOUR:
 			t.check(listed.has(words.line_for(id, direction)),
 					"hint %s's line for %s is listed" % [id, direction])
+
+## **A thought about a thing she has seen says the words of its case**: a thing to avoid and a harmless one
+## each have a line for every case they carry, no two cases say the same, none names a direction, every
+## line is listed, a thing to avoid with no case keeps its distance and a harmless one with none says nothing.
+func _test_a_thought_about_a_thing_says_its_cases_words(t: TestRunner) -> void:
+	var words := HintWords.new()
+	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
+	var harmless := HintKind.id_of(HintKind.Kind.WALK_PAST)
+	var listed := words.every_line()
+	var said: Array[String] = []
+	for kind in SeenCase.to_avoid() + SeenCase.harmless():
+		var id := SeenCase.id_of(kind)
+		var hint := avoid if SeenCase.to_avoid().has(kind) else harmless
+		var line := words.line_for(hint, Vector2i.ZERO, id)
+		t.check(line != "", "case %s has a line" % id)
+		t.check(not said.has(line), "case %s says words no other case says" % id)
+		t.check(listed.has(line) and not _names_a_direction(line), "and it is listed and names no direction")
+		said.append(line)
+	t.check(words.line_for(avoid, Vector2i.ZERO) == Texts.THOUGHT_LOUD, "a thing to avoid with no case keeps its distance")
+	t.check(words.line_for(harmless, Vector2i.ZERO) == "", "a harmless thought with no case says nothing")

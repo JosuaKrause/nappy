@@ -100,6 +100,10 @@ func _init(map: CityMap, events: EventManager, way: WayBack) -> void:
 func kind() -> HintKind.Kind:
 	return HintKind.Kind.TURN_BACK
 
+## Overrides HintWatcher.pre_empts.
+func pre_empts() -> bool:
+	return true
+
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true

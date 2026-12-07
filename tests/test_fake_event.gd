@@ -12,7 +12,7 @@ extends RefCounted
 ## `add_` calls record what a look put beside it and answer nothing, and `core_reaches` is asked
 ## about a point and answers what the suite sets, so no copy of one answer is a copy of the disc.
 const NOT_COPIED: Array[String] = ["spread_at", "add_beside_it", "add_slices_beside_it",
-		"core_reaches"]
+		"core_reaches", "loudest_at"]
 
 const SOURCE := "res://tests/fake_event.gd"
 

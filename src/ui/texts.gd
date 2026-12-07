@@ -124,7 +124,18 @@ const THOUGHT_WRONG_WAY := "Wrong way. The way to the park is %s."
 const THOUGHT_WRONG_WAY_NO_ARROW := "Wrong way. Let's find the way to the park."
 const THOUGHT_USE_CROSSWALK := "Not on the road. Let's use the crosswalk."
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. Let's cross the street."
+## A thing to avoid, by the case it is sorted into (`SeenCase`): loud and across the street is the answer
+## (cross), loud in bursts she meets (between), loud and none of those (keep away, `THOUGHT_LOUD`), and
+## loud on the street her way turns off before (not that way).
+const THOUGHT_CROSS_AT_THE_CROSSWALK := "That's loud. Let's cross at the crosswalk."
+const THOUGHT_BETWEEN := "Loud in bursts. Let's pass between them."
 const THOUGHT_LOUD := "That's loud. Let's keep our distance."
+const THOUGHT_NOT_THAT_WAY := "That's loud. Let's not go that way."
+## A harmless thing, by its case: loud but across the street, in the way of nothing though it is
+## loud, and quiet.
+const THOUGHT_FINE_FAR := "Loud, but across the street. We're fine."
+const THOUGHT_FINE_ROOM := "We can squeeze past this one."
+const THOUGHT_FINE_QUIET := "That one is quiet. We can walk past it."
 const THOUGHT_PARK := "A park will get her to sleep."
 const THOUGHT_CHALK_MARK := "What is that mark?"
 const THOUGHT_GUARD_HUT := "We can walk through the guard hut."

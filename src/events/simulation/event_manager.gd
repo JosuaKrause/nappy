@@ -516,16 +516,9 @@ func the_instance_behind(cause: String) -> EventInstance:
 ## asks the day's events rather than the controller behind them (`ResistanceDirector`).
 signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 
-## **Whether a solid body stands on `stretch`**, a rectangle of the world such as a stretch of
-## sidewalk: a live event that is solid now (`EventInstance.is_solid()`) and whose body
-## (`body_position()`) stops her within the stretch (`solid_reach()` of it). The thought bubble that
-## tells her to cross the street asks it of her sidewalk ahead and of the far one
-## (`CrossStreetWatcher`).
-func has_a_body_on(stretch: Rect2) -> bool:
-	return not bodies_on(stretch).is_empty()
-
-## **Every solid body that stands on `stretch`**: the live events `has_a_body_on()` answers for, in
-## the order the world holds them. The thought bubble that tells her to turn back asks them all, so
+## **Every solid body that stands on `stretch`**, a rectangle of the world such as a stretch of sidewalk: a live
+## event that is solid now (`EventInstance.is_solid()`) and whose body (`body_position()`) stops her within the
+## stretch (`solid_reach()` of it), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
 ## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
 func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
@@ -546,6 +539,38 @@ func doors_in_sight() -> Array[EventInstance]:
 		if not instance.is_gone() and instance.inspects_her() and sees(instance.global_position):
 			seen.append(instance)
 	return seen
+
+## **The live events she can see some of this frame**: every one that is not gone or leaving and draws
+## something in the world (`EventInstance.drawn_box()` has an area), any part of that box in her view
+## (`VisibleView.sees_any()`). What a thought about a thing in sight is made from
+## (`SeenThings`); whether a row is a thing to name at all is that class's to say.
+func rows_in_sight() -> Array[EventInstance]:
+	var seen: Array[EventInstance] = []
+	var view := world.visible_view()
+	for instance in world.instances():
+		if instance.is_gone() or instance.is_on_its_way_out():
+			continue
+		var box := instance.drawn_box()
+		if box.has_area() and view.sees_any(Rect2(instance.global_position + box.position, box.size)):
+			seen.append(instance)
+	return seen
+
+## Whether the whole of `instance`'s drawn box is in her view this frame (`VisibleView.sees_all()`, the
+## test a charger's warning is held to).
+func sees_the_whole_of(instance: EventInstance) -> bool:
+	var box := instance.drawn_box()
+	return box.has_area() and world.visible_view().sees_all(
+			Rect2(instance.global_position + box.position, box.size))
+
+## **Every solid body whose centre stands on `stretch`**: `bodies_on()` without the reach, so a body
+## beside the stretch, in an alley or at the curb, is not on it. What the cross-the-street thought asks
+## of her own sidewalk (`CrossStreetWatcher`).
+func bodies_centred_on(stretch: Rect2) -> Array[EventInstance]:
+	var found: Array[EventInstance] = []
+	for instance in world.instances():
+		if not instance.is_gone() and instance.is_solid() and stretch.has_point(instance.body_position()):
+			found.append(instance)
+	return found
 
 ## How many events are in the world right now — *what is around the player* rather than what the
 ## day contains; see `planned_count()` for the other question.

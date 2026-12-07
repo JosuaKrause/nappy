@@ -220,7 +220,7 @@ stripes excepted: they are a glyph of their own, since the street's own tiles di
 bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
 woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
+sound lines beside a thing she has seen that is to be avoided say *this is noise, keep off* (a harmless one has none), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
 barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, and a how-to (the crosswalk, the hut) has
 nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
 **on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Two blue arrows,
@@ -254,7 +254,8 @@ time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
 dappled-hawk). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
-stripes, on the sidewalk beyond them or on the road headed onto them, cross the street's on the junction's corner square, the road, the stripes or stepping toward the
+stripes, on the sidewalk beyond them or on the road headed onto them, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
+sidewalk band (the corner square, a side street's stripes) only headed across (`HerPlace`), or stepping toward the
 carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
 bubble whose test starts to hold, or whose arrow is untrue, is **obsolete**: it stands `HintWatch.OBSOLETE_SECONDS` (1 s) more
 or what is left of its four seconds if that is less, and has its time back if she stops doing it before the fade begins. **Every bubble
@@ -450,6 +451,8 @@ picture and layout runs, and the engine's own data before any drawing — is
   comes off at once while an arrow she is following stays to the end (the alternative is the arrow staying
   for the second); the per-hint tests, each hint owning its own (the alternative is one general "she moved
   the arrow's way" test, which fits the arrow bubbles and not the others); and the junction's corner square
-  counting as crossing for cross the street's bubble, so it goes a second after she steps onto it whether or
-  not she then crosses (the plan names only the carriageway, the stripes and stepping toward it; the
-  alternative is the corner square keeping the bubble up).
+  counting as crossing for cross the street's bubble only headed across, as does a side street's stripes laid
+  across her band, so walking straight on along her street through the junction leaves the bubble standing the whole way
+  (the plan names only the carriageway, the stripes and stepping toward it; the alternative is the corner square
+  always counting, so the bubble goes a second after she steps onto it whether or not she then crosses, which
+  striped-llama picked and the orchestrator narrowed on sunny-tapir's fourth review).

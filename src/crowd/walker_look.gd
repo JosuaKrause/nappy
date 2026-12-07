@@ -129,13 +129,6 @@ func entry_clearance(vertical: bool) -> float:
 func palette() -> Array:
 	return Palette.COATS
 
-## The coat and the trim of the sector held, the first gait frame.
-##
-## Overrides AgentLook.silhouette.
-func silhouette() -> Array[StringName]:
-	var view_name: String = VIEW_BY_SECTOR[view]
-	return [region_of(BODY_BY_VIEW[view_name]), region_of(TRIM_BY_VIEW[view_name])]
-
 ## Overrides AgentLook.draw_body.
 func draw_body(canvas: CanvasItem) -> void:
 	var drawn := picture(_agent.velocity())

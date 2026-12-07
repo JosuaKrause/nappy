@@ -1,0 +1,137 @@
+extends RefCounted
+## `HerWay` and `RouteLine`: the sidewalk she walks for the next ten tiles. A way straight on is
+## read off a street laid on a stand-in map; the route's line off a stand-in route that answers the
+## ground, steps and ways set on it, so no city is built.
+
+## A route that runs over the tiles set on it, each with the steps count and the way it goes on.
+class _Route extends TutorialRoute:
+	var _laid := {}
+	var _counted := {}
+	var _going := {}
+
+	func _init() -> void:
+		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
+				[] as Array[StreetNetwork.Segment], [] as Array[Vector2i], Vector2i.ZERO, Rect2i(), null,
+				[] as Array[StreetNetwork.Segment], Rect2i())
+
+	## Lays the tiles of `rect` as the route's line at steps from `first` on, counted down the rect
+	## when `step` runs along it, all at `first` where it does not (a box), going on `way`.
+	func lay(rect: Rect2i, first: int, way: Vector2i, along: bool) -> void:
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				var tile := Vector2i(x, y)
+				_laid[tile] = true
+				_going[tile] = way
+				_counted[tile] = first + ((x - rect.position.x if way.x != 0 else y - rect.position.y)
+						if along else 0)
+
+	## Overrides TutorialRoute.line_ground.
+	func line_ground() -> Dictionary:
+		return _laid
+
+	## Overrides TutorialRoute.steps_along.
+	func steps_along(tile: Vector2i) -> int:
+		return _counted.get(tile, -1)
+
+	## Overrides TutorialRoute.way_on.
+	func way_on(tile: Vector2i) -> Vector2i:
+		return _going.get(tile, Vector2i.ZERO)
+
+func run(t: TestRunner) -> void:
+	_test_straight_on_runs_down_the_middle_of_her_sidewalk_for_ten_tiles(t)
+	_test_straight_on_stops_where_the_street_is_shut_or_ends(t)
+	_test_straight_on_goes_through_a_junction_box_on_her_own_line(t)
+	_test_the_way_answers_where_a_point_is_along_it(t)
+	_test_a_way_covers_what_it_has_not_run_short_of(t)
+	_test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t)
+	_test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t)
+
+func _close(t: TestRunner, actual: float, expected: float, epsilon: float, message: String) -> void:
+	t.close_to(actual, expected, message, epsilon)
+
+func _street(period: int) -> FakeStreetMap:
+	var map := FakeStreetMap.new()
+	map.lay_a_street(Vector2i(period, period + 6), 16, true)
+	return map
+
+func _test_straight_on_runs_down_the_middle_of_her_sidewalk_for_ten_tiles(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _street(period)
+	var her := WorldMap.centre_of(Vector2i(period, period + 10))
+	var way := HerWay.straight_on(map, her, Vector2.DOWN)
+	var middle := float(period + 1) * Tuning.TILE_SIZE
+	_close(t, way.start().x, middle, 0.01, "it runs down the middle of her two lanes, not along her tile")
+	_close(t, way.start().y, her.y, 0.01, "and starts level with her")
+	_close(t, way.length(), float(HerWay.LOOK_TILES * Tuning.TILE_SIZE), 0.01, "ten tiles long")
+	t.check(not way.is_the_routes(), "and it is not the route's line")
+	var other_lane := HerWay.straight_on(map, WorldMap.centre_of(Vector2i(period + 1, period + 10)), Vector2.UP)
+	_close(t, other_lane.start().x, middle, 0.01, "from her other lane the same line, whichever way she faces")
+	_close(t, other_lane.direction_at(other_lane.start()).y, -1.0, 0.01, "running the way she faces")
+
+func _test_straight_on_stops_where_the_street_is_shut_or_ends(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _street(period)
+	var her := WorldMap.centre_of(Vector2i(period, period + 10))
+	map.close(Vector2i(period, period + 15))
+	map.close(Vector2i(period + 1, period + 15))
+	_close(t, HerWay.straight_on(map, her, Vector2.DOWN).length(), 4.5 * Tuning.TILE_SIZE, 16.0,
+			"a closed tile ahead ends the way short of it")
+	var near_the_end := WorldMap.centre_of(Vector2i(period, period + 19))
+	_close(t, HerWay.straight_on(_street(period), near_the_end, Vector2.DOWN).length(),
+			2.5 * Tuning.TILE_SIZE, 16.0, "so does the end of the street")
+
+func _test_straight_on_goes_through_a_junction_box_on_her_own_line(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _street(period)
+	map.lay_a_street(Vector2i(period, 2 * period), 14, true)
+	var in_the_box := WorldMap.centre_of(Vector2i(period + 1, 2 * period + 2))
+	var way := HerWay.straight_on(map, in_the_box, Vector2.DOWN)
+	_close(t, way.start().x, in_the_box.x, 0.01, "in a junction box, where no sidewalk is hers, her line is where she stands")
+	_close(t, way.length(), float(HerWay.LOOK_TILES * Tuning.TILE_SIZE), 0.01, "and runs on its ten tiles")
+
+func _test_the_way_answers_where_a_point_is_along_it(t: TestRunner) -> void:
+	var way := HerWay.new(PackedVector2Array([Vector2(0.0, 0.0), Vector2(100.0, 0.0), Vector2(100.0, 100.0)]), true)
+	t.check(way.is_the_routes(), "a way made as the route's says so")
+	_close(t, way.length(), 200.0, 0.001, "the line's length is its pieces'")
+	t.check(way.nearest_to(Vector2(40.0, 30.0)).is_equal_approx(Vector2(40.0, 0.0)), "the nearest point on the first piece")
+	_close(t, way.distance_to(Vector2(40.0, 30.0)), 30.0, 0.001, "and how far off it is")
+	t.check(way.direction_at(Vector2(40.0, 30.0)).is_equal_approx(Vector2.RIGHT), "its direction on the first piece")
+	t.check(way.direction_at(Vector2(130.0, 60.0)).is_equal_approx(Vector2.DOWN), "and past the bend")
+
+func _test_a_way_covers_what_it_has_not_run_short_of(t: TestRunner) -> void:
+	var way := HerWay.new(PackedVector2Array([Vector2.ZERO, Vector2(100.0, 0.0)]))
+	t.check(way.covers(Vector2(50.0, 20.0)), "a point beside the way is covered")
+	t.check(way.covers(Vector2(110.0, 0.0)), "and one within a tile of its end")
+	t.check(not way.covers(Vector2(300.0, 0.0)), "a point farther on than the way runs is not yet decided")
+
+func _route_with_a_turn() -> _Route:
+	var route := _Route.new()
+	route.lay(Rect2i(10, 0, 2, 10), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(8, 10, 6, 6), 10, Vector2i.RIGHT, false)
+	route.lay(Rect2i(14, 12, 10, 2), 11, Vector2i.RIGHT, true)
+	return route
+
+func _test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t: TestRunner) -> void:
+	var line := RouteLine.new(_route_with_a_turn())
+	var s := float(Tuning.TILE_SIZE)
+	t.check(not line.is_empty(), "a route with ground has a line")
+	var from_the_top := line.from(Vector2(11.0 * s, 0.5 * s), 100000.0)
+	t.check(from_the_top.size() > 10, "it runs from the first street")
+	t.check(from_the_top[0].is_equal_approx(Vector2(11.0 * s, 0.5 * s)), "down the middle of the street's two lanes")
+	var corner := Vector2(11.0 * s, 13.0 * s)
+	t.check(from_the_top.has(corner), "with the corner the line turns at in the box, on the first street's line and level with the second's")
+	t.check(from_the_top[from_the_top.size() - 1].is_equal_approx(Vector2(23.5 * s, 13.0 * s)),
+			"and on to the second street's end")
+	t.check(not RouteLine.new(_Route.new()).is_empty() == false, "a route with no ground has no line")
+
+func _test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t: TestRunner) -> void:
+	var line := RouteLine.new(_route_with_a_turn())
+	var s := float(Tuning.TILE_SIZE)
+	var ahead := line.from(Vector2(11.0 * s + 20.0, 5.0 * s), 3.0 * s)
+	t.check(ahead.size() >= 2 and ahead[0].is_equal_approx(Vector2(11.0 * s, 5.0 * s)),
+			"from the point of the line nearest her")
+	var length := 0.0
+	for i in range(1, ahead.size()):
+		length += ahead[i - 1].distance_to(ahead[i])
+	_close(t, length, 3.0 * s, 0.01, "for the length asked")
+	t.check(line.from(Vector2(40.0 * s, 40.0 * s), 3.0 * s).is_empty(), "and nothing from far off the route")

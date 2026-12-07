@@ -80,6 +80,10 @@ func _init(map: CityMap, way: WayToRoute) -> void:
 func kind() -> HintKind.Kind:
 	return HintKind.Kind.BACK_TO_ROUTE
 
+## Overrides HintWatcher.pre_empts.
+func pre_empts() -> bool:
+	return true
+
 ## Overrides HintWatcher.every_time.
 func every_time() -> bool:
 	return true

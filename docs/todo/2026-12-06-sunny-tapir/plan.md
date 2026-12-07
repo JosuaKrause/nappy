@@ -57,7 +57,7 @@ come into view on a walk; nineteen to twenty-five of them are quiet (a field pea
 | Thing | First in view | Beside it | What it does to the meter |
 |---|---|---|---|
 | Market stall, far sidewalk of day 1's first street | 1.2 to 2.1 s, 338 to 361 px ahead, wholly in view on every seed | 4.9 to 5.8 s, 128 px across | nothing: its field ends at 64 px (`event_catalogue.gd:1383`) |
-| Dog walker, sent toward her down her own sidewalk (met on every seed) | 6.4 to 7.1 s, 132 to 221 px ahead (wholly in view on three seeds, 1.1 s before he is beside her; by the half-second fallback on three, 2.4 s before) | 8.2 to 8.8 s, 3 px | 33 a second at the far lane of her sidewalk; his rim is at half strength or more on all six seeds for 0.4 s, from 8.6 or 9.2 s, 53 px from her, at a net of 7.9; reach 105 px (`:901`) |
+| Dog walker, sent toward her down her own sidewalk (met on every seed) | 4.4 to 5.0 s, 255 px ahead (wholly in view on every seed, 2.9 s before his body is behind her) | 7.2 to 7.9 s, 3 px (his body is behind her at 7.3 or 7.9 s) | 33 a second at the far lane of her sidewalk; his rim is drawn for 2.0 s and never reaches half strength on the six seeds (top net 0.0; the probe on the head); reach 105 px (`:901`) |
 | Delivery van (day 1), repair van (day 2), silent | 10.4 s, 168 px on seeds 4400, 4431, 71808 (day 2: 10.3 s, 177 px); 10.7 s, 195 px on the others | 11.9 s or 14.2 s | nothing; on the first three seeds it stands on the sidewalk straight ahead of her and leaves 26 px of room (day 2: 24 px), under her own width of 28 px; on the others her way has already turned across and the van is 112 px from it |
 | The man shouting, pacing day 1's last street | 16.1 to 17.5 s, 150 to 238 px ahead (wholly in view on five seeds, by the fallback on one) | 17.8 to 21.3 s, 16 px (119 px on seed 4400) | top rate 8.9 to 20.0 a second; net 0.0, 0.0, 13.6, 18.1, 19.9 at the same 16 px pass, 2.7 from 119 px across; field 20/45/210 px beating every 5 s (`:847`) |
 | Food cart, at the curb of her sidewalk on day 2 | 3.5 to 4.0 s, 345 to 371 px ahead | 8.4 to 9.3 s, 16 px | 10 a second for 0.7 s; net 0.0 on all six seeds; rim at its floor strength |
@@ -78,11 +78,11 @@ come into view on a walk; nineteen to twenty-five of them are quiet (a field pea
 - A rim is drawn for any source charging above 1.0 a second (`ExcitementHalo.CONTRIBUTION_FLOOR`,
   `src/ui/excitement_halo.gd:44`), at a floor strength while its net is zero (`MIN_MAGNITUDE`,
   `:94`). The man shouting's rim stays at that floor on two of six seeds. A rim at half strength
-  or more (a net of about 3.7 points) is lit on day 1 by the dog walker's on all six seeds, for
-  0.4 s from 8.6 or 9.2 s (a net of 7.9), at 53 px from her and 0.4 s after his nearest approach, so
-  he is already behind her when it first reaches half strength, and by the man shouting's on three
-  of the six, for 0.9 to 1.8 s as he falls behind her (from 19.7 s on seeds 71717 and 5165, from
-  21.1 s on seed 4431). The glow is first lit at the dog walker, as he passes.
+  or more (a net of about 3.7 points) is lit on day 1 by the man shouting's on three of the six
+  seeds, for 0.9 to 1.8 s as he falls behind her (from 19.8 s on seed 71717, 19.7 s on seed 5165, from 21.1 s on
+  seed 4431), and by no other thing, the dog walker's included: his rim is drawn for 2.0 s on every
+  seed and its net never rises above 0.0. The glow is first lit at the man
+  shouting, as he falls behind her.
 - The exclamation mark wins over every bubble (`src/player/hints/hint_watch.gd:8`).
 - A lost attempt gives the day's bubble shows back (`HintLedger.photograph()` and `give_back()`,
   `src/run/hint_ledger.gd`).
@@ -99,9 +99,9 @@ The measurement is `tests/probes/curly_puffin_sight.gd` and its evidence folder
 `docs/evidence/curly-puffin-sight-and-beat-2026-12-06/`; a spread row such as the stall is wholly in
 view on every seed, and the dog walker is met on every seed (the director's siting depends on the view
 being told where she is each tick; a probe that does not tell it meets him on three of six). The
-focus explains the meeting rate and not the rim: with the focus not told, his rim still reaches half
-strength on three seeds of three (0.3 s, 70 px from her, a net of 4.7), so the old figure of a rim
-never at half strength, net at most 1.4, is reproduced by neither mode.
+focus explains the meeting rate and the dog walker's rim: with the focus told his rim never reaches
+half strength (a net of 0.0 on all six seeds, bare and with the crowd); with the focus not told it
+does on three seeds of three (0.3 s, 70 px from her, a net of 4.7).
 
 **Not measured:** a player who arrives on the near side of the van's street; the walks with cars on;
 every bubble's up, obsolete and down ticks (build 1's).
@@ -202,9 +202,11 @@ avoid on her own sidewalk it waits (5.1).
 4. **An arrow is true or it is not there** (inbox #1830 in jolly-llama). An arrow that becomes
    untrue comes off that tick, and the bubble becomes obsolete. An arrow she is following is true
    and stays to the end.
-5. **Unchanged:** a bubble stands `SHOW_SECONDS` (4.0); a higher thought replaces a lower one at
-   once; the exclamation mark hides the bubble at once; a bubble down before
-   `COUNTED_AFTER_SECONDS` (1.0) gives its show back.
+5. **Unchanged:** a bubble stands `SHOW_SECONDS` (4.0); the exclamation mark hides the bubble at once; a bubble down before
+   `COUNTED_AFTER_SECONDS` (1.0) gives its show back. **Changed by pick 18:** a higher thought replaces a
+   lower one once that has stood `STAND_SECONDS` (1.0), at once when it pre-empts (turn back, back to
+   route and the crosswalk, which correct what she does now); the waiting one is asked every tick and goes up
+   when the second is over if it still holds.
 
 ### 4.2 Each hint's test
 
@@ -227,7 +229,7 @@ avoid on her own sidewalk it waits (5.1).
 | Rank | Channel | Rule |
 |---|---|---|
 | 1 | The world's own marks: the exclamation mark, carets, rims, screen-edge badges, the home and task arrows, meters | never held back for a thought or a line; the exclamation mark hides the cloud |
-| 2 | A thought, one at a time, in the order below, with her words | a higher one replaces a lower one; one that loses goes up when the column frees, if its thing is still ahead and its test does not hold |
+| 2 | A thought, one at a time, in the order below, with her words | a higher one replaces a lower one once that has stood a second (at once for turn back, back to route and the crosswalk, pick 18); one that loses goes up when the column frees, if its thing is still ahead and its test does not hold |
 | 3 | The teaching line | covered while a thought's words stand |
 
 **One line of text at a time** (inbox #2040 in dappled-hawk): her words and the teaching line share
@@ -282,11 +284,12 @@ once the control lessons are learned.
 - A rim at its floor never raises it, so it is not said of the food cart, the dog walker's first
   second, or a far leaf blower.
 
-On the route's line this is said on all six seeds, at the dog walker, as he passes: his rim reaches
-half strength 0.4 s after his nearest approach, for 0.4 s, while his own thought stands (it stands
-until 1 s after he is behind her), and the line takes the line from his words while the cloud stays.
-The glow is therefore taught after the meeting, not as a warning before it. It is
-once a run, so the man shouting's rim at half strength, on three seeds of six, does not say it again.
+On the route's line this is said on three seeds of six (71717, 5165 and 4431), at the man shouting, as
+he falls behind her at 19.7 to 21.1 s: his rim reaches half strength for 0.9 to 1.8 s while his own
+thought stands (it stands until 1 s after he is behind her), and the line takes the line from his
+words while the cloud stays. On the other three it is not said on day 1, and the dog walker's rim
+never raises it. The glow is therefore taught after the meeting, and on half the seeds not at all,
+not as a warning before it.
 Fork 14.2 is the way to teach the glow at first sight, before a rim is lit.
 
 ---
@@ -301,15 +304,15 @@ plan's reasoning, to be confirmed by build 2's probe.
 | When | What she meets | Shown | Stands | Taught as |
 |---|---|---|---|---|
 | 0.0 s | dawn, after the opening shot | the walking line, 7 s; the start thought only after 8 s on the doorstep | - | - |
-| 1.2 to 2.1 s | market stall across the street | the stall alone; "Loud, but across the street. We're fine." The walking line is covered and returns at 5.8 s for its last second | 4 s | harmless |
+| 1.2 to 2.1 s | market stall across the street | the stall alone; "Loud, but across the street. We're fine." The walking line is covered; the stall's thought stands until the dog walker's goes up | 4 s, or until the dog walker's thought replaces it | harmless |
 | 6 to 17 s | scaffolds, skips, moving vans, cafe tables off her sidewalk | nothing | - | - |
-| 6.4 to 7.1 s | dog walker, 132 to 221 px down her sidewalk | the dog walker with the sound lines; "That's loud. Let's cross at the crosswalk." | until 1 s after he is behind her | to avoid |
-| 8.6 or 9.2 s | his rim at half strength, as he passes: he is 53 px from her and 0.4 s past his nearest approach, for 0.4 s | the glow's line takes the line from his thought's words; the cloud stays | 3 s | - |
-| 9 to 17 s | a leaf blower off her route, where it reaches her line above the decay (two seeds of six) | the blower with the sound lines; "That's loud. Let's keep our distance."; cut by anything higher | up to 4 s | to avoid |
-| 10.4 s (three seeds) | delivery van on the sidewalk straight ahead | the stripes with the arrow; "The sidewalk is blocked. Let's cross the street." | until 1 s after she steps onto the stripes, about 12.9 s | it shuts her sidewalk |
-| 10.7 s (three seeds) | the same van, her way already across | nothing: she is doing it | - | - |
+| 4.4 to 5.0 s | dog walker, in view from the junction where the crosswalk is | the dog walker with the sound lines; "That's loud. Let's cross at the crosswalk." | until 1 s after he is behind her | to avoid |
+| 9 to 17 s | a leaf blower on the street straight ahead, where her route turns off it (day 1 on 5152, 71717 and 4431; day 2 on 4431): at first sight its noise reaches her route's line at 0.0 to 5.6 /s, under the walking decay of 6 /s, and the street it stands on is the one straight on | the blower with the sound lines; "That's loud. Let's not go that way." (*not that way*, 3.3) | 4 s | to avoid |
+| 10.1 to 10.4 s (4400, 4431, 71808) | delivery van on her stretch, leaving 26 px of the 28 she needs; the far side is open and a crosswalk is near | nothing: she stands on the junction's corner square, whose `pavement_inward` is zero, which cross-the-street counts as already crossing (rule 4.1, build 1's pick) | - | - |
+| 10.4 to 10.7 s (5152, 71717, 5165) | the same van, first seen once she stands on that corner square | nothing: she is doing it | - | - |
 | - | the crossing with cars | use-the-crosswalk only if she steps onto the carriageway away from the stripes; a closing car's exclamation mark hides any bubble | as 4.2 | - |
 | 16.1 to 17.5 s | the man shouting | him with the sound lines; "Loud in bursts. Let's pass between them." when she meets him, "That's loud. Let's keep our distance." when she would overtake him | until 1 s after he is behind her | to avoid |
+| 19.7 to 21.1 s (71717, 5165, 4431) | the man shouting's rim at half strength, as he falls behind her, for 0.9 to 1.8 s | the glow's line takes the line from his thought's words; the cloud stays | 3 s | - |
 | 20 to 24 s | the park in view | the way-to-the-park thought, as built | 4 s | - |
 
 ### 6.2 Day 2
@@ -319,7 +322,7 @@ plan's reasoning, to be confirmed by build 2's probe.
 | 0.0 s | dawn | nothing: no walking line, no start thought on a route walked again | - | - |
 | 3.5 to 4.0 s | food cart at the curb of her sidewalk | the cart alone; "We can squeeze past this one." | until the crash cuts it, about 2.8 s | harmless |
 | 5.5 to 6.1 s | the loud crash straight on at the bend, first sighted by the half-second fallback | the crash with the sound lines; "That's loud. Let's not go that way." | 4 s, across the turn | to avoid |
-| 10.3 s or 10.7 s, by the seed | repair van | as day 1's van, with cars driving | as day 1 | it shuts her sidewalk |
+| 10.3 s or 10.7 s, by the seed | repair van | nothing, as day 1's van: it is first seen from the junction's corner square | - | - |
 | - | day 1's park, spoiled | nothing new (section 14) | - | - |
 | - | the dead end on the spur; the new park | turn back, and the way to the park, as built | as built | - |
 
@@ -421,7 +424,7 @@ Each suite tests its one module with fakes (writing-tests).
 - **After build 2:** section 6's tables reproduced on the six seeds, the differences reported; no
   cross-the-street bubble for the alley's scaffold or the food cart; the crash named on all six.
 - **After build 3:** never two lines of text in one frame; the glow's line on the seeds with a
-  rim at half strength and on no other.
+  rim at half strength (three of the six: 71717, 5165, 4431) and on no other.
 - The run log says each thought's hint, row and case, and "obsolete after N s". A GoatCounter
   event for whether she crossed after a thought to avoid is not built unless the player asks for
   it.
@@ -488,6 +491,10 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
 16. No thought about a thing before her first step of the day.
 17. The *between* case, for a thing whose field beats that she meets, and *keep away* for one she
     would overtake: the orchestrator's pick, with build 0's figures as the reason (3.3).
+18. A thought, once up, stands one second before another replaces it, unless the new one pre-empts: turn back,
+    back to route and the crosswalk, the three that correct what she does this moment. The waiting thought
+    goes up when the second is over if it still holds. The orchestrator's pick, from a swap seen in the game's
+    own run (a replacement within 0.2 s is the flood of inbox #2040 in dappled-hawk).
 
 ---
 
@@ -500,8 +507,8 @@ thought about a thing comes before her first step (3.1, 5.2); a thing to avoid o
 ranks above cross-the-street and one elsewhere below it (5.1); the quiet things count by the case
 (3.4); *not that way*, the three watcher instances and the covered line's clock stand as written.
 
-Round 3 added the glow line's three seconds (5.4; a strong rim lasts 0.4 to 1.8 seconds on the
-measured walks) and kept the vans' thought at the van's first sight (6.1). The Opus planner signs both in `discussion/r3-opus.md`, with
+Round 3 added the glow line's three seconds (5.4; a strong rim lasts 0.9 to 1.8 seconds on the
+measured walks of the head) and kept the vans' thought at the van's first sight (6.1). The Opus planner signs both in `discussion/r3-opus.md`, with
 the amendment now in 5.4 that a thought asking a move takes the line from the glow's line, and
 adds its picks on forks 14.2 and 14.4. Both planners stand behind the whole plan.
 

@@ -13,8 +13,8 @@ func kind() -> HintKind.Kind:
 	return HintKind.Kind.WAY_TO_PARK
 
 ## **The very thing this hint is about, now**, as the pictures it is shown small as
-## (`EventInstance.silhouette()`, `ExcitementSource.silhouette()`), back to front: the barrier she is
-## against, the thing under the amber caret, the door in sight. Read the tick the hint applies; empty where the hint has
+## (`EventInstance.silhouette()`), back to front: the barrier she is
+## against, the thing she has seen ahead, the door in sight. Read the tick the hint applies; empty where the hint has
 ## no such thing, and its picture is then the one it always has (`HintPictures`).
 func subject() -> Array[StringName]:
 	return []
@@ -27,6 +27,48 @@ func subject_tints() -> Array[Color]:
 ## Whether the hint shows every time its moment comes, rather than a few times (`HintLedger`).
 func every_time() -> bool:
 	return false
+
+## The id this hint's shows are counted under in the run's `HintLedger`, and said in the run log: the
+## hint's own id, or one that names the thing the thought is about (`walk_wide/dog_walker`), so each
+## thing is taught once. Read the tick the hint applies, before `shown()`.
+func counted_as() -> StringName:
+	return HintKind.id_of(kind())
+
+## How many times the ledger lets `counted_as()` show in a run (`Tuning.HINT_SHOWS_PER_LESSON`, a
+## few times for each lesson, unless a hint says otherwise).
+func shows_a_run() -> int:
+	return Tuning.HINT_SHOWS_PER_LESSON
+
+## Whether this hint's shows are counted under the thing it is about (a row or a case), not under the hint:
+## a thing's thought is shown once a run for each thing.
+func counts_per_thing() -> bool:
+	return false
+
+## **Whether this hint corrects what she does this moment** (pressed against a barrier, off the route, on the
+## carriageway away from the stripes), so that it replaces a standing thought at once; any other hint waits
+## until the standing thought has stood `HintWatch.STAND_SECONDS`.
+func pre_empts() -> bool:
+	return false
+
+## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
+## up: a thought that asks no move, which must not follow hard on one that did.
+func rests_after_another() -> bool:
+	return false
+
+## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are
+## chosen by; empty for a hint about no thing seen. Read every tick the bubble is up, after `shown()`.
+func about() -> StringName:
+	return &""
+
+## The instance id of the node the thing the standing thought is about stands on, zero for a thought
+## about no thing. Read every tick the bubble is up, after `shown()`.
+func thing() -> int:
+	return 0
+
+## Called when the show this watcher put up is given back to the ledger (it was replaced, or came down,
+## before she could see it), so the watcher may ask for the same moment again.
+func show_given_back() -> void:
+	pass
 
 ## Called by `HintWatch` at the start of every walk, a retry included, with the walk's tutorial
 ## route (null on a walk that has none): the watcher forgets the last walk and is armed again.

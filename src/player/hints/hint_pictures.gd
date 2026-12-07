@@ -12,7 +12,7 @@ extends RefCounted
 ##
 ## **A subject wins**: the very thing a hint is about, handed as its silhouette (region names, back
 ## to front, laid over one canvas the way the badge lays a body and its wheels), when the watcher
-## has one: the barrier she is against, the thing under the amber caret, the door in sight. With no
+## has one: the barrier she is against, the thing she has seen ahead, the door in sight. With no
 ## subject, a hint has its fixed picture; a hint with neither has none (null) and no bubble goes up.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: the park tree for the way back to the
