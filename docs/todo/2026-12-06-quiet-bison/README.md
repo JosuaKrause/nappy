@@ -1,5 +1,5 @@
 priority: now
-after: 2026-12-06-curly-puffin
+after: 2026-12-06-striped-llama
 
 # quiet-bison — The thought goes up when an obstacle comes into view, and the tutorial teaches which to avoid · filed 2026-12-06
 
@@ -25,4 +25,4 @@ after: 2026-12-06-curly-puffin
 
 **Items:** [thought-goes-up-on-sight.md](thought-goes-up-on-sight.md).
 
-**Related, different entries:** sunny-tapir (what is taught and how it is ranked), striped-llama (when a bubble comes down) and curly-puffin (the tutorial is planned by two planners) decide the design this entry's build follows (**after** curly-puffin, whose joined plan is that design); a design of any of them must read the others. The four are filed from inbox #2040 in dappled-hawk, inbox #2041 in dappled-hawk, inbox #2045 in teal-gecko and inbox #2046 in teal-gecko.
+**Related, different entries:** sunny-tapir (what is taught and how it is ranked), striped-llama (when a bubble comes down) decide the design this entry's build follows: the joint plan of the two planners, Fable and Opus, in [the plan](../2026-12-06-sunny-tapir/plan.md) (the record `2026-12-06-curly-puffin` says how it was made), whose section 3 answers this entry and whose build 2 is the pull request that builds this item together with sunny-tapir's things-in-sight item. The entry stays open and is not folded into sunny-tapir: it is the player's own ask, and the build of both resolves both. The four are filed from inbox #2040 in dappled-hawk, inbox #2041 in dappled-hawk, inbox #2045 in teal-gecko and inbox #2046 in teal-gecko.

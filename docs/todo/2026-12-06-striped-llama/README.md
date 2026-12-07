@@ -1,5 +1,4 @@
 priority: now
-after: 2026-12-06-curly-puffin
 
 # striped-llama — The thought bubbles never show while she already does what they ask · filed 2026-12-06
 
@@ -22,5 +21,7 @@ after: 2026-12-06-curly-puffin
 - **The turn-back and wrong-way bubbles already end when she does the right thing** (a quarter tile walked away, or 8 px the arrow's way), and are the model.
 
 **A doc sentence this overturns.** `docs/EVENTS.md`'s thought-bubble row says of crossing the street's bubble that "on the stripes and on the road the arrow is still true and the bubble stays up", and of the use-the-crosswalk bubble that it is "the one a step into the road shows". The first sentence is intended behaviour today; the player's note (inbox #2043 in dappled-hawk) overturns it, so the build rewrites that sentence with the code. The second stays, restricted to the step into the road.
+
+**The design is made**: section 4 of the joint plan of the two planners, Fable and Opus, in [the plan](../2026-12-06-sunny-tapir/plan.md) (sunny-tapir's folder holds it; the record `2026-12-06-curly-puffin` says how it was made). Its first build, strictly before the others, is this entry's item.
 
 **Item** (a bubble goes away about a second after it is obsolete, and none goes up while she already does what it asks): [bubble-down-while-she-does-it.md](bubble-down-while-she-does-it.md).
