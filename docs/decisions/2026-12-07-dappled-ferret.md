@@ -1,4 +1,4 @@
-# dappled-ferret — A quiet thing on day 2 is not built: every quiet thing on her sidewalk is a wall · 2026-12-07
+# dappled-ferret — A quiet thing on day 2 is not built: every quiet obstacle a row can place on her sidewalk is a wall · 2026-12-07
 
 Closed without a build: the entry asked for a quiet thing on day 2's walk, so the tutorial shows a harmless thing that is silent there too. It was measured, found not buildable from an existing row, and closed without a build on the orchestrator's pick, open to the player's overturn.
 
