@@ -22,9 +22,12 @@ at the near side of the vans' street), and a `SHOWS` line with each bubble's sec
 | 5165 | fine, far 2.1 s | cross 6.4 s | none | between 16.5 s |
 | 71808 | fine, far 1.2 s | cross 5.8 s | none | between 16.6 s |
 
-The way-to-the-park thought goes up at 0.1 s and again at 21 to 23 s. On 5152, 71717 and 5165 the cross-the-street
-thought goes up at 6.2 s for a body on her sidewalk and is replaced 0.1 s later by the dog walker's, which says the same
-(a show given back).
+The way-to-the-park thought goes up at 0.1 s and again at 21 to 23 s. On 5152, 71717 and 5165 she turns onto the
+stretch with a skip (a quiet solid body that leaves her no room) at 6.1 s, where the cross-the-street thought is true;
+the dog walker comes into view at 6.3 to 6.4 s and his thought asks the same move. The cross-the-street thought settles
+for half a second (`SeenThings.FALLBACK_SECONDS`, the longest a thing takes to be sighted) before it speaks, so on
+those three seeds it is never put up: his thought is the first at 6.4 s, with no 0.1 s flash before it. (Without the
+settle the cross-the-street thought stood 0.1 s and was given back.)
 
 Day 2: the food cart is *fine, with room* on all six seeds; the crash is *not that way* on all six (4 s, across the turn);
 extras are *not that way* for the leaf blower (4431) and the ice cream van (5165).

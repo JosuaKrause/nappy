@@ -333,6 +333,7 @@ func run(t: TestRunner) -> void:
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
+	_test_cross_the_street_settles_before_it_speaks(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
@@ -1626,3 +1627,27 @@ func _test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sid
 			"nor a body beside the sidewalk, however far its reach")
 	passable.free()
 	beside.free()
+
+## **The cross-the-street thought settles before it speaks** (inbox #2040 in dappled-hawk: do not flood): it asks only
+## once its moment has held its settle seconds, so a thing that comes into view in that time speaks first and this
+## one is not put up for a moment and replaced; a moment that ends before it has settled starts again.
+func _test_cross_the_street_settles_before_it_speaks(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	_lay_a_street(map, Vector2i(period, period + 6), true)
+	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(period, period + 8)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map), 0.25)
+	var south := Vector2.DOWN
+	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "the moment has held 0.1 of its 0.25 seconds: nothing yet")
+	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "0.2 of them: nothing yet")
+	t.check(watcher.asks(_frame_at(her, 0.1, south)), "once it has held them all it asks")
+	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away ends the moment")
+	t.check(not watcher.asks(_frame_at(her, 0.1, south)),
+			"a moment that ended before it settled starts again: 0.1 of 0.25")
+	watcher.begin_walk(null)
+	t.check(not watcher.asks(_frame_at(her, 0.2, south)), "and a walk's start begins it afresh")
+	t.check(watcher.asks(_frame_at(her, 0.1, south)), "to ask when the walk's moment has settled")
+	events.free()
