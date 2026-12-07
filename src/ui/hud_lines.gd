@@ -12,10 +12,12 @@ extends RefCounted
 ## line asked for while a thought stands (the pause lesson) waits to start (`is_free()`).
 ##
 ## **The glow's line** (`GLOW_LINE_SECONDS`) says what a rim means, in two texts that are each said once a run, the
-## plain one only before the cross one: the first time a thought
-## about a thing she passes on her way (a thing to cross for, to wait out between its beats, or to keep away
-## from: `SeenCase.ends_behind_her()`) stands, its fade has not begun and the thing has a rim drawn, at any
-## strength, once her words have stood `WORDS_FIRST_SECONDS` or the thought is obsolete, whichever is first. A
+## plain one only before the cross one. A text goes up at a *moment*: a thought about a thing she passes on her way
+## (a thing to cross for, to wait out between its beats, or to keep away from: `SeenCase.ends_behind_her()`) stands, its fade has not begun and the thing has a rim drawn, at any
+## strength, once her words have stood `WORDS_FIRST_SECONDS` or the thought is obsolete, whichever is first, and the
+## case and the counts below decide which text goes up and whether: the plain text's first time is the run's first
+## moment of a thing to wait out or to keep away from, if no text has been said; the cross text's first time is the
+## run's first moment of a thing to cross for where it is unsaid, the same day or a later one. A
 ## rim's strength is what has already landed, so a line that waited for a strong one would speak after the cost.
 ## It is the plain text (`Texts.GLOW_LESSON`) for a thing to wait out or to keep away from and the cross text
 ## (`Texts.GLOW_LESSON_CROSS`, which adds why she crosses) for a thing to cross for: a cross moment says the cross

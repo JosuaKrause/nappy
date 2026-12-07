@@ -11,6 +11,8 @@ priority: now
 
 A run with no moment on day 1 says no glow line that day, so the player's first lesson on what a rim means waits for a later day, the next thing whose noise reaches her while its thought stands.
 
+**Not yet seen in play.** The 42 of 450 is the probe's crossing walk, a reroute moved with physics off, no bodies, no crowd and fixed 0.1 s steps; the one attempt to replay it in the game (seed 1266, the failed-trial still in `docs/evidence/dotted-hare-glow-cross-plans-2026-12-07/stills/`) did not reproduce it, and there the dog walker was sorted keep-away. Whoever picks this up starts by checking a few of the listed seeds in the game with a burst.
+
 **Read as:** the entry is not asked for by the player; it is a finding of the build for inbox #2041 in dappled-hawk, filed so the number is not lost. The seed lists are in `docs/evidence/dotted-hare-glow-cross-plans-2026-12-07/` (`probe-fable/sweep-1-150-bare.txt`, `probe-fable/reconcile-focus-both.txt` and `probe/sweep-1000x300-bare.txt`, each the compact output of a probe walking day 1 two ways a seed with the game's own seeding). `tests/probes/dotted_hare_glow_cross.gd` walks the 161 seeds again and prints `SAID` per walk.
 
 **Ways forward, to weigh** (the filer's proposals, open to the player's overturn):

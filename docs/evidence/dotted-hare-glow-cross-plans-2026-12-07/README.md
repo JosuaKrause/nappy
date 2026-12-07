@@ -29,36 +29,29 @@ commit `28f1801172700cba989145d0c74f8e7276548929` (the game code of the pull req
 - `probe-after-build/default-seeds-bare.txt`: the `SAID`, `TEXT`, `HELD` and `HELDNONE` lines of
   `tools/test.sh probes/dotted_hare_glow_cross.gd` on its default 161 seeds, bare (322 walks), the measurement the record
   reports. The `RIM` and `SHOWS` lines stay in scratch space.
-- `stills/cross-text-after-plain-seed-4400-wait-7.4.png`: the cross text standing in the real game.
+- `stills/seed-4400-burst-1-sheet.png`, `-burst-2-sheet.png` and their `.json`: the plain text and then the cross text in one run of the real game.
 - `stills/failed-trial-crossing-walk-1266-replay-diverges-wait-10.2.png`: a trial that did not show the claim, kept so the
   limit below is on record.
 
-## The still
+## The bursts
 
-**Command** (day 1, `--player-view`, the route's line replayed from the probe's `WALKSCRIPT` for game seed 4400, bearings
-rounded to whole degrees, which is the walk that says the plain text at 2.5 s and the cross text at 6.3 s):
+**Two three-second bursts of one run** of game seed 4400, day 1, the route's line replayed from the probe's `WALKSCRIPT` (bearings rounded to whole degrees), windowed at 1280x720 with `--player-view`, each as a contact sheet of every sixth frame (three by two, left to right and top to bottom) and its `burst.json`:
 
-```sh
-tools/shot.sh stills/cross-text-after-plain-seed-4400-wait-7.4.png 7.4 --seed 4400 --day 1 --player-view --no-save --no-telemetry --walk <script>
-```
+- `stills/seed-4400-burst-1-sheet.png` (from about 1.8 s of wall time): her words "That's loud. Let's keep our distance." about the man shouting, then the plain text "A glow means its noise is reaching her." with his rim drawn and the cloud fading.
+- `stills/seed-4400-burst-2-sheet.png` (from about 5.8 s): her words "That's loud. Let's cross at the crosswalk." about the dog walker, then the cross text on two lines ("A glow means its noise is reaching her. That's why we cross.") with his rim drawn, in the same run that said the plain text. Before this change nothing is said here: the run's one line was spent.
 
-`<script>` is `1.75@95@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@90@0.70@90@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@270@0.70@270@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.55@251@`.
-
-It shows the dog walker beside her with his rim drawn, the cloud still up above her, and the two sentences on two lines where
-her words were. On this seed the plain text had been said at 2.5 s (a man shouting beside the market stall), so the cross
-text is the one a run lost before the build.
+**Command:** `tools/shot.sh /tmp/s.png 11 --seed 4400 --day 1 --player-view --no-save --invincible --walk <script> --press snapshot_burst 1.8 --press snapshot_burst 5.8`, with `<script>` `1.75@95@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@90@0.70@90@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@270@0.70@270@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.70@0@0.55@251@`. Source revision: the game code of `cf5cb486ff42e949061a1e3576410e860dd871e5` (the working tree then differed from it in text only).
 
 ## Limits
 
-- **The brief asked for the crossing walk and the still is of the route's line.** The crossing walk is the probe's own
+- **The brief asked for the crossing walk and the bursts are of the route's line.** The crossing walk is the probe's own
   reroute (she crosses by the crosswalk when the dog walker's thought goes up); a replay of its positions as a `--walk`
   script does not reproduce it in the game: on game seed 1266 the replay reached the dog walker with his thought sorted as
   keep-away ("That's loud. Let's keep our distance."), not cross, so no cross moment came at the second the probe says
-  (the failed-trial still, 10.2 s). The crossing walk's lines are the probe's, in `probe-after-build/`.
-- **The wait of `tools/shot.sh` is wall time**, the run's frame timing is not reproducible, and the still is the frame
-  taken at the wait named; the series was 7.4 s and 8.0 s, and the second showed no line.
-- **A still proves the line is drawn, not that it reads.** Whether two lines of text over the street, covering the rim's
+  (the failed-trial still, 10.2 s). The cause is that the probe moves her with physics off, through no body and, bare, no crowd, in fixed 0.1 s steps, and its `WALKSCRIPT` prints the path before the crossing reroute replaces it, so a crossing walk has only `WALKTRAIL`'s half-second samples to replay; in the window she sighted him from another place and the thought was sorted keep-away. The crossing walk's lines are the probe's, in `probe-after-build/`.
+- **The wait of `tools/shot.sh` is wall time**, the run's frame timing is not reproducible; a burst's frames carry their measured times in `burst.json`, and where the lines come in a burst is read off the frames.
+- **A frame proves the line is drawn, not that it reads.** Whether two lines of text over the street, covering the rim's
   feet, read well is for the player, by eye.
 - **The probe's seeds are game seeds** (`RunCity.started_run` and the day's own streams), unlike the earlier probes' worlds,
   and its walks are a sample of two ways to walk day 1, not of players.
-- Footprint: 20 files, about 1.7 MB.
+- Footprint: 24 files, about 3.4 MB (the four stills of the bursts and the plan, probes and outputs above, none over 1 MB).
