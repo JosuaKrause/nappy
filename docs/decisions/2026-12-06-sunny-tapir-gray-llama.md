@@ -26,20 +26,23 @@ Reviewed and fixed on the pull request: the freed event in `SeenThings.give_back
 
 ## One thought is never put up only to be replaced
 
-On seeds 5152, 71717 and 5165 she turns onto the stretch with a skip (a quiet solid body that leaves her no room) at 6.1 s, where the cross-the-street thought is true, and the dog walker's thought, asking the same move, followed 0.1 s later: a flash of the wrong thought is the flood the player warned of (inbox #2040 in dappled-hawk). **The flicker rule**: `CrossStreetWatcher` asks only once its moment has held half a second (`SeenThings.FALLBACK_SECONDS`, the longest a thing takes to be sighted), so a thing that comes into view in that time speaks first with its own thought, which ranks above it; a moment that ends before it has settled starts again.
+On seeds 5152, 71717 and 5165 she turns onto the stretch with a skip (a quiet solid body that leaves her no room) at 6.1 s, where the cross-the-street thought is true, and the dog walker's thought, asking the same move, once followed 0.1 s later: a flash of the wrong thought is the flood the player warned of (inbox #2040 in dappled-hawk). The cause was not a thing still coming into view: it was `SeenThingWatcher._holds()`, which held a thought back while she was "already across" and read that as a sideways offset of 96 px from the thing's line, which is as large on the street *before* the turn into the thing's street. It held the dog walker's thought about 1.4 s, so the skip's cross-the-street thought went up first and was taken over. **The rule**: she is across only on the carriageway or on the far sidewalk of the thing's own street (`SeenThing.street()`), and `SeenThings._crossing_answers()` reads the far sidewalk of that street, not of the street she is on. The dog walker's thought then goes up at his first sight, 4.4 to 5.0 s, before the skip's stretch at 6.1 s, and no cross-the-street thought is put up or swapped within a second on any of the six seeds. `CrossStreetWatcher` keeps no wait of its own.
 
+On seed 5152 in the game's own run (its events are not the probe's) a not-that-way thought for a market stall goes up at 1.1 s and the cross-the-street thought replaces it at 1.3 s, which is obsolete at 1.4 s: the higher watcher replacing a standing lower one, which the six seeds do not hold, so the rule of no replacement within a second is not made general for it (the evidence README says so).
 ## Measured: sections 6.1 and 6.2 on the six seeds
 
 `tests/probes/sunny_tapir_sight_two.gd` walks days 1 and 2 on seeds 4400, 5152, 71717, 4431, 5165 and 71808, bare and with the crowd and its cars, through the real watchers and the real `HintWatch`, with the view's focus told where the camera looks each tick (the earlier probes did not, and were wrong about the dog walker). The whole output and a README are in `docs/evidence/sunny-tapir-sight-two-2026-12-07/`. Day 1:
 
 | Seed | Market stall | Dog walker | Leaf blower | Man shouting |
 |---|---|---|---|---|
-| 4400 | fine, far 1.5 s | cross 5.8 s | none | between 16.1 s |
-| 5152 | fine, far 1.6 s | cross 6.4 s | not that way 10.9 s | between 16.8 s |
-| 71717 | fine, far 2.1 s | cross 6.4 s | not that way 10.9 s | between 16.5 s |
-| 4431 | fine, far 1.5 s | cross 5.8 s | not that way 12.6 s | keep away 17.4 s (she overtakes him) |
-| 5165 | fine, far 2.1 s | cross 6.4 s | none | between 16.5 s |
-| 71808 | fine, far 1.2 s | cross 5.8 s | none | between 16.6 s |
+| 4400 | fine, far 1.5 s | cross 4.4 s | none | between 16.1 s |
+| 5152 | fine, far 1.6 s | cross 5.0 s | not that way 10.9 s | between 16.8 s |
+| 71717 | fine, far 2.1 s | cross 5.0 s | not that way 10.9 s | between 16.5 s |
+| 4431 | fine, far 1.5 s | cross 4.4 s | not that way 12.6 s | keep away 17.4 s (she overtakes him) |
+| 5165 | fine, far 2.1 s | cross 5.0 s | none | between 16.5 s |
+| 71808 | fine, far 1.2 s | cross 4.4 s | none | between 16.6 s |
+
+Each time is the moment the thing is first sighted and its thought goes up (the evidence README has both side by side, and they are the same on every cell). The market stall's thought ends when the dog walker's goes up, so the two never stand together.
 
 Day 2: the food cart is *fine, with room* on all six seeds, the crash is *not that way* on all six, the leaf blower (4431) and the ice cream van (5165) add a *not that way* each. No cross-the-street thought stands on any seed.
 
@@ -47,11 +50,11 @@ Day 2: the food cart is *fine, with room* on all six seeds, the crash is *not th
 
 ## Picks open to the player's overturn
 
-Every case, line and number of the plan's section 3 is the planners' pick and the player judges them by playing (the plan's section 12; inbox #1831 in dotted-raven): first sight by the whole box with a half-second fallback (1); to avoid as above the walking decay at the far lane (2); sound lines beside a thing to avoid only (3); the seven cases and their words, every line a draft (4); once a run for a hint and row, *fine, quiet* three a run (5); the two-second rest (6); cross the street only for a body that leaves no room (7); a thought that asks no move stands its four seconds (10); a tutorial day uses the route's line as her way (15); no thought before her first step of the walk (16). The orchestrator's pick (17): the man shouting is *between* when she meets him and *keep away* when she would overtake him; whether she can time a meeting is not measured. The builder's picks where the plan left a number: `SeenThings.AHEAD_COSINE` 0.3, `ROOM` (her own width), `FarSidewalk.FAR_ROOM` (her radius), `ON_HER_SIDEWALK_PX` 48, `HerWay.LOOK_TILES` 10, `RouteLine.OFF_THE_LINE_PX` 192, the **stretch abreast of the dog walker** the far sidewalk must be open along (from where he is first heard to where he is left behind) and the **half-second settle** of the flicker rule. The dog walker's overlap with the market stall is the record `2026-12-06-sunny-tapir`'s.
+Every case, line and number of the plan's section 3 is the planners' pick and the player judges them by playing (the plan's section 12; inbox #1831 in dotted-raven): first sight by the whole box with a half-second fallback (1); to avoid as above the walking decay at the far lane (2); sound lines beside a thing to avoid only (3); the seven cases and their words, every line a draft (4); once a run for a hint and row, *fine, quiet* three a run (5); the two-second rest (6); cross the street only for a body that leaves no room (7); a thought that asks no move stands its four seconds (10); a tutorial day uses the route's line as her way (15); no thought before her first step of the walk (16). The orchestrator's pick (17): the man shouting is *between* when she meets him and *keep away* when she would overtake him; whether she can time a meeting is not measured. The builder's picks where the plan left a number: `SeenThings.AHEAD_COSINE` 0.3, `ROOM` (her own width), `FarSidewalk.FAR_ROOM` (her radius), `ON_HER_SIDEWALK_PX` 48, `HerWay.LOOK_TILES` 10, `RouteLine.OFF_THE_LINE_PX` 192, the **stretch abreast of the dog walker** the far sidewalk must be open along (from where he is first heard to where he is left behind). The dog walker's overlap with the market stall is the record `2026-12-06-sunny-tapir`'s.
 
 ## Rejected
 
 - **The amber-caret trigger** (the old walk-wide thought waited for the caret over a source): the player's words overturn it, so the thought goes up on sight and the caret has no say.
 - **A walker's coat as a thought's picture**: a thing seen is an event; the coat was drawn from the crowd and nothing else read it.
-- **For the flicker, holding the cross-the-street thought while a thing is coming into view**, which fixed two of the three seeds: on 71717 the dog walker is not in view at all when the cross-the-street thought is due, so no sight test can know he is coming; and **letting the later thought take over the standing one's words**, which removes the second pop but not the flash of the wrong picture and words.
+- **For the flicker, a half-second wait before the cross-the-street thought** (so that a thing coming into view in that time speaks first): it hid the cause and was a wrong reading of it. The dog walker's thought was held 1.4 s by `_holds()`, not still coming into view, so the wait covered it up on some seeds, and the plan's own words (cross the street from first sight, plan 3.5) were not kept. **Holding the cross-the-street thought while a thing is coming into view** is rejected on the same ground (it fixed two of three seeds). **Letting the later thought take over the standing one's place** is the general rule held in reserve, to be built if a thought is swapped within its first second on the six seeds: none is.
 - **Naming the thought of each row** (a table of lessons): the cases are decided in `SeenThings` for every row, and nothing is keyed on a row's id or picture.
