@@ -1,5 +1,5 @@
 priority: now
-after: 2026-12-06-curly-puffin
+after: 2026-12-06-striped-llama
 
 # sunny-tapir — The tutorial teaches that a halo is noise, and what is shown is ranked so it never floods · filed 2026-12-06
 
@@ -17,6 +17,14 @@ after: 2026-12-06-curly-puffin
 - **Nothing on screen says in words that a halo is noise.** The halo rim carries no label; the walk-wide bubble's three amber sound lines and its words are the only place "noise" appears, and the tutorial's close sources do not reach it. Whether the yeller's halo is drawn on the walk was not measured. `EVENTS.md` says a discrete noise "reads only as the caret swelling".
 - **Nothing ranks the channels against each other.** At once: one thought bubble and its HUD thought line, the teaching line (7 s), the header, clock and meters, the home and task arrows, the exclamation mark over her, carets, screen-edge badges and up to 8 halo rims. `HintWatch` ranks the eight hints among themselves and the exclamation mark wins over the bubble; the thought line and the teaching line stand together with no order between them.
 
-**Items:** [teach-halo-and-rank-what-is-shown.md](teach-halo-and-rank-what-is-shown.md).
+**The design is made.** The two planners, Fable and Opus, planned, critiqued each other and discussed to one plan, which lives beside this file: [plan.md](plan.md), the record `2026-12-06-curly-puffin` says how it was made, and the plans, critiques and discussion are under `docs/evidence/curly-puffin-plans-2026-12-07/`. The plan answers this entry, striped-llama and quiet-bison; its section 11 gives the builds, strictly one after another because they share `hint_watch.gd`, `hud.gd`, `event_bus.gd` and `docs/EVENTS.md`. Every pick in it is open to the player's overturn by playing (its section 12). A measuring build that precedes build 2 runs on its own pull request and is no item.
 
-**Related, a different entry:** striped-llama, the thought bubbles never show while she already does what they ask, changes when each bubble goes up or down; this entry decides what is taught and what is shown at once. A design of either must read the other. Two entries filed after it bear on this design: quiet-bison, the thought goes up when an obstacle comes into view (it overturns the amber-caret gate this entry's facts describe), and curly-puffin, the tutorial is planned by two planners, Fable and Opus (the plan this design is made through; its builds wait on it).
+**Items:**
+
+- [the-things-in-sight.md](the-things-in-sight.md): what a thought says about a thing in view, and when (plan section 3); the pull request also builds quiet-bison's item.
+- [what-is-shown-at-once.md](what-is-shown-at-once.md): the order of what is shown at once, one line of text, and the glow's line (plan section 5).
+- [send-the-dog-walker-earlier.md](send-the-dog-walker-earlier.md): the dog walker is sent so that he is in view from the junction box where the crosswalk is (plan section 14.1), built on the planners' recommendation.
+
+**Open on the board, no item yet:** whether the thing wearing its glow is drawn inside the cloud (plan section 14.2).
+
+**Related, a different entry:** striped-llama, the thought bubbles never show while she already does what they ask, changes when each bubble goes up or down; this entry decides what is taught and what is shown at once. A design of either must read the other. Two entries filed after it bear on this design: quiet-bison, the thought goes up when an obstacle comes into view (it overturns the amber-caret gate this entry's facts describe; its build is the things-in-sight item here), and the plan of the two planners, Fable and Opus, whose record is `2026-12-06-curly-puffin` (the tutorial is planned by two planners).
