@@ -252,13 +252,18 @@ static func _is_road(map: CityMap, point: Vector2) -> bool:
 	var type := _type_at(map, point)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
 
-## How many sidewalk tiles (or, for `sidewalk` false, road tiles) follow each other from `from` along `step`: the
-## first sample is half a tile along it, since her line is the middle of her sidewalk, the boundary of its
-## two tiles, which a tile lookup cannot place.
-static func _tiles_run(map: CityMap, from: Vector2, step: Vector2, sidewalk: bool) -> int:
+## A plain sidewalk is one tile each side of her line.
+const SIDEWALK_TILES_EACH_SIDE := 1
+
+## How many tiles follow each other from `from` along `step` (a tile's width, on one axis), up to `cap`:
+## sidewalk tiles, or for `sidewalk` false road tiles. A street is sidewalk, road, sidewalk, two tiles each, so
+## the caps keep a count to one street: past a corner the tiles across her line are another street's
+## sidewalk. The first sample is half a tile along, since her line is the middle of her sidewalk, the
+## boundary of its two tiles, which a tile lookup cannot place.
+static func _tiles_run(map: CityMap, from: Vector2, step: Vector2, sidewalk: bool, cap: int) -> int:
 	var count := 0
 	var p := from + step * 0.5
-	for _i in 8:
+	for _i in cap:
 		var wanted := _type_at(map, p) == GameEnums.TileType.SIDEWALK if sidewalk else _is_road(map, p)
 		if not wanted:
 			break
@@ -294,8 +299,8 @@ static func lanes_at(map: CityMap, way: PackedVector2Array, thing: Vector2, faci
 			signf(found.direction.y) if absf(found.direction.y) >= absf(found.direction.x) else 0.0)
 	found.across = axis.orthogonal()
 	var step := found.across * LANE
-	var plus := _tiles_run(map, found.on_way, step, true)
-	var minus := _tiles_run(map, found.on_way, -step, true)
+	var plus := _tiles_run(map, found.on_way, step, true, SIDEWALK_TILES_EACH_SIDE)
+	var minus := _tiles_run(map, found.on_way, -step, true, SIDEWALK_TILES_EACH_SIDE)
 	found.on_a_sidewalk = plus + minus > 0
 	if not found.on_a_sidewalk:
 		return found
@@ -315,11 +320,12 @@ static func lanes_at(map: CityMap, way: PackedVector2Array, thing: Vector2, faci
 			found.near_lane = lane
 	for toward: float in [1.0, -1.0]:
 		var run := plus if toward > 0.0 else minus
-		var carriageway := _tiles_run(map, found.on_way + step * toward * float(run), step * toward, false)
+		var carriageway := _tiles_run(map, found.on_way + step * toward * float(run), step * toward, false,
+				Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH)
 		if carriageway == 0:
 			continue
 		var past := found.on_way + step * toward * float(run + carriageway)
-		var far_tiles := _tiles_run(map, past, step * toward, true)
+		var far_tiles := _tiles_run(map, past, step * toward, true, Tuning.SIDEWALK_WIDTH)
 		for k in far_tiles:
 			var lane := past + step * toward * (float(k) + 0.5)
 			if found.far_side_far == Vector2.INF or thing.distance_to(lane) > thing.distance_to(found.far_side_far):
