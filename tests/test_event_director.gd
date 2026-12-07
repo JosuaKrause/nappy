@@ -126,6 +126,7 @@ func run(t: TestRunner) -> void:
 	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
+	_test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(t)
 	_test_an_ordinary_day_one_is_not_held(t)
 	_test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t)
 	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
@@ -1766,6 +1767,34 @@ func _test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(
 				"it is the dog walker, created at the street's far end (%v)" % path[0])
 		t.check(path[path.size() - 1].y > near.y,
 				"and it walks toward her, on past the street's near end (%v)" % path[path.size() - 1])
+
+## **Where part of lesson (3)'s street is already in her view, its dog walker is created at the edge of
+## her view, on that street, and not at the far end**, so that he walks into her view and is not a
+## street's length of walking from it (`PendingWarning.furthest_out_of_sight_along()`): with her view on
+## her and the near end of his street in it, what he is created at is out of that view, further along
+## his way than the far end and nearer her than the far end.
+func _test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(
+		t: TestRunner) -> void:
+	var route := FakeTutorialRoute.new()
+	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	route.way = PackedVector2Array([far, near])
+	var director := _day_one(_street(), route)
+	var her := _turned(Vector2i(4, LESSON_ROWS.y + 3), true)
+	var view := VisibleView.around(her, null)
+	t.check(view.sees_any(Rect2(near, Vector2.ONE)) and not view.sees_any(Rect2(far, Vector2.ONE)),
+			"the near end of his street is in her view and the far end is not")
+	var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED, view)
+	t.check(due.size() >= 2, "the dog walker is sent")
+	if due.size() < 2:
+		return
+	var path := due[1] as PackedVector2Array
+	var def := due[0] as EventDef
+	var footprint := EventFootprints.footprint_of(def)
+	t.check(not view.sees_any(Rect2(path[0] + footprint.position, footprint.size)),
+			"everything it draws is out of her view where it is created (%v)" % path[0])
+	t.check(path[0].y > far.y + TILE and path[0].y < near.y,
+			"on his street, nearer her than the far end (%v, the far end %v)" % [path[0], far])
 
 ## The row she is on, walking north toward lesson (3)'s street on a route with a way along it, when
 ## its dog walker is first sent, with her view centred `lead` px ahead of her, and what was handed

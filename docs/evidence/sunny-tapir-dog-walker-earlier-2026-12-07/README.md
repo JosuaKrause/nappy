@@ -1,0 +1,57 @@
+# The day-1 dog walker comes into view from the street before the junction box (sunny-tapir, send the dog walker earlier)
+
+## Claim
+
+On day 1 of the tutorial route, walking it bare (no crowd, no cars) at `Tuning.WALK_SPEED` with the view's
+focus told where her camera looks each tick as the game tells it, on each of the 24 seeds of the city suites
+(`tests/tutorial_walk_rig.gd`'s `seeds()`), lesson (3)'s dog walker (the man with the barking dog whom
+the director sends toward her down her own sidewalk on its street) is **first wholly in view while she is still
+on the street before the junction box that comes before his street, 206 to 306 px short of the box**, on every
+seed, and **reaches her 3.0 to 4.1 s after he is wholly in view**. Before the change he was wholly in view with
+her at the edge of that box (0 px short of it, "in the box" by the tile test) and reached her 1.1 to 1.4 s later.
+
+| | Before | After |
+|---|---|---|
+| Created (the director's send) | t = 3.7 or 4.3 s, 390 px from her, her 251 px short of the box | t = 0.1 or 0.7 s, 658 or 680 px from her, her 576 or 535 px short of the box |
+| First in sight (the plan's rule: wholly in view and ahead, or half a second partly in view) | t = 6.4 to 7.1 s, her 0 to 59 px short of the box | t = 3.4 to 3.7 s, her 279 to 306 px short of the box |
+| First wholly in view | t = 7.1 to 7.4 s, her at the box's edge (0 px) | t = 3.7 to 4.2 s, her 206 to 306 px short of the box (all 24 on the street before) |
+| Nearest approach | t = 8.2 to 8.8 s | t = 7.2 to 7.8 s |
+| **Lead: wholly in view to nearest approach** | **1.1 to 1.4 s** | **3.0 to 4.1 s** |
+
+Two classes of seed give the two ends: the street runs north of the box where she walks east (first wholly in
+view t = 4.2 s, 206 px short, lead 3.0 s; sight by the half-second rule at t = 3.4 s), and south of it elsewhere
+(wholly in view at once at t = 3.7 s, 306 px short, lead 4.1 s). The view is 180 px half-height, and a thing
+north of her walks into it from 92 px out and one south of her from about 70 px out more (a sprite's feet are the
+bottom of its box), so the south class walks in sooner.
+
+## What the change is
+
+- `EventDirector._down_the_lessons_street()` creates him as far along his way from the street's far end as that
+  way stays out of her view (`PendingWarning.furthest_out_of_sight_along()`), and at the far end where none of it
+  is in view yet, as before.
+- `EventDirector._lesson_walker_reach()` gains `LESSON_WALKER_HEAD_START` (2.5 s of her walking at
+  `WALK_SPEED`, 230 px): the far end may be that much further from the view's centre when he sets off, so that
+  he walks, out of her view, to where his street comes into it.
+- `TutorialRoute.is_coming_to_lesson()` going to the park is every tile of the route from her front step through
+  his street (it was the street before, the box and the street), since he is sent 2.5 s of her walking before
+  that. Walking home it is unchanged.
+
+## Limits
+
+- One revision (the pull request's base, main at d3ff05207); no human played anything. A figure is a figure of this
+  probe's walker, who walks the route's line at 92 px/s and is told the view each tick.
+- Bare walks only. The 24 seeds show two geometries. The run pace (168 px/s) is held by
+  `tests/test_tutorial_dog_walkers.gd` (first in view short of the box, every seed) and its lead is not
+  measured here.
+- The "nearest crosswalk" in the kept SEEN lines is the nearest crosswalk of any junction: before the change the
+  box's (49 to 89 px), after it the one she has just left behind (34 to 48 px); the box's own crosswalk is 206
+  to 306 px ahead of her when he is first wholly in view.
+- Whether she can read the thought and cross in the lead is not measured and is the player's to judge by playing.
+
+## Command
+
+`tools/test.sh probes/sunny_tapir_dog_walker.gd` (about a minute): 24 `DOGWALKER` lines, each with her place
+(`street before`, `in the box` or `on his street`) and her distance from the box at his creation, first sight
+and first wholly in view. `before.txt` was run with the director and route as on main, `after.txt` with the
+change; each keeps the 24 `DOGWALKER` lines and the dog walker's 24 `SEEN` lines. The probe walks
+`CurlyPuffinSight.Walk` (`tests/probes/curly_puffin_sight.gd`), which now also prints her place.

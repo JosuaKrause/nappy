@@ -16,8 +16,9 @@ extends RefCounted
 ## - `GLOW`: per thing, the seconds its rim was drawn, the seconds at half strength or more
 ##   (`ExcitementHalo._magnitude_for()` over `EntityHalo.MAX_ALPHA` at or above 0.5), the first such
 ##   moment and whether the thing was wholly in view and ahead of her then.
-## - `DOGWALKER`: per walk, each dog walker's creation, sight and nearest approach, and whether the
-##   director sent it; the same walk with the view's focus never told where the camera is
+## - `DOGWALKER`: per walk, each dog walker's creation, sight and nearest approach, where she stood at each
+##   (on the street before the junction box before lesson (3)'s street, in that box, or on the street) and
+##   whether the director sent it; the same walk with the view's focus never told where the camera is
 ##   (`Mode.VIEW_UNTOLD`) and told as the game tells it, and the census over the city suites' seeds.
 ## - `PASS`: three passes of the man shouting across the beat of his shout (his side meeting him,
 ##   his side overtaking him, the far side), the net points of each pass at each phase of his beat.
@@ -412,6 +413,14 @@ class Seen:
 	var top_net := 0.0
 	var top_rate := 0.0
 	var last_t := 0.0
+	## Where she stood when it was created, first in sight and first wholly in view (`Walk._place_of()`), and how
+	## far she was then from the junction box before lesson (3)'s street.
+	var created_place := ""
+	var created_box_px := 0.0
+	var sight_place := ""
+	var sight_box_px := 0.0
+	var whole_place := ""
+	var whole_box_px := 0.0
 
 class Walk:
 	extends RefCounted
@@ -422,6 +431,8 @@ class Walk:
 	var _tag := ""
 	var _city: City
 	var _route: TutorialRoute
+	## The junction box she comes onto lesson (3)'s street by, in tiles; an empty rect where the route has none.
+	var _lesson_box := Rect2i()
 	var _events: EventManager
 	var _crowd: Crowd
 	var _player: Stroller
@@ -466,6 +477,7 @@ class Walk:
 		if _day == 2:
 			GivenRun.settled(run, 1, first.park_block())
 		_city.use_tutorial_walks(walks)
+		_lesson_box = _box_before_lesson_street()
 		var state := CityState.new()
 		state.begin_day(_city.map().plans_by_block(), _day)
 		_city.start_day(state, _day, _rng(_seed, "closures"))
@@ -542,6 +554,8 @@ class Walk:
 				rec.created = _clock
 				rec.created_gap = ev.global_position.distance_to(her)
 				rec.created_in_view = box.has_area() and view.sees_any(rect)
+				rec.created_place = _place_of(her)
+				rec.created_box_px = _box_px(her)
 				rec.sent = sent_now and not before.has(id)
 				rec.has_box = box.has_area()
 				_seen[id] = rec
@@ -561,6 +575,8 @@ class Walk:
 						rec.part_t = _clock
 					if view.sees_all(rect):
 						rec.whole_t = _clock
+						rec.whole_place = _place_of(her)
+						rec.whole_box_px = _box_px(her)
 						_sight(rec, ev, "whole", her, heading, way, gap)
 					elif _clock - rec.part_t >= CurlyPuffinSight.FALLBACK_SECONDS:
 						_sight(rec, ev, "fallback", her, heading, way, gap)
@@ -569,6 +585,8 @@ class Walk:
 			elif box.has_area() and rec.whole_t < 0.0 and cosine >= CurlyPuffinSight.AHEAD_COSINE \
 					and view.sees_all(rect):
 				rec.whole_t = _clock
+				rec.whole_place = _place_of(her)
+				rec.whole_box_px = _box_px(her)
 			if rec.sight_t >= 0.0 and rec.tracking and map != null:
 				var lanes := CurlyPuffinSight.lanes_at(map, way, ev.global_position, heading)
 				var rate := CurlyPuffinSight.rate_at(ev, lanes.far_lane)
@@ -581,6 +599,37 @@ class Walk:
 				if cosine < 0.0:
 					rec.tracking = false
 		_glows(view, her, heading)
+
+	## The junction box before lesson (3)'s street, where the crosswalk of that street is.
+	func _box_before_lesson_street() -> Rect2i:
+		for street in _route.lesson_streets():
+			var middle := street.tile_rect().get_center()
+			if _route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, middle):
+				var junction := _route.arrives_at(street)
+				return Rect2i(junction * CityMap.period(),
+						Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+		return Rect2i()
+
+	## Where `her` stands on her way to lesson (3)'s dog walker: on its street, in the junction box before
+	## it, on the street before that box, or elsewhere.
+	func _place_of(her: Vector2) -> String:
+		var tile := _city.map().world_to_tile(her)
+		if _route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile):
+			return "on his street"
+		if _lesson_box.has_point(tile):
+			return "in the box"
+		if _route.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile):
+			return "street before"
+		return "elsewhere"
+
+	## How far she is from the junction box before lesson (3)'s street, in px: 0 inside it.
+	func _box_px(her: Vector2) -> float:
+		if not _lesson_box.has_area():
+			return -1.0
+		var rect := _city.map().tile_rect_to_world(_lesson_box)
+		var clamped := Vector2(clampf(her.x, rect.position.x, rect.end.x),
+				clampf(her.y, rect.position.y, rect.end.y))
+		return her.distance_to(clamped)
 
 	func _multiplier(ev: EventInstance) -> float:
 		return ev.current_intensity() / ev.peak() if ev.peak() > 0.0 else 0.0
@@ -641,6 +690,8 @@ class Walk:
 		rec.rate_far_max = rec.rate_far
 		rec.rate_far_max_t = _clock
 		rec.along = lanes.along
+		rec.sight_place = _place_of(her)
+		rec.sight_box_px = _box_px(her)
 		if lanes.along <= CurlyPuffinSight.LOOK_PX:
 			rec.decided_t = _clock
 			rec.decided_gap = gap
@@ -725,9 +776,11 @@ class Walk:
 				head, _clock, in_park, _peak_bar, _rims_at_once, _crowd_lit, _mode == CurlyPuffinSight.Mode.CROWD])
 		for rec in _order:
 			if rec.row == "dog_walker":
-				print("DOGWALKER %s created t=%.1f %.0f px from her, in view %s, sent by the director %s; first in sight t=%s (%s), nearest %.0f px at t=%.1f" % [
-						head, rec.created, rec.created_gap, rec.created_in_view, rec.sent,
-						"never" if rec.sight_t < 0.0 else "%.1f" % rec.sight_t, rec.kind, rec.nearest, rec.nearest_t])
+				print("DOGWALKER %s created t=%.1f %.0f px from her (she: %s, %.0f px from the box), in view %s, sent by the director %s; first in sight t=%s (%s; she: %s, %.0f px from the box), wholly in view t=%s (she: %s, %.0f px from the box), nearest %.0f px at t=%.1f, lead to nearest %.1f s" % [
+						head, rec.created, rec.created_gap, rec.created_place, rec.created_box_px, rec.created_in_view, rec.sent,
+						"never" if rec.sight_t < 0.0 else "%.1f" % rec.sight_t, rec.kind, rec.sight_place, rec.sight_box_px,
+						"never" if rec.whole_t < 0.0 else "%.1f" % rec.whole_t, rec.whole_place, rec.whole_box_px,
+						rec.nearest, rec.nearest_t, rec.nearest_t - (rec.whole_t if rec.whole_t >= 0.0 else rec.sight_t)])
 			if rec.sight_t >= 0.0:
 				print("SEEN %s | t=%4.1f %s%s (partly from t=%.1f, wholly from t=%s) | %s | peak %.0f x%.2f beats %s solid %s | %3.0f px ahead (%3.0f to its feet), %3.0f px off her way %3.0f px along it (decidable from t=%s at %.0f px), on %s | nearest crosswalk %3.0f px (%d tiles) | rate at the far lane %4.1f, near lane %4.1f, far sidewalk far lane %4.1f near lane %4.1f; far lane most %4.1f at t=%.1f | room %3.0f px, on her sidewalk %s; straight on: rate %4.1f, %3.0f px off, %3.0f along, room %3.0f (sidewalk edges %.0f and %.0f px across it, body at %.0f) | case: %s | nearest %3.0f px at t=%.1f (x%.2f)" % [
 						head, rec.sight_t, rec.kind, " at her first step" if rec.at_start else "", rec.part_t,

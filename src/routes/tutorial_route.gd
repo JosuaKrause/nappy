@@ -317,11 +317,14 @@ func is_on_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 	var street := _lesson_street(lesson)
 	return street != null and street.tile_rect().has_point(tile)
 
-## **Whether `tile` is on her way to `lesson`'s street or on it**, going to the park or
-## `homeward`: the street before it on that way (the doorstep's, for the first on her way out), the
-## junction box she comes onto it by, or the street itself. Where the director asks to send lesson
-## (3)'s dog walkers, which may set off before she turns the corner (`way_toward_her_along()`). False
-## for a crossing, or on a route too short for it.
+## **Whether `tile` is on her way to `lesson`'s street or on it**: going to the park, every tile of the
+## route from her front step through the street itself (the doorstep's street, each junction box and
+## lesson street before it, the junction box she comes onto it by); `homeward`, the street before it
+## on that way, the junction box she comes onto it by, and the street itself. Where the director asks
+## to send lesson (3)'s dog walkers, which may set off before she turns the corner
+## (`way_toward_her_along()`), and on her way out as far back as her front step, so that he is on his
+## street and walking into her view before she comes to the junction box, where the crosswalk is.
+## False for a crossing, or on a route too short for it.
 func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 		homeward := false) -> bool:
 	var index := _index_of(lesson)
@@ -329,6 +332,9 @@ func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 		return false
 	if _streets[index].tile_rect().has_point(tile):
 		return true
+	if not homeward:
+		var steps := steps_along(tile)
+		return steps >= 0 and steps < _steps_through(_streets[index])
 	var box := _box(_junctions[index + 1] if homeward else _junctions[index])
 	var before: StreetNetwork.Segment = null
 	if homeward:
@@ -336,6 +342,13 @@ func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 	else:
 		before = _streets[index - 1] if index > 0 else _home
 	return box.has_point(tile) or (before != null and before.tile_rect().has_point(tile))
+
+## **The steps count one past `street`'s last tile along the route** (`steps_along()`).
+func _steps_through(street: StreetNetwork.Segment) -> int:
+	for unit in _route_units():
+		if unit.rect() == street.tile_rect():
+			return unit.end_steps()
+	return 0
 
 ## **Whether `tile` is on `lesson`'s street or on the route past it toward the park**: its street,
 ## the junction box she comes onto it by from home, and every lesson street and junction box after
