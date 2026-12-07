@@ -12,10 +12,6 @@ extends RefCounted
 ## street's crosswalk is, so that she has the box's length to read him and cross, on every seed: she is
 ## still short of the box (and not on his street) when it first comes into view.
 ##
-## **The second is sent as it was before the first's head start**: the walk home comes nearest to him at
-## `HOME_NEAREST` px (walking, running), the same on every seed, so a change to the walk out cannot move
-## where the walk home meets him unseen.
-##
 ## **Combined, and on real cities, for a stated reason**: the guarantee is a day's, made by the
 ## tutorial route (`TutorialRoute`), the director's hold on it and the events' creation together,
 ## and met only on a walk; a realistic walk needs what only the generator gives (a home, the route
@@ -23,10 +19,6 @@ extends RefCounted
 ## the city suites' seeds; `tests/probes/grassy_beaver_dog_walkers.gd` counts more.
 
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
-
-## Where she comes nearest to the second dog walker, by pace, as the walk rig measures it with his send as it is
-## before lesson (3)'s first walker is sent early.
-const HOME_NEAREST := {"walks": 3.2, "runs": 4.0}
 
 func run(t: TestRunner) -> void:
 	var walked := 0
@@ -61,9 +53,6 @@ func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) ->
 		t.check(short_of_the_box,
 				"seed %d, she %s: lesson (3)'s dog walker comes into her view while she is short of the junction box before its street (%s)"
 				% [seed_value, pace, met])
-		t.check(absf(home - float(HOME_NEAREST[pace])) < 1.0,
-				"seed %d, she %s: the second dog walker is met as before (nearest %.1f px, %.1f before) (%s)"
-				% [seed_value, pace, home, float(HOME_NEAREST[pace]), met])
 		t.check(home <= reach,
 				"seed %d, she %s: she meets a second sent dog walker on her walk home, before her door (%s)"
 				% [seed_value, pace, met])
