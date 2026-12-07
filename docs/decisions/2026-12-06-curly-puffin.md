@@ -45,6 +45,6 @@ All five are open to the player's overturn and none blocks builds 0 to 3, which 
 
 ## What the queue holds after this record
 
-striped-llama holds the plan's first build, the obsolete second, the fade and no bubble while she does it; sunny-tapir holds the things-in-sight build (with quiet-bison's item built by the same pull request), the order of what is shown at once, and the dog walker's earlier send; quiet-bison stays open as the player's own ask and points at the things-in-sight build as its answer. A measuring build, with its own pull request and evidence folder, runs before the words are fixed.
+striped-llama holds the plan's first build, the obsolete second, the fade and no bubble while she does it; sunny-tapir holds the measuring build (measure-the-walks-first), the things-in-sight build (with quiet-bison's item built by the same pull request), the order of what is shown at once, and the dog walker's earlier send; quiet-bison stays open as the player's own ask and points at the things-in-sight build as its answer. The measuring build has its own pull request and evidence folder and runs before the words are fixed.
 
 The working is in `docs/evidence/curly-puffin-plans-2026-12-07/`.
