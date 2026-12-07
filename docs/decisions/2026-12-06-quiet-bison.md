@@ -12,7 +12,7 @@ The thought goes up the first time a thing is in view ahead of her, never at the
 
 ## Measured
 
-The six seeds, days 1 and 2, with the view's focus told where the camera looks: the record `2026-12-06-sunny-tapir-gray-llama` has the table. On every seed each thing the walk meets has its thought at its first sight, where it comes into view at all (the leaf blower and the vans do not on every seed), no thought waits for a caret, and the dog walker's goes up at 4.4 to 5.0 s with no thought of the six seeds' walks replaced within a second (the rule of the one-second stand, `HintWatch.STAND_SECONDS`, holds it in the game's own run too).
+The six seeds, days 1 and 2, with the view's focus told where the camera looks: the record `2026-12-06-sunny-tapir-gray-llama` has the table. Every thought that goes up does so at its thing's first sight, no thought waits for a caret, and not every thing sighted gets one: five leaf blowers to avoid are sighted while another thought stands, or after their row's once-a-run show is spent, and are never told (day 1 on 5152, 4431 and 5165; day 2 on 4431 and 5152; the bubble is one at a time and a row is told once a run, as built, and the plan's rule that a thought that loses goes up when the column frees is build 3's). The vans do not come into view on every seed. The one thought that waits is day 2's leaf blower on 4431, sighted at 10.0 s and up at 10.4 s, when the crash's four seconds end; and the dog walker's goes up at 4.4 to 5.0 s with no thought of the six seeds' walks replaced within a second (the rule of the one-second stand, `HintWatch.STAND_SECONDS`, holds it in the game's own run too).
 
 ## Picks open to the player's overturn
 

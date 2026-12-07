@@ -1,6 +1,6 @@
 # Build 2 of the tutorial's thoughts: the bubbles on sight, walked on the six seeds
 
-Revision `f8e6749cf` (the code is the same on every later head of the pull request). `probe-output.txt` is the whole output of `tools/test.sh probes/sunny_tapir_sight_two.gd`, unfiltered: day 1 and day 2 of
+Revision `43558fe78` (the probe output is the same as at `f8e6749cf`: the place she stands relative to a thing's street changes no walk). `probe-output.txt` is the whole output of `tools/test.sh probes/sunny_tapir_sight_two.gd`, unfiltered: day 1 and day 2 of
 the tutorial on seeds 4400, 5152, 71717, 4431, 5165 and 71808, bare and then with the crowd and its cars stepped beside
 the events. The real thought-bubble watchers (`SimulationBuilder`'s, in the order they win in) are driven by the real
 `HintWatch` over a bubble that draws nothing; the view's focus is told where the camera looks each tick, as the game
@@ -26,8 +26,11 @@ Each cell is the case, the time the thing was first sighted and the time its tho
 
 The way-to-the-park thought goes up at 0.1 s and again at 21 to 23 s. The market stall's thought ends when the dog walker's goes
 up (it is replaced, not given back: it stood its time). A thing sighted and not named in a cell was sighted and asked
-nothing (the leaf blower on 4431 turns *keep away* at 14.9 s after its thought is up, and a cafe's tables and a chatting
-mother are *fine, far* or *not that way* only after another thought stands).
+nothing. **Five leaf blowers to avoid are sighted and never told**, because another thought stands or their row's once-a-run show is
+spent: day 1 on 5152 (a blower sighted at 6.4 s, while the dog walker's thought stands; the 10.9 s thought is a second blower), on 4431
+(the *keep away* sighting at 14.9 s is a second blower, the row having been spent at 12.6 s by the first) and on 5165 (17.2 s, while the
+man shouting's stands), and day 2 on 4431 (8.6 s) and 5152 (10.1 s), both while the crash's thought stands. A cafe's tables and a chatting
+mother are told or not the same way. The plan's rule that a thought that loses goes up when the column frees is build 3's.
 
 **No cross-the-street thought stands on any of the six seeds, and none is swapped within a second (this table is from before the stand-a-second rule, which changes none of it).** On 5152, 71717 and 5165
 she turns onto the stretch with a skip (a quiet solid body that leaves her no room) at 6.1 s, where the cross-the-street

@@ -57,7 +57,7 @@ come into view on a walk; nineteen to twenty-five of them are quiet (a field pea
 | Thing | First in view | Beside it | What it does to the meter |
 |---|---|---|---|
 | Market stall, far sidewalk of day 1's first street | 1.2 to 2.1 s, 338 to 361 px ahead, wholly in view on every seed | 4.9 to 5.8 s, 128 px across | nothing: its field ends at 64 px (`event_catalogue.gd:1383`) |
-| Dog walker, sent toward her down her own sidewalk (met on every seed) | 4.4 to 5.0 s, 255 px ahead (wholly in view on every seed, 3.8 s before he is beside her) | 8.2 to 8.8 s, 3 px | 33 a second at the far lane of her sidewalk; his rim is at half strength or more on all six seeds for 0.4 s, from 8.6 or 9.2 s, 53 px from her, at a net of 7.9; reach 105 px (`:901`) |
+| Dog walker, sent toward her down her own sidewalk (met on every seed) | 4.4 to 5.0 s, 255 px ahead (wholly in view on every seed, 2.9 s before his body is behind her) | 7.2 to 7.9 s, 3 px (his body is behind her at 7.3 or 7.9 s) | 33 a second at the far lane of her sidewalk; his rim is at half strength or more on all six seeds for 0.4 s, from 8.6 or 9.2 s, 53 px from her, at a net of 7.9; reach 105 px (`:901`) |
 | Delivery van (day 1), repair van (day 2), silent | 10.4 s, 168 px on seeds 4400, 4431, 71808 (day 2: 10.3 s, 177 px); 10.7 s, 195 px on the others | 11.9 s or 14.2 s | nothing; on the first three seeds it stands on the sidewalk straight ahead of her and leaves 26 px of room (day 2: 24 px), under her own width of 28 px; on the others her way has already turned across and the van is 112 px from it |
 | The man shouting, pacing day 1's last street | 16.1 to 17.5 s, 150 to 238 px ahead (wholly in view on five seeds, by the fallback on one) | 17.8 to 21.3 s, 16 px (119 px on seed 4400) | top rate 8.9 to 20.0 a second; net 0.0, 0.0, 13.6, 18.1, 19.9 at the same 16 px pass, 2.7 from 119 px across; field 20/45/210 px beating every 5 s (`:847`) |
 | Food cart, at the curb of her sidewalk on day 2 | 3.5 to 4.0 s, 345 to 371 px ahead | 8.4 to 9.3 s, 16 px | 10 a second for 0.7 s; net 0.0 on all six seeds; rim at its floor strength |
@@ -202,9 +202,11 @@ avoid on her own sidewalk it waits (5.1).
 4. **An arrow is true or it is not there** (inbox #1830 in jolly-llama). An arrow that becomes
    untrue comes off that tick, and the bubble becomes obsolete. An arrow she is following is true
    and stays to the end.
-5. **Unchanged:** a bubble stands `SHOW_SECONDS` (4.0); a higher thought replaces a lower one at
-   once; the exclamation mark hides the bubble at once; a bubble down before
-   `COUNTED_AFTER_SECONDS` (1.0) gives its show back.
+5. **Unchanged:** a bubble stands `SHOW_SECONDS` (4.0); the exclamation mark hides the bubble at once; a bubble down before
+   `COUNTED_AFTER_SECONDS` (1.0) gives its show back. **Changed by pick 18:** a higher thought replaces a
+   lower one once that has stood `STAND_SECONDS` (1.0), at once when it pre-empts (turn back, back to
+   route and the crosswalk, which correct what she does now); the waiting one is asked every tick and goes up
+   when the second is over if it still holds.
 
 ### 4.2 Each hint's test
 
@@ -227,7 +229,7 @@ avoid on her own sidewalk it waits (5.1).
 | Rank | Channel | Rule |
 |---|---|---|
 | 1 | The world's own marks: the exclamation mark, carets, rims, screen-edge badges, the home and task arrows, meters | never held back for a thought or a line; the exclamation mark hides the cloud |
-| 2 | A thought, one at a time, in the order below, with her words | a higher one replaces a lower one; one that loses goes up when the column frees, if its thing is still ahead and its test does not hold |
+| 2 | A thought, one at a time, in the order below, with her words | a higher one replaces a lower one once that has stood a second (at once for turn back, back to route and the crosswalk, pick 18); one that loses goes up when the column frees, if its thing is still ahead and its test does not hold |
 | 3 | The teaching line | covered while a thought's words stand |
 
 **One line of text at a time** (inbox #2040 in dappled-hawk): her words and the teaching line share
@@ -488,6 +490,10 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
 16. No thought about a thing before her first step of the day.
 17. The *between* case, for a thing whose field beats that she meets, and *keep away* for one she
     would overtake: the orchestrator's pick, with build 0's figures as the reason (3.3).
+18. A thought, once up, stands one second before another replaces it, unless the new one pre-empts: turn back,
+    back to route and the crosswalk, the three that correct what she does this moment. The waiting thought
+    goes up when the second is over if it still holds. The orchestrator's pick, from a swap seen in the game's
+    own run (a replacement within 0.2 s is the flood of inbox #2040 in dappled-hawk).
 
 ---
 
