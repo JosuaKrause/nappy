@@ -473,9 +473,6 @@ func _test_a_walk_back_that_steps_off_the_start_is_one_time(t: TestRunner) -> vo
 	t.check(not asked and not watcher.is_over(frame) and watcher.direction() == Vector2i.DOWN,
 			"stepping off the start of the route keeps the bubble, the same way, and asks no more")
 
-## **The bubble is obsolete** when she has walked `WALKED_BACK_PIXELS` the arrow's way from the
-## point furthest against it, not a pixel short, and beside the park; its arrow is untrue (`is_over()`)
-## when its direction is no longer the one it went up with. Not while she stands or walks on the wrong way.
 ## **An arrow she is following stays true to the end**: walking the arrow's way back onto the route, the
 ## bubble is obsolete (she does it) and its arrow is never untrue, on the route's ground included, where the
 ## way back has no direction left to give.
@@ -508,6 +505,9 @@ func _test_the_arrow_she_follows_back_onto_the_route_is_never_untrue(t: TestRunn
 	off.asks(lost)
 	t.check(off.is_over(lost), "off the route with no walk back left, the arrow is untrue")
 
+## **The bubble is obsolete** when she has walked `WALKED_BACK_PIXELS` the arrow's way from the
+## point furthest against it, not a pixel short, and beside the park; its arrow is untrue (`is_over()`)
+## when its direction is no longer the one it went up with. Not while she stands or walks on the wrong way.
 func _test_the_bubble_is_obsolete_when_she_does_what_it_asks(t: TestRunner) -> void:
 	var way := _WayIn.new()
 	var watcher := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(0, 40, 4, 4)), way)

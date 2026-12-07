@@ -575,9 +575,7 @@ func _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t: TestRunner) -> vo
 			HintWatch.COUNTED_AFTER_SECONDS, kept_ledger)
 	var kept_her := _her(t)
 	kept.use_player(kept_her)
-	var began := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - began < int(HintWatch.COUNTED_AFTER_SECONDS * 1000.0) + 300:
-		await _frames(t, 1)
+	await _frames(t, ceili((HintWatch.COUNTED_AFTER_SECONDS + 0.3) * Engine.physics_ticks_per_second))
 	kept_cue.stop()
 	kept_cue.be_obsolete()
 	guard = 0

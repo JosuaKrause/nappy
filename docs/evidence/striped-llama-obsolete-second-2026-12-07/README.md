@@ -13,7 +13,7 @@ at frame 13 and the bubble is gone by frame 19 (`burst.json` has each frame's me
 It shows the leaving, not the lesson's timing in real play. The second itself (1.0 s) is read from the run log
 line `obsolete after 1.17 s` (the seconds the bubble had stood when it became obsolete), not from the frames.
 
-**Source and command.** Branch game-striped-llama with the review fixes of PR 2049:
+**Source and command.** Commit 95bc9d906a120b62d698aee929c0a86949ca13e0 (the run was made on that tree just before it was committed, on top of b57575b9a):
 
 `RESOLUTION=960x540 tools/shot.sh /private/tmp/nappy-striped-b.png 12 --seed 4400 --day 1 --invincible --no-save --walk 3w9e --press snapshot_burst 3`
 
