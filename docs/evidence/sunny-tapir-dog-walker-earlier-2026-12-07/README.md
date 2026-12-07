@@ -20,9 +20,9 @@ her at the edge of that box (0 px short of it, "in the box" by the tile test) an
 
 Two classes of seed give the two ends: the street runs north of the box where she walks east (first wholly in
 view t = 4.2 s, 206 px short, lead 3.0 s; sight by the half-second rule at t = 3.4 s), and south of it elsewhere
-(wholly in view at once at t = 3.7 s, 306 px short, lead 4.1 s). The view is 180 px half-height, and a thing
-north of her walks into it from 92 px out and one south of her from about 70 px out more (a sprite's feet are the
-bottom of its box), so the south class walks in sooner.
+(wholly in view at once at t = 3.7 s, 306 px short, lead 4.1 s). A sprite's box rises above its feet, so a
+thing coming in over the view's top edge is wholly in view only once its feet are a sprite's height inside, while
+one coming in over the bottom edge has its box rising into view first: the south class is wholly in view sooner.
 
 ## What the change is
 
