@@ -33,6 +33,10 @@ class FakeWorld extends WorldContext:
 	## meter arithmetic `noise` feeds.
 	var _noise := ExcitementSource.new(self)
 
+	## The one source the fake hands out, so a test reads what landed from it.
+	func noise_source() -> ExcitementSource:
+		return _noise
+
 	## Overrides WorldContext.excitement_sources_at.
 	func excitement_sources_at(_world_position: Vector2) -> Array:
 		return [[_noise, noise]] if noise > 0.0 else []
@@ -68,6 +72,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_sustained_source_at_the_top_cries(t)
 	await _test_the_overflow_mass_needs_both_size_and_time(t)
 	await _test_the_overflow_mass_drains_with_the_window(t)
+	await _test_the_decay_window_holds_what_the_bar_gave_back(t)
+	await _test_a_quiet_pass_from_a_calm_bar_gives_back_only_what_arrived(t)
 
 # ------------------------------------------------------------- pure numbers ---
 
@@ -288,6 +294,44 @@ func _test_calm_threshold_freezes_sleepiness(t: TestRunner) -> void:
 	_teardown()
 
 # ------------------------------------------------------------- excitement ---
+
+## From a calm bar the decay window counts what the bar gave back, so a source's net
+## (`ExcitementSource.net_landed()`) is what raised the bar: the nets sum to the bar's rise, as the
+## halo's doc says. The pass has the dog walker's shape: she walks on an empty bar with nothing near,
+## then the noise starts, so the window covers time the bar sat empty. A window that counted
+## walking's nominal rate would read about 30 points of decay against about 24 landed and a rise of
+## about 12, and floor the net at zero.
+func _test_the_decay_window_holds_what_the_bar_gave_back(t: TestRunner) -> void:
+	_build(t)
+	_baby.seed_meters(40.0, 0.0)
+	_walk()
+	await _simulate(3.0)
+	_world.noise = Tuning.EXCITEMENT_DECAY_WALKING * 2.0
+	await _simulate(2.0)
+	var source := _world.noise_source()
+	var landed := source.landed()
+	var rise := _baby.excitement_level()
+	t.check(rise > 5.0 and landed > rise, "the source lifted the bar and some of it was given back (%.2f, %.2f)" % [rise, landed])
+	t.close_to(_baby.decay_in_window(), landed - rise,
+			"the window holds the decay the bar took: what landed less what stayed", 0.05)
+	t.close_to(ExcitementSource.net_landed(landed, landed, _baby.decay_in_window()), rise,
+			"the net of the only source is the bar's rise", 0.05)
+	_teardown()
+
+## A pass that costs her nothing from a calm bar: the noise stays under the walking decay, the bar
+## stays empty and the window holds only the little that arrived, so no net is invented either way.
+func _test_a_quiet_pass_from_a_calm_bar_gives_back_only_what_arrived(t: TestRunner) -> void:
+	_build(t)
+	_baby.seed_meters(40.0, 0.0)
+	_world.noise = Tuning.EXCITEMENT_DECAY_WALKING * 0.5
+	_walk()
+	await _simulate(4.0)
+	var landed := _world.noise_source().landed()
+	t.close_to(_baby.excitement_level(), 0.0, "the bar stays empty", 0.001)
+	t.close_to(_baby.decay_in_window(), landed, "an empty bar gave back only what arrived", 0.05)
+	t.close_to(ExcitementSource.net_landed(landed, landed, _baby.decay_in_window()), 0.0,
+			"the pass costs her nothing and its net is zero", 0.001)
+	_teardown()
 
 ## *(Playtest 07, finding 3.)* Standing still used to be the fastest recovery in the game, which
 ## made "stop in the middle of the street and wait until everything is good" the strongest move

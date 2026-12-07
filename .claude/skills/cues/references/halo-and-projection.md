@@ -21,7 +21,7 @@ what keeps the halo the one narrow exception to "no rings", and what the amber c
   exception does not authorise.**
 - **For the cost being charged right now, not for what exists.** Colour is `_colour_for()`, linear
   through `Palette.HALO_MID` over `ExcitementSource.net_landed()`: the source's traced `landed()` less
-  its share of the decay the bar took in the same window, floored at zero. A rim reads red only
+  its share of the decay the bar took in the same window, floored at zero. `Baby` records that decay after the clamp at the bar's floor (an empty bar gives back only what has just arrived), so the nets sum to the bar's rise from a calm bar too. A rim reads red only
   while the bar is climbing because of it (PLAYTEST-112 2). Transparency is `_magnitude_for()` over
   the same net on a curve that saturates early: only the amount received counts, colour and
   transparency are not the same number, and transparency emphasizes low values (PLAYTEST-38 3). Both channels ease rather
@@ -36,7 +36,7 @@ what keeps the halo the one narrow exception to "no rings", and what the amber c
 doing what she is doing, so the halo roughly matches it when she does (PLAYTEST-115 7).
 `expected_impact_at()` moves her too, at her own current velocity, and nets what she would gain
 against what her own current decay gives back over the horizon (`Baby.decay_rate()`,
-`Baby.current_sensitivity()`), floored at zero — the forward half of `net_landed()`'s sentence.
+`Baby.current_sensitivity()`), floored at zero — the forward half of `net_landed()`'s sentence, with one difference: the projection subtracts the whole decay over the horizon whatever the bar holds, where `Baby` records only the decay the bar took. So from a calm bar the caret reads lower than the halo (the record bouncy-walrus measures it, and the entry lilac-hare asks for a design). The decay wasted while the bar is empty is not stepped through the horizon, and capping the decay at what the bar holds plus what arrives changes no net. Amber is `Tuning.EXPECTED_IMPACT_POINTS`, so a gap below it shows no caret difference.
 `ExcitementHalo` sums every live candidate's projected gross once a frame and publishes that total;
 each source then subtracts its proportional share of the horizon's decay through `net_landed()`. A
 caller that does not supply a shared total subtracts the whole horizon's decay from that source

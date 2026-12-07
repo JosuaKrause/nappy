@@ -313,7 +313,9 @@ func _update_excitement(delta: float, here: Vector2, in_alley: bool) -> void:
 	var decay := decay_rate()
 	_last_incoming = incoming
 	_last_decay = decay
-	_record_decay(decay * delta)
+	# What the bar gives back is at most what it holds after this frame's incoming: on an empty
+	# bar walking returns only what has just arrived, and the window records that.
+	_record_decay(minf(decay * delta, _excitement + incoming * delta))
 
 	# Net rate, so that decay always counts: standing still fights a loud event, and
 	# sprinting past one (decay ~0) makes it far worse than walking past it.
@@ -330,11 +332,13 @@ func _update_excitement(delta: float, here: Vector2, in_alley: bool) -> void:
 		_tell_excitement()
 
 ## Folds this frame's decay into the sliding window `ExcitementHalo` shares out to every source's
-## own net — see `decay_in_window()`. The nominal rate times `delta`, the same figure `_last_decay`
-## reports, not the excitement actually removed after clamping at the meter's own floor or
-## ceiling: the clamp is an edge of the bar, not a fact about what walking gave back, and reading
-## the rate rather than the clamp is what `_last_decay` already does for the debug overlay
-## (`last_frame_decay()`).
+## own net — see `decay_in_window()`. `points` is the decay the bar took this frame: the
+## nominal rate times `delta`, less what the clamp at the bar's floor refused (an empty bar has
+## nothing to give back beyond what arrived this frame). The halo's doc says the nets of every
+## source sum to the bar's rise, which holds only when the window counts what the bar lost, not
+## what walking would have taken from a bar with more in it. The ceiling takes nothing from the
+## decay: a bar at its cap still gives back the whole of it. The debug overlay's
+## `last_frame_decay()` keeps reporting the nominal rate.
 func _record_decay(points: float) -> void:
 	_prune_decay_history()
 	if points > 0.0:

@@ -1,0 +1,105 @@
+diff --git i/tests/probes/curly_puffin_sight.gd w/tests/probes/curly_puffin_sight.gd
+index 91440b935..c090589f8 100644
+--- i/tests/probes/curly_puffin_sight.gd
++++ w/tests/probes/curly_puffin_sight.gd
+@@ -61,14 +61,9 @@ func run(t: TestRunner) -> void:
+ 	for day: int in [1, 2]:
+ 		for seed_value in SEEDS:
+ 			Walk.new(t, seed_value, day, Mode.CROWD).walk()
++	# A busy later day, with the crowd.
+ 	for seed_value in SEEDS:
+-		Walk.new(t, seed_value, 1, Mode.VIEW_UNTOLD).walk()
+-	# The city suites' other seeds, walked bare, for how far the six are typical.
+-	for day: int in [1, 2]:
+-		for seed_value in Rig.seeds():
+-			if not SEEDS.has(seed_value):
+-				Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	_census(t)
++		Walk.new(t, seed_value, 8, Mode.CROWD).walk()
+ 	_yeller_passes()
+ 	t.check(true, "a probe asserts nothing")
+ 
+@@ -448,6 +443,10 @@ class Walk:
+ 	var _peak_bar := 0.0
+ 	var _crowd_lit := 0.0
+ 	var _rims_at_once := 0
++	var _zz_bars: Array = []
++	var _zz_half_crowd := 0
++	var _zz_half_at_once := 0
++	var _zz_crowd_bodies := {}
+ 
+ 	func _init(t: TestRunner, seed_value: int, day: int, mode: CurlyPuffinSight.Mode) -> void:
+ 		_t = t
+@@ -535,6 +534,7 @@ class Walk:
+ 		_baby._physics_process(CurlyPuffinSight.STEP)
+ 		_clock += CurlyPuffinSight.STEP
+ 		_peak_bar = maxf(_peak_bar, _baby.excitement_level())
++		_zz_bars.append([_clock, _baby.excitement_level()])
+ 		var her := _player.global_position
+ 		var heading := _player.velocity.normalized()
+ 		var view := VisibleView.around(Stroller.view_centre_of(_player), null)
+@@ -742,11 +742,36 @@ class Walk:
+ 		for item: ExcitementSource in found:
+ 			total_landed += item.landed()
+ 		var decay := _baby.decay_in_window()
++		var zz_total_gross := 0.0
++		for item: ExcitementSource in found:
++			item.set_her_motion(_player.velocity, _baby.decay_rate(), _baby.current_sensitivity())
++			zz_total_gross += item.expected_gross_at(her)
++		for item: ExcitementSource in found:
++			item.set_expected_total_gross(zz_total_gross)
++		var zz_decay_h := _baby.decay_rate() * Tuning.EXPECTED_IMPACT_HORIZON
++		var zz_floored_h := minf(zz_decay_h, _baby.excitement_level() + zz_total_gross)
++		for item: ExcitementSource in found:
++			var zz_gross := item.expected_gross_at(her)
++			if zz_gross > 0.2 and item.body() is EventInstance:
++				var zz_ev: EventInstance = item.body()
++				print("CARET2 day %d seed %d %s | %s | t=%.1f bar %.1f | projected gross %.1f of total %.1f, decay over the horizon %.1f; net as built %.1f, net with the decay limited to what the bar would hold (%.1f) %.1f | caret level %d" % [
++						_day, _seed, CurlyPuffinSight.Mode.keys()[_mode], zz_ev.row_id(), _clock, _baby.excitement_level(), zz_gross, zz_total_gross, zz_decay_h,
++						item.expected_impact_at(her), zz_floored_h, ExcitementSource.net_landed(zz_gross, zz_total_gross, zz_floored_h), item.caret_strength()])
++		var zz_then := 0.0
++		for zz_entry: Array in _zz_bars:
++			if float(zz_entry[0]) <= _clock - ExcitementSource.WINDOW + 0.001:
++				zz_then = float(zz_entry[1])
++		var zz_rise := maxf(0.0, _baby.excitement_level() - zz_then)
++		var zz_half_now := 0
+ 		var crowd_lit := false
+ 		for item: ExcitementSource in picked:
+ 			var body := item.body()
+ 			if not (body is EventInstance):
+ 				crowd_lit = true
++				_zz_crowd_bodies[body.get_instance_id()] = true
++				if ExcitementHalo._magnitude_for(ExcitementSource.net_landed(item.landed(), total_landed, decay)) / EntityHalo.MAX_ALPHA >= CurlyPuffinSight.HALF_STRENGTH:
++					_zz_half_crowd += 1
++					zz_half_now += 1
+ 				continue
+ 			var ev: EventInstance = body
+ 			var rec: CurlyPuffinSight.Seen = _seen.get(ev.get_instance_id())
+@@ -757,6 +782,11 @@ class Walk:
+ 			rec.lit += CurlyPuffinSight.STEP
+ 			rec.top_net = maxf(rec.top_net, net)
+ 			rec.top_rate = maxf(rec.top_rate, item.contribution_at(her))
++			if strength >= CurlyPuffinSight.HALF_STRENGTH:
++				zz_half_now += 1
++			print("RIM3 day %d seed %d %s | %s | t=%.1f gap %.0f px landed %.1f total %.1f decay %.1f halo net %.1f strength %.2f | bar %.1f bar then %.1f rise in 5 s %.1f | caret: projected net %.1f level %d" % [
++					_day, _seed, CurlyPuffinSight.Mode.keys()[_mode], rec.row, _clock, (ev.body_position() - her).length(), item.landed(), total_landed, decay, net, strength,
++					_baby.excitement_level(), zz_then, zz_rise, item.expected_impact_at(her), item.caret_strength()])
+ 			if strength >= CurlyPuffinSight.HALF_STRENGTH:
+ 				rec.half += CurlyPuffinSight.STEP
+ 				if rec.half_t < 0.0:
+@@ -766,6 +796,7 @@ class Walk:
+ 					rec.half_ahead = to_it.normalized().dot(heading) >= CurlyPuffinSight.AHEAD_COSINE
+ 					var box := ev.drawn_box()
+ 					rec.half_whole = box.has_area() and view.sees_all(Rect2(ev.global_position + box.position, box.size))
++		_zz_half_at_once = maxi(_zz_half_at_once, zz_half_now)
+ 		if crowd_lit:
+ 			_crowd_lit += CurlyPuffinSight.STEP
+ 
+@@ -774,6 +805,7 @@ class Walk:
+ 		var head := "day %d seed %d [%s]" % [_day, _seed, _tag]
+ 		print("WALK %s END t=%.1f in the park %s; peak bar %.1f; most rims at once %d; seconds a crowd body had a rim %.1f; crowd on %s" % [
+ 				head, _clock, in_park, _peak_bar, _rims_at_once, _crowd_lit, _mode == CurlyPuffinSight.Mode.CROWD])
++		print("CROWDRIMS %s | crowd bodies that wore a rim %d, crowd-body ticks at half strength or more %d, most rims at half strength or more at once %d" % [head, _zz_crowd_bodies.size(), _zz_half_crowd, _zz_half_at_once])
+ 		for rec in _order:
+ 			if rec.row == "dog_walker":
+ 				print("DOGWALKER %s created t=%.1f %.0f px from her (she: %s, %.0f px from the box), in view %s, sent by the director %s; first in sight t=%s (%s; she: %s, %.0f px from the box), wholly in view t=%s (she: %s, %.0f px from the box), nearest %.0f px at t=%.1f, lead to nearest %.1f s" % [

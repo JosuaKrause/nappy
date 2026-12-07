@@ -7,9 +7,7 @@ shouting's (one sentence, for a thing to keep away from).
 **Source revision.** Branch `game-sunny-tapir-lines`: the game code of the commit that adds this folder (nothing under `src/`
 changed after the stills were taken); the merge of `origin/main` at `00932f24b`, docs only, came after them.
 
-**Before the halo's net fix.** The rim round the thing is the halo as it stands: the walking decay is counted at its nominal
-rate while the bar is empty, so a rim from a calm bar stays at its floor strength (the entry bouncy-walrus). These two stills are
-the before-the-fix pictures the plan asks for; they are retaken with the fix's pull request.
+**With the halo's net fix.** The rim round the thing is the halo as it stands after the pull request bouncy-walrus (#2056): the decay it counts is what the bar took, so a rim from a calm bar rises with what lands. These two stills are retaken on that pull request's head; `docs/evidence/bouncy-walrus-halo-rim-2026-12-07/` holds the dog walker's rim before and after the fix at three waits.
 
 **Commands** (day 1, `--player-view`, the route's line replayed from the probe's `WALKSCRIPT`, bearings rounded to whole degrees):
 
@@ -40,9 +38,7 @@ The scripts are the `WALKSCRIPT` lines of `tests/probes/sunny_tapir_sight_two.gd
   reproducible: I took a series of frames at 0.2 to 0.8 s steps and kept the one that shows the line.
 - **The line covers the thing it names.** It stands in the lower middle of the screen, across the man shouting's feet and rim in the seed 4400
   still, so whether the faint rim is found under it is a question the stills raise (the review item's bullet says so), not one they answer.
-- Both stills are of the first frames of a three-second line, before the halo's net fix (the entry bouncy-walrus, pull request #2056): the rim
-  is at its floor strength. Whether it is found under the line is for the player, by eye, once the halo is fixed; the stills are retaken with whichever of the two
-  pull requests merges second.
+- Both stills are of the first frames of a three-second line, with the halo's net fix. Whether the rim is found under the line is for the player, by eye. The man shouting's rim in the seed 4400 still is faint because the bar is low (6): he has landed little.
 - Retained: these two frames, and `probe-output.txt`. The other frames of the series (words standing with the rim drawn but no line yet, the
   line's fade) stay in scratch space.
 
