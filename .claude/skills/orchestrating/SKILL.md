@@ -142,8 +142,8 @@ a test, an investigation, or a build from a signed plan; those keep their rows. 
 planner writes design only: the Fable planner never writes code or a review, as the table says, and
 the Opus planner writes none either; the review of the pull request that builds the plan is a fresh
 Opus agent, neither planner. When Fable cannot be used, a second Opus planner takes its place, as
-Opus designed in Fable's place while its quota was out (inbox #1571 in teal-quail; the record
-grassy-ibis).
+Opus designed in Fable's place while its quota was out (inbox #1560 in grassy-bison, which has Opus do Fable's task while its quota is out, and inbox #1571 in
+teal-quail, which lifts Fable's review requirement; the record grassy-ibis).
 
 The steps, in order. **The file names are the run's** (the Fable planner's `design.md`, the Opus
 planner's `plan-opus.md`); a second Opus planner's plan is named for its role:
@@ -534,7 +534,7 @@ to the player's correction:
   filer's readings: that it covers a design for an open work item and any planning session of that
   size, and not a fix of a few files with a test, an investigation or a build from a signed plan;
   that the pair is Fable and Opus, a second Opus planner taking Fable's place when Fable cannot be
-  used (the precedent of inbox #1571 in teal-quail); the rounds, who relays them and that a planner
+  used (the precedent of inbox #1560 in grassy-bison and inbox #1571 in teal-quail); the rounds, who relays them and that a planner
   drafts the joint plan; the file names, which are the run's; where the signed plan lives; that the
   Opus planner writes design only and the review is a fresh agent; that the forks pass the board's
   check; that with the debate Fable is one of the two planners under `fable-only`; and the
