@@ -10,7 +10,7 @@ A design for an open work item (a queue entry or item that needs a design before
 
 - The scope: a design for an open work item and any planning session of that size. A fix of a few files with a test, an investigation and a build from a signed plan keep their rows, an investigation being the lowest model that can do it.
 - The pair is Fable and Opus as in the run; when Fable cannot be used, a second Opus planner takes its place, as Opus designed in Fable's place while its quota was out (inbox #1571 in teal-quail; the record grassy-ibis).
-- A planner drafts the joint plan and the other answers it; the orchestrating session only relays. The run departed from this: the orchestrating session joined the planners' round-1 lines into the draft the Opus planner answered.
+- A planner drafts the joint plan and the other answers it; the orchestrating session only relays. The run followed it: the Fable planner drafted the joint plan from both round-1 files and the Opus planner answered it.
 - The file names are the run's; the signed plan is `plan.md` in the entry's folder; the forks pass the board's check before they are posted.
 
 ## What was rejected

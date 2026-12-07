@@ -161,9 +161,8 @@ planner's `plan-opus.md`); a second Opus planner's plan is named for its role:
    joint plan one line per difference. Then one planner drafts the joint plan from both round-1 files
    and the other answers it (`discussion/r<N>-<planner>.md`); this repeats until the draft's "Still
    disagreed" is empty. The orchestrator carries each file to the other side as it is and writes no
-   side of its own. In the run the orchestrating session joined the planners' round-1 lines into the
-   draft the Opus planner answered; a planner drafting it is the rule, the joining the run's
-   departure from it (the record curly-puffin says so).
+   side of its own. In the run the Fable planner drafted it and
+   the Opus planner answered (the record curly-puffin).
 4. **One plan both sign**, `plan.md`, whose "For the player" section holds only the forks only the
    player can decide, each in the board's form (**board**): all context in the fork, what each
    answer costs, and the planners' joint pick. **Before a fork is posted it goes through the board's
