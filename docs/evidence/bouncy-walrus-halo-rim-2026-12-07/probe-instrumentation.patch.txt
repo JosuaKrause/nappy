@@ -1,0 +1,57 @@
+diff --git i/tests/probes/curly_puffin_sight.gd w/tests/probes/curly_puffin_sight.gd
+index 91440b935..22e09047d 100644
+--- i/tests/probes/curly_puffin_sight.gd
++++ w/tests/probes/curly_puffin_sight.gd
+@@ -58,6 +58,8 @@ func run(t: TestRunner) -> void:
+ 	for day: int in [1, 2]:
+ 		for seed_value in SEEDS:
+ 			Walk.new(t, seed_value, day, Mode.BARE).walk()
++	_yeller_passes()
++	return
+ 	for day: int in [1, 2]:
+ 		for seed_value in SEEDS:
+ 			Walk.new(t, seed_value, day, Mode.CROWD).walk()
+@@ -448,6 +450,7 @@ class Walk:
+ 	var _peak_bar := 0.0
+ 	var _crowd_lit := 0.0
+ 	var _rims_at_once := 0
++	var _zz_bars: Array = []
+ 
+ 	func _init(t: TestRunner, seed_value: int, day: int, mode: CurlyPuffinSight.Mode) -> void:
+ 		_t = t
+@@ -535,6 +538,7 @@ class Walk:
+ 		_baby._physics_process(CurlyPuffinSight.STEP)
+ 		_clock += CurlyPuffinSight.STEP
+ 		_peak_bar = maxf(_peak_bar, _baby.excitement_level())
++		_zz_bars.append([_clock, _baby.excitement_level()])
+ 		var her := _player.global_position
+ 		var heading := _player.velocity.normalized()
+ 		var view := VisibleView.around(Stroller.view_centre_of(_player), null)
+@@ -742,6 +746,12 @@ class Walk:
+ 		for item: ExcitementSource in found:
+ 			total_landed += item.landed()
+ 		var decay := _baby.decay_in_window()
++		var zz_total_gross := 0.0
++		for item: ExcitementSource in found:
++			item.set_her_motion(_player.velocity, _baby.decay_rate(), _baby.current_sensitivity())
++			zz_total_gross += item.expected_gross_at(her)
++		for item: ExcitementSource in found:
++			item.set_expected_total_gross(zz_total_gross)
+ 		var crowd_lit := false
+ 		for item: ExcitementSource in picked:
+ 			var body := item.body()
+@@ -757,6 +767,14 @@ class Walk:
+ 			rec.lit += CurlyPuffinSight.STEP
+ 			rec.top_net = maxf(rec.top_net, net)
+ 			rec.top_rate = maxf(rec.top_rate, item.contribution_at(her))
++			var zz_then := 0.0
++			for zz_entry: Array in _zz_bars:
++				if float(zz_entry[0]) <= _clock - ExcitementSource.WINDOW + 0.001:
++					zz_then = float(zz_entry[1])
++			var zz_rise := maxf(0.0, _baby.excitement_level() - zz_then)
++			print("RIM3 day %d seed %d | %s | t=%.1f gap %.0f px landed %.1f total %.1f decay %.1f halo net %.1f strength %.2f | bar %.1f rise in 5 s %.1f | caret: projected net %.1f level %d" % [
++					_day, _seed, rec.row, _clock, (ev.body_position() - her).length(), item.landed(), total_landed, decay, net, strength,
++					_baby.excitement_level(), zz_rise, item.expected_impact_at(her), item.caret_strength()])
+ 			if strength >= CurlyPuffinSight.HALF_STRENGTH:
+ 				rec.half += CurlyPuffinSight.STEP
+ 				if rec.half_t < 0.0:
