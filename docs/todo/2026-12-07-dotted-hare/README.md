@@ -1,0 +1,18 @@
+priority: now
+
+# dotted-hare — The glow line's cross half can be lost to a day's own thing · filed 2026-12-07
+
+**The player's words it serves.** The player must *learn* that a halo marks a source of noise and that noise is the reason to cross, which is "not being taught sufficciently" (inbox #2041 in dappled-hawk). The glow line is the build that answers it: "A glow means its noise is reaching her." and, for a thing to cross for, "That's why we cross." (the record sunny-tapir-downy-magpie). The line's cross half is the half that says why she crosses.
+
+**The gap.** The glow line is said once a run: it is counted in the run's hint ledger (`HintLedger`, `src/run/hint_ledger.gd`) under `glow_line` (`GLOW_HINT` in `src/ui/hud_lines.gd`), and `HudLines._look_for_the_glow()` puts it up for the first standing thought whose thing has a rim drawn and whose case is one she passes on her way (a thing to cross for, to wait out between its beats, or to keep away from). The text is chosen there: `Texts.GLOW_LESSON_CROSS` ("A glow means its noise is reaching her. That's why we cross.") only when the case is a cross, otherwise `Texts.GLOW_LESSON` (both in `src/ui/texts.gd`). The tutorial's own streets are walked in a fixed order, so the probe finds the dog walker, a cross case, first (six of six). In the real game a thing placed by the day's own events can come first: on game seed 4400 a man shouting stands across her first street, beside the market stall, and his keep-away thought, rim drawn about 4 s in, takes the once-a-run line before the dog walker's thought comes up, so that run never hears "That's why we cross." The record says nothing measured names the event row that places him.
+
+**Read as:** the rule works as written ("the first time a rim is drawn"); the gap is in what the probe's "six of six" means. It is not asked for by the player, only found by the build.
+
+**Two ways forward, to weigh** (both the filer's proposals, open to the player's overturn):
+
+1. **Measure first.** Count, over many game seeds with the real day 1's events (not the tutorial's streets), how often a qualifying thing, keep-away or between, takes the line before a cross case does. The existing probes under `tests/probes/` (`sunny_tapir_sight_two.gd`, which logs a `GLOW` line per run) walk the lesson, not the day, so the measurement needs a probe that builds the day as the game does. Touches: a new probe under `tests/probes/`; nothing in `src/` until the rate is known. If it is rare, the entry closes with the number in a record.
+2. **A rule that keeps the cross half.** The cross line is said at the first cross case even after the plain one, for example a second ledger count (`glow_line` for the plain line, a sibling hint id for the cross line, each once a run), or the plain line given only when no cross case can still come that day. Touches: `src/ui/hud_lines.gd` (`_look_for_the_glow()`, `GLOW_HINT`, `GLOW_SHOWS_A_RUN`, the refund and give-back), `src/run/hint_ledger.gd` if a second id needs a give-back, `src/ui/texts.gd` if the cross half becomes its own line, and `tests/test_hud_lines.gd` (the once-a-run, refund and give-back tests) and `tests/test_hud.gd` (the line's fit). The cost is a second line in the teaching, against the player's ask for less shown at once, so the rule has to keep one line at a time.
+
+**Order.** It waits for nothing. It needs a design by two planners (Fable and Opus) before a build, since it changes what the once-a-run teaching line means and which wording the player hears first. Whether to measure first or pick the rule is the planners' first fork.
+
+*Proposed, not asked for:* the band `now` (the brief's; the player named none), and both ways forward above.
