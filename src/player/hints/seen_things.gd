@@ -174,13 +174,13 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
 			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
 	var distance := event.global_position.distance_to(way.start())
 	var kind := _case_of(event, way, straight, street, hers)
-	return SeenThing.new(event, kind, hers, distance, direction)
+	return SeenThing.new(event, kind, hers, distance, direction, street)
 
 func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool) -> SeenCase.Kind:
 	var at := event.body_position()
 	var loud := event.peak() > 0.0
 	if loud and event.loudest_at(street.farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
-		if _crossing_answers(event, way, street):
+		if _crossing_answers(event, street):
 			return SeenCase.Kind.CROSS
 		var overtaken := event.moves() and event.travel_velocity().dot(way.direction_at(at)) > 0.0
 		var reaches_the_far_side := street.has_a_far_side() \
@@ -200,14 +200,13 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE
 
 ## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which
-## is open abreast of the noise (the stretch she would walk beside it, from where it is first heard to where it
-## is left behind), with a crosswalk within ten tiles of her.
-func _crossing_answers(event: EventInstance, way: HerWay, street: FarSidewalk) -> bool:
+## is open abreast of the noise (the stretch of the thing's own street, across from it, that she would walk beside
+## it: where it is heard, its position plus or minus `heard_within()`), with a crosswalk within ten tiles.
+func _crossing_answers(event: EventInstance, street: FarSidewalk) -> bool:
 	if not street.has_a_far_side():
 		return false
 	if event.loudest_at(street.farthest_far_lane_from(event.body_position())) > 0.0:
 		return false
-	var here := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
-	var along := here.along_of(event.body_position())
-	return here.is_a_way_across(_events, _crossings, maxf(along - event.heard_within(), 0.0),
+	var along := street.along_of(event.body_position())
+	return street.is_a_way_across(_events, _crossings, maxf(along - event.heard_within(), 0.0),
 			maxf(along + event.heard_within(), FarSidewalk.LANE))

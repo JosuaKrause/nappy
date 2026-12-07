@@ -333,8 +333,8 @@ func run(t: TestRunner) -> void:
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
-	_test_cross_the_street_settles_before_it_speaks(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
+	_test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
@@ -1628,26 +1628,31 @@ func _test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sid
 	passable.free()
 	beside.free()
 
-## **The cross-the-street thought settles before it speaks** (inbox #2040 in dappled-hawk: do not flood): it asks only
-## once its moment has held its settle seconds, so a thing that comes into view in that time speaks first and this
-## one is not put up for a moment and replaced; a moment that ends before it has settled starts again.
-func _test_cross_the_street_settles_before_it_speaks(t: TestRunner) -> void:
-	var period := CityMap.period()
-	var map := _Ground.new()
-	_lay_a_street(map, Vector2i(period, period + 6), true)
-	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
-	var her := Vector2i(period, period + 8)
-	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
-	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map), 0.25)
-	var south := Vector2.DOWN
-	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "the moment has held 0.1 of its 0.25 seconds: nothing yet")
-	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "0.2 of them: nothing yet")
-	t.check(watcher.asks(_frame_at(her, 0.1, south)), "once it has held them all it asks")
-	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away ends the moment")
-	t.check(not watcher.asks(_frame_at(her, 0.1, south)),
-			"a moment that ended before it settled starts again: 0.1 of 0.25")
-	watcher.begin_walk(null)
-	t.check(not watcher.asks(_frame_at(her, 0.2, south)), "and a walk's start begins it afresh")
-	t.check(watcher.asks(_frame_at(her, 0.1, south)), "to ask when the walk's moment has settled")
-	events.free()
+## **A thing to cross for is asked from the first sight, also while she is on the street before the turn into
+## its street** (inbox #2045 in teal-gecko): she is offset from the thing's street there all the same, and is
+## across it only on its far sidewalk, where the thought is obsolete.
+func _test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var dog := _seen_thing(_her_at(5) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	dog.loudest_reach = 100.0
+	dog.heard = 100.0
+	var her := Vector2(float(p - 3) * Tuning.TILE_SIZE, float(p + 5) * Tuning.TILE_SIZE)
+	var seen := _seeing(dog, her)
+	seen.map.lay_a_street(Vector2i(p - 12, p + 4), 12, false)
+	seen.map.lay(Vector2i(p + 2, p + 10), GameEnums.TileType.CROSSING)
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p - 12, p + 4, 14, 2), 0, Vector2i.RIGHT, true)
+	route.lay(Rect2i(p, p + 6, 2, 18), 14, Vector2i.DOWN, true)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	watcher.begin_walk(route)
+	watcher.asks(HintFrame.new(her, Vector2.RIGHT, 0.1, true))
+	var step := her + Vector2(4.0, 0.0)
+	t.check(watcher.asks(HintFrame.new(step, Vector2.RIGHT, 0.1, true)),
+			"her thing to cross for is asked on her first look, from the street before the turn")
+	watcher.shown()
+	t.check(watcher.about() == &"cross", "it is the cross case")
+	t.check(not watcher.is_obsolete(HintFrame.new(step, Vector2.RIGHT, 0.1, true)),
+			"and not obsolete there: being offset from its street is not being across it")
+	t.check(watcher.is_obsolete(HintFrame.new(Vector2(float(p + 5) * Tuning.TILE_SIZE, _her_at(5).y), Vector2.DOWN, 0.1, true)),
+			"it is obsolete on the far sidewalk of its street")
+	seen.free_all()

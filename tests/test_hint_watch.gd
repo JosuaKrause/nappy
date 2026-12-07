@@ -259,6 +259,7 @@ const FADE_FOR_TESTS := 0.05
 
 func run(t: TestRunner) -> void:
 	await _test_the_first_watcher_to_apply_wins_and_is_counted_once(t)
+	await _test_her_own_steering_is_her_first_step_and_her_being_moved_is_not(t)
 	await _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t)
 	await _test_an_every_time_hint_shows_past_the_lessons_limit(t)
 	await _test_a_lesson_hint_stops_at_its_limit(t)
@@ -293,6 +294,15 @@ func run(t: TestRunner) -> void:
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
+
+## A watcher that applies to nothing and keeps whether each frame it was asked says she steers herself.
+class _Looking extends HintWatcher:
+	var walked: Array[bool] = []
+
+	## Overrides HintWatcher.asks.
+	func asks(frame: HintFrame) -> bool:
+		walked.append(frame.is_walking())
+		return false
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
 		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS,
@@ -1023,3 +1033,25 @@ func _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_bac
 			"and the hint is reported again when the bubble returns (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
+
+## **Her first step is her own** (inbox #2045 in teal-gecko: nothing before she has walked): the frame the watch
+## hands its watchers says she walks when she steers (`Stroller.steering_direction()`), not when she moves, so a
+## passer-by's shove that carries her is no step.
+func _test_her_own_steering_is_her_first_step_and_her_being_moved_is_not(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var looking := _Looking.new()
+	var watch := _watch(t, [looking] as Array[HintWatcher], lines, _Bubble.new())
+	var her := _her(t)
+	watch.use_player(her)
+	var start := her.global_position
+	her.velocity = Vector2(160.0, 0.0)
+	await _frames(t, 4)
+	t.check(her.global_position.distance_to(start) > 1.0 and not looking.walked.is_empty(),
+			"a shove moves her and the watchers are asked")
+	t.check(not looking.walked.has(true), "but none of the frames says she walks herself")
+	her.velocity = Vector2.ZERO
+	Input.action_press("move_right")
+	await _frames(t, 3)
+	Input.action_release("move_right")
+	t.check(looking.walked.back(), "and her own steering says she does")
+	_finish(her, watch)

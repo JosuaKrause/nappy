@@ -36,12 +36,6 @@ extends HintWatcher
 ## own. A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk
 ## is open only with no body centred on its stretch that leaves her no room, a hut, post or boom always
 ## included; whether the far stretch can be walked is the map's (`FarSidewalk.is_a_way_across()`). Armed again once the moment is over.
-##
-## **It settles before it speaks** (inbox #2040 in dappled-hawk: keep the words beside the bubbles, do not flood):
-## it asks only once its moment has held `settle_seconds` (the longest a thing takes to be sighted,
-## `SeenThings.FALLBACK_SECONDS`, as the game builds it), so a thing that comes into her view in that time speaks
-## first, with a thought of its own above this one that may ask the same move, and this one is not put up for a
-## moment and replaced by it. A moment that ends before it has settled asks nothing and starts again.
 
 ## How closely her heading runs along the street, or across it where it is the test of stepping toward the
 ## carriageway: the cosine of the angle between the two.
@@ -50,18 +44,14 @@ const ALONG_COSINE := 0.7
 var _map: CityMap
 var _events: EventManager
 var _crossings: NearestCrossing
-var _settle_seconds := 0.0
-var _held_for := 0.0
 var _armed := true
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
 
-## A watcher that asks once its moment has held `settle_seconds` (none by default).
-func _init(map: CityMap, events: EventManager, crossings: NearestCrossing, settle_seconds := 0.0) -> void:
+func _init(map: CityMap, events: EventManager, crossings: NearestCrossing) -> void:
 	_map = map
 	_events = events
 	_crossings = crossings
-	_settle_seconds = settle_seconds
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -70,7 +60,6 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
-	_held_for = 0.0
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
 
@@ -102,10 +91,7 @@ func asks(frame: HintFrame) -> bool:
 			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
 		_armed = true
-		_held_for = 0.0
-		return false
-	_held_for += frame.delta()
-	return _armed and _held_for >= _settle_seconds
+	return applies and _armed
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:

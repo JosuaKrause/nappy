@@ -14,15 +14,13 @@ extends HintWatcher
 ## (the plan's section 3.4).
 ##
 ## **Not while she already does it, and how it comes down early** (inbox #2043 in dappled-hawk): a thing to
-## cross for is no longer asked once she is on the carriageway or has crossed, and its thought is
+## cross for is no longer asked once she is on the carriageway or on the far sidewalk of its street (not
+## while she is still on the street before the turn into it, which is offset from its street all the same), and its thought is
 ## obsolete then; the cross, between and keep-away thoughts are obsolete once the thing is behind her.
 ## *Not that way* and the harmless thoughts stand their time: they ask no move.
 
 ## The most shows a thing's own row gets in a run.
 const ONCE_A_RUN := 1
-## How far across the street the thing must stand from her for her to be across from it: the far
-## sidewalk's middle is 128 px from her own.
-const ACROSS_PX := 96.0
 
 var _things: SeenThings
 var _map: CityMap
@@ -134,4 +132,4 @@ func _holds(thing: SeenThing, frame: HintFrame) -> bool:
 		return false
 	if _map.is_carriageway(_map.world_to_tile(frame.position())):
 		return true
-	return absf(to_it.dot(thing.way().orthogonal())) > ACROSS_PX
+	return thing.street().stands_across(frame.position())

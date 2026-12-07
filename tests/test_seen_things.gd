@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_far_past_the_noise_does_not_shut_crossing(t)
 	_test_not_that_way_is_a_loud_thing_on_the_street_the_route_turns_off(t)
 	_test_loud_but_across_the_street_is_for_a_thing_across_the_street(t)
+	_test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_sidewalk(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
 
 func _street() -> FakeStreetMap:
@@ -83,40 +84,9 @@ func _walking(map: FakeStreetMap, events: _Events, her: Vector2) -> SeenThings:
 	return things
 
 ## A route that runs down her street and turns off it, the way `test_her_way` lays one.
-class _Route extends TutorialRoute:
-	var _laid := {}
-	var _counted := {}
-	var _going := {}
-
-	func _init() -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true),
-				[] as Array[StreetNetwork.Segment], [] as Array[Vector2i], Vector2i.ZERO, Rect2i(), null,
-				[] as Array[StreetNetwork.Segment], Rect2i())
-
-	func lay(rect: Rect2i, first: int, way: Vector2i, along: bool) -> void:
-		for y in range(rect.position.y, rect.end.y):
-			for x in range(rect.position.x, rect.end.x):
-				var tile := Vector2i(x, y)
-				_laid[tile] = true
-				_going[tile] = way
-				_counted[tile] = first + ((x - rect.position.x if way.x != 0 else y - rect.position.y)
-						if along else 0)
-
-	## Overrides TutorialRoute.line_ground.
-	func line_ground() -> Dictionary:
-		return _laid
-
-	## Overrides TutorialRoute.steps_along.
-	func steps_along(tile: Vector2i) -> int:
-		return _counted.get(tile, -1)
-
-	## Overrides TutorialRoute.way_on.
-	func way_on(tile: Vector2i) -> Vector2i:
-		return _going.get(tile, Vector2i.ZERO)
-
-func _route_that_turns_off() -> _Route:
+func _route_that_turns_off() -> FakeLineRoute:
 	var p := CityMap.period()
-	var route := _Route.new()
+	var route := FakeLineRoute.new()
 	route.lay(Rect2i(p, p + 4, 2, 6), 0, Vector2i.DOWN, true)
 	route.lay(Rect2i(p - 2, p + 10, 6, 6), 6, Vector2i.RIGHT, false)
 	route.lay(Rect2i(p + 4, p + 12, 10, 2), 7, Vector2i.RIGHT, true)
@@ -374,3 +344,46 @@ func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:
 	things.look(_frame(_her(2) + Vector2(0.0, 12.0)))
 	t.check(things.nearest(_all()) == null, "giving it back reads no freed event, and a gone thing is not offered")
 	events.free()
+
+## **Cross is read on the thing's own street**: where her way turns into the street the thing stands on, the
+## far sidewalk to be open is that street's, across from the thing (not the far sidewalk of the street she is
+## on before the turn), and she is not across from it until she stands on that far sidewalk.
+func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_sidewalk(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var map := _street()
+	map.lay_a_street(Vector2i(p - 12, p + 4), 12, false)
+	map.lay(Vector2i(p + 2, p + 10), GameEnums.TileType.CROSSING)
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p - 12, p + 4, 14, 2), 0, Vector2i.RIGHT, true)
+	route.lay(Rect2i(p, p + 6, 2, 18), 14, Vector2i.DOWN, true)
+	var her := Vector2(float(p - 3) * _tile, float(p + 5) * _tile)
+	var bodies_at: Array[Vector2] = [Vector2(float(p) * _tile + 16.0, float(p + 9) * _tile),
+			Vector2(float(p + 5) * _tile, _her(5).y)]
+	var expected: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
+	var wording: Array[String] = ["a body that shuts the far sidewalk of the street she is on before the turn leaves crossing the answer",
+			"a body that shuts the far sidewalk of the street the thing stands on does not"]
+	var street: FarSidewalk = null
+	for k in bodies_at.size():
+		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+		var dog := _thing(_her(5) + Vector2(-16.0, 0.0), 10.0, 100.0)
+		dog.beating = true
+		var body := _thing(bodies_at[k], 0.0, 0.0)
+		body.solid = true
+		body.solid_extent = 40.0
+		events.bodies.append(body)
+		_everywhere(dog, events)
+		var things := SeenThings.new(events, map, NearestCrossing.new(map))
+		things.begin_walk(route)
+		things.look(HintFrame.new(her, Vector2.RIGHT, 0.1, true))
+		things.look(HintFrame.new(her + Vector2(4.0, 0.0), Vector2.RIGHT, 0.1, true))
+		var found := things.nearest(_all())
+		t.check(found != null and found.case() == expected[k], wording[k])
+		if k == 0 and found != null:
+			street = found.street()
+		events.free()
+		dog.free()
+		body.free()
+	t.check(street != null and not street.stands_across(her),
+			"she is not across the street from it on the street before the turn, however far she is offset from it")
+	t.check(street != null and street.stands_across(Vector2(float(p + 5) * _tile, _her(5).y)),
+			"she is across from it on its far sidewalk")

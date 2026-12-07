@@ -19,6 +19,7 @@ extends RefCounted
 ## - `OBSOLETE`: the bubble's second begins (she does what it asks, or the thing is behind her).
 ## - `DOWN`: the bubble comes down, however it does.
 ## - `GIVEN_BACK`: a show is given back (replaced, or taken down before she could read it).
+## - `SIGHT`: a thing's first sight, as a look of the probe's own sorts it: its case and row and how far it stands.
 ## - `VAN`: a delivery or repair van within ten tiles of her, each change of what the cross-the-street thought sees of it:
 ##   the tile she stands on and its `pavement_inward` (zero is a junction's corner square, which counts as already
 ##   crossing), whether the van is in her view, and whether a cross-the-street watcher of its own, asked each tick
@@ -112,6 +113,8 @@ class Walk:
 	var _player: _Walker
 	var _events: EventManager
 	var _cross: CrossStreetWatcher
+	var _sights: SeenThings
+	var _sighted := {}
 	var _van_state := ""
 
 	func _init(t: TestRunner, seed_value: int, day: int, crowd: bool) -> void:
@@ -178,6 +181,8 @@ class Walk:
 		watch.begin_walk(route)
 		_cross = CrossStreetWatcher.new(city.map(), _events, NearestCrossing.new(city.map()))
 		_cross.begin_walk(route)
+		_sights = SeenThings.new(_events, city.map(), NearestCrossing.new(city.map()))
+		_sights.begin_walk(route)
 		var up := _on_up
 		var down := _on_down
 		EventBus.thought_put_up.connect(up)
@@ -200,6 +205,7 @@ class Walk:
 			_clock += SunnyTapirSightTwo.STEP
 			watch._physics_process(SunnyTapirSightTwo.STEP)
 			_note_the_vans(city.map())
+			_note_the_sights()
 		SunnyTapirSightTwo.Rig._along(_player, path, tick, follow, Tuning.WALK_SPEED)
 		EventBus.thought_put_up.disconnect(up)
 		EventBus.thought_taken_down.disconnect(down)
@@ -225,6 +231,23 @@ class Walk:
 				steps.append("%.2f@%.1f@" % [leg.length() / Tuning.WALK_SPEED, bearing])
 			at = point
 		return "".join(steps)
+
+	## Notes each thing at its first sight, as a look of the probe's own sorts it: the walk's second, its row, its
+	## case and how far it stands from her. The thought's own second is the `UP` line.
+	func _note_the_sights() -> void:
+		var cases: Array[SeenCase.Kind] = []
+		cases.append_array(SeenCase.to_avoid())
+		cases.append_array(SeenCase.harmless())
+		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), SunnyTapirSightTwo.STEP, true))
+		while true:
+			var thing := _sights.nearest(cases)
+			if thing == null:
+				break
+			_sights.spend(thing)
+			if not _sighted.has(thing.id()):
+				_sighted[thing.id()] = true
+				_lines.append("%5.1f SIGHT %s/%s, %.0f px away" % [_clock, SeenCase.id_of(thing.case()), thing.row(),
+						thing.distance()])
 
 	## Notes what the cross-the-street thought sees of the nearest van within ten tiles, when it changes.
 	func _note_the_vans(map: CityMap) -> void:
