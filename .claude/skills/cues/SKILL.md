@@ -242,14 +242,24 @@ otherwise says only whether the wrong-way bubble speaks: not on a tick she alrea
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
-blocked, curly-moose #819). A bubble whose arrow stops being true comes down at once
-(`HintWatcher.direction()` and `is_over()`); **the turn-back bubble comes down as soon as she walks away** (`TurnBackWatcher.is_over()`: she is no longer
+blocked, curly-moose #819). An arrow that stops being true comes off the cloud that tick
+(`HintWatcher.direction()` and `is_over()`) and the bubble becomes obsolete, an arrow she is following being true
+and staying to the end; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
-junction box or along its arm as well as straight back), so it never stands while she walks toward the route or
-the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); **the wrong-way bubble** comes down when she has walked a quarter tile the arrow's way from the point
-furthest against it she has stood at since it went up, when its direction is no longer the one it went
-up with or is none, and beside the park (`BackToRouteWatcher.is_over()`), and otherwise stands its
-time; one with no arrow otherwise stands its time. The U-turn arrow goes
+junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
+the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); **the wrong-way bubble** is obsolete when she has walked a quarter tile the arrow's way from the point
+furthest against it she has stood at since it went up, and beside the park (`BackToRouteWatcher.is_obsolete()`), loses its arrow when its direction is no longer the one it went
+up with or is none (`is_over()`), and otherwise stands its
+time; one with no arrow otherwise stands its time.
+
+**A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
+dappled-hawk). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
+stripes, on the sidewalk beyond them or on the road headed onto them, cross the street's on the junction's corner square, the road, the stripes or stepping toward the
+carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
+bubble whose test starts to hold, or whose arrow is untrue, is **obsolete**: it stands `HintWatch.OBSOLETE_SECONDS` (1 s) more
+or what is left of its four seconds if that is less, and has its time back if she stops doing it before the fade begins. **Every bubble
+ends in a fade**: the last `HintWatch.FADE_SECONDS` (0.4 s) of its time, obsolete or timed out, the cloud
+(`ThoughtBubble.fade_to()`) and her words (`EventBus.thought_leaving`) fade together. A thought whose test is not built yet, or that asks no move, stands its time. The U-turn arrow goes
 only on a head-on press against its barrier, since from the side no side of the barrier is the one she
 came by; pressed from a junction box (every road closure's barrier stands against one) it points back
 along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
@@ -430,3 +440,16 @@ picture and layout runs, and the engine's own data before any drawing — is
   task (`HomeArrow._draw_chevron()`) and the pointer on the screen-edge badge
   (`DangerEdge._draw_chevron()`). The player's rule names no exemption (PLAYTEST-29 3). A new symbol
   is a picture.
+
+- **How a bubble leaves, and what "she already does it" is per hint**: the player asked that no bubble
+  show while she does the right thing and that an obsolete one go "after like a second", not
+  abruptly (inbox #2042 and #2043 in dappled-hawk). The picks, built and open to the player's overturn
+  (the plan's section 12, 8 to 10): the obsolete second is 1.0 s; she has the time back if she stops doing
+  it before the fade begins (the alternative is an obsolete bubble that always goes); the fade is 0.4 s on
+  every bubble, timed out ones included (the alternative is a fade on obsolete ones only); an untrue arrow
+  comes off at once while an arrow she is following stays to the end (the alternative is the arrow staying
+  for the second); the per-hint tests, each hint owning its own (the alternative is one general "she moved
+  the arrow's way" test, which fits the arrow bubbles and not the others); and the junction's corner square
+  counting as crossing for cross the street's bubble, so it goes a second after she steps onto it whether or
+  not she then crosses (the plan names only the carriageway, the stripes and stepping toward it; the
+  alternative is the corner square keeping the bubble up).

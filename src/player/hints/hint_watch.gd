@@ -21,16 +21,31 @@ extends Node
 ## watch's**, handed to it (`setup()`), stood over her while the watch has her and freed with the
 ## watch.
 ##
-## **A show she barely saw is not counted**: a bubble taken down before it has stood
-## `COUNTED_AFTER_SECONDS` gives its show back to the ledger, whoever takes it down: its own watcher
-## (`is_over()`) or a higher hint that comes to apply and replaces it. A bubble that flashes (she
-## turns at once from a barrier a step from the junction it opens from, or the checkpoint hut's
-## bubble is replaced a tick later by the one to cross the street) leaves the lesson its three shows.
+## **A bubble leaves by fading, never by a cut** (inbox #2043 in dappled-hawk: "it shouldn't abruptly go
+## away but after like a second obsolete bubbles can go away"). When the showing watcher says she
+## already does what the bubble asks (`HintWatcher.is_obsolete()`), or that the arrow it carries has
+## stopped being true (`is_over()`: the arrow comes off the cloud that tick, an arrow being true or
+## not there), the bubble's time left becomes at most `OBSOLETE_SECONDS`; if she stops doing it before the
+## fade begins, the bubble has its time back. **The last `FADE_SECONDS` of any bubble's time, timed out
+## or obsolete, the cloud fades** (`ThoughtBubble.fade_to()`) and her words with it
+## (`EventBus.thought_leaving`); once the fade has begun the bubble is gone whatever she does.
+## A higher hint still replaces a fading bubble at once, and the exclamation mark still hides it.
+##
+## **A show she barely saw is not counted**: a bubble that had stood less than `COUNTED_AFTER_SECONDS`
+## when it was replaced by a higher hint, or when it became obsolete (judged at that moment, since
+## its obsolete second keeps it up past the count), gives its show back to the ledger. A bubble that
+## flashes (she turns at once from a barrier a step from the junction it opens from, or the checkpoint
+## hut's bubble is replaced a tick later by the one to cross the street) leaves the lesson its three shows.
 
 ## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
 ## How long, in seconds, a bubble its watcher takes down early must have stood to count as a show.
 const COUNTED_AFTER_SECONDS := 1.0
+## How long, in seconds, a bubble stands once it is obsolete: she does what it asks, or the arrow it
+## carries is no longer true.
+const OBSOLETE_SECONDS := 1.0
+## How long, in seconds, the end of every bubble's time is a fade.
+const FADE_SECONDS := 0.4
 
 var _ledger: HintLedger
 var _pictures: HintPictures
@@ -49,7 +64,15 @@ var _shown_sign: HintSign = null
 var _shown_direction := Vector2i.ZERO
 var _show_seconds := SHOW_SECONDS
 var _counted_after := COUNTED_AFTER_SECONDS
+var _obsolete_seconds := OBSOLETE_SECONDS
+var _fade_seconds := FADE_SECONDS
 var _left := 0.0
+## How long the showing bubble has been obsolete, in seconds; negative while it is not.
+var _obsolete_for := -1.0
+## How long the showing bubble had stood when it last became obsolete, in seconds.
+var _stood_when_obsolete := 0.0
+## Whether the fade of the showing bubble has been reported (`EventBus.thought_leaving`).
+var _leaving_reported := false
 ## The signals the watch reports the cloud on (`EventBus`'s script), so the bus it is handed has a
 ## class.
 const _BUS := preload("res://src/autoload/event_bus.gd")
@@ -69,11 +92,13 @@ func equip(trace: RunTrace) -> void:
 
 ## Hands the watch the ledger it counts in, the watchers it asks, highest priority first, the
 ## pictures their hints show (`HintPictures`), the signs they carry beside them (`HintSigns`), the
-## bubble it draws in, how long a bubble stays up, and how long one its watcher takes down early
-## must have stood to count as a show.
+## bubble it draws in, how long a bubble stays up, how long one its watcher takes down early must
+## have stood to count as a show, how long an obsolete bubble stands, and how long a bubble's end
+## fades.
 func setup(ledger: HintLedger, watchers: Array[HintWatcher], pictures: HintPictures,
 		signs: HintSigns, bubble: ThoughtBubble, show_seconds := SHOW_SECONDS,
-		counted_after := COUNTED_AFTER_SECONDS) -> void:
+		counted_after := COUNTED_AFTER_SECONDS, obsolete_seconds := OBSOLETE_SECONDS,
+		fade_seconds := FADE_SECONDS) -> void:
 	_ledger = ledger
 	_watchers = watchers
 	_pictures = pictures
@@ -81,6 +106,8 @@ func setup(ledger: HintLedger, watchers: Array[HintWatcher], pictures: HintPictu
 	_bubble = bubble
 	_show_seconds = show_seconds
 	_counted_after = counted_after
+	_obsolete_seconds = obsolete_seconds
+	_fade_seconds = fade_seconds
 
 ## Starts a walk: every watcher armed afresh with the walk's tutorial route (null for none), and
 ## the bubble down, and the shows each hint has left said in the run log. The day director calls it at
@@ -167,56 +194,94 @@ func _has_shows_left(watcher: HintWatcher) -> bool:
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
-		_give_back_if_barely_seen(true)
+		_give_back_if_replaced_barely_seen()
 	var id := HintKind.id_of(watcher.kind())
 	var shows := _ledger.record_show(id)
 	watcher.shown()
 	_showing = watcher
 	_left = _show_seconds
+	_obsolete_for = -1.0
+	_leaving_reported = false
 	_shown_picture = _winning_picture
 	_shown_sign = _winning_sign
 	_shown_direction = watcher.direction()
 	_raise_the_bubble()
 	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
 
-## Stands the bubble on: down when its time is out or its watcher says its moment is over (the arrow
-## it carries is no longer true), otherwise with the sign made again when the arrow's direction
-## has changed, the same picture.
+## Stands the bubble on: down when its time is out or, once it is obsolete, its second is; with the
+## arrow off while the watcher says it is untrue, otherwise with the sign made again when the arrow's
+## direction has changed, the same picture; fading over the last `_fade_seconds` of its time.
 func _keep_showing(frame: HintFrame) -> void:
 	_left -= frame.delta()
 	if _left <= 0.0:
 		_take_down()
 		return
-	if _showing.is_over(frame):
+	var arrow_untrue := _showing.is_over(frame)
+	_follow_the_obsolescence(arrow_untrue or _showing.is_obsolete(frame), frame.delta())
+	var left := _time_left()
+	if left <= 0.0:
 		_end_early()
 		return
-	var direction := _showing.direction()
+	var direction := Vector2i.ZERO if arrow_untrue else _showing.direction()
 	if direction != _shown_direction:
 		_shown_direction = direction
 		_shown_sign = _signs.of(_showing.kind(), direction)
 	_raise_the_bubble()
+	_fade(left)
 
-## Takes down a bubble whose watcher says its moment is over; one that has not stood
-## `_counted_after` seconds gives its show back.
+## Starts the bubble's obsolete second when she does what it asks, gives its time back when she stops
+## doing it before the fade has begun, and counts the second on.
+func _follow_the_obsolescence(obsolete: bool, seconds: float) -> void:
+	if _obsolete_for >= 0.0:
+		if not obsolete and _obsolete_seconds - _obsolete_for > _fade_seconds:
+			_obsolete_for = -1.0
+		else:
+			_obsolete_for += seconds
+	elif obsolete:
+		_obsolete_for = 0.0
+		_stood_when_obsolete = _show_seconds - _left
+		_trace.note("cue", "thought bubble: %s obsolete after %.2f s" % [
+				HintKind.id_of(_showing.kind()), _show_seconds - _left])
+
+## How long the showing bubble has left: its show's time, or its obsolete second's if that is less.
+func _time_left() -> float:
+	if _obsolete_for < 0.0:
+		return _left
+	return minf(_left, _obsolete_seconds - _obsolete_for)
+
+## Fades the cloud over the last `_fade_seconds` of its `left`, and says once that it is leaving.
+func _fade(left: float) -> void:
+	if left > _fade_seconds:
+		return
+	_bubble.fade_to(left / _fade_seconds)
+	if _leaving_reported:
+		return
+	_leaving_reported = true
+	if is_instance_valid(_bus):
+		_bus.thought_leaving.emit(left)
+
+## Takes down a bubble whose obsolete second is out; one that had not stood `_counted_after` seconds
+## when it became obsolete gives its show back.
 func _end_early() -> void:
-	_give_back_if_barely_seen(false)
+	if _stood_when_obsolete < _counted_after:
+		_ledger.refund_show(HintKind.id_of(_showing.kind()))
+		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [
+				HintKind.id_of(_showing.kind()), _stood_when_obsolete])
 	_take_down()
 
-## Gives the showing bubble's show back to the ledger if it has not stood `_counted_after` seconds,
-## and says so in the run log, whether it was replaced by another bubble or taken down.
-func _give_back_if_barely_seen(replaced: bool) -> void:
+## Gives the showing bubble's show back to the ledger if a higher hint replaces it before it has stood
+## `_counted_after` seconds, and says so in the run log.
+func _give_back_if_replaced_barely_seen() -> void:
 	var stood := _show_seconds - _left
 	if stood >= _counted_after:
 		return
 	var id := HintKind.id_of(_showing.kind())
 	_ledger.refund_show(id)
-	if replaced:
-		_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
-	else:
-		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [id, stood])
+	_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
 
 func _take_down() -> void:
 	_showing = null
+	_obsolete_for = -1.0
 	_shown_picture = null
 	_shown_sign = null
 	_shown_direction = Vector2i.ZERO
@@ -245,5 +310,6 @@ func _report_down() -> void:
 		return
 	_reported = &""
 	_reported_direction = Vector2i.ZERO
+	_leaving_reported = false
 	if is_instance_valid(_bus):
 		_bus.thought_taken_down.emit()

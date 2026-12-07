@@ -1,0 +1,5 @@
+26:   0.0  cue      thought bubble: way_to_park (show 1)
+32:   0.0  cue      thought bubble: walk_wide (show 1)
+33:   0.0  cue      thought bubble: walk_wide replaced after 0.03 s, its show given back
+34:   0.0  cue      thought bubble: back_to_route (show 1)
+38:   0.0  cue      thought bubble: back_to_route obsolete after 1.17 s

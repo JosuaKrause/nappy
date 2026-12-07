@@ -274,3 +274,7 @@ signal thought_put_up(hint: StringName, direction: Vector2i)
 ## The thought bubble came down: its time ran out, its watcher ended it, a walk began or the
 ## exclamation mark took her column. Said once per coming down, never while none stands.
 signal thought_taken_down()
+## The thought bubble over her begins its last `seconds` and fades out, its time run out or made obsolete
+## by her doing what it asks: said once per bubble, as the fade begins, so the HUD fades her words over
+## the same seconds and the two leave together. `thought_taken_down` follows when they are gone.
+signal thought_leaving(seconds: float)

@@ -23,9 +23,9 @@ extends HintWatcher
 ##
 ## **An arrow is true or it is not there** (inbox #1830 in jolly-llama): the direction is read from the
 ## route and the world every tick and never from her heading, which only says whether to speak. With
-## none there is no bubble, and a bubble that is up comes down the tick its direction is no longer the
-## one it went up with or she has walked `WALKED_BACK_PIXELS` the arrow's way (inbox #1860 in
-## speckled-ibis).
+## none there is no bubble, and a bubble that is up loses its arrow the tick its direction is no longer the
+## one it went up with (`is_over()`), and is obsolete once she has walked `WALKED_BACK_PIXELS` the
+## arrow's way (inbox #1860 in speckled-ibis) or is beside the park (`is_obsolete()`).
 ##
 ## **One bubble per time she goes wrong**: going up disarms the watcher, and it is armed again by one
 ## step the right way on the route, further along than the lowest point she stood at since the bubble
@@ -56,6 +56,8 @@ var _off_for := 0.0
 var _armed := true
 var _reached_the_park := false
 var _beside_the_park := false
+## Whether she stands on the route's ground as of the last tick.
+var _on_the_route := false
 ## Where she is along the route, in steps: on it her tile's `steps_along()`, off it the last route
 ## tile's less the walk back, and the furthest this has been while armed and the lowest since the
 ## bubble went up.
@@ -90,6 +92,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	_armed = true
 	_reached_the_park = false
 	_beside_the_park = false
+	_on_the_route = false
 	_position = 0
 	_last_on_the_route = 0
 	_furthest = 0
@@ -104,14 +107,23 @@ func begin_walk(route: TutorialRoute) -> void:
 func direction() -> Vector2i:
 	return _direction
 
-## Whether the bubble's moment has passed: she is beside the park, its direction is no longer the one
-## it went up with, or she has walked the arrow's way. Reads what `asks()` worked out this tick.
+## Whether the arrow has stopped being true: its direction is another one than the bubble went up with,
+## or she has stood off the route for `OFF_ROUTE_SECONDS` and no walk back exists. **A direction of none
+## while she stands on the route is not an untrue arrow**: she has followed it, and an arrow she is
+## following stays to the end. Reads what `asks()` worked out this tick.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
+	if _direction == Vector2i.ZERO:
+		return not _on_the_route and _off_for >= OFF_ROUTE_SECONDS
+	return _direction != _shown_direction
+
+## Whether she already does what the bubble asks: she is beside the park or in it, or has walked the
+## arrow's way. Reads what `asks()` worked out this tick.
+##
+## Overrides HintWatcher.is_obsolete.
+func is_obsolete(_frame: HintFrame) -> bool:
 	if _route == null or _reached_the_park or _beside_the_park:
-		return true
-	if _direction == Vector2i.ZERO or _direction != _shown_direction:
 		return true
 	return _along_of(_where) - _furthest_against >= WALKED_BACK_PIXELS
 
@@ -130,6 +142,7 @@ func asks(frame: HintFrame) -> bool:
 		return false
 	_beside_the_park = _route.is_beside_its_park(tile)
 	var on_the_route := _route.runs_over(tile)
+	_on_the_route = on_the_route
 	if on_the_route:
 		_last_on_the_route = _route.steps_along(tile)
 		_position = _last_on_the_route
