@@ -1,0 +1,211 @@
+atlases: baking (png mode) -- no bake manifest: nothing has been baked yet
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bake_atlases: buildings          73 members  570x394  extrude padding  88% fill
+bake_atlases: crowd              35 members  194x250  transparent padding  92% fill
+bake_atlases: decoration         17 members  190x220  transparent padding  73% fill
+bake_atlases: events            559 members  1290x792  transparent padding  92% fill
+bake_atlases: father             30 members  168x242  transparent padding  96% fill
+bake_atlases: ground             42 members  206x240  extrude padding  98% fill
+bake_atlases: interior           33 members  428x326  extrude padding  96% fill
+bake_atlases: mother             30 members  168x242  transparent padding  96% fill
+bake_atlases: shadows             1 members  100x100  transparent padding  96% fill
+bake_atlases: street_kit         26 members  534x392  transparent padding  85% fill
+bake_atlases: stroller            5 members  104x66  transparent padding  83% fill
+bake_atlases: ui                 22 members  522x310  transparent padding  96% fill
+bake_atlases: 873 regions over 12 pages in png mode, 6948 ms
+The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=4400
+WALKSCRIPT day 1 seed 4400 [bare] LINE: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
+WALKTRAIL day 1 seed 4400 [bare] LINE: 0.40@95.7@0.50@95.7@0.50@95.7@0.45@94.4@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.36@55.9@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.36@56.9@0.50@90.0@0.50@90.0@0.41@13.4@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@270.0@0.50@270.0@0.41@284.2@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@251.6@
+BUBBLES day 1 seed 4400 [bare] LINE: 77 lines, walked 25.5 s
+    0.1 VAN moving_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.5 VAN moving_van tile (81, 84) inward (0, -1) in view true asks false, 192 px away
+    0.8 VAN moving_van tile (82, 84) inward (0, -1) in view true asks false, 175 px away
+    1.2 UP walk_wide/keep_away/homeless_yeller dir (0, 0), 292 px away
+    1.2 VAN moving_van tile (83, 84) inward (0, -1) in view true asks false, 157 px away
+    1.2 SIGHT keep_away/homeless_yeller, 161 px away
+    1.5 VAN moving_van tile (84, 84) inward (0, 0) in view true asks false, 149 px away
+    1.5 SIGHT fine_far/market_stall, 248 px away
+    2.0 VAN moving_van tile (85, 84) inward (0, 0) in view true asks false, 144 px away
+    2.3 VAN moving_van tile (86, 84) inward (0, 0) in view true asks false, 145 px away
+    2.5 OBSOLETE (thought bubble: walk_wide obsolete after 1.30 s)
+    2.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.3 s, released by its thought was obsolete (at 2.5); the rim's share of full at the first frame 0.20
+    2.6 VAN moving_van tile (87, 84) inward (0, 0) in view true asks false, 152 px away
+    3.0 VAN moving_van tile (88, 84) inward (0, 0) in view true asks false, 144 px away
+    3.3 VAN moving_van tile (89, 84) inward (0, 0) in view true asks false, 145 px away
+    3.6 DOWN
+    3.7 VAN moving_van tile (90, 84) inward (0, -1) in view true asks false, 153 px away
+    4.1 VAN moving_van tile (91, 84) inward (0, -1) in view true asks false, 169 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 WANTED the glow's line: walk_wide/cross, which took the line
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view true asks false, 185 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    4.4 GLOWEND after 1.9 s, 1.9 s of rim drawn under it
+    4.7 VAN moving_van tile (93, 84) inward (0, -1) in view true asks false, 204 px away
+    5.1 VAN moving_van tile (94, 84) inward (0, -1) in view true asks false, 231 px away
+    5.4 VAN moving_van tile (95, 84) inward (0, -1) in view true asks false, 253 px away
+    5.8 VAN moving_van tile (96, 84) inward (0, -1) in view true asks false, 284 px away
+    6.2 VAN moving_van tile (97, 84) inward (0, -1) in view true asks false, 316 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 2.90 s)
+    8.4 DOWN
+    8.8 VAN delivery_van tile (99, 79) inward (-1, 0) in view false asks false, 313 px away
+    8.9 VAN delivery_van tile (99, 78) inward (-1, 0) in view false asks false, 304 px away
+    9.3 VAN delivery_van tile (99, 77) inward (-1, 0) in view false asks false, 268 px away
+    9.7 VAN delivery_van tile (99, 76) inward (-1, 0) in view false asks false, 231 px away
+   10.0 VAN delivery_van tile (99, 75) inward (0, 0) in view false asks false, 204 px away
+   10.1 VAN delivery_van tile (99, 75) inward (0, 0) in view true asks false, 195 px away
+   10.4 VAN delivery_van tile (99, 74) inward (0, 0) in view true asks false, 168 px away
+   10.7 VAN delivery_van tile (99, 73) inward (0, 0) in view true asks false, 140 px away
+   11.0 VAN delivery_van tile (99, 72) inward (0, 0) in view true asks false, 113 px away
+   11.4 VAN delivery_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   12.1 VAN delivery_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   12.2 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 322 px away
+   12.2 SIGHT not_that_way/leaf_blower, 282 px away
+   12.4 VAN delivery_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   12.8 VAN delivery_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   13.2 VAN delivery_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   13.5 VAN delivery_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   13.9 VAN delivery_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   14.2 VAN delivery_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   14.5 VAN delivery_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   14.9 VAN delivery_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   15.1 VAN moving_van tile (102, 65) inward (1, 0) in view true asks false, 172 px away
+   15.3 VAN moving_van tile (102, 64) inward (1, 0) in view true asks false, 157 px away
+   15.6 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 134 px away
+   15.9 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 113 px away
+   16.2 DOWN
+   16.3 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 91 px away
+   16.7 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 80 px away
+   17.0 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 83 px away
+   17.4 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 89 px away
+   17.4 SIGHT keep_away/homeless_yeller, 223 px away
+   17.7 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 81 px away
+   18.0 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 82 px away
+   18.4 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 118 px away
+   18.8 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 136 px away
+   19.1 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 108 px away
+   19.8 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 96 px away
+   20.2 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 120 px away
+   20.5 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 142 px away
+   20.9 VAN moving_van tile (99, 52) inward (-1, 0) in view true asks false, 173 px away
+   21.0 VAN moving_van tile (99, 52) inward (-1, 0) in view false asks false, 181 px away
+   21.2 VAN moving_van tile (99, 51) inward (-1, 0) in view false asks false, 198 px away
+   21.5 VAN moving_van tile (99, 50) inward (-1, 0) in view false asks false, 223 px away
+   21.9 VAN moving_van tile (99, 49) inward (-1, 0) in view false asks false, 258 px away
+   22.3 VAN moving_van tile (99, 48) inward (-1, 0) in view false asks false, 292 px away
+   22.5 UP way_to_park/-/- dir (0, 0), 0 px away
+   22.6 VAN moving_van tile (99, 47) inward (0, 0) in view false asks false, 319 px away
+MOMENTS day 1 seed 4400 [bare] LINE: 2.5 keep_away/homeless_yeller PLAINTEXT - 187px | 6.3 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 4400 [bare] LINE: walk_wide/keep_away/homeless_yeller 1.2..3.6 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 12.2..16.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 4400 [bare] LINE: homeless_yeller drawn 2.5..5.5, 3.1 s in all, 0.5 s of them on a crosswalk
+RIM day 1 seed 4400 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 4400 [bare] LINE: homeless_yeller drawn 18.4..22.8, 4.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 4400 [bare] LINE: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 18.1 s
+GLOWLINE day 1 seed 4400 [bare] LINE: at 2.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 2.5)), 1.9 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=4400
+WALKSCRIPT day 1 seed 4400 [bare] CROSSING: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
+WALKTRAIL day 1 seed 4400 [bare] CROSSING: 0.40@95.7@0.50@95.7@0.50@95.7@0.45@94.4@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@270.0@0.50@270.0@0.40@183.1@0.50@180.0@0.49@180.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.36@56.4@0.50@0.2@0.50@0.2@0.49@0.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@76.6@0.50@90.0@0.50@90.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@345.8@0.50@270.0@0.50@270.0@0.36@304.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.38@345.4@
+BUBBLES day 1 seed 4400 [bare] CROSSING: 88 lines, walked 30.4 s
+    0.1 VAN moving_van tile (80, 84) inward (0, -1) in view true asks false, 218 px away
+    0.5 VAN moving_van tile (81, 84) inward (0, -1) in view true asks false, 192 px away
+    0.8 VAN moving_van tile (82, 84) inward (0, -1) in view true asks false, 175 px away
+    1.2 UP walk_wide/keep_away/homeless_yeller dir (0, 0), 292 px away
+    1.2 VAN moving_van tile (83, 84) inward (0, -1) in view true asks false, 157 px away
+    1.2 SIGHT keep_away/homeless_yeller, 161 px away
+    1.5 VAN moving_van tile (84, 84) inward (0, 0) in view true asks false, 149 px away
+    1.5 SIGHT fine_far/market_stall, 248 px away
+    2.0 VAN moving_van tile (85, 84) inward (0, 0) in view true asks false, 144 px away
+    2.3 VAN moving_van tile (86, 84) inward (0, 0) in view true asks false, 145 px away
+    2.5 OBSOLETE (thought bubble: walk_wide obsolete after 1.30 s)
+    2.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.3 s, released by its thought was obsolete (at 2.5); the rim's share of full at the first frame 0.20
+    2.6 VAN moving_van tile (87, 84) inward (0, 0) in view true asks false, 152 px away
+    3.0 VAN moving_van tile (88, 84) inward (0, 0) in view true asks false, 144 px away
+    3.3 VAN moving_van tile (89, 84) inward (0, 0) in view true asks false, 145 px away
+    3.6 DOWN
+    3.7 VAN moving_van tile (90, 84) inward (0, -1) in view true asks false, 153 px away
+    4.1 VAN moving_van tile (91, 84) inward (0, -1) in view true asks false, 169 px away
+    4.4 UP walk_wide/cross/dog_walker dir (0, 0), 255 px away
+    4.4 WANTED the glow's line: walk_wide/cross, which took the line
+    4.4 CROSS by the crosswalk
+    4.4 VAN moving_van tile (92, 84) inward (0, -1) in view true asks false, 185 px away
+    4.4 SIGHT cross/dog_walker, 255 px away
+    4.4 GLOWEND after 1.9 s, 1.9 s of rim drawn under it
+    4.7 VAN moving_van tile (91, 84) inward (0, -1) in view true asks false, 180 px away
+    5.0 VAN moving_van tile (90, 84) inward (0, -1) in view true asks false, 165 px away
+    5.4 VAN moving_van tile (89, 84) inward (0, 0) in view true asks false, 150 px away
+    5.7 VAN moving_van tile (89, 85) inward (0, 0) in view true asks false, 157 px away
+    5.9 VAN moving_van tile (89, 85) inward (0, 0) in view false asks false, 175 px away
+    6.0 VAN moving_van tile (89, 86) inward (0, 0) in view false asks false, 184 px away
+    6.3 VAN moving_van tile (89, 87) inward (0, 0) in view false asks false, 211 px away
+    6.7 VAN moving_van tile (89, 88) inward (0, 0) in view false asks false, 247 px away
+    7.0 VAN moving_van tile (89, 89) inward (0, 0) in view false asks false, 274 px away
+    7.2 VAN moving_van tile (90, 89) inward (0, 1) in view false asks true, 277 px away
+    7.6 VAN moving_van tile (91, 89) inward (0, 1) in view false asks true, 286 px away
+    7.9 VAN moving_van tile (92, 89) inward (0, 1) in view false asks true, 295 px away
+    8.3 VAN moving_van tile (93, 89) inward (0, 1) in view false asks true, 311 px away
+    8.4 DOWN
+    8.5 UP cross_street/-/- dir (0, -1), 0 px away
+   10.3 OBSOLETE (thought bubble: cross_street obsolete after 1.80 s)
+   11.4 DOWN
+   13.7 VAN delivery_van tile (99, 79) inward (-1, 0) in view false asks false, 313 px away
+   13.8 VAN delivery_van tile (99, 78) inward (-1, 0) in view false asks false, 304 px away
+   14.2 VAN delivery_van tile (99, 77) inward (-1, 0) in view false asks false, 268 px away
+   14.6 VAN delivery_van tile (99, 76) inward (-1, 0) in view false asks false, 231 px away
+   14.9 VAN delivery_van tile (99, 75) inward (0, 0) in view false asks false, 204 px away
+   15.0 VAN delivery_van tile (99, 75) inward (0, 0) in view true asks false, 195 px away
+   15.3 VAN delivery_van tile (99, 74) inward (0, 0) in view true asks false, 168 px away
+   15.6 VAN delivery_van tile (99, 73) inward (0, 0) in view true asks false, 140 px away
+   15.9 VAN delivery_van tile (99, 72) inward (0, 0) in view true asks false, 113 px away
+   16.3 VAN delivery_van tile (99, 71) inward (0, 0) in view true asks false, 77 px away
+   17.0 VAN delivery_van tile (100, 71) inward (0, 0) in view true asks false, 52 px away
+   17.1 UP walk_wide/not_that_way/leaf_blower dir (0, 0), 322 px away
+   17.1 SIGHT not_that_way/leaf_blower, 282 px away
+   17.3 VAN delivery_van tile (101, 71) inward (0, 0) in view true asks false, 68 px away
+   17.7 VAN delivery_van tile (102, 71) inward (0, 0) in view true asks false, 97 px away
+   18.1 VAN delivery_van tile (102, 70) inward (0, 0) in view true asks false, 119 px away
+   18.4 VAN delivery_van tile (102, 69) inward (1, 0) in view true asks false, 113 px away
+   18.8 VAN delivery_van tile (102, 68) inward (1, 0) in view true asks false, 115 px away
+   19.1 VAN delivery_van tile (102, 67) inward (1, 0) in view true asks false, 124 px away
+   19.4 VAN delivery_van tile (102, 66) inward (1, 0) in view true asks false, 138 px away
+   19.8 VAN delivery_van tile (102, 65) inward (1, 0) in view true asks false, 162 px away
+   20.0 VAN moving_van tile (102, 65) inward (1, 0) in view true asks false, 172 px away
+   20.2 VAN moving_van tile (102, 64) inward (1, 0) in view true asks false, 157 px away
+   20.5 VAN moving_van tile (102, 63) inward (1, 0) in view true asks false, 134 px away
+   20.8 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 113 px away
+   21.1 DOWN
+   21.2 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 91 px away
+   21.6 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 80 px away
+   21.9 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 83 px away
+   22.3 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 89 px away
+   22.6 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 81 px away
+   22.8 SIGHT between/homeless_yeller, 198 px away
+   22.9 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 82 px away
+   23.3 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 118 px away
+   23.7 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 136 px away
+   24.0 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 108 px away
+   24.7 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 96 px away
+   25.1 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 120 px away
+   25.4 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 142 px away
+   25.8 VAN moving_van tile (99, 52) inward (-1, 0) in view true asks false, 173 px away
+   25.9 VAN moving_van tile (99, 52) inward (-1, 0) in view false asks false, 181 px away
+   26.1 VAN moving_van tile (99, 51) inward (-1, 0) in view false asks false, 198 px away
+   26.4 VAN moving_van tile (99, 50) inward (-1, 0) in view false asks false, 223 px away
+   26.8 VAN moving_van tile (99, 49) inward (-1, 0) in view false asks false, 258 px away
+   27.2 VAN moving_van tile (99, 48) inward (-1, 0) in view false asks false, 292 px away
+   27.4 UP way_to_park/-/- dir (0, 0), 0 px away
+   27.5 VAN moving_van tile (99, 47) inward (0, 0) in view false asks false, 319 px away
+MOMENTS day 1 seed 4400 [bare] CROSSING: 2.5 keep_away/homeless_yeller PLAINTEXT - 187px
+SHOWS day 1 seed 4400 [bare] CROSSING: walk_wide/keep_away/homeless_yeller 1.2..3.6 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 17.1..21.1 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 4400 [bare] CROSSING: homeless_yeller drawn 2.5..8.7, 6.2 s in all, 1.2 s of them on a crosswalk
+RIM day 1 seed 4400 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 4400 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 4400 [bare] CROSSING: homeless_yeller drawn 22.8..26.6, 3.9 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 4400 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 23.0 s
+GLOWLINE day 1 seed 4400 [bare] CROSSING: at 2.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 2.5)), 1.9 s of rim under it, rim share at first frame 0.20
+-- dotted_hare_glow_first.gd               5460 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/dotted_hare_glow_first.gd. Not a green build.

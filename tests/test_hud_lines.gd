@@ -25,6 +25,13 @@ func run(t: TestRunner) -> void:
 	_test_learned_lessons_say_no_glow_line(t)
 	_test_the_glow_line_waits_under_the_run_lesson(t)
 	_test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t)
+	_test_a_cross_moment_after_the_plain_text_says_the_cross_text(t)
+	_test_a_cross_moment_first_says_the_cross_text_only(t)
+	_test_the_plain_text_is_said_once(t)
+	_test_a_lost_attempt_gives_both_texts_back(t)
+	_test_the_refund_is_of_what_the_showing_counted(t)
+	_test_a_save_from_before_the_cross_count(t)
+	_test_a_saved_run_says_neither_text_again(t)
 
 func _lines(ledger: HintLedger = null) -> HudLines:
 	return HudLines.new(ledger if ledger != null else HintLedger.new())
@@ -341,3 +348,156 @@ func _test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t: Te
 	lines.rim_is_drawn(THING + 1, true)
 	lines.the_thought_is_obsolete()
 	t.check(lines.shows_the_glow(), "and, not fading, it can raise the glow's line")
+
+# ---------------------------------------------------------------- the two texts ---
+
+## The thing `thing` of `case` has its thought up, its rim drawn and its thought obsolete: the moment the glow's line
+## waits for.
+func _moment(lines: HudLines, case: SeenCase.Kind, thing := THING) -> void:
+	_put_up(lines, case, thing)
+	lines.rim_is_drawn(thing, true)
+	lines.the_thought_is_obsolete()
+
+## Her words stand `seconds`, in frames of a tenth, and at every frame the teaching label and her words are never
+## both set: one line of text at a time.
+func _stand_one_line(t: TestRunner, lines: HudLines, seconds: float, why: String) -> void:
+	var both := 0
+	for i in int(round(seconds * 10.0)):
+		lines.step(0.1)
+		if lines.teaching_line() != "" and lines.words_line() != "":
+			both += 1
+	t.check(both == 0, "%s: never two texts in a frame" % why)
+
+## Nothing is said after a text was said: the line itself is empty and no glow stands, which `_silent()` cannot check
+## once `glow_line` is spent.
+func _says_nothing(t: TestRunner, lines: HudLines, why: String) -> void:
+	_stand(lines, 0.5)
+	t.check(lines.teaching_line() == "" and not lines.shows_the_glow(), why)
+
+## The glow's line stands now with `text`.
+func _says(t: TestRunner, lines: HudLines, text: String, why: String) -> void:
+	t.check(lines.shows_the_glow() and lines.teaching_line() == text, why)
+
+## A moment of `case` says its text in full: it goes up and stands out its three seconds.
+func _said_in_full(t: TestRunner, lines: HudLines, case: SeenCase.Kind, text: String, thing: int, why: String) -> void:
+	_moment(lines, case, thing)
+	_says(t, lines, text, why)
+	_stand(lines, HudLines.GLOW_LINE_SECONDS + 0.5)
+
+## A thought that asks a move takes the line at once: the glow's line it covers is cut.
+func _turn_back(lines: HudLines) -> void:
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.TURN_BACK), Vector2i.ZERO, &"", 0)
+	lines.the_thought_is_down()
+
+func _test_a_cross_moment_after_the_plain_text_says_the_cross_text(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	var lines := _lines(ledger)
+	_moment(lines, SeenCase.Kind.KEEP_AWAY)
+	_says(t, lines, Texts.GLOW_LESSON, "a man to keep away from comes first: the plain text")
+	_stand_one_line(t, lines, 1.9, "the plain text standing")
+	_put_up(lines, SeenCase.Kind.CROSS, THING + 1)
+	t.check(not lines.shows_the_glow() and lines.words_line() == Texts.THOUGHT_CROSS_AT_THE_CROSSWALK,
+			"a cross thought about another thing takes the line from it, as a thought that asks a move does")
+	lines.rim_is_drawn(THING + 1, true)
+	_stand_one_line(t, lines, HudLines.WORDS_FIRST_SECONDS - 0.1, "the cross thought's words standing")
+	t.check(lines.teaching_line() == "" and lines.words_line() == Texts.THOUGHT_CROSS_AT_THE_CROSSWALK,
+			"her words stand their two seconds before the glow's line may take the line")
+	_stand_one_line(t, lines, 0.2, "the two seconds out")
+	t.check(lines.shows_the_glow() and lines.teaching_line() == Texts.GLOW_LESSON_CROSS and lines.words_line() == "",
+			"then the cross text goes up, and her words are empty under it")
+	_stand_one_line(t, lines, HudLines.GLOW_LINE_SECONDS + 0.5, "the cross text standing")
+	_moment(lines, SeenCase.Kind.CROSS, THING + 2)
+	_says_nothing(t, lines, "a further cross thing says nothing")
+	_moment(lines, SeenCase.Kind.KEEP_AWAY, THING + 3)
+	_says_nothing(t, lines, "and a further keep-away thing says nothing")
+	t.check(not ledger.has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN)
+			and not ledger.has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"both texts are counted")
+
+func _test_a_cross_moment_first_says_the_cross_text_only(t: TestRunner) -> void:
+	var lines := _lines()
+	_said_in_full(t, lines, SeenCase.Kind.CROSS, Texts.GLOW_LESSON_CROSS, THING, "a cross moment first: the cross text")
+	_moment(lines, SeenCase.Kind.KEEP_AWAY, THING + 1)
+	_says_nothing(t, lines, "a keep-away moment after it says nothing: the cross text holds the plain sentence")
+	_moment(lines, SeenCase.Kind.CROSS, THING + 2)
+	_says_nothing(t, lines, "and a second cross moment says nothing")
+
+func _test_the_plain_text_is_said_once(t: TestRunner) -> void:
+	var lines := _lines()
+	_said_in_full(t, lines, SeenCase.Kind.KEEP_AWAY, Texts.GLOW_LESSON, THING, "a keep-away moment says the plain text")
+	_moment(lines, SeenCase.Kind.BETWEEN, THING + 1)
+	_says_nothing(t, lines, "a second moment to pass on her way says nothing")
+
+func _test_a_lost_attempt_gives_both_texts_back(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	ledger.photograph()
+	var lines := _lines(ledger)
+	_said_in_full(t, lines, SeenCase.Kind.KEEP_AWAY, Texts.GLOW_LESSON, THING, "the plain text")
+	_said_in_full(t, lines, SeenCase.Kind.CROSS, Texts.GLOW_LESSON_CROSS, THING + 1, "then the cross text")
+	ledger.give_back()
+	var retried := _lines(ledger)
+	_moment(retried, SeenCase.Kind.KEEP_AWAY)
+	_says(t, retried, Texts.GLOW_LESSON, "a lost attempt says the plain text again at a keep-away moment")
+	var again := _lines(ledger)
+	ledger.give_back()
+	_moment(again, SeenCase.Kind.CROSS)
+	_says(t, again, Texts.GLOW_LESSON_CROSS, "and the cross text again at a cross moment")
+
+func _test_the_refund_is_of_what_the_showing_counted(t: TestRunner) -> void:
+	# A first cross text cut under a second counts nothing.
+	var lines := _lines()
+	_moment(lines, SeenCase.Kind.CROSS)
+	_says(t, lines, Texts.GLOW_LESSON_CROSS, "a cross moment says the cross text")
+	_stand(lines, 0.5)
+	_turn_back(lines)
+	_moment(lines, SeenCase.Kind.KEEP_AWAY, THING + 1)
+	_says(t, lines, Texts.GLOW_LESSON, "cut under a second, both ids are back: a keep-away moment says the plain text")
+	_stand(lines, HudLines.GLOW_LINE_SECONDS + 0.5)
+	_moment(lines, SeenCase.Kind.CROSS, THING + 2)
+	_says(t, lines, Texts.GLOW_LESSON_CROSS, "and a cross moment says the cross text")
+	# A plain text cut under a second by a cross thought: the cross text follows at that thought's moment.
+	var cut := _lines()
+	_moment(cut, SeenCase.Kind.KEEP_AWAY)
+	_put_up(cut, SeenCase.Kind.CROSS, THING + 1)
+	cut.rim_is_drawn(THING + 1, true)
+	cut.the_thought_is_obsolete()
+	_says(t, cut, Texts.GLOW_LESSON_CROSS, "a plain text cut at once: the cross thought's own moment says the cross text")
+	_stand(cut, HudLines.GLOW_LINE_SECONDS + 0.5)
+	_moment(cut, SeenCase.Kind.KEEP_AWAY, THING + 2)
+	_says_nothing(t, cut, "and a later keep-away moment says nothing")
+	# The plain text in full, then a follow-up cross text cut under a second counts only the cross id.
+	var follow := _lines()
+	_said_in_full(t, follow, SeenCase.Kind.KEEP_AWAY, Texts.GLOW_LESSON, THING, "the plain text in full")
+	_moment(follow, SeenCase.Kind.CROSS, THING + 1)
+	_says(t, follow, Texts.GLOW_LESSON_CROSS, "a cross moment after it says the cross text")
+	_stand(follow, 0.5)
+	_turn_back(follow)
+	_moment(follow, SeenCase.Kind.KEEP_AWAY, THING + 2)
+	_says_nothing(t, follow, "cut under a second, the plain text is still spent: a keep-away moment says nothing")
+	_moment(follow, SeenCase.Kind.CROSS, THING + 3)
+	_says(t, follow, Texts.GLOW_LESSON_CROSS, "and a later cross moment says the cross text again")
+
+func _test_a_save_from_before_the_cross_count(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	ledger.restore({"shown": {"glow_line": 1}, "dawn_shown": {"glow_line": 1}})
+	var lines := _lines(ledger)
+	_moment(lines, SeenCase.Kind.KEEP_AWAY)
+	_says_nothing(t, lines, "a run saved with the glow's line spent says no plain text again")
+	_moment(lines, SeenCase.Kind.CROSS, THING + 1)
+	_says(t, lines, Texts.GLOW_LESSON_CROSS, "and says the cross text at its next cross moment")
+	_stand(lines, HudLines.GLOW_LINE_SECONDS + 0.5)
+	_moment(lines, SeenCase.Kind.CROSS, THING + 2)
+	_says_nothing(t, lines, "once")
+
+func _test_a_saved_run_says_neither_text_again(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	var lines := _lines(ledger)
+	_said_in_full(t, lines, SeenCase.Kind.KEEP_AWAY, Texts.GLOW_LESSON, THING, "the plain text")
+	_said_in_full(t, lines, SeenCase.Kind.CROSS, Texts.GLOW_LESSON_CROSS, THING + 1, "the cross text")
+	var restored := HintLedger.new()
+	restored.restore(ledger.to_data())
+	var later := _lines(restored)
+	_moment(later, SeenCase.Kind.KEEP_AWAY)
+	_says_nothing(t, later, "a saved run does not say the plain text again")
+	_moment(later, SeenCase.Kind.CROSS, THING + 1)
+	_says_nothing(t, later, "nor the cross text")

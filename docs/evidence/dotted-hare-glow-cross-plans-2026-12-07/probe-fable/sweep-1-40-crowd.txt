@@ -1,0 +1,667 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=1
+MOMENTS day 1 seed 1 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 1 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1 [crowd] LINE: leaf_blower drawn 13.2..13.7, 0.6 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 1 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=1
+MOMENTS day 1 seed 1 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 1 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/leaf_blower 15.8..19.8 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1 [crowd] CROSSING: leaf_blower drawn 18.4..19.2, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 1 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=2
+MOMENTS day 1 seed 2 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.2 keep_away/homeless_yeller PLAINTEXT - 57px
+SHOWS day 1 seed 2 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/market_stall 12.2..16.2 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 2 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 2 [crowd] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 2 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 2 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=2
+MOMENTS day 1 seed 2 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT L6 19px
+SHOWS day 1 seed 2 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/market_stall 8.6..12.6 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 2 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 2 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 2 [crowd] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 2 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
+GLOWLINE day 1 seed 2 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 23.6)), 1.5 s of rim under it, rim share at first frame 0.45
+[RunState] run started, seed=3
+MOMENTS day 1 seed 3 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 3 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/leaf_blower 10.1..13.5 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 3 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] LINE: leaf_blower drawn 10.5..11.4, 1.0 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] LINE: leaf_blower drawn 18.0..20.2, 2.3 s in all, 1.0 s of them on a crosswalk
+TEXT day 1 seed 3 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 3 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=3
+MOMENTS day 1 seed 3 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 3 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/keep_away/leaf_blower 15.0..18.4 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 3 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] CROSSING: leaf_blower drawn 15.5..16.2, 0.8 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 3 [crowd] CROSSING: leaf_blower drawn 22.8..25.0, 2.3 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 3 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 3 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.39
+[RunState] run started, seed=4
+MOMENTS day 1 seed 4 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 10.5 keep_away/leaf_blower PLAINTEXT - 177px | 18.0 between/homeless_yeller PLAINTEXT - 164px
+SHOWS day 1 seed 4 [crowd] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/keep_away/leaf_blower 8.6..12.5 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 4 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 4 [crowd] LINE: leaf_blower drawn 9.7..13.6, 2.6 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 4 [crowd] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 4 [crowd] LINE: longest unbroken stretch 12.4 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.9 s
+GLOWLINE day 1 seed 4 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=4
+MOMENTS day 1 seed 4 [crowd] CROSSING: 15.4 keep_away/leaf_blower PLAINTEXT - 177px | 21.7 keep_away/homeless_yeller PLAINTEXT - 144px
+SHOWS day 1 seed 4 [crowd] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/keep_away/leaf_blower 13.5..17.4 | walk_wide/keep_away/homeless_yeller 19.8..23.8 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 4 [crowd] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 4 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 4 [crowd] CROSSING: leaf_blower drawn 14.6..18.5, 2.5 s in all, 0.6 s of them on a crosswalk
+RIM day 1 seed 4 [crowd] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 4 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 9.0 s
+GLOWLINE day 1 seed 4 [crowd] CROSSING: at 15.4 s about leaf_blower/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 1.5 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=5
+MOMENTS day 1 seed 5 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 5 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/cafe_tables 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 5 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 5 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 5 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 5 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=5
+MOMENTS day 1 seed 5 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 5 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/cafe_tables 15.8..19.8 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 5 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 5 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 5 [crowd] CROSSING: leaf_blower drawn 10.3..10.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 5 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 5 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 5 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=6
+MOMENTS day 1 seed 6 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.2 keep_away/homeless_yeller PLAINTEXT - 57px
+SHOWS day 1 seed 6 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 12.5..16.3 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 6 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 6 [crowd] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 6 [crowd] LINE: leaf_blower drawn 20.3..22.5, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 6 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 6 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=6
+MOMENTS day 1 seed 6 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT L6 19px
+SHOWS day 1 seed 6 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/leaf_blower 17.4..21.4 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 6 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 6 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 6 [crowd] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 6 [crowd] CROSSING: leaf_blower drawn 25.2..27.4, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 6 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
+GLOWLINE day 1 seed 6 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 23.6)), 1.5 s of rim under it, rim share at first frame 0.48
+[RunState] run started, seed=7
+MOMENTS day 1 seed 7 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 7 [crowd] LINE: walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 7 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 7 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 7 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 7 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=7
+MOMENTS day 1 seed 7 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 7 [crowd] CROSSING: walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 7 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 7 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 7 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 7 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=8
+MOMENTS day 1 seed 8 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 8 [crowd] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 8 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 8 [crowd] LINE: leaf_blower drawn 16.4..18.7, 2.4 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 8 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 8 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=8
+MOMENTS day 1 seed 8 [crowd] CROSSING: 
+SHOWS day 1 seed 8 [crowd] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 16.6..20.6 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 8 [crowd] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 8 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 8 [crowd] CROSSING: leaf_blower drawn 21.3..23.6, 2.4 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 8 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 8 [crowd] CROSSING: never said
+[RunState] run started, seed=9
+MOMENTS day 1 seed 9 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 9 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 9 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 9 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 9 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 9 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=9
+MOMENTS day 1 seed 9 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 9 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 9 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 9 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 9 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 9 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 9 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.39
+[RunState] run started, seed=10
+MOMENTS day 1 seed 10 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.5 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 10 [crowd] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.1..14.1 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 10 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 10 [crowd] LINE: leaf_blower drawn 10.7..11.1, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 10 [crowd] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 10 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 10 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=10
+MOMENTS day 1 seed 10 [crowd] CROSSING: 22.2 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 10 [crowd] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.7..12.0 | walk_wide/not_that_way/leaf_blower 15.0..19.0 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 10 [crowd] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 10 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 10 [crowd] CROSSING: leaf_blower drawn 15.8..15.8, 0.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 10 [crowd] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 10 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 10 [crowd] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.96
+[RunState] run started, seed=11
+MOMENTS day 1 seed 11 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 11.2 keep_away/leaf_blower PLAINTEXT - 92px | 17.9 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 11 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/keep_away/leaf_blower 10.0..12.3 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 11 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 11 [crowd] LINE: leaf_blower drawn 9.9..12.8, 3.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 11 [crowd] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 11 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 11 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=11
+MOMENTS day 1 seed 11 [crowd] CROSSING: 21.6 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 11 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..12.5 | walk_wide/keep_away/homeless_yeller 20.3..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 11 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 11 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 11 [crowd] CROSSING: leaf_blower drawn 14.8..17.7, 3.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 11 [crowd] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 11 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 11 [crowd] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.91
+[RunState] run started, seed=12
+MOMENTS day 1 seed 12 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 12 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.1..14.1 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 12 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] LINE: leaf_blower drawn 10.7..11.1, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] LINE: leaf_blower drawn 18.0..20.2, 2.3 s in all, 1.0 s of them on a crosswalk
+TEXT day 1 seed 12 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 12 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=12
+MOMENTS day 1 seed 12 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 12 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/leaf_blower 15.0..19.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 12 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] CROSSING: leaf_blower drawn 15.8..15.8, 0.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 12 [crowd] CROSSING: leaf_blower drawn 22.8..25.0, 2.3 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 12 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 12 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.34
+[RunState] run started, seed=13
+MOMENTS day 1 seed 13 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 17.9 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 13 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 13 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 13 [crowd] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 13 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 13 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=13
+MOMENTS day 1 seed 13 [crowd] CROSSING: 21.6 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 13 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..12.5 | walk_wide/keep_away/homeless_yeller 20.3..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 13 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 13 [crowd] CROSSING: leaf_blower drawn 9.1..10.7, 1.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 13 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 13 [crowd] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 13 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 13 [crowd] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.82
+[RunState] run started, seed=14
+MOMENTS day 1 seed 14 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 11.2 keep_away/leaf_blower PLAINTEXT - 180px | 18.5 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 14 [crowd] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/leaf_blower 9.1..13.1 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 14 [crowd] LINE: cafe_tables drawn 2.3..2.9, 0.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] LINE: leaf_blower drawn 11.2..14.1, 3.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] LINE: leaf_blower drawn 21.5..22.2, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 14 [crowd] LINE: longest unbroken stretch 13.0 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 12.6 s
+GLOWLINE day 1 seed 14 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=14
+MOMENTS day 1 seed 14 [crowd] CROSSING: 16.2 keep_away/leaf_blower PLAINTEXT - 171px | 22.2 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 14 [crowd] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/cafe_tables 9.5..13.5 | walk_wide/keep_away/leaf_blower 13.6..17.6 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 14 [crowd] CROSSING: cafe_tables drawn 2.3..2.9, 0.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] CROSSING: leaf_blower drawn 16.2..19.0, 2.9 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 14 [crowd] CROSSING: leaf_blower drawn 26.4..27.1, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 14 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 7.5 s
+GLOWLINE day 1 seed 14 [crowd] CROSSING: at 16.2 s about leaf_blower/keep_away, text "A glow means its noise is reaching her.", words stood 2.6 s (the two seconds), 2.9 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=15
+MOMENTS day 1 seed 15 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.2 keep_away/homeless_yeller PLAINTEXT - 57px
+SHOWS day 1 seed 15 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 15 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 15 [crowd] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 15 [crowd] LINE: leaf_blower drawn 16.8..19.0, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 15 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 15 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=15
+MOMENTS day 1 seed 15 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT L6 19px
+SHOWS day 1 seed 15 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/cafe_tables 8.9..12.9 | walk_wide/not_that_way/leaf_blower 16.6..20.6 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 15 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 15 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 15 [crowd] CROSSING: leaf_blower drawn 21.7..23.9, 2.3 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 15 [crowd] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 15 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
+GLOWLINE day 1 seed 15 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 23.6)), 1.5 s of rim under it, rim share at first frame 0.55
+[RunState] run started, seed=16
+MOMENTS day 1 seed 16 [crowd] LINE: 4.9 keep_away/homeless_yeller PLAINTEXT L2 146px | 6.9 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 16 [crowd] LINE: walk_past/fine_far/market_stall 1.6..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 21.7..22.8 | walk_wide/not_that_way/cafe_tables 22.8..26.1
+RIM day 1 seed 16 [crowd] LINE: homeless_yeller drawn 2.9..5.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 16 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 16 [crowd] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 16 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 16 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=16
+MOMENTS day 1 seed 16 [crowd] CROSSING: 4.9 keep_away/homeless_yeller PLAINTEXT L2 146px
+SHOWS day 1 seed 16 [crowd] CROSSING: walk_past/fine_far/market_stall 1.6..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.1..13.1 | way_to_park/-/- 26.6..27.7 | walk_wide/not_that_way/cafe_tables 27.7..31.0
+RIM day 1 seed 16 [crowd] CROSSING: homeless_yeller drawn 2.9..8.8, 6.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 16 [crowd] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 16 [crowd] CROSSING: leaf_blower drawn 9.4..11.6, 2.3 s in all, 0.4 s of them on a crosswalk
+RIM day 1 seed 16 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 16 [crowd] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 16 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 21.6 s
+GLOWLINE day 1 seed 16 [crowd] CROSSING: at 4.9 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.6 s (its thought was obsolete (at 4.9)), 0.1 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=17
+MOMENTS day 1 seed 17 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.1 between/homeless_yeller PLAINTEXT - 157px
+SHOWS day 1 seed 17 [crowd] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/between/homeless_yeller 16.7..19.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 17 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 17 [crowd] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 17 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 17 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=17
+MOMENTS day 1 seed 17 [crowd] CROSSING: 23.8 keep_away/homeless_yeller PLAINTEXT - 71px
+SHOWS day 1 seed 17 [crowd] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 17.5..21.5 | walk_wide/keep_away/homeless_yeller 22.9..24.9 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 17 [crowd] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 17 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 17 [crowd] CROSSING: leaf_blower drawn 10.2..10.8, 0.7 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 17 [crowd] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 17 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 0.7 s
+GLOWLINE day 1 seed 17 [crowd] CROSSING: at 23.8 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 0.9 s (its thought was obsolete (at 23.8)), 2.9 s of rim under it, rim share at first frame 0.49
+[RunState] run started, seed=18
+MOMENTS day 1 seed 18 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 18 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 11.1..15.1 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 18 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 18 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 18 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 18 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=18
+MOMENTS day 1 seed 18 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 18 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/leaf_blower 16.0..20.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 18 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 18 [crowd] CROSSING: leaf_blower drawn 9.7..11.3, 1.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 18 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 18 [crowd] CROSSING: leaf_blower drawn 10.9..11.3, 0.5 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 18 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 18 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 18 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.39
+[RunState] run started, seed=19
+MOMENTS day 1 seed 19 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.0 between/homeless_yeller PLAINTEXT - 164px
+SHOWS day 1 seed 19 [crowd] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 19 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 19 [crowd] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 19 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 19 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=19
+MOMENTS day 1 seed 19 [crowd] CROSSING: 21.7 keep_away/homeless_yeller PLAINTEXT - 144px
+SHOWS day 1 seed 19 [crowd] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/keep_away/homeless_yeller 19.8..23.8 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 19 [crowd] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 19 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 19 [crowd] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 19 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 2.7 s
+GLOWLINE day 1 seed 19 [crowd] CROSSING: at 21.7 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.35
+[RunState] run started, seed=20
+MOMENTS day 1 seed 20 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 22.7 keep_away/leaf_blower PLAINTEXT - 51px
+SHOWS day 1 seed 20 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..22.2 | walk_wide/keep_away/leaf_blower 22.2..23.8
+RIM day 1 seed 20 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [crowd] LINE: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [crowd] LINE: leaf_blower drawn 21.1..24.6, 3.6 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 20 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 20 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=20
+MOMENTS day 1 seed 20 [crowd] CROSSING: 
+SHOWS day 1 seed 20 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 20 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 20 [crowd] CROSSING: leaf_blower drawn 20.9..22.0, 1.2 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 20 [crowd] CROSSING: leaf_blower drawn 26.0..29.5, 3.6 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 20 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 20 [crowd] CROSSING: never said
+[RunState] run started, seed=21
+MOMENTS day 1 seed 21 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 21 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 21 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 21 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 21 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 21 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=21
+MOMENTS day 1 seed 21 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 21 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 21 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 21 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 21 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 21 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 21 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=22
+MOMENTS day 1 seed 22 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 19.1 keep_away/homeless_yeller PLAINTEXT - 141px
+SHOWS day 1 seed 22 [crowd] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/keep_away/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 22 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 22 [crowd] LINE: homeless_yeller drawn 17.9..21.9, 4.1 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 22 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 22 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=22
+MOMENTS day 1 seed 22 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT - 80px
+SHOWS day 1 seed 22 [crowd] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/between/homeless_yeller 21.8..24.7 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 22 [crowd] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 22 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 22 [crowd] CROSSING: homeless_yeller drawn 21.9..25.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 22 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 0.9 s
+GLOWLINE day 1 seed 22 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.8 s (its thought was obsolete (at 23.6)), 2.1 s of rim under it, rim share at first frame 0.63
+[RunState] run started, seed=23
+MOMENTS day 1 seed 23 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.5 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 23 [crowd] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/cafe_tables 11.1..15.1 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 23 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 23 [crowd] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 23 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 23 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=23
+MOMENTS day 1 seed 23 [crowd] CROSSING: 22.2 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 23 [crowd] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.2..10.3 | cross_street/-/- 10.3..12.0 | walk_wide/not_that_way/cafe_tables 16.0..20.0 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 23 [crowd] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 23 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 23 [crowd] CROSSING: leaf_blower drawn 10.9..11.3, 0.5 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 23 [crowd] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 23 [crowd] CROSSING: leaf_blower drawn 21.5..22.5, 1.1 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 23 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 23 [crowd] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.79
+[RunState] run started, seed=24
+MOMENTS day 1 seed 24 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 24 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..22.2 | walk_wide/not_that_way/leaf_blower 22.2..25.5
+RIM day 1 seed 24 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 24 [crowd] LINE: leaf_blower drawn 21.8..23.3, 1.6 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 24 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 24 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=24
+MOMENTS day 1 seed 24 [crowd] CROSSING: 
+SHOWS day 1 seed 24 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..27.1 | walk_wide/not_that_way/leaf_blower 27.1..30.4
+RIM day 1 seed 24 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 24 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 24 [crowd] CROSSING: market_stall drawn 9.9..10.4, 0.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 24 [crowd] CROSSING: leaf_blower drawn 26.7..28.2, 1.6 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 24 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 24 [crowd] CROSSING: never said
+[RunState] run started, seed=25
+MOMENTS day 1 seed 25 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 25 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 25 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 25 [crowd] LINE: leaf_blower drawn 12.2..12.7, 0.6 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 25 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 25 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 25 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=25
+MOMENTS day 1 seed 25 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 25 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/leaf_blower 15.8..19.8 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 25 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 25 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 25 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 25 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 25 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=26
+MOMENTS day 1 seed 26 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.2 keep_away/homeless_yeller PLAINTEXT - 57px
+SHOWS day 1 seed 26 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 26 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 26 [crowd] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 26 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 26 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=26
+MOMENTS day 1 seed 26 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT L6 19px
+SHOWS day 1 seed 26 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 26 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 26 [crowd] CROSSING: leaf_blower drawn 8.8..11.0, 2.3 s in all, 0.4 s of them on a crosswalk
+RIM day 1 seed 26 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 26 [crowd] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 26 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
+GLOWLINE day 1 seed 26 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 23.6)), 1.5 s of rim under it, rim share at first frame 0.60
+[RunState] run started, seed=27
+MOMENTS day 1 seed 27 [crowd] LINE: 11.0 cross/dog_walker CROSSTEXT - 9px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 27 [crowd] LINE: walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..7.8 | cross_street/-/- 7.8..8.9 | walk_wide/keep_away/leaf_blower 9.0..10.1 | walk_wide/cross/dog_walker 10.1..12.1 | walk_wide/not_that_way/pigeon_flock 12.2..16.2 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 27 [crowd] LINE: dog_walker drawn 10.1..11.9, 1.9 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 27 [crowd] LINE: cafe_tables drawn 10.5..11.0, 0.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 27 [crowd] LINE: leaf_blower drawn 11.2..14.1, 3.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 27 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 27 [crowd] LINE: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 9.2 s
+GLOWLINE day 1 seed 27 [crowd] LINE: at 11.0 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 0.9 s (its thought was obsolete (at 11.0)), 1.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=27
+MOMENTS day 1 seed 27 [crowd] CROSSING: 11.1 cross/dog_walker CROSSTEXT - 31px | 20.5 between/homeless_yeller PLAINTEXT - 107px
+SHOWS day 1 seed 27 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..7.8 | cross_street/-/- 7.8..8.9 | walk_wide/keep_away/leaf_blower 9.0..10.1 | walk_wide/cross/dog_walker 10.1..12.2 | walk_wide/not_that_way/cafe_tables 12.4..16.4 | walk_wide/between/homeless_yeller 18.6..22.6 | way_to_park/-/- 26.0..29.0
+RIM day 1 seed 27 [crowd] CROSSING: dog_walker drawn 10.1..14.0, 3.0 s in all, 1.2 s of them on a crosswalk
+RIM day 1 seed 27 [crowd] CROSSING: cafe_tables drawn 10.5..13.9, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 27 [crowd] CROSSING: leaf_blower drawn 11.1..16.9, 5.4 s in all, 2.8 s of them on a crosswalk
+RIM day 1 seed 27 [crowd] CROSSING: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 27 [crowd] CROSSING: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 12.0 s
+GLOWLINE day 1 seed 27 [crowd] CROSSING: at 11.1 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 1.0 s (its thought was obsolete (at 11.1)), 1.9 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=28
+MOMENTS day 1 seed 28 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 28 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 28 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 28 [crowd] LINE: leaf_blower drawn 9.7..10.8, 1.2 s in all, 0.2 s of them on a crosswalk
+TEXT day 1 seed 28 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 28 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=28
+MOMENTS day 1 seed 28 [crowd] CROSSING: 
+SHOWS day 1 seed 28 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 28 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 28 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 28 [crowd] CROSSING: leaf_blower drawn 14.6..15.5, 1.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 28 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 28 [crowd] CROSSING: never said
+[RunState] run started, seed=29
+MOMENTS day 1 seed 29 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 11.0 keep_away/leaf_blower PLAINTEXT - 167px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 29 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/leaf_blower 9.1..13.1 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 29 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 29 [crowd] LINE: leaf_blower drawn 10.3..14.2, 4.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 29 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 29 [crowd] LINE: longest unbroken stretch 13.0 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 14.0 s
+GLOWLINE day 1 seed 29 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=29
+MOMENTS day 1 seed 29 [crowd] CROSSING: 15.5 keep_away/leaf_blower PLAINTEXT - 178px | 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 29 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/keep_away/leaf_blower 13.6..17.6 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 29 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 29 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 29 [crowd] CROSSING: leaf_blower drawn 15.3..19.1, 3.9 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 29 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 29 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 9.5 s
+GLOWLINE day 1 seed 29 [crowd] CROSSING: at 15.5 s about leaf_blower/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=30
+MOMENTS day 1 seed 30 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 30 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 30 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 30 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 30 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 30 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=30
+MOMENTS day 1 seed 30 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 30 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 30 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 30 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 30 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 30 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 30 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=31
+MOMENTS day 1 seed 31 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 17.9 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 31 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/cafe_tables 12.2..16.2 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 31 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 31 [crowd] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 31 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 31 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=31
+MOMENTS day 1 seed 31 [crowd] CROSSING: 21.6 between/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 31 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/cafe_tables 17.1..20.5 | walk_wide/between/homeless_yeller 20.5..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 31 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 31 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 31 [crowd] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 31 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 31 [crowd] CROSSING: at 21.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.1 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.98
+[RunState] run started, seed=32
+MOMENTS day 1 seed 32 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.5 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 32 [crowd] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 32 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 32 [crowd] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 32 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 32 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=32
+MOMENTS day 1 seed 32 [crowd] CROSSING: 22.2 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 32 [crowd] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.1..13.1 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 32 [crowd] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 32 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 32 [crowd] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 32 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 32 [crowd] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.97
+[RunState] run started, seed=33
+MOMENTS day 1 seed 33 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 18.2 keep_away/homeless_yeller PLAINTEXT - 57px
+SHOWS day 1 seed 33 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..22.2 | walk_wide/not_that_way/leaf_blower 22.2..25.5
+RIM day 1 seed 33 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] LINE: cafe_tables drawn 21.1..21.8, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] LINE: leaf_blower drawn 21.7..23.3, 1.7 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 33 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 33 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=33
+MOMENTS day 1 seed 33 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT L6 19px
+SHOWS day 1 seed 33 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | walk_wide/not_that_way/cafe_tables 16.6..20.6 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 33 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] CROSSING: leaf_blower drawn 8.6..11.3, 2.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] CROSSING: leaf_blower drawn 10.2..10.8, 0.7 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] CROSSING: cafe_tables drawn 26.0..26.7, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 33 [crowd] CROSSING: leaf_blower drawn 26.6..28.2, 1.7 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 33 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
+GLOWLINE day 1 seed 33 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 23.6)), 1.5 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=34
+MOMENTS day 1 seed 34 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 34 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 34 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 34 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 34 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=34
+MOMENTS day 1 seed 34 [crowd] CROSSING: 
+SHOWS day 1 seed 34 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 34 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 34 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 34 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 34 [crowd] CROSSING: never said
+[RunState] run started, seed=35
+MOMENTS day 1 seed 35 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px
+SHOWS day 1 seed 35 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 35 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 35 [crowd] LINE: leaf_blower drawn 22.3..23.0, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 1 seed 35 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 35 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=35
+MOMENTS day 1 seed 35 [crowd] CROSSING: 
+SHOWS day 1 seed 35 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 35 [crowd] CROSSING: homeless_yeller drawn 5.4..9.1, 3.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 35 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 35 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 35 [crowd] CROSSING: leaf_blower drawn 27.2..27.9, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 1 seed 35 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 35 [crowd] CROSSING: never said
+[RunState] run started, seed=36
+MOMENTS day 1 seed 36 [crowd] LINE: 6.9 cross/dog_walker CROSSTEXT L2 84px | 18.4 between/homeless_yeller PLAINTEXT - 76px
+SHOWS day 1 seed 36 [crowd] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 36 [crowd] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 36 [crowd] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 36 [crowd] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 36 [crowd] LINE: at 6.9 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=36
+MOMENTS day 1 seed 36 [crowd] CROSSING: 22.0 keep_away/homeless_yeller PLAINTEXT - 145px
+SHOWS day 1 seed 36 [crowd] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 36 [crowd] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 36 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 36 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 36 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
+GLOWLINE day 1 seed 36 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=37
+MOMENTS day 1 seed 37 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 19.1 keep_away/homeless_yeller PLAINTEXT - 141px
+SHOWS day 1 seed 37 [crowd] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 10.0..14.0 | walk_wide/keep_away/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 37 [crowd] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] LINE: leaf_blower drawn 10.5..12.0, 1.6 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] LINE: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] LINE: homeless_yeller drawn 17.9..21.9, 4.1 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 37 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 13.2 s
+GLOWLINE day 1 seed 37 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=37
+MOMENTS day 1 seed 37 [crowd] CROSSING: 23.6 between/homeless_yeller PLAINTEXT - 80px
+SHOWS day 1 seed 37 [crowd] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 21.8..24.7 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 37 [crowd] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] CROSSING: leaf_blower drawn 15.5..17.0, 1.6 s in all, 0.8 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] CROSSING: leaf_blower drawn 20.9..22.0, 1.2 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 37 [crowd] CROSSING: homeless_yeller drawn 21.9..25.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 37 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 0.9 s
+GLOWLINE day 1 seed 37 [crowd] CROSSING: at 23.6 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 1.8 s (its thought was obsolete (at 23.6)), 2.1 s of rim under it, rim share at first frame 0.54
+[RunState] run started, seed=38
+MOMENTS day 1 seed 38 [crowd] LINE: 7.3 cross/dog_walker CROSSTEXT - 58px
+SHOWS day 1 seed 38 [crowd] LINE: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..5.4 | walk_wide/cross/dog_walker 5.4..9.0 | walk_wide/not_that_way/cafe_tables 10.9..14.9 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 38 [crowd] LINE: homeless_yeller drawn 5.6..8.3, 2.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 38 [crowd] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 38 [crowd] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 38 [crowd] LINE: longest unbroken stretch 10.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.4 s
+GLOWLINE day 1 seed 38 [crowd] LINE: at 7.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.4 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=38
+MOMENTS day 1 seed 38 [crowd] CROSSING: 
+SHOWS day 1 seed 38 [crowd] CROSSING: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | cross_street/-/- 9.5..12.8 | walk_wide/not_that_way/cafe_tables 16.6..20.6 | way_to_park/-/- 27.4..31.4
+RIM day 1 seed 38 [crowd] CROSSING: market_stall drawn 9.2..10.4, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 38 [crowd] CROSSING: dog_walker drawn 10.9..12.8, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 38 [crowd] CROSSING: homeless_yeller drawn 11.0..13.4, 2.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 38 [crowd] CROSSING: homeless_yeller drawn 21.0..26.2, 5.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 38 [crowd] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
+GLOWLINE day 1 seed 38 [crowd] CROSSING: never said
+[RunState] run started, seed=39
+MOMENTS day 1 seed 39 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 17.9 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 39 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 39 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 39 [crowd] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 39 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 39 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=39
+MOMENTS day 1 seed 39 [crowd] CROSSING: 21.6 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 39 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/keep_away/homeless_yeller 20.3..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 39 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 39 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 39 [crowd] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 39 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 39 [crowd] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.89
+[RunState] run started, seed=40
+MOMENTS day 1 seed 40 [crowd] LINE: 6.3 cross/dog_walker CROSSTEXT L2 84px | 17.9 between/homeless_yeller PLAINTEXT - 18px
+SHOWS day 1 seed 40 [crowd] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 10.0..14.0 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 40 [crowd] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] LINE: leaf_blower drawn 6.2..6.8, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] LINE: leaf_blower drawn 10.5..12.0, 1.6 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 40 [crowd] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 11.8 s
+GLOWLINE day 1 seed 40 [crowd] LINE: at 6.3 s about dog_walker/cross, text "A glow means its noise is reaching her. That's why we cross.", words stood 2.0 s (the two seconds), 1.8 s of rim under it, rim share at first frame 0.20
+[RunState] run started, seed=40
+MOMENTS day 1 seed 40 [crowd] CROSSING: 21.6 keep_away/homeless_yeller PLAINTEXT - 19px
+SHOWS day 1 seed 40 [crowd] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | walk_wide/keep_away/homeless_yeller 20.3..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 40 [crowd] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] CROSSING: leaf_blower drawn 8.5..11.7, 3.3 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] CROSSING: leaf_blower drawn 15.5..17.0, 1.6 s in all, 0.8 s of them on a crosswalk
+RIM day 1 seed 40 [crowd] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 40 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
+GLOWLINE day 1 seed 40 [crowd] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.77
+-- dotted_hare_glow_first.gd             184963 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/dotted_hare_glow_first.gd. Not a green build.

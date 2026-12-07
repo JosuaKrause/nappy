@@ -11,17 +11,25 @@ extends RefCounted
 ## A line that is covered is not dropped: **its clock runs on and it shows again if time is left**. A teaching
 ## line asked for while a thought stands (the pause lesson) waits to start (`is_free()`).
 ##
-## **The glow's line** (`GLOW_LINE_SECONDS`) says what a rim means, once a run: the first time a thought
-## about a thing she passes on her way (a thing to cross for, to wait out between its beats, or to keep away
-## from: `SeenCase.ends_behind_her()`) stands, its fade has not begun and the thing has a rim drawn, at any
-## strength, once her words have stood `WORDS_FIRST_SECONDS` or the thought is obsolete, whichever is first. A
+## **The glow's line** (`GLOW_LINE_SECONDS`) says what a rim means, in two texts that are each said once a run, the
+## plain one only before the cross one. A text goes up at a *moment*: a thought about a thing she passes on her way
+## (a thing to cross for, to wait out between its beats, or to keep away from: `SeenCase.ends_behind_her()`) stands, its fade has not begun and the thing has a rim drawn, at any
+## strength, once her words have stood `WORDS_FIRST_SECONDS` or the thought is obsolete, whichever is first, and the
+## case and the counts below decide which text goes up and whether: the plain text's first time is the run's first
+## moment of a thing to wait out or to keep away from, if no text has been said; the cross text's first time is the
+## run's first moment of a thing to cross for where it is unsaid, the same day or a later one. A
 ## rim's strength is what has already landed, so a line that waited for a strong one would speak after the cost.
-## It takes the line from her words, and the cloud stays: the cloud, the rim and the line name one thing. Once up
+## It is the plain text (`Texts.GLOW_LESSON`) for a thing to wait out or to keep away from and the cross text
+## (`Texts.GLOW_LESSON_CROSS`, which adds why she crosses) for a thing to cross for: a cross moment says the cross
+## text if it has not been said, whatever was said before it, the same day or a later one, and a plain moment says the
+## plain text if neither text has been. A run hears one line when a cross moment comes first and at most two when a
+## plain one does. It takes the line from her words, and the cloud stays: the cloud, the rim and the line name one thing. Once up
 ## it stands its three seconds whatever the rim and the thought then do, unless a newly put up thought that asks a
 ## move (`_asks_a_move()`) takes the line from it, as the run lesson takes it from a thought: the cloud and the
-## words never differ for a move (inbox #1976 in dotted-heron). It is counted in the run's `HintLedger` under
-## `GLOW_HINT`, so a lost attempt gives it back and a saved run does not say it again, and refunded when it was
-## shown less than `GLOW_COUNTED_AFTER_SECONDS`. **It never goes up under the run lesson**, which covers it: it waits and
+## words never differ for a move (inbox #1976 in dotted-heron). It is counted in the run's `HintLedger`: the cross
+## text under `GLOW_CROSS_HINT` and, if `GLOW_HINT` still has its show, under that too, since it holds the plain
+## sentence; the plain text under `GLOW_HINT`. A lost attempt gives them back and a saved run does not say either
+## again. A line shown less than `GLOW_COUNTED_AFTER_SECONDS` gives back the ids it counted and no other. **It never goes up under the run lesson**, which covers it: it waits and
 ## is said when the run lesson ends if its moment still holds, and the seconds it stands under a run lesson that
 ## comes later are not counted as shown.
 ##
@@ -44,9 +52,11 @@ const GLOW_LINE_SECONDS := 3.0
 const WORDS_FIRST_SECONDS := 2.0
 ## How long, in seconds, the glow's line must have stood to count as a show.
 const GLOW_COUNTED_AFTER_SECONDS := 1.0
-## The id the glow's line is counted under in the run's ledger.
+## The id counted when what a glow means has been said, by either text.
 const GLOW_HINT := &"glow_line"
-## The most times the glow's line is said in a run.
+## The id the cross text is counted under: its second sentence, why she crosses, is said once a run.
+const GLOW_CROSS_HINT := &"glow_line_cross"
+## The most times each of the glow's texts is said in a run.
 const GLOW_SHOWS_A_RUN := 1
 
 var _ledger: HintLedger
@@ -81,6 +91,8 @@ var _glow_stood := 0.0
 var _glow_hint := &""
 var _glow_about := &""
 var _glow_thing := 0
+## The ledger ids the standing line counted, one or two, which a line cut short gives back.
+var _glow_ids: Array[StringName] = []
 
 ## Lines over `ledger`, the run's: the glow's line is counted in it. `lessons_learned` is an authored mid-game
 ## scene's `tutorial_complete`, which says no lesson at all.
@@ -246,25 +258,37 @@ func _asks_a_move(hint: StringName, about: StringName) -> bool:
 func _look_for_the_glow() -> void:
 	if _glow_stands() or _run_stands() or _lessons_learned or _hint == &"" or _thing == 0 or _fading:
 		return
-	if not _rims.has(_thing) or not _ledger.has_shows_left(GLOW_HINT, GLOW_SHOWS_A_RUN):
+	if not _rims.has(_thing):
 		return
 	var kind := SeenCase.kind_of(_about)
 	if not SeenCase.ends_behind_her(kind):
 		return
+	var crosses := kind == SeenCase.Kind.CROSS
+	var plain_left := _ledger.has_shows_left(GLOW_HINT, GLOW_SHOWS_A_RUN)
+	if not (_ledger.has_shows_left(GLOW_CROSS_HINT, GLOW_SHOWS_A_RUN) if crosses else plain_left):
+		return
 	if _stood < WORDS_FIRST_SECONDS and not _obsolete:
 		return
-	_ledger.record_show(GLOW_HINT)
-	_glow_text = Texts.GLOW_LESSON_CROSS if kind == SeenCase.Kind.CROSS else Texts.GLOW_LESSON
+	_glow_ids.clear()
+	if crosses:
+		_glow_ids.append(GLOW_CROSS_HINT)
+	if plain_left:
+		_glow_ids.append(GLOW_HINT)
+	for id: StringName in _glow_ids:
+		_ledger.record_show(id)
+	_glow_text = Texts.GLOW_LESSON_CROSS if crosses else Texts.GLOW_LESSON
 	_glow_left = GLOW_LINE_SECONDS
 	_glow_stood = 0.0
 	_glow_hint = _hint
 	_glow_about = _about
 	_glow_thing = _thing
 
-## Ends the glow's line, giving its show back if it was shown less than `GLOW_COUNTED_AFTER_SECONDS`: the seconds it
-## stood under the run lesson are not shown and do not count.
+## Ends the glow's line, giving back the shows it counted if it was shown less than `GLOW_COUNTED_AFTER_SECONDS`: the
+## seconds it stood under the run lesson are not shown and do not count.
 func _end_the_glow() -> void:
 	if _glow_stood < GLOW_COUNTED_AFTER_SECONDS:
-		_ledger.refund_show(GLOW_HINT)
+		for id: StringName in _glow_ids:
+			_ledger.refund_show(id)
+	_glow_ids.clear()
 	_glow_left = 0.0
 	_glow_text = ""
