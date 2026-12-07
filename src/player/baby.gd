@@ -165,6 +165,10 @@ var _bus: _BUS
 var _last_incoming := 0.0
 var _last_decay := 0.0
 
+## What the last frame added from running and the alley, after her sensitivity: the part of
+## `_last_incoming` no source owns. `decay_taken_over()` holds it at that rate through its stepping.
+var _last_self_incoming := 0.0
+
 ## This baby's own simulated clock, advanced by `delta` in `_physics_process` — the same shape
 ## every source's `ExcitementSource.landed()` uses, so `decay_in_window()` below prunes against a
 ## clock that keeps pace with every source's own, without depending on any one directly.
@@ -226,6 +230,7 @@ func reset() -> void:
 	_sleepiness = starting_sleepiness
 	_excitement = 0.0
 	_last_incoming = 0.0
+	_last_self_incoming = 0.0
 	_last_decay = 0.0
 	_decay_history.clear()
 	_self_landed_history.clear()
@@ -312,10 +317,11 @@ func _update_excitement(delta: float, here: Vector2, in_alley: bool) -> void:
 
 	var decay := decay_rate()
 	_last_incoming = incoming
+	_last_self_incoming = self_incoming * sensitivity
 	_last_decay = decay
 	# What the bar gives back is at most what it holds after this frame's incoming: on an empty
 	# bar walking returns only what has just arrived, and the window records that.
-	_record_decay(minf(decay * delta, _excitement + incoming * delta))
+	_record_decay(_decay_taken(_excitement, incoming * delta, decay * delta))
 
 	# Net rate, so that decay always counts: standing still fights a loud event, and
 	# sprinting past one (decay ~0) makes it far worse than walking past it.
@@ -330,6 +336,31 @@ func _update_excitement(delta: float, here: Vector2, in_alley: bool) -> void:
 		_record_overflow(net * delta)
 	if not is_equal_approx(before, _excitement):
 		_tell_excitement()
+
+## What the bar gives back in one step: the decay it would take, at most what the bar holds once
+## the step's `incoming_points` have arrived. The one rule of the floor, shared by the frame
+## (`_update_excitement()`) and the stepping through the horizon (`decay_taken_over()`).
+static func _decay_taken(bar: float, incoming_points: float, decay_points: float) -> float:
+	return minf(decay_points, bar + incoming_points)
+
+## The decay this bar would give back over the next stretch if what lands on her follows `income`,
+## stepped from what the bar holds now: `income[k]` is the points a second landing from the sources
+## at step `k` (her sensitivity already applied), each step `step` seconds long. Her own running
+## and alley noise is held at what the last frame added (`_last_self_incoming`). Each step takes
+## what `_decay_taken()` says and the bar is clamped to `0..Tuning.METER_MAX` as the frame clamps
+## it, so a bar that is empty and fed late gives back only what arrives, never the nominal decay
+## (the caret's forward half of `decay_in_window()`). Her decay rate is read once and held. Writes
+## nothing: neither the bar nor the decay window. `0.0` on a baby with no stroller or world, as
+## `decay_rate()` answers.
+func decay_taken_over(income: PackedFloat64Array, step: float) -> float:
+	var decay_points := decay_rate() * step
+	var bar := _excitement
+	var taken := 0.0
+	for rate: float in income:
+		var arriving := (rate + _last_self_incoming) * step
+		taken += _decay_taken(bar, arriving, decay_points)
+		bar = clampf(bar + arriving - decay_points, 0.0, Tuning.METER_MAX)
+	return taken
 
 ## Folds this frame's decay into the sliding window `ExcitementHalo` shares out to every source's
 ## own net — see `decay_in_window()`. `points` is the decay the bar took this frame: the
@@ -454,7 +485,7 @@ func excitement_level() -> float:
 func sleepiness_level() -> float:
 	return _sleepiness
 
-## What the last frame added to her excitement before decay and sensitivity (for the debug overlay and the run log).
+## What the last frame added to her excitement after her sensitivity, before the decay (for the debug overlay and the run log).
 func last_frame_incoming() -> float:
 	return _last_incoming
 

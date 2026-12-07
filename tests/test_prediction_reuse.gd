@@ -11,7 +11,7 @@ extends RefCounted
 ## count the samplings really run. No game path changes one input of a source alone, and a
 ## cache over the projection has to notice exactly that, so the writes are what the suite
 ## proves; a suite that reached only what the game reaches would never test the cache's key.
-## The skip's window (`ExcitementSource._sample_window()`, `_sample_count()` and
+## The skip's window (`ExcitementSource._sample_window()`, `sample_count()` and
 ## `_never_closes_within()`, static and private) is read at a horizon of 4.88 s, which no game path
 ## reaches: the game's horizon is the tuned one, a whole number of steps, where the window and the
 ## horizon agree. A horizon between two steps is the one case that tells the window from the
@@ -27,17 +27,17 @@ const HaloRig = preload("res://tests/halo_rig.gd")
 const ROUTE_LENGTH := 600.0
 
 ## An event's source that keeps the motion the halo last told it (`set_her_motion()`), which the
-## frozen reference projects and scales by as the source does, and the total it last told
-## (`set_expected_total_gross()`), which the halo's own parity is held against.
+## frozen reference projects and scales by as the source does, and the total landing it last told
+## (`set_expected_horizon()`), which the halo's own parity is held against.
 class ToldEventSource extends EventExcitement:
 	var told_velocity := Vector2.ZERO
 	var told_sensitivity := 1.0
-	var told_total := -1.0
+	var told_total_landing := -1.0
 
-	## Overrides ExcitementSource.set_expected_total_gross.
-	func set_expected_total_gross(total: float) -> void:
-		told_total = total
-		super(total)
+	## Overrides ExcitementSource.set_expected_horizon.
+	func set_expected_horizon(total_landing: float, decay_taken: float) -> void:
+		told_total_landing = total_landing
+		super(total_landing, decay_taken)
 
 	## Overrides ExcitementSource.set_her_motion.
 	func set_her_motion(velocity: Vector2 = Vector2.ZERO, decay_rate: float = 0.0,
@@ -115,9 +115,16 @@ class ReferenceEvent extends EventInstance:
 		_excitement.use_rim(rim)
 
 	class Source extends ToldEventSource:
+		var _reference_series := PackedFloat64Array()
+
 		## Overrides ExcitementSource.expected_gross_at.
 		func expected_gross_at(at: Vector2) -> float:
+			_reference_series = Reference.event_series(_event, at, told_velocity)
 			return Reference.event_gross(_event, at, told_velocity, told_sensitivity)
+
+		## Overrides ExcitementSource.projected_series.
+		func projected_series() -> PackedFloat64Array:
+			return _reference_series
 
 ## A crowd body whose source projects with the frozen reference instead.
 class ReferenceCrowd extends CrowdAgent:
@@ -128,9 +135,16 @@ class ReferenceCrowd extends CrowdAgent:
 		_excitement.use_rim(rim)
 
 	class Source extends ToldCrowdSource:
+		var _reference_series := PackedFloat64Array()
+
 		## Overrides ExcitementSource.expected_gross_at.
 		func expected_gross_at(at: Vector2) -> float:
+			_reference_series = Reference.crowd_series(_agent, at, told_velocity)
 			return Reference.crowd_gross(_agent, at, told_velocity, told_sensitivity)
+
+		## Overrides ExcitementSource.projected_series.
+		func projected_series() -> PackedFloat64Array:
+			return _reference_series
 
 func run(t: TestRunner) -> void:
 	_test_catalogue_and_mutations(t)
@@ -144,6 +158,7 @@ func run(t: TestRunner) -> void:
 	_test_a_pair_that_never_closes_is_not_projected(t)
 	_test_the_skip_looks_as_far_as_the_last_sample(t)
 	_test_live_net_and_skipped_work(t)
+	_test_a_cached_series_is_a_fresh_one(t)
 	_test_consumer_order(t)
 	await _test_halo_and_removal(t)
 
@@ -238,8 +253,13 @@ func _event_parity(t: TestRunner, source: CountedEvent, at: Vector2, label: Stri
 	var told := source.source() as ToldEventSource
 	var expected := Reference.event_gross(source, at, told.told_velocity, told.told_sensitivity)
 	t.check(_same_bits(source.source().expected_gross_at(at), expected), label + " matches reference")
+	var series := Reference.event_series(source, at, told.told_velocity)
+	t.check(Reference.same_series(source.source().projected_series(), series),
+			label + " series matches reference")
 	var runs := source.sampling_runs
 	t.check(_same_bits(source.source().expected_gross_at(at), expected), label + " repeats exactly")
+	t.check(Reference.same_series(source.source().projected_series(), series),
+			label + " series repeats exactly")
 	if source.birds().is_empty():
 		t.check(source.sampling_runs == runs, label + " repeats without sampling")
 
@@ -247,8 +267,13 @@ func _crowd_parity(t: TestRunner, source: CountedCrowd, at: Vector2, label: Stri
 	var told := source.mood() as ToldCrowdSource
 	var expected := Reference.crowd_gross(source, at, told.told_velocity, told.told_sensitivity)
 	t.check(_same_bits(source.mood().expected_gross_at(at), expected), label + " matches reference")
+	var series := Reference.crowd_series(source, at, told.told_velocity)
+	t.check(Reference.same_series(source.mood().projected_series(), series),
+			label + " series matches reference")
 	var runs := source.sampling_runs
 	t.check(_same_bits(source.mood().expected_gross_at(at), expected), label + " repeats exactly")
+	t.check(Reference.same_series(source.mood().projected_series(), series),
+			label + " series repeats exactly")
 	t.check(source.sampling_runs == runs, label + " repeats without sampling")
 
 ## **The core's two settings, held where they can be told apart**: on the one row that has a core
@@ -599,7 +624,7 @@ func _test_a_pair_that_never_closes_is_not_projected(t: TestRunner) -> void:
 func _test_the_skip_looks_as_far_as_the_last_sample(t: TestRunner) -> void:
 	var horizon := 4.88
 	var window := ExcitementSource._sample_window(horizon)
-	t.check(is_equal_approx(window, float(ExcitementSource._sample_count(horizon))
+	t.check(is_equal_approx(window, float(ExcitementSource.sample_count(horizon))
 			* ExcitementSource.SAMPLE_STEP) and window > horizon,
 			"a horizon between two steps has its last sample past it (%s)" % window)
 	var silent_squared := 50.0 * 50.0
@@ -748,10 +773,14 @@ func _check_live_net_and_skipped_work(t: TestRunner, source: ExcitementSource, s
 	source.set_her_motion(walking)
 	var gross: float = source.expected_gross_at(at)
 	t.check(gross > 0.0 and int(sampling_runs.call()) == 1, "initial projection really samples")
-	source.set_expected_total_gross(gross * 2.0)
+	source.set_expected_horizon(gross * 2.0, 5.0)
 	source.set_her_motion(walking, 1.0)
 	var net: float = source.expected_impact_at(at)
-	t.check(_same_bits(net, maxf(gross - 2.5, 0.0)), "total/decay affect net immediately")
+	t.check(_same_bits(net, maxf(gross - 2.5, 0.0)), "total landing and decay taken affect net immediately")
+	source.set_expected_horizon(gross * 2.0, 10.0)
+	t.check(_same_bits(source.expected_impact_at(at), maxf(gross - 5.0, 0.0)),
+			"a second decay taken changes the net")
+	t.check(int(sampling_runs.call()) == 1, "and with no new sampling")
 	source.set_her_motion(walking, 1.0, 0.5)
 	t.check(_same_bits(source.expected_gross_at(at), gross * 0.5), "sensitivity stays live")
 	t.check(int(sampling_runs.call()) == 1, "total/decay/sensitivity reuse only the integral")
@@ -759,6 +788,35 @@ func _check_live_net_and_skipped_work(t: TestRunner, source: ExcitementSource, s
 	source.set_her_motion(walking + Vector2(0.00001, 0.0), 1.0, 0.5)
 	source.expected_gross_at(at)
 	t.check(int(sampling_runs.call()) == 2, "even a tiny changed trajectory samples without a tick")
+
+## **The series cached with the integral is the series a fresh sampling gives, bit for bit**: asked
+## again at the same key it answers the same series with no new sampling run, and still does after a
+## frame in between where both stood still (a path that does not sample leaves the sampled series
+## alone and answers the present rate held instead).
+func _test_a_cached_series_is_a_fresh_one(t: TestRunner) -> void:
+	var event := _swept_event(t, Shipped.rows().by_id("cafe_tables"), WhereSheIs.nowhere())
+	event.restore(EventSave.aged(3.0))
+	var walking := Vector2(92.0, 0.0)
+	var at := Vector2(-170.0, 30.0)
+	var source := event.source()
+	source.set_her_motion(walking, 6.0, 0.8)
+	t.check(source.expected_gross_at(at) > 0.0 and event.sampling_runs == 1,
+			"the café is projected by a first sampling")
+	var first := source.projected_series().duplicate()
+	t.check(Reference.same_series(first, Reference.event_series(event, at, walking)),
+			"the first series is the reference's")
+	source.expected_gross_at(at)
+	t.check(event.sampling_runs == 1 and Reference.same_series(source.projected_series(), first),
+			"asked again at the same key it answers the same series with no new sampling")
+	source.set_her_motion(Vector2.ZERO, 6.0, 0.8)
+	t.check(source.expected_gross_at(at) == 0.0
+			and Reference.same_series(source.projected_series(), Reference.event_series(event, at, Vector2.ZERO)),
+			"a frame with both still answers the present rate held, as the reference does")
+	source.set_her_motion(walking, 6.0, 0.8)
+	source.expected_gross_at(at)
+	t.check(event.sampling_runs == 1 and Reference.same_series(source.projected_series(), first),
+			"and a return to the same key answers the sampled series again, with no new sampling")
+	event.free()
 
 func _test_consumer_order(t: TestRunner) -> void:
 	var cached_where := WhereSheIs.nowhere()
@@ -795,7 +853,7 @@ func _test_consumer_order(t: TestRunner) -> void:
 		var reference_total := reference.source().expected_gross_at(at) + reference_car.mood().expected_gross_at(at)
 		t.check(_same_bits(total, reference_total), "halo total parity")
 		for source in sources:
-			source.set_expected_total_gross(total)
+			source.set_expected_horizon(total, 6.0 * Tuning.EXPECTED_IMPACT_HORIZON)
 		t.check(_same_bits(cached.source().expected_impact_at(at), reference.source().expected_impact_at(at)), "event net parity")
 		t.check(_same_bits(car.mood().expected_impact_at(at), reference_car.mood().expected_impact_at(at)), "car net parity")
 		# The picture key's one term that reads the prediction is the caret's strength; every other
@@ -864,8 +922,8 @@ func _test_halo_and_removal(t: TestRunner) -> void:
 			await t.get_tree().process_frame
 			if rims[0].told > told and rims[1].told == rims[0].told:
 				break
-		t.check(_same_bits((sources[0].source() as ToldEventSource).told_total,
-				(sources[1].source() as ToldEventSource).told_total),
+		t.check(_same_bits((sources[0].source() as ToldEventSource).told_total_landing,
+				(sources[1].source() as ToldEventSource).told_total_landing),
 				"real halo publishes identical totals")
 		t.check(rims[0].is_held() == rims[1].is_held(),
 				"real halo builds a rim for both sources or for neither")

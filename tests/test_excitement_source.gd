@@ -15,6 +15,11 @@ func run(t: TestRunner) -> void:
 	_test_a_muted_caret_answers_none_until_it_is_put_back(t)
 	_test_the_raised_hand_alone_holds_the_doubled_caret_down(t)
 	_test_an_outranked_source_projects_nothing(t)
+	_test_a_sampled_source_leaves_the_series_its_gross_is_worked_from(t)
+	_test_a_source_in_reach_that_is_not_sampled_holds_its_present_rate(t)
+	_test_a_source_that_lands_nothing_leaves_an_empty_series(t)
+	_test_a_told_horizon_nets_the_shared_arithmetic(t)
+	_test_no_caret_is_ever_lost(t)
 	_test_a_crowd_body_is_never_cached(t)
 	_test_a_crowd_body_jolt_widens_its_set(t)
 	_test_a_held_door_is_the_whole_answer(t)
@@ -196,7 +201,123 @@ func _test_an_outranked_source_projects_nothing(t: TestRunner) -> void:
 	instance.source().set_outranked(true)
 	t.check(gross > 0.0 and instance.source().expected_gross_at(her) == 0.0,
 			"a source outranked by another projects nothing (%.2f before)" % gross)
+	t.check(instance.source().projected_series().is_empty(),
+			"and leaves an empty series: nothing is projected to land")
 	instance.free()
+
+## A moving event, 30 a second at its centre, heading along the x axis at 80 px/s, and the point a
+## standing player meets it from.
+func _moving_event(intensity := 30.0) -> EventInstance:
+	var instance := EventInstance.new()
+	var moving := _def("moving", intensity).redraft()
+	moving.route(RouteSpec.at(80.0))
+	instance.setup(moving.build(), Vector2.ZERO,
+			PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]))
+	return instance
+
+## **A sampled source's series is what its gross is worked from**: `sample_count()` entries, whose sum
+## times the step, less the present rate over the horizon, times her sensitivity, is the gross
+## (floored at zero), so its whole landing is at least its gross.
+func _test_a_sampled_source_leaves_the_series_its_gross_is_worked_from(t: TestRunner) -> void:
+	var instance := _moving_event()
+	var source := instance.source()
+	var her := Vector2(200.0, 0.0)
+	var sensitivity := 0.8
+	source.set_her_motion(Vector2.ZERO, 6.0, sensitivity)
+	var gross := source.expected_gross_at(her)
+	var series := source.projected_series()
+	t.check(gross > 0.0, "the moving event is projected to land something (%.2f)" % gross)
+	t.check(series.size() == ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON),
+			"its series has one entry for each sample of the horizon (%d)" % series.size())
+	var landing := 0.0
+	for rate: float in series:
+		landing += rate * ExcitementSource.SAMPLE_STEP
+	var present := source.contribution_at(her)
+	t.close_to((landing - present * Tuning.EXPECTED_IMPACT_HORIZON) * sensitivity, gross,
+			"the series' landing less the present rate over the horizon, scaled by her " +
+			"sensitivity, is the gross", 1e-6)
+	t.check(landing * sensitivity >= gross, "so its whole landing is at least its gross")
+	instance.free()
+
+## **Both bodies still beside a steady field**: the gross stays 0 (nothing changes), and the series
+## holds the present rate at every sample, since the thing keeps landing on her.
+func _test_a_source_in_reach_that_is_not_sampled_holds_its_present_rate(t: TestRunner) -> void:
+	var instance := EventInstance.new()
+	instance.setup(_def("steady", 3.0, 600.0, 800.0), Vector2.ZERO)
+	var source := instance.source()
+	var her := Vector2(100.0, 0.0)
+	var present := source.contribution_at(her)
+	t.check(present > 0.0 and source.expected_gross_at(her) == 0.0,
+			"a still thing beside a still mother gains nothing above what lands now")
+	var series := source.projected_series()
+	var held := series.size() == ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	for rate: float in series:
+		held = held and rate == present
+	t.check(held, "and its series holds the present rate (%.2f) at every sample" % present)
+	instance.free()
+
+## A source out of reach for the whole horizon, and one her line passes beyond its silent distance,
+## leave an empty series, as does one that is outranked (above).
+func _test_a_source_that_lands_nothing_leaves_an_empty_series(t: TestRunner) -> void:
+	var moving := _moving_event()
+	moving.source().set_her_motion(Vector2.ZERO, 6.0, 1.0)
+	t.check(moving.source().expected_gross_at(Vector2(200.0, 0.0)) > 0.0
+			and not moving.source().projected_series().is_empty(),
+			"asked where it is projected to land, it has a series")
+	t.check(moving.source().expected_gross_at(Vector2(9000.0, 0.0)) == 0.0
+			and moving.source().projected_series().is_empty(),
+			"asked from beyond its reach for the whole horizon, the series is empty again")
+	moving.free()
+	var walker := CrowdAgent.new(CrowdAgent.Kind.WALKER)
+	walker.mood().set_her_motion(Vector2(Tuning.WALK_SPEED, 0.0), 6.0, 1.0)
+	var passing := Vector2(-200.0, 4.0 * Tuning.PEDESTRIAN_OUTER_RADIUS)
+	t.check(walker.mood().expected_gross_at(passing) == 0.0
+			and walker.mood().projected_series().is_empty(),
+			"a line that passes beyond a crowd body's silent distance leaves an empty series")
+	walker.free()
+
+## **Told a horizon, the net is the shared arithmetic exactly**: `net_landed()` of the gross, the
+## total landing and the decay taken; untold, the gross less the whole nominal decay.
+func _test_a_told_horizon_nets_the_shared_arithmetic(t: TestRunner) -> void:
+	var told := _moving_event(60.0)
+	var untold := _moving_event(60.0)
+	var her := Vector2(200.0, 0.0)
+	for instance: EventInstance in [told, untold]:
+		instance.source().set_her_motion(Vector2.ZERO, 6.0, 1.0)
+	var gross := told.source().expected_gross_at(her)
+	t.check(gross > 30.0, "the event is projected to land over the nominal decay (%.1f)" % gross)
+	told.source().set_expected_horizon(gross * 3.0, 7.0)
+	t.check(told.source().expected_impact_at(her)
+			== ExcitementSource.net_landed(gross, gross * 3.0, 7.0),
+			"told a horizon, the net is net_landed of the gross, the total landing and the decay taken")
+	t.check(untold.source().expected_impact_at(her)
+			== maxf(gross - 6.0 * Tuning.EXPECTED_IMPACT_HORIZON, 0.0),
+			"untold, the net is the gross less the whole nominal decay")
+	told.free()
+	untold.free()
+
+## **No caret is ever lost**: a source told a horizon whose decay taken is at most the nominal decay
+## and whose total landing is at least its gross never nets below the same source told the nominal
+## decay and the gains' total (its own gross, alone). Held over a small table: the decay taken at the
+## nominal, half of it and none, the landing at the gross and at twice it.
+func _test_no_caret_is_ever_lost(t: TestRunner) -> void:
+	var instance := _moving_event(60.0)
+	var source := instance.source()
+	var her := Vector2(200.0, 0.0)
+	source.set_her_motion(Vector2.ZERO, 6.0, 1.0)
+	var gross := source.expected_gross_at(her)
+	var nominal := 6.0 * Tuning.EXPECTED_IMPACT_HORIZON
+	source.set_expected_horizon(gross, nominal)
+	var as_built := source.expected_impact_at(her)
+	t.check(gross > nominal and as_built > 0.0, "the as-built net is above zero (%.1f)" % as_built)
+	for taken: float in [nominal, nominal * 0.5, 0.0]:
+		for landing: float in [gross, gross * 2.0]:
+			source.set_expected_horizon(landing, taken)
+			t.check(source.expected_impact_at(her) >= as_built - 1e-9,
+					"told %.0f landing and %.1f decay taken, the net is not below the as-built"
+					% [landing, taken])
+	instance.free()
+
 
 func _test_a_crowd_body_is_never_cached(t: TestRunner) -> void:
 	var walker := CrowdAgent.new(CrowdAgent.Kind.WALKER)
