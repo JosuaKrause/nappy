@@ -14,7 +14,7 @@ after: 2026-12-06-curly-puffin
 
 **What it collides with** (the filer's reading of the repo; to be checked by whoever picks it up):
 
-**What this overturns.** The walk-wide bubble goes up only for a source that would put the amber caret over itself for her, and the player's note overturns that gate for the tutorial's lesson:
+- **The amber-caret gate.** The walk-wide bubble goes up only for a source that would put the amber caret over itself for her, and the player's note overturns that gate for the tutorial's lesson:
   - the record `2026-10-24-grassy-beaver-quiet-egret`, which builds walk wide of the noise as "a source ahead of her within eight tiles whose `caret_strength()` is the amber one, not the doubled red", and the record `2026-10-24-grassy-beaver`, which has the hint fire "for whichever noise source would raise the amber caret over itself for her";
   - `docs/EVENTS.md`'s thought-bubble row, which says the noise bubble stands "beside the thing under the amber caret";
   - the header of `walk_wide_watcher.gd`, which says the bubble is "the amber caret alone", the very answer the caret draws, "so the bubble and the caret never disagree".

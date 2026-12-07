@@ -2,7 +2,7 @@ priority: now
 
 # curly-puffin — The tutorial is planned by two planners, Fable and Opus · filed 2026-12-06
 
-**Where it comes from.** The player asked how the tutorial's design (what to show, when, how and why) is made, while a Fable designer was already writing sunny-tapir's design alone. The note is in the playtest teal-gecko. **The band `now` is a note from playing** (olive-koala 11), the same band as the entries it governs.
+**Where it comes from.** The player asked how the tutorial's design (what to show, when, how and why) is made. A Fable design for sunny-tapir alone is the shape the player's words replace with two planners. The note is in the playtest teal-gecko. **The band `now` is a note from playing** (olive-koala 11), the same band as the entries it governs.
 
 **The player's words.**
 
