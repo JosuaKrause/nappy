@@ -522,7 +522,27 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
    section 9; the probe `tests/probes/sunny_tapir_sight_two.gd`; `docs/EVENTS.md` ("What is shown at once"), the cues
    skill.
 
-**The halo's accounting from a calm bar is built** (the record bouncy-walrus): `Baby` records the decay the bar took, after the clamp at zero, so a source's net from a calm bar is what raised the bar and a rim shows what landed (PLAYTEST-112 2, PLAYTEST-38 3). Build 3's rule, its suites and the probe's held numbers read "drawn", which that accounting never changes. The glow's line does not move with it: half strength comes only after about 3.75 points have landed (1.0 s after the dog walker's rim is first drawn, 1.6 to 2.3 s after the man shouting's), and never on a pass that costs her nothing.
+**The halo's accounting is an entry of its own, bouncy-walrus, and build 3 does not wait for it.** `Baby._record_decay()`
+records the walking decay at its nominal rate (6 a second) every frame, while the bar is empty too, and
+`ExcitementSource.net_landed()` subtracts a source's share of that window (about 30 points) from what it landed. From a calm
+bar a source therefore reads a net of zero until it has landed more than about 30 points in five seconds: the dog
+walker lifts the bar 17.4 points and his rim never leaves its floor, against the halo's own doc ("the nets sum to the
+bar's rise") and what the rim is meant to show, what was received over the window (PLAYTEST-112 2, PLAYTEST-38 3). The fix records
+the decay the bar actually took, after the clamp at zero. Its files: `src/player/baby.gd` (`_record_decay()` and its
+doc); `tests/test_meters.gd`, the baby's meters, for the decay recorded as taken and the nets summing to the bar's rise
+from a calm bar; `.claude/skills/cues/references/halo-and-projection.md`; `docs/EVENTS.md`, the entity halo's row, if it
+says how the decay is counted. `src/ui/excitement_halo.gd`, `src/world/excitement_source.gd` and `tests/test_halo.gd`
+(whose rig answers `decay_in_window()` with a number of its own, `tests/halo_rig.gd`) are left alone.
+
+Build 3's rule, its suites and the probe's held numbers read "drawn", which the fix never changes, and the two share no
+file under `src/` or `tests/`; the one file both may edit is `docs/EVENTS.md`, in different rows, so they are built side
+by side. **One thing waits:** the by-eye check of the rim under the line. Before the fix that rim is at its floor on all
+six seeds; after it, it is at half strength or more for 1.0 of its 1.7 s under the line at the dog walker, and for 1.1 to
+2.2 s at the man shouting on five seeds. If build 3 merges first, its two stills are kept as before-the-fix pictures and
+retaken with the fix's pull request; no question about a faint rim goes on the board before then. The planners' pick
+for the order: the fix first, if it is ready. The fix does not move the line: fixed or not, half strength comes only after
+about 3.75 points have landed (1.0 s after the dog walker's rim is first drawn, 1.6 to 2.3 s after the man shouting's),
+and never on a pass that costs her nothing.
 
 ---
 

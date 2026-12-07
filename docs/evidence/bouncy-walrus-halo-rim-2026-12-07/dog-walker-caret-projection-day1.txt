@@ -1,0 +1,7 @@
+Per seed, the dog walker's caret projection over the whole approach (day 1, bare, after the fix; the projection is the same before it):
+seed 4400: top projected gross 29.1, top projected net 0.0; the halo's top net on the same walk is 17.4
+seed 4431: top projected gross 29.1, top projected net 0.0; the halo's top net on the same walk is 17.4
+seed 5152: top projected gross 29.1, top projected net 15.4; the halo's top net on the same walk is 17.4
+seed 5165: top projected gross 29.1, top projected net 1.0; the halo's top net on the same walk is 17.4
+seed 71717: top projected gross 29.1, top projected net 1.8; the halo's top net on the same walk is 17.4
+seed 71808: top projected gross 29.1, top projected net 1.7; the halo's top net on the same walk is 17.4

@@ -297,18 +297,21 @@ func _test_calm_threshold_freezes_sleepiness(t: TestRunner) -> void:
 
 ## From a calm bar the decay window counts what the bar gave back, so a source's net
 ## (`ExcitementSource.net_landed()`) is what raised the bar: the nets sum to the bar's rise, as the
-## halo's doc says. A window that counted walking's nominal rate would read about 30 points of decay
-## against a rise of a few and floor every net at zero.
+## halo's doc says. The pass has the dog walker's shape: she walks on an empty bar with nothing near,
+## then the noise starts, so the window covers time the bar sat empty. A window that counted
+## walking's nominal rate would read about 30 points of decay against about 24 landed and a rise of
+## about 12, and floor the net at zero.
 func _test_the_decay_window_holds_what_the_bar_gave_back(t: TestRunner) -> void:
 	_build(t)
 	_baby.seed_meters(40.0, 0.0)
-	_world.noise = Tuning.EXCITEMENT_DECAY_WALKING * 2.0
 	_walk()
-	await _simulate(4.0)
+	await _simulate(3.0)
+	_world.noise = Tuning.EXCITEMENT_DECAY_WALKING * 2.0
+	await _simulate(2.0)
 	var source := _world.noise_source()
 	var landed := source.landed()
 	var rise := _baby.excitement_level()
-	t.check(rise > 1.0 and landed > rise, "the source lifted the bar and some of it was given back (%.2f, %.2f)" % [rise, landed])
+	t.check(rise > 5.0 and landed > rise, "the source lifted the bar and some of it was given back (%.2f, %.2f)" % [rise, landed])
 	t.close_to(_baby.decay_in_window(), landed - rise,
 			"the window holds the decay the bar took: what landed less what stayed", 0.05)
 	t.close_to(ExcitementSource.net_landed(landed, landed, _baby.decay_in_window()), rise,

@@ -1,29 +1,93 @@
-d1 s4400 dog_walker: rimTicks 20 from 6.1 half null topStrength 0.20 topNet 0.0 topBarRise 17.4 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s4400 homeless_yeller: rimTicks 38 from 16.2 half null topStrength 0.42 topNet 2.7 topBarRise 12.7 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s5152 dog_walker: rimTicks 20 from 6.7 half null topStrength 0.20 topNet 0.0 topBarRise 17.4 caretProj 7.6 caretLvl 0 caretFirst null
-d1 s5152 leaf_blower: rimTicks 6 from 13.2 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s5152 homeless_yeller: rimTicks 34 from 16.7 half null topStrength 0.20 topNet 0.0 topBarRise 2.2 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s71717 dog_walker: rimTicks 20 from 6.7 half null topStrength 0.20 topNet 0.0 topBarRise 17.4 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s71717 leaf_blower: rimTicks 24 from 11.5 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 13.4 caretLvl 0 caretFirst null
-d1 s71717 homeless_yeller: rimTicks 38 from 16.9 half 19.8 topStrength 0.95 topNet 13.5 topBarRise 23.7 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s4431 dog_walker: rimTicks 20 from 6.1 half null topStrength 0.20 topNet 0.0 topBarRise 17.4 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s4431 leaf_blower: rimTicks 24 from 16 half null topStrength 0.20 topNet 0.0 topBarRise 6.5 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s4431 homeless_yeller: rimTicks 45 from 18.4 half 21.1 topStrength 1.00 topNet 19.8 topBarRise 29.2 caretProj 12.4 caretLvl 0 caretFirst null
-d1 s5165 dog_walker: rimTicks 20 from 6.7 half null topStrength 0.20 topNet 0.0 topBarRise 17.4 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s5165 homeless_yeller: rimTicks 38 from 16.9 half 19.7 topStrength 1.00 topNet 16.9 topBarRise 28.9 caretProj 8.1 caretLvl 0 caretFirst null
-d1 s5165 leaf_blower: rimTicks 25 from 18.8 half null topStrength 0.47 topNet 3.3 topBarRise 28.9 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s71808 dog_walker: rimTicks 20 from 6.1 half null topStrength 0.20 topNet 0.0 topBarRise 17.4 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s71808 leaf_blower: rimTicks 18 from 11.2 half null topStrength 0.20 topNet 0.0 topBarRise 4.7 caretProj 0.0 caretLvl 0 caretFirst null
-d1 s71808 homeless_yeller: rimTicks 34 from 16.1 half null topStrength 0.20 topNet 0.0 topBarRise 5.3 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s4400 food_cart: rimTicks 7 from 8.1 half null topStrength 0.20 topNet 0.0 topBarRise 1.7 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s5152 food_cart: rimTicks 7 from 8.3 half null topStrength 0.20 topNet 0.0 topBarRise 1.7 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s5152 leaf_blower: rimTicks 5 from 10.7 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 0.5 caretLvl 0 caretFirst null
-d2 s71717 food_cart: rimTicks 7 from 9 half null topStrength 0.20 topNet 0.0 topBarRise 1.7 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s71717 leaf_blower: rimTicks 9 from 25 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s4431 food_cart: rimTicks 7 from 8.1 half null topStrength 0.20 topNet 0.0 topBarRise 1.7 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s4431 leaf_blower: rimTicks 26 from 10.5 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 1.5 caretLvl 0 caretFirst null
-d2 s5165 food_cart: rimTicks 7 from 9 half null topStrength 0.20 topNet 0.0 topBarRise 1.7 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s5165 leaf_blower: rimTicks 13 from 10.7 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s5165 ice_cream_van: rimTicks 4 from 13.5 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s71808 food_cart: rimTicks 7 from 8.1 half null topStrength 0.20 topNet 0.0 topBarRise 1.7 caretProj 0.0 caretLvl 0 caretFirst null
-d2 s71808 leaf_blower: rimTicks 12 from 17.4 half null topStrength 0.20 topNet 0.0 topBarRise 0.0 caretProj 0.0 caretLvl 0 caretFirst null
+d1 s4400 BARE dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s4400 BARE homeless_yeller: rim ticks 38, first tick at half strength never, top strength 0.42, top net 2.7, top bar rise in 5 s 12.7, caret top projected net 0.0 level 0
+d1 s5152 BARE dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 7.6 level 0
+d1 s5152 BARE leaf_blower: rim ticks 6, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d1 s5152 BARE homeless_yeller: rim ticks 34, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 2.2, caret top projected net 0.0 level 0
+d1 s71717 BARE dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s71717 BARE leaf_blower: rim ticks 24, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 13.4 level 0
+d1 s71717 BARE homeless_yeller: rim ticks 38, first tick at half strength 19.8, top strength 0.95, top net 13.5, top bar rise in 5 s 23.7, caret top projected net 0.0 level 0
+d1 s4431 BARE dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s4431 BARE leaf_blower: rim ticks 24, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 6.5, caret top projected net 0.0 level 0
+d1 s4431 BARE homeless_yeller: rim ticks 45, first tick at half strength 21.1, top strength 1.00, top net 19.8, top bar rise in 5 s 29.2, caret top projected net 12.4 level 0
+d1 s5165 BARE dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s5165 BARE homeless_yeller: rim ticks 38, first tick at half strength 19.7, top strength 1.00, top net 16.9, top bar rise in 5 s 28.9, caret top projected net 8.1 level 0
+d1 s5165 BARE leaf_blower: rim ticks 25, first tick at half strength never, top strength 0.47, top net 3.3, top bar rise in 5 s 28.9, caret top projected net 0.0 level 0
+d1 s71808 BARE dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s71808 BARE leaf_blower: rim ticks 18, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 4.7, caret top projected net 0.0 level 0
+d1 s71808 BARE homeless_yeller: rim ticks 34, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 5.3, caret top projected net 0.0 level 0
+d2 s4400 BARE food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s5152 BARE food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s5152 BARE leaf_blower: rim ticks 5, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.5 level 0
+d2 s71717 BARE food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s71717 BARE leaf_blower: rim ticks 9, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d2 s4431 BARE food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s4431 BARE leaf_blower: rim ticks 26, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 1.5 level 0
+d2 s5165 BARE food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s5165 BARE leaf_blower: rim ticks 13, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d2 s5165 BARE ice_cream_van: rim ticks 4, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d2 s71808 BARE food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s71808 BARE leaf_blower: rim ticks 12, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d1 s4400 CROWD dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s4400 CROWD homeless_yeller: rim ticks 38, first tick at half strength never, top strength 0.42, top net 2.7, top bar rise in 5 s 12.7, caret top projected net 0.0 level 0
+d1 s5152 CROWD dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 7.6 level 0
+d1 s5152 CROWD leaf_blower: rim ticks 6, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d1 s5152 CROWD homeless_yeller: rim ticks 34, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 2.2, caret top projected net 0.0 level 0
+d1 s71717 CROWD dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s71717 CROWD leaf_blower: rim ticks 24, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 13.4 level 0
+d1 s71717 CROWD homeless_yeller: rim ticks 38, first tick at half strength 19.8, top strength 0.95, top net 13.5, top bar rise in 5 s 23.7, caret top projected net 0.0 level 0
+d1 s4431 CROWD dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s4431 CROWD leaf_blower: rim ticks 24, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 6.5, caret top projected net 0.0 level 0
+d1 s4431 CROWD homeless_yeller: rim ticks 45, first tick at half strength 21.1, top strength 1.00, top net 19.8, top bar rise in 5 s 29.2, caret top projected net 12.4 level 0
+d1 s5165 CROWD dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s5165 CROWD homeless_yeller: rim ticks 38, first tick at half strength 19.7, top strength 1.00, top net 16.9, top bar rise in 5 s 28.9, caret top projected net 8.1 level 0
+d1 s5165 CROWD leaf_blower: rim ticks 25, first tick at half strength never, top strength 0.47, top net 3.3, top bar rise in 5 s 28.9, caret top projected net 0.0 level 0
+d1 s71808 CROWD dog_walker: rim ticks 20, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 17.4, caret top projected net 0.0 level 0
+d1 s71808 CROWD leaf_blower: rim ticks 18, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 4.7, caret top projected net 0.0 level 0
+d1 s71808 CROWD homeless_yeller: rim ticks 34, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 5.3, caret top projected net 0.0 level 0
+d2 s4400 CROWD food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s5152 CROWD food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s5152 CROWD leaf_blower: rim ticks 5, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.5 level 0
+d2 s71717 CROWD food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s71717 CROWD leaf_blower: rim ticks 9, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d2 s4431 CROWD food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s4431 CROWD leaf_blower: rim ticks 26, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 1.5 level 0
+d2 s5165 CROWD food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s5165 CROWD leaf_blower: rim ticks 13, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d2 s5165 CROWD ice_cream_van: rim ticks 4, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d2 s71808 CROWD food_cart: rim ticks 7, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 1.7, caret top projected net 0.0 level 0
+d2 s71808 CROWD leaf_blower: rim ticks 12, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4400 CROWD loudspeaker: rim ticks 3, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4400 CROWD alley_robbery: rim ticks 3, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4400 CROWD homeless_yeller: rim ticks 23, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 3.2, caret top projected net 0.0 level 0
+d8 s4400 CROWD ice_cream_van: rim ticks 51, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 11.3, caret top projected net 0.0 level 0
+d8 s4400 CROWD poster_crew: rim ticks 28, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4400 CROWD dog_walker: rim ticks 16, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 6.7, caret top projected net 2.4 level 0
+d8 s5152 CROWD leaf_blower: rim ticks 32, first tick at half strength 12.6, top strength 0.61, top net 5.5, top bar rise in 5 s 55.6, caret top projected net 9.0 level 0
+d8 s5152 CROWD pigeon_flock: rim ticks 37, first tick at half strength 12.1, top strength 1.00, top net 49.0, top bar rise in 5 s 64.8, caret top projected net 22.7 level 0
+d8 s5152 CROWD homeless_yeller: rim ticks 112, first tick at half strength 18.5, top strength 1.00, top net 41.4, top bar rise in 5 s 32.5, caret top projected net 19.8 level 0
+d8 s5152 CROWD ice_cream_van: rim ticks 4, first tick at half strength never, top strength 0.25, top net 0.9, top bar rise in 5 s 29.7, caret top projected net 0.0 level 0
+d8 s5152 CROWD dog_walker: rim ticks 13, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.7, caret top projected net 0.0 level 0
+d8 s5152 CROWD chatting_mother: rim ticks 12, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s5152 CROWD loose_dog: rim ticks 27, first tick at half strength 102.1, top strength 0.97, top net 14.0, top bar rise in 5 s 22.7, caret top projected net 0.0 level 0
+d8 s5152 CROWD poster_crew: rim ticks 28, first tick at half strength never, top strength 0.20, top net 0.2, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s71717 CROWD homeless_yeller: rim ticks 52, first tick at half strength never, top strength 0.32, top net 1.5, top bar rise in 5 s 6.1, caret top projected net 0.0 level 0
+d8 s71717 CROWD leaf_blower: rim ticks 13, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 2.6, caret top projected net 0.0 level 0
+d8 s71717 CROWD chatting_mother: rim ticks 31, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s71717 CROWD poster_crew: rim ticks 47, first tick at half strength 104.1, top strength 0.63, top net 5.9, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s71717 CROWD dog_walker: rim ticks 12, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s71717 CROWD loose_dog: rim ticks 39, first tick at half strength 108.1, top strength 1.00, top net 24.7, top bar rise in 5 s 19.2, caret top projected net 0.0 level 0
+d8 s71717 CROWD ice_cream_van: rim ticks 12, first tick at half strength never, top strength 0.20, top net 0.1, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s71717 CROWD police_patrol: rim ticks 49, first tick at half strength 95.1, top strength 1.00, top net 28.7, top bar rise in 5 s 71.1, caret top projected net 0.0 level 0
+d8 s71717 CROWD pigeon_flock: rim ticks 59, first tick at half strength 94.8, top strength 1.00, top net 44.9, top bar rise in 5 s 67.2, caret top projected net 21.8 level 0
+d8 s71717 CROWD loudspeaker: rim ticks 1, first tick at half strength never, top strength 0.20, top net 0.1, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4431 CROWD pigeon_flock: rim ticks 47, first tick at half strength 12.7, top strength 1.00, top net 25.9, top bar rise in 5 s 42.2, caret top projected net 41.8 level 1
+d8 s4431 CROWD homeless_yeller: rim ticks 106, first tick at half strength 33.4, top strength 1.00, top net 29.0, top bar rise in 5 s 30.4, caret top projected net 18.4 level 0
+d8 s4431 CROWD dog_walker: rim ticks 43, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 6.8, caret top projected net 0.0 level 0
+d8 s4431 CROWD charging_dog: rim ticks 321, first tick at half strength 73.1, top strength 1.00, top net 39.9, top bar rise in 5 s 58.0, caret top projected net 3.4 level 2
+d8 s4431 CROWD loose_dog: rim ticks 27, first tick at half strength 72.9, top strength 0.85, top net 10.9, top bar rise in 5 s 36.9, caret top projected net 0.0 level 0
+d8 s4431 CROWD police_patrol: rim ticks 39, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4431 CROWD poster_crew: rim ticks 78, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s4431 CROWD loudspeaker: rim ticks 49, first tick at half strength never, top strength 0.20, top net 0.0, top bar rise in 5 s 0.0, caret top projected net 0.0 level 0
+d8 s5165 CROWD homeless_yeller: rim ticks 31, first tick at half strength 3.4, top strength 0.87, top net 11.4, top bar rise in 5 s 26.3, caret top projected net 20.6 level 0
+d8 s5165 CROWD ice_cream_van: rim ticks 25, first tick at half strength 3.8, top strength 0.61, top net 5.5, top bar rise in 5 s 26.3, caret top projected net 0.0 level 0
+d8 s71808 CROWD homeless_yeller: rim ticks 78, first tick at half strength 23.2, top strength 0.93, top net 13.0, top bar rise in 5 s 13.0, caret top projected net 0.0 level 0

@@ -1,0 +1,60 @@
+WALK day 1 seed 4400 [bare] END t=25.5 in the park true; peak bar 17.4; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 1 seed 4400 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 1 seed 5152 [bare] END t=26.1 in the park true; peak bar 17.4; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 1 seed 5152 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 1 seed 71717 [bare] END t=26.1 in the park true; peak bar 23.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 1 seed 71717 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1
+WALK day 1 seed 4431 [bare] END t=25.5 in the park true; peak bar 29.2; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 1 seed 4431 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1
+WALK day 1 seed 5165 [bare] END t=26.1 in the park true; peak bar 28.9; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 1 seed 5165 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1
+WALK day 1 seed 71808 [bare] END t=25.5 in the park true; peak bar 17.4; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 1 seed 71808 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 4400 [bare] END t=29.0 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 2 seed 4400 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 5152 [bare] END t=29.6 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 2 seed 5152 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 71717 [bare] END t=29.6 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 2 seed 71717 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 4431 [bare] END t=29.0 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 2 seed 4431 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 5165 [bare] END t=29.6 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 2 seed 5165 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 71808 [bare] END t=29.0 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on false
+CROWDRIMS day 2 seed 71808 [bare] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 1 seed 4400 [crowd] END t=25.5 in the park true; peak bar 17.4; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 1 seed 4400 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 1 seed 5152 [crowd] END t=26.1 in the park true; peak bar 17.4; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 1 seed 5152 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 1 seed 71717 [crowd] END t=26.1 in the park true; peak bar 23.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 1 seed 71717 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1
+WALK day 1 seed 4431 [crowd] END t=25.5 in the park true; peak bar 29.2; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 1 seed 4431 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1
+WALK day 1 seed 5165 [crowd] END t=26.1 in the park true; peak bar 28.9; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 1 seed 5165 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1
+WALK day 1 seed 71808 [crowd] END t=25.5 in the park true; peak bar 17.4; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 1 seed 71808 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 4400 [crowd] END t=29.0 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 2 seed 4400 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 5152 [crowd] END t=29.6 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 2 seed 5152 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 71717 [crowd] END t=29.6 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 2 seed 71717 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 4431 [crowd] END t=29.0 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 2 seed 4431 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 5165 [crowd] END t=29.6 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 2 seed 5165 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 2 seed 71808 [crowd] END t=29.0 in the park true; peak bar 1.7; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 2 seed 71808 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 8 seed 4400 [crowd] END t=61.2 in the park true; peak bar 11.3; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 8 seed 4400 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 0
+WALK day 8 seed 5152 [crowd] END t=119.2 in the park true; peak bar 100.0; most rims at once 3; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 8 seed 5152 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 2
+WALK day 8 seed 71717 [crowd] END t=126.2 in the park true; peak bar 71.1; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 8 seed 71717 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 2
+WALK day 8 seed 4431 [crowd] END t=180.1 in the park true; peak bar 100.0; most rims at once 3; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 8 seed 4431 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 2
+WALK day 8 seed 5165 [crowd] END t=47.1 in the park true; peak bar 26.3; most rims at once 2; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 8 seed 5165 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 2
+WALK day 8 seed 71808 [crowd] END t=30.4 in the park true; peak bar 20.5; most rims at once 1; seconds a crowd body had a rim 0.0; crowd on true
+CROWDRIMS day 8 seed 71808 [crowd] | crowd bodies that wore a rim 0, crowd-body ticks at half strength or more 0, most rims at half strength or more at once 1

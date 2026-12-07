@@ -36,7 +36,7 @@ what keeps the halo the one narrow exception to "no rings", and what the amber c
 doing what she is doing, so the halo roughly matches it when she does (PLAYTEST-115 7).
 `expected_impact_at()` moves her too, at her own current velocity, and nets what she would gain
 against what her own current decay gives back over the horizon (`Baby.decay_rate()`,
-`Baby.current_sensitivity()`), floored at zero — the forward half of `net_landed()`'s sentence.
+`Baby.current_sensitivity()`), floored at zero — the forward half of `net_landed()`'s sentence, with one difference: the projection subtracts the whole decay over the horizon whatever the bar holds, where `Baby` records only the decay the bar took, so from a calm bar the caret reads lower than the halo (the record bouncy-walrus measures it).
 `ExcitementHalo` sums every live candidate's projected gross once a frame and publishes that total;
 each source then subtracts its proportional share of the horizon's decay through `net_landed()`. A
 caller that does not supply a shared total subtracts the whole horizon's decay from that source
