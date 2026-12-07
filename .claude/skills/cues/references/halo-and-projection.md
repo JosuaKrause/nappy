@@ -21,7 +21,7 @@ what keeps the halo the one narrow exception to "no rings", and what the amber c
   exception does not authorise.**
 - **For the cost being charged right now, not for what exists.** Colour is `_colour_for()`, linear
   through `Palette.HALO_MID` over `ExcitementSource.net_landed()`: the source's traced `landed()` less
-  its share of the decay the bar took in the same window, floored at zero. A rim reads red only
+  its share of the decay the bar took in the same window, floored at zero. `Baby` records that decay after the clamp at the bar's floor (an empty bar gives back only what has just arrived), so the nets sum to the bar's rise from a calm bar too. A rim reads red only
   while the bar is climbing because of it (PLAYTEST-112 2). Transparency is `_magnitude_for()` over
   the same net on a curve that saturates early: only the amount received counts, colour and
   transparency are not the same number, and transparency emphasizes low values (PLAYTEST-38 3). Both channels ease rather
