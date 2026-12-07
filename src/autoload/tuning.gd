@@ -95,12 +95,13 @@ const CHAT_EXCITEMENT := 25.0
 
 # ----------------------------------------------------------------- the mark ---
 
-## Points of the meter a source has to be *projected* to net her over `EXPECTED_IMPACT_HORIZON`, beyond
-## what it already lands, before it earns an amber caret: the projection carries her on walking the way
-## she is (PLAYTEST-115 7), and a thing already landing on her with nothing about to change has no gain
-## and carries none (`ExcitementSource.expected_impact_at()`) — and the same points a source's halo rim reads fully red once it has *actually*
-## landed them. One number for both directions, because an amount means the same thing whether it
-## already happened or is about to. *(2026-09-08, the player, on a five-second horizon and a line
+## Points of the meter a source has to be *projected* to net her over
+## `EXPECTED_IMPACT_HORIZON`, beyond what it already lands, before it earns an amber caret: the
+## projection carries her on walking the way she is (PLAYTEST-115 7), and a thing already landing on
+## her with nothing about to change has no gain and carries none
+## (`ExcitementSource.expected_impact_at()`) — and the same points a source's halo rim reads fully
+## red once it has *actually* landed them. One number for both directions, because an amount means
+## the same thing whether it already happened or is about to. *(2026-09-08, the player, on a five-second horizon and a line
 ## at 40 of the 100-point meter: "both sound good to me".)*
 ##
 ## The rule is about **expected impact**, not about whether a danger changes over time or what a
