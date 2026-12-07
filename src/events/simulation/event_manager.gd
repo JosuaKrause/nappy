@@ -516,16 +516,9 @@ func the_instance_behind(cause: String) -> EventInstance:
 ## asks the day's events rather than the controller behind them (`ResistanceDirector`).
 signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 
-## **Whether a solid body stands on `stretch`**, a rectangle of the world such as a stretch of
-## sidewalk: a live event that is solid now (`EventInstance.is_solid()`) and whose body
-## (`body_position()`) stops her within the stretch (`solid_reach()` of it). The thought bubble that
-## tells her to cross the street asks it of her sidewalk ahead and of the far one
-## (`CrossStreetWatcher`).
-func has_a_body_on(stretch: Rect2) -> bool:
-	return not bodies_on(stretch).is_empty()
-
-## **Every solid body that stands on `stretch`**: the live events `has_a_body_on()` answers for, in
-## the order the world holds them. The thought bubble that tells her to turn back asks them all, so
+## **Every solid body that stands on `stretch`**, a rectangle of the world such as a stretch of sidewalk: a live
+## event that is solid now (`EventInstance.is_solid()`) and whose body (`body_position()`) stops her within the
+## stretch (`solid_reach()` of it), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
 ## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
 func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []

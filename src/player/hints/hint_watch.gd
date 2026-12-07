@@ -130,7 +130,9 @@ func begin_walk(route: TutorialRoute) -> void:
 	_trace.note("plan", "hint shows left: %s" % _shows_left_summary())
 
 ## What each watcher's hint has left to show, in the watchers' order: a number of shows for a hint the
-## ledger limits (`Tuning.HINT_SHOWS_PER_LESSON`), `every time` for one that shows whenever it applies.
+## ledger limits (`Tuning.HINT_SHOWS_PER_LESSON`), `every time` for one that shows whenever it applies, and
+## for a hint counted per thing (a row or a case) what is spent so far (`walk_wide spent dog_walker 1`,
+## `spent none` for nothing yet).
 func _shows_left_summary() -> String:
 	var parts: Array[String] = []
 	var listed := {}
@@ -139,9 +141,22 @@ func _shows_left_summary() -> String:
 		if listed.has(id):
 			continue
 		listed[id] = true
-		parts.append("%s %s" % [id, "every time" if watcher.every_time()
-				else str(_ledger.shows_left(id, watcher.shows_a_run()))])
+		if watcher.counts_per_thing():
+			parts.append("%s %s" % [id, _spent_under(id)])
+		else:
+			parts.append("%s %s" % [id, "every time" if watcher.every_time()
+					else str(_ledger.shows_left(id, watcher.shows_a_run()))])
 	return ", ".join(parts)
+
+func _spent_under(hint: StringName) -> String:
+	var spent := _ledger.shown_under(hint)
+	if spent.is_empty():
+		return "spent none"
+	var names: Array[String] = []
+	for thing in spent:
+		names.append("%s %d" % [thing, spent[thing]])
+	names.sort()
+	return "spent " + ", ".join(names)
 
 ## Hands the watch her, and stands the bubble over her head. Called each time she walks the world;
 ## the same her again changes nothing.
@@ -169,7 +184,8 @@ func _physics_process(delta: float) -> void:
 	if _player == null or _bubble == null:
 		return
 	_rest_left = maxf(0.0, _rest_left - delta)
-	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta)
+	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta,
+			_player.steering_direction() != Vector2.ZERO)
 	var winner := _asked_in_order(frame)
 	if _player.alert_level() != Stroller.Alert.NONE:
 		_lower_the_bubble()

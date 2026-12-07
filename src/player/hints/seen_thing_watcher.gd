@@ -55,7 +55,7 @@ func begin_walk(route: TutorialRoute) -> void:
 ##
 ## Overrides HintWatcher.subject.
 func subject() -> Array[StringName]:
-	return _candidate.event().silhouette() if _candidate != null else []
+	return _candidate.silhouette() if _candidate != null else []
 
 ## Overrides HintWatcher.about.
 func about() -> StringName:
@@ -63,7 +63,7 @@ func about() -> StringName:
 
 ## Overrides HintWatcher.thing.
 func thing() -> int:
-	return _standing.event().get_instance_id() if _standing != null and _standing.is_standing() else 0
+	return _standing.id() if _standing != null and _standing.is_standing() else 0
 
 ## The hint and the thing's row, or the case for *fine, quiet*.
 ##
@@ -74,13 +74,17 @@ func counted_as() -> StringName:
 		return hint
 	if _candidate.case() == SeenCase.Kind.FINE_QUIET:
 		return StringName("%s/%s" % [hint, SeenCase.id_of(_candidate.case())])
-	return StringName("%s/%s" % [hint, _candidate.event().row_id()])
+	return StringName("%s/%s" % [hint, _candidate.row()])
 
 ## Overrides HintWatcher.shows_a_run.
 func shows_a_run() -> int:
 	if _candidate != null and _candidate.case() == SeenCase.Kind.FINE_QUIET:
 		return Tuning.HINT_SHOWS_PER_LESSON
 	return ONCE_A_RUN
+
+## Overrides HintWatcher.counts_per_thing.
+func counts_per_thing() -> bool:
+	return true
 
 ## A harmless thought waits for the quiet after another.
 ##
@@ -124,7 +128,7 @@ func _holds(thing: SeenThing, frame: HintFrame) -> bool:
 	if not thing.is_standing():
 		return true
 	var to_it := thing.event().body_position() - frame.position()
-	if to_it.dot(frame.heading()) < 0.0:
+	if to_it.dot(thing.way()) < 0.0:
 		return true
 	if kind != SeenCase.Kind.CROSS:
 		return false

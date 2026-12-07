@@ -3,19 +3,31 @@ extends RefCounted
 ## carriageway, sidewalk across it), the events are a stand-in that holds the bodies set on it, and the
 ## crossing search is the real `NearestCrossing` over the stand-in map, a plain search.
 
-## Events that hold a body wherever one is stood, and answer the far stretch from them.
+## Events that hold the bodies set on them, and answer the ones centred on a stretch.
 class _Events extends EventManager:
-	var _bodies: Array[Vector2] = []
+	var _bodies: Array[FakeEvent] = []
 
-	func stand_a_body(at: Vector2) -> void:
-		_bodies.append(at)
+	## Stands a solid body at `at`, `half_width` either side of its middle.
+	func stand_a_body(at: Vector2, half_width: float) -> void:
+		var body := FakeEvent.new()
+		body.body_at = at
+		body.solid = true
+		body.solid_extent = half_width
+		_bodies.append(body)
 
-	## Overrides EventManager.has_a_body_on.
-	func has_a_body_on(stretch: Rect2) -> bool:
+	## Overrides EventManager.bodies_centred_on.
+	func bodies_centred_on(stretch: Rect2) -> Array[EventInstance]:
+		var found: Array[EventInstance] = []
 		for body in _bodies:
-			if stretch.has_point(body):
-				return true
-		return false
+			if stretch.has_point(body.body_at):
+				found.append(body)
+		return found
+
+	## Overrides EventManager._notification.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE:
+			for body in _bodies:
+				body.free()
 
 func run(t: TestRunner) -> void:
 	_test_her_lanes_and_the_far_ones_are_read_off_the_street(t)
@@ -24,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_a_point_on_no_sidewalk_has_no_lanes(t)
 	_test_her_stretch_runs_along_the_street(t)
 	_test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_near(t)
+	_test_a_point_stands_across_only_within_the_far_sidewalk(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -82,8 +95,11 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 	var crossings := NearestCrossing.new(map)
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
 	t.check(street.is_a_way_across(events, crossings, 320.0), "open across with a crosswalk near: crossing is an answer")
-	events.stand_a_body(_her_line() + Vector2(112.0, 100.0))
-	t.check(not street.is_a_way_across(events, crossings, 320.0), "a body on the far stretch: it is not")
+	events.stand_a_body(_her_line() + Vector2(160.0, 100.0), 8.0)
+	t.check(street.is_a_way_across(events, crossings, 320.0),
+			"a narrow body at the far sidewalk's edge leaves her room to pass: crossing is still an answer")
+	events.stand_a_body(_her_line() + Vector2(144.0, 100.0), 40.0)
+	t.check(not street.is_a_way_across(events, crossings, 320.0), "a body on the far stretch that leaves her no room: it is not")
 	var shut := _street()
 	shut.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
 	shut.close(Vector2i(CityMap.period() + 4, CityMap.period() + 12))
@@ -94,3 +110,10 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 	t.check(not street.is_a_way_across(bare, none, 320.0), "with no crosswalk within ten tiles there is nothing to cross by")
 	events.free()
 	bare.free()
+
+func _test_a_point_stands_across_only_within_the_far_sidewalk(t: TestRunner) -> void:
+	var street := FarSidewalk.new(_street(), _her_line(), Vector2.DOWN)
+	t.check(street.stands_across(_her_line() + Vector2(144.0, 40.0)), "a point in the far sidewalk's lanes stands across")
+	t.check(not street.stands_across(_her_line() + Vector2(-16.0, 40.0)), "one on her own sidewalk does not")
+	t.check(not street.stands_across(_her_line() + Vector2(-100.0, 40.0)), "nor one in an alley beside her side, as near as the far curb")
+	t.check(not street.stands_across(_her_line() + Vector2(64.0, 40.0)), "nor one on the carriageway")

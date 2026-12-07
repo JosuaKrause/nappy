@@ -305,9 +305,9 @@ plan's reasoning, to be confirmed by build 2's probe.
 | 6 to 17 s | scaffolds, skips, moving vans, cafe tables off her sidewalk | nothing | - | - |
 | 6.4 to 7.1 s | dog walker, 132 to 221 px down her sidewalk | the dog walker with the sound lines; "That's loud. Let's cross at the crosswalk." | until 1 s after he is behind her | to avoid |
 | 8.6 or 9.2 s | his rim at half strength, as he passes: he is 53 px from her and 0.4 s past his nearest approach, for 0.4 s | the glow's line takes the line from his thought's words; the cloud stays | 3 s | - |
-| 9 to 17 s | a leaf blower off her route, where it reaches her line above the decay (two seeds of six) | the blower with the sound lines; "That's loud. Let's keep our distance."; cut by anything higher | up to 4 s | to avoid |
-| 10.4 s (three seeds) | delivery van on the sidewalk straight ahead | the stripes with the arrow; "The sidewalk is blocked. Let's cross the street." | until 1 s after she steps onto the stripes, about 12.9 s | it shuts her sidewalk |
-| 10.7 s (three seeds) | the same van, her way already across | nothing: she is doing it | - | - |
+| 9 to 17 s | a leaf blower on the street straight ahead, where her route turns off it (day 1 on 5152, 71717 and 4431; day 2 on 4431): at first sight its noise reaches her route's line at 0.0 to 5.6 /s, under the walking decay of 6 /s, and the street it stands on is the one straight on | the blower with the sound lines; "That's loud. Let's not go that way." (*not that way*, 3.3) | 4 s | to avoid |
+| 10.1 to 10.4 s (4400, 4431, 71808) | delivery van on her stretch, leaving 26 px of the 28 she needs; the far side is open and a crosswalk is near | nothing: she stands on the junction's corner square, whose `pavement_inward` is zero, which cross-the-street counts as already crossing (rule 4.1, build 1's pick) | - | - |
+| 10.4 to 10.7 s (5152, 71717, 5165) | the same van, first seen once she stands on that corner square | nothing: she is doing it | - | - |
 | - | the crossing with cars | use-the-crosswalk only if she steps onto the carriageway away from the stripes; a closing car's exclamation mark hides any bubble | as 4.2 | - |
 | 16.1 to 17.5 s | the man shouting | him with the sound lines; "Loud in bursts. Let's pass between them." when she meets him, "That's loud. Let's keep our distance." when she would overtake him | until 1 s after he is behind her | to avoid |
 | 20 to 24 s | the park in view | the way-to-the-park thought, as built | 4 s | - |
@@ -319,7 +319,7 @@ plan's reasoning, to be confirmed by build 2's probe.
 | 0.0 s | dawn | nothing: no walking line, no start thought on a route walked again | - | - |
 | 3.5 to 4.0 s | food cart at the curb of her sidewalk | the cart alone; "We can squeeze past this one." | until the crash cuts it, about 2.8 s | harmless |
 | 5.5 to 6.1 s | the loud crash straight on at the bend, first sighted by the half-second fallback | the crash with the sound lines; "That's loud. Let's not go that way." | 4 s, across the turn | to avoid |
-| 10.3 s or 10.7 s, by the seed | repair van | as day 1's van, with cars driving | as day 1 | it shuts her sidewalk |
+| 10.3 s or 10.7 s, by the seed | repair van | nothing, as day 1's van: it is first seen from the junction's corner square | - | - |
 | - | day 1's park, spoiled | nothing new (section 14) | - | - |
 | - | the dead end on the spur; the new park | turn back, and the way to the park, as built | as built | - |
 

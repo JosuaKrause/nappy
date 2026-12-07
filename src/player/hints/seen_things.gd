@@ -11,8 +11,8 @@ extends RefCounted
 ## decision come "when seeing an obstacle", never at the amber caret): the whole of a thing's drawn box
 ## in view (`EventManager.sees_the_whole_of()`, the test a warning is already held to), or any of it for
 ## `FALLBACK_SECONDS` where it is never wholly in view, ahead of her within `AHEAD_COSINE` of her facing.
-## **Nothing is offered before her first step of the walk**, and a thing already in view then is first seen
-## at that step: until she has walked, the walking line is the one thing she needs to read.
+## **Nothing is offered before her first step of the walk**, her own (she steers herself; a passer-by's push
+## is no step), and a thing already in view then is first seen at that step: until she has walked, the walking line is the one thing she needs to read.
 ##
 ## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
 ## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
@@ -33,21 +33,19 @@ const AHEAD_COSINE := 0.3
 ## How long a row partly in view and never wholly so counts as seen, in seconds.
 const FALLBACK_SECONDS := 0.5
 ## Her own width: the room a sidewalk must leave beside a solid body.
-const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
+const ROOM := FarSidewalk.ROOM
 ## How far a thing's centre stands from her line and still stands on her own sidewalk: its two lanes and
 ## a lane's slack.
 const ON_HER_SIDEWALK_PX := 48.0
-## How far from her line the street she walks reaches: from the middle of her sidewalk to the far curb.
+## How far from her line a thing on the street straight on still is that street's: from the middle of her sidewalk to
+## the far curb.
 const ON_HER_STREET_PX := float((Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH / 2) * Tuning.TILE_SIZE)
-## How far she must move for the walk's first step to be taken, in pixels.
-const FIRST_STEP_PX := 1.0
 
 var _events: EventManager
 var _map: CityMap
 var _crossings: NearestCrossing
 var _route: TutorialRoute = null
 var _route_line: RouteLine = null
-var _start := Vector2.INF
 var _walked := false
 var _last_frame: HintFrame = null
 var _since_look := LOOK_EVERY_SECONDS
@@ -68,7 +66,6 @@ func begin_walk(route: TutorialRoute) -> void:
 		return
 	_route = route
 	_route_line = RouteLine.new(route) if route != null else null
-	_start = Vector2.INF
 	_walked = false
 	_last_frame = null
 	_since_look = LOOK_EVERY_SECONDS
@@ -83,9 +80,7 @@ func look(frame: HintFrame) -> void:
 	if frame == _last_frame:
 		return
 	_last_frame = frame
-	if _start == Vector2.INF:
-		_start = frame.position()
-	if not _walked and frame.position().distance_to(_start) > FIRST_STEP_PX:
+	if frame.is_walking():
 		_walked = true
 	_since_look += frame.delta()
 	if _since_look < LOOK_EVERY_SECONDS:
@@ -101,7 +96,7 @@ func look(frame: HintFrame) -> void:
 func nearest(cases: Array[SeenCase.Kind], where := Where.ANYWHERE) -> SeenThing:
 	var best: SeenThing = null
 	for thing in _found:
-		if _spent.has(thing.event().get_instance_id()) or not cases.has(thing.case()):
+		if _spent.has(thing.id()) or not cases.has(thing.case()):
 			continue
 		if where == Where.HER_SIDEWALK and not thing.is_on_her_sidewalk():
 			continue
@@ -113,11 +108,11 @@ func nearest(cases: Array[SeenCase.Kind], where := Where.ANYWHERE) -> SeenThing:
 
 ## Marks `thing` as spoken for: it is offered no more this walk.
 func spend(thing: SeenThing) -> void:
-	_spent[thing.event().get_instance_id()] = true
+	_spent[thing.id()] = true
 
 ## Gives `thing` back, as its thought was taken down before she could see it.
 func give_back(thing: SeenThing) -> void:
-	_spent.erase(thing.event().get_instance_id())
+	_spent.erase(thing.id())
 
 func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
 	var way := _her_way(frame)
@@ -178,18 +173,20 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
 	var hers := lateral <= ON_HER_SIDEWALK_PX \
 			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
 	var distance := event.global_position.distance_to(way.start())
-	var kind := _case_of(event, way, straight, street, hers, lateral)
+	var kind := _case_of(event, way, straight, street, hers)
 	return SeenThing.new(event, kind, hers, distance, direction)
 
-func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool,
-		lateral: float) -> SeenCase.Kind:
+func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool) -> SeenCase.Kind:
 	var at := event.body_position()
 	var loud := event.peak() > 0.0
 	if loud and event.loudest_at(street.farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
 		if _crossing_answers(event, way, street):
 			return SeenCase.Kind.CROSS
 		var overtaken := event.moves() and event.travel_velocity().dot(way.direction_at(at)) > 0.0
-		return SeenCase.Kind.BETWEEN if event.beats() and not overtaken else SeenCase.Kind.KEEP_AWAY
+		var reaches_the_far_side := street.has_a_far_side() \
+				and event.loudest_at(street.farthest_far_lane_from(at)) > 0.0
+		return SeenCase.Kind.BETWEEN if event.beats() and reaches_the_far_side and not overtaken \
+				else SeenCase.Kind.KEEP_AWAY
 	if hers and event.is_solid() and street.room_beside(at, event.solid_reach()) < ROOM:
 		return SeenCase.Kind.NONE
 	if hers:
@@ -200,7 +197,7 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
 			straight.direction_at(at)).farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
 		return SeenCase.Kind.NOT_THAT_WAY
-	return SeenCase.Kind.FINE_FAR if lateral <= ON_HER_STREET_PX else SeenCase.Kind.NONE
+	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE
 
 ## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which
 ## is open, with a crosswalk within ten tiles of her.

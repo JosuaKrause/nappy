@@ -32,6 +32,7 @@ class _Cue extends HintWatcher:
 	var _case := &""
 	var _thing := 0
 	var given_back := 0
+	var _per_thing := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -40,6 +41,14 @@ class _Cue extends HintWatcher:
 
 	func start() -> void:
 		_applies = true
+
+	## Counts its shows per thing, as the seen-thing hints do.
+	func count_per_thing() -> void:
+		_per_thing = true
+
+	## Overrides HintWatcher.counts_per_thing.
+	func counts_per_thing() -> bool:
+		return _per_thing
 
 	func stop() -> void:
 		_applies = false
@@ -445,23 +454,25 @@ func _test_a_walk_says_the_shows_each_hint_has_left(t: TestRunner) -> void:
 	var ledger := HintLedger.new()
 	ledger.record_show(&"way_to_park")
 	ledger.record_show(&"back_to_route")
+	var per_thing := _Cue.new(HintKind.Kind.WALK_WIDE, false)
+	per_thing.count_per_thing()
 	var watchers: Array[HintWatcher] = [
 		_Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true),
-		_Cue.new(HintKind.Kind.WALK_WIDE, false),
+		per_thing,
 		_Cue.new(HintKind.Kind.WAY_TO_PARK, false),
 	]
 	var watch := _watch(t, watchers, lines, _Bubble.new(), HintWatch.SHOW_SECONDS,
 			HintWatch.COUNTED_AFTER_SECONDS, ledger)
 	watch.begin_walk(null)
 	var limit := Tuning.HINT_SHOWS_PER_LESSON
-	var expected := "plan hint shows left: back_to_route every time, walk_wide %d, way_to_park %d" % [
-			limit, limit - 1]
+	var expected := "plan hint shows left: back_to_route every time, walk_wide spent none, way_to_park %d" % [
+			limit - 1]
 	t.check(lines == [expected], "a walk's start says what each hint has left (%s)" % [lines])
 	lines.clear()
-	ledger.record_show(&"walk_wide")
+	ledger.record_show(&"walk_wide/dog_walker")
 	watch.begin_walk(null)
-	t.check(lines.size() == 1 and lines[0].contains("walk_wide %d," % (limit - 1)),
-			"and says it again at the next walk's start with the shows since (%s)" % [lines])
+	t.check(lines.size() == 1 and lines[0].contains("walk_wide spent dog_walker 1,"),
+			"and says it again at the next walk's start with the things spent since (%s)" % [lines])
 	watch.free()
 
 func _test_the_bubble_is_the_watchs_and_stands_over_her_once(t: TestRunner) -> void:

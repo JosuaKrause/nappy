@@ -19,6 +19,10 @@ extends RefCounted
 ## - `OBSOLETE`: the bubble's second begins (she does what it asks, or the thing is behind her).
 ## - `DOWN`: the bubble comes down, however it does.
 ## - `GIVEN_BACK`: a show is given back (replaced, or taken down before she could read it).
+## - `VAN`: a delivery or repair van within ten tiles of her, each change of what the cross-the-street thought sees of it:
+##   the tile she stands on and its `pavement_inward` (zero is a junction's corner square, which counts as already
+##   crossing), whether the van is in her view, and whether a cross-the-street watcher of its own, asked each tick
+##   beside the real ones, would ask: the arrival at the near side of the vans' street.
 ## - `SHOWS`: the walk's bubbles in turn, `hint/case/row` each with its up second and its stand.
 ##
 ## Compare with the plan's section 6 (`docs/todo/2026-12-06-sunny-tapir/plan.md`).
@@ -33,6 +37,12 @@ class _Walker extends Stroller:
 	## Overrides Stroller.facing_direction.
 	func facing_direction() -> Vector2:
 		return velocity.normalized() if velocity != Vector2.ZERO else Vector2.DOWN
+
+	## She steers where she walks.
+	##
+	## Overrides Stroller.steering_direction.
+	func steering_direction() -> Vector2:
+		return velocity.normalized()
 
 	## Overrides Stroller.alert_level.
 	func alert_level() -> Stroller.Alert:
@@ -101,6 +111,8 @@ class Walk:
 	var _standing_from := 0.0
 	var _player: _Walker
 	var _events: EventManager
+	var _cross: CrossStreetWatcher
+	var _van_state := ""
 
 	func _init(t: TestRunner, seed_value: int, day: int, crowd: bool) -> void:
 		_t = t
@@ -164,6 +176,8 @@ class Walk:
 		watch.set_physics_process(false)
 		watch.use_player(_player)
 		watch.begin_walk(route)
+		_cross = CrossStreetWatcher.new(city.map(), _events, NearestCrossing.new(city.map()))
+		_cross.begin_walk(route)
 		var up := _on_up
 		var down := _on_down
 		EventBus.thought_put_up.connect(up)
@@ -185,6 +199,7 @@ class Walk:
 				crowd.step(SunnyTapirSightTwo.STEP)
 			_clock += SunnyTapirSightTwo.STEP
 			watch._physics_process(SunnyTapirSightTwo.STEP)
+			_note_the_vans(city.map())
 		SunnyTapirSightTwo.Rig._along(_player, path, tick, follow, Tuning.WALK_SPEED)
 		EventBus.thought_put_up.disconnect(up)
 		EventBus.thought_taken_down.disconnect(down)
@@ -210,6 +225,27 @@ class Walk:
 				steps.append("%.2f@%.1f@" % [leg.length() / Tuning.WALK_SPEED, bearing])
 			at = point
 		return "".join(steps)
+
+	## Notes what the cross-the-street thought sees of the nearest van within ten tiles, when it changes.
+	func _note_the_vans(map: CityMap) -> void:
+		var nearest: EventInstance = null
+		for instance in _events.instances():
+			if instance.is_gone() or not instance.row_id().ends_with("_van") or instance.row_id().contains("ice_cream"):
+				continue
+			var gap := _player.global_position.distance_to(instance.body_position())
+			if gap <= 10.0 * Tuning.TILE_SIZE and (nearest == null
+					or gap < _player.global_position.distance_to(nearest.body_position())):
+				nearest = instance
+		if nearest == null:
+			return
+		var here := _player.global_position
+		var asks := _cross.asks(HintFrame.new(here, _player.facing_direction(), SunnyTapirSightTwo.STEP, true))
+		var inward := map.pavement_inward(map.world_to_tile(here))
+		var state := "%s tile %s inward %s in view %s asks %s" % [nearest.row_id(), map.world_to_tile(here), inward,
+				_events.sees(nearest.global_position), asks]
+		if state != _van_state:
+			_van_state = state
+			_lines.append("%5.1f VAN %s, %.0f px away" % [_clock, state, here.distance_to(nearest.body_position())])
 
 	func _on_up(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
 		_close_standing()

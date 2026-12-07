@@ -39,6 +39,11 @@ func counted_as() -> StringName:
 func shows_a_run() -> int:
 	return Tuning.HINT_SHOWS_PER_LESSON
 
+## Whether this hint's shows are counted under the thing it is about (a row or a case), not under the hint:
+## a thing's thought is shown once a run for each thing.
+func counts_per_thing() -> bool:
+	return false
+
 ## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
 ## up: a thought that asks no move, which must not follow hard on one that did.
 func rests_after_another() -> bool:

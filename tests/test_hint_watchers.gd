@@ -336,6 +336,7 @@ func run(t: TestRunner) -> void:
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
+	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
 
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
@@ -1501,8 +1502,8 @@ func _harmless(seen: _Seen) -> SeenThingWatcher:
 
 ## Asks `watcher` on the walk's first frame at `her` and on its second, a step on, and answers the second.
 func _asked_after_a_step(watcher: SeenThingWatcher, her: Vector2) -> bool:
-	watcher.asks(HintFrame.new(her, Vector2.DOWN, 0.1))
-	return watcher.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1))
+	watcher.asks(HintFrame.new(her, Vector2.DOWN, 0.1, true))
+	return watcher.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true))
 
 ## **The three watchers ask for what is in their cases and where they stand**: the thing to avoid on her
 ## sidewalk is not the one across the street, which the second watcher asks for, and the harmless one
@@ -1515,15 +1516,15 @@ func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestR
 	var there := _avoid(seen, SeenThings.Where.ELSEWHERE)
 	var fine := _harmless(seen)
 	t.check(_asked_after_a_step(here, her), "a thing to avoid on her sidewalk asks the first watcher")
-	t.check(not there.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1)), "and not the one for elsewhere")
-	t.check(not fine.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1)), "nor the harmless one")
+	t.check(not there.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)), "and not the one for elsewhere")
+	t.check(not fine.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)), "nor the harmless one")
 	t.check(here.subject() == loud.silhouette(), "the thought is shown with the picture of the thing")
 	seen.free_all()
 	var far := _seen_thing(Vector2(float(CityMap.period() + 5) * Tuning.TILE_SIZE - 16.0, _her_at(5).y), 3.0, "cart")
 	var across := _seeing(far, her)
 	var harmless := _harmless(across)
 	t.check(_asked_after_a_step(harmless, her), "a loud thing far off, under the walking decay, asks the harmless watcher")
-	t.check(not _avoid(across, SeenThings.Where.ANYWHERE).asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1)),
+	t.check(not _avoid(across, SeenThings.Where.ANYWHERE).asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)),
 			"and not the one for things to avoid")
 	across.free_all()
 	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
@@ -1545,9 +1546,9 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	watcher.shown()
 	t.check(watcher.about() == &"keep_away" and watcher.thing() == loud.get_instance_id(),
 			"the shown thought names its case and the thing it is about")
-	t.check(not watcher.asks(HintFrame.new(her + Vector2(0.0, 8.0), Vector2.DOWN, 0.1)), "and is not asked for again")
+	t.check(not watcher.asks(HintFrame.new(her + Vector2(0.0, 8.0), Vector2.DOWN, 0.1, true)), "and is not asked for again")
 	watcher.show_given_back()
-	t.check(watcher.asks(HintFrame.new(her + Vector2(0.0, 12.0), Vector2.DOWN, 0.1)),
+	t.check(watcher.asks(HintFrame.new(her + Vector2(0.0, 12.0), Vector2.DOWN, 0.1, true)),
 			"a thought given back is offered again")
 	watcher.begin_walk(null)
 	t.check(watcher.about() == &"" and watcher.thing() == 0, "a walk afresh forgets what it was about")
@@ -1561,6 +1562,28 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	t.check(fine.rests_after_another(), "a harmless thought rests after another")
 	plain.free_all()
 
+## **A thing that goes away while its thought stands** (freed, as a unit torn down is) leaves the thought's
+## counting, its subject and its give-back safe: they read what was taken when the thing was sorted, so
+## a higher hint that replaces the thought within its first second gives it back without a freed object.
+func _test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	_asked_after_a_step(watcher, her)
+	var counted := watcher.counted_as()
+	var silhouette := watcher.subject()
+	watcher.shown()
+	seen.events.show_things([] as Array[EventInstance])
+	loud.free()
+	t.check(watcher.thing() == 0, "a thing gone is no thing the thought is about")
+	t.check(watcher.is_obsolete(HintFrame.new(her, Vector2.DOWN, 0.1, true)), "and its thought is obsolete")
+	t.check(counted == &"walk_wide/dog_walker" and not silhouette.is_empty(),
+			"what was read of it before it went is kept")
+	watcher.show_given_back()
+	t.check(watcher.about() == &"keep_away", "giving its thought back reads no freed object")
+	seen.events.free()
+
 ## **A thought to avoid is obsolete once the thing is behind her, and a harmless one never is**.
 func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t: TestRunner) -> void:
 	var her := _her_at(2)
@@ -1569,15 +1592,17 @@ func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behi
 	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
 	_asked_after_a_step(watcher, her)
 	watcher.shown()
-	t.check(not watcher.is_obsolete(HintFrame.new(her, Vector2.DOWN, 0.1)), "with the thing ahead of her it is not")
-	t.check(watcher.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1)), "with the thing behind her it is")
+	t.check(not watcher.is_obsolete(HintFrame.new(her, Vector2.DOWN, 0.1, true)), "with the thing ahead of her it is not")
+	t.check(not watcher.is_obsolete(HintFrame.new(her, Vector2.RIGHT, 0.1, true)),
+			"nor when she turns to face another way: behind her is read from her way, not her heading")
+	t.check(watcher.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1, true)), "with the thing behind her it is")
 	seen.free_all()
 	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
 	var plain := _seeing(quiet, her)
 	var fine := _harmless(plain)
 	_asked_after_a_step(fine, her)
 	fine.shown()
-	t.check(not fine.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1)),
+	t.check(not fine.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1, true)),
 			"a harmless thought asks no move, so it stands its time whatever she does")
 	plain.free_all()
 

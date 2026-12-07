@@ -1,6 +1,6 @@
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
@@ -16,7 +16,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 nerve spent a nerve on day 1 (act 1); 4 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
@@ -30,7 +30,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 nerve spent a nerve on day 1 (act 1); 3 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
@@ -44,7 +44,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 nerve spent a nerve on day 1 (act 1); 2 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
@@ -58,7 +58,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 nerve spent a nerve on day 1 (act 1); 1 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 1's tutorial: market_stall at (94,85)
 0.0 plan day 1's tutorial: delivery_van at (99,104)
 0.0 plan day 1's tutorial: homeless_yeller at (98,118)
@@ -71,7 +71,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 home WON, 210.0s to spare
 begin_day 2 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 2's tutorial: food_cart at (99,94)
 0.0 plan day 2's tutorial: repair_van at (99,104)
 0.0 contact the neighbor leaves for work, 71 tiles of walk to the station door
@@ -95,7 +95,7 @@ begin_section 16 Escape the city 4243 180.0
 0.0 arc block (0,1) commercial -> boarded_up (scheduled)
 0.0 arc block (7,2) commercial -> boarded_up (scheduled)
 0.0 arc block (6,2) courtyard -> requisitioned (scheduled)
-0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide 1, cross_street 3, walk_past 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan every unit drawn before she sets off: 28 units, 59 rows
 0.0 plan finale: tunnel via 2 calm, 152 cells | bridge via 2 calm, 72 cells | 28 open streets, 662 placements
 0.0 start entered the city at (84,80), facing 180°

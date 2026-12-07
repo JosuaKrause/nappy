@@ -34,8 +34,8 @@ extends HintWatcher
 ## **A body that is a checkpoint's hut or post she may walk through (`EventInstance.inspects_her()`) or its
 ## boom (`EventInstance.is_a_boom()`), closes her own sidewalk for nothing**: the hut has a bubble of its
 ## own. A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk
-## is open only with no body at all on its stretch, a hut included; whether the far stretch can be walked
-## is the map's (`FarSidewalk.is_a_way_across()`). Armed again once the moment is over.
+## is open only with no body centred on its stretch that leaves her no room, a hut, post or boom always
+## included; whether the far stretch can be walked is the map's (`FarSidewalk.is_a_way_across()`). Armed again once the moment is over.
 
 ## How closely her heading runs along the street, or across it where it is the test of stepping toward the
 ## carriageway: the cosine of the angle between the two.

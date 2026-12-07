@@ -5,6 +5,9 @@ extends RefCounted
 ## was sorted. A value made by `SeenThings` once a look and read by the watchers that name it.
 
 var _event: EventInstance
+var _id := 0
+var _row := ""
+var _silhouette: Array[StringName] = []
 var _case := SeenCase.Kind.NONE
 var _on_her_sidewalk := false
 var _distance := 0.0
@@ -13,12 +16,27 @@ var _way := Vector2.DOWN
 func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, distance: float,
 		way: Vector2) -> void:
 	_event = event
+	_id = event.get_instance_id()
+	_row = event.row_id()
+	_silhouette = event.silhouette()
 	_case = case
 	_on_her_sidewalk = on_her_sidewalk
 	_distance = distance
 	_way = way
 
-## The live event.
+## The id of its event, taken when it was sorted: what it is told apart by after it is gone.
+func id() -> int:
+	return _id
+
+## The id of its event's row, taken when it was sorted.
+func row() -> String:
+	return _row
+
+## The pictures it is shown small as, taken when it was sorted.
+func silhouette() -> Array[StringName]:
+	return _silhouette
+
+## The live event: only while `is_standing()`.
 func event() -> EventInstance:
 	return _event
 

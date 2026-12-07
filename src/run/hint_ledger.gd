@@ -32,6 +32,15 @@ func shows_left(hint: StringName, limit: int) -> int:
 func has_shows_left(hint: StringName, limit: int) -> bool:
 	return shows_left(hint, limit) > 0
 
+## What has been shown under ids that start with `hint/` (a thing's row or a case), by the part after the slash.
+func shown_under(hint: StringName) -> Dictionary[StringName, int]:
+	var found: Dictionary[StringName, int] = {}
+	var prefix := "%s/" % hint
+	for id: StringName in _shown:
+		if String(id).begins_with(prefix) and _shows_of(id) > 0:
+			found[StringName(String(id).trim_prefix(prefix))] = _shows_of(id)
+	return found
+
 ## Counts one show of `hint` and answers how many it has had now.
 func record_show(hint: StringName) -> int:
 	_shown[hint] = _shows_of(hint) + 1

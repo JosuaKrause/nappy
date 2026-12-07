@@ -76,10 +76,6 @@ func start() -> Vector2:
 func length() -> float:
 	return _length
 
-## The line's points, from her on.
-func points() -> PackedVector2Array:
-	return _line
-
 ## The point of the way nearest `point`.
 func nearest_to(point: Vector2) -> Vector2:
 	var found := _locate(point)

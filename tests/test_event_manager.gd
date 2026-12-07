@@ -578,7 +578,7 @@ func _test_the_instance_behind_a_hard_fail_is_the_one_that_struck_her(t: TestRun
 	rig.free()
 
 ## **What the thought bubbles ask of the events**: whether a solid body stands on a stretch of
-## sidewalk (`has_a_body_on()`, the cross-the-street bubble's) and which doors' bodies she may walk
+## sidewalk (`bodies_on()`, the turn-back bubble's) and which doors' bodies she may walk
 ## through are in her view (`doors_in_sight()`, the hut bubble's): a checkpoint hut, not a cyclist.
 func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t: TestRunner) -> void:
 	var events := _stage.events()
@@ -588,10 +588,7 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	var hut := events.spawn_extra(Shipped.rows().by_id("checkpoint_hut"), at)
 	var cyclist := events.spawn_extra(Shipped.rows().by_id("cyclist"),
 			her + Vector2(0.0, 64.0))
-	t.check(hut.is_solid() and events.has_a_body_on(Rect2(at - Vector2(8.0, 8.0), Vector2(16.0, 16.0))),
-			"the hut's body stands on the stretch it is on")
-	t.check(not events.has_a_body_on(Rect2(her + Vector2(600.0, 0.0), Vector2(64.0, 64.0))),
-			"and on no stretch far from it")
+	t.check(hut.is_solid(), "the hut is solid")
 	var on_it := events.bodies_on(Rect2(at - Vector2(8.0, 8.0), Vector2(16.0, 16.0)))
 	t.check(on_it.size() == 1 and on_it[0] == hut, "the bodies on the stretch are the hut itself")
 	t.check(events.bodies_on(Rect2(her + Vector2(600.0, 0.0), Vector2(64.0, 64.0))).is_empty(),

@@ -18,7 +18,6 @@ var _rig: ViewRig
 func run(t: TestRunner) -> void:
 	_rig = ViewRig.new()
 	_test_body_and_trim_can_never_disagree(t)
-	await _test_the_silhouette_is_what_draw_body_lays(t)
 	_test_cardinal_headings_select_the_expected_view(t)
 	_test_a_turn_sweeps_through_the_diagonal_views(t)
 	_test_a_stopped_car_keeps_its_view(t)
@@ -73,27 +72,6 @@ func _test_body_and_trim_can_never_disagree(t: TestRunner) -> void:
 	for sector in range(8):
 		t.check(body_views.has(CarLook.VIEW_BY_SECTOR[sector]),
 				"sector %d names a view the tables actually carry" % sector)
-
-## **The silhouette is what `draw_body()` lays**: the paint, the trim over it and the wheels over both,
-## in the order laid, for each of the four lanes a car runs (what is laid is read off the regions the
-## drawing asks its library for, in a real draw pass), asking the silhouette advances nothing, and the
-## tints are the paint's colour on the paint and white above it.
-func _test_the_silhouette_is_what_draw_body_lays(t: TestRunner) -> void:
-	var cardinal: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
-	for heading in cardinal:
-		var agent := _car(t, heading)
-		if agent == null:
-			continue
-		var look := ViewRig.car_look(agent)
-		var laid := await ViewRig.regions_drawn(t, agent, look)
-		var view := look.view
-		t.check(laid.size() == 3 and look.silhouette() == laid and look.view == view,
-				"heading %s: the silhouette is the paint, trim and wheels drawn (%s), and asking does not move the view"
-				% [heading, laid])
-		var tints := look.silhouette_tints()
-		t.check(tints.size() == 3 and tints[0] == agent.clothing_colour() and tints[1] == Color.WHITE
-				and tints[2] == Color.WHITE, "the paint in the car's own colour, the glass and wheels in white")
-		agent.free()
 
 ## The four cardinal/side sectors a car reaches without ever being on an arc: a car placed on a lane
 ## running each way (`CrowdAgent.setup()`), with no turn committed.

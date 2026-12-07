@@ -11,6 +11,12 @@ extends RefCounted
 
 ## A lane's width: a tile.
 const LANE := float(Tuning.TILE_SIZE)
+## Her own width: the room her own sidewalk must leave beside a solid body.
+const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
+## The room the far sidewalk must leave beside a solid body to be open: a body's reach (`solid_reach()`) is where
+## her *centre* comes to rest against it, so it holds her radius already, and what is left to the curb needs
+## hold only the other radius for her centre to pass.
+const FAR_ROOM := Tuning.PLAYER_BODY_RADIUS
 
 var _map: CityMap
 var _on_way := Vector2.ZERO
@@ -103,25 +109,41 @@ func her_stretch(px: float) -> Rect2:
 func _far_stretch(px: float) -> Rect2:
 	if _far_lanes.is_empty():
 		return Rect2()
-	var low := INF
-	var high := -INF
-	for lane in _far_lanes:
-		low = minf(low, _across_of(lane) - LANE * 0.5)
-		high = maxf(high, _across_of(lane) + LANE * 0.5)
-	return _band(low, high, px)
+	return _band(_far_edge(true), _far_edge(false), px)
 
-## Whether crossing is an answer to a body shutting her sidewalk: a far sidewalk with no body on its
-## stretch of `px` and every tile of it open, and a crosswalk within ten tiles (`crossings`).
+## Whether crossing is an answer to a body shutting her sidewalk: a far sidewalk whose stretch of `px` has
+## every tile open and no body centred on it that leaves her no room (a checkpoint's hut, post or boom always
+## shuts it), and a crosswalk within ten tiles (`crossings`).
 func is_a_way_across(events: EventManager, crossings: NearestCrossing, px: float) -> bool:
 	if _far_lanes.is_empty():
 		return false
 	var stretch := _far_stretch(px)
-	if events.has_a_body_on(stretch):
-		return false
+	for body in events.bodies_centred_on(stretch):
+		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.body_position(), body.solid_reach()) <= FAR_ROOM:
+			return false
 	for tile in _tiles_of(stretch):
 		if not _map.is_open(tile):
 			return false
 	return crossings.is_near(_map.world_to_tile(_on_way))
+
+## Whether `point` stands across the street: within the far sidewalk's band, on the other side of the carriageway.
+func stands_across(point: Vector2) -> bool:
+	if _far_lanes.is_empty():
+		return false
+	var offset := _across_of(point)
+	return offset >= _far_edge(true) and offset <= _far_edge(false)
+
+## The far sidewalk's near edge (`low`) or far edge across her line.
+func _far_edge(low: bool) -> float:
+	var found := INF if low else -INF
+	for lane in _far_lanes:
+		found = minf(found, _across_of(lane) - LANE * 0.5) if low else maxf(found, _across_of(lane) + LANE * 0.5)
+	return found
+
+## The widest gap between a body and an edge of the far sidewalk, as `room_beside()` is for her own.
+func _far_room_beside(body: Vector2, half_width: float) -> float:
+	var offset := _across_of(body)
+	return maxf(_far_edge(false) - (offset + half_width), (offset - half_width) - _far_edge(true))
 
 func _band(low: float, high: float, px: float) -> Rect2:
 	var corner := _on_way + _across * low

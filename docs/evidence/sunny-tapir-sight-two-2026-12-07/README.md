@@ -1,33 +1,52 @@
 # Build 2 of the tutorial's thoughts: the bubbles on sight, walked on the six seeds
 
-`probe-output.txt` is `tools/test.sh probes/sunny_tapir_sight_two.gd`: day 1 and day 2 of the tutorial on seeds 4400,
-5152, 71717, 4431, 5165 and 71808, bare and then with the crowd and its cars stepped beside the events. The real
-thought-bubble watchers (`SimulationBuilder`'s, in the order they win in) are driven by the real `HintWatch` over a
-bubble that draws nothing; the view's focus is told where the camera looks each tick, as the game tells it. Per
-walk, a line for each bubble going up (hint, case and the thing's row, its distance from her), becoming obsolete,
-coming down and giving its show back, and a `SHOWS` line with each bubble's seconds. The walk is the walk to the
-park only.
+`probe-output.txt` is the whole output of `tools/test.sh probes/sunny_tapir_sight_two.gd`, unfiltered: day 1 and day 2 of
+the tutorial on seeds 4400, 5152, 71717, 4431, 5165 and 71808, bare and then with the crowd and its cars stepped beside
+the events. The real thought-bubble watchers (`SimulationBuilder`'s, in the order they win in) are driven by the real
+`HintWatch` over a bubble that draws nothing; the view's focus is told where the camera looks each tick, as the game
+tells it, and she steers where she walks, so her first step is her own. Per walk, a `WALKSCRIPT` line (the walk as a
+`--walk` script), a line for each bubble going up (hint, case and the thing's row, its distance from her), becoming
+obsolete, coming down and giving its show back, a `VAN` line each time what the cross-the-street thought sees of the
+nearest delivery or repair van within ten tiles changes (the tile she stands on and its `pavement_inward`, whether the van
+is in her view, whether a cross-the-street watcher of the probe's own, asked beside the real ones, would ask: the arrival
+at the near side of the vans' street), and a `SHOWS` line with each bubble's seconds. The walk is the walk to the park only.
 
-## Against section 6 of the plan
+## Day 1 on the six seeds, bare (the crowd and its cars change no bubble)
 
-Same as planned: the market stall alone with a harmless thought at 1.2 to 2.1 s (*fine, far*); the man shouting on all
-six seeds of day 1 (*between* on five, *keep away* on seed 4431, where she overtakes him); the crash on all six seeds
-of day 2 (*not that way*, 4 s, across the turn); the food cart on day 2 (*fine, with room*); the way-to-the-park thought
-at 21 to 23 s on day 1 and 24 s on day 2; the crowd and its cars change no bubble.
+| Seed | Market stall | Dog walker | Leaf blower | Man shouting |
+|---|---|---|---|---|
+| 4400 | fine, far 1.5 s | cross 7.1 s | none | between 16.1 s |
+| 5152 | fine, far 1.6 s | cross 6.4 s | not that way 10.9 s | between 16.8 s |
+| 71717 | fine, far 2.1 s | cross 6.4 s | not that way 10.9 s | between 16.5 s |
+| 4431 | fine, far 1.5 s | cross 7.1 s | not that way 12.6 s | keep away 17.4 s (she overtakes him) |
+| 5165 | fine, far 2.1 s | cross 6.4 s | none | between 16.5 s |
+| 71808 | fine, far 1.2 s | cross 7.1 s | none | between 16.6 s |
 
-Different from the plan, to be judged:
+The way-to-the-park thought goes up at 0.1 s and again at 21 to 23 s. Seed 71808 also has *not that way* for the cafe
+tables at 6.4 s, replaced after 0.7 s by the dog walker (a show given back). On 5152, 71717 and 5165 the cross-the-street
+thought goes up at 6.2 s for a body on her sidewalk and is replaced 0.1 s later by the dog walker's, which says the same
+(a show given back).
 
-- **The dog walker** is *between* on four seeds and *cross* on two (4400, 71808) where the plan has *cross*; its bubble
-  stands 2.2 to 3.7 s (the plan says until 1 s after he is behind her).
-- **The leaf blower** is *not that way* (4 s) on seeds 5152, 71717 and 4431 of day 1 and on 4431 of day 2, where the plan
-  has *keep away*; on seed 5165 it is *fine, far* for 0.1 s and the man shouting replaces it (a show given back).
-- **Seed 71808, day 1** has *not that way* for the cafe tables at 6.4 s, replaced after 0.6 s by the dog walker (given
-  back); the plan has nothing for cafe tables.
-- **No cross-the-street bubble** for the delivery van of day 1 (the plan has it on three seeds): none of the six walks
-  meets the van with her sidewalk shut and a crosswalk near.
-- **The way-to-the-park thought goes up at 0.1 s** on day 1 (as built, it asks at the start); the plan's table omits it.
-- **Day 2** adds *not that way* for the ice cream van (seed 5165) and the leaf blower (4431), *fine, far* for the alley's
-  mouse (5152) and, on 71808, for the market stall at 0.2 s.
+Day 2: the food cart is *fine, with room* on all six seeds; the crash is *not that way* on all six (4 s, across the turn);
+extras are *not that way* for the leaf blower (4431) and the ice cream van (5165).
+
+## What a first sight is read from, and why a row differs from what one would expect
+
+- **The dog walker is *cross* on all six seeds.** His field (reach 105 px) does not touch the far sidewalk, a crosswalk is
+  near and the far tiles are open; crossing is refused only by a body that leaves her no room on the far sidewalk
+  (`FarSidewalk.FAR_ROOM`: a body's reach, `solid_reach()`, is where her centre rests against it, so it holds one radius
+  already, and what is left to the curb must hold the other). A skip on the far sidewalk leaves 26 px and she passes; cafe
+  tables leave 8 and she does not.
+- **The leaf blower is *not that way* where her route turns off the street it stands on.** At first sight its noise
+  reaches her route's line at 0.0 to 5.6 a second, under the walking decay of 6, and the street straight on is the one it
+  stands on, where it is 30 to 48 px off her own sidewalk's line at 32 to 35 a second.
+- **The delivery van never asks for cross the street on the six seeds.** On 4400, 4431 and 71808 at 10.1 to 10.4 s the van
+  stands on her stretch and leaves 26 px of the 28 she needs; the far side is open, a crosswalk is near and the van is
+  seen. She stands on the junction's corner square, whose `pavement_inward` is zero, which `CrossStreetWatcher` counts as
+  already crossing. On the other seeds the van is not seen until she reaches that square. The `VAN` lines show it: at the
+  near side of the vans' street the probe's own cross-the-street watcher asks only for a body on her sidewalk that is not a
+  van.
+- The man shouting is *between* when she meets him and *keep away* when she would overtake him.
 - The glow's line (build 3) is not here.
 
-These are reported, not tuned: every case and rule is the planners' pick, open to the player's overturn.
+Every case and rule is the planners' pick, open to the player's overturn (plan section 12).
