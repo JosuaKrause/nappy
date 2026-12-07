@@ -1,0 +1,648 @@
+TEXT day 1 seed 1 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 2 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 2 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 2 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 2 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 3 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 3 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 3 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 3 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 4 [bare] LINE: longest unbroken stretch 12.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 4 [bare] LINE: 6.3 cross/dog_walker CROSS stood 2.3 s
+TEXT day 1 seed 4 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 4 [bare] CROSSING: 15.4 keep_away/leaf_blower PLAIN stood 3.0 s
+TEXT day 1 seed 5 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 5 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 5 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 5 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 6 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 6 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 6 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 6 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 7 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 7 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 7 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 7 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 8 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 8 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 8 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 8 [bare] CROSSING: nothing
+TEXT day 1 seed 9 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 9 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 9 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 9 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 10 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 10 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 10 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 10 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 11 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 11 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 11 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 11 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 12 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 12 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 12 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 12 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 13 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 13 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 13 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 13 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 14 [bare] LINE: longest unbroken stretch 13.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 14 [bare] LINE: 6.9 cross/dog_walker CROSS stood 2.2 s
+TEXT day 1 seed 14 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 14 [bare] CROSSING: 16.2 keep_away/leaf_blower PLAIN stood 2.9 s
+TEXT day 1 seed 15 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 15 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 15 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 15 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 16 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 16 [bare] LINE: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 16 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 16 [bare] CROSSING: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded
+TEXT day 1 seed 17 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 17 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 17 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 17 [bare] CROSSING: 23.8 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 18 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 18 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 18 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 18 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 19 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 19 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 19 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 19 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 20 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 20 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 20 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 20 [bare] CROSSING: nothing
+TEXT day 1 seed 21 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 21 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 21 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 21 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 22 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 22 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 22 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 22 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 23 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 23 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 23 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 23 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 24 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 24 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 24 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 24 [bare] CROSSING: nothing
+TEXT day 1 seed 25 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 25 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 25 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 25 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 26 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 26 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 26 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 26 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 27 [bare] LINE: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 27 [bare] LINE: 11.0 cross/dog_walker CROSS stood 2.9 s
+TEXT day 1 seed 27 [bare] CROSSING: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 27 [bare] CROSSING: 11.1 cross/dog_walker CROSS stood 2.9 s
+TEXT day 1 seed 28 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 28 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 28 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 28 [bare] CROSSING: nothing
+TEXT day 1 seed 29 [bare] LINE: longest unbroken stretch 13.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 29 [bare] LINE: 6.9 cross/dog_walker CROSS stood 2.2 s
+TEXT day 1 seed 29 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 29 [bare] CROSSING: 15.5 keep_away/leaf_blower PLAIN stood 3.0 s
+TEXT day 1 seed 30 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 30 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 30 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 30 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 31 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 31 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 31 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 31 [bare] CROSSING: 21.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 32 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 32 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 32 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 32 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 33 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 33 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 33 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 33 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 34 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 34 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 34 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 34 [bare] CROSSING: nothing
+TEXT day 1 seed 35 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 35 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 35 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 35 [bare] CROSSING: nothing
+TEXT day 1 seed 36 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 36 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 36 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 36 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 37 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 37 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 37 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 37 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 38 [bare] LINE: longest unbroken stretch 10.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 38 [bare] LINE: 7.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 38 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 38 [bare] CROSSING: nothing
+TEXT day 1 seed 39 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 39 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 39 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 39 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 40 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 40 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 40 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 40 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 41 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 41 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 41 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 41 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 42 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 42 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 42 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 42 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 43 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 43 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 43 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 43 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 44 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 44 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.7 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 44 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 44 [bare] CROSSING: 1.7 between/homeless_yeller PLAIN stood 2.7 s
+TEXT day 1 seed 45 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 45 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 45 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 45 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 46 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 46 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 46 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 46 [bare] CROSSING: 16.1 keep_away/leaf_blower PLAIN stood 2.9 s
+TEXT day 1 seed 47 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 47 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 47 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 47 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 48 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 48 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 48 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 48 [bare] CROSSING: 22.8 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 49 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 49 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 49 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 49 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 50 [bare] LINE: longest unbroken stretch 13.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 50 [bare] LINE: 6.9 cross/dog_walker CROSS stood 2.2 s
+TEXT day 1 seed 50 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 50 [bare] CROSSING: 15.5 keep_away/leaf_blower PLAIN stood 3.0 s
+TEXT day 1 seed 51 [bare] LINE: longest unbroken stretch 12.5 s from 0.1; frames holding two texts 0
+SAID day 1 seed 51 [bare] LINE: 6.3 cross/dog_walker CROSS stood 2.3 s
+TEXT day 1 seed 51 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 51 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 52 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 52 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 52 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 52 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 53 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 53 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 53 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 53 [bare] CROSSING: 16.3 keep_away/leaf_blower PLAIN stood 2.9 s
+TEXT day 1 seed 54 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 54 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 54 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 54 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 55 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 55 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 55 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 55 [bare] CROSSING: 22.8 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 56 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 56 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 56 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 56 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 57 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 57 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 57 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 57 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 58 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 58 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 58 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 58 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 59 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 59 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 59 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 59 [bare] CROSSING: 24.7 between/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 60 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 60 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 60 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 60 [bare] CROSSING: nothing
+TEXT day 1 seed 61 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 61 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 61 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 61 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 62 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 62 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 62 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 62 [bare] CROSSING: 22.6 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 63 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 63 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 63 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 63 [bare] CROSSING: nothing
+TEXT day 1 seed 64 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 64 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 64 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 64 [bare] CROSSING: 21.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 65 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 65 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 65 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 65 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 66 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 66 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 66 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 66 [bare] CROSSING: 24.7 between/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 67 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 67 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 67 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 67 [bare] CROSSING: nothing
+TEXT day 1 seed 68 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 68 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 68 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 68 [bare] CROSSING: 22.8 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 69 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 69 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 69 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 69 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 70 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 70 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 70 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 70 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 71 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 71 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 71 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 71 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 72 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 72 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 72 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 72 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 73 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 73 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 73 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 73 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 74 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 74 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 74 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 74 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 75 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 75 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 75 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 75 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 76 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 76 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 76 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 76 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 77 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 77 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 77 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 77 [bare] CROSSING: nothing
+TEXT day 1 seed 78 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 78 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 78 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 78 [bare] CROSSING: 22.4 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 79 [bare] LINE: longest unbroken stretch 12.5 s from 0.1; frames holding two texts 0
+SAID day 1 seed 79 [bare] LINE: 6.3 cross/dog_walker CROSS stood 2.3 s
+TEXT day 1 seed 79 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 79 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 80 [bare] LINE: longest unbroken stretch 12.5 s from 0.1; frames holding two texts 0
+SAID day 1 seed 80 [bare] LINE: 6.3 cross/dog_walker CROSS stood 2.3 s
+TEXT day 1 seed 80 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 80 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 81 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 81 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 81 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 81 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 82 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 82 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 82 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 82 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 83 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 83 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 83 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 83 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 84 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 84 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 84 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 84 [bare] CROSSING: nothing
+TEXT day 1 seed 85 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 85 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 85 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 85 [bare] CROSSING: nothing
+TEXT day 1 seed 86 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 86 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 86 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 86 [bare] CROSSING: 24.7 between/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 87 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 87 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 87 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 87 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 88 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 88 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 88 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 88 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 89 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 89 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 89 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 89 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 90 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 90 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 90 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 90 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 91 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 91 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 91 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 91 [bare] CROSSING: 22.6 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 92 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 92 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 92 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 92 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 93 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 93 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 93 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 93 [bare] CROSSING: 24.7 between/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 94 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 94 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 94 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 94 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 95 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 95 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 95 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 95 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 96 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 96 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 96 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 96 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 97 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 97 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 97 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 97 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 98 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 98 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 98 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 98 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 99 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 99 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 99 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 99 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 100 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 100 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 100 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 100 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 101 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 101 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 101 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 101 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 102 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 102 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 102 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 102 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 103 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 103 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 103 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 103 [bare] CROSSING: nothing
+TEXT day 1 seed 104 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 104 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 104 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 104 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 105 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 105 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 105 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 105 [bare] CROSSING: 21.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 106 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 106 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 106 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 106 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 107 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 107 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 107 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 107 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 108 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 108 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 108 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 108 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 109 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 109 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 109 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 109 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 110 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 110 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 110 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 110 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 111 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 111 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 111 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 111 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 112 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 112 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 112 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 112 [bare] CROSSING: 23.8 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 113 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 113 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 113 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 113 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 114 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 114 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 114 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 114 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 115 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 115 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 115 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 115 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 116 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 116 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 116 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 116 [bare] CROSSING: nothing
+TEXT day 1 seed 117 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 117 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 117 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 117 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 118 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 118 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 118 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 118 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 119 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 119 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 119 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 119 [bare] CROSSING: 22.0 cross/homeless_yeller CROSS stood 3.0 s
+TEXT day 1 seed 120 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 120 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 120 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 120 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 121 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 121 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 121 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 121 [bare] CROSSING: 16.1 keep_away/leaf_blower PLAIN stood 2.9 s
+TEXT day 1 seed 122 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 122 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 122 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 122 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 123 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 123 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 123 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 123 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 124 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 124 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 124 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 124 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 125 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 125 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 125 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 125 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 126 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 126 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 126 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 126 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 127 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 127 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 127 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 127 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 128 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 128 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 128 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 128 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 129 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 129 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 129 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 129 [bare] CROSSING: 22.6 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 130 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 130 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 130 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 130 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 131 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 131 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 131 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 131 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 132 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 132 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 132 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 132 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 133 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 133 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 133 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 133 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 134 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 134 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 134 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 134 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 135 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 135 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 135 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 135 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 136 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 136 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 136 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 136 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 137 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 137 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 137 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 137 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 138 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 138 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 138 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 138 [bare] CROSSING: 23.8 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 139 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 139 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 139 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 139 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 140 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 140 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 140 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 140 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 141 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 141 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 141 [bare] CROSSING: longest unbroken stretch 8.8 s from 21.2; frames holding two texts 0
+SAID day 1 seed 141 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 142 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 142 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 142 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 142 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 143 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 143 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 143 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 143 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 144 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 144 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 144 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 144 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 145 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 145 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 145 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 145 [bare] CROSSING: 21.6 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 146 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 146 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 146 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 146 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 147 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 147 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 147 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 147 [bare] CROSSING: 21.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 148 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 148 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 148 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 148 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 149 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 149 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 149 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 149 [bare] CROSSING: 24.7 between/homeless_yeller PLAIN stood 3.0 s
+TEXT day 1 seed 150 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 150 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 150 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 150 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+TEXT day 1 seed 4400 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 4400 [bare] LINE: 2.5 keep_away/homeless_yeller PLAIN stood 1.9 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 4400 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 4400 [bare] CROSSING: 2.5 keep_away/homeless_yeller PLAIN stood 1.9 s
+TEXT day 1 seed 1023 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1023 [bare] LINE: 2.6 keep_away/homeless_yeller PLAIN stood 1.8 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1023 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1023 [bare] CROSSING: 2.6 keep_away/homeless_yeller PLAIN stood 1.8 s
+TEXT day 1 seed 1120 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1120 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.7 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1120 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1120 [bare] CROSSING: 1.7 between/homeless_yeller PLAIN stood 2.7 s
+TEXT day 1 seed 1173 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1173 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.7 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1173 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1173 [bare] CROSSING: 1.7 between/homeless_yeller PLAIN stood 2.7 s
+TEXT day 1 seed 1176 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1176 [bare] LINE: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1176 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1176 [bare] CROSSING: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded
+TEXT day 1 seed 1242 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1242 [bare] LINE: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s | 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1242 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1242 [bare] CROSSING: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s
+TEXT day 1 seed 1264 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1264 [bare] LINE: 3.7 keep_away/homeless_yeller PLAIN stood 1.3 s | 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1264 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1264 [bare] CROSSING: 3.7 keep_away/homeless_yeller PLAIN stood 1.3 s
+TEXT day 1 seed 1266 [bare] LINE: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1266 [bare] LINE: 2.6 keep_away/homeless_yeller PLAIN stood 2.9 s | 11.0 cross/dog_walker CROSS stood 2.9 s
+TEXT day 1 seed 1266 [bare] CROSSING: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1266 [bare] CROSSING: 2.6 keep_away/homeless_yeller PLAIN stood 2.9 s | 11.1 cross/dog_walker CROSS stood 2.9 s
+TEXT day 1 seed 1273 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1273 [bare] LINE: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1273 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1273 [bare] CROSSING: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded
+TEXT day 1 seed 1279 [bare] LINE: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1279 [bare] LINE: 2.6 keep_away/leaf_blower PLAIN stood 3.0 s | 11.0 cross/dog_walker CROSS stood 2.9 s
+TEXT day 1 seed 1279 [bare] CROSSING: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1279 [bare] CROSSING: 2.6 keep_away/leaf_blower PLAIN stood 3.0 s | 11.1 cross/dog_walker CROSS stood 2.9 s
+TEXT day 1 seed 1280 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1280 [bare] LINE: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s | 6.9 cross/dog_walker CROSS stood 3.0 s
+TEXT day 1 seed 1280 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1280 [bare] CROSSING: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s
+HELD day 1 [bare] LINE, 161 walks: said the cross text 161; said the plain text 10; said both 10; nothing counted 0 (no moment 0, a refunded line only 0); walks with a refunded line 3; a refunded plain line then the cross text 3; frames holding two texts 0
+HELDNONE day 1 LINE: seeds with no moment: 
+HELD day 1 [bare] CROSSING, 161 walks: said the cross text 4; said the plain text 141; said both 2; nothing counted 18 (no moment 15, a refunded line only 3); walks with a refunded line 3; a refunded plain line then the cross text 0; frames holding two texts 0
+HELDNONE day 1 CROSSING: seeds with no moment: 8 none 20 none 24 none 28 none 34 none 35 none 38 none 60 none 63 none 67 none 77 none 84 none 85 none 103 none 116 none
