@@ -1,6 +1,6 @@
 # A design: teach a halo as noise, and rank what is shown at once
 
-**A design.** That it is Fable's to write is the model table's choice for a design (**orchestrating**), not the player's words, and the entry carries no `fable-only` line; Fable writes only the design, another model builds it and Opus reviews it. It answers two asks and builds nothing.
+**This design is curly-puffin's joined plan** (the tutorial is planned by two planners, Fable and Opus, who plan, critique each other and discuss to one plan), made once for this entry, striped-llama and quiet-bison; this item asks for no second plan. That it is Fable's to write is the model table's choice for a design (**orchestrating**), not the player's words, and the entry carries no `fable-only` line; Fable writes only the design, another model builds it and Opus reviews it. It answers two asks and builds nothing.
 
 **1. How the tutorial teaches that a halo is a source of noise, and that noise is the reason to cross** (inbox #2041 in dappled-hawk). The design says where on the tutorial walk the player meets the yeller and the dog walker with a halo on them, what is said there in words (the player likes the words beside the bubbles, (inbox #2040 in dappled-hawk)), and how the lesson reaches a player who never gets close enough for the amber caret. Open for the design: whether the yeller needs a teaching line or a bubble of his own that does not wait on the caret, and whether the cross-the-street lesson is taught for a noise as it is for a solid body (today it cannot fire for a walked-through body).
 

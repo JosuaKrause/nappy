@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-06-curly-puffin
 
 # sunny-tapir — The tutorial teaches that a halo is noise, and what is shown is ranked so it never floods · filed 2026-12-06
 
@@ -18,4 +19,4 @@ priority: now
 
 **Items:** [teach-halo-and-rank-what-is-shown.md](teach-halo-and-rank-what-is-shown.md).
 
-**Related, a different entry:** striped-llama, the thought bubbles never show while she already does what they ask, changes when each bubble goes up or down; this entry decides what is taught and what is shown at once. A design of either must read the other.
+**Related, a different entry:** striped-llama, the thought bubbles never show while she already does what they ask, changes when each bubble goes up or down; this entry decides what is taught and what is shown at once. A design of either must read the other. Two entries filed after it bear on this design: quiet-bison, the thought goes up when an obstacle comes into view (it overturns the amber-caret gate this entry's facts describe), and curly-puffin, the tutorial is planned by two planners, Fable and Opus (the plan this design is made through; its builds wait on it).
