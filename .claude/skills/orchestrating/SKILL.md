@@ -10,6 +10,8 @@ The rules the orchestrating session must not miss, one line each; the sections b
 - **Delegating is the default.** Code under `src/` or `tests/` is an agent's unless the design is
   still moving or the change is one sentence in one file with no test.
 - **A design question that blocks goes to the player first**, before any agent.
+- **A design is made by two planners, Fable and Opus**, who plan apart, critique each other and
+  discuss to one plan (inbox #2051 in curly-lynx; "A design is made by two planners").
 - **The work keeps moving until none is left**: every startable item is briefed and spawned, which
   while the player has put one entry first means that entry's items (inbox #1210 in gentle-owl)
   and the work that goes first (inbox #1305 in grassy-trout), and a running agent is looked at at least every 45 minutes.
@@ -61,7 +63,7 @@ review it, and the orchestrator briefs the lowest model able to build from the d
 it (inbox #1436 in tiny-squirrel, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur).
 
 **A design, and the evidence a later agent reads or reruns, is written to the main checkout's
-`.claude/briefs/designs/` from the start** (inbox #1474 in silky-lemur): the designer's brief names that path,
+`.claude/briefs/designs/` from the start** (inbox #1474 in silky-lemur): the designer's (each planner's) brief names that path,
 absolute, since a designer in an isolated worktree would otherwise write into its own, for the
 design and a folder beside it for its probe outputs and scripts. Never a session's scratch folder
 (`$CLAUDE_JOB_DIR/tmp` in a background job), which goes with the job. Where the orchestrator's own
@@ -71,14 +73,14 @@ design cites, a patch script.
 
 | Task kind | Model |
 |---|---|
-| A task that needs planning or complex reasoning | Fable is considered, and what it writes is the design alone (inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
+| A task that needs planning or complex reasoning | Two planners, Fable and Opus, in the debate below ("A design is made by two planners"); what each writes is the design alone (inbox #2051 in curly-lynx, inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | A pull request labelled `fable-only`, a label put only on work the player names; the label also comes from the entry the pull request builds, whose opening block says `fable-only: true` (`docs/TODO.md`) | The label marks the work as the player's choice of Fable's to design; Fable's part is the design alone, as for all Fable work, and the orchestrator picks the model that builds it, the lowest that can do it from that design (inbox #1293 in grassy-trout, inbox #1299 in grassy-trout, inbox #1432 in minty-rabbit, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | The code of anything Fable designed | the lowest model that can build it from the design, the orchestrator's choice; never Fable (inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
 | The review of anything Fable designed | Opus (inbox #1504 in silky-lemur) |
 | Drawing: making or revising artwork, SVG, PNG or a review sheet | Opus (PLAYTEST-123 8) |
 | Waiting on a merge or a check, polling | no agent: a timer or a script in a background shell, which costs no tokens (inbox #1070 in gentle-walrus, inbox #1072 in gentle-walrus) |
 | Merging | the orchestrating session, with no agent spawned for it; an agent or a monitor may run a merge the session hands it (**committing**, "Merging") |
-| A design: always detailed, the kind a builder works from | a stronger model (inbox #1432 in minty-rabbit) |
+| A design: always detailed, the kind a builder works from | Two planners, Fable and Opus, who debate to one plan; each writes design only, never code or a review (inbox #2051 in curly-lynx, inbox #1432 in minty-rabbit) |
 | A build, and every other task no row names that is neither a design nor a review, an investigation of an unexplained result included | the lowest model that can do it; for a build, the detailed design is what lets a weaker model do it (inbox #1432 in minty-rabbit, inbox #1436 in tiny-squirrel) |
 | Measure: run a named probe batch into a fixed table, no conclusion | Haiku |
 | Measure with interpretation: what is noise, what is real, what a picture shows | Sonnet |
@@ -126,6 +128,51 @@ models, no implementing locally to save quota. Do not carry a limit message
 (codex-delegation-after-visible-usage-limit-messages) from an earlier agent or turn forward as a
 reason to do anything differently (woolly-finch 25). What an interruption does change is which
 agents can continue — see "Recovering from an interruption".
+
+## A design is made by two planners
+
+**Every design, and every task that needs planning, is made by two planners, one Fable and one Opus,
+who plan apart, critique each other and discuss to one plan both sign** (inbox #2051 in curly-lynx,
+which makes the run of inbox #2046 in teal-gecko the way every design is made; the record
+curly-puffin shows one). A change that is one sentence in one file, or a build from a design already
+signed, is no design and has no planners. In that role each planner writes design only: the Fable
+planner never writes code or a review, as the table says, and the Opus planner writes none either;
+the review of the pull request that builds the plan is a fresh Opus agent, neither planner.
+
+The steps, in order, with the orchestrating session as the one who relays and never writes either
+side:
+
+1. **Two independent plans.** Each planner is briefed alone with the same task, the player's words,
+   the entry and the records, and writes its own plan to the main checkout's
+   `.claude/briefs/designs/<name>/` (the design path of the model table, absolute in the brief): `design-fable.md`
+   (the Fable planner may name its file otherwise) and `plan-opus.md`, with any probe outputs and
+   scripts beside them. **Neither opens the other's plan until the critique.**
+2. **Two critiques.** Each planner reads the other's plan whole, against the code, the records and
+   any probes, and writes what is wrong with it: `critique-of-fable.md` and `critique-of-opus.md` (a
+   name `critique-of-<planner>.md` says whose plan it judges).
+3. **Discussion in rounds, relayed by the orchestrating session.** In round 1 both planners answer
+   the critique of their own plan, in parallel, each to `discussion/r1-<planner>.md`. Then one
+   planner drafts the joint plan from both round-1 files and the other answers it
+   (`discussion/r<N>-<planner>.md`); this repeats until the draft's "Still disagreed" section is
+   empty. The orchestrator carries each file to the other side as it is and adds nothing of its own
+   opinion, and it never edits a plan.
+4. **One plan both sign**, `plan.md`, whose "For the player" section holds only the forks only the
+   player can decide, each in the board's form (**board**): all context in the fork, what each
+   answer costs, and the planners' joint pick. A fork that does not block is built on that pick and
+   open to the player's overturn (inbox #1831 in dotted-raven); one that blocks goes to the player
+   first, as the rule at the top says.
+
+**Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
+while it is made. When the plan is signed, its entry joins the queue (**playtest-feedback**) and the
+plans, the critiques, the discussion and the probe outputs are copied under
+`docs/evidence/<entry name>-plans-<date>/`, named in the entry's decision record, which says what
+each planner conceded and held and what the plan rejected. the record curly-puffin
+(`tools/decisions.sh curly-puffin`) and its evidence folder are the shape.
+
+**A planner is resumed like any agent**: the relay's messages are follow-ups on its own work, so
+the hook that refuses, once, the resume of an agent grown too large ("What the orchestrator
+keeps") refuses a large planner once and passes the same message sent again; past the cache window a fresh planner is briefed from its
+file on disk and the other side's.
 
 ## Delegating is the default, and implementing by hand is the decision
 
@@ -471,6 +518,13 @@ to the player's correction:
 - **That a pull request that carries a drawing is reviewed by Opus** ("The model table"); the
   player's words are about the model that makes the drawing (PLAYTEST-123 8), not the one that
   reviews it.
+- **How the two-planner debate is run** ("A design is made by two planners"): the player's words
+  are that the debate and several planning agents are used for upcoming planning sessions, open work
+  items included (inbox #2051 in curly-lynx), and, for the first run, a Fable and an Opus planner who plan, critique each
+  other's plan and discuss to the actual plan (inbox #2046 in teal-gecko). The filer's: the rounds and who relays them, the file names and
+  places, that a one-sentence change and a build from a signed design have no planners, that the
+  Opus planner writes design only and the review is a fresh agent, the "For the player" section,
+  and the evidence folder and record that keep the working.
 - **That a brief names the layer its work belongs to** ("Code is designed by layer"), made in
   **designing-classes** (plush-kestrel).
 - **What going first comes to for work on how the project is worked on** ("What the orchestrator
