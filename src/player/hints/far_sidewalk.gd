@@ -138,6 +138,33 @@ func stands_across(point: Vector2) -> bool:
 	var offset := _across_of(point)
 	return offset >= _far_edge(true) and offset <= _far_edge(false)
 
+## Whether `point` is between the two sidewalks of the street: across her line farther than her own sidewalk's edge on
+## the far side's side and not as far as the far sidewalk's near edge.
+func is_between_the_sidewalks(point: Vector2) -> bool:
+	if _far_lanes.is_empty():
+		return false
+	var toward := _toward_the_far_side()
+	var offset := _across_of(point) * toward
+	var near := (_edge_plus if toward > 0.0 else _edge_minus)
+	return offset >= near and offset <= _far_near_edge()
+
+## Whether `direction` is headed across the street toward its far sidewalk: more across the axis than along it.
+func is_headed_across(direction: Vector2) -> bool:
+	if _far_lanes.is_empty():
+		return false
+	return direction.dot(_across) * _toward_the_far_side() > absf(direction.dot(_axis))
+
+## Which way across her line the far sidewalk lies, 1.0 or -1.0.
+func _toward_the_far_side() -> float:
+	return signf(_across_of(_far_lanes[0]))
+
+## How far the far sidewalk's near edge is from her line, toward it.
+func _far_near_edge() -> float:
+	var near := INF
+	for lane in _far_lanes:
+		near = minf(near, absf(_across_of(lane)) - LANE * 0.5)
+	return near
+
 ## The far sidewalk's near edge (`low`) or far edge across her line.
 func _far_edge(low: bool) -> float:
 	var found := INF if low else -INF

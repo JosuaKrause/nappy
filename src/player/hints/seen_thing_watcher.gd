@@ -14,16 +14,15 @@ extends HintWatcher
 ## (the plan's section 3.4).
 ##
 ## **Not while she already does it, and how it comes down early** (inbox #2043 in dappled-hawk): a thing to
-## cross for is no longer asked once she is on the carriageway or on the far sidewalk of its street (not
-## while she is still on the street before the turn into it, which is offset from its street all the same), and its thought is
-## obsolete then; the cross, between and keep-away thoughts are obsolete once the thing is behind her.
+## cross for is no longer asked once she is crossing its street or is across it (`HerPlace`: on the carriageway or
+## the stripes of its street headed across, or on its far sidewalk; not while she is on the street before the turn
+## into it, nor while she walks along her own street through a junction's stripes), and its thought is obsolete then; the cross, between and keep-away thoughts are obsolete once the thing is behind her.
 ## *Not that way* and the harmless thoughts stand their time: they ask no move.
 
 ## The most shows a thing's own row gets in a run.
 const ONCE_A_RUN := 1
 
 var _things: SeenThings
-var _map: CityMap
 var _hint := HintKind.Kind.WALK_WIDE
 var _cases: Array[SeenCase.Kind] = []
 var _where := SeenThings.Where.ANYWHERE
@@ -31,10 +30,9 @@ var _candidate: SeenThing = null
 var _standing: SeenThing = null
 
 ## A watcher for `hint` about the things of `cases` standing `where`.
-func _init(things: SeenThings, map: CityMap, hint: HintKind.Kind, cases: Array[SeenCase.Kind],
+func _init(things: SeenThings, hint: HintKind.Kind, cases: Array[SeenCase.Kind],
 		where: SeenThings.Where) -> void:
 	_things = things
-	_map = map
 	_hint = hint
 	_cases = cases
 	_where = where
@@ -130,6 +128,4 @@ func _holds(thing: SeenThing, frame: HintFrame) -> bool:
 		return true
 	if kind != SeenCase.Kind.CROSS:
 		return false
-	if _map.is_carriageway(_map.world_to_tile(frame.position())):
-		return true
-	return thing.street().stands_across(frame.position())
+	return thing.place().at(frame) != HerPlace.Kind.ON_HER_SIDE

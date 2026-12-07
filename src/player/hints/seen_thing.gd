@@ -12,10 +12,10 @@ var _case := SeenCase.Kind.NONE
 var _on_her_sidewalk := false
 var _distance := 0.0
 var _way := Vector2.DOWN
-var _street: FarSidewalk
+var _place: HerPlace
 
 func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, distance: float,
-		way: Vector2, street: FarSidewalk) -> void:
+		way: Vector2, place: HerPlace) -> void:
 	_event = event
 	_id = event.get_instance_id()
 	_row = event.row_id()
@@ -24,7 +24,7 @@ func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, dis
 	_on_her_sidewalk = on_her_sidewalk
 	_distance = distance
 	_way = way
-	_street = street
+	_place = place
 
 ## The id of its event, taken when it was sorted: what it is told apart by after it is gone.
 func id() -> int:
@@ -58,10 +58,10 @@ func distance() -> float:
 func way() -> Vector2:
 	return _way
 
-## The street across her way at the point nearest it, as it was when the thing was sorted: where she stands
-## across from it.
-func street() -> FarSidewalk:
-	return _street
+## Where she stands relative to the street across her way at the point nearest it, as it was when the thing was
+## sorted, derived once a frame (`HerPlace`).
+func place() -> HerPlace:
+	return _place
 
 ## Whether its event is still in the world.
 func is_standing() -> bool:

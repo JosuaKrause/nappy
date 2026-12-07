@@ -168,13 +168,13 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
 	var at := event.body_position()
 	var on := way.nearest_to(at)
 	var direction := way.direction_at(at)
-	var street := FarSidewalk.new(_map, on, direction)
+	var place := HerPlace.new(FarSidewalk.new(_map, on, direction), _map)
 	var lateral := on.distance_to(at)
 	var hers := lateral <= ON_HER_SIDEWALK_PX \
 			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
 	var distance := event.global_position.distance_to(way.start())
-	var kind := _case_of(event, way, straight, street, hers)
-	return SeenThing.new(event, kind, hers, distance, direction, street)
+	var kind := _case_of(event, way, straight, place.street(), hers)
+	return SeenThing.new(event, kind, hers, distance, direction, place)
 
 func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool) -> SeenCase.Kind:
 	var at := event.body_position()

@@ -379,7 +379,7 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 		var found := things.nearest(_all())
 		t.check(found != null and found.case() == expected[k], wording[k])
 		if k == 0 and found != null:
-			street = found.street()
+			street = found.place().street()
 		events.free()
 		dog.free()
 		body.free()

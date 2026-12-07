@@ -585,14 +585,13 @@ func _test_the_bubble_is_told_the_winners_sign_with_its_picture(t: TestRunner) -
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var higher := _Cue.new(HintKind.Kind.CHALK_MARK, false)
-	higher.be_urgent()
 	var lower := _Cue.new(HintKind.Kind.WALK_THROUGH_HUT)
 	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
 	higher.start()
-	await _frames(t, 3)
+	await _frames(t, _frames_for(HintWatch.STAND_SECONDS + 0.2))
 	var in_turn: Array[HintSign] = [_signs.sign_of(HintKind.Kind.WALK_THROUGH_HUT),
 			_signs.sign_of(HintKind.Kind.CHALK_MARK)]
 	t.check(bubble.told_signs() == in_turn,

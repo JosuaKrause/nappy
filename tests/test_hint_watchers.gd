@@ -335,6 +335,8 @@ func run(t: TestRunner) -> void:
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
 	_test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_street(t)
+	_test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t)
+	_test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
@@ -1490,13 +1492,13 @@ func _seeing(thing: _Door, her: Vector2) -> _Seen:
 func _avoid(seen: _Seen, where: SeenThings.Where) -> SeenThingWatcher:
 	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN, SeenCase.Kind.KEEP_AWAY,
 			SeenCase.Kind.NOT_THAT_WAY]
-	var watcher := SeenThingWatcher.new(seen.things, seen.map, HintKind.Kind.WALK_WIDE, cases, where)
+	var watcher := SeenThingWatcher.new(seen.things, HintKind.Kind.WALK_WIDE, cases, where)
 	watcher.begin_walk(null)
 	return watcher
 
 func _harmless(seen: _Seen) -> SeenThingWatcher:
 	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.FINE_FAR, SeenCase.Kind.FINE_ROOM, SeenCase.Kind.FINE_QUIET]
-	var watcher := SeenThingWatcher.new(seen.things, seen.map, HintKind.Kind.WALK_PAST, cases,
+	var watcher := SeenThingWatcher.new(seen.things, HintKind.Kind.WALK_PAST, cases,
 			SeenThings.Where.ANYWHERE)
 	watcher.begin_walk(null)
 	return watcher
@@ -1655,4 +1657,45 @@ func _test_a_thing_to_cross_for_is_asked_on_the_street_before_the_turn_into_its_
 			"and not obsolete there: being offset from its street is not being across it")
 	t.check(watcher.is_obsolete(HintFrame.new(Vector2(float(p + 5) * Tuning.TILE_SIZE, _her_at(5).y), Vector2.DOWN, 0.1, true)),
 			"it is obsolete on the far sidewalk of its street")
+	seen.free_all()
+
+## **A cross thought stands while she walks along her own street through a junction's stripes**: they cross a side
+## street's carriageway and not the thing's, so she is not crossing it.
+func _test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t: TestRunner) -> void:
+	var dog := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	dog.loudest_reach = 100.0
+	dog.heard = 100.0
+	var her := _her_at(4)
+	var seen := _seeing(dog, her)
+	seen.map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	for x: int in [CityMap.period(), CityMap.period() + 1]:
+		for row: int in [CityMap.period() + 4 + 8, CityMap.period() + 4 + 9]:
+			seen.map.lay(Vector2i(x, row), GameEnums.TileType.CROSSING)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	_asked_after_a_step(watcher, her)
+	watcher.shown()
+	t.check(watcher.about() == &"cross", "it is the cross thought")
+	for tiles: float in [6.0, 8.0, 8.5, 9.0, 9.5, 10.0]:
+		t.check(not watcher.is_obsolete(HintFrame.new(_her_at(0) + Vector2(0.0, tiles * Tuning.TILE_SIZE),
+				Vector2.DOWN, 0.1, true)),
+				"it stands %.1f tiles down her street, over the side street's stripes" % tiles)
+	seen.free_all()
+
+## **A cross thought is obsolete while she crosses its street on its stripes**, headed across.
+func _test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t: TestRunner) -> void:
+	var dog := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	dog.loudest_reach = 100.0
+	dog.heard = 100.0
+	var her := _her_at(4)
+	var seen := _seeing(dog, her)
+	seen.map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	seen.map.lay(Vector2i(CityMap.period() + 3, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	_asked_after_a_step(watcher, her)
+	watcher.shown()
+	var on_stripes := _her_at(6) + Vector2(1.5 * Tuning.TILE_SIZE, 0.0)
+	t.check(watcher.is_obsolete(HintFrame.new(on_stripes, Vector2.RIGHT, 0.1, true)),
+			"on its stripes, headed across, it is obsolete")
+	t.check(not watcher.is_obsolete(HintFrame.new(on_stripes, Vector2.DOWN, 0.1, true)),
+			"on its stripes, walking along the street, it is not")
 	seen.free_all()

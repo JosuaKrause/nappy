@@ -30,13 +30,15 @@ extends Node
 ## fade begins, the bubble has its time back. **The last `FADE_SECONDS` of any bubble's time, timed out
 ## or obsolete, the cloud fades** (`ThoughtBubble.fade_to()`) and her words with it
 ## (`EventBus.thought_leaving`); once the fade has begun the bubble is gone whatever she does.
-## A higher hint still replaces a fading bubble at once, and the exclamation mark still hides it.
+## A higher hint that pre-empts still replaces a fading bubble at once, any other hint once the bubble has stood
+## `STAND_SECONDS` (a bubble obsolete at 0.1 s fades from 0.7 s to 1.1 s, and in that time such a hint waits), and
+## the exclamation mark still hides it.
 ##
 ## **A show she barely saw is not counted**: a bubble that had stood less than `COUNTED_AFTER_SECONDS`
 ## when it was replaced by a higher hint, or when it became obsolete (judged at that moment, since
 ## its obsolete second keeps it up past the count), gives its show back to the ledger. A bubble that
-## flashes (she turns at once from a barrier a step from the junction it opens from, or the checkpoint
-## hut's bubble is replaced a tick later by the one to cross the street) leaves the lesson its three shows.
+## flashes (she turns at once from a barrier a step from the junction it opens from, or the way-back bubble is
+## replaced a tick later by the crosswalk's, which pre-empts) leaves the lesson its three shows.
 
 ## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
