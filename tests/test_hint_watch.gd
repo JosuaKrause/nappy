@@ -26,6 +26,12 @@ class _Cue extends HintWatcher:
 	var _direction := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
+	var _counted := &""
+	var _runs := Tuning.HINT_SHOWS_PER_LESSON
+	var _rests := false
+	var _case := &""
+	var _thing := 0
+	var given_back := 0
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -61,8 +67,43 @@ class _Cue extends HintWatcher:
 	func every_time() -> bool:
 		return _every_time
 
+	## Counts the hint's shows under `id`, `runs` a run, and has it rest after another thought when `rests`.
+	func count_as(id: StringName, runs := Tuning.HINT_SHOWS_PER_LESSON, rests := false) -> void:
+		_counted = id
+		_runs = runs
+		_rests = rests
+
+	## Says the case and the thing the standing thought is about.
+	func be_about_a(case_id: StringName, thing: int) -> void:
+		_case = case_id
+		_thing = thing
+
+	## Overrides HintWatcher.counted_as.
+	func counted_as() -> StringName:
+		return _counted if _counted != &"" else HintKind.id_of(_kind)
+
+	## Overrides HintWatcher.shows_a_run.
+	func shows_a_run() -> int:
+		return _runs
+
+	## Overrides HintWatcher.rests_after_another.
+	func rests_after_another() -> bool:
+		return _rests
+
+	## Overrides HintWatcher.about.
+	func about() -> StringName:
+		return _case
+
+	## Overrides HintWatcher.thing.
+	func thing() -> int:
+		return _thing
+
+	## Overrides HintWatcher.show_given_back.
+	func show_given_back() -> void:
+		given_back += 1
+
 	## Names the thing the hint is about, as the pictures are asked, and the colours it is drawn in.
-	func about(names: Array[StringName], tints: Array[Color] = []) -> void:
+	func be_about(names: Array[StringName], tints: Array[Color] = []) -> void:
 		_subject = names
 		_tints = tints
 
@@ -236,6 +277,10 @@ func run(t: TestRunner) -> void:
 	await _test_the_cloud_coming_down_is_reported_however_it_comes_down(t)
 	await _test_a_replacing_hint_is_reported_going_up(t)
 	await _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t)
+	await _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t)
+	await _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t)
+	await _test_the_report_carries_the_case_and_the_thing(t)
+	await _test_a_given_back_show_is_told_to_its_watcher(t)
 
 var _pictures := _Pictures.new()
 var _signs := _Signs.new()
@@ -464,7 +509,7 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
 	var names: Array[StringName] = [&"events/skip"]
 	var coat: Array[Color] = [Color.CRIMSON]
-	cue.about(names, coat)
+	cue.be_about(names, coat)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
@@ -751,12 +796,84 @@ func _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t: TestRunner) 
 			"a bubble that stood long enough to be read and is then replaced keeps its show spent (%s)" % [lines])
 	_finish(her, watch)
 
+# ------------------------------------------------- what a thought is counted under ---
+
+func _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	var dog := _Cue.new(HintKind.Kind.CROSS_STREET, false, false)
+	dog.count_as(&"cross_street/dog_walker", 1)
+	var watch := _watch(t, [dog] as Array[HintWatcher], lines, _Bubble.new(), QUICK_SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _shown_in_turn(t, dog, 3)
+	t.check(lines.size() == 1, "a thing's own row is shown once a run, however often it is asked (%s)" % [lines])
+	t.check(not ledger.has_shows_left(&"cross_street/dog_walker", 1), "and is counted under the hint and the row")
+	t.check(ledger.has_shows_left(&"cross_street", 1), "not under the hint's own id")
+	_finish(her, watch)
+	var quiet_lines: Array[String] = []
+	var quiet := _Cue.new(HintKind.Kind.WALK_PAST, false, false)
+	quiet.count_as(&"walk_past/fine_quiet")
+	var again := _watch(t, [quiet] as Array[HintWatcher], quiet_lines, _Bubble.new(), QUICK_SHOW_SECONDS)
+	var her_again := _her(t)
+	again.use_player(her_again)
+	await _shown_in_turn(t, quiet, Tuning.HINT_SHOWS_PER_LESSON + 2)
+	t.check(quiet_lines.size() == Tuning.HINT_SHOWS_PER_LESSON,
+			"a hint that asks for the lesson's shows gets them and no more (%s)" % [quiet_lines])
+	_finish(her_again, again)
+
+func _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var advice := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
+	var fine := _Cue.new(HintKind.Kind.WALK_PAST, false, true)
+	fine.count_as(&"walk_past/fine_quiet", 3, true)
+	var watch := _watch(t, [advice, fine] as Array[HintWatcher], lines, _Bubble.new(), QUICK_SHOW_SECONDS)
+	var her := _her(t)
+	watch.use_player(her)
+	await _shown_in_turn(t, advice, 1)
+	fine.start()
+	await _frames(t, 30)
+	t.check(not lines.any(func(line: String) -> bool: return "walk_past" in line),
+			"a harmless thought waits while another has only just come down (%s)" % [lines])
+	await _frames(t, int(HintWatch.REST_SECONDS * 60.0))
+	t.check(lines.any(func(line: String) -> bool: return "walk_past" in line),
+			"and goes up once the rest is over (%s)" % [lines])
+	_finish(her, watch)
+
+func _test_the_report_carries_the_case_and_the_thing(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.CROSS_STREET)
+	cue.be_about_a(&"between", 77)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 6)
+	t.check(told == ["up cross_street (0, 0) between 77"], "the cloud going up reports its case and its thing (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+func _test_a_given_back_show_is_told_to_its_watcher(t: TestRunner) -> void:
+	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], [], _Bubble.new())
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 2)
+	higher.start()
+	await _frames(t, 3)
+	t.check(lower.given_back == 1, "a bubble pushed out the moment after it went up tells its watcher it was given back")
+	_finish(her, watch)
+
 # --------------------------------------------------------------- the report ---
 
 ## A bus that writes down what it is told of the cloud: "up <hint> <direction>" and "down", in order.
 func _listened_to(bus: _BUS, told: Array[String]) -> void:
-	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i) -> void:
-			told.append("up %s %s" % [hint, direction]))
+	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
+			told.append("up %s %s" % [hint, direction] + (" %s %d" % [about, thing] if about != &"" else "")))
 	bus.thought_taken_down.connect(func() -> void: told.append("down"))
 
 ## What the report says of `kind` standing with its arrow pointing `direction`.

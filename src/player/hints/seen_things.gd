@@ -1,0 +1,213 @@
+class_name SeenThings
+extends RefCounted
+## **What she can see ahead and what each thing is to her way**: looks every `LOOK_EVERY_SECONDS` at
+## the day's events in her view (`EventManager.rows_in_sight()`), keeps the ones that have come into
+## view ahead of her, sorts each into its case (`SeenCase`) against her way (`HerWay`) and the street
+## across it (`FarSidewalk`), and answers the nearest thing ahead in some cases that no thought has
+## spoken for yet. **The one place a thing's case is decided**; the three watchers that name a thing
+## (`SeenThingWatcher`) only ask it.
+##
+## **First sight** (the plan's section 3.1, inbox #2045 in teal-gecko: the thought and the routing
+## decision come "when seeing an obstacle", never at the amber caret): the whole of a thing's drawn box
+## in view (`EventManager.sees_the_whole_of()`, the test a warning is already held to), or any of it for
+## `FALLBACK_SECONDS` where it is never wholly in view, ahead of her within `AHEAD_COSINE` of her facing.
+## **Nothing is offered before her first step of the walk**, and a thing already in view then is first seen
+## at that step: until she has walked, the walking line is the one thing she needs to read.
+##
+## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
+## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
+## above the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`). Under the decay, walking past nets
+## recovery, which is the catalogue's own reason a food cart is no wall.
+##
+## *Proposed, not asked for*, open to the player's overturn: every case and rule above are the planners'
+## picks (the plan's section 12); **a thing that ends the day, one that chases her, a driving car and a
+## checkpoint's hut, post or boom are named by no case**, since each has a warning or a thought of its own.
+
+## Where the thing a watcher asks about stands.
+enum Where { ANYWHERE, HER_SIDEWALK, ELSEWHERE }
+
+## How often it looks, in seconds.
+const LOOK_EVERY_SECONDS := 0.1
+## How closely a thing lies along her facing to be ahead: the cosine of the angle between the two.
+const AHEAD_COSINE := 0.3
+## How long a row partly in view and never wholly so counts as seen, in seconds.
+const FALLBACK_SECONDS := 0.5
+## Her own width: the room a sidewalk must leave beside a solid body.
+const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
+## How far a thing's centre stands from her line and still stands on her own sidewalk: its two lanes and
+## a lane's slack.
+const ON_HER_SIDEWALK_PX := 48.0
+## How far from her line the street she walks reaches: from the middle of her sidewalk to the far curb.
+const ON_HER_STREET_PX := float((Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH / 2) * Tuning.TILE_SIZE)
+## How far she must move for the walk's first step to be taken, in pixels.
+const FIRST_STEP_PX := 1.0
+
+var _events: EventManager
+var _map: CityMap
+var _crossings: NearestCrossing
+var _route: TutorialRoute = null
+var _route_line: RouteLine = null
+var _start := Vector2.INF
+var _walked := false
+var _last_frame: HintFrame = null
+var _since_look := LOOK_EVERY_SECONDS
+var _partly := {}
+var _seen := {}
+var _spent := {}
+var _found: Array[SeenThing] = []
+
+func _init(events: EventManager, map: CityMap, crossings: NearestCrossing) -> void:
+	_events = events
+	_map = map
+	_crossings = crossings
+
+## Starts a walk afresh with its tutorial route (null for none): nothing seen, nothing spent. The watchers
+## each call it at a walk's start; a second call before any look changes nothing.
+func begin_walk(route: TutorialRoute) -> void:
+	if _last_frame == null and _route == route:
+		return
+	_route = route
+	_route_line = RouteLine.new(route) if route != null else null
+	_start = Vector2.INF
+	_walked = false
+	_last_frame = null
+	_since_look = LOOK_EVERY_SECONDS
+	_partly = {}
+	_seen = {}
+	_spent = {}
+	_found.clear()
+
+## Looks at what is in her view, if `LOOK_EVERY_SECONDS` have passed. The watchers each hand it the same
+## frame in a tick, and the look is made once.
+func look(frame: HintFrame) -> void:
+	if frame == _last_frame:
+		return
+	_last_frame = frame
+	if _start == Vector2.INF:
+		_start = frame.position()
+	if not _walked and frame.position().distance_to(_start) > FIRST_STEP_PX:
+		_walked = true
+	_since_look += frame.delta()
+	if _since_look < LOOK_EVERY_SECONDS:
+		return
+	var seconds := _since_look
+	_since_look = 0.0
+	_found.clear()
+	if _walked:
+		_look_at_what_is_in_view(frame, seconds)
+
+## The nearest thing, by its distance from her when it was sorted, that is in one of `cases`, stands
+## `where` and has not been spent; null for none.
+func nearest(cases: Array[SeenCase.Kind], where := Where.ANYWHERE) -> SeenThing:
+	var best: SeenThing = null
+	for thing in _found:
+		if _spent.has(thing.event().get_instance_id()) or not cases.has(thing.case()):
+			continue
+		if where == Where.HER_SIDEWALK and not thing.is_on_her_sidewalk():
+			continue
+		if where == Where.ELSEWHERE and thing.is_on_her_sidewalk():
+			continue
+		if best == null or thing.distance() < best.distance():
+			best = thing
+	return best
+
+## Marks `thing` as spoken for: it is offered no more this walk.
+func spend(thing: SeenThing) -> void:
+	_spent[thing.event().get_instance_id()] = true
+
+## Gives `thing` back, as its thought was taken down before she could see it.
+func give_back(thing: SeenThing) -> void:
+	_spent.erase(thing.event().get_instance_id())
+
+func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
+	var way := _her_way(frame)
+	var straight := way
+	if way.is_the_routes():
+		straight = HerWay.straight_on(_map, frame.position(), frame.heading())
+	var present := {}
+	for event in _events.rows_in_sight():
+		if not _is_a_thing(event):
+			continue
+		var id := event.get_instance_id()
+		present[id] = true
+		if not _is_ahead(event, frame):
+			_partly.erase(id)
+			continue
+		if not _seen.has(id) and not _has_come_into_view(event, id, seconds):
+			continue
+		_seen[id] = true
+		if not way.covers(event.body_position()):
+			continue
+		var thing := _sort(event, way, straight)
+		if thing.case() != SeenCase.Kind.NONE:
+			_found.append(thing)
+	for id: Variant in _partly.keys():
+		if not present.has(id):
+			_partly.erase(id)
+
+## Whether the whole of the event's drawn box is in view, or some of it has been for `FALLBACK_SECONDS`.
+func _has_come_into_view(event: EventInstance, id: int, seconds: float) -> bool:
+	if _events.sees_the_whole_of(event):
+		return true
+	_partly[id] = float(_partly.get(id, 0.0)) + seconds
+	return float(_partly[id]) >= FALLBACK_SECONDS
+
+func _her_way(frame: HintFrame) -> HerWay:
+	if _route_line != null:
+		var line := _route_line.from(frame.position(), HerWay.LOOK_PX)
+		if line.size() >= 2:
+			return HerWay.new(line, true)
+	return HerWay.straight_on(_map, frame.position(), frame.heading())
+
+func _is_a_thing(event: EventInstance) -> bool:
+	return not (event.inspects_her() or event.is_a_boom() or event.pursues() or event.drives()
+			or event.ends_the_day())
+
+func _is_ahead(event: EventInstance, frame: HintFrame) -> bool:
+	var to_it := event.body_position() - frame.position()
+	return to_it.length() < 1.0 or to_it.normalized().dot(frame.heading()) >= AHEAD_COSINE
+
+## **The case of `event`** against `way`; `straight` is her own sidewalk straight on, which the
+## route's line turns away from.
+func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
+	var at := event.body_position()
+	var on := way.nearest_to(at)
+	var direction := way.direction_at(at)
+	var street := FarSidewalk.new(_map, on, direction)
+	var lateral := on.distance_to(at)
+	var hers := lateral <= ON_HER_SIDEWALK_PX \
+			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
+	var distance := event.global_position.distance_to(way.start())
+	var kind := _case_of(event, way, straight, street, hers, lateral)
+	return SeenThing.new(event, kind, hers, distance, direction)
+
+func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool,
+		lateral: float) -> SeenCase.Kind:
+	var at := event.body_position()
+	var loud := event.peak() > 0.0
+	if loud and event.loudest_at(street.farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
+		if _crossing_answers(event, way, street):
+			return SeenCase.Kind.CROSS
+		var overtaken := event.moves() and event.travel_velocity().dot(way.direction_at(at)) > 0.0
+		return SeenCase.Kind.BETWEEN if event.beats() and not overtaken else SeenCase.Kind.KEEP_AWAY
+	if hers and event.is_solid() and street.room_beside(at, event.solid_reach()) < ROOM:
+		return SeenCase.Kind.NONE
+	if hers:
+		return SeenCase.Kind.FINE_ROOM if loud else SeenCase.Kind.FINE_QUIET
+	if not loud:
+		return SeenCase.Kind.NONE
+	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= ON_HER_STREET_PX \
+			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
+			straight.direction_at(at)).farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
+		return SeenCase.Kind.NOT_THAT_WAY
+	return SeenCase.Kind.FINE_FAR if lateral <= ON_HER_STREET_PX else SeenCase.Kind.NONE
+
+## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which
+## is open, with a crosswalk within ten tiles of her.
+func _crossing_answers(event: EventInstance, way: HerWay, street: FarSidewalk) -> bool:
+	if not street.has_a_far_side():
+		return false
+	if event.loudest_at(street.farthest_far_lane_from(event.body_position())) > 0.0:
+		return false
+	var here := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
+	return here.is_a_way_across(_events, _crossings, HerWay.LOOK_PX)

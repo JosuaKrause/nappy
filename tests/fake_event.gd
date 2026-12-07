@@ -72,6 +72,18 @@ var emitting := 0.0
 ## worked out from it here.
 var core_reached := false
 var core_asked: Array[Vector2] = []
+## What its field is at the top of its beat: `loudest_at()` answers `loudest_rate` for a point within
+## `loudest_reach` of its body and zero beyond, whether it beats (`beats()`), whether it is solid now
+## (`is_solid()`) and the id of its row (`row_id()`).
+## Whether it is a checkpoint's hut or post she may walk through (`inspects_her()`) and its boom
+## (`is_a_boom()`).
+var inspecting := false
+var boom := false
+var loudest_rate := 0.0
+var loudest_reach := 0.0
+var beating := false
+var solid := false
+var row_name := ""
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
 var solid_extent := 0.0
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
@@ -189,6 +201,11 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.flock = instance.birds()
 	fake.map = instance.world_map()
 	fake.rim_halo = instance.rim()
+	fake.inspecting = instance.inspects_her()
+	fake.boom = instance.is_a_boom()
+	fake.beating = instance.beats()
+	fake.solid = instance.is_solid()
+	fake.row_name = instance.row_id()
 	fake.excitement.caret = instance.source().caret_strength()
 	return fake
 
@@ -347,6 +364,32 @@ func has_lost_its_guard() -> bool:
 func core_reaches(point: Vector2) -> bool:
 	core_asked.append(point)
 	return core_reached
+
+## Answers `loudest_rate` within `loudest_reach` of the body and zero beyond.
+##
+## Overrides EventInstance.loudest_at.
+func loudest_at(point: Vector2) -> float:
+	return loudest_rate if point.distance_to(body_at) <= loudest_reach else 0.0
+
+## Overrides EventInstance.inspects_her.
+func inspects_her() -> bool:
+	return inspecting
+
+## Overrides EventInstance.is_a_boom.
+func is_a_boom() -> bool:
+	return boom
+
+## Overrides EventInstance.beats.
+func beats() -> bool:
+	return beating
+
+## Overrides EventInstance.is_solid.
+func is_solid() -> bool:
+	return solid
+
+## Overrides EventInstance.row_id.
+func row_id() -> String:
+	return row_name
 
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:

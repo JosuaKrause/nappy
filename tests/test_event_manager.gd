@@ -58,6 +58,7 @@ func run(t: TestRunner) -> void:
 		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
 		_test_a_recipes_walk_sites_over_the_tree_and_locations_it_is_handed,
 		_test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight,
+		_test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it,
 		_test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers,
 	]
 	for test in on_streets:
@@ -601,6 +602,37 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 			+ "the cyclist is not (%s)" % [doors])
 	events.visible_view().look(VisibleView.around(her + Vector2(5000.0, 5000.0), null).camera_view(), null)
 	t.check(events.doors_in_sight().is_empty(), "and out of her view it is none")
+	events.retire(hut)
+	events.retire(cyclist)
+	events.use_player(null)
+	rig.free()
+
+## **What a thought about a thing in sight asks of the events**: the rows with a picture any part of which is in
+## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_the_whole_of()`), the solid bodies whose
+## centre stands on a stretch, never one that only reaches it (`bodies_centred_on()`), and of a live row what its field
+## is at the top of its beat at a point (`loudest_at()`) and whether it beats (`beats()`).
+func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it(t: TestRunner) -> void:
+	var events := _stage.events()
+	var her := CrowdLanes.arterial_pavement(_stage.map())
+	var rig := Rig.walker(t, _stage, her)
+	var at := her + Vector2(96.0, 0.0)
+	var hut := events.spawn_extra(Shipped.rows().by_id("checkpoint_hut"), at)
+	var cyclist := events.spawn_extra(Shipped.rows().by_id("cyclist"), her + Vector2(0.0, 64.0))
+	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
+	t.check(events.rows_in_sight().has(hut), "a row with a picture in her view is in sight")
+	t.check(events.sees_the_whole_of(hut), "and its box is wholly in it")
+	var stretch := Rect2(hut.body_position() - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
+	var centred := events.bodies_centred_on(stretch)
+	t.check(centred.size() == 1 and centred[0] == hut, "the hut's centre is on the stretch it stands on")
+	t.check(events.bodies_centred_on(Rect2(hut.body_position() + Vector2(40.0, 0.0), Vector2(4.0, 4.0))).is_empty()
+			and not events.bodies_on(Rect2(hut.body_position() + Vector2(hut.solid_reach() * 0.5, 0.0), Vector2(4.0, 4.0))).is_empty(),
+			"a stretch the body only reaches has none centred on it")
+	t.check(cyclist.loudest_at(cyclist.body_position()) > 0.0 and cyclist.loudest_at(her + Vector2(5000.0, 0.0)) == 0.0,
+			"a row with a field is loud at its own feet and silent far off")
+	t.check(cyclist.beats() == (cyclist.pulses_every() > 0.0), "it beats when its row pulses")
+	events.visible_view().look(VisibleView.around(her + Vector2(5000.0, 5000.0), null).camera_view(), null)
+	t.check(not events.rows_in_sight().has(hut) and not events.sees_the_whole_of(hut),
+			"and out of her view it is neither in sight nor wholly seen")
 	events.retire(hut)
 	events.retire(cyclist)
 	events.use_player(null)

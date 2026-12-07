@@ -79,8 +79,6 @@ class _Route extends TutorialRoute:
 class _Body extends FakeEvent:
 	var _piece: StandingPiece
 	var _names: Array[StringName] = []
-	var _inspects := false
-	var _boom := false
 	var _barrier := false
 
 	func _init(at: Vector2, reach: float, shape: GroundShape, axis: Vector2,
@@ -89,14 +87,15 @@ class _Body extends FakeEvent:
 		solid_extent = reach
 		_piece = StandingPiece.new(at, shape, axis)
 		_names = names
+		solid = true
 
 	## Makes the body a checkpoint's hut or post she may walk through.
 	func be_a_hut() -> void:
-		_inspects = true
+		inspecting = true
 
 	## Makes the body a checkpoint's boom.
 	func be_a_boom() -> void:
-		_boom = true
+		boom = true
 
 	## Makes the body a roadblock: a piece of a street held, which no hut or boom is.
 	func be_a_roadblock() -> void:
@@ -104,15 +103,7 @@ class _Body extends FakeEvent:
 
 	## Overrides EventInstance.counts_as_one_barrier.
 	func counts_as_one_barrier() -> bool:
-		return _barrier or _inspects or _boom
-
-	## Overrides EventInstance.inspects_her.
-	func inspects_her() -> bool:
-		return _inspects
-
-	## Overrides EventInstance.is_a_boom.
-	func is_a_boom() -> bool:
-		return _boom
+		return _barrier or inspecting or boom
 
 	## Overrides EventInstance.silhouette.
 	func silhouette() -> Array[StringName]:
@@ -206,6 +197,7 @@ const SKIP: Array[StringName] = [&"events/skip"]
 class _Events extends EventManager:
 	var _bodies: Array[_Body] = []
 	var _doors: Array[EventInstance] = []
+	var _in_sight: Array[EventInstance] = []
 
 	## Stands a solid body at `at`: a disc of `reach` radius, or the `shape` given (a long van), lying
 	## along `axis`, that stops her within `reach` of its centre.
@@ -225,7 +217,7 @@ class _Events extends EventManager:
 
 	## Stands a roadblock at `at`.
 	func stand_a_roadblock(at: Vector2) -> void:
-		stand_a_body(at)
+		stand_a_body(at, 40.0)
 		var block: _Body = _bodies.back()
 		block.be_a_roadblock()
 
@@ -245,6 +237,30 @@ class _Events extends EventManager:
 			if stretch.grow(body.solid_reach()).has_point(body.body_position()):
 				found.append(body)
 		return found
+
+	## Sets the things in sight, each wholly in view.
+	func show_things(things: Array[EventInstance]) -> void:
+		_in_sight = things
+
+	## Overrides EventManager.rows_in_sight.
+	func rows_in_sight() -> Array[EventInstance]:
+		return _in_sight
+
+	## Overrides EventManager.sees_the_whole_of.
+	func sees_the_whole_of(_instance: EventInstance) -> bool:
+		return true
+
+	## Overrides EventManager.bodies_centred_on.
+	func bodies_centred_on(stretch: Rect2) -> Array[EventInstance]:
+		var found: Array[EventInstance] = []
+		for body in _bodies:
+			if stretch.has_point(body.body_position()):
+				found.append(body)
+		return found
+
+	## Overrides EventManager.sees.
+	func sees(_world_position: Vector2) -> bool:
+		return true
 
 	## Overrides EventManager.doors_in_sight.
 	func doors_in_sight() -> Array[EventInstance]:
@@ -275,43 +291,6 @@ class _View extends VisibleView:
 				return true
 		return false
 
-## A source whose caret is the one set on it, shown small as the names set on it (a stall's, unless
-## told otherwise).
-class _Source extends ExcitementSource:
-	var _given := 0
-	var _names: Array[StringName] = [&"events/stall"]
-	var _colours: Array[Color] = []
-
-	func _init(body: Node2D, caret: int, names: Array[StringName] = [&"events/stall"],
-			colours: Array[Color] = []) -> void:
-		super(body)
-		_given = caret
-		_names = names
-		_colours = colours
-
-	## Overrides ExcitementSource.silhouette_tints.
-	func silhouette_tints() -> Array[Color]:
-		return _colours
-
-	## Overrides ExcitementSource.silhouette.
-	func silhouette() -> Array[StringName]:
-		return _names
-
-	## Overrides ExcitementSource.caret_strength.
-	func caret_strength() -> int:
-		return _given
-
-## A set of sources that is the sources handed it.
-class _Sources extends ExcitementSources:
-	var _sources: Array[ExcitementSource] = []
-
-	func _init(sources: Array[ExcitementSource]) -> void:
-		_sources = sources
-
-	## Overrides ExcitementSources.every_source.
-	func every_source(into: Array) -> void:
-		into.append_array(_sources)
-
 func run(t: TestRunner) -> void:
 	_test_walking_the_route_toward_the_park_asks_nothing(t)
 	_test_walking_the_route_backwards_asks_after_back_tiles(t)
@@ -337,7 +316,6 @@ func run(t: TestRunner) -> void:
 	_test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
-	_test_walk_wide_asks_for_an_amber_caret_ahead(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
 	_test_turn_back_is_silent_short_of_a_sealed_side_street(t)
 	_test_turn_back_asks_when_she_is_stopped_by_a_seal(t)
@@ -353,7 +331,11 @@ func run(t: TestRunner) -> void:
 	_test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
-	_test_walk_wide_and_the_hut_ask_only_for_a_thing_with_a_picture(t)
+	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
+	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
+	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
+	_test_a_seen_things_thought_is_counted_named_and_spent(t)
+	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
 
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
@@ -660,7 +642,7 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 + 1), GameEnums.TileType.CROSSING)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), 40.0)
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	var her := Vector2i(x0, y0)
 	t.check(watcher.asks(_frame_at(her, 0.1, Vector2.DOWN)), "walking along her closed sidewalk it asks")
@@ -762,31 +744,6 @@ func _test_a_walked_again_route_asks_nothing_at_the_start(t: TestRunner) -> void
 	t.check(not watcher.asks(_frame_at(start)), "a walked-again route asks nothing as play starts")
 	view.show_rect(map.tile_rect_to_world(CityMap.block_rect(park_block)))
 	t.check(watcher.asks(_frame_at(start)), "and asks when the park comes into view")
-
-func _test_walk_wide_asks_for_an_amber_caret_ahead(t: TestRunner) -> void:
-	var ahead := Node2D.new()
-	ahead.position = Vector2(100.0, 0.0)
-	var behind := Node2D.new()
-	behind.position = Vector2(-100.0, 0.0)
-	t.add_child(ahead)
-	t.add_child(behind)
-	var amber := _Source.new(ahead, WalkWideWatcher.AMBER)
-	var sets: Array[ExcitementSources] = [_Sources.new([amber] as Array[ExcitementSource])]
-	var watcher := WalkWideWatcher.new(sets)
-	var facing_east := HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)
-	t.check(watcher.asks(facing_east), "an amber caret ahead of her asks")
-	watcher.shown()
-	t.check(not watcher.asks(facing_east), "once shown it waits for the way ahead to clear")
-	t.check(not watcher.asks(HintFrame.new(Vector2.ZERO, Vector2.LEFT, 0.1)), "behind her it asks nothing")
-	t.check(watcher.asks(facing_east), "and once it has cleared, asks again")
-	var red := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, 2)] as Array[ExcitementSource])]
-			as Array[ExcitementSources])
-	t.check(not red.asks(facing_east), "the doubled red caret is not a noise to walk wide of")
-	var far_behind := WalkWideWatcher.new([_Sources.new([_Source.new(behind, WalkWideWatcher.AMBER)]
-			as Array[ExcitementSource])] as Array[ExcitementSources])
-	t.check(not far_behind.asks(facing_east), "an amber caret behind her asks nothing")
-	ahead.free()
-	behind.free()
 
 func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 	for x in range(from, to + 1):
@@ -1045,15 +1002,15 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	var south := Vector2.DOWN
 	var watcher := CrossStreetWatcher.new(map, events, crossings)
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "an open sidewalk asks nothing")
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
 	t.check(watcher.asks(_frame_at(her, 0.1, south)), "a body on her sidewalk ahead, the far one open, asks")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.UP)), "walking away from the body, nothing")
 	t.check(not watcher.asks(_frame_at(her, 0.1, Vector2.RIGHT)), "nor across the street")
 	watcher.shown()
 	t.check(not watcher.asks(_frame_at(her, 0.1, south)), "once shown it waits for the moment to pass")
 	var both := _Events.new(Shipped.rows(), EventSurroundings.new())
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center())
-	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center())
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+	both.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(4, 2), Vector2i.ONE)).get_center(), 40.0)
 	t.check(not CrossStreetWatcher.new(map, both, crossings).asks(_frame_at(her, 0.1, south)),
 			"with the far sidewalk closed too, crossing is no answer")
 	var bare := NearestCrossing.new(_Ground.new())
@@ -1153,11 +1110,11 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 		checkpoint.free()
 	var beside := _Events.new(Shipped.rows(), EventSurroundings.new())
 	beside.stand_a_hut(ahead)
-	beside.stand_a_body(ahead + Vector2(0.0, 32.0))
+	beside.stand_a_body(ahead + Vector2(0.0, 32.0), 40.0)
 	t.check(CrossStreetWatcher.new(map, beside, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
 			"a body that closes it beside the hut still asks")
 	var far := _Events.new(Shipped.rows(), EventSurroundings.new())
-	far.stand_a_body(ahead)
+	far.stand_a_body(ahead, 40.0)
 	far.stand_a_hut(far_ahead)
 	t.check(not CrossStreetWatcher.new(map, far, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, south)),
 			"a hut on the far sidewalk keeps the far one from being open: nothing")
@@ -1251,18 +1208,9 @@ func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	other.free()
 	events.free()
 
-## **A thing with no silhouette puts no bubble up**: the amber caret over a source that is shown as
-## nothing, and a door that is shown as nothing, ask nothing.
-func _test_walk_wide_and_the_hut_ask_only_for_a_thing_with_a_picture(t: TestRunner) -> void:
-	var ahead := Node2D.new()
-	ahead.position = Vector2(100.0, 0.0)
-	t.add_child(ahead)
+## **A thing with no silhouette puts no bubble up**: a door that is shown as nothing asks nothing.
+func _test_the_hut_asks_only_for_a_thing_with_a_picture(t: TestRunner) -> void:
 	var no_names: Array[StringName] = []
-	var bare := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, WalkWideWatcher.AMBER, no_names)]
-			as Array[ExcitementSource])] as Array[ExcitementSources])
-	t.check(not bare.asks(HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)),
-			"an amber caret over a thing with no picture asks nothing")
-	ahead.free()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var nameless := _Door.new(no_names)
 	events.show_doors([nameless] as Array[EventInstance])
@@ -1273,8 +1221,8 @@ func _test_walk_wide_and_the_hut_ask_only_for_a_thing_with_a_picture(t: TestRunn
 	events.free()
 
 ## **Each watcher that has a thing in front of her names it**, for the picture the bubble shows: the
-## body she is stopped against, the source under the amber caret, the door in sight. A hint without
-## one names nothing.
+## body she is stopped against, the thing she has seen ahead, the door in sight. A hint without one names
+## nothing.
 func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	var mouth := _SealedMouth.new()
 	var turn_back := _day_one_turn_back(mouth.map, mouth.events, _southbound())
@@ -1287,23 +1235,6 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	turn_back.begin_walk(null)
 	t.check(turn_back.subject().is_empty(), "and nothing once the walk begins afresh")
 	mouth.free_all()
-	var ahead := Node2D.new()
-	ahead.position = Vector2(100.0, 0.0)
-	t.add_child(ahead)
-	var noise: Array[StringName] = [&"events/leaf_blower"]
-	var wide := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, WalkWideWatcher.AMBER, noise)]
-			as Array[ExcitementSource])] as Array[ExcitementSources])
-	t.check(wide.asks(HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)) and wide.subject() == noise,
-			"walk wide names the source under the amber caret")
-	var coat: Array[Color] = [Color.CRIMSON, Color.WHITE]
-	var walker: Array[StringName] = [&"crowd/walker_front_body", &"crowd/walker_front_trim"]
-	var by_walker := WalkWideWatcher.new([_Sources.new([_Source.new(ahead, WalkWideWatcher.AMBER, walker, coat)]
-			as Array[ExcitementSource])] as Array[ExcitementSources])
-	t.check(by_walker.asks(HintFrame.new(Vector2.ZERO, Vector2.RIGHT, 0.1)) and by_walker.subject_tints() == coat,
-			"and the colours the street draws it in, a walker's coat among them")
-	by_walker.begin_walk(null)
-	t.check(by_walker.subject_tints().is_empty(), "none once the walk begins afresh")
-	ahead.free()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var hut: Array[StringName] = [&"events/hut_south"]
 	var door := _Door.new(hut)
@@ -1509,3 +1440,164 @@ func _test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t: TestRunner) 
 	watcher.begin_walk(null)
 	t.check(way.walks == 2, "and so is each new one")
 	events.free()
+
+## A street laid for the watchers of the things she has seen: her sidewalk is the left one, ten tiles down.
+func _seen_street() -> FakeStreetMap:
+	var map := FakeStreetMap.new()
+	map.lay_a_street(Vector2i(CityMap.period(), CityMap.period() + 4), 24, true)
+	return map
+
+## The middle of her two lanes, `tiles` down the street from its first row.
+func _her_at(tiles: int) -> Vector2:
+	return Vector2(float(CityMap.period() + 1) * Tuning.TILE_SIZE,
+			float(CityMap.period() + 4 + tiles) * Tuning.TILE_SIZE)
+
+## A door-like thing at `at` that is loud at `rate` within a long reach, named `row`.
+func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
+	var names: Array[StringName] = [StringName("events/%s" % row)]
+	var thing := _Door.new(names)
+	thing.position = at
+	thing.body_at = at
+	thing.box = Rect2(Vector2(-16.0, -16.0), Vector2(32.0, 32.0))
+	thing.field_peak = 5.0 if rate > 0.0 else 0.0
+	thing.loudest_rate = rate
+	thing.loudest_reach = 1000.0
+	thing.row_name = row
+	return thing
+
+## A watcher over a walk she has begun at `her`, with the thing in sight.
+class _Seen:
+	var map: FakeStreetMap
+	var events: _Events
+	var things: SeenThings
+	var thing: _Door
+
+	func free_all() -> void:
+		events.free()
+		thing.free()
+
+func _seeing(thing: _Door, her: Vector2) -> _Seen:
+	var seen := _Seen.new()
+	seen.map = _seen_street()
+	seen.events = _Events.new(Shipped.rows(), EventSurroundings.new())
+	seen.events.show_things([thing] as Array[EventInstance])
+	seen.things = SeenThings.new(seen.events, seen.map, NearestCrossing.new(seen.map))
+	seen.thing = thing
+	return seen
+
+func _avoid(seen: _Seen, where: SeenThings.Where) -> SeenThingWatcher:
+	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN, SeenCase.Kind.KEEP_AWAY,
+			SeenCase.Kind.NOT_THAT_WAY]
+	var watcher := SeenThingWatcher.new(seen.things, seen.map, HintKind.Kind.WALK_WIDE, cases, where)
+	watcher.begin_walk(null)
+	return watcher
+
+func _harmless(seen: _Seen) -> SeenThingWatcher:
+	var cases: Array[SeenCase.Kind] = [SeenCase.Kind.FINE_FAR, SeenCase.Kind.FINE_ROOM, SeenCase.Kind.FINE_QUIET]
+	var watcher := SeenThingWatcher.new(seen.things, seen.map, HintKind.Kind.WALK_PAST, cases,
+			SeenThings.Where.ANYWHERE)
+	watcher.begin_walk(null)
+	return watcher
+
+## Asks `watcher` on the walk's first frame at `her` and on its second, a step on, and answers the second.
+func _asked_after_a_step(watcher: SeenThingWatcher, her: Vector2) -> bool:
+	watcher.asks(HintFrame.new(her, Vector2.DOWN, 0.1))
+	return watcher.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1))
+
+## **The three watchers ask for what is in their cases and where they stand**: the thing to avoid on her
+## sidewalk is not the one across the street, which the second watcher asks for, and the harmless one
+## is asked for by the third, so no thing is spoken of twice.
+func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var here := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	var there := _avoid(seen, SeenThings.Where.ELSEWHERE)
+	var fine := _harmless(seen)
+	t.check(_asked_after_a_step(here, her), "a thing to avoid on her sidewalk asks the first watcher")
+	t.check(not there.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1)), "and not the one for elsewhere")
+	t.check(not fine.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1)), "nor the harmless one")
+	t.check(here.subject() == loud.silhouette(), "the thought is shown with the picture of the thing")
+	seen.free_all()
+	var far := _seen_thing(Vector2(float(CityMap.period() + 5) * Tuning.TILE_SIZE - 16.0, _her_at(5).y), 3.0, "cart")
+	var across := _seeing(far, her)
+	var harmless := _harmless(across)
+	t.check(_asked_after_a_step(harmless, her), "a loud thing far off, under the walking decay, asks the harmless watcher")
+	t.check(not _avoid(across, SeenThings.Where.ANYWHERE).asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1)),
+			"and not the one for things to avoid")
+	across.free_all()
+	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var plain := _seeing(quiet, her)
+	t.check(_asked_after_a_step(_harmless(plain), her), "a quiet thing on her sidewalk asks the harmless watcher")
+	plain.free_all()
+
+## **A thought is counted under the hint and the thing's row, once a run, and a quiet one under its
+## case, three a run; the shown thought names its case and its thing and is not asked again; given back
+## it is offered again**.
+func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	t.check(_asked_after_a_step(watcher, her), "the thing is asked for")
+	t.check(watcher.counted_as() == &"walk_wide/dog_walker", "and counted under the hint and its row")
+	t.check(watcher.shows_a_run() == 1 and not watcher.rests_after_another(), "once a run, with no rest")
+	watcher.shown()
+	t.check(watcher.about() == &"keep_away" and watcher.thing() == loud.get_instance_id(),
+			"the shown thought names its case and the thing it is about")
+	t.check(not watcher.asks(HintFrame.new(her + Vector2(0.0, 8.0), Vector2.DOWN, 0.1)), "and is not asked for again")
+	watcher.show_given_back()
+	t.check(watcher.asks(HintFrame.new(her + Vector2(0.0, 12.0), Vector2.DOWN, 0.1)),
+			"a thought given back is offered again")
+	watcher.begin_walk(null)
+	t.check(watcher.about() == &"" and watcher.thing() == 0, "a walk afresh forgets what it was about")
+	seen.free_all()
+	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var plain := _seeing(quiet, her)
+	var fine := _harmless(plain)
+	t.check(_asked_after_a_step(fine, her), "a quiet thing is asked for")
+	t.check(fine.counted_as() == &"walk_past/fine_quiet" and fine.shows_a_run() == Tuning.HINT_SHOWS_PER_LESSON,
+			"and counted under its case, a few times a run, since a scaffold and a skip are one lesson")
+	t.check(fine.rests_after_another(), "a harmless thought rests after another")
+	plain.free_all()
+
+## **A thought to avoid is obsolete once the thing is behind her, and a harmless one never is**.
+func _test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var loud := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+	var seen := _seeing(loud, her)
+	var watcher := _avoid(seen, SeenThings.Where.HER_SIDEWALK)
+	_asked_after_a_step(watcher, her)
+	watcher.shown()
+	t.check(not watcher.is_obsolete(HintFrame.new(her, Vector2.DOWN, 0.1)), "with the thing ahead of her it is not")
+	t.check(watcher.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1)), "with the thing behind her it is")
+	seen.free_all()
+	var quiet := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 0.0, "scaffold")
+	var plain := _seeing(quiet, her)
+	var fine := _harmless(plain)
+	_asked_after_a_step(fine, her)
+	fine.shown()
+	t.check(not fine.is_obsolete(HintFrame.new(_her_at(10), Vector2.DOWN, 0.1)),
+			"a harmless thought asks no move, so it stands its time whatever she does")
+	plain.free_all()
+
+## **Cross the street is for a body that leaves her no room, on her sidewalk**: one she can pass (it leaves her
+## her own width beside it) asks nothing, and nor does one in the alley beside the sidewalk, whatever its
+## reach (inbox #2045 in teal-gecko).
+func _test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	_lay_a_street(map, Vector2i(period, period + 6), true)
+	map.lay(Vector2i(period + 2, period + 4), GameEnums.TileType.CROSSING)
+	var her := Vector2i(period, period + 8)
+	var ahead := map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center()
+	var passable := _Events.new(Shipped.rows(), EventSurroundings.new())
+	passable.stand_a_body(ahead, 4.0)
+	t.check(not CrossStreetWatcher.new(map, passable, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, Vector2.DOWN)),
+			"a body she can pass on her sidewalk asks nothing")
+	var beside := _Events.new(Shipped.rows(), EventSurroundings.new())
+	beside.stand_a_body(ahead + Vector2(-96.0, 0.0), 80.0)
+	t.check(not CrossStreetWatcher.new(map, beside, NearestCrossing.new(map)).asks(_frame_at(her, 0.1, Vector2.DOWN)),
+			"nor a body beside the sidewalk, however far its reach")
+	passable.free()
+	beside.free()

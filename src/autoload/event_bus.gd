@@ -269,8 +269,11 @@ signal controls_chosen(joystick: bool, by_key: bool)
 ## directions, `Vector2i.ZERO` for none), said by `HintWatch` on the tick the bubble goes up, when it
 ## is replaced by another hint, when its arrow turns and when it returns after the exclamation mark
 ## has had her column; never on a tick that changes nothing. The HUD says the same thought in words.
-## The hint is its id and not its `HintKind`, which lives above this autoload.
-signal thought_put_up(hint: StringName, direction: Vector2i)
+## The hint is its id and not its `HintKind`, which lives above this autoload. `about` is the id of the
+## case of the thing the thought is about (`SeenCase.id_of()`: "cross", "fine_far", ...), empty for a
+## thought about no thing seen; `thing` is the instance id of the node the thing and its noise source
+## both stand on, zero for a thought about no thing.
+signal thought_put_up(hint: StringName, direction: Vector2i, about: StringName, thing: int)
 ## The thought bubble came down: its time ran out, its watcher ended it, a walk began or the
 ## exclamation mark took her column. Said once per coming down, never while none stands.
 signal thought_taken_down()

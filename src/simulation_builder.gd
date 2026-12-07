@@ -175,8 +175,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	bubble.name = "ThoughtBubble"
 	bubble.use_atlas(_atlas)
 	bubble.draw_through(SceneryDrawer.new())
-	var sources: Array[ExcitementSources] = [events.excitement_sources(), crowd.sources()]
-	hints.setup(run.hints(), _hint_watchers(map, events, sources),
+	hints.setup(run.hints(), _hint_watchers(map, events),
 			HintPictures.new(_atlas), HintSigns.new(), bubble)
 	simulation.add_child(hints)
 
@@ -203,8 +202,10 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 	return simulation
 
 ## **The thought-bubble watchers of a city, in the order they win in**: turn back; back to day 1's
-## tutorial route; use the zebra crossing; cross the street; walk wide of the noise; the way to
-## the park; the chalk mark; walk through the hut. Turn back goes first because at a day-1 mouth
+## tutorial route; use the zebra crossing; a thing to avoid on her own sidewalk; cross the street; a thing to
+## avoid elsewhere; a harmless thing; the way to the park; the chalk mark; walk through the hut
+## (the plan's order of what is shown at once). The three about a thing she has seen share one look
+## at what is in her view (`SeenThings`). Turn back goes first because at a day-1 mouth
 ## she is against the seal and off the route's ground within the same second, and a higher bubble
 ## replaces a lower one: the barrier she is against must stay up its full length. Back to the
 ## route is next because going the wrong way is answered with the turn-around and never with the
@@ -213,12 +214,21 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 ## about a car, and it stays down off day 1's route before the park. The two about the route are handed today's tutorial route at each walk's start
 ## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
 ## handed the view, to know when the park comes into sight.
-func _hint_watchers(map: CityMap, events: EventManager, sources: Array[ExcitementSources]) \
-		-> Array[HintWatcher]:
+func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
+	var things := SeenThings.new(events, map, crossings)
+	var avoided := SeenCase.to_avoid()
+	var avoided_here: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN,
+			SeenCase.Kind.KEEP_AWAY]
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
 			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
-			CrossStreetWatcher.new(map, events, crossings), WalkWideWatcher.new(sources),
+			SeenThingWatcher.new(things, map, HintKind.Kind.WALK_WIDE, avoided_here,
+					SeenThings.Where.HER_SIDEWALK),
+			CrossStreetWatcher.new(map, events, crossings),
+			SeenThingWatcher.new(things, map, HintKind.Kind.WALK_WIDE, avoided,
+					SeenThings.Where.ELSEWHERE),
+			SeenThingWatcher.new(things, map, HintKind.Kind.WALK_PAST, SeenCase.harmless(),
+					SeenThings.Where.ANYWHERE),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
 			WalkThroughHutWatcher.new(events)]

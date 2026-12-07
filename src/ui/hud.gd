@@ -354,6 +354,8 @@ func _say(line: String, seconds: float) -> void:
 ## world turn by the same quarter.
 var _thought_hint := &""
 var _thought_direction := Vector2i.ZERO
+## The case of the thing the standing thought is about (`SeenCase.id_of()`), empty for none.
+var _thought_about := &""
 var _words := HintWords.new()
 ## Where the line stands over the teaching line, as it was last placed: the teaching line's top while
 ## it says something, its own bottom edge otherwise, so the thought never covers the lesson.
@@ -365,10 +367,11 @@ var _thought_fade_total := 1.0
 ## or coming off) does not bring its words back.
 var _thought_fading := false
 
-func _on_thought_put_up(hint: StringName, direction: Vector2i) -> void:
-	var fading_on := _thought_fading and hint == _thought_hint
+func _on_thought_put_up(hint: StringName, direction: Vector2i, about: StringName, _thing: int) -> void:
+	var fading_on := _thought_fading and hint == _thought_hint and about == _thought_about
 	_thought_hint = hint
 	_thought_direction = direction
+	_thought_about = about
 	if not fading_on:
 		_stand_the_thought_whole()
 	_say_the_thought()
@@ -376,6 +379,7 @@ func _on_thought_put_up(hint: StringName, direction: Vector2i) -> void:
 func _on_thought_taken_down() -> void:
 	_thought_hint = &""
 	_thought_direction = Vector2i.ZERO
+	_thought_about = &""
 	_stand_the_thought_whole()
 	_say_the_thought()
 
@@ -400,7 +404,8 @@ func _fade_the_thought(delta: float) -> void:
 
 ## Shows the line the standing thought says, or none.
 func _say_the_thought() -> void:
-	_thought.show_line(_words.line_for(_thought_hint, _thought_direction) if _thought_hint != &"" else "")
+	_thought.show_line(_words.line_for(_thought_hint, _thought_direction, _thought_about) \
+			if _thought_hint != &"" else "")
 
 ## Stands the line directly above the teaching line while that says something, and in its place when
 ## it is empty. The teaching line grows upward when its text wraps, so its top is read each frame.

@@ -46,6 +46,9 @@ const COUNTED_AFTER_SECONDS := 1.0
 const OBSOLETE_SECONDS := 1.0
 ## How long, in seconds, the end of every bubble's time is a fade.
 const FADE_SECONDS := 0.4
+## How long, in seconds, a thought that asks no move waits after another thought comes down
+## (`HintWatcher.rests_after_another()`): a harmless thing does not follow hard on a lesson.
+const REST_SECONDS := 2.0
 
 var _ledger: HintLedger
 var _pictures: HintPictures
@@ -78,9 +81,16 @@ var _leaving_reported := false
 const _BUS := preload("res://src/autoload/event_bus.gd")
 ## The bus the cloud is reported on, handed in by `use_bus()`; none reports nothing.
 var _bus: _BUS = null
-## The hint and the arrow direction last reported as standing, `&""` and zero while the cloud is down.
+## The hint, the arrow direction, the case and the thing last reported as standing, `&""` and zero while the
+## cloud is down.
 var _reported := &""
 var _reported_direction := Vector2i.ZERO
+var _reported_about := &""
+var _reported_thing := 0
+## The id the showing bubble's show is counted under in the ledger (`HintWatcher.counted_as()`).
+var _counted := &""
+## How long, in seconds, a thought that rests has still to wait (`REST_SECONDS`).
+var _rest_left := 0.0
 
 ## Hands the watch the bus it reports what the cloud says on.
 func use_bus(bus: _BUS) -> void:
@@ -116,16 +126,21 @@ func begin_walk(route: TutorialRoute) -> void:
 	for watcher in _watchers:
 		watcher.begin_walk(route)
 	_take_down()
+	_rest_left = 0.0
 	_trace.note("plan", "hint shows left: %s" % _shows_left_summary())
 
 ## What each watcher's hint has left to show, in the watchers' order: a number of shows for a hint the
 ## ledger limits (`Tuning.HINT_SHOWS_PER_LESSON`), `every time` for one that shows whenever it applies.
 func _shows_left_summary() -> String:
 	var parts: Array[String] = []
+	var listed := {}
 	for watcher in _watchers:
 		var id := HintKind.id_of(watcher.kind())
+		if listed.has(id):
+			continue
+		listed[id] = true
 		parts.append("%s %s" % [id, "every time" if watcher.every_time()
-				else str(_ledger.shows_left(id, Tuning.HINT_SHOWS_PER_LESSON))])
+				else str(_ledger.shows_left(id, watcher.shows_a_run()))])
 	return ", ".join(parts)
 
 ## Hands the watch her, and stands the bubble over her head. Called each time she walks the world;
@@ -153,6 +168,7 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	if _player == null or _bubble == null:
 		return
+	_rest_left = maxf(0.0, _rest_left - delta)
 	var frame := HintFrame.new(_player.global_position, _player.facing_direction(), delta)
 	var winner := _asked_in_order(frame)
 	if _player.alert_level() != Stroller.Alert.NONE:
@@ -176,7 +192,7 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 	_winning_sign = null
 	for watcher in _watchers:
 		var applies := watcher.asks(frame)
-		if applies and winner == null and _has_shows_left(watcher):
+		if applies and winner == null and _has_shows_left(watcher) and not _must_rest(watcher):
 			var picture := _pictures.of(watcher.kind(), watcher.subject(), watcher.subject_tints(),
 					watcher.direction())
 			if picture != null:
@@ -189,15 +205,20 @@ func _rank(watcher: HintWatcher) -> int:
 	return _watchers.find(watcher)
 
 func _has_shows_left(watcher: HintWatcher) -> bool:
-	return watcher.every_time() or _ledger.has_shows_left(
-			HintKind.id_of(watcher.kind()), Tuning.HINT_SHOWS_PER_LESSON)
+	return watcher.every_time() or _ledger.has_shows_left(watcher.counted_as(), watcher.shows_a_run())
+
+## Whether `watcher` is a thought that waits and another has only just come down.
+func _must_rest(watcher: HintWatcher) -> bool:
+	return watcher.rests_after_another() and _rest_left > 0.0
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
 		_give_back_if_replaced_barely_seen()
 	var id := HintKind.id_of(watcher.kind())
-	var shows := _ledger.record_show(id)
+	var counted := watcher.counted_as()
+	var shows := _ledger.record_show(counted)
 	watcher.shown()
+	_counted = counted
 	_showing = watcher
 	_left = _show_seconds
 	_obsolete_for = -1.0
@@ -206,7 +227,9 @@ func _put_up(watcher: HintWatcher) -> void:
 	_shown_sign = _winning_sign
 	_shown_direction = watcher.direction()
 	_raise_the_bubble()
-	_trace.note("cue", "thought bubble: %s (show %d)" % [id, shows])
+	var about := watcher.about()
+	_trace.note("cue", "thought bubble: %s (show %d)%s" % [counted, shows,
+			"" if about == &"" else ", case %s" % about])
 
 ## Stands the bubble on: down when its time is out or, once it is obsolete, its second is; with the
 ## arrow off while the watcher says it is untrue, otherwise with the sign made again when the arrow's
@@ -264,9 +287,10 @@ func _fade(left: float) -> void:
 ## when it became obsolete gives its show back.
 func _end_early() -> void:
 	if _stood_when_obsolete < _counted_after:
-		_ledger.refund_show(HintKind.id_of(_showing.kind()))
+		_ledger.refund_show(_counted)
+		_showing.show_given_back()
 		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [
-				HintKind.id_of(_showing.kind()), _stood_when_obsolete])
+				_counted, _stood_when_obsolete])
 	_take_down()
 
 ## Gives the showing bubble's show back to the ledger if a higher hint replaces it before it has stood
@@ -275,11 +299,13 @@ func _give_back_if_replaced_barely_seen() -> void:
 	var stood := _show_seconds - _left
 	if stood >= _counted_after:
 		return
-	var id := HintKind.id_of(_showing.kind())
-	_ledger.refund_show(id)
-	_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
+	_ledger.refund_show(_counted)
+	_showing.show_given_back()
+	_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [_counted, stood])
 
 func _take_down() -> void:
+	if _showing != null:
+		_rest_left = REST_SECONDS
 	_showing = null
 	_obsolete_for = -1.0
 	_shown_picture = null
@@ -292,12 +318,17 @@ func _take_down() -> void:
 func _raise_the_bubble() -> void:
 	_bubble.put_up(_shown_picture, _shown_sign)
 	var id := HintKind.id_of(_showing.kind())
-	if id == _reported and _shown_direction == _reported_direction:
+	var about := _showing.about()
+	var thing := _showing.thing()
+	if id == _reported and _shown_direction == _reported_direction and about == _reported_about \
+			and thing == _reported_thing:
 		return
 	_reported = id
 	_reported_direction = _shown_direction
+	_reported_about = about
+	_reported_thing = thing
 	if is_instance_valid(_bus):
-		_bus.thought_put_up.emit(id, _shown_direction)
+		_bus.thought_put_up.emit(id, _shown_direction, about, thing)
 
 ## Takes the bubble down and reports it, unless no cloud was reported standing.
 func _lower_the_bubble() -> void:
@@ -310,6 +341,8 @@ func _report_down() -> void:
 		return
 	_reported = &""
 	_reported_direction = Vector2i.ZERO
+	_reported_about = &""
+	_reported_thing = 0
 	_leaving_reported = false
 	if is_instance_valid(_bus):
 		_bus.thought_taken_down.emit()

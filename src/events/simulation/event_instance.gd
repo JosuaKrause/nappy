@@ -1712,6 +1712,21 @@ func peak() -> float:
 func pulses_every() -> float:
 	return _def.pulses_every()
 
+## **The rate its field lands at `point` at the top of its beat**, in points a second: its peak
+## through the same kernel the meter prices it in (`field_at()`, the body's own shape and the way it
+## travels), the swell and the telegraph left out. What a thought about a thing in sight asks of it,
+## since the question is what the thing could cost her on a way she walks and not what it charges
+## this instant. Zero for a row with no field and for one that is gone.
+func loudest_at(point: Vector2) -> float:
+	if _def == null or is_gone() or _def.peak() <= 0.0:
+		return 0.0
+	return field_at(point, _def.peak(), Vector2.INF)
+
+## Whether its field beats: it swells and falls away on a rhythm of its own (`pulses_every()`), so a
+## pass can be timed.
+func beats() -> bool:
+	return _def != null and _def.pulses_every() > 0.0
+
 ## A flock is its birds, summed.
 ##
 ## The same shape as `WorldContext.excitement_sources_at` one level down: nothing is pushed anywhere, the

@@ -1,8 +1,14 @@
 class_name CrossStreetWatcher
 extends HintWatcher
-## **Cross the street**: a body closes her sidewalk ahead, the far one is open and a zebra
-## crossing lies within reach of her (`NearestCrossing`, the gate the zebra bubble has); the bubble
-## shows the crosswalk (curly-moose #819, "a hint to cross the street").
+## **Cross the street**: a solid body stands on her own sidewalk straight ahead, in view, within ten
+## tiles, and leaves her no room to pass (the widest gap between it and an edge of the sidewalk is less
+## than her own width), the far sidewalk is open and a zebra crossing lies within reach of her
+## (`NearestCrossing`, the gate the zebra bubble has); the bubble shows the crosswalk (curly-moose #819,
+## "a hint to cross the street"). **Not for a body beside her sidewalk**, in an alley or at the curb with
+## room left (inbox #2045 in teal-gecko: the thoughts about a thing in sight say which are to avoid and
+## which are harmless, and a body she can pass is neither this thought's): her sidewalk is looked along
+## straight on through a junction box (`HerWay.straight_on()`), and a body counts where its centre stands
+## on it.
 ##
 ## **It carries a slim blue arrow drawn on the crosswalk, from her sidewalk to the far one** (inbox #1830
 ## in jolly-llama: "an arrow on top of the street spelling out the move exactly", the player's first
@@ -25,17 +31,12 @@ extends HintWatcher
 ## crossing within ten tiles shows no hint at all, though crossing the street is still the lesson
 ## there.
 ##
-## She is on a street's sidewalk walking along it; the stretch looked at is the width of her
-## sidewalk for `LOOK_AHEAD_TILES` ahead of her, and the far sidewalk's stretch beside it. Whether
-## a body that closes it stands on a stretch is the events' answer (`EventManager.bodies_on()`); **a body
-## that is a checkpoint's hut or post she may walk through (`EventInstance.inspects_her()`) or its boom
-## (`EventInstance.is_a_boom()`), closes her own sidewalk for nothing**: the hut has a bubble of its own.
-## A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk is
-## open only with no body at all on its stretch, a hut included;
-## whether the far stretch can be walked is the map's. Armed again once the moment is over.
+## **A body that is a checkpoint's hut or post she may walk through (`EventInstance.inspects_her()`) or its
+## boom (`EventInstance.is_a_boom()`), closes her own sidewalk for nothing**: the hut has a bubble of its
+## own. A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk
+## is open only with no body at all on its stretch, a hut included; whether the far stretch can be walked
+## is the map's (`FarSidewalk.is_a_way_across()`). Armed again once the moment is over.
 
-## How far ahead, in tiles, her sidewalk is looked along.
-const LOOK_AHEAD_TILES := 4
 ## How closely her heading runs along the street, or across it where it is the test of stepping toward the
 ## carriageway: the cosine of the angle between the two.
 const ALONG_COSINE := 0.7
@@ -86,7 +87,7 @@ func asks(frame: HintFrame) -> bool:
 	var across := -_map.pavement_inward(_map.world_to_tile(frame.position()))
 	if across != Vector2i.ZERO:
 		_direction = across
-	var applies := not _crosses(frame) and _closed_ahead_and_open_across(frame) \
+	var applies := not _crosses(frame) and _shut_ahead_and_open_across(frame) \
 			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
 		_armed = true
@@ -103,51 +104,24 @@ func _crosses(frame: HintFrame) -> bool:
 		return true
 	return frame.heading().normalized().dot(Vector2(-inward)) >= ALONG_COSINE
 
-func _closed_ahead_and_open_across(frame: HintFrame) -> bool:
-	var tile := _map.world_to_tile(frame.position())
-	var inward := _map.pavement_inward(tile)
+func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
+	var inward := _map.pavement_inward(_map.world_to_tile(frame.position()))
 	if inward == Vector2i.ZERO:
 		return false
-	var across := Vector2i(absi(inward.x), absi(inward.y))
-	var along := Vector2i(across.y, across.x)
-	var lined := frame.heading().dot(Vector2(along))
-	if absf(lined) < ALONG_COSINE:
+	var along := Vector2(absi(inward.y), absi(inward.x))
+	if absf(frame.heading().dot(along)) < ALONG_COSINE:
 		return false
-	var offsets := _map.corridor_offsets(tile)
-	var offset := offsets.x if across.x != 0 else offsets.y
-	var start := (tile.x if across.x != 0 else tile.y) - offset
-	var far_side := Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-	var hers := start if offset < Tuning.SIDEWALK_WIDTH else start + far_side
-	var far := start + far_side if offset < Tuning.SIDEWALK_WIDTH else start
-	var ahead := int(signf(lined))
-	var her_stretch := _stretch(tile, along, across, ahead, hers)
-	var far_stretch := _stretch(tile, along, across, ahead, far)
-	if not _is_closed_by_a_body(_map.tile_rect_to_world(her_stretch)):
-		return false
-	if _events.has_a_body_on(_map.tile_rect_to_world(far_stretch)):
-		return false
-	for x in range(far_stretch.position.x, far_stretch.end.x):
-		for y in range(far_stretch.position.y, far_stretch.end.y):
-			if not _map.is_open(Vector2i(x, y)):
-				return false
-	return true
+	var way := HerWay.straight_on(_map, frame.position(), frame.heading())
+	var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
+	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, way.length()) \
+			and street.is_a_way_across(_events, _crossings, way.length())
 
-## Whether a solid body that closes the stretch stands on it: not a checkpoint's hut, post or boom,
-## which are answered at the door and not by crossing.
-func _is_closed_by_a_body(stretch: Rect2) -> bool:
-	for body in _events.bodies_on(stretch):
-		if not body.inspects_her() and not body.is_a_boom():
+## Whether a solid body in view stands on her sidewalk's stretch and leaves her no room: not a checkpoint's
+## hut, post or boom, which are answered at the door and not by crossing.
+func _is_shut_by_a_body(street: FarSidewalk, length: float) -> bool:
+	for body in _events.bodies_centred_on(street.her_stretch(length)):
+		if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
+			continue
+		if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
 			return true
 	return false
-
-## The tiles of one sidewalk band, `band` being its first coordinate across the street, for
-## `LOOK_AHEAD_TILES` from the tile past `tile` along `along` in the direction `ahead` (1 or -1).
-static func _stretch(tile: Vector2i, along: Vector2i, across: Vector2i, ahead: int,
-		band: int) -> Rect2i:
-	var here := tile.x if along.x != 0 else tile.y
-	var first := here + 1 if ahead > 0 else here - LOOK_AHEAD_TILES
-	var along_span := Vector2i(first, LOOK_AHEAD_TILES)
-	var across_span := Vector2i(band, Tuning.SIDEWALK_WIDTH)
-	if along.x != 0:
-		return Rect2i(along_span.x, across_span.x, along_span.y, across_span.y)
-	return Rect2i(across_span.x, along_span.x, across_span.y, along_span.y)

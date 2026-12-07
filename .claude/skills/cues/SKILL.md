@@ -220,7 +220,7 @@ stripes excepted: they are a glyph of their own, since the street's own tiles di
 bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
 woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines say *this is noise, keep off*, a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
+sound lines beside a thing she has seen that is to be avoided say *this is noise, keep off* (a harmless one has none), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
 barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, and a how-to (the crosswalk, the hut) has
 nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
 **on** the crosswalk, from her sidewalk to the far one, which says *do this move*. Two blue arrows,

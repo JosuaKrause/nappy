@@ -18,7 +18,6 @@ func run(t: TestRunner) -> void:
 	_test_a_crowd_body_is_never_cached(t)
 	_test_a_crowd_body_jolt_widens_its_set(t)
 	_test_a_held_door_is_the_whole_answer(t)
-	_test_a_source_is_shown_small_as_the_thing_that_owns_it(t)
 
 ## A base source whose clock a test sets by hand.
 class Clocked extends ExcitementSource:
@@ -290,26 +289,3 @@ static func _made_lethal(def: EventDef) -> EventDef:
 	draft.lethal(LethalSpec.at_its_core())
 	return draft.build()
 
-## **What a source is shown small as is its owner's picture**, for the thought bubble that names the
-## thing under a caret: nothing for a base source, an event's own silhouette for its source and a
-## crowd body's look for its body's.
-func _test_a_source_is_shown_small_as_the_thing_that_owns_it(t: TestRunner) -> void:
-	var body := Node2D.new()
-	t.check(Clocked.new(body).silhouette().is_empty(), "a base source has no picture")
-	body.free()
-	var lorry := EventInstance.new()
-	lorry.setup(Shipped.rows().by_id("reversing_lorry"), Vector2.ZERO)
-	t.check(not lorry.source().silhouette().is_empty() and lorry.source().silhouette() == lorry.silhouette(),
-			"an event's source is its instance's silhouette")
-	lorry.free()
-	var walker := CrowdAgent.new(CrowdAgent.Kind.WALKER)
-	var car := CrowdAgent.new(CrowdAgent.Kind.CAR)
-	t.check(walker.mood().silhouette() == walker.silhouette() and walker.silhouette().size() == 2,
-			"a walker's source is its coat and trim")
-	t.check(car.mood().silhouette() == car.silhouette() and car.silhouette().size() == 3,
-			"a car's is its paint, trim and wheels")
-	t.check(walker.mood().silhouette_tints() == walker.silhouette_tints()
-			and walker.silhouette_tints()[0] == walker.clothing_colour(),
-			"a crowd body's source answers the colours the street draws it in: its coat or paint first")
-	walker.free()
-	car.free()
