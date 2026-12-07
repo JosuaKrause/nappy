@@ -29,12 +29,25 @@ The scripts are the `WALKSCRIPT` lines of `tests/probes/sunny_tapir_sight_two.gd
 
 ## Limits
 
-- The wait of `tools/shot.sh` is wall time from the start of the process, not game time, and the run's frame timing is not
-  reproducible: the same command can land a frame earlier or later, and I took a series of frames at 0.2 to 0.8 s steps and kept
-  the one that shows the line. Seed 4400's glow went up at the man shouting, in the game, before the dog walker's thought, so the
-  dog walker's version is shown on seed 5152. The headless probe's world differs from the game's (the game's day-1 events start
-  from the run, the probe's from its own streams), so the probe's seconds are not the stills' seconds.
-- Both stills are of the first frames of a three-second line. Whether a rim at its floor is found under it is for the player, by eye, once
-  the halo's net is fixed.
-- Retained: these two frames. The other frames of the series (words standing with the rim drawn but no line yet, the line's fade)
-  stay in scratch space.
+- **The probe's worlds are not the game's.** `SunnyTapirSightTwo._rng()` seeds day 1's events from a hash of its own (`noisewalk:<seed>:events`), while the
+  game seeds them from the run's own streams, so a probe seed number names a different world from the game's with the same number: the
+  things differ, not only their seconds, and "six of six" is six of the probe's worlds. In the game's seed 4400 a man shouting stands across
+  her first street, beside the market stall, and his keep-away thought, with his rim drawn about 4 s in, takes the once-a-run glow's line
+  before the dog walker's thought comes up; that run never hears "That's why we cross." The still of seed 4400 is of that man, not of the
+  tutorial's own man shouting on lesson street 3 that the plan's table names (the probe meets him at 16.1 s). Nothing measured here names the row
+  that placed him. The dog walker's version is shown from the game's seed 5152.
+- **Timing.** The wait of `tools/shot.sh` is wall time from the start of the process, not game time, and the run's frame timing is not
+  reproducible: I took a series of frames at 0.2 to 0.8 s steps and kept the one that shows the line.
+- **The line covers the thing it names.** It stands in the lower middle of the screen, across the man shouting's feet and rim in the seed 4400
+  still, so whether the faint rim is found under it is a question the stills raise (the review item's bullet says so), not one they answer.
+- Both stills are of the first frames of a three-second line, before the halo's net fix (the entry bouncy-walrus, pull request #2056): the rim
+  is at its floor strength. Whether it is found under the line is for the player, by eye, once the halo is fixed; the stills are retaken with whichever of the two
+  pull requests merges second.
+- Retained: these two frames, and `probe-output.txt`. The other frames of the series (words standing with the rim drawn but no line yet, the
+  line's fade) stay in scratch space.
+
+## The probe's output
+
+`probe-output.txt` is the whole output of `tools/test.sh probes/sunny_tapir_sight_two.gd` on the head of the pull request that adds it (days 1 and 2, six seeds,
+bare and with the crowd, three walks a seed on day 1): the lines `GLOWLINE`, `TEXT`, `RIM`, `HELD`, `WANTED`, `WALKSCRIPT`, `WALKTRAIL`, `BUBBLES` and `SHOWS`. The numbers
+in the record `2026-12-06-sunny-tapir-downy-magpie` are read from it. Its seeds are the probe's worlds, not the game's.

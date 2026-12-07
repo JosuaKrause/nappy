@@ -20,8 +20,10 @@ extends RefCounted
 ## it stands its three seconds whatever the rim and the thought then do, unless a newly put up thought that asks a
 ## move (`_asks_a_move()`) takes the line from it, as the run lesson takes it from a thought: the cloud and the
 ## words never differ for a move (inbox #1976 in dotted-heron). It is counted in the run's `HintLedger` under
-## `GLOW_HINT`, so a lost attempt gives it back and a saved run does not say it again, and refunded when it stood
-## less than `GLOW_COUNTED_AFTER_SECONDS`.
+## `GLOW_HINT`, so a lost attempt gives it back and a saved run does not say it again, and refunded when it was
+## shown less than `GLOW_COUNTED_AFTER_SECONDS`. **It never goes up under the run lesson**, which covers it: it waits and
+## is said when the run lesson ends if its moment still holds, and the seconds it stands under a run lesson that
+## comes later are not counted as shown.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: every pick of the plan's section 12 (14, 19, 20, 21)
 ## that this carries, the player's words being inbox #2041 in dappled-hawk (the player learns a halo is noise and
@@ -140,7 +142,7 @@ func words_alpha() -> float:
 ## stands as `thing` (`EventBus.thought_put_up`).
 func the_thought_stands(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
 	var same := hint == _hint and about == _about and thing == _thing
-	var fading_on := _fading and hint == _hint and about == _about
+	var fading_on := _fading and hint == _hint and about == _about and thing == _thing
 	_hint = hint
 	_direction = direction
 	_about = about
@@ -201,7 +203,8 @@ func step(seconds: float) -> void:
 	if _fading:
 		_fade_left = maxf(0.0, _fade_left - seconds)
 	if _glow_stands():
-		_glow_stood += seconds
+		if not _run_stands():
+			_glow_stood += seconds
 		_glow_left -= seconds
 		if _glow_left <= 0.0:
 			_end_the_glow()
@@ -241,7 +244,7 @@ func _asks_a_move(hint: StringName, about: StringName) -> bool:
 
 ## Puts the glow's line up when its moment has come (the class doc).
 func _look_for_the_glow() -> void:
-	if _glow_stands() or _lessons_learned or _hint == &"" or _thing == 0 or _fading:
+	if _glow_stands() or _run_stands() or _lessons_learned or _hint == &"" or _thing == 0 or _fading:
 		return
 	if not _rims.has(_thing) or not _ledger.has_shows_left(GLOW_HINT, GLOW_SHOWS_A_RUN):
 		return
@@ -258,7 +261,8 @@ func _look_for_the_glow() -> void:
 	_glow_about = _about
 	_glow_thing = _thing
 
-## Ends the glow's line, giving its show back if it stood less than `GLOW_COUNTED_AFTER_SECONDS`.
+## Ends the glow's line, giving its show back if it was shown less than `GLOW_COUNTED_AFTER_SECONDS`: the seconds it
+## stood under the run lesson are not shown and do not count.
 func _end_the_glow() -> void:
 	if _glow_stood < GLOW_COUNTED_AFTER_SECONDS:
 		_ledger.refund_show(GLOW_HINT)

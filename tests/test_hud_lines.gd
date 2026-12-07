@@ -23,6 +23,8 @@ func run(t: TestRunner) -> void:
 	_test_the_glow_line_is_said_once_a_run_and_given_back_with_a_lost_attempt(t)
 	_test_a_glow_line_cut_short_is_refunded(t)
 	_test_learned_lessons_say_no_glow_line(t)
+	_test_the_glow_line_waits_under_the_run_lesson(t)
+	_test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t)
 
 func _lines(ledger: HintLedger = null) -> HudLines:
 	return HudLines.new(ledger if ledger != null else HintLedger.new())
@@ -33,6 +35,13 @@ func _cross() -> StringName:
 ## A thought to avoid of `case` about THING goes up.
 func _put_up(lines: HudLines, case: SeenCase.Kind, thing := THING) -> void:
 	lines.the_thought_stands(AVOID, Vector2i.ZERO, SeenCase.id_of(case), thing)
+
+## Nothing was said: for half a second after the trigger, well inside the glow's three, no glow's line shows, the
+## teaching line is empty and the ledger still has its show, none of which holds once a wrong line was ever said.
+func _silent(t: TestRunner, lines: HudLines, ledger: HintLedger, why: String) -> void:
+	_stand(lines, 0.5)
+	t.check(lines.teaching_line() == "" and not lines.shows_the_glow()
+			and ledger.has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN), why)
 
 ## Her words stand `seconds`, in frames of a tenth.
 func _stand(lines: HudLines, seconds: float) -> void:
@@ -135,39 +144,40 @@ func _test_the_glow_line_waits_for_her_words_or_their_thought_being_obsolete(t: 
 			"the rim drawn after the two seconds raises it at once")
 
 func _test_the_glow_line_needs_a_rim_on_the_standing_thoughts_thing(t: TestRunner) -> void:
-	var other := _lines()
+	var ledger_other := HintLedger.new()
+	var other := _lines(ledger_other)
 	_put_up(other, SeenCase.Kind.CROSS)
 	other.rim_is_drawn(THING + 1, true)
 	other.the_thought_is_obsolete()
-	_stand(other, 3.0)
-	t.check(other.teaching_line() == "", "a rim on another thing raises nothing")
-	var none := _lines()
+	_silent(t, other, ledger_other, "a rim on another thing raises nothing")
+	var ledger_none := HintLedger.new()
+	var none := _lines(ledger_none)
 	none.rim_is_drawn(THING, true)
-	_stand(none, 3.0)
-	t.check(none.teaching_line() == "", "a rim with no thought standing raises nothing")
-	var gone := _lines()
+	_silent(t, none, ledger_none, "a rim with no thought standing raises nothing")
+	var ledger_gone := HintLedger.new()
+	var gone := _lines(ledger_gone)
 	_put_up(gone, SeenCase.Kind.CROSS)
 	gone.rim_is_drawn(THING, true)
 	gone.rim_is_drawn(THING, false)
 	gone.the_thought_is_obsolete()
-	t.check(gone.teaching_line() == "", "a rim that is gone raises nothing")
+	_silent(t, gone, ledger_gone, "a rim that is gone raises nothing")
 
 func _test_the_glow_line_is_for_a_thing_she_passes_on_her_way(t: TestRunner) -> void:
 	for case: SeenCase.Kind in [SeenCase.Kind.NOT_THAT_WAY, SeenCase.Kind.FINE_FAR, SeenCase.Kind.FINE_ROOM,
 			SeenCase.Kind.FINE_QUIET]:
-		var lines := _lines()
+		var ledger := HintLedger.new()
+		var lines := _lines(ledger)
 		lines.the_thought_stands(HintKind.id_of(HintKind.Kind.WALK_PAST if case in SeenCase.harmless()
 				else HintKind.Kind.WALK_WIDE), Vector2i.ZERO, SeenCase.id_of(case), THING)
 		lines.rim_is_drawn(THING, true)
 		lines.the_thought_is_obsolete()
-		_stand(lines, 3.0)
-		t.check(lines.teaching_line() == "", "the %s thought never raises the glow's line" % SeenCase.id_of(case))
-	var other := _lines()
+		_silent(t, lines, ledger, "the %s thought never raises the glow's line" % SeenCase.id_of(case))
+	var ledger_none := HintLedger.new()
+	var other := _lines(ledger_none)
 	other.the_thought_stands(HintKind.id_of(HintKind.Kind.CROSS_STREET), Vector2i.ZERO, &"", THING)
 	other.rim_is_drawn(THING, true)
 	other.the_thought_is_obsolete()
-	_stand(other, 3.0)
-	t.check(other.teaching_line() == "", "nor does a thought that is about no case")
+	_silent(t, other, ledger_none, "nor does a thought that is about no case")
 
 func _test_the_glow_line_has_no_chance_once_the_fade_has_begun(t: TestRunner) -> void:
 	var lines := _lines()
@@ -286,9 +296,48 @@ func _test_a_glow_line_cut_short_is_refunded(t: TestRunner) -> void:
 			"one that stood its second and a half stays counted")
 
 func _test_learned_lessons_say_no_glow_line(t: TestRunner) -> void:
-	var lines := HudLines.new(HintLedger.new(), true)
+	var ledger := HintLedger.new()
+	var lines := HudLines.new(ledger, true)
 	_put_up(lines, SeenCase.Kind.CROSS)
 	lines.rim_is_drawn(THING, true)
 	lines.the_thought_is_obsolete()
-	_stand(lines, 3.0)
-	t.check(lines.teaching_line() == "", "with the control lessons learned no lesson is said")
+	_silent(t, lines, ledger, "an authored mid-game scene, which says no lesson at all, says no glow's line")
+
+func _test_the_glow_line_waits_under_the_run_lesson(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	var lines := _lines(ledger)
+	lines.say("Double tap to run", 5.0, HudLines.Teach.RUN)
+	_put_up(lines, SeenCase.Kind.CROSS)
+	lines.rim_is_drawn(THING, true)
+	lines.the_thought_is_obsolete()
+	_stand(lines, 4.0)
+	t.check(lines.teaching_line() == "Double tap to run" and not lines.shows_the_glow()
+			and ledger.has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"the glow's line does not go up under the run lesson, and nothing is spent on it")
+	_stand(lines, 1.5)
+	t.check(lines.shows_the_glow() and lines.teaching_line() == Texts.GLOW_LESSON_CROSS
+			and not ledger.has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"it is said when the run lesson ends, its moment still holding, and counted then")
+	var cut_ledger := HintLedger.new()
+	var cut := _lines(cut_ledger)
+	_put_up(cut, SeenCase.Kind.CROSS)
+	cut.rim_is_drawn(THING, true)
+	cut.the_thought_is_obsolete()
+	_stand(cut, 0.5)
+	cut.say("Double tap to run", 5.0, HudLines.Teach.RUN)
+	_stand(cut, 3.0)
+	t.check(not cut.shows_the_glow() and cut.teaching_line() == "Double tap to run"
+			and cut_ledger.has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"a run lesson that covers it after half a second leaves it run out unseen and refunded")
+
+func _test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	var lines := _lines(ledger)
+	_put_up(lines, SeenCase.Kind.KEEP_AWAY)
+	lines.the_cloud_is_leaving(0.4)
+	lines.step(0.2)
+	_put_up(lines, SeenCase.Kind.KEEP_AWAY, THING + 1)
+	t.close_to(lines.words_alpha(), 1.0, "the same hint and case about another thing stands whole: the cloud is whole", 0.001)
+	lines.rim_is_drawn(THING + 1, true)
+	lines.the_thought_is_obsolete()
+	t.check(lines.shows_the_glow(), "and, not fading, it can raise the glow's line")
