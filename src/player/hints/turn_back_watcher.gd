@@ -38,15 +38,15 @@ extends HintWatcher
 ## point the press asked at.
 ##
 ## The arrow is read from the world, never from the way she faces, so it stays when she turns round
-## to face the way back. **The bubble comes down once she walks away** (`is_over()`): she is no longer
+## to face the way back. **The bubble is obsolete once she walks away** (`is_obsolete()`): she is no longer
 ## pressed into the barrier and has moved `WALKED_AWAY_PIXELS` from where she was pressed, in any direction,
-## so a turn-back bubble never stands while she walks anywhere but at the barrier, toward the route or the
-## park included, from a junction box across the box or along its arm too, and stands while she is held
-## against it, turned round or not (inbox #1860 in speckled-ibis). It comes
-## down too when its arrow stops being true: no way back, or not the way it was when the press began,
-## which is every case of her leaving the place the answer was given for (a seal's bubble as she turns
-## back into the box, a closure's as she walks out of the box by any street). A bubble with no arrow
-## comes down when she walks away, and otherwise stands its time.
+## so a turn-back bubble never stands past its second while she walks anywhere but at the barrier, toward
+## the route or the park included, from a junction box across the box or along its arm too, and stands
+## while she is held against it, turned round or not (inbox #1860 in speckled-ibis). Its arrow comes off
+## when it stops being true (`is_over()`): no way back, or not the way it was when the press began, which
+## is every case of her leaving the place the answer was given for (a seal's bubble as she turns back
+## into the box, a closure's as she walks out of the box by any street). A bubble with no arrow is
+## obsolete when she walks away, and otherwise stands its time.
 ##
 ## *Proposed, not asked for*, each open to the player's overturn: the press (a poster's tear's own
 ## numbers, so pushing against a thing means one thing in the game), its holding on every day, the
@@ -127,17 +127,20 @@ func direction() -> Vector2i:
 		return Vector2i.ZERO
 	return _way.from(_barrier_tile)
 
-## Whether she has walked away, `WALKED_AWAY_PIXELS` from where she was pressed with nothing pressing her
-## into the barrier now (read by `asks()`, which `HintWatch` runs every tick before this), or its arrow
-## has stopped being true: no way back, or not the way it was when the press began. A press that began
-## with no arrow has none to lose (`direction()` stays zero), so its bubble is over only once she walks
-## away.
+## Whether its arrow has stopped being true: no way back, or not the way it was when the press began.
+## A press that began with no arrow has none to lose (`direction()` stays zero).
 ##
 ## Overrides HintWatcher.is_over.
-func is_over(frame: HintFrame) -> bool:
-	if _has_press and not _held and frame.position().distance_to(_press_at) >= WALKED_AWAY_PIXELS:
-		return true
+func is_over(_frame: HintFrame) -> bool:
 	return direction() != _way_at_press
+
+## Whether she has walked away, `WALKED_AWAY_PIXELS` from where she was pressed with nothing pressing her
+## into the barrier now (read by `asks()`, which `HintWatch` runs every tick before this): she already
+## does what the bubble asks.
+##
+## Overrides HintWatcher.is_obsolete.
+func is_obsolete(frame: HintFrame) -> bool:
+	return _has_press and not _held and frame.position().distance_to(_press_at) >= WALKED_AWAY_PIXELS
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:

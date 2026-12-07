@@ -325,13 +325,15 @@ func run(t: TestRunner) -> void:
 	_test_turn_back_hands_her_tile_and_the_walk_to_the_way_back(t)
 	_test_one_bubble_a_time_she_goes_wrong(t)
 	_test_a_walk_back_that_steps_off_the_start_is_one_time(t)
-	_test_the_bubble_comes_down_early_when_its_moment_has_passed(t)
+	_test_the_bubble_is_obsolete_when_she_does_what_it_asks(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
 	_test_beside_the_park_nothing_asks(t)
 	_test_the_watcher_hands_her_piece_her_tile_and_heading(t)
 	_test_no_route_no_bubble(t)
 	_test_the_zebra_asks_on_the_road_with_a_crossing_near(t)
 	_test_the_zebra_stays_down_off_the_route_before_the_park(t)
+	_test_the_zebra_neither_asks_nor_stays_while_she_uses_the_crosswalk(t)
+	_test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_walk_wide_asks_for_an_amber_caret_ahead(t)
@@ -470,10 +472,10 @@ func _test_a_walk_back_that_steps_off_the_start_is_one_time(t: TestRunner) -> vo
 	t.check(not asked and not watcher.is_over(frame) and watcher.direction() == Vector2i.DOWN,
 			"stepping off the start of the route keeps the bubble, the same way, and asks no more")
 
-## **The bubble comes down early** when she has walked `WALKED_BACK_PIXELS` the arrow's way from the
-## point furthest against it, not a pixel short; when its direction is no longer the one it went up
-## with; and beside the park. Not while she stands or walks on the wrong way.
-func _test_the_bubble_comes_down_early_when_its_moment_has_passed(t: TestRunner) -> void:
+## **The bubble is obsolete** when she has walked `WALKED_BACK_PIXELS` the arrow's way from the
+## point furthest against it, not a pixel short, and beside the park; its arrow is untrue (`is_over()`)
+## when its direction is no longer the one it went up with. Not while she stands or walks on the wrong way.
+func _test_the_bubble_is_obsolete_when_she_does_what_it_asks(t: TestRunner) -> void:
 	var way := _WayIn.new()
 	var watcher := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(0, 40, 4, 4)), way)
 	var at := Vector2(tile_px(14), tile_px(4))
@@ -486,27 +488,33 @@ func _test_the_bubble_comes_down_early_when_its_moment_has_passed(t: TestRunner)
 	t.check(not _over_tick(watcher, against + Vector2(-(BackToRouteWatcher.WALKED_BACK_PIXELS - 1.0), 0.0),
 			0.1, Vector2.UP)[1], "a pixel short of WALKED_BACK_PIXELS the arrow's way from there, it stays up")
 	t.check(_over_tick(watcher, against + Vector2(-BackToRouteWatcher.WALKED_BACK_PIXELS, 0.0), 0.1, Vector2.UP)[1],
-			"WALKED_BACK_PIXELS the arrow's way, it comes down")
+			"WALKED_BACK_PIXELS the arrow's way, it is obsolete")
 	var turned := _back_to(_Route.new(10, Rect2i()), way)
 	_over_tick(turned, at, 1.0, Vector2.UP)
 	turned.shown()
 	way.way = Vector2i.UP
-	t.check(_over_tick(turned, at, 0.1, Vector2.UP)[1], "a direction other than the one it went up with ends it")
+	var changed := HintFrame.new(at, Vector2.UP, 0.1)
+	turned.asks(changed)
+	t.check(turned.is_over(changed) and not turned.is_obsolete(changed),
+			"a direction other than the one it went up with makes the arrow untrue")
+	way.way = Vector2i.ZERO
+	turned.asks(changed)
+	t.check(turned.is_over(changed), "and none at all does too")
 	way.way = Vector2i.LEFT
 	var park := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(15, 0, 6, 8)), way)
 	_over_tick(park, at, 1.0, Vector2.UP)
 	park.shown()
 	t.check(not _over_tick(park, at, 0.1, Vector2.UP)[1] and _over_tick(park, at + Vector2(64.0, 0.0), 0.1, Vector2.UP)[1],
-			"stepping from off the route onto ground beside the park, the bubble comes down")
+			"stepping from off the route onto ground beside the park, the bubble is obsolete")
 
 static func tile_px(tile: int) -> float:
 	return float(tile * Tuning.TILE_SIZE) + 16.0
 
-## A tick at the pixel position `at`: what `asks()` answered and whether `is_over()` then said so.
+## A tick at the pixel position `at`: what `asks()` answered and whether `is_obsolete()` then said so.
 func _over_tick(watcher: BackToRouteWatcher, at: Vector2, seconds: float, heading: Vector2) -> Array[bool]:
 	var frame := HintFrame.new(at, heading, seconds)
 	var asked := watcher.asks(frame)
-	return [asked, watcher.is_over(frame)] as Array[bool]
+	return [asked, watcher.is_obsolete(frame)] as Array[bool]
 
 ## **Beside the park nothing asks**, off the route or behind on it, and nothing a bubble of its own
 ## that is up; in the park it stops (the next walk starts it again).
@@ -571,6 +579,72 @@ func _test_the_zebra_asks_on_the_road_with_a_crossing_near(t: TestRunner) -> voi
 	var distant := UseZebraWatcher.new(far, NearestCrossing.new(far))
 	t.check(not distant.asks(_frame_at(Vector2i(5, 4))), "a crossing eleven tiles off is no answer: nothing")
 	t.check(distant.asks(_frame_at(Vector2i(5, 5))), "ten tiles off it is, and she asks")
+
+## **Not while she already crosses on the crosswalk** (inbox #2042 and #2043 in dappled-hawk): the carriageway
+## tiles that lead onto the stripes ask nothing, the ones that do not still do; and the bubble that is up is
+## obsolete on the stripes, on the sidewalk beyond and on the road headed onto them, never on the road
+## with no stripes ahead.
+func _test_the_zebra_neither_asks_nor_stays_while_she_uses_the_crosswalk(t: TestRunner) -> void:
+	var map := _Ground.new()
+	for y in range(0, 9):
+		map.lay(Vector2i(5, y), GameEnums.TileType.ROAD)
+		map.lay(Vector2i(4, y), GameEnums.TileType.SIDEWALK)
+	map.lay(Vector2i(5, 6), GameEnums.TileType.CROSSING)
+	var tiles := NearestCrossing.new(map)
+	var watcher := UseZebraWatcher.new(map, tiles)
+	var reach := UseZebraWatcher.TOWARD_STRIPES_TILES
+	var short := Vector2i(5, 6 - reach - 1)
+	t.check(watcher.asks(_frame_at(short, 0.1, Vector2.DOWN)),
+			"on the road, the stripes one tile out of the look ahead, it asks")
+	t.check(not watcher.asks(_frame_at(short + Vector2i.DOWN, 0.1, Vector2.DOWN)),
+			"on the road with the stripes within the look ahead, faced, it asks nothing")
+	t.check(watcher.asks(_frame_at(short + Vector2i.DOWN, 0.1, Vector2.UP)),
+			"the same tile faced away from the stripes asks")
+	t.check(watcher.is_obsolete(_frame_at(short + Vector2i.DOWN, 0.1, Vector2.DOWN)),
+			"a bubble up on the road headed onto the stripes is obsolete")
+	t.check(not watcher.is_obsolete(_frame_at(short + Vector2i.DOWN, 0.1, Vector2.UP)),
+			"and is not on the road faced away from them")
+	t.check(not watcher.is_obsolete(_frame_at(short, 0.1, Vector2.DOWN)),
+			"nor on the road with no stripes within the look ahead")
+	t.check(watcher.is_obsolete(_frame_at(Vector2i(5, 6), 0.1, Vector2.DOWN)), "on the stripes it is obsolete")
+	t.check(watcher.is_obsolete(_frame_at(Vector2i(4, 7), 0.1, Vector2.DOWN)),
+			"and on the sidewalk beyond, where it used to stand four seconds")
+	t.check(not watcher.asks(_frame_at(Vector2i(5, 6), 0.1, Vector2.DOWN)), "on the stripes it asks nothing")
+
+## **Not while she already crosses the street** (inbox #2042 and #2043 in dappled-hawk): cross the street is obsolete on
+## the carriageway and the stripes and stepping toward it, never walking along her sidewalk, and asks none of them.
+func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	var x0 := period
+	var y0 := period + 6
+	for y in range(y0 - 12, y0 + 12):
+		for offset in range(Tuning.STREET_WIDTH):
+			var type := GameEnums.TileType.ROAD
+			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+				type = GameEnums.TileType.SIDEWALK
+			map.lay(Vector2i(x0 + offset, y), type)
+	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
+	map.lay(Vector2i(x0 + 2, y0 + 1), GameEnums.TileType.CROSSING)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center())
+	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
+	var her := Vector2i(x0, y0)
+	t.check(watcher.asks(_frame_at(her, 0.1, Vector2.DOWN)), "walking along her closed sidewalk it asks")
+	t.check(not watcher.is_obsolete(_frame_at(her, 0.1, Vector2.DOWN)), "and a bubble up is not obsolete")
+	t.check(watcher.is_obsolete(_frame_at(her, 0.1, Vector2.RIGHT)),
+			"stepping toward the carriageway, the way the arrow points, it is obsolete")
+	t.check(not watcher.is_obsolete(_frame_at(her, 0.1, Vector2.LEFT)),
+			"stepping the other way, along no street's carriageway, it is not")
+	t.check(watcher.is_obsolete(_frame_at(her + Vector2i(2, 0), 0.1, Vector2.DOWN)), "on the carriageway it is obsolete")
+	t.check(watcher.is_obsolete(_frame_at(her + Vector2i(2, 1), 0.1, Vector2.RIGHT)), "on the stripes it is obsolete")
+	t.check(not watcher.asks(_frame_at(her + Vector2i(2, 0), 0.1, Vector2.DOWN)),
+			"and on the carriageway or the stripes it asks nothing")
+	watcher.asks(_frame_at(her, 0.1, Vector2.DOWN))
+	watcher.shown()
+	t.check(not watcher.is_over(_frame_at(her + Vector2i(2, 1), 0.1, Vector2.RIGHT)),
+			"the arrow she is following stays true on the stripes")
+	events.free()
 
 ## **Going the wrong way is answered with the turn-around and never with the crosswalk**
 ## (inbox #1951 in mossy-hare): on a day-1 walk the crosswalk's bubble does not ask on a road off the route until
@@ -1311,20 +1385,20 @@ func _test_turn_back_comes_down_once_she_walks_away(t: TestRunner) -> void:
 				"pressed into the seal the bubble asks (arrow: %s)" % has_arrow)
 		watcher.shown()
 		watcher.asks(_frame_over(stopped, Vector2.DOWN))
-		t.check(not watcher.is_over(_frame_over(stopped, Vector2.DOWN)),
+		t.check(not watcher.is_obsolete(_frame_over(stopped, Vector2.DOWN)),
 				"held at the seal it stands (arrow: %s)" % has_arrow)
 		watcher.asks(_frame_over(stopped, Vector2.UP))
-		t.check(not watcher.is_over(_frame_over(stopped, Vector2.UP)),
+		t.check(not watcher.is_obsolete(_frame_over(stopped, Vector2.UP)),
 				"turned to face the way back, still held, it stands (arrow: %s)" % has_arrow)
 		var short := _frame_over(stopped + Vector2.UP * (away - 1.0), Vector2.UP)
 		watcher.asks(short)
-		t.check(not watcher.is_over(short), "a step short of walking away it stands")
+		t.check(not watcher.is_obsolete(short), "a step short of walking away it stands")
 		var gone := _frame_over(stopped + Vector2.UP * away, Vector2.UP)
 		watcher.asks(gone)
-		t.check(watcher.is_over(gone), "once she has walked away it is over (arrow: %s)" % has_arrow)
+		t.check(watcher.is_obsolete(gone), "once she has walked away it is over (arrow: %s)" % has_arrow)
 		var further := _frame_over(stopped + Vector2.UP * 60.0, Vector2.UP)
 		watcher.asks(further)
-		t.check(watcher.is_over(further), "and stays over as she goes on")
+		t.check(watcher.is_obsolete(further), "and stays over as she goes on")
 	mouth.free_all()
 
 ## **A press from a junction box ends when she walks away in any direction**: the fence stands against the box
@@ -1349,14 +1423,14 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 				"pressed into the fence from the box, the arrow is the arm she last walked")
 		watcher.shown()
 		watcher.asks(press)
-		t.check(not watcher.is_over(press), "held at the fence it stands")
+		t.check(not watcher.is_obsolete(press), "held at the fence it stands")
 		var heading: Vector2 = walks[what]
 		var step := _frame_over(from + heading * (away - 1.0), heading)
 		watcher.asks(step)
-		t.check(not watcher.is_over(step), "a step short of walking away it stands (%s)" % what)
+		t.check(not watcher.is_obsolete(step), "a step short of walking away it stands (%s)" % what)
 		var gone := _frame_over(from + heading * away, heading)
 		watcher.asks(gone)
-		t.check(watcher.is_over(gone), "walking %s it is over, the arrow unchanged (%s)" % [what, watcher.direction()])
+		t.check(watcher.is_obsolete(gone), "walking %s it is over, the arrow unchanged (%s)" % [what, watcher.direction()])
 	var held := _day_one_turn_back(map, events, _Way.new(Vector2i.RIGHT, Vector2i.LEFT))
 	var pressing := _frame_over(from, Vector2.RIGHT, 0.4)
 	held.asks(pressing)
@@ -1365,7 +1439,7 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 	var ended := false
 	for i in 30:
 		held.asks(pressing)
-		ended = ended or held.is_over(pressing)
+		ended = ended or held.is_obsolete(pressing)
 	t.check(not ended, "pressing on into the fence, it never ends")
 	events.free()
 
@@ -1381,7 +1455,7 @@ func _test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t: TestRunner)
 	watcher.asks(_frame_at(Vector2i(5, 3), 0.2))
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)) and watcher.direction() == Vector2i.ZERO,
 			"pressed against a closed tile on no street, the bubble asks with no arrow")
-	t.check(not watcher.is_over(_frame_at(Vector2i(5, 3), 0.2)), "and stands its time")
+	t.check(not watcher.is_obsolete(_frame_at(Vector2i(5, 3), 0.2)), "and stands its time")
 	events.free()
 
 ## **Her tile is handed to the way back on every tick, pressed or not, and a new walk is passed on.**

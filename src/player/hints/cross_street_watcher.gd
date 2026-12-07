@@ -9,11 +9,16 @@ extends HintWatcher
 ## option; the other is a symbol for switching sides). The direction is read from the world: the
 ## step from her sidewalk toward the carriageway (opposite `CityMap.pavement_inward()`), one of the
 ## four screen directions on each of the four sidewalks a street can give her, never her heading.
-## It is read every tick on a sidewalk, and the bubble comes down (`is_over()`) when it is no longer
+## It is read every tick on a sidewalk, and the arrow comes off (`is_over()`) when it is no longer
 ## the one it went up with: on the far sidewalk it points back, and on another street's sidewalk it
-## points another way. **Where she has not left the street the arrow stays true**: a junction's corner
-## square (where every crosswalk begins, a tile of both corridors, which has no one way off the
-## carriageway), the stripes and the road read no direction, and the last one read is kept.
+## points another way. **An arrow she is following is true**: a junction's corner square (where every
+## crosswalk begins, a tile of both corridors, which has no one way off the carriageway), the stripes
+## and the road read no direction, and the last one read is kept.
+##
+## **Not while she already crosses** (inbox #2042 and #2043 in dappled-hawk): on the corner square,
+## the stripes or the road, or stepping toward the carriageway the arrow's way, the bubble does not ask,
+## and one that is up is obsolete (`is_obsolete()`): it goes after its second, the arrow staying while it
+## is true.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **the crossing gate**, which shows the
 ## crosswalk only where one is near enough to be the answer. Its cost: a sidewalk closed with no
@@ -68,12 +73,19 @@ func direction() -> Vector2i:
 func is_over(_frame: HintFrame) -> bool:
 	return _direction != _shown_direction
 
+## Whether she is off her sidewalk's own ground (the corner square, the stripes, the road) or steps
+## toward the carriageway the arrow's way: she already crosses.
+##
+## Overrides HintWatcher.is_obsolete.
+func is_obsolete(frame: HintFrame) -> bool:
+	return _crosses(frame)
+
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	var across := -_map.pavement_inward(_map.world_to_tile(frame.position()))
 	if across != Vector2i.ZERO:
 		_direction = across
-	var applies := _closed_ahead_and_open_across(frame) \
+	var applies := not _crosses(frame) and _closed_ahead_and_open_across(frame) \
 			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
 		_armed = true
@@ -83,6 +95,12 @@ func asks(frame: HintFrame) -> bool:
 func shown() -> void:
 	_armed = false
 	_shown_direction = _direction
+
+func _crosses(frame: HintFrame) -> bool:
+	var inward := _map.pavement_inward(_map.world_to_tile(frame.position()))
+	if inward == Vector2i.ZERO:
+		return true
+	return frame.heading().normalized().dot(Vector2(-inward)) >= ALONG_COSINE
 
 func _closed_ahead_and_open_across(frame: HintFrame) -> bool:
 	var tile := _map.world_to_tile(frame.position())

@@ -23,9 +23,9 @@ extends HintWatcher
 ##
 ## **An arrow is true or it is not there** (inbox #1830 in jolly-llama): the direction is read from the
 ## route and the world every tick and never from her heading, which only says whether to speak. With
-## none there is no bubble, and a bubble that is up comes down the tick its direction is no longer the
-## one it went up with or she has walked `WALKED_BACK_PIXELS` the arrow's way (inbox #1860 in
-## speckled-ibis).
+## none there is no bubble, and a bubble that is up loses its arrow the tick its direction is no longer the
+## one it went up with (`is_over()`), and is obsolete once she has walked `WALKED_BACK_PIXELS` the
+## arrow's way (inbox #1860 in speckled-ibis) or is beside the park (`is_obsolete()`).
 ##
 ## **One bubble per time she goes wrong**: going up disarms the watcher, and it is armed again by one
 ## step the right way on the route, further along than the lowest point she stood at since the bubble
@@ -104,14 +104,19 @@ func begin_walk(route: TutorialRoute) -> void:
 func direction() -> Vector2i:
 	return _direction
 
-## Whether the bubble's moment has passed: she is beside the park, its direction is no longer the one
-## it went up with, or she has walked the arrow's way. Reads what `asks()` worked out this tick.
+## Whether the arrow has stopped being true: its direction is none or no longer the one the bubble went
+## up with. Reads what `asks()` worked out this tick.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
+	return _direction == Vector2i.ZERO or _direction != _shown_direction
+
+## Whether she already does what the bubble asks: she is beside the park or in it, or has walked the
+## arrow's way. Reads what `asks()` worked out this tick.
+##
+## Overrides HintWatcher.is_obsolete.
+func is_obsolete(_frame: HintFrame) -> bool:
 	if _route == null or _reached_the_park or _beside_the_park:
-		return true
-	if _direction == Vector2i.ZERO or _direction != _shown_direction:
 		return true
 	return _along_of(_where) - _furthest_against >= WALKED_BACK_PIXELS
 

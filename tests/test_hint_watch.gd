@@ -4,8 +4,9 @@ extends RefCounted
 ## takes the bubble down and re-arms every watcher. The picture the bubble is told is the one the
 ## pictures answer for the winner's kind and subject, and a hint with no picture to show is neither
 ## shown nor counted; the sign it is told is the one the signs answer for the winner's kind and the
-## direction its arrow points, made again when that direction changes; a bubble whose watcher says
-## its moment is over comes down at once. Watchers,
+## direction its arrow points, made again when that direction changes and none while the watcher says the
+## arrow is untrue; a bubble whose watcher says she already does what it asks is obsolete: it stands
+## its second, which she can win back until the fade begins, and then fades out and goes. Watchers,
 ## pictures and signs are fakes that answer on cue and the bubble is a fake
 ## that records what it is told; frames pass for real (the watch ticks in physics).
 ##
@@ -24,6 +25,7 @@ class _Cue extends HintWatcher:
 	var _tints: Array[Color] = []
 	var _direction := Vector2i.ZERO
 	var _over := false
+	var _obsolete := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -40,9 +42,13 @@ class _Cue extends HintWatcher:
 	func point(direction: Vector2i) -> void:
 		_direction = direction
 
-	## Says the hint's moment is over, or is not.
+	## Says the hint's arrow is no longer true, or is true.
 	func end(over := true) -> void:
 		_over = over
+
+	## Says she already does what the hint asks, or does not.
+	func be_obsolete(obsolete := true) -> void:
+		_obsolete = obsolete
 
 	func walks() -> Array[TutorialRoute]:
 		return _walks
@@ -75,6 +81,10 @@ class _Cue extends HintWatcher:
 	## Overrides HintWatcher.is_over.
 	func is_over(_frame: HintFrame) -> bool:
 		return _over
+
+	## Overrides HintWatcher.is_obsolete.
+	func is_obsolete(_frame: HintFrame) -> bool:
+		return _obsolete
 
 	## Overrides HintWatcher.begin_walk.
 	func begin_walk(route: TutorialRoute) -> void:
@@ -150,6 +160,7 @@ class _Bubble extends ThoughtBubble:
 	var _shown_now := false
 	var _told: Array[HintPicture] = []
 	var _told_signs: Array[HintSign] = []
+	var _fades: Array[float] = []
 
 	func is_shown_now() -> bool:
 		return _shown_now
@@ -159,6 +170,14 @@ class _Bubble extends ThoughtBubble:
 
 	func told_signs() -> Array[HintSign]:
 		return _told_signs
+
+	## The shares of strength the bubble was told to fade to, in order.
+	func fades() -> Array[float]:
+		return _fades
+
+	## Overrides ThoughtBubble.fade_to.
+	func fade_to(share: float) -> void:
+		_fades.append(share)
 
 	## Overrides ThoughtBubble._enter_tree.
 	func _enter_tree() -> void:
@@ -184,6 +203,9 @@ const _BUS := preload("res://src/autoload/event_bus.gd")
 
 ## A show short enough to run out within a few physics frames.
 const QUICK_SHOW_SECONDS := 0.03
+## An obsolete second and a fade short enough to run out within a few physics frames.
+const OBSOLETE_FOR_TESTS := 0.1
+const FADE_FOR_TESTS := 0.05
 
 func run(t: TestRunner) -> void:
 	await _test_the_first_watcher_to_apply_wins_and_is_counted_once(t)
@@ -201,7 +223,11 @@ func run(t: TestRunner) -> void:
 	await _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it_changes(t)
 	await _test_the_pictures_are_asked_with_the_way_the_watcher_points(t)
 	_test_a_walk_says_the_shows_each_hint_has_left(t)
-	await _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t)
+	await _test_a_bubble_she_makes_obsolete_stands_its_second_and_fades_out(t)
+	await _test_an_obsolete_bubble_has_its_time_back_until_the_fade_begins(t)
+	await _test_a_bubble_fades_over_the_last_of_its_time_and_says_so_once(t)
+	await _test_an_untrue_arrow_comes_off_at_once_and_the_bubble_goes_after_its_second(t)
+	await _test_a_true_arrow_stays_to_the_end(t)
 	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
@@ -216,13 +242,15 @@ var _signs := _Signs.new()
 
 func _watch(t: TestRunner, watchers: Array[HintWatcher], lines: Array[String], bubble: _Bubble,
 		show_seconds := HintWatch.SHOW_SECONDS, counted_after := HintWatch.COUNTED_AFTER_SECONDS,
-		ledger := HintLedger.new(), bus: _BUS = null) -> HintWatch:
+		ledger := HintLedger.new(), bus: _BUS = null, obsolete_seconds := HintWatch.OBSOLETE_SECONDS,
+		fade_seconds := HintWatch.FADE_SECONDS) -> HintWatch:
 	var watch := HintWatch.new()
 	watch.name = "HintWatch"
 	watch.use_bus(bus)
 	watch.equip(RunTrace.new(func(kind: String, text: String) -> void:
 			lines.append("%s %s" % [kind, text])))
-	watch.setup(ledger, watchers, _pictures, _signs, bubble, show_seconds, counted_after)
+	watch.setup(ledger, watchers, _pictures, _signs, bubble, show_seconds, counted_after,
+			obsolete_seconds, fade_seconds)
 	t.add_child(watch)
 	return watch
 
@@ -521,17 +549,17 @@ func _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t: TestRunner) -> 
 	var flashed: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
-	var watch := _watch(t, [cue] as Array[HintWatcher], flashed, bubble, 4.0, 10.0)
+	var watch := _watch(t, [cue] as Array[HintWatcher], flashed, bubble, 4.0, 10.0,
+			HintLedger.new(), null, 0.03, 0.01)
 	var her := _her(t)
 	watch.use_player(her)
 	for i in times:
-		cue.end(false)
+		cue.be_obsolete(false)
 		cue.start()
 		await _frames(t, 2)
-		cue.end()
-		await _frames(t, 2)
+		cue.be_obsolete()
 		cue.stop()
-		await _frames(t, 2)
+		await _frames(t, 10)
 	var given_back := flashed.filter(func(line: String) -> bool: return line.contains("given back"))
 	t.check(given_back.size() >= times and not flashed.any(func(line: String) -> bool: return line.contains("(show 2)")),
 			"a bubble that comes down as soon as it is up gives its show back, so each goes up as the first (%s)"
@@ -540,37 +568,148 @@ func _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t: TestRunner) -> 
 	var stood: Array[String] = []
 	var kept_bubble := _Bubble.new()
 	var kept_cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
-	var kept := _watch(t, [kept_cue] as Array[HintWatcher], stood, kept_bubble, 4.0, 0.03)
+	var kept := _watch(t, [kept_cue] as Array[HintWatcher], stood, kept_bubble, 4.0, 0.03,
+			HintLedger.new(), null, 0.03, 0.01)
 	var kept_her := _her(t)
 	kept.use_player(kept_her)
 	for i in times:
-		kept_cue.end(false)
+		kept_cue.be_obsolete(false)
 		kept_cue.start()
 		await _frames(t, 8)
-		kept_cue.end()
-		await _frames(t, 2)
+		kept_cue.be_obsolete()
 		kept_cue.stop()
-		await _frames(t, 2)
+		await _frames(t, 10)
 	t.check(stood.filter(func(line: String) -> bool: return line.contains("(show")).size()
 			== Tuning.HINT_SHOWS_PER_LESSON and not stood.any(func(line: String) -> bool: return line.contains("given back")),
 			"one that stood its while is a show, and the lesson's few run out (%s)" % [stood])
 	_finish(kept_her, kept)
 
-func _test_a_bubble_whose_moment_is_over_comes_down_before_its_time(t: TestRunner) -> void:
+## **Obsolete, then a second, then gone** (inbox #2043 in dappled-hawk): she does what the bubble asks, and it
+## stands on a moment and then fades out, never going at once. The run log says so.
+func _test_a_bubble_she_makes_obsolete_stands_its_second_and_fades_out(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
-	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, true, true)
-	cue.point(Vector2i.RIGHT)
-	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var cue := _Cue.new(HintKind.Kind.USE_ZEBRA, true, true)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble, HintWatch.SHOW_SECONDS, 0.0,
+			HintLedger.new(), null, OBSOLETE_FOR_TESTS, FADE_FOR_TESTS)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
 	t.check(bubble.is_shown_now(), "the bubble is up for its show of %s seconds" % HintWatch.SHOW_SECONDS)
 	cue.stop()
+	cue.be_obsolete()
+	var guard := 0
+	while not lines.any(func(line: String) -> bool: return "obsolete after" in line) and guard < 60:
+		await _frames(t, 1)
+		guard += 1
+	t.check(bubble.is_shown_now() and lines.any(func(line: String) -> bool: return "obsolete after" in line),
+			"she does what it asks: it stands on, and the run log says it is obsolete (%s)" % [lines])
+	await _frames(t, 60)
+	t.check(not bubble.is_shown_now(), "and once its obsolete second is out it is gone, long before its show's time")
+	t.check(not bubble.fades().is_empty() and bubble.fades().back() < 1.0 and bubble.fades().any(
+			func(share: float) -> bool: return share > 0.0 and share < 1.0),
+			"it faded out over its last moment (%s)" % [bubble.fades()])
+	_finish(her, watch)
+
+## **She can win the time back until the fade begins**, and not after: stopping before the fade, the bubble stands
+## its show again; stopping once it fades, it goes all the same.
+func _test_an_obsolete_bubble_has_its_time_back_until_the_fade_begins(t: TestRunner) -> void:
+	var bus := _BUS.new()
+	var leaving: Array[float] = []
+	bus.thought_leaving.connect(func(seconds: float) -> void: leaving.append(seconds))
+	var cue := _Cue.new(HintKind.Kind.USE_ZEBRA, true, true)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0,
+			HintLedger.new(), bus, 0.4, 0.1)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
+	cue.be_obsolete()
+	await _frames(t, 8)
+	cue.be_obsolete(false)
+	await _frames(t, 40)
+	t.check(bubble.is_shown_now() and leaving.is_empty(),
+			"she stops doing it before the fade: the bubble has its time back and never fades (%s)" % [leaving])
+	cue.be_obsolete()
+	await _frames(t, 20)
+	cue.be_obsolete(false)
+	await _frames(t, 20)
+	t.check(not bubble.is_shown_now() and leaving.size() == 1,
+			"she stops once it fades: it goes all the same (%s)" % [leaving])
+	_finish(her, watch)
+	bus.free()
+
+## **Every bubble ends in a fade**, obsolete or timed out, said once on the bus so her words fade with it.
+func _test_a_bubble_fades_over_the_last_of_its_time_and_says_so_once(t: TestRunner) -> void:
+	var bus := _BUS.new()
+	var leaving: Array[float] = []
+	bus.thought_leaving.connect(func(seconds: float) -> void: leaving.append(seconds))
+	var cue := _Cue.new(HintKind.Kind.CHALK_MARK)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, 0.3, 0.0, HintLedger.new(), bus,
+			HintWatch.OBSOLETE_SECONDS, 0.1)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 4)
+	cue.stop()
+	t.check(leaving.is_empty() and bubble.fades().is_empty(), "no fade while the bubble has its time")
+	await _frames(t, 30)
+	t.check(not bubble.is_shown_now() and leaving.size() == 1 and leaving[0] <= 0.1 and leaving[0] > 0.0,
+			"a bubble that times out says once, as its last 0.1 s begin, that it is leaving (%s)" % [leaving])
+	var shares := bubble.fades()
+	var falling := true
+	for i in range(1, shares.size()):
+		falling = falling and shares[i] <= shares[i - 1]
+	t.check(shares.size() > 2 and falling and shares[0] > shares.back() and shares.back() < 0.5,
+			"and the cloud faded down to nothing over it (%s)" % [shares])
+	_finish(her, watch)
+	bus.free()
+
+## **An arrow is true or it is not there**: an arrow that becomes untrue comes off that tick (the cloud
+## says it, the sign made is none, her words follow) and the bubble becomes obsolete: it goes after its second.
+func _test_an_untrue_arrow_comes_off_at_once_and_the_bubble_goes_after_its_second(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, true, true)
+	cue.point(Vector2i.RIGHT)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS, 0.0,
+			HintLedger.new(), bus, 0.3, 0.05)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
 	cue.end()
-	await _frames(t, 2)
-	t.check(not bubble.is_shown_now(),
-			"a watcher saying its moment is over takes the bubble down at once, long before its time")
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now() and bubble.told_signs().back() == _signs.sign_of(
+			HintKind.Kind.BACK_TO_ROUTE, Vector2i.ZERO) and told == [_up(HintKind.Kind.BACK_TO_ROUTE,
+			Vector2i.RIGHT), _up(HintKind.Kind.BACK_TO_ROUTE)],
+			"the arrow is off the cloud the tick it is untrue, the bubble still up, and said so (%s)" % [told])
+	await _frames(t, 30)
+	t.check(not bubble.is_shown_now() and told.back() == "down",
+			"and the bubble, obsolete, goes after its second (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+## **An arrow she is following is true and stays to the end**: the bubble stands its whole show.
+func _test_a_true_arrow_stays_to_the_end(t: TestRunner) -> void:
+	var cue := _Cue.new(HintKind.Kind.CROSS_STREET)
+	cue.point(Vector2i.RIGHT)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, 0.4, 0.0, HintLedger.new(), null,
+			0.05, 0.05)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
+	await _frames(t, 10)
+	var arrow: Array[HintSign] = [_signs.sign_of(HintKind.Kind.CROSS_STREET, Vector2i.RIGHT)]
+	t.check(bubble.is_shown_now() and bubble.told_signs() == arrow,
+			"with her still on the way the arrow points and no test saying she is done, it stays with its arrow")
+	await _frames(t, 30)
+	t.check(not bubble.is_shown_now(), "and goes only when its time is out")
 	_finish(her, watch)
 
 func _test_a_bubble_replaced_at_once_gives_its_show_back(t: TestRunner) -> void:
@@ -680,15 +819,15 @@ func _test_the_cloud_coming_down_is_reported_however_it_comes_down(t: TestRunner
 	_listened_to(bus, told)
 	var ended := _Cue.new(HintKind.Kind.TURN_BACK)
 	watch = _watch(t, [ended] as Array[HintWatcher], [], _Bubble.new(), HintWatch.SHOW_SECONDS,
-			0.0, HintLedger.new(), bus)
+			0.0, HintLedger.new(), bus, 0.03, 0.01)
 	her = _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
-	ended.end()
+	ended.be_obsolete()
 	ended.stop()
-	await _frames(t, 3)
+	await _frames(t, 10)
 	t.check(told == [_up(HintKind.Kind.TURN_BACK), "down"],
-			"a bubble its watcher says is over is reported coming down (%s)" % [told])
+			"a bubble its watcher says is obsolete is reported coming down once its second is out (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
 
