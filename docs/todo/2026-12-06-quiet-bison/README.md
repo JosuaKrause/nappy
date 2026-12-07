@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-06-curly-puffin
 
 # quiet-bison — The thought goes up when an obstacle comes into view, and the tutorial teaches which to avoid · filed 2026-12-06
 
@@ -13,10 +14,15 @@ priority: now
 
 **What it collides with** (the filer's reading of the repo; to be checked by whoever picks it up):
 
-- The keep-your-distance bubble (walk_wide) is gated on the amber caret by `walk_wide_watcher.gd`; this entry overturns that gate for the tutorial's lesson. The gate is today's behaviour, never an agreed decision, so this is the player's recorded ask against the code (a code comment is positive; the queue is normative).
+**What this overturns.** The walk-wide bubble goes up only for a source that would put the amber caret over itself for her, and the player's note overturns that gate for the tutorial's lesson:
+  - the record `2026-10-24-grassy-beaver-quiet-egret`, which builds walk wide of the noise as "a source ahead of her within eight tiles whose `caret_strength()` is the amber one, not the doubled red", and the record `2026-10-24-grassy-beaver`, which has the hint fire "for whichever noise source would raise the amber caret over itself for her";
+  - `docs/EVENTS.md`'s thought-bubble row, which says the noise bubble stands "beside the thing under the amber caret";
+  - the header of `walk_wide_watcher.gd`, which says the bubble is "the amber caret alone", the very answer the caret draws, "so the bubble and the caret never disagree".
+
+  The build rewrites each with the code. Where a record's reason for the gate still holds (the bubble never disagrees with the caret), the plan carries it forward or says why it goes.
 - sunny-tapir's README states, as a fact, that walk-wide needs the amber caret and so never fires for the yeller; its framing of the lesson as "reaching a player who never gets close enough for the amber caret" rests on that gate. This entry says the thought goes up on sight, which settles the question of when; sunny-tapir's design still decides what is said and how it ranks.
 - striped-llama's rule that a bubble comes down while she already does what it asks holds beside it: going up early never keeps a bubble up while she already walks wide.
 
 **Items:** [thought-goes-up-on-sight.md](thought-goes-up-on-sight.md).
 
-**Related, different entries:** sunny-tapir (what is taught and how it is ranked) and curly-puffin (the tutorial is planned by two planners) decide the design this entry's build follows; a design of any of them must read the others. The three are filed from inbox #2040 in dappled-hawk, inbox #2041 in dappled-hawk, inbox #2045 in teal-gecko and inbox #2046 in teal-gecko.
+**Related, different entries:** sunny-tapir (what is taught and how it is ranked), striped-llama (when a bubble comes down) and curly-puffin (the tutorial is planned by two planners) decide the design this entry's build follows (**after** curly-puffin, whose joined plan is that design); a design of any of them must read the others. The four are filed from inbox #2040 in dappled-hawk, inbox #2041 in dappled-hawk, inbox #2045 in teal-gecko and inbox #2046 in teal-gecko.
