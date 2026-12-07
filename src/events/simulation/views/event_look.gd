@@ -494,8 +494,11 @@ func _shadow_pieces() -> Array[StandingPiece]:
 
 ## Whether this event is worth a mark at all.
 ##
-## **The mark is raised by what a thing is projected to do to her as she walks on, and by nothing
-## else** (PLAYTEST-37 5; the projection carries her on the way she is moving, PLAYTEST-115 7). A row's own declared cost does not decide it — its source's
+## **The mark is raised by what a thing is projected to do to her, and by nothing else**
+## (PLAYTEST-37 5). Each caret projects her differently: the amber one moves her along her own
+## velocity as she walks (`ExcitementSource._player_velocity`, PLAYTEST-115 7), the doubled red one
+## holds her where she stands and asks only whether this thing's course ends the day on that spot
+## (`will_be_lethal()`, "her position held fixed"). A row's own declared cost does not decide it — its source's
 ## (`ExcitementSource.caret_strength()`, cached once per frame for every caller here) does, from
 ## `expected_impact_at()` and `will_be_lethal()` at wherever she is
 ## actually standing and however this thing is actually moving, so the same row is marked at one
