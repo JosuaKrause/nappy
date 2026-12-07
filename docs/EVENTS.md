@@ -3469,7 +3469,7 @@ source lands on the meter and the five seconds either side of now, carry all of 
 | --- | --- | --- |
 | **Legible entity** | The thing itself reads as what it is: a crouched cat, an idling van, a scaffold, a burnt shell. **This carries most of the load, and everything below is for what it cannot carry.** It is a rule with a test rather than an aspiration — one picture per row, no two rows sharing one. See point 6 below. | the art, one `EventDef.Look` per row |
 | **Caret over the entity** | *If you both keep doing what you are doing, this will cost you*, or *end your day.* Raised by what the thing is **anticipated to net her — her own current velocity carried forward, not held still** — and by nothing else — see point 1 below. | `Sprites.draw_caret()`, from `EventLook._draw_mark()` and `CrowdAgent._draw_mark()` |
-| **Its colour** | **Amber** at `Tuning.EXPECTED_IMPACT_POINTS` net over the horizon — go round it, or slow down, or speed up. **Deep red, doubled**, when a step of the *source's own* projection (her position held fixed for this one, since it is an absolute claim about the day ending) puts her inside the thing's lethal reach on its current course, **except through the raised hand of the man an unmarked van lets out** (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`: he cannot catch her before his warning is over, and the two vans look alike until the dangerous man charges). The amber threshold reads the same net quantity the halo reads back — points anticipated over the horizon less what her own current decay would give back over it, floored at zero — so a source is amber only while it is actually projected to cost more than walking is already earning back. | `EventLook._mark_colour()`, `ExcitementSource.caret_strength()` |
+| **Its colour** | **Amber** at `Tuning.EXPECTED_IMPACT_POINTS` net over the horizon — go round it, or slow down, or speed up. **Deep red, doubled**, when a step of the *source's own* projection (her position held fixed for this one, since it is an absolute claim about the day ending) puts her inside the thing's lethal reach on its current course, **except through the raised hand of the man an unmarked van lets out** (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`: he cannot catch her before his warning is over, and the two vans look alike until the dangerous man charges). The amber threshold reads the same net quantity the halo reads back — what the thing is projected to land beyond what it lands now, less its share of the decay the bar would give back over the horizon, floored at zero — so a source is amber only while it is actually projected to cost more than the bar is already giving back. | `EventLook._mark_colour()`, `ExcitementSource.caret_strength()` |
 | **Its flash and its hollow form** | *It has not started yet.* The telegraph phase, told on the caret by two channels (inbox #1976 in dotted-heron): while the thing is still in its warning the caret flashes, off the screen for part of every beat, and is hollow, a band of its colour round a pale middle; the moment the thing starts it is steady and filled. A flash is read over time and a shape in one glance or a still frame, so each carries the phase where the other is missed. Only a thing with a caret up tells its phase this way, and a car, which has no warning, always has a filled one. The colour cannot carry the phase, because a telegraph is usually over before the event is on screen, so an amber that meant *telegraphing* would only ever be seen on the rows sited in front of the player and would read as *near*. | `EventLook._draw_mark()`, `Sprites.draw_caret()` |
 | **Breathing** | The caret's size and ride height track *current* emission, so a pulsing event visibly swells and settles and can be timed. A car with no jolt running holds full size, having no pulse of its own to breathe with. | `EventLook._share_of_its_peak_now()`, `CrowdAgent._draw_mark()` |
 | **Entity halo** | *This is costing you now, and this much — and the bar is rising because of it.* A thin rim hugging the thing's own silhouette — its own sprite re-drawn a few pixels out in a ring of offsets, never a radius, and re-traced every frame so a turning car or a flying flock wears the rim of the body it is drawing now — for every live event and every startled crowd body (a honking car, a bumped walker) whose `contribution_at()` at her own position clears a floor. **Colour** is pale-to-red, linear over its own **net** — what it delivered to her in the last five seconds less its own share of the decay the bar took in that same five seconds, shared between every source in proportion to what each delivered, never below zero (`ExcitementSource.net_landed()`) — so the halos of every source live at once sum to the bar's own rise over the window, and a rim reads red only while the bar is actually climbing because of it. **Transparency** is the same net on a curve that saturates by fifteen points, so it carries the low end colour cannot show yet. Both fade in and out over a third and four fifths of a second rather than switching. Drawn under the entities, the crowd and the player, and gone the instant she is out of reach of every candidate at once. | `ExcitementHalo`, `EntityHalo`, `assets/shaders/excitement_halo.gdshader` |
@@ -3501,10 +3501,10 @@ Three rules underneath the table, in the order they matter:
    `Tuning.EXPECTED_IMPACT_HORIZON` (5s), samples the thing's field at her own projected position at
    each step, sums the points, subtracts its present rate times the horizon, then scales that gross
    figure by `Baby.current_sensitivity()` and floors it at zero.
-   `expected_impact_at()` is that gross figure less what her own current decay (`Baby.decay_rate()`)
-   would give back over the same horizon — so two bodies both held still expect nothing, an
-   approach either of them is making expects its approach less what walking is already earning
-   back, and a departure expects nothing rather than a negative figure. **Amber** at
+   `expected_impact_at()` is that gross figure less its share of the decay the bar would give back
+   over the same horizon, stepped from what the bar holds (below) — so two bodies both held still
+   expect nothing, an approach either of them is making expects its approach less what walking is
+   already earning back, and a departure expects nothing rather than a negative figure. **Amber** at
    `Tuning.EXPECTED_IMPACT_POINTS` (40, the same line the halo saturates red at); **doubled red**
    when a step of the *source's own* projection, her position still held fixed for this one claim,
    puts her inside the thing's lethal reach — a lethal row's inner radius (`core_within()`), a car's strike
@@ -3522,17 +3522,24 @@ Three rules underneath the table, in the order they matter:
    is a whole multiple of the period, as it is for `homeless_yeller`, and genuinely phase-dependent
    otherwise, as it is for `busker`.
 
-   **Shared between every source worth a mark, the way the halo shares its own decay.** *(2026-09-20,
-   PLAYTEST-115: "with two sources near her every caret reads low", each netting the whole of her
-   decay against itself.)* `ExcitementHalo` sums `expected_gross_at()` over every live event and
-   crowd body once a frame — the same once-a-frame pass it already runs for the halo's own
-   `total_landed` — and hands the sum to every source through `set_expected_total_gross()` before
-   asking any of them for a caret; each source's own `expected_impact_at()` then takes its share of
-   the horizon's decay in proportion to its own gross, `ExcitementSource.net_landed()`'s own
-   arithmetic read forward instead of back, so summing every source's own answer back up reproduces
-   the frame's total gross less the whole decay exactly rather than approximately. A caller that
-   never tells a source the frame's total — a data-level test among them — keeps the old, simpler
-   answer: the whole of the decay charged against that one source alone.
+   **Shared between every source that lands, the way the halo shares its own decay, and stepped from
+   what the bar holds.** *(2026-09-20, PLAYTEST-115: "with two sources near her every caret reads
+   low", each netting the whole of her decay against itself.)* Once a frame, in the pass it already
+   runs for the halo's own `total_landed`, `ExcitementHalo` asks every live event and crowd body for
+   its gross (the gain above what it lands now) and reads back the series that gross was worked from
+   (`ExcitementSource.projected_series()`: the rate it is projected to put out at each quarter second
+   of the horizon, its present rate held where it is not sampled). The sum of those series times her
+   sensitivity is everything projected to land over the horizon, and `Baby.decay_taken_over()` steps
+   the bar through it from what the bar holds now: each step takes the decay, or on an empty bar only
+   what has just arrived, so a calm bar gives back less than walking's nominal 30 over five seconds.
+   Both numbers go to every source through `set_expected_horizon()` before anything asks a caret, and
+   each source's `expected_impact_at()` is `ExcitementSource.net_landed()` of its gain, everything
+   that lands and the decay taken: the rim's own arithmetic read forward, so the caret from a calm
+   bar reads what its rim will show five seconds on (PLAYTEST-115 7). **Amber therefore means this
+   thing will net her 40 over the next five seconds beyond what it lands now**: a thing already
+   landing on her with nothing about to change has no gain and no caret, and its rim reports it.
+   A caller that never tells a source the horizon — a data-level test among them — keeps the simpler
+   answer: the gain less the whole nominal decay, charged against that one source alone.
 
    **Her own motion is now part of the projection, and that overturns the rule this replaced.**
    *(2026-09-08: "I don't want a caret when walking into a car from the side" · overturned

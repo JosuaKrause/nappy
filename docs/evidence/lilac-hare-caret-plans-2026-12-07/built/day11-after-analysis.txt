@@ -1,0 +1,37 @@
+projection mismatches against the as-built gross: 0
+
+things (walk|id) listed when a top figure is at least 25: top projected net as built (A), stepped decay shared over all that lands (C), stepped decay shared over the gains only (C2), the projected rim (B); top rim net; seconds each caret is up
+11|4400|1103269734256              | loudspeaker      | gross  56.3 | A  27.3 | C  27.3 | C2  27.3 | B  27.3 | rim   2.0 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=4.8 bar 0.0, rim 5 s on 0.0
+11|4400|1207389144326              | homeless_yeller  | gross  39.9 | A  25.2 | C  25.2 | C2  25.2 | B  25.2 | rim  32.1 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=35.7 bar 0.0, rim 5 s on 30.6
+11|4400|1235541311943              | homeless_yeller  | gross  31.8 | A  21.2 | C  21.2 | C2  21.2 | B  21.2 | rim  30.0 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=34.8 bar 0.0, rim 5 s on 30.0
+11|4400|1270253370581              | pigeon_flock     | gross  60.2 | A  34.8 | C  34.8 | C2  33.3 | B  34.8 | rim   0.0 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=53.5 bar 23.1, rim 5 s on 0.0
+11|5165|4718642347217              | car_accident     | gross  78.6 | A  63.7 | C  63.7 | C2  63.7 | B  63.7 | rim   0.0 | full red at   -   | up s A 2.2 C 2.2 C2 2.2 B 2.2 | first A 22.1 C 22.1 B 22.1 | top C at t=22.8 bar 2.9, rim 5 s on 0.0
+11|5165|4728104694235              | loudspeaker      | gross  57.4 | A  33.8 | C  33.8 | C2  33.8 | B  33.8 | rim  30.5 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=24.9 bar 0.0, rim 5 s on 13.4
+11|5165|4761105475835              | homeless_yeller  | gross  31.8 | A  13.2 | C  13.2 | C2  13.2 | B  13.2 | rim  26.2 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=48.3 bar 0.0, rim 5 s on 24.4
+11|71717|2831725628515             | pigeon_flock     | gross  52.5 | A  23.1 | C  23.1 | C2  23.1 | B  23.3 | rim  46.7 | full red at  30.2 | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=27.8 bar 0.0, rim 5 s on 41.6
+11|71717|2857847769128             | homeless_yeller  | gross  37.0 | A   9.0 | C   9.0 | C2   9.0 | B  10.8 | rim  42.4 | full red at  50.7 | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=45.6 bar 3.2, rim 5 s on 39.6
+
+per rule: things that raise an amber caret, seconds up, things whose rim then reads 30 or more within 6 s of it; mean absolute and signed difference to the rim 5 s on (ticks where any figure is 5 or more), for a thing not yet on her (rate under 0.5/s) and one on her
+A   things 1, seconds 2.2, rim follows 0 | not yet on her: n 1528 abs 16.7 signed -11.8 | on her: n 294 abs 17.3 signed -16.5
+C   things 1, seconds 2.2, rim follows 0 | not yet on her: n 1528 abs 16.7 signed -11.8 | on her: n 294 abs 17.3 signed -16.5
+C2  things 1, seconds 2.2, rim follows 0 | not yet on her: n 1528 abs 16.7 signed -11.9 | on her: n 294 abs 17.5 signed -17.1
+B   things 1, seconds 2.2, rim follows 0 | not yet on her: n 1528 abs 16.7 signed -11.8 | on her: n 294 abs 15.1 signed -13.5
+things whose rim reaches full red (net 40): 2; of them with no amber caret in the 6 s before: A 2, C 2, C2 2, B 2
+the bar 5 s on against the projection (ticks where something lands or the bar moves): n 1786, mean abs error stepped 8.0, nominal decay 7.8; with the bar under 30: n 1650, stepped 8.4, nominal 8.2
+
+seconds a caret is up, by the bar at that tick (under 30, or 30 and more):
+  bar under 30: both A and C 2.2, C only 0.0, A only 0.0, C2 but not A 0.0, C but not C2 0.0, B but not C 0.0
+  bar 30 or more: both A and C 0.0, C only 0.0, A only 0.0, C2 but not A 0.0, C but not C2 0.0, B but not C 0.0
+thing-ticks where the projected bar never touches its floor: 1746; of them C2 differs from as built: 171
+first amber tick per thing:
+  car_accident 11/5165: first amber as built 22.1, stepped (C) 22.1, stepped over the gains only (C2) 22.1
+per kind, not yet on her: ticks, signed and absolute difference to the rim 5 s on, as built and stepped (C)
+  car_accident     n    28 | as built signed   51.3 abs  51.3 | stepped signed   51.3 abs  51.3
+  dog_walker       n    32 | as built signed   -5.2 abs   5.2 | stepped signed   -5.2 abs   5.2
+  homeless_yeller  n   186 | as built signed   -9.8 abs  12.1 | stepped signed   -9.8 abs  12.1
+  loose_dog        n   868 | as built signed  -10.7 abs  10.9 | stepped signed  -10.7 abs  10.9
+  loudspeaker      n    62 | as built signed   11.8 abs  18.1 | stepped signed   11.8 abs  18.1
+  market_stall     n     6 | as built signed    9.8 abs   9.8 | stepped signed    9.8 abs   9.8
+  pigeon_flock     n   268 | as built signed  -32.0 abs  39.7 | stepped signed  -32.0 abs  39.7
+  police_patrol    n     4 | as built signed    8.6 abs   8.6 | stepped signed    8.6 abs   8.6
+  poster_crew      n    74 | as built signed   -5.8 abs   5.8 | stepped signed   -5.8 abs   5.8

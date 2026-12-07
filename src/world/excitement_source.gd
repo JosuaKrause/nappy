@@ -276,22 +276,25 @@ var _expected_landed_key: Array = []
 var _expected_landed_cache := 0.0
 
 ## The gross points this source is anticipated to land over `Tuning.EXPECTED_IMPACT_HORIZON` **if
-## she and it both carry on exactly as they are**, before her own decay is netted against it;
-## `ExcitementHalo` sums it once a frame to learn what the horizon's decay is shared between
+## she and it both carry on exactly as they are**, before the decay the bar would give back is netted
+## against it: its gain above what it lands now. It leaves behind the series of the projection it
+## just made (`projected_series()`), which `ExcitementHalo` sums once a frame to learn everything
+## that lands, what the horizon's decay is stepped through and shared between
 ## *(2026-09-20: "caret communicates anticipated net gain. basically if I keep doing what I'm doing
 ## I very likely get that amount in net gain")*. Her `_player_velocity` moves her through the
 ## projection as the source's own `_projection_velocity()` moves it.
 ##
 ## **Skipped without sampling once neither body is moving, or the pair's closing speed cannot cross
 ## the reach inside the horizon.** Floored at zero and scaled by `_player_sensitivity` here, so the
-## total the halo sums is already in the units the shared decay is taken out of. The present rate
+## gain is already in the units the shared decay is taken out of. The present rate
 ## subtracted is the real `contribution_at()` — what she is charged right now — so the answer is the
 ## approach minus the honest present.
 ##
 ## **The reach is asked before whether it projects at all** (`_projects()`): every check before the
-## sampling answers zero and changes nothing, so their order is free, and most of a day's sources
-## are out of reach, so the type's question is asked only of the few near enough to matter. The halo
-## asks this of every source every drawn frame.
+## sampling answers zero, and most of a day's sources are out of reach, so the type's question is
+## asked only of the few near enough to matter. The halo asks this of every source every drawn
+## frame. What each check leaves in the series is `projected_series()`'s: nothing for a source
+## outranked or out of reach, its present rate held for one in reach that is not sampled.
 ##
 ## **A source whose silent distance is known is also skipped when the pair's closest approach in the
 ## horizon stays beyond it** (`_projection_silent_squared()`): the reach above only asks how far

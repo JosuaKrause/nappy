@@ -1,0 +1,20 @@
+The halo's frame (ExcitementHalo._process(): which source charges her and every caret's projection), microseconds per 30/s tick, mean over each config's 600-tick window after 150 warm-up ticks (tests/probes/misty_raven_cues_cost.gd, headless, Apple M2, macOS).
+Run order: after, before, after, before (sequential, one Godot at a time); load averages at each start: 4.07 3.78 2.98 | 6.25 4.64 3.39 | 3.91 4.41 3.44 | 5.00 4.48 3.56 (other users' work on the machine).
+before = bf1d6ecfe (main), after = 03b230f92 (this build).
+
+config                      before run1  before run2   after run1  after run2
+day1/478156010/street              1024         1065         1116        1126
+day1/478156010/events              1391         1396         1502        1507
+day9/478156010/street               477          445          518         519
+day9/478156010/events               913          916          994         996
+day14/478156010/street              517          525          591         586
+day14/478156010/events              932          887          988         970
+day1/4242/street                   1431         1357         1603        1520
+day1/4242/events                   1653         1583         1723        1861
+day9/4242/street                    451          444          503         519
+day9/4242/events                    905          901          973        1019
+day14/4242/street                   852          844          939         960
+day14/4242/events                   909          860         1003         918
+
+mean over the twelve configs: before 955 and 935 us, after 1038 and 1042 us: about +95 us a tick (+10 percent of the halo's frame, 0.28 percent of a 33,333 us tick).
+The digest chains differ between the revisions, as they must: the projected net and the caret's strength are in the chain (the fingerprint probe says which lines).

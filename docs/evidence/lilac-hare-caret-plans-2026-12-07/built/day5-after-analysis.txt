@@ -1,0 +1,64 @@
+projection mismatches against the as-built gross: 0
+
+things (walk|id) listed when a top figure is at least 25: top projected net as built (A), stepped decay shared over all that lands (C), stepped decay shared over the gains only (C2), the projected rim (B); top rim net; seconds each caret is up
+5|4400|1129760955579               | car_accident     | gross  56.5 | A  54.0 | C  54.0 | C2  54.0 | B  54.0 | rim   0.0 | full red at   -   | up s A 1.2 C 1.2 C2 1.2 B 1.2 | first A 0.1 C 0.1 B 0.1 | top C at t=0.4 bar 0.0, rim 5 s on 0.0
+5|4431|4098707440047               | car_accident     | gross  78.6 | A  53.4 | C  53.4 | C2  49.7 | B  53.4 | rim   0.0 | full red at   -   | up s A 0.8 C 0.8 C2 0.8 B 0.8 | first A 2.4 C 2.4 B 2.4 | top C at t=13.1 bar 80.0, rim 5 s on 0.0
+5|4431|4112716413304               | pigeon_flock     | gross  64.0 | A  46.0 | C  46.0 | C2  46.0 | B  46.0 | rim  51.3 | full red at  11.9 | up s A 2.5 C 2.5 C2 2.4 B 2.8 | first A 7.4 C 7.4 B 7.4 | top C at t=8.6 bar 0.0, rim 5 s on 51.3
+5|4431|4113454613818               | homeless_yeller  | gross  26.9 | A  18.8 | C  18.8 | C2  18.8 | B  20.3 | rim  36.2 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=8.9 bar 0.0, rim 5 s on 34.9
+5|4431|4284246675977               | car_accident     | gross  78.6 | A  59.0 | C  59.0 | C2  59.0 | B  59.0 | rim   0.0 | full red at   -   | up s A 1.4 C 1.4 C2 1.4 B 1.4 | first A 61.3 C 61.3 B 61.3 | top C at t=61.4 bar 0.0, rim 5 s on 0.0
+5|4431|4308993061372               | homeless_yeller  | gross  26.9 | A   3.1 | C   3.1 | C2   3.0 | B   7.8 | rim  25.1 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=84.6 bar 0.0, rim 5 s on 22.9
+5|4431|4327716432176               | loose_dog        | gross  25.0 | A   5.5 | C   5.5 | C2   5.5 | B   5.6 | rim  33.3 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=84.5 bar 0.0, rim 5 s on 21.1
+5|4431|4350785106821               | leaf_blower      | gross  49.9 | A  27.2 | C  27.2 | C2  27.2 | B  27.2 | rim   3.8 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=109.4 bar 0.0, rim 5 s on 3.8
+5|4431|4399455819475               | car_accident     | gross  78.6 | A  66.6 | C  66.6 | C2  66.6 | B  66.6 | rim   0.0 | full red at   -   | up s A 3.4 C 3.4 C2 3.4 B 3.4 | first A 124.4 C 124.4 B 124.4 | top C at t=125.2 bar 0.0, rim 5 s on 0.0
+5|4431|4405965379426               | car_accident     | gross  64.3 | A  62.9 | C  62.9 | C2  62.9 | B  62.9 | rim   0.0 | full red at   -   | up s A 0.5 C 0.5 C2 0.5 B 0.5 | first A 129.9 C 129.9 B 129.9 | top C at t=130.0 bar 0.0, rim 5 s on 0.0
+5|5152|2074435660642               | pigeon_flock     | gross  67.7 | A  37.7 | C  37.7 | C2  37.7 | B  37.7 | rim  49.4 | full red at  38.4 | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=20.6 bar 27.5, rim 5 s on 28.6
+5|5152|2088478191581               | homeless_yeller  | gross  38.6 | A  25.7 | C  25.7 | C2  25.5 | B  25.7 | rim   7.7 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=9.5 bar 0.0, rim 5 s on 7.4
+5|5152|2089065394161               | homeless_yeller  | gross  35.4 | A  23.8 | C  23.8 | C2  23.6 | B  23.8 | rim  34.5 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=9.4 bar 0.0, rim 5 s on 20.7
+5|5152|2158908949909               | car_accident     | gross  78.6 | A  66.6 | C  66.6 | C2  66.6 | B  66.6 | rim   0.0 | full red at   -   | up s A 3.0 C 3.0 C2 3.0 B 3.0 | first A 34.6 C 34.6 B 34.6 | top C at t=35.4 bar 0.0, rim 5 s on 0.0
+5|5152|2246217582460               | homeless_yeller  | gross  31.6 | A  14.8 | C  14.8 | C2  14.8 | B  14.8 | rim  29.9 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=71.0 bar 0.0, rim 5 s on 0.0
+5|5152|2269454028334               | car_accident     | gross  79.0 | A  76.2 | C  76.2 | C2  76.2 | B  76.2 | rim   0.0 | full red at   -   | up s A 0.6 C 0.6 C2 0.6 B 0.6 | first A 102.0 C 102.0 B 102.0 | top C at t=102.0 bar 0.0, rim 5 s on 0.0
+5|5165|5175871820318               | leaf_blower      | gross  30.4 | A  30.1 | C  30.1 | C2  30.1 | B  30.1 | rim   0.0 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=26.9 bar 1.3, rim 5 s on 0.0
+5|5165|5258617041807               | leaf_blower      | gross  52.1 | A  51.6 | C  51.6 | C2  51.6 | B  51.6 | rim   3.5 | full red at   -   | up s A 0.7 C 0.7 C2 0.7 B 0.7 | first A 43.8 C 43.8 B 43.8 | top C at t=44.3 bar 0.0, rim 5 s on 0.0
+5|71717|3199146671916              | car_accident     | gross  78.6 | A  59.1 | C  59.1 | C2  59.1 | B  59.1 | rim   0.0 | full red at   -   | up s A 0.7 C 0.7 C2 0.7 B 0.7 | first A 29.8 C 29.8 B 29.8 | top C at t=29.9 bar 0.0, rim 5 s on 0.0
+5|71717|3222148226367              | pigeon_flock     | gross  66.9 | A  37.4 | C  37.4 | C2  37.4 | B  37.4 | rim   0.4 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=41.0 bar 0.0, rim 5 s on 0.4
+5|71717|3258974221071              | car_accident     | gross  78.6 | A  64.1 | C  64.1 | C2  63.5 | B  64.1 | rim   0.0 | full red at   -   | up s A 1.6 C 1.6 C2 1.6 B 1.6 | first A 54.8 C 54.8 B 54.8 | top C at t=55.6 bar 0.0, rim 5 s on 0.0
+
+per rule: things that raise an amber caret, seconds up, things whose rim then reads 30 or more within 6 s of it; mean absolute and signed difference to the rim 5 s on (ticks where any figure is 5 or more), for a thing not yet on her (rate under 0.5/s) and one on her
+A   things 11, seconds 16.4, rim follows 1 | not yet on her: n 2569 abs 16.7 signed -7.2 | on her: n 348 abs 17.3 signed -15.8
+C   things 11, seconds 16.4, rim follows 1 | not yet on her: n 2569 abs 16.7 signed -7.2 | on her: n 348 abs 17.3 signed -15.8
+C2  things 11, seconds 16.3, rim follows 1 | not yet on her: n 2569 abs 16.6 signed -7.3 | on her: n 348 abs 17.7 signed -16.5
+B   things 11, seconds 16.7, rim follows 1 | not yet on her: n 2569 abs 16.7 signed -7.2 | on her: n 348 abs 14.3 signed -12.0
+things whose rim reaches full red (net 40): 2; of them with no amber caret in the 6 s before: A 1, C 1, C2 1, B 1
+the bar 5 s on against the projection (ticks where something lands or the bar moves): n 2560, mean abs error stepped 8.8, nominal decay 7.5; with the bar under 30: n 2197, stepped 9.0, nominal 7.5
+
+seconds a caret is up, by the bar at that tick (under 30, or 30 and more):
+  bar under 30: both A and C 15.7, C only 0.0, A only 0.0, C2 but not A 0.0, C but not C2 0.1, B but not C 0.3
+  bar 30 or more: both A and C 0.7, C only 0.0, A only 0.0, C2 but not A 0.0, C but not C2 0.0, B but not C 0.0
+thing-ticks where the projected bar never touches its floor: 1539; of them C2 differs from as built: 178
+first amber tick per thing:
+  car_accident 5/4400: first amber as built 0.1, stepped (C) 0.1, stepped over the gains only (C2) 0.1
+  car_accident 5/4431: first amber as built 124.4, stepped (C) 124.4, stepped over the gains only (C2) 124.4
+  car_accident 5/4431: first amber as built 129.9, stepped (C) 129.9, stepped over the gains only (C2) 129.9
+  car_accident 5/4431: first amber as built 2.4, stepped (C) 2.4, stepped over the gains only (C2) 2.4
+  car_accident 5/4431: first amber as built 61.3, stepped (C) 61.3, stepped over the gains only (C2) 61.3
+  car_accident 5/5152: first amber as built 102.0, stepped (C) 102.0, stepped over the gains only (C2) 102.0
+  car_accident 5/5152: first amber as built 34.6, stepped (C) 34.6, stepped over the gains only (C2) 34.6
+  car_accident 5/71717: first amber as built 29.8, stepped (C) 29.8, stepped over the gains only (C2) 29.8
+  car_accident 5/71717: first amber as built 54.8, stepped (C) 54.8, stepped over the gains only (C2) 54.8
+  leaf_blower 5/5165: first amber as built 43.8, stepped (C) 43.8, stepped over the gains only (C2) 43.8
+  pigeon_flock 5/4431: first amber as built 7.4, stepped (C) 7.4, stepped over the gains only (C2) 7.4
+per kind, not yet on her: ticks, signed and absolute difference to the rim 5 s on, as built and stepped (C)
+  alley_mouse      n    17 | as built signed    8.7 abs   8.7 | stepped signed    8.7 abs   8.7
+  busker           n    28 | as built signed    9.3 abs   9.3 | stepped signed    9.3 abs   9.3
+  cafe_tables      n     7 | as built signed    5.5 abs   5.5 | stepped signed    5.5 abs   5.5
+  car_accident     n   176 | as built signed   48.5 abs  48.5 | stepped signed   48.5 abs  48.5
+  cat_dash         n  1094 | as built signed   -9.8 abs   9.8 | stepped signed   -9.8 abs   9.8
+  charging_dog     n    15 | as built signed    7.8 abs   7.8 | stepped signed    7.8 abs   7.8
+  homeless_yeller  n   219 | as built signed   -2.5 abs  11.9 | stepped signed   -2.5 abs  11.9
+  ice_cream_van    n    20 | as built signed   13.9 abs  13.9 | stepped signed   13.9 abs  13.9
+  leaf_blower      n    65 | as built signed   14.4 abs  14.8 | stepped signed   14.4 abs  14.8
+  loose_dog        n   555 | as built signed  -23.7 abs  23.7 | stepped signed  -23.7 abs  23.7
+  market_stall     n    15 | as built signed    9.7 abs   9.7 | stepped signed    9.7 abs   9.7
+  pigeon_flock     n   262 | as built signed  -16.8 abs  20.0 | stepped signed  -16.8 abs  20.0
+  police_patrol    n    13 | as built signed   -8.2 abs   8.2 | stepped signed   -8.2 abs   8.2
+  poster_crew      n    83 | as built signed   -2.1 abs   6.3 | stepped signed   -2.1 abs   6.3

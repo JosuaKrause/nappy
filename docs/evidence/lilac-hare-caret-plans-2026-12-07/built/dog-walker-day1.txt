@@ -1,0 +1,7 @@
+seed gross landed(window top) top rim net, top projected net before the build, after
+4400 gross 29.1 landed 28.4 top rim net 17.4 top net before 0.0 after 13.5
+4431 gross 29.1 landed 28.4 top rim net 17.4 top net before 0.0 after 13.5
+5152 gross 29.1 landed 28.4 top rim net 17.4 top net before 15.4 after 17.7
+5165 gross 29.1 landed 28.4 top rim net 17.4 top net before 1.0 after 13.5
+71717 gross 29.1 landed 28.4 top rim net 17.4 top net before 1.8 after 13.5
+71808 gross 29.1 landed 28.4 top rim net 17.4 top net before 1.7 after 13.5

@@ -1,0 +1,226 @@
+diff --git i/tests/probes/curly_puffin_sight.gd w/tests/probes/curly_puffin_sight.gd
+index 91440b935..71c874e29 100644
+--- i/tests/probes/curly_puffin_sight.gd
++++ w/tests/probes/curly_puffin_sight.gd
+@@ -55,23 +55,56 @@ const LAST_PASS_PHASES := 20
+ enum Mode { BARE, CROWD, VIEW_UNTOLD }
+ 
+ func run(t: TestRunner) -> void:
+-	for day: int in [1, 2]:
++	var plan := [[1, Mode.BARE], [1, Mode.CROWD], [8, Mode.CROWD], [11, Mode.CROWD]]
++	for pair: Array in plan:
+ 		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	for day: int in [1, 2]:
+-		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.CROWD).walk()
+-	for seed_value in SEEDS:
+-		Walk.new(t, seed_value, 1, Mode.VIEW_UNTOLD).walk()
+-	# The city suites' other seeds, walked bare, for how far the six are typical.
+-	for day: int in [1, 2]:
+-		for seed_value in Rig.seeds():
+-			if not SEEDS.has(seed_value):
+-				Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	_census(t)
+-	_yeller_passes()
++			Walk.new(t, seed_value, int(pair[0]), pair[1]).walk()
+ 	t.check(true, "a probe asserts nothing")
+ 
++## lilac-hare: one source's projected rate at each sample of the horizon, the whole rate times her
++## sensitivity, by the same early-outs and sampling as ExcitementSource.expected_gross_at().
++static func zz_series(item: ExcitementSource, her: Vector2, pv: Vector2, sens: float) -> PackedFloat32Array:
++	var n := ExcitementSource._sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
++	var out := PackedFloat32Array()
++	out.resize(n)
++	out.fill(0.0)
++	if item.is_outranked() or not item._projects():
++		return out
++	var velocity := item._projection_velocity()
++	var closing := pv - velocity
++	var reach := closing.length() * Tuning.EXPECTED_IMPACT_HORIZON + item._projection_reach()
++	if item.body().global_position.distance_to(her) > reach:
++		return out
++	if velocity.is_zero_approx() and pv.is_zero_approx():
++		out.fill(item.contribution_at(her) * sens)
++		return out
++	if item._never_comes_within_the_silent_distance(her, closing):
++		return out
++	item._begin_the_projection(velocity)
++	var from := item.body().global_position
++	var grid := item.wall_grid()
++	var dt := ExcitementSource.SAMPLE_STEP
++	for i in n:
++		var t := float(i + 1) * dt
++		var sample := her + pv * t - velocity * t
++		var rate := item._projected_field(sample, velocity)
++		if rate > 0.0 and grid != null and grid.wall_between(from + velocity * t, her + pv * t):
++			rate = 0.0
++		out[i] = rate * sens
++	return out
++
++## lilac-hare: steps the bar from b0 through the horizon on income (per sample) less the decay, as
++## Baby._update_excitement() does; answers [decay taken, the bar at the end].
++static func zz_step(b0: float, income: PackedFloat32Array, decay_rate: float) -> Array:
++	var dt := ExcitementSource.SAMPLE_STEP
++	var b := b0
++	var taken := 0.0
++	for rate: float in income:
++		var inc := rate * dt
++		taken += minf(decay_rate * dt, b + inc)
++		b = clampf(b + inc - decay_rate * dt, 0.0, Tuning.METER_MAX)
++	return [taken, b]
++
+ ## The dog walker the director sends on day 1's second street, met or not, over the city suites' seeds
+ ## (the walk is `tests/tutorial_walk_rig.gd`'s own, which tells the view's focus as the game does).
+ func _census(t: TestRunner) -> void:
+@@ -448,6 +481,11 @@ class Walk:
+ 	var _peak_bar := 0.0
+ 	var _crowd_lit := 0.0
+ 	var _rims_at_once := 0
++	## lilac-hare: per tick, {key: [v0, v1, v2, gross_as_built, gross_mine]}, and per key its label.
++	var _zz_ticks: Array = []
++	var _zz_truth: Array = []
++	var _zz_label := {}
++	var _zz_gross_diff := 0.0
+ 
+ 	func _init(t: TestRunner, seed_value: int, day: int, mode: CurlyPuffinSight.Mode) -> void:
+ 		_t = t
+@@ -742,6 +780,7 @@ class Walk:
+ 		for item: ExcitementSource in found:
+ 			total_landed += item.landed()
+ 		var decay := _baby.decay_in_window()
++		_zz_measure(found, her, total_landed, decay)
+ 		var crowd_lit := false
+ 		for item: ExcitementSource in picked:
+ 			var body := item.body()
+@@ -769,9 +808,130 @@ class Walk:
+ 		if crowd_lit:
+ 			_crowd_lit += CurlyPuffinSight.STEP
+ 
++	func _zz_key(item: ExcitementSource) -> int:
++		var body := item.body()
++		var id := body.get_instance_id()
++		if not _zz_label.has(id):
++			_zz_label[id] = (body as EventInstance).row_id() if body is EventInstance else "crowd:%s" % body.get_class()
++		return id
++
++	func _zz_measure(found: Array, her: Vector2, total_landed: float, decay: float) -> void:
++		var pv := _player.velocity
++		var sens := _baby.current_sensitivity()
++		var d := _baby.decay_rate()
++		var b0 := _baby.excitement_level()
++		var h := Tuning.EXPECTED_IMPACT_HORIZON
++		var dt := ExcitementSource.SAMPLE_STEP
++		var n := ExcitementSource._sample_count(h)
++		var total_gross := 0.0
++		for item: ExcitementSource in found:
++			item.set_her_motion(pv, d, sens)
++			total_gross += item.expected_gross_at(her)
++		for item: ExcitementSource in found:
++			item.set_expected_total_gross(total_gross)
++		var sum_s := PackedFloat32Array()
++		sum_s.resize(n)
++		sum_s.fill(0.0)
++		var sum_p := 0.0
++		var rows: Array = []
++		var truth := {}
++		for item: ExcitementSource in found:
++			if not is_instance_valid(item.body()):
++				continue
++			if item.landed() > 0.0:
++				truth[_zz_key(item)] = ExcitementSource.net_landed(item.landed(), total_landed, decay)
++			var s := CurlyPuffinSight.zz_series(item, her, pv, sens)
++			var p := item.contribution_at(her) * sens if not item.is_outranked() else 0.0
++			var f := 0.0
++			for i in n:
++				f += s[i] * dt
++				sum_s[i] += s[i]
++			sum_p += p
++			if f <= 0.0 and p <= 0.0:
++				continue
++			rows.append([item, f, p])
++		_zz_truth.append(truth)
++		var sum_f := 0.0
++		var sum_g := 0.0
++		for row: Array in rows:
++			sum_f += float(row[1])
++			sum_g += maxf(0.0, float(row[1]) - float(row[2]) * h)
++		var one: Array = CurlyPuffinSight.zz_step(b0, sum_s, d)
++		var held := PackedFloat32Array()
++		held.resize(n)
++		held.fill(sum_p)
++		var zero: Array = CurlyPuffinSight.zz_step(b0, held, d)
++		var extra := maxf(0.0, (float(one[1]) - b0) - (float(zero[1]) - b0))
++		var tick := {}
++		for row: Array in rows:
++			var item: ExcitementSource = row[0]
++			var f: float = row[1]
++			var p: float = row[2]
++			var g := maxf(0.0, f - p * h)
++			var v0 := item.expected_impact_at(her)
++			var v1 := ExcitementSource.net_landed(f, sum_f, float(one[0]))
++			var v2 := extra * g / sum_g if sum_g > 0.0 else 0.0
++			var gb := item.expected_gross_at(her)
++			_zz_gross_diff = maxf(_zz_gross_diff, absf(gb - g))
++			tick[_zz_key(item)] = [v0, v1, v2, gb, g, b0]
++		_zz_ticks.append(tick)
++
++	func _zz_report(head: String) -> void:
++		var lag := int(round(ExcitementSource.WINDOW / CurlyPuffinSight.STEP))
++		var stats := {}
++		var amber := [0, 0, 0, 0]
++		for k in _zz_ticks.size():
++			var tick: Dictionary = _zz_ticks[k]
++			var later: Dictionary = _zz_truth[k + lag] if k + lag < _zz_truth.size() else {}
++			var now_truth: Dictionary = _zz_truth[k]
++			var any := [false, false, false, false]
++			var keys := {}
++			for id: int in tick:
++				keys[id] = true
++			for id: int in now_truth:
++				keys[id] = true
++			for id: int in keys:
++				if not stats.has(id):
++					stats[id] = {"max": [0.0, 0.0, 0.0, 0.0], "amber": [0, 0, 0, 0], "first": [-1.0, -1.0, -1.0, -1.0], "err": [0.0, 0.0, 0.0], "sgn": [0.0, 0.0, 0.0], "cnt": 0, "calm_amber": [0, 0, 0]}
++				var st: Dictionary = stats[id]
++				var t := float(k + 1) * CurlyPuffinSight.STEP
++				var row: Array = tick.get(id, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
++				var vals := [float(row[0]), float(row[1]), float(row[2]), float(now_truth.get(id, 0.0))]
++				for j in 4:
++					st["max"][j] = maxf(st["max"][j], vals[j])
++					if vals[j] >= Tuning.EXPECTED_IMPACT_POINTS:
++						st["amber"][j] += 1
++						any[j] = true
++						if st["first"][j] < 0.0:
++							st["first"][j] = t
++						if j < 3 and float(row[5]) <= 5.0:
++							st["calm_amber"][j] += 1
++				var after := float(later.get(id, 0.0))
++				if k + lag < _zz_truth.size() and maxf(maxf(vals[0], vals[1]), maxf(vals[2], after)) >= 5.0:
++					st["cnt"] += 1
++					for j in 3:
++						st["err"][j] += absf(vals[j] - after)
++						st["sgn"][j] += vals[j] - after
++			for j in 4:
++				if any[j]:
++					amber[j] += 1
++		print("ZZWALK %s | ticks with any amber: as built %d, rim forecast %d, marginal %d; ticks with any rim at full red %d | largest gap between my gross and the as-built gross %.3f" % [head, amber[0], amber[1], amber[2], amber[3], _zz_gross_diff])
++		for id: int in stats:
++			var st: Dictionary = stats[id]
++			var m: Array = st["max"]
++			if maxf(maxf(m[0], m[1]), maxf(m[2], m[3])) < 10.0:
++				continue
++			var c := maxi(1, st["cnt"])
++			print("ZZ %s | %s | max net: as built %.1f, rim forecast %.1f, marginal %.1f, rim %.1f | amber ticks %d / %d / %d (from a bar at 5 or less %d / %d / %d), full-red rim ticks %d | first amber t=%.1f / %.1f / %.1f, first full red t=%.1f | against the rim 5 s later over %d ticks: mean |err| %.1f / %.1f / %.1f, mean signed %.1f / %.1f / %.1f" % [
++					head, _zz_label.get(id, "?"), m[0], m[1], m[2], m[3], st["amber"][0], st["amber"][1], st["amber"][2],
++					st["calm_amber"][0], st["calm_amber"][1], st["calm_amber"][2], st["amber"][3],
++					st["first"][0], st["first"][1], st["first"][2], st["first"][3], st["cnt"],
++					st["err"][0] / c, st["err"][1] / c, st["err"][2] / c, st["sgn"][0] / c, st["sgn"][1] / c, st["sgn"][2] / c])
++
+ 	func _report() -> void:
+ 		var in_park := _route.has_in_its_park(_city.map().world_to_tile(_player.global_position))
+ 		var head := "day %d seed %d [%s]" % [_day, _seed, _tag]
++		_zz_report(head)
+ 		print("WALK %s END t=%.1f in the park %s; peak bar %.1f; most rims at once %d; seconds a crowd body had a rim %.1f; crowd on %s" % [
+ 				head, _clock, in_park, _peak_bar, _rims_at_once, _crowd_lit, _mode == CurlyPuffinSight.Mode.CROWD])
+ 		for rec in _order:

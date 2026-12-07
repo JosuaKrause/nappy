@@ -1,0 +1,136 @@
+diff --git i/tests/probes/curly_puffin_sight.gd w/tests/probes/curly_puffin_sight.gd
+index 91440b935..9f41420ca 100644
+--- i/tests/probes/curly_puffin_sight.gd
++++ w/tests/probes/curly_puffin_sight.gd
+@@ -55,21 +55,10 @@ const LAST_PASS_PHASES := 20
+ enum Mode { BARE, CROWD, VIEW_UNTOLD }
+ 
+ func run(t: TestRunner) -> void:
+-	for day: int in [1, 2]:
++	var zz_days := OS.get_environment("ZZ_DAYS").split(",", false)
++	for zz_day: String in zz_days:
+ 		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	for day: int in [1, 2]:
+-		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.CROWD).walk()
+-	for seed_value in SEEDS:
+-		Walk.new(t, seed_value, 1, Mode.VIEW_UNTOLD).walk()
+-	# The city suites' other seeds, walked bare, for how far the six are typical.
+-	for day: int in [1, 2]:
+-		for seed_value in Rig.seeds():
+-			if not SEEDS.has(seed_value):
+-				Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	_census(t)
+-	_yeller_passes()
++			Walk.new(t, seed_value, int(zz_day), Mode.CROWD).walk()
+ 	t.check(true, "a probe asserts nothing")
+ 
+ ## The dog walker the director sends on day 1's second street, met or not, over the city suites' seeds
+@@ -742,6 +731,7 @@ class Walk:
+ 		for item: ExcitementSource in found:
+ 			total_landed += item.landed()
+ 		var decay := _baby.decay_in_window()
++		_zz_project(found, her, total_landed, decay)
+ 		var crowd_lit := false
+ 		for item: ExcitementSource in picked:
+ 			var body := item.body()
+@@ -769,6 +759,98 @@ class Walk:
+ 		if crowd_lit:
+ 			_crowd_lit += CurlyPuffinSight.STEP
+ 
++	## Temporary measurement (the design caret-from-calm-bar): every source's projection as built and
++	## under the variants, beside what its rim reads now.
++	func _zz_project(found: Array, her: Vector2, total_landed: float, decay_window: float) -> void:
++		var sens := _baby.current_sensitivity()
++		var decay_rate := _baby.decay_rate()
++		var horizon := Tuning.EXPECTED_IMPACT_HORIZON
++		var dt := ExcitementSource.SAMPLE_STEP
++		var steps := ExcitementSource._sample_count(horizon)
++		var pv := _player.velocity
++		var delta_series := PackedFloat64Array()
++		delta_series.resize(steps)
++		delta_series.fill(0.0)
++		var total_gross := 0.0
++		var present := 0.0
++		var mismatches := 0
++		var rows: Array = []
++		for item: ExcitementSource in found:
++			item.set_her_motion(pv, decay_rate, sens)
++			if item is CrowdExcitement:
++				(item as CrowdExcitement).set_her_at(her)
++		for item: ExcitementSource in found:
++			var gross := item.expected_gross_at(her)
++			total_gross += gross
++			var rate := 0.0 if item.is_outranked() else item.contribution_at(her) * sens
++			present += rate
++			var whole := rate * horizon
++			var sampled := false
++			var vel := item._projection_velocity()
++			var closing := pv - vel
++			var reach := closing.length() * horizon + item._projection_reach()
++			if not item.is_outranked() and item.body().global_position.distance_to(her) <= reach \
++					and not ((vel.is_zero_approx() and pv.is_zero_approx()) or not item._projects()) \
++					and not item._never_comes_within_the_silent_distance(her, closing):
++				sampled = true
++				item._begin_the_projection(vel)
++				var from := item.body().global_position
++				var grid := item.wall_grid()
++				whole = 0.0
++				for k in steps:
++					var at_t := float(k + 1) * dt
++					var sample := her + pv * at_t - vel * at_t
++					var field := item._projected_field(sample, vel)
++					if field > 0.0 and grid != null and grid.wall_between(from + vel * at_t, her + pv * at_t):
++						field = 0.0
++					if is_nan(field) or is_inf(field):
++						field = 0.0
++					whole += field * sens * dt
++					delta_series[k] += field * sens - rate
++				if absf(maxf(whole - rate * horizon, 0.0) - gross) > 0.01:
++					mismatches += 1
++			elif gross > 0.0:
++				mismatches += 1
++			if gross > 0.0 or rate > 0.0 or sampled or item.landed() > 0.0:
++				rows.append([item, gross, whole, rate])
++		var incoming_now := _baby.last_frame_incoming()
++		var bar := _baby.excitement_level()
++		var taken := 0.0
++		var landing := 0.0
++		for k in steps:
++			var arriving := maxf(incoming_now + delta_series[k], 0.0) * dt
++			var given_back := minf(decay_rate * dt, bar + arriving)
++			taken += given_back
++			landing += arriving
++			bar = clampf(bar + arriving - given_back, 0.0, Tuning.METER_MAX)
++		for item: ExcitementSource in found:
++			item.set_expected_total_gross(total_gross)
++		print("ZT|%d|%d|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%d" % [
++				_day, _seed, _clock, _baby.excitement_level(), incoming_now, present, total_gross, landing,
++				taken, decay_window, total_landed, decay_rate, sens, mismatches, found.size()])
++		for row: Array in rows:
++			var item: ExcitementSource = row[0]
++			var gross: float = row[1]
++			var whole: float = row[2]
++			var rate: float = row[3]
++			var landed := item.landed()
++			if gross < 0.5 and whole < 0.5 and landed < 0.5:
++				continue
++			var kind := "?"
++			var body := item.body()
++			if body is EventInstance:
++				kind = (body as EventInstance).row_id()
++			elif item is CrowdExcitement:
++				kind = "crowd_car" if (item as CrowdExcitement)._car else "crowd_walker"
++			print("ZP|%d|%d|%.1f|%s|%d|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.0f" % [
++					_day, _seed, _clock, kind, body.get_instance_id(), rate, gross, whole,
++					item.expected_impact_at(her),
++					ExcitementSource.net_landed(gross, landing, taken),
++					ExcitementSource.net_landed(gross, total_gross, taken),
++					ExcitementSource.net_landed(whole, landing, taken),
++					landed, ExcitementSource.net_landed(landed, total_landed, decay_window),
++					body.global_position.distance_to(her)])
++
+ 	func _report() -> void:
+ 		var in_park := _route.has_in_its_park(_city.map().world_to_tile(_player.global_position))
+ 		var head := "day %d seed %d [%s]" % [_day, _seed, _tag]
