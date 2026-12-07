@@ -1,0 +1,15 @@
+priority: now
+
+# dappled-ferret — A quiet thing on day 2, so the tutorial shows a harmless thing there too · filed 2026-12-07
+
+**Where it comes from.** Fork 14.4 of the tutorial's plan (`docs/evidence/sunny-tapir-glow-plans-2026-12-07/plan-final.md`, section 14.4), whose day-2 half both planners (Fable and Opus) recommended and no build of the plan built; the day-1 half was decided no and is built so (the record `2026-12-06-sunny-tapir-downy-magpie`). The player's note: the tutorial must teach which obstacles are harmless (inbox #2045 in teal-gecko).
+
+**What.** A quiet thing on day 2's walk, standing on her own sidewalk with room to pass, so the tutorial shows a harmless thing there too and "That one is quiet. We can walk past it." (the *fine, quiet* thought, `Texts.THOUGHT_FINE_QUIET`) is said at first sight on day 2 and not first on a later day or by chance. Days 1 and 2 teach two harmless things today, the market stall across the street and the food cart, and both make noise; neither puts a silent thing (a scaffold, a skip) on her side.
+
+**The planners' reasoning (plan 14.4).** Why day 2 and not day 1: the lessons and their order are the player's (gentle-owl #1253, minty-dolphin #834), and a seventh thing on day 1 adds to what is shown in its half minute (inbox #2040 in dappled-hawk); day 2's walk has three thoughts against day 1's five, so one more fits. Why at all: without it a player who is taught only by the tutorial never sees a thing that is silent. *Yes* costs a change to day 2's layout and one more thought on that day; *no* costs nothing to build and the lesson waits for day 3 or later. Both planners: no for day 1, yes for day 2.
+
+**Files it would touch.** Day 2's things are placed by `TutorialLessons._second_walks_layout()` in `src/events/data/tutorial_lessons.gd`: a `Slot` on a lesson street (today the food cart's pinch on street 1's line sidewalk from its middle, the repair crew on street 2's far sidewalk, and the loud crash in the mouth at junction 1); the row must be a catalogue row with no field (check `src/events/data/event_catalogue.gd`); the tutorial's suites (`tests/test_tutorial_route.gd`, and whichever suite holds day 2's layout: `rg _second_walks_layout tests`); `docs/EVENTS.md`, where day 2's lessons are listed. It must not break the guarantee the layout keeps (the walk stays winnable, the lesson streets stay as they are). Read the **events** and **balance** skills first.
+
+**How it is measured.** The probe `tests/probes/sunny_tapir_sight_two.gd`'s day-2 walk (six seeds, bare and with the crowd): the *fine, quiet* thought goes up at first sight of the new thing, on every seed, and only for it; the order of day 2's thoughts and the gap before the next one are read from its `UP` and `SHOWS` lines against the record's numbers (day 2: three thoughts); the glow's line is still not said on day 2 (the quiet thing has no rim). The still of the thought at first sight comes back early in the pull request.
+
+**Proposed, not asked for.** That a quiet thing is added on day 2 is the planners' pick, open to the player's overturn; the band `now` is the orchestrator's.

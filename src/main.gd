@@ -1649,6 +1649,7 @@ func _add_excitement_halo() -> void:
 		return
 	_halo = ExcitementHalo.new()
 	_halo.use_frame_timing(_sitting.kept_frame_timing())
+	_halo.use_bus(EventBus)
 	_halo.name = "ExcitementHalo"
 	DrawLayer.draw_on(_halo, DrawLayer.Layer.HALO)
 	_halo.setup(_excitement_now(), _player, _baby)

@@ -724,7 +724,9 @@ src/
 	                      man who keeps coming back, the mouse, the steam, and the explosions outside
   ui/
 	hud.gd                the clock, the two bars, the teach line, her thought line (the cloud's hint in
-	                      words, above the teach line, from the bus) and the status line
+	                      words, in the teach line's place, from the bus) and the status line
+	hud_lines.gd          `HudLines`: which of her words and the teaching line stands, one line of text at a
+	                      time, and the glow's line
 	hint_words.gd         `HintWords`: which words her thought has, by the hint's id and the way its
 	                      arrow points, from `Texts`
 	texts.gd              `Texts`, every text the game shows on screen: one constant per line, grouped by

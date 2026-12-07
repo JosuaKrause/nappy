@@ -54,11 +54,13 @@ func run(t: TestRunner) -> void:
 	await _test_her_thought_stands_in_words_while_the_cloud_does(t)
 	await _test_her_thought_says_the_words_of_the_case_it_reports(t)
 	await _test_her_words_fade_with_the_cloud_and_come_back_whole(t)
-	await _test_her_thought_and_the_teaching_line_stand_together(t)
+	await _test_her_words_cover_the_teaching_line_and_it_shows_again(t)
 	_test_turning_the_screen_leaves_her_thought_as_it_was(t)
-	await _test_her_thought_stands_over_the_teaching_line_and_clear_of_the_controls(t)
+	await _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
+	await _test_the_glow_line_takes_the_line_from_her_words(t)
+	_test_the_glow_lines_fit_the_teaching_line_and_are_drawn_ahead(t)
 	_release_actions()
 
 ## A HUD configured as `main` configures it, before it enters the tree: `debug` false is the release
@@ -930,9 +932,10 @@ func _test_her_words_fade_with_the_cloud_and_come_back_whole(t: TestRunner) -> v
 	watch.free()
 	hud.free()
 
-## Day 1's walking lesson and a thought stand in the same seconds, each in its own label, and
-## neither drops or changes the other.
-func _test_her_thought_and_the_teaching_line_stand_together(t: TestRunner) -> void:
+## **One line of text at a time** (inbox #2040 in dappled-hawk): day 1's walking lesson and a thought stand in
+## the same seconds, her words cover the lesson, its clock runs on, and it shows again when they come down.
+## `HudLines` holds the rule (`tests/test_hud_lines.gd`); this is the labels' side of it.
+func _test_her_words_cover_the_teaching_line_and_it_shows_again(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	hud.use_the_day(DaySpec.for_day(1, 210.0))
 	var teach := _teach(hud)
@@ -940,12 +943,12 @@ func _test_her_thought_and_the_teaching_line_stand_together(t: TestRunner) -> vo
 	var lesson := teach.get_parsed_text()
 	t.check(lesson != "", "day 1 says its walking lesson at dawn")
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and teach.get_parsed_text() == lesson,
-			"the walking lesson and the way-to-the-park thought are up together")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and teach.get_parsed_text() == "",
+			"her words cover the walking lesson: never two texts in one frame")
 	EventBus.thought_taken_down.emit()
 	t.check(teach.get_parsed_text() == lesson and thought.get_parsed_text() == "",
-			"the thought coming down leaves the lesson as it was")
-	teach.show_line("")
+			"the thought coming down shows the lesson again, its time not spent")
+	hud.use_the_day(DaySpec.for_day(2, 210.0))
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
 	t.check(teach.get_parsed_text() == "", "a thought puts nothing on the teaching line")
 	hud.free()
@@ -967,23 +970,17 @@ func _test_turning_the_screen_leaves_her_thought_as_it_was(t: TestRunner) -> voi
 			"turned back, it is said to the left still")
 	hud.free()
 
-## The thought stands directly above the teaching line while that says something, in its place when
-## it does not, and its box keeps clear of the two corners the on-screen controls cover.
-func _test_her_thought_stands_over_the_teaching_line_and_clear_of_the_controls(t: TestRunner) -> void:
+## Her words stand in the teaching line's own place, since the two never stand together, and the words' box
+## keeps clear of the two corners the on-screen controls cover.
+func _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	var teach := _teach(hud)
 	var thought := _thought(hud)
-	teach.show_line(Texts.PAUSE_LESSON % Texts.PAUSE_TOKEN)
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0)
 	for i in 3:
 		await t.get_tree().process_frame
-	t.check(thought.get_global_rect().end.y <= teach.get_global_rect().position.y + 0.5,
-			"the thought stands above a teaching line that says something, never over it")
-	teach.show_line("")
-	for i in 3:
-		await t.get_tree().process_frame
 	t.check(is_equal_approx(thought.get_global_rect().end.y, teach.get_global_rect().end.y),
-			"and stands in the teaching line's place when that is empty")
+			"her words stand where the teaching line does, never above it")
 	var controls: TouchControls = TOUCH_CONTROLS.instantiate()
 	var covered := controls.covering()
 	var box := thought.get_global_rect()
@@ -1024,4 +1021,53 @@ func _test_every_thought_is_drawn_once_ahead_of_its_first_show(t: TestRunner) ->
 	for line in HintWords.new().every_line():
 		t.check(drawn.get(line, []) == as_the_label_draws,
 				"'%s' is drawn ahead of its show with the size and outline its label has" % line)
+	hud.free()
+
+## **The glow's line takes the line from her words** (`HudLines`): a thing to cross for stands in a thought, its
+## rim is drawn and its words are obsolete, so the teaching label says what a glow means and the words label
+## says nothing; it is counted in the run's ledger, once.
+func _test_the_glow_line_takes_the_line_from_her_words(t: TestRunner) -> void:
+	var run := _run_on(1)
+	var hud := _hud(t, run)
+	var teach := _teach(hud)
+	var thought := _thought(hud)
+	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
+	EventBus.thought_put_up.emit(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.CROSS), 77)
+	EventBus.rim_drawn.emit(77, true)
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_CROSS_AT_THE_CROSSWALK and teach.get_parsed_text() == "",
+			"a drawn rim does not raise the glow's line before her words have stood two seconds")
+	EventBus.thought_obsolete.emit()
+	t.check(teach.get_parsed_text().replace("\n", " ") == Texts.GLOW_LESSON_CROSS and thought.get_parsed_text() == "",
+			"the thought obsolete, the glow's line takes the line: the cross text, her words gone")
+	t.check(not run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"and the run's ledger counts it")
+	hud.free()
+	await t.get_tree().process_frame
+
+## Both glow lines fit the teaching label (one line, or sentences each of which does), and are drawn once ahead
+## of their first show with the size and outline that label draws with.
+func _test_the_glow_lines_fit_the_teaching_line_and_are_drawn_ahead(t: TestRunner) -> void:
+	var hud: Hud = HUD_SCENE.instantiate()
+	hud.configure(true, false, false)
+	hud.use_touch(false)
+	hud.use_run(_run_on(1))
+	var canvas := RecordingScratchCanvas.new()
+	hud.use_scratch_canvas(canvas)
+	t.add_child(hud)
+	var teach := _teach(hud)
+	var font_size: int = teach.get_theme_font_size("normal_font_size")
+	var width: float = teach.custom_minimum_size.x
+	var drawn := {}
+	for written in canvas.written():
+		var text: String = written[0]
+		drawn[text] = [written[1], written[2]]
+	var as_the_label_draws: Array = [font_size, teach.get_theme_constant("outline_size")]
+	for line: String in [Texts.GLOW_LESSON, Texts.GLOW_LESSON_CROSS]:
+		var broken := SentenceLines.break_for_help(line, teach)
+		t.check(broken.replace("\n", " ") == line, "'%s' only gains a break" % line)
+		for part: String in broken.split("\n"):
+			var w := ThemeDB.fallback_font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			t.check(w <= width, "'%s' fits the teaching line (%d px of %d)" % [part, int(w), int(width)])
+		t.check(drawn.get(line, []) == as_the_label_draws,
+				"'%s' is drawn ahead of its show with the size and outline the teaching label has" % line)
 	hud.free()
