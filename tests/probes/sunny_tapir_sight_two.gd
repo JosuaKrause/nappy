@@ -45,7 +45,7 @@ extends RefCounted
 ## - `HELD` (once per walk's kind): the glow's line on every seed, never about a *not that way* or a harmless thing,
 ##   with at least a second of rim drawn under it.
 ##
-## Compare with the plan's section 6 (`docs/todo/2026-12-06-sunny-tapir/plan.md`) and the glow-line amendment's
+## Compare with the plan's section 6 (`docs/evidence/sunny-tapir-glow-plans-2026-12-07/plan-final.md`) and the glow-line amendment's
 ## table of where the line lands.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
