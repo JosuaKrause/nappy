@@ -12,9 +12,9 @@ is shown at once) was briefed. The two planners' plans, critiques and discussion
   player must *learn* it (inbox #2041 in dappled-hawk).
 - The thought and the routing decision come when an obstacle is seen, and a lesson that needs the failure first is no lesson
   (inbox #2045 in teal-gecko).
-- Keep the words beside the thought bubbles and never show two lines of text at once, so that no alert is fatigued (inbox #2040 in
-  dappled-hawk).
-- A rim is drawn only for a cost being charged now (PLAYTEST-112 2).
+- Do not shower the player with information, and avoid alert fatigue, while keeping the words beside the thought bubbles (inbox #2040 in
+  dappled-hawk). **Read as:** one line of text at a time, the planners' reading (plan pick 12).
+- A deep red halo means the bar is rising (PLAYTEST-112 2), and what a rim shows is the amount actually received, not distance (PLAYTEST-38 3). That a rim is drawn only for a cost being charged now is the halo's own rule (the cues skill), not a citation of the player's words.
 
 ## What changed, and why: the measurement
 

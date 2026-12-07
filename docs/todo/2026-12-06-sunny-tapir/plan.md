@@ -373,7 +373,7 @@ The glow's line is not said on day 2's route.
 
 **Kept:** the cloud holds a picture and at most one sign, no words (speckled-egret P1, P2); a
 picture is the thing as the street draws it; the exclamation mark wins her column; a rim is drawn
-only for a cost being charged now (PLAYTEST-112 2) and this plan draws none ahead of time; turn
+only for a cost being charged now (the halo's own rule, the cues skill) and this plan draws none ahead of time; turn
 back waits for the press, since said at first sight of a barrier it tells her she is going wrong
 while she is still right (speckled-elk #1811), and inbox #2045 is about noise and harmless
 obstacles, so it does not reach this bubble; the wrong-way bubble every time (gentle-owl #1253);
@@ -412,7 +412,7 @@ Layers as `tools/layer_map.py` lists them. A dependency points down only.
 | `EventBus` | model | `thought_put_up(hint, direction, about, thing)`; `thought_leaving(seconds)`; `rim_drawn(thing: int, drawn: bool)`; `thought_obsolete()`. `thing` is the id of the node the event and its noise source both stand on, zero for a thought about no thing; the builder confirms `ExcitementSource`'s body is that node. |
 | `HintSigns`, `HintPictures` | simulation | The sound lines by case (to avoid), none for harmless. |
 | `HintWords` | view | `line_for(hint, direction, about)`; `every_line()` lists the new lines. Never reads a case from a direction. |
-| `HudLines` (new, `src/ui/`) | view | The one place that says which of her words and the teaching line stands (5.1, 5.2). Also holds, for the standing thought, its case, its thing, how long its words have stood, whether it is obsolete and whether its fade has begun, and the things with a rim drawn; decides the glow's line (5.4) from those and the ledger it is handed. |
+| `HudLines` (new, `src/ui/`) | view | The one place that says which of her words and the teaching line stands (5.1, 5.2). Also holds, for the standing thought, its case, its thing, how long its words have stood, whether it is obsolete and whether its fade has begun, and the things with a rim drawn; decides the glow's line (5.4) from those and the ledger it is handed. Holds `WORDS_FIRST_SECONDS` (2.0), the seconds her words stand before the glow's line may take the line. |
 | `HUD` | view | Hands both labels through `HudLines`; fades her words on `thought_leaving`. `_stack_the_thought()` goes. Hands `HudLines` the run's `HintLedger` (`_run.hints()`, from the `RunState` it is already handed by `use_run()`); the builder confirms `HintWatch` counts in the same one. |
 | `ExcitementHalo` | view | Says `rim_drawn` when a source's rim is first told a strength above zero and when it is told zero, with the instance id of the source's body, the id `thought_put_up` carries. No view test, no `CLEAR_SHARE`. |
 | `Texts` | data | The new lines of 3.3 and 5.4 (`GLOW_LESSON`, `GLOW_LESSON_CROSS`). |
@@ -475,7 +475,6 @@ Each suite tests its one module with fakes (writing-tests).
   1 three walks a seed: the route's line, the crossing walk (she crosses at the junction's crosswalk when
   the dog walker's thought goes up, walks the far sidewalk of his street and rejoins the line), and a pass
   of the man shouting on the far side.
-
 - **Held after build 3:** the glow's line on six seeds of six on each day-1 walk (on the crossing walk, at the dog
   walker or at the man shouting); its thing never one of a *not that way* or a harmless thought; at least
   1.0 s of drawn rim under it.
@@ -528,7 +527,7 @@ records the walking decay at its nominal rate (6 a second) every frame, while th
 `ExcitementSource.net_landed()` subtracts a source's share of that window (about 30 points) from what it landed. From a calm
 bar a source therefore reads a net of zero until it has landed more than about 30 points in five seconds: the dog
 walker lifts the bar 17.4 points and his rim never leaves its floor, against the halo's own doc ("the nets sum to the
-bar's rise") and what the rim is meant to show, what was received over the window (PLAYTEST-112 2). The fix records
+bar's rise") and what the rim is meant to show, what was received over the window (PLAYTEST-112 2, PLAYTEST-38 3). The fix records
 the decay the bar actually took, after the clamp at zero. Its files: `src/player/baby.gd` (`_record_decay()` and its
 doc); `tests/test_meters.gd`, the baby's meters, for the decay recorded as taken and the nets summing to the bar's rise
 from a calm bar; `.claude/skills/cues/references/halo-and-projection.md`; `docs/EVENTS.md`, the entity halo's row, if it
@@ -611,7 +610,7 @@ Four forks. None blocks builds 0 to 3, which are built on the recommendation.
 
 - **What it is.** The cloud of a thing to avoid would show the thing with its rim drawn round it,
   beside the sound lines, so the glow is taught at first sight.
-- **What it collides with.** A rim is drawn only for a cost being charged now (PLAYTEST-112 2), and
+- **What it collides with.** A rim is drawn only for a cost being charged now (the halo's own rule), and
   the cues skill says nothing else gets a halo by analogy. Against that: inbox #2041 asks that the
   player learn the halo means noise, and on the measured walks a rim reaches half strength only at the man shouting, on three seeds of six, after she has passed him; a player who crosses as told sees the dog walker's, if at all, only while on the crosswalk.
 - **Yes costs** a widened rule for where a rim may appear (in the cloud, as a picture of the cue),

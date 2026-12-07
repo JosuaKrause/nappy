@@ -8,7 +8,7 @@ not the route. It is its own entry because it is a fix of a few files that chang
 
 **The player's words it rests on.**
 
-- A rim is drawn only for a cost being charged now, and what it shows is what was received (PLAYTEST-112 2).
+- A deep red halo means the bar is rising (PLAYTEST-112 2), and what a rim shows is the amount actually received, not distance (PLAYTEST-38 3). That a rim is drawn only for a cost being charged now is the halo's own rule (the cues skill), not a citation of the player's words.
 - The caret and the halo are meant to agree roughly (PLAYTEST-115 7).
 - The player must *learn* that a halo means noise (inbox #2041 in dappled-hawk); a rim that stays faint while the bar climbs 17 points teaches little.
 
@@ -16,6 +16,8 @@ not the route. It is its own entry because it is a fix of a few files that chang
 second) every frame, while the bar is empty too, and `ExcitementSource.net_landed()` subtracts a source's share of that window (about 30 points) from what it landed.
 From a calm bar a source therefore reads a net of zero until it has landed more than about 30 points in five seconds: the dog walker lifts the bar 17.4 points and his rim never leaves
 its floor (the line `RIM ... dog_walker`: landed 28.4, decay 30.6, net 0.0, bar 17.4). The halo's own doc says the nets sum to the bar's rise.
+
+**What it collides with.** The two M174 records set how the halo shares the decay and how the caret nets against it: `2026-09-20-M174-the-rows-are-corrected-for-the-decay-and-the-halo-and-the-caret-say-what-the-bar-does` (found with `tools/decisions.sh M174`; it answers PLAYTEST-112 2's "which of the two moves is the player's to say" by correcting the rows and making the halo say what the bar does) and `2026-09-23-M174-the-caret-follows-a-pulse-across-its-horizon-and-shares-the-decay` (every live source joins one shared decay, `ExcitementHalo.net_landed()`, and each caret takes its share of the horizon's decay by the same arithmetic). **The fix keeps their arithmetic**: the shares, the floor at zero and the horizon are untouched, and only what the window records changes (the decay the bar took, not the nominal rate). The caret and the halo stay in rough agreement (PLAYTEST-115 7: "the halo will match roughly the caret"): the caret's projection reads the same shared decay, so a probe checks both before and after the fix, and a caret that now reads high against a halo that reads right is a finding of this entry, not of the amendment.
 
 **Proposed, not asked for.** That the fix is to record the decay the bar actually took, after the clamp at zero, is the planners' proposal; the plainer alternative is to leave the accounting as it is and let a
 rim stay at its floor from a calm bar. The nominal rate was kept on purpose ("the clamp is an edge of the bar, not a fact about what walking gave back"), so the builder reads the halo's records before changing it.
