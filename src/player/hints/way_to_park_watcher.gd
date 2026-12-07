@@ -1,18 +1,24 @@
 class_name WayToParkWatcher
 extends HintWatcher
-## **The way to the park**, day 1's first lesson: the bubble goes up when play starts, right after
-## the opening shot has shown the park, and again when the tutorial park first comes into her view,
-## the one moment the picture matches what is on screen; it stops once she is in the park
-## (curly-moose #819: a direction to a park on day 1). The route is handed at each walk's start
-## (`begin_walk()`), so a retried day 1 shows both from the start again. **On a route she has walked
-## before** (`TutorialRoute.is_walked_again()`, day 2's) **the start shows nothing**: she is heading
-## for a park she remembers, and the one show a clean day 1 leaves belongs to the new park when it
-## comes into view.
+## **The way to the park**, day 1's first lesson: the bubble goes up when she is still on her doorstep
+## `ON_THE_DOORSTEP_SECONDS` into having control, and again when the tutorial park first comes into her
+## view, the one moment the picture matches what is on screen; it stops once she is in the park
+## (curly-moose #819: a direction to a park on day 1). **Walking the route's way shows nothing at the start**
+## (inbox #2043 in dappled-hawk): a thought for a move she already makes is none, and walking any other way
+## is the wrong-way bubble's. The route is handed at each walk's start (`begin_walk()`), so a retried day 1
+## is counted from the start again. **On a route she has walked before** (`TutorialRoute.is_walked_again()`,
+## day 2's) **the start shows nothing**: she is heading for a park she remembers, and the one show a clean
+## day 1 leaves belongs to the new park when it comes into view.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **those two moments, not every
 ## junction the route passes**, since a picture with no arrow at a junction where no park is in
 ## sight says nothing about which way and spends the lesson's shows before she is past the second
-## junction (the plainer alternative is the start alone).
+## junction (the plainer alternative is the start alone); and the eight seconds, the walking line's seven
+## and a beat (the plan's section 5.3).
+
+## How long, in seconds, she must have stood on her doorstep, having control, for the start's thought to go up:
+## the walking line's seven seconds and a beat.
+const ON_THE_DOORSTEP_SECONDS := 8.0
 
 var _map: CityMap
 var _view: VisibleView
@@ -21,6 +27,13 @@ var _park := Rect2()
 var _start_due := false
 var _sight_due := false
 var _in_the_park := false
+## How long she has had control on this walk, in seconds, and where she stood at its first tick (her
+## doorstep); whether she has since left it (stepped a tile away), and whether the start's thought is the one
+## standing.
+var _walked_for := 0.0
+var _doorstep := Vector2.INF
+var _left_the_doorstep := false
+var _start_standing := false
 
 func _init(map: CityMap, view: VisibleView) -> void:
 	_map = map
@@ -36,6 +49,10 @@ func begin_walk(route: TutorialRoute) -> void:
 	_start_due = route != null and not route.is_walked_again()
 	_sight_due = route != null
 	_in_the_park = false
+	_walked_for = 0.0
+	_doorstep = Vector2.INF
+	_left_the_doorstep = false
+	_start_standing = false
 	if route != null:
 		_park = _map.tile_rect_to_world(CityMap.block_rect(route.park_block()))
 
@@ -46,10 +63,36 @@ func asks(frame: HintFrame) -> bool:
 	if _route.has_in_its_park(_map.world_to_tile(frame.position())):
 		_in_the_park = true
 		return false
-	return _start_due or (_sight_due and _view.sees_any(_park))
+	_watch_the_doorstep(frame)
+	return _the_start_is_due() or (_sight_due and _view.sees_any(_park))
+
+## The start's thought is obsolete once she has left her doorstep: she walks on, and the wrong-way bubble
+## says whether it is the right way.
+##
+## Overrides HintWatcher.is_obsolete.
+func is_obsolete(frame: HintFrame) -> bool:
+	return _start_standing and (_left_the_doorstep or _is_off_the_doorstep(frame.position()))
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
+	_start_standing = _the_start_is_due()
 	_start_due = false
 	if _view.sees_any(_park):
 		_sight_due = false
+
+## Counts the time she has had control and notes the moment she steps a tile off her doorstep.
+func _watch_the_doorstep(frame: HintFrame) -> void:
+	if _doorstep == Vector2.INF:
+		_doorstep = frame.position()
+	_walked_for += frame.delta()
+	if _is_off_the_doorstep(frame.position()):
+		_left_the_doorstep = true
+
+## Whether `at` is more than a tile from where she stood at the walk's first tick.
+func _is_off_the_doorstep(at: Vector2) -> bool:
+	return _doorstep != Vector2.INF and at.distance_to(_doorstep) > Tuning.TILE_SIZE
+
+## Whether the start's thought is due: not shown yet, and she has stood on her doorstep for
+## `ON_THE_DOORSTEP_SECONDS` of having control.
+func _the_start_is_due() -> bool:
+	return _start_due and not _left_the_doorstep and _walked_for >= ON_THE_DOORSTEP_SECONDS

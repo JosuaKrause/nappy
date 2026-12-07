@@ -27,9 +27,8 @@ extends CanvasLayer
 ## `HomeArrow`'s own class doc and `Palette.TASK_ARROW`.
 @onready var _task_arrow: HomeArrow = $Root/TaskArrow
 @onready var _teach: HelpText = $Root/Teach
-## Her thought in words, while the thought bubble over her stands (`_on_thought_put_up()`): a
-## second line above the teaching line, which it never shares a label with, since the teaching line
-## holds one control lesson on a timer and her thought follows the cloud.
+## Her thought in words, while the thought bubble over her stands (`_on_thought_put_up()`): in the
+## teaching line's own place and never beside it, since `HudLines` shows one line of text at a time.
 @onready var _thought: HelpText = $Root/Thought
 
 ## Whether the debug header and the developer's furniture show — the build's own answer until
@@ -59,6 +58,7 @@ var _run: RunState
 ## draws both lines at once, and by a test that builds one.
 func use_run(run: RunState) -> void:
 	_run = run
+	_lines = HudLines.new(run.hints(), _lessons_learned)
 
 ## Hands the HUD the canvas its words are drawn once through ahead of their labels
 ## (`_warm_the_words_of_the_touch()`). The HUD makes its own; a suite hands one that writes down
@@ -126,6 +126,8 @@ func _ready() -> void:
 	EventBus.thought_put_up.connect(_on_thought_put_up)
 	EventBus.thought_taken_down.connect(_on_thought_taken_down)
 	EventBus.thought_leaving.connect(_on_thought_leaving)
+	EventBus.thought_obsolete.connect(_on_thought_obsolete)
+	EventBus.rim_drawn.connect(_on_rim_drawn)
 	_warm_the_thoughts()
 
 	_baby = get_tree().get_first_node_in_group("baby") as Baby
@@ -186,7 +188,6 @@ const TEACH_PAUSE_AFTER := 3.0
 ## is still there while she is getting her breath back and can connect the key to the outcome.
 const TEACH_RUN_SECONDS := 5.0
 
-var _teach_left := 0.0
 ## Draws a string once through a label's font, size and outline, so the label's first draw of it
 ## finds the glyphs cached.
 var _glyphs := GlyphWarmUp.new(ScratchCanvas.new())
@@ -207,8 +208,6 @@ var _taught_run := false
 ## Day 1 says how to walk, and nothing else. Every later day says nothing at all until something
 ## on the street asks for a key she has not needed yet.
 func _teach_the_day(day: int) -> void:
-	_teach_left = 0.0
-	_teach.show_line("")
 	_walked_today = false
 	_stood_for = 0.0
 	if day == 1:
@@ -263,7 +262,7 @@ func _teach_the_pause(delta: float) -> void:
 	if _rig.is_detained() or get_tree().paused:
 		_stood_for = 0.0
 		return
-	if not _walked_today or _teach_left > 0.0:
+	if not _walked_today or not _lines.is_free():
 		return
 	_stood_for += delta
 	if _stood_for < TEACH_PAUSE_AFTER:
@@ -294,7 +293,8 @@ func _on_event_telegraphed(instance: EventInstance) -> void:
 		return
 	_taught_run = true
 	var phrase := _run_phrase(HelpText.joystick_in_force(get_tree()))
-	_say(phrase[0].to_upper() + phrase.substr(1), instance.telegraphs_for() + TEACH_RUN_SECONDS)
+	_say(phrase[0].to_upper() + phrase.substr(1), instance.telegraphs_for() + TEACH_RUN_SECONDS,
+			HudLines.Teach.RUN)
 
 func _say_the_walking_lesson(joystick: bool) -> void:
 	if _lessons_learned:
@@ -339,98 +339,72 @@ func _run_phrase(joystick: bool) -> String:
 		return Texts.RUN_JOYSTICK
 	return Texts.RUN_TAP
 
-func _say(line: String, seconds: float) -> void:
-	_teach.show_line(line)
-	_teach_left = seconds
+func _say(line: String, seconds: float, kind := HudLines.Teach.PLAIN) -> void:
+	_lines.say(line, seconds, kind)
+	_show_the_lines()
 
 # ------------------------------------------------------------------ her thought ---
 # The thought bubble over her, said in words: `HintWatch` reports what the cloud says
-# (`EventBus.thought_put_up`, `thought_taken_down`), `HintWords` picks the line, this shows it.
-# The line mirrors the cloud and nothing else: no timer of its own, no tail, and no dependence on the
-# control lessons being learned, since the bubble is rationed by the run's `HintLedger`.
+# (`EventBus.thought_put_up`, `thought_taken_down`), `HudLines` holds which of her words and the teaching line
+# stands (one line of text at a time, inbox #2040 in dappled-hawk) and `HintWords` picks her line; this shows
+# what `HudLines` answers. Her words stand in the teaching line's own place, since the two never stand
+# together, and follow the cloud with no tail of their own, whether or not the control lessons are learned,
+# since the bubble is rationed by the run's `HintLedger`.
 
-## Which hint's bubble stands, as the last report said (`&""` for none), and the way its arrow points
-## in the world, which on a turned screen is the way the player sees it point too: the HUD and the
-## world turn by the same quarter.
-var _thought_hint := &""
-var _thought_direction := Vector2i.ZERO
-## The case of the thing the standing thought is about (`SeenCase.id_of()`), empty for none.
-var _thought_about := &""
-var _words := HintWords.new()
-## Where the line stands over the teaching line, as it was last placed: the teaching line's top while
-## it says something, its own bottom edge otherwise, so the thought never covers the lesson.
-var _thought_edge := INF
-## How long her words still fade, and how long the fade is in all, in seconds (`_on_thought_leaving()`).
-var _thought_fade_left := 0.0
-var _thought_fade_total := 1.0
-## Whether a fade has begun for the thought standing: a report of the same hint again (its arrow turning
-## or coming off) does not bring its words back.
-var _thought_fading := false
+## Which of her words and the teaching line stands, handed the run's ledger when the run is (`use_run()`).
+var _lines: HudLines
+## What each label shows now, so a label is laid out again only when its line changes.
+var _teaching_shown := ""
+var _words_shown := ""
 
-func _on_thought_put_up(hint: StringName, direction: Vector2i, about: StringName, _thing: int) -> void:
-	var fading_on := _thought_fading and hint == _thought_hint and about == _thought_about
-	_thought_hint = hint
-	_thought_direction = direction
-	_thought_about = about
-	if not fading_on:
-		_stand_the_thought_whole()
-	_say_the_thought()
+func _on_thought_put_up(hint: StringName, direction: Vector2i, about: StringName, thing: int) -> void:
+	_lines.the_thought_stands(hint, direction, about, thing)
+	_show_the_lines()
 
 func _on_thought_taken_down() -> void:
-	_thought_hint = &""
-	_thought_direction = Vector2i.ZERO
-	_thought_about = &""
-	_stand_the_thought_whole()
-	_say_the_thought()
+	_lines.the_thought_is_down()
+	_show_the_lines()
 
 ## The cloud begins to fade over its last `seconds`: her words fade over the same ones.
 func _on_thought_leaving(seconds: float) -> void:
-	_thought_fade_total = maxf(seconds, 0.001)
-	_thought_fade_left = seconds
-	_thought_fading = true
+	_lines.the_cloud_is_leaving(seconds)
 
-## Her words at full strength, no fade under way.
-func _stand_the_thought_whole() -> void:
-	_thought_fading = false
-	_thought_fade_left = 0.0
-	_thought.modulate.a = 1.0
+func _on_thought_obsolete() -> void:
+	_lines.the_thought_is_obsolete()
+	_show_the_lines()
 
-## Fades her words while the cloud over her fades, so the two leave together.
-func _fade_the_thought(delta: float) -> void:
-	if _thought_fade_left <= 0.0:
-		return
-	_thought_fade_left = maxf(0.0, _thought_fade_left - delta)
-	_thought.modulate.a = _thought_fade_left / _thought_fade_total
+func _on_rim_drawn(thing: int, drawn: bool) -> void:
+	_lines.rim_is_drawn(thing, drawn)
+	_show_the_lines()
 
-## Shows the line the standing thought says, or none.
-func _say_the_thought() -> void:
-	_thought.show_line(_words.line_for(_thought_hint, _thought_direction, _thought_about) \
-			if _thought_hint != &"" else "")
+## Puts on each label what `HudLines` says it shows, the glow's line broken between its sentences where it
+## must wrap.
+func _show_the_lines() -> void:
+	var teaching := _lines.teaching_line()
+	if _lines.shows_the_glow():
+		teaching = SentenceLines.break_for_help(teaching, _teach)
+	if teaching != _teaching_shown:
+		_teaching_shown = teaching
+		_teach.show_line(teaching)
+	_teach.modulate.a = _lines.teaching_alpha()
+	var words := _lines.words_line()
+	if words != _words_shown:
+		_words_shown = words
+		_thought.show_line(words)
+	_thought.modulate.a = _lines.words_alpha()
 
-## Stands the line directly above the teaching line while that says something, and in its place when
-## it is empty. The teaching line grows upward when its text wraps, so its top is read each frame.
-func _stack_the_thought() -> void:
-	var bottom := _root.size.y - _TEACH_BOTTOM_MARGIN
-	var edge := bottom if _teach.get_parsed_text().is_empty() else _teach.position.y
-	if is_equal_approx(edge, _thought_edge):
-		return
-	_thought_edge = edge
-	_thought.offset_bottom = edge - _root.size.y
-	_thought.offset_top = _thought.offset_bottom - _THOUGHT_BOX_HEIGHT
-
-## Draws every line a thought can say once, ahead of its first show, through the font, size and
-## outline the thought line draws with, so its first show costs no long frame (`GlyphWarmUp`).
+## Draws every line a thought can say once, and the glow's lines, ahead of its first show, through the font,
+## size and outline the label that shows it draws with, so its first show costs no long frame (`GlyphWarmUp`).
 func _warm_the_thoughts() -> void:
 	var oversampling := get_viewport().get_oversampling()
-	for line in _words.every_line():
+	for line in HintWords.new().every_line():
 		_glyphs.draw_once(_thought.get_theme_font("normal_font"), line,
 				_thought.get_theme_font_size("normal_font_size"),
 				_thought.get_theme_constant("outline_size"), oversampling)
-
-## The gap between the teaching line's bottom edge and the screen's, and the height of the box the
-## thought line stands in, as `hud.tscn` lays the two labels out.
-const _TEACH_BOTTOM_MARGIN := 146.0
-const _THOUGHT_BOX_HEIGHT := 60.0
+	for line: String in [Texts.GLOW_LESSON, Texts.GLOW_LESSON_CROSS]:
+		_glyphs.draw_once(_teach.get_theme_font("normal_font"), line,
+				_teach.get_theme_font_size("normal_font_size"),
+				_teach.get_theme_constant("outline_size"), oversampling)
 
 ## The escape's two hint lines — *"Escape the building"* and *"Escape the city"*, each section's own
 ## words (`DaySpec.title()`) — said by `main` every time a section is engaged, a first entry, a retry
@@ -451,7 +425,8 @@ var _hundredths := false
 ## anything is placed in it: the clock's format read off its spec, the header, the lessons its day
 ## number gives, and yesterday's contact cleared.
 func use_the_day(spec: DaySpec) -> void:
-	_on_thought_taken_down()
+	_lines.begin_day()
+	_show_the_lines()
 	_hundredths = spec.counts_in_hundredths()
 	_refresh_header()
 	_teach_the_day(spec.day_number())
@@ -459,16 +434,11 @@ func use_the_day(spec: DaySpec) -> void:
 	_refresh_resistance()
 
 func _process(delta: float) -> void:
-	_stack_the_thought()
-	_fade_the_thought(delta)
 	_teach_the_pause(delta)
-	if _teach_left > 0.0:
-		_teach_left = maxf(0.0, _teach_left - delta)
-		# Fades out over its last second rather than blinking off, so it leaves the way a
-		# subtitle does and not the way an alarm does.
-		_teach.modulate.a = clampf(_teach_left, 0.0, 1.0)
-		if _teach_left <= 0.0:
-			_teach.show_line("")
+	# A line fades out over its last second rather than blinking off, so it leaves the way a
+	# subtitle does and not the way an alarm does (`HudLines.teaching_alpha()`).
+	_lines.step(delta)
+	_show_the_lines()
 	_refresh_state()
 	if _announcement_for > 0.0:
 		_announcement_for = maxf(0.0, _announcement_for - delta)

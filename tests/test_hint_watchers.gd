@@ -736,6 +736,10 @@ func _test_the_zebra_stays_down_off_the_route_before_the_park(t: TestRunner) -> 
 	watcher.begin_walk(null)
 	t.check(watcher.asks(_frame_at(Vector2i(5, 2))), "a day with no route has the crosswalk as ever")
 
+## **The start's thought waits for her doorstep** (`WayToParkWatcher.ON_THE_DOORSTEP_SECONDS`): it asks only
+## once she has had control that long without leaving, never for a walk the route's way or any other (inbox
+## #2043 in dappled-hawk), and it is obsolete once she has left the doorstep. The park coming into her view
+## asks as it did.
 func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t: TestRunner) -> void:
 	var period := CityMap.period()
 	var park_block := Vector2i(1, 1)
@@ -746,29 +750,43 @@ func _test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_vi
 	watcher.begin_walk(route)
 	var start := Vector2i(2, 2)
 	var park := map.tile_rect_to_world(CityMap.block_rect(park_block))
-	t.check(watcher.asks(_frame_at(start)), "it asks as play starts")
+	var eight := WayToParkWatcher.ON_THE_DOORSTEP_SECONDS
+	t.check(not watcher.asks(_frame_at(start, eight - 1.0)), "it does not ask as play starts: she may be walking the route's way")
+	t.check(not watcher.asks(_frame_at(start, 0.5)), "nor a moment short of the eight seconds")
+	t.check(watcher.asks(_frame_at(start, 0.5)), "it asks once she has stood on her doorstep that long")
 	t.check(watcher.asks(_frame_at(start)), "and keeps asking until it is shown")
 	watcher.shown()
+	t.check(not watcher.is_obsolete(_frame_at(start)), "its thought stands while she stays on the doorstep")
+	t.check(watcher.is_obsolete(_frame_at(Vector2i(start.x + 2, start.y))),
+			"and is obsolete once she has left it")
 	t.check(not watcher.asks(_frame_at(Vector2i(period + 2, 2))),
 			"once shown it does not ask again at a junction the route turns at")
 	t.check(not watcher.asks(_frame_at(start)), "nor while the park is out of her view")
 	view.show_rect(park)
 	t.check(watcher.asks(_frame_at(start)), "the park coming into her view asks")
 	watcher.shown()
+	t.check(not watcher.is_obsolete(_frame_at(Vector2i(start.x + 2, start.y))),
+			"the thought of the park in view is not obsolete for a step: it asks no move of her")
 	view.hide_rects()
 	view.show_rect(park)
 	t.check(not watcher.asks(_frame_at(start)), "and only that once: the park still in view asks no more")
 	var in_the_park := CityMap.block_rect(park_block).get_center()
 	var late := WayToParkWatcher.new(map, view)
 	late.begin_walk(route)
-	t.check(not late.asks(_frame_at(in_the_park)), "in the park it stops")
-	t.check(not late.asks(_frame_at(start)), "and stays stopped for the rest of the walk")
+	t.check(not late.asks(_frame_at(in_the_park, eight)), "in the park it stops")
+	t.check(not late.asks(_frame_at(start, eight)), "and stays stopped for the rest of the walk")
 	late.begin_walk(route)
-	t.check(late.asks(_frame_at(start)), "a retried day 1 starts it again")
+	late.asks(_frame_at(start, eight))
+	t.check(late.asks(_frame_at(start)), "a retried day 1 counts its doorstep seconds from the start again")
+	var walked_off := WayToParkWatcher.new(map, _View.new())
+	walked_off.begin_walk(route)
+	walked_off.asks(_frame_at(start, 1.0))
+	walked_off.asks(_frame_at(Vector2i(start.x + 2, start.y), 1.0))
+	t.check(not walked_off.asks(_frame_at(start, eight)), "a walk off the doorstep never asks the start's thought")
 	var seen_at_the_start := WayToParkWatcher.new(map, view)
 	seen_at_the_start.begin_walk(route)
 	seen_at_the_start.shown()
-	t.check(not seen_at_the_start.asks(_frame_at(start)),
+	t.check(not seen_at_the_start.asks(_frame_at(start, eight)),
 			"a park already in view when the start's bubble goes up is not shown a second time")
 
 ## **On a route she has walked before the start asks nothing** (`TutorialRoute.is_walked_again()`,
@@ -784,7 +802,8 @@ func _test_a_walked_again_route_asks_nothing_at_the_start(t: TestRunner) -> void
 	var watcher := WayToParkWatcher.new(map, view)
 	watcher.begin_walk(route)
 	var start := Vector2i(2, 2)
-	t.check(not watcher.asks(_frame_at(start)), "a walked-again route asks nothing as play starts")
+	t.check(not watcher.asks(_frame_at(start, WayToParkWatcher.ON_THE_DOORSTEP_SECONDS + 1.0)),
+			"a walked-again route asks nothing at the start, however long she stands")
 	view.show_rect(map.tile_rect_to_world(CityMap.block_rect(park_block)))
 	t.check(watcher.asks(_frame_at(start)), "and asks when the park comes into view")
 

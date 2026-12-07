@@ -137,6 +137,11 @@ const THOUGHT_FINE_FAR := "Loud, but across the street. We're fine."
 const THOUGHT_FINE_ROOM := "We can squeeze past this one."
 const THOUGHT_FINE_QUIET := "That one is quiet. We can walk past it."
 const THOUGHT_PARK := "A park will get her to sleep."
+## The glow's line, said on the teaching line once a run when a thing a thought has named wears its rim:
+## what a rim means, and for a thing to cross for the reason to cross (`HudLines`). Open to the player's
+## overturn.
+const GLOW_LESSON := "A glow means its noise is reaching her."
+const GLOW_LESSON_CROSS := "A glow means its noise is reaching her. That's why we cross."
 const THOUGHT_CHALK_MARK := "What is that mark?"
 const THOUGHT_GUARD_HUT := "We can walk through the guard hut."
 ## The four screen directions as the wrong-way line says them.
