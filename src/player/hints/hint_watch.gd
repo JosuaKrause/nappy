@@ -5,8 +5,9 @@ extends Node
 ## at the moment it applies (curly-moose #819). One bubble at a time, the watchers' order being the
 ## priority (`SimulationBuilder` lists them): a hint that loses is neither shown nor counted, so it
 ## keeps its shows for a moment it wins, and **a higher hint that comes to apply replaces a lower one
-## that is up**. **The exclamation mark wins over every bubble**: while it is up the bubble waits,
-## since the mark is the only cue that gives an instruction about danger (**cues**). A show is
+## that is up once that one has stood `STAND_SECONDS`, or at once when the higher one pre-empts**
+## (`HintWatcher.pre_empts()`: turn back, back to route and the crosswalk, which correct what she does now).
+## **The exclamation mark wins over every bubble**: while it is up the bubble waits, since the mark is the only cue that gives an instruction about danger (**cues**). A show is
 ## counted in the run's `HintLedger` and said in the run log.
 ##
 ## **What the cloud says is reported through one place** (`_raise_the_bubble()` and
@@ -39,6 +40,11 @@ extends Node
 
 ## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
+## How long, in seconds, a standing bubble stands before another thought replaces it, unless the new one
+## pre-empts (`HintWatcher.pre_empts()`): a thought that is replaced within a fraction of a second is the flood the
+## player warned of (inbox #2040 in dappled-hawk). The waiting thought is asked every tick and goes up when the second
+## is over if it still holds.
+const STAND_SECONDS := 1.0
 ## How long, in seconds, a bubble its watcher takes down early must have stood to count as a show.
 const COUNTED_AFTER_SECONDS := 1.0
 ## How long, in seconds, a bubble stands once it is obsolete: she does what it asks, or the arrow it
@@ -190,7 +196,7 @@ func _physics_process(delta: float) -> void:
 	if _player.alert_level() != Stroller.Alert.NONE:
 		_lower_the_bubble()
 		return
-	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing)):
+	if _showing != null and (winner == null or _rank(winner) >= _rank(_showing) or _must_wait_for_the_standing(winner)):
 		_keep_showing(frame)
 		return
 	if winner != null:
@@ -216,6 +222,10 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 				_winning_picture = picture
 				_winning_sign = _signs.of(watcher.kind(), watcher.direction())
 	return winner
+
+## Whether the standing bubble has stood less than `STAND_SECONDS` and `winner` does not pre-empt it.
+func _must_wait_for_the_standing(winner: HintWatcher) -> bool:
+	return not winner.pre_empts() and _show_seconds - _left < STAND_SECONDS
 
 func _rank(watcher: HintWatcher) -> int:
 	return _watchers.find(watcher)

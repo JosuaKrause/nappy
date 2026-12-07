@@ -44,6 +44,12 @@ func shows_a_run() -> int:
 func counts_per_thing() -> bool:
 	return false
 
+## **Whether this hint corrects what she does this moment** (pressed against a barrier, off the route, on the
+## carriageway away from the stripes), so that it replaces a standing thought at once; any other hint waits
+## until the standing thought has stood `HintWatch.STAND_SECONDS`.
+func pre_empts() -> bool:
+	return false
+
 ## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
 ## up: a thought that asks no move, which must not follow hard on one that did.
 func rests_after_another() -> bool:
