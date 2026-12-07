@@ -21,11 +21,12 @@ extends HintWatcher
 ## crosswalk begins, a tile of both corridors, which has no one way off the carriageway), the stripes
 ## and the road read no direction, and the last one read is kept.
 ##
-## **Not while she already crosses** (inbox #2042 and #2043 in dappled-hawk): on the stripes or the road, on the corner square headed across, on the far sidewalk, or stepping toward the carriageway the arrow's
-## way, the bubble does not ask, and one that is up is obsolete (`is_obsolete()`): it goes after its second,
-## the arrow staying while it is true. Walking straight on over the corner square along her own street is not
-## crossing, so the thought stands (the narrowing of striped-llama's pick, open to the player's overturn): her
-## place is `HerPlace`'s, against her own street.
+## **Not while she already crosses** (inbox #2042 and #2043 in dappled-hawk): between her own street's sidewalks (its
+## stripes or road, whatever her heading), on the junction's corner square or a side street's stripes in her sidewalk's
+## band only headed across, or stepping toward the carriageway the arrow's way, the bubble does not ask, and one that is
+## up is obsolete (`is_obsolete()`): it goes after its second, the arrow staying while it is true. Walking straight on
+## along her own street through the junction is not crossing, so the thought stands the whole way (the orchestrator's
+## narrowing of striped-llama's pick, open to the player's overturn): her place is `HerPlace`'s, against her own street.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: **the crossing gate**, which shows the
 ## crosswalk only where one is near enough to be the answer. Its cost: a sidewalk closed with no
@@ -79,8 +80,8 @@ func direction() -> Vector2i:
 func is_over(_frame: HintFrame) -> bool:
 	return _direction != _shown_direction
 
-## Whether she is off her sidewalk's own ground (the corner square, the stripes, the road) or steps
-## toward the carriageway the arrow's way: she already crosses.
+## Whether she already crosses her own street (`_crosses()`): between its sidewalks, across it, headed across from the
+## junction's tiles in her sidewalk's band, or stepping toward the carriageway the arrow's way.
 ##
 ## Overrides HintWatcher.is_obsolete.
 func is_obsolete(frame: HintFrame) -> bool:
@@ -102,18 +103,23 @@ func shown() -> void:
 	_armed = false
 	_shown_direction = _direction
 
-## Whether she already crosses her own street: on its carriageway or stripes, on the junction's corner square only
-## headed across (walking straight on over it she is still on her sidewalk), on its far sidewalk, or stepping toward the
-## carriageway the arrow's way. The corner square and the far sidewalk are read from `HerPlace`, as the thoughts about a
-## seen thing read it.
+## Whether she already crosses her own street, read from her own street's `HerPlace` and nothing else: between its two
+## sidewalks (its carriageway or its stripes, whatever her heading: she gets there only by leaving her sidewalk toward
+## the far one), on its far sidewalk where the junction's corner square lies, or on a tile of her own sidewalk's band
+## that has no one way off the carriageway (the corner square, a side street's stripes laid across the band) only headed
+## across; walking straight on over those she is still on her sidewalk. On a sidewalk tile with one way off the
+## carriageway she crosses stepping toward it. Walking on along the far sidewalk is not crossing: the arrow pointing back
+## ends the bubble there (`is_over()`).
 func _crosses(frame: HintFrame) -> bool:
-	var tile := _map.world_to_tile(frame.position())
-	var inward := _map.pavement_inward(tile)
-	if inward == Vector2i.ZERO:
-		if _place == null or _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
-			return true
-		return _place.at(frame) != HerPlace.Kind.ON_HER_SIDE or _place.street().is_headed_across(frame.heading())
-	return frame.heading().normalized().dot(Vector2(-inward)) >= ALONG_COSINE
+	var inward := _map.pavement_inward(_map.world_to_tile(frame.position()))
+	if inward != Vector2i.ZERO:
+		return frame.heading().normalized().dot(Vector2(-inward)) >= ALONG_COSINE
+	if _place == null:
+		return false
+	var street := _place.street()
+	if street.is_between_the_sidewalks(frame.position()) or _place.at(frame) != HerPlace.Kind.ON_HER_SIDE:
+		return true
+	return street.is_headed_across(frame.heading())
 
 func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
 	var inward := _map.pavement_inward(_map.world_to_tile(frame.position()))

@@ -5,8 +5,8 @@ extends RefCounted
 ## side, is obsolete once she is crossing its street or is across it, and is asked about the far side of this
 ## street, never another. **On her side** is every place that is not the other two, her own street's junction
 ## stripes included: they cross a side street, not this one. **Crossing it** is on the carriageway or the
-## stripes of its street, headed across (her heading more across the street's axis than along it, toward the far
-## sidewalk). **Across it** is on the far sidewalk of its street. A point on another street, offset from this
+## stripes of its street, headed across (at least as much across the street's axis as along it, a diagonal included, toward the far
+## sidewalk: `FarSidewalk.is_headed_across()`). **Across it** is on the far sidewalk of its street. A point on another street, offset from this
 ## one's line as it may be before a turn into it, is on neither.
 
 ## Where she stands.

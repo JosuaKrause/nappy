@@ -314,7 +314,7 @@ func run(t: TestRunner) -> void:
 	_test_the_zebra_stays_down_off_the_route_before_the_park(t)
 	_test_the_zebra_neither_asks_nor_stays_while_she_uses_the_crosswalk(t)
 	_test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t)
-	_test_cross_the_street_stands_walking_straight_on_over_a_corner_square_and_is_obsolete_crossing_from_it(t)
+	_test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is_obsolete_crossing_from_it(t)
 	_test_the_way_to_the_park_asks_at_the_start_and_when_the_park_comes_into_view(t)
 	_test_a_walked_again_route_asks_nothing_at_the_start(t)
 	_test_turn_back_waits_until_she_has_pressed_into_a_closure(t)
@@ -666,33 +666,42 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 			"the arrow she is following stays true on the stripes")
 	events.free()
 
-## **The corner square counts as crossing only headed across**: her own street runs on through a junction, whose corner
-## square is a sidewalk tile of both corridors. Walking straight on over it she stays on her sidewalk and the thought stands;
-## stepping off it across the street, straight or on a diagonal, she crosses and it is obsolete.
-func _test_cross_the_street_stands_walking_straight_on_over_a_corner_square_and_is_obsolete_crossing_from_it(t: TestRunner) -> void:
+## **Walking straight on along her own street through a junction, the thought stands the whole way**: the junction's corner
+## square and the side street's crosswalk stripes laid across her sidewalk band are tiles with no one way off the carriageway, and
+## they are her side, not her own street's carriageway. Stepping off them across her street, straight or on a diagonal, or
+## onto her own street's carriageway, she crosses and the thought is obsolete.
+func _test_cross_the_street_stands_walking_straight_on_through_a_junction_and_is_obsolete_crossing_from_it(t: TestRunner) -> void:
 	var period := CityMap.period()
 	var map := _Ground.new()
 	var x0 := period
-	var y0 := 2 * period - 6
+	var y0 := 2 * period - 3
 	for y in range(y0 - 12, y0 + 12):
 		for offset in range(Tuning.STREET_WIDTH):
 			var type := GameEnums.TileType.ROAD
 			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
 				type = GameEnums.TileType.SIDEWALK
 			map.lay(Vector2i(x0 + offset, y), type)
+	# The side street's carriageway crosses at rows 2 and 3 of the junction box: its crosswalk stripes lie across her band.
+	for row: int in [2 * period + 2, 2 * period + 3]:
+		for column in range(Tuning.STREET_WIDTH):
+			map.lay(Vector2i(x0 + column, row), GameEnums.TileType.CROSSING)
 	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
-	var corner := Vector2i(x0, 2 * period)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, y0 + 2), Vector2i.ONE)).get_center(), 40.0)
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(Vector2i(x0 + 1, 2 * period + 6), Vector2i.ONE)).get_center(), 40.0)
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
-	t.check(map.pavement_inward(corner) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
-	t.check(watcher.asks(_frame_at(Vector2i(x0, y0), 0.1, Vector2.DOWN)), "walking down her closed sidewalk it asks")
-	t.check(not watcher.is_obsolete(_frame_at(corner, 0.1, Vector2.DOWN)),
-			"walking straight on over the corner square it stands")
-	t.check(watcher.is_obsolete(_frame_at(corner, 0.1, Vector2.RIGHT)), "crossing from the corner square it is obsolete")
-	t.check(watcher.is_obsolete(_frame_at(corner, 0.1, Vector2(1.0, 1.0).normalized())),
-			"also on a diagonal across the street")
-	t.check(not watcher.is_obsolete(_frame_at(corner, 0.1, Vector2.LEFT)), "and not headed back away from the street")
+	t.check(map.pavement_inward(Vector2i(x0, 2 * period)) == Vector2i.ZERO, "the corner square has no one way off the carriageway")
+	t.check(watcher.asks(_frame_at(Vector2i(x0, y0), 0.1, Vector2.DOWN)),
+			"walking down her sidewalk with a body beyond the junction it asks")
+	for column: int in [x0, x0 + 1]:
+		for row in range(y0, 2 * period + 6):
+			t.check(not watcher.is_obsolete(_frame_at(Vector2i(column, row), 0.1, Vector2.DOWN)),
+					"straight on at column %d row %d it stands" % [column - x0, row - 2 * period])
+	var on_the_stripes := Vector2i(x0, 2 * period + 2)
+	t.check(watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2.RIGHT)), "stepping off the side street's stripes across her street it is obsolete")
+	t.check(watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2(1.0, 1.0).normalized())), "also on a diagonal across her street")
+	t.check(not watcher.is_obsolete(_frame_at(on_the_stripes, 0.1, Vector2.LEFT)), "and not headed back away from the street")
+	t.check(watcher.is_obsolete(_frame_at(Vector2i(x0 + 2, 2 * period + 2), 0.1, Vector2.DOWN)),
+			"on her own street's carriageway or stripes it is obsolete whatever her heading")
 	events.free()
 
 ## **Going the wrong way is answered with the turn-around and never with the crosswalk**
