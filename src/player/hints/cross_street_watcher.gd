@@ -114,7 +114,7 @@ func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
 	var way := HerWay.straight_on(_map, frame.position(), frame.heading())
 	var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
 	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, way.length()) \
-			and street.is_a_way_across(_events, _crossings, way.length())
+			and street.is_a_way_across(_events, _crossings, 0.0, way.length())
 
 ## Whether a solid body in view stands on her sidewalk's stretch and leaves her no room: not a checkpoint's
 ## hut, post or boom, which are answered at the door and not by crossing.

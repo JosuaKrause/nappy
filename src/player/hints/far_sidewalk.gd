@@ -103,21 +103,26 @@ func room_beside(body: Vector2, half_width: float) -> float:
 ## Her sidewalk's stretch from the point of her way `px` along the street, as a world rectangle: the
 ## width of both lanes.
 func her_stretch(px: float) -> Rect2:
-	return _band(-_edge_minus, _edge_plus, px)
+	return _band(-_edge_minus, _edge_plus, 0.0, px)
 
-## The far sidewalk's stretch beside her own: the width of its lanes, `px` along the street.
-func _far_stretch(px: float) -> Rect2:
+## How far `point` is along the street from the point of her way, in pixels, negative behind it.
+func along_of(point: Vector2) -> float:
+	return (point - _on_way).dot(_axis)
+
+## The far sidewalk's stretch from `from_px` to `to_px` along the street: the width of its lanes.
+func _far_stretch(from_px: float, to_px: float) -> Rect2:
 	if _far_lanes.is_empty():
 		return Rect2()
-	return _band(_far_edge(true), _far_edge(false), px)
+	return _band(_far_edge(true), _far_edge(false), from_px, to_px)
 
-## Whether crossing is an answer to a body shutting her sidewalk: a far sidewalk whose stretch of `px` has
+## Whether crossing is an answer: a far sidewalk whose stretch from `from_px` to `to_px` along the street has
 ## every tile open and no body centred on it that leaves her no room (a checkpoint's hut, post or boom always
-## shuts it), and a crosswalk within ten tiles (`crossings`).
-func is_a_way_across(events: EventManager, crossings: NearestCrossing, px: float) -> bool:
+## shuts it), and a crosswalk within ten tiles (`crossings`). The stretch is the one she would walk: the
+## whole of her own sidewalk's for a body shutting it, abreast of a noise for a thing to avoid.
+func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: float, to_px: float) -> bool:
 	if _far_lanes.is_empty():
 		return false
-	var stretch := _far_stretch(px)
+	var stretch := _far_stretch(from_px, to_px)
 	for body in events.bodies_centred_on(stretch):
 		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.body_position(), body.solid_reach()) <= FAR_ROOM:
 			return false
@@ -145,9 +150,9 @@ func _far_room_beside(body: Vector2, half_width: float) -> float:
 	var offset := _across_of(body)
 	return maxf(_far_edge(false) - (offset + half_width), (offset - half_width) - _far_edge(true))
 
-func _band(low: float, high: float, px: float) -> Rect2:
-	var corner := _on_way + _across * low
-	var far := _on_way + _across * high + _axis * px
+func _band(low: float, high: float, from_px: float, to_px: float) -> Rect2:
+	var corner := _on_way + _across * low + _axis * from_px
+	var far := _on_way + _across * high + _axis * to_px
 	return Rect2(corner, Vector2.ZERO).expand(far)
 
 func _tiles_of(rect: Rect2) -> Array[Vector2i]:

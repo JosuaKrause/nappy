@@ -15,15 +15,14 @@ at the near side of the vans' street), and a `SHOWS` line with each bubble's sec
 
 | Seed | Market stall | Dog walker | Leaf blower | Man shouting |
 |---|---|---|---|---|
-| 4400 | fine, far 1.5 s | cross 7.1 s | none | between 16.1 s |
+| 4400 | fine, far 1.5 s | cross 5.8 s | none | between 16.1 s |
 | 5152 | fine, far 1.6 s | cross 6.4 s | not that way 10.9 s | between 16.8 s |
 | 71717 | fine, far 2.1 s | cross 6.4 s | not that way 10.9 s | between 16.5 s |
-| 4431 | fine, far 1.5 s | cross 7.1 s | not that way 12.6 s | keep away 17.4 s (she overtakes him) |
+| 4431 | fine, far 1.5 s | cross 5.8 s | not that way 12.6 s | keep away 17.4 s (she overtakes him) |
 | 5165 | fine, far 2.1 s | cross 6.4 s | none | between 16.5 s |
-| 71808 | fine, far 1.2 s | cross 7.1 s | none | between 16.6 s |
+| 71808 | fine, far 1.2 s | cross 5.8 s | none | between 16.6 s |
 
-The way-to-the-park thought goes up at 0.1 s and again at 21 to 23 s. Seed 71808 also has *not that way* for the cafe
-tables at 6.4 s, replaced after 0.7 s by the dog walker (a show given back). On 5152, 71717 and 5165 the cross-the-street
+The way-to-the-park thought goes up at 0.1 s and again at 21 to 23 s. On 5152, 71717 and 5165 the cross-the-street
 thought goes up at 6.2 s for a body on her sidewalk and is replaced 0.1 s later by the dog walker's, which says the same
 (a show given back).
 
@@ -32,11 +31,13 @@ extras are *not that way* for the leaf blower (4431) and the ice cream van (5165
 
 ## What a first sight is read from, and why a row differs from what one would expect
 
-- **The dog walker is *cross* on all six seeds.** His field (reach 105 px) does not touch the far sidewalk, a crosswalk is
-  near and the far tiles are open; crossing is refused only by a body that leaves her no room on the far sidewalk
-  (`FarSidewalk.FAR_ROOM`: a body's reach, `solid_reach()`, is where her centre rests against it, so it holds one radius
-  already, and what is left to the curb must hold the other). A skip on the far sidewalk leaves 26 px and she passes; cafe
-  tables leave 8 and she does not.
+- **The dog walker is *cross* on all six seeds.** He comes into view from the junction where the crosswalk is (5.8 to 6.4 s).
+  His field (reach 105 px) does not touch the far sidewalk, a crosswalk is near and the far sidewalk is open abreast of
+  him: crossing is refused only by a body centred on the far sidewalk between where he is first heard and where he is left
+  behind that leaves her no room (`FarSidewalk.FAR_ROOM`: a body's reach, `solid_reach()`, is where her centre rests
+  against it, so it holds one radius already, and what is left to the curb must hold the other). The market stall on
+  the far sidewalk, which leaves 4 px, stands before that stretch and does not shut it; a body that stood abreast of
+  him with that little room would.
 - **The leaf blower is *not that way* where her route turns off the street it stands on.** At first sight its noise
   reaches her route's line at 0.0 to 5.6 a second, under the walking decay of 6, and the street straight on is the one it
   stands on, where it is 30 to 48 px off her own sidewalk's line at 32 to 35 a second.

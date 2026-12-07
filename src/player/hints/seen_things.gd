@@ -200,11 +200,14 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE
 
 ## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which
-## is open, with a crosswalk within ten tiles of her.
+## is open abreast of the noise (the stretch she would walk beside it, from where it is first heard to where it
+## is left behind), with a crosswalk within ten tiles of her.
 func _crossing_answers(event: EventInstance, way: HerWay, street: FarSidewalk) -> bool:
 	if not street.has_a_far_side():
 		return false
 	if event.loudest_at(street.farthest_far_lane_from(event.body_position())) > 0.0:
 		return false
 	var here := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
-	return here.is_a_way_across(_events, _crossings, HerWay.LOOK_PX)
+	var along := here.along_of(event.body_position())
+	return here.is_a_way_across(_events, _crossings, maxf(along - event.heard_within(), 0.0),
+			maxf(along + event.heard_within(), FarSidewalk.LANE))

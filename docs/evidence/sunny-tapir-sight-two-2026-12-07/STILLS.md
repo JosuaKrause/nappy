@@ -5,7 +5,7 @@ walked from the doorstep by the probe's `WALKSCRIPT` as letters (`--walk` with `
 form does not move her), the seconds the wait. **The game's own events are not the probe's**: it draws its own events and
 crowd, so these are the moments the real game raised a cloud near the probe's times, each after her first step.
 
-- `still-cross-dog-walker-day1-seed4400-7.8s.png`: *cross*. The man walking a dog comes down her sidewalk, his barking
+- `still-cross-dog-walker-day1-seed4400-6.9s.png`: *cross*. The man walking a dog comes down her sidewalk, his barking
   beyond the far sidewalk; the cloud holds him with three sound lines, "That's loud. Let's cross at the crosswalk."
 - `still-keep-away-man-shouting-day1-seed4431-18.1s.png` and `still-keep-away-man-shouting-day1-seed4400-18.5s.png`:
   *keep away*. The man shouting stands at the corner ahead; the cloud holds him with sound lines, "That's loud. Let's keep

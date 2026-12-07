@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_where_asked_picks_her_sidewalk_or_elsewhere(t)
 	_test_between_is_for_a_beat_that_reaches_the_far_sidewalk_too(t)
 	_test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t)
+	_test_a_body_far_past_the_noise_does_not_shut_crossing(t)
 	_test_not_that_way_is_a_loud_thing_on_the_street_the_route_turns_off(t)
 	_test_loud_but_across_the_street_is_for_a_thing_across_the_street(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
@@ -65,6 +66,7 @@ func _thing(at: Vector2, rate: float, reach: float, row := "events/thing") -> Fa
 	thing.field_peak = 5.0 if rate > 0.0 else 0.0
 	thing.loudest_rate = rate
 	thing.loudest_reach = reach
+	thing.heard = reach
 	thing.row_name = row
 	return thing
 
@@ -301,6 +303,31 @@ func _test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t: TestRun
 		events.free()
 		dog.free()
 		body.free()
+
+## **The far sidewalk is open abreast of the noise**, from where it is first heard to where it is left
+## behind: a wide body on the far sidewalk before or past that is no reason to keep away.
+func _test_a_body_far_past_the_noise_does_not_shut_crossing(t: TestRunner) -> void:
+	var map := _street()
+	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var dog := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 100.0)
+	dog.beating = true
+	var stall := _thing(Vector2(float(CityMap.period() + 5) * _tile, _her(7).y + 10.0 * _tile), 0.0, 0.0)
+	stall.solid = true
+	stall.solid_extent = 40.0
+	events.bodies.append(stall)
+	var before := _thing(Vector2(float(CityMap.period() + 5) * _tile, _her(2).y), 0.0, 0.0)
+	before.solid = true
+	before.solid_extent = 40.0
+	events.bodies.append(before)
+	_everywhere(dog, events)
+	var found := _walking(map, events, _her(2)).nearest(_all())
+	t.check(found != null and found.case() == SeenCase.Kind.CROSS,
+			"a wide body on the far sidewalk before the noise is heard and one ten tiles past it leave crossing the answer")
+	events.free()
+	dog.free()
+	stall.free()
+	before.free()
 
 ## **Not that way**: a route that turns off a street where a loud thing stands on the street straight on, whose
 ## field is too weak to reach the route's own line.

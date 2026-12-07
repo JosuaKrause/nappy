@@ -94,20 +94,20 @@ func _test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_nea
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var crossings := NearestCrossing.new(map)
 	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
-	t.check(street.is_a_way_across(events, crossings, 320.0), "open across with a crosswalk near: crossing is an answer")
+	t.check(street.is_a_way_across(events, crossings, 0.0, 320.0), "open across with a crosswalk near: crossing is an answer")
 	events.stand_a_body(_her_line() + Vector2(160.0, 100.0), 8.0)
-	t.check(street.is_a_way_across(events, crossings, 320.0),
+	t.check(street.is_a_way_across(events, crossings, 0.0, 320.0),
 			"a narrow body at the far sidewalk's edge leaves her room to pass: crossing is still an answer")
 	events.stand_a_body(_her_line() + Vector2(144.0, 100.0), 40.0)
-	t.check(not street.is_a_way_across(events, crossings, 320.0), "a body on the far stretch that leaves her no room: it is not")
+	t.check(not street.is_a_way_across(events, crossings, 0.0, 320.0), "a body on the far stretch that leaves her no room: it is not")
 	var shut := _street()
 	shut.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
 	shut.close(Vector2i(CityMap.period() + 4, CityMap.period() + 12))
 	var bare := _Events.new(Shipped.rows(), EventSurroundings.new())
-	t.check(not FarSidewalk.new(shut, _her_line(), Vector2.DOWN).is_a_way_across(bare, NearestCrossing.new(shut), 320.0),
+	t.check(not FarSidewalk.new(shut, _her_line(), Vector2.DOWN).is_a_way_across(bare, NearestCrossing.new(shut), 0.0, 320.0),
 			"a closed tile on the far stretch: it is not")
 	var none := NearestCrossing.new(_street())
-	t.check(not street.is_a_way_across(bare, none, 320.0), "with no crosswalk within ten tiles there is nothing to cross by")
+	t.check(not street.is_a_way_across(bare, none, 0.0, 320.0), "with no crosswalk within ten tiles there is nothing to cross by")
 	events.free()
 	bare.free()
 

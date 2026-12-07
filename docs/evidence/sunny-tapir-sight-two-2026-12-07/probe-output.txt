@@ -11,19 +11,19 @@ BUBBLES day 1 seed 4400 [bare]: 75 lines, walked 25.5 s
     5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
     5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
     5.5 DOWN
+    5.8 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
     6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
     6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
     6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
-    7.1 UP walk_wide/cross/dog_walker dir (0, 0), 132 px away
     7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
     7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
-    8.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.10 s)
     8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
     8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
     8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
-    9.3 DOWN
     9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
     9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
    10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
@@ -79,7 +79,7 @@ BUBBLES day 1 seed 4400 [bare]: 75 lines, walked 25.5 s
    24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
    25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
    25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
-SHOWS day 1 seed 4400 [bare]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 7.1..9.3 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
+SHOWS day 1 seed 4400 [bare]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 5.8..8.4 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5152 [bare]: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
 BUBBLES day 1 seed 5152 [bare]: 52 lines, walked 26.1 s
@@ -88,17 +88,17 @@ BUBBLES day 1 seed 5152 [bare]: 52 lines, walked 26.1 s
     5.6 DOWN
     6.2 UP cross_street/-/- dir (0, -1), 0 px away
     6.4 GIVEN_BACK (thought bubble: cross_street replaced after 0.10 s, its show given back)
-    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 221 px away
+    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     7.7 VAN moving_van tile (61, 89) inward (0, 0) in view false asks false, 319 px away
     7.8 VAN moving_van tile (61, 90) inward (1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     8.2 VAN moving_van tile (61, 91) inward (1, 0) in view false asks false, 275 px away
     8.5 VAN moving_van tile (61, 92) inward (1, 0) in view false asks false, 248 px away
-    8.8 OBSOLETE (thought bubble: walk_wide obsolete after 2.40 s)
     8.8 VAN moving_van tile (61, 93) inward (1, 0) in view false asks false, 223 px away
     8.9 VAN moving_van tile (61, 93) inward (1, 0) in view true asks false, 214 px away
+    9.0 DOWN
     9.2 VAN moving_van tile (61, 94) inward (1, 0) in view true asks false, 189 px away
     9.5 VAN moving_van tile (61, 95) inward (1, 0) in view true asks false, 165 px away
-    9.9 DOWN
     9.9 VAN moving_van tile (61, 96) inward (1, 0) in view true asks false, 134 px away
    10.3 VAN moving_van tile (61, 97) inward (1, 0) in view true asks false, 107 px away
    10.6 VAN moving_van tile (61, 98) inward (0, 0) in view true asks false, 91 px away
@@ -135,7 +135,7 @@ BUBBLES day 1 seed 5152 [bare]: 52 lines, walked 26.1 s
    25.6 VAN moving_van tile (61, 133) inward (1, 0) in view false asks false, 284 px away
    25.7 DOWN
    26.0 VAN moving_van tile (62, 133) inward (0, 0) in view false asks false, 264 px away
-SHOWS day 1 seed 5152 [bare]: way_to_park/-/- 0.1..1.6 | walk_past/fine_far/market_stall 1.6..5.6 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.9 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+SHOWS day 1 seed 5152 [bare]: way_to_park/-/- 0.1..1.6 | walk_past/fine_far/market_stall 1.6..5.6 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71717 [bare]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 BUBBLES day 1 seed 71717 [bare]: 80 lines, walked 26.1 s
@@ -149,20 +149,20 @@ BUBBLES day 1 seed 71717 [bare]: 80 lines, walked 26.1 s
     6.2 UP cross_street/-/- dir (0, -1), 0 px away
     6.2 VAN moving_van tile (95, 89) inward (0, 1) in view false asks true, 243 px away
     6.4 GIVEN_BACK (thought bubble: cross_street replaced after 0.10 s, its show given back)
-    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 221 px away
+    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     6.4 VAN moving_van tile (96, 89) inward (0, 1) in view false asks true, 234 px away
     6.8 VAN moving_van tile (97, 89) inward (0, 1) in view false asks true, 220 px away
     7.1 VAN moving_van tile (98, 89) inward (0, 0) in view false asks false, 212 px away
     7.4 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 209 px away
     7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 245 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
     8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
-    8.8 OBSOLETE (thought bubble: walk_wide obsolete after 2.40 s)
     8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
     8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
     9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
     9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
-    9.9 DOWN
     9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
    10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
    10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
@@ -219,7 +219,7 @@ BUBBLES day 1 seed 71717 [bare]: 80 lines, walked 26.1 s
    25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 223 px away
    25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 232 px away
    26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 260 px away
-SHOWS day 1 seed 71717 [bare]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.9 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+SHOWS day 1 seed 71717 [bare]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4431 [bare]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
 BUBBLES day 1 seed 4431 [bare]: 72 lines, walked 25.5 s
@@ -230,19 +230,19 @@ BUBBLES day 1 seed 4431 [bare]: 72 lines, walked 25.5 s
     5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
     5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
     5.5 DOWN
+    5.8 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
     6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
     6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
     6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
-    7.1 UP walk_wide/cross/dog_walker dir (0, 0), 132 px away
     7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
     7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
-    8.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.10 s)
     8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
     8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
     8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
-    9.3 DOWN
     9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
     9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
    10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
@@ -295,7 +295,7 @@ BUBBLES day 1 seed 4431 [bare]: 72 lines, walked 25.5 s
    24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
    25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
    25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
-SHOWS day 1 seed 4431 [bare]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 7.1..9.3 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
+SHOWS day 1 seed 4431 [bare]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 5.8..8.4 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5165 [bare]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 BUBBLES day 1 seed 5165 [bare]: 75 lines, walked 26.1 s
@@ -310,17 +310,17 @@ BUBBLES day 1 seed 5165 [bare]: 75 lines, walked 26.1 s
     6.1 DOWN
     6.2 UP cross_street/-/- dir (0, -1), 0 px away
     6.4 GIVEN_BACK (thought bubble: cross_street replaced after 0.10 s, its show given back)
-    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 221 px away
+    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
     7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
     8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
-    8.8 OBSOLETE (thought bubble: walk_wide obsolete after 2.40 s)
     8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
     8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
     9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
     9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
-    9.9 DOWN
     9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
    10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
    10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
@@ -374,25 +374,23 @@ BUBBLES day 1 seed 5165 [bare]: 75 lines, walked 26.1 s
    25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 113 px away
    25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 109 px away
    26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 102 px away
-SHOWS day 1 seed 5165 [bare]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+SHOWS day 1 seed 5165 [bare]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71808 [bare]: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
-BUBBLES day 1 seed 71808 [bare]: 71 lines, walked 25.5 s
+BUBBLES day 1 seed 71808 [bare]: 69 lines, walked 25.5 s
     0.1 UP way_to_park/-/- dir (0, 0), 0 px away
     1.2 UP walk_past/fine_far/market_stall dir (0, 0), 357 px away
     5.2 DOWN
-    6.4 UP walk_wide/not_that_way/cafe_tables dir (0, 0), 340 px away
-    7.1 GIVEN_BACK (thought bubble: walk_wide/cafe_tables replaced after 0.60 s, its show given back)
-    7.1 UP walk_wide/cross/dog_walker dir (0, 0), 132 px away
+    5.8 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     7.1 VAN moving_van tile (61, 84) inward (0, 0) in view false asks false, 319 px away
     7.2 VAN moving_van tile (61, 83) inward (1, 0) in view false asks false, 310 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     7.6 VAN moving_van tile (61, 82) inward (1, 0) in view false asks false, 275 px away
     7.9 VAN moving_van tile (61, 81) inward (1, 0) in view false asks false, 248 px away
-    8.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.10 s)
     8.3 VAN moving_van tile (61, 80) inward (1, 0) in view true asks false, 214 px away
+    8.4 DOWN
     8.6 VAN moving_van tile (61, 79) inward (1, 0) in view true asks false, 189 px away
     8.9 VAN moving_van tile (61, 78) inward (1, 0) in view true asks false, 165 px away
-    9.3 DOWN
     9.3 VAN moving_van tile (61, 77) inward (1, 0) in view true asks false, 134 px away
     9.7 VAN moving_van tile (61, 76) inward (1, 0) in view true asks false, 107 px away
    10.0 VAN moving_van tile (61, 75) inward (0, 0) in view true asks false, 91 px away
@@ -449,7 +447,7 @@ BUBBLES day 1 seed 71808 [bare]: 71 lines, walked 25.5 s
    24.7 VAN moving_van tile (61, 41) inward (1, 0) in view true asks false, 96 px away
    25.1 DOWN
    25.4 VAN moving_van tile (62, 41) inward (0, 0) in view true asks false, 82 px away
-SHOWS day 1 seed 71808 [bare]: way_to_park/-/- 0.1..1.2 | walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/not_that_way/cafe_tables 6.4..7.1 | walk_wide/cross/dog_walker 7.1..9.3 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+SHOWS day 1 seed 71808 [bare]: way_to_park/-/- 0.1..1.2 | walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.8..8.4 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
 [RunState] run started, seed=2
 WALKSCRIPT day 2 seed 4400 [bare]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.55@18.4@
 BUBBLES day 2 seed 4400 [bare]: 68 lines, walked 29.0 s
@@ -856,19 +854,19 @@ BUBBLES day 1 seed 4400 [crowd]: 75 lines, walked 25.5 s
     5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
     5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
     5.5 DOWN
+    5.8 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
     6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
     6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
     6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
-    7.1 UP walk_wide/cross/dog_walker dir (0, 0), 132 px away
     7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
     7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
-    8.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.10 s)
     8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
     8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
     8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
-    9.3 DOWN
     9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
     9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
    10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
@@ -924,7 +922,7 @@ BUBBLES day 1 seed 4400 [crowd]: 75 lines, walked 25.5 s
    24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
    25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
    25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
-SHOWS day 1 seed 4400 [crowd]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 7.1..9.3 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
+SHOWS day 1 seed 4400 [crowd]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 5.8..8.4 | walk_wide/between/homeless_yeller 16.1..19.2 | way_to_park/-/- 22.5..25.5
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5152 [crowd]: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
 BUBBLES day 1 seed 5152 [crowd]: 52 lines, walked 26.1 s
@@ -933,17 +931,17 @@ BUBBLES day 1 seed 5152 [crowd]: 52 lines, walked 26.1 s
     5.6 DOWN
     6.2 UP cross_street/-/- dir (0, -1), 0 px away
     6.4 GIVEN_BACK (thought bubble: cross_street replaced after 0.10 s, its show given back)
-    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 221 px away
+    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     7.7 VAN moving_van tile (61, 89) inward (0, 0) in view false asks false, 319 px away
     7.8 VAN moving_van tile (61, 90) inward (1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     8.2 VAN moving_van tile (61, 91) inward (1, 0) in view false asks false, 275 px away
     8.5 VAN moving_van tile (61, 92) inward (1, 0) in view false asks false, 248 px away
-    8.8 OBSOLETE (thought bubble: walk_wide obsolete after 2.40 s)
     8.8 VAN moving_van tile (61, 93) inward (1, 0) in view false asks false, 223 px away
     8.9 VAN moving_van tile (61, 93) inward (1, 0) in view true asks false, 214 px away
+    9.0 DOWN
     9.2 VAN moving_van tile (61, 94) inward (1, 0) in view true asks false, 189 px away
     9.5 VAN moving_van tile (61, 95) inward (1, 0) in view true asks false, 165 px away
-    9.9 DOWN
     9.9 VAN moving_van tile (61, 96) inward (1, 0) in view true asks false, 134 px away
    10.3 VAN moving_van tile (61, 97) inward (1, 0) in view true asks false, 107 px away
    10.6 VAN moving_van tile (61, 98) inward (0, 0) in view true asks false, 91 px away
@@ -980,7 +978,7 @@ BUBBLES day 1 seed 5152 [crowd]: 52 lines, walked 26.1 s
    25.6 VAN moving_van tile (61, 133) inward (1, 0) in view false asks false, 284 px away
    25.7 DOWN
    26.0 VAN moving_van tile (62, 133) inward (0, 0) in view false asks false, 264 px away
-SHOWS day 1 seed 5152 [crowd]: way_to_park/-/- 0.1..1.6 | walk_past/fine_far/market_stall 1.6..5.6 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.9 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+SHOWS day 1 seed 5152 [crowd]: way_to_park/-/- 0.1..1.6 | walk_past/fine_far/market_stall 1.6..5.6 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71717 [crowd]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 BUBBLES day 1 seed 71717 [crowd]: 80 lines, walked 26.1 s
@@ -994,20 +992,20 @@ BUBBLES day 1 seed 71717 [crowd]: 80 lines, walked 26.1 s
     6.2 UP cross_street/-/- dir (0, -1), 0 px away
     6.2 VAN moving_van tile (95, 89) inward (0, 1) in view false asks true, 243 px away
     6.4 GIVEN_BACK (thought bubble: cross_street replaced after 0.10 s, its show given back)
-    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 221 px away
+    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     6.4 VAN moving_van tile (96, 89) inward (0, 1) in view false asks true, 234 px away
     6.8 VAN moving_van tile (97, 89) inward (0, 1) in view false asks true, 220 px away
     7.1 VAN moving_van tile (98, 89) inward (0, 0) in view false asks false, 212 px away
     7.4 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 209 px away
     7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 245 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
     8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
-    8.8 OBSOLETE (thought bubble: walk_wide obsolete after 2.40 s)
     8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
     8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
     9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
     9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
-    9.9 DOWN
     9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
    10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
    10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
@@ -1064,7 +1062,7 @@ BUBBLES day 1 seed 71717 [crowd]: 80 lines, walked 26.1 s
    25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 223 px away
    25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 232 px away
    26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 260 px away
-SHOWS day 1 seed 71717 [crowd]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.9 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+SHOWS day 1 seed 71717 [crowd]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.0 | walk_wide/not_that_way/leaf_blower 10.9..14.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4431 [crowd]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
 BUBBLES day 1 seed 4431 [crowd]: 72 lines, walked 25.5 s
@@ -1075,19 +1073,19 @@ BUBBLES day 1 seed 4431 [crowd]: 72 lines, walked 25.5 s
     5.1 VAN moving_van tile (94, 84) inward (0, -1) in view false asks false, 269 px away
     5.4 VAN moving_van tile (95, 84) inward (0, -1) in view false asks false, 253 px away
     5.5 DOWN
+    5.8 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     5.8 VAN moving_van tile (96, 84) inward (0, -1) in view false asks false, 234 px away
     6.2 VAN moving_van tile (97, 84) inward (0, -1) in view false asks false, 220 px away
     6.5 VAN moving_van tile (98, 84) inward (0, 0) in view false asks false, 212 px away
     6.8 VAN moving_van tile (99, 84) inward (0, 0) in view false asks false, 209 px away
-    7.1 UP walk_wide/cross/dog_walker dir (0, 0), 132 px away
     7.2 VAN moving_van tile (99, 83) inward (-1, 0) in view false asks false, 245 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     7.6 VAN moving_van tile (99, 82) inward (-1, 0) in view false asks false, 275 px away
     7.9 VAN moving_van tile (99, 81) inward (-1, 0) in view false asks false, 248 px away
-    8.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.10 s)
     8.3 VAN moving_van tile (99, 80) inward (-1, 0) in view true asks false, 214 px away
+    8.4 DOWN
     8.6 VAN moving_van tile (99, 79) inward (-1, 0) in view true asks false, 189 px away
     8.9 VAN moving_van tile (99, 78) inward (-1, 0) in view true asks false, 165 px away
-    9.3 DOWN
     9.3 VAN moving_van tile (99, 77) inward (-1, 0) in view true asks false, 134 px away
     9.7 VAN moving_van tile (99, 76) inward (-1, 0) in view true asks false, 107 px away
    10.0 VAN moving_van tile (99, 75) inward (0, 0) in view true asks false, 91 px away
@@ -1140,7 +1138,7 @@ BUBBLES day 1 seed 4431 [crowd]: 72 lines, walked 25.5 s
    24.7 VAN moving_van tile (99, 41) inward (-1, 0) in view true asks false, 215 px away
    25.1 VAN moving_van tile (98, 41) inward (-1, 0) in view true asks false, 230 px away
    25.4 VAN moving_van tile (97, 41) inward (0, 0) in view true asks false, 252 px away
-SHOWS day 1 seed 4431 [crowd]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 7.1..9.3 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
+SHOWS day 1 seed 4431 [crowd]: way_to_park/-/- 0.1..1.5 | walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 5.8..8.4 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 17.4..21.4 | way_to_park/-/- 22.5..25.5
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5165 [crowd]: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 BUBBLES day 1 seed 5165 [crowd]: 75 lines, walked 26.1 s
@@ -1155,17 +1153,17 @@ BUBBLES day 1 seed 5165 [crowd]: 75 lines, walked 26.1 s
     6.1 DOWN
     6.2 UP cross_street/-/- dir (0, -1), 0 px away
     6.4 GIVEN_BACK (thought bubble: cross_street replaced after 0.10 s, its show given back)
-    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 221 px away
+    6.4 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     7.7 VAN moving_van tile (99, 89) inward (0, 0) in view false asks false, 319 px away
     7.8 VAN moving_van tile (99, 90) inward (-1, 0) in view false asks false, 310 px away
+    7.9 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     8.2 VAN moving_van tile (99, 91) inward (-1, 0) in view false asks false, 275 px away
     8.5 VAN moving_van tile (99, 92) inward (-1, 0) in view false asks false, 248 px away
-    8.8 OBSOLETE (thought bubble: walk_wide obsolete after 2.40 s)
     8.8 VAN moving_van tile (99, 93) inward (-1, 0) in view false asks false, 223 px away
     8.9 VAN moving_van tile (99, 93) inward (-1, 0) in view true asks false, 214 px away
+    9.0 DOWN
     9.2 VAN moving_van tile (99, 94) inward (-1, 0) in view true asks false, 189 px away
     9.5 VAN moving_van tile (99, 95) inward (-1, 0) in view true asks false, 165 px away
-    9.9 DOWN
     9.9 VAN moving_van tile (99, 96) inward (-1, 0) in view true asks false, 134 px away
    10.3 VAN moving_van tile (99, 97) inward (-1, 0) in view true asks false, 107 px away
    10.6 VAN moving_van tile (99, 98) inward (0, 0) in view true asks false, 91 px away
@@ -1219,25 +1217,23 @@ BUBBLES day 1 seed 5165 [crowd]: 75 lines, walked 26.1 s
    25.6 VAN moving_van tile (99, 133) inward (-1, 0) in view true asks false, 113 px away
    25.7 VAN moving_van tile (98, 133) inward (-1, 0) in view true asks false, 109 px away
    26.0 VAN moving_van tile (97, 133) inward (0, 0) in view true asks false, 102 px away
-SHOWS day 1 seed 5165 [crowd]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.9 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+SHOWS day 1 seed 5165 [crowd]: way_to_park/-/- 0.1..2.1 | walk_past/fine_far/market_stall 2.1..6.1 | cross_street/-/- 6.2..6.4 | walk_wide/cross/dog_walker 6.4..9.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71808 [crowd]: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
-BUBBLES day 1 seed 71808 [crowd]: 71 lines, walked 25.5 s
+BUBBLES day 1 seed 71808 [crowd]: 69 lines, walked 25.5 s
     0.1 UP way_to_park/-/- dir (0, 0), 0 px away
     1.2 UP walk_past/fine_far/market_stall dir (0, 0), 357 px away
     5.2 DOWN
-    6.4 UP walk_wide/not_that_way/cafe_tables dir (0, 0), 340 px away
-    7.1 GIVEN_BACK (thought bubble: walk_wide/cafe_tables replaced after 0.60 s, its show given back)
-    7.1 UP walk_wide/cross/dog_walker dir (0, 0), 132 px away
+    5.8 UP walk_wide/cross/dog_walker dir (0, 0), 126 px away
     7.1 VAN moving_van tile (61, 84) inward (0, 0) in view false asks false, 319 px away
     7.2 VAN moving_van tile (61, 83) inward (1, 0) in view false asks false, 310 px away
+    7.3 OBSOLETE (thought bubble: walk_wide obsolete after 1.50 s)
     7.6 VAN moving_van tile (61, 82) inward (1, 0) in view false asks false, 275 px away
     7.9 VAN moving_van tile (61, 81) inward (1, 0) in view false asks false, 248 px away
-    8.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.10 s)
     8.3 VAN moving_van tile (61, 80) inward (1, 0) in view true asks false, 214 px away
+    8.4 DOWN
     8.6 VAN moving_van tile (61, 79) inward (1, 0) in view true asks false, 189 px away
     8.9 VAN moving_van tile (61, 78) inward (1, 0) in view true asks false, 165 px away
-    9.3 DOWN
     9.3 VAN moving_van tile (61, 77) inward (1, 0) in view true asks false, 134 px away
     9.7 VAN moving_van tile (61, 76) inward (1, 0) in view true asks false, 107 px away
    10.0 VAN moving_van tile (61, 75) inward (0, 0) in view true asks false, 91 px away
@@ -1294,7 +1290,7 @@ BUBBLES day 1 seed 71808 [crowd]: 71 lines, walked 25.5 s
    24.7 VAN moving_van tile (61, 41) inward (1, 0) in view true asks false, 96 px away
    25.1 DOWN
    25.4 VAN moving_van tile (62, 41) inward (0, 0) in view true asks false, 82 px away
-SHOWS day 1 seed 71808 [crowd]: way_to_park/-/- 0.1..1.2 | walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/not_that_way/cafe_tables 6.4..7.1 | walk_wide/cross/dog_walker 7.1..9.3 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+SHOWS day 1 seed 71808 [crowd]: way_to_park/-/- 0.1..1.2 | walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.8..8.4 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
 [RunState] run started, seed=2
 WALKSCRIPT day 2 seed 4400 [crowd]: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.55@18.4@
 BUBBLES day 2 seed 4400 [crowd]: 68 lines, walked 29.0 s
@@ -1691,7 +1687,7 @@ BUBBLES day 2 seed 71808 [crowd]: 49 lines, walked 29.0 s
    28.6 VAN moving_van tile (41, 42) inward (0, -1) in view true asks false, 284 px away
    28.9 VAN moving_van tile (41, 41) inward (0, 0) in view true asks false, 287 px away
 SHOWS day 2 seed 71808 [crowd]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
--- sunny_tapir_sight_two.gd               49587 ms
+-- sunny_tapir_sight_two.gd               49407 ms
 
 1 checks, 0 failures
 PARTIAL RUN — only suites matching probes/sunny_tapir_sight_two.gd. Not a green build.
