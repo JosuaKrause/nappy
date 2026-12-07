@@ -437,7 +437,7 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
    `src/autoload/event_bus.gd`; `src/player/hints/way_to_park_watcher.gd`; suites;
    `docs/EVENTS.md` ("What is shown at once"), the cues skill.
 
-The dog walker's earlier send (section 14) is a build of its own and only on the player's yes.
+The dog walker's earlier send (section 14) is a build of its own, built on both planners' recommendation and open to the player's overturn: the hold on his send is the orchestrator's design and not the player's words, so the build-first rule applies (inbox #1831 in dotted-raven).
 
 ---
 
