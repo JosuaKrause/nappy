@@ -125,6 +125,7 @@ func _ready() -> void:
 	EventBus.controls_chosen.connect(_on_controls_chosen)
 	EventBus.thought_put_up.connect(_on_thought_put_up)
 	EventBus.thought_taken_down.connect(_on_thought_taken_down)
+	EventBus.thought_leaving.connect(_on_thought_leaving)
 	_warm_the_thoughts()
 
 	_baby = get_tree().get_first_node_in_group("baby") as Baby
@@ -357,16 +358,45 @@ var _words := HintWords.new()
 ## Where the line stands over the teaching line, as it was last placed: the teaching line's top while
 ## it says something, its own bottom edge otherwise, so the thought never covers the lesson.
 var _thought_edge := INF
+## How long her words still fade, and how long the fade is in all, in seconds (`_on_thought_leaving()`).
+var _thought_fade_left := 0.0
+var _thought_fade_total := 1.0
+## Whether a fade has begun for the thought standing: a report of the same hint again (its arrow turning
+## or coming off) does not bring its words back.
+var _thought_fading := false
 
 func _on_thought_put_up(hint: StringName, direction: Vector2i) -> void:
+	var fading_on := _thought_fading and hint == _thought_hint
 	_thought_hint = hint
 	_thought_direction = direction
+	if not fading_on:
+		_stand_the_thought_whole()
 	_say_the_thought()
 
 func _on_thought_taken_down() -> void:
 	_thought_hint = &""
 	_thought_direction = Vector2i.ZERO
+	_stand_the_thought_whole()
 	_say_the_thought()
+
+## The cloud begins to fade over its last `seconds`: her words fade over the same ones.
+func _on_thought_leaving(seconds: float) -> void:
+	_thought_fade_total = maxf(seconds, 0.001)
+	_thought_fade_left = seconds
+	_thought_fading = true
+
+## Her words at full strength, no fade under way.
+func _stand_the_thought_whole() -> void:
+	_thought_fading = false
+	_thought_fade_left = 0.0
+	_thought.modulate.a = 1.0
+
+## Fades her words while the cloud over her fades, so the two leave together.
+func _fade_the_thought(delta: float) -> void:
+	if _thought_fade_left <= 0.0:
+		return
+	_thought_fade_left = maxf(0.0, _thought_fade_left - delta)
+	_thought.modulate.a = _thought_fade_left / _thought_fade_total
 
 ## Shows the line the standing thought says, or none.
 func _say_the_thought() -> void:
@@ -425,6 +455,7 @@ func use_the_day(spec: DaySpec) -> void:
 
 func _process(delta: float) -> void:
 	_stack_the_thought()
+	_fade_the_thought(delta)
 	_teach_the_pause(delta)
 	if _teach_left > 0.0:
 		_teach_left = maxf(0.0, _teach_left - delta)

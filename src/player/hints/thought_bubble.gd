@@ -86,15 +86,22 @@ func _exit_tree() -> void:
 	for group in GROUPS:
 		_atlas.release(group)
 
-## Puts `picture` up with `beside` beside it (a sign of none leaves the picture alone). The same
-## picture and sign again change nothing.
+## Puts `picture` up with `beside` beside it (a sign of none leaves the picture alone), at its full
+## strength: a bubble that was fading is not. The same picture and sign again redraw nothing.
 func put_up(picture: HintPicture, beside: HintSign) -> void:
+	fade_to(1.0)
 	if _up and picture == _picture and beside == _sign:
 		return
 	_up = true
 	_picture = picture
 	_sign = beside
 	queue_redraw()
+
+## Shows the whole bubble, the cloud and what it holds, at `share` of its strength (1 for all of it, 0
+## for none): a bubble leaves by fading, never by a cut (inbox #2043 in dappled-hawk). A modulate
+## alone, so nothing is redrawn.
+func fade_to(share: float) -> void:
+	modulate.a = clampf(share, 0.0, 1.0)
 
 ## Takes the bubble down.
 func take_down() -> void:

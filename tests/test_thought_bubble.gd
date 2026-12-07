@@ -69,6 +69,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_move_is_laid_on_the_picture_at_its_middle(t, bubble, recorder, atlas)
 	await _test_the_same_picture_and_sign_again_lays_nothing(t, bubble, recorder)
 	await _test_a_bubble_taken_down_lays_nothing(t, bubble, recorder)
+	await _test_a_bubble_fades_by_its_share_and_a_put_up_makes_it_whole(t, bubble, recorder)
 	bubble.free()
 
 func _texture(size: Vector2) -> Texture2D:
@@ -304,3 +305,23 @@ func _test_a_bubble_taken_down_lays_nothing(t: TestRunner, bubble: ThoughtBubble
 	bubble.take_down()
 	await t.get_tree().process_frame
 	t.check(recorder.laid().is_empty(), "a bubble taken down lays nothing")
+
+## **A bubble leaves by fading, not by a cut**: it is shown at the share it is told, whole cloud and what it
+## holds together, laying nothing again for it; putting a bubble up makes it whole again.
+func _test_a_bubble_fades_by_its_share_and_a_put_up_makes_it_whole(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder) -> void:
+	var picture := HintPicture.new(Vector2(20.0, 20.0)).with_layer(_texture(Vector2(20.0, 20.0)),
+			Rect2(Vector2.ZERO, Vector2(20.0, 20.0)))
+	await _show(t, bubble, recorder, picture)
+	t.check(is_equal_approx(bubble.modulate.a, 1.0), "a bubble put up is at its full strength")
+	recorder.forget()
+	bubble.fade_to(0.25)
+	await t.get_tree().process_frame
+	t.check(is_equal_approx(bubble.modulate.a, 0.25) and recorder.laid().is_empty(),
+			"told to fade to a quarter it is shown at a quarter, and redraws nothing")
+	bubble.fade_to(-1.0)
+	t.check(is_equal_approx(bubble.modulate.a, 0.0), "a share below nothing is nothing")
+	bubble.fade_to(0.5)
+	await _show(t, bubble, recorder, picture)
+	t.check(is_equal_approx(bubble.modulate.a, 1.0), "put up again, the same picture and sign, it is whole")
+	bubble.take_down()

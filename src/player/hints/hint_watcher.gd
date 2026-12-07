@@ -40,10 +40,20 @@ func begin_walk(_route: TutorialRoute) -> void:
 func direction() -> Vector2i:
 	return Vector2i.ZERO
 
-## Whether this hint's moment has passed, so that its bubble comes down before its time is out:
-## the arrow it carries has stopped being true. Asked each tick only of the watcher whose bubble is
-## up (`HintWatch`).
+## **Whether the arrow this hint's bubble carries has stopped being true**, so that `HintWatch` takes
+## the arrow off the cloud that tick (an arrow is true or it is not there) and the bubble becomes
+## obsolete. An arrow she is following is true: it stays to the end. Asked each tick only of the
+## watcher whose bubble is up (`HintWatch`).
 func is_over(_frame: HintFrame) -> bool:
+	return false
+
+## **Whether she already does what this hint asks**, so that a bubble standing for it is obsolete:
+## `HintWatch` gives it `OBSOLETE_SECONDS` and then lets it fade, never taking it away at once, and
+## gives its time back if she stops doing it before the fade begins. Asked each tick only of the
+## watcher whose bubble is up (`HintWatch`), after `asks()`, which does not answer true while this
+## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk). A hint
+## that asks no move is never obsolete.
+func is_obsolete(_frame: HintFrame) -> bool:
 	return false
 
 ## Whether the hint applies this tick. Overrides pass the frame's own answer.

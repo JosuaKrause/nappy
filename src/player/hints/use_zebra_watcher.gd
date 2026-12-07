@@ -4,6 +4,11 @@ extends HintWatcher
 ## shows the crosswalk, when one is within reach of her (`NearestCrossing`; minty-dolphin #834,
 ## #867). Armed again once she is off the road.
 ##
+## **Not while she already uses it** (inbox #2042 and #2043 in dappled-hawk): on the stripes, or on
+## the road headed onto them (stripes within `TOWARD_STRIPES_TILES` along her facing), the bubble does
+## not ask, and one that is up is obsolete (`is_obsolete()`) and goes after its second, whether she
+## has stepped onto the stripes or on to the sidewalk beyond.
+##
 ## It claims no direction of her own and carries no sign, but the crosswalk is laid the way the street
 ## she stands on runs on the screen (`direction()`: the way across that street, up or down for one
 ## that runs across the screen, left or right for one that runs up it; zero in a junction's box,
@@ -17,6 +22,10 @@ extends HintWatcher
 ## every other day. *Proposed, not asked for:* off the route the cars of day 1 come back, and the
 ## bubble about a car is held down all the same; a car closing on her raises the exclamation mark,
 ## which takes every bubble down. The alternative is the crosswalk showing after the turn-around.
+
+## How many tiles ahead along her facing the stripes are looked for: a carriageway tile this close to
+## them, faced, is already the way onto the crosswalk.
+const TOWARD_STRIPES_TILES := 4
 
 var _map: CityMap
 var _crossings: NearestCrossing
@@ -60,13 +69,32 @@ func asks(frame: HintFrame) -> bool:
 		_across = Vector2i.RIGHT
 	elif offsets.y >= 0 and offsets.x < 0:
 		_across = Vector2i.DOWN
-	if not _armed or _is_going_the_wrong_way(tile):
+	if not _armed or _is_going_the_wrong_way(tile) or _heads_for_the_stripes(tile, frame.heading()):
 		return false
 	return _crossings.is_near(tile)
+
+## Whether she is off the carriageway, or on it headed onto the stripes: she already crosses where the
+## crosswalk is.
+##
+## Overrides HintWatcher.is_obsolete.
+func is_obsolete(frame: HintFrame) -> bool:
+	var tile := _map.world_to_tile(frame.position())
+	return _map.tile_at(tile) != GameEnums.TileType.ROAD or _heads_for_the_stripes(tile, frame.heading())
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false
+
+## Whether stripes lie within `TOWARD_STRIPES_TILES` tiles of `tile` along the larger axis of `heading`.
+func _heads_for_the_stripes(tile: Vector2i, heading: Vector2) -> bool:
+	if heading.length() < 0.5:
+		return false
+	var step := Vector2i(int(signf(heading.x)), 0) if absf(heading.x) >= absf(heading.y) \
+			else Vector2i(0, int(signf(heading.y)))
+	for ahead in range(1, TOWARD_STRIPES_TILES + 1):
+		if _map.is_crossing(tile + step * ahead):
+			return true
+	return false
 
 ## Whether she is on a day-1 walk off the route's ground before the park: the wrong-way bubble's.
 func _is_going_the_wrong_way(tile: Vector2i) -> bool:

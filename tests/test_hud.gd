@@ -52,6 +52,7 @@ func run(t: TestRunner) -> void:
 	await _test_learned_lessons_say_no_control_lesson(t)
 	await _test_unlearned_lessons_are_all_said(t)
 	await _test_her_thought_stands_in_words_while_the_cloud_does(t)
+	await _test_her_words_fade_with_the_cloud_and_come_back_whole(t)
 	await _test_her_thought_and_the_teaching_line_stand_together(t)
 	_test_turning_the_screen_leaves_her_thought_as_it_was(t)
 	await _test_her_thought_stands_over_the_teaching_line_and_clear_of_the_controls(t)
@@ -882,6 +883,38 @@ func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> vo
 			"the thought shows with the control lessons already learned")
 	learned.free()
 	await t.get_tree().process_frame
+
+## **Her words leave with the cloud** (inbox #2043 in dappled-hawk: a bubble does not go abruptly): once the cloud
+## reports that it is leaving over its last seconds, her words fade over the same ones, and a thought that
+## goes up or comes down stands whole again.
+func _test_her_words_fade_with_the_cloud_and_come_back_whole(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var thought := _thought(hud)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO)
+	await t.get_tree().process_frame
+	t.check(is_equal_approx(thought.modulate.a, 1.0), "her words stand at full strength while the cloud does")
+	EventBus.thought_leaving.emit(0.4)
+	var watch := Stopwatch.new()
+	t.add_child(watch)
+	while watch.seconds < 0.2:
+		await t.get_tree().process_frame
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_PARK and thought.modulate.a < 1.0 and thought.modulate.a > 0.0,
+			"told the cloud is leaving, her words fade, still said (%s)" % thought.modulate.a)
+	while watch.seconds < 0.6:
+		await t.get_tree().process_frame
+	t.check(is_equal_approx(thought.modulate.a, 0.0), "and are gone as the cloud's last moment ends")
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.UP)
+	t.check(is_equal_approx(thought.modulate.a, 0.0),
+			"the same thought reported again while it fades (its arrow turning or off) does not bring its words back")
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT)
+	t.check(is_equal_approx(thought.modulate.a, 1.0), "a thought going up stands whole again")
+	EventBus.thought_leaving.emit(0.4)
+	EventBus.thought_taken_down.emit()
+	await t.get_tree().process_frame
+	t.check(is_equal_approx(thought.modulate.a, 1.0) and thought.get_parsed_text() == "",
+			"and one coming down leaves the label whole and empty for the next")
+	watch.free()
+	hud.free()
 
 ## Day 1's walking lesson and a thought stand in the same seconds, each in its own label, and
 ## neither drops or changes the other.
