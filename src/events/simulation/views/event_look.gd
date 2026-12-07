@@ -494,17 +494,18 @@ func _shadow_pieces() -> Array[StandingPiece]:
 
 ## Whether this event is worth a mark at all.
 ##
-## **The mark is raised by what a thing is projected to do to her, held still, and by nothing
-## else** (PLAYTEST-37 5). A row's own declared cost does not decide it — its source's
+## **The mark is raised by what a thing is projected to do to her as she walks on, and by nothing
+## else** (PLAYTEST-37 5; the projection carries her on the way she is moving, PLAYTEST-115 7). A row's own declared cost does not decide it — its source's
 ## (`ExcitementSource.caret_strength()`, cached once per frame for every caller here) does, from
 ## `expected_impact_at()` and `will_be_lethal()` at wherever she is
 ## actually standing and however this thing is actually moving, so the same row is marked at one
 ## moment and not at the next: a café she is standing in is unmarked, and a cyclist whose line
 ## reaches her is marked while one passing wide of her is not.
 ##
-## **A stationary thing never earns a caret.** Held still, nothing about it changes under the
-## projection — see `expected_impact_at()` — which is the halo's job from the moment she is in its
-## field, not the caret's.
+## **A thing already landing on her with nothing about to change carries no caret.** The caret is the
+## thing's gain above what it lands now (`expected_impact_at()`), which is nothing for a still thing
+## beside a still mother; the halo reports what has landed from the moment she is in its field, and
+## the caret marks what she can still change.
 func _wants_a_mark() -> bool:
 	return event.source().caret_strength() > 0
 

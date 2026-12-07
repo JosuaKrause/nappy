@@ -38,16 +38,18 @@ doing what she is doing, so the halo roughly matches it when she does (PLAYTEST-
 half of `net_landed()`'s sentence: `ExcitementSource.net_landed()` of the thing's gain above what it
 lands now (`expected_gross_at()`), of everything projected to land over the horizon, and of the
 decay the bar would give back meanwhile, floored at zero. **Amber means this thing will net her
-`Tuning.EXPECTED_IMPACT_POINTS` (40) over the next five seconds beyond what it lands now**, not that
+`Tuning.EXPECTED_IMPACT_POINTS` over `Tuning.EXPECTED_IMPACT_HORIZON` beyond what it lands now**, not that
 its rim will be full red: a thing already landing on her with nothing about to change has no gain and
 no caret, and its rim reports it.
 
 - **The decay is the bar's, stepped through the horizon.** `Baby` owns the bar and so what it gives
-  back: `Baby.decay_taken_over()` steps a copy of the bar through the twenty quarter-second steps from
+  back: `Baby.decay_taken_over()` steps a copy of the bar through the horizon's steps
+  (`Tuning.EXPECTED_IMPACT_HORIZON` over `ExcitementSource.SAMPLE_STEP`) from
   what it holds now, each step taking the decay or, on an empty bar, only what has just arrived
   (the one step the frame takes too, `Baby._decay_taken()`), and clamping the bar to `0..METER_MAX`.
   Her decay rate and sensitivity are held over the horizon; her own running and alley noise is held at
-  its present rate. A calm bar gives back less than walking's nominal 30 over five seconds, which is
+  its present rate. A calm bar gives back less than the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`) over
+  `Tuning.EXPECTED_IMPACT_HORIZON`, which is
   why the caret from a calm bar reads what its rim will show (the rim's half is
   `Baby._record_decay()`). Capping the decay at what the bar holds plus what arrives, without
   stepping, changes no net.
@@ -63,7 +65,7 @@ no caret, and its rim reports it.
   whose gain is nothing, carries none.
 - **No caret is ever lost to it**: the net is never below the nominal-decay net, since the gain is the
   same number, the decay taken is at most the nominal decay and the whole landing is at least the
-  gain. Nothing whose gross stays under 40 gains a caret.
+  gain. Nothing whose gross stays under `Tuning.EXPECTED_IMPACT_POINTS` gains a caret.
 - **What it does not fix is the projection's geometry.** The caret projects her and each thing along a
   straight line at its present velocity, so it reads low on a thing that turns toward her or stays
   with her and high on a standing thing her line reaches and her route turns from; nothing about the

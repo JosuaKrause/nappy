@@ -9,7 +9,7 @@
 |---|---|
 | probe-instrumentation.patch.txt | The temporary probe edit: per tick a ZT line (the bar, the present incoming, the summed gross, the projected landing L, the stepped decay T, the halo's window) and per thing a ZP line (kind, id, present rate, gross, whole projected landing, the nets A, C, C2 and B of design-fable.md section 2, landed, the rim's net, the gap in px). |
 | analyze.js | Reads the raw lines: per thing the top figures and the seconds each caret is up, per rule the difference to the rim five seconds on, the first amber tick per thing, the per-kind differences. |
-| day1-raw.txt, day5-raw.txt, day8-raw.txt, day11-raw.txt | The probe's whole output per day. |
+| day1-raw.txt, day5-raw.txt, day8-raw.txt, day11-raw.txt | The probe's whole output per day (not kept in the repository; see the evidence folder's README). |
 | day1-analysis.txt, day5-analysis.txt, day8-analysis.txt, day11-analysis.txt | analyze.js over each. |
 | critique-check.js, critique-check.txt | For the critique step: things already on her under each rule, full-red thing-ticks with a caret, the ticks amber under the whole landing and not under the pick, and the rates a standing mother would meet. `node critique-check.js day1-raw.txt day5-raw.txt day8-raw.txt day11-raw.txt`. |
 | day8-analysis-without-the-cry.txt, critique-check-without-the-cry.txt | Round 2: the same two scripts with day 8's ticks after the one cry left out (seed 4431 from 84.0 s, where the baby cries at the full bar, her meters stop and the rig walks on). Day 8 then has 13 things amber and 17.0 s of caret as built against 20.6 s stepped. |

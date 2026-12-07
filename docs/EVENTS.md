@@ -3531,12 +3531,13 @@ Three rules underneath the table, in the order they matter:
    of the horizon, its present rate held where it is not sampled). The sum of those series times her
    sensitivity is everything projected to land over the horizon, and `Baby.decay_taken_over()` steps
    the bar through it from what the bar holds now: each step takes the decay, or on an empty bar only
-   what has just arrived, so a calm bar gives back less than walking's nominal 30 over five seconds.
+   what has just arrived, so a calm bar gives back less than the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`) over
+   `Tuning.EXPECTED_IMPACT_HORIZON`.
    Both numbers go to every source through `set_expected_horizon()` before anything asks a caret, and
    each source's `expected_impact_at()` is `ExcitementSource.net_landed()` of its gain, everything
    that lands and the decay taken: the rim's own arithmetic read forward, so the caret from a calm
    bar reads what its rim will show five seconds on (PLAYTEST-115 7). **Amber therefore means this
-   thing will net her 40 over the next five seconds beyond what it lands now**: a thing already
+   thing will net her `Tuning.EXPECTED_IMPACT_POINTS` over `Tuning.EXPECTED_IMPACT_HORIZON` beyond what it lands now**: a thing already
    landing on her with nothing about to change has no gain and no caret, and its rim reports it.
    A caller that never tells a source the horizon — a data-level test among them — keeps the simpler
    answer: the gain less the whole nominal decay, charged against that one source alone.
