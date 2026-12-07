@@ -1,0 +1,156 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+HINTWALK day 1 seed 4400 begin: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK day 1 seed 4400 t=  0.1 tile (80, 84) on SIDEWALK steps_along 4: bubble  -> way_to_park
+HINTWALK day 1 seed 4400 t=  4.1 tile (91, 84) on SIDEWALK steps_along 10: bubble way_to_park -> 
+HINTWALK day 1 seed 4400 t=  9.5 row moving_van within 120 px bubble up: 
+HINTWALK day 1 seed 4400 t= 10.6 row moving_van within 116 px bubble up: 
+HINTWALK day 1 seed 4400 t= 11.0 row delivery_van within 113 px bubble up: 
+HINTWALK day 1 seed 4400 t= 12.7 row moving_van within 117 px bubble up: 
+HINTWALK day 1 seed 4400 t= 15.7 row scaffolding within 115 px bubble up: 
+HINTWALK day 1 seed 4400 t= 16.9 row skip within 116 px bubble up: 
+HINTWALK day 1 seed 4400 t= 19.0 row moving_van within 117 px bubble up: 
+HINTWALK day 1 seed 4400 t= 19.5 row homeless_yeller within 114 px bubble up: 
+HINTWALK day 1 seed 4400 t= 22.0 row scaffolding within 115 px bubble up: 
+HINTWALK day 1 seed 4400 t= 23.2 row skip within 116 px bubble up: 
+HINTWALK day 1 seed 4400 end, in the park true; bubble-steps { "way_to_park while on SIDEWALK": 33, "way_to_park while on CROSSING": 7 }
+HINTWALK day 1 seed 4400 SOURCES within 140px (row: max caret strength 0 none/1 amber/2 red, nearest px, ticks ahead & amber/ahead at all): { "market_stall": { "max_caret": 0, "near": 128.015869140625, "ahead_amber": 0, "ahead_any": 1, "sil": true }, "moving_van": { "max_caret": 0, "near": 80.0252380371094, "ahead_amber": 0, "ahead_any": 31, "sil": true }, "delivery_van": { "max_caret": 0, "near": 48.0599708557129, "ahead_amber": 0, "ahead_any": 12, "sil": true }, "scaffolding": { "max_caret": 0, "near": 80.000244140625, "ahead_amber": 0, "ahead_any": 20, "sil": true }, "skip": { "max_caret": 0, "near": 74.8763885498047, "ahead_amber": 0, "ahead_any": 26, "sil": true }, "homeless_yeller": { "max_caret": 0, "near": 16.3575553894043, "ahead_amber": 0, "ahead_any": 10, "sil": true }, "squirrels": { "max_caret": 0, "near": 137.882446289062, "ahead_amber": 0, "ahead_any": 1, "sil": true } }
+HINTWALK day 1 seed 4400 ledger now: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 2, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: cue thought bubble: way_to_park (show 1)
+[RunState] run started, seed=2
+HINTWALK day 1 seed 5152 begin: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK day 1 seed 5152 t=  0.1 tile (80, 84) on SIDEWALK steps_along 3: bubble  -> way_to_park
+HINTWALK day 1 seed 5152 t=  0.9 tile (78, 86) on ROAD steps_along 5: bubble way_to_park -> use_zebra arrow (0, 1)
+HINTWALK day 1 seed 5152 t=  2.4 row market_stall within 114 px bubble up: use_zebra
+HINTWALK day 1 seed 5152 t=  4.9 tile (68, 89) on SIDEWALK steps_along 10: bubble use_zebra -> 
+HINTWALK day 1 seed 5152 t=  7.8 tile (61, 90) on SIDEWALK steps_along 18: bubble  -> cross_street arrow (-1, 0)
+HINTWALK day 1 seed 5152 t=  8.3 row scaffolding within 120 px bubble up: cross_street
+HINTWALK day 1 seed 5152 t=  8.6 row dog_walker within 115 px bubble up: cross_street
+HINTWALK day 1 seed 5152 t= 10.1 row moving_van within 120 px bubble up: cross_street
+HINTWALK day 1 seed 5152 t= 11.8 tile (58, 99) on CROSSING steps_along 26: bubble cross_street -> 
+HINTWALK day 1 seed 5152 t= 11.9 row moving_van within 117 px bubble up: 
+HINTWALK day 1 seed 5152 t= 12.6 row moving_van within 116 px bubble up: 
+HINTWALK day 1 seed 5152 t= 13.3 row cafe_tables within 118 px bubble up: 
+HINTWALK day 1 seed 5152 t= 13.8 row delivery_van within 119 px bubble up: 
+HINTWALK day 1 seed 5152 t= 16.4 row skip within 120 px bubble up: 
+HINTWALK day 1 seed 5152 t= 17.5 row homeless_yeller within 114 px bubble up: 
+HINTWALK day 1 seed 5152 t= 17.7 row scaffolding within 115 px bubble up: 
+HINTWALK day 1 seed 5152 t= 18.2 row cafe_tables within 118 px bubble up: 
+HINTWALK day 1 seed 5152 t= 21.3 row skip within 120 px bubble up: 
+HINTWALK day 1 seed 5152 t= 23.1 row skip within 117 px bubble up: 
+HINTWALK day 1 seed 5152 t= 24.0 row scaffolding within 115 px bubble up: 
+HINTWALK day 1 seed 5152 t= 26.0 row playground within 115 px bubble up: 
+HINTWALK day 1 seed 5152 end, in the park true; bubble-steps { "way_to_park while on SIDEWALK": 8, "use_zebra while on ROAD": 11, "use_zebra while on SIDEWALK": 22, "use_zebra while on CROSSING": 7, "cross_street while on SIDEWALK": 35, "cross_street while on CROSSING": 5 }
+HINTWALK day 1 seed 5152 SOURCES within 140px (row: max caret strength 0 none/1 amber/2 red, nearest px, ticks ahead & amber/ahead at all): { "market_stall": { "max_caret": 0, "near": 112.0, "ahead_amber": 0, "ahead_any": 6, "sil": true }, "scaffolding": { "max_caret": 0, "near": 47.9998779296875, "ahead_amber": 0, "ahead_any": 40, "sil": true }, "dog_walker": { "max_caret": 1, "near": 3.999755859375, "ahead_amber": 4, "ahead_any": 12, "sil": true }, "moving_van": { "max_caret": 0, "near": 80.0248794555664, "ahead_amber": 0, "ahead_any": 25, "sil": true }, "cafe_tables": { "max_caret": 0, "near": 111.999877929688, "ahead_amber": 0, "ahead_any": 12, "sil": true }, "delivery_van": { "max_caret": 0, "near": 112.017990112305, "ahead_amber": 0, "ahead_any": 5, "sil": true }, "skip": { "max_caret": 0, "near": 80.0358581542969, "ahead_amber": 0, "ahead_any": 24, "sil": true }, "homeless_yeller": { "max_caret": 0, "near": 16.2787914276123, "ahead_amber": 0, "ahead_any": 11, "sil": true }, "playground": { "max_caret": 0, "near": 105.789306640625, "ahead_amber": 0, "ahead_any": 4, "sil": false }, "squirrels": { "max_caret": 0, "near": 139.891036987305, "ahead_amber": 0, "ahead_any": 1, "sil": true } }
+HINTWALK day 1 seed 5152 ledger now: turn_back 3, back_to_route every time, use_zebra 2, cross_street 2, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: cue thought bubble: way_to_park (show 1)
+HINTWALK   log: cue thought bubble: way_to_park replaced after 0.70 s, its show given back
+HINTWALK   log: cue thought bubble: use_zebra (show 1)
+HINTWALK   log: cue thought bubble: cross_street (show 1)
+[RunState] run started, seed=2
+HINTWALK day 1 seed 71717 begin: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK day 1 seed 71717 t=  0.1 tile (80, 84) on SIDEWALK steps_along 4: bubble  -> way_to_park
+HINTWALK day 1 seed 71717 t=  0.9 tile (81, 86) on ROAD steps_along 5: bubble way_to_park -> use_zebra arrow (0, 1)
+HINTWALK day 1 seed 71717 t=  4.9 tile (91, 89) on SIDEWALK steps_along 10: bubble use_zebra -> 
+HINTWALK day 1 seed 71717 t=  7.9 tile (99, 90) on SIDEWALK steps_along 18: bubble  -> walk_wide
+HINTWALK day 1 seed 71717 t=  8.4 row dog_walker within 115 px bubble up: walk_wide
+HINTWALK day 1 seed 71717 t= 10.1 row moving_van within 120 px bubble up: walk_wide
+HINTWALK day 1 seed 71717 t= 11.9 tile (101, 99) on CROSSING steps_along 26: bubble walk_wide -> 
+HINTWALK day 1 seed 71717 t= 11.9 row moving_van within 117 px bubble up: 
+HINTWALK day 1 seed 71717 t= 12.6 row moving_van within 116 px bubble up: 
+HINTWALK day 1 seed 71717 t= 13.8 row delivery_van within 119 px bubble up: 
+HINTWALK day 1 seed 71717 t= 16.4 row skip within 120 px bubble up: 
+HINTWALK day 1 seed 71717 t= 17.9 row homeless_yeller within 115 px bubble up: 
+HINTWALK day 1 seed 71717 t= 18.2 row moving_van within 117 px bubble up: 
+HINTWALK day 1 seed 71717 t= 18.9 row moving_van within 116 px bubble up: 
+HINTWALK day 1 seed 71717 t= 22.7 row skip within 120 px bubble up: 
+HINTWALK day 1 seed 71717 t= 24.0 row scaffolding within 115 px bubble up: 
+HINTWALK day 1 seed 71717 end, in the park true; bubble-steps { "way_to_park while on SIDEWALK": 8, "use_zebra while on ROAD": 11, "use_zebra while on SIDEWALK": 22, "use_zebra while on CROSSING": 7, "walk_wide while on SIDEWALK": 34, "walk_wide while on CROSSING": 6 }
+HINTWALK day 1 seed 71717 SOURCES within 140px (row: max caret strength 0 none/1 amber/2 red, nearest px, ticks ahead & amber/ahead at all): { "market_stall": { "max_caret": 0, "near": 128.015625, "ahead_amber": 0, "ahead_any": 1, "sil": true }, "dog_walker": { "max_caret": 1, "near": 3.999755859375, "ahead_amber": 4, "ahead_any": 12, "sil": true }, "moving_van": { "max_caret": 0, "near": 80.0252456665039, "ahead_amber": 0, "ahead_any": 41, "sil": true }, "delivery_van": { "max_caret": 0, "near": 112.017623901367, "ahead_amber": 0, "ahead_any": 5, "sil": true }, "skip": { "max_caret": 0, "near": 80.0362243652344, "ahead_amber": 0, "ahead_any": 18, "sil": true }, "homeless_yeller": { "max_caret": 0, "near": 16.0314788818359, "ahead_amber": 0, "ahead_any": 14, "sil": true }, "scaffolding": { "max_caret": 0, "near": 80.000244140625, "ahead_amber": 0, "ahead_any": 14, "sil": true }, "playground": { "max_caret": 0, "near": 136.524795532227, "ahead_amber": 0, "ahead_any": 1, "sil": false }, "squirrels": { "max_caret": 0, "near": 139.892608642578, "ahead_amber": 0, "ahead_any": 1, "sil": true } }
+HINTWALK day 1 seed 71717 ledger now: turn_back 3, back_to_route every time, use_zebra 2, cross_street 3, walk_wide 2, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: cue thought bubble: way_to_park (show 1)
+HINTWALK   log: cue thought bubble: way_to_park replaced after 0.70 s, its show given back
+HINTWALK   log: cue thought bubble: use_zebra (show 1)
+HINTWALK   log: cue thought bubble: walk_wide (show 1)
+[RunState] run started, seed=2
+HINTWALK day 2 seed 4400 begin: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK day 2 seed 4400 t=  7.1 row food_cart within 117 px bubble up: 
+HINTWALK day 2 seed 4400 t=  7.2 tile (99, 83) on SIDEWALK steps_along 18: bubble  -> cross_street arrow (1, 0)
+HINTWALK day 2 seed 4400 t=  9.5 row moving_van within 120 px bubble up: cross_street
+HINTWALK day 2 seed 4400 t= 10.6 row moving_van within 116 px bubble up: cross_street
+HINTWALK day 2 seed 4400 t= 11.0 row repair_van within 113 px bubble up: cross_street
+HINTWALK day 2 seed 4400 t= 11.2 tile (99, 72) on CROSSING steps_along 26: bubble cross_street -> 
+HINTWALK day 2 seed 4400 t= 12.7 row skip within 117 px bubble up: 
+HINTWALK day 2 seed 4400 t= 13.1 row market_stall within 112 px bubble up: 
+HINTWALK day 2 seed 4400 t= 15.7 row construction within 115 px bubble up: 
+HINTWALK day 2 seed 4400 t= 17.1 row construction within 115 px bubble up: 
+HINTWALK day 2 seed 4400 t= 25.6 row moving_van within 120 px bubble up: 
+HINTWALK day 2 seed 4400 t= 26.7 row moving_van within 116 px bubble up: 
+HINTWALK day 2 seed 4400 t= 29.0 row playground within 120 px bubble up: 
+HINTWALK day 2 seed 4400 end, in the park true; bubble-steps { "cross_street while on SIDEWALK": 35, "cross_street while on CROSSING": 5 }
+HINTWALK day 2 seed 4400 SOURCES within 140px (row: max caret strength 0 none/1 amber/2 red, nearest px, ticks ahead & amber/ahead at all): { "food_cart": { "max_caret": 0, "near": 16.1787071228027, "ahead_amber": 0, "ahead_any": 15, "sil": true }, "moving_van": { "max_caret": 0, "near": 80.0251312255859, "ahead_amber": 0, "ahead_any": 41, "sil": true }, "repair_van": { "max_caret": 0, "near": 48.0599708557129, "ahead_amber": 0, "ahead_any": 12, "sil": true }, "skip": { "max_caret": 0, "near": 81.5845489501953, "ahead_amber": 0, "ahead_any": 6, "sil": true }, "market_stall": { "max_caret": 0, "near": 112.000244140625, "ahead_amber": 0, "ahead_any": 3, "sil": true }, "construction": { "max_caret": 0, "near": 80.000244140625, "ahead_amber": 0, "ahead_any": 20, "sil": true }, "playground": { "max_caret": 0, "near": 119.818161010742, "ahead_amber": 0, "ahead_any": 3, "sil": false } }
+HINTWALK day 2 seed 4400 ledger now: turn_back 3, back_to_route every time, use_zebra 3, cross_street 2, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: cue thought bubble: cross_street (show 1)
+[RunState] run started, seed=2
+HINTWALK day 2 seed 5152 begin: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK day 2 seed 5152 t=  0.9 tile (78, 86) on ROAD steps_along 5: bubble  -> use_zebra arrow (0, 1)
+HINTWALK day 2 seed 5152 t=  4.9 tile (68, 89) on SIDEWALK steps_along 10: bubble use_zebra -> 
+HINTWALK day 2 seed 5152 t=  7.2 row food_cart within 117 px bubble up: 
+HINTWALK day 2 seed 5152 t=  7.8 tile (61, 90) on SIDEWALK steps_along 18: bubble  -> cross_street arrow (-1, 0)
+HINTWALK day 2 seed 5152 t=  8.3 row construction within 120 px bubble up: cross_street
+HINTWALK day 2 seed 5152 t= 10.1 row moving_van within 120 px bubble up: cross_street
+HINTWALK day 2 seed 5152 t= 11.8 tile (58, 99) on CROSSING steps_along 26: bubble cross_street -> 
+HINTWALK day 2 seed 5152 t= 11.9 row construction within 116 px bubble up: 
+HINTWALK day 2 seed 5152 t= 12.8 row construction within 115 px bubble up: 
+HINTWALK day 2 seed 5152 t= 12.8 row construction within 115 px bubble up: 
+HINTWALK day 2 seed 5152 t= 13.8 row repair_van within 119 px bubble up: 
+HINTWALK day 2 seed 5152 t= 16.4 row skip within 120 px bubble up: 
+HINTWALK day 2 seed 5152 t= 17.7 row scaffolding within 115 px bubble up: 
+HINTWALK day 2 seed 5152 t= 24.7 row construction within 115 px bubble up: 
+HINTWALK day 2 seed 5152 t= 26.1 row construction within 115 px bubble up: 
+HINTWALK day 2 seed 5152 t= 28.0 row moving_van within 117 px bubble up: 
+HINTWALK day 2 seed 5152 end, in the park true; bubble-steps { "use_zebra while on ROAD": 11, "use_zebra while on SIDEWALK": 22, "use_zebra while on CROSSING": 7, "cross_street while on SIDEWALK": 35, "cross_street while on CROSSING": 5 }
+HINTWALK day 2 seed 5152 SOURCES within 140px (row: max caret strength 0 none/1 amber/2 red, nearest px, ticks ahead & amber/ahead at all): { "food_cart": { "max_caret": 0, "near": 16.1246967315674, "ahead_amber": 0, "ahead_any": 17, "sil": true }, "construction": { "max_caret": 0, "near": 47.9998779296875, "ahead_amber": 0, "ahead_any": 62, "sil": true }, "moving_van": { "max_caret": 0, "near": 74.8765106201172, "ahead_amber": 0, "ahead_any": 21, "sil": true }, "repair_van": { "max_caret": 0, "near": 112.017990112305, "ahead_amber": 0, "ahead_any": 5, "sil": true }, "skip": { "max_caret": 0, "near": 80.0358657836914, "ahead_amber": 0, "ahead_any": 9, "sil": true }, "scaffolding": { "max_caret": 0, "near": 79.9998779296875, "ahead_amber": 0, "ahead_any": 10, "sil": true } }
+HINTWALK day 2 seed 5152 ledger now: turn_back 3, back_to_route every time, use_zebra 2, cross_street 2, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: cue thought bubble: use_zebra (show 1)
+HINTWALK   log: cue thought bubble: cross_street (show 1)
+[RunState] run started, seed=2
+HINTWALK day 2 seed 71717 begin: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK day 2 seed 71717 t=  0.9 tile (81, 86) on ROAD steps_along 5: bubble  -> use_zebra arrow (0, 1)
+HINTWALK day 2 seed 71717 t=  4.9 tile (91, 89) on SIDEWALK steps_along 10: bubble use_zebra -> 
+HINTWALK day 2 seed 71717 t=  7.8 tile (99, 90) on SIDEWALK steps_along 18: bubble  -> cross_street arrow (1, 0)
+HINTWALK day 2 seed 71717 t=  8.1 row food_cart within 113 px bubble up: cross_street
+HINTWALK day 2 seed 71717 t= 10.1 row moving_van within 120 px bubble up: cross_street
+HINTWALK day 2 seed 71717 t= 11.8 tile (101, 99) on CROSSING steps_along 26: bubble cross_street -> 
+HINTWALK day 2 seed 71717 t= 11.9 row skip within 117 px bubble up: 
+HINTWALK day 2 seed 71717 t= 12.8 row scaffolding within 115 px bubble up: 
+HINTWALK day 2 seed 71717 t= 13.8 row repair_van within 119 px bubble up: 
+HINTWALK day 2 seed 71717 t= 16.4 row skip within 120 px bubble up: 
+HINTWALK day 2 seed 71717 t= 17.7 row scaffolding within 115 px bubble up: 
+HINTWALK day 2 seed 71717 t= 18.8 row construction within 120 px bubble up: 
+HINTWALK day 2 seed 71717 t= 19.0 tile (102, 118) on SIDEWALK steps_along 36: bubble  -> cross_street arrow (-1, 0)
+HINTWALK day 2 seed 71717 t= 22.5 tile (104, 126) on SIDEWALK steps_along 45: bubble cross_street -> 
+HINTWALK day 2 seed 71717 t= 24.8 row skip within 120 px bubble up: 
+HINTWALK day 2 seed 71717 t= 26.1 row scaffolding within 115 px bubble up: 
+HINTWALK day 2 seed 71717 t= 28.0 row moving_van within 117 px bubble up: 
+HINTWALK day 2 seed 71717 t= 29.4 row playground within 112 px bubble up: 
+HINTWALK day 2 seed 71717 end, in the park true; bubble-steps { "use_zebra while on ROAD": 11, "use_zebra while on SIDEWALK": 22, "use_zebra while on CROSSING": 7, "cross_street while on SIDEWALK": 70, "cross_street while on CROSSING": 5 }
+HINTWALK day 2 seed 71717 SOURCES within 140px (row: max caret strength 0 none/1 amber/2 red, nearest px, ticks ahead & amber/ahead at all): { "food_cart": { "max_caret": 0, "near": 16.1242733001709, "ahead_amber": 0, "ahead_any": 14, "sil": true }, "moving_van": { "max_caret": 0, "near": 81.5845031738281, "ahead_amber": 0, "ahead_any": 18, "sil": true }, "skip": { "max_caret": 0, "near": 80.0357437133789, "ahead_amber": 0, "ahead_any": 24, "sil": true }, "scaffolding": { "max_caret": 0, "near": 79.999755859375, "ahead_amber": 0, "ahead_any": 30, "sil": true }, "repair_van": { "max_caret": 0, "near": 112.017623901367, "ahead_amber": 0, "ahead_any": 5, "sil": true }, "construction": { "max_caret": 0, "near": 48.000244140625, "ahead_amber": 0, "ahead_any": 13, "sil": true }, "playground": { "max_caret": 0, "near": 94.6451873779297, "ahead_amber": 0, "ahead_any": 6, "sil": false } }
+HINTWALK day 2 seed 71717 ledger now: turn_back 3, back_to_route every time, use_zebra 2, cross_street 1, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, cross_street 3, walk_wide 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
+HINTWALK   log: cue thought bubble: use_zebra (show 1)
+HINTWALK   log: cue thought bubble: cross_street (show 1)
+HINTWALK   log: cue thought bubble: cross_street (show 2)
+LEAK  zz_hint_walk.gd left shared state changed, nodes.runner: [] -> ["@Node@1818:Node", "@Node@2823:Node", "@Node@3750:Node", "@Node@4926:Node", "@Node@5997:Node", "@Node@673:Node"]
+-- zz_hint_walk.gd                        12590 ms
+
+FAIL  zz_hint_walk.gd left shared state changed, nodes.runner: [] -> ["@Node@1818:Node", "@Node@2823:Node", "@Node@3750:Node", "@Node@4926:Node", "@Node@5997:Node", "@Node@673:Node"]
+1 checks, 1 failures
+PARTIAL RUN — only suites matching probes/zz_hint_walk.gd. Not a green build.
