@@ -1,6 +1,6 @@
 # Build 2 of the tutorial's thoughts: the bubbles on sight, walked on the six seeds
 
-Revision `11276cc85` (the code is the same on every later head of the pull request). `probe-output.txt` is the whole output of `tools/test.sh probes/sunny_tapir_sight_two.gd`, unfiltered: day 1 and day 2 of
+Revision `f8e6749cf` (the code is the same on every later head of the pull request). `probe-output.txt` is the whole output of `tools/test.sh probes/sunny_tapir_sight_two.gd`, unfiltered: day 1 and day 2 of
 the tutorial on seeds 4400, 5152, 71717, 4431, 5165 and 71808, bare and then with the crowd and its cars stepped beside
 the events. The real thought-bubble watchers (`SimulationBuilder`'s, in the order they win in) are driven by the real
 `HintWatch` over a bubble that draws nothing; the view's focus is told where the camera looks each tick, as the game
@@ -29,7 +29,7 @@ up (it is replaced, not given back: it stood its time). A thing sighted and not 
 nothing (the leaf blower on 4431 turns *keep away* at 14.9 s after its thought is up, and a cafe's tables and a chatting
 mother are *fine, far* or *not that way* only after another thought stands).
 
-**No cross-the-street thought stands on any of the six seeds, and none is swapped within a second.** On 5152, 71717 and 5165
+**No cross-the-street thought stands on any of the six seeds, and none is swapped within a second (this table is from before the stand-a-second rule, which changes none of it).** On 5152, 71717 and 5165
 she turns onto the stretch with a skip (a quiet solid body that leaves her no room) at 6.1 s, where the cross-the-street
 thought is true; the dog walker is sighted at 4.4 to 5.0 s, earlier, and his thought asks the same move and stands.
 
@@ -43,13 +43,13 @@ sidewalk, not the far sidewalk of the street she is on. The 0.5 s wait that mask
 Day 2: the food cart is *fine, with room* on all six seeds; the crash is *not that way* on all six (4 s, across the turn);
 extras are *not that way* for the leaf blower (4431) and the ice cream van (5165).
 
-## The game's own run (the stills)
+## A thought stands a second before another replaces it, and the game's own run
 
-`STILLS.md` has the command. On seed 5152, in the game's own run (its events are not the probe's), a not-that-way thought for
-a market stall goes up at 1.1 s, is replaced at 1.3 s by the cross-the-street thought, which is obsolete at 1.4 s and
-taken down at 2.5 s: the higher cross-the-street watcher replacing a standing lower one by design, and not the pair the probe's
-six seeds hold. It is not hidden here, and the rule of no swap within a second is not made general for it (the six seeds
-hold none).
+`HintWatch.STAND_SECONDS` (1 s): a higher thought that comes to apply while a lower one has stood less than a second waits, is asked every tick and goes up when the second is over if it still holds. The hints that correct what she does this moment pre-empt at once (`HintWatcher.pre_empts()`): turn back (pressed against a barrier), back to route (the wrong way on a tutorial day) and the crosswalk (on the carriageway away from the stripes), the three highest in the watchers' order. The exclamation mark over her still wins the column over every bubble.
+
+The probe's six seeds are unchanged by it: all 24 `SHOWS` lines (days 1 and 2, bare and with the crowd) are the same as before the rule. The one thing in them that is not first sight is day 2 on seed 4431, where the leaf blower is sighted at 10.0 s and its thought goes up at 10.4 s: the crash's thought, up since 6.3 s, is still standing.
+
+The game's own run (its events are not the probe's) on seed 5152 had a swap the probe does not hold: a not-that-way thought for a market stall at 1.1 s, replaced at 1.3 s by the cross-the-street thought, obsolete at 1.4 s and taken down at 2.5 s. Its run log now reads `1.1 thought bubble: walk_wide/market_stall (show 1), case not_that_way`, then `5.7 ... walk_wide/dog_walker (show 1), case cross`: the cross-the-street thought waits until 2.1 s, no longer holds, and is never put up. Seeds 4400 and 71717 in the game's own run have no replacement within a second either.
 
 ## What a first sight is read from, and why a row differs from what one would expect
 

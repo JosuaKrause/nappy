@@ -1757,7 +1757,7 @@ BUBBLES day 2 seed 71808 [crowd]: 51 lines, walked 29.0 s
    28.6 VAN moving_van tile (41, 42) inward (0, -1) in view true asks false, 284 px away
    28.9 VAN moving_van tile (41, 41) inward (0, 0) in view true asks false, 287 px away
 SHOWS day 2 seed 71808 [crowd]: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
--- sunny_tapir_sight_two.gd               50442 ms
+-- sunny_tapir_sight_two.gd               50461 ms
 
 1 checks, 0 failures
 PARTIAL RUN — only suites matching probes/sunny_tapir_sight_two.gd. Not a green build.

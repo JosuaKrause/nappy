@@ -12,11 +12,11 @@ The thought goes up the first time a thing is in view ahead of her, never at the
 
 ## Measured
 
-The six seeds, days 1 and 2, with the view's focus told where the camera looks: the record `2026-12-06-sunny-tapir-gray-llama` has the table. On every seed each thing the walk meets has its thought at its first sight, where it comes into view at all (the leaf blower and the vans do not on every seed), no thought waits for a caret, and the dog walker's goes up at 4.4 to 5.0 s with no cross-the-street thought swapped within a second on any seed.
+The six seeds, days 1 and 2, with the view's focus told where the camera looks: the record `2026-12-06-sunny-tapir-gray-llama` has the table. On every seed each thing the walk meets has its thought at its first sight, where it comes into view at all (the leaf blower and the vans do not on every seed), no thought waits for a caret, and the dog walker's goes up at 4.4 to 5.0 s with no thought of the six seeds' walks replaced within a second (the rule of the one-second stand, `HintWatch.STAND_SECONDS`, holds it in the game's own run too).
 
 ## Picks open to the player's overturn
 
-The same as that record's: every case, line and number of the plan's section 3, the man shouting's *between* and *keep away*, the stretch abreast of the dog walker and where she is read as across (the carriageway and the far sidewalk of the thing's own street). The entry's own: that a harmless obstacle gets a lesson of its own and not silence; that "comes into view" is the first frame the whole of the drawn box is in view ahead of her and not a distance; that one case has one set of words, per case and not per kind.
+The same as that record's: every case, line and number of the plan's section 3, the man shouting's *between* and *keep away*, the stretch abreast of the dog walker where she is read as across (the carriageway and the far sidewalk of the thing's own street) and the one-second stand of a thought before another replaces it, with the hints that pre-empt it. The entry's own: that a harmless obstacle gets a lesson of its own and not silence; that "comes into view" is the first frame the whole of the drawn box is in view ahead of her and not a distance; that one case has one set of words, per case and not per kind.
 
 ## Rejected
 
