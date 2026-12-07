@@ -1,14 +1,14 @@
-The yeller and the dog walker almost never get a bubble, and the use-the-crosswalk bubble can stay up across the stripes. Both are reproduced headless. No code changed and no PR was opened.
+# Investigation: the tutorial hint walk
 
-**How I ran it.** `tools/run.sh --route` does not walk the tutorial route. One `--route calm,home` run on seed 4242 went down a different street and never passed the three day-1 rows. A second run (`--route spawn:event:…`) idled until its 225 s wall-clock limit without walking, so I did not use it.
+The yeller (the man shouting) and the dog walker almost never get a bubble on the tutorial walk, and the use-the-crosswalk bubble can stay up across the stripes. Both are reproduced headless.
 
-Instead I wrote a scratch probe, `tests/probes/zz_hint_walk.gd`, which is untracked and not committed. It uses the real watchers in `_hint_watchers()` order, the real `HintWatch`, the real ledger, and a real city with the day started through the real day order. It walks days 1 and 2 on seeds 4400, 5152 and 71717 through the shared rig `tests/tutorial_walk_rig.gd` (`_to_the_park()` and `_along()`).
+**How it was run.** `tools/run.sh --route` does not walk the tutorial route: one `--route calm,home` run on seed 4242 went down a different street and never passed the three day-1 rows, and a `--route spawn:event:…` run idled until its 225 s wall-clock limit without walking. The measurements come instead from a probe (`zz_hint_walk.gd.txt` beside this file, copied to `tests/probes/zz_hint_walk.gd` to run). It uses the real watchers in `_hint_watchers()` order, the real `HintWatch`, the real ledger, and a real city with the day started through the real day order. It walks days 1 and 2 on seeds 4400, 5152 and 71717 through the shared rig `tests/tutorial_walk_rig.gd` (`_to_the_park()` and `_along()`).
 
 Its limits:
 - She walks the straight polyline between route-cell centres, so she can cut across road tiles that a sidewalk-hugging player would not touch.
 - There is no crowd and no meter.
-- I re-implemented `HintWatch._physics_process`'s ordering in about eight lines, because the probe's stroller does not turn on its own.
-- `tools/test.sh` reports a "LEAK … nodes.runner" failure for the probe (I did not fix it); the printed output is unaffected.
+- It re-implements the order of `HintWatch._physics_process` in about eight lines, because the probe's stroller does not turn on its own.
+- `tools/test.sh` reports a "LEAK … nodes.runner" failure for the probe; the printed output is unaffected.
 
 ## 1. Every hint, what triggers it, and how it is rationed
 
@@ -78,7 +78,7 @@ There is no yeller and no dog walker on day 2 by layout.
 - **Sound lines on the world.** `EVENTS.md:3479` says concentric arcs are drawn only for the loudspeaker mast. The yeller and dog walker draw none, and the doc says "A discrete noise — a yell, a bark, a beep — reads only as the caret swelling" (`EVENTS.md:3716`).
 - **Meter.** It rises while she is near the source.
 
-Nothing teaches that a halo equals noise. The one noise bubble is gated on the amber caret, and the tutorial's yeller and market stall never reach it. The yeller is the only noisy tutorial source she passes close to, and he stays at max caret 0. I did not measure on screen whether his halo is drawn.
+Nothing teaches that a halo equals noise. The one noise bubble is gated on the amber caret, and the tutorial's yeller and market stall never reach it. The yeller is the only noisy tutorial source she passes close to, and he stays at max caret 0. Not measured on screen: whether his halo is drawn.
 
 ## 4. How many messages can be up at once, and whether anything ranks them
 
@@ -115,7 +115,7 @@ There is no ranking across channels. The thought line sits above the teaching li
 |---|---|---|
 | `use_zebra` | `:53`, plus the armed flag | Yes, as above: up through stripes and onto the far sidewalk. |
 | `cross_street` | Asks only while she is walking along a sidewalk (`:95`). `is_over` (`:68`) fires only when the arrow direction changes. | **Yes**: stays up while she steps onto the stripes and crosses. Observed 5 steps on CROSSING with it up. `EVENTS.md` says this is intended ("on the stripes and on the road the arrow is still true"). It ends on the far sidewalk, or at 4 s. It also went up again on day 2 seed 71717 at t=19.0 s (`(102,118)`, arrow left), after she had crossed once. |
-| `walk_wide` | The amber caret itself moves with her (its net uses her motion, per the cues skill). | **Yes**: there is no `is_over`, so once up it stands 4 s even if she has already swerved wide and the caret has gone. I did not reproduce a swerve. |
+| `walk_wide` | The amber caret itself moves with her (its net uses her motion, per the cues skill). | **Yes**: there is no `is_over`, so once up it stands 4 s even if she has already swerved wide and the caret has gone. A swerve was not reproduced. |
 | `turn_back` | `is_over`: she has walked away a quarter tile, or the arrow stops being true. | No. A bubble with no arrow stands its time until she walks away. |
 | `back_to_route` | Does not ask while she already walks the arrow's way (cosine 0.7). Comes down after 8 px walked the arrow's way. | No. |
 | `way_to_park` | None on heading. It fires at the start and when the park comes into view whatever she is doing. | Mild: the start bubble goes up regardless of heading and stands 4 s (day 1, seed 4400 t=0.1 s to 4.1 s). It has no direction. |
@@ -125,14 +125,7 @@ There is no ranking across channels. The thought line sits above the teaching li
 
 - **On the doorstep.** On day 2 `use_zebra` went up at t=0.9 s on the route, about seconds after the start, on 3 of 3 seeds. On day 1 it did on 2 of 3 and displaced `way_to_park` (seeds 5152 and 71717).
 - **Rationing at the end of the walk.** After a full day-1 or day-2 walk the ledger still showed `walk_wide` 2 to 3 shows left and `cross_street` 1 to 3. So rationing is not what hides the yeller and dog walker.
-- **The brief changed on disk.** Its two amendments were added, which I took as deliberate.
 
 ## Needs a person to judge
 
 Whether the bubble on stripes is wrong in play. The probe path cuts across road tiles, so it may over-count. The keyboard and joystick path onto the stripes is worth a look by eye.
-
-## Architecture questions
-
-Not applicable: no code changed. The scratch probe is `/Users/krause/workspace/nappy-claude/.claude/worktrees/tutorial-noise-bubbles/tests/probes/zz_hint_walk.gd` (untracked, not committed). A design can reuse it by running `tools/test.sh probes/zz_hint_walk.gd`.
-
-result: Investigation reported in full, no code changed and no PR opened. `cross_street` cannot fire for the yeller or dog walker because both are walked-through. `walk_wide` never fires for the yeller (max caret 0) and fires for the dog walker only when no higher hint is up. The `use_zebra` and `cross_street` bubbles both stay up while she is on the crosswalk stripes. `walk_wide` has no early end, so it also stays up after she swerves wide.
