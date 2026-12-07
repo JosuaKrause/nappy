@@ -8,13 +8,18 @@ what they ask** and **sunny-tapir, the tutorial teaches that a halo is noise, an
 ranked so it never floods**, and holds the answer to **quiet-bison, the thought goes up when an obstacle comes into view** (section 3). It is a design: no code is written here. Every pick is open to the
 player's overturn and carries a recommendation (section 12). After three rounds
 (`discussion/r3-opus.md` is the last) the two planners agree on all of it (section 13); section
-14 is what only the player can decide.
+14 is what only the player can decide. The glow's line (5.4 and what it touches) was amended by the same two planners
+after build 2 measured the rim's strength on the walks; their plans, critiques and discussion are in
+`docs/evidence/sunny-tapir-glow-plans-2026-12-07/`.
 
 Names used throughout: the **cloud** is the thought bubble over the mother; her **words** are the
 same thought as a line on the HUD; the **teaching line** is the HUD's own line for controls and
 lessons ("Tap to walk, ..."); the **rim** or **glow** is the halo drawn round a thing while it
 charges the baby's meter; the **sound lines** are the three amber lines the cloud can hold beside
-its picture; the **exclamation mark** is the danger mark over her.
+its picture; the **exclamation mark** is the danger mark over her. A thought is **obsolete** when she has done what it asks or its
+thing is behind her, and it then has at most a second left. The **route's line** is the walk the probes take along the
+tutorial route, which walks into the dog walker; the **crossing walk** is the walk of a player who crosses when the dog
+walker's thought asks.
 
 ---
 
@@ -75,14 +80,26 @@ come into view on a walk; nineteen to twenty-five of them are quiet (a field pea
   11.8 s), because `EventManager.bodies_on()` (`event_manager.gd:530`) reaches out by the body's
   solid reach, and it covers the dog walker's whole pass. On day 2 it goes up at 7.2 to 7.8 s on
   all three hint-walk seeds, about a second before the food cart.
-- A rim is drawn for any source charging above 1.0 a second (`ExcitementHalo.CONTRIBUTION_FLOOR`,
-  `src/ui/excitement_halo.gd:44`), at a floor strength while its net is zero (`MIN_MAGNITUDE`,
-  `:94`). The man shouting's rim stays at that floor on two of six seeds. A rim at half strength
-  or more (a net of about 3.7 points) is lit on day 1 by the man shouting's on three of the six
-  seeds, for 0.9 to 1.8 s as he falls behind her (from 19.8 s on seed 71717, 19.7 s on seed 5165, from 21.1 s on
-  seed 4431), and by no other thing, the dog walker's included: his rim is drawn for 2.0 s on every
-  seed and its net never rises above 0.0. The glow is first lit at the man
-  shouting, as he falls behind her.
+- A rim is drawn for any source charging above 1.0 a second where she stands
+  (`ExcitementHalo.CONTRIBUTION_FLOOR`), at a floor strength (`MIN_MAGNITUDE`, 0.2 of full) while its net
+  is zero. Its strength reads what the source has landed over the last five seconds less its share of the
+  decay of those seconds (`ExcitementSource.net_landed()`), so a strong rim is a record of a cost already
+  paid: half strength needs a net of about 3.75 points.
+- On the route's line she walks into the dog walker. His rim is drawn from 6.1 or 6.7 s, 100 px ahead of
+  her, until 8.0 or 8.6 s; he is 5 px from her at 7.2 or 7.8 s and the bar climbs from 0 to 17.4. His rim
+  stays at its floor throughout, because the decay of the window is counted at its nominal rate while the
+  bar is empty (the halo's accounting, an entry of its own: section 11).
+- A walk that crosses as his thought asks is outside his field once on the far sidewalk (his rate there
+  is 0.0 on all six seeds); whether his rim is drawn while she is on the crosswalk is not measured. Build
+  3's probe measures it.
+- The man shouting's rim is drawn on every seed, on either sidewalk, for 3.4 to 4.5 s (from 16.1 to
+  18.4 s), no later than 1.0 s after his thought goes up (16.1 to 17.4 s; exactly 1.0 s on seed 4431):
+  his field reaches 210 px, so no
+  sidewalk of his street avoids it. It reaches half strength on three seeds only (71717, 5165, 4431), from
+  19.7 to 21.1 s, as he falls behind her.
+- A leaf blower down a street she does not take can wear a floor rim while its *not that way* thought
+  stands: 13.2 to 13.7 s at 176 to 182 px on seed 5152, 11.5 to 13.8 s on seed 71717.
+- Day 2 has no rim on her route that lasts a second: the food cart's is 0.7 s and its thought is harmless.
 - The exclamation mark wins over every bubble (`src/player/hints/hint_watch.gd:8`).
 - A lost attempt gives the day's bubble shows back (`HintLedger.photograph()` and `give_back()`,
   `src/run/hint_ledger.gd`).
@@ -265,32 +282,53 @@ watcher: the walking line's seven seconds and a beat. Walking the route's way sh
 
 ### 5.4 The glow's line
 
-The teaching line says **"The glow shows what's too loud for her."** (draft), once a run and not
-once the control lessons are learned.
+The teaching line says, once a run and not once the control lessons are learned (both lines are drafts):
 
-- **When:** the first time a rim is lit at half its strength or more (`CLEAR_SHARE` 0.5, a net of
-  about 3.7 points) on a thing wholly in view, while no thought stands **or the standing thought is
-  about that very thing**. In the second case the line takes the line from her words and the cloud
-  stays: the cloud, the rim and the line then name one thing. A strong rim is lit while she is
-  close to its thing, which is when that thing's thought stands, so a line that waited behind it
-  would never be said.
-- **How long:** once up it stands `GLOW_LINE_SECONDS` (3.0), whatever the rim and the thought then
-  do: on the measured walks a strong rim lasts one to two seconds. A thought that asks a move
-  (ranks 1 to 5 of 5.1) takes the line from the glow's line, which ends there, as the run lesson
-  takes it from a thought: the cloud and the words never differ for a move (inbox #1976 in
-  dotted-heron). Any other thought shows its cloud at once and its words when the line ends.
-- **Behind a thought about another thing it waits**, and if the rim goes out first it waits for the
-  next.
-- A rim at its floor never raises it, so it is not said of the food cart, the dog walker's first
-  second, or a far leaf blower.
+- **"A glow means its noise is reaching her. That's why we cross."** when the thought is a *cross*;
+- **"A glow means its noise is reaching her."** when it is a *between* or a *keep away*.
 
-On the route's line this is said on three seeds of six (71717, 5165 and 4431), at the man shouting, as
-he falls behind her at 19.7 to 21.1 s: his rim reaches half strength for 0.9 to 1.8 s while his own
-thought stands (it stands until 1 s after he is behind her), and the line takes the line from his
-words while the cloud stays. On the other three it is not said on day 1, and the dog walker's rim
-never raises it. The glow is therefore taught after the meeting, and on half the seeds not at all,
-not as a warning before it.
-Fork 14.2 is the way to teach the glow at first sight, before a rim is lit.
+**When.** The first time all three hold:
+
+1. a thought whose case is *cross*, *between* or *keep away* is up and its fade has not begun;
+2. the thing that thought is about has a rim drawn, at any strength;
+3. that thought's words have stood `WORDS_FIRST_SECONDS` (2.0) since they last went up, or the thought has
+   become obsolete, whichever is first.
+
+Then the line takes the line of text from her words and the cloud stays: the cloud, the rim and the line
+name one thing.
+
+- **Any strength, because a rim's strength is what has already landed.** A line that waited for a strong
+  rim would speak after the cost, and never to a player who walks well. A drawn rim already means what
+  the line says: the thing charges her above 1.0 a second where she stands.
+- **Only a thing she passes on her way.** Those three cases are the ones `SeenCase.ends_behind_her()`
+  answers. A *not that way* thing does not reach her route by its own definition, so its rim is a brush
+  in passing; a harmless thing's thought says it is fine; a thing no standing thought names has no cloud
+  to tie the line to. None of them raises the line.
+- **Her words first.** The line never takes the place of words that still ask something of her and have
+  not stood two seconds. Obsolete words ask nothing more, so they are released at once.
+- **How long:** once up it stands `GLOW_LINE_SECONDS` (3.0), whatever the rim and the thought then do. A
+  newly put up thought that asks a move (ranks 1 to 5 of 5.1) takes the line from it and ends it, as the
+  run lesson takes it from a thought; any other new thought shows its cloud at once and its words when
+  the line ends. When the line ends and the thought it covered still stands, her words show again.
+- **Counted in the run's hint ledger** (`HintLedger`, under an id of its own, `glow_line`, with a limit of
+  one): recorded when the line goes up, refunded when it stood less than 1.0 s, given back by a lost
+  attempt as every thought is, and saved with the run, so a run picked up from its save does not say it
+  again.
+
+**Where it lands on day 1** (times from the route's line; the crossing walk's are predicted from the same
+timeline, not measured, and build 3's probe measures its own; if the dog walker's rim is drawn while she
+is on the crosswalk, the line is said there, with the cross text, and not at the man shouting):
+
+| Walk | Said at | About | Her words stood | Rim drawn under the line |
+|---|---|---|---|---|
+| The route's line, all six seeds | 6.4 s (4400, 4431, 71808) or 7.0 s | the dog walker, 76 px ahead, 0.8 s before he is beside her; the cross text | 2.0 s | 1.7 s |
+| The crossing walk: 4400, 71717, 5165, 4431 | 18.1, 18.5, 18.5, 19.4 s | the man shouting, 70 to 180 px away, 0.6 to 1.9 s before he is nearest | 2.0 s | 1.9, 2.2, 2.2, 3.0 s |
+| The crossing walk: 5152, 71808 (his thought is obsolete at 18.5 and 17.9 s) | 18.5, 17.9 s | the man shouting, 18 px, just passed | 1.7, 1.3 s | 1.6, 1.6 s |
+
+On day 2 it is not said on the route (the food cart's thought is harmless, the crash's is *not that way*).
+A run that has not heard it hears it on the first later day whose thought of the three cases stands
+while its thing wears a rim. Fork 14.2 would add the glow to the cloud at first sight; this line is built
+the same either way.
 
 ---
 
@@ -307,12 +345,13 @@ plan's reasoning, to be confirmed by build 2's probe.
 | 1.2 to 2.1 s | market stall across the street | the stall alone; "Loud, but across the street. We're fine." The walking line is covered; the stall's thought stands until the dog walker's goes up | 4 s, or until the dog walker's thought replaces it | harmless |
 | 6 to 17 s | scaffolds, skips, moving vans, cafe tables off her sidewalk | nothing | - | - |
 | 4.4 to 5.0 s | dog walker, in view from the junction where the crosswalk is | the dog walker with the sound lines; "That's loud. Let's cross at the crosswalk." | until 1 s after he is behind her | to avoid |
+| 6.4 or 7.0 s, where she has walked on toward the dog walker | his rim, drawn from 6.1 or 6.7 s | the glow's line with "That's why we cross." takes the line from his words; the cloud stays | 3 s | - |
 | 9 to 17 s | a leaf blower on the street straight ahead, where her route turns off it (day 1 on 5152, 71717 and 4431; day 2 on 4431): at first sight its noise reaches her route's line at 0.0 to 5.6 /s, under the walking decay of 6 /s, and the street it stands on is the one straight on | the blower with the sound lines; "That's loud. Let's not go that way." (*not that way*, 3.3) | 4 s | to avoid |
 | 10.1 to 10.4 s (4400, 4431, 71808) | delivery van on her stretch, leaving 26 px of the 28 she needs; the far side is open and a crosswalk is near | nothing: she stands on the junction's corner square, whose `pavement_inward` is zero, which cross-the-street counts as already crossing (rule 4.1, build 1's pick) | - | - |
 | 10.4 to 10.7 s (5152, 71717, 5165) | the same van, first seen once she stands on that corner square | nothing: she is doing it | - | - |
 | - | the crossing with cars | use-the-crosswalk only if she steps onto the carriageway away from the stripes; a closing car's exclamation mark hides any bubble | as 4.2 | - |
 | 16.1 to 17.5 s | the man shouting | him with the sound lines; "Loud in bursts. Let's pass between them." when she meets him, "That's loud. Let's keep our distance." when she would overtake him | until 1 s after he is behind her | to avoid |
-| 19.7 to 21.1 s (71717, 5165, 4431) | the man shouting's rim at half strength, as he falls behind her, for 0.9 to 1.8 s | the glow's line takes the line from his thought's words; the cloud stays | 3 s | - |
+| 17.9 to 19.4 s, where she crossed (predicted) | the man shouting's rim, drawn from 16.1 to 18.4 s | the glow's line takes the line from his words once they have stood 2 s, or once his thought is obsolete; the cloud stays | 3 s | - |
 | 20 to 24 s | the park in view | the way-to-the-park thought, as built | 4 s | - |
 
 ### 6.2 Day 2
@@ -326,13 +365,15 @@ plan's reasoning, to be confirmed by build 2's probe.
 | - | day 1's park, spoiled | nothing new (section 14) | - | - |
 | - | the dead end on the spur; the new park | turn back, and the way to the park, as built | as built | - |
 
+The glow's line is not said on day 2's route.
+
 ---
 
 ## 7. Decisions kept, and sentences overturned
 
 **Kept:** the cloud holds a picture and at most one sign, no words (speckled-egret P1, P2); a
 picture is the thing as the street draws it; the exclamation mark wins her column; a rim is drawn
-only for a cost being charged now (PLAYTEST-112 2) and this plan draws none ahead of time; turn
+only for a cost being charged now (the halo's own rule, the cues skill) and this plan draws none ahead of time; turn
 back waits for the press, since said at first sight of a barrier it tells her she is going wrong
 while she is still right (speckled-elk #1811), and inbox #2045 is about noise and harmless
 obstacles, so it does not reach this bubble; the wrong-way bubble every time (gentle-owl #1253);
@@ -364,17 +405,17 @@ Layers as `tools/layer_map.py` lists them. A dependency points down only.
 | `SeenThings` (new) | simulation | Looks every `LOOK_EVERY_SECONDS` (0.1): asks `EventManager.rows_in_sight()`, sorts each row into its case against `HerWay` and `FarSidewalk`, and answers "the nearest thing ahead in these cases, not yet spent". Offers nothing before her first step of the walk. The one place a thing's case is decided. |
 | `SeenThingWatcher` (new; replaces `WalkWideWatcher`) | simulation | One class, three instances by configuration: to avoid on her own sidewalk, to avoid elsewhere (both hint `walk_wide`), harmless (hint `walk_past`, new). Subject is the thing's silhouette. |
 | `HintWatcher` | simulation | Gains `is_obsolete(frame)` (false by default), `about()` (the case's id, empty by default), `thing()` (the id of what it is about, zero by default), `counted_as()` (the ledger's id, the hint's by default) and `shows_a_run()`. `is_over()` means only "the arrow is no longer true". |
-| `HintWatch` | simulation | The obsolete second, its cancelling, the fade's start, the arrow off, the rest before a harmless thought; counts under `counted_as()`. |
+| `HintWatch` | simulation | The obsolete second, its cancelling, the fade's start, the arrow off, the rest before a harmless thought; counts under `counted_as()`. Says `thought_obsolete` once when a standing bubble's test starts to hold (4.1, rule 2), where it writes the run log's "obsolete after N s". |
 | `ThoughtBubble` | simulation | `fade_to(share)`; `put_up()` resets it. |
 | `EventManager` | simulation | `rows_in_sight()`, beside `doors_in_sight()`; `bodies_on()` no longer reaches out by the solid reach for the sidewalk test (or its caller asks for bodies whose centre is on the stretch). |
 | `EventInstance` | simulation | `loudest_at(point)`: its field's rate at a point at the top of its beat, through `Field.falloff()`; `beats()`: whether its field pulses. An event is asked through its one interface. |
-| `EventBus` | model | `thought_put_up(hint, direction, about, thing)`; `thought_leaving(seconds)`; `clear_rim_lit(lit, thing)`. `thing` is the id of the node the event and its noise source both stand on, zero for a thought about no thing; the builder confirms `ExcitementSource`'s body is that node. |
+| `EventBus` | model | `thought_put_up(hint, direction, about, thing)`; `thought_leaving(seconds)`; `rim_drawn(thing: int, drawn: bool)`; `thought_obsolete()`. `thing` is the id of the node the event and its noise source both stand on, zero for a thought about no thing; the builder confirms `ExcitementSource`'s body is that node. |
 | `HintSigns`, `HintPictures` | simulation | The sound lines by case (to avoid), none for harmless. |
 | `HintWords` | view | `line_for(hint, direction, about)`; `every_line()` lists the new lines. Never reads a case from a direction. |
-| `HudLines` (new, `src/ui/`) | view | The one place that says which of her words and the teaching line stands (5.1, 5.2), and holds the glow's line until its moment, comparing the lit rim's thing with the standing thought's (5.4). |
-| `HUD` | view | Hands both labels through `HudLines`; fades her words on `thought_leaving`. `_stack_the_thought()` goes. |
-| `ExcitementHalo` | view | Emits `clear_rim_lit` with the thing when whether a rim at `CLEAR_SHARE` is lit in view changes. |
-| `Texts` | data | The new lines of 3.3 and 5.4. |
+| `HudLines` (new, `src/ui/`) | view | The one place that says which of her words and the teaching line stands (5.1, 5.2). Also holds, for the standing thought, its case, its thing, how long its words have stood, whether it is obsolete and whether its fade has begun, and the things with a rim drawn; decides the glow's line (5.4) from those and the ledger it is handed. Holds `WORDS_FIRST_SECONDS` (2.0), the seconds her words stand before the glow's line may take the line. |
+| `HUD` | view | Hands both labels through `HudLines`; fades her words on `thought_leaving`. `_stack_the_thought()` goes. Hands `HudLines` the run's `HintLedger` (`_run.hints()`, from the `RunState` it is already handed by `use_run()`); the builder confirms `HintWatch` counts in the same one. |
+| `ExcitementHalo` | view | Says `rim_drawn` when a source's rim is first told a strength above zero and when it is told zero, with the instance id of the source's body, the id `thought_put_up` carries. No view test, no `CLEAR_SHARE`. |
+| `Texts` | data | The new lines of 3.3 and 5.4 (`GLOW_LESSON`, `GLOW_LESSON_CROSS`). |
 | `Tuning` | autoload | Nothing new: every new number is a constant of the class that uses it. |
 
 ---
@@ -393,19 +434,24 @@ Each suite tests its one module with fakes (writing-tests).
   cross-the-street for a no-room body straight ahead through a box, not for a body in an alley or
   at the curb with room; the three seen-thing instances.
 - `tests/test_hint_watch.gd`: the obsolete second; its cancelling before the fade and not after;
-  the fade's signal; an untrue arrow off at once and a true one kept; the order of 5.1; the rest
-  before a harmless thought; counting under `counted_as()`; the bus's `about`.
+  the fade's signal; `thought_obsolete` once when the test starts to hold; an untrue arrow off at once
+  and a true one kept; the order of 5.1; the rest before a harmless thought; counting under
+  `counted_as()`; the bus's `about`.
 - `tests/test_thought_bubble.gd`: the fade, and `put_up()` resetting it.
 - `tests/test_hint_words.gd`, `tests/test_hint_signs.gd`, `tests/test_texts_catalogue.gd`: a line
   and a sign for every case.
-- `tests/test_hud_lines.gd` (new): one line at a time; the covered line's clock; the waiting
-  line; the run lesson taking the line; the glow's line once a run, taking the line from her words when the
-  rim's thing is the thought's, waiting behind a thought about another, standing its three seconds
-  when the rim goes out or a thought that asks no move goes up, ending at once for one that asks a
-  move.
+- `tests/test_hud_lines.gd` (new), with a real `HintLedger`: one line at a time; the covered line's clock; the waiting
+  line; the run lesson taking the line; and the glow's line: it goes up for a drawn rim on the standing
+  thought's thing once its words have stood 2.0 s; earlier when the thought is obsolete; not before
+  either; not once the fade has begun; not for a rim on another thing; not for a *not that way* or a
+  harmless thought; not with no thought; the cross text for a *cross* and the other for *between* and
+  *keep away*; once a run; again after `give_back()`; refunded when ended before 1.0 s; it stands 3.0 s
+  when the rim goes out or the thought comes down; a new thought that asks a move ends it; her words
+  return when it ends and their thought stands.
 - `tests/test_hud.gd`: the labels through `HudLines`; her words fading; every new line fits and
-  is warmed.
-- `tests/test_halo.gd`: `clear_rim_lit` at the share, not at the floor.
+  is warmed, both glow lines included (`tests/test_texts_catalogue.gd` holds them too).
+- `tests/test_halo.gd`: `rim_drawn` when a source is first told above zero and when told zero, with its
+  body's id, at the floor strength too; never twice for one change.
 - `tests/test_event_manager.gd`: `rows_in_sight()`; the sidewalk test without the reach.
 
 ---
@@ -423,15 +469,27 @@ Each suite tests its one module with fakes (writing-tests).
   the far sidewalk longer than its second.
 - **After build 2:** section 6's tables reproduced on the six seeds, the differences reported; no
   cross-the-street bubble for the alley's scaffold or the food cart; the crash named on all six.
-- **After build 3:** never two lines of text in one frame; the glow's line on the seeds with a
-  rim at half strength (three of the six: 71717, 5165, 4431) and on no other.
+- **After build 3:** never two lines of text in one frame. The probe is
+  `tests/probes/sunny_tapir_sight_two.gd` with the real `HudLines` and the halo's own selection
+  (`ExcitementHalo._select_sources()`), days 1 and 2 on the six seeds, bare and with the crowd, and on day
+  1 three walks a seed: the route's line, the crossing walk (she crosses at the junction's crosswalk when
+  the dog walker's thought goes up, walks the far sidewalk of his street and rejoins the line), and a pass
+  of the man shouting on the far side.
+- **Held after build 3:** the glow's line on six seeds of six on each day-1 walk (on the crossing walk, at the dog
+  walker or at the man shouting); its thing never one of a *not that way* or a harmless thought; at least
+  1.0 s of drawn rim under it.
+- **Reported after build 3:** when it goes up, about which thing and case, with which text; how long her words had
+  stood and whether the two seconds or the obsolete thought released them; the seconds of drawn rim
+  under it and the rim's strength at its first frame; on the crossing walk, the seconds the dog walker's
+  rim is drawn at all; any thought that wants the line during its three seconds; the gap between the
+  line's end and the park's thought; the longest unbroken stretch of text on each walk.
 - The run log says each thought's hint, row and case, and "obsolete after N s". A GoatCounter
   event for whether she crossed after a thought to avoid is not built unless the player asks for
   it.
 
 **By a person playing:** whether a thought at first sight is read in time; whether a bare picture
 reads as harmless; the second and the fade; whether day 1's five thoughts in half a minute are too
-many; the crash's thought across the turn; every line's words; whether the glow's line lands.
+many; the crash's thought across the turn; every line's words; whether a rim at its floor is found under the glow's line on a clean pass, judged on stills of the line's first frame at the dog walker and at the man shouting, **taken once the halo's net is fixed** (section 11); whether two seconds of the man shouting's words are read.
 First pictures come back early in each build's pull request: a still of each new cloud at its
 first sight, and a burst of one obsolete second.
 
@@ -460,8 +518,31 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
    `docs/EVENTS.md`, the cues skill.
 3. **sunny-tapir, what is shown at once** (section 5).
    Files: new `src/ui/hud_lines.gd`; `src/ui/hud.gd`, `excitement_halo.gd`, `texts.gd`;
-   `src/autoload/event_bus.gd`; `src/player/hints/way_to_park_watcher.gd`; suites;
-   `docs/EVENTS.md` ("What is shown at once"), the cues skill.
+   `src/autoload/event_bus.gd`; `src/player/hints/hint_watch.gd`, `way_to_park_watcher.gd`; the suites of
+   section 9; the probe `tests/probes/sunny_tapir_sight_two.gd`; `docs/EVENTS.md` ("What is shown at once"), the cues
+   skill.
+
+**The halo's accounting is an entry of its own, bouncy-walrus, and build 3 does not wait for it.** `Baby._record_decay()`
+records the walking decay at its nominal rate (6 a second) every frame, while the bar is empty too, and
+`ExcitementSource.net_landed()` subtracts a source's share of that window (about 30 points) from what it landed. From a calm
+bar a source therefore reads a net of zero until it has landed more than about 30 points in five seconds: the dog
+walker lifts the bar 17.4 points and his rim never leaves its floor, against the halo's own doc ("the nets sum to the
+bar's rise") and what the rim is meant to show, what was received over the window (PLAYTEST-112 2, PLAYTEST-38 3). The fix records
+the decay the bar actually took, after the clamp at zero. Its files: `src/player/baby.gd` (`_record_decay()` and its
+doc); `tests/test_meters.gd`, the baby's meters, for the decay recorded as taken and the nets summing to the bar's rise
+from a calm bar; `.claude/skills/cues/references/halo-and-projection.md`; `docs/EVENTS.md`, the entity halo's row, if it
+says how the decay is counted. `src/ui/excitement_halo.gd`, `src/world/excitement_source.gd` and `tests/test_halo.gd`
+(whose rig answers `decay_in_window()` with a number of its own, `tests/halo_rig.gd`) are left alone.
+
+Build 3's rule, its suites and the probe's held numbers read "drawn", which the fix never changes, and the two share no
+file under `src/` or `tests/`; the one file both may edit is `docs/EVENTS.md`, in different rows, so they are built side
+by side. **One thing waits:** the by-eye check of the rim under the line. Before the fix that rim is at its floor on all
+six seeds; after it, it is at half strength or more for 1.0 of its 1.7 s under the line at the dog walker, and for 1.1 to
+2.2 s at the man shouting on five seeds. If build 3 merges first, its two stills are kept as before-the-fix pictures and
+retaken with the fix's pull request; no question about a faint rim goes on the board before then. The planners' pick
+for the order: the fix first, if it is ready. The fix does not move the line: fixed or not, half strength comes only after
+about 3.75 points have landed (1.0 s after the dog walker's rim is first drawn, 1.6 to 2.3 s after the man shouting's),
+and never on a pass that costs her nothing.
 
 ---
 
@@ -484,9 +565,9 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
 12. One line of text; her words cover the teaching line, whose clock runs on; the run lesson takes
     the line.
 13. The start thought after eight seconds on the doorstep.
-14. The glow's line: on the teaching line, once a run, at a rim of half strength; it takes the
-    line from the words of the thought about that thing, and stands three seconds unless a thought
-    that asks a move takes the line.
+14. The glow's line: on the teaching line, raised by any drawn rim on the thing of the standing thought,
+    taking the line from that thought's words; three seconds unless a thought that asks a move takes the
+    line. *Instead of* a rim at half strength, which speaks after the cost and never to a good walk.
 15. A tutorial day uses the route's line as her way and is otherwise the same rule as every day.
 16. No thought about a thing before her first step of the day.
 17. The *between* case, for a thing whose field beats that she meets, and *keep away* for one she
@@ -495,6 +576,12 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
     back to route and the crosswalk, the three that correct what she does this moment. The waiting thought
     goes up when the second is over if it still holds. The orchestrator's pick, from a swap seen in the game's
     own run (a replacement within 0.2 s is the flood of inbox #2040 in dappled-hawk).
+19. Only a *cross*, a *between* or a *keep away* raises it. *Instead of* every thought to avoid: a *not
+    that way* leaf blower would take it on two seeds of six.
+20. Her words stand two seconds first, or until their thought is obsolete. *Instead of* one second
+    (`HintWatch.STAND_SECONDS`), which leaves the man shouting's words one second in the whole run.
+21. Two texts, the cross one with "That's why we cross."; counted in the hint ledger, given back by a
+    lost attempt, refunded under one second.
 
 ---
 
@@ -507,10 +594,11 @@ thought about a thing comes before her first step (3.1, 5.2); a thing to avoid o
 ranks above cross-the-street and one elsewhere below it (5.1); the quiet things count by the case
 (3.4); *not that way*, the three watcher instances and the covered line's clock stand as written.
 
-Round 3 added the glow line's three seconds (5.4; a strong rim lasts 0.9 to 1.8 seconds on the
-measured walks of the head) and kept the vans' thought at the van's first sight (6.1). The Opus planner signs both in `discussion/r3-opus.md`, with
+Round 3 added the glow line's three seconds (5.4) and kept the vans' thought at the van's first sight (6.1). The Opus planner signs both in `discussion/r3-opus.md`, with
 the amendment now in 5.4 that a thought asking a move takes the line from the glow's line, and
-adds its picks on forks 14.2 and 14.4. Both planners stand behind the whole plan.
+adds its picks on forks 14.2 and 14.4. Both planners stand behind the whole plan, 5.4's rule included: the glow's line is
+said at the first drawn rim, as the joint amendment in `docs/evidence/sunny-tapir-glow-plans-2026-12-07/` has it, and the
+planners disagree on nothing there.
 
 ---
 
@@ -522,16 +610,12 @@ Four forks. None blocks builds 0 to 3, which are built on the recommendation.
 
 - **What it is.** The cloud of a thing to avoid would show the thing with its rim drawn round it,
   beside the sound lines, so the glow is taught at first sight.
-- **What it collides with.** A rim is drawn only for a cost being charged now (PLAYTEST-112 2), and
+- **What it collides with.** A rim is drawn only for a cost being charged now (the halo's own rule), and
   the cues skill says nothing else gets a halo by analogy. Against that: inbox #2041 asks that the
-  player learn the halo means noise, and on the measured walks a rim strong enough to notice is lit
-  on the dog walker's, 53 px from her and after he has already reached her, for 0.4 s on all six
-  seeds, and on the man shouting's, after she has already passed him, for 0.9 to 1.8 s on three of six; a player who crosses as told may
-  never see one.
+  player learn the halo means noise, and on the measured walks a rim reaches half strength only at the man shouting, on three seeds of six, after she has passed him; a player who crosses as told sees the dog walker's, if at all, only while on the crosswalk.
 - **Yes costs** a widened rule for where a rim may appear (in the cloud, as a picture of the cue),
   and a drawn rim on each cloud picture. The glow's line of 5.4 is built either way.
-- **No costs** the certainty: the glow is then taught only by the line of 5.4, on the walks where a
-  strong rim happens to light.
+- **No costs** the certainty: the glow is then taught only by the line of 5.4, said on every seed the first time a rim is drawn on a thing a thought has just named, where that rim may be faint.
 - **Recommended by both planners: yes**, as its own small build after build 3.
 
 ### 14.3 A sign for "harmless"?
