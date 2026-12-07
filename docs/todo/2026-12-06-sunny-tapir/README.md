@@ -1,5 +1,4 @@
 priority: now
-after: 2026-12-06-striped-llama
 
 # sunny-tapir — The tutorial teaches that a halo is noise, and what is shown is ranked so it never floods · filed 2026-12-06
 
@@ -28,4 +27,4 @@ after: 2026-12-06-striped-llama
 
 **Open on the board, no item yet:** whether the thing wearing its glow is drawn inside the cloud (plan section 14.2).
 
-**Related, a different entry:** striped-llama, the thought bubbles never show while she already does what they ask, changes when each bubble goes up or down; this entry decides what is taught and what is shown at once. A design of either must read the other. Two entries filed after it bear on this design: quiet-bison, the thought goes up when an obstacle comes into view (it overturns the amber-caret gate this entry's facts describe; its build is the things-in-sight item here), and the plan of the two planners, Fable and Opus, whose record is `2026-12-06-curly-puffin` (the tutorial is planned by two planners).
+**Related:** the record striped-llama, the thought bubbles never show while she already does what they ask, says when each bubble goes up or down; this entry decides what is taught and what is shown at once, on top of it. Two entries filed after it bear on this design: quiet-bison, the thought goes up when an obstacle comes into view (it overturns the amber-caret gate this entry's facts describe; its build is the things-in-sight item here), and the plan of the two planners, Fable and Opus, whose record is `2026-12-06-curly-puffin` (the tutorial is planned by two planners).
