@@ -1,0 +1,24 @@
+{
+ "things": 0,
+ "bothAmber": 1,
+ "lost": [],
+ "gained": [],
+ "equal": 0,
+ "sooner": [
+  [
+   "11|5165|car_accident|21.5",
+   0.4
+  ]
+ ],
+ "later": [],
+ "upBefore": 1.8,
+ "upAfter": 2.2,
+ "kinds": {
+  "car_accident": 1
+ },
+ "amberThingsAfter": 1,
+ "amberThingsBefore": 1,
+ "thingTicks": 5642,
+ "AnotC": 0,
+ "sampleOff": []
+}

@@ -26,8 +26,9 @@ extends Node2D
 ## `Baby._update_excitement()` hands each source its exact share (`accumulate_landed()`), and
 ## `Baby.decay_in_window()` is the same meter's decay over the same window. This node only selects
 ## sources and combines the two into each rim's net, and tells every source her motion and what the
-## frame's projected total is for its caret (`ExcitementSource.set_her_motion()`,
-## `set_expected_total_gross()`). **It tells a crowd body where she is and no event**: an event
+## frame's projected horizon is for its caret (`ExcitementSource.set_her_motion()`,
+## `set_expected_horizon()`): the sum of every candidate's projected series, and the decay the bar
+## would give back through it (`Baby.decay_taken_over()`), which decide nothing here. **It tells a crowd body where she is and no event**: an event
 ## hears it from its manager's word, the one channel for where she is (`WhereSheIs`).
 ##
 ## **Its candidates are every source of the sets it is handed** (`ExcitementSources`, the world's
@@ -150,6 +151,11 @@ var _baby: Baby
 ## whose size barely moves frame to frame.
 var _candidates: Array = []
 
+## The points a second every candidate is projected to land at each sample of the horizon, her
+## sensitivity applied: the sum of their `projected_series()`, rebuilt every frame and kept so a frame
+## allocates none.
+var _series := PackedFloat64Array()
+
 ## Every source holding a rim at the end of the last `_process()`, as dictionary keys — what the
 ## budget is counted from, carried across frames so a source that has left the candidate set (or is
 ## queued for deletion) is still counted while its rim exists. Rebuilt every frame; at most
@@ -192,7 +198,8 @@ func use_bus(bus: _BUS) -> void:
 ##
 ## **`total_landed` and `decay` are read once, over every candidate, before anybody's net is
 ## computed**, and `expected_gross_at()` is asked of every candidate right after `set_her_motion()`,
-## its sum handed back through `set_expected_total_gross()` before anything asks a caret: every
+## its `projected_series()` read back and summed, the sum and the decay the bar gives back through it
+## handed back through `set_expected_horizon()` before anything asks a caret: every
 ## source's share scales by one factor (`ExcitementSource.net_landed()`), so the floor catches all of
 ## them together, never one at a time depending on loop order. `_player` is a `Node2D`, so her
 ## velocity is a soft cast: a stand-in with no `CharacterBody2D` answers held still.
@@ -244,7 +251,10 @@ func _pick_and_predict() -> void:
 	for source: ExcitementSource in _candidates:
 		total_landed += source.landed()
 	var decay := _baby.decay_in_window()
-	var total_expected_gross := 0.0
+	var samples := ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	if _series.size() != samples:
+		_series.resize(samples)
+	_series.fill(0.0)
 	for source: ExcitementSource in _candidates:
 		# Every candidate, picked or not — a source below the halo's own floor can still be worth
 		# a caret, since the two cues answer different questions over different sets.
@@ -253,7 +263,17 @@ func _pick_and_predict() -> void:
 		# hears her from its manager, the one channel for where she is.
 		if source is CrowdExcitement:
 			(source as CrowdExcitement).set_her_at(here)
-		total_expected_gross += source.expected_gross_at(here)
+		source.expected_gross_at(here)
+		var projected := source.projected_series()
+		if not projected.is_empty():
+			for step in _series.size():
+				_series[step] += projected[step]
+	var total_landing := 0.0
+	for step in _series.size():
+		_series[step] *= player_sensitivity
+		total_landing += _series[step]
+	total_landing *= ExcitementSource.SAMPLE_STEP
+	var decay_taken := _baby.decay_taken_over(_series, ExcitementSource.SAMPLE_STEP)
 	# Every block that can come back this frame comes back before any unserved pick is served —
 	# see this function's doc. First the rims of last frame's holders whose bodies are going anyway.
 	for source: ExcitementSource in _holders:
@@ -264,7 +284,7 @@ func _pick_and_predict() -> void:
 	var holders := {}
 	var lit := {}
 	for source: ExcitementSource in _candidates:
-		source.set_expected_total_gross(total_expected_gross)
+		source.set_expected_horizon(total_landing, decay_taken)
 		if picked_set.has(source):
 			continue
 		# A rim not held has nothing to fade, so only a held one is told zero.

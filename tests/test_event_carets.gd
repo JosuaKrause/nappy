@@ -84,37 +84,153 @@ func _test_walking_toward_a_stationary_thing_earns_a_caret(t: TestRunner) -> voi
 ## one thing under test, since the caret's own projection freezes the row's rate at the moment it
 ## is asked and a live pulse or telegraph evolving underneath the walk is a second variable this
 ## test does not want — a straight pass at a constant `Tuning.WALK_SPEED` for the whole horizon,
-## exactly what the projection assumes. The halo's own backward-looking `ExcitementSource.net_landed()`,
-## read after the horizon has actually elapsed, comes out close to what `expected_impact_at()`
-## said at the start of it. `total_landed` is `landed` itself: one source, so its whole share of
-## the decay is its own, the same simplification `expected_impact_at()`'s own doc names.
+## exactly what the projection assumes. The suite plays the halo's frame (`_tell_the_horizon()`: ask
+## every gross, read every series back, sum, step a reference bar through the sum, tell the horizon),
+## then walks the pass at sixty steps a second stepping the same reference for what the bar gives
+## back, and holds the halo's own backward arithmetic, `ExcitementSource.net_landed()` of what
+## landed, of what everything landed and of the decay the reference bar gave back, to the caret
+## within a few points of a hundred-point bar.
+##
+## **Three passes**, each a case the old accounting got wrong or the rule has to keep:
+## an empty bar with the field met late, where a calm bar gives back only what has arrived and the
+## whole 30 points of nominal decay would hide a caret that the rim then earns; a bar at 50, which
+## has every point of the decay to give, where the caret is the gross less the whole 30; and the
+## same late pass beside a second, wide field landing a steady 3 a second the whole way, where the
+## decay is shared over everything that lands, so the newcomer's caret is what its rim then shows and
+## the steady thing, whose gain above the present is nothing, carries none.
 func _test_the_caret_matches_the_halo_after_the_horizon(t: TestRunner) -> void:
+	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
+	var nominal := Tuning.EXCITEMENT_DECAY_WALKING * horizon
+	var late := -535.0
+	var loaded_start := -230.0
+
+	var calm := _the_pass(late, 0.0, false)
+	var calm_gross: float = calm["gross"]
+	var calm_caret: float = calm["caret"]
+	t.check(calm_gross > 20.0,
+			"pass 1: a pass that meets the field late still projects over 20 (%.1f)" % calm_gross)
+	t.check(calm_gross - nominal < 3.0,
+			"pass 1: the whole nominal decay would read the caret near nothing (%.1f)"
+					% (calm_gross - nominal))
+	var calm_rise: float = calm["rise"]
+	t.check(calm_rise > 10.0, "pass 1: and the bar still rises by more than 10 (%.1f)" % calm_rise)
+	var calm_rim: float = calm["rim"]
+	t.close_to(calm_rim, calm_caret,
+			"pass 1: on an empty bar the caret matches the halo's net after the horizon, within " +
+			"a few points of a hundred-point bar", 3.0)
+
+	var loaded := _the_pass(loaded_start, 50.0, false)
+	var loaded_gross: float = loaded["gross"]
+	var loaded_caret: float = loaded["caret"]
+	var loaded_rim: float = loaded["rim"]
+	t.close_to(loaded_gross - nominal, loaded_caret,
+			"pass 2: a bar at 50 has the whole decay to give back, so the caret is the gross " +
+			"less the whole 30", 1e-6)
+	t.close_to(loaded_rim, loaded_caret,
+			"pass 2: and matches the halo's net after the horizon", 3.0)
+
+	var beside := _the_pass(late, 0.0, true)
+	var beside_caret: float = beside["caret"]
+	var beside_rim: float = beside["rim"]
+	var steady_caret: float = beside["steady_caret"]
+	t.close_to(beside_rim, beside_caret,
+			"pass 3: beside a steady thing the newcomer's caret is the net its rim then shows, " +
+			"the decay shared over everything that lands", 3.0)
+	t.check(beside_caret < calm_caret,
+			"pass 3: and below the caret it has alone, the steady thing sharing the decay")
+	t.close_to(steady_caret, 0.0,
+			"pass 3: the steady thing gains nothing above what lands now, so it carries no caret", 1e-9)
+
+## Walks one pass of the suite's late-field row at `Tuning.WALK_SPEED` from `start_x` on a bar
+## holding `bar`, beside a second wide flat field landing a steady 3 a second the whole way when
+## `with_a_steady_thing`. Plays the halo's frame at the start and reads the newcomer's caret and
+## gross, then walks the horizon at sixty steps a second, landing each field's share and stepping a
+## reference bar. Answers the caret, the gross, the steady thing's caret, the rim's net after the
+## walk and the bar's rise.
+func _the_pass(start_x: float, bar: float, with_a_steady_thing: bool) -> Dictionary:
 	var draft := EventDraft.new("caret_matches_halo")
 	draft.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft.warning(WarningSpec.lasting(0.0))
-	var def := draft.build()
-	var instance := _instance(def)
+	var newcomer := _instance(draft.build())
+	newcomer.global_position = Vector2(0.0, 20.0)
+	var steady: EventInstance = null
+	var instances: Array[EventInstance] = [newcomer]
+	if with_a_steady_thing:
+		var steady_draft := EventDraft.new("caret_steady_beside")
+		steady_draft.field(FieldSpec.of(3.0, 600.0, 800.0))
+		steady_draft.warning(WarningSpec.lasting(0.0))
+		steady = _instance(steady_draft.build())
+		steady.global_position = Vector2(0.0, -20.0)
+		instances.append(steady)
 	var player_velocity := Vector2(Tuning.WALK_SPEED, 0.0)
 	var decay := Tuning.EXCITEMENT_DECAY_WALKING
-	var lead := player_velocity.length() * Tuning.EXPECTED_IMPACT_HORIZON * 0.5
-	var player_pos := Vector2(-lead, 20.0)
-	instance.source().set_her_motion(player_velocity, decay, 1.0)
-	var caret_now := instance.source().expected_impact_at(player_pos)
-	t.check(caret_now > 0.0, "a pass through the field projects a positive net gain")
+	var player_pos := Vector2(start_x, 0.0)
+	var sources: Array[ExcitementSource] = []
+	for instance in instances:
+		instance.source().set_her_motion(player_velocity, decay, 1.0)
+		sources.append(instance.source())
+	var gross := newcomer.source().expected_gross_at(player_pos)
+	_tell_the_horizon(sources, player_pos, bar, decay)
+	var caret := newcomer.source().expected_impact_at(player_pos)
+	var steady_caret := steady.source().expected_impact_at(player_pos) if steady else 0.0
 
-	var steps := int(round(Tuning.EXPECTED_IMPACT_HORIZON / STEP))
-	for i in steps:
-		instance.step(STEP)
+	var held := bar
+	var taken := 0.0
+	for i in int(round(Tuning.EXPECTED_IMPACT_HORIZON / STEP)):
+		var arriving := 0.0
+		for instance in instances:
+			instance.step(STEP)
 		player_pos += player_velocity * STEP
-		var contribution := instance.source().contribution_at(player_pos)
-		if contribution > 0.0:
-			instance.source().accumulate_landed(contribution * STEP)
-	var landed := instance.source().landed()
-	var halo_net := ExcitementSource.net_landed(landed, landed, decay * Tuning.EXPECTED_IMPACT_HORIZON)
-	t.close_to(halo_net, caret_now,
-			"the halo's net after the horizon matches what the caret projected at the start of " +
-			"it, within a few points of a hundred-point bar", 3.0)
-	instance.free()
+		for instance in instances:
+			var contribution := instance.source().contribution_at(player_pos)
+			if contribution > 0.0:
+				instance.source().accumulate_landed(contribution * STEP)
+				arriving += contribution * STEP
+		taken += minf(decay * STEP, held + arriving)
+		held = clampf(held + arriving - decay * STEP, 0.0, Tuning.METER_MAX)
+	var total_landed := 0.0
+	for instance in instances:
+		total_landed += instance.source().landed()
+	var rim := ExcitementSource.net_landed(newcomer.source().landed(), total_landed, taken)
+	var answer := {"caret": caret, "gross": gross, "steady_caret": steady_caret, "rim": rim,
+			"rise": held - bar}
+	for instance in instances:
+		instance.free()
+	return answer
+
+## The halo's frame, played for `sources` at `at`: ask every gross, read every series back and
+## add them entry by entry, step `_decay_given_back()` through the sum, and tell every source the
+## horizon (what the halo does in `_pick_and_predict()`, with the sensitivity at 1).
+func _tell_the_horizon(sources: Array[ExcitementSource], at: Vector2, bar: float,
+		decay_rate: float) -> void:
+	var series := PackedFloat64Array()
+	series.resize(ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON))
+	for source in sources:
+		source.expected_gross_at(at)
+		var projected := source.projected_series()
+		for step in projected.size():
+			series[step] += projected[step]
+	var total_landing := 0.0
+	for rate in series:
+		total_landing += rate * ExcitementSource.SAMPLE_STEP
+	var taken := _decay_given_back(bar, series, decay_rate)
+	for source in sources:
+		source.set_expected_horizon(total_landing, taken)
+
+## The reference the baby's stepping is held against, written from the rule's own sentence and
+## calling no `Baby`: the decay a bar holding `bar` gives back while `series` (points a second at
+## each step of `ExcitementSource.SAMPLE_STEP`) lands on it, at `decay_rate` a second. Each step
+## takes the decay, or what the bar holds once the step's points have arrived if that is less, and
+## the bar then moves by the step's points less the decay, within `0..Tuning.METER_MAX`.
+func _decay_given_back(bar: float, series: PackedFloat64Array, decay_rate: float) -> float:
+	var step := ExcitementSource.SAMPLE_STEP
+	var held := bar
+	var taken := 0.0
+	for rate in series:
+		var arriving := rate * step
+		taken += minf(decay_rate * step, held + arriving)
+		held = clampf(held + arriving - decay_rate * step, 0.0, Tuning.METER_MAX)
+	return taken
 
 ## The two faults `TODO.md`'s "the caret follows a pulse across its horizon" opened against:
 ## `homeless_yeller`'s pulse (5s) and `busker`'s (7s) both turn over inside
@@ -209,14 +325,15 @@ func _test_the_caret_follows_a_pulse_across_its_horizon(t: TestRunner) -> void:
 ## only thing under test is the sharing.
 ##
 ## **The unshared sum is the regression this replaces.** `expected_impact_at()` with neither
-## instance told the frame's total (`set_expected_total_gross()` never called, its `-1.0`
+## instance told the frame's horizon (`set_expected_horizon()` never called, its `-1.0`
 ## default) still nets the whole projected decay against each source alone; summing the two
 ## double-counts the decay the bar can only actually take once, which is exactly the "reads
 ## low" the player named.
 ##
 ## **The shared sum is checked directly against what the two actually land.** `expected_gross_at()`
-## gathered over both sources first, told back with `set_expected_total_gross()`, is the same
-## once-a-frame shape `ExcitementHalo._process()` runs; summing `ExcitementSource.net_landed()`'s own
+## gathered over both sources first, their series read back and the horizon told with
+## `set_expected_horizon()`, is the same once-a-frame shape `ExcitementHalo._process()` runs, on a bar
+## holding 50 so that it stays off its floor and the decay taken is the nominal 30 (`_tell_the_horizon()`); summing `ExcitementSource.net_landed()`'s own
 ## arithmetic across every source reproduces the total gross less the whole decay exactly (its own
 ## doc proves this for the backward-looking halo), so the sum of the two shared carets is checked
 ## against `total_landed − decay` after the walk rather than against each source's own halo in
@@ -247,11 +364,8 @@ func _test_two_sources_share_the_decay_the_way_the_halo_does(t: TestRunner) -> v
 
 	var solo_sum := a.source().expected_impact_at(player_pos) + b.source().expected_impact_at(player_pos)
 
-	var gross_a := a.source().expected_gross_at(player_pos)
-	var gross_b := b.source().expected_gross_at(player_pos)
-	var total_gross := gross_a + gross_b
-	a.source().set_expected_total_gross(total_gross)
-	b.source().set_expected_total_gross(total_gross)
+	var sources: Array[ExcitementSource] = [a.source(), b.source()]
+	_tell_the_horizon(sources, player_pos, 50.0, decay)
 	var shared_sum := a.source().expected_impact_at(player_pos) + b.source().expected_impact_at(player_pos)
 	t.check(shared_sum > solo_sum,
 			("sharing the decay reads higher in total than each netting the whole of it (%.1f " +

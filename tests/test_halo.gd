@@ -50,6 +50,7 @@ func run(t: TestRunner) -> void:
 	_test_net_landed_never_below_zero_and_floors_together(t)
 	_test_net_landed_sums_to_the_bars_rise_while_climbing(t)
 	await _test_process_reads_net_shared_by_baby_decay(t)
+	await _test_the_halos_frame_tells_every_candidate_one_horizon(t)
 	await _test_the_rim_colour_ramp_ends(t)
 	await _test_the_rim_brightness_emphasises_low_values(t)
 	await _test_entity_halo_eases_toward_its_target(t)
@@ -395,6 +396,64 @@ func _test_process_reads_net_shared_by_baby_decay(t: TestRunner) -> void:
 	t.check(not strong_rim.colour.is_equal_approx(gross),
 			"proof the regression is caught: colouring by the gross 30 would be a visibly " +
 			"different colour from the net's")
+
+	halo.free()
+	_free_manager(manager)
+	crowd.free()
+	player.free()
+	baby.free()
+	clock.free()
+
+## **The halo's own frame tells every candidate one horizon.** Two things ahead of a walking player,
+## the stand-in baby answering a fixed decay taken and keeping the series it was handed: that series is
+## the entry-wise sum of the two sources' own series times her sensitivity, and each source's caret
+## net is `ExcitementSource.net_landed()` of its gross, the total of that series and the fixed decay.
+func _test_the_halos_frame_tells_every_candidate_one_horizon(t: TestRunner) -> void:
+	var clock := HaloRig.FrameClock.new()
+	t.add_child(clock)
+	var manager := _manager(t)
+	var crowd := Crowd.new()
+	t.add_child(crowd)
+	var player := CharacterBody2D.new()
+	t.add_child(player)
+	player.global_position = Vector2(-250.0, 0.0)
+	player.velocity = Vector2(Tuning.WALK_SPEED, 0.0)
+	var baby := DecayedBaby.new()
+	baby.decay_taken = 7.5
+	baby.sensitivity = 0.8
+	var halo := ExcitementHalo.new()
+	halo.setup(_sets(manager, crowd), player, baby)
+	var first := manager.spawn_extra(_def("ahead_first", 30.0), Vector2(0.0, 20.0))
+	var second := manager.spawn_extra(_def("ahead_second", 40.0), Vector2(60.0, -20.0))
+	t.add_child(halo)
+	# Neither is near enough to earn a rim yet: the carets are asked of every candidate regardless.
+	await _frames_for(t, clock, 0.2)
+
+	var here := player.global_position
+	var gross_first := first.source().expected_gross_at(here)
+	var series_first := first.source().projected_series().duplicate()
+	var gross_second := second.source().expected_gross_at(here)
+	var series_second := second.source().projected_series().duplicate()
+	t.check(gross_first > 0.0 and gross_second > 0.0,
+			"both things ahead of her are projected to land something")
+	t.check(baby.handed.size() == series_first.size() and series_first.size() > 0,
+			"the baby was handed a series of the horizon's length")
+	t.check(is_equal_approx(baby.handed_step, ExcitementSource.SAMPLE_STEP),
+			"stepped at the projection's own step")
+	var total := 0.0
+	var summed := baby.handed.size() == series_first.size()
+	for step in mini(baby.handed.size(), series_first.size()):
+		var expected := (series_first[step] + series_second[step]) * baby.sensitivity
+		summed = summed and is_equal_approx(baby.handed[step], expected)
+		total += expected * ExcitementSource.SAMPLE_STEP
+	t.check(summed, "the series it was handed is the sum of the two, times her sensitivity")
+	t.close_to(first.source().expected_impact_at(here),
+			ExcitementSource.net_landed(gross_first, total, baby.decay_taken),
+			"the first source's net is net_landed of its gross, the total landing and the decay taken",
+			1e-6)
+	t.close_to(second.source().expected_impact_at(here),
+			ExcitementSource.net_landed(gross_second, total, baby.decay_taken),
+			"and so is the second's, from the same horizon", 1e-6)
 
 	halo.free()
 	_free_manager(manager)

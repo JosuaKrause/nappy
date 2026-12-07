@@ -1,0 +1,49 @@
+{
+ "things": 0,
+ "bothAmber": 13,
+ "lost": [],
+ "gained": [],
+ "equal": 8,
+ "sooner": [
+  [
+   "8|4400|car_accident|54.5",
+   0.5
+  ],
+  [
+   "8|5152|car_accident|57.6",
+   0.5
+  ],
+  [
+   "8|71717|car_accident|62.5",
+   0.5
+  ],
+  [
+   "8|4431|pigeon_flock|2.1",
+   1.3
+  ],
+  [
+   "8|4431|car_accident|45",
+   0.5
+  ]
+ ],
+ "later": [],
+ "upBefore": 17.000000000000004,
+ "upAfter": 20.6,
+ "kinds": {
+  "loudspeaker": 1,
+  "leaf_blower": 1,
+  "car_accident": 9,
+  "pigeon_flock": 2
+ },
+ "amberThingsAfter": 13,
+ "amberThingsBefore": 13,
+ "thingTicks": 8823,
+ "AnotC": 5,
+ "sampleOff": [
+  "8|5152|homeless_yeller|8.7|A0|C0.08",
+  "8|5152|homeless_yeller|8.8|A0|C0.1",
+  "8|5152|homeless_yeller|8.9|A0|C0.12",
+  "8|5152|homeless_yeller|9|A0|C0.41",
+  "8|5152|homeless_yeller|9.1|A0|C0.48"
+ ]
+}

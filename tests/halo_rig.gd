@@ -65,15 +65,32 @@ static func told(instance: EventInstance) -> ToldRim:
 	return rim
 
 ## A meter whose decay over the window is a number the test sets (none by default, so a source's
-## net is what it landed): the one answer a halo takes from the baby it is handed (`setup()`) that
-## the test sets, and the others, `decay_rate()` and `current_sensitivity()`, get a fresh `Baby`'s
-## defaults. Never in the tree (`Baby._ready()` wants a stroller parent).
+## net is what it landed), and whose stepping through the horizon answers a number the test sets and
+## keeps a copy of the series it was handed: the answers a halo takes from the baby it is handed
+## (`setup()`) that the test sets, and the other, `decay_rate()`, gets a fresh `Baby`'s default.
+## Her sensitivity is the test's too (1.0 by default). Never in the tree (`Baby._ready()` wants a
+## stroller parent).
 class DecayedBaby extends Baby:
 	var decay := 0.0
+	var decay_taken := 0.0
+	var sensitivity := 1.0
+	## The series the halo last handed `decay_taken_over()`, and the step it was handed with.
+	var handed := PackedFloat64Array()
+	var handed_step := 0.0
 
 	## Overrides Baby.decay_in_window.
 	func decay_in_window() -> float:
 		return decay
+
+	## Overrides Baby.decay_taken_over.
+	func decay_taken_over(income: PackedFloat64Array, step: float) -> float:
+		handed = income.duplicate()
+		handed_step = step
+		return decay_taken
+
+	## Overrides Baby.current_sensitivity.
+	func current_sensitivity() -> float:
+		return sensitivity
 
 ## The one set a halo is handed, over a list of sources a test edits: the stand-in for a world's
 ## own set (`EventManager.excitement_sources()`, `Crowd.sources()`), handed in where the game hands those.

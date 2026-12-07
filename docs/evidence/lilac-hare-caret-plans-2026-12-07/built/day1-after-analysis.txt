@@ -1,0 +1,26 @@
+projection mismatches against the as-built gross: 0
+
+things (walk|id) listed when a top figure is at least 25: top projected net as built (A), stepped decay shared over all that lands (C), stepped decay shared over the gains only (C2), the projected rim (B); top rim net; seconds each caret is up
+1|4431|2774297224785               | leaf_blower      | gross  39.0 | A  28.2 | C  28.2 | C2  28.2 | B  28.2 | rim   6.0 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=11.4 bar 0.0, rim 5 s on 0.0
+1|4431|2787400234655               | homeless_yeller  | gross  42.4 | A  22.9 | C  22.9 | C2  22.9 | B  25.9 | rim  23.6 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=11.4 bar 0.0, rim 5 s on 0.0
+1|5152|1491158970661               | leaf_blower      | gross  48.1 | A  32.4 | C  32.4 | C2  32.4 | B  32.4 | rim   0.0 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=6.5 bar 0.0, rim 5 s on 0.0
+1|5165|3358681214917               | homeless_yeller  | gross  25.4 | A  11.5 | C  11.5 | C2   8.1 | B  16.4 | rim  25.7 | full red at   -   | up s A 0.0 C 0.0 C2 0.0 B 0.0 | first A - C - B - | top C at t=17.2 bar 0.0, rim 5 s on 18.3
+
+per rule: things that raise an amber caret, seconds up, things whose rim then reads 30 or more within 6 s of it; mean absolute and signed difference to the rim 5 s on (ticks where any figure is 5 or more), for a thing not yet on her (rate under 0.5/s) and one on her
+A   things 0, seconds 0.0, rim follows 0 | not yet on her: n 486 abs 10.0 signed 1.4 | on her: n 88 abs 9.5 signed -7.3
+C   things 0, seconds 0.0, rim follows 0 | not yet on her: n 486 abs 10.0 signed 1.4 | on her: n 88 abs 9.5 signed -7.3
+C2  things 0, seconds 0.0, rim follows 0 | not yet on her: n 486 abs 9.9 signed 1.2 | on her: n 88 abs 9.8 signed -8.9
+B   things 0, seconds 0.0, rim follows 0 | not yet on her: n 486 abs 10.0 signed 1.4 | on her: n 88 abs 11.1 signed -2.1
+things whose rim reaches full red (net 40): 0; of them with no amber caret in the 6 s before: A 0, C 0, C2 0, B 0
+the bar 5 s on against the projection (ticks where something lands or the bar moves): n 1113, mean abs error stepped 6.1, nominal decay 6.8; with the bar under 30: n 1113, stepped 6.1, nominal 6.8
+
+seconds a caret is up, by the bar at that tick (under 30, or 30 and more):
+  bar under 30: both A and C 0.0, C only 0.0, A only 0.0, C2 but not A 0.0, C but not C2 0.0, B but not C 0.0
+  bar 30 or more: both A and C 0.0, C only 0.0, A only 0.0, C2 but not A 0.0, C but not C2 0.0, B but not C 0.0
+thing-ticks where the projected bar never touches its floor: 261; of them C2 differs from as built: 105
+first amber tick per thing:
+per kind, not yet on her: ticks, signed and absolute difference to the rim 5 s on, as built and stepped (C)
+  dog_walker       n   201 | as built signed    0.5 abs   3.3 | stepped signed    0.5 abs   3.3
+  homeless_yeller  n   188 | as built signed   -4.2 abs  14.3 | stepped signed   -4.2 abs  14.3
+  leaf_blower      n    83 | as built signed   15.7 abs  17.3 | stepped signed   15.7 abs  17.3
+  market_stall     n    14 | as built signed    5.9 abs   5.9 | stepped signed    5.9 abs   5.9

@@ -103,10 +103,12 @@ var _player_velocity := Vector2.ZERO
 var player_decay_rate := 0.0
 var _player_sensitivity := 1.0
 
-## The sum of `expected_gross_at()` over every source `ExcitementHalo` runs this frame, told once a
-## frame through `set_expected_total_gross()`. `-1.0`, the default, means nobody has, and
-## `expected_impact_at()` nets the whole projected decay against this source alone.
-var _player_expected_total_gross := -1.0
+## What `ExcitementHalo` tells every source once a frame through `set_expected_horizon()`: the
+## points every candidate is projected to land over the horizon, and the decay the bar would give
+## back meanwhile. `-1.0`, the default, means nobody has, and `expected_impact_at()` nets the whole
+## nominal decay against this source alone.
+var _player_expected_total_landing := -1.0
+var _player_expected_decay_taken := 0.0
 
 ## This frame's player velocity, decay rate and sensitivity, told once a frame to every candidate by
 ## `ExcitementHalo`, picked or not, since a source below the halo's floor can still be worth a
@@ -118,10 +120,13 @@ func set_her_motion(velocity: Vector2 = Vector2.ZERO, decay_rate: float = 0.0,
 	_player_sensitivity = sensitivity
 
 ## Told once a frame by `ExcitementHalo`, after every candidate's `expected_gross_at()` has been
-## asked at the same position: the total has to be gathered before any one source's share of the
-## decay can be known.
-func set_expected_total_gross(total: float) -> void:
-	_player_expected_total_gross = total
+## asked at the same position and its `projected_series()` read: the totals have to be gathered
+## before any one source's share of the decay can be known. `total_landing` is everything every
+## candidate is projected to land over the horizon, the present rates included and her sensitivity
+## applied; `decay_taken` is what the bar would give back over it (`Baby.decay_taken_over()`).
+func set_expected_horizon(total_landing: float, decay_taken: float) -> void:
+	_player_expected_total_landing = total_landing
+	_player_expected_decay_taken = decay_taken
 
 # ------------------------------------------------------------- what has landed ---
 
@@ -271,22 +276,25 @@ var _expected_landed_key: Array = []
 var _expected_landed_cache := 0.0
 
 ## The gross points this source is anticipated to land over `Tuning.EXPECTED_IMPACT_HORIZON` **if
-## she and it both carry on exactly as they are**, before her own decay is netted against it;
-## `ExcitementHalo` sums it once a frame to learn what the horizon's decay is shared between
+## she and it both carry on exactly as they are**, before the decay the bar would give back is netted
+## against it: its gain above what it lands now. It leaves behind the series of the projection it
+## just made (`projected_series()`), which `ExcitementHalo` sums once a frame to learn everything
+## that lands, what the horizon's decay is stepped through and shared between
 ## *(2026-09-20: "caret communicates anticipated net gain. basically if I keep doing what I'm doing
 ## I very likely get that amount in net gain")*. Her `_player_velocity` moves her through the
 ## projection as the source's own `_projection_velocity()` moves it.
 ##
 ## **Skipped without sampling once neither body is moving, or the pair's closing speed cannot cross
 ## the reach inside the horizon.** Floored at zero and scaled by `_player_sensitivity` here, so the
-## total the halo sums is already in the units the shared decay is taken out of. The present rate
+## gain is already in the units the shared decay is taken out of. The present rate
 ## subtracted is the real `contribution_at()` — what she is charged right now — so the answer is the
 ## approach minus the honest present.
 ##
 ## **The reach is asked before whether it projects at all** (`_projects()`): every check before the
-## sampling answers zero and changes nothing, so their order is free, and most of a day's sources
-## are out of reach, so the type's question is asked only of the few near enough to matter. The halo
-## asks this of every source every drawn frame.
+## sampling answers zero, and most of a day's sources are out of reach, so the type's question is
+## asked only of the few near enough to matter. The halo asks this of every source every drawn
+## frame. What each check leaves in the series is `projected_series()`'s: nothing for a source
+## outranked or out of reach, its present rate held for one in reach that is not sampled.
 ##
 ## **A source whose silent distance is known is also skipped when the pair's closest approach in the
 ## horizon stays beyond it** (`_projection_silent_squared()`): the reach above only asks how far
@@ -294,6 +302,7 @@ var _expected_landed_cache := 0.0
 ## has every sample zero. No sample the skip leaves out would have been above zero, so the answer is
 ## the one the sampling gives.
 func expected_gross_at(player_position: Vector2) -> float:
+	_series_from = _Series.NONE
 	if _outranked:
 		return 0.0
 	var velocity := _projection_velocity()
@@ -302,6 +311,7 @@ func expected_gross_at(player_position: Vector2) -> float:
 	if _body.global_position.distance_to(player_position) > reach:
 		return 0.0
 	if (velocity.is_zero_approx() and _player_velocity.is_zero_approx()) or not _projects():
+		_hold_the_present(contribution_at(player_position))
 		return 0.0
 	if _never_comes_within_the_silent_distance(player_position, closing):
 		return 0.0
@@ -316,17 +326,65 @@ func expected_gross_at(player_position: Vector2) -> float:
 			_expected_landed_cache = _sample_expected_landed(player_position, velocity)
 			_expected_landed_key = key
 		future_integral = _expected_landed_cache
+	_series_from = _Series.SAMPLED
 	var gross := future_integral - current_rate * Tuning.EXPECTED_IMPACT_HORIZON
 	return maxf(gross * _player_sensitivity, 0.0)
+
+## Which series `projected_series()` answers: none (projected to land nothing), the sampled one
+## (cached with the integral under the same key) or the present rate held.
+enum _Series { NONE, HELD, SAMPLED }
+var _series_from := _Series.NONE
+
+## The rate, in points a second before her sensitivity, this source is projected to put out at each
+## sample of the horizon, as sampled (`_sample_expected_landed()`). Cached with
+## `_expected_landed_cache` under `_expected_landed_key`, so a path that does not sample never
+## overwrites it. Reused, never reallocated.
+var _series_sampled := PackedFloat64Array()
+
+## The present rate held at every sample, for a source in reach that is not sampled. Reused.
+var _series_held := PackedFloat64Array()
+var _series_held_rate := 0.0
+
+## The empty series, answered wherever nothing is projected to land. Never written.
+var _no_series := PackedFloat64Array()
+
+## The rate this source is projected to put out at her at each sample of the horizon, in points a
+## second **before her sensitivity**, as of the last `expected_gross_at()` asked: `ExcitementHalo`
+## sums it over every candidate to know what the horizon lands in all, and the bar is stepped through
+## that sum. **Empty when it is projected to land nothing** (outranked, out of reach, never inside its
+## silent distance, or standing in no field). A source in reach that is not sampled (both bodies
+## still, or it does not project) holds its present rate at every sample: a named approximation, the
+## same premise as its gain of 0. The caller reads it and never writes into it.
+func projected_series() -> PackedFloat64Array:
+	match _series_from:
+		_Series.SAMPLED:
+			return _series_sampled
+		_Series.HELD:
+			return _series_held
+	return _no_series
+
+## Holds `rate` at every sample of the horizon (`projected_series()`), or nothing where it is zero.
+func _hold_the_present(rate: float) -> void:
+	if rate <= 0.0:
+		return
+	var steps := sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	if _series_held.size() != steps or _series_held_rate != rate:
+		_series_held.resize(steps)
+		_series_held.fill(rate)
+		_series_held_rate = rate
+	_series_from = _Series.HELD
 
 ## Only the future integral is reusable. Projecting the source forward by `velocity * t` and asking
 ## its field at her own projected place is the same number as holding the source still and asking
 ## at the pair's relative offset, so the field is asked at the translated point
 ## (`_projected_field()`); **the field translates, a wall does not**, so the wall is asked between
-## the two bodies' own projected places.
+## the two bodies' own projected places. Each sample's rate, after the wall check, is also written into
+## the series `projected_series()` reads.
 func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> float:
 	var dt := SAMPLE_STEP
-	var steps := _sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	var steps := sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	if _series_sampled.size() != steps:
+		_series_sampled.resize(steps)
 	var integral := 0.0
 	# Where it stands and the walls it asks, read once: neither moves while it samples.
 	var from := _body.global_position
@@ -338,40 +396,42 @@ func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> flo
 		if rate > 0.0 and grid != null and grid.wall_between(from + velocity * t,
 				player_position + _player_velocity * t):
 			rate = 0.0
+		_series_sampled[i] = rate
 		integral += rate * dt
 	return integral
 
 ## The net points this source is anticipated to add to the bar over the horizon — the caret's own
 ## answer to *"if I keep doing what I'm doing, how much will I get"*: `expected_gross_at()` less her
-## own decay over the same horizon.
+## the decay the bar would give back over the same horizon.
 ##
 ## **Shared with every other source when `ExcitementHalo` drives the frame, charged against this
 ## source alone otherwise** *(2026-09-20, on the unshared answer: "with two sources near her every
-## caret reads low")*. `net_landed()`'s arithmetic, forward instead of back: every source's share of
-## the horizon's decay scales by the one factor, so the shares sum back to the bar's own projected
-## rise exactly.
+## caret reads low")*. `net_landed()`'s arithmetic, forward instead of back: the gross is the gain
+## above what lands now, the total is all that lands over the horizon, and the decay is what the bar
+## gives back stepped from what it holds (`Baby.decay_taken_over()`), so a calm bar gives back only
+## what arrives and the carets of the things that land share it as their rims will. Told nothing
+## (`set_expected_horizon()` never called), it nets the whole nominal decay against this source.
 func expected_impact_at(player_position: Vector2) -> float:
 	var gross := expected_gross_at(player_position)
 	if gross <= 0.0:
 		return 0.0
-	var decay := player_decay_rate * Tuning.EXPECTED_IMPACT_HORIZON
-	if _player_expected_total_gross >= 0.0:
-		return net_landed(gross, _player_expected_total_gross, decay)
-	return maxf(gross - decay, 0.0)
+	if _player_expected_total_landing >= 0.0:
+		return net_landed(gross, _player_expected_total_landing, _player_expected_decay_taken)
+	return maxf(gross - player_decay_rate * Tuning.EXPECTED_IMPACT_HORIZON, 0.0)
 
 ## The seconds between two samples of the projection.
 const SAMPLE_STEP := 0.25
 
 ## How many samples the projection takes over `horizon` seconds, at `SAMPLE_STEP` apart, the first
 ## one step in. The one place the count is worked out: the sampling and the skip below both read it.
-static func _sample_count(horizon: float) -> int:
+static func sample_count(horizon: float) -> int:
 	return int(round(horizon / SAMPLE_STEP))
 
 ## The time of the projection's last sample over `horizon`: the end of the window the skip looks
 ## along. It is the horizon only where the horizon is a whole number of steps; a horizon between two
 ## steps rounds to the nearer one, and the last sample may land past it.
 static func _sample_window(horizon: float) -> float:
-	return float(_sample_count(horizon)) * SAMPLE_STEP
+	return float(sample_count(horizon)) * SAMPLE_STEP
 
 ## Whether a pair at `offset` (her place less the source's) closing at `closing` never comes
 ## within the square root of `silent_squared` of one another from now to `window` seconds on. The

@@ -74,6 +74,11 @@ func run(t: TestRunner) -> void:
 	await _test_the_overflow_mass_drains_with_the_window(t)
 	await _test_the_decay_window_holds_what_the_bar_gave_back(t)
 	await _test_a_quiet_pass_from_a_calm_bar_gives_back_only_what_arrived(t)
+	await _test_the_stepping_takes_the_decay_the_frame_takes(t)
+	_test_a_calm_bar_fed_late_gives_back_only_what_arrives(t)
+	_test_the_stepping_never_takes_more_than_the_decay_it_has_steps_for(t)
+	await _test_her_own_noise_is_stepped_with_the_sources(t)
+	_test_the_stepping_changes_nothing(t)
 
 # ------------------------------------------------------------- pure numbers ---
 
@@ -331,6 +336,110 @@ func _test_a_quiet_pass_from_a_calm_bar_gives_back_only_what_arrived(t: TestRunn
 	t.close_to(_baby.decay_in_window(), landed, "an empty bar gave back only what arrived", 0.05)
 	t.close_to(ExcitementSource.net_landed(landed, landed, _baby.decay_in_window()), 0.0,
 			"the pass costs her nothing and its net is zero", 0.001)
+	_teardown()
+
+## **The stepping through the horizon and the frame take the same decay, exactly.** One physics
+## frame of a baby with an empty decay window, walking outside an alley, under a steady noise, against
+## `decay_taken_over()` of a one-entry series holding that noise and a step of the frame's length,
+## asked before the frame: what the window holds after the frame is the answer, bit for bit. Three
+## bars: empty under the decay rate (the bar gives back only what arrives), mid bar (the whole
+## decay) and at the cap with the noise over the decay (the ceiling takes nothing from it).
+func _test_the_stepping_takes_the_decay_the_frame_takes(t: TestRunner) -> void:
+	var frame := 1.0 / float(Engine.physics_ticks_per_second)
+	var cases := [
+		["an empty bar under the decay rate", 0.0, Tuning.EXCITEMENT_DECAY_WALKING * 0.5],
+		["a mid bar", 40.0, Tuning.EXCITEMENT_DECAY_WALKING * 2.0],
+		["a bar at the cap, the noise over the decay", Tuning.METER_MAX,
+				Tuning.EXCITEMENT_DECAY_WALKING * 3.0],
+	]
+	for entry: Array in cases:
+		_build(t)
+		_baby.seed_meters(40.0, entry[1] as float)
+		_world.noise = entry[2] as float
+		_walk()
+		var series := PackedFloat64Array([_world.noise * _baby.current_sensitivity()])
+		var stepped := _baby.decay_taken_over(series, frame)
+		await PhysicsTicks.pass_ticks(_baby, 1)
+		t.check(_baby.decay_in_window() == stepped,
+				"%s: the frame took what the stepping said (%s, %s)"
+				% [entry[0], _baby.decay_in_window(), stepped])
+		t.check(stepped > 0.0, "%s: and it took something" % entry[0])
+		_teardown()
+
+## From an empty bar with income only in the last 1.5 s of the horizon, above the decay rate, it
+## takes the decay for those 1.5 s alone (9 walking), not the whole 30 the nominal rate would; from a
+## bar at 50 it takes the whole of it.
+func _test_a_calm_bar_fed_late_gives_back_only_what_arrives(t: TestRunner) -> void:
+	_build(t)
+	_walk()
+	var steps := ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	var late_steps := int(round(1.5 / ExcitementSource.SAMPLE_STEP))
+	var series := PackedFloat64Array()
+	series.resize(steps)
+	for i in range(steps - late_steps, steps):
+		series[i] = Tuning.EXCITEMENT_DECAY_WALKING * 3.0
+	var decay := _baby.decay_rate()
+	_baby.seed_meters(40.0, 0.0)
+	t.close_to(_baby.decay_taken_over(series, ExcitementSource.SAMPLE_STEP), decay * 1.5,
+			"an empty bar fed in the last 1.5 s gives back the decay of those 1.5 s", 1e-9)
+	_baby.seed_meters(40.0, 50.0)
+	t.close_to(_baby.decay_taken_over(series, ExcitementSource.SAMPLE_STEP),
+			decay * Tuning.EXPECTED_IMPACT_HORIZON,
+			"a bar at 50 gives back the whole decay over the horizon", 1e-9)
+	_teardown()
+
+## It never answers more than the decay it has steps for, whatever the bar and the series.
+func _test_the_stepping_never_takes_more_than_the_decay_it_has_steps_for(t: TestRunner) -> void:
+	_build(t)
+	_walk()
+	var steps := ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
+	var most := _baby.decay_rate() * ExcitementSource.SAMPLE_STEP * float(steps)
+	var empty := PackedFloat64Array()
+	empty.resize(steps)
+	var steady := empty.duplicate()
+	steady.fill(Tuning.EXCITEMENT_DECAY_WALKING * 0.5)
+	var loud := empty.duplicate()
+	loud.fill(Tuning.EXCITEMENT_DECAY_WALKING * 10.0)
+	for bar: float in [0.0, 30.0, Tuning.METER_MAX]:
+		_baby.seed_meters(40.0, bar)
+		for series: PackedFloat64Array in [empty, steady, loud]:
+			t.check(_baby.decay_taken_over(series, ExcitementSource.SAMPLE_STEP) <= most + 1e-9,
+					"at a bar of %.0f it never takes more than the decay it has steps for" % bar)
+	_teardown()
+
+## In an alley, on an empty bar, with nothing landing from the sources, it takes what her own noise
+## brings: the alley's trickle, which the last frame added and the stepping holds at that rate, at
+## most the decay. Her own noise is multiplied by her sensitivity apart from the sources', hence a
+## close comparison.
+func _test_her_own_noise_is_stepped_with_the_sources(t: TestRunner) -> void:
+	_build(t)
+	_world.alley = true
+	_walk()
+	await _simulate(1.0)
+	_baby.seed_meters(40.0, 0.0)
+	var series := PackedFloat64Array()
+	series.resize(ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON))
+	var taken := _baby.decay_taken_over(series, ExcitementSource.SAMPLE_STEP)
+	t.close_to(taken, Baby.EXCITEMENT_FROM_ALLEY * _baby.current_sensitivity()
+			* Tuning.EXPECTED_IMPACT_HORIZON,
+			"on an empty bar in an alley the stepping gives back what her own noise brings", 1e-6)
+	t.check(taken <= _baby.decay_rate() * Tuning.EXPECTED_IMPACT_HORIZON,
+			"and no more than the decay")
+	_teardown()
+
+## It writes nothing: neither the bar nor the decay window.
+func _test_the_stepping_changes_nothing(t: TestRunner) -> void:
+	_build(t)
+	_walk()
+	_baby.seed_meters(40.0, 20.0)
+	var series := PackedFloat64Array()
+	series.resize(ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON))
+	series.fill(Tuning.EXCITEMENT_DECAY_WALKING * 2.0)
+	var bar := _baby.excitement_level()
+	var window := _baby.decay_in_window()
+	_baby.decay_taken_over(series, ExcitementSource.SAMPLE_STEP)
+	t.check(_baby.excitement_level() == bar and _baby.decay_in_window() == window,
+			"stepping through a series changes neither the bar nor the decay window")
 	_teardown()
 
 ## *(Playtest 07, finding 3.)* Standing still used to be the fastest recovery in the game, which

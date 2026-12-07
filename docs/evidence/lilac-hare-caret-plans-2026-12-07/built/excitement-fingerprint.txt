@@ -1,0 +1,23 @@
+{"lines":16207,"diffLines":2024,"netHigher":1944,"netLower":0,"caretChanged":2,"othersDiffer":0,"lethalOrRim":0,"babyDiff":0,"whereDiff":0}
+CARET XF day seed 4242 day 14 | 282 | E5:car_accident | 0000000000000000 04217fd10f495040 20a2bc1ea89f4140 0000000000000000 | lethal false | caret 0 | rim false => XF day seed 4242 day 14 | 282 | E5:car_accident | 0000000000000000 04217fd10f495040 5c4be63dcb2e4540 0000000000000000 | lethal false | caret 1 | rim false
+CARET XF day seed 4242 day 14 | 285 | E5:car_accident | 0000000000000000 232e7c4f41145140 520f67c700ee4340 0000000000000000 | lethal false | caret 0 | rim false => XF day seed 4242 day 14 | 285 | E5:car_accident | 0000000000000000 232e7c4f41145140 0212c7e403274640 0000000000000000 | lethal false | caret 1 | rim false
+80 1.4210854715202004e-14
+XF day seed 4242 day 1 | 247 | A221:1 | 0000000000000000 eac2ee2aa368f23f ea1d327c4bffe73f 0000000000000000 | lethal false | caret 0 | rim false
+before XF_COST day seed 4242 day 1 | cues 571622 usec over 420 ticks
+before XF_COST day seed 4242 day 9 | cues 175904 usec over 420 ticks
+before XF_COST day seed 4242 day 14 | cues 454690 usec over 420 ticks
+before XF_COST day seed 478156010 day 1 | cues 569168 usec over 420 ticks
+before XF_COST day seed 478156010 day 9 | cues 169254 usec over 420 ticks
+before XF_COST day seed 478156010 day 14 | cues 272619 usec over 420 ticks
+before XF_COST escape seed 4242 | cues 549502 usec over 420 ticks
+before XF_COST building seed 4242 | cues 96920 usec over 1800 ticks
+before XF_COST building seed 77 | cues 96440 usec over 1800 ticks
+after  XF_COST day seed 4242 day 1 | cues 627421 usec over 420 ticks
+after  XF_COST day seed 4242 day 9 | cues 196033 usec over 420 ticks
+after  XF_COST day seed 4242 day 14 | cues 444374 usec over 420 ticks
+after  XF_COST day seed 478156010 day 1 | cues 615261 usec over 420 ticks
+after  XF_COST day seed 478156010 day 9 | cues 197121 usec over 420 ticks
+after  XF_COST day seed 478156010 day 14 | cues 304518 usec over 420 ticks
+after  XF_COST escape seed 4242 | cues 574963 usec over 420 ticks
+after  XF_COST building seed 4242 | cues 118164 usec over 1800 ticks
+after  XF_COST building seed 77 | cues 112476 usec over 1800 ticks

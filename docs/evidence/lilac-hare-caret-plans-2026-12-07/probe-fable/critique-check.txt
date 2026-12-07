@@ -1,0 +1,38 @@
+things already on her (present rate 0.5/s or more): ticks, mean rim 5 s on, mean projected net as built / pick (C) / whole landing (B)
+  busker           n   14 rim   0.0 | A   0.0 C   0.0 B   0.0
+  cafe_tables      n   21 rim   0.3 | A   0.0 C   0.0 B   0.4
+  cat_dash         n   25 rim   3.0 | A   0.0 C   0.0 B   0.0
+  charging_dog     n  325 rim  13.7 | A   0.0 C   0.0 B   6.9
+  chatting_mother  n   46 rim   0.3 | A   0.0 C   0.0 B   0.1
+  checkpoint_hut   n  244 rim   0.2 | A   0.0 C   0.0 B   0.1
+  checkpoint_post  n   50 rim   0.0 | A   0.0 C   0.0 B   0.4
+  dog_walker       n  241 rim   0.7 | A   0.2 C   0.2 B   1.2
+  homeless_yeller  n 1516 rim   7.0 | A   0.3 C   0.6 B   2.4
+  ice_cream_van    n  224 rim   0.7 | A   0.4 C   0.6 B   1.6
+  leaf_blower      n  225 rim   1.2 | A   0.3 C   0.6 B   2.1
+  loose_dog        n  177 rim  10.0 | A   0.0 C   0.1 B   1.2
+  loudspeaker      n  130 rim   4.3 | A   0.3 C   0.8 B   1.5
+  pigeon_flock     n  292 rim  22.3 | A   3.1 C   4.1 B   8.4
+  police_patrol    n  193 rim   5.4 | A   0.1 C   0.3 B   1.6
+  poster_crew      n  403 rim   1.7 | A   0.0 C   0.0 B   0.3
+thing-ticks with the rim at full red (net 40): 470; with an amber caret on the same tick: A 0, C 0, B 0
+things that reach full red: 8; with an amber caret at any tick from 6 s before the first full red on: A 3, C 3, B 3
+ticks amber under the whole landing (B) and not under the pick (C): 8
+  5|4431|4112447977848 pigeon_flock t=9.9 bar 0 rate 0.9 gain 58.0 whole 62.4 C 39.5 B 42.4 rim now 0.0 rim 5 s on 48.3
+  5|4431|4112447977848 pigeon_flock t=10.0 bar 0 rate 1.2 gain 55.2 whole 61.3 C 37.6 B 41.8 rim now 0.0 rim 5 s on 48.0
+  5|4431|4112447977848 pigeon_flock t=10.1 bar 0 rate 1.7 gain 51.3 whole 59.8 C 34.8 B 40.5 rim now 0.0 rim 5 s on 47.7
+  8|4431|4663847960452 pigeon_flock t=11.5 bar 0 rate 1.6 gain 49.9 whole 57.9 C 39.0 B 45.1 rim now 0.0 rim 5 s on 26.6
+  8|4431|4663847960452 pigeon_flock t=11.6 bar 0 rate 2.3 gain 44.7 whole 56.1 C 34.7 B 43.5 rim now 0.0 rim 5 s on 26.0
+  8|4431|4663847960452 pigeon_flock t=11.7 bar 1 rate 19.8 gain 0.0 whole 53.3 C 0.0 B 41.2 rim now 1.4 rim 5 s on 25.4
+  8|4431|4970938131545 pigeon_flock t=137.6 bar 100 rate 0.6 gain 53.7 whole 56.7 C 39.6 B 41.7 rim now 0.0 rim 5 s on 0.0
+  8|4431|4970938131545 pigeon_flock t=137.7 bar 100 rate 0.9 gain 51.4 whole 55.8 C 37.5 B 40.7 rim now 0.0 rim 5 s on 0.0
+a standing mother (idle decay 0) beside a still thing projects 5 x its rate under B: kinds whose rate at her reached 8/s while she walked by, top rate, seconds at 8/s or more, things
+  cat_dash         top  17.0/s,   1.7 s, 2 things
+  charging_dog     top  12.0/s,  31.4 s, 1 things
+  dog_walker       top  27.8/s,  14.0 s, 11 things
+  homeless_yeller  top  20.0/s,  65.5 s, 30 things
+  leaf_blower      top  11.4/s,   0.6 s, 1 things
+  loose_dog        top  39.0/s,  15.0 s, 14 things
+  loudspeaker      top  18.0/s,   9.4 s, 3 things
+  pigeon_flock     top  41.0/s,  14.5 s, 9 things
+  police_patrol    top  10.0/s,   7.0 s, 7 things

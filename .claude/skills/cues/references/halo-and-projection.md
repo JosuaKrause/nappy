@@ -34,10 +34,39 @@ what keeps the halo the one narrow exception to "no rings", and what the amber c
 
 **The amber caret is the one exception.** It is the net gain she very likely gets if she keeps
 doing what she is doing, so the halo roughly matches it when she does (PLAYTEST-115 7).
-`expected_impact_at()` moves her too, at her own current velocity, and nets what she would gain
-against what her own current decay gives back over the horizon (`Baby.decay_rate()`,
-`Baby.current_sensitivity()`), floored at zero — the forward half of `net_landed()`'s sentence, with one difference: the projection subtracts the whole decay over the horizon whatever the bar holds, where `Baby` records only the decay the bar took. So from a calm bar the caret reads lower than the halo (the record bouncy-walrus measures it, and the entry lilac-hare asks for a design). The decay wasted while the bar is empty is not stepped through the horizon, and capping the decay at what the bar holds plus what arrives changes no net. Amber is `Tuning.EXPECTED_IMPACT_POINTS`, so a gap below it shows no caret difference.
-`ExcitementHalo` sums every live candidate's projected gross once a frame and publishes that total;
-each source then subtracts its proportional share of the horizon's decay through `net_landed()`. A
-caller that does not supply a shared total subtracts the whole horizon's decay from that source
-alone.
+`expected_impact_at()` moves her too, at her own current velocity, and its answer is the forward
+half of `net_landed()`'s sentence: `ExcitementSource.net_landed()` of the thing's gain above what it
+lands now (`expected_gross_at()`), of everything projected to land over the horizon, and of the
+decay the bar would give back meanwhile, floored at zero. **Amber means this thing will net her
+`Tuning.EXPECTED_IMPACT_POINTS` over `Tuning.EXPECTED_IMPACT_HORIZON` beyond what it lands now**, not that
+its rim will be full red: a thing already landing on her with nothing about to change has no gain and
+no caret, and its rim reports it.
+
+- **The decay is the bar's, stepped through the horizon.** `Baby` owns the bar and so what it gives
+  back: `Baby.decay_taken_over()` steps a copy of the bar through the horizon's steps
+  (`Tuning.EXPECTED_IMPACT_HORIZON` over `ExcitementSource.SAMPLE_STEP`) from
+  what it holds now, each step taking the decay or, on an empty bar, only what has just arrived
+  (the one step the frame takes too, `Baby._decay_taken()`), and clamping the bar to `0..METER_MAX`.
+  Her decay rate and sensitivity are held over the horizon; her own running and alley noise is held at
+  its present rate. A calm bar gives back less than the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`) over
+  `Tuning.EXPECTED_IMPACT_HORIZON`, which is
+  why the caret from a calm bar reads what its rim will show (the rim's half is
+  `Baby._record_decay()`). Capping the decay at what the bar holds plus what arrives, without
+  stepping, changes no net.
+- **The halo runs the pass once a frame and decides nothing.** Every candidate is asked its gross and
+  its `projected_series()` is read back: the rate it is projected to put out at each sample of the
+  horizon, before her sensitivity, empty when it lands nothing, its present rate held where it is not
+  sampled (both bodies still, or the event finished). The sum times her sensitivity is everything
+  that lands (`total_landing`); the baby steps the bar through it; both go to every source through
+  `set_expected_horizon()` before anything asks a caret. A source nobody told a horizon nets the whole
+  nominal decay against itself.
+- **The decay is shared over everything that lands, the gains' sum or not**, as the rim shares it, so
+  beside a steady noise the newcomer's caret is the net its rim then shows, and the steady thing,
+  whose gain is nothing, carries none.
+- **No caret is ever lost to it**: the net is never below the nominal-decay net, since the gain is the
+  same number, the decay taken is at most the nominal decay and the whole landing is at least the
+  gain. Nothing whose gross stays under `Tuning.EXPECTED_IMPACT_POINTS` gains a caret.
+- **What it does not fix is the projection's geometry.** The caret projects her and each thing along a
+  straight line at its present velocity, so it reads low on a thing that turns toward her or stays
+  with her and high on a standing thing her line reaches and her route turns from; nothing about the
+  decay changes that.

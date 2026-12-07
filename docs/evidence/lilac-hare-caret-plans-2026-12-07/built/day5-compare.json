@@ -1,0 +1,46 @@
+{
+ "things": 0,
+ "bothAmber": 11,
+ "lost": [],
+ "gained": [],
+ "equal": 5,
+ "sooner": [
+  [
+   "5|5152|car_accident|33.5",
+   0.5
+  ],
+  [
+   "5|71717|car_accident|53.7",
+   0.4
+  ],
+  [
+   "5|4431|car_accident|1.6",
+   10.6
+  ],
+  [
+   "5|4431|pigeon_flock|2.1",
+   1.2
+  ],
+  [
+   "5|4431|car_accident|123.4",
+   0.5
+  ],
+  [
+   "5|4431|car_accident|129.9",
+   0.1
+  ]
+ ],
+ "later": [],
+ "upBefore": 12.700000000000001,
+ "upAfter": 16.400000000000002,
+ "kinds": {
+  "car_accident": 9,
+  "pigeon_flock": 1,
+  "leaf_blower": 1
+ },
+ "amberThingsAfter": 11,
+ "amberThingsBefore": 11,
+ "thingTicks": 7322,
+ "AnotC": 0,
+ "sampleOff": []
+}
