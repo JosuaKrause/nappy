@@ -56,6 +56,8 @@ var _off_for := 0.0
 var _armed := true
 var _reached_the_park := false
 var _beside_the_park := false
+## Whether she stands on the route's ground as of the last tick.
+var _on_the_route := false
 ## Where she is along the route, in steps: on it her tile's `steps_along()`, off it the last route
 ## tile's less the walk back, and the furthest this has been while armed and the lowest since the
 ## bubble went up.
@@ -90,6 +92,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	_armed = true
 	_reached_the_park = false
 	_beside_the_park = false
+	_on_the_route = false
 	_position = 0
 	_last_on_the_route = 0
 	_furthest = 0
@@ -104,12 +107,16 @@ func begin_walk(route: TutorialRoute) -> void:
 func direction() -> Vector2i:
 	return _direction
 
-## Whether the arrow has stopped being true: its direction is none or no longer the one the bubble went
-## up with. Reads what `asks()` worked out this tick.
+## Whether the arrow has stopped being true: its direction is another one than the bubble went up with,
+## or she has stood off the route for `OFF_ROUTE_SECONDS` and no walk back exists. **A direction of none
+## while she stands on the route is not an untrue arrow**: she has followed it, and an arrow she is
+## following stays to the end. Reads what `asks()` worked out this tick.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	return _direction == Vector2i.ZERO or _direction != _shown_direction
+	if _direction == Vector2i.ZERO:
+		return not _on_the_route and _off_for >= OFF_ROUTE_SECONDS
+	return _direction != _shown_direction
 
 ## Whether she already does what the bubble asks: she is beside the park or in it, or has walked the
 ## arrow's way. Reads what `asks()` worked out this tick.
@@ -135,6 +142,7 @@ func asks(frame: HintFrame) -> bool:
 		return false
 	_beside_the_park = _route.is_beside_its_park(tile)
 	var on_the_route := _route.runs_over(tile)
+	_on_the_route = on_the_route
 	if on_the_route:
 		_last_on_the_route = _route.steps_along(tile)
 		_position = _last_on_the_route

@@ -19,10 +19,10 @@ On the probe walk of the plan (days 1 and 2, seeds 4400, 5152 and 71717, a strai
 
 ## Picks open to the player's overturn
 
-- The plan's picks: the obsolete second of 1.0 s, won back until the fade begins; the 0.4 s fade on every bubble; an untrue arrow off at once while a followed one stays; no obsolescence for thoughts that ask no move (the park, the chalk mark, the hut).
+- The plan's picks: the obsolete second of 1.0 s, won back until the fade begins; the 0.4 s fade on every bubble; an untrue arrow off at once while a followed one stays; no obsolescence in this build for the thoughts the plan's later builds give a test (the way to the park, walk-wide) or that ask no move (the chalk mark, the hut).
 - The builder's reading: cross-the-street is also obsolete on the junction box's corner square, which the filed item and the overturned sentence name and the plan's section 4.2 does not.
 
 ## Rejected or not built
 
 - Taking every arrow off at once when the bubble becomes obsolete (the Opus planner's first plan): it swaps the wrong-way words while she obeys them.
-- Keeping the park, chalk-mark and hut thoughts down while she already heads there (the filed item's first wording): those thoughts ask no move, so nothing she does makes them wrong.
+- Keeping the chalk-mark and hut thoughts down while she already heads there (the filed item's first wording): they name a thing and ask no move, so nothing she does makes them wrong. The way-to-the-park thought gets its own test in a later build of the plan (sunny-tapir).

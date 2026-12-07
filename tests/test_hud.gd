@@ -903,6 +903,9 @@ func _test_her_words_fade_with_the_cloud_and_come_back_whole(t: TestRunner) -> v
 	while watch.seconds < 0.6:
 		await t.get_tree().process_frame
 	t.check(is_equal_approx(thought.modulate.a, 0.0), "and are gone as the cloud's last moment ends")
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.UP)
+	t.check(is_equal_approx(thought.modulate.a, 0.0),
+			"the same thought reported again while it fades (its arrow turning or off) does not bring its words back")
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT)
 	t.check(is_equal_approx(thought.modulate.a, 1.0), "a thought going up stands whole again")
 	EventBus.thought_leaving.emit(0.4)

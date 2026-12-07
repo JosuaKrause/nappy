@@ -326,6 +326,7 @@ func run(t: TestRunner) -> void:
 	_test_one_bubble_a_time_she_goes_wrong(t)
 	_test_a_walk_back_that_steps_off_the_start_is_one_time(t)
 	_test_the_bubble_is_obsolete_when_she_does_what_it_asks(t)
+	_test_the_arrow_she_follows_back_onto_the_route_is_never_untrue(t)
 	_test_back_to_the_route_stops_in_the_park_until_the_next_walk(t)
 	_test_beside_the_park_nothing_asks(t)
 	_test_the_watcher_hands_her_piece_her_tile_and_heading(t)
@@ -475,6 +476,38 @@ func _test_a_walk_back_that_steps_off_the_start_is_one_time(t: TestRunner) -> vo
 ## **The bubble is obsolete** when she has walked `WALKED_BACK_PIXELS` the arrow's way from the
 ## point furthest against it, not a pixel short, and beside the park; its arrow is untrue (`is_over()`)
 ## when its direction is no longer the one it went up with. Not while she stands or walks on the wrong way.
+## **An arrow she is following stays true to the end**: walking the arrow's way back onto the route, the
+## bubble is obsolete (she does it) and its arrow is never untrue, on the route's ground included, where the
+## way back has no direction left to give.
+func _test_the_arrow_she_follows_back_onto_the_route_is_never_untrue(t: TestRunner) -> void:
+	var way := _WayIn.new()
+	var watcher := _back_to(_Route.new(10, Rect2i()), way)
+	var at := Vector2(tile_px(14), tile_px(4))
+	_over_tick(watcher, at, 1.0, Vector2.LEFT)
+	watcher.shown()
+	var untrue := 0
+	var obsolete := false
+	var x := at.x
+	while x > tile_px(10):
+		x -= 9.0
+		var frame := HintFrame.new(Vector2(x, at.y), Vector2.LEFT, 0.1)
+		watcher.asks(frame)
+		if watcher.is_over(frame):
+			untrue += 1
+		obsolete = obsolete or watcher.is_obsolete(frame)
+	t.check(untrue == 0 and obsolete,
+			"walking the arrow's way back onto the route, it is obsolete and its arrow never untrue (%d ticks were)" % untrue)
+	way.way = Vector2i.ZERO
+	var off := _back_to(_Route.new(10, Rect2i()), way)
+	var lost := HintFrame.new(at, Vector2.UP, 1.0)
+	off.asks(lost)
+	way.way = Vector2i.LEFT
+	off.asks(lost)
+	off.shown()
+	way.way = Vector2i.ZERO
+	off.asks(lost)
+	t.check(off.is_over(lost), "off the route with no walk back left, the arrow is untrue")
+
 func _test_the_bubble_is_obsolete_when_she_does_what_it_asks(t: TestRunner) -> void:
 	var way := _WayIn.new()
 	var watcher := _back_to(_Route.new(10, Rect2i(), [] as Array[Vector2i], Vector2i.ZERO, Rect2i(0, 40, 4, 4)), way)

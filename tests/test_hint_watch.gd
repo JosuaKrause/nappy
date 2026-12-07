@@ -228,7 +228,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_bubble_fades_over_the_last_of_its_time_and_says_so_once(t)
 	await _test_an_untrue_arrow_comes_off_at_once_and_the_bubble_goes_after_its_second(t)
 	await _test_a_true_arrow_stays_to_the_end(t)
-	await _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t)
+	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
 	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
@@ -542,46 +542,51 @@ func _test_the_sign_is_made_for_the_direction_the_arrow_points_and_again_when_it
 			"a direction that changes while it is up makes the sign again, the same show (%d told)" % bubble.told_signs().size())
 	_finish(her, watch)
 
-## **A bubble taken down before she could see it leaves the lesson its show**; one that stood for
-## `counted_after` seconds first is counted, and the lesson's few shows run out.
-func _test_a_bubble_taken_down_at_once_does_not_use_up_a_show(t: TestRunner) -> void:
-	var times := Tuning.HINT_SHOWS_PER_LESSON + 2
+## **A bubble she made obsolete before she could read it leaves the lesson its show** (judged at the moment it
+## became obsolete, at the game's own numbers: its obsolete second keeps it up past the count); one that had
+## stood `COUNTED_AFTER_SECONDS` first is counted.
+func _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t: TestRunner) -> void:
+	var id := HintKind.id_of(HintKind.Kind.USE_ZEBRA)
+	var limit := Tuning.HINT_SHOWS_PER_LESSON
 	var flashed: Array[String] = []
+	var ledger := HintLedger.new()
+	var cue := _Cue.new(HintKind.Kind.USE_ZEBRA)
 	var bubble := _Bubble.new()
-	var cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
-	var watch := _watch(t, [cue] as Array[HintWatcher], flashed, bubble, 4.0, 10.0,
-			HintLedger.new(), null, 0.03, 0.01)
+	var watch := _watch(t, [cue] as Array[HintWatcher], flashed, bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, ledger)
 	var her := _her(t)
 	watch.use_player(her)
-	for i in times:
-		cue.be_obsolete(false)
-		cue.start()
-		await _frames(t, 2)
-		cue.be_obsolete()
-		cue.stop()
-		await _frames(t, 10)
-	var given_back := flashed.filter(func(line: String) -> bool: return line.contains("given back"))
-	t.check(given_back.size() >= times and not flashed.any(func(line: String) -> bool: return line.contains("(show 2)")),
-			"a bubble that comes down as soon as it is up gives its show back, so each goes up as the first (%s)"
-			% [flashed])
+	await _frames(t, 3)
+	cue.stop()
+	cue.be_obsolete()
+	var guard := 0
+	while (bubble.is_shown_now() or guard < 3) and guard < 400:
+		await _frames(t, 1)
+		guard += 1
+	t.check(not bubble.is_shown_now() and flashed.any(func(line: String) -> bool: return "given back" in line)
+			and ledger.shows_left(id, limit) == limit,
+			"a bubble that was obsolete as it went up gives its show back (%s)" % [flashed])
 	_finish(her, watch)
 	var stood: Array[String] = []
+	var kept_ledger := HintLedger.new()
+	var kept_cue := _Cue.new(HintKind.Kind.USE_ZEBRA)
 	var kept_bubble := _Bubble.new()
-	var kept_cue := _Cue.new(HintKind.Kind.TURN_BACK, false, false)
-	var kept := _watch(t, [kept_cue] as Array[HintWatcher], stood, kept_bubble, 4.0, 0.03,
-			HintLedger.new(), null, 0.03, 0.01)
+	var kept := _watch(t, [kept_cue] as Array[HintWatcher], stood, kept_bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, kept_ledger)
 	var kept_her := _her(t)
 	kept.use_player(kept_her)
-	for i in times:
-		kept_cue.be_obsolete(false)
-		kept_cue.start()
-		await _frames(t, 8)
-		kept_cue.be_obsolete()
-		kept_cue.stop()
-		await _frames(t, 10)
-	t.check(stood.filter(func(line: String) -> bool: return line.contains("(show")).size()
-			== Tuning.HINT_SHOWS_PER_LESSON and not stood.any(func(line: String) -> bool: return line.contains("given back")),
-			"one that stood its while is a show, and the lesson's few run out (%s)" % [stood])
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < int(HintWatch.COUNTED_AFTER_SECONDS * 1000.0) + 300:
+		await _frames(t, 1)
+	kept_cue.stop()
+	kept_cue.be_obsolete()
+	guard = 0
+	while (kept_bubble.is_shown_now() or guard < 3) and guard < 600:
+		await _frames(t, 1)
+		guard += 1
+	t.check(not kept_bubble.is_shown_now() and not stood.any(func(line: String) -> bool: return "given back" in line)
+			and kept_ledger.shows_left(id, limit) == limit - 1,
+			"one that stood its second before it became obsolete is a show (%s)" % [stood])
 	_finish(kept_her, kept)
 
 ## **Obsolete, then a second, then gone** (inbox #2043 in dappled-hawk): she does what the bubble asks, and it

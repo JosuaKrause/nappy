@@ -361,11 +361,16 @@ var _thought_edge := INF
 ## How long her words still fade, and how long the fade is in all, in seconds (`_on_thought_leaving()`).
 var _thought_fade_left := 0.0
 var _thought_fade_total := 1.0
+## Whether a fade has begun for the thought standing: a report of the same hint again (its arrow turning
+## or coming off) does not bring its words back.
+var _thought_fading := false
 
 func _on_thought_put_up(hint: StringName, direction: Vector2i) -> void:
+	var fading_on := _thought_fading and hint == _thought_hint
 	_thought_hint = hint
 	_thought_direction = direction
-	_stand_the_thought_whole()
+	if not fading_on:
+		_stand_the_thought_whole()
 	_say_the_thought()
 
 func _on_thought_taken_down() -> void:
@@ -378,9 +383,11 @@ func _on_thought_taken_down() -> void:
 func _on_thought_leaving(seconds: float) -> void:
 	_thought_fade_total = maxf(seconds, 0.001)
 	_thought_fade_left = seconds
+	_thought_fading = true
 
 ## Her words at full strength, no fade under way.
 func _stand_the_thought_whole() -> void:
+	_thought_fading = false
 	_thought_fade_left = 0.0
 	_thought.modulate.a = 1.0
 

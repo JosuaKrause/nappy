@@ -36,7 +36,8 @@ extends HintWatcher
 
 ## How far ahead, in tiles, her sidewalk is looked along.
 const LOOK_AHEAD_TILES := 4
-## How closely her heading runs along the street: the cosine of the angle between the two.
+## How closely her heading runs along the street, or across it where it is the test of stepping toward the
+## carriageway: the cosine of the angle between the two.
 const ALONG_COSINE := 0.7
 
 var _map: CityMap

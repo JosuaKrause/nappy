@@ -31,11 +31,11 @@ extends Node
 ## (`EventBus.thought_leaving`); once the fade has begun the bubble is gone whatever she does.
 ## A higher hint still replaces a fading bubble at once, and the exclamation mark still hides it.
 ##
-## **A show she barely saw is not counted**: a bubble taken down before it has stood
-## `COUNTED_AFTER_SECONDS` gives its show back to the ledger, whoever takes it down: its own watcher
-## (`is_over()`) or a higher hint that comes to apply and replaces it. A bubble that flashes (she
-## turns at once from a barrier a step from the junction it opens from, or the checkpoint hut's
-## bubble is replaced a tick later by the one to cross the street) leaves the lesson its three shows.
+## **A show she barely saw is not counted**: a bubble that had stood less than `COUNTED_AFTER_SECONDS`
+## when it was replaced by a higher hint, or when it became obsolete (judged at that moment, since
+## its obsolete second keeps it up past the count), gives its show back to the ledger. A bubble that
+## flashes (she turns at once from a barrier a step from the junction it opens from, or the checkpoint
+## hut's bubble is replaced a tick later by the one to cross the street) leaves the lesson its three shows.
 
 ## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
@@ -69,6 +69,8 @@ var _fade_seconds := FADE_SECONDS
 var _left := 0.0
 ## How long the showing bubble has been obsolete, in seconds; negative while it is not.
 var _obsolete_for := -1.0
+## How long the showing bubble had stood when it last became obsolete, in seconds.
+var _stood_when_obsolete := 0.0
 ## Whether the fade of the showing bubble has been reported (`EventBus.thought_leaving`).
 var _leaving_reported := false
 ## The signals the watch reports the cloud on (`EventBus`'s script), so the bus it is handed has a
@@ -192,7 +194,7 @@ func _has_shows_left(watcher: HintWatcher) -> bool:
 
 func _put_up(watcher: HintWatcher) -> void:
 	if _showing != null:
-		_give_back_if_barely_seen(true)
+		_give_back_if_replaced_barely_seen()
 	var id := HintKind.id_of(watcher.kind())
 	var shows := _ledger.record_show(id)
 	watcher.shown()
@@ -237,6 +239,7 @@ func _follow_the_obsolescence(obsolete: bool, seconds: float) -> void:
 			_obsolete_for += seconds
 	elif obsolete:
 		_obsolete_for = 0.0
+		_stood_when_obsolete = _show_seconds - _left
 		_trace.note("cue", "thought bubble: %s obsolete after %.2f s" % [
 				HintKind.id_of(_showing.kind()), _show_seconds - _left])
 
@@ -257,24 +260,24 @@ func _fade(left: float) -> void:
 	if is_instance_valid(_bus):
 		_bus.thought_leaving.emit(left)
 
-## Takes down a bubble she made obsolete; one that has not stood `_counted_after` seconds gives its
-## show back.
+## Takes down a bubble whose obsolete second is out; one that had not stood `_counted_after` seconds
+## when it became obsolete gives its show back.
 func _end_early() -> void:
-	_give_back_if_barely_seen(false)
+	if _stood_when_obsolete < _counted_after:
+		_ledger.refund_show(HintKind.id_of(_showing.kind()))
+		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [
+				HintKind.id_of(_showing.kind()), _stood_when_obsolete])
 	_take_down()
 
-## Gives the showing bubble's show back to the ledger if it has not stood `_counted_after` seconds,
-## and says so in the run log, whether it was replaced by another bubble or taken down.
-func _give_back_if_barely_seen(replaced: bool) -> void:
+## Gives the showing bubble's show back to the ledger if a higher hint replaces it before it has stood
+## `_counted_after` seconds, and says so in the run log.
+func _give_back_if_replaced_barely_seen() -> void:
 	var stood := _show_seconds - _left
 	if stood >= _counted_after:
 		return
 	var id := HintKind.id_of(_showing.kind())
 	_ledger.refund_show(id)
-	if replaced:
-		_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
-	else:
-		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [id, stood])
+	_trace.note("cue", "thought bubble: %s replaced after %.2f s, its show given back" % [id, stood])
 
 func _take_down() -> void:
 	_showing = null

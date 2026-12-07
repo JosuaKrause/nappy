@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-06-striped-llama
 
 # sunny-tapir — The tutorial teaches that a halo is noise, and what is shown is ranked so it never floods · filed 2026-12-06
 

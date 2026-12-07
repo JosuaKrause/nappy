@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-06-striped-llama
 
 # quiet-bison — The thought goes up when an obstacle comes into view, and the tutorial teaches which to avoid · filed 2026-12-06
 
