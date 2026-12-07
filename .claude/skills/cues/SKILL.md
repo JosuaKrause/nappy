@@ -201,7 +201,8 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, for the two of them, stands in a
-second label above the teaching line (`HintWords` says which hint says what, from `Texts`).
+label that takes the teaching line's place while it stands, never two texts at once
+(`HudLines` ranks the run lesson, the glow's line, her words and the teaching line; `HintWords` says which hint says what, from `Texts`).
 `HintWatch` reports what the cloud says through one place (`EventBus.thought_put_up` with the hint's
 id and its arrow's direction, `thought_taken_down`), so the line mirrors the cloud exactly: up when it
 goes up, changed when its arrow turns or a higher hint replaces it, down when it comes down, and
@@ -313,7 +314,7 @@ already exists.** The vocabulary is deliberately short and adding to it is a des
 drawing one. Never a ring.
 
 **Add a HUD element** — `scenes/ui/hud.tscn` plus `src/ui/hud.gd` (her thought line is one: it hears
-`EventBus.thought_put_up` and `thought_taken_down` and asks `HintWords`, holding nothing of the world). The HUD listens to `EventBus`, hears
+`EventBus.thought_put_up` and `thought_taken_down` and asks `HintWords`, holding nothing of the world; what stands is `HudLines`'). The HUD listens to `EventBus`, hears
 the day being walked from the run flow (`use_the_day()`, which `main` connects to
 `RunFlow.day_started`) and holds **no reference to the world or the event system**; it keeps the
 run it is handed (a `RunState`, through `use_run()`) and the baby and the stroller, each found by a
@@ -366,9 +367,8 @@ picture and layout runs, and the engine's own data before any drawing — is
   itself stays wordless. The alternatives are a motion on the sign (the arrow slides its way, the
   question mark bobs; three of the eight hints have no sign) and words only where an icon cannot
   say it. The line's other picks, each open to the player's overturn: it mirrors the cloud exactly
-  with no tail; it is a second label above the teaching line, never the teaching line (which holds
-  one control lesson on a timer; day 1's walking lesson and the way-to-the-park thought are up in
-  the same seconds), in the same lettering at a smaller size so the longest line fits between the
+  with no tail; it is in the teaching line's place and never beside it (one line of text at a time, inbox #2040 in dappled-hawk; the teaching line
+  is covered and shows again when time is left), in the same lettering at a smaller size so the longest line fits between the
   controls' corners; the wrong way's direction is also said in words, from the arrow's own
   direction, as one of "to the left", "to the right", "up from here", "down from here"; and the
   lines are drafts in her voice (the design's, after the player's own example in curly-moose #819).
