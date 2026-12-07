@@ -10,7 +10,7 @@
 - `plan-opus.md`: the Opus planner's plan, written alone.
 - `critique-of-fable-by-opus.md`, `critique-of-opus-by-fable.md`: each planner's critique of the other's plan.
 - `discussion/r1-fable.md`, `discussion/r1-opus.md`: round 1, each answering the other's critique and proposing the joint plan one line per difference.
-- `discussion/r2-opus.md`: round 2, the Opus planner reads the joined draft and answers its points.
+- `discussion/r2-opus.md`: round 2, the Opus planner reads the Fable planner's draft of the joint plan (written to `plan.md` from both round-1 files) and answers its points.
 - `discussion/r3-fable.md`, `discussion/r3-opus.md`: round 3, the Fable planner takes or holds each, and the Opus planner signs.
 - `joint-plan.md`: the signed plan.
 - `zz_hint_walk.gd.txt`, `zz_noise_walk.gd.txt`, `zz_sight_walk.gd.txt`: the probes, named `.gd.txt` so Godot does not load them. Their outputs, `zz_hint_walk_out.txt`, `zz_noise_walk_out.txt` and `zz_sight_walk_out.txt`, are kept whole because the plan's tables are read from them and the discussion cites them line by line.
