@@ -6,6 +6,7 @@
 - **The sound lines and the bare picture.** Do the three sound lines beside a thing to avoid read as noise, and the bare picture for a harmless one as harmless? (What the glow teaches, and the order of what is shown at once, come with build 3 and have an item of their own.)
 - **Not a flood.** On day 1 five thoughts go up in half a minute (the market stall, the dog walker, the leaf blower, the man shouting, the way to the park). Is that too many? Does any thought flash for an instant and change? (A thought stands a second before another replaces it, except the ones that correct what she does now: turn back, back to route and the crosswalk.)
 - **The dog walker's lead.** His thought goes up when he comes into view from the junction where the crosswalk is (the record sunny-tapir, #2053), 4.4 to 5.0 s into the walk and 255 px ahead of her, and his body is behind her 2.9 s later (about 270 px of walking at 92 px/s). Is there time to read it and cross at the crosswalk? And the market stall: its thought stands until his goes up and is replaced by it, so does one lesson cover the other, or do they read as two?
+- **The dog walker's glow lights up with the bar.** On day 1, walking into the dog walker: does his rim go from faint to strong while the baby's meter climbs, and stay faint on a pass that costs nothing? No still shows it (the record bouncy-walrus).
 
 **Where to look.** The run log's `thought bubble: <hint> (show N), case <case>` lines say which thought went up on which thing and when; the `hint shows left` line says what is spent.
 
