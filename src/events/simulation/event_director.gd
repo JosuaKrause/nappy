@@ -1244,13 +1244,14 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 
 ## **Lesson (3)'s dog walker coming down its street toward her**, along the line's sidewalk as she
 ## walks (`homeward` or not) to the end she comes onto it at and on past it as far again, cut to the
-## ground it walks (`TutorialRoute.way_toward_her_along()`). **Created as far along that way as the way
-## stays out of her sight**: the first point of it she can see ends the run that starts at the street's
-## far end, and he is created on the last point before it, at the edge of her view
-## (`PendingWarning.furthest_out_of_sight_along()`), so that he walks into it wholly while she is still
-## on the street before the street's junction box, where its crosswalk is, as soon as any of his
-## street is in her view, and not only after he has walked its length. **Where none of his way is in her
-## view yet** he is created at the far end, once it is no further from the view's centre than
+## ground it walks (`TutorialRoute.way_toward_her_along()`). **Going to the park he is created as far
+## along that way as the way stays out of her sight**: the first point of it she can see ends the run
+## that starts at the street's far end, and he is created on the last point before it, at the edge of
+## her view (`PendingWarning.furthest_out_of_sight_along()`), so that he walks into it wholly while she
+## is still on the street before the street's junction box, where its crosswalk is, as soon as any of
+## his street is in her view, and not only after he has walked its length. **Where none of his way is
+## in her view yet, and walking home always,** he is created at the far end. The place he is created at
+## (a run the ground stopped included) is no further from the view's centre than
 ## `_lesson_walker_reach()`, so it is still on the street when she meets it. Empty where the far end is
 ## in her sight, or where the path would come through a region door or a placed plan's room
 ## (`clear_to_send()`). **The reach is the view's, not hers**: in play her camera leads her by its
@@ -1264,12 +1265,15 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 	var start := PendingWarning.furthest_out_of_sight_along(_map, def, at, way[0], way[1], view)
 	if start == Vector2.INF:
 		return PackedVector2Array()
-	if start.is_equal_approx(way[1]):
-		var centre := view.camera_view().get_center() \
-				if view and view.camera_view().has_area() else at
-		if way[0].distance_to(centre) > _lesson_walker_reach():
-			return PackedVector2Array()
+	# Walking home, and where none of his way is in her view, he is created at the far end; otherwise
+	# at the last point before her view, or before whatever stopped the run on the ground. Either way
+	# the place must be within reach of the view's centre.
+	if homeward or start.is_equal_approx(way[1]):
 		start = way[0]
+	var centre := view.camera_view().get_center() \
+			if view and view.camera_view().has_area() else at
+	if start.distance_to(centre) > _lesson_walker_reach(homeward):
+		return PackedVector2Array()
 	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
 			EventInstance.mover_for(def))
 	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE \
@@ -1279,15 +1283,15 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 
 ## **How far from the centre of her view the far end of lesson (3)'s street may be when its dog
 ## walker sets off from there**, in world px: the camera's half diagonal and two tiles, the nearest a
-## point round the corner she has still to turn is out of sight from, and the ground she walks in
-## `LESSON_WALKER_HEAD_START`. Further, and at its 32px/s it walks off its street before she turns
-## onto it, to be met on the street before.
-static func _lesson_walker_reach() -> float:
-	return Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0 \
-			+ LESSON_WALKER_HEAD_START * Tuning.WALK_SPEED
+## point round the corner she has still to turn is out of sight from, and, going to the park, the ground
+## she walks in `LESSON_WALKER_HEAD_START`. Further, and at its 32px/s it walks off its street before she
+## turns onto it, to be met on the street before.
+static func _lesson_walker_reach(homeward: bool) -> float:
+	var reach := Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
+	return reach if homeward else reach + LESSON_WALKER_HEAD_START * Tuning.WALK_SPEED
 
 ## **How many seconds of her walking before the far end of lesson (3)'s street comes into her view
-## its dog walker sets off from there**: the time he walks, out of her sight, from the far end to
+## its dog walker sets off from there, going to the park**: the time he walks, out of her sight, from the far end to
 ## where his street comes into view, so that he is already walking into it when it does and is wholly
 ## in view while she is still short of the junction box before it, where the crosswalk is, rather than
 ## after it. Measured by `tests/probes/sunny_tapir_dog_walker.gd` over the 24 seeds of the city suites.

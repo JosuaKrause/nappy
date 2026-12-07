@@ -26,10 +26,11 @@ one coming in over the bottom edge has its box rising into view first: the south
 
 ## What the change is
 
-- `EventDirector._down_the_lessons_street()` creates him as far along his way from the street's far end as that
-  way stays out of her view (`PendingWarning.furthest_out_of_sight_along()`), and at the far end where none of it
-  is in view yet, as before.
-- `EventDirector._lesson_walker_reach()` gains `LESSON_WALKER_HEAD_START` (2.5 s of her walking at
+- `EventDirector._down_the_lessons_street()` going to the park creates him as far along his way from the street's
+  far end as that way stays out of her view (`PendingWarning.furthest_out_of_sight_along()`), and at the far end
+  where none of it is in view yet, as before; where the ground stops that run, the place is held to the same
+  reach. Walking home it is as before (the far end, the plain reach).
+- `EventDirector._lesson_walker_reach()` going to the park gains `LESSON_WALKER_HEAD_START` (2.5 s of her walking at
   `WALK_SPEED`, 230 px): the far end may be that much further from the view's centre when he sets off, so that
   he walks, out of her view, to where his street comes into it.
 - `TutorialRoute.is_coming_to_lesson()` going to the park is every tile of the route from her front step through
@@ -47,6 +48,32 @@ one coming in over the bottom edge has its box rising into view first: the south
   box's (49 to 89 px), after it the one she has just left behind (34 to 48 px); the box's own crosswalk is 206
   to 306 px ahead of her when he is first wholly in view.
 - Whether she can read the thought and cross in the lead is not measured and is the player's to judge by playing.
+- **The market stall (lesson (2)) and he are on screen together for about 1.5 to 2.4 s**: the stall is wholly in
+  view at t = 1.5 to 2.1 s and passed at t = 5.2 to 5.8 s, he is wholly in view at t = 3.7 to 4.2 s. Not re-timed;
+  a pick open to the player's overturn (the record `2026-12-06-sunny-tapir`).
+
+## The bursts
+
+The day-1 walk on seeds 4400 (the street north of the box, her walking east) and 4524 (the street south of it),
+each as two three-second bursts one after the other (`seed-<seed>-burst-1` from about 3.3 s into the run, `-burst-2`
+from about 6.5 s), an MP4 from `tools/clip.sh`, its `burst.json` (the frames' measured times) and a contact sheet
+of every sixth frame (`-sheet.png`, three by two, left to right and top to bottom). The man with the dog walks into the
+view in burst 1 and passes her in burst 2; the market stall stands on the far sidewalk of the street she passes before.
+
+Command, for a seed `S` with its script (`--walk`'s timed bearings, the rig's route cell centres from the doorstep, merged
+where straight):
+
+`tools/shot.sh /tmp/s.png 14 --seed S --day 1 --walk <script> --invincible --press snapshot_burst 3.3 --press snapshot_burst 6.5`
+
+4400: `1.75@96@4.90@90@4.90@0@1.40@90@4.90@0@1.40@270@5.60@0@0.55@252@`;
+4524: `2.34@132@4.90@90@3.50@180@1.40@90@4.90@180@1.40@270@7.00@180@0.55@252@`.
+
+Limits: the walk is an open-loop script (a bearing is whole degrees), so she follows the rig's route only roughly, and on
+4524 its first leg runs diagonally across the carriageway outside her door, as the rig's walk does, which is why a
+thought about the road shows; `--invincible` keeps the cars from ending the day. The window shows the debug overlay
+at the right. The timing is the window's, not the probe's: where the man comes into view in a burst is read off the
+frames, and the probe's table above is the measurement. Source revision: the head of the pull request when the bursts
+were made (the base plus this change), one run per seed, windowed at 1280x720.
 
 ## Command
 
