@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_her_front_step_is_ground_the_route_starts_on(t)
 	_test_beside_the_park_is_the_park_and_a_street_round_it(t, map, route)
 	_test_the_lessons_stand_on_the_streets_the_layout_names(t, map)
+	_test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_out(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t, map)
@@ -429,6 +430,35 @@ func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map:
 			and bare.ground_past_the_crossing_with_no_cars().is_empty()
 			and bare.lesson_slots().is_empty(),
 			"a route handed no layout teaches nothing: no street for any lesson, no slot")
+
+## **Going to the park she is coming to lesson (3)'s street from the start of the route**, so that its
+## dog walker may set off before she comes to the junction box before the street (the doorstep's
+## street, each box and street before it, that box and the street itself), and no later ground; on her
+## walk home she is coming to it only from the street before it on that way (past it toward the park),
+## that street's box and the street.
+func _test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_out(
+		t: TestRunner, map: CityMap) -> void:
+	var route := _lesson_route(map)
+	var lesson := TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM
+	var streets := route.lesson_streets()
+	var junctions := route.junctions()
+	var out := func(tile: Vector2i) -> bool: return route.is_coming_to_lesson(lesson, tile)
+	var home := func(tile: Vector2i) -> bool: return route.is_coming_to_lesson(lesson, tile, true)
+	var doorstep := route.doorstep_street().tile_rect().get_center()
+	t.check(out.call(doorstep) and out.call(_box(junctions[0]).get_center())
+			and out.call(streets[0].tile_rect().get_center())
+			and out.call(_box(junctions[1]).get_center())
+			and out.call(streets[1].tile_rect().get_center()),
+			"going to the park she is coming to lesson (3)'s street on the doorstep's street, the first box and street, the box before it and the street itself")
+	t.check(not out.call(_box(junctions[2]).get_center())
+			and not out.call(streets[2].tile_rect().get_center()),
+			"but not past it: the box she leaves the street by and the street after it are not")
+	t.check(home.call(streets[1].tile_rect().get_center()) and home.call(_box(junctions[2]).get_center())
+			and home.call(streets[2].tile_rect().get_center()),
+			"walking home she is coming to it from the street past it, that street's box and the street itself")
+	t.check(not home.call(doorstep) and not home.call(streets[0].tile_rect().get_center())
+			and not home.call(_box(junctions[1]).get_center()),
+			"and not from the ground nearer the doorstep, which she has walked past")
 
 ## **The line changes side across lesson (4)'s street at its start**, so the sidewalk she arrives
 ## toward is the far one, which the van shuts, **crosses a carriageway again at that street's far

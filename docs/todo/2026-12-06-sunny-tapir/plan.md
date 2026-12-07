@@ -460,8 +460,6 @@ Strictly one after another: builds 1 to 3 share `hint_watch.gd`, `hud.gd`, `even
    `src/autoload/event_bus.gd`; `src/player/hints/way_to_park_watcher.gd`; suites;
    `docs/EVENTS.md` ("What is shown at once"), the cues skill.
 
-The dog walker's earlier send (section 14) is a build of its own, built on both planners' recommendation and open to the player's overturn: the hold on his send is the orchestrator's design and not the player's words, so the build-first rule applies (inbox #1831 in dotted-raven).
-
 ---
 
 ## 12. The picks, each open to the player's overturn
@@ -511,31 +509,7 @@ adds its picks on forks 14.2 and 14.4. Both planners stand behind the whole plan
 
 ## 14. For the player
 
-Five forks. None blocks builds 0 to 3, which are built on the recommendation.
-
-### 14.1 Send the dog walker earlier?
-
-- **What it is.** The dog walker is the man with the barking dog whom day 1 sends toward her down
-  her own sidewalk on its second street. On every measured walk (all 24 seeds) he is first in view
-  132 to 221 px away, mid-block, and reaches her 1.1 to 2.4 s later (1.1 s where he is wholly in view
-  at once, 2.4 s where only the half-second fallback sights him); the nearest crosswalk is 49 to
-  89 px from her when he appears, within a second's walk, and the crosswalk is behind her by the
-  time he reaches her.
-- **What it collides with.** Inbox #2045 asks that the routing decision come when the obstacle is
-  seen, never after the failure. No thought can give her a move in 1.1 to 2.4 s that outlasts the walk to a crosswalk she passes within a second. How he is sent today is a
-  recorded design (record grassy-beaver-golden-puffin): he is held back and sent just out of sight
-  as she nears his street.
-- **Yes costs** a change to the director that sends him, so that he is in view from the junction
-  box where the crosswalk is, and a new measurement of that lesson across the seeds. A build of its
-  own.
-- **No costs** nothing to build: his thought still goes up at sight and names him as noise, with
-  "Let's cross at the crosswalk." said when she can no longer do it. She learns by walking into
-  him, which is what #2045 names as no tutorial.
-- **Still needed on the measured lead.** His lead is 1.1 s on the seeds where he is wholly in view at
-  once and 2.4 s where only the fallback sights him, and the crosswalk is within a second of her on
-  every seed, so the lead does not give her time to read the thought and cross at it. The
-  recommendation stays.
-- **Recommended by both planners: yes.**
+Four forks. None blocks builds 0 to 3, which are built on the recommendation.
 
 ### 14.2 Draw the thing wearing its glow inside the cloud?
 

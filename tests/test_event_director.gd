@@ -126,6 +126,9 @@ func run(t: TestRunner) -> void:
 	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
+	_test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(t)
+	_test_ground_that_stops_the_run_does_not_skip_the_reach(t)
+	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
 	_test_an_ordinary_day_one_is_not_held(t)
 	_test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t)
 	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
@@ -1655,15 +1658,18 @@ class FakeTutorialRoute extends TutorialRoute:
 	## Overrides TutorialRoute.is_coming_to_lesson.
 	func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 			homeward := false) -> bool:
-		return is_on_lesson(lesson, tile) or (not way.is_empty() and not homeward
-				and lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y >= LESSON_ROWS.y)
+		return is_on_lesson(lesson, tile) or (not way.is_empty()
+				and lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM
+				and (tile.y < LESSON_ROWS.x if homeward else tile.y >= LESSON_ROWS.y))
 	## Overrides TutorialRoute.lies_toward_the_park.
 	func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y < LESSON_ROWS.y
 	## Overrides TutorialRoute.way_toward_her_along.
 	func way_toward_her_along(_lesson: TutorialLessons.Lesson,
-			_homeward := false) -> PackedVector2Array:
-		return way
+			homeward := false) -> PackedVector2Array:
+		if not homeward or way.size() < 2:
+			return way
+		return PackedVector2Array([way[way.size() - 1], way[0]])
 
 ## The row north of which the fake route's park lies.
 const PARK_ROW := 6
@@ -1766,6 +1772,96 @@ func _test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(
 				"it is the dog walker, created at the street's far end (%v)" % path[0])
 		t.check(path[path.size() - 1].y > near.y,
 				"and it walks toward her, on past the street's near end (%v)" % path[path.size() - 1])
+
+## **Where part of lesson (3)'s street is already in her view, its dog walker is created at the edge of
+## her view, on that street, and not at the far end**, so that he walks into her view and is not a
+## street's length of walking from it (`PendingWarning.furthest_out_of_sight_along()`): with her view on
+## her and the near end of his street in it, what he is created at is out of that view, further along
+## his way than the far end and nearer her than the far end.
+func _test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(
+		t: TestRunner) -> void:
+	var route := FakeTutorialRoute.new()
+	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	route.way = PackedVector2Array([far, near])
+	var director := _day_one(_street(), route)
+	var her := _turned(Vector2i(4, LESSON_ROWS.y + 3), true)
+	var view := VisibleView.around(her, null)
+	t.check(view.sees_any(Rect2(near, Vector2.ONE)) and not view.sees_any(Rect2(far, Vector2.ONE)),
+			"the near end of his street is in her view and the far end is not")
+	var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED, view)
+	t.check(due.size() >= 2, "the dog walker is sent")
+	if due.size() < 2:
+		return
+	var path := due[1] as PackedVector2Array
+	var def := due[0] as EventDef
+	var footprint := EventFootprints.footprint_of(def)
+	t.check(not view.sees_any(Rect2(path[0] + footprint.position, footprint.size)),
+			"everything it draws is out of her view where it is created (%v)" % path[0])
+	t.check(path[0].y > far.y + TILE and path[0].y < near.y,
+			"on his street, nearer her than the far end (%v, the far end %v)" % [path[0], far])
+
+## **A run of places out of her sight that the ground stops, not her view, is held to the reach as the
+## far end is**: with ground he may not stand on (a stretch of road) two tiles in from the far end of his
+## street and all of it out of her sight, he is not sent on the first ask, 650 px or more from his street,
+## but once the place the run stops at is within reach of the centre of her view, as without it.
+func _test_ground_that_stops_the_run_does_not_skip_the_reach(t: TestRunner) -> void:
+	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var rows: Array[int] = []
+	for blocked: bool in [false, true]:
+		var map := _street()
+		if blocked:
+			map.fill_rect(Rect2i(4, LESSON_ROWS.x + 2, 1, 1), GameEnums.TileType.ROAD)
+		var route := FakeTutorialRoute.new()
+		route.way = PackedVector2Array([far, near])
+		var director := _day_one(map, route)
+		var sent_at := -1
+		for row in range(LENGTH - 10, LESSON_ROWS.y - 1, -1):
+			var her := _turned(Vector2i(4, row), true)
+			var due := director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED,
+					VisibleView.around(her, null))
+			if due.size() >= 2:
+				sent_at = row
+				break
+		rows.append(sent_at)
+	t.check(rows[0] > LESSON_ROWS.y and rows[1] > LESSON_ROWS.y and rows[1] < LENGTH - 10
+			and rows[1] >= rows[0] and rows[1] <= rows[0] + 3,
+			"with ground he may not stand on two tiles in from the far end he is sent within a few rows of where he is without it, nearer the run's end, and not on the first ask (rows %s)" % [rows])
+
+## **Walking home, the second dog walker is created at the street's far end once it is within the view's
+## half diagonal and two tiles of the centre of her view**, with no head start and not at the edge of her
+## view where part of the street is in it: the walk home is sent as it was before the first walker's
+## head start.
+func _test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(
+		t: TestRunner) -> void:
+	var route := FakeTutorialRoute.new()
+	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
+			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	var director := _day_one(_street(), route)
+	_handed_at(director, HER, 0.1)
+	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	var plain := Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
+	var far_end := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	var sent_at := -1
+	var path := PackedVector2Array()
+	for row in range(PARK_ROW + 2, LESSON_ROWS.x):
+		var her := _turned(Vector2i(4, row), true)
+		var due := director.due(30.0, her, Vector2.DOWN * Tuning.WALK_SPEED,
+				VisibleView.around(her, null))
+		if due.size() >= 2:
+			sent_at = row
+			path = due[1]
+			break
+	t.check(sent_at >= 0, "the second dog walker is sent walking home")
+	if sent_at < 0:
+		return
+	var her_at := _turned(Vector2i(4, sent_at), true)
+	t.check(path[0].distance_to(far_end) < TILE,
+			"created at the street's far end (%v, the far end %v)" % [path[0], far_end])
+	t.check(far_end.distance_to(her_at) <= plain
+			and far_end.distance_to(her_at + Vector2.UP * TILE) > plain,
+			"on the first row its far end is within the plain reach (row %d)" % sent_at)
 
 ## The row she is on, walking north toward lesson (3)'s street on a route with a way along it, when
 ## its dog walker is first sent, with her view centred `lead` px ahead of her, and what was handed
