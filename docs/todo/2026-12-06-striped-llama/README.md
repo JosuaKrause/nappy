@@ -7,7 +7,9 @@ priority: now
 **The player's words.**
 
 - "also, when crossing the street on the zebra crossing the \"we should use the zebra crossing\" bubble shouldn't show" (2026-12-06-dappled-hawk #2042). **Read as:** the use-the-crosswalk bubble (`HintKind.USE_ZEBRA`) must not stand while she is on the stripes.
-- "if a bubble shows when the player is doing the right thing we potentially tell them to correct in the wrong direction" (2026-12-06-dappled-hawk #2043). **Read as:** the reason is general, so the rule holds for every thought bubble: a bubble comes down, and does not go up, while she already does what it asks. The filer's reading of the scope; the player's note names no other bubble.
+- "if a bubble shows when the player is doing the right thing we potentially tell them to correct in the wrong direction" (2026-12-06-dappled-hawk #2043). **Read as:** the reason is general, so the rule holds for every thought bubble: a bubble goes away, and does not go up, while she already does what it asks. The filer's reading of the scope; the player's note names no other bubble.
+
+- "it shouldn't abruptly go away but after like a second obsolete bubbles can go away" (dappled-hawk #2043, appended later). **Read as:** an obsolete bubble goes away after about a second, never abruptly.
 
 **The facts** (the investigation, copied under `docs/evidence/striped-llama-hint-walk-probe-2026-12-06/`, with its probe; headless on three seeds, days 1 and 2, from a straight cell-to-cell walk that over-counts road touches):
 
@@ -20,4 +22,4 @@ priority: now
 
 **A doc sentence this overturns.** `docs/EVENTS.md`'s thought-bubble row says of crossing the street's bubble that "on the stripes and on the road the arrow is still true and the bubble stays up", and of the use-the-crosswalk bubble that it is "the one a step into the road shows". The first sentence is intended behaviour today; the player's note (2026-12-06-dappled-hawk #2043) overturns it, so the build rewrites that sentence with the code. The second stays, restricted to the step into the road.
 
-**Item:** [bubble-down-while-she-does-it.md](bubble-down-while-she-does-it.md).
+**Item** (a bubble goes away about a second after it is obsolete, and none goes up while she already does what it asks): [bubble-down-while-she-does-it.md](bubble-down-while-she-does-it.md).

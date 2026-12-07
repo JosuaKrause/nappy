@@ -41,3 +41,11 @@
 2. **Context** (the assistant's):
 
    Said in the orchestrating session on 2026-12-07, right after the note that the use-the-crosswalk bubble shows while she is already crossing on the crosswalk (#2042); it gives the reason, and reads as holding for every thought bubble.
+
+3. **The player's words.**
+
+   > it shouldn't abruptly go away but after like a second obsolete bubbles can go away
+
+4. **Context** (the assistant's):
+
+   Said in the orchestrating session on 2026-12-07, after I said each bubble would come down at once while she already does what it asks: a bubble that has become obsolete goes away after about a second, not abruptly.

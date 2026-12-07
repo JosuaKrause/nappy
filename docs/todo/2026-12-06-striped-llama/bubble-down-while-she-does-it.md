@@ -1,12 +1,14 @@
-# Each bubble comes down, and never goes up, while she already does what it asks
+# Each bubble goes away about a second after it is obsolete, and never goes up, while she already does what it asks
 
 **The ask** (2026-12-06-dappled-hawk #2042), (2026-12-06-dappled-hawk #2043): no thought bubble shows while the player is doing the right thing, since it would tell them to correct in the wrong direction.
 
-**What to build.** For each of the eight hints (`HintKind.Kind`, `hint_kind.gd:13`), a test of "she is already doing what it asks", applied twice: the watcher does not ask while it holds, and `is_over()` takes a bubble that is up down at once when it starts to hold (a bubble taken down before its first second gives its show back, `hint_watch.gd:33`). The same rule as the turn-back and wrong-way bubbles already follow. By hint:
+**The second sentence of the player's words** (dappled-hawk #2043): a bubble "shouldn't abruptly go away", but "after like a second obsolete bubbles can go away". **Read as:** a bubble that becomes obsolete (she now does what it asks) goes away after about a second, never at once; and none goes up while she already does what it asks, since a new bubble has no second to grace.
 
-- **use-the-crosswalk:** down when she stands on the stripes (and not asked there); a step into the road still shows it.
-- **cross-the-street:** down when she steps off the sidewalk onto the corner square, the stripes or the road toward the far side, where today the arrow is "still true and the bubble stays up" (the EVENTS.md sentence above). Not asked again for the street she is crossing.
-- **walk-wide:** down once the amber caret on its source is gone or she has swerved wide of it.
+**What to build.** For each of the eight hints (`HintKind.Kind`, `hint_kind.gd:13`), a test of "she is already doing what it asks", applied twice: the watcher does not ask while it holds, and a bubble that is up goes away about a second after it starts to hold, never at once (the turn-back and wrong-way bubbles, which come down at once today, are the model for what ends a bubble, not for the timing; whether `is_over()` carries the delay or `HintWatch` does is the builder's). A bubble taken down before it has stood a second gives its show back (`hint_watch.gd:33`). By hint:
+
+- **use-the-crosswalk:** goes away about a second after she stands on the stripes (and not asked there); a step into the road still shows it.
+- **cross-the-street:** goes away about a second after she steps off the sidewalk onto the corner square, the stripes or the road toward the far side, where today the arrow is "still true and the bubble stays up" (the EVENTS.md sentence above). Not asked again for the street she is crossing.
+- **walk-wide:** goes away about a second after the amber caret on its source is gone or she has swerved wide of it.
 - **way-to-park's start bubble:** not shown while she already walks toward the park; read from the route's first step, not from her facing.
 - **chalk-mark and checkpoint-hut:** not shown while she already heads for the mark or the door.
 
