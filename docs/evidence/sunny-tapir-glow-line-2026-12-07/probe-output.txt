@@ -573,7 +573,7 @@ BUBBLES day 1 seed 4400 [bare] CROSSING: 91 lines, walked 30.4 s
    20.8 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 223 px away
    21.2 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 212 px away
    21.6 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 208 px away
-   21.7 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.27
+   21.7 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    21.9 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 209 px away
    22.3 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 212 px away
    22.6 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 208 px away
@@ -609,7 +609,7 @@ RIM day 1 seed 4400 [bare] CROSSING: leaf_blower drawn 9.1..10.7, 1.7 s in all, 
 RIM day 1 seed 4400 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
 RIM day 1 seed 4400 [bare] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
 TEXT day 1 seed 4400 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 2.7 s
-GLOWLINE day 1 seed 4400 [bare] CROSSING: at 21.7 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.27
+GLOWLINE day 1 seed 4400 [bare] CROSSING: at 21.7 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5152 [bare] CROSSING: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
 WALKTRAIL day 1 seed 5152 [bare] CROSSING: 0.40@228.0@0.50@228.0@0.50@228.0@0.50@228.0@0.44@228.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.30@90.0@0.50@90.0@0.32@22.1@0.50@0.0@0.50@0.0@0.41@282.9@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.41@256.0@0.50@180.2@0.50@180.2@0.49@180.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@214.1@0.50@270.0@0.50@270.0@0.36@213.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@90.0@0.50@90.0@0.41@104.2@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@108.4@
@@ -661,7 +661,7 @@ BUBBLES day 1 seed 5152 [bare] CROSSING: 56 lines, walked 31.0 s
    21.8 VAN delivery_van tile (56, 112) inward (0, 0) in view false asks false, 269 px away
    22.1 VAN delivery_van tile (56, 113) inward (0, 0) in view false asks false, 294 px away
    22.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.70 s)
-   22.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.7 s, released by its thought was obsolete (at 22.2); the rim's share of full at the first frame 0.92
+   22.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.7 s, released by its thought was obsolete (at 22.2); the rim's share of full at the first frame 0.20
    23.3 DOWN
    25.1 GLOWEND after 2.9 s, 2.9 s of rim drawn under it
    26.6 UP way_to_park/-/- dir (0, 0), 0 px away
@@ -676,7 +676,7 @@ RIM day 1 seed 5152 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 
 RIM day 1 seed 5152 [bare] CROSSING: leaf_blower drawn 18.4..19.2, 0.9 s in all, 0.0 s of them on a crosswalk
 RIM day 1 seed 5152 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5152 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
-GLOWLINE day 1 seed 5152 [bare] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.92
+GLOWLINE day 1 seed 5152 [bare] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71717 [bare] CROSSING: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 71717 [bare] CROSSING: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.41@256.6@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -741,7 +741,7 @@ BUBBLES day 1 seed 71717 [bare] CROSSING: 92 lines, walked 31.0 s
    21.3 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 226 px away
    21.4 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 223 px away
    21.8 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 212 px away
-   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.38
+   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    22.1 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 209 px away
    22.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 172 px away
    22.9 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
@@ -779,7 +779,7 @@ RIM day 1 seed 71717 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all,
 RIM day 1 seed 71717 [bare] CROSSING: leaf_blower drawn 16.5..18.8, 2.4 s in all, 1.1 s of them on a crosswalk
 RIM day 1 seed 71717 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
 TEXT day 1 seed 71717 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
-GLOWLINE day 1 seed 71717 [bare] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.38
+GLOWLINE day 1 seed 71717 [bare] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4431 [bare] CROSSING: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
 WALKTRAIL day 1 seed 4431 [bare] CROSSING: 0.40@95.7@0.50@95.7@0.50@95.7@0.45@94.4@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@270.0@0.50@270.0@0.40@183.1@0.50@180.0@0.49@180.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.36@56.4@0.50@0.2@0.50@0.2@0.49@0.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@76.6@0.50@90.0@0.50@90.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@345.8@0.50@270.0@0.50@270.0@0.36@304.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.38@345.4@
@@ -854,7 +854,7 @@ BUBBLES day 1 seed 4431 [bare] CROSSING: 93 lines, walked 30.4 s
    23.7 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 154 px away
    24.0 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 182 px away
    24.7 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 215 px away
-   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.58
+   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    25.1 OBSOLETE (thought bubble: walk_wide obsolete after 2.30 s)
    25.1 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 226 px away
    25.4 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 239 px away
@@ -883,7 +883,7 @@ RIM day 1 seed 4431 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0
 RIM day 1 seed 4431 [bare] CROSSING: leaf_blower drawn 21.5..24.7, 2.0 s in all, 0.8 s of them on a crosswalk
 RIM day 1 seed 4431 [bare] CROSSING: homeless_yeller drawn 22.8..26.6, 3.9 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 4431 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
-GLOWLINE day 1 seed 4431 [bare] CROSSING: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 2.0 s of rim under it, rim share at first frame 0.58
+GLOWLINE day 1 seed 4431 [bare] CROSSING: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 2.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5165 [bare] CROSSING: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 5165 [bare] CROSSING: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.41@256.6@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -937,7 +937,7 @@ BUBBLES day 1 seed 5165 [bare] CROSSING: 84 lines, walked 31.0 s
    21.1 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 134 px away
    21.4 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 113 px away
    21.8 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 91 px away
-   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.27
+   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    22.1 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 82 px away
    22.1 SIGHT not_that_way/leaf_blower, 288 px away
    22.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 118 px away
@@ -979,7 +979,7 @@ RIM day 1 seed 5165 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 
 RIM day 1 seed 5165 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
 RIM day 1 seed 5165 [bare] CROSSING: leaf_blower drawn 23.9..26.1, 2.3 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5165 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.3 s
-GLOWLINE day 1 seed 5165 [bare] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.27
+GLOWLINE day 1 seed 5165 [bare] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71808 [bare] CROSSING: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
 WALKTRAIL day 1 seed 71808 [bare] CROSSING: 0.40@264.3@0.50@264.3@0.50@264.3@0.45@265.6@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@90.0@0.50@90.0@0.40@176.9@0.50@180.0@0.49@180.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.36@303.6@0.50@359.8@0.50@359.8@0.49@359.9@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@283.4@0.50@270.0@0.50@270.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.36@34.1@0.50@90.0@0.50@90.0@0.36@33.1@0.38@14.6@
@@ -1031,7 +1031,7 @@ BUBBLES day 1 seed 71808 [bare] CROSSING: 78 lines, walked 30.4 s
    21.2 VAN moving_van tile (56, 61) inward (0, 0) in view true asks false, 91 px away
    21.6 OBSOLETE (thought bubble: walk_wide obsolete after 1.30 s)
    21.6 VAN moving_van tile (56, 60) inward (0, 0) in view true asks false, 80 px away
-   21.6 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.3 s, released by its thought was obsolete (at 21.6); the rim's share of full at the first frame 0.91
+   21.6 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.3 s, released by its thought was obsolete (at 21.6); the rim's share of full at the first frame 0.20
    21.9 VAN moving_van tile (56, 59) inward (0, 0) in view true asks false, 83 px away
    22.3 VAN moving_van tile (56, 58) inward (0, 0) in view true asks false, 89 px away
    22.6 VAN moving_van tile (56, 57) inward (0, 0) in view true asks false, 81 px away
@@ -1070,7 +1070,7 @@ RIM day 1 seed 71808 [bare] CROSSING: leaf_blower drawn 16.4..16.6, 0.3 s in all
 RIM day 1 seed 71808 [bare] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
 RIM day 1 seed 71808 [bare] CROSSING: leaf_blower drawn 22.3..23.4, 1.2 s in all, 0.3 s of them on a crosswalk
 TEXT day 1 seed 71808 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
-GLOWLINE day 1 seed 71808 [bare] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.91
+GLOWLINE day 1 seed 71808 [bare] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.20
 HELD day 1 [bare] CROSSING: glow's line on 6 of 6 seeds; about a not-that-way or harmless thing on 0; under 1.0 s of rim under it on 0; frames with two texts 0
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
@@ -1151,7 +1151,7 @@ BUBBLES day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: 106 lines, walked 33.4
    23.5 VAN moving_van tile (98, 59) inward (0, 0) in view true asks false, 83 px away
    23.8 VAN moving_van tile (98, 58) inward (0, 0) in view true asks false, 92 px away
    24.2 VAN moving_van tile (98, 57) inward (0, 0) in view true asks false, 81 px away
-   24.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 1.00
+   24.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.86
    24.4 OBSOLETE (thought bubble: walk_wide obsolete after 2.10 s)
    24.5 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 82 px away
    24.9 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 118 px away
@@ -1188,7 +1188,7 @@ RIM day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 9.1..10.
 RIM day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
 RIM day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 19.8..29.1, 9.4 s in all, 2.1 s of them on a crosswalk
 TEXT day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.2 s
-GLOWLINE day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 1.00
+GLOWLINE day 1 seed 4400 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.86
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
 WALKTRAIL day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: 0.40@228.0@0.50@228.0@0.50@228.0@0.50@228.0@0.44@228.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.30@90.0@0.50@90.0@0.32@22.1@0.50@0.0@0.50@0.0@0.41@282.9@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.41@256.0@0.50@180.2@0.50@180.2@0.49@180.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@214.1@0.50@270.0@0.50@270.0@0.36@213.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.30@90.0@0.50@90.0@0.50@90.0@0.41@167.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.40@262.0@0.50@270.0@0.49@270.0@0.50@90.0@0.50@90.0@0.41@104.2@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@108.4@
@@ -1252,7 +1252,7 @@ BUBBLES day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: 69 lines, walked 34.0 
    23.4 VAN delivery_van tile (60, 112) inward (0, 0) in view false asks false, 246 px away
    23.7 VAN delivery_van tile (60, 113) inward (0, 0) in view false asks false, 274 px away
    24.0 OBSOLETE (thought bubble: walk_wide obsolete after 1.00 s)
-   24.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.0 s, released by its thought was obsolete (at 24.0); the rim's share of full at the first frame 0.66
+   24.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.0 s, released by its thought was obsolete (at 24.0); the rim's share of full at the first frame 0.20
    24.1 VAN delivery_van tile (60, 114) inward (0, 0) in view false asks false, 310 px away
    25.1 DOWN
    26.9 GLOWEND after 2.9 s, 2.5 s of rim drawn under it
@@ -1268,7 +1268,7 @@ RIM day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 10.3..12.
 RIM day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 18.4..19.2, 0.9 s in all, 0.0 s of them on a crosswalk
 RIM day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 20.4..26.4, 6.1 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.3 s
-GLOWLINE day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.0 s (its thought was obsolete (at 24.0)), 2.5 s of rim under it, rim share at first frame 0.66
+GLOWLINE day 1 seed 5152 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.0 s (its thought was obsolete (at 24.0)), 2.5 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.22@243.4@0.50@270.0@0.50@270.0@0.36@212.5@0.50@180.0@0.50@180.0@0.50@180.0@0.35@121.9@0.50@90.0@0.50@90.0@0.31@270.0@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -1348,7 +1348,7 @@ BUBBLES day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: 107 lines, walked 34.
    23.7 SIGHT not_that_way/market_stall, 201 px away
    24.1 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 118 px away
    24.4 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 145 px away
-   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 1.00
+   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    24.8 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 182 px away
    25.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 172 px away
    25.9 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
@@ -1386,7 +1386,7 @@ RIM day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 10.3..12
 RIM day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 16.5..18.8, 2.4 s in all, 1.1 s of them on a crosswalk
 RIM day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 20.7..29.8, 9.2 s in all, 2.1 s of them on a crosswalk
 TEXT day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.5 s
-GLOWLINE day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 1.00
+GLOWLINE day 1 seed 71717 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
 WALKTRAIL day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: 0.40@95.7@0.50@95.7@0.50@95.7@0.45@94.4@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@270.0@0.50@270.0@0.40@183.1@0.50@180.0@0.49@180.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.36@56.4@0.50@0.2@0.50@0.2@0.49@0.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@76.6@0.50@90.0@0.50@90.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.30@0.0@0.50@270.0@0.50@270.0@0.40@283.7@0.50@90.0@0.50@90.0@0.29@90.0@0.50@270.0@0.50@270.0@0.36@304.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.38@345.4@
@@ -1464,7 +1464,7 @@ BUBBLES day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: 104 lines, walked 33.4
    24.1 VAN moving_van tile (99, 57) inward (0, 0) in view true asks false, 181 px away
    24.4 VAN moving_van tile (98, 57) inward (0, 0) in view true asks false, 208 px away
    24.5 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 209 px away
-   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.56
+   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    24.9 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 172 px away
    25.2 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 144 px away
    25.6 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 108 px away
@@ -1501,7 +1501,7 @@ RIM day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 9.7..11.6
 RIM day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 21.5..27.8, 4.0 s in all, 1.9 s of them on a crosswalk
 RIM day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 22.8..29.2, 6.4 s in all, 2.1 s of them on a crosswalk
 TEXT day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.3 s
-GLOWLINE day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.56
+GLOWLINE day 1 seed 4431 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.22@243.4@0.50@270.0@0.50@270.0@0.36@212.5@0.50@180.0@0.50@180.0@0.50@180.0@0.35@121.9@0.50@90.0@0.50@90.0@0.31@270.0@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -1571,7 +1571,7 @@ BUBBLES day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: 99 lines, walked 34.0 
    23.7 VAN moving_van tile (99, 113) inward (0, 0) in view true asks false, 82 px away
    24.1 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 118 px away
    24.4 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 144 px away
-   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 1.00
+   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    24.8 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 108 px away
    25.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 118 px away
    25.9 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
@@ -1612,7 +1612,7 @@ RIM day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 10.3..12.
 RIM day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 20.7..29.8, 9.2 s in all, 2.1 s of them on a crosswalk
 RIM day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 26.7..29.1, 2.5 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.5 s
-GLOWLINE day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 1.00
+GLOWLINE day 1 seed 5165 [bare] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71808 [bare] CROSSING_AND_FAR_FROM_HIM: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
 WALKTRAIL day 1 seed 71808 [bare] CROSSING_AND_FAR_FROM_HIM: 0.40@264.3@0.50@264.3@0.50@264.3@0.45@265.6@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@90.0@0.50@90.0@0.40@176.9@0.50@180.0@0.49@180.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.36@303.6@0.50@359.8@0.50@359.8@0.49@359.9@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@283.4@0.50@270.0@0.50@270.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.30@0.0@0.50@90.0@0.50@90.0@0.40@75.7@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.37@344.2@0.50@270.0@0.50@270.0@0.09@270.0@0.50@90.0@0.50@90.0@0.36@33.1@0.38@14.6@
@@ -2739,7 +2739,7 @@ BUBBLES day 1 seed 4400 [crowd] CROSSING: 91 lines, walked 30.4 s
    20.8 VAN moving_van tile (102, 62) inward (1, 0) in view true asks false, 223 px away
    21.2 VAN moving_van tile (102, 61) inward (0, 0) in view true asks false, 212 px away
    21.6 VAN moving_van tile (102, 60) inward (0, 0) in view true asks false, 208 px away
-   21.7 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.27
+   21.7 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    21.9 VAN moving_van tile (102, 59) inward (0, 0) in view true asks false, 209 px away
    22.3 VAN moving_van tile (102, 58) inward (0, 0) in view true asks false, 212 px away
    22.6 VAN moving_van tile (102, 57) inward (0, 0) in view true asks false, 208 px away
@@ -2775,7 +2775,7 @@ RIM day 1 seed 4400 [crowd] CROSSING: leaf_blower drawn 9.1..10.7, 1.7 s in all,
 RIM day 1 seed 4400 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
 RIM day 1 seed 4400 [crowd] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
 TEXT day 1 seed 4400 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 2.7 s
-GLOWLINE day 1 seed 4400 [crowd] CROSSING: at 21.7 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.27
+GLOWLINE day 1 seed 4400 [crowd] CROSSING: at 21.7 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5152 [crowd] CROSSING: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
 WALKTRAIL day 1 seed 5152 [crowd] CROSSING: 0.40@228.0@0.50@228.0@0.50@228.0@0.50@228.0@0.44@228.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.30@90.0@0.50@90.0@0.32@22.1@0.50@0.0@0.50@0.0@0.41@282.9@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.41@256.0@0.50@180.2@0.50@180.2@0.49@180.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@214.1@0.50@270.0@0.50@270.0@0.36@213.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@90.0@0.50@90.0@0.41@104.2@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@108.4@
@@ -2827,7 +2827,7 @@ BUBBLES day 1 seed 5152 [crowd] CROSSING: 56 lines, walked 31.0 s
    21.8 VAN delivery_van tile (56, 112) inward (0, 0) in view false asks false, 269 px away
    22.1 VAN delivery_van tile (56, 113) inward (0, 0) in view false asks false, 294 px away
    22.2 OBSOLETE (thought bubble: walk_wide obsolete after 1.70 s)
-   22.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.7 s, released by its thought was obsolete (at 22.2); the rim's share of full at the first frame 0.92
+   22.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.7 s, released by its thought was obsolete (at 22.2); the rim's share of full at the first frame 0.20
    23.3 DOWN
    25.1 GLOWEND after 2.9 s, 2.9 s of rim drawn under it
    26.6 UP way_to_park/-/- dir (0, 0), 0 px away
@@ -2842,7 +2842,7 @@ RIM day 1 seed 5152 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all,
 RIM day 1 seed 5152 [crowd] CROSSING: leaf_blower drawn 18.4..19.2, 0.9 s in all, 0.0 s of them on a crosswalk
 RIM day 1 seed 5152 [crowd] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5152 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
-GLOWLINE day 1 seed 5152 [crowd] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.92
+GLOWLINE day 1 seed 5152 [crowd] CROSSING: at 22.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.7 s (its thought was obsolete (at 22.2)), 2.9 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71717 [crowd] CROSSING: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 71717 [crowd] CROSSING: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.41@256.6@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -2907,7 +2907,7 @@ BUBBLES day 1 seed 71717 [crowd] CROSSING: 92 lines, walked 31.0 s
    21.3 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 226 px away
    21.4 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 223 px away
    21.8 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 212 px away
-   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.38
+   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    22.1 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 209 px away
    22.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 172 px away
    22.9 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
@@ -2945,7 +2945,7 @@ RIM day 1 seed 71717 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all
 RIM day 1 seed 71717 [crowd] CROSSING: leaf_blower drawn 16.5..18.8, 2.4 s in all, 1.1 s of them on a crosswalk
 RIM day 1 seed 71717 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
 TEXT day 1 seed 71717 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.0 s
-GLOWLINE day 1 seed 71717 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.38
+GLOWLINE day 1 seed 71717 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4431 [crowd] CROSSING: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
 WALKTRAIL day 1 seed 4431 [crowd] CROSSING: 0.40@95.7@0.50@95.7@0.50@95.7@0.45@94.4@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@270.0@0.50@270.0@0.40@183.1@0.50@180.0@0.49@180.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.36@56.4@0.50@0.2@0.50@0.2@0.49@0.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@76.6@0.50@90.0@0.50@90.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@345.8@0.50@270.0@0.50@270.0@0.36@304.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.38@345.4@
@@ -3020,7 +3020,7 @@ BUBBLES day 1 seed 4431 [crowd] CROSSING: 93 lines, walked 30.4 s
    23.7 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 154 px away
    24.0 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 182 px away
    24.7 VAN moving_van tile (99, 55) inward (-1, 0) in view true asks false, 215 px away
-   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.58
+   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    25.1 OBSOLETE (thought bubble: walk_wide obsolete after 2.30 s)
    25.1 VAN moving_van tile (99, 54) inward (-1, 0) in view true asks false, 226 px away
    25.4 VAN moving_van tile (99, 53) inward (-1, 0) in view true asks false, 239 px away
@@ -3049,7 +3049,7 @@ RIM day 1 seed 4431 [crowd] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 
 RIM day 1 seed 4431 [crowd] CROSSING: leaf_blower drawn 21.5..24.7, 2.0 s in all, 0.8 s of them on a crosswalk
 RIM day 1 seed 4431 [crowd] CROSSING: homeless_yeller drawn 22.8..26.6, 3.9 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 4431 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: no park thought after
-GLOWLINE day 1 seed 4431 [crowd] CROSSING: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 2.0 s of rim under it, rim share at first frame 0.58
+GLOWLINE day 1 seed 4431 [crowd] CROSSING: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 2.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5165 [crowd] CROSSING: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 5165 [crowd] CROSSING: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.41@256.6@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -3103,7 +3103,7 @@ BUBBLES day 1 seed 5165 [crowd] CROSSING: 84 lines, walked 31.0 s
    21.1 VAN moving_van tile (102, 110) inward (1, 0) in view true asks false, 134 px away
    21.4 VAN moving_van tile (102, 111) inward (1, 0) in view true asks false, 113 px away
    21.8 VAN moving_van tile (102, 112) inward (0, 0) in view true asks false, 91 px away
-   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.27
+   22.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    22.1 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 82 px away
    22.1 SIGHT not_that_way/leaf_blower, 288 px away
    22.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 118 px away
@@ -3145,7 +3145,7 @@ RIM day 1 seed 5165 [crowd] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all,
 RIM day 1 seed 5165 [crowd] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
 RIM day 1 seed 5165 [crowd] CROSSING: leaf_blower drawn 23.9..26.1, 2.3 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5165 [crowd] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.3 s
-GLOWLINE day 1 seed 5165 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.27
+GLOWLINE day 1 seed 5165 [crowd] CROSSING: at 22.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71808 [crowd] CROSSING: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
 WALKTRAIL day 1 seed 71808 [crowd] CROSSING: 0.40@264.3@0.50@264.3@0.50@264.3@0.45@265.6@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@90.0@0.50@90.0@0.40@176.9@0.50@180.0@0.49@180.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.36@303.6@0.50@359.8@0.50@359.8@0.49@359.9@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@283.4@0.50@270.0@0.50@270.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.36@34.1@0.50@90.0@0.50@90.0@0.36@33.1@0.38@14.6@
@@ -3197,7 +3197,7 @@ BUBBLES day 1 seed 71808 [crowd] CROSSING: 78 lines, walked 30.4 s
    21.2 VAN moving_van tile (56, 61) inward (0, 0) in view true asks false, 91 px away
    21.6 OBSOLETE (thought bubble: walk_wide obsolete after 1.30 s)
    21.6 VAN moving_van tile (56, 60) inward (0, 0) in view true asks false, 80 px away
-   21.6 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.3 s, released by its thought was obsolete (at 21.6); the rim's share of full at the first frame 0.91
+   21.6 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.3 s, released by its thought was obsolete (at 21.6); the rim's share of full at the first frame 0.20
    21.9 VAN moving_van tile (56, 59) inward (0, 0) in view true asks false, 83 px away
    22.3 VAN moving_van tile (56, 58) inward (0, 0) in view true asks false, 89 px away
    22.6 VAN moving_van tile (56, 57) inward (0, 0) in view true asks false, 81 px away
@@ -3236,7 +3236,7 @@ RIM day 1 seed 71808 [crowd] CROSSING: leaf_blower drawn 16.4..16.6, 0.3 s in al
 RIM day 1 seed 71808 [crowd] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
 RIM day 1 seed 71808 [crowd] CROSSING: leaf_blower drawn 22.3..23.4, 1.2 s in all, 0.3 s of them on a crosswalk
 TEXT day 1 seed 71808 [crowd] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.5 s
-GLOWLINE day 1 seed 71808 [crowd] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.91
+GLOWLINE day 1 seed 71808 [crowd] CROSSING: at 21.6 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.3 s (its thought was obsolete (at 21.6)), 2.9 s of rim under it, rim share at first frame 0.20
 HELD day 1 [crowd] CROSSING: glow's line on 6 of 6 seeds; about a not-that-way or harmless thing on 0; under 1.0 s of rim under it on 0; frames with two texts 0
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
@@ -3317,7 +3317,7 @@ BUBBLES day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: 106 lines, walked 33.
    23.5 VAN moving_van tile (98, 59) inward (0, 0) in view true asks false, 83 px away
    23.8 VAN moving_van tile (98, 58) inward (0, 0) in view true asks false, 92 px away
    24.2 VAN moving_van tile (98, 57) inward (0, 0) in view true asks false, 81 px away
-   24.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 1.00
+   24.2 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.86
    24.4 OBSOLETE (thought bubble: walk_wide obsolete after 2.10 s)
    24.5 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 82 px away
    24.9 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 118 px away
@@ -3354,7 +3354,7 @@ RIM day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 9.1..10
 RIM day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
 RIM day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 19.8..29.1, 9.4 s in all, 2.1 s of them on a crosswalk
 TEXT day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.2 s
-GLOWLINE day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 1.00
+GLOWLINE day 1 seed 4400 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.2 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.86
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: 2.34@228.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@108.4@
 WALKTRAIL day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: 0.40@228.0@0.50@228.0@0.50@228.0@0.50@228.0@0.44@228.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.30@90.0@0.50@90.0@0.32@22.1@0.50@0.0@0.50@0.0@0.41@282.9@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.41@256.0@0.50@180.2@0.50@180.2@0.49@180.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@214.1@0.50@270.0@0.50@270.0@0.36@213.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.30@90.0@0.50@90.0@0.50@90.0@0.41@167.1@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.40@262.0@0.50@270.0@0.49@270.0@0.50@90.0@0.50@90.0@0.41@104.2@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@108.4@
@@ -3418,7 +3418,7 @@ BUBBLES day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: 69 lines, walked 34.0
    23.4 VAN delivery_van tile (60, 112) inward (0, 0) in view false asks false, 246 px away
    23.7 VAN delivery_van tile (60, 113) inward (0, 0) in view false asks false, 274 px away
    24.0 OBSOLETE (thought bubble: walk_wide obsolete after 1.00 s)
-   24.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.0 s, released by its thought was obsolete (at 24.0); the rim's share of full at the first frame 0.66
+   24.0 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 1.0 s, released by its thought was obsolete (at 24.0); the rim's share of full at the first frame 0.20
    24.1 VAN delivery_van tile (60, 114) inward (0, 0) in view false asks false, 310 px away
    25.1 DOWN
    26.9 GLOWEND after 2.9 s, 2.5 s of rim drawn under it
@@ -3434,7 +3434,7 @@ RIM day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 10.3..12
 RIM day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 18.4..19.2, 0.9 s in all, 0.0 s of them on a crosswalk
 RIM day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 20.4..26.4, 6.1 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 1.3 s
-GLOWLINE day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.0 s (its thought was obsolete (at 24.0)), 2.5 s of rim under it, rim share at first frame 0.66
+GLOWLINE day 1 seed 5152 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.0 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 1.0 s (its thought was obsolete (at 24.0)), 2.5 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.22@243.4@0.50@270.0@0.50@270.0@0.36@212.5@0.50@180.0@0.50@180.0@0.50@180.0@0.35@121.9@0.50@90.0@0.50@90.0@0.31@270.0@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -3514,7 +3514,7 @@ BUBBLES day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: 107 lines, walked 34
    23.7 SIGHT not_that_way/market_stall, 201 px away
    24.1 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 118 px away
    24.4 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 145 px away
-   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 1.00
+   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    24.8 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 182 px away
    25.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 172 px away
    25.9 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
@@ -3552,7 +3552,7 @@ RIM day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 10.3..1
 RIM day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 16.5..18.8, 2.4 s in all, 1.1 s of them on a crosswalk
 RIM day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 20.7..29.8, 9.2 s in all, 2.1 s of them on a crosswalk
 TEXT day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.5 s
-GLOWLINE day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 1.00
+GLOWLINE day 1 seed 71717 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: 1.75@95.7@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.55@251.6@
 WALKTRAIL day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: 0.40@95.7@0.50@95.7@0.50@95.7@0.45@94.4@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@270.0@0.50@270.0@0.40@183.1@0.50@180.0@0.49@180.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.36@56.4@0.50@0.2@0.50@0.2@0.49@0.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@76.6@0.50@90.0@0.50@90.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.30@0.0@0.50@270.0@0.50@270.0@0.40@283.7@0.50@90.0@0.50@90.0@0.29@90.0@0.50@270.0@0.50@270.0@0.36@304.1@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.38@345.4@
@@ -3630,7 +3630,7 @@ BUBBLES day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: 104 lines, walked 33.
    24.1 VAN moving_van tile (99, 57) inward (0, 0) in view true asks false, 181 px away
    24.4 VAN moving_van tile (98, 57) inward (0, 0) in view true asks false, 208 px away
    24.5 VAN moving_van tile (99, 56) inward (0, 0) in view true asks false, 209 px away
-   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.56
+   24.7 GLOW between/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    24.9 VAN moving_van tile (100, 56) inward (0, 0) in view true asks false, 172 px away
    25.2 VAN moving_van tile (101, 56) inward (0, 0) in view true asks false, 144 px away
    25.6 VAN moving_van tile (102, 56) inward (0, 0) in view true asks false, 108 px away
@@ -3667,7 +3667,7 @@ RIM day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 9.7..11.
 RIM day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 21.5..27.8, 4.0 s in all, 1.9 s of them on a crosswalk
 RIM day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 22.8..29.2, 6.4 s in all, 2.1 s of them on a crosswalk
 TEXT day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.3 s
-GLOWLINE day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.56
+GLOWLINE day 1 seed 4431 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.7 s about homeless_yeller/between, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: 2.34@132.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@90.0@0.70@90.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@270.0@0.70@270.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.70@180.0@0.55@251.6@
 WALKTRAIL day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: 0.40@132.0@0.50@132.0@0.50@132.0@0.50@132.0@0.44@132.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.30@270.0@0.50@270.0@0.32@337.9@0.50@0.0@0.50@0.0@0.41@77.1@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.50@90.0@0.41@104.0@0.50@179.8@0.50@179.8@0.49@179.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.36@145.9@0.50@90.0@0.50@90.0@0.36@146.9@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.22@243.4@0.50@270.0@0.50@270.0@0.36@212.5@0.50@180.0@0.50@180.0@0.50@180.0@0.35@121.9@0.50@90.0@0.50@90.0@0.31@270.0@0.50@270.0@0.50@270.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@180.0@0.50@251.6@
@@ -3737,7 +3737,7 @@ BUBBLES day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: 99 lines, walked 34.0
    23.7 VAN moving_van tile (99, 113) inward (0, 0) in view true asks false, 82 px away
    24.1 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 118 px away
    24.4 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 144 px away
-   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 1.00
+   24.5 GLOW keep_away/homeless_yeller "A glow means its noise is reaching her.": her words had stood 2.0 s, released by the two seconds; the rim's share of full at the first frame 0.20
    24.8 VAN moving_van tile (102, 113) inward (0, 0) in view true asks false, 108 px away
    25.5 VAN moving_van tile (101, 113) inward (0, 0) in view true asks false, 118 px away
    25.9 VAN moving_van tile (100, 113) inward (0, 0) in view true asks false, 136 px away
@@ -3778,7 +3778,7 @@ RIM day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: dog_walker drawn 10.3..12
 RIM day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: homeless_yeller drawn 20.7..29.8, 9.2 s in all, 2.1 s of them on a crosswalk
 RIM day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: leaf_blower drawn 26.7..29.1, 2.5 s in all, 0.7 s of them on a crosswalk
 TEXT day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0; the gap between the glow's end and the park's thought: 3.5 s
-GLOWLINE day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 1.00
+GLOWLINE day 1 seed 5165 [crowd] CROSSING_AND_FAR_FROM_HIM: at 24.5 s about homeless_yeller/keep_away, text "A glow means its noise is reaching her.", words stood 2.0 s (the two seconds), 3.0 s of rim under it, rim share at first frame 0.20
 [RunState] run started, seed=2
 WALKSCRIPT day 1 seed 71808 [crowd] CROSSING_AND_FAR_FROM_HIM: 1.75@264.3@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@270.0@0.70@270.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@0.0@0.70@90.0@0.70@90.0@0.70@0.0@0.55@108.4@
 WALKTRAIL day 1 seed 71808 [crowd] CROSSING_AND_FAR_FROM_HIM: 0.40@264.3@0.50@264.3@0.50@264.3@0.45@265.6@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@90.0@0.50@90.0@0.40@176.9@0.50@180.0@0.49@180.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.50@270.0@0.36@303.6@0.50@359.8@0.50@359.8@0.49@359.9@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.41@283.4@0.50@270.0@0.50@270.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.30@0.0@0.50@90.0@0.50@90.0@0.40@75.7@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.50@0.0@0.37@344.2@0.50@270.0@0.50@270.0@0.09@270.0@0.50@90.0@0.50@90.0@0.36@33.1@0.38@14.6@
@@ -4333,7 +4333,7 @@ RIM day 2 seed 71808 [crowd] LINE: leaf_blower drawn 17.4..18.5, 1.2 s in all, 0
 TEXT day 2 seed 71808 [crowd] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0; the gap between the glow's end and the park's thought: no glow
 GLOWLINE day 2 seed 71808 [crowd] LINE: never said
 HELD day 2 [crowd] LINE: glow's line on 0 of 6 seeds; about a not-that-way or harmless thing on 0; under 1.0 s of rim under it on 0; frames with two texts 0
--- sunny_tapir_sight_two.gd              108037 ms
+-- sunny_tapir_sight_two.gd              113611 ms
 
 1 checks, 0 failures
 PARTIAL RUN — only suites matching probes/sunny_tapir_sight_two.gd. Not a green build.

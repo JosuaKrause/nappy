@@ -304,6 +304,9 @@ class Walk:
 			var per_tick: float = travel / (SunnyTapirSightTwo.STEP * float(Engine.physics_ticks_per_second))
 			focus.move_to(looked_from, VisibleView.margin_after(per_tick, per_tick - float(last_travel[0])))
 			last_travel[0] = per_tick
+			# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
+			# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
+			_events.step_the_repeats(SunnyTapirSightTwo.STEP)
 			_events.step_what_is_ahead(SunnyTapirSightTwo.STEP)
 			_events.step_the_encounters(SunnyTapirSightTwo.STEP)
 			if _crowd_on:
