@@ -200,6 +200,8 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 ## The thought bubble is a cloud, a picture and at most one sign
 
+**Every thought bubble teaches one true lesson, and its picture, its sign and its words each teach it** (inbox #2066 in velvet-kestrel). Before a bubble is added, or its trigger or its picture is widened, its case is written down in `docs/EVENTS.md`, "What each thought teaches": what the player knows or does after it, and how the picture, the sign and the words each say that. A bubble is not raised, or is altered until it teaches its lesson, when it has no lesson; when its lesson is false for that thing; when its picture shows a part that is not the lesson; when she cannot act on it in the time it gives; or when the thought that follows undoes it. The picture is the part of the thing that is the lesson, the source of the noise for a thing to avoid and the obstacle for a harmless one, never a figure who only stands beside it: the dog and not the walker who holds its lead. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. A row says whether it raises a thought (`ThoughtSpec`), and a row that declares none raises none; no thought comes only from a rule that sorts every row alike.
+
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, for the two of them, stands in a
 label that takes the teaching line's place while it stands, never two texts at once
