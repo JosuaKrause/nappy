@@ -55,5 +55,5 @@ who has not yet heard anything.
   (`s103-run-log-cues.txt`), a different row, so no pair. Seed 63, which the planners had replayed before the change,
   does show the pair, so the captured burst is seed 63's. The probe is bare and the game has its crowd and its
   timing; the two are not the same walk.
-- A frame proves the one moment it shows. The sheet is every fourth frame of a 36-frame burst at 12 fps target; read
+- A frame proves the one moment it shows. Each sheet is a selection of a 36-frame burst at a 12 fps target: the two earlier seed 63 sheets hold every fourth frame (nine frames), the pair sheet every third frame (twelve frames, 0.01 to 2.76 s); read
   the achieved timing from the `burst.json`.
