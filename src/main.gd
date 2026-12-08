@@ -1430,9 +1430,6 @@ func _open_the_title() -> void:
 ## shot behind its brief.
 func _on_title_start(mode: ControlsMode.Mode, by_key := false,
 		side := ControlsMode.Side.LEFT) -> void:
-	var shot_route := _the_opening_shot_route()
-	if shot_route != null:
-		_hud.hold_the_walking_line()
 	# Which control scheme was picked, or that a key began the run: the HUD rewords its walking
 	# lesson by it and the page counts it.
 	EventBus.controls_chosen.emit(mode == ControlsMode.Mode.JOYSTICK, by_key)
@@ -1467,7 +1464,7 @@ func _begin_the_day() -> void:
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
 ## not open on one, a city with no route. The title's press asks it before the choice of
-## controls is announced (the HUD holds the walking line for the shot), and it holds on a resumed
+## controls is announced, and it holds on a resumed
 ## day 1 too, since a resumed day starts at her door at dawn as a fresh one does.
 func _the_opening_shot_route() -> TutorialRoute:
 	if not _flow.spec().opens_on_a_shot():
@@ -1480,10 +1477,11 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## order (the box measures what is out of sight from where it stands, so held before it moves the
 ## cars at her door would still be in sight), so none is near her door when the view comes back
 ## (`Crowd.hold_new_cars()`; the car-free start's own hold then finds them parked). The walking
-## line is said when it ends (`HUD.hold_the_walking_line()`).
+## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
+## is paused.
 ## **To take it out**, delete this function, `_begin_the_day()` (its two callers, the title's press
 ## and the brief's continue, call `_engage_the_day()` again), `_the_opening_shot_route()`,
-## `_on_opening_shot_finished()`, the focus-loss guard and the HUD's hold; nothing else leans on it.
+## `_on_opening_shot_finished()`, and the focus-loss guard; nothing else leans on it.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
 func _play_the_opening_shot(route: TutorialRoute) -> void:
@@ -1515,7 +1513,6 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		_opening_shot = null
 	_player.camera().reset_smoothing()
 	_engage_the_day()
-	_hud.say_the_walking_line()
 	# The window lost focus while the shot ran: the pause it would have opened opens now that play
 	# has begun, as it does for a day whose window is left.
 	if _focus_lost_in_the_shot:
@@ -1573,8 +1570,7 @@ func _resume_gate_note() -> String:
 ##
 ## **A section of the escape is said by name every time it is engaged**, a first entry, a retry and
 ## a resumed entry alike — the line its brief carries where "Day N" stands (`DaySpec.title()`), said
-## once she is walking it since the HUD runs through a pause and a line said behind the brief would
-## spend its life there. *(2026-09-20, the player, on the escape generally: "the escape shouldn't
+## as she begins to walk it: the title is the walk's first line. *(2026-09-20, the player, on the escape generally: "the escape shouldn't
 ## behave any different than the rest of the game".)* And it is not saved as under way
 ## (`DaySpec.is_saved_as_under_way()`): its brief is its checkpoint. Starting its walk still writes the
 ## save, with `section_under_way` and no nerve charged, so that a reload in the middle of the walk is

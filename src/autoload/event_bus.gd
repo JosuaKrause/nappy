@@ -296,7 +296,7 @@ signal rim_drawn(thing: int, drawn: bool)
 ## log's `cue` line (`TelemetryObserver`); nothing in the HUD hears it.
 signal glow_line_said(cross: bool)
 ## The glow's line ends, its three seconds out or a thought that asks a move taking the line from it: `cross` as
-## in `glow_line_said`, `seconds` how long it was shown (the seconds it stood under the run lesson are not
+## in `glow_line_said`, `seconds` how long it was shown (the seconds it stood under the run lesson and under a pause are not
 ## shown), and `given_back` whether it was shown too briefly to count and its show went back to the run's
-## ledger. Said once for each `glow_line_said`, but for a line a new day finds standing, which is dropped unsaid.
+## ledger. Said once for each `glow_line_said`: a line standing when the day ends is ended then.
 signal glow_line_ended(cross: bool, seconds: float, given_back: bool)
