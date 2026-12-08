@@ -105,7 +105,7 @@ class _Body extends FakeEvent:
 	func counts_as_one_barrier() -> bool:
 		return _barrier or inspecting or boom
 
-	## Overrides EventInstance.silhouette.
+	## Overrides FakeEvent.silhouette.
 	func silhouette() -> Array[StringName]:
 		return _names
 
@@ -186,7 +186,7 @@ class _Door extends FakeEvent:
 	func _init(names: Array[StringName]) -> void:
 		_names = names
 
-	## Overrides EventInstance.silhouette.
+	## Overrides FakeEvent.silhouette.
 	func silhouette() -> Array[StringName]:
 		return _names
 
