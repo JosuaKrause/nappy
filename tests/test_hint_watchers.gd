@@ -326,6 +326,7 @@ func run(t: TestRunner) -> void:
 	_test_turn_back_asks_nothing_for_a_long_body_beside_her_line(t)
 	_test_a_press_names_the_body_that_closes_its_street(t)
 	_test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t)
+	_test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch(t)
 	_test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t)
 	_test_cross_the_street_does_not_answer_a_checkpoint_piece(t)
 	_test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t)
@@ -1081,6 +1082,40 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 			"with no crossing within reach, there is nothing to cross by: nothing")
 	events.free()
 	both.free()
+
+## **A shut sidewalk whose far stretch a loud thing's field reaches asks no thought**: crossing would land her in
+## the noise (a dog walker's field over the far sidewalk), so the sidewalk-is-blocked thought stays down; with the
+## noise out of reach of that stretch it asks.
+func _test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _Ground.new()
+	var x0 := period
+	var y0 := period + 6
+	for y in range(y0 - 12, y0 + 12):
+		for offset in range(Tuning.STREET_WIDTH):
+			var type := GameEnums.TileType.ROAD
+			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+				type = GameEnums.TileType.SIDEWALK
+			map.lay(Vector2i(x0 + offset, y), type)
+	map.lay(Vector2i(x0 + 2, y0 - 8), GameEnums.TileType.CROSSING)
+	var her := Vector2i(x0, y0)
+	var crossings := NearestCrossing.new(map)
+	var on_the_far_stretch := map.tile_rect_to_world(Rect2i(her + Vector2i(4, 3), Vector2i.ONE)).get_center()
+	for reach: float in [10.0, 120.0]:
+		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+		events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, 2), Vector2i.ONE)).get_center(), 40.0)
+		var dog := FakeEvent.new()
+		dog.body_at = on_the_far_stretch
+		dog.loudest_rate = Tuning.EXCITEMENT_DECAY_WALKING + 4.0
+		dog.loudest_reach = reach
+		var things: Array[EventInstance] = [dog]
+		events.show_things(things)
+		var asks := CrossStreetWatcher.new(map, events, crossings).asks(_frame_at(her, 0.1, Vector2.DOWN))
+		t.check(asks == (reach < 100.0),
+				"a body shuts her sidewalk ahead and a dog walker's noise %s the far stretch: the thought %s" % [
+				"stays off" if reach < 100.0 else "covers", "asks" if reach < 100.0 else "is not asked"])
+		events.free()
+		dog.free()
 
 ## A corridor of the lattice laid as sidewalk, road and sidewalk across it, running up the screen
 ## from `first` when `up` is true and across the screen otherwise.

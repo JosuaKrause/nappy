@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_that_goes_away_is_still_given_back(t)
 	_test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t)
 	_test_a_thing_whose_row_declares_no_thought_is_offered_in_no_case(t)
+	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -423,3 +424,28 @@ func _test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_si
 			"she is not across the street from it on the street before the turn, however far she is offset from it")
 	t.check(street != null and street.stands_across(Vector2(float(p + 5) * _tile, _her(5).y)),
 			"she is across from it on its far sidewalk")
+
+## **A loud thing is never answered with a crossing onto a sidewalk another thing is loud on**: the dog walker whose
+## own field stops short of the far sidewalk is *cross* beside nothing else, and *keep away* once the far sidewalk is in
+## the noise of a market stall, so the thought that sends her over the street never lands her in the next noise.
+func _test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t: TestRunner) -> void:
+	var map := _street()
+	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 4 + 6), GameEnums.TileType.CROSSING)
+	var answered: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.BETWEEN, SeenCase.Kind.KEEP_AWAY]
+	for with_a_stall: bool in [false, true]:
+		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+		var dog := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 100.0)
+		_everywhere(dog, events)
+		var stall: FakeEvent = null
+		if with_a_stall:
+			stall = _thing(Vector2(float(CityMap.period() + 5) * _tile, _her(8).y), 14.0, 64.0)
+			_everywhere(stall, events)
+		var found := _walking(map, events, _her(2)).nearest(answered)
+		var expected := SeenCase.Kind.KEEP_AWAY if with_a_stall else SeenCase.Kind.CROSS
+		t.check(found != null and found.case() == expected,
+				"the dog walker with %s across the street is %s" % [
+				"a stall's noise on the far sidewalk" if with_a_stall else "nothing loud on it", SeenCase.id_of(expected)])
+		events.free()
+		dog.free()
+		if stall != null:
+			stall.free()

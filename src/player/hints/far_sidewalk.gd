@@ -123,12 +123,16 @@ func _far_stretch(from_px: float, to_px: float) -> Rect2:
 
 ## Whether crossing is an answer: a far sidewalk whose stretch from `from_px` to `to_px` along the street has
 ## every tile open and no body centred on it that leaves her no room (a checkpoint's hut, post or boom always
-## shuts it), and a crosswalk within ten tiles (`crossings`). The stretch is the one she would walk: the
-## whole of her own sidewalk's for a body shutting it, abreast of a noise for a thing to avoid.
+## shuts it), no thing in her sight louder than the walking decay on it (`_is_loud_on_the_far_stretch()`), and a
+## crosswalk within ten tiles (`crossings`). The stretch is the one she would walk: the whole of her own sidewalk's
+## for a body shutting it, abreast of a noise for a thing to avoid.
 func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: float, to_px: float) -> bool:
 	if _far_lanes.is_empty():
 		return false
 	var stretch := _far_stretch(from_px, to_px)
+	for thing in events.rows_in_sight():
+		if _is_loud_on_the_far_stretch(thing, from_px, to_px):
+			return false
 	for body in events.bodies_centred_on(stretch):
 		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.body_position(), body.solid_reach()) <= FAR_ROOM:
 			return false
@@ -136,6 +140,16 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 		if not _map.is_open(tile):
 			return false
 	return crossings.is_near(_map.world_to_tile(_on_way))
+
+## **Whether `thing` is louder than the walking decay somewhere on the far sidewalk's stretch from `from_px` to
+## `to_px`**, read at the lane of that stretch farthest from it, at the point of the lane nearest it along the street
+## (`EventInstance.loudest_at()`, the field at the top of its beat): the lane a careful walk takes. A cross thought
+## then never sends her onto a sidewalk a thing she can see is loud on, whichever thing it is.
+func _is_loud_on_the_far_stretch(thing: EventInstance, from_px: float, to_px: float) -> bool:
+	var at := thing.body_position()
+	var along := clampf(along_of(at), from_px, to_px)
+	var lane := farthest_far_lane_from(at)
+	return thing.loudest_at(lane + _axis * along) > Tuning.EXCITEMENT_DECAY_WALKING
 
 ## Whether `point` stands across the street: within the far sidewalk's band, on the other side of the carriageway.
 func stands_across(point: Vector2) -> bool:

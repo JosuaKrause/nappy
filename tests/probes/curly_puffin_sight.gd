@@ -369,6 +369,9 @@ class Seen:
 	var created_in_view := false
 	var sent := false
 	var has_box := false
+	## Where the day's market stall stood against her when this thing was first wholly in view, as a line (the dog
+	## walker's only).
+	var stall_text := ""
 	var part_t := -1.0
 	var whole_t := -1.0
 	var sight_t := -1.0
@@ -584,6 +587,7 @@ class Walk:
 						rec.whole_t = _clock
 						rec.whole_place = _place_of(her)
 						rec.whole_box_px = _box_px(her)
+						rec.stall_text = _stall_against(rec, her, heading)
 						_sight(rec, ev, "whole", her, heading, way, gap)
 					elif _clock - rec.part_t >= CurlyPuffinSight.FALLBACK_SECONDS:
 						_sight(rec, ev, "fallback", her, heading, way, gap)
@@ -594,6 +598,7 @@ class Walk:
 				rec.whole_t = _clock
 				rec.whole_place = _place_of(her)
 				rec.whole_box_px = _box_px(her)
+				rec.stall_text = _stall_against(rec, her, heading)
 			if rec.sight_t >= 0.0 and rec.tracking and map != null:
 				var lanes := CurlyPuffinSight.lanes_at(map, way, ev.global_position, heading)
 				var rate := CurlyPuffinSight.rate_at(ev, lanes.far_lane)
@@ -606,6 +611,17 @@ class Walk:
 				if cosine < 0.0:
 					rec.tracking = false
 		_glows(view, her, heading)
+
+	## Where the market stall stands against her as the dog walker `rec` comes wholly into view: how far from her
+	## and whether behind her (the stall's side of her along her heading), `no stall` where the day placed none.
+	func _stall_against(rec: CurlyPuffinSight.Seen, her: Vector2, heading: Vector2) -> String:
+		if rec.row != "dog_walker":
+			return ""
+		for ev in _events.instances():
+			if ev.row_id() == TutorialLessons.NOISE_PASSED_WIDE and not ev.is_gone():
+				var to_it := ev.body_position() - her
+				return "%.0f px %s" % [to_it.length(), "ahead" if to_it.dot(heading) > 0.0 else "behind"]
+		return "no stall"
 
 	## The junction box before lesson (3)'s street, where the crosswalk of that street is.
 	func _box_before_lesson_street() -> Rect2i:
@@ -783,11 +799,12 @@ class Walk:
 				head, _clock, in_park, _peak_bar, _rims_at_once, _crowd_lit, _mode == CurlyPuffinSight.Mode.CROWD])
 		for rec in _order:
 			if rec.row == "dog_walker":
-				print("DOGWALKER %s created t=%.1f %.0f px from her (she: %s, %.0f px from the box), in view %s, sent by the director %s; first in sight t=%s (%s; she: %s, %.0f px from the box), wholly in view t=%s (she: %s, %.0f px from the box), nearest %.0f px at t=%.1f, lead to nearest %.1f s" % [
+				print("DOGWALKER %s created t=%.1f %.0f px from her (she: %s, %.0f px from the box), in view %s, sent by the director %s; first in sight t=%s (%s; she: %s, %.0f px from the box), wholly in view t=%s (she: %s, %.0f px from the box), nearest %.0f px at t=%.1f, lead to nearest %.1f s; stall at first whole sight: %s" % [
 						head, rec.created, rec.created_gap, rec.created_place, rec.created_box_px, rec.created_in_view, rec.sent,
 						"never" if rec.sight_t < 0.0 else "%.1f" % rec.sight_t, rec.kind, rec.sight_place, rec.sight_box_px,
 						"never" if rec.whole_t < 0.0 else "%.1f" % rec.whole_t, rec.whole_place, rec.whole_box_px,
-						rec.nearest, rec.nearest_t, rec.nearest_t - (rec.whole_t if rec.whole_t >= 0.0 else rec.sight_t)])
+						rec.nearest, rec.nearest_t, rec.nearest_t - (rec.whole_t if rec.whole_t >= 0.0 else rec.sight_t),
+						rec.stall_text])
 			if rec.sight_t >= 0.0:
 				print("SEEN %s | t=%4.1f %s%s (partly from t=%.1f, wholly from t=%s) | %s | peak %.0f x%.2f beats %s solid %s | %3.0f px ahead (%3.0f to its feet), %3.0f px off her way %3.0f px along it (decidable from t=%s at %.0f px), on %s | nearest crosswalk %3.0f px (%d tiles) | rate at the far lane %4.1f, near lane %4.1f, far sidewalk far lane %4.1f near lane %4.1f; far lane most %4.1f at t=%.1f | room %3.0f px, on her sidewalk %s; straight on: rate %4.1f, %3.0f px off, %3.0f along, room %3.0f (sidewalk edges %.0f and %.0f px across it, body at %.0f) | case: %s | nearest %3.0f px at t=%.1f (x%.2f)" % [
 						head, rec.sight_t, rec.kind, " at her first step" if rec.at_start else "", rec.part_t,

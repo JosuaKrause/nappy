@@ -6,6 +6,21 @@ extends RefCounted
 ## Events that hold the bodies set on them, and answer the ones centred on a stretch.
 class _Events extends EventManager:
 	var _bodies: Array[FakeEvent] = []
+	var _loud: Array[FakeEvent] = []
+
+	## Stands a thing in sight at `at` whose field is `rate` within `reach` of itself and nothing beyond.
+	func stand_a_loud_thing(at: Vector2, rate: float, reach: float) -> void:
+		var thing := FakeEvent.new()
+		thing.body_at = at
+		thing.loudest_rate = rate
+		thing.loudest_reach = reach
+		_loud.append(thing)
+
+	## Overrides EventManager.rows_in_sight.
+	func rows_in_sight() -> Array[EventInstance]:
+		var found: Array[EventInstance] = []
+		found.append_array(_loud)
+		return found
 
 	## Stands a solid body at `at`, `half_width` either side of its middle.
 	func stand_a_body(at: Vector2, half_width: float) -> void:
@@ -28,6 +43,8 @@ class _Events extends EventManager:
 		if what == NOTIFICATION_PREDELETE:
 			for body in _bodies:
 				body.free()
+			for thing in _loud:
+				thing.free()
 
 func run(t: TestRunner) -> void:
 	_test_her_lanes_and_the_far_ones_are_read_off_the_street(t)
@@ -37,6 +54,7 @@ func run(t: TestRunner) -> void:
 	_test_her_stretch_runs_along_the_street(t)
 	_test_crossing_is_an_answer_only_with_the_far_side_open_and_a_crosswalk_near(t)
 	_test_a_point_stands_across_only_within_the_far_sidewalk(t)
+	_test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -117,3 +135,28 @@ func _test_a_point_stands_across_only_within_the_far_sidewalk(t: TestRunner) -> 
 	t.check(not street.stands_across(_her_line() + Vector2(-16.0, 40.0)), "one on her own sidewalk does not")
 	t.check(not street.stands_across(_her_line() + Vector2(-100.0, 40.0)), "nor one in an alley beside her side, as near as the far curb")
 	t.check(not street.stands_across(_her_line() + Vector2(64.0, 40.0)), "nor one on the carriageway")
+
+## **A far stretch a loud thing's field reaches is no way across**: a thing in sight louder than the walking decay
+## at the lane of the stretch furthest from it, whichever side of the street it stands on and whether it stands abreast
+## of the stretch or past its end, shuts crossing; one under the decay, or out of reach, does not.
+func _test_a_far_stretch_a_loud_thing_reaches_is_no_way_across(t: TestRunner) -> void:
+	var map := _street()
+	map.lay(Vector2i(CityMap.period() + 2, CityMap.period() + 8), GameEnums.TileType.CROSSING)
+	var crossings := NearestCrossing.new(map)
+	var street := FarSidewalk.new(map, _her_line(), Vector2.DOWN)
+	var loud := Tuning.EXCITEMENT_DECAY_WALKING + 1.0
+	var far_sidewalk := _her_line() + Vector2(144.0, 100.0)
+	var cases: Array[Array] = [
+		["a thing on the far sidewalk, loud over the stretch", far_sidewalk, loud, 60.0, false],
+		["a thing on her own sidewalk whose field crosses the street", _her_line() + Vector2(-16.0, 100.0), loud, 200.0, false],
+		["a thing past the stretch's end whose field reaches its last point", _her_line() + Vector2(144.0, 380.0), loud, 100.0, false],
+		["a thing under the walking decay", far_sidewalk, Tuning.EXCITEMENT_DECAY_WALKING - 1.0, 60.0, true],
+		["a thing whose field falls short of the stretch", _her_line() + Vector2(144.0, 700.0), loud, 100.0, true],
+		["a thing on her own sidewalk whose field stays on it", _her_line() + Vector2(-16.0, 100.0), loud, 60.0, true],
+	]
+	for one in cases:
+		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+		events.stand_a_loud_thing(one[1], float(one[2]), float(one[3]))
+		t.check(street.is_a_way_across(events, crossings, 0.0, 320.0) == bool(one[4]),
+				"crossing %s a way across with %s" % ["is" if bool(one[4]) else "is not", one[0]])
+		events.free()
