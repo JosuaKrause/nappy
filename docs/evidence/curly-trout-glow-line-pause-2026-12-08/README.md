@@ -1,7 +1,7 @@
 # curly-trout: the glow line under the pause, 2026-12-08
 
 The evidence of the pull request that makes the HUD's line clocks count seconds of play
-(`docs/decisions/2026-12-08-curly-trout.md`). Nothing here is over 1 MB. The claim: while the tree is paused no HUD line's clock runs, so a line the pause covers keeps the seconds it had left. Its limits: one seed and one walk for the pause pair, and ten short played runs for the batch, which show no line standing at a day's end; the suites hold that case. Source revisions: the `before` runs are `origin/main` at `a9b5a1e9e`; the `after` runs and the batch are this branch at `a217cd76e` (the build's commit, with no change to `src/` after it). The game ran windowed on the builder's display with the dev flags in the commands below; the run logs are kept under their own names inside `build/` with the seed, day and shot seconds in the file name.
+(`docs/decisions/2026-12-08-curly-trout.md`). Nothing here is over 1 MB. The claim: while the tree is paused no HUD line's clock runs, so a line the pause covers keeps the seconds it had left. Its limits: one seed and one walk for the pause pair, and ten short played runs for the batch, which show no line standing at a day's end; the suites hold that case. Source revisions: the `before` runs are `origin/main` at `a9b5a1e9e`; the `after` runs of the pause pair ran on `a9b5a1e9e` with this change uncommitted in the working tree (the run folders are named `a9b5a1e9e-dirty`, 00:28); only the played batch ran on this branch at `a217cd76e`. The game ran windowed on the builder's display with the dev flags in the commands below; the run logs are kept under their own names inside `build/` with the seed, day and shot seconds in the file name.
 
 ## What is kept, and why
 
