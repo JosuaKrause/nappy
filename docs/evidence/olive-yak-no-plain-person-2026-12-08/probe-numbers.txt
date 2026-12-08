@@ -1,0 +1,10 @@
+# Probe numbers, before (a9b5a1e9e) and after: tests/probes/dotted_hare_glow_cross.gd with one PICTURES line a walk (a scratch copy, not committed)
+# seeds 1:150 and 1000:1299, both walks, days 1 and 2 (1800 walks)
+
+day 1, walks holding events/person in a cloud: before 900 of 900, after 0 of 900 (events/dog on 900 of 900)
+day 2, walks holding events/person or events/dog: 0 before and after
+SHOWS, SAID, NOTTHATWAY (instance ids left out), TEXT: identical on every walk but the six listed below; frames holding two texts: 0
+the chatting mother's walk_past/fine_room, before to after:
+  day 1 seed 1000, both walks: 0.7..4.7 s gone; the market stall's walk_past/fine_far 2.1..5.0 s comes in its place
+  day 1 seed 1145, both walks: 22.3..26.1 s gone (LINE) and way_to_park comes at 23.1 s
+  day 2 seed 1002, both walks: gone; the food cart's walk_past/fine_room 5.6 s (was 6.7), then not_that_way/car_accident said at 6.9 s (leaf_blower's was said before)

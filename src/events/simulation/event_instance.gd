@@ -2362,13 +2362,26 @@ func out_of_sight_beyond() -> float:
 func row() -> EventDef:
 	return _def
 
-## **The pictures this event is shown small as**, back to front: its row's silhouette
-## (`EventPictures.silhouette_of()`), the one the screen-edge badge draws too, so the thought
-## bubble that names this thing shows what the badge shows. Empty for an instance with no row.
+## **The pictures this event is shown small as in the screen-edge badge**, back to front: its row's
+## silhouette (`EventPictures.silhouette_of()`). The thought bubble that names the thing shows its
+## `thought_picture()`, which is this one for every row but the dog walker's. Empty for an instance
+## with no row.
 func silhouette() -> Array[StringName]:
 	if _def == null:
 		return []
 	return EventPictures.silhouette_of(_def.picture())
+
+## **The pictures a thought about this thing shows**, back to front: the part of the thing that is
+## the lesson (`EventPictures.thought_picture_of()`). Empty for an instance with no row.
+func thought_picture() -> Array[StringName]:
+	if _def == null:
+		return []
+	return EventPictures.thought_picture_of(_def.picture())
+
+## Whether a thought about a thing seen may be about this one (`EventDef.raises_a_thought()`); false
+## for an instance with no row.
+func has_a_thought() -> bool:
+	return _def != null and _def.raises_a_thought()
 
 ## The id of the row this is a live one of (`EventDef.id()`), which the run log's chase
 ## lines and the poster walls name it by. `logged_name()` is the name a log line calls the

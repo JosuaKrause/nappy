@@ -65,6 +65,7 @@ var _hunts: HuntSpec = null
 var _hunting: HuntSpec = null
 var _vehicle: VehicleSpec = null
 var _aftermath := Aftermath.none()
+var _thought := ThoughtSpec.by_its_case()
 
 
 ## A draft of the row called `row_id`.
@@ -116,6 +117,7 @@ func copy() -> EventDraft:
 	twin._hunting = _hunting
 	twin._vehicle = _vehicle
 	twin._aftermath = _aftermath
+	twin._thought = _thought
 	twin._ground_weights = _ground_weights.duplicate()
 	twin._placement.assign(_placement)
 	return twin
@@ -351,6 +353,11 @@ func aftermath(spec: Aftermath) -> void:
 	_aftermath = spec
 
 
+## Whether a thought about a thing seen may be about it (`ThoughtSpec`).
+func thought(spec: ThoughtSpec) -> void:
+	_thought = spec
+
+
 # ------------------------------------------------------------------------- readers ---
 # Asked by `EventDef` alone, when it takes this draft's settings.
 
@@ -528,4 +535,8 @@ func drafted_hunting() -> HuntSpec:
 
 func drafted_aftermath() -> Aftermath:
 	return _aftermath
+
+
+func drafted_thought() -> ThoughtSpec:
+	return _thought
 

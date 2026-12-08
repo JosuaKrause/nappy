@@ -9,8 +9,8 @@ priority: now
 **The design** is the joint plan of two planners, Fable and Opus, in `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/` (`plan.md` is the design; its README lists the rest). Every item names the plan's step it builds. A builder of an item reads the plan whole once, then its step.
 
 **The steps and their order.**
-- "No plain person in a cloud" (plan step 1) ships first and alone. Steps 1 and 4 reverse the record sunny-tapir-gray-llama's rejection of naming the thought of each row; that rejection was the planners' own, not the player's words, and the reversal is the planners' over it (the player's second statement is what it answers).
-- "The rule in the cues skill" (plan step 1b) merges after it.
+- Steps 1 and 4 reverse the record sunny-tapir-gray-llama's rejection of naming the thought of each row; that rejection was the planners' own, not the player's words, and the reversal is the planners' over it (the player's second statement is what it answers). Step 1, a plain person in no cloud, is built, so no item stands for it.
+- "The rule in the cues skill" (plan step 1b) is the first item open.
 - Plan step 2, the dog walker no longer landing her at the market stall, is the entry feathery-sparrow, "The sidewalk-is-blocked thought sends her back over the street she crossed for the dog walker", filed by the open pull request of the record striped-newt; this audit answers it and files no item for it. Plan step 3 waits for it.
 - "Not that way only where that way is open" (plan step 3), then "Every row declares its thought" (step 4), then "Pictures and words" (step 5; its words part may run beside step 3).
 

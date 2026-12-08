@@ -7,7 +7,7 @@ extends RefCounted
 var _event: EventInstance
 var _id := 0
 var _row := ""
-var _silhouette: Array[StringName] = []
+var _picture: Array[StringName] = []
 var _case := SeenCase.Kind.NONE
 var _on_her_sidewalk := false
 var _distance := 0.0
@@ -19,7 +19,7 @@ func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, dis
 	_event = event
 	_id = event.get_instance_id()
 	_row = event.row_id()
-	_silhouette = event.silhouette()
+	_picture = event.thought_picture()
 	_case = case
 	_on_her_sidewalk = on_her_sidewalk
 	_distance = distance
@@ -34,9 +34,9 @@ func id() -> int:
 func row() -> String:
 	return _row
 
-## The pictures it is shown small as, taken when it was sorted.
-func silhouette() -> Array[StringName]:
-	return _silhouette
+## The pictures a thought about it shows (`EventInstance.thought_picture()`), taken when it was sorted.
+func picture() -> Array[StringName]:
+	return _picture
 
 ## The live event: only while `is_standing()`.
 func event() -> EventInstance:

@@ -1,0 +1,77 @@
+# thought bubble lines of the game's own run, the twelve walks of the audit's game-runs-fable.txt, this build
+# (before: the audit's file at a9b5a1e9e; after: this branch; obsolete lines left out)
+
+## day 1 seed 4400
+   1.5 walk_wide/homeless_yeller (show 1), case keep_away
+   4.5 walk_wide/dog_walker (show 1), case cross
+  12.2 walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  22.4 way_to_park (show 1)
+
+## day 1 seed 5152
+   1.1 walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.7 walk_wide/dog_walker (show 1), case cross
+  17.6 walk_wide/homeless_yeller (show 1), case between
+  22.4 way_to_park (show 1)
+
+## day 1 seed 71717
+   1.5 walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.7 walk_wide/dog_walker (show 1), case cross
+  11.7 walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  18.0 walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  23.8 way_to_park (show 1)
+
+## day 1 seed 4431
+   1.5 walk_past/market_stall (show 1), case fine_far
+   4.5 walk_wide/dog_walker (show 1), case cross
+  14.9 walk_wide/leaf_blower (show 1), case keep_away
+  17.3 walk_wide/homeless_yeller (show 1), case keep_away
+  22.5 way_to_park (show 1)
+
+## day 1 seed 5165
+   1.5 walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.7 walk_wide/dog_walker (show 1), case cross
+  11.6 walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  17.2 walk_wide/homeless_yeller (show 1), case between
+  23.7 way_to_park (show 1)
+
+## day 1 seed 71808
+   1.1 walk_past/market_stall (show 1), case fine_far
+   4.5 walk_wide/dog_walker (show 1), case cross
+  16.7 walk_wide/homeless_yeller (show 1), case between
+  21.1 way_to_park (show 1)
+
+## day 2 seed 4400
+   4.7 walk_past/food_cart (show 1), case fine_room
+   6.4 walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.7 walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  24.4 way_to_park (show 1)
+
+## day 2 seed 5152
+   5.7 walk_past/food_cart (show 1), case fine_room
+   7.8 walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.0 walk_wide/homeless_yeller (show 1), case cross
+  27.6 way_to_park (show 1)
+
+## day 2 seed 71717
+   6.4 walk_past/food_cart (show 1), case fine_room
+   7.8 walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.3 way_to_park (show 1)
+
+## day 2 seed 4431
+   4.7 walk_past/food_cart (show 1), case fine_room
+   6.4 walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4 way_to_park (show 1)
+
+## day 2 seed 5165
+   3.0 walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+   7.8 walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.9 walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  24.4 way_to_park (show 1)
+
+## day 2 seed 71808
+   4.7 walk_past/food_cart (show 1), case fine_room
+   6.4 walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4 way_to_park (show 1)
+
+# The 24 seeds 1..24 (the city suites' seed count, tests/test_blocks.gd), the probe's walk of each, days 1 and 2, windowed, 32 s, before at a9b5a1e9e and after
+# day 1: 24 walks, thought lines identical before and after (each walk reaches only way_to_park, at 8 s); day 2: 24 walks, no thought line before or after.

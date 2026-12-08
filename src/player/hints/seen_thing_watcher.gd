@@ -49,11 +49,11 @@ func begin_walk(route: TutorialRoute) -> void:
 	_candidate = null
 	_standing = null
 
-## The thing the thought is about, as it is shown small.
+## The thing the thought is about, as its thought picture shows it.
 ##
 ## Overrides HintWatcher.subject.
 func subject() -> Array[StringName]:
-	return _candidate.silhouette() if _candidate != null else []
+	return _candidate.picture() if _candidate != null else []
 
 ## Overrides HintWatcher.about.
 func about() -> StringName:

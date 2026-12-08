@@ -28,6 +28,8 @@ extends RefCounted
 ## - `SAID`: every line the real `HudLines` put up, in order: its second, the thing's case and row, which text
 ##   (`CROSS` or `PLAIN`), how long it stood, and `refunded` when the ledger has that text's show again as it ends.
 ## - `SHOWS`: the walk's bubbles in turn, `hint/case/row` each with its up second and its stand.
+## - `PICTURES`: the same bubbles in turn, `hint/case/row [atlas names]` each, the names the cloud draws (what
+##   `HintWatcher.subject()` gave `HintPictures.of()` when it went up).
 ## - `RIM`: each thing's rim, the first and last second it is drawn and its seconds in all.
 ## - `TEXT`: the longest unbroken stretch of text and the frames that held two texts.
 ## - `NOTTHATWAY`: each thing sorted *not that way*, keyed by the thing (`SeenThing.id()`, never by its row), its row and
@@ -100,12 +102,16 @@ class _Bubble extends ThoughtBubble:
 
 ## Pictures that are one dummy for every hint.
 class _Pictures extends HintPictures:
+	## The atlas names last asked for, by hint id, as one string (the `PICTURES` line reads it).
+	static var last_subject: Dictionary = {}
+
 	func _init() -> void:
 		super(null)
 
 	## Overrides HintPictures.of.
-	func of(_kind: HintKind.Kind, _subject: Array[StringName], _tints: Array[Color] = [],
+	func of(kind: HintKind.Kind, subject: Array[StringName], _tints: Array[Color] = [],
 			_direction := Vector2i.ZERO) -> HintPicture:
+		last_subject[HintKind.id_of(kind)] = "+".join(subject)
 		return HintPicture.new(Vector2.ONE)
 
 ## Signs that are one dummy for every hint.
@@ -309,6 +315,7 @@ class Walk:
 	var _clock := 0.0
 	var _lines: Array[String] = []
 	var _shows: Array[String] = []
+	var _pictures: Array[String] = []
 	var _standing := ""
 	var _standing_from := 0.0
 	var _player: _Walker
@@ -508,6 +515,7 @@ class Walk:
 			for line in _lines:
 				print("  %s" % line)
 		print("SHOWS %s: %s" % [_tag(), " | ".join(_shows)])
+		print("PICTURES %s: %s" % [_tag(), " | ".join(_pictures)])
 		var result := _report()
 		watch.free()
 		_player.free()
@@ -821,6 +829,7 @@ class Walk:
 		var gap := _player.global_position.distance_to(instance.body_position()) if instance != null else 0.0
 		_thoughts_said.append({"id": thing, "hint": hint, "case": about, "at": _clock})
 		_standing = "%s/%s/%s" % [hint, about if about != &"" else "-", row]
+		_pictures.append("%s [%s]" % [_standing, DottedHareGlowCross._Pictures.last_subject.get(hint, "")])
 		_standing_from = _clock
 		_lines.append("%5.1f UP %s dir %s, %.0f px away" % [_clock, _standing, direction, gap])
 		var had_the_glow := _hud.shows_the_glow()

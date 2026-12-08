@@ -264,6 +264,7 @@ func _init(draft: EventDraft) -> void:
 	_hunting = draft.drafted_hunting()
 	_vehicle = draft.drafted_vehicle()
 	_aftermath = draft.drafted_aftermath()
+	_thought = draft.drafted_thought()
 
 ## **A new draft holding every setting and part of this row**: how every copy of a row is made.
 ## The row keeps the draft it was built from (`_draft`), so a copy is a copy of that draft: one
@@ -1130,6 +1131,16 @@ func loss_named_as() -> String:
 
 ## **The rows this one brings after it** — see `Aftermath`; empty for a row that brings none.
 var _aftermath: Aftermath
+
+## **Whether a thought about a thing she has seen may be about this row** (`ThoughtSpec`): every row
+## but the ones that declare none, whom no case names, whatever their field and their place. Written
+## by the draft (`EventDraft.thought()`).
+var _thought: ThoughtSpec
+
+## Whether a thought about a thing seen may be about this row (`ThoughtSpec.raises()`): false for a
+## figure who is neither to avoid nor to point at, the neighbor and the chatting mother.
+func raises_a_thought() -> bool:
+	return _thought.raises()
 
 ## Which act a **scripted** row belongs to, narratively (`EventDraft.scripted_on()` writes it): the
 ## one thing it is read for is `own_first_day()`, the first day of its act. A row of any other kind
