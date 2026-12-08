@@ -1,6 +1,6 @@
 # Every thought bubble, audited: the Fable plan
 
-Design only. For inbox #2066 in velvet-kestrel (three statements, read with `gh issue view 2066 --comments`; not yet filed into a playtest, so every citation below reads "inbox #2066 in velvet-kestrel" and becomes `inbox #2066 in velvet-kestrel` once the filing names the playtest). Written against origin/main a9b5a1e9e. The measurements are in `game-runs-fable.txt` and the three stills beside this file.
+Design only. For inbox #2066 in velvet-kestrel (three statements, read with `gh issue view 2066 --comments`; every citation below reads "inbox #2066 in velvet-kestrel"). Written against origin/main a9b5a1e9e. The measurements are in `game-runs-fable.txt` and the three stills beside this file.
 
 ## 1. The player's words, and what they overturn
 
