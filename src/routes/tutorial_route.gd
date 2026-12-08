@@ -343,6 +343,19 @@ func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 		before = _streets[index - 1] if index > 0 else _home
 	return box.has_point(tile) or (before != null and before.tile_rect().has_point(tile))
 
+## **How many steps of her walk are left of `lesson`'s street from `tile`**: the steps along the route from
+## `tile` to one past the street's last tile, so the street's length at its first tile and 1 at its last. -1 off the
+## route, past the street and where the route has no such street. Where the director asks how near the end of lesson (2)'s
+## street she is before it sends lesson (3)'s dog walker: the distance to the corner his street begins at is what
+## decides when his thought goes up against hers.
+func steps_short_of(lesson: TutorialLessons.Lesson, tile: Vector2i) -> int:
+	var index := _index_of(lesson)
+	if index < 0:
+		return -1
+	var steps := steps_along(tile)
+	var through := _steps_through(_streets[index])
+	return through - steps if steps >= 0 and steps < through else -1
+
 ## **The steps count one past `street`'s last tile along the route** (`steps_along()`).
 func _steps_through(street: StreetNetwork.Segment) -> int:
 	for unit in _route_units():

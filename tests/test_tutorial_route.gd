@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_lessons_stand_on_the_streets_the_layout_names(t, map)
 	_test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_out(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
+	_test_the_steps_short_of_a_lessons_street_count_to_its_end(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t, map)
 	_test_the_route_is_read_from_the_laid_ground(t)
@@ -459,6 +460,27 @@ func _test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_
 	t.check(not home.call(doorstep) and not home.call(streets[0].tile_rect().get_center())
 			and not home.call(_box(junctions[1]).get_center()),
 			"and not from the ground nearer the doorstep, which she has walked past")
+
+## **The steps short of a lesson's street are her steps to one past its last tile**: the street's length from its
+## first tile, 1 on its last, more than the length on the ground before it, and -1 past it, off the route and
+## where the route has no such street. Lesson (2)'s street is the first of the route.
+func _test_the_steps_short_of_a_lessons_street_count_to_its_end(t: TestRunner, map: CityMap) -> void:
+	var route := _lesson_route(map)
+	var lesson := TutorialLessons.Lesson.NOISE_PASSED_WIDE
+	var rect := route.lesson_streets()[0].tile_rect()
+	var length := maxi(rect.size.x, rect.size.y)
+	t.check(route.steps_short_of(lesson, rect.position) == length,
+			"on the street's first tile she is its length short of its end (%d, %d)"
+			% [route.steps_short_of(lesson, rect.position), length])
+	t.check(route.steps_short_of(lesson, rect.end - Vector2i.ONE) == 1,
+			"on its last tile she is one step short (%d)" % route.steps_short_of(lesson, rect.end - Vector2i.ONE))
+	t.check(route.steps_short_of(lesson, route.doorstep_street().tile_rect().get_center()) > length,
+			"on the ground before it she is more than its length short")
+	t.check(route.steps_short_of(lesson, route.lesson_streets()[1].tile_rect().get_center()) == -1,
+			"past the street it is -1")
+	t.check(route.steps_short_of(lesson, Vector2i(-5, -5)) == -1, "off the route it is -1")
+	t.check(_route(map).steps_short_of(lesson, rect.position) == -1,
+			"a route with no lesson (2) has no street to be short of")
 
 ## **The line changes side across lesson (4)'s street at its start**, so the sidewalk she arrives
 ## toward is the far one, which the van shuts, **crosses a carriageway again at that street's far

@@ -51,6 +51,12 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
+## **Whether the thought standing now asks no move of her** (a thing to keep off a way she does not go), so that a thought
+## that asks a move takes its place at once, not after `HintWatch.STAND_SECONDS`: a thing she has to act on does not wait
+## on one she has not.
+func stands_asking_no_move() -> bool:
+	return false
+
 ## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
 ## up: a thought that asks no move, which must not follow hard on one that did.
 func rests_after_another() -> bool:

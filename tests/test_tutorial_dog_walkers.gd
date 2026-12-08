@@ -8,9 +8,11 @@ extends RefCounted
 ## each on the path it sent (`EventsAhead._send_down_her_line()`); only a dog walker the director
 ## sent counts, never one placed at dawn.
 ##
-## **The first is in her view before she comes to the junction box before its street**, where that
-## street's crosswalk is, so that she has the box's length to read him and cross, on every seed: she is
-## still short of the box (and not on his street) when it first comes into view.
+## **Walking, the first is in her view before she is on its street**, on every seed: she has not turned onto it when
+## it first comes into view, and is at the latest in the junction box before it, where that street's crosswalk is,
+## with the crosswalk ahead of her. It is sent when she is seven tiles short of the end of lesson (2)'s street
+## (`EventDirector.LESSON_WALKER_SEND_TILES`), so that its thought goes up as the stall's comes down; that is a count
+## of tiles, so a runner, who covers them in under half the time, meets him on his street and is not held to it.
 ##
 ## **Combined, and on real cities, for a stated reason**: the guarantee is a day's, made by the
 ## tutorial route (`TutorialRoute`), the director's hold on it and the events' creation together,
@@ -37,21 +39,21 @@ func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) ->
 		walked += 1
 		var out_on_three := INF
 		var home := INF
-		var short_of_the_box := true
+		var short_of_his_street := true
 		for seen: Dictionary in met:
 			if not bool(seen.get("sent", false)):
 				continue
 			var nearest := float(seen["nearest"])
 			if seen["where"] == Rig.OUT_ON_THREE:
 				out_on_three = minf(out_on_three, nearest)
-				short_of_the_box = short_of_the_box and bool(seen["short_of_the_box"])
+				short_of_his_street = short_of_his_street and bool(seen["short_of_his_street"])
 			elif seen["where"] == Rig.HOME:
 				home = minf(home, nearest)
 		t.check(out_on_three <= reach,
 				"seed %d, she %s: she meets lesson (3)'s dog walker, sent, on its street on her way to the park (%s)"
 				% [seed_value, pace, met])
-		t.check(short_of_the_box,
-				"seed %d, she %s: lesson (3)'s dog walker comes into her view while she is short of the junction box before its street (%s)"
+		t.check(short_of_his_street or speed > Tuning.WALK_SPEED,
+				"seed %d, she %s: lesson (3)'s dog walker comes into her view before she is on its street (%s)"
 				% [seed_value, pace, met])
 		t.check(home <= reach,
 				"seed %d, she %s: she meets a second sent dog walker on her walk home, before her door (%s)"

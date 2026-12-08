@@ -225,8 +225,12 @@ func _asked_in_order(frame: HintFrame) -> HintWatcher:
 				_winning_sign = _signs.of(watcher.kind(), watcher.direction())
 	return winner
 
-## Whether the standing bubble has stood less than `STAND_SECONDS` and `winner` does not pre-empt it.
+## Whether the standing bubble has stood less than `STAND_SECONDS` and `winner` does not pre-empt it, and is not a thought
+## that asks a move taking the place of one that asks none (`HintWatcher.stands_asking_no_move()`): a winner that itself
+## rests after another thought (`HintWatcher.rests_after_another()`) asks no move either and waits its second.
 func _must_wait_for_the_standing(winner: HintWatcher) -> bool:
+	if _showing.stands_asking_no_move() and not winner.rests_after_another():
+		return false
 	return not winner.pre_empts() and _show_seconds - _left < STAND_SECONDS
 
 func _rank(watcher: HintWatcher) -> int:
@@ -314,11 +318,11 @@ func _fade(left: float) -> void:
 		_bus.thought_leaving.emit(left)
 
 ## Takes down a bubble whose obsolete second is out; one that had not stood `_counted_after` seconds
-## when it became obsolete gives its show back.
+## when it became obsolete refunds its show in the ledger, so that the walk home's dog walker is taught again, but is not
+## given back to its watcher: she did what the thought asked, and the thing is not offered again.
 func _end_early() -> void:
 	if _stood_when_obsolete < _counted_after:
 		_ledger.refund_show(_counted)
-		_showing.show_given_back()
 		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [
 				_counted, _stood_when_obsolete])
 	_take_down()

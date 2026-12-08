@@ -129,6 +129,7 @@ func run(t: TestRunner) -> void:
 	_test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(t)
 	_test_ground_that_stops_the_run_does_not_skip_the_reach(t)
 	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
+	_test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_stalls_street_end(t)
 	_test_an_ordinary_day_one_is_not_held(t)
 	_test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t)
 	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
@@ -1638,6 +1639,8 @@ class FakeTutorialRoute extends TutorialRoute:
 	var way := PackedVector2Array()
 	## The rows the route does not run over, where the ground touches the park instead: `x` to `y`.
 	var beside := Vector2i.ZERO
+	## The row of lesson (2)'s street she leaves it by walking north, its last; -1 for a route with no lesson (2).
+	var stalls_street_end := -1
 
 	func _init() -> void:
 		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
@@ -1661,6 +1664,12 @@ class FakeTutorialRoute extends TutorialRoute:
 		return is_on_lesson(lesson, tile) or (not way.is_empty()
 				and lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM
 				and (tile.y < LESSON_ROWS.x if homeward else tile.y >= LESSON_ROWS.y))
+	## Overrides TutorialRoute.steps_short_of.
+	func steps_short_of(lesson: TutorialLessons.Lesson, tile: Vector2i) -> int:
+		if lesson != TutorialLessons.Lesson.NOISE_PASSED_WIDE or stalls_street_end < 0 \
+				or tile.y < stalls_street_end:
+			return -1
+		return tile.y - stalls_street_end + 1
 	## Overrides TutorialRoute.lies_toward_the_park.
 	func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y < LESSON_ROWS.y
@@ -1863,11 +1872,39 @@ func _test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_rea
 			and far_end.distance_to(her_at + Vector2.UP * TILE) > plain,
 			"on the first row its far end is within the plain reach (row %d)" % sent_at)
 
+## **Going to the park, lesson (3)'s dog walker is not sent until she is seven tiles short of the end of lesson (2)'s
+## street** (`EventDirector.LESSON_WALKER_SEND_TILES`), the stall's, so that his thought goes up as the stall's comes
+## down and not in the middle of it: with the stall's street ending ten rows short of where he is sent without the
+## rule, he is sent on the row seven short and not the row eight short; walking home the rule is not asked.
+func _test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_stalls_street_end(
+		t: TestRunner) -> void:
+	var free := _first_sent_from_the_far_end(0.0)[0] as int
+	var ruled := _first_sent_from_the_far_end(0.0, free - 10)[0] as int
+	t.check(free > LESSON_ROWS.y and ruled == free - 4,
+			"with the stall's street ending ten rows short of where he is sent unruled (row %d) he is sent on the row seven short of its end (row %d)"
+			% [free, ruled])
+	var route := FakeTutorialRoute.new()
+	route.stalls_street_end = 0
+	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
+			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
+	var director := _day_one(_street(), route)
+	_handed_at(director, HER, 0.1)
+	director.due(0.1, _turned(Vector2i(4, PARK_ROW - 2), true), Vector2.ZERO)
+	var home_sent := false
+	for row in range(PARK_ROW + 2, LESSON_ROWS.x):
+		var her := _turned(Vector2i(4, row), true)
+		home_sent = director.due(30.0, her, Vector2.DOWN * Tuning.WALK_SPEED,
+				VisibleView.around(her, null)).size() >= 2
+		if home_sent:
+			break
+	t.check(home_sent, "walking home the second dog walker is sent far more than seven tiles short of that street's end")
+
 ## The row she is on, walking north toward lesson (3)'s street on a route with a way along it, when
 ## its dog walker is first sent, with her view centred `lead` px ahead of her, and what was handed
 ## then: `[row, due]`, or `[-1, []]` where it is never sent short of the street.
-static func _first_sent_from_the_far_end(lead: float) -> Array:
+static func _first_sent_from_the_far_end(lead: float, stalls_street_end := -1) -> Array:
 	var route := FakeTutorialRoute.new()
+	route.stalls_street_end = stalls_street_end
 	route.way = PackedVector2Array([_turned(Vector2i(4, LESSON_ROWS.x), true),
 			_turned(Vector2i(4, LESSON_ROWS.y - 1), true)])
 	var director := _day_one(_street(), route)

@@ -82,6 +82,8 @@ var boom := false
 var loudest_rate := 0.0
 var loudest_reach := 0.0
 var beating := false
+## Whether it paces a beat (`paces_a_beat()`): it walks a fixed stretch to and fro.
+var pacing := false
 var solid := false
 var row_name := ""
 ## Whether its row declares no thought about a thing seen (`has_a_thought()` answers the opposite), and
@@ -390,6 +392,10 @@ func is_a_boom() -> bool:
 ## Overrides EventInstance.beats.
 func beats() -> bool:
 	return beating
+
+## Overrides EventInstance.paces_a_beat.
+func paces_a_beat() -> bool:
+	return pacing
 
 ## Overrides EventInstance.is_solid.
 func is_solid() -> bool:

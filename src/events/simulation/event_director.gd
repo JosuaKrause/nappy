@@ -1220,7 +1220,8 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	var homeward := _tutorial_park_reached
 	if (_homeward_dog_walker_sent if homeward else _lessons_dog_walker_sent) \
 			or not _tutorial.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile,
-					homeward):
+					homeward) \
+			or (not homeward and _is_far_from_the_end_of_the_stalls_street(tile)):
 		return []
 	_lessons_dog_walker_retry -= delta
 	if _lessons_dog_walker_retry > 0.0 or _owed.is_empty() or _owed[0] != null:
@@ -1241,6 +1242,14 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	else:
 		_lessons_dog_walker_sent = true
 	return [_hand_out(next, true), sited[0], sited[1], sited[2]]
+
+## **Whether she is more than `LESSON_WALKER_SEND_TILES` short of the end of lesson (2)'s street**, the stall's: going
+## to the park, lesson (3)'s dog walker is not sent until she is within that many tiles of the corner his street
+## begins at. Sent from her front step he comes into whole view while she is still beside the stall, and his thought
+## goes up in the middle of the stall's, so that the crossing it asks for lands her on the stall's sidewalk, where the
+## stall's noise sends her back. False where the route has no lesson (2), where she is past the street, and off the route.
+func _is_far_from_the_end_of_the_stalls_street(tile: Vector2i) -> bool:
+	return _tutorial.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) > LESSON_WALKER_SEND_TILES
 
 ## **Lesson (3)'s dog walker coming down its street toward her**, along the line's sidewalk as she
 ## walks (`homeward` or not) to the end she comes onto it at and on past it as far again, cut to the
@@ -1296,6 +1305,13 @@ static func _lesson_walker_reach(homeward: bool) -> float:
 ## in view while she is still short of the junction box before it, where the crosswalk is, rather than
 ## after it. Measured by `tests/probes/sunny_tapir_dog_walker.gd` over the 24 seeds of the city suites.
 const LESSON_WALKER_HEAD_START := 2.5
+
+## **How many tiles short of the end of lesson (2)'s street she is when lesson (3)'s dog walker is sent**, going to
+## the park: seven. His thought then goes up as the stall's comes down, 73 or 137 px before the corner his street
+## begins at, with the crosswalk over his street straight ahead of her. Sent earlier he is at the corner before she is
+## and his noise is on her first; sent later she has less of the street to reach the stripes in (the measurement is
+## the decision record's, `docs/decisions/2026-12-08-feathery-sparrow.md`).
+const LESSON_WALKER_SEND_TILES := 7
 
 ## **How soon a turn of the clock that sent nothing is asked again**: a second of her walking, the
 ## cadence every siting that waits for ground is asked again on, lesson (3)'s dog walker excepted

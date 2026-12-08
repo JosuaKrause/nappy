@@ -48,6 +48,8 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t)
 	_test_a_thing_whose_row_declares_no_thought_is_offered_in_no_case(t)
 	_test_crossing_is_no_answer_onto_a_far_sidewalk_another_things_noise_is_on(t)
+	_test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t)
+	_test_a_man_who_paces_a_beat_is_told_by_his_beat_and_not_by_the_way_he_faces(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -149,6 +151,55 @@ func _test_each_case_is_read_off_the_field_the_body_and_the_beat(t: TestRunner) 
 	var across := _thing(on_her_lane, 10.0, 100.0)
 	t.check(_case_of(across, map) == SeenCase.Kind.CROSS,
 			"one whose field stops short of the far sidewalk, with a crosswalk near and the far side open, is cross")
+
+## **A thing is ahead of her within 72 degrees of her facing, or, on a walk with a route line, on the sidewalk the line leads
+## along and more than a tile on**: a thing round the corner the line turns at is seen before she has turned to face it
+## (the dog walker coming down the street the line turns onto); the same thing on the far sidewalk of that street is not,
+## and with no route a thing round a corner is ahead of her by her facing alone.
+func _test_a_thing_on_the_sidewalk_the_line_leads_along_is_ahead_before_she_turns_to_it(t: TestRunner) -> void:
+	var map := _street()
+	var p := float(CityMap.period())
+	var her := Vector2((p + 1.0) * _tile, (p + 12.0) * _tile)
+	var round_the_corner := Vector2((p + 7.0) * _tile, (p + 13.0) * _tile)
+	var across_that_street := round_the_corner - Vector2(0.0, 5.0 * _tile)
+	t.check(_is_offered(_thing(round_the_corner, 10.0, 1000.0), _route_that_turns_off(), map, her),
+			"a thing on the line's sidewalk round the corner is sorted before she has turned to it")
+	t.check(not _is_offered(_thing(across_that_street, 10.0, 1000.0), _route_that_turns_off(), map, her),
+			"the same thing across that street, off the line's sidewalk, is not ahead of her")
+	t.check(not _is_offered(_thing(round_the_corner, 10.0, 1000.0), null, map, her),
+			"on a walk with no route a thing round a corner is ahead only by her facing")
+
+## Whether `thing` is offered to her at `her`, walking `route` (null for none) on `map`.
+func _is_offered(thing: FakeEvent, route: TutorialRoute, map: FakeStreetMap, her: Vector2) -> bool:
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	things.begin_walk(route)
+	things.look(_frame(her))
+	things.look(_frame(her + Vector2(0.0, 4.0)))
+	var offered := things.nearest(_all()) != null
+	events.free()
+	thing.free()
+	return offered
+
+## **A man who paces a beat is told by his beat, wherever in his pace he stands**: loud in bursts, he is *between* whichever
+## way he faces, where a dog walker beating along the way she goes is not to be passed between his beats and is *keep away*.
+func _test_a_man_who_paces_a_beat_is_told_by_his_beat_and_not_by_the_way_he_faces(t: TestRunner) -> void:
+	var map := _street()
+	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
+	var pacer := _thing(on_her_lane, 10.0, 1000.0)
+	pacer.beating = true
+	pacer.pacing = true
+	pacer.travels = true
+	pacer.travelling_at = Vector2.DOWN * 30.0
+	t.check(_case_of(pacer, map) == SeenCase.Kind.BETWEEN,
+			"a man who paces a beat, walking the way she goes, is told by his beat: between")
+	var walker := _thing(on_her_lane, 10.0, 1000.0)
+	walker.beating = true
+	walker.travels = true
+	walker.travelling_at = Vector2.DOWN * 30.0
+	t.check(_case_of(walker, map) == SeenCase.Kind.KEEP_AWAY,
+			"a dog walker beating along the way she goes is keep away")
 
 func _test_first_sight_is_the_whole_box_or_half_a_second_of_it(t: TestRunner) -> void:
 	var map := _street()

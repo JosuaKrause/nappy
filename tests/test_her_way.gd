@@ -45,6 +45,7 @@ func run(t: TestRunner) -> void:
 	_test_a_way_covers_what_it_has_not_run_short_of(t)
 	_test_the_routes_line_is_a_centre_per_step_and_a_corner_at_a_turn(t)
 	_test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t)
+	_test_her_way_is_cut_where_the_routes_line_turns_off_it(t)
 
 func _close(t: TestRunner, actual: float, expected: float, epsilon: float, message: String) -> void:
 	t.close_to(actual, expected, message, epsilon)
@@ -135,3 +136,25 @@ func _test_the_route_line_from_her_runs_ahead_and_not_from_off_the_route(t: Test
 		length += ahead[i - 1].distance_to(ahead[i])
 	_close(t, length, 3.0 * s, 0.01, "for the length asked")
 	t.check(line.from(Vector2(40.0 * s, 40.0 * s), 3.0 * s).is_empty(), "and nothing from far off the route")
+
+## **Her way is cut at the corner where the route's line turns off it**: the first piece of the line whose direction has a
+## cosine under the one asked against her way's own ends it there, and a line that only changes side and goes on along
+## the street, or keeps straight, leaves it whole.
+func _test_her_way_is_cut_where_the_routes_line_turns_off_it(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var map := _street(period)
+	var her := WorldMap.centre_of(Vector2i(period, period + 6))
+	var straight := HerWay.straight_on(map, her, Vector2.DOWN)
+	var turning := HerWay.new(PackedVector2Array([straight.start(), straight.start() + Vector2.DOWN * 96.0,
+			straight.start() + Vector2.DOWN * 96.0 + Vector2.RIGHT * 160.0]), true)
+	_close(t, straight.until_it_turns_off(turning, 0.7).length(), 96.0, 0.01,
+			"a line that turns onto a crossing street ends her way at the corner")
+	var changing_side := HerWay.new(PackedVector2Array([straight.start(),
+			straight.start() + Vector2(128.0, 224.0)]), true)
+	_close(t, straight.until_it_turns_off(changing_side, 0.7).length(), straight.length(), 0.01,
+			"one that only changes side and goes on along the street leaves it whole")
+	_close(t, straight.until_it_turns_off(changing_side, 0.9).length(), 0.0, 0.01,
+			"unless the cosine asked is above the one it keeps")
+	var keeping_on := HerWay.new(PackedVector2Array([straight.start(), straight.start() + Vector2.DOWN * 320.0]), true)
+	_close(t, straight.until_it_turns_off(keeping_on, 0.7).length(), straight.length(), 0.01,
+			"and a line that keeps straight on leaves it whole")

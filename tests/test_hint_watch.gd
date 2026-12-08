@@ -34,6 +34,7 @@ class _Cue extends HintWatcher:
 	var given_back := 0
 	var _per_thing := false
 	var _urgent := false
+	var _asks_no_move := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -53,6 +54,14 @@ class _Cue extends HintWatcher:
 
 	func stop() -> void:
 		_applies = false
+
+	## Makes the thought standing one that asks no move of her, as *not that way* does.
+	func ask_no_move() -> void:
+		_asks_no_move = true
+
+	## Overrides HintWatcher.stands_asking_no_move.
+	func stands_asking_no_move() -> bool:
+		return _asks_no_move
 
 	## Makes the hint one that pre-empts a standing thought at once.
 	func be_urgent() -> void:
@@ -292,6 +301,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_true_arrow_stays_to_the_end(t)
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
+	await _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
 	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
 	await _test_the_cloud_is_reported_again_when_its_arrow_turns(t)
@@ -646,6 +656,8 @@ func _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t: TestRunner) -> vo
 	t.check(not bubble.is_shown_now() and flashed.any(func(line: String) -> bool: return "given back" in line)
 			and ledger.shows_left(id, limit) == limit,
 			"a bubble that was obsolete as it went up gives its show back (%s)" % [flashed])
+	t.check(cue.given_back == 0,
+			"but not back to its watcher: she did what it asked, so the thing it is about stays spent")
 	_finish(her, watch)
 	var stood: Array[String] = []
 	var kept_ledger := HintLedger.new()
@@ -1152,6 +1164,46 @@ func _frames_for(seconds: float) -> int:
 ## **A thought, once up, stands `HintWatch.STAND_SECONDS` before another replaces it**, unless the new one pre-empts
 ## (`HintWatcher.pre_empts()`): a higher thought due 0.2 s in goes up at the end of the second, if it still holds,
 ## and an urgent one at once (inbox #2040 in dappled-hawk).
+## **A thought that asks a move takes the place of one that asks none at once** (a *not that way* standing in front of the
+## dog walker's *cross*): the standing thought's second is not waited out. A higher thought that itself rests after another
+## asks no move either and waits it as it does for any standing thought.
+func _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var higher := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
+	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	lower.ask_no_move()
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 2)
+	await _frames(t, _frames_for(0.2))
+	higher.start()
+	await _frames(t, 3)
+	var in_turn: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA),
+			_pictures.picture_of(HintKind.Kind.CROSS_STREET)]
+	t.check(bubble.told() == in_turn,
+			"a thought that asks a move replaces the standing one that asks none on the tick it wins (%s)" % [lines])
+	_finish(her, watch)
+
+	var resting_lines: Array[String] = []
+	var resting_bubble := _Bubble.new()
+	var resting := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
+	resting.count_as(&"resting", Tuning.HINT_SHOWS_PER_LESSON, true)
+	var standing := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	standing.ask_no_move()
+	var second_watch := _watch(t, [resting, standing] as Array[HintWatcher], resting_lines, resting_bubble)
+	var second_her := _her(t)
+	second_watch.use_player(second_her)
+	await _frames(t, 2)
+	await _frames(t, _frames_for(0.2))
+	resting.start()
+	await _frames(t, _frames_for(0.5))
+	var only_standing: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA)]
+	t.check(resting_bubble.told() == only_standing,
+			"one that itself rests after another thought waits the standing one's second (%s)" % [resting_lines])
+	_finish(second_her, second_watch)
+
 func _test_a_higher_thought_waits_out_the_standing_ones_first_second_and_an_urgent_one_does_not(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()

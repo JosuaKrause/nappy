@@ -21,8 +21,8 @@ extends RefCounted
 ##
 ## **Met** is a live dog walker inside that view (`Tuning.VIEW_HALF_EXTENT` about the camera's centre).
 ## For each dog walker `walk()` says where she was when it came nearest, on the leg it was first seen
-## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, whether she was still short of the
-## junction box before lesson (3)'s street (where its crosswalk is) when it was first seen, and whether
+## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, whether she was still short of
+## lesson (3)'s street (the junction box before it, where its crosswalk is, is not yet that street) when it was first seen, and whether
 ## the director sent it: created on a step that spent one of the moments she is owed
 ## (`EventManager.owed_ahead()`), rather than placed at dawn and streamed in.
 
@@ -54,7 +54,7 @@ static func seeds() -> Array[int]:
 	return found
 
 ## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent,
-## short_of_the_box}`;
+## short_of_his_street}`;
 ## empty with no route to walk. `watching`, when given, is called with the city's map and the route
 ## and answers the callable that is called with her position, her facing and the step's seconds before
 ## each step of the way out to the park (not the way home), for a suite that holds what a watcher asks
@@ -96,7 +96,6 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	var last_centre := [Vector2.INF]
 	var last_travel := [0.0]
 	var path := _to_the_park(city, route)
-	var lesson_box := _box_before_lesson_street(route)
 	if route and path.size() >= 2:
 		player.global_position = city.map().doorstep_world_position()
 		var seen := {}
@@ -137,8 +136,8 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 						continue
 					var tile := city.map().world_to_tile(her)
 					seen[key] = {"where": "", "nearest": INF, "phase": phase[0],
-							"sent": sent.has(key), "short_of_the_box": not lesson_box.has_point(tile)
-							and not route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)}
+							"sent": sent.has(key), "short_of_his_street": not route.is_on_lesson(
+									TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)}
 					met.append(seen[key])
 				var entry: Dictionary = seen[key]
 				var gap := instance.global_position.distance_to(her)
@@ -166,17 +165,6 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	player.free()
 	city.free()
 	return met
-
-## The junction box she comes onto lesson (3)'s street by, in tiles: the ground its crosswalk is on.
-## An empty rect where the route has none.
-static func _box_before_lesson_street(route: TutorialRoute) -> Rect2i:
-	if route == null:
-		return Rect2i()
-	for street in route.lesson_streets():
-		if route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, street.tile_rect().get_center()):
-			return Rect2i(route.arrives_at(street) * CityMap.period(),
-					Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
-	return Rect2i()
 
 ## Her way from the doorstep to the tutorial park: the cell centres of the first route of the
 ## day's branch to the park, from the doorstep end out, and one more point on the park's own ground

@@ -327,6 +327,7 @@ func run(t: TestRunner) -> void:
 	_test_a_press_names_the_body_that_closes_its_street(t)
 	_test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_open(t)
 	_test_cross_the_street_asks_nothing_when_a_loud_thing_is_on_the_far_stretch(t)
+	_test_cross_the_street_looks_only_as_far_as_her_way_goes_on_along_her_street(t)
 	_test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t)
 	_test_cross_the_street_does_not_answer_a_checkpoint_piece(t)
 	_test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t)
@@ -1083,6 +1084,58 @@ func _test_cross_the_street_asks_when_her_sidewalk_is_closed_and_the_far_one_ope
 	events.free()
 	both.free()
 
+## A street of sidewalk, road and sidewalk running down the screen from `first` for twenty-four rows, with a crosswalk
+## eight rows above its second.
+func _street_with_a_crosswalk(first: Vector2i) -> _Ground:
+	var map := _Ground.new()
+	for y in range(first.y - 12, first.y + 12):
+		for offset in range(Tuning.STREET_WIDTH):
+			var type := GameEnums.TileType.ROAD
+			if offset < Tuning.SIDEWALK_WIDTH or offset >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
+				type = GameEnums.TileType.SIDEWALK
+			map.lay(Vector2i(first.x + offset, y), type)
+	map.lay(Vector2i(first.x + 2, first.y - 8), GameEnums.TileType.CROSSING)
+	return map
+
+## Whether the cross-the-street thought asks with a body shutting her sidewalk `rows` below her, `route` being the walk's
+## tutorial route (null for none), her way being straight down her street.
+func _asks_with_a_body_below(route: TutorialRoute, rows: int) -> bool:
+	var period := CityMap.period()
+	var her := Vector2i(period, period + 6)
+	var map := _street_with_a_crosswalk(her)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	events.stand_a_body(map.tile_rect_to_world(Rect2i(her + Vector2i(1, rows), Vector2i.ONE)).get_center(), 40.0)
+	var crossings := NearestCrossing.new(map)
+	var things := SeenThings.new(events, map, crossings)
+	things.begin_walk(route)
+	var asks := CrossStreetWatcher.new(map, events, crossings, things).asks(_frame_at(her, 0.1, Vector2.DOWN))
+	events.free()
+	return asks
+
+## **The sidewalk-is-blocked thought looks only as far as her way goes on along her street**: a body shutting the sidewalk
+## straight on past the corner where the route's line turns onto a crossing street is not on her way, so nothing asks, and
+## the same body before the turn asks; where the line only changes side across a junction and goes on, the body past it
+## is on her way and asks (lesson (4)'s delivery van).
+func _test_cross_the_street_looks_only_as_far_as_her_way_goes_on_along_her_street(t: TestRunner) -> void:
+	var period := CityMap.period()
+	var x := period
+	var y := period + 6
+	var turning := FakeLineRoute.new()
+	turning.lay(Rect2i(x, y - 2, 2, 7), 0, Vector2i.DOWN, true)
+	turning.lay(Rect2i(x - 2, y + 5, 6, 6), 7, Vector2i.RIGHT, false)
+	turning.lay(Rect2i(x + 4, y + 7, 10, 2), 8, Vector2i.RIGHT, true)
+	t.check(_asks_with_a_body_below(turning, 2),
+			"a body on her sidewalk before the corner the line turns at asks")
+	t.check(not _asks_with_a_body_below(turning, 9),
+			"the same body past the corner, on the street she turns off, asks nothing")
+	var changing_side := FakeLineRoute.new()
+	changing_side.lay(Rect2i(x, y - 2, 2, 6), 0, Vector2i.DOWN, true)
+	changing_side.lay(Rect2i(x, y + 4, 6, 6), 6, Vector2i.DOWN, false)
+	changing_side.lay(Rect2i(x + 4, y + 10, 2, 6), 7, Vector2i.DOWN, true)
+	t.check(_asks_with_a_body_below(changing_side, 8),
+			"where the line only changes side and goes on, a body past the junction is on her way and asks")
+	t.check(_asks_with_a_body_below(null, 9), "with no route nothing cuts her way")
+
 ## **A shut sidewalk whose far stretch a loud thing's field reaches asks no thought**: crossing would land her in
 ## the noise (a dog walker's field over the far sidewalk), so the sidewalk-is-blocked thought stays down; with the
 ## noise out of reach of that stretch it asks.
@@ -1642,6 +1695,7 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	t.check(watcher.counted_as() == &"walk_wide/dog_walker", "and counted under the hint and its row")
 	t.check(watcher.shows_a_run() == 1 and not watcher.rests_after_another(), "once a run, with no rest")
 	watcher.shown()
+	t.check(not watcher.stands_asking_no_move(), "and a keep-away thought standing asks a move")
 	t.check(watcher.about() == &"keep_away" and watcher.thing() == loud.get_instance_id(),
 			"the shown thought names its case and the thing it is about")
 	t.check(not watcher.asks(HintFrame.new(her + Vector2(0.0, 8.0), Vector2.DOWN, 0.1, true)), "and is not asked for again")
@@ -1690,8 +1744,11 @@ func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought
 	t.check(_asked_after_a_step(watcher, her), "a loud thing on the street straight on is asked for")
 	t.check(watcher.counted_as() == &"walk_wide/not_that_way/dog_walker" and watcher.shows_a_run() == 1,
 			"and counted under its own id, once a run (%s)" % [watcher.counted_as()])
+	t.check(watcher.rests_after_another(), "a *not that way* thought rests after another thought")
+	t.check(not watcher.stands_asking_no_move(), "and asks no move only once it stands")
 	watcher.shown()
 	t.check(watcher.about() == &"not_that_way", "the shown thought names its case")
+	t.check(watcher.stands_asking_no_move(), "a *not that way* thought standing asks no move of her")
 	alone.free_all()
 	for off_way_first: bool in [false, true]:
 		var far := _loud_straight_on("dog_walker")

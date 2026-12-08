@@ -51,11 +51,16 @@ var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
 ## Where she stands relative to her own street, the street last looked along; null before one was.
 var _place: HerPlace = null
+## What answers where the tutorial route's line leads her, null where there is none to ask.
+var _things: SeenThings = null
 
-func _init(map: CityMap, events: EventManager, crossings: NearestCrossing) -> void:
+## A watcher over `map`, handed the events, the nearest crosswalk and `things`, which answers where the route's line leads
+## her on a walk that has a tutorial route (`SeenThings.route_way()`); null for none.
+func _init(map: CityMap, events: EventManager, crossings: NearestCrossing, things: SeenThings = null) -> void:
 	_map = map
 	_events = events
 	_crossings = crossings
+	_things = things
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -132,8 +137,17 @@ func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
 	var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
 	if street.is_on_a_sidewalk():
 		_place = HerPlace.new(street, _map)
-	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, way.length()) \
-			and street.is_a_way_across(_events, _crossings, 0.0, way.length())
+	var goes_on := _as_far_as_her_way_goes_on(frame.position(), way)
+	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, goes_on.length()) \
+			and street.is_a_way_across(_events, _crossings, 0.0, goes_on.length())
+
+## **Her sidewalk straight on, as far as her way goes on along her street**: where the route's line turns onto a crossing
+## street (`ALONG_COSINE`), the sidewalk past that corner is not on her way, and a body that shuts it is no reason to cross
+## now, with the street she is turning onto to cross there. Where the line only changes side and goes on, or on a walk
+## with no route line, it is the whole of it.
+func _as_far_as_her_way_goes_on(at: Vector2, straight: HerWay) -> HerWay:
+	var route := _things.route_way(at) if _things != null else null
+	return straight if route == null else straight.until_it_turns_off(route, ALONG_COSINE)
 
 ## Whether a solid body in view stands on her sidewalk's stretch and leaves her no room: not a checkpoint's
 ## hut, post or boom, which are answered at the door and not by crossing.
