@@ -57,7 +57,7 @@ share a picture or two looks share a silhouette.
 at most one sign"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
 teaches": the lesson, and how its picture, sign and words teach it. A row that raises none says
 `row.thought(ThoughtSpec.none())`; a row that writes none is sorted into its case by `SeenThings`
-(`ThoughtSpec.by_its_case()`, every row's default), which is the generalizing the rule objects to.
+(`ThoughtSpec.by_its_case()`, every row's default), which is the generalizing the player objected to (inbox #2066 in velvet-kestrel).
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,
 whether a shadow goes under it, how far behind it what it trails reaches (a lead, a pack), whether
