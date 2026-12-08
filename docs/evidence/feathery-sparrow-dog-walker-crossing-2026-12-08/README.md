@@ -1,28 +1,30 @@
-# feathery-sparrow: the sidewalk-is-blocked thought never sends her into a noise
+# feathery-sparrow: the dog walker no longer lands her at the market stall
 
 Evidence of the record `docs/decisions/2026-12-08-feathery-sparrow.md`.
 
-**It proves** the counts in the record for the probe's bare walks of day 1 (`tests/probes/dotted_hare_glow_cross.gd`, both walks, 450 game seeds: 1 to 150 and 1000 to 1299) on main, with the guard alone, and with the guard and the send after the stall (2a, as an experiment), and the layouts tried on seeds 1 to 30. **It does not prove** how often a player meets any of it: the probe's walker goes through bodies, has no crowd, and crosses the street she walks along at the nearest crosswalk when the dog walker's thought goes up. The twelve `game-runs-fable.txt` walks are not run: the plan's order of work stops at 2a's gate, and the guard alone is not shipped.
+**It proves** the counts in the record: the probe `tests/probes/dotted_hare_glow_cross.gd` over 450 game seeds of day 1 (1 to 150 and 1000 to 1299, each range run apart, one Godot at a time) on this branch's final build, the plan's gates and gate 4b's readers; day 2's crash count against main; the game's twelve runs before and after; four bursts. **It does not prove** how often a player meets any of it: the probe's walkers go through bodies, have no crowd and no neighbor, and cross at the nearest crosswalk when his thought goes up; the game's twelve runs differ from the probe on day 1 (the record's departure 3). A frame proves the one moment it shows.
 
 ## Revisions
 
-- Main: `69413448f` for `probe/before-...` (a detached checkout, the probe as on main).
-- Guard alone: this branch's `src/` (`src/player/hints/far_sidewalk.gd` alone differs from main); `probe/after-...`.
-- Guard and send after the stall: the same, with `layout-options/send-after-the-stall.patch` applied to `src/routes/tutorial_route.gd` (the one source change; not committed) and the probe's `REACH` line; `layout-options/send-after-the-stall-guard-seeds-1-150-and-1000-1299.txt`.
-- Older 30-seed layouts: this probe without `REACH`, each with the change its name says: the stall's slot from `From.ARRIVAL_BOX` or at the far end of its sidewalk, and the send from 3 tiles past the stall, each with and without the guard where the name says.
-- The burst ran at the guard's commit before main's #2070 was merged (`5092e4dd4`; the merge changes docs, a skill and a hook only): `tools/shot.sh out.png 19 --seed 6 --day 1 --player-view --no-save --walk <the striped-newt walk of seed 6> --press snapshot_burst 8.3`, windowed, no `--invincible`.
+- This build: the branch `game-dog-walker-after-stall` at `79650c80a` (the plan's parts (a) to (h) in code; the documents change after it). Main: `23be7dbf5`, a detached checkout in which only the probe file is this branch's (for day 2's main count and the game runs "before").
+- Probe: day 1 `GLOW_DAY=1 GLOW_SEEDS=<range> GLOW_MODES=LINE,CROSSING,HIS`, instant and `GLOW_REACT=1.0` for the two crossing walkers; day 2 `GLOW_DAY=2 GLOW_MODES=LINE`; gate 4b `GLOW_MODES=HIS GLOW_REACT=1.25`, `1.5`, `2.0` and `GLOW_STAND=1 GLOW_REACT=2.0`.
+- Game runs: `tools/shot.sh out.png <seconds> --seed <seed> --day <day> --walk <script> --player-view`, windowed, the twelve walks of `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/game-runs-fable.txt`.
+- Bursts: windowed, `--player-view --no-save`, no `--invincible`, the walk the probe's `WALKTRAIL` prints for the walker named (its bearings rounded to whole degrees), the burst pressed at the second in `command.txt`.
 
 ## What is kept, and why
 
-- `probe/before-...txt`, `probe/after-...txt`: the probe's `SHOWS` line of each walk (the thoughts in order), its `BLOCKED` and `FIRSTASK` lines and the summaries; every number in the record is counted from these.
-- `layout-options/`: one file per layout of the record's tables, the same lines (`SHOWS`, `BLOCKED`, `FIRSTASK`, the summaries, and `REACH` where the probe printed it): main, the guard alone, the stall's slot from the arrival box and at the far end (each with and without the guard), the send from 3 tiles past the stall with the guard, the send after the stall with the guard at 450 seeds (reach two tiles) and at 30 (reach 0 and 4 tiles). `seeds-1-30.txt` is the earlier summary of seven of them; `dog-walker-first-sight.txt` is `tests/probes/sunny_tapir_dog_walker.gd`'s `DOGWALKER` lines (where she stood and the stall stood at his first whole sight, and the lead to his nearest approach) for the layouts that move his send or the stall's slot.
-- `sheet-every-third-frame.png`, `burst.json`, `cues.txt`: twelve of the burst's 36 frames, the frame timing, and the run log's lines that place it.
+- `plan/`: the joint plan, both planners' designs and the discussion rounds it was signed from. Evidence of what was built to, not code to ship.
+- `gates/`: the probe's lines of each run that the counts come from (`SHOWS`, `SAID`, `BLOCKED`, `FIRSTASK`, `REACHPEAK`, `DOGSENT`, `TEXT`, the summaries): `day1-instant.txt`, `day1-react1.0.txt`, `day2-line.txt`, `his-react1.25.txt`, `his-react1.5.txt`, `his-react2.0.txt`, `his-stand2.0.txt`. The files are the three ranges end to end; a walk that landed is counted from its `REACHPEAK` line, so a seed with none is not a landing.
+- `game-runs-before.txt`, `game-runs-after.txt`: every thought-bubble line of the run log of each of the twelve runs, on main and on this build.
+- `sunny-tapir-dog-walker-after.txt`: `tests/probes/sunny_tapir_dog_walker.gd`'s lines on this build, where she stood and the stall stood at his first whole sight and the lead to his nearest approach.
+- `bursts/s6-hold`, `bursts/s6-follow`, `bursts/s1-follow1.5`, `bursts/s2-hold`: each a sheet of every third frame of the burst's 36 (`sheet-every-third-frame.png`), `burst.json` (the frame times), `cues.txt` (the run log's thought, crossing and near lines that place it) and `command.txt`.
+- `probe/`, `layout-options/`: the earlier builder's measurements the plan's main column and its refused layouts come from (main, the guard alone, the stall's slot, the send after the stall); their README lines are in the record's plan.
 
 ## Limits
 
-- **The burst begins at 8.3 s**, after the dog walker's thought (4.5 s) and her crossing (about 6.3 s), so frame 1 holds only the last of his fading cloud; it does not show the crossing. It shows what follows with the guard alone: from frame 1 to 25 she stands pressed against the stall with its rim lit and no thought up, and in frames 31 and 34 she steps into the road, which draws "Not on the road. Let's use the crosswalk." That is the lesson the record reports as open, not a script leaving the sidewalk by accident. A frame proves the one moment it shows.
-- `FIRSTASK` counts the watcher's own question (`CrossStreetWatcher.asks()`) the first tick after the crossing: with the guard alone it is asked on 203 of 450 crossing walks and no thought follows, the dog walker's thought holding the line and then the guard silencing it.
-- `REACH` is printed when the landing is reached: 441 of 450 crossings under the send after the stall; the other nine are four that said *cross* and never landed (seeds 1110, 1114, 1118 and 1163) and five that said *keep away* with no crossing begun (27, 1129, 1133, 1266 and 1279).
-- The layouts of 30 seeds sort the options; they are not rates.
+- The probe's walkers hold no crowd or neighbor; the burst walks are the probe's trail as a `--walk` script, so the game's own timing differs from the probe's by a second or so (his thought goes up at 5.1 s in the game, 5.3 s in the probe, on seed 6).
+- **`s6-hold`** (seed 6, the corner 137 px on, a walker who holds her heading): the stall's cloud finishes, his goes up, she crosses at the stripes straight ahead. **`s6-follow`**: the same street, a walker who follows the line for a second before crossing her own street; his noise reaches her on the far sidewalk (the glow line is up at 8.5 s). **`s1-follow1.5`** (the corner 73 px on): the walk that fails, 1.97 s from the thought to her step into the road, the dog walker in sight about 110 px away. **`s2-hold`** (seed 2): a *not that way* about cafe tables stands 0.2 s (4.9 to 5.1 s) before his thought replaces it at once.
+- The seed-6 and seed-2 walks share a trail because both cities lay their first streets alike; the cafe tables show in seed 2 only.
+- The twelve game runs are one run each, not rates.
 
-Footprint: about 2.3 MB, the largest file the send-after-the-stall lines, about 424,000 bytes.
+Footprint: about 10 MB, the largest files the four sheets (about 1 MB each) and the gate files (up to about 0.9 MB).

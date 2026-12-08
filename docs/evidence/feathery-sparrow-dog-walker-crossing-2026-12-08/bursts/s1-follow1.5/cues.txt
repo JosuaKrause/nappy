@@ -1,0 +1,8 @@
+   0.8  cross    stepped into the road at (81,86), mid-block
+   2.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   2.7  cross    stepped into the road at (86,88), at a zebra
+   6.7  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.3  near     scaffolding at (97,93), 127px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
+   7.8  near     dog_walker at (99,94), 111px, exc 0, in 0.0/s (crowd 0.0, events 0.4), sleep 3
+   8.7  cue      thought bubble: walk_wide obsolete after 1.97 s
+   8.7  cross    stepped into the road at (100,89), at a zebra

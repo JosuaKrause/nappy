@@ -1,0 +1,1 @@
+tools/shot.sh out.png 12 --seed 2 --day 1 --player-view --no-save --walk 1.40@264@0.45@266@6.00@270@0.36@328@13.97@0@0.41@14@1.00@90@0.36@56@0.50@0@0.50@108@ --press snapshot_burst 4.6
