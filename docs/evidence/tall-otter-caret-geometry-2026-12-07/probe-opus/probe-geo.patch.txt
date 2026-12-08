@@ -1,0 +1,323 @@
+diff --git i/tests/probes/curly_puffin_sight.gd w/tests/probes/curly_puffin_sight.gd
+index 91440b935..68e36c791 100644
+--- i/tests/probes/curly_puffin_sight.gd
++++ w/tests/probes/curly_puffin_sight.gd
+@@ -55,21 +55,10 @@ const LAST_PASS_PHASES := 20
+ enum Mode { BARE, CROWD, VIEW_UNTOLD }
+ 
+ func run(t: TestRunner) -> void:
+-	for day: int in [1, 2]:
++	var zz_days := OS.get_environment("ZZ_DAYS").split(",", false)
++	for zz_day: String in zz_days:
+ 		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	for day: int in [1, 2]:
+-		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.CROWD).walk()
+-	for seed_value in SEEDS:
+-		Walk.new(t, seed_value, 1, Mode.VIEW_UNTOLD).walk()
+-	# The city suites' other seeds, walked bare, for how far the six are typical.
+-	for day: int in [1, 2]:
+-		for seed_value in Rig.seeds():
+-			if not SEEDS.has(seed_value):
+-				Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	_census(t)
+-	_yeller_passes()
++			Walk.new(t, seed_value, int(zz_day), Mode.CROWD).walk()
+ 	t.check(true, "a probe asserts nothing")
+ 
+ ## The dog walker the director sends on day 1's second street, met or not, over the city suites' seeds
+@@ -742,6 +731,8 @@ class Walk:
+ 		for item: ExcitementSource in found:
+ 			total_landed += item.landed()
+ 		var decay := _baby.decay_in_window()
++		_zz_project(found, her, total_landed, decay)
++		_zz_geo(found, her)
+ 		var crowd_lit := false
+ 		for item: ExcitementSource in picked:
+ 			var body := item.body()
+@@ -769,6 +760,262 @@ class Walk:
+ 		if crowd_lit:
+ 			_crowd_lit += CurlyPuffinSight.STEP
+ 
++	## Temporary measurement (the design caret-from-calm-bar): every source's projection as built and
++	## under the variants, beside what its rim reads now.
++	func _zz_project(found: Array, her: Vector2, total_landed: float, decay_window: float) -> void:
++		var sens := _baby.current_sensitivity()
++		var decay_rate := _baby.decay_rate()
++		var horizon := Tuning.EXPECTED_IMPACT_HORIZON
++		var dt := ExcitementSource.SAMPLE_STEP
++		var steps := ExcitementSource.sample_count(horizon)
++		var pv := _player.velocity
++		var delta_series := PackedFloat64Array()
++		delta_series.resize(steps)
++		delta_series.fill(0.0)
++		var total_gross := 0.0
++		var present := 0.0
++		var mismatches := 0
++		var rows: Array = []
++		for item: ExcitementSource in found:
++			item.set_her_motion(pv, decay_rate, sens)
++			if item is CrowdExcitement:
++				(item as CrowdExcitement).set_her_at(her)
++		for item: ExcitementSource in found:
++			var gross := item.expected_gross_at(her)
++			total_gross += gross
++			var rate := 0.0 if item.is_outranked() else item.contribution_at(her) * sens
++			present += rate
++			var whole := rate * horizon
++			var sampled := false
++			var vel := item._projection_velocity()
++			var closing := pv - vel
++			var reach := closing.length() * horizon + item._projection_reach()
++			if not item.is_outranked() and item.body().global_position.distance_to(her) <= reach \
++					and not ((vel.is_zero_approx() and pv.is_zero_approx()) or not item._projects()) \
++					and not item._never_comes_within_the_silent_distance(her, closing):
++				sampled = true
++				item._begin_the_projection(vel)
++				var from := item.body().global_position
++				var grid := item.wall_grid()
++				whole = 0.0
++				for k in steps:
++					var at_t := float(k + 1) * dt
++					var sample := her + pv * at_t - vel * at_t
++					var field := item._projected_field(sample, vel)
++					if field > 0.0 and grid != null and grid.wall_between(from + vel * at_t, her + pv * at_t):
++						field = 0.0
++					if is_nan(field) or is_inf(field):
++						field = 0.0
++					whole += field * sens * dt
++					delta_series[k] += field * sens - rate
++				if absf(maxf(whole - rate * horizon, 0.0) - gross) > 0.01:
++					mismatches += 1
++			elif gross > 0.0:
++				mismatches += 1
++			if gross > 0.0 or rate > 0.0 or sampled or item.landed() > 0.0:
++				rows.append([item, gross, whole, rate])
++		var incoming_now := _baby.last_frame_incoming()
++		var bar := _baby.excitement_level()
++		var taken := 0.0
++		var landing := 0.0
++		for k in steps:
++			var arriving := maxf(incoming_now + delta_series[k], 0.0) * dt
++			var given_back := minf(decay_rate * dt, bar + arriving)
++			taken += given_back
++			landing += arriving
++			bar = clampf(bar + arriving - given_back, 0.0, Tuning.METER_MAX)
++		# Plays the halo (series read back, the bar stepped, the horizon told), so column A is the
++		# game's own net and column C stays this probe's own stepping.
++		var game_series := PackedFloat64Array()
++		game_series.resize(steps)
++		for item: ExcitementSource in found:
++			item.expected_gross_at(her)
++			var projected := item.projected_series()
++			if not projected.is_empty():
++				for k in steps:
++					game_series[k] += projected[k]
++		var game_landing := 0.0
++		for k in steps:
++			game_series[k] *= sens
++			game_landing += game_series[k] * dt
++		var game_taken := _baby.decay_taken_over(game_series, dt)
++		for item: ExcitementSource in found:
++			item.set_expected_horizon(game_landing, game_taken)
++		if _baby.condition() == GameEnums.BabyState.CRYING:
++			return
++		print("ZT|%d|%d|%.1f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%d" % [
++				_day, _seed, _clock, _baby.excitement_level(), incoming_now, present, total_gross, landing,
++				taken, decay_window, total_landed, decay_rate, sens, mismatches, found.size()])
++		for row: Array in rows:
++			var item: ExcitementSource = row[0]
++			var gross: float = row[1]
++			var whole: float = row[2]
++			var rate: float = row[3]
++			var landed := item.landed()
++			if gross < 0.5 and whole < 0.5 and landed < 0.5:
++				continue
++			var kind := "?"
++			var body := item.body()
++			if body is EventInstance:
++				kind = (body as EventInstance).row_id()
++			elif item is CrowdExcitement:
++				kind = "crowd_car" if (item as CrowdExcitement)._car else "crowd_walker"
++			print("ZP|%d|%d|%.1f|%s|%d|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.0f" % [
++					_day, _seed, _clock, kind, body.get_instance_id(), rate, gross, whole,
++					item.expected_impact_at(her),
++					ExcitementSource.net_landed(gross, landing, taken),
++					ExcitementSource.net_landed(gross, total_gross, taken),
++					ExcitementSource.net_landed(whole, landing, taken),
++					landed, ExcitementSource.net_landed(landed, total_landed, decay_window),
++					body.global_position.distance_to(her)])
++
++	## Temporary measurement (the design caret-geometry): each event's state every tick, and five
++	## seconds on its whole projected landing worked out again with her real course, its real course
++	## and its real rate put in one at a time. Never committed.
++	var _zz_hist: Dictionary = {}
++	var _zz_her := PackedVector2Array()
++	var _zz_pv := PackedVector2Array()
++	var _zz_sens := PackedFloat64Array()
++	var _zz_cry: Array[bool] = []
++
++	func _zz_geo(found: Array, her: Vector2) -> void:
++		var idx := _zz_her.size()
++		_zz_her.append(her)
++		_zz_pv.append(_player.velocity)
++		_zz_sens.append(_baby.current_sensitivity())
++		_zz_cry.append(_baby.condition() == GameEnums.BabyState.CRYING)
++		for item: ExcitementSource in found:
++			var body := item.body()
++			if not (body is EventInstance):
++				continue
++			var ev: EventInstance = body
++			var snap := CurlyPuffinSight.ZSnap.new()
++			snap.kind = ev.row_id()
++			snap.row = ev.row()
++			snap.from = ev.global_position
++			snap.axis = ev.solid_axis()
++			snap.vel = ev.caret_velocity()
++			snap.projects = not (ev.is_gone() or ev.is_on_its_way_out())
++			snap.live = ev.caret_intensity_over_horizon() if snap.projects else 0.0
++			snap.cur = ev.current_intensity()
++			snap.rate = 0.0 if item.is_outranked() else item.contribution_at(her) * _zz_sens[idx]
++			snap.landed = item.landed()
++			snap.landed_ever = item.landed_ever()
++			snap.gross = item.expected_gross_at(her)
++			for bird: EventFlock.Bird in ev.birds():
++				snap.birds_at.append(ev.global_position + bird.at())
++				snap.birds_vel.append(bird.heading() * bird.speed)
++			if not ev.birds().is_empty():
++				snap.outer = ev._flock_outer_radius()
++			var id := ev.get_instance_id()
++			if not _zz_hist.has(id):
++				_zz_hist[id] = {}
++			var per: Dictionary = _zz_hist[id]
++			per[idx] = snap
++			per.erase(idx - 60)
++		var k := idx - 50
++		if k < 0 or _zz_cry[idx] or _zz_cry[k]:
++			return
++		var dt := ExcitementSource.SAMPLE_STEP
++		var steps := ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
++		for id: int in _zz_hist.keys():
++			var per: Dictionary = _zz_hist[id]
++			if not per.has(k):
++				continue
++			var at_k: CurlyPuffinSight.ZSnap = per[k]
++			var now: CurlyPuffinSight.ZSnap = at_k
++			for j in range(idx, k, -1):
++				if per.has(j):
++					now = per[j]
++					break
++			var s0 := 0.0
++			var s_her := 0.0
++			var s_it := 0.0
++			var s_it_i := 0.0
++			var s_both := 0.0
++			var s_both_cur := 0.0
++			var strayed := 0.0
++			for i in steps:
++				var tau := float(i + 1) * dt
++				var her_straight := _zz_her[k] + _zz_pv[k] * tau
++				var her_true := _zz_her_at(k, tau)
++				strayed = maxf(strayed, her_true.distance_to(her_straight))
++				# Its straight course: the datum moved by its velocity at k, birds held as at k.
++				var shift := at_k.vel * tau
++				s0 += _zz_field(at_k, shift, at_k.live, her_straight)
++				s_her += _zz_field(at_k, shift, at_k.live, her_true)
++				var later := _zz_snap_at(per, k, tau)
++				if later == null:
++					continue
++				var moved := _zz_pos_at(per, k, tau) - later.from
++				s_it += _zz_field(later, moved, at_k.live, her_straight)
++				s_it_i += _zz_field(later, moved, later.live, her_straight)
++				s_both += _zz_field(later, moved, later.live, her_true)
++				s_both_cur += _zz_field(later, moved, later.cur, her_true)
++			var sens := _zz_sens[k]
++			var scale := sens * dt
++			var values: Array[float] = [s0 * scale, s_her * scale, s_it * scale, s_it_i * scale,
++					s_both * scale, s_both_cur * scale, now.landed_ever - at_k.landed_ever]
++			var top := 0.0
++			for v: float in values:
++				top = maxf(top, v)
++			if top < 1.0:
++				continue
++			print("ZG|%d|%d|%.1f|%s|%d|%.0f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.2f|%.1f|%.1f" % [
++					_day, _seed, _clock - 5.0, at_k.kind, id, at_k.from.distance_to(_zz_her[k]),
++					at_k.rate, at_k.gross, values[0], values[1], values[2], values[3], values[4],
++					values[5], values[6], at_k.landed, strayed, at_k.vel.length()])
++
++	## Her place `tau` seconds after tick `k`, between the two ticks either side.
++	func _zz_her_at(k: int, tau: float) -> Vector2:
++		var f := tau / CurlyPuffinSight.STEP
++		var a := mini(k + int(floor(f)), _zz_her.size() - 1)
++		var b := mini(a + 1, _zz_her.size() - 1)
++		return _zz_her[a].lerp(_zz_her[b], f - floor(f))
++
++	## The snapshot nearest `tau` seconds after tick `k`, or null where the thing was not there.
++	func _zz_snap_at(per: Dictionary, k: int, tau: float) -> CurlyPuffinSight.ZSnap:
++		var at := k + int(round(tau / CurlyPuffinSight.STEP))
++		if not per.has(at):
++			return null
++		return per[at]
++
++	## Its place `tau` seconds after tick `k`, between the two snapshots either side.
++	func _zz_pos_at(per: Dictionary, k: int, tau: float) -> Vector2:
++		var f := tau / CurlyPuffinSight.STEP
++		var a := k + int(floor(f))
++		var b := a + 1
++		var sa: CurlyPuffinSight.ZSnap = per.get(a)
++		var sb: CurlyPuffinSight.ZSnap = per.get(b)
++		if sa == null and sb == null:
++			var near: CurlyPuffinSight.ZSnap = _zz_snap_at(per, k, tau)
++			return near.from
++		if sa == null:
++			return sb.from
++		if sb == null:
++			return sa.from
++		return sa.from.lerp(sb.from, f - floor(f))
++
++	## Its field at `point` with its datum moved by `shift`, at intensity `intensity`, no walls.
++	func _zz_field(snap: CurlyPuffinSight.ZSnap, shift: Vector2, intensity: float, point: Vector2) -> float:
++		if not snap.projects or intensity <= 0.0:
++			return 0.0
++		if not snap.birds_at.is_empty():
++			var share := intensity / float(snap.birds_at.size())
++			var total := 0.0
++			for b in snap.birds_at.size():
++				var d := GroundShape.eccentric_distance(snap.birds_at[b] + shift, snap.birds_vel[b], point)
++				total += snap.row.bird_emission_at(d, share, snap.outer)
++			return total
++		var shape := snap.row.datum()
++		var centre := snap.from + shift
++		var dist := 0.0
++		if shape != null:
++			dist = shape.field_distance(centre, snap.axis, snap.vel, point)
++		else:
++			dist = GroundShape.eccentric_distance(centre, snap.vel, point)
++		return snap.row.emission_at_distance(dist, intensity)
++
+ 	func _report() -> void:
+ 		var in_park := _route.has_in_its_park(_city.map().world_to_tile(_player.global_position))
+ 		var head := "day %d seed %d [%s]" % [_day, _seed, _tag]
+@@ -800,3 +1047,21 @@ class Walk:
+ 						"" if rec.half_t < 0.0 else " from t=%.1f (%.0f px, ahead %s, wholly in view %s)" % [
+ 								rec.half_t, rec.half_gap, rec.half_ahead, rec.half_whole],
+ 						rec.top_rate, rec.top_net])
++
++## Temporary measurement (the design caret-geometry): one event's state on one tick. Never committed.
++class ZSnap extends RefCounted:
++	var kind := ""
++	var row: EventDef = null
++	var from := Vector2.ZERO
++	var axis := Vector2.ZERO
++	var vel := Vector2.ZERO
++	var projects := false
++	var live := 0.0
++	var cur := 0.0
++	var rate := 0.0
++	var landed := 0.0
++	var landed_ever := 0.0
++	var gross := 0.0
++	var outer := 0.0
++	var birds_at := PackedVector2Array()
++	var birds_vel := PackedVector2Array()

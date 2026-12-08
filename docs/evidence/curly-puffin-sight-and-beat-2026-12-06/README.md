@@ -113,3 +113,5 @@ most 1.4" is not reproduced in either mode.
 DOGWALKER, WALK, PASS and PASSBEAT line. The other SEEN lines (every thing on every walk, with the crowd and
 with the view untold) are about 1.1 MB and reproduced by the command, so they are not kept. No screenshot or
 run log was made. The probe is `tests/probes/curly_puffin_sight.gd`.
+
+**Limit, found by the record tall-otter:** the probe kept finished things in the world where the game's tick retires them. A rim's strength here can read high, never low; not re-measured.

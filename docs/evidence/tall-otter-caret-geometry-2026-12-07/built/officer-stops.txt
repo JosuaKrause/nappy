@@ -1,0 +1,9 @@
+officer|ahead0|side48 | hand up 0.05-0.95 | stops her 2.65 | hand down 1.70 s before the stop | rim 40 at 3.05 | caret before rim 40: no | any caret in the walk: no | top net 7.6
+officer|ahead0|side96 | hand up 0.05-0.95 | stops her 3.15 | hand down 2.20 s before the stop | rim 40 at 3.45 | caret before rim 40: no | any caret in the walk: no | top net 1.9
+officer|ahead0|side144 | hand up 0.05-0.95 | stops her 3.75 | hand down 2.80 s before the stop | rim 40 at 3.95 | caret before rim 40: no | any caret in the walk: no | top net 1.9
+officer|ahead80|side48 | hand up 0.05-0.95 | stops her 1.20 | hand down 0.25 s before the stop | rim 40 at - | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead80|side96 | hand up 0.05-0.95 | stops her 1.80 | hand down 0.85 s before the stop | rim 40 at 2.45 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead80|side144 | hand up 0.05-0.95 | stops her 2.50 | hand down 1.55 s before the stop | rim 40 at 2.95 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead160|side48 | hand up 0.05-0.95 | stops her 1.30 | hand down 0.35 s before the stop | rim 40 at - | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead160|side96 | hand up 0.05-0.95 | stops her 1.55 | hand down 0.60 s before the stop | rim 40 at 2.35 | caret before rim 40: no | any caret in the walk: no | top net 0.0
+officer|ahead160|side144 | hand up 0.05-0.95 | stops her 2.00 | hand down 1.05 s before the stop | rim 40 at 2.60 | caret before rim 40: no | any caret in the walk: no | top net 0.0

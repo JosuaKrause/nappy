@@ -31,6 +31,10 @@ extends RefCounted
 ##
 ## Sight is judged against the camera's centre (`Stroller.view_centre_of()`), the whole view (the tap scheme,
 ## no covered corners) and the drawn box (`EventInstance.drawn_box()`).
+##
+## **Each tick runs `EventManager.step_the_repeats()` first, as the game's tick does** (`_tick_the_events()`): the
+## finished are retired, since a finished thing's clock has stopped and its ledger (`ExcitementSource.landed()`)
+## would otherwise never drain, so it would read as a rim from anywhere and sit in the total the decay is shared over.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
@@ -527,6 +531,9 @@ class Walk:
 		var before := {}
 		for instance in _events.instances():
 			before[instance.get_instance_id()] = true
+		# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
+		# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
+		_events.step_the_repeats(CurlyPuffinSight.STEP)
 		_events.step_what_is_ahead(CurlyPuffinSight.STEP)
 		var sent_now := _events.owed_ahead() < owed_before
 		_events.step_the_encounters(CurlyPuffinSight.STEP)

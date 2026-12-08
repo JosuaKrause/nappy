@@ -55,3 +55,5 @@ commit `28f1801172700cba989145d0c74f8e7276548929` (the game code of the pull req
 - **The probe's seeds are game seeds** (`RunCity.started_run` and the day's own streams), unlike the earlier probes' worlds,
   and its walks are a sample of two ways to walk day 1, not of players.
 - Footprint: 24 files, about 3.4 MB (the two bursts' contact sheets and their two timing files and the plan, probes and outputs above, none over 1 MB).
+
+**Limit, found by the record tall-otter:** the probe kept finished things in the world where the game's tick retires them. The probe's output is the same with the finished retired, checked 2026-12-07.

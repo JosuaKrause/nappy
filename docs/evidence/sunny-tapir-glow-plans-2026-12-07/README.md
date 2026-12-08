@@ -24,3 +24,5 @@ timeline; no probe walks it yet.
 The thoughts' up, obsolete and down times the plans quote are build 2's, `docs/evidence/sunny-tapir-sight-two-2026-12-07/probe-output.txt`.
 To rerun: apply a patch to `tests/probes/curly_puffin_sight.gd` in a scratch detached checkout of the revision above and run
 `tools/test.sh probes/curly_puffin_sight.gd`; the output goes to a fresh scratch file, never over these.
+
+**Limit, found by the record tall-otter:** the probe kept finished things in the world where the game's tick retires them. A rim's strength here can read high, never low; not re-measured.
