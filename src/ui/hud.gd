@@ -58,7 +58,7 @@ var _run: RunState
 ## draws both lines at once, and by a test that builds one.
 func use_run(run: RunState) -> void:
 	_run = run
-	_lines = HudLines.new(run.hints(), _lessons_learned)
+	_lines = HudLines.new(run.hints(), _lessons_learned, EventBus)
 
 ## Hands the HUD the canvas its words are drawn once through ahead of their labels
 ## (`_warm_the_words_of_the_touch()`). The HUD makes its own; a suite hands one that writes down

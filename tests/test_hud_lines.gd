@@ -6,6 +6,7 @@ extends RefCounted
 
 const AVOID := &"walk_wide"
 const THING := 77
+const _BUS := preload("res://src/autoload/event_bus.gd")
 
 func run(t: TestRunner) -> void:
 	_test_one_line_of_text_at_a_time(t)
@@ -32,6 +33,8 @@ func run(t: TestRunner) -> void:
 	_test_the_refund_is_of_what_the_showing_counted(t)
 	_test_a_save_from_before_the_cross_count(t)
 	_test_a_saved_run_says_neither_text_again(t)
+	_test_the_glow_line_says_on_the_bus_when_it_goes_up_and_ends(t)
+	_test_a_line_covered_by_the_run_lesson_says_its_shown_seconds(t)
 
 func _lines(ledger: HintLedger = null) -> HudLines:
 	return HudLines.new(ledger if ledger != null else HintLedger.new())
@@ -501,3 +504,43 @@ func _test_a_saved_run_says_neither_text_again(t: TestRunner) -> void:
 	_says_nothing(t, later, "a saved run does not say the plain text again")
 	_moment(later, SeenCase.Kind.CROSS, THING + 1)
 	_says_nothing(t, later, "nor the cross text")
+
+## **The glow's line says on the bus when it goes up and when it ends** (`EventBus.glow_line_said`, `glow_line_ended`,
+## which the run log's `cue` lines are written from): which text it was, and at its end how long it was shown and
+## whether its show was given back.
+func _test_the_glow_line_says_on_the_bus_when_it_goes_up_and_ends(t: TestRunner) -> void:
+	var bus := _BUS.new()
+	var said: Array[bool] = []
+	var ended: Array[Array] = []
+	bus.glow_line_said.connect(func(cross: bool) -> void: said.append(cross))
+	bus.glow_line_ended.connect(func(cross: bool, seconds: float, given_back: bool) -> void:
+			ended.append([cross, snappedf(seconds, 0.1), given_back]))
+	var lines := HudLines.new(HintLedger.new(), false, bus)
+	_moment(lines, SeenCase.Kind.BETWEEN)
+	t.check(said == [false] and ended.is_empty(), "the plain text is said going up, once, and has not ended (%s)" % [said])
+	_stand(lines, HudLines.GLOW_LINE_SECONDS + 0.5)
+	t.check(said == [false] and ended == [[false, HudLines.GLOW_LINE_SECONDS, false]],
+			"it is said ended once, after its three seconds, its show kept (%s)" % [ended])
+	_moment(lines, SeenCase.Kind.CROSS, THING + 1)
+	_stand(lines, 0.5)
+	lines.the_thought_stands(HintKind.id_of(HintKind.Kind.TURN_BACK), Vector2i.ZERO, &"", 0)
+	t.check(said == [false, true] and ended.size() == 2 and ended[1] == [true, 0.5, true],
+			"the cross text is said as the cross text, and a line a thought took away after half a second is said ended with its show given back (%s)" % [ended])
+	bus.free()
+
+## A line the run lesson covers is shown only while it is not covered: its seconds under the lesson run out the
+## line but are not reported as shown, so a line covered after half a second ends with half a second shown, its show
+## given back, and not with its three.
+func _test_a_line_covered_by_the_run_lesson_says_its_shown_seconds(t: TestRunner) -> void:
+	var bus := _BUS.new()
+	var ended: Array[Array] = []
+	bus.glow_line_ended.connect(func(cross: bool, seconds: float, given_back: bool) -> void:
+			ended.append([cross, snappedf(seconds, 0.1), given_back]))
+	var lines := HudLines.new(HintLedger.new(), false, bus)
+	_moment(lines, SeenCase.Kind.BETWEEN)
+	_stand(lines, 0.5)
+	lines.say("Double tap to run", 10.0, HudLines.Teach.RUN)
+	_stand(lines, HudLines.GLOW_LINE_SECONDS)
+	t.check(ended == [[false, 0.5, true]],
+			"a line covered by the run lesson after half a second ends with the half second it was shown, not its three (%s)" % [ended])
+	bus.free()
