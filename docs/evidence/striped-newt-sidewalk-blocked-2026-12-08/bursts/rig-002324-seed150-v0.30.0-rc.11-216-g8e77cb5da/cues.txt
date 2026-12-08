@@ -1,0 +1,22 @@
+# seed 150: the lines of rig-002324-seed150-v0.30.0-rc.11-216-g8e77cb5da/run.log that matter here (tutorial slots, the thought bubbles, crossings, near things, the burst); the first column is the run's own clock, seconds since the day began
+   0.0  plan     day 1's tutorial: market_stall at (66,89)
+   0.0  plan     day 1's tutorial: delivery_van at (60,69)
+   0.0  plan     day 1's tutorial: homeless_yeller at (56,52)
+   0.0  plan     events: burst_water_main x22, cafe_tables x73, cat_dash x8, chatting_mother x2, delivery_van x40, dog_walker x9, fallen_tree x3, homeless_yeller x11, leaf_blower x10, loose_dog x9, market_stall
+   0.0  start    doorstep (80,84), facing 270°
+   0.0  ahead    dog_walker comes at her from 658px in front of her at (79,84), unannounced
+   1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   1.3  run      ran 1.0s, exc 0 -> 0, nearest when it started: neighbor 69px (out of range)
+   1.5  path     onto the corridor at (75,84), after 1.5s off it
+   2.2  cross    stepped into the road at (73,84), at a zebra
+   4.4  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   5.3  turn     doubled back 90°
+   6.3  cross    stepped into the road at (70,86), at a zebra
+   8.2  near     market_stall at (66,89), 62px, exc 0, in 0.6/s (crowd 0.0, events 0.6), sleep 2
+   8.2  shot     burst started: asked for an animation burst at (68,88) | exc 0, sleep 2 | playing | asked/burst-13300036-001
+   8.5  cue      thought bubble: cross_street (show 1)
+  10.6  cue      thought bubble: cross_street obsolete after 2.10 s
+  10.6  run      ran 0.3s, exc 2 -> 4, nearest when it started: market_stall 42px
+  10.7  cross    stepped into the road at (67,87), mid-block
+  11.2  shot     burst complete: 36 frames | frame_cap
+  11.4  path     switched routes at (67,85), branch [2, 5] -> [0]

@@ -1,0 +1,563 @@
+FIRSTASK day 1 seed 1000 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1000 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1001 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1002 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1002 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1003 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1003 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1004 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1004 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1005 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1005 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1006 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1006 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1007 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1007 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1008 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1008 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1009 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1009 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1010 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1010 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1011 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1011 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1012 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1012 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1013 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1014 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1014 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1015 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1016 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1016 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1017 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1018 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1018 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1019 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1020 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1020 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1021 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1021 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1022 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1023 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1023 [bare] CROSSING: up at 9.7, her tile (62, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 264 px; cafe_tables at (55, 89), 232 px
+FIRSTASK day 1 seed 1024 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1024 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1025 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1025 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1026 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1026 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1027 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1027 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1028 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1029 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1029 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1030 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1031 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1031 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1032 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1032 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1033 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1033 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1034 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1034 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1035 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1035 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1036 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1036 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1037 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1038 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1038 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1039 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1039 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1040 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1040 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1041 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1041 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1042 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1043 [bare] CROSSING: up at 9.1, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (105, 89), 319 px
+FIRSTASK day 1 seed 1043 [bare] CROSSING: the watcher first asks at 9.1, her tile (95, 89), line held by cross_street/, asked for by scaffolding at (105, 89), 319 px
+FIRSTASK day 1 seed 1044 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1044 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1045 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1045 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1046 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1046 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1047 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1047 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1048 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1048 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1049 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1049 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1050 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1050 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1051 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1052 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1052 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1053 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1053 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1054 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1054 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1055 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1055 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1056 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1056 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1057 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1057 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1058 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1058 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1059 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1060 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1060 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+BLOCKED day 1 seed 1061 [bare] CROSSING: up at 9.1, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (105, 89), 319 px
+FIRSTASK day 1 seed 1061 [bare] CROSSING: the watcher first asks at 9.1, her tile (95, 89), line held by cross_street/, asked for by scaffolding at (105, 89), 319 px
+FIRSTASK day 1 seed 1062 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1063 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1063 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1064 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1064 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1065 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1065 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1066 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1066 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1067 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1067 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1068 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1068 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1069 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1069 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1070 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1070 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px; market_stall at (54, 89), 273 px
+FIRSTASK day 1 seed 1071 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1071 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1072 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1072 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1073 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1073 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1074 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1074 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1075 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1076 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1076 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1077 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1077 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1078 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1078 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1079 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1079 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1080 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1080 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1081 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1081 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1082 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1082 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1083 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1083 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1084 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1084 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1085 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1085 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1086 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1086 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1087 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1087 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1088 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1088 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1089 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1089 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1090 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1090 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1091 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1091 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1092 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1092 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1093 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1093 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1094 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1094 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1095 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1095 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1096 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1096 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1097 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1098 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1098 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1099 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1099 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1100 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1100 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1101 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1102 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1102 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1103 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1103 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1104 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1104 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1105 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1105 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1106 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1107 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1107 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1108 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1108 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1109 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1111 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1111 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1112 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1112 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1113 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1113 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1115 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1115 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1116 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1117 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1117 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1119 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1119 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px; leaf_blower at (55, 89), 241 px
+FIRSTASK day 1 seed 1120 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1120 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1121 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1121 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1122 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1122 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1123 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1123 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1124 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1125 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1126 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1126 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1127 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1128 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1128 [bare] CROSSING: up at 9.7, her tile (62, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 264 px; leaf_blower at (55, 89), 232 px
+BLOCKED day 1 seed 1129 [bare] CROSSING: up at 6.2, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (105, 88), 318 px
+BLOCKED day 1 seed 1129 [bare] CROSSING: up at 7.8, her tile (99, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+FIRSTASK day 1 seed 1130 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1130 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1131 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1131 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1132 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1132 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1133 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1133 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1134 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1135 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1135 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1136 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1136 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1137 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1138 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1138 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1139 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1139 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1140 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1140 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1141 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1141 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1142 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1142 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1143 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1143 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1144 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1144 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1145 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1145 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1146 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1146 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1147 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1148 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1148 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1149 [bare] CROSSING: the watcher first asks at 8.6, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1149 [bare] CROSSING: up at 9.5, her tile (67, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (66, 85), 27 px
+FIRSTASK day 1 seed 1150 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1150 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1151 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1151 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1152 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1153 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1153 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1154 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1154 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1155 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1155 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1156 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1156 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1157 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1157 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1158 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1159 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1159 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1160 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1160 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1161 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1161 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1162 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1162 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+BLOCKED day 1 seed 1163 [bare] CROSSING: up at 5.6, her tile (95, 84), way across (0, 1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (105, 85), 318 px
+FIRSTASK day 1 seed 1164 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1164 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1165 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1165 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1166 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1166 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1167 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1167 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1168 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1168 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1169 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1169 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1170 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1170 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1171 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1171 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1172 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1172 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1173 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1173 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1174 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1175 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1175 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1176 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1176 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1177 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1177 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1178 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1178 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1179 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1179 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1180 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1180 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1181 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1182 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1182 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1183 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1184 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1184 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1185 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1186 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1186 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1187 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1187 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1188 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1188 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1189 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1190 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1191 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1191 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1192 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1192 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1193 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1193 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1194 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1194 [bare] CROSSING: up at 10.3, her tile (62, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 264 px; leaf_blower at (55, 85), 232 px
+BLOCKED day 1 seed 1195 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1195 [bare] CROSSING: the watcher first asks at 9.1, her tile (64, 89), line held by cross_street/, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1196 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1197 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1197 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1198 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1198 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1199 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1199 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1200 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1200 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1201 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1201 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1202 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1202 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1203 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1203 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1204 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1204 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1205 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1205 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1206 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1207 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1207 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1208 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1209 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1209 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1210 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1210 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1211 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1211 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1212 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1212 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1213 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1214 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1214 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1215 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1215 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1216 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1216 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1217 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1217 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1218 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1218 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1219 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1219 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1220 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1221 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1221 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1222 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1222 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1223 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1223 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1224 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1224 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1225 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1225 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1226 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1226 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1227 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1227 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1228 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1228 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1229 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1229 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1230 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1230 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1231 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1232 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1233 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1233 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1234 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1234 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1235 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1235 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1236 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1236 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1237 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1237 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1238 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1238 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1239 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1239 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1240 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1240 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1241 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1241 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1242 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1243 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1243 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1244 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1245 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1245 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1246 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1246 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1247 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1247 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1248 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1248 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1249 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1249 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1250 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1250 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1251 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1251 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1252 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1252 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1253 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1253 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1254 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1254 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1255 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1255 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1256 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1256 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1257 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1257 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1258 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1258 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1259 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1259 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1260 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1261 [bare] CROSSING: the watcher first asks at 7.6, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1261 [bare] CROSSING: up at 8.7, her tile (66, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (66, 89), 8 px
+FIRSTASK day 1 seed 1262 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1262 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1263 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1263 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1264 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1264 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1265 [bare] CROSSING: the watcher first asks at 7.6, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1265 [bare] CROSSING: up at 8.7, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 40 px
+BLOCKED day 1 seed 1266 [bare] CROSSING: up at 6.2, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 318 px
+BLOCKED day 1 seed 1266 [bare] CROSSING: up at 7.8, her tile (99, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+FIRSTASK day 1 seed 1267 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1267 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1268 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1268 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+BLOCKED day 1 seed 1269 [bare] CROSSING: up at 9.1, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (105, 89), 319 px
+FIRSTASK day 1 seed 1269 [bare] CROSSING: the watcher first asks at 9.1, her tile (95, 89), line held by cross_street/, asked for by scaffolding at (105, 89), 319 px
+FIRSTASK day 1 seed 1270 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1270 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1271 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1271 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1272 [bare] CROSSING: the watcher first asks at 7.6, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1272 [bare] CROSSING: up at 8.7, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 40 px
+FIRSTASK day 1 seed 1273 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1273 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1274 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1274 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1275 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1276 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1276 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1277 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1277 [bare] CROSSING: up at 10.2, her tile (63, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 273 px
+FIRSTASK day 1 seed 1278 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1278 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+BLOCKED day 1 seed 1279 [bare] CROSSING: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (54, 89), 318 px
+BLOCKED day 1 seed 1279 [bare] CROSSING: up at 7.8, her tile (61, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+FIRSTASK day 1 seed 1280 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1280 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1281 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1281 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1282 [bare] CROSSING: the watcher first asks at 7.6, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1282 [bare] CROSSING: up at 8.7, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 40 px
+FIRSTASK day 1 seed 1283 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1283 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1284 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1284 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1285 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1285 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1286 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1286 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+BLOCKED day 1 seed 1287 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1287 [bare] CROSSING: the watcher first asks at 9.1, her tile (64, 89), line held by cross_street/, asked for by moving_van at (54, 88), 319 px
+FIRSTASK day 1 seed 1288 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1289 [bare] CROSSING: the watcher first asks at 7.2, her tile (90, 89), line held by walk_wide/cross, asked for by market_stall at (94, 89), 142 px
+BLOCKED day 1 seed 1289 [bare] CROSSING: up at 8.5, her tile (93, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by market_stall at (94, 89), 22 px
+FIRSTASK day 1 seed 1290 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1290 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 273 px
+FIRSTASK day 1 seed 1291 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKED day 1 seed 1291 [bare] CROSSING: up at 9.7, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by moving_van at (54, 85), 319 px
+FIRSTASK day 1 seed 1292 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1292 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1293 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1293 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+FIRSTASK day 1 seed 1294 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+FIRSTASK day 1 seed 1295 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+FIRSTASK day 1 seed 1296 [bare] CROSSING: the watcher first asks at 7.2, her tile (69, 89), line held by walk_wide/cross, asked for by market_stall at (66, 89), 110 px
+BLOCKED day 1 seed 1296 [bare] CROSSING: up at 9.6, her tile (63, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by moving_van at (54, 88), 273 px
+FIRSTASK day 1 seed 1297 [bare] CROSSING: the watcher first asks at 7.8, her tile (90, 84), line held by walk_wide/cross, asked for by market_stall at (94, 85), 142 px
+BLOCKED day 1 seed 1297 [bare] CROSSING: up at 9.1, her tile (93, 84), way across (0, 1) (the crossing at the dog walker went (0, -1)) BACK, asked for by market_stall at (94, 85), 22 px
+BLOCKED day 1 seed 1298 [bare] CROSSING: up at 9.1, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 1)) BACK, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1298 [bare] CROSSING: the watcher first asks at 9.1, her tile (64, 89), line held by cross_street/, asked for by scaffolding at (54, 89), 319 px
+FIRSTASK day 1 seed 1299 [bare] CROSSING: the watcher first asks at 7.8, her tile (69, 84), line held by walk_wide/cross, asked for by market_stall at (66, 85), 110 px
+BLOCKEDSUMMARY day 1 [bare] LINE, 300 walks: the cross_street thought on 4 (a second one on 3); first one's way: NOCROSS 4
+BLOCKEDROWS day 1 LINE: by row moving_van 2; scaffolding 2
+BLOCKEDSETS day 1 LINE: by the rows asking together moving_van 2; scaffolding 2
+BLOCKEDROWWAY day 1 LINE: by row and way moving_van NOCROSS 2; scaffolding NOCROSS 2
+BLOCKEDNONE day 1 LINE: no body found for seeds 
+FIRSTASKSUMMARY day 1 [bare] LINE, 300 walks: the watcher asked after the crossing on 0; its first asker is the one the thought is up for on 0; no thought followed on 0; seconds from the first ask to the thought: none
+FIRSTASKROWS day 1 LINE: by row none
+FIRSTASKSETS day 1 LINE: by the rows asking together none
+FIRSTASKHOLDERS day 1 LINE: the line held by none
+BLOCKEDSUMMARY day 1 [bare] CROSSING, 300 walks: the cross_street thought on 249 (a second one on 3); first one's way: BACK 245; NOCROSS 4
+BLOCKEDROWS day 1 CROSSING: by row market_stall 140; moving_van 70; scaffolding 40; leaf_blower 3; cafe_tables 1
+BLOCKEDSETS day 1 CROSSING: by the rows asking together market_stall 139; moving_van 65; scaffolding 40; leaf_blower, moving_van 3; cafe_tables, moving_van 1; market_stall, moving_van 1
+BLOCKEDROWWAY day 1 CROSSING: by row and way market_stall BACK 140; moving_van BACK 68; scaffolding BACK 38; leaf_blower BACK 3; moving_van NOCROSS 2; scaffolding NOCROSS 2; cafe_tables BACK 1
+BLOCKEDNONE day 1 CROSSING: no body found for seeds 
+FIRSTASKSUMMARY day 1 [bare] CROSSING, 300 walks: the watcher asked after the crossing on 293; its first asker is the one the thought is up for on 145; no thought followed on 48; seconds from the first ask to the thought: min 0.0 median 1.3 max 2.5
+FIRSTASKROWS day 1 CROSSING: by row market_stall 287; scaffolding 5; moving_van 1
+FIRSTASKSETS day 1 CROSSING: by the rows asking together market_stall 287; scaffolding 5; moving_van 1
+FIRSTASKHOLDERS day 1 CROSSING: the line held by walk_wide/cross 287; cross_street/ 6
