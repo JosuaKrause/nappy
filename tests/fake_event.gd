@@ -192,6 +192,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.solid_direction = instance.solid_axis()
 	fake.spread_direction = instance.spread_axis()
 	fake.side_on = instance.stands_side_on()
+	fake.pacing = instance.paces_a_beat()
 	fake.variant = instance.picture_variant()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
