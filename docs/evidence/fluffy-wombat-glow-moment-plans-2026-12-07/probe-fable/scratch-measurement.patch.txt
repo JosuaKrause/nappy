@@ -1,0 +1,120 @@
+diff --git i/src/events/model/dawn_phases/dawn_tutorial.gd w/src/events/model/dawn_phases/dawn_tutorial.gd
+index 2362b937d..f7995e26f 100644
+--- i/src/events/model/dawn_phases/dawn_tutorial.gd
++++ w/src/events/model/dawn_phases/dawn_tutorial.gd
+@@ -54,7 +54,25 @@ func run(context: DawnContext) -> void:
+ 		var row_id := slot.row_id()
+ 		var def := context.rows().heated(context.rows().by_id(row_id),
+ 				context.heat()).for_day(day)
+-		var plan := _stand(def, _tiles_for(route, slot), map, ground, locations, judged, events)
++		var zz_before: Dictionary = context.rules().refusals().duplicate()
++		var zz_tiles := _tiles_for(route, slot)
++		var plan := _stand(def, zz_tiles, map, ground, locations, judged, events)
++		var zz_after: Dictionary = context.rules().refusals()
++		var zz_diff := {}
++		for zz_key: Variant in zz_after.keys():
++			var zz_n := int(zz_after[zz_key]) - int(zz_before.get(zz_key, 0))
++			if zz_n > 0:
++				zz_diff[zz_key] = zz_n
++		var zz_own := ground.offers_for(def)
++		var zz_fit := 0
++		for zz_tile in zz_tiles:
++			if zz_own.has(zz_tile):
++				zz_fit += 1
++		print("ZZSLOT day %d %s placed=%s walks=%s box=%s slot_tiles=%d own=%d refused=%s" % [day, row_id,
++				str(map.world_to_tile(plan.placed_at())) if plan else "NONE",
++				str(plan.walks()) if plan else "-",
++				str(route.arrives_at(route.lesson_streets()[slot.street()])) if slot.street() < route.lesson_streets().size() else "-",
++				zz_tiles.size(), zz_fit, zz_diff])
+ 		context.note("plan", "day %d's tutorial: %s %s" % [day, row_id,
+ 				("at " + RunTrace.tile(map.world_to_tile(plan.placed_at()))) if plan
+ 				else "has no tile of its slot the day's rules allow"])
+diff --git i/src/player/hints/seen_thing_watcher.gd w/src/player/hints/seen_thing_watcher.gd
+index 675d5172c..6dbbe0a41 100644
+--- i/src/player/hints/seen_thing_watcher.gd
++++ w/src/player/hints/seen_thing_watcher.gd
+@@ -70,6 +70,8 @@ func counted_as() -> StringName:
+ 		return hint
+ 	if _candidate.case() == SeenCase.Kind.FINE_QUIET:
+ 		return StringName("%s/%s" % [hint, SeenCase.id_of(_candidate.case())])
++	if _candidate.case() == SeenCase.Kind.NOT_THAT_WAY:
++		return StringName("%s/%s/%s" % [hint, SeenCase.id_of(_candidate.case()), _candidate.row()])
+ 	return StringName("%s/%s" % [hint, _candidate.row()])
+ 
+ ## Overrides HintWatcher.shows_a_run.
+diff --git i/src/player/hints/seen_things.gd w/src/player/hints/seen_things.gd
+index 3882bd5c0..7a5a269c3 100644
+--- i/src/player/hints/seen_things.gd
++++ w/src/player/hints/seen_things.gd
+@@ -53,6 +53,7 @@ var _partly := {}
+ var _seen := {}
+ var _spent := {}
+ var _found: Array[SeenThing] = []
++var _zz := {}
+ 
+ func _init(events: EventManager, map: CityMap, crossings: NearestCrossing) -> void:
+ 	_events = events
+@@ -174,6 +175,17 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
+ 			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
+ 	var distance := event.global_position.distance_to(way.start())
+ 	var kind := _case_of(event, way, straight, place.street(), hers)
++	if event.row_id() == "homeless_yeller":
++		var zz_key := "%d:%d" % [event.get_instance_id(), kind]
++		if not _zz.has(zz_key):
++			_zz[zz_key] = true
++			var zz_s := FarSidewalk.new(_map, straight.nearest_to(at), straight.direction_at(at))
++			print("ZZSORT yeller id=%d case=%s at=%s tile=%s her=%s way_len=%.0f on=%s lateral=%.0f way_rate=%.2f far_rate=%.2f routes=%s straight_start=%s straight_len=%.0f straight_covers=%s straight_dist=%.0f straight_rate=%.2f vel=%s" % [
++					event.get_instance_id(), SeenCase.id_of(kind), str(at), str(_map.world_to_tile(at)), str(way.start()), way.length(), str(on), lateral,
++					event.loudest_at(place.street().farthest_lane_from(at)),
++					event.loudest_at(place.street().farthest_far_lane_from(at)) if place.street().has_a_far_side() else -1.0,
++					str(way.is_the_routes()), str(straight.start()), straight.length(), str(straight.covers(at)), straight.distance_to(at),
++					event.loudest_at(zz_s.farthest_lane_from(at)), str(event.travel_velocity())])
+ 	return SeenThing.new(event, kind, hers, distance, direction, place)
+ 
+ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool) -> SeenCase.Kind:
+diff --git i/src/ui/hud_lines.gd w/src/ui/hud_lines.gd
+index 50e067e83..2ac3967eb 100644
+--- i/src/ui/hud_lines.gd
++++ w/src/ui/hud_lines.gd
+@@ -162,6 +162,7 @@ func the_thought_stands(hint: StringName, direction: Vector2i, about: StringName
+ 	if not fading_on:
+ 		_stand_whole()
+ 	if not same:
++		print("ZZTHOUGHT t=%.2f hint=%s about=%s thing=%d" % [Time.get_ticks_msec() / 1000.0, hint, about, thing])
+ 		_stood = 0.0
+ 		_obsolete = false
+ 		if _glow_stands() and _asks_a_move(hint, about) \
+@@ -171,6 +172,8 @@ func the_thought_stands(hint: StringName, direction: Vector2i, about: StringName
+ 
+ ## The thought bubble came down.
+ func the_thought_is_down() -> void:
++	if _hint != &"":
++		print("ZZDOWN t=%.2f hint=%s about=%s" % [Time.get_ticks_msec() / 1000.0, _hint, _about])
+ 	_hint = &""
+ 	_direction = Vector2i.ZERO
+ 	_about = &""
+@@ -194,6 +197,8 @@ func the_thought_is_obsolete() -> void:
+ 
+ ## `thing`'s rim is drawn (`EventBus.rim_drawn`), or is no longer.
+ func rim_is_drawn(thing: int, drawn: bool) -> void:
++	if drawn != _rims.has(thing):
++		print("ZZRIM t=%.2f thing=%d drawn=%s standing_thought=%s/%s thing_of_thought=%d" % [Time.get_ticks_msec() / 1000.0, thing, str(drawn), _hint, _about, _thing])
+ 	if drawn:
+ 		_rims[thing] = true
+ 		_look_for_the_glow()
+@@ -277,6 +282,7 @@ func _look_for_the_glow() -> void:
+ 	for id: StringName in _glow_ids:
+ 		_ledger.record_show(id)
+ 	_glow_text = Texts.GLOW_LESSON_CROSS if crosses else Texts.GLOW_LESSON
++	print("ZZGLOW UP t=%.2f %s about=%s thing=%d" % [Time.get_ticks_msec() / 1000.0, "CROSS" if crosses else "PLAIN", _about, _thing])
+ 	_glow_left = GLOW_LINE_SECONDS
+ 	_glow_stood = 0.0
+ 	_glow_hint = _hint
+@@ -286,6 +292,7 @@ func _look_for_the_glow() -> void:
+ ## Ends the glow's line, giving back the shows it counted if it was shown less than `GLOW_COUNTED_AFTER_SECONDS`: the
+ ## seconds it stood under the run lesson are not shown and do not count.
+ func _end_the_glow() -> void:
++	print("ZZGLOW END t=%.2f stood=%.2f" % [Time.get_ticks_msec() / 1000.0, _glow_stood])
+ 	if _glow_stood < GLOW_COUNTED_AFTER_SECONDS:
+ 		for id: StringName in _glow_ids:
+ 			_ledger.refund_show(id)

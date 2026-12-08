@@ -1,0 +1,56 @@
+diff --git i/src/player/hints/seen_thing_watcher.gd w/src/player/hints/seen_thing_watcher.gd
+index 675d5172c..7cd09232e 100644
+--- i/src/player/hints/seen_thing_watcher.gd
++++ w/src/player/hints/seen_thing_watcher.gd
+@@ -70,6 +70,8 @@ func counted_as() -> StringName:
+ 		return hint
+ 	if _candidate.case() == SeenCase.Kind.FINE_QUIET:
+ 		return StringName("%s/%s" % [hint, SeenCase.id_of(_candidate.case())])
++	if OS.get_environment("ZZ_FABLE") == "1" and _candidate.case() == SeenCase.Kind.NOT_THAT_WAY:
++		return StringName("%s/%s/%s" % [hint, SeenCase.id_of(_candidate.case()), _candidate.row()])
+ 	return StringName("%s/%s" % [hint, _candidate.row()])
+ 
+ ## Overrides HintWatcher.shows_a_run.
+diff --git i/src/player/hints/seen_things.gd w/src/player/hints/seen_things.gd
+index 3882bd5c0..42a7d5e1c 100644
+--- i/src/player/hints/seen_things.gd
++++ w/src/player/hints/seen_things.gd
+@@ -53,6 +53,8 @@ var _partly := {}
+ var _seen := {}
+ var _spent := {}
+ var _found: Array[SeenThing] = []
++var _zz := {}
++var _zz_last := ""
+ 
+ func _init(events: EventManager, map: CityMap, crossings: NearestCrossing) -> void:
+ 	_events = events
+@@ -173,7 +175,12 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
+ 	var hers := lateral <= ON_HER_SIDEWALK_PX \
+ 			and _map.tile_at(_map.world_to_tile(at)) == GameEnums.TileType.SIDEWALK
+ 	var distance := event.global_position.distance_to(way.start())
++	_zz_last = ""
+ 	var kind := _case_of(event, way, straight, place.street(), hers)
++	var zz_key := "%d/%d/%s" % [event.get_instance_id(), kind, "h" if _zz_last != "" else ""]
++	if not _zz.has(zz_key):
++		_zz[zz_key] = true
++		print("ZZS row=%s id=%d case=%s at=%s her=%s %s" % [event.row_id(), event.get_instance_id(), SeenCase.id_of(kind), at, way.start(), _zz_last])
+ 	return SeenThing.new(event, kind, hers, distance, direction, place)
+ 
+ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool) -> SeenCase.Kind:
+@@ -196,6 +203,17 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
+ 	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= ON_HER_STREET_PX \
+ 			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
+ 			straight.direction_at(at)).farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
++		var zz_reach := -1.0
++		if _route_line != null:
++			var zz_line := _route_line.from(way.start(), 1.0e9)
++			if zz_line.size() >= 2:
++				var zz_ahead := HerWay.new(zz_line, true)
++				zz_reach = event.loudest_at(FarSidewalk.new(_map, zz_ahead.nearest_to(at),
++						zz_ahead.direction_at(at)).farthest_lane_from(at))
++				_zz_last = "ntw route_ahead_dist=%d route_ahead_rate=%.2f" % [int(zz_ahead.distance_to(at)), zz_reach]
++		if OS.get_environment("ZZ_OPUS") == "1" and zz_reach > Tuning.EXCITEMENT_DECAY_WALKING:
++			_zz_last += " HELD"
++			return SeenCase.Kind.NONE
+ 		return SeenCase.Kind.NOT_THAT_WAY
+ 	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE

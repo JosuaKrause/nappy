@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M2
+
+[RunState] run started, seed=28
+[Telemetry] /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-173433-seed28-v0.30.0-rc.11-212-g15a22b815-dirty/run.log
+[Main] 10 atlas pages held from startup in 29 ms
+[Main] city generated in 424 ms (seed 28)
+[DebugLayers] keys:  1 fields   2 shadows   3 bounding boxes   4 readout   5 routes   6 frame graph   7 event routes
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+[Main] day 1 started in 1445 ms (act 1): 380 events (31 live, 26 ahead), 200 crowd, 210s | calm: 1 forest, 1 quiet_square, 3 courtyard, 4 park | closed: roadworks v(11,6)
+ZZTHOUGHT t=5.02 hint=walk_past about=fine_quiet thing=899745331044
+ZZDOWN t=8.78 hint=walk_past about=fine_quiet
+ZZRIM t=10.21 thing=961636481774 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=10.58 thing=961636481774 drawn=false standing_thought=/ thing_of_thought=0
+[Telemetry] burst started: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-173433-seed28-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-10625757-001
+ZZTHOUGHT t=10.78 hint=walk_past about=fine_far thing=877079311037
+ZZTHOUGHT t=11.85 hint=cross_street about= thing=0
+ZZRIM t=12.19 thing=877079311037 drawn=true standing_thought=cross_street/ thing_of_thought=0
+ZZTHOUGHT t=12.93 hint=walk_wide about=cross thing=1025943552659
+[Telemetry] burst complete: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-173433-seed28-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-10625757-001 (36 frames)
+[Telemetry] burst started: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-173433-seed28-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-14026225-002
+ZZRIM t=14.66 thing=994184281954 drawn=true standing_thought=walk_wide/cross thing_of_thought=1025943552659
+ZZRIM t=14.69 thing=951435934086 drawn=true standing_thought=walk_wide/cross thing_of_thought=1025943552659
+ZZTHOUGHT t=14.78 hint=use_zebra about= thing=0
+ZZRIM t=14.92 thing=994184281954 drawn=false standing_thought=use_zebra/ thing_of_thought=0
+ZZRIM t=15.00 thing=951435934086 drawn=false standing_thought=use_zebra/ thing_of_thought=0
+ZZRIM t=15.16 thing=877079311037 drawn=false standing_thought=use_zebra/ thing_of_thought=0
+ZZDOWN t=16.58 hint=use_zebra about=
+[Telemetry] burst complete: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-173433-seed28-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-14026225-002 (36 frames)
+ZZRIM t=20.02 thing=943013771354 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=20.48 thing=943013771354 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=20.88 thing=967693056960 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=20.98 thing=972541672554 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=21.21 thing=967693056960 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=21.28 thing=971434376258 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=21.38 thing=972541672554 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=21.69 thing=971434376258 drawn=false standing_thought=/ thing_of_thought=0
+ZZTHOUGHT t=21.75 hint=cross_street about= thing=0
+ZZDOWN t=25.78 hint=cross_street about=
+ZZRIM t=31.75 thing=995945889694 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=31.82 thing=995358687114 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=32.18 thing=995358687114 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=32.18 thing=995945889694 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=34.55 thing=955378579986 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=35.75 thing=955378579986 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=36.15 thing=973397310600 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=36.52 thing=982222126526 drawn=true standing_thought=/ thing_of_thought=0
+[AutoScreenshot] wrote /tmp/fable-glow-no-moment/s28-crossing.png (1280x720) after 32.0s
+wrote /tmp/fable-glow-no-moment/s28-crossing.png
+The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md

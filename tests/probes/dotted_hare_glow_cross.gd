@@ -30,6 +30,13 @@ extends RefCounted
 ## - `SHOWS`: the walk's bubbles in turn, `hint/case/row` each with its up second and its stand.
 ## - `RIM`: each thing's rim, the first and last second it is drawn and its seconds in all.
 ## - `TEXT`: the longest unbroken stretch of text and the frames that held two texts.
+## - `NOTTHATWAY`: each thing sorted *not that way*, keyed by the thing (`SeenThing.id()`, never by its row), its row and
+##   whether its thought was said; whether another thing of that row was later sorted *cross*, *between* or *keep away*
+##   and whether that one's thought was said. A walk is `lost` when a *not that way* thought was said and another thing
+##   of its row was passed with no thought.
+##
+## `GLOW_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
+## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
 ## Per kind of walk it prints `HELD`, counted from the lines said and not refunded, never from the ledger as the walk
 ## ends (a walk that said the cross text alone and one that said both texts end with the same ledger): the walks that
@@ -115,22 +122,23 @@ func run(t: TestRunner) -> void:
 			seeds.append(value)
 		seeds.append_array(MORE_SEEDS)
 	var crowd := OS.get_environment("GLOW_CROWD") != ""
+	var day := 2 if OS.get_environment("GLOW_DAY") == "2" else 1
 	var modes: Array[Mode] = [Mode.LINE, Mode.CROSSING]
 	var results: Dictionary = {}
 	for mode in modes:
 		results[mode] = []
 	for seed_value in seeds:
 		for mode in modes:
-			var walk := Walk.new(t, seed_value, crowd, mode)
+			var walk := Walk.new(t, seed_value, day, crowd, mode)
 			var kept: Array = results[mode]
 			kept.append(walk.walk())
 	for mode in modes:
 		var kept: Array = results[mode]
-		_say_what_held(crowd, mode, kept)
+		_say_what_held(day, crowd, mode, kept)
 	t.check(true, "a probe asserts nothing")
 
 ## What the walks of one kind held, tallied from the lines each said and did not have refunded.
-static func _say_what_held(crowd: bool, mode: Mode, results: Array) -> void:
+static func _say_what_held(day: int, crowd: bool, mode: Mode, results: Array) -> void:
 	var cross := 0
 	var plain := 0
 	var both := 0
@@ -141,9 +149,15 @@ static func _say_what_held(crowd: bool, mode: Mode, results: Array) -> void:
 	var refunded_plain_then_cross := 0
 	var two := 0
 	var tally: Array[String] = []
+	var lost_walks: Array[String] = []
+	var ntw_walks := 0
 	for entry: Dictionary in results:
 		if entry.is_empty():
 			continue
+		if bool(entry.get("ntw_said", false)):
+			ntw_walks += 1
+		if bool(entry.get("ntw_lost", false)):
+			lost_walks.append(str(int(entry["seed"])))
 		var counted_cross := false
 		var counted_plain := false
 		var any_refunded := false
@@ -174,23 +188,26 @@ static func _say_what_held(crowd: bool, mode: Mode, results: Array) -> void:
 		refunded_walks += 1 if any_refunded else 0
 		refunded_plain_then_cross += 1 if after_refund else 0
 		two += int(entry.get("two_texts", 0))
-	print(("HELD day 1 [%s] %s, %d walks: said the cross text %d; said the plain text %d; said both %d; nothing counted %d "
+	print(("HELD day %d [%s] %s, %d walks: said the cross text %d; said the plain text %d; said both %d; nothing counted %d "
 			+ "(no moment %d, a refunded line only %d); walks with a refunded line %d; a refunded plain line then the "
-			+ "cross text %d; frames holding two texts %d") % ["crowd" if crowd else "bare", Mode.keys()[mode],
+			+ "cross text %d; frames holding two texts %d") % [day, "crowd" if crowd else "bare", Mode.keys()[mode],
 			results.size(), cross, plain, both, nothing, no_moment, refunded_only, refunded_walks,
 			refunded_plain_then_cross, two])
-	print("HELDNONE day 1 %s: seeds with no moment: %s" % [Mode.keys()[mode], " ".join(tally)])
+	print("HELDNONE day %d %s: seeds with no moment: %s" % [day, Mode.keys()[mode], " ".join(tally)])
+	print("NTWSUMMARY day %d [%s] %s, %d walks: a not-that-way thought said on %d; lost (another thing of its row passed with no thought) on %d: %s" % [
+			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), ntw_walks, lost_walks.size(),
+			" ".join(lost_walks)])
 
-static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
+static func _rng(seed_value: int, day: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%s" % [seed_value, 1, stream])
+	rng.seed = hash("%d:%d:%s" % [seed_value, day, stream])
 	return rng
 
 class Walk:
 	extends RefCounted
 	var _t: TestRunner
 	var _seed: int
-	var _day := 1
+	var _day: int
 	var _crowd_on: bool
 	var _mode: DottedHareGlowCross.Mode
 	var _clock := 0.0
@@ -245,6 +262,10 @@ class Walk:
 	var _glow_end := -1.0
 	var _glow_report := {}
 	var _park_up := -1.0
+	## Each sighting of a thing, in order, as the probe's own look sorts it: the thing's id, its row, its case and the
+	## second; and the thoughts said about a thing: its id and the case the thought named.
+	var _sorts: Array[Dictionary] = []
+	var _thoughts_said: Array[Dictionary] = []
 	var _two_texts := 0
 	var _stretch_from := -1.0
 	var _longest := 0.0
@@ -254,9 +275,10 @@ class Walk:
 	var _trail: Array[Vector2] = []
 	var _trail_every := 0.0
 
-	func _init(t: TestRunner, seed_value: int, crowd: bool, mode: DottedHareGlowCross.Mode) -> void:
+	func _init(t: TestRunner, seed_value: int, day: int, crowd: bool, mode: DottedHareGlowCross.Mode) -> void:
 		_t = t
 		_seed = seed_value
+		_day = day
 		_crowd_on = crowd
 		_mode = mode
 
@@ -280,13 +302,15 @@ class Walk:
 			print("BUBBLES %s: no route" % _tag())
 			city.free()
 			return {}
+		if _day == 2:
+			GivenRun.settled(run, 1, first.park_block())
 		city.use_tutorial_walks(walks)
 		var state := CityState.new()
 		state.begin_day(city.map().plans_by_block(), _day)
-		city.start_day(state, _day, DottedHareGlowCross._rng(_seed, "closures"))
+		city.start_day(state, _day, DottedHareGlowCross._rng(_seed, _day, "closures"))
 		var consumed: Array[String] = []
 		_events = RunCity.events(city)
-		_events.start_day(DaySpec.for_day(_day), DottedHareGlowCross._rng(_seed, "events"), consumed,
+		_events.start_day(DaySpec.for_day(_day), DottedHareGlowCross._rng(_seed, _day, "events"), consumed,
 				city.map().doorstep_world_position())
 		var at_dawn := _events.plans().size()
 		_crowd = RunCity.crowd(city)
@@ -589,6 +613,7 @@ class Walk:
 	## What a walk answers and prints beside its lines.
 	func _report() -> Dictionary:
 		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said}
+		result.merge(_not_that_way_report())
 		for id: int in _rim_first:
 			var row: String = _rows.get(id, "?")
 			if row == "crowd":
@@ -608,6 +633,44 @@ class Walk:
 
 	# ---------------------------------------------------------------- sights etc ---
 
+	## The second a thought of one of `cases` went up about the thing `id`, or -1.0 when none did.
+	func _said_about(id: int, cases: Array[StringName]) -> float:
+		for line in _thoughts_said:
+			if int(line["id"]) == id and cases.has(StringName(line["case"])):
+				return float(line["at"])
+		return -1.0
+
+	## `NOTTHATWAY`: per thing sorted *not that way* (keyed by the thing), its row and whether its thought was said, and
+	## whether another thing of that row was sorted *cross*, *between* or *keep away* after it, and whether that one's
+	## thought was said. `ntw_said` holds when some such thought was said, `ntw_lost` when a thing of its row was passed
+	## with no thought after it.
+	func _not_that_way_report() -> Dictionary:
+		var passing: Array[StringName] = [&"cross", &"between", &"keep_away"]
+		var ntw: Array[StringName] = [&"not_that_way"]
+		var any_said := false
+		var lost := false
+		var parts: Array[String] = []
+		for first in _sorts:
+			if int(first["case"]) != SeenCase.Kind.NOT_THAT_WAY:
+				continue
+			var said_at := _said_about(int(first["id"]), ntw)
+			any_said = any_said or said_at >= 0.0
+			var part := "thing %d %s sorted at %.1f, thought %s" % [int(first["id"]), first["row"], float(first["at"]),
+					"said at %.1f" % said_at if said_at >= 0.0 else "not said"]
+			for other in _sorts:
+				if int(other["id"]) == int(first["id"]) or String(other["row"]) != String(first["row"]) \
+						or float(other["at"]) < float(first["at"]) \
+						or not SeenCase.to_avoid().has(other["case"]) or int(other["case"]) == SeenCase.Kind.NOT_THAT_WAY:
+					continue
+				var other_said := _said_about(int(other["id"]), passing)
+				part += "; later thing %d %s at %.1f, thought %s" % [int(other["id"]), SeenCase.id_of(other["case"]),
+						float(other["at"]), "said at %.1f" % other_said if other_said >= 0.0 else "not said"]
+				lost = lost or (said_at >= 0.0 and other_said < 0.0)
+			parts.append(part)
+		if not parts.is_empty():
+			print("NOTTHATWAY %s: %s | %s" % [_tag(), " | ".join(parts), "LOST" if lost else "kept"])
+		return {"ntw_said": any_said, "ntw_lost": lost}
+
 	## Notes each thing at its first sight, as a look of the probe's own sorts it: the walk's second, its row, its
 	## case and how far it stands from her. The thought's own second is the `UP` line.
 	func _note_the_sights() -> void:
@@ -622,6 +685,7 @@ class Walk:
 			_sights.spend(thing)
 			if not _sighted.has(thing.id()):
 				_sighted[thing.id()] = true
+				_sorts.append({"id": thing.id(), "row": thing.row(), "case": thing.case(), "at": _clock})
 				_lines.append("%5.1f SIGHT %s/%s, %.0f px away" % [_clock, SeenCase.id_of(thing.case()), thing.row(),
 						thing.distance()])
 
@@ -651,6 +715,7 @@ class Walk:
 		var instance := instance_from_id(thing) as EventInstance
 		var row := instance.row_id() if instance != null else "-"
 		var gap := _player.global_position.distance_to(instance.body_position()) if instance != null else 0.0
+		_thoughts_said.append({"id": thing, "hint": hint, "case": about, "at": _clock})
 		_standing = "%s/%s/%s" % [hint, about if about != &"" else "-", row]
 		_standing_from = _clock
 		_lines.append("%5.1f UP %s dir %s, %.0f px away" % [_clock, _standing, direction, gap])

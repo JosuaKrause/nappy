@@ -339,6 +339,7 @@ func run(t: TestRunner) -> void:
 	_test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t)
 	_test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
+	_test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought(t)
 	_test_a_seen_things_thought_is_obsolete_only_when_she_does_it_or_it_is_behind_her(t)
 	_test_a_thing_that_goes_away_while_its_thought_stands_is_still_given_back(t)
 	_test_each_watcher_names_the_thing_it_is_about(t)
@@ -1622,6 +1623,65 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 			"and counted under its case, a few times a run, since a scaffold and a skip are one lesson")
 	t.check(fine.rests_after_another(), "a harmless thought rests after another")
 	plain.free_all()
+
+## A route that runs down her street and turns off it, the way `test_seen_things.gd` lays one.
+func _route_that_turns_off() -> FakeLineRoute:
+	var p := CityMap.period()
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 6), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p - 2, p + 10, 6, 6), 6, Vector2i.RIGHT, false)
+	route.lay(Rect2i(p + 4, p + 12, 10, 2), 7, Vector2i.RIGHT, true)
+	return route
+
+## A loud thing of `row` on the street straight on, past the turn the route takes, whose field is too weak to
+## reach the route's own line: the thing *not that way* is named for.
+func _loud_straight_on(row: String) -> _Door:
+	var thing := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, row)
+	thing.loudest_reach = 90.0
+	thing.heard = 90.0
+	return thing
+
+## **A *not that way* thought is counted under its own id, once a run, apart from its row's passing thought**: a
+## second thing of the same row, to keep away from, is counted under the row's own id, in either order, so the
+## lesson's man shouting keeps his thought after another man shouting off her way has had his.
+func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought(t: TestRunner) -> void:
+	var her := _her_at(2)
+	var route := _route_that_turns_off()
+	var off_way := _loud_straight_on("dog_walker")
+	var alone := _seeing(off_way, her)
+	var watcher := _avoid(alone, SeenThings.Where.ANYWHERE)
+	watcher.begin_walk(route)
+	t.check(_asked_after_a_step(watcher, her), "a loud thing on the street straight on is asked for")
+	t.check(watcher.counted_as() == &"walk_wide/not_that_way/dog_walker" and watcher.shows_a_run() == 1,
+			"and counted under its own id, once a run (%s)" % [watcher.counted_as()])
+	watcher.shown()
+	t.check(watcher.about() == &"not_that_way", "the shown thought names its case")
+	alone.free_all()
+	for off_way_first: bool in [false, true]:
+		var far := _loud_straight_on("dog_walker")
+		var near := _seen_thing(_her_at(7) + Vector2(-16.0, 0.0), 10.0, "dog_walker")
+		var both := _seeing(far, her)
+		var pair := _avoid(both, SeenThings.Where.ANYWHERE)
+		pair.begin_walk(route)
+		var ids: Array[StringName] = []
+		var about: Array[StringName] = []
+		var first: Array[EventInstance] = [far]
+		if not off_way_first:
+			first.append(near)
+		var second: Array[EventInstance] = [near, far]
+		for step in 2:
+			both.events.show_things(first if step == 0 else second)
+			if _asked_after_a_step(pair, her):
+				ids.append(pair.counted_as())
+				pair.shown()
+				about.append(pair.about())
+		t.check(ids.size() == 2 and ids[0] != ids[1],
+				"two things of one row, one not that way and one passed, are counted under two ids (%s, %s)" % [
+				ids, about])
+		t.check(about.has(&"not_that_way") and about.size() == 2 and about[0] != about[1],
+				"one of the two is not that way and the other is a passing case (%s)" % [about])
+		both.free_all()
+		near.free()
 
 ## **A thing that goes away while its thought stands** (freed, as a unit torn down is) leaves the thought's
 ## counting, its subject and its give-back safe: they read what was taken when the thing was sorted, so

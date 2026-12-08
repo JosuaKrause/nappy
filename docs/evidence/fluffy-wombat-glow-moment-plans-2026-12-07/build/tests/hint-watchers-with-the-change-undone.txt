@@ -1,0 +1,10 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+-- test_hint_watchers.gd                   1513 ms
+
+FAIL  and counted under its own id, once a run (walk_wide/dog_walker)
+FAIL  two things of one row, one not that way and one passed, are counted under two ids ([&"walk_wide/dog_walker", &"walk_wide/dog_walker"], [&"keep_away", &"not_that_way"])
+FAIL  two things of one row, one not that way and one passed, are counted under two ids ([&"walk_wide/dog_walker", &"walk_wide/dog_walker"], [&"not_that_way", &"keep_away"])
+317 checks, 3 failures
+PARTIAL RUN — only suites matching test_hint_watchers. Not a green build.

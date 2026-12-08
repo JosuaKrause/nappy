@@ -1,0 +1,41 @@
+# Opus's flips-1-150.txt, each line read per thing (instance id) from critique-33-seeds-base.txt: is the thing sorted
+# not that way the same thing that later sorts cross, between or keep away ("same"), or another thing of that row ("other")?
+# "route ahead": Opus's own test at the not-that-way sort, the route's line from her to its end, the rate at the farthest
+# lane of its sidewalk nearest the thing; the rule holds the thought back only above 6.0 (Tuning.EXCITEMENT_DECAY_WALKING).
+# Runs: GLOW_SEEDS=11,15,17,20,27,38,50,51,53,61,63,67,71,84,88,90,103,108,110,121,130,139,140,1049,1079,1108,1109,1137,1149,1171,1191,1245,1284 tools/test.sh probes/dotted_hare_glow_cross.gd, with critique-scratch.patch.txt applied:
+#   base (no switch), opus (ZZ_OPUS=1), both (ZZ_OPUS=1 ZZ_FABLE=1).
+said   11 CROSSING leaf_blower: other thing; not-that-way thing at (1824,2992), route ahead 300 px off, rate there 0; passed thing at (2032,2272), 749 px from the first
+said   15 LINE leaf_blower: other thing; not-that-way thing at (1680,2400), route ahead 212 px off, rate there 0; passed thing at (1680,1824), 576 px from the first
+said   15 CROSSING leaf_blower: other thing; not-that-way thing at (1680,2400), route ahead 212 px off, rate there 0; passed thing at (1680,1824), 576 px from the first
+unsaid 17 LINE homeless_yeller: other thing; not-that-way thing at (3495,2736), route ahead 327 px off, rate there 0; passed thing at (3152,1845), 955 px from the first
+unsaid 17 CROSSING homeless_yeller: other thing; not-that-way thing at (3411,2736), route ahead 243 px off, rate there 0; passed thing at (3152,1956), 822 px from the first
+said   20 CROSSING leaf_blower: other thing; not-that-way thing at (1824,2992), route ahead 300 px off, rate there 0; passed thing at (1776,1376), 1617 px from the first
+unsaid 27 CROSSING homeless_yeller: other thing; not-that-way thing at (2864,3221), route ahead 332 px off, rate there 0; passed thing at (3152,3678), 540 px from the first
+unsaid 50 CROSSING leaf_blower: other thing; not-that-way thing at (3168,2576), route ahead 272 px off, rate there 0; passed thing at (3344,3168), 618 px from the first
+unsaid 51 LINE leaf_blower: other thing; not-that-way thing at (3440,2720), route ahead 272 px off, rate there 0; passed thing at (3376,2400), 326 px from the first
+unsaid 51 CROSSING leaf_blower: other thing; not-that-way thing at (3440,2720), route ahead 272 px off, rate there 0; passed thing at (3376,2400), 326 px from the first
+unsaid 53 CROSSING leaf_blower: other thing; not-that-way thing at (1680,2848), route ahead 300 px off, rate there 0; passed thing at (2000,2272), 659 px from the first
+said   61 LINE homeless_yeller: other thing; not-that-way thing at (1520,3207), route ahead 333 px off, rate there 0; passed thing at (1808,3777), 639 px from the first
+said   63 LINE homeless_yeller: other thing; not-that-way thing at (3600,3164), route ahead 353 px off, rate there 0; passed thing at (3152,3741), 731 px from the first
+said   63 CROSSING homeless_yeller: other thing; not-that-way thing at (3600,3159), route ahead 355 px off, rate there 0; passed thing at (3152,3633), 652 px from the first
+said   67 LINE homeless_yeller: other thing; not-that-way thing at (1694,3152), route ahead 208 px off, rate there 0; passed thing at (1808,3777), 635 px from the first
+said   67 CROSSING homeless_yeller: same thing; not-that-way thing at (1685,3152), route ahead 215 px off, rate there 1.27; passed thing at (1808,3666), 529 px from the first
+unsaid 71 LINE leaf_blower: other thing; not-that-way thing at (1680,2720), route ahead 272 px off, rate there 0; passed thing at (1680,1824), 896 px from the first
+unsaid 71 CROSSING leaf_blower: other thing; not-that-way thing at (1680,2720), route ahead 272 px off, rate there 0; passed thing at (1680,1824), 896 px from the first
+unsaid 88 LINE homeless_yeller: other thing; not-that-way thing at (1697,2704), route ahead 255 px off, rate there 0; passed thing at (1808,1803), 908 px from the first
+unsaid 88 CROSSING homeless_yeller: other thing; not-that-way thing at (1686,2704), route ahead 266 px off, rate there 0; passed thing at (1808,1914), 799 px from the first
+said   88 CROSSING leaf_blower: other thing; not-that-way thing at (1824,2960), route ahead 272 px off, rate there 0; passed thing at (1744,1376), 1586 px from the first
+said   90 CROSSING leaf_blower: other thing; not-that-way thing at (1824,2608), route ahead 272 px off, rate there 0; passed thing at (2032,3296), 719 px from the first
+said   103 LINE homeless_yeller: other thing; not-that-way thing at (1520,2319), route ahead 318 px off, rate there 0; passed thing at (1808,1803), 591 px from the first
+said   103 CROSSING homeless_yeller: other thing; not-that-way thing at (1520,2340), route ahead 325 px off, rate there 0; passed thing at (1808,1914), 514 px from the first
+unsaid 108 LINE homeless_yeller: other thing; not-that-way thing at (3600,3274), route ahead 311 px off, rate there 0; passed thing at (3152,3741), 647 px from the first
+unsaid 108 CROSSING homeless_yeller: other thing; not-that-way thing at (3600,3203), route ahead 335 px off, rate there 0; passed thing at (3152,3633), 621 px from the first
+unsaid 110 CROSSING homeless_yeller: same thing; not-that-way thing at (2704,2920), route ahead 250 px off, rate there 0; passed thing at (3152,1956), 1063 px from the first
+unsaid 121 LINE leaf_blower: other thing; not-that-way thing at (1776,2720), route ahead 176 px off, rate there 3.37; passed thing at (2032,2272), 516 px from the first
+unsaid 121 CROSSING leaf_blower: other thing; not-that-way thing at (1776,2720), route ahead 176 px off, rate there 3.37; passed thing at (2032,2272), 516 px from the first
+unsaid 130 CROSSING leaf_blower: other thing; not-that-way thing at (3472,2848), route ahead 329 px off, rate there 0; passed thing at (3088,1952), 975 px from the first
+unsaid 139 LINE homeless_yeller: other thing; not-that-way thing at (3600,3274), route ahead 311 px off, rate there 0; passed thing at (3152,3741), 647 px from the first
+unsaid 139 CROSSING homeless_yeller: other thing; not-that-way thing at (3600,3203), route ahead 335 px off, rate there 0; passed thing at (3152,3633), 621 px from the first
+unsaid 140 LINE homeless_yeller: same thing; not-that-way thing at (3504,3312), route ahead 210 px off, rate there 0; passed thing at (3152,3741), 555 px from the first
+# tally: {"sameSaid":1,"sameUnsaid":2,"otherSaid":12,"otherUnsaid":18,"unknown":0}
+# not-that-way sorts in the 66 walks: 176; with the route ahead's rate above 6.0: 0; held in the opus run: 0; thoughts base 347, opus 347, both 378

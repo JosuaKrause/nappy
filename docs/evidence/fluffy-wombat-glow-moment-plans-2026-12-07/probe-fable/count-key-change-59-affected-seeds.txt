@@ -1,0 +1,1218 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=8
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 8 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 8 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 8 [bare] LINE: leaf_blower drawn 16.4..18.7, 2.4 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 8 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 8 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=8
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 8 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 16.6..20.6 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 8 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 8 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 8 [bare] CROSSING: leaf_blower drawn 21.3..23.6, 2.4 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 8 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 8 [bare] CROSSING: nothing
+[RunState] run started, seed=16
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 16 [bare] LINE: walk_past/fine_far/market_stall 1.6..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 21.7..22.8 | walk_wide/not_that_way/cafe_tables 22.8..26.1
+RIM day 1 seed 16 [bare] LINE: homeless_yeller drawn 2.9..5.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 16 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 16 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 16 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 16 [bare] LINE: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=16
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 16 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.1..13.1 | way_to_park/-/- 26.6..27.7 | walk_wide/not_that_way/cafe_tables 27.7..31.0
+RIM day 1 seed 16 [bare] CROSSING: homeless_yeller drawn 2.9..8.8, 6.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 16 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 16 [bare] CROSSING: leaf_blower drawn 9.4..11.6, 2.3 s in all, 0.4 s of them on a crosswalk
+RIM day 1 seed 16 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 16 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 16 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 16 [bare] CROSSING: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded
+[RunState] run started, seed=20
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 20 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..22.2 | walk_wide/keep_away/leaf_blower 22.2..23.8
+RIM day 1 seed 20 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [bare] LINE: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [bare] LINE: leaf_blower drawn 21.1..24.6, 3.6 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 20 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 20 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=20
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 20 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | way_to_park/-/- 26.0..27.1 | walk_wide/keep_away/leaf_blower 27.1..28.7
+RIM day 1 seed 20 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 20 [bare] CROSSING: leaf_blower drawn 20.9..22.0, 1.2 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 20 [bare] CROSSING: leaf_blower drawn 26.0..29.5, 3.6 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 20 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 20 [bare] CROSSING: 27.6 keep_away/leaf_blower PLAIN stood 2.8 s
+[RunState] run started, seed=24
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 24 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..22.2 | walk_wide/not_that_way/leaf_blower 22.2..25.5
+RIM day 1 seed 24 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 24 [bare] LINE: leaf_blower drawn 21.8..23.3, 1.6 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 24 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 24 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=24
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 24 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..27.1 | walk_wide/not_that_way/leaf_blower 27.1..30.4
+RIM day 1 seed 24 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 24 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 24 [bare] CROSSING: market_stall drawn 9.9..10.4, 0.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 24 [bare] CROSSING: leaf_blower drawn 26.7..28.2, 1.6 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 24 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 24 [bare] CROSSING: nothing
+[RunState] run started, seed=28
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 28 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 28 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 28 [bare] LINE: leaf_blower drawn 9.7..10.8, 1.2 s in all, 0.2 s of them on a crosswalk
+TEXT day 1 seed 28 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 28 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=28
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 28 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 28 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 28 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 28 [bare] CROSSING: leaf_blower drawn 14.6..15.5, 1.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 28 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 28 [bare] CROSSING: nothing
+[RunState] run started, seed=34
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(7, 7) slot_tiles=16 own=8 refused={ "RouteLineRule": 8 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 34 [bare] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 34 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 34 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 34 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=34
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(7, 7) slot_tiles=16 own=8 refused={ "RouteLineRule": 8 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 34 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 34 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 34 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 34 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 34 [bare] CROSSING: nothing
+[RunState] run started, seed=35
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 35 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 35 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 35 [bare] LINE: leaf_blower drawn 22.3..23.0, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 1 seed 35 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 35 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=35
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 35 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 35 [bare] CROSSING: homeless_yeller drawn 5.4..9.1, 3.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 35 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 35 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 35 [bare] CROSSING: leaf_blower drawn 27.2..27.9, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 1 seed 35 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 35 [bare] CROSSING: nothing
+[RunState] run started, seed=38
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 38 [bare] LINE: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..5.4 | walk_wide/cross/dog_walker 5.4..9.0 | walk_wide/not_that_way/cafe_tables 10.9..14.9 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 38 [bare] LINE: homeless_yeller drawn 5.6..8.3, 2.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 38 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 38 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 38 [bare] LINE: longest unbroken stretch 10.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 38 [bare] LINE: 7.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=38
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 38 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | cross_street/-/- 9.5..12.8 | walk_wide/not_that_way/cafe_tables 16.6..20.6 | way_to_park/-/- 27.4..31.4
+RIM day 1 seed 38 [bare] CROSSING: market_stall drawn 9.2..10.4, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 38 [bare] CROSSING: dog_walker drawn 10.9..12.8, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 38 [bare] CROSSING: homeless_yeller drawn 11.0..13.4, 2.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 38 [bare] CROSSING: homeless_yeller drawn 21.0..26.2, 5.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 38 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 38 [bare] CROSSING: nothing
+[RunState] run started, seed=44
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 55) walks=[(3152.0, 1776.0), (3152.0, 1968.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 44 [bare] LINE: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 44 [bare] LINE: homeless_yeller drawn 1.2..3.8, 2.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 44 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 44 [bare] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 44 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 44 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.7 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=44
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 55) walks=[(3152.0, 1776.0), (3152.0, 1968.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 44 [bare] CROSSING: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 44 [bare] CROSSING: homeless_yeller drawn 1.2..7.1, 4.7 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 44 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 44 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 44 [bare] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 44 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 44 [bare] CROSSING: 1.7 between/homeless_yeller PLAIN stood 2.7 s
+[RunState] run started, seed=60
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 60 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 60 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 60 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 60 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=60
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 60 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 60 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 60 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 60 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 60 [bare] CROSSING: nothing
+[RunState] run started, seed=61
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 61 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/homeless_yeller 12.2..16.2 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 61 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 61 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 61 [bare] LINE: leaf_blower drawn 21.6..22.2, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 61 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 61 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=61
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 61 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/cafe_tables 9.2..10.3 | cross_street/-/- 10.3..12.0 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 61 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 61 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 61 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 61 [bare] CROSSING: leaf_blower drawn 26.5..27.1, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 61 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 61 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=63
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 63 [bare] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/homeless_yeller 12.0..16.0 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 63 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 63 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 63 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 63 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=63
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 63 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/homeless_yeller 16.9..20.9 | walk_wide/keep_away/homeless_yeller 21.0..25.0 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 63 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 63 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 63 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 63 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 63 [bare] CROSSING: 22.9 keep_away/homeless_yeller PLAIN stood 3.0 s
+[RunState] run started, seed=67
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 67 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/homeless_yeller 10.9..14.9 | walk_wide/between/homeless_yeller 16.8..19.6 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 67 [bare] LINE: leaf_blower drawn 1.8..3.9, 2.2 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 67 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 67 [bare] LINE: leaf_blower drawn 10.3..10.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 67 [bare] LINE: homeless_yeller drawn 12.0..12.7, 0.8 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 67 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 67 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 67 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=67
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 67 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/homeless_yeller 15.8..19.8 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 67 [bare] CROSSING: leaf_blower drawn 1.8..6.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 67 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 67 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 67 [bare] CROSSING: leaf_blower drawn 15.4..15.7, 0.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 67 [bare] CROSSING: homeless_yeller drawn 16.3..18.2, 2.0 s in all, 1.3 s of them on a crosswalk
+RIM day 1 seed 67 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 67 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 67 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=77
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 77 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 77 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 77 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 77 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=77
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 77 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/cafe_tables 8.6..9.7 | cross_street/-/- 9.7..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 77 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 77 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 77 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 77 [bare] CROSSING: nothing
+[RunState] run started, seed=84
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 84 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 11.7..15.7 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 84 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 84 [bare] LINE: homeless_yeller drawn 12.9..13.3, 0.5 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 84 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 84 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=84
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 84 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/homeless_yeller 16.6..20.6 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 84 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 84 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 84 [bare] CROSSING: homeless_yeller drawn 17.7..18.1, 0.5 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 84 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 84 [bare] CROSSING: nothing
+[RunState] run started, seed=85
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(4, 7) slot_tiles=16 own=7 refused={ "RouteLineRule": 7 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 85 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 85 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 85 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 85 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=85
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(4, 7) slot_tiles=16 own=7 refused={ "RouteLineRule": 7 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 85 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/cafe_tables 10.2..14.2 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 85 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 85 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 85 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 85 [bare] CROSSING: nothing
+[RunState] run started, seed=103
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 103 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 13.0..16.6 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 103 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 103 [bare] LINE: cafe_tables drawn 9.9..10.7, 0.9 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 103 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 103 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 103 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=103
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 103 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | walk_wide/not_that_way/homeless_yeller 17.9..20.5 | walk_wide/between/homeless_yeller 20.5..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 103 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 103 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 103 [bare] CROSSING: leaf_blower drawn 10.1..10.5, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 103 [bare] CROSSING: cafe_tables drawn 14.8..15.6, 0.9 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 103 [bare] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 103 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 103 [bare] CROSSING: 21.6 between/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=116
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 116 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 116 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 116 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 116 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=116
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 116 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/market_stall 16.6..20.6 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 116 [bare] CROSSING: leaf_blower drawn 6.2..8.3, 2.2 s in all, 0.5 s of them on a crosswalk
+RIM day 1 seed 116 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 116 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 116 [bare] CROSSING: leaf_blower drawn 20.9..21.9, 1.1 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 116 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 116 [bare] CROSSING: nothing
+[RunState] run started, seed=1023
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1023 [bare] LINE: walk_wide/keep_away/homeless_yeller 0.7..3.8 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1023 [bare] LINE: homeless_yeller drawn 2.2..5.6, 3.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1023 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1023 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1023 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1023 [bare] LINE: 2.6 keep_away/homeless_yeller PLAIN stood 1.8 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1023
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1023 [bare] CROSSING: walk_wide/keep_away/homeless_yeller 0.7..3.8 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/cafe_tables 8.6..9.7 | cross_street/-/- 9.7..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1023 [bare] CROSSING: homeless_yeller drawn 2.2..8.9, 6.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1023 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1023 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1023 [bare] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1023 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1023 [bare] CROSSING: 2.6 keep_away/homeless_yeller PLAIN stood 1.8 s
+[RunState] run started, seed=1035
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(4, 7) slot_tiles=16 own=8 refused={ "RouteLineRule": 8 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 1035 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 1035 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1035 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1035 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1035
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(4, 7) slot_tiles=16 own=8 refused={ "RouteLineRule": 8 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 1035 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.1..10.2 | cross_street/-/- 10.2..12.0 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 1035 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1035 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1035 [bare] CROSSING: leaf_blower drawn 10.4..11.6, 1.3 s in all, 0.4 s of them on a crosswalk
+TEXT day 1 seed 1035 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1035 [bare] CROSSING: nothing
+[RunState] run started, seed=1047
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(4, 5) slot_tiles=16 own=7 refused={ "RouteLineRule": 7 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 8, "UnusedCalmRule": 8 }
+SHOWS day 1 seed 1047 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1047 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1047 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1047 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1047
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=NONE walks=- box=(4, 5) slot_tiles=16 own=7 refused={ "RouteLineRule": 7 }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 8, "UnusedCalmRule": 8 }
+SHOWS day 1 seed 1047 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1047 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1047 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1047 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1047 [bare] CROSSING: nothing
+[RunState] run started, seed=1049
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 52) walks=[(1808.0, 1680.0), (1808.0, 1936.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1049 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 13.0..16.3 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..22.2 | walk_wide/keep_away/leaf_blower 22.2..23.6
+RIM day 1 seed 1049 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1049 [bare] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1049 [bare] LINE: leaf_blower drawn 21.3..24.0, 2.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1049 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1049 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1049
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 52) walks=[(1808.0, 1680.0), (1808.0, 1936.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1049 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/homeless_yeller 17.7..21.7 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..27.1 | walk_wide/keep_away/leaf_blower 27.1..28.5
+RIM day 1 seed 1049 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1049 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1049 [bare] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1049 [bare] CROSSING: leaf_blower drawn 26.2..28.9, 2.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1049 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1049 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1065
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1065 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1065 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1065 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1065 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1065
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1065 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1065 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1065 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1065 [bare] CROSSING: leaf_blower drawn 9.7..10.4, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1065 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1065 [bare] CROSSING: nothing
+[RunState] run started, seed=1067
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=15 refused={ "UnusedCalmRule": 15 }
+SHOWS day 1 seed 1067 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1067 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1067 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1067 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1067
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=15 refused={ "UnusedCalmRule": 15 }
+SHOWS day 1 seed 1067 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | walk_wide/not_that_way/market_stall 16.6..20.6 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1067 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1067 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1067 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1067 [bare] CROSSING: nothing
+[RunState] run started, seed=1078
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1078 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 16.3..20.3 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1078 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1078 [bare] LINE: leaf_blower drawn 6.7..7.2, 0.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1078 [bare] LINE: leaf_blower drawn 16.4..18.7, 2.4 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 1078 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1078 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1078
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1078 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 21.2..25.2 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 1078 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1078 [bare] CROSSING: leaf_blower drawn 8.6..11.3, 2.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1078 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1078 [bare] CROSSING: leaf_blower drawn 11.2..11.7, 0.6 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1078 [bare] CROSSING: leaf_blower drawn 21.3..23.6, 2.4 s in all, 1.1 s of them on a crosswalk
+TEXT day 1 seed 1078 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1078 [bare] CROSSING: nothing
+[RunState] run started, seed=1079
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1079 [bare] LINE: walk_wide/not_that_way/homeless_yeller 1.9..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.1..14.1 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1079 [bare] LINE: homeless_yeller drawn 1.7..4.4, 2.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] LINE: leaf_blower drawn 10.7..11.1, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] LINE: leaf_blower drawn 11.5..13.9, 2.5 s in all, 1.2 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1079 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1079 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1079
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1079 [bare] CROSSING: walk_wide/not_that_way/homeless_yeller 1.9..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/leaf_blower 15.0..19.0 | walk_wide/keep_away/homeless_yeller 20.1..24.1 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1079 [bare] CROSSING: homeless_yeller drawn 1.7..8.0, 5.2 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] CROSSING: leaf_blower drawn 9.7..11.3, 1.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] CROSSING: leaf_blower drawn 15.8..15.8, 0.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] CROSSING: leaf_blower drawn 16.6..18.8, 2.3 s in all, 1.0 s of them on a crosswalk
+RIM day 1 seed 1079 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1079 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1079 [bare] CROSSING: 22.0 keep_away/homeless_yeller PLAIN stood 3.0 s
+[RunState] run started, seed=1085
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1085 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1085 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1085 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1085 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1085
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1085 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/market_stall 16.6..20.6 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 1085 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1085 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1085 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1085 [bare] CROSSING: nothing
+[RunState] run started, seed=1086
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1086 [bare] LINE: walk_past/fine_far/market_stall 1.6..2.7 | walk_wide/keep_away/homeless_yeller 2.7..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/cross/leaf_blower 16.4..19.7 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 1086 [bare] LINE: homeless_yeller drawn 2.6..6.3, 3.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] LINE: leaf_blower drawn 17.4..19.6, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1086 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1086 [bare] LINE: 4.6 keep_away/homeless_yeller PLAIN stood 0.4 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1086
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1086 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..2.7 | walk_wide/keep_away/homeless_yeller 2.7..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.7..12.0 | walk_wide/cross/leaf_blower 21.3..24.6 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 1086 [bare] CROSSING: homeless_yeller drawn 2.6..9.3, 6.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1086 [bare] CROSSING: leaf_blower drawn 22.3..24.5, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1086 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1086 [bare] CROSSING: 4.6 keep_away/homeless_yeller PLAIN stood 0.4 s refunded | 23.2 cross/leaf_blower CROSS stood 3.0 s
+[RunState] run started, seed=1090
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1090 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_past/fine_room/cafe_tables 16.0..20.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1090 [bare] LINE: homeless_yeller drawn 1.4..3.7, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] LINE: leaf_blower drawn 11.2..11.7, 0.6 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] LINE: cafe_tables drawn 17.6..18.3, 0.8 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1090 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1090 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1090
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1090 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_past/fine_room/cafe_tables 20.9..24.9 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1090 [bare] CROSSING: homeless_yeller drawn 1.4..6.8, 4.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] CROSSING: leaf_blower drawn 16.4..16.6, 0.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1090 [bare] CROSSING: cafe_tables drawn 22.5..23.2, 0.8 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1090 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1090 [bare] CROSSING: nothing
+[RunState] run started, seed=1104
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1104 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1104 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1104 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1104 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1104
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1104 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 1104 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1104 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1104 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1104 [bare] CROSSING: nothing
+[RunState] run started, seed=1108
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1108 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 13.0..16.6 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1108 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1108 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1108 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1108 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1108
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1108 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/homeless_yeller 17.7..20.5 | walk_wide/between/homeless_yeller 20.5..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1108 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1108 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1108 [bare] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1108 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1108 [bare] CROSSING: 21.6 between/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1109
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1109 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/leaf_blower 10.1..13.5 | walk_wide/between/homeless_yeller 16.8..19.6 | walk_wide/not_that_way/leaf_blower 21.3..25.3 | way_to_park/-/- 25.4..26.1
+RIM day 1 seed 1109 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] LINE: leaf_blower drawn 10.5..11.4, 1.0 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] LINE: leaf_blower drawn 22.1..22.2, 0.2 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1109 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1109 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1109
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1109 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/homeless_yeller 9.1..13.1 | walk_wide/keep_away/leaf_blower 15.0..18.4 | walk_wide/keep_away/homeless_yeller 20.5..23.3 | walk_wide/not_that_way/leaf_blower 26.2..30.2 | way_to_park/-/- 30.3..31.0
+RIM day 1 seed 1109 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] CROSSING: homeless_yeller drawn 10.8..10.9, 0.2 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] CROSSING: leaf_blower drawn 15.5..16.2, 0.8 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1109 [bare] CROSSING: leaf_blower drawn 27.0..27.1, 0.2 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1109 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1109 [bare] CROSSING: 22.2 keep_away/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1113
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1113 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1113 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1113 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1113 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1113
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1113 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/leaf_blower 16.6..20.6 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1113 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1113 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1113 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1113 [bare] CROSSING: nothing
+[RunState] run started, seed=1120
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1120 [bare] LINE: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1120 [bare] LINE: homeless_yeller drawn 1.2..3.8, 2.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1120 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1120 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1120 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.7 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1120
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1120 [bare] CROSSING: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1120 [bare] CROSSING: homeless_yeller drawn 1.2..7.1, 4.7 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1120 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1120 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1120 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1120 [bare] CROSSING: 1.7 between/homeless_yeller PLAIN stood 2.7 s
+[RunState] run started, seed=1125
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 1125 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/leaf_blower 10.1..13.5 | way_to_park/-/- 21.7..22.8 | walk_wide/not_that_way/cafe_tables 22.8..26.1
+RIM day 1 seed 1125 [bare] LINE: homeless_yeller drawn 1.4..2.1, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] LINE: leaf_blower drawn 10.5..11.4, 1.0 s in all, 0.2 s of them on a crosswalk
+TEXT day 1 seed 1125 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1125 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1125
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 1125 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.1..13.1 | walk_wide/keep_away/leaf_blower 15.0..18.4 | way_to_park/-/- 26.6..27.7 | walk_wide/not_that_way/cafe_tables 27.7..31.0
+RIM day 1 seed 1125 [bare] CROSSING: homeless_yeller drawn 1.4..2.1, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] CROSSING: leaf_blower drawn 10.7..11.1, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] CROSSING: leaf_blower drawn 15.5..16.2, 0.8 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1125 [bare] CROSSING: leaf_blower drawn 21.5..22.5, 1.1 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1125 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1125 [bare] CROSSING: nothing
+[RunState] run started, seed=1137
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 52) walks=[(1808.0, 1680.0), (1808.0, 1936.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1137 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/pigeon_flock 11.7..15.7 | walk_wide/keep_away/homeless_yeller 16.3..20.2 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1137 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1137 [bare] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1137 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1137 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1137
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 52) walks=[(1808.0, 1680.0), (1808.0, 1936.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1137 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 9.5..13.5 | walk_wide/not_that_way/pigeon_flock 16.6..20.6 | walk_wide/between/homeless_yeller 22.3..24.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1137 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1137 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1137 [bare] CROSSING: homeless_yeller drawn 21.8..25.0, 3.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1137 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1137 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1142
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1142 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1142 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1142 [bare] LINE: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1142 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1142 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1142
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1142 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1142 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1142 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1142 [bare] CROSSING: leaf_blower drawn 10.1..10.5, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1142 [bare] CROSSING: leaf_blower drawn 20.9..22.0, 1.2 s in all, 0.2 s of them on a crosswalk
+TEXT day 1 seed 1142 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1142 [bare] CROSSING: nothing
+[RunState] run started, seed=1149
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1149 [bare] LINE: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..5.4 | walk_wide/cross/dog_walker 5.4..9.0 | walk_wide/keep_away/leaf_blower 10.1..13.5 | way_to_park/-/- 21.7..22.8 | walk_wide/not_that_way/cafe_tables 22.8..26.1
+RIM day 1 seed 1149 [bare] LINE: homeless_yeller drawn 5.6..8.3, 2.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] LINE: leaf_blower drawn 10.5..11.4, 1.0 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1149 [bare] LINE: longest unbroken stretch 13.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1149 [bare] LINE: 7.3 cross/dog_walker CROSS stood 2.8 s
+[RunState] run started, seed=1149
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1149 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..4.3 | walk_wide/between/homeless_yeller 4.3..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | cross_street/-/- 9.5..12.8 | walk_wide/keep_away/leaf_blower 15.8..19.2 | way_to_park/-/- 27.4..28.5 | walk_wide/not_that_way/cafe_tables 28.5..31.8
+RIM day 1 seed 1149 [bare] CROSSING: market_stall drawn 9.2..10.4, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] CROSSING: dog_walker drawn 10.9..12.8, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] CROSSING: homeless_yeller drawn 11.0..13.4, 2.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] CROSSING: leaf_blower drawn 16.3..17.1, 0.9 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1149 [bare] CROSSING: homeless_yeller drawn 21.0..26.2, 5.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1149 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1149 [bare] CROSSING: nothing
+[RunState] run started, seed=1150
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 1150 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 21.7..25.7
+RIM day 1 seed 1150 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1150 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1150 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1150
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 14, "UnusedCalmRule": 2 }
+SHOWS day 1 seed 1150 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.7..12.0 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 1150 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1150 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1150 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1150 [bare] CROSSING: nothing
+[RunState] run started, seed=1171
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1171 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/keep_away/leaf_blower 8.6..12.6 | walk_wide/between/homeless_yeller 16.6..19.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1171 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1171 [bare] LINE: leaf_blower drawn 12.6..13.5, 1.0 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1171 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1171 [bare] LINE: longest unbroken stretch 12.5 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1171 [bare] LINE: 6.3 cross/dog_walker CROSS stood 2.3 s
+[RunState] run started, seed=1171
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1171 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/keep_away/leaf_blower 13.5..17.5 | walk_wide/not_that_way/homeless_yeller 17.6..20.5 | walk_wide/between/homeless_yeller 20.5..22.7 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1171 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1171 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1171 [bare] CROSSING: leaf_blower drawn 17.5..18.4, 1.0 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1171 [bare] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1171 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1171 [bare] CROSSING: 21.6 between/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1172
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1172 [bare] LINE: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/keep_away/homeless_yeller 10.9..14.7 | walk_wide/not_that_way/homeless_yeller 21.5..25.5 | way_to_park/-/- 25.6..26.1
+RIM day 1 seed 1172 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] LINE: homeless_yeller drawn 11.4..13.9, 2.5 s in all, 1.3 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] LINE: homeless_yeller drawn 22.1..22.1, 0.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1172 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1172 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1172
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1172 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.7..12.0 | walk_wide/keep_away/homeless_yeller 14.8..18.8 | walk_wide/not_that_way/homeless_yeller 26.4..30.4 | way_to_park/-/- 30.5..31.0
+RIM day 1 seed 1172 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] CROSSING: homeless_yeller drawn 16.7..19.1, 2.5 s in all, 0.9 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1172 [bare] CROSSING: homeless_yeller drawn 27.0..27.0, 0.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1172 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1172 [bare] CROSSING: 16.7 keep_away/homeless_yeller PLAIN stood 3.0 s
+[RunState] run started, seed=1173
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1173 [bare] LINE: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1173 [bare] LINE: homeless_yeller drawn 1.2..3.8, 2.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1173 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1173 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1173 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1173 [bare] LINE: 1.7 between/homeless_yeller PLAIN stood 2.7 s | 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1173
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=7 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 55) walks=[(1808.0, 1776.0), (1808.0, 1968.0)] box=(4, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1173 [bare] CROSSING: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1173 [bare] CROSSING: homeless_yeller drawn 1.2..7.1, 4.7 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1173 [bare] CROSSING: chatting_mother drawn 6.4..7.3, 1.0 s in all, 0.3 s of them on a crosswalk
+RIM day 1 seed 1173 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1173 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1173 [bare] CROSSING: homeless_yeller drawn 19.8..24.4, 4.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1173 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1173 [bare] CROSSING: 1.7 between/homeless_yeller PLAIN stood 2.7 s
+[RunState] run started, seed=1176
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1176 [bare] LINE: walk_past/fine_far/market_stall 2.1..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 10.1..14.1 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1176 [bare] LINE: homeless_yeller drawn 2.9..5.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] LINE: leaf_blower drawn 10.7..11.1, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1176 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1176 [bare] LINE: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1176
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1176 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/leaf_blower 15.0..19.0 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1176 [bare] CROSSING: homeless_yeller drawn 2.9..8.8, 6.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] CROSSING: leaf_blower drawn 15.8..15.8, 0.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1176 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1176 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1176 [bare] CROSSING: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded
+[RunState] run started, seed=1180
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1180 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | walk_past/fine_room/cafe_tables 20.9..24.9 | way_to_park/-/- 25.0..25.5
+RIM day 1 seed 1180 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1180 [bare] LINE: leaf_blower drawn 16.4..18.7, 2.4 s in all, 1.1 s of them on a crosswalk
+RIM day 1 seed 1180 [bare] LINE: cafe_tables drawn 22.6..23.3, 0.8 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1180 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1180 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1180
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1180 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 17.5..21.5 | walk_past/fine_room/cafe_tables 25.8..29.8 | way_to_park/-/- 29.9..30.4
+RIM day 1 seed 1180 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1180 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1180 [bare] CROSSING: leaf_blower drawn 21.3..23.6, 2.4 s in all, 1.1 s of them on a crosswalk
+RIM day 1 seed 1180 [bare] CROSSING: cafe_tables drawn 27.5..28.2, 0.8 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1180 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1180 [bare] CROSSING: nothing
+[RunState] run started, seed=1191
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 52) walks=[(3152.0, 1680.0), (3152.0, 1936.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1191 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 13.0..17.0 | walk_wide/keep_away/homeless_yeller 17.2..21.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1191 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1191 [bare] LINE: homeless_yeller drawn 17.9..21.9, 4.1 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1191 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1191 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1191
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 52) walks=[(3152.0, 1680.0), (3152.0, 1936.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1191 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/homeless_yeller 17.7..21.7 | walk_wide/between/homeless_yeller 21.8..24.7 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 1191 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1191 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1191 [bare] CROSSING: market_stall drawn 9.9..10.4, 0.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1191 [bare] CROSSING: homeless_yeller drawn 21.9..25.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1191 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1191 [bare] CROSSING: 23.6 between/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1214
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1214 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 10.0..14.0 | walk_past/fine_room/cafe_tables 16.0..20.0 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1214 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] LINE: leaf_blower drawn 10.1..12.4, 2.4 s in all, 1.1 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] LINE: cafe_tables drawn 16.3..17.0, 0.8 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] LINE: leaf_blower drawn 22.4..23.0, 0.7 s in all, 0.2 s of them on a crosswalk
+TEXT day 1 seed 1214 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1214 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1214
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1214 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_past/fine_room/cafe_tables 20.9..24.9 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1214 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] CROSSING: leaf_blower drawn 15.1..17.4, 2.4 s in all, 1.2 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] CROSSING: cafe_tables drawn 21.1..21.8, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1214 [bare] CROSSING: leaf_blower drawn 27.3..27.9, 0.7 s in all, 0.2 s of them on a crosswalk
+TEXT day 1 seed 1214 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1214 [bare] CROSSING: nothing
+[RunState] run started, seed=1216
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=15 refused={ "UnusedCalmRule": 15 }
+SHOWS day 1 seed 1216 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/pigeon_flock 12.7..16.7 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1216 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1216 [bare] LINE: market_stall drawn 11.3..11.8, 0.6 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1216 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1216 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1216
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=15 refused={ "UnusedCalmRule": 15 }
+SHOWS day 1 seed 1216 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/pigeon_flock 17.6..21.6 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1216 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1216 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1216 [bare] CROSSING: market_stall drawn 16.2..16.7, 0.6 s in all, 0.1 s of them on a crosswalk
+TEXT day 1 seed 1216 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1216 [bare] CROSSING: nothing
+[RunState] run started, seed=1225
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1225 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1225 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1225 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1225 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1225
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1225 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 8.5..9.6 | cross_street/-/- 9.6..11.4 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1225 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1225 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1225 [bare] CROSSING: leaf_blower drawn 9.8..11.1, 1.4 s in all, 0.5 s of them on a crosswalk
+TEXT day 1 seed 1225 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1225 [bare] CROSSING: nothing
+[RunState] run started, seed=1242
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1242 [bare] LINE: walk_wide/keep_away/homeless_yeller 1.4..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/market_stall 11.1..15.1 | walk_wide/not_that_way/leaf_blower 21.3..25.3 | way_to_park/-/- 25.4..26.1
+RIM day 1 seed 1242 [bare] LINE: homeless_yeller drawn 2.4..6.2, 3.9 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] LINE: leaf_blower drawn 16.6..17.4, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] LINE: leaf_blower drawn 22.0..22.2, 0.3 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1242 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1242 [bare] LINE: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1242
+ZZSLOT day 1 market_stall placed=(66, 85) walks=[] box=(5, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 104) walks=[] box=(4, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(56, 118) walks=[(1808.0, 3792.0), (1808.0, 3600.0)] box=(4, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1242 [bare] CROSSING: walk_wide/keep_away/homeless_yeller 1.4..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/leaf_blower 9.1..13.1 | walk_wide/not_that_way/market_stall 16.0..20.0 | way_to_park/-/- 26.6..30.6
+RIM day 1 seed 1242 [bare] CROSSING: homeless_yeller drawn 2.4..9.5, 7.2 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] CROSSING: market_stall drawn 8.4..9.6, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] CROSSING: leaf_blower drawn 9.7..11.3, 1.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] CROSSING: homeless_yeller drawn 20.4..25.0, 4.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] CROSSING: leaf_blower drawn 21.5..22.6, 1.2 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1242 [bare] CROSSING: leaf_blower drawn 26.9..27.1, 0.3 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1242 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1242 [bare] CROSSING: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s
+[RunState] run started, seed=1245
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 55) walks=[(3152.0, 1776.0), (3152.0, 1968.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1245 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/homeless_yeller 12.8..16.8 | walk_wide/between/homeless_yeller 16.9..19.2 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1245 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1245 [bare] LINE: leaf_blower drawn 9.7..10.8, 1.2 s in all, 0.2 s of them on a crosswalk
+RIM day 1 seed 1245 [bare] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1245 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1245 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1245
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 55) walks=[(3152.0, 1776.0), (3152.0, 1968.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1245 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/homeless_yeller 17.9..21.9 | walk_wide/keep_away/homeless_yeller 22.9..24.9 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 1245 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1245 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1245 [bare] CROSSING: leaf_blower drawn 14.6..15.5, 1.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1245 [bare] CROSSING: homeless_yeller drawn 19.8..26.8, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1245 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1245 [bare] CROSSING: 23.8 keep_away/homeless_yeller PLAIN stood 2.9 s
+[RunState] run started, seed=1250
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1250 [bare] LINE: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 21.1..25.1
+RIM day 1 seed 1250 [bare] LINE: dog_walker drawn 6.1..8.0, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1250 [bare] LINE: leaf_blower drawn 13.1..13.1, 0.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1250 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1250 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1250
+ZZSLOT day 1 market_stall placed=(66, 89) walks=[] box=(5, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(60, 69) walks=[] box=(4, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(4, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1250 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 9.1..11.4 | walk_wide/not_that_way/leaf_blower 16.6..20.6 | way_to_park/-/- 26.0..30.0
+RIM day 1 seed 1250 [bare] CROSSING: market_stall drawn 7.8..9.0, 1.3 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1250 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1250 [bare] CROSSING: leaf_blower drawn 18.0..18.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1250 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1250 [bare] CROSSING: nothing
+[RunState] run started, seed=1264
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1264 [bare] LINE: walk_wide/keep_away/homeless_yeller 1.8..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/cafe_tables 10.9..14.9 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1264 [bare] LINE: homeless_yeller drawn 2.6..6.3, 3.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1264 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1264 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1264 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1264 [bare] LINE: 3.7 keep_away/homeless_yeller PLAIN stood 1.3 s | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1264
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1264 [bare] CROSSING: walk_wide/keep_away/homeless_yeller 1.8..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/cafe_tables 15.8..19.8 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1264 [bare] CROSSING: homeless_yeller drawn 2.6..9.3, 6.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1264 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1264 [bare] CROSSING: leaf_blower drawn 9.7..11.3, 1.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1264 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1264 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1264 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1264 [bare] CROSSING: 3.7 keep_away/homeless_yeller PLAIN stood 1.3 s
+[RunState] run started, seed=1266
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1266 [bare] LINE: walk_wide/keep_away/homeless_yeller 0.8..3.7 | cross_street/-/- 6.2..7.8 | cross_street/-/- 7.8..8.9 | walk_wide/cross/dog_walker 9.4..12.1 | walk_wide/not_that_way/leaf_blower 12.2..16.2 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1266 [bare] LINE: homeless_yeller drawn 1.3..4.4, 3.2 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] LINE: dog_walker drawn 10.1..11.9, 1.9 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] LINE: market_stall drawn 10.5..11.0, 0.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] LINE: leaf_blower drawn 11.9..13.3, 1.5 s in all, 0.8 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1266 [bare] LINE: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1266 [bare] LINE: 2.6 keep_away/homeless_yeller PLAIN stood 2.9 s | 11.0 cross/dog_walker CROSS stood 2.9 s
+[RunState] run started, seed=1266
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1266 [bare] CROSSING: walk_wide/keep_away/homeless_yeller 0.8..3.7 | cross_street/-/- 6.2..7.8 | cross_street/-/- 7.8..8.9 | walk_wide/cross/dog_walker 9.4..12.2 | walk_wide/not_that_way/market_stall 12.4..16.4 | way_to_park/-/- 26.0..29.0
+RIM day 1 seed 1266 [bare] CROSSING: homeless_yeller drawn 1.3..4.4, 3.2 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] CROSSING: dog_walker drawn 10.1..14.0, 2.9 s in all, 1.2 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] CROSSING: market_stall drawn 10.5..13.9, 0.8 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] CROSSING: leaf_blower drawn 11.8..16.4, 2.7 s in all, 0.9 s of them on a crosswalk
+RIM day 1 seed 1266 [bare] CROSSING: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1266 [bare] CROSSING: longest unbroken stretch 8.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1266 [bare] CROSSING: 2.6 keep_away/homeless_yeller PLAIN stood 2.9 s | 11.1 cross/dog_walker CROSS stood 2.9 s
+[RunState] run started, seed=1272
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 50) walks=[(3152.0, 1616.0), (3152.0, 1872.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 10, "RouteLineRule": 1 }
+SHOWS day 1 seed 1272 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.6 | walk_wide/cross/dog_walker 4.6..8.5 | walk_wide/keep_away/homeless_yeller 8.6..12.0 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1272 [bare] LINE: dog_walker drawn 6.2..8.1, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] LINE: homeless_yeller drawn 8.0..13.7, 5.6 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] LINE: cafe_tables drawn 11.3..11.8, 0.6 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] LINE: homeless_yeller drawn 18.4..22.8, 4.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1272 [bare] LINE: longest unbroken stretch 11.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1272 [bare] LINE: 6.5 cross/dog_walker CROSS stood 2.1 s
+[RunState] run started, seed=1272
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 50) walks=[(3152.0, 1616.0), (3152.0, 1872.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 10, "RouteLineRule": 1 }
+SHOWS day 1 seed 1272 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.6 | walk_wide/cross/dog_walker 4.6..8.6 | cross_street/-/- 8.7..11.8 | walk_wide/keep_away/homeless_yeller 13.7..17.1 | way_to_park/-/- 27.8..30.8
+RIM day 1 seed 1272 [bare] CROSSING: market_stall drawn 8.5..9.8, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] CROSSING: dog_walker drawn 10.2..12.1, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] CROSSING: homeless_yeller drawn 13.8..18.5, 4.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] CROSSING: cafe_tables drawn 16.6..17.1, 0.6 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 1272 [bare] CROSSING: homeless_yeller drawn 23.2..26.9, 3.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1272 [bare] CROSSING: longest unbroken stretch 8.5 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1272 [bare] CROSSING: 15.6 keep_away/homeless_yeller PLAIN stood 3.0 s
+[RunState] run started, seed=1273
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1273 [bare] LINE: walk_past/fine_far/market_stall 2.1..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/pigeon_flock 11.9..15.9 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1273 [bare] LINE: homeless_yeller drawn 2.9..5.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1273 [bare] LINE: dog_walker drawn 6.7..8.6, 2.0 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1273 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1273 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1273 [bare] LINE: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1273
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1273 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..3.3 | walk_wide/keep_away/homeless_yeller 3.3..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/pigeon_flock 16.8..20.8 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1273 [bare] CROSSING: homeless_yeller drawn 2.9..8.8, 6.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1273 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1273 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1273 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1273 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1273 [bare] CROSSING: 4.9 keep_away/homeless_yeller PLAIN stood 0.1 s refunded
+[RunState] run started, seed=1280
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1280 [bare] LINE: walk_wide/keep_away/homeless_yeller 1.4..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1280 [bare] LINE: homeless_yeller drawn 2.4..6.2, 3.9 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1280 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1280 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1280 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1280 [bare] LINE: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s | 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1280
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1280 [bare] CROSSING: walk_wide/keep_away/homeless_yeller 1.4..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1280 [bare] CROSSING: homeless_yeller drawn 2.4..9.5, 7.2 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1280 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1280 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1280 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1280 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1280 [bare] CROSSING: 3.3 keep_away/homeless_yeller PLAIN stood 1.7 s
+[RunState] run started, seed=1282
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 52) walks=[(3152.0, 1680.0), (3152.0, 1936.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1282 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.6 | walk_wide/cross/dog_walker 4.6..8.5 | walk_wide/keep_away/homeless_yeller 8.6..12.0 | walk_wide/not_that_way/leaf_blower 12.1..16.1 | walk_wide/not_that_way/cafe_tables 18.0..22.0 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1282 [bare] LINE: dog_walker drawn 6.3..8.1, 1.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] LINE: homeless_yeller drawn 8.0..13.7, 5.6 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] LINE: leaf_blower drawn 13.1..13.2, 0.2 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] LINE: homeless_yeller drawn 17.9..21.9, 4.1 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1282 [bare] LINE: longest unbroken stretch 11.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1282 [bare] LINE: 6.5 cross/dog_walker CROSS stood 2.1 s
+[RunState] run started, seed=1282
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 52) walks=[(3152.0, 1680.0), (3152.0, 1936.0)] box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 6, "RouteLineRule": 1 }
+SHOWS day 1 seed 1282 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.6 | walk_wide/cross/dog_walker 4.6..8.6 | cross_street/-/- 8.7..11.8 | walk_wide/keep_away/homeless_yeller 13.7..17.1 | walk_wide/not_that_way/leaf_blower 17.2..21.2 | walk_wide/not_that_way/cafe_tables 23.3..27.3 | way_to_park/-/- 27.8..30.8
+RIM day 1 seed 1282 [bare] CROSSING: market_stall drawn 8.5..9.8, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] CROSSING: dog_walker drawn 10.2..12.1, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] CROSSING: homeless_yeller drawn 13.8..18.5, 4.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] CROSSING: leaf_blower drawn 18.4..19.0, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1282 [bare] CROSSING: homeless_yeller drawn 22.2..25.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1282 [bare] CROSSING: longest unbroken stretch 8.5 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1282 [bare] CROSSING: 15.6 keep_away/homeless_yeller PLAIN stood 3.0 s
+[RunState] run started, seed=1283
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1283 [bare] LINE: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 22.5..25.5
+RIM day 1 seed 1283 [bare] LINE: dog_walker drawn 6.0..8.0, 2.1 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 1283 [bare] LINE: longest unbroken stretch 9.2 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1283 [bare] LINE: 6.3 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1283
+ZZSLOT day 1 market_stall placed=(94, 89) walks=[] box=(6, 6) slot_tiles=16 own=15 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 69) walks=[] box=(7, 5) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=NONE walks=- box=(7, 4) slot_tiles=16 own=16 refused={ "UnusedCalmRule": 16 }
+SHOWS day 1 seed 1283 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..4.4 | walk_wide/cross/dog_walker 4.4..8.4 | cross_street/-/- 8.5..11.4 | walk_wide/not_that_way/leaf_blower 16.6..20.6 | way_to_park/-/- 27.4..30.4
+RIM day 1 seed 1283 [bare] CROSSING: pigeon_flock drawn 6.8..8.4, 1.2 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1283 [bare] CROSSING: market_stall drawn 8.1..9.4, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1283 [bare] CROSSING: dog_walker drawn 9.7..11.6, 2.0 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1283 [bare] CROSSING: longest unbroken stretch 8.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1283 [bare] CROSSING: nothing
+[RunState] run started, seed=1284
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1284 [bare] LINE: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | walk_wide/not_that_way/homeless_yeller 12.2..16.2 | walk_wide/between/homeless_yeller 16.5..20.3 | way_to_park/-/- 23.1..26.1
+RIM day 1 seed 1284 [bare] LINE: dog_walker drawn 6.6..8.6, 2.1 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1284 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1284 [bare] LINE: leaf_blower drawn 18.3..19.8, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 1284 [bare] LINE: longest unbroken stretch 9.8 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1284 [bare] LINE: 6.9 cross/dog_walker CROSS stood 3.0 s
+[RunState] run started, seed=1284
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+SHOWS day 1 seed 1284 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..5.0 | walk_wide/cross/dog_walker 5.0..9.0 | cross_street/-/- 9.1..12.0 | walk_wide/not_that_way/homeless_yeller 17.1..21.1 | walk_wide/keep_away/homeless_yeller 21.2..25.2 | way_to_park/-/- 28.0..31.0
+RIM day 1 seed 1284 [bare] CROSSING: market_stall drawn 8.7..10.0, 1.4 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1284 [bare] CROSSING: dog_walker drawn 10.3..12.2, 2.0 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 1284 [bare] CROSSING: leaf_blower drawn 10.7..11.1, 0.5 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1284 [bare] CROSSING: homeless_yeller drawn 20.5..27.5, 7.1 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 1284 [bare] CROSSING: leaf_blower drawn 23.1..24.7, 1.7 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 1284 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1284 [bare] CROSSING: 23.1 keep_away/homeless_yeller PLAIN stood 3.0 s
+HELD day 1 [bare] LINE, 59 walks: said the cross text 59; said the plain text 8; said both 8; nothing counted 0 (no moment 0, a refunded line only 0); walks with a refunded line 4; a refunded plain line then the cross text 4; frames holding two texts 0
+HELDNONE day 1 LINE: seeds with no moment: 
+HELD day 1 [bare] CROSSING, 59 walks: said the cross text 2; said the plain text 25; said both 1; nothing counted 33 (no moment 30, a refunded line only 3); walks with a refunded line 4; a refunded plain line then the cross text 1; frames holding two texts 0
+HELDNONE day 1 CROSSING: seeds with no moment: 8 none 24 none 28 none 34 none 35 none 38 none 60 none 77 none 84 none 85 none 116 none 1035 none 1047 none 1065 none 1067 none 1078 none 1085 none 1090 none 1104 none 1113 none 1125 none 1142 none 1149 none 1150 none 1180 none 1214 none 1216 none 1225 none 1250 none 1283 none
+-- dotted_hare_glow_cross.gd             277896 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/dotted_hare_glow_cross.gd. Not a green build.

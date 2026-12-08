@@ -1,0 +1,12 @@
+   0.0  plan     events: alley_mouse x3, burst_water_main x27, cafe_tables x73, cat_dash x5, chatting_mother x4, delivery_van x39, dog_walker x16, fallen_tree x2, homeless_yeller x6, leaf_blower x15, loose_dog x5, market_stall x61, moving_van x39, pigeon_flock x4, playground x5, scaffolding x39, skip x26, squirrels x4, works_fence x4
+   0.0  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   0.0  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   0.0  cue      thought bubble: walk_wide obsolete after 2.87 s
+   0.0  cue      thought bubble: walk_wide/not_that_way/homeless_yeller (show 1), case not_that_way
+   0.0  shot     burst started: asked for an animation burst at (102,99) | exc 0, sleep 5 | playing | asked/burst-17185364-001
+   0.0  shot     burst complete: 36 frames | frame_cap
+   0.0  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+   0.0  shot     burst started: asked for an animation burst at (102,112) | exc 0, sleep 7 | playing | asked/burst-21884831-002
+   0.0  cue      thought bubble: walk_wide obsolete after 2.70 s
+   0.0  shot     burst complete: 36 frames | duration
+   0.0  cue      thought bubble: way_to_park (show 1)

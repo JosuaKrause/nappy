@@ -1,0 +1,21 @@
+# Run in a detached checkout at 15a22b815 with scratch-measurement.patch.txt applied (prints only, but for the
+# two lines in seen_thing_watcher.gd, which are the count-key change measured in the count-key-change-* files).
+# The ZZ lines are the patch's prints: ZZSLOT (what the dawn stood of each of day 1's lesson slots and which rule
+# refused its tiles), ZZSORT (how a man shouting was sorted, by instance), ZZTHOUGHT / ZZDOWN / ZZRIM / ZZGLOW
+# (HudLines' own view of her thought, a rim drawn, and the glow line going up and ending; seconds since boot,
+# and she starts to walk about 5.1 s after boot, so a probe second is a ZZ second less about 5.1).
+
+# Seed 28, the probe's crossing walk replayed in the game (bearings rounded to whole degrees, which --walk needs):
+tools/shot.sh s28-crossing.png 32 --seed 28 --day 1 --player-view --no-save --invincible \
+  --walk '0.40@264@0.50@264@0.50@264@0.45@266@0.50@270@0.50@270@0.50@270@0.50@270@0.50@270@0.50@90@0.50@90@0.40@177@0.50@180@0.49@180@0.50@270@0.50@270@0.50@270@0.50@270@0.50@270@0.50@270@0.36@304@0.50@0@0.50@0@0.49@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.41@283@0.50@270@0.50@270@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.50@0@0.36@34@0.50@90@0.50@90@0.36@33@0.38@15@' \
+  --press snapshot_burst 5.5 --press snapshot_burst 8.9   # about these seconds; the bursts began 10.6 s and 14.0 s after boot
+
+# Seed 63, the route's line replayed in the game:
+tools/shot.sh s63-line.png 27 --seed 63 --day 1 --player-view --no-save --invincible \
+  --walk '2.34@132@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@90@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@90@0.70@90@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@270@0.70@270@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.70@180@0.55@252@' \
+  --press snapshot_burst 12.3 --press snapshot_burst 17.0
+
+# The probe, bare, with the count-key change:
+GLOW_SEEDS=8,16,20,24,28,34,35,38,44,60,61,63,67,77,84,85,103,116,1023,1035,1047,1049,1065,1067,1078,1079,1085,1086,1090,1104,1108,1109,1113,1120,1125,1137,1142,1149,1150,1171,1172,1173,1176,1180,1191,1214,1216,1225,1242,1245,1250,1264,1266,1272,1273,1280,1282,1283,1284 tools/test.sh probes/dotted_hare_glow_cross.gd
+GLOW_SEEDS=1:150 tools/test.sh probes/dotted_hare_glow_cross.gd
+# Before: docs/evidence/dotted-hare-glow-cross-plans-2026-12-07/probe-fable/sweep-1-150-bare.txt and probe/sweep-1000x300-bare.txt
