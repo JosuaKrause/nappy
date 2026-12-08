@@ -1,0 +1,7 @@
+# "Not that way" only where that way is open
+
+**What the player gets.** "That's loud. Let's not go that way." is said only of a thing beyond which the street straight on is open to her. Today it is said of things beyond a sealed street mouth, where the barrier and not the noise is why she cannot go there (on day 1 the leaf blower on 123 of 180 walks, and the cafe tables, the market stall, the pigeons and the man shouting), and rarely of lesson (2)'s own stall on the street her way goes on along. A thing across the street her way goes on along is *cross* while she is on its side and *fine, far* once she is across. This answers the player's second statement, that the lesson is generalized badly (inbox #2066 in velvet-kestrel).
+
+**The design** is step 3 of the joint plan, `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/plan.md`: the two changes to the way a thing seen is sorted into its case, the tests each with its mutation, the numbers before and after, and the record. No tutorial-only branch.
+
+**Order.** It waits for the entry feathery-sparrow, "The sidewalk-is-blocked thought sends her back over the street she crossed for the dog walker", which is step 2 of the plan (its pull request is open and this entry does not create it) and rewrites the same file, `seen_things.gd`. The plan's step 2 is that entry's work; this audit answers it and files no item of its own for it.
