@@ -291,3 +291,12 @@ signal thought_obsolete()
 ## body, the id `thought_put_up` carries for the thing a thought is about. Said by `ExcitementHalo` when a
 ## source is first told a strength above zero and when it is told zero, never twice for one change.
 signal rim_drawn(thing: int, drawn: bool)
+## The glow's line (the teaching line's sentence on what a rim means, `HudLines`) goes up: `cross` is whether it
+## is the cross text, which adds why she crosses, and not the plain one. Said once as it goes up, for the run
+## log's `cue` line (`TelemetryObserver`); nothing in the HUD hears it.
+signal glow_line_said(cross: bool)
+## The glow's line ends, its three seconds out or a thought that asks a move taking the line from it: `cross` as
+## in `glow_line_said`, `seconds` how long it was shown (the seconds it stood under the run lesson are not
+## shown), and `given_back` whether it was shown too briefly to count and its show went back to the run's
+## ledger. Said once for each `glow_line_said`, but for a line a new day finds standing, which is dropped unsaid.
+signal glow_line_ended(cross: bool, seconds: float, given_back: bool)

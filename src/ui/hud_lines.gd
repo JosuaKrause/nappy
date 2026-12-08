@@ -33,6 +33,9 @@ extends RefCounted
 ## is said when the run lesson ends if its moment still holds, and the seconds it stands under a run lesson that
 ## comes later are not counted as shown.
 ##
+## **It says on the event bus when it goes up and when it ends** (`EventBus.glow_line_said`, `glow_line_ended`), as
+## `ExcitementHalo` says a rim, for the run log's `cue` lines: nothing in `src/ui` holds the run's trace.
+##
 ## *Proposed, not asked for*, open to the player's overturn: every pick of the plan's section 12 (14, 19, 20, 21)
 ## that this carries, the player's words being inbox #2041 in dappled-hawk (the player learns a halo is noise and
 ## the reason to cross) and inbox #2040 (one line, ranked).
@@ -59,7 +62,13 @@ const GLOW_CROSS_HINT := &"glow_line_cross"
 ## The most times each of the glow's texts is said in a run.
 const GLOW_SHOWS_A_RUN := 1
 
+## The event bus script, so the bus handed on has a class.
+const _BUS := preload("res://src/autoload/event_bus.gd")
+
 var _ledger: HintLedger
+## The bus the glow's line is said going up and ending on (`EventBus.glow_line_said`, `glow_line_ended`), which
+## the run log's `cue` lines are written from; none says nothing.
+var _bus: _BUS = null
 var _words := HintWords.new()
 var _lessons_learned := false
 
@@ -95,10 +104,12 @@ var _glow_thing := 0
 var _glow_ids: Array[StringName] = []
 
 ## Lines over `ledger`, the run's: the glow's line is counted in it. `lessons_learned` is an authored mid-game
-## scene's `tutorial_complete`, which says no lesson at all.
-func _init(ledger: HintLedger, lessons_learned := false) -> void:
+## scene's `tutorial_complete`, which says no lesson at all. `bus` is where the glow's line says that it goes up
+## and that it ends, as `ExcitementHalo` says a rim: the HUD hands the game's, a suite its own, none says nothing.
+func _init(ledger: HintLedger, lessons_learned := false, bus: _BUS = null) -> void:
 	_ledger = ledger
 	_lessons_learned = lessons_learned
+	_bus = bus
 
 # ---------------------------------------------------------------- the teaching line ---
 
@@ -279,6 +290,8 @@ func _look_for_the_glow() -> void:
 	_glow_text = Texts.GLOW_LESSON_CROSS if crosses else Texts.GLOW_LESSON
 	_glow_left = GLOW_LINE_SECONDS
 	_glow_stood = 0.0
+	if is_instance_valid(_bus):
+		_bus.glow_line_said.emit(crosses)
 	_glow_hint = _hint
 	_glow_about = _about
 	_glow_thing = _thing
@@ -286,9 +299,12 @@ func _look_for_the_glow() -> void:
 ## Ends the glow's line, giving back the shows it counted if it was shown less than `GLOW_COUNTED_AFTER_SECONDS`: the
 ## seconds it stood under the run lesson are not shown and do not count.
 func _end_the_glow() -> void:
-	if _glow_stood < GLOW_COUNTED_AFTER_SECONDS:
+	var given_back := _glow_stood < GLOW_COUNTED_AFTER_SECONDS
+	if given_back:
 		for id: StringName in _glow_ids:
 			_ledger.refund_show(id)
+	if is_instance_valid(_bus):
+		_bus.glow_line_ended.emit(_glow_text == Texts.GLOW_LESSON_CROSS, _glow_stood, given_back)
 	_glow_ids.clear()
 	_glow_left = 0.0
 	_glow_text = ""

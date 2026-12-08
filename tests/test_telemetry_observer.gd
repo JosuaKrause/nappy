@@ -219,6 +219,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_observer_watches_its_frames_on_real_frames(t)
 	await _test_the_turn_lines_follow_the_tick_and_not_the_frame(t)
 	await _test_a_badge_it_is_handed_is_written_as_it_goes_up_and_comes_down(t)
+	await _test_the_glow_line_is_written_as_it_goes_up_and_ends(t)
 	await _test_the_log_names_the_patrol_for_its_mark(t)
 	await _test_the_man_out_for_a_passer_by_is_not_written_as_a_chase(t)
 	await _test_the_log_and_the_day_clock_tell_the_same_arrivals(t)
@@ -854,6 +855,36 @@ func _test_a_badge_it_is_handed_is_written_as_it_goes_up_and_comes_down(t: TestR
 			"its coming down is written once, with how long it was up and where its thing is (got %s)"
 			% [lines])
 	rig.free_all()
+
+## **The glow's line is written when it goes up and when it ends** (`EventBus.glow_line_said` and
+## `glow_line_ended`, which `HudLines` says): one `cue` line each, naming the text, and at its end how long it
+## was shown and whether its show was given back.
+func _test_the_glow_line_is_written_as_it_goes_up_and_ends(t: TestRunner) -> void:
+	_fresh_log()
+	var rig := Rig.new(t, _log, null, null, false, null)
+	_log.begin_run(0)
+	_log.begin_day(1, 1, 1, 1, Rig.LENGTH)
+	await rig.frame()
+	t.check(_glow_lines().is_empty(), "with no glow's line said, none is written")
+	EventBus.glow_line_said.emit(false)
+	EventBus.glow_line_ended.emit(false, 3.0, false)
+	EventBus.glow_line_said.emit(true)
+	EventBus.glow_line_ended.emit(true, 0.4, true)
+	var lines := _glow_lines()
+	t.check(lines.size() == 4 and lines[0].ends_with("cue glow line: plain text up")
+			and lines[1].ends_with("cue glow line gone: plain text after 3.0s")
+			and lines[2].ends_with("cue glow line: cross text up")
+			and lines[3].ends_with("cue glow line gone: cross text after 0.4s, its show given back"),
+			"each report is one cue line naming its text, a short one saying its show was given back (got %s)" % [lines])
+	rig.free_all()
+
+## The `cue` lines about the glow's line.
+func _glow_lines() -> Array[String]:
+	var found: Array[String] = []
+	for line in _lines_of("cue"):
+		if line.contains("glow line"):
+			found.append(line)
+	return found
 
 ## The `cue` lines about the screen-edge badges.
 func _badge_lines() -> Array[String]:
