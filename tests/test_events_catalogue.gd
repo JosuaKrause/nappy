@@ -942,7 +942,7 @@ func _test_only_the_neighbor_and_the_chatting_mother_declare_no_thought(t: TestR
 		var a_passer_by := def.picture() == EventDef.Look.NEIGHBOR \
 				or def.picture() == EventDef.Look.CHATTING_MOTHER
 		t.check(def.raises_a_thought() == not a_passer_by,
-				"'%s' %s a thought about it" % [def.id(), "raises no" if a_passer_by else "may raise"])
+				"'%s' %s" % [def.id(), "raises no thought" if a_passer_by else "may raise a thought"])
 		none += 1 if a_passer_by else 0
 	t.check(none == 2, "two rows are those figures (%d)" % none)
 	var home := Shipped.rows().neighbor_heading_home()

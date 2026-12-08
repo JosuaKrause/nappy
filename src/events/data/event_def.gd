@@ -1137,11 +1137,6 @@ var _aftermath: Aftermath
 ## by the draft (`EventDraft.thought()`).
 var _thought: ThoughtSpec
 
-## What the row says of a thought about it, for the code inside the events folder that carries it
-## (`ThoughtSpec`).
-func thought() -> ThoughtSpec:
-	return _thought
-
 ## Whether a thought about a thing seen may be about this row (`ThoughtSpec.raises()`): false for a
 ## figure who is neither to avoid nor to point at, the neighbor and the chatting mother.
 func raises_a_thought() -> bool:
