@@ -183,6 +183,9 @@ func run(t: TestRunner) -> void:
 	_test_a_walking_event_keeps_its_stride_bob(t)
 	_test_a_vehicle_badge_draws_its_wheels(t)
 	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
+	_test_a_thought_about_the_dog_walker_shows_the_dog_alone(t)
+	_test_every_other_look_is_thought_of_as_its_badge_shows_it(t)
+	_test_a_live_event_is_thought_of_as_its_rows_thought_picture(t)
 	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
 	await _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t)
 	await _test_the_held_passer_by_stands_beside_the_man_in_every_view(t)
@@ -1846,8 +1849,7 @@ func _test_a_vehicle_badge_draws_its_wheels(t: TestRunner) -> void:
 			"and so is everything that does not roll")
 
 ## **A live event is shown small as its row's silhouette**, the badge's body and, for a vehicle that
-## rolls, its wheels (`EventInstance.silhouette()`), the one picture the thought bubble that names
-## the thing shows too; an instance with no row is shown as nothing.
+## rolls, its wheels (`EventInstance.silhouette()`); an instance with no row is shown as nothing.
 func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> void:
 	for id: String in ["cat_dash", "reversing_lorry"]:
 		var def := Shipped.rows().by_id(id)
@@ -1859,6 +1861,52 @@ func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> 
 		instance.free()
 	var bare := EventInstance.new()
 	t.check(bare.silhouette().is_empty(), "an instance with no row is shown as nothing")
+	bare.free()
+
+## **A thought about the dog walker shows the dog and no walker**: the dog makes the noise, and the walker
+## who holds its lead makes none (inbox #2066), so the cloud holds `events/dog`, the 26x20 side view the street
+## draws at the end of his lead, at its own size, one layer. His badge still draws the walker.
+func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> void:
+	var dog: Array[StringName] = [&"events/dog"]
+	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER)
+	t.check(names == dog, "a thought about the dog walker shows the dog alone (%s)" % [names])
+	t.check(EventPictures.DOG == EventPictures.DOG_BY_VIEW["side"],
+			"and the dog is the side view the street draws at the end of his lead")
+	t.check(not names.has(StringName(EventPictures.PERSON)), "no walker is in it")
+	t.check(AtlasTable.baked().native_size(names[0]) == Vector2i(26, 20), "at the dog's own size")
+	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.PERSON)),
+			"while the screen-edge badge still draws the walker")
+
+## **Every other look is thought of as its badge shows it**: the dog walker's is the one look whose lesson is
+## a part of it, and a row that ships no other override leaves a thought about it the picture the street
+## shows small, wheels included.
+func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -> void:
+	var looks := {}
+	for def in CatalogueRows.every():
+		if def.picture() != EventDef.Look.NONE and def.picture() != EventDef.Look.DOG_WALKER:
+			looks[def.picture()] = def.id()
+	t.check(looks.size() > 20, "there are looks to ask (%d)" % looks.size())
+	for look: EventDef.Look in looks.keys():
+		t.check(EventPictures.thought_picture_of(look) == EventPictures.silhouette_of(look),
+				"'%s' is thought of as its badge shows it" % looks[look])
+
+## **A live event is thought of as its row's thought picture** (`EventInstance.thought_picture()`): the dog
+## walker's is its dog, a reversing lorry's keeps its wheels, and an instance with no row has none and no thought.
+func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner) -> void:
+	var walker := EventInstance.new()
+	walker.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO)
+	var dog: Array[StringName] = [&"events/dog"]
+	t.check(walker.thought_picture() == dog, "a live dog walker is thought of as the dog")
+	t.check(walker.thought_picture() != walker.silhouette(), "which is not the picture of his badge")
+	walker.free()
+	var lorry := EventInstance.new()
+	lorry.setup(Shipped.rows().by_id("reversing_lorry"), Vector2.ZERO)
+	t.check(lorry.thought_picture().size() == 2 and lorry.thought_picture() == lorry.silhouette(),
+			"a live reversing lorry is thought of with its wheels, as its badge shows it")
+	lorry.free()
+	var bare := EventInstance.new()
+	t.check(bare.thought_picture().is_empty(), "an instance with no row has no thought picture")
+	t.check(not bare.has_a_thought(), "and no thought")
 	bare.free()
 
 ## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**

@@ -12,9 +12,9 @@ extends RefCounted
 func kind() -> HintKind.Kind:
 	return HintKind.Kind.WAY_TO_PARK
 
-## **The very thing this hint is about, now**, as the pictures it is shown small as
-## (`EventInstance.silhouette()`), back to front: the barrier she is
-## against, the thing she has seen ahead, the door in sight. Read the tick the hint applies; empty where the hint has
+## **The very thing this hint is about, now**, as the pictures it is shown small as, back to front:
+## the barrier she is against and the door in sight (`EventInstance.silhouette()`), the thing she has
+## seen ahead (`EventInstance.thought_picture()`). Read the tick the hint applies; empty where the hint has
 ## no such thing, and its picture is then the one it always has (`HintPictures`).
 func subject() -> Array[StringName]:
 	return []

@@ -564,6 +564,9 @@ func _neighbor() -> EventDef:
 	row.field(FieldSpec.of(0.0, 20.0, 40.0))
 	row.warning(WarningSpec.lasting(0.5))
 	row.route(RouteSpec.at(NEIGHBOR_WALK_SPEED))
+	# **No thought about a thing seen**: nothing points at him (`docs/NARRATIVE.md`), and a passer-by is
+	# neither to avoid nor to point at (inbox #2066).
+	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## An unhurried walk, half hers (`Tuning.WALK_SPEED`, 92px/s): somebody going to a shift, and
@@ -1790,6 +1793,10 @@ func _chatting_mother() -> EventDef:
 	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(8).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
+	# **No thought about a thing seen**: neither harmless line is true of her (her hold reaches 48px and
+	# costs a 5s stop, and her field is under the walking decay), and a passer-by is neither to avoid
+	# nor to point at (inbox #2066); her own lesson has no words yet.
+	row.thought(ThoughtSpec.none())
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
 	# - a street, 0.29: set by the scaling pass: its share of a street's events was off by more

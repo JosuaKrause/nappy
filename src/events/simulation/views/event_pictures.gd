@@ -1151,14 +1151,24 @@ static func _icon_wheels_for(look: EventDef.Look) -> String:
 
 ## **The pictures of `look`'s silhouette, back to front, as the badge lays them**: `icon_for()`'s
 ## body, then the wheels of a vehicle that rolls over it, an empty one left out. Empty for a look with no
-## silhouette. The one answer the screen-edge badge (`DangerEdge`) and the thought bubble
-## (`HintPictures`) both draw from, so a thing shows as one picture wherever it is shown small.
+## silhouette. What the screen-edge badge (`DangerEdge`) draws, and what `thought_picture_of()` answers
+## for every look but the dog walker's.
 static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 	var names: Array[StringName] = []
 	for name: String in [icon_for(look), _icon_wheels_for(look)]:
 		if not name.is_empty():
 			names.append(StringName(name))
 	return names
+
+## **The pictures a thought about `look`'s thing shows**, back to front: the part of the thing that is
+## the lesson, never a figure who only stands beside it. The dog walker's is the dog alone, the
+## side view the street draws at the end of his lead (`DOG`): the dog makes the noise, and the
+## walker who holds the lead makes none (inbox #2066). Every other look shows its `silhouette_of()`.
+## The choice is made here because a part under `src/events/data` may not name a view class.
+static func thought_picture_of(look: EventDef.Look) -> Array[StringName]:
+	if look == EventDef.Look.DOG_WALKER:
+		return [StringName(DOG)]
+	return silhouette_of(look)
 
 ## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
 ## `WORKS_FENCE`) draws,

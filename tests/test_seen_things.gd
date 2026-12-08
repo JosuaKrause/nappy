@@ -45,6 +45,8 @@ func run(t: TestRunner) -> void:
 	_test_loud_but_across_the_street_is_for_a_thing_across_the_street(t)
 	_test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_sidewalk(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
+	_test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t)
+	_test_a_thing_whose_row_declares_no_thought_is_offered_in_no_case(t)
 
 func _street() -> FakeStreetMap:
 	var map := FakeStreetMap.new()
@@ -325,6 +327,40 @@ func _test_loud_but_across_the_street_is_for_a_thing_across_the_street(t: TestRu
 	t.check(_case_of(alley, map) == SeenCase.Kind.NONE, "a loud thing in an alley beside her side is named by no case")
 	var across := _thing(Vector2(float(CityMap.period() + 5) * _tile - 16.0, _her(7).y), 3.0, 1000.0)
 	t.check(_case_of(across, map) == SeenCase.Kind.FINE_FAR, "one on the far sidewalk is fine, far")
+
+## **A thing seen carries the picture of a thought about it**, not its badge's: a dog walker's badge draws the
+## walker, and the cloud draws the dog.
+func _test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t: TestRunner) -> void:
+	var map := _street()
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(7) + Vector2(-16.0, 0.0), 10.0, 1000.0)
+	thing.badge_names = [&"events/person"]
+	thing.thought_names = [&"events/dog"]
+	_everywhere(thing, events)
+	var found := _walking(map, events, _her(2)).nearest(_all())
+	t.check(found != null and found.picture() == thing.thought_picture(), "a thing seen carries its thought picture")
+	t.check(found != null and found.picture() != thing.silhouette(), "and not its badge's")
+	events.free()
+	thing.free()
+
+## **A thing whose row declares no thought is offered in no case**, whatever its field and its place: on her
+## sidewalk quiet, with a weak field, and across the street, each is a case for a thing that declares one
+## (the fixture is proven live first) and none for one that declares none.
+func _test_a_thing_whose_row_declares_no_thought_is_offered_in_no_case(t: TestRunner) -> void:
+	var map := _street()
+	var on_her_lane := _her(7) + Vector2(-16.0, 0.0)
+	var across_at := Vector2(float(CityMap.period() + 5) * _tile - 16.0, _her(7).y)
+	var cases := {"quiet": [on_her_lane, 0.0, 0.0, SeenCase.Kind.FINE_QUIET],
+			"with room": [on_her_lane, 3.0, 1000.0, SeenCase.Kind.FINE_ROOM],
+			"far": [across_at, 3.0, 1000.0, SeenCase.Kind.FINE_FAR]}
+	for name: String in cases.keys():
+		var c: Array = cases[name]
+		var at: Vector2 = c[0]
+		var live := _thing(at, float(c[1]), float(c[2]))
+		t.check(_case_of(live, map) == c[3], "fine, %s is a case for a thing with a thought" % name)
+		var mute := _thing(at, float(c[1]), float(c[2]))
+		mute.no_thought = true
+		t.check(_case_of(mute, map) == SeenCase.Kind.NONE, "and none for one whose row declares none (%s)" % name)
 
 ## **A thing that goes away while its thought stands** is given back by the id taken when it was sorted.
 func _test_a_thing_that_goes_away_is_still_given_back(t: TestRunner) -> void:

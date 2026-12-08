@@ -1519,6 +1519,7 @@ func _her_at(tiles: int) -> Vector2:
 func _seen_thing(at: Vector2, rate: float, row: String) -> _Door:
 	var names: Array[StringName] = [StringName("events/%s" % row)]
 	var thing := _Door.new(names)
+	thing.thought_names = names
 	thing.position = at
 	thing.body_at = at
 	thing.box = Rect2(Vector2(-16.0, -16.0), Vector2(32.0, 32.0))
@@ -1580,7 +1581,7 @@ func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestR
 	t.check(_asked_after_a_step(here, her), "a thing to avoid on her sidewalk asks the first watcher")
 	t.check(not there.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)), "and not the one for elsewhere")
 	t.check(not fine.asks(HintFrame.new(her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true)), "nor the harmless one")
-	t.check(here.subject() == loud.silhouette(), "the thought is shown with the picture of the thing")
+	t.check(here.subject() == loud.thought_picture(), "the thought is shown with the picture of the thing")
 	seen.free_all()
 	var far := _seen_thing(Vector2(float(CityMap.period() + 5) * Tuning.TILE_SIZE - 16.0, _her_at(5).y), 3.0, "cart")
 	var across := _seeing(far, her)

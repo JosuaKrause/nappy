@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_no_two_rows_draw_the_same_picture(t)
 	_test_every_look_carries_its_own_silhouette(t)
 	_test_the_silhouette_is_the_badges_body_and_wheels(t)
+	_test_only_the_neighbor_and_the_chatting_mother_declare_no_thought(t)
 	_test_the_explosions_crater_leaves_the_other_lane(t)
 	_test_a_row_drawn_on_a_building_stands_nothing_on_the_sidewalk(t)
 	_test_the_man_a_vehicle_lets_out_is_chosen_from_its_live_hunt(t)
@@ -919,9 +920,8 @@ func _test_every_look_carries_its_own_silhouette(t: TestRunner) -> void:
 				% [def.id(), icon.get_file(), seen.get(icon, "")])
 		seen[icon] = def.id()
 
-## **The silhouette is the badge's body and, for a vehicle that rolls, its wheels over it**: the one
-## answer the screen-edge badge and the thought bubble both draw from, so a thing shows as the same
-## picture in both.
+## **The silhouette is the badge's body and, for a vehicle that rolls, its wheels over it**: what the
+## screen-edge badge draws.
 func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
 	for def in CatalogueRows.every():
 		if def.picture() == EventDef.Look.NONE:
@@ -932,6 +932,21 @@ func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
 				"'%s' is shown small as its badge's body" % def.id())
 		t.check(names.size() == (2 if rolls else 1),
 				"'%s' has its wheels over it exactly where it rolls" % def.id())
+
+## **A row declares no thought about a thing seen only where a person is neither to avoid nor to point at**:
+## every row drawn as the neighbor or as the chatting mother raises none, and no other row does
+## (`ThoughtSpec.none()`, inbox #2066). The neighbor's day-10 copy is the same figure.
+func _test_only_the_neighbor_and_the_chatting_mother_declare_no_thought(t: TestRunner) -> void:
+	var none := 0
+	for def in CatalogueRows.every():
+		var a_passer_by := def.picture() == EventDef.Look.NEIGHBOR \
+				or def.picture() == EventDef.Look.CHATTING_MOTHER
+		t.check(def.raises_a_thought() == not a_passer_by,
+				"'%s' %s a thought about it" % [def.id(), "raises no" if a_passer_by else "may raise"])
+		none += 1 if a_passer_by else 0
+	t.check(none == 2, "two rows are those figures (%d)" % none)
+	var home := Shipped.rows().neighbor_heading_home()
+	t.check(not home.raises_a_thought(), "and the neighbor's copy walking home is the same figure")
 
 ## **A row drawn on a building stands nothing on the sidewalk**: no body and no shadow where the
 ## row is sited, since its picture is on the building behind it. `docs/EVENTS.md`, "Solid things
