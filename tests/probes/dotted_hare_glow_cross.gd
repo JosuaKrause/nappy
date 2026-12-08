@@ -143,6 +143,7 @@ func run(t: TestRunner) -> void:
 		var kept: Array = results[mode]
 		_say_what_held(day, crowd, mode, kept)
 		_say_the_blocked(day, crowd, mode, kept)
+		_say_the_first_ask(day, crowd, mode, kept)
 	t.check(true, "a probe asserts nothing")
 
 ## What the walks of one kind held, tallied from the lines each said and did not have refunded.
@@ -245,6 +246,45 @@ static func _say_the_blocked(day: int, crowd: bool, mode: Mode, results: Array) 
 	print("BLOCKEDROWWAY day %d %s: by row and way %s" % [day, Mode.keys()[mode], _counts(by_row_way)])
 	print("BLOCKEDNONE day %d %s: no body found for seeds %s" % [day, Mode.keys()[mode], " ".join(no_body)])
 
+## What asked first, counted by row, against what the thought was up for.
+static func _say_the_first_ask(day: int, crowd: bool, mode: Mode, results: Array) -> void:
+	var asked := 0
+	var same := 0
+	var by_row := {}
+	var by_set := {}
+	var by_holder := {}
+	var thought_none := 0
+	var waits: Array[float] = []
+	for entry: Dictionary in results:
+		if entry.is_empty():
+			continue
+		var first: Dictionary = entry.get("first_ask", {})
+		if first.is_empty():
+			continue
+		asked += 1
+		var rows: Array = first["rows"]
+		var set_key := ", ".join(rows)
+		by_set[set_key] = int(by_set.get(set_key, 0)) + 1
+		for row: String in rows:
+			by_row[row] = int(by_row.get(row, 0)) + 1
+		var holder := String(first["holder"])
+		by_holder[holder] = int(by_holder.get(holder, 0)) + 1
+		var blocked: Array = entry.get("blocked", [])
+		if blocked.is_empty():
+			thought_none += 1
+			continue
+		var up: Dictionary = blocked[0]
+		waits.append(float(up["at"]) - float(first["at"]))
+		if ", ".join(up["rows"]) == set_key:
+			same += 1
+	waits.sort()
+	print("FIRSTASKSUMMARY day %d [%s] %s, %d walks: the watcher asked after the crossing on %d; its first asker is the one the thought is up for on %d; no thought followed on %d; seconds from the first ask to the thought: %s" % [
+			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), asked, same, thought_none,
+			"none" if waits.is_empty() else "min %.1f median %.1f max %.1f" % [waits[0], waits[waits.size() / 2], waits[-1]]])
+	print("FIRSTASKROWS day %d %s: by row %s" % [day, Mode.keys()[mode], _counts(by_row)])
+	print("FIRSTASKSETS day %d %s: by the rows asking together %s" % [day, Mode.keys()[mode], _counts(by_set)])
+	print("FIRSTASKHOLDERS day %d %s: the line held by %s" % [day, Mode.keys()[mode], _counts(by_holder)])
+
 static func _counts(counts: Dictionary) -> String:
 	var keys: Array = counts.keys()
 	keys.sort_custom(func(a: String, b: String) -> bool:
@@ -287,6 +327,8 @@ class Walk:
 	## report.
 	var _crossed_by := Vector2i.ZERO
 	var _blocked: Array[Dictionary] = []
+	## The first tick the watcher asked after that crossing: its second, the rows asking and what held the line.
+	var _first_ask := {}
 	## What the HUD holds, fed as it is: the real lines over the run's ledger.
 	var _hud: HudLines
 	## Every line the real `HudLines` put up, in order, each as its second, case, row, text, how long it stood and
@@ -448,6 +490,7 @@ class Walk:
 				_trail.append(_player.global_position)
 			_note_the_vans(city.map())
 			_note_the_sights()
+			_note_the_first_ask()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -673,7 +716,7 @@ class Walk:
 
 	## What a walk answers and prints beside its lines.
 	func _report() -> Dictionary:
-		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked}
+		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask}
 		result.merge(_not_that_way_report())
 		for id: int in _rim_first:
 			var row: String = _rows.get(id, "?")
@@ -806,30 +849,59 @@ class Walk:
 	## and whether its way across goes back over the street she crossed at the dog walker.
 	func _note_the_blocked(direction: Vector2i) -> void:
 		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true)
-		var askers: Array[Dictionary] = []
-		var way := HerWay.straight_on(_map, frame.position(), frame.heading())
-		var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
-		if street.is_on_a_sidewalk():
-			for body in _events.bodies_centred_on(street.her_stretch(way.length())):
-				if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
-					continue
-				if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
-					askers.append({"row": String(body.row_id()), "tile": _map.world_to_tile(body.body_position()),
-							"gap": frame.position().distance_to(body.body_position())})
+		var askers := _askers(frame)
 		var way_on := "NOCROSS"
 		if _crossed_by != Vector2i.ZERO:
 			way_on = "BACK" if direction == -_crossed_by else "ONWARD"
-		var named: Array[String] = []
+		_blocked.append({"at": _clock, "rows": _rows_of(askers), "way": way_on})
+		print("BLOCKED %s: up at %.1f, her tile %s, way across %s (the crossing at the dog walker went %s) %s, asked for by %s" % [
+				_tag(), _clock, _map.world_to_tile(_player.global_position), direction, _crossed_by, way_on,
+				_named(askers)])
+
+	## The solid bodies in view on her sidewalk's stretch straight ahead that leave her no room, by the watcher's own test
+	## (`CrossStreetWatcher._is_shut_by_a_body()`): each one's row, tile and distance.
+	func _askers(frame: HintFrame) -> Array[Dictionary]:
+		var askers: Array[Dictionary] = []
+		var way := HerWay.straight_on(_map, frame.position(), frame.heading())
+		var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
+		if not street.is_on_a_sidewalk():
+			return askers
+		for body in _events.bodies_centred_on(street.her_stretch(way.length())):
+			if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
+				continue
+			if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
+				askers.append({"row": String(body.row_id()), "tile": _map.world_to_tile(body.body_position()),
+						"gap": frame.position().distance_to(body.body_position())})
+		return askers
+
+	func _rows_of(askers: Array[Dictionary]) -> Array[String]:
 		var rows: Array[String] = []
 		for asker in askers:
-			named.append("%s at %s, %.0f px" % [asker["row"], asker["tile"], float(asker["gap"])])
 			if not rows.has(String(asker["row"])):
 				rows.append(String(asker["row"]))
 		rows.sort()
-		_blocked.append({"at": _clock, "rows": rows, "way": way_on})
-		print("BLOCKED %s: up at %.1f, her tile %s, way across %s (the crossing at the dog walker went %s) %s, asked for by %s" % [
-				_tag(), _clock, _map.world_to_tile(_player.global_position), direction, _crossed_by, way_on,
-				"; ".join(named) if not named.is_empty() else "NO BODY FOUND"])
+		return rows
+
+	func _named(askers: Array[Dictionary]) -> String:
+		var named: Array[String] = []
+		for asker in askers:
+			named.append("%s at %s, %.0f px" % [asker["row"], asker["tile"], float(asker["gap"])])
+		return "; ".join(named) if not named.is_empty() else "NO BODY FOUND"
+
+	## The first tick after the crossing at the dog walker that the watcher asks for the thought, whatever stands on the
+	## line: what asks, and what holds the line then. The walk goes through bodies (no physics), so what stands ahead when
+	## the thought goes up can be a thing farther along than the one that asked first.
+	func _note_the_first_ask() -> void:
+		if _crossed_by == Vector2i.ZERO or not _first_ask.is_empty():
+			return
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true)
+		if not _cross.asks(frame):
+			return
+		var askers := _askers(frame)
+		_first_ask = {"at": _clock, "rows": _rows_of(askers),
+				"holder": "%s/%s" % [_thought_hint, _thought_case] if _thought_hint != &"" else "nothing"}
+		print("FIRSTASK %s: the watcher first asks at %.1f, her tile %s, line held by %s, asked for by %s" % [_tag(), _clock,
+				_map.world_to_tile(_player.global_position), _first_ask["holder"], _named(askers)])
 
 	func _on_down() -> void:
 		_lines.append("%5.1f DOWN" % _clock)
