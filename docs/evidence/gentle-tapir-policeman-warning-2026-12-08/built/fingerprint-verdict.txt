@@ -1,0 +1,2 @@
+# tools/test.sh probes/excitement_fingerprint.gd before and after; the XF lines without XF_COST, 16207 lines each
+Before and after: identical (the diff of the two files is empty). No source of a man whose catch is a stop is among the fingerprint's walks.

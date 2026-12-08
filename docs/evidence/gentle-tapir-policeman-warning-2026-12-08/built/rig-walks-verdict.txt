@@ -1,0 +1,7 @@
+# The tutorial rig's 22 walks (days 1, 5, 8 and 11), tests/probes/curly_puffin_sight.gd with lilac-hare's kept probe edit applied and reverted around each run (the edit is not committed)
+# ZZ_DAYS=<day> tools/test.sh probes/curly_puffin_sight.gd; the ZT and ZP lines compared before and after, the ZP lines with their instance-id column (the sixth) left out, since an object id differs between runs
+day 1: 3923 ZT and ZP lines before, 3923 after; differing (the instance id column left out of ZP): 0
+day 5: 9902 ZT and ZP lines before, 9902 after; differing (the instance id column left out of ZP): 0
+day 8: 10486 ZT and ZP lines before, 10486 after; differing (the instance id column left out of ZP): 0
+day 11: 7051 ZT and ZP lines before, 7051 after; differing (the instance id column left out of ZP): 0
+No giving_chase line is in any day: no patrol car lets a man out on the rig's route.

@@ -194,6 +194,44 @@ func will_be_lethal(player_position: Vector2) -> bool:
 			return true
 	return false
 
+## **A pursuer whose catch is a stop is counted as landing his stop, whole, while the gap between them
+## is closing fast enough to shut inside the caret's horizon** (`PursuitSpec.stop_excitement()`: the man
+## a patrol car lets out). The gap is his distance to her less his catch's reach
+## (`EventDef.lethal_reach()`); it shuts when it is nothing, or when it closes at the present rate in no
+## more than `Tuning.EXPECTED_IMPACT_HORIZON`: the test the mark over her head uses for a closing car.
+## The answer is his stop times her sensitivity, with no decay netted against it.
+##
+## - **Whole**, because a stop lands in a second and the caret asks whether she is hit; the net charges
+##   five seconds of decay against it and never reaches the amber line for him.
+## - **From the closing rate**, his chase speed (`EventDef.chase_speed()`) less her velocity along the
+##   line from him to her, because her movement counts, so a mother running away from him has no caret.
+##   It is his chase speed and not his heading because he turns to her on every tick and runs straight at
+##   her, so the two agree from his first step; on the tick he is set down he still faces the way the
+##   spawner put him, and his chase speed does not depend on that. It is no course and works out no catch
+##   time.
+## - **Not at a door**: `EventOfficer` does not stop her inside a district door's hold.
+## - **Outranked answers 0**: an outranked source promises nothing. It cannot happen to him, since
+##   `EventManager` outranks only a row whose field counts as one barrier (`FieldSpec.as_one_barrier()`).
+##
+## Nothing is counted while he is gone, on his way out, waiting or has stopped her. It does not ask for a
+## clear line between them, as `will_be_lethal()` does not.
+##
+## Overrides ExcitementSource._expected_catch_at.
+func _expected_catch_at(player_position: Vector2) -> float:
+	var chase := _row.pursuit()
+	if chase == null or chase.stop_excitement() <= 0.0 or is_outranked():
+		return 0.0
+	if _event.is_gone() or _event.is_on_its_way_out() or _event.is_waiting() \
+			or _event.has_stopped_her() or _where.is_held_at_a_door():
+		return 0.0
+	var to_her := player_position - _event.global_position
+	var gap := to_her.length() - _row.lethal_reach()
+	if gap > 0.0:
+		var closing := _row.chase_speed() - _player_velocity.dot(to_her.normalized())
+		if closing <= 0.0 or gap > closing * Tuning.EXPECTED_IMPACT_HORIZON:
+			return 0.0
+	return chase.stop_excitement() * _player_sensitivity
+
 ## **Keyed on where she is as well as on the age, and the pair is load-bearing.** The answer is a
 ## projection of this event's course against her position, and the two do not move together:
 ## where she is is told by the manager on its physics tick, while the look asks on the event's own

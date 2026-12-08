@@ -72,10 +72,25 @@ no caret, and its rim reports it.
   turns out of reads high, a flock or the man shouting round the corner she turns into reads low,
   and each cue says a true thing. Her turns are nearly all of the disagreement between the two;
   the things' own courses are a few points, and a pursuer whose catch ends the day carries the
-  doubled red caret before any amber one. The policeman a patrol car lets out carries neither caret
-  before his stop, which is not in any projection of his field. The projected rate reads a little
+  doubled red caret before any amber one. The policeman a patrol car lets out is the
+  one thing whose caret counts something outside its projection (the next bullet). The projected rate reads a little
   high for a thing still warning and for a flock whose burst fades inside the horizon, on the careful
   side.
+- **A catch that is a stop is counted whole.** A pursuer whose catch costs her points instead of ending
+  the day (`PursuitSpec.stop_excitement()`: the man a patrol car lets out) is about to stop her when
+  the gap between them, less his catch's reach, closes at its present rate fast enough to shut within
+  `Tuning.EXPECTED_IMPACT_HORIZON`: his chase speed less her velocity along the line from him to her
+  (he turns to her on every tick and runs straight at her), the
+  test the mark over her head uses for a closing car. Then
+  `expected_impact_at()` answers the larger of his net and his stop times her sensitivity
+  (`EventExcitement._expected_catch_at()`), with no decay netted against it: the net charges five
+  seconds of decay against a cost that lands in one, and never reaches the amber line for him. Nothing
+  is counted while he waits, leaves or has stopped her, or while she is held at a door, where he does
+  not stop her. Her velocity counts, so a mother running away from him has no caret
+  (PLAYTEST-115 7). The stop is not written into the projected series, so no other caret's share of
+  the decay moves. He is amber on every ground; where the ground gives much back (a precinct, calm
+  ground) and the bar is not calm, his rim then reads under the caret. He never carries the doubled
+  red caret and raises no mark over her head, since his catch does not end the day.
 - **The agreement of the caret and the rim is measured only where she keeps her line**
   (`tools/test.sh probes/tall_otter_follow.gd`), and **a rig that reads a thing's ledger
   (`ExcitementSource.landed()`) retires the finished first, as the game's tick does**
