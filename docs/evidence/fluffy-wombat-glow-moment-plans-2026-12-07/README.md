@@ -17,7 +17,7 @@ physics off, no bodies, no crowd and fixed 0.1 s steps).
 - `plans/`: the joint plan the build follows (`plan.md`), both planners' own files (`design-fable.md`, `plan-opus.md`),
   their two critiques and the one discussion round. Kept because the plan states the picks and what was rejected.
 - `probe-fable/`, `probe-opus/`: the planners' measurements the plan rests on, unchanged: the per-thing flips
-  (`critique-opus-flips-per-thing.txt`, `probe-opus/flips-1-150.txt`), 29 seeds of the 450 have lesson (6)'s man shouting not placed (22 refused by the park rule, 7 by the free-line rule and the park rule); this file shows which rule refused his tiles on 28 of them (`slots-28-seeds-with-no-man-shouting-thought.txt`), the scratch
+  (`critique-opus-flips-per-thing.txt`, `probe-opus/flips-1-150.txt`), 29 seeds of the 450 have lesson (6)'s man shouting not placed (22 refused by the park rule, 7 by the free-line rule and the park rule); this file shows which rule refused his tiles on 28 of them (`slots-28-seeds-with-no-man-shouting-thought.txt`); the 29th is seed 84, where the park rule refuses all 16 of his tiles (`probe-fable/count-key-change-59-affected-seeds.txt`, lines 283 to 286), the scratch
   patches the measurements used (`*.patch.txt`), the count-key change measured as a scratch
   (`count-key-change-*.txt`), the in-game replays before the change (`s28-crossing.out`, `s63-line.out`,
   `s28-crossing-burst-1-sheet.png`, `s63-line-burst-2-sheet.png`: seed 63 on the route's line, the far man's
@@ -31,7 +31,7 @@ physics off, no bodies, no crowd and fixed 0.1 s steps).
 - `build/tests/`: the watchers' suite with the branch undone (three failures: the ids are equal) and the touched
   suites with it (436 checks, 0 failures).
 - `build/in-game/`: seed 63 on the route's line with the branch, the dev rig's walk and `--player-view`, the burst that holds the change
-  (`s63-line-pair-burst-sheet.png`, every third frame, with `s63-pair-burst.json` and `s63-pair-run-log-cues.txt`): the far man's "That's loud. Let's not go that way." fades out, and about a quarter to half a second on the lesson's man's "Loud in bursts. Let's pass between them." stands with his rim lit. The two earlier bursts (`s63-line-burst-{1,2}-sheet.png`, `s63-burst-*.json`, `s63-run-log-cues.txt`) each hold one thought and miss the change: the lesson's man's thought goes up between them. `s103-run-log-cues.txt` is seed 103's replay in the game, which did not reproduce the pair (below).
+  (`s63-line-pair-burst-sheet.png`, every third frame, with `s63-pair-burst.json` and `s63-pair-run-log-cues.txt`): the far man's cloud and "That's loud. Let's not go that way." are up from 0.01 to 0.50 s of the burst and fading at 0.76 s; nothing shows at 1.00 or 1.26 s; the lesson's man's cloud and "Loud in bursts. Let's pass between them.", his rim lit, show from 1.50 s. The gap is about half a second to three quarters (between 0.76 and 1.50 s on the sheet), and no frame holds two. The two earlier bursts (`s63-line-burst-{1,2}-sheet.png`, `s63-burst-*.json`, `s63-run-log-cues.txt`) each hold one thought and miss the change: the lesson's man's thought goes up between them. `s103-run-log-cues.txt` is seed 103's replay in the game, which did not reproduce the pair (below).
 
 ## Commands
 
