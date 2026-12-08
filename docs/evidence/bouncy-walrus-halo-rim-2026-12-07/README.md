@@ -26,3 +26,5 @@ tools/shot.sh <file>.png <w> --seed 5152 --day 1 --player-view --no-save --no-te
 **Source revision.** After: the head of this branch's game code. Before: the same tree with `src/player/baby.gd` put back to `00932f24b`'s (`_record_decay(decay * delta)`).
 
 **What they show.** In both builds the dog walker stands beside her with his thought up and the line "A glow means its noise is reaching her. That's why we cross." The meter reads 11 at 7.6 s, 25 at 8.2 s and 28 at 8.8 s (the first frames of a series at 0.6 s steps from 6.0 s; the others are in scratch space). Before, his rim is pale yellow at every wait, the bar's climb notwithstanding; after, it is orange from 7.6 s and deeper at 8.2 s and 8.8 s. The probe's worlds are not the game's: the figures of this folder name the probe's seed 5152, the frames the game's.
+
+**Limit, found by the record tall-otter:** the probe kept finished things in the world where the game's tick retires them; day 8's rim nets can read high, never low; day 1, the stills and the claim are unaffected; day 2 and the bare walks were not re-run.

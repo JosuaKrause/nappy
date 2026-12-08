@@ -66,7 +66,19 @@ no caret, and its rim reports it.
 - **No caret is ever lost to it**: the net is never below the nominal-decay net, since the gain is the
   same number, the decay taken is at most the nominal decay and the whole landing is at least the
   gain. Nothing whose gross stays under `Tuning.EXPECTED_IMPACT_POINTS` gains a caret.
-- **What it does not fix is the projection's geometry.** The caret projects her and each thing along a
-  straight line at its present velocity, so it reads low on a thing that turns toward her or stays
-  with her and high on a standing thing her line reaches and her route turns from; nothing about the
-  decay changes that.
+- **She is projected straight on, because the caret is what she gets if she keeps doing what she
+  is doing** (PLAYTEST-115 7), and each thing along a straight line at its present velocity. Where
+  she turns, the rim then reports a walk the caret was not asked about: a wreck down the street she
+  turns out of reads high, a flock or the man shouting round the corner she turns into reads low,
+  and each cue says a true thing. Her turns are nearly all of the disagreement between the two;
+  the things' own courses are a few points, and a pursuer whose catch ends the day carries the
+  doubled red caret before any amber one. The policeman a patrol car lets out carries neither caret
+  before his stop, which is not in any projection of his field. The projected rate reads a little
+  high for a thing still warning and for a flock whose burst fades inside the horizon, on the careful
+  side.
+- **The agreement of the caret and the rim is measured only where she keeps her line**
+  (`tools/test.sh probes/tall_otter_follow.gd`), and **a rig that reads a thing's ledger
+  (`ExcitementSource.landed()`) retires the finished first, as the game's tick does**
+  (`EventManager.step_the_repeats()`): a finished thing's clock has stopped, so its ledger never
+  drains, it reads as a rim from anywhere, and it sits in the total the decay is shared over, which
+  raises every other rim.

@@ -1,0 +1,62 @@
+walks 22; thing-ticks whose rim reads 5 or more with nothing landed by the thing in the last 5 s (a finished thing whose ledger no longer drains): 4522
+
+per kind: the projected landing over the next 5 s less what the thing then landed (its rate at her each tick), on ticks where either is 5 or more;
+"she kept her line": she is never more than 48 px off the straight line the caret projected, at each second to 5 s on; "she turned": she is
+kind             things amber | she kept her line: ticks  signed  abs  under10  over10 (it left its course) | she turned: ticks  signed  abs  under10  over10 (it left its course)
+alley_mouse          8     0 |     7    8.7   8.7     0     1 (0) |    46    9.2   9.2     0    14 (2)
+alley_robbery        4     0 |     0      -     -     0     0 (0) |    35   17.9  17.9     0    21 (0)
+busker               6     0 |     0      -     -     0     0 (0) |    99   15.4  15.4     0    76 (0)
+cafe_tables         50     0 |     0      -     -     0     0 (0) |   603    8.6   8.6     0    51 (0)
+car_accident        23    19 |     0      -     -     0     0 (0) |   388   58.3  58.3     0   370 (0)
+cat_dash             2     0 |     0      -     -     0     0 (0) |    16   -0.8   0.8     0     0 (0)
+charging_dog         6     0 |     3  -37.0  37.0     3     0 (3) |   202  -10.1  21.3   102    52 (98)
+chatting_mother      4     0 |    13    0.8   1.0     0     0 (0) |    29    2.1   2.4     0     0 (0)
+checkpoint_hut      14     0 |    32    0.1   0.6     0     0 (0) |    62   -1.1   2.3     0     0 (0)
+checkpoint_post      2     0 |     0      -     -     0     0 (0) |    23   -2.1   2.1     0     0 (0)
+dog_walker          12     0 |    55    3.2   4.8     0     0 (0) |   438   -0.1   4.4     0    12 (1)
+homeless_yeller     52     0 |   474    1.2   6.1    23    88 (87) |  2031   -2.6  12.8   599   466 (560)
+ice_cream_van       19     0 |    84    0.5   1.4     0     0 (0) |   273   13.0  13.0     0   155 (0)
+leaf_blower         38     2 |    17    2.0   2.0     0     0 (0) |   572   17.4  18.6    12   404 (0)
+loose_dog           16     0 |    22    7.4   7.4     0     0 (0) |   162    2.1   7.6     7    21 (2)
+loudspeaker          6     1 |     3   -5.8   5.8     0     0 (0) |   290   17.2  25.3    35   189 (0)
+market_stall        35     0 |     0      -     -     0     0 (0) |   394    9.8   9.8     0   172 (0)
+pigeon_flock        16     3 |    61    4.7   6.3     0     0 (0) |   337    7.1  19.4    73    98 (42)
+police_patrol        6     0 |     0      -     -     0     0 (0) |   161   -3.4   9.0    38    10 (38)
+poster_crew         14     0 |   114    0.1   0.2     0     0 (0) |   440   -1.7   3.4     0     0 (0)
+reversing_lorry      1     0 |     0      -     -     0     0 (0) |     3    6.7   6.7     0     0 (0)
+
+rims that reach full red (net 40) while the thing lands: the caret in the 6 s before, the top projected net then, the bar 5 s before, how far she went off the line she walked 5 s before
+  8|5152 pigeon_flock full red at 12.9 | caret before: amber | top net in the 6 s before 45.4 at 9.5 | bar 5 s before 0.0, its rate then 0.0 | she is 364 px off her line of 5 s before
+  8|5152 homeless_yeller full red at 22.0 | caret before: none | top net in the 6 s before 0.0 at 0.0 | bar 5 s before 48.4, its rate then 0.0 | she is 442 px off her line of 5 s before
+  8|71717 pigeon_flock full red at 95.9 | caret before: none | top net in the 6 s before 20.1 at 94.2 | bar 5 s before 0.0, its rate then 0.0 | she is 188 px off her line of 5 s before
+  8|4431 pigeon_flock full red at 13.3 | caret before: amber | top net in the 6 s before 48.2 at 10.9 | bar 5 s before 0.0, its rate then 0.0 | she is 599 px off her line of 5 s before
+  5|4431 pigeon_flock full red at 11.9 | caret before: amber | top net in the 6 s before 46.0 at 8.6 | bar 5 s before 0.0, its rate then 0.0 | she is 494 px off her line of 5 s before
+  11|71717 pigeon_flock full red at 30.2 | caret before: none | top net in the 6 s before 23.1 at 27.8 | bar 5 s before 8.8, its rate then 0.0 | she is 183 px off her line of 5 s before
+  11|71717 homeless_yeller full red at 50.7 | caret before: none | top net in the 6 s before 9.0 at 45.6 | bar 5 s before 2.7, its rate then 1.2 | she is 183 px off her line of 5 s before
+
+amber carets: the top rim of the thing in the 11 s after its first amber tick, and how far she went off the line she walked at its last amber tick
+  8|4400 loudspeaker amber 10.3 to 10.6 top net 50.3 | rim after 0.0 | she is 509 px off her line within 5 s of the last amber tick
+  8|4400 leaf_blower amber 8.6 to 8.8 top net 48.2 | rim after 0.0 | she is 662 px off her line within 5 s of the last amber tick
+  8|4400 car_accident amber 49.2 to 51.5 top net 54.7 | rim after 0.0 | she is 643 px off her line within 5 s of the last amber tick
+  8|4400 car_accident amber 55.6 to 61.0 top net 66.6 | rim after 0.0 | she is - px off her line within 5 s of the last amber tick
+  8|5152 pigeon_flock amber 9.5 to 10.4 top net 45.4 | rim after 57.3 | she is 443 px off her line within 5 s of the last amber tick
+  8|5152 car_accident amber 58.6 to 59.1 top net 61.2 | rim after 0.0 | she is 455 px off her line within 5 s of the last amber tick
+  8|71717 car_accident amber 2.5 to 3.1 top net 56.5 | rim after 0.0 | she is 782 px off her line within 5 s of the last amber tick
+  8|71717 car_accident amber 22.8 to 24.8 top net 59.1 | rim after 0.0 | she is 643 px off her line within 5 s of the last amber tick
+  8|71717 car_accident amber 63.5 to 65.4 top net 66.6 | rim after 0.0 | she is 636 px off her line within 5 s of the last amber tick
+  8|71717 car_accident amber 112.3 to 116.5 top net 53.0 | rim after 0.0 | she is 455 px off her line within 5 s of the last amber tick
+  8|4431 pigeon_flock amber 8.8 to 11.4 top net 48.2 | rim after 42.2 | she is 533 px off her line within 5 s of the last amber tick
+  8|4431 car_accident amber 10.8 to 12.2 top net 61.3 | rim after 0.0 | she is 636 px off her line within 5 s of the last amber tick
+  8|4431 car_accident amber 46.0 to 47.2 top net 66.6 | rim after 0.0 | she is 636 px off her line within 5 s of the last amber tick
+  5|4400 car_accident amber 0.1 to 2.1 top net 54.0 | rim after 0.0 | she is 304 px off her line within 5 s of the last amber tick
+  5|5152 car_accident amber 34.6 to 37.5 top net 66.6 | rim after 0.0 | she is 455 px off her line within 5 s of the last amber tick
+  5|5152 car_accident amber 102.0 to 102.5 top net 76.2 | rim after 0.0 | she is - px off her line within 5 s of the last amber tick
+  5|71717 car_accident amber 29.8 to 30.4 top net 59.1 | rim after 0.0 | she is 782 px off her line within 5 s of the last amber tick
+  5|71717 car_accident amber 54.8 to 56.3 top net 64.1 | rim after 0.0 | she is 636 px off her line within 5 s of the last amber tick
+  5|4431 car_accident amber 2.4 to 13.6 top net 53.4 | rim after 0.0 | she is 636 px off her line within 5 s of the last amber tick
+  5|4431 pigeon_flock amber 7.4 to 9.8 top net 46.0 | rim after 51.3 | she is 131 px off her line within 5 s of the last amber tick
+  5|4431 car_accident amber 61.3 to 64.0 top net 59.0 | rim after 0.0 | she is 455 px off her line within 5 s of the last amber tick
+  5|4431 car_accident amber 124.4 to 129.1 top net 66.6 | rim after 0.0 | she is - px off her line within 5 s of the last amber tick
+  5|4431 car_accident amber 129.9 to 130.4 top net 62.9 | rim after 0.0 | she is - px off her line within 5 s of the last amber tick
+  5|5165 leaf_blower amber 43.8 to 44.4 top net 51.6 | rim after 3.5 | she is 545 px off her line within 5 s of the last amber tick
+  11|5165 car_accident amber 22.1 to 24.2 top net 63.7 | rim after 0.0 | she is 643 px off her line within 5 s of the last amber tick

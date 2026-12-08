@@ -1,0 +1,15 @@
+NOT RETIRED
+  day 1 {"amberTicks":0,"amberThings":0,"rim40Ticks":0,"rim40Ghost":0,"rim20Ticks":51,"rim20Ghost":0,"rim5Ticks":373,"rim5Ghost":0,"fullThings":0,"fullGhostOnly":0,"kinds40":{}}
+  day 5 {"amberTicks":164,"amberThings":11,"rim40Ticks":58,"rim40Ghost":20,"rim20Ticks":734,"rim20Ghost":376,"rim5Ticks":2765,"rim5Ghost":1835,"fullThings":2,"fullGhostOnly":1,"kinds40":{"pigeon_flock(ghost)":20,"pigeon_flock":38}}
+  day 8 {"amberTicks":206,"amberThings":13,"rim40Ticks":192,"rim40Ghost":95,"rim20Ticks":1601,"rim20Ghost":997,"rim5Ticks":2882,"rim5Ghost":1552,"fullThings":4,"fullGhostOnly":0,"kinds40":{"pigeon_flock":86,"homeless_yeller":11,"pigeon_flock(ghost)":95}}
+  day 11 {"amberTicks":22,"amberThings":1,"rim40Ticks":220,"rim40Ghost":178,"rim20Ticks":508,"rim20Ghost":226,"rim5Ticks":1862,"rim5Ghost":1083,"fullThings":2,"fullGhostOnly":0,"kinds40":{"pigeon_flock":30,"pigeon_flock(ghost)":178,"homeless_yeller":12}}
+RETIRED
+  day 1 {"amberTicks":0,"amberThings":0,"rim40Ticks":0,"rim40Ghost":0,"rim20Ticks":51,"rim20Ghost":0,"rim5Ticks":373,"rim5Ghost":0,"fullThings":0,"fullGhostOnly":0,"kinds40":{}}
+  day 5 {"amberTicks":164,"amberThings":11,"rim40Ticks":38,"rim40Ghost":0,"rim20Ticks":223,"rim20Ghost":0,"rim5Ticks":523,"rim5Ghost":0,"fullThings":1,"fullGhostOnly":0,"kinds40":{"pigeon_flock":38}}
+  day 8 {"amberTicks":206,"amberThings":13,"rim40Ticks":83,"rim40Ghost":0,"rim20Ticks":381,"rim20Ghost":0,"rim5Ticks":832,"rim5Ghost":0,"fullThings":3,"fullGhostOnly":0,"kinds40":{"pigeon_flock":83}}
+  day 11 {"amberTicks":22,"amberThings":1,"rim40Ticks":18,"rim40Ghost":0,"rim20Ticks":172,"rim20Ghost":0,"rim5Ticks":410,"rim5Ghost":0,"fullThings":1,"fullGhostOnly":0,"kinds40":{"pigeon_flock":18}}
+MATCHED ticks where the thing lands (not retired minus retired)
+  day 1 matched 491 unmatched 0 mean rim diff 0.00 ticks differing by 1+ 0 worst 0.0 () crosses 20: 0 crosses 40: 0 max caret net diff 0.00
+  day 5 matched 1088 unmatched 0 mean rim diff 1.27 ticks differing by 1+ 233 worst 16.8 (4431 homeless_yeller t=89.7 rim 23.02 vs 6.25) crosses 20: 38 crosses 40: 0 max caret net diff 0.00
+  day 8 matched 1242 unmatched 0 mean rim diff 2.18 ticks differing by 1+ 404 worst 19.1 (71717 loose_dog t=109 rim 24.73 vs 5.58) crosses 20: 34 crosses 40: 12 max caret net diff 0.00
+  day 11 matched 1076 unmatched 0 mean rim diff 2.28 ticks differing by 1+ 319 worst 20.2 (71717 homeless_yeller t=42.2 rim 20.19 vs 0) crosses 20: 53 crosses 40: 15 max caret net diff 0.00

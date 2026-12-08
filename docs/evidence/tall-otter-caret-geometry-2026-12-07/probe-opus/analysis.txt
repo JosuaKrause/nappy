@@ -1,0 +1,71 @@
+columns: S0 as built (both straight, its rate held); Sher her real course; Sit its real course; SitI its real course and rate; Sboth both real; Scur both real at the rate it really had (the check against what landed)
+row               ticks | signed:     S0   Sher    Sit   SitI  Sboth   Scur | absolute:     S0   Sher    Sit   SitI  Sboth   Scur
+homeless_yeller    2004 | signed:   -1.4   -1.1   -0.6   -0.6   -0.4    0.4 | absolute:   11.5    6.1   10.7   10.7    3.0    0.4
+checkpoint_hut      662 | signed:    1.2    1.3    1.2    1.2    1.3    1.3 | absolute:    3.4    1.4    3.4    3.4    1.4    1.4
+leaf_blower         615 | signed:   13.8    1.2   13.8   13.6    1.0    0.0 | absolute:   17.0    1.5   17.0   16.8    1.3    0.1
+cafe_tables         607 | signed:    8.6    0.1    8.6    8.5    0.1    0.0 | absolute:    8.6    0.1    8.6    8.5    0.1    0.0
+poster_crew         539 | signed:   -3.1    0.1   -3.1   -3.1    0.1    0.1 | absolute:    4.5    0.1    4.5    4.5    0.1    0.1
+pigeon_flock        482 | signed:   -8.0    7.5   -7.9   -8.5    5.7    0.9 | absolute:   24.8    8.0   25.0   24.7    5.8    1.1
+market_stall        460 | signed:    8.5    0.2    8.5    8.0    0.4    0.0 | absolute:    8.8    0.2    8.8    8.4    0.4    0.0
+ice_cream_van       441 | signed:    6.8    0.8    6.8    7.8    1.3    0.0 | absolute:    8.5    0.9    8.5    9.7    1.7    0.1
+dog_walker          392 | signed:    0.2    4.7    0.2    1.6    6.4    0.6 | absolute:    4.6    4.9    4.6    4.3    6.4    0.7
+car_accident        390 | signed:   58.9    0.0   58.9   58.9    0.0    0.0 | absolute:   58.9    0.0   58.9   58.9    0.0    0.0
+loudspeaker         266 | signed:   20.3    0.5   20.3   21.4   -0.5    0.4 | absolute:   25.7    0.9   25.7   27.3    2.0    0.4
+alley_robbery       168 | signed:   13.6   21.5   13.6   13.6   21.5   21.5 | absolute:   13.9   21.5   13.9   13.9   21.5   21.5
+charging_dog        131 | signed:    3.9   -1.7    4.7    4.7    1.0    1.0 | absolute:   13.1    1.9   12.3   12.3    1.1    1.1
+busker              103 | signed:   15.8   -0.1   15.8   18.0   -0.0    0.0 | absolute:   15.8    0.2   15.8   18.0    0.1    0.0
+loose_dog            85 | signed:    6.9    7.6    2.6    1.3    3.7   -0.2 | absolute:   10.9    9.2    6.6    5.7    5.8    0.3
+chatting_mother      81 | signed:   -2.6    0.9   -3.5   -3.5    0.1    0.1 | absolute:    4.7    1.0    3.9    3.9    0.2    0.2
+checkpoint_post      77 | signed:   -6.3    0.1   -6.3   -6.3    0.1    0.1 | absolute:    6.3    0.2    6.3    6.3    0.2    0.2
+alley_mouse          73 | signed:    6.7    3.5    0.0    0.0    0.0    0.0 | absolute:    6.7    3.5    0.0    0.0    0.0    0.0
+cat_dash             67 | signed:  -10.8   -7.4    2.8    2.8    0.0    0.0 | absolute:   10.8    7.4    2.9    2.9    0.1    0.1
+police_patrol        56 | signed:   -3.3    1.0   -2.2   -2.2    4.8    0.3 | absolute:   10.9    7.1    9.8    9.8    4.8    0.5
+
+she walked straight (strayed at most 16 px over the five seconds), same columns
+homeless_yeller     308 | signed:    0.8    0.7    1.9    1.9    1.8    0.3 | absolute:    6.2    6.2    4.4    4.4    4.3    0.4
+checkpoint_hut      185 | signed:    1.6    1.6    1.6    1.6    1.6    1.6 | absolute:    1.6    1.7    1.6    1.6    1.7    1.7
+poster_crew         103 | signed:    0.1    0.1    0.1    0.1    0.1    0.1 | absolute:    0.2    0.1    0.2    0.2    0.1    0.1
+ice_cream_van        56 | signed:    0.9    0.9    0.9   -1.1   -1.1    0.1 | absolute:    1.6    1.6    1.6    1.1    1.1    0.1
+pigeon_flock         33 | signed:    8.9    9.1    9.7    7.9    8.1    1.0 | absolute:    8.9    9.1    9.7    7.9    8.1    1.4
+dog_walker           15 | signed:    6.9    7.0    6.9   10.0   10.2    0.8 | absolute:    6.9    7.0    6.9   10.0   10.2    0.8
+alley_robbery        12 | signed:   41.7   41.9   41.7   41.7   41.9   41.9 | absolute:   41.7   41.9   41.7   41.7   41.9   41.9
+loose_dog            10 | signed:    8.4    8.5    8.4    6.5    6.5   -0.4 | absolute:    8.4    8.5    8.4    6.5    6.5    0.4
+chatting_mother       9 | signed:    0.5    0.5   -0.1   -0.1   -0.0   -0.0 | absolute:    0.7    0.6    0.1    0.1    0.1    0.1
+alley_mouse           7 | signed:    8.7    8.7    0.0    0.0    0.0    0.0 | absolute:    8.7    8.7    0.0    0.0    0.0    0.0
+
+she walked straight (strayed at most 48 px over the five seconds), same columns
+homeless_yeller     329 | signed:    0.7    0.6    1.8    1.8    1.7    0.3 | absolute:    6.3    6.3    4.3    4.3    4.3    0.4
+checkpoint_hut      193 | signed:    1.6    1.6    1.6    1.6    1.6    1.6 | absolute:    1.6    1.7    1.6    1.6    1.7    1.7
+poster_crew         109 | signed:    0.1    0.1    0.1    0.1    0.1    0.1 | absolute:    0.2    0.1    0.2    0.2    0.1    0.1
+ice_cream_van        56 | signed:    0.9    0.9    0.9   -1.1   -1.1    0.1 | absolute:    1.6    1.6    1.6    1.1    1.1    0.1
+dog_walker           39 | signed:    3.6    6.0    3.6    5.9    8.6    1.0 | absolute:    5.3    6.0    5.3    7.4    8.6    1.0
+pigeon_flock         33 | signed:    8.9    9.1    9.7    7.9    8.1    1.0 | absolute:    8.9    9.1    9.7    7.9    8.1    1.4
+alley_robbery        14 | signed:   41.1   41.3   41.1   41.1   41.3   41.3 | absolute:   41.1   41.3   41.1   41.1   41.3   41.3
+loose_dog            14 | signed:    8.5    8.5    8.5    6.8    6.8   -0.3 | absolute:    8.5    8.5    8.5    6.8    6.8    0.4
+chatting_mother      13 | signed:    0.8    0.8   -0.0   -0.0    0.0    0.0 | absolute:    1.0    0.8    0.1    0.1    0.1    0.1
+alley_mouse           7 | signed:    8.7    8.7    0.0    0.0    0.0    0.0 | absolute:    8.7    8.7    0.0    0.0    0.0    0.0
+
+things that landed 40 or more in five seconds: top gain in the 6 s before that window, per variant, against what landed
+1|71717|2681854761136        homeless_yeller  window from t=15.2 landed 41.1 | S0 13.7  Sher 35.2  Sit 13.7  SitI 13.7  Sboth 35.2  Scur 42.1
+1|4431|3517796340383         homeless_yeller  window from t=17.1 landed 40.5 | S0 31.8  Sher 31.9  Sit 18.9  SitI 18.9  Sboth 32.6  Scur 41.4
+1|5165|4281662974001         homeless_yeller  window from t=15.2 landed 41.1 | S0 13.7  Sher 35.2  Sit 13.7  SitI 13.7  Sboth 35.2  Scur 42.1
+5|5152|2370436080791         homeless_yeller  window from t=9.6 landed 40.4 | S0 35.4  Sher 30.7  Sit 29.4  SitI 29.4  Sboth 40.1  Scur 42.0
+5|5152|2345119273974         pigeon_flock     window from t=18.0 landed 40.2 | S0 49.9  Sher 49.3  Sit 51.8  SitI 51.5  Sboth 50.7  Scur 44.4
+5|5152|2926986669632         homeless_yeller  window from t=74.3 landed 40.2 | S0 31.6  Sher 37.6  Sit 36.2  SitI 36.2  Sboth 37.6  Scur 41.8
+5|4431|5540759502133         pigeon_flock     window from t=6.6 landed 42.0 | S0 4.1  Sher 43.9  Sit 6.0  SitI 6.0  Sboth 47.7  Scur 44.3
+5|4431|5541497699809         homeless_yeller  window from t=8.4 landed 40.1 | S0 13.7  Sher 20.2  Sit 24.5  SitI 24.5  Sboth 33.3  Scur 41.1
+5|4431|5879239819190         homeless_yeller  window from t=37.3 landed 40.6 | S0 32.5  Sher 43.9  Sit 32.5  SitI 32.5  Sboth 43.9  Scur 41.2
+8|5152|2771797429728         pigeon_flock     window from t=7.5 landed 43.2 | S0 0.0  Sher 49.1  Sit 0.0  SitI 0.0  Sboth 50.5  Scur 45.8
+8|5152|2821743201099         homeless_yeller  window from t=15.3 landed 41.5 | S0 31.2  Sher 36.4  Sit 27.7  SitI 27.7  Sboth 37.2  Scur 44.3
+8|5152|2821223098731         homeless_yeller  window from t=20.6 landed 40.3 | S0 31.7  Sher 31.9  Sit 31.7  SitI 31.7  Sboth 31.9  Scur 40.6
+8|71717|5629158624685        pigeon_flock     window from t=90.7 landed 42.5 | S0 50.0  Sher 55.9  Sit 47.8  SitI 47.8  Sboth 51.4  Scur 47.2
+8|4431|6907012066568         pigeon_flock     window from t=7.8 landed 40.7 | S0 4.1  Sher 47.2  Sit 6.0  SitI 6.0  Sboth 46.5  Scur 42.6
+8|4431|7132984394877         homeless_yeller  window from t=28.9 landed 40.9 | S0 19.9  Sher 45.6  Sit 27.3  SitI 27.3  Sboth 34.2  Scur 42.4
+8|4431|7506696900821         charging_dog     window from t=70.4 landed 40.0 | S0 31.2  Sher 29.4  Sit 35.3  SitI 35.3  Sboth 43.5  Scur 43.5
+8|71808|10933627812649       homeless_yeller  window from t=19.1 landed 40.2 | S0 13.7  Sher 37.9  Sit 13.7  SitI 13.7  Sboth 42.2  Scur 38.2
+11|4400|1433160139208        homeless_yeller  window from t=34.7 landed 40.1 | S0 26.6  Sher 35.1  Sit 26.6  SitI 26.6  Sboth 35.1  Scur 40.0
+11|4400|1334778548898        homeless_yeller  window from t=34.5 landed 40.4 | S0 27.5  Sher 30.7  Sit 27.5  SitI 27.5  Sboth 30.7  Scur 41.1
+11|71717|3498234104558       pigeon_flock     window from t=24.7 landed 43.2 | S0 13.1  Sher 44.8  Sit 11.2  SitI 11.2  Sboth 49.1  Scur 45.3
+11|71717|3589871249698       homeless_yeller  window from t=43.9 landed 40.0 | S0 0.0  Sher 31.8  Sit 0.0  SitI 0.0  Sboth 34.9  Scur 40.1
+11|5165|6218408014335        loudspeaker      window from t=25.8 landed 40.4 | S0 57.4  Sher 43.9  Sit 57.4  SitI 44.9  Sboth 30.5  Scur 41.4
+11|5165|6373765045302        homeless_yeller  window from t=49.0 landed 40.3 | S0 31.8  Sher 31.8  Sit 31.8  SitI 31.8  Sboth 31.8  Scur 40.7
