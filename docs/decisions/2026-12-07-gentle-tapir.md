@@ -48,7 +48,7 @@ The four grounds (`tests/probes/gentle_tapir_stop.gd`; the bar gives back the wa
 | precinct (9) | +32.6 to +32.9 | 34.1 to 48.4; 4 | 27.7 to 40.9; 3 (27.7, 27.9, 28.8) | 9 of 9, both bars | 0 of 9 |
 | calm ground (12) | +29.9 to +30.2 | 30.8 to 37.6; 0 | 21.5 to 27.5; 9 | 9 of 9, both bars | 0 of 9 |
 
-From a bar of 30 on the main road the bar reaches the cap in two walks and their rise reads lower (28.8 to 35.6 there). Amber ticks from the stop on and doubled red ticks: 0 on every ground. The rise of the precinct and calm ground reads 0.1 under the planners' figures at one end (32.6 against 32.5 and 29.9 to 30.2 against 29.9 to 30.3); the planners' definition of the rise is not recorded, and before and after are identical.
+From a bar of 30 on the main road the bar reaches the cap in two walks and their rise reads lower (28.8 to 35.6 there). Amber ticks from the stop on and doubled red ticks: 0 on every ground. The precinct's rise reads 0.1 over the planners' figure at its low end (32.6 against 32.5) and the calm ground's 0.1 under at its high end (30.2 against 30.3); both ranges sit inside the planners', and before and after are identical, so the rule does not move them.
 
 The extra walks, ordinary street, calm bar (stop; top rim; amber ticks before the stop):
 
@@ -69,7 +69,9 @@ The excitement fingerprint (16,207 lines) is identical before and after. The tut
 
 ## The pick, open to the player's overturn: he is careted whenever he is about to stop her, on every ground
 
-**The stated limit.** From a bar that is not calm, on ground that gives much back, the amber caret is followed by a rim under 30: from a bar of 30, 3 of 9 walks in a precinct and 9 of 9 on calm ground (rims 21.5 to 28.8), while the bar itself rises 30 to 33 points in the second. Walking away the instant he reaches her takes little of the stop off, so the caret is true to the bar and the rim reads low where the ground gives part of it back.
+**It departs from PLAYTEST-115 7 where the ground gives part of the stop back.** Those words make the caret the net gain she very likely gets; on a precinct or calm ground from a bar that is not calm, counting the stop whole reads more than she nets (the limit below says how much). The question is on the board as `policeman-warning-calm-ground`, and this pull request waits on the answer.
+
+**The stated limit.** From a bar that is not calm, on ground that gives much back, the amber caret is followed by a rim under 30: from a bar of 30, 3 of 9 walks in a precinct and 9 of 9 on calm ground (rims 21.5 to 28.8), while the bar itself rises 30 to 33 points in the second. Amber means 40 or more, so on calm ground from a bar of 30 the caret reads 7 to 10 points above the 30 to 33 the bar rises and more than 10 above the rim's 21.5 to 28.8: counting the stop whole reads more than she nets there.
 
 **Why it is built this way.**
 

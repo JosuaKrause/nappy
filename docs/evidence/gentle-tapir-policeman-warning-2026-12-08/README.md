@@ -14,16 +14,12 @@ and the tutorial rig's 22 walks are unchanged. The record is `docs/decisions/202
 - Where the ground gives much back and the bar is not calm, the caret stands over a rim that then reads under it
   (from a bar of 30: 3 of 9 walks in a precinct, 9 of 9 on calm ground; rims 21.5 to 28.8). It is the pick's stated
   limit, open to the player's overturn.
-- **No picture of the caret in the running game is kept.** A patrol car stops for her only at heat 3 and up, which is
-  the resistance's progress; no dev flag sets it and the plan adds none, so no seed and day reaches the stop with
-  `--walk`. What is drawn is held by the new test of `tests/test_event_carets.gd` (one amber caret, hollow on a frame
-  with his hand up, one amber caret, filled, on a frame while he runs), through the recording drawer. The review item
-  `docs/review/2026-12-07-gentle-tapir.md` asks for it in play.
+- **The picture is one recipe on one ground.** `scene-recipes/patrol-car-stops.json` stands the investigating patrol car (an event entry with `heat: 3`) on day 12's city: the escape days do not keep the main road open, and the tiles tried on days 4 to 11 are all refused by the day's rules. `built/amber-caret-over-the-policeman.png` is four frames 0.25 s apart: his hand up with the hollow caret, the flash off, the filled caret while he runs, and him at her side having stopped her with no caret. It is one street, a calm bar, no park and no precinct. The test of `tests/test_event_carets.gd` still holds what is drawn, through the recording drawer.
 - The rig's `ZP` lines carry an object id that differs between runs; the comparison leaves that column out.
-- The precinct and calm ground's rise reads 0.1 under the planners' figure at one end; before and after are identical.
+- The precinct's rise reads 0.1 over the planners' figure at its low end (32.6 against 32.5) and the calm ground's 0.1 under at its high end (30.2 against 30.3); both ranges are inside the planners', and before and after are identical.
 
 **Revisions and commands.** The base is `ba760f89b` (main when the build began); "after" is the head of the pull
-request's branch, reachable from a fresh clone by `git fetch origin refs/pull/<PR>/head`. One Godot at a time, each
+request's branch, reachable from a fresh clone by `git fetch origin refs/pull/2063/head`. One Godot at a time, each
 into a fresh scratch file:
 
     tools/test.sh probes/gentle_tapir_stop.gd > gs.txt 2>&1                 # built/gs-before.txt, gs-after.txt (the GS lines)
@@ -35,10 +31,18 @@ into a fresh scratch file:
     ZZ_DAYS=<day> tools/test.sh probes/curly_puffin_sight.gd > day<day>-raw.txt   # days 1, 5, 8, 11; then git apply -R
     tools/test.sh test_event_carets.gd                                      # with each change undone in turn
 
+**The picture's command and revision.** Built from this pull request's head (the base `ba760f89b` plus the build's commits, the recipe among them), windowed on macOS (Apple M2, Metal), at the game's own resolution:
+
+    tools/record.sh --out gentle-tapir-stop.mp4 -- --recipe scene-recipes/patrol-car-stops.json   # 14 s, scripted, --player-view added
+    ffmpeg -ss 1.5 -t 1 -i gentle-tapir-stop.mp4 -vf "fps=4,crop=700:420:300:0,tile=4x1" -frames:v 1 amber-caret-over-the-policeman.png
+
+`tools/scene-recipes.sh --recipe scene-recipes/patrol-car-stops.json` runs its headless check. `--press snapshot_burst` conflicts with a recipe, so the frames are cut from the recording.
+
 **Files, and why each is kept.**
 
 | File | What it is |
 |---|---|
+| `built/amber-caret-over-the-policeman.png`, `.mp4`, `recording-manifest.json`, `recording-settings.json` | The four frames, the 3.5 s clip they come from and the recording's own manifest and settings. |
 | `joint-plan.md` | The plan the build follows. |
 | `design-fable.md`, `plan-opus.md`, `critique-of-fable-by-opus.md`, `critique-of-opus-by-fable.md`, `discussion/` | The two planners' working and the rounds that joined it (working, not instructions). |
 | `probe-fable/gentle_tapir_officer.gd.txt`, `gentle_tapir_peak.gd.txt`, `analyze.js`, `analyze-peak.js`, `officer-analysis.txt`, `peak-analysis.txt` | The Fable planner's probes (the candidate rules and the peak) and their analyses. The raw lines are not kept. |

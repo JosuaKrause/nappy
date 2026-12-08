@@ -698,7 +698,8 @@ func _walk_the_man(t: TestRunner, def: EventDef, him: Vector2, velocity: Vector2
 		sensitivity := 1.0, runs := false) -> Dictionary:
 	var where := WhereSheIs.nowhere()
 	var man := _instance(def, PackedVector2Array(), where, Vector2.RIGHT, him)
-	t.add_child(man)
+	if draws:
+		t.add_child(man)
 	var hand: Array[int] = []
 	var before: Array[int] = []
 	var after: Array[int] = []

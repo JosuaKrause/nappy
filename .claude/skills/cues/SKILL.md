@@ -356,11 +356,13 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are
-  PLAYTEST-115 7 (the caret is what she very likely nets, and the halo roughly matches) and inbox #669
-  in coral-lark (his catch is a substantial cost that ends the day only from a meter already high);
-  neither says what the caret shows where the ground gives part of the stop back. The alternative is a
-  caret only where what she nets reaches the amber line, which leaves most of his stops on an ordinary
-  street with no caret.
+  PLAYTEST-115 7 (the caret is the net gain she very likely gets, and the halo roughly matches) and inbox #669
+  in coral-lark (his catch is a substantial cost that ends the day only from a meter already high). **The
+  pick departs from PLAYTEST-115 7 where the ground gives part of the stop back**: amber means 40, and on
+  calm ground from a bar of 30 she takes 21 to 30 of it, so counting the stop whole reads more than she nets
+  there (the record gives how much). The question is on the board as the board question `policeman-warning-calm-ground` and the
+  pull request that builds the pick waits on the answer. The alternative is a caret only where what she nets
+  reaches the amber line, which leaves most of his stops on an ordinary street with no caret.
 
 - **The man an unmarked van lets out raises neither the mark over her head nor the doubled caret
   while his hand is up** (the escape van's included): the orchestrator's pick in the design of the
