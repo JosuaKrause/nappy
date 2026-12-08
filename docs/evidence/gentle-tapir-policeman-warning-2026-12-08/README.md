@@ -31,7 +31,7 @@ into a fresh scratch file:
     ZZ_DAYS=<day> tools/test.sh probes/curly_puffin_sight.gd > day<day>-raw.txt   # days 1, 5, 8, 11; then git apply -R
     tools/test.sh test_event_carets.gd                                      # with each change undone in turn
 
-**The picture's command and revision.** Built from this pull request's head (the base `ba760f89b` plus the build's commits, the recipe among them), windowed on macOS (Apple M2, Metal), at the game's own resolution:
+**The picture's command and revision.** Recorded on `0544944d5` (the pull request's first head) with `scene-recipes/patrol-car-stops.json` still uncommitted in the working tree; the recipe was committed unchanged afterwards, in the commit that added this folder's picture, and the game code is the same on every later head. Windowed on macOS (Apple M2, Metal), at the game's own resolution:
 
     tools/record.sh --out gentle-tapir-stop.mp4 -- --recipe scene-recipes/patrol-car-stops.json   # 14 s, scripted, --player-view added
     ffmpeg -ss 1.5 -t 1 -i gentle-tapir-stop.mp4 -vf "fps=4,crop=700:420:300:0,tile=4x1" -frames:v 1 amber-caret-over-the-policeman.png
@@ -42,7 +42,7 @@ into a fresh scratch file:
 
 | File | What it is |
 |---|---|
-| `built/amber-caret-over-the-policeman.png`, `.mp4`, `recording-manifest.json`, `recording-settings.json` | The four frames, the 3.5 s clip they come from and the recording's own manifest and settings. |
+| `built/amber-caret-over-the-policeman.png`, `.mp4`, `recording-manifest.json`, `recording-settings.json` | The four frames (palette-reduced to 128 colours to stay under 1 MB), the 3.5 s clip they come from and the recording's own manifest and settings. |
 | `joint-plan.md` | The plan the build follows. |
 | `design-fable.md`, `plan-opus.md`, `critique-of-fable-by-opus.md`, `critique-of-opus-by-fable.md`, `discussion/` | The two planners' working and the rounds that joined it (working, not instructions). |
 | `probe-fable/gentle_tapir_officer.gd.txt`, `gentle_tapir_peak.gd.txt`, `analyze.js`, `analyze-peak.js`, `officer-analysis.txt`, `peak-analysis.txt` | The Fable planner's probes (the candidate rules and the peak) and their analyses. The raw lines are not kept. |
