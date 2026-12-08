@@ -16,4 +16,6 @@ The evidence of the entry olive-yak, "Every thought bubble teaches one true less
 - `pedestrian-neighbor-day2-seed4431.png`: the neighbor, a passer-by, in a cloud at 0.0 s of day 2.
 - `stall-not-that-way-day1-seed5152.png`: "That's loud. Let's not go that way." said of lesson (2)'s own stall.
 
+Opus's closing signature in `plan.md`, with `discussion/r2-opus.md`, settles the words of "fine, with room" to today's line and supersedes the plan's "Still disagreed" section.
+
 **Source.** The plan reads code at origin/main a9b5a1e9e. The stills were taken with `tools/shot.sh` at that revision; the commands are in the plan, "Captures", and in `game-runs-fable.txt`.
