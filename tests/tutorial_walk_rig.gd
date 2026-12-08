@@ -10,7 +10,9 @@ extends RefCounted
 ## `TutorialRoute.line_ground()`), steps into the park, and walks the same way back to the doorstep,
 ## at `Tuning.WALK_SPEED` or the `speed` `walk()` is given (the suite walks and runs it), running each
 ## `STEP` what the manager's tick runs for her walk and for the encounters (`EventManager.step_what_is_ahead()`, `step_the_encounters()`). No crowd and no meter:
-## what is walked is what the director sends and where she meets it.
+## what is walked is what the director sends and where she meets it. It does not retire the finished
+## (`EventManager.step_the_repeats()`), which changes nothing it reports; a probe that reads a source's ledger
+## (`ExcitementSource.landed()`) on a walk stepped this way runs that step first in its own tick, as the game's tick does.
 ##
 ## **Her camera is where the game's would be** (`FollowCamera`): leading her along her facing by the
 ## look-ahead (`Stroller.CAMERA_LOOK_AHEAD`), eased in, and trailing her by the position smoothing of

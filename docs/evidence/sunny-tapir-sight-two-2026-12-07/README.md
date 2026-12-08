@@ -80,3 +80,5 @@ Every case and rule is the planners' pick, open to the player's overturn (plan s
 ## The rim at half strength, on the head
 
 `glow-probe-output.txt` is the `WALK` and `GLOW` lines of `tools/test.sh probes/curly_puffin_sight.gd` on revision `4de7e2c35` for the six seeds (the probe's other lines, and its census seeds, are not kept). With the view's focus told, the dog walker's rim is drawn for 2.0 s on every seed, bare and with the crowd, and its net never rises above 0.0: it never reaches half strength (a net of about 3.7). The man shouting's does on three seeds: 71717 (0.9 s from 19.8 s), 5165 (1.0 s from 19.7 s) and 4431 (1.8 s from 21.1 s). With the focus not told (the `view untold` lines) the dog walker's reaches it on three seeds of three. The plan's section 6 carries these figures.
+
+**Limit, found by the record tall-otter:** the probes kept finished things in the world where the game's tick retires them. A rim's strength here can read high, never low; not re-measured.
