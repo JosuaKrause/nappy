@@ -633,7 +633,7 @@ class Walk:
 
 	# ---------------------------------------------------------------- sights etc ---
 
-	## Whether the thought named `about` was said about the thing `id`, and the second it went up (-1.0 when none).
+	## The second a thought of one of `cases` went up about the thing `id`, or -1.0 when none did.
 	func _said_about(id: int, cases: Array[StringName]) -> float:
 		for line in _thoughts_said:
 			if int(line["id"]) == id and cases.has(StringName(line["case"])):

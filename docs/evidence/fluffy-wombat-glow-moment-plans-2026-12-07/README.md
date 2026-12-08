@@ -17,8 +17,7 @@ physics off, no bodies, no crowd and fixed 0.1 s steps).
 - `plans/`: the joint plan the build follows (`plan.md`), both planners' own files (`design-fable.md`, `plan-opus.md`),
   their two critiques and the one discussion round. Kept because the plan states the picks and what was rejected.
 - `probe-fable/`, `probe-opus/`: the planners' measurements the plan rests on, unchanged: the per-thing flips
-  (`critique-opus-flips-per-thing.txt`, `probe-opus/flips-1-150.txt`), the 28 seeds where lesson (6)'s man shouting is
-  not placed and which rule refused his tiles (`slots-28-seeds-with-no-man-shouting-thought.txt`), the scratch
+  (`critique-opus-flips-per-thing.txt`, `probe-opus/flips-1-150.txt`), 29 seeds of the 450 have lesson (6)'s man shouting not placed (22 refused by the park rule, 7 by the free-line rule and the park rule); this file shows which rule refused his tiles on 28 of them (`slots-28-seeds-with-no-man-shouting-thought.txt`), the scratch
   patches the measurements used (`*.patch.txt`), the count-key change measured as a scratch
   (`count-key-change-*.txt`), the in-game replays before the change (`s28-crossing.out`, `s63-line.out`,
   `s28-crossing-burst-1-sheet.png`, `s63-line-burst-2-sheet.png`: seed 63 on the route's line, the far man's
@@ -28,13 +27,11 @@ physics off, no bodies, no crowd and fixed 0.1 s steps).
 - `build/probe/{before,after}-day{1,2}.txt`: the probe's `SHOWS` (each walk's thoughts in turn), `SAID` (the glow
   line), `NOTTHATWAY`, `NTWSUMMARY`, `HELD`, `HELDNONE` and `TEXT` lines for both seed ranges, one file per day and
   side; the per-walk rim lines are left out. The numbers in the record are counted from these.
-- `build/probe/merged-day1.txt`: day 1 on the branch merged with main after tall-otter (#2062) added `step_the_repeats()` to the probe's tick, both seed ranges: every walk's thoughts and every glow number equal the pre-merge "after" (600 of 600 walks' thought lists identical).
+- `build/probe/merged-day1.txt`: day 1 on the branch merged with main after tall-otter (#2062) added `step_the_repeats()` to the probe's tick, both seed ranges: every walk's thoughts and every glow number equal the pre-merge "after" (900 of 900 walks' thought lists identical: 450 seeds, two walks each).
 - `build/tests/`: the watchers' suite with the branch undone (three failures: the ids are equal) and the touched
   suites with it (436 checks, 0 failures).
-- `build/in-game/`: seed 63 on the route's line with the branch, the dev rig's walk and `--player-view`, two bursts
-  (a sheet of every fourth frame each, the `burst.json` timing, and the run log's cue lines): the far man's
-  "That's loud. Let's not go that way." and, 5 s on, "Loud in bursts. Let's pass between them." about the lesson's man,
-  his rim lit. `s103-run-log-cues.txt` is seed 103's replay in the game, which did not reproduce the pair (below).
+- `build/in-game/`: seed 63 on the route's line with the branch, the dev rig's walk and `--player-view`, the burst that holds the change
+  (`s63-line-pair-burst-sheet.png`, every third frame, with `s63-pair-burst.json` and `s63-pair-run-log-cues.txt`): the far man's "That's loud. Let's not go that way." fades out, and about a quarter to half a second on the lesson's man's "Loud in bursts. Let's pass between them." stands with his rim lit. The two earlier bursts (`s63-line-burst-{1,2}-sheet.png`, `s63-burst-*.json`, `s63-run-log-cues.txt`) each hold one thought and miss the change: the lesson's man's thought goes up between them. `s103-run-log-cues.txt` is seed 103's replay in the game, which did not reproduce the pair (below).
 
 ## Commands
 
@@ -44,7 +41,7 @@ GLOW_DAY=<1|2> GLOW_SEEDS=1000:1299 tools/test.sh probes/dotted_hare_glow_cross.
 tools/test.sh test_hint_watchers test_hint_watch test_seen_things
 # in the game, seed 63 (the walk is the planners' s63 script, `probe-fable/commands.txt`):
 tools/shot.sh s63-line.png 27 --seed 63 --day 1 --player-view --no-save --invincible --walk '<script>' \
-  --press snapshot_burst 12.3 --press snapshot_burst 17.0
+  --press snapshot_burst 15.0   # the pair burst; the earlier two were 12.3 and 17.0
 ```
 
 Day 2 is walked as `tests/probes/sunny_tapir_sight_two.gd` walks it: a fresh city state and a fresh ledger with day 1's
