@@ -936,8 +936,8 @@ class, `CameraFocus` and `Main._play_the_opening_shot()`, with no flag).
   nothing vanishes in view. `StrollerFocus` replaces the shot's focus when she is handed to the crowd
   at play's start (`WorldSimulation.meet_her()`).
 - **The day does not run during it.** She is handed to the day when the shot ends, so the clock, the
-  save and the walking line wait for it: the HUD holds day 1's walking line from the title's choice
-  (`HUD.hold_the_walking_line()`) and says it when the shot ends (`HUD.say_the_walking_line()`).
+  save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
+  shot, because no HUD line's clock runs while the tree is paused.
 - **The window losing focus during it opens no pause over it** (the shot takes any key as its skip);
   the loss is remembered and the pause opens when the shot ends and play begins. Like the walking
   line's wait for the end, this goes beyond the player's words and is open to overturn.

@@ -1,0 +1,153 @@
+nappy rig log  2026-12-08T01:06:59  version v0.30.0-rc.11-216-ga217cd76e
+   0.0  texture  atlas page 'ui' loaded in the startup: 2.2 ms, 522 x 310
+   0.0  texture  atlas page 'stroller' loaded in the startup: 0.5 ms, 104 x 66
+   0.0  texture  atlas page 'buildings' loaded in the startup: 3.5 ms, 570 x 394
+   0.0  texture  atlas page 'street_kit' loaded in the startup: 2.7 ms, 534 x 392
+   0.0  texture  atlas page 'ground' loaded in the startup: 1.9 ms, 206 x 240
+   0.0  texture  atlas page 'decoration' loaded in the startup: 1.2 ms, 190 x 220
+   0.0  texture  atlas page 'crowd' loaded in the startup: 0.9 ms, 194 x 250
+   0.0  texture  atlas page 'events' loaded in the startup: 18.9 ms, 1290 x 792
+   0.0  texture  atlas page 'shadows' loaded in the startup: 0.4 ms, 100 x 100
+   0.0  texture  atlas page 'mother' loaded in the startup: 1.6 ms, 168 x 242
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 28.8 ms
+
+day 2  act 1  run seed 8  city seed 8  length 210.0s
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 28.2 ms
+   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+   0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
+   0.0  plan     day 2's tutorial: food_cart at (99,80)
+   0.0  plan     day 2's tutorial: repair_van at (99,69)
+   0.0  contact  the neighbor leaves for work, 74 tiles of walk to the station door
+   0.0  plan     closed: roadworks h(9,8)
+   0.0  plan     calm: 3 courtyard, 5 park
+   0.0  plan     events: alley_mouse x2, burst_water_main x19, busker x2, cafe_tables x57, car_accident x32, cat_dash x7, chatting_mother x2, construction x50, delivery_van x42, dog_walker x10, fallen_tree, food_cart x5, homeless_yeller x6, ice_cream_van x2, leaf_blower x4, loose_dog x5, market_stall x29, moving_van x48, pigeon_flock x4, playground x5, repair_van x5, scaffolding x19, schoolchildren x4, skip x18, squirrels x3, works_fence
+   0.0  start    doorstep (80,84), facing 90°
+   0.1  cue      thought bubble: walk_past/fine_quiet (show 1), case fine_quiet
+   0.3  near     neighbor (telegraph) at (81,84), 38px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+   0.9  frame    fps 47, worst frame 273.0ms, draws 386, objects 2153, primitives 4308, process 9.77ms, physics 10.04ms
+   1.7  crowd    walked into somebody at (76,84) | exc 0, in 4.2/s (crowd 22.2, events 0.0), sleep 1
+   1.9  frame    fps 132, worst frame 26.9ms, draws 317, objects 2110, primitives 4222, process 19.89ms, physics 9.43ms
+   1.9  path     onto the corridor at (75,84), after 1.9s off it
+   2.5  cue      thought bubble: back_to_route (show 1)
+   2.6  cross    stepped into the road at (73,84), at a signalled crossing
+   2.9  frame    fps 163, worst frame 16.7ms, draws 389, objects 2349, primitives 4698, process 10.14ms, physics 7.73ms
+   3.9  frame    fps 152, worst frame 17.1ms, draws 307, objects 2047, primitives 4096, process 11.41ms, physics 7.64ms
+   4.7  near     delivery_van at (65,88), 150px, exc 9, in 0.0/s (crowd 0.0, events 0.0), sleep 2
+   4.9  frame    fps 129, worst frame 17.1ms, draws 307, objects 2038, primitives 4078, process 9.78ms, physics 9.54ms
+   5.3  near     homeless_yeller at (61,89), 219px, exc 5, in 0.0/s (crowd 0.0, events 0.0), sleep 2
+   5.9  frame    fps 128, worst frame 17.1ms, draws 351, objects 2065, primitives 4132, process 10.13ms, physics 9.84ms
+   6.5  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+   6.7  near     homeless_yeller at (61,88), 120px, exc 6, in 13.7/s (crowd 0.0, events 13.9), sleep 2
+   6.9  frame    fps 133, worst frame 17.1ms, draws 276, objects 1917, primitives 3836, process 9.83ms, physics 10.57ms
+   6.9  cue      thought bubble: walk_wide obsolete after 0.40 s
+   6.9  cue      glow line: plain text up
+   7.5  cross    stepped into the road at (59,84), at a zebra
+   7.9  frame    fps 135, worst frame 16.6ms, draws 270, objects 1912, primitives 3826, process 9.96ms, physics 9.19ms
+   8.0  cue      thought bubble: walk_wide/homeless_yeller taken down after 0.40 s, its show given back
+   8.9  frame    fps 130, worst frame 16.6ms, draws 324, objects 2130, primitives 4261, process 9.92ms, physics 8.83ms
+   9.4  crowd    walked into somebody at (54,84) (+2 in the last 7.7s) | exc 19, in 4.2/s (crowd 22.2, events 0.0), sleep 4
+   9.9  frame    fps 146, worst frame 17.0ms, draws 241, objects 1955, primitives 3915, process 9.98ms, physics 8.11ms
+   9.9  cue      glow line gone: plain text after 3.0s
+  10.9  frame    fps 161, worst frame 17.0ms, draws 278, objects 1844, primitives 3693, process 9.59ms, physics 9.48ms
+  11.9  frame    fps 139, worst frame 16.7ms, draws 278, objects 1843, primitives 3691, process 9.57ms, physics 8.59ms
+  12.4  cross    stepped into the road at (45,84), at a zebra
+  12.9  frame    fps 150, worst frame 16.6ms, draws 220, objects 1684, primitives 3373, process 9.32ms, physics 8.46ms
+  13.8  path     away from the corridor at (41,84), after 11.8s on it
+  13.8  calm     entered residential (3,5), sleep 6
+  13.8  route    day 2: reached 'calm' at 13.8s (day time), 1224px walked
+  13.9  frame    fps 132, worst frame 17.0ms, draws 262, objects 1895, primitives 3795, process 10.99ms, physics 8.86ms
+  14.9  frame    fps 142, worst frame 16.6ms, draws 263, objects 1896, primitives 3797, process 9.89ms, physics 7.78ms
+  15.1  path     onto the corridor at (42,84), after 1.3s away it
+  15.1  left     left residential (3,5), sleep 16
+  15.2  path     away from the corridor at (41,84), after 0.1s on it
+  15.2  calm     entered residential (3,5), sleep 16
+  15.3  ahead    loose_dog comes at her from 697px in front of her at (41,84), unannounced
+  15.9  frame    fps 126, worst frame 61.5ms, draws 265, objects 1894, primitives 3793, process 61.41ms, physics 10.16ms
+  16.1  path     onto the corridor at (42,84), after 0.9s away it
+  16.1  left     left residential (3,5), sleep 23
+  16.2  path     away from the corridor at (41,84), after 0.1s on it
+  16.2  calm     entered residential (3,5), sleep 23
+  16.6  turn     doubled back 270°
+  16.9  frame    fps 138, worst frame 17.0ms, draws 268, objects 1911, primitives 3827, process 9.71ms, physics 8.62ms
+  17.1  path     onto the corridor at (42,84), after 0.9s away it
+  17.1  left     left residential (3,5), sleep 30
+  17.2  path     away from the corridor at (41,84), after 0.1s on it
+  17.2  calm     entered residential (3,5), sleep 31
+  17.9  frame    fps 128, worst frame 17.0ms, draws 270, objects 1948, primitives 3901, process 9.66ms, physics 7.90ms
+  18.1  path     onto the corridor at (42,84), after 0.9s away it
+  18.1  left     left residential (3,5), sleep 38
+  18.2  path     away from the corridor at (41,84), after 0.1s on it
+  18.2  calm     entered residential (3,5), sleep 38
+  18.9  frame    fps 127, worst frame 16.8ms, draws 275, objects 1946, primitives 3895, process 9.70ms, physics 8.77ms
+  19.1  path     onto the corridor at (42,84), after 0.9s away it
+  19.1  left     left residential (3,5), sleep 45
+  19.2  path     away from the corridor at (41,84), after 0.1s on it
+  19.2  calm     entered residential (3,5), sleep 45
+  19.3  near     loose_dog at (35,84), 187px, exc 0, in 0.0/s (crowd 0.0, events 0.5), sleep 46
+  19.8  near     loose_dog at (38,84), 102px, exc 0, in 13.6/s (crowd 0.9, events 14.1), sleep 50
+  19.9  frame    fps 128, worst frame 20.2ms, draws 300, objects 1991, primitives 3961, process 12.86ms, physics 8.08ms
+  20.1  turn     doubled back 90°
+  20.1  path     onto the corridor at (42,84), after 0.9s away it
+  20.1  left     left residential (3,5), sleep 52
+  20.2  path     away from the corridor at (41,84), after 0.1s on it
+  20.2  calm     entered residential (3,5), sleep 53
+  20.3  near     loose_dog at (40,84), 55px, exc 7, in 33.3/s (crowd 0.0, events 34.5), sleep 53
+  20.4  near     loose_dog at (40,84), 25px, exc 10, in 37.3/s (crowd 0.0, events 37.9), sleep 54
+  20.4  cue      thought bubble: walk_wide/loose_dog (show 1), case keep_away
+  20.5  cue      thought bubble: walk_wide obsolete after 0.10 s
+  20.9  frame    fps 137, worst frame 16.6ms, draws 297, objects 2016, primitives 4011, process 9.95ms, physics 8.05ms
+  21.1  path     onto the corridor at (42,84), after 0.9s away it
+  21.1  left     left residential (3,5), sleep 60
+  21.2  path     away from the corridor at (41,84), after 0.1s on it
+  21.2  calm     entered residential (3,5), sleep 60
+  21.5  cue      thought bubble: walk_wide/loose_dog taken down after 0.10 s, its show given back
+  21.9  cue      thought bubble: walk_wide/loose_dog (show 1), case cross
+  21.9  frame    fps 132, worst frame 16.8ms, draws 299, objects 2030, primitives 4039, process 9.86ms, physics 8.17ms
+  22.1  path     onto the corridor at (42,84), after 0.9s away it
+  22.1  left     left residential (3,5), sleep 67
+  22.2  path     away from the corridor at (41,84), after 0.1s on it
+  22.2  calm     entered residential (3,5), sleep 67
+  22.9  frame    fps 130, worst frame 16.7ms, draws 274, objects 2002, primitives 4007, process 9.40ms, physics 8.35ms
+  23.1  path     onto the corridor at (42,84), after 0.9s away it
+  23.1  left     left residential (3,5), sleep 74
+  23.2  path     away from the corridor at (41,84), after 0.1s on it
+  23.2  calm     entered residential (3,5), sleep 75
+  23.6  turn     doubled back 270°
+  23.9  frame    fps 139, worst frame 16.7ms, draws 273, objects 2038, primitives 4081, process 9.60ms, physics 7.71ms
+  24.1  path     onto the corridor at (42,84), after 0.9s away it
+  24.1  left     left residential (3,5), sleep 82
+  24.1  crowd    walked into somebody at (42,84) | exc 0, in 6.9/s (crowd 24.9, events 0.0), sleep 82
+  24.2  path     away from the corridor at (41,84), after 0.1s on it
+  24.2  calm     entered residential (3,5), sleep 82
+  24.9  frame    fps 128, worst frame 16.8ms, draws 280, objects 2082, primitives 4169, process 10.03ms, physics 7.68ms
+  25.9  cue      thought bubble: walk_wide obsolete after 4.00 s
+  25.9  frame    fps 132, worst frame 16.9ms, draws 240, objects 1826, primitives 3657, process 9.56ms, physics 8.00ms
+  26.5  calm     settled in the calm block (1,5); tomorrow will know
+  26.5  asleep   asleep after 26.5s, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
+  26.5  route    day 2: baby settled at 'calm', 26.6s (day time)
+  26.9  turn     doubled back 90°
+  27.0  path     onto the corridor at (42,84), after 2.8s away it
+  27.0  left     left residential (3,5), sleep 100
+  27.0  frame    fps 138, worst frame 20.7ms, draws 237, objects 1805, primitives 3621, process 9.94ms, physics 14.36ms
+  27.7  cross    stepped into the road at (44,84), at a zebra
+  28.0  frame    fps 131, worst frame 16.9ms, draws 232, objects 1758, primitives 3527, process 9.99ms, physics 8.23ms
+  29.0  frame    fps 128, worst frame 17.1ms, draws 291, objects 1964, primitives 3939, process 9.85ms, physics 8.46ms
+  30.0  frame    fps 132, worst frame 17.1ms, draws 250, objects 1816, primitives 3643, process 10.13ms, physics 8.44ms
+  31.0  frame    fps 133, worst frame 17.1ms, draws 324, objects 2117, primitives 4241, process 9.85ms, physics 10.23ms
+  32.0  frame    fps 127, worst frame 28.0ms, draws 324, objects 2151, primitives 4309, process 28.02ms, physics 9.84ms
+  32.0  crowd    walked into somebody at (56,84) | exc 0, in 4.9/s (crowd 26.9, events 0.0), sleep 100
+  32.5  crowd    a car sounded its horn at her in the road at (58,84) | exc 5, in 13.2/s (crowd 24.0, events 0.0), sleep 100
+  32.5  cross    stepped into the road at (58,84), at a zebra
+  33.0  frame    fps 131, worst frame 16.4ms, draws 273, objects 1931, primitives 3870, process 15.73ms, physics 8.75ms
+  33.2  cue      the mark over her head: soon for 0.7s (0.7s of it on the road) | a car, and she is in the road
+  34.0  frame    fps 126, worst frame 16.8ms, draws 352, objects 2083, primitives 4174, process 9.99ms, physics 8.44ms
+  34.3  near     delivery_van at (65,88), 149px, exc 9, in 2.3/s (crowd 4.2, events 0.0), sleep 100
+  35.0  frame    fps 129, worst frame 16.4ms, draws 355, objects 2090, primitives 4188, process 9.92ms, physics 8.98ms
+  36.0  frame    fps 135, worst frame 16.5ms, draws 307, objects 2017, primitives 4042, process 9.76ms, physics 8.04ms
+  37.0  frame    fps 135, worst frame 16.7ms, draws 381, objects 2211, primitives 4428, process 9.68ms, physics 8.50ms
+  37.4  cross    stepped into the road at (72,84), at a signalled crossing
+  37.6  crowd    a car sounded its horn at her in the road at (72,84) | exc 1, in 2.9/s (crowd 5.3, events 0.0), sleep 100
+  37.8  path     93% of her street time on the corridor (24.0s on, 1.9s off, 11.9s off the streets)
+  37.8  lost     lost_hard_fail after 37.9s to car — It never slowed down. You were in the road. | exc 4, in 12.5/s (crowd 22.7, events 0.0), sleep 100 | near: market_stall 261px (out of range)
+  37.8  nerve    spent a nerve on day 2 (act 1); 4 left — day 2 again
+  37.8  route    day 2: day ended (LOST_HARD_FAIL) before reaching 'home', 37.8s (day time)

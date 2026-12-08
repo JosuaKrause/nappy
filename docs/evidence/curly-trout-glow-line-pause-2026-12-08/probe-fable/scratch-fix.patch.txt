@@ -1,0 +1,33 @@
+diff --git i/src/ui/hud.gd w/src/ui/hud.gd
+index 446784163..ba8236170 100644
+--- i/src/ui/hud.gd
++++ w/src/ui/hud.gd
+@@ -437,11 +437,13 @@ func _process(delta: float) -> void:
+ 	_teach_the_pause(delta)
+ 	# A line fades out over its last second rather than blinking off, so it leaves the way a
+ 	# subtitle does and not the way an alarm does (`HudLines.teaching_alpha()`).
+-	_lines.step(delta)
++	var played := 0.0 if get_tree().paused else delta
++	if played > 0.0:
++		_lines.step(played)
+ 	_show_the_lines()
+ 	_refresh_state()
+ 	if _announcement_for > 0.0:
+-		_announcement_for = maxf(0.0, _announcement_for - delta)
++		_announcement_for = maxf(0.0, _announcement_for - played)
+ 
+ func _on_sleepiness_changed(value: float) -> void:
+ 	_sleepiness.show_value(value)
+diff --git i/src/ui/hud_lines.gd w/src/ui/hud_lines.gd
+index ff0cb5cb3..60a8f902b 100644
+--- i/src/ui/hud_lines.gd
++++ w/src/ui/hud_lines.gd
+@@ -215,7 +215,8 @@ func rim_is_drawn(thing: int, drawn: bool) -> void:
+ func begin_day() -> void:
+ 	_teach_text = ""
+ 	_teach_left = 0.0
+-	_glow_left = 0.0
++	if _glow_stands():
++		_end_the_glow()
+ 	_rims.clear()
+ 	the_thought_is_down()

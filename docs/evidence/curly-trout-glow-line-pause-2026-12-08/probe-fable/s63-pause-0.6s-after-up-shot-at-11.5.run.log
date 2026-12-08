@@ -1,0 +1,43 @@
+nappy rig log  2026-12-07T23:57:56  version v0.30.0-rc.11-215-ga9b5a1e9e
+   0.0  texture  atlas page 'ui' loaded in the startup: 1.3 ms, 522 x 310
+   0.0  texture  atlas page 'stroller' loaded in the startup: 0.3 ms, 104 x 66
+   0.0  texture  atlas page 'buildings' loaded in the startup: 2.4 ms, 570 x 394
+   0.0  texture  atlas page 'street_kit' loaded in the startup: 1.9 ms, 534 x 392
+   0.0  texture  atlas page 'ground' loaded in the startup: 1.2 ms, 206 x 240
+   0.0  texture  atlas page 'decoration' loaded in the startup: 0.7 ms, 190 x 220
+   0.0  texture  atlas page 'crowd' loaded in the startup: 0.5 ms, 194 x 250
+   0.0  texture  atlas page 'events' loaded in the startup: 14.4 ms, 1290 x 792
+   0.0  texture  atlas page 'shadows' loaded in the startup: 0.2 ms, 100 x 100
+   0.0  texture  atlas page 'father' loaded in the startup: 0.9 ms, 168 x 242
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 21.8 ms
+
+day 1  act 1  run seed 63  city seed 63  length 210.0s  invincible, clock stands still (every line reads 0.0)
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 21.7 ms
+   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 0]
+   0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
+   0.0  plan     day 1's tutorial: market_stall at (94,85)
+   0.0  plan     day 1's tutorial: delivery_van at (99,104)
+   0.0  plan     day 1's tutorial: homeless_yeller at (98,118)
+   0.0  contact  the neighbor leaves for work, 73 tiles of walk to the station door
+   0.0  plan     closed: roadworks h(2,2)
+   0.0  plan     calm: 2 forest, 4 courtyard, 5 park
+   0.0  plan     events: alley_mouse x3, burst_water_main x27, cafe_tables x73, cat_dash x5, chatting_mother x4, delivery_van x39, dog_walker x16, fallen_tree x2, homeless_yeller x6, leaf_blower x15, loose_dog x5, market_stall x61, moving_van x39, pigeon_flock x4, playground x5, scaffolding x39, skip x26, squirrels x4, works_fence x4
+   0.0  start    doorstep (80,84), facing 90°
+   0.0  crowd    walked into somebody at (80,84) | exc 0, in 0.0/s (crowd 26.4, events 0.0), sleep 0
+   0.0  ahead    dog_walker comes at her from 670px in front of her at (81,85), unannounced
+   0.0  cross    stepped into the road at (81,86), mid-block
+   0.0  frame    fps 2, worst frame 268.6ms, draws 164, objects 972, primitives 1949, process 1899.54ms, physics 27.04ms
+   0.0  frame    fps 96, worst frame 20.0ms, draws 170, objects 858, primitives 1748, process 16.05ms, physics 7.37ms
+   0.0  path     onto the corridor at (84,88), after 0.0s off it
+   0.0  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   0.0  cross    stepped into the road at (86,88), at a zebra
+   0.0  frame    fps 206, worst frame 14.1ms, draws 203, objects 990, primitives 2009, process 15.35ms, physics 7.00ms
+   0.0  frame    fps 196, worst frame 14.2ms, draws 159, objects 862, primitives 1753, process 9.41ms, physics 5.59ms
+   0.0  frame    fps 181, worst frame 14.5ms, draws 163, objects 866, primitives 1815, process 9.34ms, physics 5.83ms
+   0.0  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   0.0  frame    fps 185, worst frame 14.7ms, draws 222, objects 926, primitives 1962, process 9.64ms, physics 5.64ms
+   0.0  near     dog_walker at (99,91), 110px, exc 0, in 0.0/s (crowd 0.0, events 0.3), sleep 3
+   0.0  frame    fps 174, worst frame 15.9ms, draws 204, objects 884, primitives 1854, process 9.91ms, physics 6.78ms
+   0.0  cue      glow line: cross text up
+   0.0  near     dog_walker at (99,90), 58px, exc 0, in 0.0/s (crowd 0.0, events 25.6), sleep 3
+   0.0  cue      glow line gone: cross text after 3.0s

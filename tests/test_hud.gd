@@ -60,6 +60,11 @@ func run(t: TestRunner) -> void:
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
 	await _test_the_glow_line_takes_the_line_from_her_words(t)
+	await _test_no_line_clock_runs_while_the_tree_is_paused(t)
+	await _test_a_paused_glow_line_is_neither_spent_nor_put_up(t)
+	await _test_the_announcement_waits_out_a_pause(t)
+	await _test_the_days_end_ends_a_standing_glow_line(t)
+	await _test_the_walking_lesson_chosen_behind_the_shot_is_whole_when_play_begins(t)
 	_test_the_glow_lines_fit_the_teaching_line_and_are_drawn_ahead(t)
 	_release_actions()
 
@@ -755,16 +760,6 @@ func _test_the_joystick_scheme_shows_its_run_button_in_the_run_lines(t: TestRunn
 	t.check(teach.get_parsed_text() == "Tap to walk, double tap to run",
 			"and choosing tap says the tap one")
 
-	# With the opening shot to play, the choice says nothing: the line comes when the shot ends, in
-	# the scheme chosen.
-	teach.show_line("")
-	hud.hold_the_walking_line()
-	EventBus.controls_chosen.emit(true, false)
-	t.check(teach.get_parsed_text() == "", "with the shot to play, choosing the controls says nothing")
-	hud.say_the_walking_line()
-	t.check(teach.get_parsed_text() == _as_shown("Tap to walk, hold {run} or double tap to run"),
-			"and the shot's end says day 1's line in the scheme chosen")
-
 	teach.show_line("a [b]bracket[/b] line")
 	t.check(teach.get_parsed_text().contains("[b]"), "a line is shown literally, never parsed as BBCode")
 
@@ -1041,6 +1036,174 @@ func _test_the_glow_line_takes_the_line_from_her_words(t: TestRunner) -> void:
 			"the thought obsolete, the glow's line takes the line: the cross text, her words gone")
 	t.check(not run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
 			"and the run's ledger counts it")
+	hud.free()
+	await t.get_tree().process_frame
+
+# ------------------------------------------------------------------- the pause ---
+# The HUD keeps running under a pause (it inherits `PROCESS_MODE_ALWAYS` from `main`), so a paused case sets
+# the suite's HUD and its stopwatch to that mode, as `main` does for the HUD: neither the runner nor the suite
+# sets one, and otherwise nothing would process under the pause and every check here would pass with the fix
+# removed. Each paused stand asserts the stopwatch moved past the seconds it stands for.
+
+## The tree is paused for `seconds` of frames, the HUD and `watch` processing as they do in the game, and put
+## back to running. Returns the seconds the stopwatch counted.
+func _stand_paused(t: TestRunner, hud: Hud, watch: Stopwatch, seconds: float) -> float:
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS
+	watch.process_mode = Node.PROCESS_MODE_ALWAYS
+	t.get_tree().paused = true
+	var stood := await _stand(t, watch, seconds, func() -> bool: return false)
+	t.get_tree().paused = false
+	t.check(stood >= seconds, "the stand under the pause counted its %.1f seconds (%.2f)" % [seconds, stood])
+	return stood
+
+## Lets `seconds` of play pass with the tree running.
+func _stand_playing(t: TestRunner, watch: Stopwatch, seconds: float) -> void:
+	await _stand(t, watch, seconds, func() -> bool: return false)
+
+## A thing to cross for stands in her thought with its rim drawn and the thought obsolete: the moment the
+## glow's cross line goes up.
+func _cross_moment(thing := 77) -> void:
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_WIDE), Vector2i.ZERO,
+			SeenCase.id_of(SeenCase.Kind.CROSS), thing)
+	EventBus.rim_drawn.emit(thing, true)
+	EventBus.thought_obsolete.emit()
+
+## **No line's clock runs while the tree is paused**: a line the pause covers keeps the seconds it had left, and
+## shows whole when play goes on.
+func _test_no_line_clock_runs_while_the_tree_is_paused(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var watch := Stopwatch.new()
+	t.add_child(watch)
+	var teach := _teach(hud)
+	hud.say_once("x")
+	await _stand_paused(t, hud, watch, 8.0)
+	t.check(teach.get_parsed_text() == "x" and is_equal_approx(teach.modulate.a, 1.0),
+			"a teaching line stands whole, as said, after a pause longer than its seven seconds")
+	await _stand_playing(t, watch, 5.0)
+	t.check(teach.get_parsed_text() == "x", "and is still there five seconds of play on")
+	await _stand_playing(t, watch, 3.0)
+	t.check(teach.get_parsed_text() == "", "and gone once its seven seconds of play are out")
+	watch.free()
+	hud.free()
+	await t.get_tree().process_frame
+
+## **A paused second is not a second shown**: a glow line the pause covers is not spent (it ends after the
+## seconds it had left, counted as shown), and one whose moment has not come is not put up under the pause.
+func _test_a_paused_glow_line_is_neither_spent_nor_put_up(t: TestRunner) -> void:
+	var said: Array[bool] = []
+	var ended: Array[Array] = []
+	var on_said := func(cross: bool) -> void: said.append(cross)
+	var on_ended := func(cross: bool, seconds: float, given_back: bool) -> void:
+		ended.append([cross, seconds, given_back])
+	EventBus.glow_line_said.connect(on_said)
+	EventBus.glow_line_ended.connect(on_ended)
+
+	var run := _run_on(1)
+	var hud := _hud(t, run)
+	var watch := Stopwatch.new()
+	t.add_child(watch)
+	var teach := _teach(hud)
+	_cross_moment()
+	t.check(said == [true], "the cross line is said going up (%s)" % [said])
+	await _stand_playing(t, watch, 0.5)
+	await _stand_paused(t, hud, watch, 4.0)
+	t.check(teach.get_parsed_text().replace("\n", " ") == Texts.GLOW_LESSON_CROSS and ended.is_empty(),
+			"the line still stands after a pause longer than its three seconds, and has not ended (%s)" % [ended])
+	await _stand(t, watch, 4.0, func() -> bool: return not ended.is_empty())
+	t.check(ended.size() == 1 and ended[0][0] == true and not ended[0][2]
+			and float(ended[0][1]) >= HudLines.GLOW_LINE_SECONDS and float(ended[0][1]) < HudLines.GLOW_LINE_SECONDS + 0.5,
+			"it ends once, with its three seconds of play shown and its show kept (%s)" % [ended])
+	watch.free()
+	hud.free()
+	await t.get_tree().process_frame
+
+	said.clear()
+	ended.clear()
+	run = _run_on(1)
+	hud = _hud(t, run)
+	watch = Stopwatch.new()
+	t.add_child(watch)
+	teach = _teach(hud)
+	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WALK_WIDE), Vector2i.ZERO,
+			SeenCase.id_of(SeenCase.Kind.CROSS), 77)
+	EventBus.rim_drawn.emit(77, true)
+	await _stand_playing(t, watch, 1.0)
+	await _stand_paused(t, hud, watch, 3.0)
+	t.check(said.is_empty() and teach.get_parsed_text() == "",
+			"her words' two seconds do not run out under a pause: the glow's line is not put up (%s)" % [said])
+	t.check(run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN)
+			and run.hints().has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"and the run's ledger still has both of its shows")
+	EventBus.glow_line_said.disconnect(on_said)
+	EventBus.glow_line_ended.disconnect(on_ended)
+	watch.free()
+	hud.free()
+	await t.get_tree().process_frame
+
+## **The status line's announcement counts seconds of play** as the lines do.
+func _test_the_announcement_waits_out_a_pause(t: TestRunner) -> void:
+	var stroller := _stroller(t)
+	stroller.set_physics_process(false)
+	var baby := Baby.new()
+	baby.name = "Baby"
+	baby.use_bus(EventBus)
+	stroller.add_child(baby)
+	baby.set_physics_process(false)
+	var hud := _hud(t, _run_on(1), false)
+	var watch := Stopwatch.new()
+	t.add_child(watch)
+	await UIScreens.frames(t)
+	EventBus.city_went_quiet.emit()
+	await _stand_paused(t, hud, watch, 8.0)
+	t.check(_label(hud, "State").text == Texts.CITY_WENT_QUIET,
+			"an announcement stands after a pause longer than its seven seconds")
+	await _stand(t, watch, 9.0, func() -> bool: return _label(hud, "State").text != Texts.CITY_WENT_QUIET)
+	t.check(_label(hud, "State").text == "", "and goes once its seven seconds of play are out")
+	watch.free()
+	hud.free()
+	stroller.free()
+
+## **A day's end ends a standing glow line**: the label no longer shows it, it is said ended, and a line
+## shown under a second has its shows back in the run's ledger.
+func _test_the_days_end_ends_a_standing_glow_line(t: TestRunner) -> void:
+	var ended: Array[Array] = []
+	var on_ended := func(cross: bool, seconds: float, given_back: bool) -> void:
+		ended.append([cross, seconds, given_back])
+	EventBus.glow_line_ended.connect(on_ended)
+	var run := _run_on(1)
+	var hud := _hud(t, run)
+	var watch := Stopwatch.new()
+	t.add_child(watch)
+	var teach := _teach(hud)
+	_cross_moment()
+	await _stand_playing(t, watch, 0.5)
+	t.check(teach.get_parsed_text().replace("\n", " ") == Texts.GLOW_LESSON_CROSS,
+			"the glow's line stands as the day ends")
+	EventBus.day_ended.emit(1, GameEnums.DayResult.WON, "", 10.0)
+	t.check(teach.get_parsed_text() == "", "the day's end takes it off the label")
+	t.check(ended.size() == 1 and ended[0][0] == true and ended[0][2] == true and float(ended[0][1]) < 1.0,
+			"it is said ended, shown under a second and given back (%s)" % [ended])
+	t.check(run.hints().has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN)
+			and run.hints().has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"and both ids have their show again in the run's ledger")
+	EventBus.glow_line_ended.disconnect(on_ended)
+	watch.free()
+	hud.free()
+	await t.get_tree().process_frame
+
+## **The walking lesson chosen behind the opening shot is whole when play begins**: the title and the shot
+## hold the tree paused, so the line said at the choice keeps its full seven seconds.
+func _test_the_walking_lesson_chosen_behind_the_shot_is_whole_when_play_begins(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var watch := Stopwatch.new()
+	t.add_child(watch)
+	var teach := _teach(hud)
+	EventBus.controls_chosen.emit(true, false)
+	await _stand_paused(t, hud, watch, 8.0)
+	t.check(teach.get_parsed_text() == _as_shown(Texts.WALKING_LESSON % Texts.RUN_JOYSTICK)
+			and is_equal_approx(teach.modulate.a, 1.0),
+			"the lesson chosen under the pause is said whole, in the chosen wording, when play begins")
+	watch.free()
 	hud.free()
 	await t.get_tree().process_frame
 

@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_a_saved_run_says_neither_text_again(t)
 	_test_the_glow_line_says_on_the_bus_when_it_goes_up_and_ends(t)
 	_test_a_line_covered_by_the_run_lesson_says_its_shown_seconds(t)
+	_test_the_days_end_ends_a_standing_glow_line(t)
 
 func _lines(ledger: HintLedger = null) -> HudLines:
 	return HudLines.new(ledger if ledger != null else HintLedger.new())
@@ -543,4 +544,34 @@ func _test_a_line_covered_by_the_run_lesson_says_its_shown_seconds(t: TestRunner
 	_stand(lines, HudLines.GLOW_LINE_SECONDS)
 	t.check(ended == [[false, 0.5, true]],
 			"a line covered by the run lesson after half a second ends with the half second it was shown, not its three (%s)" % [ended])
+	bus.free()
+
+## The day's end ends a standing glow line as any end does: a line shown under a second gives its shows back and
+## says so, one shown longer keeps them, and with no line standing nothing is said.
+func _test_the_days_end_ends_a_standing_glow_line(t: TestRunner) -> void:
+	var bus := _BUS.new()
+	var ended: Array[Array] = []
+	bus.glow_line_ended.connect(func(cross: bool, seconds: float, given_back: bool) -> void:
+			ended.append([cross, snappedf(seconds, 0.1), given_back]))
+	var ledger := HintLedger.new()
+	var lines := HudLines.new(ledger, false, bus)
+	lines.end_the_day()
+	t.check(ended.is_empty(), "no line standing: the day's end says nothing")
+	_moment(lines, SeenCase.Kind.CROSS)
+	_stand(lines, 0.5)
+	lines.end_the_day()
+	t.check(ended == [[true, 0.5, true]], "a cross line stood half a second is said ended, its show given back (%s)" % [ended])
+	t.check(ledger.has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN)
+			and ledger.has_shows_left(HudLines.GLOW_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"both ids have their show again")
+	t.check(not lines.shows_the_glow(), "and the line is gone")
+	ended.clear()
+	var kept := HintLedger.new()
+	var later := HudLines.new(kept, false, bus)
+	_moment(later, SeenCase.Kind.CROSS)
+	_stand(later, 1.5)
+	later.end_the_day()
+	t.check(ended == [[true, 1.5, false]], "a line stood a second and a half is said ended with its show kept (%s)" % [ended])
+	t.check(not kept.has_shows_left(HudLines.GLOW_CROSS_HINT, HudLines.GLOW_SHOWS_A_RUN),
+			"and the shows stay counted")
 	bus.free()

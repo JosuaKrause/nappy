@@ -1,0 +1,68 @@
+nappy rig log  2026-12-08T01:10:54  version v0.30.0-rc.11-216-ga217cd76e
+   0.0  texture  atlas page 'ui' loaded in the startup: 2.2 ms, 522 x 310
+   0.0  texture  atlas page 'stroller' loaded in the startup: 0.5 ms, 104 x 66
+   0.0  texture  atlas page 'buildings' loaded in the startup: 3.5 ms, 570 x 394
+   0.0  texture  atlas page 'street_kit' loaded in the startup: 2.7 ms, 534 x 392
+   0.0  texture  atlas page 'ground' loaded in the startup: 1.9 ms, 206 x 240
+   0.0  texture  atlas page 'decoration' loaded in the startup: 1.3 ms, 190 x 220
+   0.0  texture  atlas page 'crowd' loaded in the startup: 0.9 ms, 194 x 250
+   0.0  texture  atlas page 'events' loaded in the startup: 18.9 ms, 1290 x 792
+   0.0  texture  atlas page 'shadows' loaded in the startup: 0.5 ms, 100 x 100
+   0.0  texture  atlas page 'mother' loaded in the startup: 1.6 ms, 168 x 242
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 27.5 ms
+
+day 2  act 1  run seed 4400  city seed 4400  length 210.0s
+   0.0  texture  ground composed: 65 sources over 64 pictures into 424x444 in 27.6 ms
+   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+   0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
+   0.0  plan     day 2's tutorial: food_cart at (99,80)
+   0.0  plan     day 2's tutorial: repair_van at (99,69)
+   0.0  contact  the neighbor leaves for work, 85 tiles of walk to the station door
+   0.0  plan     closed: crane h(6,5)
+   0.0  plan     calm: 1 courtyard, 1 quiet_square, 2 forest, 4 park
+   0.0  plan     events: alley_mouse x5, burst_water_main x21, busker x2, cafe_tables x60, car_accident x17, cat_dash x7, construction x46, cyclist x6, delivery_van x42, dog_walker x6, fallen_tree, food_cart x2, homeless_yeller x7, ice_cream_van x4, leaf_blower x11, loose_dog x4, market_stall x39, moving_van x26, pigeon_flock x5, playground x4, repair_van x7, scaffolding x26, schoolchildren x3, skip x25, squirrels x2, works_fence x3
+   0.0  start    doorstep (80,84), facing 90°
+   0.0  near     construction (telegraph) at (85,80), 205px, exc 0, in 0.0/s (crowd 2.0, events 0.0), sleep 0
+   0.4  near     neighbor (telegraph) at (79,84), 39px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+   0.4  cue      thought bubble: walk_past/fine_quiet (show 1), case fine_quiet
+   0.6  near     neighbor at (79,84), 17px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+   0.8  frame    fps 54, worst frame 258.0ms, draws 402, objects 2059, primitives 4173, process 8.89ms, physics 10.01ms
+   1.8  frame    fps 145, worst frame 17.1ms, draws 333, objects 2045, primitives 4118, process 9.11ms, physics 9.81ms
+   1.9  path     onto the corridor at (75,84), after 1.9s off it
+   2.3  path     off the corridor at (75,83), after 0.3s on it
+   2.5  cue      thought bubble: back_to_route (show 1)
+   2.8  frame    fps 139, worst frame 18.7ms, draws 281, objects 1798, primitives 3624, process 18.66ms, physics 9.56ms
+   3.9  frame    fps 120, worst frame 21.9ms, draws 290, objects 1855, primitives 3765, process 14.96ms, physics 12.78ms
+   4.0  crowd    walked into somebody at (75,78) | exc 11, in 8.8/s (crowd 26.8, events 0.0), sleep 1
+   4.9  frame    fps 120, worst frame 18.0ms, draws 342, objects 1939, primitives 3933, process 10.12ms, physics 11.06ms
+   5.7  cross    stepped into the road at (75,73), at a zebra
+   5.9  frame    fps 119, worst frame 17.9ms, draws 241, objects 1980, primitives 3992, process 9.92ms, physics 10.66ms
+   6.0  near     leaf_blower at (71,69), 189px, exc 27, in 7.1/s (crowd 7.0, events 0.3), sleep 2
+   6.5  cue      thought bubble: walk_wide/leaf_blower (show 1), case between
+   6.7  freeze   sleep stopped filling | exc 35, in 13.5/s (crowd 6.9, events 6.6), sleep 2 | near: leaf_blower 155px
+   6.9  frame    fps 124, worst frame 16.4ms, draws 246, objects 1776, primitives 3608, process 9.12ms, physics 9.98ms
+   7.3  cue      thought bubble: walk_wide obsolete after 0.73 s
+   7.3  cue      glow line: plain text up
+   7.8  crowd    walked into somebody at (75,68) (+1 in the last 3.8s) | exc 47, in 12.3/s (crowd 27.8, events 2.4), sleep 2
+   7.9  frame    fps 121, worst frame 18.3ms, draws 355, objects 1984, primitives 3994, process 9.21ms, physics 10.82ms
+   8.3  cue      thought bubble: walk_wide/leaf_blower taken down after 0.73 s, its show given back
+   8.9  frame    fps 116, worst frame 19.7ms, draws 272, objects 1843, primitives 3712, process 9.97ms, physics 11.31ms
+   9.3  near     homeless_yeller at (70,59), 218px, exc 64, in 4.7/s (crowd 4.7, events 0.1), sleep 2
+   9.3  cue      glow line gone: plain text after 2.0s
+   9.3  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+   9.9  frame    fps 122, worst frame 17.2ms, draws 272, objects 1799, primitives 3624, process 9.42ms, physics 10.57ms
+  10.5  cue      thought bubble: walk_wide obsolete after 1.17 s
+  10.6  cross    stepped into the road at (75,59), at a zebra
+  10.9  frame    fps 118, worst frame 19.9ms, draws 276, objects 2056, primitives 4114, process 10.06ms, physics 11.11ms
+  11.9  frame    fps 119, worst frame 16.7ms, draws 225, objects 1591, primitives 3187, process 11.00ms, physics 9.34ms
+  12.9  frame    fps 124, worst frame 16.2ms, draws 336, objects 1749, primitives 3503, process 10.37ms, physics 9.56ms
+  13.0  near     homeless_yeller at (71,47), 215px, exc 85, in 1.7/s (crowd 0.6, events 0.5), sleep 2
+  13.1  ahead    dog_walker comes at her from 283px in front of her at (75,52), unannounced
+  13.7  crowd    walked into somebody at (75,51) (+1 in the last 5.9s) | exc 90, in 13.8/s (crowd 22.2, events 9.5), sleep 2
+  13.9  frame    fps 120, worst frame 18.6ms, draws 222, objects 1599, primitives 3201, process 9.97ms, physics 11.32ms
+  14.5  near     dog_walker at (75,45), 108px, exc 99, in 11.8/s (crowd 4.4, events 8.1), sleep 2
+  14.5  cue      thought bubble: walk_wide/dog_walker (show 1), case keep_away
+  14.8  path     2% of her street time on the corridor (0.3s on, 14.5s off, 0.0s off the streets)
+  14.8  lost     lost_crying after 14.8s to homeless-yeller — She started crying. There is no settling her now. | exc 100, in 43.4/s (crowd 14.2, events 29.3), sleep 2 | near: dog_walker 68px
+  14.8  nerve    spent a nerve on day 2 (act 1); 4 left — day 2 again
+  14.8  route    day 2: day ended (LOST_CRYING) before reaching 'calm', 14.8s (day time)
