@@ -1,0 +1,8 @@
+config | walks | dog cross (LINE) | dog keep away lines | thought back over the street (walks) | stall asks after the crossing | stall fine_far (LINE walks) | cross_street thoughts on LINE walks
+baseline (main) | 30 | 30 | 0 | 22 | 28 | 29 | ?
+stall slot ARRIVAL_BOX, no guard | 30 | 30 | 0 | 14 | 28 | 14 | 1
+stall slot ARRIVAL_BOX + guard | 30 | 29 | 2 | 0 | 14 | 14 | 1
+send ground from 3 tiles past the stall + guard | 30 | 29 | 4 | 0 | 0 | 29 | 13
+stall slot at the far end + guard | 30 | 29 | 2 | 0 | 14 | 27 | 0
+stall slot at the far end, no guard | 30 | 30 | 0 | 28 | 28 | 27 | 1
+guard alone (the shipped change) | 30 | 29 | 2 | 0 | 14 | 29 | 1

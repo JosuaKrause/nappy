@@ -1,0 +1,19 @@
+   0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 0, 1]
+   0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, walk_wide spent none, cross_street 3, walk_past spent none, way_to_park 3, chalk_mark 3, walk_through_hut 3
+   0.0  plan     day 1's tutorial: market_stall at (66,89)
+   0.0  plan     day 1's tutorial: delivery_van at (60,69)
+   0.0  plan     day 1's tutorial: homeless_yeller at (56,52)
+   0.0  plan     closed: accident v(4,6)
+   0.0  plan     calm: 2 quiet_square, 3 courtyard, 3 park
+   0.0  plan     events: alley_mouse x5, burst_water_main x35, cafe_tables x58, cat_dash x4, chatting_mother x6, delivery_van x59, dog_walker x15, fallen_tree, homeless_yeller x7, leaf_blower x13, loose_dog x7, market_stall x49, moving_van x55, pigeon_flock x7, playground x3, scaffolding x28, skip x25, squirrels, works_fence x3
+   0.0  ahead    dog_walker comes at her from 658px in front of her at (79,84), unannounced
+   0.3  near     neighbor (telegraph) at (78,84), 16px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+   1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   2.2  cross    stepped into the road at (73,84), at a zebra
+   4.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   6.3  cross    stepped into the road at (70,86), at a zebra
+   8.2  near     market_stall at (66,89), 62px, exc 0, in 0.6/s (crowd 0.0, events 0.6), sleep 2
+  10.6  cue      thought bubble: use_zebra (show 1)
+  10.7  cross    stepped into the road at (67,87), mid-block
+  11.3  cue      thought bubble: use_zebra obsolete after 0.70 s
+  12.4  cue      thought bubble: use_zebra taken down after 0.70 s, its show given back

@@ -1,0 +1,3 @@
+# feathery-sparrow — Cross for the dog walker, then walk the far sidewalk · 2026-12-08
+
+Play day 1 and obey the dog walker's thought: when he comes down the street toward you, cross at the crosswalk, then walk on along the sidewalk you landed on. The question a run answers: after you cross, does any thought send you back over the street you just crossed toward him (it should not; the market stall on the sidewalk you landed on may stand in your way and say nothing), and if the stall stops you with no word, does that read as fine or as a missing thought? Look at whether lessons (2), (3) and (4) still come one after another as the tutorial's order has them.
