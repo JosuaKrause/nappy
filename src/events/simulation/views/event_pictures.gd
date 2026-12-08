@@ -1163,7 +1163,7 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 ## **The pictures a thought about `look`'s thing shows**, back to front: the part of the thing that is
 ## the lesson, never a figure who only stands beside it. The dog walker's is the dog alone, the
 ## side view the street draws at the end of his lead (`DOG`): the dog makes the noise, and the
-## walker who holds the lead makes none (inbox #2066). Every other look shows its `silhouette_of()`.
+## walker who holds the lead makes none (inbox #2066 in velvet-kestrel). Every other look shows its `silhouette_of()`.
 ## The choice is made here because a part under `src/events/data` may not name a view class.
 static func thought_picture_of(look: EventDef.Look) -> Array[StringName]:
 	if look == EventDef.Look.DOG_WALKER:

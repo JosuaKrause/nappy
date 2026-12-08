@@ -935,7 +935,7 @@ func _test_the_silhouette_is_the_badges_body_and_wheels(t: TestRunner) -> void:
 
 ## **A row declares no thought about a thing seen only where a person is neither to avoid nor to point at**:
 ## every row drawn as the neighbor or as the chatting mother raises none, and no other row does
-## (`ThoughtSpec.none()`, inbox #2066). The neighbor's day-10 copy is the same figure.
+## (`ThoughtSpec.none()`, inbox #2066 in velvet-kestrel). The neighbor's day-10 copy is the same figure.
 func _test_only_the_neighbor_and_the_chatting_mother_declare_no_thought(t: TestRunner) -> void:
 	var none := 0
 	for def in CatalogueRows.every():

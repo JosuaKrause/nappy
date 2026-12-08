@@ -565,7 +565,7 @@ func _neighbor() -> EventDef:
 	row.warning(WarningSpec.lasting(0.5))
 	row.route(RouteSpec.at(NEIGHBOR_WALK_SPEED))
 	# **No thought about a thing seen**: nothing points at him (`docs/NARRATIVE.md`), and a passer-by is
-	# neither to avoid nor to point at (inbox #2066).
+	# neither to avoid nor to point at (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
@@ -1795,7 +1795,7 @@ func _chatting_mother() -> EventDef:
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
 	# **No thought about a thing seen**: neither harmless line is true of her (her hold reaches 48px and
 	# costs a 5s stop, and her field is under the walking decay), and a passer-by is neither to avoid
-	# nor to point at (inbox #2066); her own lesson has no words yet.
+	# nor to point at (inbox #2066 in velvet-kestrel); her own lesson has no words yet.
 	row.thought(ThoughtSpec.none())
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):

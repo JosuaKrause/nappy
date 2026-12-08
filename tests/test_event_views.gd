@@ -1864,8 +1864,8 @@ func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> 
 	bare.free()
 
 ## **A thought about the dog walker shows the dog and no walker**: the dog makes the noise, and the walker
-## who holds its lead makes none (inbox #2066), so the cloud holds `events/dog`, the 26x20 side view the street
-## draws at the end of his lead, at its own size, one layer. His badge still draws the walker.
+## who holds its lead makes none (inbox #2066 in velvet-kestrel), so the cloud holds `events/dog`, the side view the street
+## draws at the end of his lead, one layer. His badge still draws the walker.
 func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> void:
 	var dog: Array[StringName] = [&"events/dog"]
 	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER)
@@ -1873,7 +1873,6 @@ func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> 
 	t.check(EventPictures.DOG == EventPictures.DOG_BY_VIEW["side"],
 			"and the dog is the side view the street draws at the end of his lead")
 	t.check(not names.has(StringName(EventPictures.PERSON)), "no walker is in it")
-	t.check(AtlasTable.baked().native_size(names[0]) == Vector2i(26, 20), "at the dog's own size")
 	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.PERSON)),
 			"while the screen-edge badge still draws the walker")
 

@@ -1,11 +1,12 @@
 class_name ThoughtSpec
 extends RefCounted
 ## **Whether a row may be the subject of a thought about a thing she has seen**, as one value. A
-## row holds one (`EventDef.thought()`); nothing changes it once it exists. `by_its_case()` is a
+## row's draft holds one (`EventDraft.thought()` writes it) and `EventDef.raises_a_thought()` asks it; nothing
+## changes it once it exists. `by_its_case()` is a
 ## row the sorting of `SeenThings` may name: it is sorted into its case as it stands to her way.
 ## `none()` is a row that is offered in no case, whatever its field and its place: a figure who
 ## makes no noise and is no obstacle is neither to avoid nor to point at, and a thought that drew
-## one would teach that a passer-by is a thing to avoid (inbox #2066).
+## one would teach that a passer-by is a thing to avoid (inbox #2066 in velvet-kestrel).
 ##
 ## **A thought comes from a declaration on the row**, not from a rule over every row alike: a rule
 ## over solidity and looks cannot tell a person from a skip (`EventLooks.for_row()` draws a figure
