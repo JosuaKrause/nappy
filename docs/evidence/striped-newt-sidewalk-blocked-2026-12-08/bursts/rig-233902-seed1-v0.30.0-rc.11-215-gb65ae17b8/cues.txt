@@ -1,0 +1,22 @@
+# seed 1: the lines of rig-233902-seed1-v0.30.0-rc.11-215-gb65ae17b8/run.log that matter here (tutorial slots, the thought bubbles, crossings, near things, the burst); the first column is the run's own clock, seconds since the day began
+   0.0  plan     day 1's tutorial: market_stall at (94,85)
+   0.0  plan     day 1's tutorial: delivery_van at (99,104)
+   0.0  plan     day 1's tutorial: homeless_yeller at (98,118)
+   0.0  plan     events: alley_mouse x3, burst_water_main x33, cafe_tables x56, cat_dash x8, delivery_van x46, dog_walker x9, fallen_tree, homeless_yeller x9, leaf_blower x12, loose_dog x9, market_stall x54, mo
+   0.0  start    doorstep (80,84), facing 90°
+   0.7  ahead    dog_walker comes at her from 671px in front of her at (81,85), unannounced
+   0.8  cross    stepped into the road at (81,86), mid-block
+   1.9  path     onto the corridor at (84,88), after 1.9s off it
+   2.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   2.7  cross    stepped into the road at (86,88), at a zebra
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   5.8  turn     doubled back 270°
+   6.5  path     off the corridor at (89,87), after 4.6s on it
+   6.5  cross    stepped into the road at (89,87), at a zebra
+   7.8  path     onto the corridor at (90,84), after 1.3s off it
+   8.6  near     market_stall at (94,85), 62px, exc 0, in 0.7/s (crowd 0.0, events 0.7), sleep 3
+   9.1  shot     burst started: asked for an animation burst at (93,84) | exc 0, sleep 3 | playing | asked/burst-14030921-001
+   9.4  cue      thought bubble: cross_street (show 1)
+  10.8  cue      thought bubble: cross_street obsolete after 1.47 s
+  11.3  cross    stepped into the road at (93,86), mid-block
+  12.1  shot     burst complete: 36 frames | duration
