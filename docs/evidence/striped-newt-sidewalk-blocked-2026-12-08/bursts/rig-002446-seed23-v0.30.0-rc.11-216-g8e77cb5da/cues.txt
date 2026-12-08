@@ -1,0 +1,26 @@
+# seed 23: the lines of rig-002446-seed23-v0.30.0-rc.11-216-g8e77cb5da/run.log that matter here (tutorial slots, the thought bubbles, crossings, near things, the burst); the first column is the run's own clock, seconds since the day began
+   0.0  plan     day 1's tutorial: market_stall at (66,85)
+   0.0  plan     day 1's tutorial: delivery_van at (60,104)
+   0.0  plan     day 1's tutorial: homeless_yeller at (56,118)
+   0.0  plan     events: alley_mouse x3, burst_water_main x19, cafe_tables x67, cat_dash x8, chatting_mother x4, delivery_van x66, dog_walker x11, fallen_tree, homeless_yeller x9, leaf_blower x19, loose_dog x7,
+   0.0  start    doorstep (80,84), facing 270°
+   0.0  cue      thought bubble: walk_past/fine_quiet (show 1), case fine_quiet
+   0.3  near     neighbor (telegraph) at (78,84), 25px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+   0.7  ahead    dog_walker comes at her from 671px in front of her at (78,85), unannounced
+   0.8  cross    stepped into the road at (78,86), mid-block
+   1.9  path     onto the corridor at (75,88), after 1.9s off it
+   2.7  cross    stepped into the road at (73,88), at a zebra
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   5.8  turn     doubled back 90°
+   6.5  path     off the corridor at (70,87), after 4.6s on it
+   6.5  cross    stepped into the road at (70,87), at a zebra
+   7.5  shot     burst started: asked for an animation burst at (70,85) | exc 0, sleep 2 | playing | asked/burst-12199101-001
+   7.8  path     onto the corridor at (69,84), after 1.3s off it
+   8.3  near     market_stall at (66,85), 62px, exc 0, in 0.6/s (crowd 0.0, events 0.6), sleep 3
+   9.4  cue      thought bubble: cross_street (show 1)
+  10.5  shot     burst complete: 36 frames | duration
+  10.8  cue      thought bubble: cross_street obsolete after 1.43 s
+  11.3  cross    stepped into the road at (67,86), mid-block
+  15.7  run      ran 0.3s, exc 0 -> 7, nearest when it started: market_stall 150px (out of range)
+  16.2  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  17.3  cue      thought bubble: cross_street (show 2)

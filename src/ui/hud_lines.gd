@@ -3,8 +3,10 @@ extends RefCounted
 ## **Which of her words and the teaching line stands, one line of text at a time** (inbox #2040 in
 ## dappled-hawk: "not to shower the player with too much information"): the one place that says what the
 ## HUD's two labels show, which is never two texts in one frame. The HUD hands every report of the thought
-## bubble (`EventBus.thought_put_up` and the rest), every teaching line it says and every frame's time, and
-## shows what `teaching_line()` and `words_line()` answer; this holds the clocks.
+## bubble (`EventBus.thought_put_up` and the rest), every teaching line it says and every second of play (the
+## HUD hands none while the tree is paused, so a line a pause covers keeps the seconds it had left), and shows
+## what `teaching_line()` and `words_line()` answer; this holds the clocks. A glow line standing when the day ends
+## is ended then (`end_the_day()`).
 ##
 ## **The order**, highest first: the run lesson, which a chaser's warning raises and which is an instruction
 ## about danger, takes the line from everything; then the glow's line; then her words; then the teaching line.
@@ -219,8 +221,14 @@ func begin_day() -> void:
 	_rims.clear()
 	the_thought_is_down()
 
-## Lets `seconds` pass: the clocks of the teaching line, her words, their fade and the glow's line run, and the
-## glow's line goes up if its moment has come.
+## The day is over: a standing glow line ends as any end does, giving back its shows if it was shown under
+## `GLOW_COUNTED_AFTER_SECONDS` and saying so on the bus.
+func end_the_day() -> void:
+	if _glow_stands():
+		_end_the_glow()
+
+## Lets `seconds` of play pass (the HUD hands none while the tree is paused): the clocks of the teaching line, her
+## words, their fade and the glow's line run, and the glow's line goes up if its moment has come.
 func step(seconds: float) -> void:
 	_teach_left = maxf(0.0, _teach_left - seconds)
 	if _fading:

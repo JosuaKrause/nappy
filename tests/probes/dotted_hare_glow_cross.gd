@@ -38,6 +38,13 @@ extends RefCounted
 ## `GLOW_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
+## `BLOCKED` (striped-newt): each time the "The sidewalk is blocked. Let's cross the street." thought (`cross_street`)
+## goes up, its second, the way across it points, whether that way is back over the street she crossed at the dog walker
+## (`BACK`) or on (`ONWARD`; `NOCROSS` on a walk that did not cross), and the bodies that ask for it: the row, tile and
+## distance of each solid body in view that stands on her sidewalk's stretch straight ahead and leaves her no room, found
+## by the watcher's own test (`CrossStreetWatcher._is_shut_by_a_body()`, redone here since the thought carries no thing).
+## `BLOCKEDSUMMARY` counts the walks by the row asking for the first such thought of each.
+##
 ## Per kind of walk it prints `HELD`, counted from the lines said and not refunded, never from the ledger as the walk
 ## ends (a walk that said the cross text alone and one that said both texts end with the same ledger): the walks that
 ## said the cross text, the plain text, both, nothing counted (with those that had no moment and those whose only line
@@ -135,6 +142,8 @@ func run(t: TestRunner) -> void:
 	for mode in modes:
 		var kept: Array = results[mode]
 		_say_what_held(day, crowd, mode, kept)
+		_say_the_blocked(day, crowd, mode, kept)
+		_say_the_first_ask(day, crowd, mode, kept)
 	t.check(true, "a probe asserts nothing")
 
 ## What the walks of one kind held, tallied from the lines each said and did not have refunded.
@@ -198,6 +207,93 @@ static func _say_what_held(day: int, crowd: bool, mode: Mode, results: Array) ->
 			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), ntw_walks, lost_walks.size(),
 			" ".join(lost_walks)])
 
+## What asked for the first `cross_street` thought of each walk of one kind, counted by row (a walk with two rows counts
+## under each, and once under the pair), with the way its way across goes.
+static func _say_the_blocked(day: int, crowd: bool, mode: Mode, results: Array) -> void:
+	var with_thought := 0
+	var by_row := {}
+	var by_set := {}
+	var by_way := {}
+	var by_row_way := {}
+	var no_body: Array[String] = []
+	var more_than_one := 0
+	for entry: Dictionary in results:
+		if entry.is_empty():
+			continue
+		var blocked: Array = entry.get("blocked", [])
+		if blocked.is_empty():
+			continue
+		with_thought += 1
+		more_than_one += 1 if blocked.size() > 1 else 0
+		var first: Dictionary = blocked[0]
+		var rows: Array = first["rows"]
+		var way := String(first["way"])
+		by_way[way] = int(by_way.get(way, 0)) + 1
+		if rows.is_empty():
+			no_body.append(str(int(entry["seed"])))
+			continue
+		var set_key := ", ".join(rows)
+		by_set[set_key] = int(by_set.get(set_key, 0)) + 1
+		for row: String in rows:
+			by_row[row] = int(by_row.get(row, 0)) + 1
+			var key := "%s %s" % [row, way]
+			by_row_way[key] = int(by_row_way.get(key, 0)) + 1
+	print("BLOCKEDSUMMARY day %d [%s] %s, %d walks: the cross_street thought on %d (a second one on %d); first one's way: %s" % [
+			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), with_thought, more_than_one,
+			_counts(by_way)])
+	print("BLOCKEDROWS day %d %s: by row %s" % [day, Mode.keys()[mode], _counts(by_row)])
+	print("BLOCKEDSETS day %d %s: by the rows asking together %s" % [day, Mode.keys()[mode], _counts(by_set)])
+	print("BLOCKEDROWWAY day %d %s: by row and way %s" % [day, Mode.keys()[mode], _counts(by_row_way)])
+	print("BLOCKEDNONE day %d %s: no body found for seeds %s" % [day, Mode.keys()[mode], " ".join(no_body)])
+
+## What asked first, counted by row, against what the thought was up for.
+static func _say_the_first_ask(day: int, crowd: bool, mode: Mode, results: Array) -> void:
+	var asked := 0
+	var same := 0
+	var by_row := {}
+	var by_set := {}
+	var by_holder := {}
+	var thought_none := 0
+	var waits: Array[float] = []
+	for entry: Dictionary in results:
+		if entry.is_empty():
+			continue
+		var first: Dictionary = entry.get("first_ask", {})
+		if first.is_empty():
+			continue
+		asked += 1
+		var rows: Array = first["rows"]
+		var set_key := ", ".join(rows)
+		by_set[set_key] = int(by_set.get(set_key, 0)) + 1
+		for row: String in rows:
+			by_row[row] = int(by_row.get(row, 0)) + 1
+		var holder := String(first["holder"])
+		by_holder[holder] = int(by_holder.get(holder, 0)) + 1
+		var blocked: Array = entry.get("blocked", [])
+		if blocked.is_empty():
+			thought_none += 1
+			continue
+		var up: Dictionary = blocked[0]
+		waits.append(float(up["at"]) - float(first["at"]))
+		if ", ".join(up["rows"]) == set_key:
+			same += 1
+	waits.sort()
+	print("FIRSTASKSUMMARY day %d [%s] %s, %d walks: the watcher asked after the crossing on %d; its first asker is the one the thought is up for on %d; no thought followed on %d; seconds from the first ask to the thought: %s" % [
+			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), asked, same, thought_none,
+			"none" if waits.is_empty() else "min %.1f median %.1f max %.1f" % [waits[0], waits[waits.size() / 2], waits[-1]]])
+	print("FIRSTASKROWS day %d %s: by row %s" % [day, Mode.keys()[mode], _counts(by_row)])
+	print("FIRSTASKSETS day %d %s: by the rows asking together %s" % [day, Mode.keys()[mode], _counts(by_set)])
+	print("FIRSTASKHOLDERS day %d %s: the line held by %s" % [day, Mode.keys()[mode], _counts(by_holder)])
+
+static func _counts(counts: Dictionary) -> String:
+	var keys: Array = counts.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool:
+			return int(counts[a]) > int(counts[b]) or (int(counts[a]) == int(counts[b]) and a < b))
+	var parts: Array[String] = []
+	for key: String in keys:
+		parts.append("%s %d" % [key, int(counts[key])])
+	return "; ".join(parts) if not parts.is_empty() else "none"
+
 static func _rng(seed_value: int, day: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d:%s" % [seed_value, day, stream])
@@ -227,6 +323,12 @@ class Walk:
 	var _path: Array[Vector2] = []
 	var _index := 0
 	var _crossed_at_the_dog_walker := false
+	## The way the crossing at the dog walker went (a unit step, zero before it), and each `cross_street` thought's
+	## report.
+	var _crossed_by := Vector2i.ZERO
+	var _blocked: Array[Dictionary] = []
+	## The first tick the watcher asked after that crossing: its second, the rows asking and what held the line.
+	var _first_ask := {}
 	## What the HUD holds, fed as it is: the real lines over the run's ledger.
 	var _hud: HudLines
 	## Every line the real `HudLines` put up, in order, each as its second, case, row, text, how long it stood and
@@ -388,6 +490,7 @@ class Walk:
 				_trail.append(_player.global_position)
 			_note_the_vans(city.map())
 			_note_the_sights()
+			_note_the_first_ask()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -458,6 +561,7 @@ class Walk:
 		var far := street.farthest_far_lane_from(here) - here
 		var across := far - axis * far.dot(axis)
 		var to_the_far_middle := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		_crossed_by = Vector2i(to_the_far_middle.normalized().round())
 		var corner_at := _path.size() - 1
 		for j in range(_index, _path.size() - 1):
 			var leg := _path[j + 1] - _path[j]
@@ -612,7 +716,7 @@ class Walk:
 
 	## What a walk answers and prints beside its lines.
 	func _report() -> Dictionary:
-		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said}
+		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask}
 		result.merge(_not_that_way_report())
 		for id: int in _rim_first:
 			var row: String = _rows.get(id, "?")
@@ -732,12 +836,72 @@ class Walk:
 		if had_the_glow and not same:
 			_lines.append("%5.1f WANTED the glow's line: %s/%s, which %s" % [_clock, hint, about,
 					"took the line" if not _hud.shows_the_glow() else "waits for it to end"])
+		if hint == &"cross_street":
+			_note_the_blocked(direction)
 		if hint == &"way_to_park" and _park_up < 0.0:
 			_park_up = _clock
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
 				and _mode != DottedHareGlowCross.Mode.LINE:
 			_crossed_at_the_dog_walker = true
 			_cross_the_street(true)
+
+	## What asks for the `cross_street` thought that just went up, as `CrossStreetWatcher._is_shut_by_a_body()` finds it,
+	## and whether its way across goes back over the street she crossed at the dog walker.
+	func _note_the_blocked(direction: Vector2i) -> void:
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true)
+		var askers := _askers(frame)
+		var way_on := "NOCROSS"
+		if _crossed_by != Vector2i.ZERO:
+			way_on = "BACK" if direction == -_crossed_by else "ONWARD"
+		_blocked.append({"at": _clock, "rows": _rows_of(askers), "way": way_on})
+		print("BLOCKED %s: up at %.1f, her tile %s, way across %s (the crossing at the dog walker went %s) %s, asked for by %s" % [
+				_tag(), _clock, _map.world_to_tile(_player.global_position), direction, _crossed_by, way_on,
+				_named(askers)])
+
+	## The solid bodies in view on her sidewalk's stretch straight ahead that leave her no room, by the watcher's own test
+	## (`CrossStreetWatcher._is_shut_by_a_body()`): each one's row, tile and distance.
+	func _askers(frame: HintFrame) -> Array[Dictionary]:
+		var askers: Array[Dictionary] = []
+		var way := HerWay.straight_on(_map, frame.position(), frame.heading())
+		var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
+		if not street.is_on_a_sidewalk():
+			return askers
+		for body in _events.bodies_centred_on(street.her_stretch(way.length())):
+			if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
+				continue
+			if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
+				askers.append({"row": String(body.row_id()), "tile": _map.world_to_tile(body.body_position()),
+						"gap": frame.position().distance_to(body.body_position())})
+		return askers
+
+	func _rows_of(askers: Array[Dictionary]) -> Array[String]:
+		var rows: Array[String] = []
+		for asker in askers:
+			if not rows.has(String(asker["row"])):
+				rows.append(String(asker["row"]))
+		rows.sort()
+		return rows
+
+	func _named(askers: Array[Dictionary]) -> String:
+		var named: Array[String] = []
+		for asker in askers:
+			named.append("%s at %s, %.0f px" % [asker["row"], asker["tile"], float(asker["gap"])])
+		return "; ".join(named) if not named.is_empty() else "NO BODY FOUND"
+
+	## The first tick after the crossing at the dog walker that the watcher asks for the thought, whatever stands on the
+	## line: what asks, and what holds the line then. The walk goes through bodies (no physics), so what stands ahead when
+	## the thought goes up can be a thing farther along than the one that asked first.
+	func _note_the_first_ask() -> void:
+		if _crossed_by == Vector2i.ZERO or not _first_ask.is_empty():
+			return
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true)
+		if not _cross.asks(frame):
+			return
+		var askers := _askers(frame)
+		_first_ask = {"at": _clock, "rows": _rows_of(askers),
+				"holder": "%s/%s" % [_thought_hint, _thought_case] if _thought_hint != &"" else "nothing"}
+		print("FIRSTASK %s: the watcher first asks at %.1f, her tile %s, line held by %s, asked for by %s" % [_tag(), _clock,
+				_map.world_to_tile(_player.global_position), _first_ask["holder"], _named(askers)])
 
 	func _on_down() -> void:
 		_lines.append("%5.1f DOWN" % _clock)

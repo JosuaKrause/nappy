@@ -123,6 +123,7 @@ func _ready() -> void:
 	EventBus.city_went_quiet.connect(_on_city_went_quiet)
 	EventBus.event_telegraphed.connect(_on_event_telegraphed)
 	EventBus.controls_chosen.connect(_on_controls_chosen)
+	EventBus.day_ended.connect(_on_day_ended)
 	EventBus.thought_put_up.connect(_on_thought_put_up)
 	EventBus.thought_taken_down.connect(_on_thought_taken_down)
 	EventBus.thought_leaving.connect(_on_thought_leaving)
@@ -234,7 +235,8 @@ func _teach_the_day(day: int) -> void:
 ## - **Not while something is holding her still.** A zero velocity is not the same claim as "she
 ##   has stopped": `chatting_mother`'s `detain()` locks her input and lets friction carry her to a
 ##   standstill, and `HUD` itself keeps running behind the title, the pause and the between-days
-##   summary — all three set `get_tree().paused` — so standing behind any of them for
+##   summary (its lines' clocks do not: they count seconds of play) — all three set
+##   `get_tree().paused` — so standing behind any of them for
 ##   `TEACH_PAUSE_AFTER` looks identical to standing on a calm pavement unless this is asked apart
 ##   from it. Offering the pause key at the exact moment her controls were taken away, or while she
 ##   is already looking at a screen that has one, is the worst possible reading of "she stopped".
@@ -301,34 +303,21 @@ func _say_the_walking_lesson(joystick: bool) -> void:
 		return
 	_say(Texts.WALKING_LESSON % _run_phrase(joystick), TEACH_SECONDS)
 
-## The title opens after day 1 has started, so the lesson said at dawn was worded for whatever
-## scheme was in force before the player chose one, and counted down hidden behind the title. Said
-## again when the choice is made, in the chosen scheme, for its full length, unless the opening shot
-## plays next (`hold_the_walking_line()`), which says it when it ends. Uses the signal's own
-## `joystick`: `main` emits this one line *before* it sets the scheme on `TouchControls`, so the
-## tree still answers with the old one at this moment.
+## The title opens after day 1 has started, so the lesson said at dawn was worded for the scheme in
+## force before the player chose one. Said again when the choice is made, in the chosen scheme, for
+## its full length. It waits whole behind the title and the opening shot because no line's clock
+## runs while the tree is paused (`_process()`). Uses the signal's own `joystick`: `main` emits this
+## one line *before* it sets the scheme on `TouchControls`, so the tree still answers with the old
+## one at this moment.
 func _on_controls_chosen(joystick: bool, _by_key: bool) -> void:
-	_chosen_joystick = joystick
-	if _run.header().day() == 1 and not _walking_line_waits:
+	if _run.header().day() == 1:
 		_say_the_walking_lesson(joystick)
 
-## Whether the walking line waits for the opening shot to end, and the scheme the player chose, which
-## the line is worded by when it is said then.
-var _walking_line_waits := false
-var _chosen_joystick := false
-
-## Holds day 1's walking line back until `say_the_walking_line()`: the opening shot is about to play
-## over the title's choice, and the line said behind it would run out unseen. Called by `main` before
-## it announces the choice.
-func hold_the_walking_line() -> void:
-	_walking_line_waits = true
-
-## Says the walking line held back, in the scheme chosen: the opening shot has ended or been skipped
-## and she is about to walk.
-func say_the_walking_line() -> void:
-	_walking_line_waits = false
-	if _run.header().day() == 1:
-		_say_the_walking_lesson(_chosen_joystick)
+## A day's end ends a glow line still standing, so its shows are given back if it was shown for under
+## a second (`HudLines.end_the_day()`), and the labels follow.
+func _on_day_ended(_day: int, _result: GameEnums.DayResult, _cause: String, _elapsed: float) -> void:
+	_lines.end_the_day()
+	_show_the_lines()
 
 ## How the run lessons put it. *(2026-10-04, the player, inbox #533: "joystick run should now say
 ## hold <run button> or double tap to run where it makes sense".)* The joystick scheme draws a run
@@ -433,15 +422,20 @@ func use_the_day(spec: DaySpec) -> void:
 	_contact_step = 0
 	_refresh_resistance()
 
+## The HUD is the frame and keeps drawing under a pause, but its lines' clocks count seconds of play: a
+## second the tree is paused for (the pause screen, the day summary, the title, the opening shot, the
+## beat a lost day holds, the escape's walk-in) is not a second a line was read in, so a line the
+## pause covers keeps the seconds it had left.
 func _process(delta: float) -> void:
+	var played := 0.0 if get_tree().paused else delta
 	_teach_the_pause(delta)
 	# A line fades out over its last second rather than blinking off, so it leaves the way a
 	# subtitle does and not the way an alarm does (`HudLines.teaching_alpha()`).
-	_lines.step(delta)
+	_lines.step(played)
 	_show_the_lines()
 	_refresh_state()
 	if _announcement_for > 0.0:
-		_announcement_for = maxf(0.0, _announcement_for - delta)
+		_announcement_for = maxf(0.0, _announcement_for - played)
 
 func _on_sleepiness_changed(value: float) -> void:
 	_sleepiness.show_value(value)

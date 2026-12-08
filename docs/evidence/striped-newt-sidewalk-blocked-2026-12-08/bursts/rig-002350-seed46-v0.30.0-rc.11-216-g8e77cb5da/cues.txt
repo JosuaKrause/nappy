@@ -1,0 +1,33 @@
+# seed 46: the lines of rig-002350-seed46-v0.30.0-rc.11-216-g8e77cb5da/run.log that matter here (tutorial slots, the thought bubbles, crossings, near things, the burst); the first column is the run's own clock, seconds since the day began
+   0.0  plan     day 1's tutorial: market_stall has no tile of its slot the day's rules allow
+   0.0  plan     day 1's tutorial: delivery_van at (60,69)
+   0.0  plan     day 1's tutorial: homeless_yeller at (56,55)
+   0.0  plan     events: alley_mouse x5, burst_water_main x30, cafe_tables x60, cat_dash x8, chatting_mother, delivery_van x59, dog_walker x7, fallen_tree, homeless_yeller x10, leaf_blower x13, loose_dog x11, m
+   0.0  start    doorstep (80,84), facing 270°
+   0.0  ahead    dog_walker comes at her from 658px in front of her at (79,84), unannounced
+   1.3  run      ran 1.0s, exc 0 -> 0, nearest when it started: neighbor 80px (out of range)
+   1.5  path     onto the corridor at (75,84), after 1.5s off it
+   2.2  cross    stepped into the road at (73,84), at a zebra
+   4.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   5.2  turn     doubled back 90°
+   6.3  cross    stepped into the road at (70,86), at a zebra
+   9.2  shot     burst started: asked for an animation burst at (65,88) | exc 0, sleep 3 | playing | asked/burst-14160352-001
+   9.5  cue      thought bubble: cross_street (show 1)
+   9.8  near     scaffolding at (61,91), 122px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
+  10.0  near     dog_walker at (61,86), 106px, exc 0, in 2.3/s (crowd 0.0, events 2.9), sleep 3
+  10.5  path     off the corridor at (61,88), after 9.0s on it
+  10.5  near     dog_walker at (61,86), 58px, exc 7, in 27.4/s (crowd 0.0, events 27.4), sleep 3
+  10.6  cue      thought bubble: cross_street obsolete after 1.03 s
+  10.6  run      ran 0.3s, exc 3 -> 11, nearest when it started: dog_walker 76px
+  10.7  cross    stepped into the road at (61,87), at a zebra
+  10.7  near     dog_walker at (61,87), 29px, exc 13, in 28.1/s (crowd 0.0, events 27.5), sleep 3
+  11.4  path     onto the corridor at (61,85), after 0.9s off it
+  12.2  shot     burst complete: 36 frames | duration
+  14.3  near     moving_van at (63,74), 121px, exc 7, in 0.0/s (crowd 0.0, events 0.0), sleep 5
+  14.7  near     leaf_blower at (63,71), 189px, exc 4, in 0.2/s (crowd 0.0, events 0.2), sleep 5
+  14.9  cue      thought bubble: walk_wide/leaf_blower (show 1), case keep_away
+  15.2  near     moving_van at (63,74), 65px, exc 3, in 5.4/s (crowd 0.0, events 5.2), sleep 5
+  15.3  near     moving_van at (63,71), 121px, exc 3, in 5.6/s (crowd 0.0, events 5.4), sleep 5
+  15.6  cross    stepped into the road at (61,73), at a zebra
+  15.6  near     delivery_van at (60,69), 148px, exc 3, in 5.2/s (crowd 0.0, events 5.0), sleep 5
+  18.9  freeze   sleep stopped filling | exc 35, in 11.0/s (crowd 0.0, events 10.7), sleep 2 | near: moving_van 65px
