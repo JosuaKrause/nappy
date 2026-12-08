@@ -56,7 +56,8 @@ share a picture or two looks share a silhouette.
 **A new row's thought is judged under the cues rule** (**cues**, "The thought bubble is a cloud, a picture and
 at most one sign"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
 teaches": the lesson, and how its picture, sign and words teach it. A row that raises none says
-`row.thought(ThoughtSpec.none())` once step 1 of olive-yak, "No plain person in a cloud", has merged.
+`row.thought(ThoughtSpec.none())`; a row that writes none is sorted into its case by `SeenThings`
+(`ThoughtSpec.by_its_case()`, every row's default), which is the generalizing the rule objects to.
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,
 whether a shadow goes under it, how far behind it what it trails reaches (a lead, a pack), whether

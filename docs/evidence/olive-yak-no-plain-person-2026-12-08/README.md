@@ -1,0 +1,9 @@
+# olive-yak, step 1: no plain person in a cloud (2026-12-08)
+
+**Claim.** The dog walker's thought bubble holds his dog, and the neighbor raises no thought. **Limits.** One seed and one walk each; the picture is a still of a burst frame; the numbers are the probe's, which has no physics and no crowd, and the game's own run of twelve walks.
+
+- Source revision: this branch after merging main at 4c673357c; the "before" at a9b5a1e9e (the audit's own stills, `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/`).
+- `dog-walker-day1-seed4400-after.png`: `tools/shot.sh out.png 8 --seed 4400 --day 1 --walk 1.7e0.2s4.9e1.3n --player-view --press snapshot_burst 3.6`, windowed, frame 14 of the burst (game clock 3:25, as the before still).
+- `neighbor-day2-seed4431-after.png`: `tools/shot.sh out.png 1.2 --seed 4431 --day 2 --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e --player-view`, windowed.
+- Reproducing the probe counts: `GLOW_DAY=1 GLOW_SEEDS=1:150 tools/test.sh probes/dotted_hare_glow_cross.gd > out.txt`; the probe's `PICTURES` line per walk names each bubble's hint, case, row and the atlas names the cloud draws. **Which run made which figure:** the 900-walk counts of `probe-numbers.txt` (seeds 1:150 and 1000:1299, both walks, days 1 and 2) were made with an uncommitted scratch copy of the probe carrying the `PICTURES` line, the before at a9b5a1e9e and the after on the branch before this line was committed. The before cannot be re-run from a committed file, since the line is not on a9b5a1e9e. Only day 1 seeds 1:150 were re-run on this head with the committed probe: 300 `PICTURES` lines (both walks of 150 seeds), `grep "^PICTURES" out.txt | grep -c events/person` is 0 and `grep -c events/dog` is 300, so the head reproduces the after on that range; seeds 1000:1299 and day 2 were not re-run on it.
+- `game-run-thought-lines-after.txt` and `probe-numbers.txt`: the thought lines and the probe counts the decision record quotes.

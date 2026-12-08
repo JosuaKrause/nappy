@@ -84,6 +84,11 @@ var loudest_reach := 0.0
 var beating := false
 var solid := false
 var row_name := ""
+## Whether its row declares no thought about a thing seen (`has_a_thought()` answers the opposite), and
+## the pictures its badge (`silhouette()`) and a thought about it (`thought_picture()`) show.
+var no_thought := false
+var badge_names: Array[StringName] = []
+var thought_names: Array[StringName] = []
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
 var solid_extent := 0.0
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
@@ -206,6 +211,9 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.beating = instance.beats()
 	fake.solid = instance.is_solid()
 	fake.row_name = instance.row_id()
+	fake.no_thought = not instance.has_a_thought()
+	fake.badge_names = instance.silhouette()
+	fake.thought_names = instance.thought_picture()
 	fake.excitement.caret = instance.source().caret_strength()
 	return fake
 
@@ -390,6 +398,18 @@ func is_solid() -> bool:
 ## Overrides EventInstance.row_id.
 func row_id() -> String:
 	return row_name
+
+## Overrides EventInstance.has_a_thought.
+func has_a_thought() -> bool:
+	return not no_thought
+
+## Overrides EventInstance.silhouette.
+func silhouette() -> Array[StringName]:
+	return badge_names
+
+## Overrides EventInstance.thought_picture.
+func thought_picture() -> Array[StringName]:
+	return thought_names
 
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:

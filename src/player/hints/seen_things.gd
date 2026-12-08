@@ -20,8 +20,9 @@ extends RefCounted
 ## recovery, which is the catalogue's own reason a food cart is no wall.
 ##
 ## *Proposed, not asked for*, open to the player's overturn: every case and rule above are the planners'
-## picks (the plan's section 12); **a thing that ends the day, one that chases her, a driving car and a
-## checkpoint's hut, post or boom are named by no case**, since each has a warning or a thought of its own.
+## picks (the plan's section 12); **a thing that ends the day, one that chases her, a driving car, a
+## checkpoint's hut, post or boom and a row that declares no thought (`ThoughtSpec.none()`) are named by
+## no case**, since each has a warning or a thought of its own, or is neither to avoid nor to point at.
 
 ## Where the thing a watcher asks about stands.
 enum Where { ANYWHERE, HER_SIDEWALK, ELSEWHERE }
@@ -155,8 +156,8 @@ func _her_way(frame: HintFrame) -> HerWay:
 	return HerWay.straight_on(_map, frame.position(), frame.heading())
 
 func _is_a_thing(event: EventInstance) -> bool:
-	return not (event.inspects_her() or event.is_a_boom() or event.pursues() or event.drives()
-			or event.ends_the_day())
+	return event.has_a_thought() and not (event.inspects_her() or event.is_a_boom() or event.pursues()
+			or event.drives() or event.ends_the_day())
 
 func _is_ahead(event: EventInstance, frame: HintFrame) -> bool:
 	var to_it := event.body_position() - frame.position()

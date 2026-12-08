@@ -1,7 +1,0 @@
-# No plain person in a cloud
-
-**What the player gets.** The dog walker's cloud holds the dog, at its own size, beside the three sound lines; the words are unchanged. The neighbor (the man who leaves the door beside hers for work on days 1 to 9) and the chatting mother (the mother with a pram who stops her for 5 s) raise no thought on any day. Nothing else changes: the screen-edge badge still draws the walker, and every case and count is as before. This answers the player's first and third statements (inbox #2066 in velvet-kestrel).
-
-**The design** is step 1 of the joint plan, `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/plan.md`, which holds the code to write (a `ThoughtSpec` value a row declares, `thought_picture()` on a live event, `EventPictures.thought_picture_of()`, the watcher reading it, the catalogue declaring none for the neighbor and the chatting mother), its tests each with the mutation that fails it, its before-and-after numbers on both instruments, the captures, the docs, the record and the review item. The stills `pedestrian-dog-walker-day1-seed4400.png` and `pedestrian-neighbor-day2-seed4431.png` beside the plan are the "before". The planners' picks the player may overturn, among them the dog alone from existing art rather than a newly drawn dog on a taut lead, are listed in the plan under "Forks that do not block".
-
-**Order.** It waits for nothing. Its probe line edits the same probe file as the open pull request that files the entry feathery-sparrow, so it branches after that merges or merges main when it does.
