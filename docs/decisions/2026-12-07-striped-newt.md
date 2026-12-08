@@ -2,7 +2,7 @@
 
 ## The player's words
 
-- The player is not showered with information (inbox #2040 in dappled-hawk). Read as: a thought that follows another on most walks is counted and looked at, and this record is that look.
+- Inbox #2040 in dappled-hawk asks that the player not be given too much information at once. Read as: only that what a walk says to her is counted and looked at; this record is that look.
 - A hint to cross the street when her sidewalk is shut and the far one is open (curly-moose #819). The thought is "The sidewalk is blocked. Let's cross the street.", with an arrow on the crosswalk (`CrossStreetWatcher`).
 - The review item grassy-beaver (calm-newt) asks of a run whether each lesson reads as one thing after another. That question is the item's, not the player's words.
 
@@ -16,7 +16,7 @@ The probe `tests/probes/dotted_hare_glow_cross.gd`, bare, day 1, the crossing wa
 |---|---|
 | The thought goes up | 377: 372 after the crossing at the dog walker (all `BACK`), 5 with no crossing (seeds 27, 1129, 1163, 1266, 1279: no crossing was made, so no way is `BACK`) |
 | The watcher asks after the crossing | 440 (10 never: those 5 and seeds 7, 94, 1110, 1114, 1118, which crossed and were never asked) |
-| First asker: the market stall | 432, 110 to 142 px ahead of her (median 110), asking from 7.2 to 9.7 s (median 7.8 s), a few seconds after she steps off the crosswalk |
+| First asker: the market stall | 432, 110 to 142 px ahead of her (median 110), asking from 7.2 to 8.6 s (median 7.6 s; over all 440 first asks, 7.2 to 9.7 s, median 7.8 s), a few seconds after she steps off the crosswalk |
 | First asker: scaffolding | 5 (seeds 1043, 1061, 1195, 1269, 1298), a thing ten tiles ahead (319 px) |
 | First asker: a moving van | 3 (seeds 46, 117, 1287), ten tiles ahead (319 px) |
 | First asker: cafe tables, leaf blower, delivery van | 0 |
@@ -38,7 +38,7 @@ What the player sees, on the stall's walks (1, 6, 20, 23, 150): she is on the fa
 
 ## Per row
 
-- **Market stall (432 of 450 first asks).** The thought is true: the stall leaves her no room on the far sidewalk, and the sidewalk the thought sends her to is open at the moment (the watcher asks only then). It is the lesson's move for a shut sidewalk. It sends her **back over the street she crossed 4.1 s earlier**, on every one of the 372 walks that crossed (`BACK` 372, `ONWARD` 0), after "That's loud. Let's cross at the crosswalk." sent her across: the second cross line undoes the first. In the three bursts where the dog walker is in view (1, 46, 1195) he is at or on the way to the sidewalk it sends her back to. **Concluded a defect of the sequence: the lesson undone**, though neither thought is false. The stall is placed on the sidewalk opposite the route's line, where only a player who crossed for the dog walker meets it shut.
+- **Market stall (432 of 450 first asks).** The thought is true: the stall leaves her no room on the far sidewalk, and the sidewalk the thought sends her to is open at the moment (the watcher asks only then). It is the lesson's move for a shut sidewalk. It sends her **back over the street she crossed** (4.1 s earlier on the played walks 1, 6, 20, 23 and 150), on every one of the 372 walks that crossed (`BACK` 372, `ONWARD` 0), after "That's loud. Let's cross at the crosswalk." sent her across: the second cross line undoes the first. In the three bursts where the dog walker is in view (1, 46, 1195) he is at or on the way to the sidewalk it sends her back to. **Concluded a defect of the sequence: the lesson undone**, though neither thought is false. The stall is placed on the sidewalk opposite the route's line, where only a player who crossed for the dog walker meets it shut.
 - **Scaffolding (5) and moving van (3).** The same: a thing ten tiles ahead on the far sidewalk, `BACK` on all eight. On the two of them played (46 and 1195) the stall is unplaced and nothing stands beside her at the moment. A defect for the same reason, and rare (8 of 450).
 - **Cafe tables, leaf blower, delivery van.** Never the first asker (0 of 440). They appear in the probe's thought-up rows only as a farther thing the probe's walker had reached after going through the stall, and in play the stall asks. Not a row of their own.
 

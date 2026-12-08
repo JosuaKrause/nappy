@@ -15,7 +15,7 @@ Evidence of the record `docs/decisions/2026-12-07-striped-newt.md`.
 - `bursts/<run folder>/`: one folder per played walk, named as the run folder is. Each holds `sheet-every-third-frame.png` (twelve of the burst's 36 frames, with their frame number and elapsed second; the HUD line at the bottom of each frame is the thought's text), `burst.json` (the frame timing) and `cues.txt` (the run log's lines that place the burst: the day's tutorial slots, the dog walker's thought, her crossing, the stall near, the thought's coming and going). Seeds 1, 6, 20, 23 and 150 are walks the market stall asks on; seeds 46 and 1195 are walks where the day's market stall has no tile and a thing ten tiles ahead asks. Seeds 20, 23 and 150 are the probe's rows cafe tables, leaf blower and delivery van: in play the stall asks on each. A failed first try of each is not kept (a first burst that began after the thought was up, a first script with no stand that crossed before the dog walker's thought).
 - `bursts/walk-scripts.txt`: the seven commands.
 
-Footprint: 23 files, about 2.9 MB, the largest 404 KB.
+Footprint: 25 files, about 2.9 MB, the largest 405,131 bytes.
 
 ## Commands
 
