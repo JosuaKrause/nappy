@@ -3754,7 +3754,7 @@ the HUD while the cloud stands (`HintWords`, from `Texts`).
 | Hint (id) and when | Picture | Sign | Words | Lesson |
 |---|---|---|---|---|
 | Turn back (`turn_back`): she is pressed into a body or closed tile that shuts its street, on every day | the body as the screen-edge badge draws it, or the closure's three barrier panels with its closed sign | the blue U-turn arrow where a way back is true, none where none is | "The way is blocked. Let's go back." with the arrow, "The way is blocked." without | this street is shut, go back. It goes up only once she is stopped, so it never calls the route she is on wrong (speckled-elk #1811) |
-| Wrong way (`back_to_route`): day 1 and day 2 before the park, each time | the park tree | the blue U-turn arrow, the first step of the walk back | "Wrong way. The way to the park is to the left." (the direction she sees the arrow point) | the park is that way; the arrow is read from the world, so it is true |
+| Wrong way (`back_to_route`): day 1 and day 2 before the park, each time | the park tree | the blue U-turn arrow, the first step of the walk back | "Wrong way. The way to the park is to the left." (the direction she sees the arrow point), and "Wrong way. Let's find the way to the park." once the arrow has come off a bubble that stands | the park is that way; the arrow is read from the world, so it is true |
 | Use the crosswalk (`use_zebra`): she stands on a carriageway away from stripes with a crossing within ten tiles | the pram standing on a short band of bold stripes | none | "Not on the road. Let's use the crosswalk." | the road is for cars, cross on the stripes; not while she is on or heading for the stripes (inbox #2042 in dappled-hawk) |
 | Cross the street (`cross_street`): a solid body centred on her sidewalk leaves less than her width, the far sidewalk is open and a crossing lies within ten tiles | the crosswalk's stripes between their curbs | the slim blue arrow laid on the stripes, from her sidewalk to the far one | "The sidewalk is blocked. Let's cross the street." | a blocked sidewalk is answered on the other one; the picture is the answer and not the body |
 | The way to the park (`way_to_park`): day 1 after eight seconds on the doorstep and when the park first comes into view, day 2 when the second park does | the park tree | none | "A park will get her to sleep." | the goal is a park, and that one is it |
@@ -3770,13 +3770,13 @@ lead and not the man who holds it.
 
 | Case | Words | The player knows or does | True when |
 |---|---|---|---|
-| cross (`cross`) | "That's loud. Let's cross at the crosswalk." | cross the street at the crosswalk, away from the noise | the thing's noise reaches her sidewalk, stops short of the far one, which is open, with a crosswalk within ten tiles |
-| between (`between`) | "Loud in bursts. Let's pass between them." | pass between its beats | its field beats, reaches both sidewalks, and she meets it rather than it overtaking her |
+| cross (`cross`) | "That's loud. Let's cross at the crosswalk." | cross the street at the crosswalk, away from the noise | the thing's noise reaches her sidewalk, stops short of the far one, which is open, with a crosswalk within ten tiles; false for a thing that comes at her faster than she walks, see below |
+| between (`between`) | "Loud in bursts. Let's pass between them." | pass between its beats | its field beats, reaches both sidewalks, and she meets it rather than it overtaking her; false for some rows, see below |
 | keep away (`keep_away`) | "That's loud. Let's keep our distance." | keep clear of it | its noise reaches her way and neither of the two above holds |
-| not that way (`not_that_way`) | "That's loud. Let's not go that way." | her way leaves that street, and the noise is why she is glad of it | it stands on the street straight on, her route turns off before its noise reaches her |
-| fine, far (`fine_far`) | "Loud, but across the street. We're fine." | a noise across the street does not cost her | it is loud and she stands across the street from it |
+| not that way (`not_that_way`) | "That's loud. Let's not go that way." | her way leaves that street before its noise, so she is not going that way anyway | she walks a tutorial route, the thing stands on the street straight on, and her route turns off before its noise reaches her; false where it is said today, see below |
+| fine, far (`fine_far`) | "Loud, but across the street. We're fine." | a noise across the street does not cost her | the thing has a field, however weak, and she stands across the street from it; it carries no sound lines |
 | fine, with room (`fine_room`) | "We can squeeze past this one." | pass it on its own sidewalk | it stands on her sidewalk, leaves her a lane and costs her less than walking recovers |
-| fine, quiet (`fine_quiet`) | "That one is quiet. We can walk past it." | pass it on its own sidewalk | a silent solid body on her sidewalk that leaves her a lane |
+| fine, quiet (`fine_quiet`) | "That one is quiet. We can walk past it." | pass it on its own sidewalk | a thing on her sidewalk with no field that, where it is solid, leaves her a lane; false of the burning building, see below |
 
 A thing is offered a thought once, the first time it comes into view ahead of her, never at the amber caret
 (inbox #2045 in teal-gecko). A row that pursues her, drives, ends the day, inspects her (a checkpoint's hut or post)
@@ -3794,7 +3794,7 @@ offered in no case, whatever their field or body:
 the table above. Where that rule gives a true lesson:
 
 - **The dog walker** is a loud thing to avoid: its cloud holds the dog, which makes the noise, beside the sound
-  lines, and the walker is in no cloud.
+  lines, and the walker is in no cloud. From across the street he is *fine, far*: the dog alone, no sound lines.
 - **The market stall, the cafe tables, the leaf blower, the street musician, the ice cream van and the pigeons**
   are loud things whose picture is themselves: *cross*, *keep away* or *not that way* by where they stand and
   what their noise reaches, *fine, far* from across the street. **The man shouting**, whose beats can be timed
@@ -3802,6 +3802,29 @@ the table above. Where that rule gives a true lesson:
 - **The delivery van, the repair van, construction, the skip, scaffolding, the moving van and the burnt-out
   car** are silent solid bodies: *fine, quiet* where they leave her a lane.
 - **The food cart** has a field under the walking decay and is a pinch: *fine, with room*.
+
+**Where the rule gives a false lesson today** (each line goes when the item that alters it lands, as the hut
+line above does):
+
+- *not that way* is said of a thing beyond a sealed street mouth on the street straight on, where the barrier
+  and not the noise is why she cannot go there (day 1, the plan's probe over 450 seeds on both walks counts the leaf blower 123 of 180, the cafe tables 51 of 65,
+  the market stall 29 of 31, the pigeons 15 of 16, the man shouting 12 of 14), and of lesson (2)'s own market stall, on the street her way goes on along (game seeds 5152, 71717 and
+  5165). Altered by "Not that way only where that way is open" (olive-yak).
+- *between*, "Loud in bursts. Let's pass between them.", is said of any beating field that reaches both
+  sidewalks: the night raid (passing within 225 px of it lets its men out), the street musician and the ice
+  cream van, none of which is a thing to time. Altered by "Every row declares its thought" and "Pictures and
+  words" (olive-yak).
+- *cross* is said of the loose dog, the schoolchildren and the street chase, which come at her faster than
+  she walks, so that the crossing may be farther than she has time to reach. Altered by "Every row declares its
+  thought" (olive-yak).
+- *fine, quiet*, "That one is quiet. We can walk past it.", is said of the burning building, whose danger is
+  the fire engine on its way. Altered by "Every row declares its thought" (olive-yak).
+- *fine, far* is said of a thing whose field is under the walking decay (the food cart across the street).
+  Altered by "Every row declares its thought" (olive-yak).
+- Cross the street, "The sidewalk is blocked. Let's cross the street.", goes up 4 to 5 s after she crosses for
+  the dog walker, on 372 of 450 crossing walks, and points back over the street she crossed: the thought that
+  follows undoes the one before. Altered by the entry feathery-sparrow, "The sidewalk-is-blocked thought sends
+  her back over the street she crossed for the dog walker".
 
 ## Keeping a day winnable
 

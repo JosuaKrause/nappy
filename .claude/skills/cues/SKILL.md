@@ -200,7 +200,9 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 
 ## The thought bubble is a cloud, a picture and at most one sign
 
-**Every thought bubble teaches one true lesson, and its picture, its sign and its words each teach it** (inbox #2066 in velvet-kestrel). Before a bubble is added, or its trigger or its picture is widened, its case is written down in `docs/EVENTS.md`, "What each thought teaches": what the player knows or does after it, and how the picture, the sign and the words each say that. A bubble is not raised, or is altered until it teaches its lesson, when it has no lesson; when its lesson is false for that thing; when its picture shows a part that is not the lesson; when she cannot act on it in the time it gives; or when the thought that follows undoes it. The picture is the part of the thing that is the lesson, the source of the noise for a thing to avoid and the obstacle for a harmless one, never a figure who only stands beside it: the dog and not the walker who holds its lead. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. A row says whether it raises a thought (`ThoughtSpec`), and a row that declares none raises none; no thought comes only from a rule that sorts every row alike.
+**Every thought bubble teaches one true lesson** (inbox #2066 in velvet-kestrel): every possible bubble is judged for the lesson it teaches and how, and one that teaches nothing or a wrong lesson is not raised or is altered until it teaches one. Before a bubble is added, or its trigger or its picture is widened, its case is written down in `docs/EVENTS.md`, "What each thought teaches": what the player knows or does after it, and how the picture, the sign and the words each say that.
+
+*The orchestrator's readings of those words, open to the player's overturn:* a bubble teaches nothing or a wrong lesson when its lesson is false for that thing; when its picture shows a part that is not the lesson (the picture is the part of the thing that is the lesson, the source of the noise for a thing to avoid and the obstacle for a harmless one, never a figure who only stands beside it: the dog and not the walker who holds its lead); when she cannot act on it in the time it gives; or when the thought that follows undoes it. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud.
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, for the two of them, stands in a
@@ -397,9 +399,16 @@ picture and layout runs, and the engine's own data before any drawing — is
 - **What a thought bubble never holds, and that it is one cloud with at most one sign**: no "!", no
   caret, no ring, no frame or tint per purpose. The player asked that bubbles of different purposes
   be told apart and named the "?" and the arrows (inbox #1830 in jolly-llama); every rule in "The
-  thought bubble is a cloud, a picture and at most one sign" is the design's proposal (P1 and P2),
+  thought bubble is a cloud, a picture and at most one sign" but its opening one is the design's proposal (P1 and P2),
   built and open to the player's overturn in play. The alternatives are a frame or a tint per
   purpose, and a "!" beside a warning's picture.
+
+- **The readings under the opening rule of the thought bubble's section**: the player asked that every
+  bubble teach a true lesson (inbox #2066 in velvet-kestrel); that a lesson is false when its picture shows
+  a part that is not the lesson, when she cannot act on it in the time it gives, or when the thought that
+  follows undoes it, and that a person who makes no noise is in no cloud, are the orchestrator's readings
+  of those words, open to the player's overturn. The plainer alternative is the rule's first sentence
+  alone, each bubble judged case by case with no reading written down.
 
 - **Which bubbles carry an arrow, and the rule that makes one true**: the player asked for a
   reversing arrow at a barrier pointing the way back and for other arrows only where they give a
