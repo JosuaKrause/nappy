@@ -3804,8 +3804,9 @@ and where it stands give it, by the rule in the table above. Where that rule giv
 line above does):
 
 - *not that way* is said of a thing beyond a sealed street mouth on the street straight on, where the barrier
-  and not the noise is why she cannot go there (day 1, the plan's probe over 450 seeds on both walks counts the leaf blower 123 of 180, the cafe tables 51 of 65,
-  the market stall 29 of 31, the pigeons 15 of 16, the man shouting 12 of 14), and of lesson (2)'s own market stall, on the street her way goes on along (game seeds 5152, 71717 and
+  and not the noise is why she cannot go there (day 1's crossing walk over 450 seeds says it of the leaf blower on 241 walks, the cafe tables on 86, the market
+  stall on 44, the pigeons on 20 and the man shouting on 18; what share of each is the false lesson is step 3's probe to
+  count), and of lesson (2)'s own market stall, on the street her way goes on along (game seeds 5152, 71717 and
   5165). Altered by "Not that way only where that way is open" (olive-yak).
 - *between*, "Loud in bursts. Let's pass between them.", is said of any beating field that reaches both
   sidewalks: the night raid (passing within 225 px of it lets its men out), the street musician and the ice
@@ -3818,14 +3819,17 @@ line above does):
   the fire engine on its way. Altered by "Every row declares its thought" (olive-yak).
 - *fine, far* is said of a thing whose field is under the walking decay (the food cart across the street).
   Altered by "Every row declares its thought" (olive-yak).
-- Cross the street, "The sidewalk is blocked. Let's cross the street.", is never raised toward a sidewalk a
-  thing in her sight is loud on (`FarSidewalk.is_a_way_across()`, asked by both cross thoughts): a thing whose
-  field at the top of its beat is over the walking decay on the lane of that stretch farthest from it shuts it.
-  After she crosses for the dog walker, the market stall on the sidewalk she lands on shuts it and asks, and the
-  thought stays down while the dog walker's noise is on the stretch it would send her back to, so the thought
-  that follows never undoes the one before. The dog walker's own *cross* is *keep away* where another thing's
-  noise is on the far stretch abreast of him. Altered by the entry feathery-sparrow, "The sidewalk-is-blocked
-  thought sends her back over the street she crossed for the dog walker".
+- After she crosses at the crosswalk for the dog walker, the market stall on the sidewalk she lands on shuts it.
+  Cross the street, "The sidewalk is blocked. Let's cross the street.", is no longer raised toward a sidewalk a
+  thing in her sight is loud on (`FarSidewalk.is_a_way_across()`, asked by both cross thoughts: a thing whose
+  field at the top of its beat is over the walking decay on the lane of that stretch farthest from it shuts it), so
+  it no longer points back over the street she crossed. What follows is still false: the stall asks and no thought
+  goes up on 203 of 450 crossing walks, so she is pressed against it with its rim lit and no word, the only way on
+  the road, which draws "Not on the road. Let's use the crosswalk."; the stall's own *not that way* follows the dog
+  walker's *cross* on 27; and the dog walker's *cross* is followed by his *keep away* on 1 and is *keep away* in its
+  place on 3 (an event of the guard: another thing's noise is on the far stretch abreast of him). Altered by the
+  entry feathery-sparrow, "The sidewalk-is-blocked thought sends her back over the street she crossed for the dog
+  walker".
 
 ## Keeping a day winnable
 

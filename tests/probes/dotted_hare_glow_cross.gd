@@ -47,6 +47,11 @@ extends RefCounted
 ## by the watcher's own test (`CrossStreetWatcher._is_shut_by_a_body()`, redone here since the thought carries no thing).
 ## `BLOCKEDSUMMARY` counts the walks by the row asking for the first such thought of each.
 ##
+## `REACH` (feathery-sparrow): on a `CROSSING` walk, from the second the dog walker's *cross* goes up, how far off the crosswalk's stripes
+## are, whether his noise (`EventInstance.loudest_at()`, over zero) is on her then, the seconds she takes to reach the stripes and
+## whether his noise is on her there, and the seconds to land on the far sidewalk: the plan's test of whether she can reach the
+## crosswalk before his field reaches her. Printed once the landing is reached, so a walk that never lands prints none.
+##
 ## Per kind of walk it prints `HELD`, counted from the lines said and not refunded, never from the ledger as the walk
 ## ends (a walk that said the cross text alone and one that said both texts end with the same ledger): the walks that
 ## said the cross text, the plain text, both, nothing counted (with those that had no moment and those whose only line
@@ -334,6 +339,13 @@ class Walk:
 	## report.
 	var _crossed_by := Vector2i.ZERO
 	var _blocked: Array[Dictionary] = []
+	## The dog walker the crossing is made for (instance id), where the crossing's stripes and landing are, and what the
+	## walk read there (`_step_the_reach()`): the plan's test of whether she can still reach the crosswalk before his noise
+	## reaches her.
+	var _dog_id := 0
+	var _stripes_at := Vector2.INF
+	var _landing_at := Vector2.INF
+	var _reach := {}
 	## The first tick the watcher asked after that crossing: its second, the rows asking and what held the line.
 	var _first_ask := {}
 	## What the HUD holds, fed as it is: the real lines over the run's ledger.
@@ -498,6 +510,7 @@ class Walk:
 			_note_the_vans(city.map())
 			_note_the_sights()
 			_note_the_first_ask()
+			_step_the_reach()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -597,6 +610,8 @@ class Walk:
 			if best == INF:
 				_lines.append("%5.1f CROSS no crosswalk within ten tiles" % _clock)
 				return
+		_stripes_at = here + axis * where
+		_landing_at = here + axis * where + to_the_far_middle
 		waypoints.append(here + axis * where)
 		waypoints.append(here + axis * where + to_the_far_middle)
 		waypoints.append(corner + to_the_far_middle)
@@ -852,7 +867,40 @@ class Walk:
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
 				and _mode != DottedHareGlowCross.Mode.LINE:
 			_crossed_at_the_dog_walker = true
+			_dog_id = thing
+			_stripes_at = Vector2.INF
+			_landing_at = Vector2.INF
 			_cross_the_street(true)
+			if _stripes_at != Vector2.INF:
+				_reach = {"from": _clock, "stripes_px": gap_to(_stripes_at), "field_then": _dogs_noise_on_her()}
+
+	func gap_to(point: Vector2) -> float:
+		return _player.global_position.distance_to(point)
+
+	## Whether the dog walker's noise is on her where she stands (his field at the top of its beat, over zero).
+	func _dogs_noise_on_her() -> bool:
+		var dog := instance_from_id(_dog_id) as EventInstance
+		return dog != null and dog.loudest_at(_player.global_position) > 0.0
+
+	## **The plan's test of the send** (feathery-sparrow): after the crossing is begun, the seconds she takes to reach the
+	## crosswalk's stripes and to land on the far side, and whether his noise is on her when she gets to the stripes. A walk
+	## whose noise is on her there is one that could not reach the crosswalk before his field reached her. Prints `REACH` once.
+	func _step_the_reach() -> void:
+		if _reach.is_empty() or _reach.has("landed"):
+			return
+		if _dogs_noise_on_her() and not _reach.has("field_first"):
+			_reach["field_first"] = _clock - float(_reach["from"])
+		if not _reach.has("stripes") and gap_to(_stripes_at) <= Tuning.WALK_SPEED * DottedHareGlowCross.STEP:
+			_reach["stripes"] = _clock - float(_reach["from"])
+			_reach["field_at_stripes"] = _dogs_noise_on_her()
+		if gap_to(_landing_at) <= Tuning.WALK_SPEED * DottedHareGlowCross.STEP:
+			_reach["landed"] = _clock - float(_reach["from"])
+			_reach["field_on_landing"] = _dogs_noise_on_her()
+			print("REACH %s: the crossing begun at %.1f s, the stripes %.0f px off, his noise on her then %s; at the stripes after %.1f s, his noise on her %s; landed after %.1f s, his noise on her %s; his noise first on her after %s" % [
+					_tag(), float(_reach["from"]), float(_reach["stripes_px"]), _reach["field_then"],
+					float(_reach.get("stripes", -1.0)), _reach.get("field_at_stripes", "never reached"),
+					float(_reach["landed"]), _reach["field_on_landing"],
+					("%.1f s" % float(_reach["field_first"])) if _reach.has("field_first") else "never"])
 
 	## What asks for the `cross_street` thought that just went up, as `CrossStreetWatcher._is_shut_by_a_body()` finds it,
 	## and whether its way across goes back over the street she crossed at the dog walker.

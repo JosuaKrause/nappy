@@ -1,0 +1,42 @@
+diff --git i/src/routes/tutorial_route.gd w/src/routes/tutorial_route.gd
+index a3e960319..8822476ba 100644
+--- i/src/routes/tutorial_route.gd
++++ w/src/routes/tutorial_route.gd
+@@ -330,11 +330,11 @@ func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
+ 	var index := _index_of(lesson)
+ 	if index < 0:
+ 		return false
+-	if _streets[index].tile_rect().has_point(tile):
+-		return true
+ 	if not homeward:
+ 		var steps := steps_along(tile)
+-		return steps >= 0 and steps < _steps_through(_streets[index])
++		return steps >= _steps_past_the_noise_slot() and steps < _steps_through(_streets[index])
++	if _streets[index].tile_rect().has_point(tile):
++		return true
+ 	var box := _box(_junctions[index + 1] if homeward else _junctions[index])
+ 	var before: StreetNetwork.Segment = null
+ 	if homeward:
+@@ -343,6 +343,22 @@ func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
+ 		before = _streets[index - 1] if index > 0 else _home
+ 	return box.has_point(tile) or (before != null and before.tile_rect().has_point(tile))
+ 
++## **The steps count she has passed lesson (2)'s market stall by its noise's reach** (`NOISE_REACH_TILES`):
++## the middle of the street the stall stands on, where its slot's offers start, and that reach on. Going
++## to the park, lesson (3)'s dog walker may be sent only from there on, so that the stall is behind her
++## when he comes into view and what he says, cross, is not answered onto the stall's sidewalk. Zero where
++## the route has no lesson (2), so nothing waits for it.
++func _steps_past_the_noise_slot() -> int:
++	var index := _index_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE)
++	if index < 0:
++		return 0
++	var rect := _streets[index].tile_rect()
++	var length := rect.size.x if _streets[index].horizontal else rect.size.y
++	return _steps_through(_streets[index]) - length + length / 2 + NOISE_REACH_TILES
++
++## How far past lesson (2)'s slot she must be, in tiles: the market stall's field reaches 64 px, two tiles.
++const NOISE_REACH_TILES := 2
++
+ ## **The steps count one past `street`'s last tile along the route** (`steps_along()`).
+ func _steps_through(street: StreetNetwork.Segment) -> int:
+ 	for unit in _route_units():
