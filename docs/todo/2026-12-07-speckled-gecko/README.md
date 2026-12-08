@@ -1,0 +1,11 @@
+priority: next
+
+# speckled-gecko — The run log says when the glow line is said · filed 2026-12-07
+
+**The player's words it serves.** The player must *learn* that a halo marks a source of noise and that noise is the reason to cross, which is "not being taught sufficciently" (inbox #2041 in dappled-hawk). The glow line (the sentence on the HUD's teaching line that says what a glow means, "A glow means its noise is reaching her.", and for a thing to cross for "That's why we cross.") is the build for it, said once a run at a *moment* (`HudLines`, `src/ui/hud_lines.gd`).
+
+**Where it comes from.** The build of the entry fluffy-wombat, the glow line has no moment on a crossing walk (closed; its record is `docs/decisions/2026-12-07-fluffy-wombat.md`), left one question open: **when does a run that got no glow line on day 1 get it?** On day 1 a player who crosses at the dog walker's thought gets none on 30 of 450 game seeds after that build (42 before it), by the probe's bare crossing walk; on day 2, walked with a fresh ledger and no earlier thoughts spent, 407 of 450 seeds have none, so a later day is not a quick remedy. Neither is a played run's number: the probe has no crowd, physics or player, and a played day 2 has day 1's thoughts spent. Today only a thought going up is a `cue` line in the run log, so **no played run shows whether the glow line came, which text, or when**.
+
+**Proposed, not asked for** (the planners' proposal; the player did not ask for it, and the plainer alternative is to leave the log as it is and measure with the probe only). `HudLines` reports the line going up (which text) and ending (how long it stood, and whether its show was given back) on the event bus, as `ExcitementHalo` reports a rim, and the telemetry observer writes a `cue` line from that, the way a rim's is written; nothing in `src/ui` holds the run's trace. **telemetry** applies: no roll, a kind reused, `docs/TELEMETRY.md` says the form. The later days' count then follows from played runs. A probe that walks a later day to its first area along the route tree, as `tests/probes/grassy_beaver_dog_walkers.gd` walks day 1, is the other instrument for it.
+
+**Order.** It waits for nothing.

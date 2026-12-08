@@ -1,0 +1,7 @@
+   0.0  cue      thought bubble: walk_past/fine_quiet (show 1), case fine_quiet
+   0.0  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   0.0  cue      thought bubble: walk_wide obsolete after 2.67 s
+   0.0  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+   0.0  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+   0.0  cue      thought bubble: walk_wide obsolete after 1.23 s
+   0.0  cue      thought bubble: way_to_park (show 1)

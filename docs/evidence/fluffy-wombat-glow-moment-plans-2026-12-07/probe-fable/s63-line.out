@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M2
+
+[RunState] run started, seed=63
+[Telemetry] /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-174713-seed63-v0.30.0-rc.11-212-g15a22b815-dirty/run.log
+[Main] 10 atlas pages held from startup in 29 ms
+[Main] city generated in 406 ms (seed 63)
+[DebugLayers] keys:  1 fields   2 shadows   3 bounding boxes   4 readout   5 routes   6 frame graph   7 event routes
+ZZSLOT day 1 market_stall placed=(94, 85) walks=[] box=(6, 6) slot_tiles=16 own=16 refused={  }
+ZZSLOT day 1 delivery_van placed=(99, 104) walks=[] box=(7, 7) slot_tiles=16 own=8 refused={  }
+ZZSLOT day 1 homeless_yeller placed=(98, 118) walks=[(3152.0, 3792.0), (3152.0, 3600.0)] box=(7, 8) slot_tiles=16 own=16 refused={ "RouteLineRule": 1 }
+[Main] day 1 started in 1776 ms (act 1): 351 events (38 live, 26 ahead), 200 crowd, 210s | calm: 2 forest, 4 courtyard, 5 park | closed: roadworks h(2,2)
+ZZRIM t=5.44 thing=1098706336176 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=5.44 thing=1127428931008 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=5.54 thing=1098706336176 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=5.54 thing=1127428931008 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=6.69 thing=1131791007328 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=6.76 thing=1131791007328 drawn=false standing_thought=/ thing_of_thought=0
+ZZTHOUGHT t=7.32 hint=walk_past about=fine_far thing=934759379542
+ZZRIM t=9.86 thing=1130163617316 drawn=true standing_thought=walk_past/fine_far thing_of_thought=934759379542
+ZZRIM t=10.03 thing=1130163617316 drawn=false standing_thought=walk_past/fine_far thing_of_thought=934759379542
+ZZTHOUGHT t=10.12 hint=walk_wide about=cross thing=1183733269334
+ZZRIM t=11.80 thing=1183733269334 drawn=true standing_thought=walk_wide/cross thing_of_thought=1183733269334
+ZZGLOW UP t=12.12 CROSS about=cross thing=1183733269334
+ZZRIM t=13.77 thing=1183733269334 drawn=false standing_thought=walk_wide/cross thing_of_thought=1183733269334
+ZZDOWN t=14.03 hint=walk_wide about=cross
+ZZGLOW END t=15.13 stood=3.00
+ZZRIM t=16.13 thing=1101759789598 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=16.16 thing=1101759789598 drawn=false standing_thought=/ thing_of_thought=0
+ZZSORT yeller id=1203798815699 case=not_that_way at=(3600.0, 3167.0) tile=(112, 98) her=(3212.457, 3197.8) way_len=320 on=(3294.585, 3341.523) lateral=352 way_rate=0.00 far_rate=0.00 routes=true straight_start=(3269.785, 3165.041) straight_len=320 straight_covers=true straight_dist=10 straight_rate=20.00 vel=(0.0, -30.0)
+ZZTHOUGHT t=17.03 hint=walk_wide about=not_that_way thing=1203798815699
+ZZSORT yeller id=1203798815699 case= at=(3600.0, 3158.0) tile=(112, 98) her=(3219.86, 3210.755) way_len=320 on=(3290.708, 3334.739) lateral=356 way_rate=0.00 far_rate=0.00 routes=true straight_start=(3294.085, 3168.341) straight_len=320 straight_covers=true straight_dist=306 straight_rate=0.00 vel=(0.0, -30.0)
+[Telemetry] burst started: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-174713-seed63-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-17409959-001
+[Telemetry] burst complete: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-174713-seed63-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-17409959-001 (36 frames)
+ZZDOWN t=21.07 hint=walk_wide about=not_that_way
+ZZSORT yeller id=1196316181538 case=between at=(3152.0, 3745.0) tile=(98, 117) her=(3296.0, 3553.555) way_len=320 on=(3184.308, 3763.461) lateral=37 way_rate=20.00 far_rate=12.42 routes=true straight_start=(3296.0, 3553.555) straight_len=320 straight_covers=true straight_dist=144 straight_rate=10.28 vel=(0.0, -30.0)
+ZZRIM t=21.93 thing=1196316181538 drawn=true standing_thought=/ thing_of_thought=0
+[Telemetry] burst started: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-174713-seed63-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-22104123-002
+ZZSORT yeller id=1196316181538 case=keep_away at=(3152.0, 3676.0) tile=(98, 114) her=(3234.67, 3675.327) way_len=320 on=(3214.031, 3711.446) lateral=71 way_rate=19.40 far_rate=-1.00 routes=true straight_start=(3166.469, 3636.355) straight_len=320 straight_covers=true straight_dist=14 straight_rate=20.00 vel=(0.0, -30.0)
+[Telemetry] burst complete: /Users/krause/Library/Application Support/Nappy-agent-design-fable-glow-no-moment/telemetry/2026-12-07/rig-174713-seed63-v0.30.0-rc.11-212-g15a22b815-dirty/asked/burst-22104123-002 (36 frames)
+ZZRIM t=25.73 thing=1196316181538 drawn=false standing_thought=/ thing_of_thought=0
+ZZRIM t=27.00 thing=1155597877542 drawn=true standing_thought=/ thing_of_thought=0
+ZZRIM t=27.53 thing=1155597877542 drawn=false standing_thought=/ thing_of_thought=0
+ZZTHOUGHT t=28.13 hint=way_to_park about= thing=0
+ZZRIM t=28.63 thing=1155144892700 drawn=true standing_thought=way_to_park/ thing_of_thought=0
+ZZRIM t=29.50 thing=1155144892700 drawn=false standing_thought=way_to_park/ thing_of_thought=0
+ZZRIM t=30.23 thing=1158718439788 drawn=true standing_thought=way_to_park/ thing_of_thought=0
+ZZRIM t=30.80 thing=1158718439788 drawn=false standing_thought=way_to_park/ thing_of_thought=0
+[AutoScreenshot] wrote /tmp/fable-glow-no-moment/s63-line.png (1280x720) after 27.0s
+ZZDOWN t=32.16 hint=way_to_park about=
+wrote /tmp/fable-glow-no-moment/s63-line.png
+The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md
