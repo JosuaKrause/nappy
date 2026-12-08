@@ -30,7 +30,8 @@ func every_time() -> bool:
 
 ## The id this hint's shows are counted under in the run's `HintLedger`, and said in the run log: the
 ## hint's own id, or one that names the thing the thought is about (`walk_wide/dog_walker`), so each
-## thing is taught once. Read the tick the hint applies, before `shown()`.
+## thing is taught once; a hint with two kinds of thought about one row has an id for each
+## (`walk_wide/not_that_way/dog_walker`). Read the tick the hint applies, before `shown()`.
 func counted_as() -> StringName:
 	return HintKind.id_of(kind())
 

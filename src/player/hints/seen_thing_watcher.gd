@@ -8,10 +8,12 @@ extends HintWatcher
 ## about a noise used to wait for (inbox #2045 in teal-gecko: "triggering a bubble at orange is way too
 ## late. the bubble / the routing decision should happen when seeing an obstacle").
 ##
-## **Counted in the ledger under the hint and the thing's row** (`walk_wide/dog_walker`), once a run, so a
-## lost attempt gives it back and a retried day teaches again; *fine, quiet* is counted under its case,
-## three a run (`Tuning.HINT_SHOWS_PER_LESSON`), since a scaffold, a skip and a van are one lesson
-## (the plan's section 3.4).
+## **Counted in the ledger three ways**, so a lost attempt gives it back and a retried day teaches again: a
+## thing she passes under the hint and the thing's row (`walk_wide/dog_walker`), once a run; a thing *not that
+## way* under its own id (`walk_wide/not_that_way/dog_walker`), once a run apart from the row's passing thought, so
+## a second thing of the row, to cross for or keep away from, still gets its thought; and *fine, quiet* under its
+## case, three a run (`Tuning.HINT_SHOWS_PER_LESSON`), since a scaffold, a skip and a van are one lesson
+## (the plan's section 3.4). One thing still gets one thought: `SeenThings` offers a thing no more once it is spoken for.
 ##
 ## **Not while she already does it, and how it comes down early** (inbox #2043 in dappled-hawk): a thing to
 ## cross for is no longer asked once she is crossing its street or is across it (`HerPlace`: on the carriageway or
@@ -61,7 +63,8 @@ func about() -> StringName:
 func thing() -> int:
 	return _standing.id() if _standing != null and _standing.is_standing() else 0
 
-## The hint and the thing's row, or the case for *fine, quiet*.
+## The hint and the thing's row; the hint, the case and the row for a thing *not that way*; the hint and the
+## case for *fine, quiet*.
 ##
 ## Overrides HintWatcher.counted_as.
 func counted_as() -> StringName:
@@ -70,6 +73,8 @@ func counted_as() -> StringName:
 		return hint
 	if _candidate.case() == SeenCase.Kind.FINE_QUIET:
 		return StringName("%s/%s" % [hint, SeenCase.id_of(_candidate.case())])
+	if _candidate.case() == SeenCase.Kind.NOT_THAT_WAY:
+		return StringName("%s/%s/%s" % [hint, SeenCase.id_of(_candidate.case()), _candidate.row()])
 	return StringName("%s/%s" % [hint, _candidate.row()])
 
 ## Overrides HintWatcher.shows_a_run.

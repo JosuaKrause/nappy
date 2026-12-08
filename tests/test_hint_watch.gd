@@ -299,6 +299,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_replacing_hint_is_reported_going_up(t)
 	await _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t)
 	await _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t)
+	await _test_a_thought_counted_under_a_three_part_id_and_one_under_its_row_both_go_up(t)
+	await _test_a_three_part_thought_replaced_in_its_first_second_gives_its_own_id_back(t)
 	await _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t)
 	await _test_the_report_carries_the_case_and_the_thing(t)
 	await _test_a_given_back_show_is_told_to_its_watcher(t)
@@ -880,6 +882,54 @@ func _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t: TestR
 	t.check(quiet_lines.size() == Tuning.HINT_SHOWS_PER_LESSON,
 			"a hint that asks for the lesson's shows gets them and no more (%s)" % [quiet_lines])
 	_finish(her_again, again)
+
+## **Two ids of one row are two counts**: a thought counted under `walk_wide/not_that_way/x` and one under
+## `walk_wide/x` both go up in one run, each is spent once, and the plan line lists the two apart.
+func _test_a_thought_counted_under_a_three_part_id_and_one_under_its_row_both_go_up(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	var off_her_way := _Cue.new(HintKind.Kind.CROSS_STREET, false, false)
+	off_her_way.count_as(&"walk_wide/not_that_way/x", 1)
+	var passing := _Cue.new(HintKind.Kind.USE_ZEBRA, false, false)
+	passing.count_as(&"walk_wide/x", 1)
+	var per_thing := _Cue.new(HintKind.Kind.WALK_WIDE, false)
+	per_thing.count_per_thing()
+	var watch := _watch(t, [off_her_way, passing, per_thing] as Array[HintWatcher], lines, _Bubble.new(),
+			QUICK_SHOW_SECONDS, HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _shown_in_turn(t, off_her_way, 2)
+	await _shown_in_turn(t, passing, 2)
+	var said := lines.filter(func(line: String) -> bool: return "thought bubble" in line)
+	t.check(said.size() == 2 and "walk_wide/not_that_way/x" in said[0] and "walk_wide/x (" in said[1],
+			"each is said once, however often it is asked (%s)" % [lines])
+	t.check(not ledger.has_shows_left(&"walk_wide/not_that_way/x", 1) and not ledger.has_shows_left(&"walk_wide/x", 1),
+			"and each is spent under its own id")
+	lines.clear()
+	watch.begin_walk(null)
+	t.check(lines.size() == 1 and lines[0].contains("walk_wide spent not_that_way/x 1, x 1"),
+			"the next walk's plan line lists the two apart (%s)" % [lines])
+	_finish(her, watch)
+
+## **A thought counted under a three-part id, replaced inside its first second, gives that id back**, so a
+## thought about a loud thing off her way is not spent by a cloud nobody read.
+func _test_a_three_part_thought_replaced_in_its_first_second_gives_its_own_id_back(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
+	higher.be_urgent()
+	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
+	lower.count_as(&"walk_wide/not_that_way/x", 1)
+	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, _Bubble.new(), HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 2)
+	higher.start()
+	await _frames(t, 3)
+	t.check(lower.given_back == 1 and ledger.has_shows_left(&"walk_wide/not_that_way/x", 1),
+			"the replaced thought's own three-part id is given back (%s)" % [lines])
+	_finish(her, watch)
 
 func _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t: TestRunner) -> void:
 	var lines: Array[String] = []
