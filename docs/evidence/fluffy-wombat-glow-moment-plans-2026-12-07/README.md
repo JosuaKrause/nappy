@@ -28,6 +28,7 @@ physics off, no bodies, no crowd and fixed 0.1 s steps).
 - `build/probe/{before,after}-day{1,2}.txt`: the probe's `SHOWS` (each walk's thoughts in turn), `SAID` (the glow
   line), `NOTTHATWAY`, `NTWSUMMARY`, `HELD`, `HELDNONE` and `TEXT` lines for both seed ranges, one file per day and
   side; the per-walk rim lines are left out. The numbers in the record are counted from these.
+- `build/probe/merged-day1.txt`: day 1 on the branch merged with main after tall-otter (#2062) added `step_the_repeats()` to the probe's tick, both seed ranges: every walk's thoughts and every glow number equal the pre-merge "after" (600 of 600 walks' thought lists identical).
 - `build/tests/`: the watchers' suite with the branch undone (three failures: the ids are equal) and the touched
   suites with it (436 checks, 0 failures).
 - `build/in-game/`: seed 63 on the route's line with the branch, the dev rig's walk and `--player-view`, two bursts
