@@ -21,7 +21,7 @@ finished are retired, no rim reaches full red without a caret before it, except 
 
 **Revisions and commands.** The planners' runs are at `15a22b8159487f07b681294f9c00cef7e203adb6` (their commands
 are in section 2 of `plan-opus.md` and in the header of each reader below). The build's runs are at the head of
-the pull request branch:
+the pull request branch. The probe code the straight-walk, retirement-line and output-check runs read is at `ad0b53999825212f54b484eb78c38753cd330828`, except the sunny probe's rerun (its output is the glow-line folder's `probe-output.txt`), which is at `d6c26118c993018cb7f666b37ce750b908a14c2f`. Both are reachable from a fresh clone by `git fetch origin refs/pull/2062/head`, then `git checkout <the full id>`:
 
     tools/test.sh probes/tall_otter_follow.gd                       # ZZ_PATROL=1 adds the patrol car
     ZZ_PATROL=1 tools/test.sh probes/tall_otter_follow.gd > raw.txt 2>&1
