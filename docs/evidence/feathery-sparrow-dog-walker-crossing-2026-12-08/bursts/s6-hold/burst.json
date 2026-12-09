@@ -1,153 +1,153 @@
 {
 	"context": "asked for an animation burst at (66,84) | exc 0, sleep 2 | playing",
-	"duration_seconds": 3.004754,
+	"duration_seconds": 2.996307,
 	"frames": [
 		{
-			"elapsed_seconds": 0.005661,
+			"elapsed_seconds": 0.006126,
 			"file": "frame-0001.png"
 		},
 		{
-			"elapsed_seconds": 0.093761,
+			"elapsed_seconds": 0.090726,
 			"file": "frame-0002.png"
 		},
 		{
-			"elapsed_seconds": 0.170355,
+			"elapsed_seconds": 0.167538,
 			"file": "frame-0003.png"
 		},
 		{
-			"elapsed_seconds": 0.257642,
+			"elapsed_seconds": 0.262485,
 			"file": "frame-0004.png"
 		},
 		{
-			"elapsed_seconds": 0.337235,
+			"elapsed_seconds": 0.333466,
 			"file": "frame-0005.png"
 		},
 		{
-			"elapsed_seconds": 0.424856,
+			"elapsed_seconds": 0.428367,
 			"file": "frame-0006.png"
 		},
 		{
-			"elapsed_seconds": 0.504141,
+			"elapsed_seconds": 0.499889,
 			"file": "frame-0007.png"
 		},
 		{
-			"elapsed_seconds": 0.591328,
+			"elapsed_seconds": 0.595655,
 			"file": "frame-0008.png"
 		},
 		{
-			"elapsed_seconds": 0.670707,
+			"elapsed_seconds": 0.667364,
 			"file": "frame-0009.png"
 		},
 		{
-			"elapsed_seconds": 0.757607,
+			"elapsed_seconds": 0.761721,
 			"file": "frame-0010.png"
 		},
 		{
-			"elapsed_seconds": 0.837272,
+			"elapsed_seconds": 0.833079,
 			"file": "frame-0011.png"
 		},
 		{
-			"elapsed_seconds": 0.924781,
+			"elapsed_seconds": 0.921273,
 			"file": "frame-0012.png"
 		},
 		{
-			"elapsed_seconds": 1.003792,
+			"elapsed_seconds": 1.000378,
 			"file": "frame-0013.png"
 		},
 		{
-			"elapsed_seconds": 1.092472,
+			"elapsed_seconds": 1.095286,
 			"file": "frame-0014.png"
 		},
 		{
-			"elapsed_seconds": 1.170662,
+			"elapsed_seconds": 1.166884,
 			"file": "frame-0015.png"
 		},
 		{
-			"elapsed_seconds": 1.26007,
+			"elapsed_seconds": 1.262069,
 			"file": "frame-0016.png"
 		},
 		{
-			"elapsed_seconds": 1.337802,
+			"elapsed_seconds": 1.333187,
 			"file": "frame-0017.png"
 		},
 		{
-			"elapsed_seconds": 1.425987,
+			"elapsed_seconds": 1.422283,
 			"file": "frame-0018.png"
 		},
 		{
-			"elapsed_seconds": 1.503774,
+			"elapsed_seconds": 1.500066,
 			"file": "frame-0019.png"
 		},
 		{
-			"elapsed_seconds": 1.592514,
+			"elapsed_seconds": 1.595088,
 			"file": "frame-0020.png"
 		},
 		{
-			"elapsed_seconds": 1.670343,
+			"elapsed_seconds": 1.667291,
 			"file": "frame-0021.png"
 		},
 		{
-			"elapsed_seconds": 1.758494,
+			"elapsed_seconds": 1.761897,
 			"file": "frame-0022.png"
 		},
 		{
-			"elapsed_seconds": 1.837436,
+			"elapsed_seconds": 1.8331,
 			"file": "frame-0023.png"
 		},
 		{
-			"elapsed_seconds": 1.925321,
+			"elapsed_seconds": 1.927951,
 			"file": "frame-0024.png"
 		},
 		{
-			"elapsed_seconds": 2.003986,
+			"elapsed_seconds": 1.999924,
 			"file": "frame-0025.png"
 		},
 		{
-			"elapsed_seconds": 2.091081,
+			"elapsed_seconds": 2.094948,
 			"file": "frame-0026.png"
 		},
 		{
-			"elapsed_seconds": 2.170123,
+			"elapsed_seconds": 2.172464,
 			"file": "frame-0027.png"
 		},
 		{
-			"elapsed_seconds": 2.25946,
+			"elapsed_seconds": 2.244968,
 			"file": "frame-0028.png"
 		},
 		{
-			"elapsed_seconds": 2.337225,
+			"elapsed_seconds": 2.336327,
 			"file": "frame-0029.png"
 		},
 		{
-			"elapsed_seconds": 2.424375,
+			"elapsed_seconds": 2.421105,
 			"file": "frame-0030.png"
 		},
 		{
-			"elapsed_seconds": 2.503376,
+			"elapsed_seconds": 2.499039,
 			"file": "frame-0031.png"
 		},
 		{
-			"elapsed_seconds": 2.592301,
+			"elapsed_seconds": 2.594942,
 			"file": "frame-0032.png"
 		},
 		{
-			"elapsed_seconds": 2.671154,
+			"elapsed_seconds": 2.66773,
 			"file": "frame-0033.png"
 		},
 		{
-			"elapsed_seconds": 2.758205,
+			"elapsed_seconds": 2.762196,
 			"file": "frame-0034.png"
 		},
 		{
-			"elapsed_seconds": 2.837179,
+			"elapsed_seconds": 2.830605,
 			"file": "frame-0035.png"
 		},
 		{
-			"elapsed_seconds": 2.926641,
+			"elapsed_seconds": 2.921145,
 			"file": "frame-0036.png"
 		}
 	],
-	"reason": "duration",
+	"reason": "frame_cap",
 	"schema_version": 1,
 	"status": "complete",
 	"target_fps": 12

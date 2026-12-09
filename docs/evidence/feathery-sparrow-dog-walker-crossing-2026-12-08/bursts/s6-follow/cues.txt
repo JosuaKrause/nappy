@@ -1,14 +1,15 @@
+
    0.3  near     neighbor (telegraph) at (78,84), 16px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
    1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
    2.2  cross    stepped into the road at (73,84), at a zebra
    5.1  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
    6.7  cross    stepped into the road at (61,86), at a zebra
-   7.4  near     scaffolding at (61,91), 117px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
-   8.0  cross    stepped into the road at (61,87), at a zebra
-   8.5  near     dog_walker at (61,83), 111px, exc 0, in 0.0/s (crowd 0.0, events 0.2), sleep 3
-   8.5  cue      glow line: cross text up
-   8.9  near     dog_walker at (61,83), 58px, exc 0, in 7.1/s (crowd 0.0, events 7.2), sleep 3
-   9.2  near     dog_walker at (61,83), 30px, exc 1, in 9.2/s (crowd 0.0, events 9.5), sleep 3
-   9.3  near     dog_walker at (61,83), 16px, exc 1, in 10.7/s (crowd 0.0, events 11.2), sleep 3
-  11.5  cue      glow line gone: cross text after 3.0s
-  11.6  near     moving_van at (63,74), 122px, exc 3, in 0.0/s (crowd 0.0, events 0.0), sleep 4
+   7.3  near     scaffolding at (61,91), 121px, exc 0, in 2.0/s (crowd 2.0, events 0.0), sleep 3
+   8.2  cross    stepped into the road at (61,87), at a zebra
+   8.7  near     dog_walker at (61,83), 110px, exc 8, in 0.3/s (crowd 0.0, events 0.5), sleep 3
+   8.7  cue      glow line: cross text up
+   9.1  near     dog_walker at (61,83), 56px, exc 8, in 7.6/s (crowd 0.0, events 7.9), sleep 3
+   9.3  near     dog_walker at (61,83), 29px, exc 9, in 11.1/s (crowd 0.0, events 11.6), sleep 3
+   9.5  near     dog_walker at (61,84), 15px, exc 10, in 13.3/s (crowd 0.0, events 13.9), sleep 3
+  11.7  cue      glow line gone: cross text after 3.0s
+  11.9  near     moving_van at (63,74), 120px, exc 12, in 0.0/s (crowd 0.0, events 0.0), sleep 4

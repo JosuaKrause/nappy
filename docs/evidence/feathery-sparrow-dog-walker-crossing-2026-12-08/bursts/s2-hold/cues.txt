@@ -1,3 +1,4 @@
+
    0.3  near     neighbor (telegraph) at (78,84), 16px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
    1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
    2.2  cross    stepped into the road at (73,84), at a zebra
@@ -6,7 +7,7 @@
    5.1  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
    6.9  near     dog_walker at (61,81), 112px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 2
    7.0  cue      thought bubble: walk_wide obsolete after 1.90 s
-   7.0  cross    stepped into the road at (59,84), at a zebra
+   7.1  cross    stepped into the road at (59,84), at a zebra
    7.7  near     skip at (54,85), 117px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
    8.1  near     cafe_tables at (55,85), 64px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
   10.6  near     moving_van at (54,74), 122px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 4
