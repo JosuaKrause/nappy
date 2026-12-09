@@ -366,6 +366,9 @@ class Walk:
 	var _van_state := ""
 	## Her way: the waypoints left to walk and the one she walks to.
 	var _path: Array[Vector2] = []
+	## The route's own line, before her place across the sidewalk (`GLOW_ASIDE`) moves it: the game hands a `FarSidewalk`
+	## a point on that line (`HerWay.start()`, `nearest_to()`), never her body's, so the probe does as well.
+	var _line: Array[Vector2] = []
 	var _index := 0
 	var _crossed_at_the_dog_walker := false
 	## The way the crossing at the dog walker went (a unit step, zero before it), and each `cross_street` thought's
@@ -485,6 +488,7 @@ class Walk:
 		var at_dawn := _events.plans().size()
 		_crowd = RunCity.crowd(city)
 		_path = DottedHareGlowCross.Rig._to_the_park(city, route)
+		_line = _path.duplicate()
 		if _day == 1:
 			_path = DottedHareGlowCross.Rig.placed_aside(_path, route, city.map(), _aside)
 		if _path.size() < 2:
@@ -620,6 +624,17 @@ class Walk:
 
 	# ---------------------------------------------------------------- crossing ---
 
+	## The point of the route's line nearest `here`: where the game's `FarSidewalk` is told she is.
+	func _on_the_line(here: Vector2) -> Vector2:
+		var best := here
+		var best_distance := INF
+		for i in range(_line.size() - 1):
+			var point := Geometry2D.get_closest_point_to_segment(here, _line[i], _line[i + 1])
+			if point.distance_to(here) < best_distance:
+				best_distance = point.distance_to(here)
+				best = point
+		return best
+
 	## Puts her on the far sidewalk of the street she walks along, from here to the corner it ends at, and back on
 	## the line there: through the street's crosswalk first when `by_a_crosswalk` (the nearest stripes laid across
 	## it, within ten tiles, walked to along her own sidewalk), straight across otherwise.
@@ -628,7 +643,7 @@ class Walk:
 		var toward := _path[_index] - here
 		if toward.length() < 2.0 and _index + 1 < _path.size():
 			toward = _path[_index + 1] - here
-		var street := FarSidewalk.new(_map, here, toward)
+		var street := FarSidewalk.new(_map, _on_the_line(here), toward)
 		if not street.has_a_far_side():
 			_lines.append("%5.1f CROSS no far side here" % _clock)
 			return

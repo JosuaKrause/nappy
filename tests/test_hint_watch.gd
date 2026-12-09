@@ -1213,9 +1213,6 @@ func _test_her_own_steering_is_her_first_step_and_her_being_moved_is_not(t: Test
 func _frames_for(seconds: float) -> int:
 	return int(ceil(seconds * float(Engine.physics_ticks_per_second)))
 
-## **A thought, once up, stands `HintWatch.STAND_SECONDS` before another replaces it**, unless the new one pre-empts
-## (`HintWatcher.pre_empts()`): a higher thought due 0.2 s in goes up at the end of the second, if it still holds,
-## and an urgent one at once (inbox #2040 in dappled-hawk).
 ## **A thought that asks a move takes the place of one that asks none at once** (a *not that way* standing in front of the
 ## dog walker's *cross*): the standing thought's second is not waited out. A higher thought that itself rests after another
 ## asks no move either and waits it as it does for any standing thought.
@@ -1273,6 +1270,9 @@ func _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_o
 			"one that waits behind a thought that asks no move, the sidewalk that is blocked, waits its second (%s)" % [waiting_lines])
 	_finish(third_her, third_watch)
 
+## **A thought, once up, stands `HintWatch.STAND_SECONDS` before another replaces it**, unless the new one pre-empts
+## (`HintWatcher.pre_empts()`): a higher thought due 0.2 s in goes up at the end of the second, if it still holds,
+## and an urgent one at once (inbox #2040 in dappled-hawk).
 func _test_a_higher_thought_waits_out_the_standing_ones_first_second_and_an_urgent_one_does_not(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()

@@ -1,0 +1,607 @@
+DOGSENT day 1 seed 1150 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1150 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1150 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1150 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1151 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1151 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1151 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1151 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1152 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1152 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1152 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 15.1..19.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1152 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1153 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1153 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1153 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | walk_wide/not_that_way/leaf_blower 22.0..26.0 | way_to_park/-/- 26.1..28.7
+TEXT day 1 seed 1153 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1154 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1154 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1154 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.3..17.3 | walk_wide/keep_away/leaf_blower 18.8..22.8 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1154 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1155 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1155 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1155 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1155 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1156 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1156 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1156 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1156 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1157 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1157 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1157 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1157 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1158 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1158 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1158 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1158 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1159 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1159 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1159 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.2 | walk_wide/not_that_way/leaf_blower 5.2..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1159 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1160 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1160 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1160 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/cafe_tables 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1160 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1161 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1161 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1161 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/not_that_way/market_stall 6.1..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1161 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1162 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1162 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1162 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1162 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1163 [bare] CROSSING: at 4.1 he is created at tile (99, 93), she is at tile (91, 84), 365 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.1 late 0.0 past -131 aside 18
+REACHPEAK day 1 seed 1163 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1163 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 6.0..9.0 | walk_wide/not_that_way/market_stall 15.0..19.0 | walk_wide/between/homeless_yeller 20.2..24.0 | way_to_park/-/- 27.2..30.2
+TEXT day 1 seed 1163 [bare] CROSSING: longest unbroken stretch 8.9 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1164 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1164 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1164 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.2 | walk_wide/not_that_way/leaf_blower 5.2..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/keep_away/leaf_blower 18.1..20.5 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1164 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1165 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1165 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1165 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1165 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1166 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1166 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1166 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/cross/leaf_blower 19.5..20.9 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1166 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1167 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1167 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1167 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.9..17.9 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1167 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1168 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1168 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1168 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1168 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1169 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1169 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1169 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1169 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1170 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1170 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1170 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.8..17.8 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1170 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1171 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1171 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1171 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/keep_away/leaf_blower 11.8..15.8 | walk_wide/not_that_way/homeless_yeller 16.0..20.0 | walk_wide/between/homeless_yeller 20.1..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1171 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1172 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1172 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1172 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 11.3..15.3 | walk_wide/not_that_way/homeless_yeller 25.3..29.3 | way_to_park/-/- 29.4..29.9
+TEXT day 1 seed 1172 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1173 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1173 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1173 [bare] CROSSING: walk_wide/between/homeless_yeller 0.4..2.8 | walk_wide/cross/dog_walker 5.4..9.4 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1173 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1174 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1174 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1174 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1174 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1175 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1175 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1175 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.1 | walk_wide/not_that_way/market_stall 5.1..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1175 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1176 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1176 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1176 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..3.2 | walk_wide/not_that_way/homeless_yeller 3.2..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1176 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1177 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1177 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1177 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.1 | walk_wide/not_that_way/cafe_tables 5.1..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 21.4..24.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1177 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1178 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1178 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1178 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/keep_away/leaf_blower 11.2..15.2 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1178 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1179 [bare] CROSSING: at 7.0 he is created at tile (99, 77), she is at tile (99, 84), 214 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 2.8 past -31 aside 18
+REACHPEAK day 1 seed 1179 [bare] CROSSING: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1179 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 7.5..9.9 | walk_wide/not_that_way/leaf_blower 15.1..19.1 | way_to_park/-/- 25.3..28.3
+TEXT day 1 seed 1179 [bare] CROSSING: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1180 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1180 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1180 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 15.8..19.8 | walk_past/fine_room/cafe_tables 24.1..28.1 | way_to_park/-/- 28.2..28.7
+TEXT day 1 seed 1180 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1181 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1181 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1181 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 15.1..19.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1181 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1182 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1182 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1182 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 21.5..24.2 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1182 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1183 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1183 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1183 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/not_that_way/cafe_tables 6.4..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 12.1..16.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1183 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1184 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1184 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1184 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1184 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1185 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1185 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1185 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1185 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1186 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1186 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1186 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1186 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1187 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1187 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1187 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..26.6 | walk_wide/not_that_way/cafe_tables 26.6..29.9
+TEXT day 1 seed 1187 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1188 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1188 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1188 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 21.4..24.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1188 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1189 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1189 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1189 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1189 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1190 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1190 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1190 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 14.0..18.0 | walk_wide/between/homeless_yeller 19.6..22.4 | walk_wide/not_that_way/leaf_blower 23.7..27.7 | way_to_park/-/- 27.8..29.9
+TEXT day 1 seed 1190 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1191 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1191 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1191 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.1 | walk_wide/not_that_way/market_stall 5.1..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/homeless_yeller 16.2..20.2 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1191 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1192 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1192 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1192 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1192 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1193 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1193 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1193 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1193 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1194 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1194 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1194 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/not_that_way/leaf_blower 6.0..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1194 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1195 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1195 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1195 [bare] CROSSING: walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/pigeon_flock 14.9..18.9 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1195 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1196 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1196 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1196 [bare] CROSSING: walk_wide/not_that_way/leaf_blower 0.9..4.9 | walk_wide/not_that_way/cafe_tables 6.4..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/pigeon_flock 14.7..18.7 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..26.6 | walk_wide/not_that_way/cafe_tables 26.6..29.9
+TEXT day 1 seed 1196 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1197 [bare] CROSSING: at 7.0 he is created at tile (99, 77), she is at tile (99, 84), 214 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 2.8 past -31 aside 18
+REACHPEAK day 1 seed 1197 [bare] CROSSING: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1197 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/not_that_way/cafe_tables 6.5..7.5 | walk_wide/cross/dog_walker 7.5..9.9 | walk_wide/not_that_way/leaf_blower 13.1..17.1 | walk_wide/between/homeless_yeller 20.2..23.7 | way_to_park/-/- 25.3..28.3
+TEXT day 1 seed 1197 [bare] CROSSING: longest unbroken stretch 11.6 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1198 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1198 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1198 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1198 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1199 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1199 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1199 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1199 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1200 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1200 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1200 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..5.7 | walk_wide/not_that_way/cafe_tables 5.7..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1200 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1201 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1201 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1201 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1201 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1202 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1202 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1202 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..26.6 | walk_wide/not_that_way/market_stall 26.6..29.9
+TEXT day 1 seed 1202 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1203 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1203 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1203 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 13.2..17.2 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1203 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1204 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1204 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1204 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/homeless_yeller 14.6..18.6 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1204 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1205 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1205 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1205 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/keep_away/leaf_blower 11.8..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1205 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1206 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1206 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1206 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.5..17.5 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1206 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1207 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1207 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1207 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1207 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1208 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1208 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1208 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 12.1..16.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..26.6 | walk_wide/not_that_way/cafe_tables 26.6..29.9
+TEXT day 1 seed 1208 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1209 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1209 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1209 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1209 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1210 [bare] CROSSING: at 7.0 he is created at tile (99, 77), she is at tile (99, 84), 214 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 2.8 past -31 aside 18
+REACHPEAK day 1 seed 1210 [bare] CROSSING: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1210 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.5 | walk_wide/cross/dog_walker 7.5..9.9 | walk_wide/not_that_way/homeless_yeller 14.0..18.0 | walk_wide/between/homeless_yeller 20.2..23.7 | way_to_park/-/- 25.3..28.3
+TEXT day 1 seed 1210 [bare] CROSSING: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1211 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1211 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1211 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1211 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1212 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1212 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1212 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/market_stall 14.9..18.9 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1212 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1213 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1213 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1213 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1213 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1214 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1214 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1214 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 13.2..17.2 | walk_past/fine_room/cafe_tables 19.2..23.2 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1214 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1215 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1215 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1215 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/keep_away/leaf_blower 12.5..16.5 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1215 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1216 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1216 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1216 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/pigeon_flock 15.9..19.9 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1216 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1217 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1217 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1217 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 14.7..18.7 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1217 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1218 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1218 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1218 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1218 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1219 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1219 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1219 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 14.8..18.8 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1219 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1220 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1220 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1220 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1220 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1221 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1221 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1221 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1221 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1222 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1222 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1222 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1222 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1223 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1223 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1223 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/cross/leaf_blower 19.5..20.9 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1223 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1224 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1224 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1224 [bare] CROSSING: walk_wide/not_that_way/cafe_tables 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1224 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1225 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1225 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1225 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1225 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1226 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1226 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1226 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 14.7..18.7 | walk_wide/between/homeless_yeller 19.3..23.3 | walk_wide/cross/pigeon_flock 24.6..28.3 | way_to_park/-/- 28.4..29.9
+TEXT day 1 seed 1226 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1227 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1227 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1227 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1227 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1228 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1228 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1228 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.0 | walk_wide/not_that_way/leaf_blower 6.0..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/keep_away/leaf_blower 12.5..16.5 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1228 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1229 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1229 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1229 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | walk_wide/not_that_way/leaf_blower 21.9..25.9 | way_to_park/-/- 26.0..28.7
+TEXT day 1 seed 1229 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1230 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1230 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1230 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/keep_away/leaf_blower 11.8..15.8 | walk_past/fine_room/cafe_tables 17.8..21.5 | walk_wide/between/homeless_yeller 21.5..24.2 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1230 [bare] CROSSING: longest unbroken stretch 10.5 s from 17.8; frames holding two texts 0
+DOGSENT day 1 seed 1231 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1231 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1231 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/not_that_way/cafe_tables 6.4..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 14.8..18.8 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1231 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1232 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1232 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1232 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1232 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1233 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1233 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1233 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/homeless_yeller 14.5..18.5 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1233 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1234 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1234 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1234 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1234 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1235 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1235 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1235 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.5..17.5 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1235 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1236 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1236 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1236 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1236 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1237 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1237 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1237 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1237 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1238 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1238 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1238 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1238 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1239 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1239 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1239 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1239 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1240 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1240 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1240 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1240 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1241 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1241 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1241 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 13.2..17.2 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1241 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1242 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1242 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1242 [bare] CROSSING: walk_wide/between/homeless_yeller 1.4..5.4 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/market_stall 14.9..18.9 | walk_wide/not_that_way/leaf_blower 25.1..29.1 | way_to_park/-/- 29.2..29.9
+TEXT day 1 seed 1242 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1243 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1243 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1243 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1243 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1244 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1244 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1244 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1244 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1245 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1245 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1245 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/homeless_yeller 16.2..20.2 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1245 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1246 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1246 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1246 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/not_that_way/leaf_blower 6.7..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1246 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1247 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1247 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1247 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/market_stall 15.6..19.6 | walk_wide/between/homeless_yeller 19.7..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1247 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1248 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1248 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1248 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.5..17.5 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1248 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1249 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1249 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1249 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1249 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1250 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1250 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1250 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1250 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1251 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1251 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1251 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/not_that_way/cafe_tables 6.4..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1251 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1252 [bare] CROSSING: at 7.0 he is created at tile (61, 77), she is at tile (61, 84), 214 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 2.8 past -31 aside 18
+REACHPEAK day 1 seed 1252 [bare] CROSSING: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1252 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 7.5..9.9 | walk_wide/between/homeless_yeller 18.6..21.0 | way_to_park/-/- 23.9..27.9
+TEXT day 1 seed 1252 [bare] CROSSING: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1253 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1253 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1253 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 12.1..16.1 | walk_wide/cross/pigeon_flock 16.2..19.3 | walk_wide/between/homeless_yeller 19.4..23.4 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1253 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1254 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1254 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1254 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/keep_away/leaf_blower 13.2..15.5 | walk_wide/between/homeless_yeller 18.5..21.8 | walk_wide/not_that_way/leaf_blower 21.9..25.9 | way_to_park/-/- 26.0..28.7
+TEXT day 1 seed 1254 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1255 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1255 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1255 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1255 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1256 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1256 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1256 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1256 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1257 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1257 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1257 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1257 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1258 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1258 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1258 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | walk_wide/not_that_way/cafe_tables 21.9..25.9 | way_to_park/-/- 26.0..28.7
+TEXT day 1 seed 1258 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1259 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1259 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1259 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/keep_away/leaf_blower 11.2..15.2 | walk_wide/not_that_way/homeless_yeller 16.0..20.0 | walk_wide/between/homeless_yeller 20.1..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1259 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1260 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1260 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1260 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1260 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1261 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1261 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1261 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1261 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1262 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1262 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1262 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/keep_away/leaf_blower 11.2..15.2 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1262 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1263 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1263 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1263 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1263 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1264 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1264 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1264 [bare] CROSSING: walk_wide/between/homeless_yeller 1.8..5.7 | walk_wide/not_that_way/cafe_tables 5.8..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 14.8..18.8 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1264 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1265 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1265 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1265 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/keep_away/pigeon_flock 10.9..14.2 | walk_wide/not_that_way/cafe_tables 14.9..18.9 | walk_wide/not_that_way/market_stall 21.2..25.2 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1265 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1266 [bare] CROSSING: at 8.0 he is created at tile (99, 99), she is at tile (99, 90), 285 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 3.2 past 77 aside 18
+REACHPEAK day 1 seed 1266 [bare] CROSSING: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1266 [bare] CROSSING: walk_wide/between/homeless_yeller 0.8..3.7 | walk_wide/not_that_way/cafe_tables 6.8..8.7 | walk_wide/cross/dog_walker 8.7..11.5 | walk_wide/not_that_way/leaf_blower 13.7..17.7 | way_to_park/-/- 25.9..28.9
+TEXT day 1 seed 1266 [bare] CROSSING: longest unbroken stretch 13.2 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1267 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1267 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1267 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1267 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1268 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1268 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1268 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1268 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1269 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1269 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1269 [bare] CROSSING: walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1269 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1270 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1270 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1270 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.8 | walk_wide/not_that_way/cafe_tables 21.9..25.9 | way_to_park/-/- 26.0..28.7
+TEXT day 1 seed 1270 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1271 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1271 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1271 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1271 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1272 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1272 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1272 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 11.6..15.3 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1272 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1273 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1273 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1273 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..3.2 | walk_wide/not_that_way/homeless_yeller 3.2..6.8 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.3..17.3 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1273 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1274 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1274 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1274 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1274 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1275 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1275 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1275 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/keep_away/leaf_blower 12.5..16.5 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..26.6 | walk_wide/not_that_way/pigeon_flock 26.6..29.9
+TEXT day 1 seed 1275 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1276 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1276 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1276 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/market_stall 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1276 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1277 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1277 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1277 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 14.8..18.8 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1277 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1278 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1278 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1278 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 18.5..21.8 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1278 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1279 [bare] CROSSING: at 8.0 he is created at tile (61, 99), she is at tile (61, 90), 285 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 3.2 past 77 aside 18
+REACHPEAK day 1 seed 1279 [bare] CROSSING: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1279 [bare] CROSSING: walk_wide/keep_away/leaf_blower 0.7..3.9 | walk_wide/cross/dog_walker 8.7..11.5 | walk_wide/between/homeless_yeller 18.9..21.6 | way_to_park/-/- 24.5..28.5
+TEXT day 1 seed 1279 [bare] CROSSING: longest unbroken stretch 7.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1280 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1280 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1280 [bare] CROSSING: walk_wide/between/homeless_yeller 1.4..5.4 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/cafe_tables 13.3..17.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1280 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1281 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1281 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1281 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 13.2..17.2 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1281 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1282 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1282 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1282 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 11.6..15.3 | walk_wide/not_that_way/leaf_blower 15.4..19.4 | walk_wide/not_that_way/cafe_tables 21.2..25.2 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1282 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1283 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1283 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1283 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1283 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1284 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1284 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1284 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/homeless_yeller 16.0..20.0 | walk_wide/between/homeless_yeller 20.1..24.0 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1284 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1285 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1285 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1285 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/market_stall 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1285 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1286 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1286 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1286 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1286 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1287 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1287 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1287 [bare] CROSSING: walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 13.2..17.2 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1287 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1288 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1288 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1288 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..26.6 | walk_wide/not_that_way/cafe_tables 26.6..29.9
+TEXT day 1 seed 1288 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1289 [bare] CROSSING: at 4.2 he is created at tile (99, 78), she is at tile (91, 84), 319 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1289 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1289 [bare] CROSSING: walk_past/fine_far/market_stall 1.5..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/cafe_tables 14.9..18.9 | walk_wide/between/homeless_yeller 20.5..24.0 | way_to_park/-/- 25.7..28.7
+TEXT day 1 seed 1289 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1290 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1290 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1290 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1290 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1291 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1291 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1291 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1291 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1292 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1292 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1292 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/leaf_blower 14.9..18.9 | walk_wide/between/homeless_yeller 21.5..24.2 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1292 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1293 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1293 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1293 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/market_stall 14.0..18.0 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1293 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1294 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1294 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1294 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.1 | walk_wide/not_that_way/cafe_tables 5.1..5.4 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1294 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1295 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1295 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1295 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/not_that_way/market_stall 14.8..18.8 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1295 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1296 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1296 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1296 [bare] CROSSING: walk_past/fine_far/market_stall 1.2..5.2 | walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/between/homeless_yeller 20.9..23.3 | way_to_park/-/- 24.3..25.4 | walk_wide/keep_away/leaf_blower 25.4..26.8
+TEXT day 1 seed 1296 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1297 [bare] CROSSING: at 4.8 he is created at tile (99, 98), she is at tile (91, 89), 366 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1297 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1297 [bare] CROSSING: walk_past/fine_far/market_stall 2.1..6.1 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.3..23.3 | way_to_park/-/- 26.9..29.9
+TEXT day 1 seed 1297 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1298 [bare] CROSSING: at 4.2 he is created at tile (61, 78), she is at tile (68, 84), 319 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.2 late 0.0 past -51 aside 18
+REACHPEAK day 1 seed 1298 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1298 [bare] CROSSING: walk_wide/cross/dog_walker 5.4..9.4 | walk_wide/not_that_way/cafe_tables 14.9..18.9 | walk_wide/between/homeless_yeller 19.0..21.3 | way_to_park/-/- 24.3..28.3
+TEXT day 1 seed 1298 [bare] CROSSING: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+DOGSENT day 1 seed 1299 [bare] CROSSING: at 4.8 he is created at tile (61, 98), she is at tile (68, 89), 366 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.8 late 0.0 past 17 aside 18
+REACHPEAK day 1 seed 1299 [bare] CROSSING: his loudest on her from the thought to the landing 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1299 [bare] CROSSING: walk_past/fine_far/market_stall 1.6..5.6 | walk_wide/cross/dog_walker 6.8..10.1 | walk_wide/between/homeless_yeller 19.6..22.4 | way_to_park/-/- 25.5..29.5
+TEXT day 1 seed 1299 [bare] CROSSING: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+HELD day 1 [bare] CROSSING, 150 walks: said the cross text 8; said the plain text 137; said both 3; nothing counted 8 (no moment 8, a refunded line only 0); walks with a refunded line 0; a refunded plain line then the cross text 0; frames holding two texts 0
+HELDNONE day 1 CROSSING: seeds with no moment: 1150 none 1180 none 1214 none 1216 none 1225 none 1245 none 1250 none 1283 none
+NTWSUMMARY day 1 [bare] CROSSING, 150 walks: a not-that-way thought said on 92; lost (another thing of its row passed with no thought) on 2: 1155 1245
+BLOCKEDSUMMARY day 1 [bare] CROSSING, 150 walks: the cross_street thought on 0 (a second one on 0); first one's way: none
+FIRSTASKSUMMARY day 1 [bare] CROSSING, 150 walks: the watcher asked after the crossing on 0; its first asker is the one the thought is up for on 0; no thought followed on 0; seconds from the first ask to the thought: none
+FIRSTASKROWS day 1 CROSSING: by row none
+DOGSENTSUMMARY day 1 [bare] CROSSING, 150 walks: sent on 150; sent more than 0.3 s after the mark on 6: 1179 (2.8 s), 1197 (2.8 s), 1210 (2.8 s), 1252 (2.8 s), 1266 (3.2 s), 1279 (3.2 s); never sent: none

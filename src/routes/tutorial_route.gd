@@ -420,7 +420,11 @@ func the_ground_his_way_may_be_searched_from(lesson: TutorialLessons.Lesson) -> 
 	return past
 
 ## How deep the junction corner is past the end of a lesson street, in tiles: the two tiles the line's sidewalk
-## goes on round the corner before the street across the junction begins.
+## goes on round the corner before the street across the junction begins. **Two because that is the sidewalk the
+## line has there**: a street is two tiles of sidewalk, two of road and two of sidewalk, so a point two tiles on is the
+## farthest that is still the line's sidewalk, and the first point of the search is the last ground a walker can be
+## created on. Two tiles is 64 px, sixteen steps of `EventDirector.LESSON_WALKER_SEARCH_STEP`, so with her in the
+## middle of her sidewalk the search lands on the same pixel as one from the far end.
 const CORNER_DEPTH_TILES := 2
 
 ## **The sidewalk she walks along `segment`**, a lesson street: the band of its tile rect

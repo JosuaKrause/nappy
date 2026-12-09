@@ -6,6 +6,8 @@ priority: next
 
 **What is wrong.** The thought goes up as the stall's comes down, with the crosswalk over his street straight ahead 73 or 137 px on. A player who holds her heading or reads for a second crosses in time. A player who follows the drawn line while she reads for 1.5 s walks into his noise on every probe walk, and a player who stands for 2 s on 225 of 447: the thought has taught her that obeying did not help. The numbers are the files under `gates/` of the evidence folder `docs/evidence/feathery-sparrow-dog-walker-crossing-2026-12-08/`.
 
+**A case the probe does not count.** The probe's reader stops at her landing. In the game's own burst on seed 6 (`bursts/s6-follow` in the evidence folder) a one-second follower who crossed as told, landed on the far sidewalk and walked on along her route met him at 15 px with his noise at 13.9 a second, over the decay, after the landing. The gate below does not see that stretch, and a fix of his thought has to answer it.
+
 **Open: the gate.** The line-following reader at 1.5 s and the standing reader at 2 s over the walking decay on at most 5 of 450 seeds (day 1; 1 to 150 and 1000 to 1299), without losing the rest of the plan's gates, and with the game's twelve runs (`game-runs-send-in-view.txt` in the evidence folder) as the check the probe cannot make.
 
 **Candidates, in the planners' order.**

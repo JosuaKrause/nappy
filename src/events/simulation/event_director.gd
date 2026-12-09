@@ -1206,10 +1206,11 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 ## On the street it is sent down her line as any is (`_sited()`). Where that has no room, and from
 ## the route's start to the street, it comes down the line's sidewalk of lesson (3)'s street from its
 ## far end or the edge of her view, going to the park searched from the corner past the far end
-## (`_down_the_lessons_street()`), set off so that it is in her view
-## while she is short of the junction box before the street, where its crosswalk is: a street a block
-## long is shorter than the view is wide, so down her line from the street is often past its far end,
-## where a T or a calm zone has no sidewalk.
+## (`_down_the_lessons_street()`), created at the first point out of her sight searched every
+## `LESSON_WALKER_SEARCH_STEP` from there: in her view before she is on his street when she walks, a
+## runner exempt (the seven-tile send is a count of tiles, which a runner covers in little more than half
+## the time). A street a block long is shorter than the view is wide, so down her line from the street is
+## often past its far end, where a T or a calm zone has no sidewalk.
 ## With the camera leading her as it does in play, the record grassy-beaver-golden-puffin counts
 ## lesson (3)'s met on its street on all but a few of its seeds and the second before her door on
 ## every one; a camera held a fixed lead ahead of her, as far as play's or further, meets lesson
@@ -1314,9 +1315,9 @@ static func _lesson_walker_reach(homeward: bool) -> float:
 
 ## **How many seconds of her walking before the far end of lesson (3)'s street comes into her view
 ## its dog walker sets off from there, going to the park**: the time he walks, out of her sight, from the far end to
-## where his street comes into view, so that he is already walking into it when it does and is wholly
-## in view while she is still short of the junction box before it, where the crosswalk is, rather than
-## after it. Measured by `tests/probes/sunny_tapir_dog_walker.gd` over the 24 seeds of the city suites.
+## where his street comes into view, so that he is already walking into it when it does and is in view before she is
+## on his street, which holds for walking and not for a runner. Measured by `tests/probes/sunny_tapir_dog_walker.gd`
+## over the 24 seeds of the city suites.
 const LESSON_WALKER_HEAD_START := 2.5
 
 ## **How many tiles short of the end of lesson (2)'s street she is when lesson (3)'s dog walker is sent**, going to
