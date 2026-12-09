@@ -12,7 +12,9 @@ extends RefCounted
 ## it first comes into view, and is at the latest in the junction box before it, where that street's crosswalk is,
 ## with the crosswalk ahead of her. It is sent when she is seven tiles short of the end of lesson (2)'s street
 ## (`EventDirector.LESSON_WALKER_SEND_TILES`), so that its thought goes up as the stall's comes down; that is a count
-## of tiles, so a runner, who covers them in under half the time, meets him on his street and is not held to it.
+## of tiles, so a runner, who covers them in little more than half the time, may meet him on his street: the tutorial times
+## its lessons for walking, and the suite holds a runner to meeting him and to meeting the second, not to the first sight
+## coming before his street (the orchestrator's pick, open to overturn).
 ##
 ## **Combined, and on real cities, for a stated reason**: the guarantee is a day's, made by the
 ## tutorial route (`TutorialRoute`), the director's hold on it and the events' creation together,
