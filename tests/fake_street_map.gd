@@ -49,6 +49,10 @@ func is_obstructed(tile: Vector2i) -> bool:
 func is_barred_at(tile: Vector2i) -> bool:
 	return _barred_from >= 0 and tile.y >= _barred_from
 
+## Overrides CityMap.is_closed.
+func is_closed(tile: Vector2i) -> bool:
+	return _closed.has(tile)
+
 ## Overrides CityMap.is_open.
 func is_open(tile: Vector2i) -> bool:
 	return not _closed.has(tile) and Tile.is_walkable(tile_at(tile))

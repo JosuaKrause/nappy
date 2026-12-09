@@ -1716,21 +1716,28 @@ func _test_a_seen_things_thought_is_counted_named_and_spent(t: TestRunner) -> vo
 	t.check(fine.rests_after_another(), "a harmless thought rests after another")
 	plain.free_all()
 
-## A route that runs down her street and turns off it, the way `test_seen_things.gd` lays one.
+## A route that runs down her street and turns off it at the ninth row, the way `test_seen_things.gd` lays one.
 func _route_that_turns_off() -> FakeLineRoute:
 	var p := CityMap.period()
 	var route := FakeLineRoute.new()
-	route.lay(Rect2i(p, p + 4, 2, 6), 0, Vector2i.DOWN, true)
-	route.lay(Rect2i(p - 2, p + 10, 6, 6), 6, Vector2i.RIGHT, false)
-	route.lay(Rect2i(p + 4, p + 12, 10, 2), 7, Vector2i.RIGHT, true)
+	route.lay(Rect2i(p, p + 4, 2, 5), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p, p + 9, 12, 2), 5, Vector2i.RIGHT, true)
 	return route
+
+## Asks `watcher` on every frame of the second and a bit that a *not that way* thought waits, from the walk's first frame at
+## `her`, and answers the last.
+func _asked_for_a_second(watcher: SeenThingWatcher, her: Vector2) -> bool:
+	var asked := false
+	for i in 14:
+		asked = watcher.asks(HintFrame.new(her if i == 0 else her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true))
+	return asked
 
 ## A loud thing of `row` on the street straight on, past the turn the route takes, whose field is too weak to
 ## reach the route's own line: the thing *not that way* is named for.
 func _loud_straight_on(row: String) -> _Door:
-	var thing := _seen_thing(_her_at(12) + Vector2(-16.0, 0.0), 10.0, row)
-	thing.loudest_reach = 90.0
-	thing.heard = 90.0
+	var thing := _seen_thing(_her_at(8) + Vector2(-16.0, 0.0), 10.0, row)
+	thing.loudest_reach = 40.0
+	thing.heard = 40.0
 	return thing
 
 ## **A *not that way* thought is counted under its own id, once a run, apart from its row's passing thought**: a
@@ -1743,7 +1750,7 @@ func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought
 	var alone := _seeing(off_way, her)
 	var watcher := _avoid(alone, SeenThings.Where.ANYWHERE)
 	watcher.begin_walk(route)
-	t.check(_asked_after_a_step(watcher, her), "a loud thing on the street straight on is asked for")
+	t.check(_asked_for_a_second(watcher, her), "a loud thing on the street straight on is asked for")
 	t.check(watcher.counted_as() == &"walk_wide/not_that_way/dog_walker" and watcher.shows_a_run() == 1,
 			"and counted under its own id, once a run (%s)" % [watcher.counted_as()])
 	t.check(watcher.rests_after_another(), "a *not that way* thought rests after another thought")
@@ -1768,7 +1775,7 @@ func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought
 		var second: Array[EventInstance] = [near, far]
 		for step in 2:
 			both.events.show_things(first if step == 0 else second)
-			if _asked_after_a_step(pair, her):
+			if _asked_for_a_second(pair, her):
 				ids.append(pair.counted_as())
 				pair.shown()
 				about.append(pair.about())

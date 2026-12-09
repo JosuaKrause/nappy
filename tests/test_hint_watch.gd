@@ -304,6 +304,7 @@ const FADE_FOR_TESTS := 0.05
 
 func run(t: TestRunner) -> void:
 	await _test_the_first_watcher_to_apply_wins_and_is_counted_once(t)
+	await _test_a_cross_thought_and_a_not_that_way_one_offered_together_put_the_cross_up(t)
 	await _test_a_higher_thought_waits_out_the_standing_ones_first_second_and_an_urgent_one_does_not(t)
 	await _test_her_own_steering_is_her_first_step_and_her_being_moved_is_not(t)
 	await _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t)
@@ -397,6 +398,28 @@ func _test_the_first_watcher_to_apply_wins_and_is_counted_once(t: TestRunner) ->
 			"one bubble, the higher watcher's, said once in the run log (%s)" % [lines])
 	var zebra: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA)]
 	t.check(bubble.is_shown_now() and bubble.told() == zebra, "and its picture is the one up")
+	_finish(her, watch)
+
+## **A cross thought and a *not that way* one that apply in the same tick put the cross up**: the watchers are asked in
+## order and the first that applies wins, so a thought that asks a move is never under one that asks none, however the
+## second came to be offered at the same look.
+func _test_a_cross_thought_and_a_not_that_way_one_offered_together_put_the_cross_up(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cross := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
+	cross.ask_to_cross()
+	var not_that_way := _Cue.new(HintKind.Kind.WALK_WIDE, false, true)
+	not_that_way.ask_no_move()
+	var watch := _watch(t, [cross, not_that_way] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 2)
+	not_that_way.start()
+	cross.start()
+	await _frames(t, 3)
+	var only_cross: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.CROSS_STREET)]
+	t.check(bubble.told() == only_cross,
+			"a cross thought and a not that way one offered in the same tick: the cross goes up first (%s)" % [lines])
 	_finish(her, watch)
 
 func _test_a_higher_hint_replaces_a_lower_one_that_is_shown_now(t: TestRunner) -> void:
