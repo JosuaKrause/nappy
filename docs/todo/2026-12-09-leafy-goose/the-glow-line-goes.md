@@ -6,6 +6,6 @@
 
 **What it replaces.** The records `sunny-tapir-downy-magpie`, `sunny-tapir-feathery-panda`, `dotted-hare`, `speckled-gecko` and the glow half of `curly-trout`; the new record names each. Its tests (`tests/test_hud_lines.gd`, `test_hud.gd`, `test_telemetry_observer.gd`, `test_halo.gd`, `test_hint_watch.gd`, `test_hint_words.gd`) lose their glow cases and keep the rest, and the two probes of the glow line (`tests/probes/dotted_hare_glow_cross.gd`, `sunny_tapir_sight_two.gd`) are kept or retired as the builder reports. The docs that say the glow's line: `docs/EVENTS.md`'s thought-bubble row, `docs/ARCHITECTURE.md`, the cues skill, `docs/TELEMETRY.md`. The review items and the parked entry sandy-sparrow that quote it are reported to the orchestrator, not edited.
 
-**Does not decide** whether the halo is taught some other way: that is the entry's first open point and the parked entry sandy-sparrow.
+**Does not decide** whether the halo is taught some other way: her thoughts naming the noise carry the aim of inbox #2041 in dappled-hawk, and the parked entry sandy-sparrow asks the picture form.
 
 **Order.** After olive-yak's "Not that way only where that way is open" has merged; no other wait.
