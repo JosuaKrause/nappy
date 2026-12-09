@@ -3785,7 +3785,7 @@ lead and not the man who holds it.
 which a junction's box, its corner and the carriageway are not) and the route's line only changes side and goes on
 along her street, a thing on the street is sorted against her own sidewalk straight on, so it is *cross* while she is
 on its side and *fine, far* once she is across; in a junction box, on its corner or on the carriageway it is sorted against
-the route's line. **A *not that way* is offered a second after the first look that sorts the thing** (`SeenThings.NOT_THAT_WAY_AFTER_SECONDS`,
+the route's line. **A *not that way* is offered 1.2 s after the first look that sorts the thing** (`SeenThings.NOT_THAT_WAY_AFTER_SECONDS`,
 in any case, no case included, counted from the look the thing is first sorted and not from its first sight), and
 every other case at that look.
 

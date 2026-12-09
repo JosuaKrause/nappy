@@ -22,11 +22,11 @@ extends RefCounted
 ## *not that way*: it stands on the tiles of the street straight on, that street is open to her tile by tile up to it
 ## (`OpenStreet`) or the thing is itself what shuts it, and it has been sorted for `NOT_THAT_WAY_AFTER_SECONDS`.
 ##
-## **A *not that way* waits a second from the first look that sorts the thing**, in any case, no case included: a loud
+## **A *not that way* waits 1.2 s from the first look that sorts the thing**, in any case, no case included: a loud
 ## thing is often sorted *keep away*, *cross* or none before she has the street straight on in view, and a thought that
 ## stands under a second is replaced by the next one before she can read it. Every other case is offered at its first
 ## sort. The second counts from that look, not from the thing's first sight and not from the look it first is *not that
-## way*, so a thing sorted another way for a second and then *not that way* is offered at once.
+## way*, so a thing sorted another way for 1.2 s and then *not that way* is offered at once.
 ##
 ## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
 ## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
