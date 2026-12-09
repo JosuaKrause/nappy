@@ -7,6 +7,7 @@ Evidence of the record `docs/decisions/2026-12-08-feathery-sparrow.md`.
 ## Revisions
 
 - This build: the branch `game-dog-walker-after-stall` at `79650c80a` (the plan's parts (a) to (h) in code; the documents change after it). Main: `23be7dbf5`, a detached checkout in which only the probe file is this branch's (for day 2's main count and the game runs "before").
+- Option (a), the *not that way* rest only after a cross thought: `option-a-rest-only-after-a-cross.patch` (applied in the build after this revision), day 2 on 450 seeds in `gates/a-day2-*` (419) and `gates/b-day2-*` (419, with the sidewalk-is-blocked thought waiting its second), against main's 421; the day-1 gates it held are the probe's `LINE,CROSSING,HIS` and `GLOW_REACT=1.0` runs of the same build.
 - Probe: day 1 `GLOW_DAY=1 GLOW_SEEDS=<range> GLOW_MODES=LINE,CROSSING,HIS`, instant and `GLOW_REACT=1.0` for the two crossing walkers; day 2 `GLOW_DAY=2 GLOW_MODES=LINE`; gate 4b `GLOW_MODES=HIS GLOW_REACT=1.25`, `1.5`, `2.0` and `GLOW_STAND=1 GLOW_REACT=2.0`.
 - Game runs: `tools/shot.sh out.png <seconds> --seed <seed> --day <day> --walk <script> --player-view`, windowed, the twelve walks of `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/game-runs-fable.txt`.
 - Bursts: windowed, `--player-view --no-save`, no `--invincible`, the walk the probe's `WALKTRAIL` prints for the walker named (its bearings rounded to whole degrees), the burst pressed at the second in `command.txt`.

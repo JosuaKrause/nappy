@@ -103,6 +103,14 @@ func asks(frame: HintFrame) -> bool:
 		_armed = true
 	return applies and _armed
 
+## Overrides HintWatcher.replaces_one_that_asks_no_move_at_once.
+func replaces_one_that_asks_no_move_at_once() -> bool:
+	return false
+
+## Overrides HintWatcher.is_a_cross_thought.
+func is_a_cross_thought() -> bool:
+	return true
+
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false

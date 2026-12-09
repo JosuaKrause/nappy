@@ -654,6 +654,8 @@ func _test_cross_the_street_neither_asks_nor_stays_while_she_crosses(t: TestRunn
 	var watcher := CrossStreetWatcher.new(map, events, NearestCrossing.new(map))
 	var her := Vector2i(x0, y0)
 	t.check(watcher.asks(_frame_at(her, 0.1, Vector2.DOWN)), "walking along her closed sidewalk it asks")
+	t.check(watcher.is_a_cross_thought() and not watcher.replaces_one_that_asks_no_move_at_once(),
+			"it is a cross thought that waits its second behind one that asks no move")
 	t.check(not watcher.is_obsolete(_frame_at(her, 0.1, Vector2.DOWN)), "and a bubble up is not obsolete")
 	t.check(watcher.is_obsolete(_frame_at(her, 0.1, Vector2.RIGHT)),
 			"stepping toward the carriageway, the way the arrow points, it is obsolete")
@@ -1745,6 +1747,8 @@ func _test_a_not_that_way_thought_is_counted_apart_from_its_rows_passing_thought
 	t.check(watcher.counted_as() == &"walk_wide/not_that_way/dog_walker" and watcher.shows_a_run() == 1,
 			"and counted under its own id, once a run (%s)" % [watcher.counted_as()])
 	t.check(watcher.rests_after_another(), "a *not that way* thought rests after another thought")
+	t.check(watcher.rests_only_after_a_cross(), "and only after a cross thought")
+	t.check(not watcher.is_a_cross_thought(), "and is not one itself")
 	t.check(not watcher.stands_asking_no_move(), "and asks no move only once it stands")
 	watcher.shown()
 	t.check(watcher.about() == &"not_that_way", "the shown thought names its case")
