@@ -87,11 +87,32 @@ func shows_a_run() -> int:
 func counts_per_thing() -> bool:
 	return true
 
-## A harmless thought waits for the quiet after another.
+## A harmless thought and a *not that way* one wait for the quiet after another: neither asks a move, and neither is
+## put up hard on the heels of a lesson.
 ##
 ## Overrides HintWatcher.rests_after_another.
 func rests_after_another() -> bool:
-	return _hint == HintKind.Kind.WALK_PAST
+	return _hint == HintKind.Kind.WALK_PAST \
+			or (_candidate != null and _candidate.case() == SeenCase.Kind.NOT_THAT_WAY)
+
+## A *not that way* thought rests only after a thought that asks her to cross: the crowding is the cross thought's, and
+## after another thought its moment is short.
+##
+## Overrides HintWatcher.rests_only_after_a_cross.
+func rests_only_after_a_cross() -> bool:
+	return _candidate != null and _candidate.case() == SeenCase.Kind.NOT_THAT_WAY
+
+## Whether the thought standing is a thing to cross for.
+##
+## Overrides HintWatcher.is_a_cross_thought.
+func is_a_cross_thought() -> bool:
+	return _standing != null and _standing.case() == SeenCase.Kind.CROSS
+
+## Whether the thought standing is *not that way*, which asks no move.
+##
+## Overrides HintWatcher.stands_asking_no_move.
+func stands_asking_no_move() -> bool:
+	return _standing != null and _standing.case() == SeenCase.Kind.NOT_THAT_WAY
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:

@@ -224,7 +224,7 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
 			SeenThingWatcher.new(things, HintKind.Kind.WALK_WIDE, avoided_here,
 					SeenThings.Where.HER_SIDEWALK),
-			CrossStreetWatcher.new(map, events, crossings),
+			CrossStreetWatcher.new(map, events, crossings, things),
 			SeenThingWatcher.new(things, HintKind.Kind.WALK_WIDE, avoided,
 					SeenThings.Where.ELSEWHERE),
 			SeenThingWatcher.new(things, HintKind.Kind.WALK_PAST, SeenCase.harmless(),

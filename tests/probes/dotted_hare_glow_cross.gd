@@ -37,6 +37,12 @@ extends RefCounted
 ##   and whether that one's thought was said. A walk is `lost` when a *not that way* thought was said and another thing
 ##   of its row was passed with no thought.
 ##
+## `GLOW_ASIDE=<px>` puts her place across her sidewalk on lesson (2)'s street that many px from its middle toward lesson (3)'s
+## street (never a screen direction; negative is away from it; 18 either way is the room she has), as
+## `tests/tutorial_walk_rig.gd`'s `placed_aside()` moves it. `DOGSENT` ends with the second of the send's mark, the seconds
+## he was sent after it, how many px past the far end of his street he was created and her place aside; `DOGSENTSUMMARY`
+## names every walk sent more than 0.3 s after the mark.
+##
 ## `GLOW_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
@@ -46,6 +52,11 @@ extends RefCounted
 ## distance of each solid body in view that stands on her sidewalk's stretch straight ahead and leaves her no room, found
 ## by the watcher's own test (`CrossStreetWatcher._is_shut_by_a_body()`, redone here since the thought carries no thing).
 ## `BLOCKEDSUMMARY` counts the walks by the row asking for the first such thought of each.
+##
+## `REACH` (feathery-sparrow): on a `CROSSING` walk, from the second the dog walker's *cross* goes up, how far off the crosswalk's stripes
+## are, whether his noise (`EventInstance.loudest_at()`, over zero) is on her then, the seconds she takes to reach the stripes and
+## whether his noise is on her there, and the seconds to land on the far sidewalk: the plan's test of whether she can reach the
+## crosswalk before his field reaches her. Printed once the landing is reached, so a walk that never lands prints none.
 ##
 ## Per kind of walk it prints `HELD`, counted from the lines said and not refunded, never from the ledger as the walk
 ## ends (a walk that said the cross text alone and one that said both texts end with the same ledger): the walks that
@@ -60,7 +71,7 @@ const STEP := 0.1
 const MORE_SEEDS: Array[int] = [4400, 1023, 1120, 1173, 1176, 1242, 1264, 1266, 1273, 1279, 1280]
 ## How the walk of day 1 goes: the route's line all the way; crossing at the dog walker's crosswalk and rejoining the
 ## line.
-enum Mode { LINE, CROSSING }
+enum Mode { LINE, CROSSING, HIS }
 
 ## Her as the game's bubble watch asks her: where she is, the way she walks, and nothing alerting her.
 class _Walker extends Stroller:
@@ -137,6 +148,12 @@ func run(t: TestRunner) -> void:
 	var crowd := OS.get_environment("GLOW_CROWD") != ""
 	var day := 2 if OS.get_environment("GLOW_DAY") == "2" else 1
 	var modes: Array[Mode] = [Mode.LINE, Mode.CROSSING]
+	var wanted := OS.get_environment("GLOW_MODES")
+	if wanted != "":
+		modes = []
+		for part in wanted.split(","):
+			var named: Mode = Mode[part]
+			modes.append(named)
 	var results: Dictionary = {}
 	for mode in modes:
 		results[mode] = []
@@ -150,7 +167,28 @@ func run(t: TestRunner) -> void:
 		_say_what_held(day, crowd, mode, kept)
 		_say_the_blocked(day, crowd, mode, kept)
 		_say_the_first_ask(day, crowd, mode, kept)
+		_say_the_dog_sent(day, crowd, mode, kept)
 	t.check(true, "a probe asserts nothing")
+
+## `DOGSENTSUMMARY`: the walks lesson (3)'s dog walker was sent more than 0.3 s after the mark (`EventDirector.LESSON_WALKER_SEND_TILES`
+## tiles short of the end of lesson (2)'s street), each seed with its seconds late, and the walks he was never sent on.
+static func _say_the_dog_sent(day: int, crowd: bool, mode: Mode, results: Array) -> void:
+	var late: Array[String] = []
+	var never: Array[String] = []
+	var sent := 0
+	for entry: Dictionary in results:
+		if entry.is_empty():
+			continue
+		var told: Dictionary = entry.get("dog_sent", {})
+		if told.is_empty():
+			never.append(str(int(entry["seed"])))
+			continue
+		sent += 1
+		if float(told["late"]) > 0.3:
+			late.append("%d (%.1f s)" % [int(entry["seed"]), float(told["late"])])
+	print("DOGSENTSUMMARY day %d [%s] %s, %d walks: sent on %d; sent more than 0.3 s after the mark on %d: %s; never sent: %s" % [
+			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), sent, late.size(),
+			", ".join(late) if not late.is_empty() else "none", " ".join(never) if not never.is_empty() else "none"])
 
 ## What the walks of one kind held, tallied from the lines each said and did not have refunded.
 static func _say_what_held(day: int, crowd: bool, mode: Mode, results: Array) -> void:
@@ -328,12 +366,38 @@ class Walk:
 	var _van_state := ""
 	## Her way: the waypoints left to walk and the one she walks to.
 	var _path: Array[Vector2] = []
+	## The route's own line, before her place across the sidewalk (`GLOW_ASIDE`) moves it: the game hands a `FarSidewalk`
+	## a point on that line (`HerWay.start()`, `nearest_to()`), never her body's, so the probe does as well.
+	var _line: Array[Vector2] = []
 	var _index := 0
 	var _crossed_at_the_dog_walker := false
 	## The way the crossing at the dog walker went (a unit step, zero before it), and each `cross_street` thought's
 	## report.
 	var _crossed_by := Vector2i.ZERO
 	var _blocked: Array[Dictionary] = []
+	## The dog walker the crossing is made for (instance id), where the crossing's stripes and landing are, and what the
+	## walk read there (`_step_the_reach()`): the plan's test of whether she can still reach the crosswalk before his noise
+	## reaches her.
+	var _dog_id := 0
+	var _dog_thought_told := false
+	## The second his thought went up, the second she begins the crossing (`GLOW_REACT` seconds later; -1 for none
+	## pending), and his loudest on her from the thought to the landing.
+	var _thought_at := 0.0
+	var _react_at := -1.0
+	var _react := float(OS.get_environment("GLOW_REACT")) if OS.get_environment("GLOW_REACT") != "" else 0.0
+	## EXPERIMENT: the reading walker stands where his thought found her (`GLOW_STAND=1`) rather than walking on.
+	var _stands_to_read := OS.get_environment("GLOW_STAND") != ""
+	## Her place across her sidewalk on lesson (2)'s street, in px from its middle toward lesson (3)'s street (`GLOW_ASIDE`;
+	## negative is away from it).
+	var _aside := float(OS.get_environment("GLOW_ASIDE")) if OS.get_environment("GLOW_ASIDE") != "" else 0.0
+	## The second she first stood within `EventDirector.LESSON_WALKER_SEND_TILES` of the end of lesson (2)'s street, the
+	## send's mark; -1 before it.
+	var _mark := -1.0
+	var _dog_sent := {}
+	var _peak := 0.0
+	var _stripes_at := Vector2.INF
+	var _landing_at := Vector2.INF
+	var _reach := {}
 	## The first tick the watcher asked after that crossing: its second, the rows asking and what held the line.
 	var _first_ask := {}
 	## What the HUD holds, fed as it is: the real lines over the run's ledger.
@@ -424,6 +488,9 @@ class Walk:
 		var at_dawn := _events.plans().size()
 		_crowd = RunCity.crowd(city)
 		_path = DottedHareGlowCross.Rig._to_the_park(city, route)
+		_line = _path.duplicate()
+		if _day == 1:
+			_path = DottedHareGlowCross.Rig.placed_aside(_path, route, city.map(), _aside)
 		if _path.size() < 2:
 			print("BUBBLES %s: no path" % _tag())
 			city.free()
@@ -498,6 +565,9 @@ class Walk:
 			_note_the_vans(city.map())
 			_note_the_sights()
 			_note_the_first_ask()
+			_step_the_reach()
+			_note_the_mark()
+			_note_the_dog_walker_sent()
 			_step_the_rims()
 			_step_the_hud()
 		_march(tick, follow.carry)
@@ -534,6 +604,8 @@ class Walk:
 			var stride := minf(toward.length(), Tuning.WALK_SPEED * DottedHareGlowCross.STEP)
 			_player.velocity = toward.normalized() * Tuning.WALK_SPEED
 			tick.call()
+			if _stands_to_read and _react_at >= 0.0:
+				continue
 			carry.call(_player, toward.normalized(), stride, DottedHareGlowCross.STEP)
 
 	## The walk of `path` from `from` as a `--walk` script (`README.md`'s dev flags): a leg is its seconds at
@@ -552,6 +624,17 @@ class Walk:
 
 	# ---------------------------------------------------------------- crossing ---
 
+	## The point of the route's line nearest `here`: where the game's `FarSidewalk` is told she is.
+	func _on_the_line(here: Vector2) -> Vector2:
+		var best := here
+		var best_distance := INF
+		for i in range(_line.size() - 1):
+			var point := Geometry2D.get_closest_point_to_segment(here, _line[i], _line[i + 1])
+			if point.distance_to(here) < best_distance:
+				best_distance = point.distance_to(here)
+				best = point
+		return best
+
 	## Puts her on the far sidewalk of the street she walks along, from here to the corner it ends at, and back on
 	## the line there: through the street's crosswalk first when `by_a_crosswalk` (the nearest stripes laid across
 	## it, within ten tiles, walked to along her own sidewalk), straight across otherwise.
@@ -560,7 +643,7 @@ class Walk:
 		var toward := _path[_index] - here
 		if toward.length() < 2.0 and _index + 1 < _path.size():
 			toward = _path[_index + 1] - here
-		var street := FarSidewalk.new(_map, here, toward)
+		var street := FarSidewalk.new(_map, _on_the_line(here), toward)
 		if not street.has_a_far_side():
 			_lines.append("%5.1f CROSS no far side here" % _clock)
 			return
@@ -597,6 +680,8 @@ class Walk:
 			if best == INF:
 				_lines.append("%5.1f CROSS no crosswalk within ten tiles" % _clock)
 				return
+		_stripes_at = here + axis * where
+		_landing_at = here + axis * where + to_the_far_middle
 		waypoints.append(here + axis * where)
 		waypoints.append(here + axis * where + to_the_far_middle)
 		waypoints.append(corner + to_the_far_middle)
@@ -606,6 +691,94 @@ class Walk:
 		_path = waypoints
 		_index = 0
 		_lines.append("%5.1f CROSS %s" % [_clock, "by the crosswalk" if by_a_crosswalk else "straight across"])
+
+	static func _runs_along(from: Vector2, to: Vector2, axis: Vector2) -> bool:
+		var leg := to - from
+		return leg.length() > 1.0 and leg.normalized().dot(axis) > 0.9
+
+	## Puts her on the far sidewalk of the street the dog walker walks (the street his *cross* is sorted against), not of
+	## the street she walks along: on along her way to the corner his street begins at, across his street from there, down
+	## its far sidewalk and back on the line where his street ends. Where he walks the street she is on, its crossing is
+	## hers (`_cross_the_street()`).
+	func _cross_his_street(dog: EventInstance) -> void:
+		var here := _player.global_position
+		var at := dog.body_position()
+		var points: Array[Vector2] = [here]
+		for j in range(_index, _path.size()):
+			points.append(_path[j])
+		var best := INF
+		var leg := -1
+		for j in range(0, points.size() - 1):
+			if points[j].distance_to(points[j + 1]) <= 1.0:
+				continue
+			var closest := Geometry2D.get_closest_point_to_segment(at, points[j], points[j + 1])
+			if at.distance_to(closest) < best:
+				best = at.distance_to(closest)
+				leg = j
+		if leg < 0:
+			print("HISCROSS %s: no leg" % _tag())
+			return
+		var along := (points[leg + 1] - points[leg]).normalized()
+		var axis := Vector2(signf(along.x), 0.0) if absf(along.x) > absf(along.y) else Vector2(0.0, signf(along.y))
+		var first := leg
+		while first > 0 and DottedHareGlowCross.Walk._runs_along(points[first - 1], points[first], axis):
+			first -= 1
+		var last := leg + 1
+		while last < points.size() - 1 and DottedHareGlowCross.Walk._runs_along(points[last], points[last + 1], axis):
+			last += 1
+		if first == 0:
+			print("HISCROSS %s: at %.1f he walks the street she is on (%.0f px off her line): her own street's crossing" % [
+					_tag(), _clock, best])
+			_cross_the_street(true)
+			return
+		var into := (points[first] - points[first - 1]).normalized()
+		var on_his := Geometry2D.get_closest_point_to_segment(at, points[leg], points[leg + 1])
+		var street := FarSidewalk.new(_map, on_his, axis)
+		if not street.has_a_far_side():
+			print("HISCROSS %s: at %.1f his street has no far side" % [_tag(), _clock])
+			return
+		var far := street.farthest_far_lane_from(on_his) - on_his
+		var across := far - axis * far.dot(axis)
+		var to_far := across.normalized() * (across.length() - 0.5 * FarSidewalk.LANE)
+		_crossed_by = Vector2i(to_far.normalized().round())
+		var stripes := 0
+		var road := 0
+		var walked := 16.0
+		while walked < to_far.length():
+			var tile := _map.world_to_tile(points[first] + to_far.normalized() * walked)
+			if _map.is_crossing(tile):
+				stripes += 1
+			elif _map.tile_at(tile) == GameEnums.TileType.ROAD:
+				road += 1
+			walked += 16.0
+		var turn := into.dot(to_far.normalized())
+		var how := "straight on" if turn > 0.9 else ("back" if turn < -0.9 else "a turn")
+		var to_corner := 0.0
+		for j in range(0, first):
+			to_corner += points[j].distance_to(points[j + 1])
+		var waypoints: Array[Vector2] = []
+		for j in range(1, first + 1):
+			waypoints.append(points[j])
+		_stripes_at = points[first]
+		_landing_at = points[first] + to_far
+		waypoints.append(points[first] + to_far)
+		waypoints.append(points[last] + to_far)
+		var rejoin := -1
+		for j in range(last + 1, points.size()):
+			if points[j].distance_to(points[last] + to_far) < 2.0:
+				rejoin = j
+				break
+		if rejoin < 0:
+			waypoints.append(points[last])
+			rejoin = last
+		for j in range(rejoin + 1, points.size()):
+			waypoints.append(points[j])
+		var lands := "on the line" if rejoin > last else "across from the line and crosses back"
+		_path = waypoints
+		_index = 0
+		_lines.append("%5.1f CROSS his street" % _clock)
+		print("HISCROSS %s: at %.1f the corner his street begins at is %.0f px on along her way; the way across is %s of her way into the corner (%s); the step across is over %d samples of stripes and %d of bare road; where his street ends she is %s" % [
+				_tag(), _clock, to_corner, how, _crossed_by, stripes, road, lands])
 
 	# --------------------------------------------------------------- the rims ---
 
@@ -724,7 +897,8 @@ class Walk:
 
 	## What a walk answers and prints beside its lines.
 	func _report() -> Dictionary:
-		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask}
+		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask,
+				"dog_sent": _dog_sent}
 		result.merge(_not_that_way_report())
 		for id: int in _rim_first:
 			var row: String = _rows.get(id, "?")
@@ -831,7 +1005,9 @@ class Walk:
 		_standing = "%s/%s/%s" % [hint, about if about != &"" else "-", row]
 		_pictures.append("%s [%s]" % [_standing, DottedHareGlowCross._Pictures.last_subject.get(hint, "")])
 		_standing_from = _clock
-		_lines.append("%5.1f UP %s dir %s, %.0f px away" % [_clock, _standing, direction, gap])
+		_lines.append("%5.1f UP %s dir %s, %.0f px away, thing at %s, her at %s" % [_clock, _standing, direction, gap,
+				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
+				_map.world_to_tile(_player.global_position)])
 		var had_the_glow := _hud.shows_the_glow()
 		var same := hint == _thought_hint and about == _thought_case and thing == _thought_thing
 		_hud.the_thought_stands(hint, direction, about, thing)
@@ -849,10 +1025,116 @@ class Walk:
 			_note_the_blocked(direction)
 		if hint == &"way_to_park" and _park_up < 0.0:
 			_park_up = _clock
+		if hint == &"walk_wide" and row == "dog_walker" and not _dog_thought_told:
+			_dog_thought_told = true
+			var heading := _player.velocity.normalized()
+			var nearest_stall := INF
+			var stall_along := 0.0
+			for other in _events.instances():
+				if other.row_id() != "market_stall":
+					continue
+				var to_it := other.body_position() - _player.global_position
+				if to_it.length() < nearest_stall:
+					nearest_stall = to_it.length()
+					stall_along = to_it.dot(heading)
+			print("DOGTHOUGHT %s: %s at %.1f, he is %.0f px away, her tile %s; the nearest market stall is %.0f px away, %.0f px %s along her heading" % [
+					_tag(), about, _clock, gap, _map.world_to_tile(_player.global_position), nearest_stall, absf(stall_along),
+					"ahead" if stall_along > 0.0 else "behind"])
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
 				and _mode != DottedHareGlowCross.Mode.LINE:
 			_crossed_at_the_dog_walker = true
+			_dog_id = thing
+			_thought_at = _clock
+			_react_at = _clock + _react
+			if _react <= 0.0:
+				_react_at = -1.0
+				_begin_the_crossing()
+
+	## Begins the crossing his thought asked for, `GLOW_REACT` seconds after it went up (she walks on along her way until
+	## then, as a player who reads the thought does).
+	func _begin_the_crossing() -> void:
+		var dog := instance_from_id(_dog_id) as EventInstance
+		if dog == null:
+			return
+		_stripes_at = Vector2.INF
+		_landing_at = Vector2.INF
+		if _mode == DottedHareGlowCross.Mode.HIS:
+			_cross_his_street(dog)
+		else:
 			_cross_the_street(true)
+		if _stripes_at != Vector2.INF:
+			_reach = {"from": _thought_at, "stripes_px": gap_to(_stripes_at), "field_then": _dogs_noise_on_her()}
+
+	## EXPERIMENT: prints `DOGSENT` once, the tick lesson (3)'s dog walker exists: where he is, where she is, and the
+	## lesson streets' tile rects.
+	var _dog_sent_told := false
+	## The second of the mark: the first tick she is within `EventDirector.LESSON_WALKER_SEND_TILES` steps of the end of
+	## lesson (2)'s street (`TutorialRoute.steps_short_of()`), day 1.
+	func _note_the_mark() -> void:
+		if _mark >= 0.0 or _day != 1:
+			return
+		var steps := _route.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE,
+				_map.world_to_tile(_player.global_position))
+		if steps >= 1 and steps <= EventDirector.LESSON_WALKER_SEND_TILES:
+			_mark = _clock
+
+	func _note_the_dog_walker_sent() -> void:
+		if _dog_sent_told:
+			return
+		for other in _events.instances():
+			if other.row_id() != "dog_walker":
+				continue
+			_dog_sent_told = true
+			var streets: Array[String] = []
+			for street in _route.lesson_streets():
+				streets.append(str(street.tile_rect()))
+			# How far along his way past its far end he is created, in px (negative: short of it), and how late after the mark.
+			var his_way := _route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+			var past := 0.0
+			if his_way.size() >= 2:
+				past = (other.body_position() - his_way[0]).dot(his_way[1].direction_to(his_way[0]))
+			var late := _clock - _mark if _mark >= 0.0 else -1.0
+			_dog_sent = {"at": _clock, "mark": _mark, "late": late, "past": past}
+			print("DOGSENT %s: at %.1f he is created at tile %s, she is at tile %s, %.0f px away; lesson streets %s | mark %.1f late %.1f past %.0f aside %.0f" % [
+					_tag(), _clock, _map.world_to_tile(other.body_position()), _map.world_to_tile(_player.global_position),
+					gap_to(other.body_position()), ", ".join(streets), _mark, late, past, _aside])
+			return
+
+	func gap_to(point: Vector2) -> float:
+		return _player.global_position.distance_to(point)
+
+	## Whether the dog walker's noise is on her where she stands (his field at the top of its beat, over zero).
+	func _dogs_noise_on_her() -> bool:
+		var dog := instance_from_id(_dog_id) as EventInstance
+		return dog != null and dog.loudest_at(_player.global_position) > 0.0
+
+	## **The plan's test of the send** (feathery-sparrow): after the crossing is begun, the seconds she takes to reach the
+	## crosswalk's stripes and to land on the far side, and whether his noise is on her when she gets to the stripes. A walk
+	## whose noise is on her there is one that could not reach the crosswalk before his field reached her. Prints `REACH` once.
+	func _step_the_reach() -> void:
+		if _react_at >= 0.0 and _clock >= _react_at:
+			_react_at = -1.0
+			_begin_the_crossing()
+		if _dog_id != 0 and not _reach.has("landed"):
+			var dog_now := instance_from_id(_dog_id) as EventInstance
+			if dog_now != null:
+				_peak = maxf(_peak, dog_now.loudest_at(_player.global_position))
+		if _reach.is_empty() or _reach.has("landed"):
+			return
+		if _dogs_noise_on_her() and not _reach.has("field_first"):
+			_reach["field_first"] = _clock - float(_reach["from"])
+		if not _reach.has("stripes") and gap_to(_stripes_at) <= Tuning.WALK_SPEED * DottedHareGlowCross.STEP:
+			_reach["stripes"] = _clock - float(_reach["from"])
+			_reach["field_at_stripes"] = _dogs_noise_on_her()
+		if gap_to(_landing_at) <= Tuning.WALK_SPEED * DottedHareGlowCross.STEP:
+			_reach["landed"] = _clock - float(_reach["from"])
+			_reach["field_on_landing"] = _dogs_noise_on_her()
+			print("REACHPEAK %s: his loudest on her from the thought to the landing %.1f a second (the walking decay is %.1f)" % [_tag(), _peak, Tuning.EXCITEMENT_DECAY_WALKING])
+			print("REACH %s: the crossing begun at %.1f s, the stripes %.0f px off, his noise on her then %s; at the stripes after %.1f s, his noise on her %s; landed after %.1f s, his noise on her %s; his noise first on her after %s" % [
+					_tag(), float(_reach["from"]), float(_reach["stripes_px"]), _reach["field_then"],
+					float(_reach.get("stripes", -1.0)), _reach.get("field_at_stripes", "never reached"),
+					float(_reach["landed"]), _reach["field_on_landing"],
+					("%.1f s" % float(_reach["field_first"])) if _reach.has("field_first") else "never"])
 
 	## What asks for the `cross_street` thought that just went up, as `CrossStreetWatcher._is_shut_by_a_body()` finds it,
 	## and whether its way across goes back over the street she crossed at the dog walker.

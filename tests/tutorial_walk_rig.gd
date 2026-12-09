@@ -21,8 +21,8 @@ extends RefCounted
 ##
 ## **Met** is a live dog walker inside that view (`Tuning.VIEW_HALF_EXTENT` about the camera's centre).
 ## For each dog walker `walk()` says where she was when it came nearest, on the leg it was first seen
-## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, whether she was still short of the
-## junction box before lesson (3)'s street (where its crosswalk is) when it was first seen, and whether
+## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, whether she was still short of
+## lesson (3)'s street (the junction box before it, where its crosswalk is, is not yet that street) when it was first seen, and whether
 ## the director sent it: created on a step that spent one of the moments she is owed
 ## (`EventManager.owed_ahead()`), rather than placed at dawn and streamed in.
 
@@ -54,14 +54,15 @@ static func seeds() -> Array[int]:
 	return found
 
 ## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent,
-## short_of_the_box}`;
+## short_of_his_street}`;
 ## empty with no route to walk. `watching`, when given, is called with the city's map and the route
 ## and answers the callable that is called with her position, her facing and the step's seconds before
 ## each step of the way out to the park (not the way home), for a suite that holds what a watcher asks
 ## of the walk. Her camera leads her as in play, or by `ahead` px along her facing
-## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is).
+## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is). `aside` is her place across her
+## sidewalk on lesson (2)'s street, in px from the middle toward lesson (3)'s street (`placed_aside()`).
 static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
-		speed := Tuning.WALK_SPEED, watching := Callable()) -> Array[Dictionary]:
+		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
 	var met: Array[Dictionary] = []
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
@@ -95,8 +96,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	RunCity.events(city).use_view_focus(focus)
 	var last_centre := [Vector2.INF]
 	var last_travel := [0.0]
-	var path := _to_the_park(city, route)
-	var lesson_box := _box_before_lesson_street(route)
+	var path := placed_aside(_to_the_park(city, route), route, city.map(), aside)
 	if route and path.size() >= 2:
 		player.global_position = city.map().doorstep_world_position()
 		var seen := {}
@@ -137,8 +137,8 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 						continue
 					var tile := city.map().world_to_tile(her)
 					seen[key] = {"where": "", "nearest": INF, "phase": phase[0],
-							"sent": sent.has(key), "short_of_the_box": not lesson_box.has_point(tile)
-							and not route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)}
+							"sent": sent.has(key), "short_of_his_street": not route.is_on_lesson(
+									TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)}
 					met.append(seen[key])
 				var entry: Dictionary = seen[key]
 				var gap := instance.global_position.distance_to(her)
@@ -166,17 +166,6 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	player.free()
 	city.free()
 	return met
-
-## The junction box she comes onto lesson (3)'s street by, in tiles: the ground its crosswalk is on.
-## An empty rect where the route has none.
-static func _box_before_lesson_street(route: TutorialRoute) -> Rect2i:
-	if route == null:
-		return Rect2i()
-	for street in route.lesson_streets():
-		if route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, street.tile_rect().get_center()):
-			return Rect2i(route.arrives_at(street) * CityMap.period(),
-					Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
-	return Rect2i()
 
 ## Her way from the doorstep to the tutorial park: the cell centres of the first route of the
 ## day's branch to the park, from the doorstep end out, and one more point on the park's own ground
@@ -208,6 +197,34 @@ static func _to_the_park(city: City, route: TutorialRoute) -> Array[Vector2]:
 		if best.x >= 0:
 			points.append(map.tile_to_world(best))
 	return points
+
+## **Her way with her place across her sidewalk on lesson (2)'s street moved `aside` px**, toward lesson (3)'s street
+## (the direction of his way, `TutorialRoute.way_toward_her_along()`, never a direction on the screen; negative is away
+## from it): every point of the row she walks the street's sidewalk along, after the one she lands on from her first
+## crossing, the corner she steps across his street from included, so that a walker who crosses there crosses along her
+## own row. She has 18 px either way (a 64 px sidewalk, a 28 px body). `points` as it is for no `aside`.
+static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: CityMap,
+		aside: float) -> Array[Vector2]:
+	var moved: Array[Vector2] = []
+	moved.append_array(points)
+	var his_way := route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM) if route else PackedVector2Array()
+	if aside == 0.0 or his_way.size() < 2:
+		return moved
+	var toward := his_way[1].direction_to(his_way[0])
+	var landed := false
+	for i in moved.size():
+		var on_her_row := absf((moved[i] - his_way[1]).dot(toward) + Tuning.TILE_SIZE * 1.5) < 4.0
+		if landed and not on_her_row:
+			break
+		if not on_her_row:
+			continue
+		var tile := map.world_to_tile(moved[i] - toward * 4.0)
+		if not landed and route.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) < 0:
+			continue
+		if landed:
+			moved[i] += toward * aside
+		landed = true
+	return moved
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 		follow: FollowCamera, speed: float, watch := Callable()) -> void:

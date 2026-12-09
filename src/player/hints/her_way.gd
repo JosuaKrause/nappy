@@ -64,6 +64,27 @@ static func _middle_of_her_sidewalk(map: CityMap, tile: Vector2i, along_x: bool)
 	var centre := (WorldMap.centre_of(tile) + WorldMap.centre_of(other)) * 0.5
 	return centre.y if along_x else centre.x
 
+## **This way cut at the corner where `route`'s line turns off it**: the first piece of the route's line whose direction
+## has a cosine under `along_cosine` against this way's own, the line turning onto a crossing street. Where the line only
+## changes side and goes on along the street (a junction that carries the line from one sidewalk to the other) there is
+## no corner and the way is whole. What lies past the corner is the route's own business, not her way along this street.
+func until_it_turns_off(route: HerWay, along_cosine: float) -> HerWay:
+	var corner := route._corner_off(direction_at(start()), along_cosine)
+	if corner == Vector2.INF:
+		return self
+	var axis := direction_at(start())
+	var cut := clampf((corner - start()).dot(axis), 0.0, _length)
+	return HerWay.new(PackedVector2Array([start(), start() + axis * cut]), _is_the_routes)
+
+## Where the line first turns off `axis`, the start of the first piece (of a pixel or more) whose direction's cosine
+## against it is under `along_cosine`; `Vector2.INF` for a line that keeps along it.
+func _corner_off(axis: Vector2, along_cosine: float) -> Vector2:
+	for i in range(0, _line.size() - 1):
+		var piece := _line[i + 1] - _line[i]
+		if piece.length() >= 1.0 and absf(piece.normalized().dot(axis)) < along_cosine:
+			return _line[i]
+	return Vector2.INF
+
 ## Whether this is the tutorial route's own line.
 func is_the_routes() -> bool:
 	return _is_the_routes

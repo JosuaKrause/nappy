@@ -1,0 +1,307 @@
+SHOWS day 2 seed 1150 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1150 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1151 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1151 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1152 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1152 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1153 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1153 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1154 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1154 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1155 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/keep_away/leaf_blower 10.4..12.5 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1155 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1156 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1156 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1157 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/keep_away/leaf_blower 10.4..12.5 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1157 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1158 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1158 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1159 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1159 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1160 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/ice_cream_van 10.4..14.4 | walk_past/fine_quiet/construction 16.4..20.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1160 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1161 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1161 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1162 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1162 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1163 [bare] LINE: walk_wide/not_that_way/leaf_blower 4.8..8.8 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1163 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1164 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1164 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1165 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1165 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1166 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1166 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1167 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1167 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1168 [bare] LINE: walk_past/fine_room/food_cart 5.0..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1168 [bare] LINE: longest unbroken stretch 5.3 s from 5.0; frames holding two texts 0
+SHOWS day 2 seed 1169 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.0 | walk_wide/not_that_way/car_accident 7.0..11.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1169 [bare] LINE: longest unbroken stretch 5.1 s from 5.9; frames holding two texts 0
+SHOWS day 2 seed 1170 [bare] LINE: walk_wide/not_that_way/leaf_blower 2.4..6.4 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1170 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SHOWS day 2 seed 1171 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1171 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1172 [bare] LINE: walk_past/fine_room/food_cart 4.9..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1172 [bare] LINE: longest unbroken stretch 6.0 s from 4.9; frames holding two texts 0
+SHOWS day 2 seed 1173 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/keep_away/leaf_blower 10.4..12.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1173 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1174 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1174 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1175 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1175 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1176 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..24.6 | walk_wide/not_that_way/leaf_blower 24.6..28.6
+TEXT day 2 seed 1176 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1177 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1177 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1178 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1178 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1179 [bare] LINE: walk_past/fine_room/food_cart 4.3..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1179 [bare] LINE: longest unbroken stretch 6.0 s from 4.3; frames holding two texts 0
+SHOWS day 2 seed 1180 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1180 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1181 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.0 | walk_wide/not_that_way/car_accident 7.0..11.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1181 [bare] LINE: longest unbroken stretch 5.1 s from 5.9; frames holding two texts 0
+SHOWS day 2 seed 1182 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1182 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1183 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1183 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1184 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_past/fine_room/cafe_tables 16.0..20.0 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1184 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1185 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/leaf_blower 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1185 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1186 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/ice_cream_van 11.9..15.9 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1186 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1187 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1187 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1188 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1188 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1189 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | walk_wide/not_that_way/market_stall 10.9..14.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1189 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SHOWS day 2 seed 1190 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1190 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1191 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1191 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1192 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1192 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1193 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1193 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1194 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1194 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1195 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1195 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1196 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1196 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1197 [bare] LINE: walk_past/fine_room/food_cart 4.3..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1197 [bare] LINE: longest unbroken stretch 6.0 s from 4.3; frames holding two texts 0
+SHOWS day 2 seed 1198 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1198 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1199 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1199 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1200 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.4..15.4 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1200 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1201 [bare] LINE: walk_wide/between/homeless_yeller 0.4..4.4 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 12.5..16.5 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1201 [bare] LINE: longest unbroken stretch 4.9 s from 0.4; frames holding two texts 0
+SHOWS day 2 seed 1202 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/market_stall 11.1..15.1 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1202 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1203 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1203 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1204 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_past/fine_room/market_stall 15.1..19.1 | way_to_park/-/- 23.5..24.6 | walk_wide/not_that_way/leaf_blower 24.6..28.6
+TEXT day 2 seed 1204 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1205 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1205 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1206 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1206 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1207 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1207 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1208 [bare] LINE: walk_past/fine_room/food_cart 4.9..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.4..15.4 | walk_past/fine_quiet/construction 17.4..21.4 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1208 [bare] LINE: longest unbroken stretch 6.0 s from 4.9; frames holding two texts 0
+SHOWS day 2 seed 1209 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1209 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1210 [bare] LINE: walk_past/fine_room/food_cart 4.3..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1210 [bare] LINE: longest unbroken stretch 6.0 s from 4.3; frames holding two texts 0
+SHOWS day 2 seed 1211 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1211 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1212 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1212 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1213 [bare] LINE: walk_past/fine_room/food_cart 4.9..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/leaf_blower 11.1..15.1 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1213 [bare] LINE: longest unbroken stretch 6.0 s from 4.9; frames holding two texts 0
+SHOWS day 2 seed 1214 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1214 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1215 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/market_stall 11.1..15.1 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1215 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1216 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1216 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1217 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1217 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1218 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1218 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1219 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.0..15.0 | walk_wide/keep_away/pigeon_flock 22.1..26.1 | way_to_park/-/- 26.2..29.6
+TEXT day 2 seed 1219 [bare] LINE: longest unbroken stretch 7.5 s from 22.1; frames holding two texts 0
+SHOWS day 2 seed 1220 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1220 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1221 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/keep_away/leaf_blower 10.4..12.5 | walk_wide/not_that_way/leaf_blower 12.6..16.6 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1221 [bare] LINE: longest unbroken stretch 6.2 s from 10.4; frames holding two texts 0
+SHOWS day 2 seed 1222 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1222 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1223 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1223 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1224 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1224 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1225 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | walk_wide/not_that_way/ice_cream_van 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1225 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1226 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_past/fine_quiet/construction 15.1..19.1 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1226 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1227 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1227 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1228 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/market_stall 11.4..15.4 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1228 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1229 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1229 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1230 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/ice_cream_van 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1230 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1231 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1231 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1232 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1232 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1233 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1233 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1234 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1234 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1235 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1235 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1236 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1236 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1237 [bare] LINE: walk_past/fine_room/food_cart 4.9..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1237 [bare] LINE: longest unbroken stretch 6.0 s from 4.9; frames holding two texts 0
+SHOWS day 2 seed 1238 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/market_stall 12.4..16.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1238 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1239 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1239 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1240 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.1..15.1 | walk_wide/cross/ice_cream_van 23.2..27.1 | way_to_park/-/- 27.2..29.6
+TEXT day 2 seed 1240 [bare] LINE: longest unbroken stretch 6.4 s from 23.2; frames holding two texts 0
+SHOWS day 2 seed 1241 [bare] LINE: way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1241 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1242 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1242 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1243 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1243 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1244 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/keep_away/leaf_blower 12.3..13.5 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1244 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1245 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1245 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1246 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1246 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1247 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1247 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1248 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1248 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1249 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | walk_past/fine_room/market_stall 23.0..27.0 | way_to_park/-/- 27.1..29.0
+TEXT day 2 seed 1249 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1250 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/cafe_tables 12.4..16.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1250 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1251 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1251 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1252 [bare] LINE: walk_past/fine_room/food_cart 4.3..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/ice_cream_van 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1252 [bare] LINE: longest unbroken stretch 6.0 s from 4.3; frames holding two texts 0
+SHOWS day 2 seed 1253 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.0 | walk_wide/not_that_way/car_accident 7.0..11.0 | walk_wide/not_that_way/cafe_tables 11.1..15.1 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1253 [bare] LINE: longest unbroken stretch 5.1 s from 5.9; frames holding two texts 0
+SHOWS day 2 seed 1254 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1254 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1255 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1255 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1256 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1256 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1257 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1257 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SHOWS day 2 seed 1258 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1258 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1259 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1259 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SHOWS day 2 seed 1260 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1260 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1261 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1261 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1262 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1262 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1263 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1263 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1264 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/market_stall 11.0..15.0 | walk_past/fine_quiet/construction 17.0..21.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1264 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1265 [bare] LINE: walk_wide/not_that_way/pigeon_flock 13.0..17.0 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1265 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1266 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1266 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1267 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | walk_wide/not_that_way/market_stall 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1267 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1268 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1268 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1269 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1269 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1270 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1270 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1271 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/ice_cream_van 11.0..15.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1271 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1272 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/keep_away/leaf_blower 10.4..12.5 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1272 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1273 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/keep_away/leaf_blower 12.3..13.7 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1273 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1274 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | walk_wide/cross/homeless_yeller 16.4..19.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1274 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1275 [bare] LINE: walk_wide/not_that_way/cafe_tables 2.1..6.1 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/cross/ice_cream_van 23.2..27.1 | way_to_park/-/- 27.2..29.6
+TEXT day 2 seed 1275 [bare] LINE: longest unbroken stretch 6.4 s from 23.2; frames holding two texts 0
+SHOWS day 2 seed 1276 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/ice_cream_van 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1276 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1277 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1277 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1278 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/ice_cream_van 11.9..15.9 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1278 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1279 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/pigeon_flock 12.2..16.2 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1279 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1280 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..24.6 | walk_wide/not_that_way/leaf_blower 24.6..28.6
+TEXT day 2 seed 1280 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1281 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/cross/homeless_yeller 16.1..19.0 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1281 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1282 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/homeless_yeller 13.0..17.0 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1282 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1283 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1283 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1284 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1284 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1285 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/keep_away/leaf_blower 10.4..12.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1285 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1286 [bare] LINE: walk_wide/not_that_way/leaf_blower 2.4..6.4 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/cafe_tables 11.4..15.4 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1286 [bare] LINE: longest unbroken stretch 4.0 s from 23.5; frames holding two texts 0
+SHOWS day 2 seed 1287 [bare] LINE: walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 12.2..16.2 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1287 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1288 [bare] LINE: walk_wide/between/homeless_yeller 0.8..3.7 | walk_past/fine_room/food_cart 5.7..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1288 [bare] LINE: longest unbroken stretch 5.2 s from 5.7; frames holding two texts 0
+SHOWS day 2 seed 1289 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1289 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1290 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/leaf_blower 10.4..14.4 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1290 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1291 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1291 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1292 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_past/fine_room/cafe_tables 23.0..27.0 | way_to_park/-/- 27.1..29.0
+TEXT day 2 seed 1292 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1293 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1293 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1294 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | walk_wide/not_that_way/leaf_blower 10.0..14.0 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1294 [bare] LINE: longest unbroken stretch 4.0 s from 24.3; frames holding two texts 0
+SHOWS day 2 seed 1295 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1295 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1296 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1296 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1297 [bare] LINE: walk_past/fine_room/food_cart 5.6..6.9 | walk_wide/not_that_way/car_accident 6.9..10.9 | walk_wide/not_that_way/leaf_blower 11.1..15.1 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1297 [bare] LINE: longest unbroken stretch 5.3 s from 5.6; frames holding two texts 0
+SHOWS day 2 seed 1298 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.3 | walk_wide/not_that_way/car_accident 6.3..10.3 | walk_wide/not_that_way/cafe_tables 11.7..15.7 | way_to_park/-/- 24.3..28.3
+TEXT day 2 seed 1298 [bare] LINE: longest unbroken stretch 5.7 s from 4.6; frames holding two texts 0
+SHOWS day 2 seed 1299 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.0 | walk_wide/not_that_way/car_accident 7.0..11.0 | way_to_park/-/- 23.5..27.5
+TEXT day 2 seed 1299 [bare] LINE: longest unbroken stretch 5.1 s from 5.9; frames holding two texts 0
+HELD day 2 [bare] LINE, 150 walks: said the cross text 4; said the plain text 10; said both 0; nothing counted 136 (no moment 136, a refunded line only 0); walks with a refunded line 0; a refunded plain line then the cross text 0; frames holding two texts 0
+HELDNONE day 2 LINE: seeds with no moment: 1150 none 1151 none 1152 none 1153 none 1154 none 1156 none 1158 none 1159 none 1160 none 1161 none 1162 none 1163 none 1164 none 1165 none 1166 none 1167 none 1168 none 1169 none 1170 none 1171 none 1172 none 1174 none 1175 none 1176 none 1177 none 1178 none 1179 none 1180 none 1181 none 1182 none 1183 none 1184 none 1185 none 1186 none 1187 none 1188 none 1189 none 1190 none 1191 none 1192 none 1193 none 1194 none 1195 none 1196 none 1197 none 1198 none 1199 none 1200 none 1202 none 1203 none 1204 none 1205 none 1206 none 1207 none 1208 none 1209 none 1210 none 1211 none 1212 none 1213 none 1214 none 1215 none 1216 none 1217 none 1218 none 1220 none 1222 none 1223 none 1224 none 1225 none 1226 none 1227 none 1228 none 1229 none 1230 none 1231 none 1232 none 1233 none 1234 none 1235 none 1236 none 1237 none 1238 none 1239 none 1241 none 1242 none 1243 none 1244 none 1245 none 1246 none 1247 none 1248 none 1249 none 1250 none 1251 none 1252 none 1253 none 1254 none 1255 none 1256 none 1257 none 1258 none 1259 none 1260 none 1261 none 1262 none 1263 none 1264 none 1265 none 1266 none 1267 none 1268 none 1269 none 1270 none 1271 none 1276 none 1277 none 1278 none 1279 none 1280 none 1282 none 1283 none 1284 none 1286 none 1287 none 1289 none 1290 none 1291 none 1292 none 1293 none 1294 none 1295 none 1296 none 1297 none 1298 none 1299 none
+NTWSUMMARY day 2 [bare] LINE, 150 walks: a not-that-way thought said on 147; lost (another thing of its row passed with no thought) on 0: 
+BLOCKEDSUMMARY day 2 [bare] LINE, 150 walks: the cross_street thought on 0 (a second one on 0); first one's way: none
+FIRSTASKSUMMARY day 2 [bare] LINE, 150 walks: the watcher asked after the crossing on 0; its first asker is the one the thought is up for on 0; no thought followed on 0; seconds from the first ask to the thought: none
+FIRSTASKROWS day 2 LINE: by row none
+DOGSENTSUMMARY day 2 [bare] LINE, 150 walks: sent on 0; sent more than 0.3 s after the mark on 0: none; never sent: 1150 1151 1152 1153 1154 1155 1156 1157 1158 1159 1160 1161 1162 1163 1164 1165 1166 1167 1168 1169 1170 1171 1172 1173 1174 1175 1176 1177 1178 1179 1180 1181 1182 1183 1184 1185 1186 1187 1188 1189 1190 1191 1192 1193 1194 1195 1196 1197 1198 1199 1200 1201 1202 1203 1204 1205 1206 1207 1208 1209 1210 1211 1212 1213 1214 1215 1216 1217 1218 1219 1220 1221 1222 1223 1224 1225 1226 1227 1228 1229 1230 1231 1232 1233 1234 1235 1236 1237 1238 1239 1240 1241 1242 1243 1244 1245 1246 1247 1248 1249 1250 1251 1252 1253 1254 1255 1256 1257 1258 1259 1260 1261 1262 1263 1264 1265 1266 1267 1268 1269 1270 1271 1272 1273 1274 1275 1276 1277 1278 1279 1280 1281 1282 1283 1284 1285 1286 1287 1288 1289 1290 1291 1292 1293 1294 1295 1296 1297 1298 1299

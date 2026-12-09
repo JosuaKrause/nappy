@@ -1,0 +1,85 @@
+Revision 23be7dbf5 before, windowed, one Godot at a time. Each run: tools/shot.sh <out>.png <seconds> --seed <seed> --day <day> --walk <walk> --player-view; then the run log's thought bubble lines.
+
+## day 1 seed 4400   --walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s   (27 s)
+0.0  contact  the neighbor leaves for work, 85 tiles of walk to the station door
+   1.5  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+   2.5  cue      thought bubble: walk_wide obsolete after 1.03 s
+   4.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.2  cue      thought bubble: walk_wide obsolete after 2.70 s
+  12.2  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  22.4  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 5152   --walk 1.7w1.6s4.9w3.5s1.4w9.8s1.4e2.1s0.5e0.2s   (29 s)
+0.0  contact  the neighbor leaves for work, 96 tiles of walk to the station door
+   1.1  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.7  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.5  cue      thought bubble: walk_wide obsolete after 2.77 s
+  17.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  19.1  cue      thought bubble: walk_wide obsolete after 1.53 s
+  22.4  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 71717   --walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s   (29 s)
+0.0  contact  the neighbor leaves for work, 111 tiles of walk to the station door
+   1.5  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.7  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.4  cue      thought bubble: walk_wide obsolete after 2.73 s
+  11.7  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  18.0  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  23.8  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 4431   --walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s   (27 s)
+0.0  contact  the neighbor leaves for work, 105 tiles of walk to the station door
+   1.5  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   4.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.3  cue      thought bubble: walk_wide obsolete after 2.77 s
+  14.9  cue      thought bubble: walk_wide/leaf_blower (show 1), case keep_away
+  17.3  cue      thought bubble: walk_wide/homeless_yeller (show 1), case keep_away
+  22.5  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 5165   --walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s   (29 s)
+0.0  contact  the neighbor leaves for work, 75 tiles of walk to the station door
+   1.5  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.7  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.5  cue      thought bubble: walk_wide obsolete after 2.77 s
+  11.7  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  17.2  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  20.3  cue      thought bubble: walk_wide obsolete after 2.63 s
+  23.8  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 71808   --walk 1.7w0.2s4.9w4.9n1.4w9.8n1.4e0.7n0.5e0.2s   (27 s)
+0.0  contact  the neighbor leaves for work, 71 tiles of walk to the station door
+   1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   4.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   7.3  cue      thought bubble: walk_wide obsolete after 2.77 s
+  16.7  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  17.9  cue      thought bubble: walk_wide obsolete after 1.17 s
+  21.1  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 4400   --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e   (31 s)
+0.0  contact  the neighbor leaves for work, 85 tiles of walk to the station door
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.4  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.7  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 5152   --walk 1.7w1.6s4.9w3.5s1.4w9.8s4.9w1.4s0.7w0.5s0.2e   (32 s)
+0.0  contact  the neighbor leaves for work, 96 tiles of walk to the station door
+   5.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   7.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.0  cue      thought bubble: walk_wide/homeless_yeller (show 1), case cross
+  26.3  cue      thought bubble: walk_wide obsolete after 2.27 s
+  27.6  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 71717   --walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e   (32 s)
+0.0  contact  the neighbor leaves for work, 91 tiles of walk to the station door
+   6.4  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   7.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.3  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 4431   --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e   (31 s)
+0.0  contact  the neighbor leaves for work, 96 tiles of walk to the station door
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.4  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 5165   --walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e   (32 s)
+0.0  contact  the neighbor leaves for work, 87 tiles of walk to the station door
+   3.1  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+   7.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.9  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 71808   --walk 1.7w0.2s4.9w4.9n1.4w9.8n5.6w0.5n0.2e   (31 s)
+0.0  contact  the neighbor leaves for work, 71 tiles of walk to the station door
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.4  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)

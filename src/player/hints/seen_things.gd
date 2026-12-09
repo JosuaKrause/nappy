@@ -126,7 +126,7 @@ func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
 			continue
 		var id := event.get_instance_id()
 		present[id] = true
-		if not _is_ahead(event, frame):
+		if not _is_ahead(event, frame, way):
 			_partly.erase(id)
 			continue
 		if not _seen.has(id) and not _has_come_into_view(event, id, seconds):
@@ -148,20 +148,37 @@ func _has_come_into_view(event: EventInstance, id: int, seconds: float) -> bool:
 	_partly[id] = float(_partly.get(id, 0.0)) + seconds
 	return float(_partly[id]) >= FALLBACK_SECONDS
 
+## **The tutorial route's line from `at` on**, as her way along it: the one answer to where the route leads her, which the
+## cross-the-street thought (`CrossStreetWatcher`) asks too, where the sidewalk straight on turns off it. Null on a walk
+## with no route and where she is off the route's ground.
+func route_way(at: Vector2) -> HerWay:
+	if _route_line == null:
+		return null
+	var line := _route_line.from(at, HerWay.LOOK_PX)
+	return HerWay.new(line, true) if line.size() >= 2 else null
+
 func _her_way(frame: HintFrame) -> HerWay:
-	if _route_line != null:
-		var line := _route_line.from(frame.position(), HerWay.LOOK_PX)
-		if line.size() >= 2:
-			return HerWay.new(line, true)
+	var route := route_way(frame.position())
+	if route != null:
+		return route
 	return HerWay.straight_on(_map, frame.position(), frame.heading())
 
 func _is_a_thing(event: EventInstance) -> bool:
 	return event.has_a_thought() and not (event.inspects_her() or event.is_a_boom() or event.pursues()
 			or event.drives() or event.ends_the_day())
 
-func _is_ahead(event: EventInstance, frame: HintFrame) -> bool:
-	var to_it := event.body_position() - frame.position()
-	return to_it.length() < 1.0 or to_it.normalized().dot(frame.heading()) >= AHEAD_COSINE
+## **Whether `event` is ahead of her**: within `AHEAD_COSINE` of her facing, or, on a walk with a route line, on the
+## sidewalk that line leads along (within `ON_HER_SIDEWALK_PX` of it) and more than a tile on along it. A thing round the
+## corner the line turns at is ahead before she has turned to face it, so the thought about a thing coming down the
+## sidewalk the line leads onto does not wait for her to turn the corner. Off the route, and on a day with no route, only her
+## facing counts (merry-wombat #1841).
+func _is_ahead(event: EventInstance, frame: HintFrame, way: HerWay) -> bool:
+	var at := event.body_position()
+	var to_it := at - frame.position()
+	if to_it.length() < 1.0 or to_it.normalized().dot(frame.heading()) >= AHEAD_COSINE:
+		return true
+	return way.is_the_routes() and way.distance_to(at) <= ON_HER_SIDEWALK_PX \
+			and way.nearest_to(at).distance_to(frame.position()) > float(Tuning.TILE_SIZE)
 
 ## **The case of `event`** against `way`; `straight` is her own sidewalk straight on, which the
 ## route's line turns away from.
@@ -183,7 +200,12 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	if loud and event.loudest_at(street.farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
 		if _crossing_answers(event, street):
 			return SeenCase.Kind.CROSS
-		var overtaken := event.moves() and event.travel_velocity().dot(way.direction_at(at)) > 0.0
+		# A thing that paces a beat and beats is told by its beat, wherever in its pace it stands, and is never read as
+		# walking her way: which way he happens to face would otherwise decide his thought.
+		if event.paces_a_beat() and event.beats():
+			return SeenCase.Kind.BETWEEN
+		var overtaken := event.moves() and not event.paces_a_beat() \
+				and event.travel_velocity().dot(way.direction_at(at)) > 0.0
 		var reaches_the_far_side := street.has_a_far_side() \
 				and event.loudest_at(street.farthest_far_lane_from(at)) > 0.0
 		return SeenCase.Kind.BETWEEN if event.beats() and reaches_the_far_side and not overtaken \

@@ -8,9 +8,14 @@ extends RefCounted
 ## each on the path it sent (`EventsAhead._send_down_her_line()`); only a dog walker the director
 ## sent counts, never one placed at dawn.
 ##
-## **The first is in her view before she comes to the junction box before its street**, where that
-## street's crosswalk is, so that she has the box's length to read him and cross, on every seed: she is
-## still short of the box (and not on his street) when it first comes into view.
+## **Walking, the first is in her view before she is on its street**, on every seed, from the middle of her sidewalk and 18 px
+## toward his street (`tests/tutorial_walk_rig.gd`'s `placed_aside()`): she has not turned onto it when
+## it first comes into view, and is at the latest in the junction box before it, where that street's crosswalk is,
+## with the crosswalk ahead of her. It is sent when she is seven tiles short of the end of lesson (2)'s street
+## (`EventDirector.LESSON_WALKER_SEND_TILES`), so that its thought goes up as the stall's comes down; that is a count
+## of tiles, so a runner, who covers them in little more than half the time, may meet him on his street: the tutorial times
+## its lessons for walking, and the suite holds a runner to meeting him and to meeting the second, not to the first sight
+## coming before his street (the orchestrator's pick, open to overturn).
 ##
 ## **Combined, and on real cities, for a stated reason**: the guarantee is a day's, made by the
 ## tutorial route (`TutorialRoute`), the director's hold on it and the events' creation together,
@@ -20,38 +25,46 @@ extends RefCounted
 
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
 
+## How far she walks from the middle of her sidewalk on lesson (2)'s street in the third walk, toward lesson (3)'s
+## street, in px: the room she has either way on a 64 px sidewalk with a 28 px body. His drawing at the far end of his
+## street is in her view from there on the layouts where his street runs the way she looks, which the middle of the
+## sidewalk clears by a fraction of a px, so he is sent from the corner past that end and not nowhere until she has
+## turned onto his street.
+const ROOM_ASIDE := 18
+
 func run(t: TestRunner) -> void:
 	var walked := 0
 	var reach := within_its_reach()
-	for pace: Array in [["walks", Tuning.WALK_SPEED], ["runs", Tuning.RUN_SPEED]]:
-		walked += _walk_the_seeds(t, str(pace[0]), float(pace[1]), reach)
+	for pace: Array in [["walks", Tuning.WALK_SPEED, 0.0], ["runs", Tuning.RUN_SPEED, 0.0],
+			["walks %d px toward his street" % ROOM_ASIDE, Tuning.WALK_SPEED, float(ROOM_ASIDE)]]:
+		walked += _walk_the_seeds(t, str(pace[0]), float(pace[1]), reach, float(pace[2]))
 	t.check(walked > 0, "there were tutorial routes to walk (%d)" % walked)
 
 ## Every seed's walk at `speed`: the number of seeds that had a route.
-func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) -> int:
+func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float, aside: float) -> int:
 	var walked := 0
 	for seed_value in Rig.seeds():
-		var met := Rig.walk(t, seed_value, Rig.AS_IN_PLAY, speed)
+		var met := Rig.walk(t, seed_value, Rig.AS_IN_PLAY, speed, Callable(), aside)
 		if met.is_empty():
 			continue
 		walked += 1
 		var out_on_three := INF
 		var home := INF
-		var short_of_the_box := true
+		var short_of_his_street := true
 		for seen: Dictionary in met:
 			if not bool(seen.get("sent", false)):
 				continue
 			var nearest := float(seen["nearest"])
 			if seen["where"] == Rig.OUT_ON_THREE:
 				out_on_three = minf(out_on_three, nearest)
-				short_of_the_box = short_of_the_box and bool(seen["short_of_the_box"])
+				short_of_his_street = short_of_his_street and bool(seen["short_of_his_street"])
 			elif seen["where"] == Rig.HOME:
 				home = minf(home, nearest)
 		t.check(out_on_three <= reach,
 				"seed %d, she %s: she meets lesson (3)'s dog walker, sent, on its street on her way to the park (%s)"
 				% [seed_value, pace, met])
-		t.check(short_of_the_box,
-				"seed %d, she %s: lesson (3)'s dog walker comes into her view while she is short of the junction box before its street (%s)"
+		t.check(short_of_his_street or speed > Tuning.WALK_SPEED,
+				"seed %d, she %s: lesson (3)'s dog walker comes into her view before she is on its street (%s)"
 				% [seed_value, pace, met])
 		t.check(home <= reach,
 				"seed %d, she %s: she meets a second sent dog walker on her walk home, before her door (%s)"

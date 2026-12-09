@@ -1,0 +1,106 @@
+Revision f621e7de9 (this branch's head), windowed, one Godot at a time. Each run: tools/shot.sh <out>.png <seconds> --seed <seed> --day <day> --walk <walk> --player-view; then the run log's thought bubble lines and its lines naming the dog walker.
+
+## day 1 seed 4400   --walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s   (27 s)   exit 0
+   1.5  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+   2.5  cue      thought bubble: walk_wide obsolete after 1.03 s
+   4.1  ahead    dog_walker comes at her from 327px in front of her at (91,85), unannounced
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   6.9  near     dog_walker at (99,81), 109px, exc 0, in 0.5/s (crowd 0.0, events 0.7), sleep 3
+   7.3  near     dog_walker at (99,81), 59px, exc 1, in 11.9/s (crowd 0.0, events 12.5), sleep 3
+   7.5  near     dog_walker at (99,82), 31px, exc 3, in 18.7/s (crowd 0.0, events 19.5), sleep 3
+   7.6  near     dog_walker at (99,82), 15px, exc 5, in 21.7/s (crowd 0.0, events 22.5), sleep 3
+   7.7  cue      thought bubble: walk_wide obsolete after 2.43 s
+  12.3  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  22.4  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 5152   --walk 1.7w1.6s4.9w3.5s1.4w9.8s1.4e2.1s0.5e0.2s   (29 s)   exit 0
+   1.1  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.5  ahead    dog_walker comes at her from 373px in front of her at (68,89), unannounced
+   7.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.8  near     dog_walker at (61,94), 109px, exc 0, in 5.2/s (crowd 3.6, events 2.3), sleep 4
+   9.2  near     dog_walker at (61,93), 60px, exc 5, in 28.0/s (crowd 4.0, events 23.7), sleep 4
+   9.4  near     dog_walker at (61,93), 31px, exc 9, in 23.6/s (crowd 0.0, events 22.9), sleep 4
+   9.6  near     dog_walker at (61,93), 16px, exc 12, in 20.7/s (crowd 0.0, events 20.0), sleep 4
+   9.7  cue      thought bubble: walk_wide obsolete after 2.17 s
+  17.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  19.1  cue      thought bubble: walk_wide obsolete after 1.53 s
+  22.4  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 71717   --walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s   (29 s)   exit 0
+   1.5  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.4  ahead    dog_walker comes at her from 373px in front of her at (91,89), unannounced
+   7.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.8  near     dog_walker at (99,94), 109px, exc 0, in 0.5/s (crowd 0.0, events 0.9), sleep 4
+   9.2  near     dog_walker at (99,93), 60px, exc 0, in 7.5/s (crowd 0.0, events 7.4), sleep 4
+   9.4  near     dog_walker at (99,93), 32px, exc 1, in 8.3/s (crowd 0.0, events 8.4), sleep 4
+   9.5  near     dog_walker at (99,93), 16px, exc 1, in 8.9/s (crowd 0.0, events 9.2), sleep 4
+   9.6  cue      thought bubble: walk_wide obsolete after 2.13 s
+  12.7  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  17.9  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  23.8  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 4431   --walk 1.7e0.2s4.9e4.9n1.4e4.9n1.4w5.6n0.5w0.2s   (27 s)   exit 0
+   1.5  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   4.1  ahead    dog_walker comes at her from 326px in front of her at (91,85), unannounced
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   6.8  near     dog_walker at (99,81), 112px, exc 0, in 0.0/s (crowd 0.0, events 0.3), sleep 3
+   7.3  near     dog_walker at (99,82), 59px, exc 4, in 25.1/s (crowd 0.0, events 24.9), sleep 3
+   7.5  near     dog_walker at (99,82), 31px, exc 9, in 25.0/s (crowd 0.0, events 24.3), sleep 3
+   7.6  near     dog_walker at (99,82), 16px, exc 11, in 22.2/s (crowd 0.0, events 21.4), sleep 3
+   7.7  cue      thought bubble: walk_wide obsolete after 2.40 s
+  14.9  cue      thought bubble: walk_wide/leaf_blower (show 1), case keep_away
+  17.3  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  22.5  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 5165   --walk 1.7e1.6s4.9e3.5s1.4e4.9s1.4w7.0s0.5w0.2s   (29 s)   exit 0
+   1.5  cue      thought bubble: walk_wide/not_that_way/market_stall (show 1), case not_that_way
+   5.5  ahead    dog_walker comes at her from 373px in front of her at (91,89), unannounced
+   7.5  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   8.8  near     dog_walker at (99,94), 109px, exc 0, in 0.4/s (crowd 0.0, events 0.6), sleep 4
+   9.2  near     dog_walker at (99,93), 60px, exc 0, in 10.0/s (crowd 0.0, events 10.6), sleep 4
+   9.4  near     dog_walker at (99,93), 31px, exc 2, in 16.1/s (crowd 0.0, events 16.8), sleep 4
+   9.6  near     dog_walker at (99,93), 16px, exc 4, in 19.0/s (crowd 0.0, events 19.7), sleep 4
+   9.7  cue      thought bubble: walk_wide obsolete after 2.17 s
+  12.7  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  17.2  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  20.3  cue      thought bubble: walk_wide obsolete after 2.63 s
+  23.8  cue      thought bubble: way_to_park (show 1)
+## day 1 seed 71808   --walk 1.7w0.2s4.9w4.9n1.4w9.8n1.4e0.7n0.5e0.2s   (27 s)   exit 0
+   1.1  cue      thought bubble: walk_past/market_stall (show 1), case fine_far
+   4.0  ahead    dog_walker comes at her from 329px in front of her at (68,85), unannounced
+   5.3  cue      thought bubble: walk_wide/dog_walker (show 1), case cross
+   6.8  near     dog_walker at (61,81), 112px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 3
+   7.2  near     dog_walker at (61,81), 59px, exc 1, in 14.5/s (crowd 0.0, events 15.3), sleep 3
+   7.5  near     dog_walker at (61,82), 30px, exc 4, in 22.1/s (crowd 0.0, events 22.8), sleep 3
+   7.6  near     dog_walker at (61,82), 14px, exc 7, in 25.0/s (crowd 0.0, events 25.7), sleep 3
+   7.7  cue      thought bubble: walk_wide obsolete after 2.40 s
+  16.6  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  17.8  cue      thought bubble: walk_wide obsolete after 1.20 s
+  21.0  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 4400   --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e   (31 s)   exit 0
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.4  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.7  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 5152   --walk 1.7w1.6s4.9w3.5s1.4w9.8s4.9w1.4s0.7w0.5s0.2e   (32 s)   exit 0
+   5.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   7.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.0  cue      thought bubble: walk_wide/homeless_yeller (show 1), case between
+  26.2  cue      thought bubble: walk_wide obsolete after 2.23 s
+  27.5  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 71717   --walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e   (32 s)   exit 0
+   6.4  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   7.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.3  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 4431   --walk 1.7e0.2s4.9e4.9n1.4e9.8n5.6e0.5n0.2e   (31 s)   exit 0
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.4  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 5165   --walk 1.7e1.6s4.9e3.5s1.4e9.8s4.9e1.4s0.7e0.5s0.2e   (32 s)   exit 0
+   3.0  cue      thought bubble: walk_wide/not_that_way/cafe_tables (show 1), case not_that_way
+   7.8  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  11.9  cue      thought bubble: walk_wide/not_that_way/leaf_blower (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+## day 2 seed 71808   --walk 1.7w0.2s4.9w4.9n1.4w9.8n5.6w0.5n0.2e   (31 s)   exit 0
+   4.7  cue      thought bubble: walk_past/food_cart (show 1), case fine_room
+   6.4  cue      thought bubble: walk_wide/not_that_way/car_accident (show 1), case not_that_way
+  24.4  cue      thought bubble: way_to_park (show 1)
+  29.5  cue      thought bubble: turn_back (show 1)
+
+The line "29.5 cue thought bubble: turn_back" in day 2 seed 71808 appeared in this run only: two reruns of that run on the same build have no turn_back line (it follows the walk's end at 31 s, the run's timing).

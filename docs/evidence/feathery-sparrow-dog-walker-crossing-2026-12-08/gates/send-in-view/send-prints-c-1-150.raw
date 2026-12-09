@@ -1,0 +1,2431 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PRINTWALK seed 4400 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 4400 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 4431 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 4431 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 4462 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 4462 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 4493 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 4493 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 4524 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 4524 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 4555 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=459.1
+SENDTRY homeward=true refused=reach far-end-clearance=440.8
+SENDTRY homeward=true refused=reach far-end-clearance=422.7
+SENDTRY homeward=true refused=reach far-end-clearance=404.3
+SENDTRY homeward=true refused=reach far-end-clearance=386.0
+SENDTRY homeward=true refused=reach far-end-clearance=367.8
+SENDTRY homeward=true refused=reach far-end-clearance=349.5
+SENDTRY homeward=true refused=reach far-end-clearance=331.1
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 4555 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5152 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=459.1
+SENDTRY homeward=true refused=reach far-end-clearance=440.8
+SENDTRY homeward=true refused=reach far-end-clearance=422.7
+SENDTRY homeward=true refused=reach far-end-clearance=404.3
+SENDTRY homeward=true refused=reach far-end-clearance=386.0
+SENDTRY homeward=true refused=reach far-end-clearance=367.8
+SENDTRY homeward=true refused=reach far-end-clearance=349.5
+SENDTRY homeward=true refused=reach far-end-clearance=331.1
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5152 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5165 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5165 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5178 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5178 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5191 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.4
+SENDTRY homeward=true refused=reach far-end-clearance=373.0
+SENDTRY homeward=true refused=reach far-end-clearance=354.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 5191 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 5204 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5204 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5217 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5217 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5230 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 5230 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 5243 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.4
+SENDTRY homeward=true refused=reach far-end-clearance=373.0
+SENDTRY homeward=true refused=reach far-end-clearance=354.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 5243 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 5256 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.4
+SENDTRY homeward=true refused=reach far-end-clearance=373.0
+SENDTRY homeward=true refused=reach far-end-clearance=354.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 5256 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 5269 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 5269 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 5282 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5282 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 5295 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 5295 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 71717 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 71717 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 71808 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.4
+SENDTRY homeward=true refused=reach far-end-clearance=373.0
+SENDTRY homeward=true refused=reach far-end-clearance=354.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 71808 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 71899 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.4
+SENDTRY homeward=true refused=reach far-end-clearance=373.0
+SENDTRY homeward=true refused=reach far-end-clearance=354.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 71899 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 71990 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.4
+SENDTRY homeward=true refused=reach far-end-clearance=373.0
+SENDTRY homeward=true refused=reach far-end-clearance=354.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 71990 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 72081 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=68.0 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=391.5
+SENDTRY homeward=true refused=reach far-end-clearance=373.1
+SENDTRY homeward=true refused=reach far-end-clearance=355.0
+SENDTRY homeward=true refused=reach far-end-clearance=336.6
+SENDTRY homeward=true refused=reach far-end-clearance=318.2
+SENDTRY homeward=true refused=reach far-end-clearance=300.0
+SENDTRY homeward=true refused=reach far-end-clearance=281.7
+SENDTRY homeward=true refused=reach far-end-clearance=263.4
+SENDTRY homeward=true refused=reach far-end-clearance=245.0
+SENDTRY homeward=true refused=reach far-end-clearance=226.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.6
+SENDTRY homeward=true refused=reach far-end-clearance=190.2
+SENDTRY homeward=true refused=reach far-end-clearance=172.0
+SENDTRY homeward=true refused=reach far-end-clearance=153.7
+SENDTRY homeward=true sent far-end-clearance=135.4 past=0
+PRINTMET seed 72081 walks aside 0: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 3
+PRINTWALK seed 72172 walks aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=0.2 past=0
+SENDTRY homeward=true refused=reach far-end-clearance=465.7
+SENDTRY homeward=true refused=reach far-end-clearance=444.4
+SENDTRY homeward=true refused=reach far-end-clearance=424.7
+SENDTRY homeward=true refused=reach far-end-clearance=405.4
+SENDTRY homeward=true refused=reach far-end-clearance=386.5
+SENDTRY homeward=true refused=reach far-end-clearance=368.1
+SENDTRY homeward=true refused=reach far-end-clearance=349.7
+SENDTRY homeward=true refused=reach far-end-clearance=331.2
+SENDTRY homeward=true refused=reach far-end-clearance=312.8
+SENDTRY homeward=true refused=reach far-end-clearance=294.7
+SENDTRY homeward=true refused=reach far-end-clearance=276.3
+SENDTRY homeward=true refused=reach far-end-clearance=258.0
+SENDTRY homeward=true refused=reach far-end-clearance=239.8
+SENDTRY homeward=true refused=reach far-end-clearance=221.5
+SENDTRY homeward=true sent far-end-clearance=203.1 past=0
+PRINTMET seed 72172 walks aside 0: out, on lesson (3)'s street sent true nearest 3 | home sent true nearest 3
+PRINTWALK seed 4400 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4400 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 4431 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4431 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 4462 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4462 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 4493 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4493 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 4524 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 4524 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 4555 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=460.8
+SENDTRY homeward=true refused=reach far-end-clearance=443.3
+SENDTRY homeward=true refused=reach far-end-clearance=429.4
+SENDTRY homeward=true refused=reach far-end-clearance=412.3
+SENDTRY homeward=true refused=reach far-end-clearance=395.0
+SENDTRY homeward=true refused=reach far-end-clearance=376.8
+SENDTRY homeward=true refused=reach far-end-clearance=358.7
+SENDTRY homeward=true refused=reach far-end-clearance=340.4
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.1
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 4555 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5152 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=460.8
+SENDTRY homeward=true refused=reach far-end-clearance=443.3
+SENDTRY homeward=true refused=reach far-end-clearance=429.4
+SENDTRY homeward=true refused=reach far-end-clearance=412.3
+SENDTRY homeward=true refused=reach far-end-clearance=395.0
+SENDTRY homeward=true refused=reach far-end-clearance=376.8
+SENDTRY homeward=true refused=reach far-end-clearance=358.7
+SENDTRY homeward=true refused=reach far-end-clearance=340.4
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.1
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5152 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5165 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5165 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5178 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5178 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5191 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5191 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 5204 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5204 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5217 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5217 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5230 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5230 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 5243 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5243 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 5256 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5256 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 5269 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5269 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 5282 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5282 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5295 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5295 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 71717 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 71717 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 71808 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 71808 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 71899 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 71899 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 71990 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 71990 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 72081 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=49.9 past=-48
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 72081 walks aside 18: out, on lesson (3)'s street sent true nearest 5 | home sent true nearest 19
+PRINTWALK seed 72172 walks aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-17.9 past=20
+SENDTRY homeward=true refused=reach far-end-clearance=468.1
+SENDTRY homeward=true refused=reach far-end-clearance=447.4
+SENDTRY homeward=true refused=reach far-end-clearance=431.6
+SENDTRY homeward=true refused=reach far-end-clearance=413.6
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.1
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 72172 walks aside 18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 4400 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4400 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 4431 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4431 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 4462 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4462 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 4493 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 4493 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 4524 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 4524 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 4555 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=460.8
+SENDTRY homeward=true refused=reach far-end-clearance=443.3
+SENDTRY homeward=true refused=reach far-end-clearance=429.4
+SENDTRY homeward=true refused=reach far-end-clearance=412.3
+SENDTRY homeward=true refused=reach far-end-clearance=395.0
+SENDTRY homeward=true refused=reach far-end-clearance=376.8
+SENDTRY homeward=true refused=reach far-end-clearance=358.7
+SENDTRY homeward=true refused=reach far-end-clearance=340.4
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.1
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 4555 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5152 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=460.8
+SENDTRY homeward=true refused=reach far-end-clearance=443.3
+SENDTRY homeward=true refused=reach far-end-clearance=429.4
+SENDTRY homeward=true refused=reach far-end-clearance=412.3
+SENDTRY homeward=true refused=reach far-end-clearance=395.0
+SENDTRY homeward=true refused=reach far-end-clearance=376.8
+SENDTRY homeward=true refused=reach far-end-clearance=358.7
+SENDTRY homeward=true refused=reach far-end-clearance=340.4
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.1
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5152 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5165 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5165 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5178 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5178 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5191 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5191 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 5204 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5204 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5217 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5217 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5230 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5230 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 5243 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5243 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 5256 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5256 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 5269 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 5269 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 5282 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5282 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 5295 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 5295 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 71717 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 71717 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 71808 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 71808 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 71899 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 71899 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 71990 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.1
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 71990 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 72081 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=86.0 past=-84
+SENDTRY homeward=true refused=reach far-end-clearance=393.2
+SENDTRY homeward=true refused=reach far-end-clearance=375.6
+SENDTRY homeward=true refused=reach far-end-clearance=361.6
+SENDTRY homeward=true refused=reach far-end-clearance=344.6
+SENDTRY homeward=true refused=reach far-end-clearance=327.3
+SENDTRY homeward=true refused=reach far-end-clearance=309.1
+SENDTRY homeward=true refused=reach far-end-clearance=291.0
+SENDTRY homeward=true refused=reach far-end-clearance=272.6
+SENDTRY homeward=true refused=reach far-end-clearance=254.2
+SENDTRY homeward=true refused=reach far-end-clearance=236.0
+SENDTRY homeward=true refused=reach far-end-clearance=217.7
+SENDTRY homeward=true refused=reach far-end-clearance=199.4
+SENDTRY homeward=true refused=reach far-end-clearance=181.0
+SENDTRY homeward=true refused=reach far-end-clearance=162.6
+SENDTRY homeward=true refused=reach far-end-clearance=145.8
+SENDTRY homeward=true sent far-end-clearance=128.3 past=0
+PRINTMET seed 72081 walks aside -18: out, on lesson (3)'s street sent true nearest 6 | home sent true nearest 19
+PRINTWALK seed 72172 walks aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=18.3 past=-16
+SENDTRY homeward=true refused=reach far-end-clearance=466.9
+SENDTRY homeward=true refused=reach far-end-clearance=446.7
+SENDTRY homeward=true refused=reach far-end-clearance=431.2
+SENDTRY homeward=true refused=reach far-end-clearance=413.5
+SENDTRY homeward=true refused=reach far-end-clearance=395.7
+SENDTRY homeward=true refused=reach far-end-clearance=377.2
+SENDTRY homeward=true refused=reach far-end-clearance=358.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.5
+SENDTRY homeward=true refused=reach far-end-clearance=322.0
+SENDTRY homeward=true refused=reach far-end-clearance=303.8
+SENDTRY homeward=true refused=reach far-end-clearance=285.5
+SENDTRY homeward=true refused=reach far-end-clearance=267.2
+SENDTRY homeward=true refused=reach far-end-clearance=248.8
+SENDTRY homeward=true refused=reach far-end-clearance=230.3
+SENDTRY homeward=true refused=reach far-end-clearance=213.5
+SENDTRY homeward=true sent far-end-clearance=196.1 past=0
+PRINTMET seed 72172 walks aside -18: out, on lesson (3)'s street sent true nearest 1 | home sent true nearest 19
+PRINTWALK seed 4400 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 4400 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 4431 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 4431 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 4462 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 4462 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 4493 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 4493 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 4524 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 4524 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 4555 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=467.9
+SENDTRY homeward=true refused=reach far-end-clearance=436.7
+SENDTRY homeward=true refused=reach far-end-clearance=403.9
+SENDTRY homeward=true refused=reach far-end-clearance=372.7
+SENDTRY homeward=true refused=reach far-end-clearance=339.9
+SENDTRY homeward=true refused=reach far-end-clearance=308.7
+SENDTRY homeward=true refused=reach far-end-clearance=275.9
+SENDTRY homeward=true refused=reach far-end-clearance=244.7
+SENDTRY homeward=true refused=reach far-end-clearance=211.9
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 4555 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5152 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=467.9
+SENDTRY homeward=true refused=reach far-end-clearance=436.7
+SENDTRY homeward=true refused=reach far-end-clearance=403.9
+SENDTRY homeward=true refused=reach far-end-clearance=372.7
+SENDTRY homeward=true refused=reach far-end-clearance=339.9
+SENDTRY homeward=true refused=reach far-end-clearance=308.7
+SENDTRY homeward=true refused=reach far-end-clearance=275.9
+SENDTRY homeward=true refused=reach far-end-clearance=244.7
+SENDTRY homeward=true refused=reach far-end-clearance=211.9
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5152 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5165 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5165 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5178 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5178 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5191 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=400.1
+SENDTRY homeward=true refused=reach far-end-clearance=368.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.1
+SENDTRY homeward=true refused=reach far-end-clearance=304.9
+SENDTRY homeward=true refused=reach far-end-clearance=272.1
+SENDTRY homeward=true refused=reach far-end-clearance=240.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=176.9
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 5191 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5204 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5204 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5217 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5217 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5230 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 5230 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5243 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=400.1
+SENDTRY homeward=true refused=reach far-end-clearance=368.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.1
+SENDTRY homeward=true refused=reach far-end-clearance=304.9
+SENDTRY homeward=true refused=reach far-end-clearance=272.1
+SENDTRY homeward=true refused=reach far-end-clearance=240.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=176.9
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 5243 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5256 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=400.1
+SENDTRY homeward=true refused=reach far-end-clearance=368.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.1
+SENDTRY homeward=true refused=reach far-end-clearance=304.9
+SENDTRY homeward=true refused=reach far-end-clearance=272.1
+SENDTRY homeward=true refused=reach far-end-clearance=240.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=176.9
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 5256 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5269 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 5269 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5282 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5282 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 5295 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 5295 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 71717 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 71717 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 71808 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=400.1
+SENDTRY homeward=true refused=reach far-end-clearance=368.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.1
+SENDTRY homeward=true refused=reach far-end-clearance=304.9
+SENDTRY homeward=true refused=reach far-end-clearance=272.1
+SENDTRY homeward=true refused=reach far-end-clearance=240.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=176.9
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 71808 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 71899 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=400.1
+SENDTRY homeward=true refused=reach far-end-clearance=368.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.1
+SENDTRY homeward=true refused=reach far-end-clearance=304.9
+SENDTRY homeward=true refused=reach far-end-clearance=272.1
+SENDTRY homeward=true refused=reach far-end-clearance=240.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=176.9
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 71899 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 71990 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=400.1
+SENDTRY homeward=true refused=reach far-end-clearance=368.9
+SENDTRY homeward=true refused=reach far-end-clearance=336.1
+SENDTRY homeward=true refused=reach far-end-clearance=304.9
+SENDTRY homeward=true refused=reach far-end-clearance=272.1
+SENDTRY homeward=true refused=reach far-end-clearance=240.9
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=176.9
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 71990 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 72081 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=64.5 past=-64
+SENDTRY homeward=true refused=reach far-end-clearance=401.3
+SENDTRY homeward=true refused=reach far-end-clearance=369.5
+SENDTRY homeward=true refused=reach far-end-clearance=336.4
+SENDTRY homeward=true refused=reach far-end-clearance=305.1
+SENDTRY homeward=true refused=reach far-end-clearance=272.2
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=144.1
+SENDTRY homeward=true sent far-end-clearance=112.9 past=0
+PRINTMET seed 72081 runs aside 0: out, on lesson (3)'s street sent true nearest 3 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 72172 runs aside 0
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-3.6 past=4
+SENDTRY homeward=true refused=reach far-end-clearance=474.9
+SENDTRY homeward=true refused=reach far-end-clearance=442.6
+SENDTRY homeward=true refused=reach far-end-clearance=407.6
+SENDTRY homeward=true refused=reach far-end-clearance=374.6
+SENDTRY homeward=true refused=reach far-end-clearance=341.0
+SENDTRY homeward=true refused=reach far-end-clearance=309.2
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.8
+SENDTRY homeward=true refused=reach far-end-clearance=212.0
+SENDTRY homeward=true sent far-end-clearance=180.7 past=0
+PRINTMET seed 72172 runs aside 0: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 4
+PRINTWALK seed 4400 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4400 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4431 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4431 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4462 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4462 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4493 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4493 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4524 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 4524 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4555 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=468.9
+SENDTRY homeward=true refused=reach far-end-clearance=437.9
+SENDTRY homeward=true refused=reach far-end-clearance=404.6
+SENDTRY homeward=true refused=reach far-end-clearance=372.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.0
+SENDTRY homeward=true refused=reach far-end-clearance=308.8
+SENDTRY homeward=true refused=reach far-end-clearance=275.9
+SENDTRY homeward=true refused=reach far-end-clearance=244.7
+SENDTRY homeward=true refused=reach far-end-clearance=212.9
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 4555 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5152 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=468.9
+SENDTRY homeward=true refused=reach far-end-clearance=437.9
+SENDTRY homeward=true refused=reach far-end-clearance=404.6
+SENDTRY homeward=true refused=reach far-end-clearance=372.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.0
+SENDTRY homeward=true refused=reach far-end-clearance=308.8
+SENDTRY homeward=true refused=reach far-end-clearance=275.9
+SENDTRY homeward=true refused=reach far-end-clearance=244.7
+SENDTRY homeward=true refused=reach far-end-clearance=212.9
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5152 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5165 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5165 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5178 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5178 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5191 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5191 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5204 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5204 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5217 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5217 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5230 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5230 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5243 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5243 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5256 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5256 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5269 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5269 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5282 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5282 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5295 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5295 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71717 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 71717 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71808 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 71808 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71899 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 71899 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71990 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 71990 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 72081 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=46.2 past=-44
+SENDTRY homeward=true refused=reach far-end-clearance=402.4
+SENDTRY homeward=true refused=reach far-end-clearance=370.7
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 72081 runs aside 18: out, on lesson (3)'s street sent true nearest 6 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 72172 runs aside 18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=-22.0 past=24
+SENDTRY homeward=true refused=reach far-end-clearance=477.2
+SENDTRY homeward=true refused=reach far-end-clearance=444.3
+SENDTRY homeward=true refused=reach far-end-clearance=408.2
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 72172 runs aside 18: out, on lesson (3)'s street sent true nearest 2 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4400 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4400 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4431 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4431 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4462 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4462 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4493 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 4493 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4524 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 4524 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 4555 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=468.9
+SENDTRY homeward=true refused=reach far-end-clearance=437.9
+SENDTRY homeward=true refused=reach far-end-clearance=404.6
+SENDTRY homeward=true refused=reach far-end-clearance=372.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.0
+SENDTRY homeward=true refused=reach far-end-clearance=308.8
+SENDTRY homeward=true refused=reach far-end-clearance=275.9
+SENDTRY homeward=true refused=reach far-end-clearance=244.7
+SENDTRY homeward=true refused=reach far-end-clearance=212.9
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 4555 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5152 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=468.9
+SENDTRY homeward=true refused=reach far-end-clearance=437.9
+SENDTRY homeward=true refused=reach far-end-clearance=404.6
+SENDTRY homeward=true refused=reach far-end-clearance=372.9
+SENDTRY homeward=true refused=reach far-end-clearance=340.0
+SENDTRY homeward=true refused=reach far-end-clearance=308.8
+SENDTRY homeward=true refused=reach far-end-clearance=275.9
+SENDTRY homeward=true refused=reach far-end-clearance=244.7
+SENDTRY homeward=true refused=reach far-end-clearance=212.9
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5152 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5165 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5165 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5178 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5178 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5191 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5191 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5204 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5204 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5217 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5217 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5230 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5230 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5243 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5243 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5256 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5256 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5269 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 5269 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5282 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5282 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 5295 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 5295 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71717 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 71717 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71808 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 71808 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71899 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 71899 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 71990 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=401.1
+SENDTRY homeward=true refused=reach far-end-clearance=370.1
+SENDTRY homeward=true refused=reach far-end-clearance=336.9
+SENDTRY homeward=true refused=reach far-end-clearance=305.2
+SENDTRY homeward=true refused=reach far-end-clearance=272.3
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.1
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 71990 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 72081 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=82.9 past=-80
+SENDTRY homeward=true refused=reach far-end-clearance=402.3
+SENDTRY homeward=true refused=reach far-end-clearance=370.6
+SENDTRY homeward=true refused=reach far-end-clearance=337.2
+SENDTRY homeward=true refused=reach far-end-clearance=305.3
+SENDTRY homeward=true refused=reach far-end-clearance=272.4
+SENDTRY homeward=true refused=reach far-end-clearance=241.0
+SENDTRY homeward=true refused=reach far-end-clearance=208.2
+SENDTRY homeward=true refused=reach far-end-clearance=177.0
+SENDTRY homeward=true refused=reach far-end-clearance=145.1
+SENDTRY homeward=true sent far-end-clearance=114.1 past=0
+PRINTMET seed 72081 runs aside -18: out, on lesson (3)'s street sent true nearest 1 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+PRINTWALK seed 72172 runs aside -18
+[RunState] run started, seed=2
+SENDTRY homeward=false sent far-end-clearance=14.7 past=-12
+SENDTRY homeward=true refused=reach far-end-clearance=475.2
+SENDTRY homeward=true refused=reach far-end-clearance=443.4
+SENDTRY homeward=true refused=reach far-end-clearance=408.3
+SENDTRY homeward=true refused=reach far-end-clearance=374.8
+SENDTRY homeward=true refused=reach far-end-clearance=341.2
+SENDTRY homeward=true refused=reach far-end-clearance=309.3
+SENDTRY homeward=true refused=reach far-end-clearance=276.2
+SENDTRY homeward=true refused=reach far-end-clearance=244.9
+SENDTRY homeward=true refused=reach far-end-clearance=213.0
+SENDTRY homeward=true sent far-end-clearance=181.9 past=0
+PRINTMET seed 72172 runs aside -18: out, on lesson (3)'s street sent true nearest 8 | never stood in the park sent <null> nearest inf | home sent true nearest 18
+-- dotted_hare_glow_cross.gd             293810 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/dotted_hare_glow_cross.gd. Not a green build.

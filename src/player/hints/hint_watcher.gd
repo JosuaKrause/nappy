@@ -51,9 +51,31 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
+## **Whether the thought standing now asks no move of her** (a thing to keep off a way she does not go), so that a thought
+## that asks a move takes its place at once, not after `HintWatch.STAND_SECONDS`: a thing she has to act on does not wait
+## on one she has not.
+func stands_asking_no_move() -> bool:
+	return false
+
+## Whether this hint, a thought that asks a move, takes the place of a standing thought that asks none at once
+## (`stands_asking_no_move()`), as a thing to cross for does. The sidewalk-is-blocked thought does not: it waits its
+## second like any thought, so a lesson's *not that way* is not cut short by a body that shuts her sidewalk.
+func replaces_one_that_asks_no_move_at_once() -> bool:
+	return true
+
 ## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
 ## up: a thought that asks no move, which must not follow hard on one that did.
 func rests_after_another() -> bool:
+	return false
+
+## Whether this hint, where it rests (`rests_after_another()`), rests only after a thought that asks her to cross
+## (`is_a_cross_thought()`): the crowding it is kept from is a cross thought's, and after any other thought its moment
+## is short and would pass in the rest.
+func rests_only_after_a_cross() -> bool:
+	return false
+
+## Whether the thought standing now asks her to cross the street (the thing's *cross*, or the sidewalk that is blocked).
+func is_a_cross_thought() -> bool:
 	return false
 
 ## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are

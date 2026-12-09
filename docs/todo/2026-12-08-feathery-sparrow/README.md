@@ -1,13 +1,22 @@
 priority: next
 
-# feathery-sparrow — The sidewalk-is-blocked thought sends her back over the street she crossed for the dog walker · filed 2026-12-08
+# feathery-sparrow — His thought gives a player who follows the line time to act · filed 2026-12-08
 
-**The player's words it serves.** Inbox #2040 in dappled-hawk asks that the player not be given too much information at once. **Read as:** only that what a walk says to her is counted and looked at; the words say nothing of two thoughts that ask opposite things. Separately, the review item grassy-beaver (calm-newt) asks of a run whether each lesson reads as one thing after another; that question is the item's, not the player's words.
+**The player's words it serves.** Inbox #2066 in velvet-kestrel asks that a thought bubble that teaches nothing, or something wrong, not appear or be altered; inbox #2040 in dappled-hawk asks that she not be given too much information at once. **Read as** (open to overturn; the record `docs/decisions/2026-12-08-feathery-sparrow.md` states it): the dog walker's *cross*, "That's loud. Let's cross at the crosswalk.", is **altered, not left and not removed**, because removing it drops lesson (3) (gentle-owl #1253).
 
-**What was measured** (the record `docs/decisions/2026-12-07-striped-newt.md`, its evidence `docs/evidence/striped-newt-sidewalk-blocked-2026-12-08/`). On day 1, after she crosses at the crosswalk for the dog walker ("That's loud. Let's cross at the crosswalk."), the thought "The sidewalk is blocked. Let's cross the street." goes up and points **back over the street she just crossed**: it goes up on 377 of 450 probe crossing walks, 372 of them after the crossing, and on all 372 it points back (4.1 s and 5.0 s after the dog walker's thought on the seven played walks). The day's market stall is the first thing the watcher asks about on **432 of 450 walks** (110 to 142 px ahead on the far sidewalk, as she steps off the crosswalk), but the thought goes up on only 377: on 68 walks the stall asks while the dog walker's thought holds the line, and no thought follows in the probe. Scaffolding asks first on 5 and a moving van on 3, ten tiles ahead on the far sidewalk. Seven played walks show it: on five the stall stands a step beside her; on two the stall is unplaced and nothing is beside her, and the dog walker, rim lit, walks up to the crosswalk it points at.
+**What is wrong.** The thought goes up as the stall's comes down, with the crosswalk over his street straight ahead 73 or 137 px on. A player who holds her heading or reads for a second crosses in time. A player who follows the drawn line while she reads for 1.5 s walks into his noise on every probe walk, and a player who stands for 2 s on 225 of 447: the thought has taught her that obeying did not help. The numbers are the files under `gates/` of the evidence folder `docs/evidence/feathery-sparrow-dog-walker-crossing-2026-12-08/`.
 
-**What is wrong.** Each thought is true alone: the stall leaves no room on the far sidewalk, and the sidewalk it points to is open when the thought goes up. Together the second sends her back across the street the first sent her over, a few seconds later (4.1 and 5.0 s on the played walks), toward the dog walker she crossed to avoid (seen in three of seven bursts, not counted). The stall is the day's tutorial slot and stands on the sidewalk opposite the route's line, so the only players who meet it shut are those who crossed for the dog walker: on the route's own sidewalk it is "fine, far" and asks on 5 of 450 walks.
+**A case the probe does not count.** The probe's reader stops at her landing. In the game's own burst on seed 6 (`bursts/s6-follow` in the evidence folder) a one-second follower who crossed as told, landed on the far sidewalk and walked on along her route met him at 15 px with his noise at 13.9 a second, over the decay, after the landing. The gate below does not see that stretch, and a fix of his thought has to answer it.
 
-**Proposed, not asked for.** Nothing: no change is proposed here. The question is whether the player reads the sequence as the lesson undone, which the player's words do not settle.
+**Open: the gate.** The line-following reader at 1.5 s and the standing reader at 2 s over the walking decay on at most 5 of 450 seeds (day 1; 1 to 150 and 1000 to 1299), without losing the rest of the plan's gates, and with the game's twelve runs (`game-runs-send-in-view.txt` in the evidence folder) as the check the probe cannot make.
 
-**Order.** It waits for nothing.
+**Candidates, in the planners' order.**
+1. His thought at his first partial sight, earlier than his whole sight.
+2. The dog's stop, with the send moved.
+3. The cloud pointing at the crosswalk straight ahead.
+
+**Also open in this entry** (the record's departures, for the planners): the crash's *not that way* on day 2 lost on 9 of 450 walks to part (f)'s rest; a runner meets him on his street.
+
+**Also in this entry:** `the-probes-camera-leads-her-too-far.md`, the probe's camera and the walk rig's, which lead her 6 px more than the windowed game's.
+
+**Order.** Step 3 of the olive-yak plan ("Not that way only where that way is open") is its neighbor.
