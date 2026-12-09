@@ -8,4 +8,4 @@
 
 **Does not decide** whether the halo is taught some other way: her thoughts naming the noise carry the aim of inbox #2041 in dappled-hawk, and the parked entry sandy-sparrow asks the picture form.
 
-**Order.** After olive-yak's "Not that way only where that way is open" has merged; no other wait.
+**Order.** After olive-yak's "Not that way only where that way is open" has merged; no other wait, and not after the words item: the gap that leaves, with the halo untaught in words until her words name the noise and the rim alone drawing it, is the orchestrator's pick, open to overturn (the entry's "Order").

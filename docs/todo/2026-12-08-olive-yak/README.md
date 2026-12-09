@@ -8,6 +8,8 @@ priority: now
 
 **The design** is the joint plan of two planners, Fable and Opus, in `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/` (`plan.md` is the design; its README lists the rest). Every item names the plan's step it builds. A builder of an item reads the plan whole once, then its step.
 
+**The plan's word lines are superseded.** The joint plan's steps 4 and 5 and its discussion rounds carry draft word lines (the *between* and *fine, with room* lines, the hut line, the timed pass) that a builder does not build: the words of every thought are the entry leafy-goose's (inbox #2073 in striped-hare). The plan's pictures, rows and tests stand.
+
 **The steps and their order.**
 - Steps 1 and 4 reverse the record sunny-tapir-gray-llama's rejection of naming the thought of each row; that rejection was the planners' own, not the player's words, and the reversal is the planners' over it (the player's second statement is what it answers). Step 1, a plain person in no cloud, is built, so no item stands for it; step 1b, the rule in the cues skill, is built too.
 - Plan step 2, the dog walker no longer landing her at the market stall, is the entry feathery-sparrow, "The sidewalk-is-blocked thought sends her back over the street she crossed for the dog walker", filed by the open pull request of the record striped-newt; this audit answers it and files no item for it. Plan step 3 waits for it.
