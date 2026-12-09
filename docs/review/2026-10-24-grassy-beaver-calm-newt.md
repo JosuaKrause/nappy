@@ -34,7 +34,5 @@ The yeller, the man shouting who paces her sidewalk on the street before the par
 450 game seeds (1 to 150 and 1000 to 1299): the rule that nothing makes noise onto a park she has not used
 refuses all his tiles on 22 of them, and on the other 7 the rule that keeps her line free at the junction
 refuses most or half of his tiles and the park rule the rest. On those days the walk to the park has no timing
-lesson. For a player who crosses when the dog walker's thought says so, those days also have no glow line on
-day 1 (the sentence on the teaching line, "A glow means its noise is reaching her."): it waits for a later
-day's passing thought with a rim. The measured alternatives stay those of the record
+lesson. The measured alternatives stay those of the record
 grassy-beaver-golden-puffin.
