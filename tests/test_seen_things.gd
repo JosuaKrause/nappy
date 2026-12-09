@@ -42,6 +42,9 @@ func run(t: TestRunner) -> void:
 	_test_crossing_is_shut_only_by_a_body_that_leaves_no_room_across(t)
 	_test_a_body_far_past_the_noise_does_not_shut_crossing(t)
 	_test_not_that_way_is_a_loud_thing_on_the_street_the_route_turns_off(t)
+	_test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t)
+	_test_not_that_way_is_kept_for_the_thing_that_is_itself_the_seal(t)
+	_test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_far_from_across(t)
 	_test_loud_but_across_the_street_is_for_a_thing_across_the_street(t)
 	_test_a_thing_on_the_street_her_way_turns_into_is_crossed_by_its_own_far_sidewalk(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
@@ -370,6 +373,78 @@ func _test_not_that_way_is_a_loud_thing_on_the_street_the_route_turns_off(t: Tes
 			"a loud thing on the street straight on, off the route's line, is not that way")
 	events.free()
 	thing.free()
+
+## What the route that turns off her street is walked with: the loud thing `rows` rows down it, `seal_at` a seal's tile.
+func _not_that_way_case(thing_row: int, seal_at: Vector2i, thing_is_the_seal: bool) -> SeenCase.Kind:
+	var p := CityMap.period()
+	var map := _street()
+	if seal_at.y > 0:
+		map.seal(seal_at)
+	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+	var thing := _thing(_her(thing_row - p - 4) + Vector2(-16.0, 0.0), 10.0, 40.0)
+	if thing_is_the_seal:
+		thing.solid = true
+		thing.box = Rect2(Vector2(-48.0, -48.0), Vector2(96.0, 96.0))
+	_everywhere(thing, events)
+	var things := SeenThings.new(events, map, NearestCrossing.new(map))
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 5), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p, p + 9, 12, 2), 5, Vector2i.RIGHT, true)
+	things.begin_walk(route)
+	things.look(_frame(_her(2), 0.1, true))
+	things.look(_frame(_her(2) + Vector2(0.0, 4.0), 0.1, true))
+	var found := things.nearest(_all())
+	events.free()
+	thing.free()
+	return found.case() if found != null else SeenCase.Kind.NONE
+
+## **Not that way is said only where that way is open to her**: a loud thing on the street straight on whose street is shut by
+## a seal between her and it is named by no case, since the barrier and not the noise is why she cannot go there; the
+## same thing with the street open, or shut only beyond it, is *not that way*.
+func _test_not_that_way_is_not_said_of_a_thing_on_a_shut_street(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var thing_row := p + 12
+	t.check(_not_that_way_case(thing_row, Vector2i(0, 0), false) == SeenCase.Kind.NOT_THAT_WAY,
+			"a loud thing on an open street straight on is not that way")
+	t.check(_not_that_way_case(thing_row, Vector2i(p + 1, p + 10), false) == SeenCase.Kind.NONE,
+			"the same thing with a seal before it on that street is named by no case")
+	t.check(_not_that_way_case(thing_row, Vector2i(p + 1, p + 13), false) == SeenCase.Kind.NOT_THAT_WAY,
+			"but with the seal beyond it the street is open up to it: not that way")
+
+## **A thing that is itself what shuts the street keeps its thought**: day 2's loud crash in the route's mouth is the
+## seal, so the street is open as far as it and past it.
+func _test_not_that_way_is_kept_for_the_thing_that_is_itself_the_seal(t: TestRunner) -> void:
+	var p := CityMap.period()
+	t.check(_not_that_way_case(p + 12, Vector2i(p, p + 12), true) == SeenCase.Kind.NOT_THAT_WAY,
+			"a loud thing whose own body is the seal is still not that way")
+
+## **Sorted where she stands**: a route whose line changes side and goes on along her street, and a loud thing on the
+## sidewalk it leaves, which she walks. From that sidewalk it is *cross* (the far sidewalk is open and a crosswalk is near),
+## and from across the street *fine, far*; never *not that way*.
+func _test_a_thing_where_the_route_changes_side_is_cross_from_its_side_and_fine_far_from_across(t: TestRunner) -> void:
+	var p := CityMap.period()
+	var map := _street()
+	map.lay(Vector2i(p + 2, p + 4 + 10), GameEnums.TileType.CROSSING)
+	var route := FakeLineRoute.new()
+	route.lay(Rect2i(p, p + 4, 2, 6), 0, Vector2i.DOWN, true)
+	route.lay(Rect2i(p + 4, p + 4 + 12, 2, 8), 6, Vector2i.DOWN, true)
+	var places: Array[Vector2] = [_her(2), _her(2) + Vector2(float(4) * _tile, 0.0)]
+	var expected: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.FINE_FAR]
+	var wording: Array[String] = ["on its own sidewalk, where the line leaves it, the thing is cross",
+			"across the street, where the line goes on, it is fine, far"]
+	for k in places.size():
+		var events := _Events.new(Shipped.rows(), EventSurroundings.new())
+		var thing := _thing(_her(9) + Vector2(-16.0, 0.0), 10.0, 100.0)
+		thing.beating = true
+		_everywhere(thing, events)
+		var things := SeenThings.new(events, map, NearestCrossing.new(map))
+		things.begin_walk(route)
+		things.look(_frame(places[k], 0.1, true))
+		things.look(_frame(places[k] + Vector2(0.0, 4.0), 0.1, true))
+		var found := things.nearest(_all())
+		t.check(found != null and found.case() == expected[k], wording[k])
+		events.free()
+		thing.free()
 
 ## **Loud, but across the street is for a thing across the street**: one on her own side off the sidewalk (an
 ## alley mouth) is no such thing, and is named by no case.

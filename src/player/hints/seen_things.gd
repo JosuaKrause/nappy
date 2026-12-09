@@ -14,6 +14,11 @@ extends RefCounted
 ## **Nothing is offered before her first step of the walk**, her own (she steers herself; a passer-by's push
 ## is no step), and a thing already in view then is first seen at that step: until she has walked, the walking line is the one thing she needs to read.
 ##
+## **Where a thing is sorted**: against where she stands. The route's line is her way, and where it only changes side
+## and goes on along her street a thing on the street is sorted against her own sidewalk straight on (*cross* from its side,
+## *fine, far* once she is across); where it turns off at a corner a thing straight on is *not that way*, only if that street
+## is open to her up to the thing (`OpenStreet`), or the thing is itself what shuts it.
+##
 ## **What reaches her way** (3.3): the rate of the thing's field at the top of its beat
 ## (`EventInstance.loudest_at()`), read at the middle of the lane of her sidewalk furthest from the thing,
 ## above the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`). Under the decay, walking past nets
@@ -45,6 +50,7 @@ const ON_HER_STREET_PX := float((Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH / 2
 var _events: EventManager
 var _map: CityMap
 var _crossings: NearestCrossing
+var _open_street: OpenStreet
 var _route: TutorialRoute = null
 var _route_line: RouteLine = null
 var _walked := false
@@ -59,6 +65,7 @@ func _init(events: EventManager, map: CityMap, crossings: NearestCrossing) -> vo
 	_events = events
 	_map = map
 	_crossings = crossings
+	_open_street = OpenStreet.new(map, WayBack.new(map))
 
 ## Starts a walk afresh with its tutorial route (null for none): nothing seen, nothing spent. The watchers
 ## each call it at a walk's start; a second call before any look changes nothing.
@@ -118,8 +125,13 @@ func give_back(thing: SeenThing) -> void:
 func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
 	var way := _her_way(frame)
 	var straight := way
+	var sorted_by := way
 	if way.is_the_routes():
 		straight = HerWay.straight_on(_map, frame.position(), frame.heading())
+		# Where the route's line only changes side and goes on along her street, a thing is sorted where she stands:
+		# against her own sidewalk straight on, not the line's other one.
+		if not straight.is_turned_off_by(way, CrossStreetWatcher.ALONG_COSINE):
+			sorted_by = straight
 	var present := {}
 	for event in _events.rows_in_sight():
 		if not _is_a_thing(event):
@@ -134,7 +146,7 @@ func _look_at_what_is_in_view(frame: HintFrame, seconds: float) -> void:
 		_seen[id] = true
 		if not way.covers(event.body_position()):
 			continue
-		var thing := _sort(event, way, straight)
+		var thing := _sort(event, sorted_by, straight)
 		if thing.case() != SeenCase.Kind.NONE:
 			_found.append(thing)
 	for id: Variant in _partly.keys():
@@ -219,7 +231,11 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= ON_HER_STREET_PX \
 			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
 			straight.direction_at(at)).farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
-		return SeenCase.Kind.NOT_THAT_WAY
+		# Said only where that way is open to her: beyond a seal the barrier is why she cannot go, not the noise.
+		var drawn := event.drawn_box()
+		if _open_street.is_open_through(straight, at, Rect2(event.global_position + drawn.position, drawn.size)):
+			return SeenCase.Kind.NOT_THAT_WAY
+		return SeenCase.Kind.NONE
 	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE
 
 ## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which

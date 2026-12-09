@@ -76,6 +76,11 @@ func until_it_turns_off(route: HerWay, along_cosine: float) -> HerWay:
 	var cut := clampf((corner - start()).dot(axis), 0.0, _length)
 	return HerWay.new(PackedVector2Array([start(), start() + axis * cut]), _is_the_routes)
 
+## **Whether `route`'s line turns off this way at a corner** (`until_it_turns_off()`'s test): false where the line keeps along
+## it, a change of side included, so what stands on this street is on the street her way goes on along.
+func is_turned_off_by(route: HerWay, along_cosine: float) -> bool:
+	return route._corner_off(direction_at(start()), along_cosine) != Vector2.INF
+
 ## Where the line first turns off `axis`, the start of the first piece (of a pixel or more) whose direction's cosine
 ## against it is under `along_cosine`; `Vector2.INF` for a line that keeps along it.
 func _corner_off(axis: Vector2, along_cosine: float) -> Vector2:
