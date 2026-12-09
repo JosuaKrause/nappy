@@ -41,7 +41,7 @@ func lay_a_street(first: Vector2i, length: int, down: bool) -> void:
 func tile_at(tile: Vector2i) -> GameEnums.TileType:
 	return _ground.get(tile, GameEnums.TileType.BUILDING)
 
-## Overrides CityMap.is_obstructed.
+## Overrides WorldMap.is_obstructed.
 func is_obstructed(tile: Vector2i) -> bool:
 	return _obstructed.has(tile)
 
