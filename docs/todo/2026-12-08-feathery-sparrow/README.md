@@ -6,13 +6,15 @@ priority: next
 
 **What is wrong.** The thought goes up as the stall's comes down, with the crosswalk over his street straight ahead 73 or 137 px on. A player who holds her heading or reads for a second crosses in time. A player who follows the drawn line while she reads for 1.5 s walks into his noise on every probe walk, and a player who stands for 2 s on 225 of 447: the thought has taught her that obeying did not help. The numbers are the files under `gates/` of the evidence folder `docs/evidence/feathery-sparrow-dog-walker-crossing-2026-12-08/`.
 
-**Open: the gate.** The line-following reader at 1.5 s and the standing reader at 2 s over the walking decay on at most 5 of 450 seeds (day 1; 1 to 150 and 1000 to 1299), without losing the rest of the plan's gates, and with the game's twelve runs (`game-runs-after.txt` in the evidence folder) as the check the probe cannot make.
+**Open: the gate.** The line-following reader at 1.5 s and the standing reader at 2 s over the walking decay on at most 5 of 450 seeds (day 1; 1 to 150 and 1000 to 1299), without losing the rest of the plan's gates, and with the game's twelve runs (`game-runs-send-in-view.txt` in the evidence folder) as the check the probe cannot make.
 
 **Candidates, in the planners' order.**
 1. His thought at his first partial sight, earlier than his whole sight.
 2. The dog's stop, with the send moved.
 3. The cloud pointing at the crosswalk straight ahead.
 
-**Also open in this entry** (the record's departures, for the planners): the crash's *not that way* on day 2 lost on 9 of 450 walks to part (f)'s rest; a runner meets him on his street; the game sends him late on seeds 5152, 71717 and 5165, so his thought there is *keep away*; the sidewalk-is-blocked thought replaces lesson (2)'s *not that way* after 0.13 s on seed 5152.
+**Also open in this entry** (the record's departures, for the planners): the crash's *not that way* on day 2 lost on 9 of 450 walks to part (f)'s rest; a runner meets him on his street.
+
+**Also in this entry:** `the-probes-camera-leads-her-too-far.md`, the probe's camera and the walk rig's, which lead her 6 px more than the windowed game's.
 
 **Order.** Step 3 of the olive-yak plan ("Not that way only where that way is open") is its neighbor.
