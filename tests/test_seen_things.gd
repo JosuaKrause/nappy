@@ -87,6 +87,10 @@ func _everywhere(thing: FakeEvent, events: _Events) -> void:
 	events.shown.append(thing)
 	events.whole[thing] = true
 
+## The looks a *not that way* waits: the seconds it is offered after the first look that sorts the thing, at a tenth of a second a look.
+func _waited_looks() -> int:
+	return roundi(SeenThings.NOT_THAT_WAY_AFTER_SECONDS / SeenThings.LOOK_EVERY_SECONDS)
+
 ## Looks `looks` times at her walking at `her`, a tenth of a second apart: the first look is the one that first sorts what
 ## is in view, and `looks` is how many have passed.
 func _look_for(things: SeenThings, her: Vector2, looks: int) -> void:
@@ -389,7 +393,7 @@ func _not_that_way_case(thing_row: int, seal_at: Vector2i, thing_is_the_seal: bo
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map))
 	things.begin_walk(_route_that_turns_off_early())
-	_look_for(things, _her(2), 12)
+	_look_for(things, _her(2), _waited_looks() + 2)
 	var found := things.nearest(_all())
 	events.free()
 	thing.free()
@@ -582,8 +586,8 @@ func _test_not_that_way_waits_a_second_from_the_first_sort(t: TestRunner) -> voi
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map))
 	things.begin_walk(_route_that_turns_off_early())
-	_look_for(things, _her(2), 10)
-	t.check(things.nearest(_all()) == null, "a thing first sorted not that way is not offered in the first 0.9 s")
+	_look_for(things, _her(2), _waited_looks())
+	t.check(things.nearest(_all()) == null, "a thing first sorted not that way is not offered before its second is out")
 	_look_for(things, _her(2), 1)
 	var found := things.nearest(_all())
 	t.check(found != null and found.case() == SeenCase.Kind.NOT_THAT_WAY, "and is offered a second after its first sort")
@@ -600,7 +604,7 @@ func _test_the_wait_is_counted_from_the_first_sort_whatever_its_case(t: TestRunn
 	_everywhere(thing, events)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map))
 	things.begin_walk(_route_that_turns_off_early())
-	_look_for(things, _her(2), 15)
+	_look_for(things, _her(2), _waited_looks() + 5)
 	t.check(things.nearest(_all()) == null, "a quiet thing is offered in no case")
 	thing.field_peak = 5.0
 	_look_for(things, _her(2), 1)
@@ -623,11 +627,11 @@ func _test_the_wait_is_counted_from_the_first_sort_and_not_from_first_sight(t: T
 	route.lay(Rect2i(p, p + 16, 12, 2), 12, Vector2i.RIGHT, true)
 	var things := SeenThings.new(events, map, NearestCrossing.new(map))
 	things.begin_walk(route)
-	_look_for(things, _her(0), 15)
+	_look_for(things, _her(0), _waited_looks() + 5)
 	t.check(things.nearest(_all()) == null, "a thing beyond the ten tiles her way reaches is sorted by no look")
-	_look_for(things, _her(8), 5)
+	_look_for(things, _her(8), _waited_looks())
 	t.check(things.nearest(_all()) == null, "and once her way reaches it, it waits its second from that look")
-	_look_for(things, _her(8), 6)
+	_look_for(things, _her(8), 2)
 	t.check(things.nearest(_all()) != null, "and is offered when the second has passed")
 	events.free()
 	thing.free()

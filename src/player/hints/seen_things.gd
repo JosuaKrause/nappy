@@ -56,10 +56,11 @@ const ON_HER_SIDEWALK_PX := 48.0
 ## the far curb.
 const ON_HER_STREET_PX := float((Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH / 2) * Tuning.TILE_SIZE)
 ## How long after the first look that sorts a thing a *not that way* is offered, in seconds: the second a thought must
-## stand to be read (`HintWatch.STAND_SECONDS`, which it mirrors so the sorter does not depend on the watch). Measured
-## on the day 1 and day 2 walks, the longest lead a thing has over the thought that replaces its *not that way* is a
-## second; the length claims no guarantee beyond that.
-const NOT_THAT_WAY_AFTER_SECONDS := 1.0
+## stand to be read (`HintWatch.STAND_SECONDS`, which it mirrors so the sorter does not depend on the watch) and a margin
+## of 0.2 s, since the thought that replaces a standing *not that way* at once (a thought that asks a move) can come
+## 1.1 s after the thing is first sorted. Measured on the day 1 and day 2 walks at the three places of her sidewalk, not
+## guaranteed: a longer lead than the length would be a flash.
+const NOT_THAT_WAY_AFTER_SECONDS := 1.2
 ## What a look's clock may fall short of that second by: ten looks of a tenth add up to a hair under it.
 const CLOCK_SLACK := 0.001
 

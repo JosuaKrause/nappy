@@ -1728,7 +1728,7 @@ func _route_that_turns_off() -> FakeLineRoute:
 ## `her`, and answers the last.
 func _asked_for_a_second(watcher: SeenThingWatcher, her: Vector2) -> bool:
 	var asked := false
-	for i in 14:
+	for i in roundi(SeenThings.NOT_THAT_WAY_AFTER_SECONDS / SeenThings.LOOK_EVERY_SECONDS) + 4:
 		asked = watcher.asks(HintFrame.new(her if i == 0 else her + Vector2(0.0, 4.0), Vector2.DOWN, 0.1, true))
 	return asked
 
