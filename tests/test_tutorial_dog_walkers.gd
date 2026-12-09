@@ -8,7 +8,8 @@ extends RefCounted
 ## each on the path it sent (`EventsAhead._send_down_her_line()`); only a dog walker the director
 ## sent counts, never one placed at dawn.
 ##
-## **Walking, the first is in her view before she is on its street**, on every seed: she has not turned onto it when
+## **Walking, the first is in her view before she is on its street**, on every seed, from the middle of her sidewalk and 18 px
+## toward his street (`tests/tutorial_walk_rig.gd`'s `placed_aside()`): she has not turned onto it when
 ## it first comes into view, and is at the latest in the junction box before it, where that street's crosswalk is,
 ## with the crosswalk ahead of her. It is sent when she is seven tiles short of the end of lesson (2)'s street
 ## (`EventDirector.LESSON_WALKER_SEND_TILES`), so that its thought goes up as the stall's comes down; that is a count
@@ -24,18 +25,26 @@ extends RefCounted
 
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
 
+## How far she walks from the middle of her sidewalk on lesson (2)'s street in the third walk, toward lesson (3)'s
+## street, in px: the room she has either way on a 64 px sidewalk with a 28 px body. His drawing at the far end of his
+## street is in her view from there on the layouts where his street runs the way she looks, which the middle of the
+## sidewalk clears by a fraction of a px, so he is sent from the corner past that end and not nowhere until she has
+## turned onto his street.
+const ROOM_ASIDE := 18
+
 func run(t: TestRunner) -> void:
 	var walked := 0
 	var reach := within_its_reach()
-	for pace: Array in [["walks", Tuning.WALK_SPEED], ["runs", Tuning.RUN_SPEED]]:
-		walked += _walk_the_seeds(t, str(pace[0]), float(pace[1]), reach)
+	for pace: Array in [["walks", Tuning.WALK_SPEED, 0.0], ["runs", Tuning.RUN_SPEED, 0.0],
+			["walks %d px toward his street" % ROOM_ASIDE, Tuning.WALK_SPEED, float(ROOM_ASIDE)]]:
+		walked += _walk_the_seeds(t, str(pace[0]), float(pace[1]), reach, float(pace[2]))
 	t.check(walked > 0, "there were tutorial routes to walk (%d)" % walked)
 
 ## Every seed's walk at `speed`: the number of seeds that had a route.
-func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float) -> int:
+func _walk_the_seeds(t: TestRunner, pace: String, speed: float, reach: float, aside: float) -> int:
 	var walked := 0
 	for seed_value in Rig.seeds():
-		var met := Rig.walk(t, seed_value, Rig.AS_IN_PLAY, speed)
+		var met := Rig.walk(t, seed_value, Rig.AS_IN_PLAY, speed, Callable(), aside)
 		if met.is_empty():
 			continue
 		walked += 1

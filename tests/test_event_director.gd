@@ -127,6 +127,11 @@ func run(t: TestRunner) -> void:
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_coming_to_lesson_three_the_dog_walker_comes_from_the_streets_far_end(t)
 	_test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_it(t)
+	_test_his_drawing_in_her_view_at_the_far_end_does_not_hold_him_back(t)
+	_test_a_runner_does_not_hold_him_back_either(t)
+	_test_a_step_toward_the_wall_at_the_mark_does_not_hold_him_back(t)
+	_test_the_edge_of_her_view_is_found_to_the_step(t)
+	_test_a_route_with_no_corner_past_the_far_end_sends_him_from_the_far_end(t)
 	_test_ground_that_stops_the_run_does_not_skip_the_reach(t)
 	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
 	_test_going_to_the_park_the_dog_walker_waits_for_seven_tiles_short_of_the_stalls_street_end(t)
@@ -1641,6 +1646,9 @@ class FakeTutorialRoute extends TutorialRoute:
 	var beside := Vector2i.ZERO
 	## The row of lesson (2)'s street she leaves it by walking north, its last; -1 for a route with no lesson (2).
 	var stalls_street_end := -1
+	## The point his way is searched from (`the_ground_his_way_may_be_searched_from()`); none for a route whose ground
+	## gives no corner past the far end.
+	var searched_from := Vector2.INF
 
 	func _init() -> void:
 		super(null, null, [] as Array[StreetNetwork.Segment], [] as Array[Vector2i],
@@ -1673,6 +1681,9 @@ class FakeTutorialRoute extends TutorialRoute:
 	## Overrides TutorialRoute.lies_toward_the_park.
 	func lies_toward_the_park(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM and tile.y < LESSON_ROWS.y
+	## Overrides TutorialRoute.the_ground_his_way_may_be_searched_from.
+	func the_ground_his_way_may_be_searched_from(_lesson: TutorialLessons.Lesson) -> Vector2:
+		return searched_from
 	## Overrides TutorialRoute.way_toward_her_along.
 	func way_toward_her_along(_lesson: TutorialLessons.Lesson,
 			homeward := false) -> PackedVector2Array:
@@ -1809,6 +1820,123 @@ func _test_part_of_the_street_in_view_the_dog_walker_is_created_at_the_edge_of_i
 			"everything it draws is out of her view where it is created (%v)" % path[0])
 	t.check(path[0].y > far.y + TILE and path[0].y < near.y,
 			"on his street, nearer her than the far end (%v, the far end %v)" % [path[0], far])
+
+## The dog walker's drawn box relative to his feet, and the footprint his creation is judged by.
+static func _his_drawing() -> Rect2:
+	return EventFootprints.footprint_of(Shipped.rows().by_id("dog_walker"))
+
+## **How far her view stands from lesson (3)'s street's far end when his dog walker is sent**: the placement view's
+## near edge (`VisibleView.placement_view()`, the camera's view grown by `margin`) set so that his drawing at the
+## far end lies `in_view` px inside it (negative: clear of it), and what the director hands out on its first ask
+## with her south of the street, walking north toward it: `{"due", "view"}`. `searched_from` is the route's corner
+## past the far end, two tiles on, or none.
+static func _sent_with_his_drawing_at_the_far_end_in_view_by(in_view: float, margin := 0.0,
+		searched_from := true) -> Dictionary:
+	var route := FakeTutorialRoute.new()
+	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var near := _turned(Vector2i(4, LESSON_ROWS.y - 1), true)
+	route.way = PackedVector2Array([far, near])
+	if searched_from:
+		route.searched_from = far + Vector2.UP * (TILE * 2.0)
+	var director := _day_one(_street(), route)
+	var her := _turned(Vector2i(4, LESSON_ROWS.y + 4), true)
+	var view := VisibleView.new()
+	var edge := far.y + _his_drawing().end.y - in_view
+	view.look(Rect2(Vector2(her.x - Tuning.VIEW_HALF_EXTENT.x, edge + margin),
+			Tuning.VIEW_HALF_EXTENT * 2.0), null, margin)
+	return {"due": director.due(30.0, her, Vector2.UP * Tuning.WALK_SPEED, view), "view": view}
+
+## Whether everything he draws, created at `at`, is out of the placement view.
+static func _he_is_out_of_sight_at(view: VisibleView, at: Vector2) -> bool:
+	var drawing := _his_drawing()
+	return not view.placement_view().intersects(Rect2(at + drawing.position, drawing.size))
+
+## **His drawing at the far end a few px in her view does not hold him back**: the corner past the far end, two tiles
+## on, is out of her sight, so he is sent on the first ask there and created on the last point before her view, at its
+## edge, with everything he draws out of it, and not refused until she has turned onto his street. Searched from the
+## far end, where his drawing is in her view, nothing is sent.
+func _test_his_drawing_in_her_view_at_the_far_end_does_not_hold_him_back(t: TestRunner) -> void:
+	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(3.0)
+	var due: Array = sent["due"]
+	t.check(due.size() >= 2, "with his drawing 3 px in her view at the far end he is sent on the first ask")
+	if due.size() < 2:
+		return
+	var at := (due[1] as PackedVector2Array)[0]
+	t.check(_he_is_out_of_sight_at(sent["view"], at),
+			"everything he draws is out of her view where he is created (%v)" % at)
+	t.check(at.y < far.y,
+			"on the corner side of the far end, since the far end itself is in view (%v, the far end %v)" % [at, far])
+
+## **A runner does not hold him back either**: her view's margin grows with her speed
+## (`VisibleView.margin_after()`, at `Tuning.RUN_SPEED` a tick's travel), so the margin her placement view stands off
+## her camera's view by is wider at a run than at a walk, and his drawing a few px in it at the far end is sent as
+## it is at a walk.
+func _test_a_runner_does_not_hold_him_back_either(t: TestRunner) -> void:
+	var run_margin := VisibleView.margin_after(Tuning.RUN_SPEED / float(Engine.physics_ticks_per_second))
+	var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(3.0, run_margin)
+	var due: Array = sent["due"]
+	t.check(due.size() >= 2, "with the margin of a run (%.1f px) and his drawing 3 px in her placement view he is sent on the first ask"
+			% run_margin)
+	if due.size() >= 2:
+		t.check(_he_is_out_of_sight_at(sent["view"], (due[1] as PackedVector2Array)[0]),
+				"everything he draws is out of her view where he is created")
+
+## **A step toward the wall at the mark does not hold him back**: her place across her sidewalk gives her 18 px either
+## way (`Tuning.SIDEWALK_WIDTH` tiles wide, her body `Tuning.PLAYER_BODY_RADIUS` either side), and the look-ahead of
+## her camera (`Stroller.CAMERA_LOOK_AHEAD` along her new facing, eased at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second
+## over the 0.2 s she takes to cross to the wall) has moved her view by what it eases to in that time, so her view
+## stands that far and her room further toward his street than where his drawing at the far end just clears it.
+func _test_a_step_toward_the_wall_at_the_mark_does_not_hold_him_back(t: TestRunner) -> void:
+	var room := float(Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE) * 0.5 - Tuning.PLAYER_BODY_RADIUS
+	var eased := 0.0
+	for _tick in int(0.2 * float(Engine.physics_ticks_per_second)):
+		eased = lerpf(eased, Stroller.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y,
+				Stroller.CAMERA_LOOK_AHEAD_EASE / float(Engine.physics_ticks_per_second))
+	var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(eased + room)
+	var due: Array = sent["due"]
+	t.check(due.size() >= 2, "with her view %.0f px nearer his street than where his drawing at the far end clears it, he is sent on the first ask"
+			% (eased + room))
+	if due.size() >= 2:
+		t.check(_he_is_out_of_sight_at(sent["view"], (due[1] as PackedVector2Array)[0]),
+				"everything he draws is out of her view where he is created")
+
+## **The edge of her view is found to the step**: with her view moved a px at a time across her 36 px of room
+## (18 px either way of where his drawing at the far end just clears it), he is created with everything he draws out of
+## her view and no further from its edge than 4 px and the px the siting keeps clear of it
+## (`VisibleView.CLEAR_MARGIN`): 4 px of his start is a tenth of a second of his walk, so his thought goes up as late
+## on every place she stands at, where a half tile (16 px) puts it a few tenths either way.
+func _test_the_edge_of_her_view_is_found_to_the_step(t: TestRunner) -> void:
+	var worst := 0.0
+	var wrong: Array[float] = []
+	var drawing := _his_drawing()
+	for in_view in range(-18, 19):
+		var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(float(in_view))
+		var due: Array = sent["due"]
+		if due.size() < 2:
+			wrong.append(float(in_view))
+			continue
+		var view: VisibleView = sent["view"]
+		var at := (due[1] as PackedVector2Array)[0]
+		var gap := view.placement_view().position.y - (at.y + drawing.end.y)
+		worst = maxf(worst, gap)
+		if gap < 0.0:
+			wrong.append(float(in_view))
+	t.check(wrong.is_empty(), "he is sent, out of her view, with her view at every px of her room (wrong at %s)" % [wrong])
+	t.check(worst <= 4.0 + VisibleView.CLEAR_MARGIN,
+			"and no further from the edge of her view than 4 px and the siting's margin (%.1f px)" % worst)
+
+## **Where the route gives no corner past the far end, he is sent from the far end where it is out of her sight**: the
+## search runs from the far end as it does walking home, with the street's near end in her view.
+func _test_a_route_with_no_corner_past_the_far_end_sends_him_from_the_far_end(t: TestRunner) -> void:
+	var far := _turned(Vector2i(4, LESSON_ROWS.x), true)
+	var sent := _sent_with_his_drawing_at_the_far_end_in_view_by(-40.0, 0.0, false)
+	var due: Array = sent["due"]
+	t.check(due.size() >= 2, "with his drawing clear of her view at the far end and no corner past it he is sent")
+	if due.size() >= 2:
+		var at := (due[1] as PackedVector2Array)[0]
+		t.check(at.y >= far.y and _he_is_out_of_sight_at(sent["view"], at),
+				"from the far end or his way past it, out of her view (%v, the far end %v)" % [at, far])
 
 ## **A run of places out of her sight that the ground stops, not her view, is held to the reach as the
 ## far end is**: with ground he may not stand on (a stretch of road) two tiles in from the far end of his

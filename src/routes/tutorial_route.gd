@@ -402,6 +402,27 @@ func way_toward_her_along(lesson: TutorialLessons.Lesson,
 	var far := other if near == one else one
 	return PackedVector2Array([near, far]) if homeward else PackedVector2Array([far, near])
 
+## **Where lesson (3)'s dog walker's way may be searched from, going to the park**: the middle of the sidewalk
+## tile `CORNER_DEPTH_TILES` on from the far end of his way (`way_toward_her_along()`, its first point), along the
+## same row, on the far side of the junction corner past that end. Created there he walks onto his street at once,
+## so the director may put him on the first point of the way out of her sight even where his drawing at the far end
+## is in her view, which a few px of her place across her sidewalk are enough to bring about. `Vector2.INF` for a
+## crossing, a route too short for the lesson, and ground there that is not sidewalk. **Answered by the route, not a
+## constant in the director**: the corner's depth is a fact of the route's ground, and a number in the director
+## would restate the city's geometry and go stale in silence.
+func the_ground_his_way_may_be_searched_from(lesson: TutorialLessons.Lesson) -> Vector2:
+	var way := way_toward_her_along(lesson)
+	if way.size() < 2:
+		return Vector2.INF
+	var past := way[0] + way[1].direction_to(way[0]) * (Tuning.TILE_SIZE * float(CORNER_DEPTH_TILES))
+	if _map.tile_at(_map.world_to_tile(past)) != GameEnums.TileType.SIDEWALK:
+		return Vector2.INF
+	return past
+
+## How deep the junction corner is past the end of a lesson street, in tiles: the two tiles the line's sidewalk
+## goes on round the corner before the street across the junction begins.
+const CORNER_DEPTH_TILES := 2
+
 ## **The sidewalk she walks along `segment`**, a lesson street: the band of its tile rect
 ## (`Corridor.sidewalk_bands()`) the line keeps to, which the day's tree walks
 ## (`line_ground()`). An empty rect for a street the route does not run down.

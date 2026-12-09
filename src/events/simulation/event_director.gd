@@ -1205,7 +1205,8 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 ## (`EventsAhead._send_down_her_line()`), so it is counted as sent only on a path it is created on.
 ## On the street it is sent down her line as any is (`_sited()`). Where that has no room, and from
 ## the route's start to the street, it comes down the line's sidewalk of lesson (3)'s street from its
-## far end or the edge of her view (`_down_the_lessons_street()`), set off so that it is in her view
+## far end or the edge of her view, going to the park searched from the corner past the far end
+## (`_down_the_lessons_street()`), set off so that it is in her view
 ## while she is short of the junction box before the street, where its crosswalk is: a street a block
 ## long is shorter than the view is wide, so down her line from the street is often past its far end,
 ## where a T or a calm zone has no sidewalk.
@@ -1255,11 +1256,15 @@ func _is_far_from_the_end_of_the_stalls_street(tile: Vector2i) -> bool:
 ## walks (`homeward` or not) to the end she comes onto it at and on past it as far again, cut to the
 ## ground it walks (`TutorialRoute.way_toward_her_along()`). **Going to the park he is created as far
 ## along that way as the way stays out of her sight**: the first point of it she can see ends the run
-## that starts at the street's far end, and he is created on the last point before it, at the edge of
+## that starts at the corner past the street's far end (`TutorialRoute.the_ground_his_way_may_be_searched_from()`;
+## the far end where the route has no such point or it is not out of her sight) and is looked at every
+## `LESSON_WALKER_SEARCH_STEP`, and he is created on the last point before it, at the edge of
 ## her view (`PendingWarning.furthest_out_of_sight_along()`), so that he walks into it wholly while she
 ## is still on the street before the street's junction box, where its crosswalk is, as soon as any of
-## his street is in her view, and not only after he has walked its length. **Where none of his way is
-## in her view yet, and walking home always,** he is created at the far end. The place he is created at
+## his street is in her view, and not only after he has walked its length. **Searched from the corner,
+## where she stands across her sidewalk does not move where he is created**: his drawing a px or two in her
+## view at the far end puts him on the corner past it, not nowhere until she has turned onto his street.
+## **Where none of his way is in her view yet, and walking home always,** he is created at the far end. The place he is created at
 ## (a run the ground stopped included) is no further from the view's centre than
 ## `_lesson_walker_reach()`, so it is still on the street when she meets it. Empty where the far end is
 ## in her sight, or where the path would come through a region door or a placed plan's room
@@ -1271,12 +1276,20 @@ func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, homeward)
 	if way.size() < 2:
 		return PackedVector2Array()
-	var start := PendingWarning.furthest_out_of_sight_along(_map, def, at, way[0], way[1], view)
+	var start := Vector2.INF
+	var corner := Vector2.INF if homeward \
+			else _tutorial.the_ground_his_way_may_be_searched_from(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+	if corner != Vector2.INF:
+		start = PendingWarning.furthest_out_of_sight_along(_map, def, at, corner, way[1], view,
+				LESSON_WALKER_SEARCH_STEP)
+	if start == Vector2.INF:
+		start = PendingWarning.furthest_out_of_sight_along(_map, def, at, way[0], way[1], view)
 	if start == Vector2.INF:
 		return PackedVector2Array()
 	# Walking home, and where none of his way is in her view, he is created at the far end; otherwise
-	# at the last point before her view, or before whatever stopped the run on the ground. Either way
-	# the place must be within reach of the view's centre.
+	# at the last point before her view, or before whatever stopped the run on the ground, which may be
+	# the corner past the far end he is searched from. Either way the place must be within reach of the
+	# view's centre.
 	if homeward or start.is_equal_approx(way[1]):
 		start = way[0]
 	var centre := view.camera_view().get_center() \
@@ -1312,6 +1325,13 @@ const LESSON_WALKER_HEAD_START := 2.5
 ## and his noise is on her first; sent later she has less of the street to reach the stripes in (the measurement is
 ## the decision record's, `docs/decisions/2026-12-08-feathery-sparrow.md`).
 const LESSON_WALKER_SEND_TILES := 7
+
+## **How far apart the points of lesson (3)'s dog walker's way are looked at for the edge of her view**, going to the
+## park: 4 px, so that where he is created follows the edge of her view to within 4 px wherever she walks
+## across her sidewalk. A half tile (`PendingWarning.furthest_out_of_sight_along()`'s step) puts his start on a
+## 16 px grid while the edge moves with her, and his thought then goes up a tenth of a second or more later or earlier
+## with her place.
+const LESSON_WALKER_SEARCH_STEP := 4.0
 
 ## **How soon a turn of the clock that sent nothing is asked again**: a second of her walking, the
 ## cadence every siting that waits for ground is asked again on, lesson (3)'s dog walker excepted

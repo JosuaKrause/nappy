@@ -59,9 +59,10 @@ static func seeds() -> Array[int]:
 ## and answers the callable that is called with her position, her facing and the step's seconds before
 ## each step of the way out to the park (not the way home), for a suite that holds what a watcher asks
 ## of the walk. Her camera leads her as in play, or by `ahead` px along her facing
-## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is).
+## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is). `aside` is her place across her
+## sidewalk on lesson (2)'s street, in px from the middle toward lesson (3)'s street (`placed_aside()`).
 static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
-		speed := Tuning.WALK_SPEED, watching := Callable()) -> Array[Dictionary]:
+		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
 	var met: Array[Dictionary] = []
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
@@ -95,7 +96,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	RunCity.events(city).use_view_focus(focus)
 	var last_centre := [Vector2.INF]
 	var last_travel := [0.0]
-	var path := _to_the_park(city, route)
+	var path := placed_aside(_to_the_park(city, route), route, city.map(), aside)
 	if route and path.size() >= 2:
 		player.global_position = city.map().doorstep_world_position()
 		var seen := {}
@@ -196,6 +197,34 @@ static func _to_the_park(city: City, route: TutorialRoute) -> Array[Vector2]:
 		if best.x >= 0:
 			points.append(map.tile_to_world(best))
 	return points
+
+## **Her way with her place across her sidewalk on lesson (2)'s street moved `aside` px**, toward lesson (3)'s street
+## (the direction of his way, `TutorialRoute.way_toward_her_along()`, never a direction on the screen; negative is away
+## from it): every point of the row she walks the street's sidewalk along, after the one she lands on from her first
+## crossing, the corner she steps across his street from included, so that a walker who crosses there crosses along her
+## own row. She has 18 px either way (a 64 px sidewalk, a 28 px body). `points` as it is for no `aside`.
+static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: CityMap,
+		aside: float) -> Array[Vector2]:
+	var moved: Array[Vector2] = []
+	moved.append_array(points)
+	var his_way := route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM) if route else PackedVector2Array()
+	if aside == 0.0 or his_way.size() < 2:
+		return moved
+	var toward := his_way[1].direction_to(his_way[0])
+	var landed := false
+	for i in moved.size():
+		var on_her_row := absf((moved[i] - his_way[1]).dot(toward) + Tuning.TILE_SIZE * 1.5) < 4.0
+		if landed and not on_her_row:
+			break
+		if not on_her_row:
+			continue
+		var tile := map.world_to_tile(moved[i] - toward * 4.0)
+		if not landed and route.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) < 0:
+			continue
+		if landed:
+			moved[i] += toward * aside
+		landed = true
+	return moved
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 		follow: FollowCamera, speed: float, watch := Callable()) -> void:

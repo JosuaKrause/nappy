@@ -37,6 +37,7 @@ const BEARINGS := 48
 func run(t: TestRunner) -> void:
 	_test_open_ground_over_every_bearing_and_camera(t)
 	_test_her_own_sidewalk_on_real_cities(t)
+	_test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t)
 	_test_the_road_and_the_lane(t)
 	_test_the_patrol_sent_down_the_road(t)
 	_test_the_lane_at_the_ends_of_the_road(t)
@@ -190,6 +191,37 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 						instance.free()
 	t.check(placed > 100 and popped.is_empty(),
 			"on real cities, nothing any of %d sidewalk arrivals draws is in view on its first frame%s"
+			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
+
+## **Lesson (3)'s dog walker, created along his way at the edge of her view, every 4 px, from a corner past his street's
+## far end** (`PendingWarning.furthest_out_of_sight_along()`, `EventDirector.LESSON_WALKER_SEARCH_STEP`): on the real cities'
+## arterial sidewalk, a way from a point out of her sight toward her, with her at each of the places along it and every
+## camera: wherever he is created, nothing he draws is in view on his first frame.
+func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t: TestRunner) -> void:
+	var placed := 0
+	var popped: Array[String] = []
+	var row := Shipped.rows().by_id("dog_walker").as_sent_ahead()
+	for seed_value in SEEDS:
+		var map := CityGenerator.generate(seed_value)
+		var start := CrowdLanes.arterial_pavement(map)
+		var from := start
+		var to := start + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
+		for k in range(1, 16):
+			var her := start + Vector2(0.0, float(k) * Tuning.TILE_SIZE * 3.0)
+			if not map.in_bounds(map.world_to_tile(her)):
+				continue
+			for view in _views(her):
+				var at := PendingWarning.furthest_out_of_sight_along(map, row, her, from, to, view,
+						EventDirector.LESSON_WALKER_SEARCH_STEP)
+				if at == Vector2.INF:
+					continue
+				var instance := _arrival(row, at, her, PackedVector2Array([at, to * 2.0 - from]))
+				placed += 1
+				if _drawn_in(view, instance) and popped.size() < 3:
+					popped.append("seed %d at %v, her at %v" % [seed_value, at, her])
+				instance.free()
+	t.check(placed > 20 and popped.is_empty(),
+			"on real cities, nothing he draws, created along his way every 4 px, is in view on his first frame (%d placed)%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
 ## The fire engine on its road, from every point up its street she may stand at, day 13's column

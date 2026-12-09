@@ -1678,8 +1678,9 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   the park, `EventDirector` hands out nothing but day one's two rigged dog walkers (PLAYTEST-05 6):
   the first toward her on lesson (3)'s street on her way out, the second on that street again on her
   walk home. Each is sent down her line where that has room and otherwise down the line's sidewalk
-  of the street, the first from its far end or from the edge of her view where part of the street is
-  in it, the second from its far end (a street a block long is shorter than the view is wide, so down
+  of the street, the first from the corner past its far end (two tiles on, the route's answer) or from the
+  edge of her view where part of the street is in it, searched every 4 px so that where she stands across her
+  sidewalk does not move him, the second from its far end (a street a block long is shorter than the view is wide, so down
   her line is often past its far end, where a T or a calm zone has no sidewalk). The first is set off once she is seven tiles
   short of the end of lesson (2)'s street (`EventDirector.LESSON_WALKER_SEND_TILES`, counted along her route by
   `TutorialRoute.steps_short_of()`), so that his thought goes up as the market stall's comes down and the

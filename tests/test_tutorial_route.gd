@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	_test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_out(t, map)
 	_test_the_line_crosses_lesson_fours_street_and_ends_beside_the_park(t, map)
 	_test_the_steps_short_of_a_lessons_street_count_to_its_end(t, map)
+	_test_his_way_is_searched_from_the_corner_two_tiles_past_the_far_end(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
 	_test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t, map)
 	_test_the_route_is_read_from_the_laid_ground(t)
@@ -481,6 +482,31 @@ func _test_the_steps_short_of_a_lessons_street_count_to_its_end(t: TestRunner, m
 	t.check(route.steps_short_of(lesson, Vector2i(-5, -5)) == -1, "off the route it is -1")
 	t.check(_route(map).steps_short_of(lesson, rect.position) == -1,
 			"a route with no lesson (2) has no street to be short of")
+
+## **Lesson (3)'s dog walker's way is searched from the corner two tiles past its far end**: on the row of his way
+## (`way_toward_her_along()`), two tiles on from its first point away from its second, on sidewalk; none for a
+## crossing and for a route with no lesson (3), and none where the ground there is not sidewalk.
+func _test_his_way_is_searched_from_the_corner_two_tiles_past_the_far_end(t: TestRunner,
+		map: CityMap) -> void:
+	var route := _lesson_route(map)
+	var lesson := TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM
+	var way := route.way_toward_her_along(lesson)
+	var corner := route.the_ground_his_way_may_be_searched_from(lesson)
+	var outward := way[1].direction_to(way[0])
+	t.check(corner != Vector2.INF and corner.is_equal_approx(way[0] + outward * float(Tuning.TILE_SIZE * 2)),
+			"it is two tiles on from the far end of his way, away from her (%v, the far end %v)" % [corner, way[0]])
+	t.check(corner != Vector2.INF and map.tile_at(map.world_to_tile(corner)) == GameEnums.TileType.SIDEWALK
+			and absf((corner - way[0]).dot(Vector2(outward.y, -outward.x))) < 0.01,
+			"on the sidewalk, on the row of his way")
+	t.check(route.the_ground_his_way_may_be_searched_from(TutorialLessons.Lesson.CROSSING_WITH_CARS) == Vector2.INF,
+			"a crossing has none")
+	t.check(_route(map).the_ground_his_way_may_be_searched_from(lesson) == Vector2.INF,
+			"a route with no lesson (3) has none")
+	var shut := _street_map()
+	var shut_route := _lesson_route(shut)
+	shut.fill_rect(Rect2i(shut.world_to_tile(corner), Vector2i.ONE), GameEnums.TileType.ROAD)
+	t.check(shut_route.the_ground_his_way_may_be_searched_from(lesson) == Vector2.INF,
+			"ground there that is not sidewalk gives none")
 
 ## **The line changes side across lesson (4)'s street at its start**, so the sidewalk she arrives
 ## toward is the far one, which the van shuts, **crosses a carriageway again at that street's far
