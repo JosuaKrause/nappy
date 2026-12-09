@@ -37,6 +37,12 @@ extends RefCounted
 ##   and whether that one's thought was said. A walk is `lost` when a *not that way* thought was said and another thing
 ##   of its row was passed with no thought.
 ##
+## `GLOW_ASIDE=<px>` puts her place across her sidewalk on lesson (2)'s street that many px from its middle toward lesson (3)'s
+## street (never a screen direction; negative is away from it; 18 either way is the room she has), as
+## `tests/tutorial_walk_rig.gd`'s `placed_aside()` moves it. `DOGSENT` ends with the second of the send's mark, the seconds
+## he was sent after it, how many px past the far end of his street he was created and her place aside; `DOGSENTSUMMARY`
+## names every walk sent more than 0.3 s after the mark.
+##
 ## `GLOW_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
@@ -161,7 +167,28 @@ func run(t: TestRunner) -> void:
 		_say_what_held(day, crowd, mode, kept)
 		_say_the_blocked(day, crowd, mode, kept)
 		_say_the_first_ask(day, crowd, mode, kept)
+		_say_the_dog_sent(day, crowd, mode, kept)
 	t.check(true, "a probe asserts nothing")
+
+## `DOGSENTSUMMARY`: the walks lesson (3)'s dog walker was sent more than 0.3 s after the mark (`EventDirector.LESSON_WALKER_SEND_TILES`
+## tiles short of the end of lesson (2)'s street), each seed with its seconds late, and the walks he was never sent on.
+static func _say_the_dog_sent(day: int, crowd: bool, mode: Mode, results: Array) -> void:
+	var late: Array[String] = []
+	var never: Array[String] = []
+	var sent := 0
+	for entry: Dictionary in results:
+		if entry.is_empty():
+			continue
+		var told: Dictionary = entry.get("dog_sent", {})
+		if told.is_empty():
+			never.append(str(int(entry["seed"])))
+			continue
+		sent += 1
+		if float(told["late"]) > 0.3:
+			late.append("%d (%.1f s)" % [int(entry["seed"]), float(told["late"])])
+	print("DOGSENTSUMMARY day %d [%s] %s, %d walks: sent on %d; sent more than 0.3 s after the mark on %d: %s; never sent: %s" % [
+			day, "crowd" if crowd else "bare", Mode.keys()[mode], results.size(), sent, late.size(),
+			", ".join(late) if not late.is_empty() else "none", " ".join(never) if not never.is_empty() else "none"])
 
 ## What the walks of one kind held, tallied from the lines each said and did not have refunded.
 static func _say_what_held(day: int, crowd: bool, mode: Mode, results: Array) -> void:
@@ -357,6 +384,13 @@ class Walk:
 	var _react := float(OS.get_environment("GLOW_REACT")) if OS.get_environment("GLOW_REACT") != "" else 0.0
 	## EXPERIMENT: the reading walker stands where his thought found her (`GLOW_STAND=1`) rather than walking on.
 	var _stands_to_read := OS.get_environment("GLOW_STAND") != ""
+	## Her place across her sidewalk on lesson (2)'s street, in px from its middle toward lesson (3)'s street (`GLOW_ASIDE`;
+	## negative is away from it).
+	var _aside := float(OS.get_environment("GLOW_ASIDE")) if OS.get_environment("GLOW_ASIDE") != "" else 0.0
+	## The second she first stood within `EventDirector.LESSON_WALKER_SEND_TILES` of the end of lesson (2)'s street, the
+	## send's mark; -1 before it.
+	var _mark := -1.0
+	var _dog_sent := {}
 	var _peak := 0.0
 	var _stripes_at := Vector2.INF
 	var _landing_at := Vector2.INF
@@ -451,6 +485,8 @@ class Walk:
 		var at_dawn := _events.plans().size()
 		_crowd = RunCity.crowd(city)
 		_path = DottedHareGlowCross.Rig._to_the_park(city, route)
+		if _day == 1:
+			_path = DottedHareGlowCross.Rig.placed_aside(_path, route, city.map(), _aside)
 		if _path.size() < 2:
 			print("BUBBLES %s: no path" % _tag())
 			city.free()
@@ -526,6 +562,7 @@ class Walk:
 			_note_the_sights()
 			_note_the_first_ask()
 			_step_the_reach()
+			_note_the_mark()
 			_note_the_dog_walker_sent()
 			_step_the_rims()
 			_step_the_hud()
@@ -845,7 +882,8 @@ class Walk:
 
 	## What a walk answers and prints beside its lines.
 	func _report() -> Dictionary:
-		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask}
+		var result := {"seed": _seed, "two_texts": _two_texts, "said": _said, "blocked": _blocked, "first_ask": _first_ask,
+				"dog_sent": _dog_sent}
 		result.merge(_not_that_way_report())
 		for id: int in _rim_first:
 			var row: String = _rows.get(id, "?")
@@ -1015,6 +1053,16 @@ class Walk:
 	## EXPERIMENT: prints `DOGSENT` once, the tick lesson (3)'s dog walker exists: where he is, where she is, and the
 	## lesson streets' tile rects.
 	var _dog_sent_told := false
+	## The second of the mark: the first tick she is within `EventDirector.LESSON_WALKER_SEND_TILES` steps of the end of
+	## lesson (2)'s street (`TutorialRoute.steps_short_of()`), day 1.
+	func _note_the_mark() -> void:
+		if _mark >= 0.0 or _day != 1:
+			return
+		var steps := _route.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE,
+				_map.world_to_tile(_player.global_position))
+		if steps >= 1 and steps <= EventDirector.LESSON_WALKER_SEND_TILES:
+			_mark = _clock
+
 	func _note_the_dog_walker_sent() -> void:
 		if _dog_sent_told:
 			return
@@ -1025,9 +1073,16 @@ class Walk:
 			var streets: Array[String] = []
 			for street in _route.lesson_streets():
 				streets.append(str(street.tile_rect()))
-			print("DOGSENT %s: at %.1f he is created at tile %s, she is at tile %s, %.0f px away; lesson streets %s" % [
+			# How far along his way past its far end he is created, in px (negative: short of it), and how late after the mark.
+			var his_way := _route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
+			var past := 0.0
+			if his_way.size() >= 2:
+				past = (other.body_position() - his_way[0]).dot(his_way[1].direction_to(his_way[0]))
+			var late := _clock - _mark if _mark >= 0.0 else -1.0
+			_dog_sent = {"at": _clock, "mark": _mark, "late": late, "past": past}
+			print("DOGSENT %s: at %.1f he is created at tile %s, she is at tile %s, %.0f px away; lesson streets %s | mark %.1f late %.1f past %.0f aside %.0f" % [
 					_tag(), _clock, _map.world_to_tile(other.body_position()), _map.world_to_tile(_player.global_position),
-					gap_to(other.body_position()), ", ".join(streets)])
+					gap_to(other.body_position()), ", ".join(streets), _mark, late, past, _aside])
 			return
 
 	func gap_to(point: Vector2) -> float:
