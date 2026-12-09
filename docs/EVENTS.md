@@ -3752,7 +3752,8 @@ the bubble's own row of the vocabulary (a question mark, three amber sound lines
 slim blue arrow laid on the crosswalk), and a how-to carries none. The words are the line her thought says on
 the HUD while the cloud stands (`HintWords`, from `Texts`); text in play is her thought and nothing else, so
 no words explain a cue, a rule or a picture (**cues**, "Text in play is her thought and nothing else"; inbox #2073
-in striped-hare).
+in striped-hare), **false where it is said today**: the glow's line (the visual vocabulary's thought-bubble row) and the
+case lines that name no thing are changed by leafy-goose (Text only voices her thoughts), by its glow line and her-words items.
 
 **The hints that are not about a thing seen.**
 

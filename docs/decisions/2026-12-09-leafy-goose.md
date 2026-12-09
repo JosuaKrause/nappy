@@ -10,7 +10,7 @@ The rule is a paragraph in the cues skill, after the channel rule of "The though
 
 ## The reading, open to the player's overturn
 
-The rule's width (a text never explains a cue, a rule or a picture) is the filer's. The words say that text should not explain things and should be only her thoughts; they do not list what else is reached. Named in the skill as not covered, since the player asked for them earlier and none explains a cue in play: the control lessons, the title and pause bodies, the day briefs, the chalk marks' words, the task line, the endings, the arrows' and meters' labels and a lost day's reason. A lost day's reason collides with the new note by the player's earlier words (inbox #1976 in dotted-heron); it stays, as the entry reads it.
+The rule's unmarked sentence is the player's words: no text explains things, and text in play is her thought put into words. Marked as the filer's: the width (no text explains a cue, a rule or a picture); a thought naming the thing and not a case of it, covering also the hints not about a thing seen; the kept texts, each on the player's earlier words (PLAYTEST-33 4, inbox #533 in misty-toad, PLAYTEST-142 1, inbox #479 in quiet-yak, PLAYTEST-117 12, PLAYTEST-117 13, PLAYTEST-122 4, olive-koala 5), the endings and the arrows' and meters' labels on the filer's reading alone. A lost day's reason collides with the note (inbox #1974 in tall-lemur, statements 7 and 10, against inbox #2073 in striped-hare): the reading is that it stays and is said as her thought, a change that belongs to the her-words item. The rule is false where it is said today (the glow's line, the case lines), and the skill and EVENTS.md say so and name the items that change them.
 
 ## Rejected
 
