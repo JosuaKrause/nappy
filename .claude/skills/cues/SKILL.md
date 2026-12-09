@@ -11,6 +11,7 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **The vocabulary is short on purpose**: a new cue picks a row that exists, or is a design decision.
 - **The halo is one narrow exception**: traced from the thing's own silhouette, for the cost it is
   charging now, never sized to its reach, and nothing else gets one by analogy.
+- **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
 - **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
@@ -223,6 +224,12 @@ quarter, so the arrow's own way is the way the player sees it point and the word
 are. Its box stands between the two corners the on-screen controls cover, and every line fits it on one
 line.
 
+**Text in play is her thought and nothing else** (inbox #2073 in striped-hare): no text explains a cue, a rule or a picture, and the text that stands in play is her thought put into words, in her voice. The player gave two reasons as examples: a line that says what a glow means is outside her world, since she would not say it; and the lines that belong are her own remarks on a dog she sees and on a man who seems to be muttering and shouting. A new text that says what a cue, a rule or a picture means is not written; what the player must learn from a cue is learned from the cue and from her thought beside it, and the words that are the second channel of a cue (the two-channel rule) are her thought's words.
+
+**False where it is said today** (the build is ahead of the rule, as the true-lesson rule above is in `docs/EVENTS.md`): the glow's line, said by `HudLines` on the teaching line's place, explains what a glow means and is the one text the note names, and the thought lines of the things seen are one sentence per case (`SeenCase`, shared by every thing of the case: "That's loud. Let's keep our distance."), not her words about the thing. Both are changed by the entry leafy-goose (Text only voices her thoughts): the glow line item removes the first, the her-words item rewrites the second and, by the reading below, a lost day's reason. Until they land, the paragraph above is the rule and the glow's line's sentences are the build as it is.
+
+*The orchestrator's readings of those words, open to the player's overturn:* (1) a thought names the thing she sees ("a dog") and not a case of it, and it is also the thought of the hints that are not about a thing seen (the way to the park said on the doorstep, the wrong way), which are her words about where she is and not a rule; the note says neither. (2) The rule's width, that no text explains a cue, a rule or a picture, is the filer's; the note says that text should not explain things and should be only her thoughts, and does not list what else is reached. (3) *Not covered, kept on the player's earlier words:* the walking lesson and the title and pause bodies (PLAYTEST-33 4; the run button's wording, inbox #533 in misty-toad), the pause and run lessons (M60-what-a-thumb-can-reach; inbox #533 in misty-toad), the day briefs (PLAYTEST-142 1; inbox #479 in quiet-yak), the chalk marks' words and the task line (PLAYTEST-117 12, PLAYTEST-117 13, PLAYTEST-122 4; inbox #479 in quiet-yak; olive-koala 5). *Not covered on the filer's reading alone, no earlier word of the player's asking for them:* the endings and the arrows' and meters' labels, which name an ending, a bar or a direction. (4) *A lost day's reason collides with the note*: the player asked for the loss message during the scene (inbox #1974 in tall-lemur, statement 7) so that ambiguous scenes are still explained (statement 10), and the new note says text should not explain things. The reading: both hold, the reason stays and is said as her thought about what happened, in her voice ("She woke at the sirens..."), a change that belongs to the her-words item; if the player means the reason gone, it goes.
+
 The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
 shape and colour, holding the picture of the thing as the street draws it (the crosswalk's
@@ -303,7 +310,7 @@ How it sits beside the other rules:
 - **The vocabulary stays short and one picture per row.** A second channel is not a second cue: a
   caret already tells by its shape and its colour, and a mark by its place and its size. A new row
   is not needed to meet the rule; the channel is added to the row's own cue or beside it (words on
-  a screen that can hold them, a motion on a mark).
+  a screen that can hold them, which are her thought's words and no other text, "Text in play is her thought and nothing else" below; a motion on a mark).
 - **No rings** is unchanged: a second channel is never a ring.
 
 ### Sound comes on top of a visual that works alone
@@ -402,6 +409,8 @@ picture and layout runs, and the engine's own data before any drawing — is
   thought bubble is a cloud, a picture and at most one sign" but its opening one is the design's proposal (P1 and P2),
   built and open to the player's overturn in play. The alternatives are a frame or a tint per
   purpose, and a "!" beside a warning's picture.
+
+- **The readings under the rule that text in play is her thought** (inbox #2073 in striped-hare): the player's words are that text does not explain things (a glow's meaning the example) and is her thoughts put into words. The orchestrator's readings, open to the player's overturn: the width, that no text explains a cue, a rule or a picture; a thought naming the thing and not a case of it, also for the hints that are not about a thing seen; the kept texts and the two kept on the filer's reading alone; and the lost day's reason, kept and said as her thought. The plainer alternative is the rule's first sentence alone, with every other text untouched and the thought lines as they are.
 
 - **The readings under the opening rule of the thought bubble's section**: the player asked that every
   bubble teach a true lesson (inbox #2066 in velvet-kestrel); that a lesson is false when its picture shows
