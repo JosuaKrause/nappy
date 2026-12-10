@@ -51,8 +51,8 @@ ice_cream_van, cross | events/ice_cream_van | sign: ui/hint_sign_noise | "That i
 ice_cream_van, keep_away | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling. I'd better keep away." | lesson: keep clear of it
 ice_cream_van, not_that_way | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
 ice_cream_van, fine_far | events/ice_cream_van | sign: ui/hint_sign_noise | "That ice cream van is jingling, but not on my side." | lesson: a noise across the street does not cost her
-street_chase, keep_away | events/robber_fleeing | sign: ui/hint_sign_noise | "That robber are shouting. I'd better keep away." | lesson: keep clear of it
-street_chase, not_that_way | events/robber_fleeing | sign: ui/hint_sign_noise | "That robber are shouting. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
+street_chase, keep_away | events/robber_fleeing | sign: ui/hint_sign_noise | "That robber is shouting. I'd better keep away." | lesson: keep clear of it
+street_chase, not_that_way | events/robber_fleeing | sign: ui/hint_sign_noise | "That robber is shouting. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
 night_raid, keep_away | events/riot_van, events/riot_van_wheels | sign: ui/hint_sign_noise | "That police van is wailing. I'd better keep away." | lesson: keep clear of it
 night_raid, not_that_way | events/riot_van, events/riot_van_wheels | sign: ui/hint_sign_noise | "That police van is wailing. I'm not going that way." | lesson: her way leaves that street before its noise, so she is not going that way anyway
 protest, keep_away | events/protester | sign: ui/hint_sign_noise | "That crowd is chanting. I'd better keep away." | lesson: keep clear of it

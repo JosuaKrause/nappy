@@ -3778,7 +3778,7 @@ lead and not the man who holds it.
 
 | Case | Words | The player knows or does | True when |
 |---|---|---|---|
-| cross (`cross`) | "That dog is barking. I'll cross the street." | cross the street at the crosswalk, away from the noise | the thing's noise reaches her sidewalk, stops short of the far one, which is open, with a crosswalk within ten tiles; false for a thing that comes at her faster than she walks, see below |
+| cross (`cross`) | "That dog is barking. I'll cross the street." | cross the street at the crosswalk, away from the noise | the thing's noise reaches her sidewalk and is no more than what walking recovers (6 a second) on the far one, which is open, with a crosswalk within ten tiles; false for a thing that comes at her faster than she walks, see below |
 | keep away (`keep_away`) | "That loose dog is barking. I'd better keep away." | keep clear of it | its noise reaches her way and *cross* does not hold |
 | not that way (`not_that_way`) | "That leaf blower is roaring. I'm not going that way." | her way leaves that street before its noise, so she is not going that way anyway | she walks a tutorial route, the thing stands on the tiles of the street straight on, that street is open to her from her tile to the thing's, tile by tile (`OpenStreet`: no closed tile and no body that shuts its street between; a thing that is itself what shuts it, day 2's crash in the route's mouth, counts as open), her route turns off before its noise reaches her, and the thing's noise at the top of its beat is no more than the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`, 6.0 a second) everywhere on the junction box where her route's line turns off the street straight on (the street straight on is loud and the corner she turns at is quiet; where the noise lands on that box, keeping to the route is the way into it, the thought is not said and no other thought names the thing there); it is offered 1.2 s after the first look that sorts the thing, measured on the probe's walks (450 a day, three places on her sidewalk, both readers) to leave none standing under two seconds |
 | fine, far (`fine_far`) | "That dog is barking, but not on my side." | a noise across the street does not cost her | the thing has a field, however weak, and she stands across the street from it; it carries no sound lines |
@@ -3837,8 +3837,8 @@ her or is a boom declares none (`tests/test_events_catalogue.gd`).
   lines, and the walker is in no cloud. From across the street he is *fine, far*: the dog alone, no sound lines.
 - **The market stall, the cafe tables, the leaf blower, the street musician, the ice cream van and the pigeons**
   are loud things whose picture is themselves: *cross* (the pigeons never), *keep away* or *not that way* by where they
-  stand and what their noise reaches, *fine, far* from across the street. **The man shouting** is *cross* where the far
-  sidewalk is free of his noise and *keep away* where it is not; his bursts are no part of what she thinks (inbox #2080 in
+  stand and what their noise reaches, *fine, far* from across the street. **The man shouting** is *cross* where his noise on the far
+  sidewalk is no more than what walking recovers (the line the far-sidewalk check draws for every thing; his is at least about 10 a second there at the top of its beat, so he is *cross* on only 5 of 450 day-1 walks, and *keep away* on the rest) and *keep away* where it is more; his bursts are no part of what she thinks (inbox #2080 in
   dappled-otter), so nothing here is timed, and neither are the loudspeaker mast and the basement steam, which are
   *keep away*.
 - **The delivery van, the repair van, construction, the skip, scaffolding, the moving van and the burnt-out car** are
