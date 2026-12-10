@@ -25,7 +25,9 @@ extends RefCounted
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
 ## Seconds a rig step takes, as the walk rig steps (`Rig.STEP`).
 const STEP := Rig.STEP
-## The steady lead measured on the windowed game, west and south, and how far a reading may stand off it.
+## The steady lead measured on the windowed game, west and south, and how far a reading may stand off it: the
+## first windowed reading was 27.96 and 14.1 px, a second 27.80 and 13.99 (the drawn frames' own deltas differ a
+## little between windowed runs), and the half pixel holds both.
 const WINDOWED_LEAD_WEST := 27.96
 const WINDOWED_LEAD_SOUTH := 14.1
 const TOLERANCE := 0.5
