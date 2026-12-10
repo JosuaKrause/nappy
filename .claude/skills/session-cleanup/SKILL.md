@@ -172,9 +172,12 @@ are what the player asks of it (frosty-owl #1065); this is the layout:
 5. `## Board bookmarks`;
 6. `## Plan`;
 7. `## Fences`;
-8. `## Last checked`, whose first line is the count of what waits on the player: the questions under the
-   board's Main tab `## Waiting on you`, the items under its Review tab `## Waiting on you` and the items
-   under `## Waiting for a release`, each number with the UTC time it was counted; the player reads
+8. `## Last checked`, whose first line is the count of what waits on the player, in one form: "Waiting on you:
+   2 questions on the board's Main tab, 38 items on its Review tab (and 1 waiting for a release), counted
+   <UTC>". The first two numbers are the questions under the Main tab's `## Waiting on you` and the items
+   under the Review tab's `## Waiting on you`, which tell the player whether to open the board; the number in
+   brackets is the items under `## Waiting for a release`, held and not answerable now, and it is never added
+   to the other two. The player reads
    this section most often when checking in, and the count tells them whether they have to open the
    board (inbox #2082 in tall-finch). Below it, the UTC times of the last board read, the last inbox check and the
    last filing of the inbox. The count and the times are rewritten by the orchestrating session whenever it reads the
@@ -235,9 +238,9 @@ there is none:
 - **The restart prompt's eight-part layout** (step 8; frosty-owl #1065); the player's words add
   only the times of the last checks, kept in a local file (inbox #1619 in teal-dolphin).
 - **The restart prompt stays under 10 KB** (step 8). The player has named no bound.
-- **What the count in `## Last checked` adds up** (step 8): the player asks for the number of pending
-  items for them (inbox #2082 in tall-finch); that it sums the Main tab's questions, the Review tab's items and the
-  items held for a release is the filer's reading.
+- **What the count in `## Last checked` shows** (step 8): the player asks for the number of pending
+  items for them (inbox #2082 in tall-finch); that it gives the Main tab's questions and the Review tab's items as separate numbers, with the
+  items held for a release in brackets, is the filer's reading.
 - **The next session may resume an agent a restart stopped, while it is reported warm** (step 8),
   which is **orchestrating**'s proposal. The player's words are that a cold agent is not resumed
   (woolly-finch 5) and that a warm one is reused while rebriefing would cost more

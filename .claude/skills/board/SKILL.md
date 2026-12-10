@@ -49,7 +49,7 @@ recurring read is what finds an answer the player left; the player is in code mo
 board rather than the chat, so the board is where the orchestrating session communicates with them
 (inbox #1619 in teal-dolphin). The read before a turn's first write is what keeps a write from
 landing on a page the player has changed since, and every board read by the orchestrating session rewrites the board's time and the count of
-what waits on the player in the restart prompt's `## Last checked` (**session-cleanup**, step 8;
+what waits on the player (its one form is in **session-cleanup**, step 8) in the restart prompt's `## Last checked` (**session-cleanup**, step 8;
 inbox #2082 in tall-finch).
 Between the session's own consecutive writes there is no read: each write's acknowledgement is the
 next one's anchor ("Keeping it cheap"). A report from an agent, a merge or

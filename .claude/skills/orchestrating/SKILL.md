@@ -376,7 +376,7 @@ before spawning:
   agent runs** (inbox #1619 in teal-dolphin), and each run carries the agent check, the board's read
   (**board**, "When it is read") and the listing of the inbox (**inbox**), so no gap between
   reads passes about 55 minutes (inbox #1621 in teal-dolphin, inbox #1623 in dappled-bison), the
-  filing of the open inbox notes (**inbox**, "Filing a batch"), and the rewrite of the count of what waits on the player and the times in the restart prompt's
+  filing of the open inbox notes (**inbox**, "Filing a batch"), and the rewrite of the count of what waits on the player (the one form, **session-cleanup**, step 8) and the times in the restart prompt's
   `## Last checked` (**session-cleanup**, step 8). It is not a tick in the sense of the agent
   contract's one-notification rule, which keeps a wait from ending a turn on every minute.
 - **The queue and the archive.** Agents never edit the queue or the archive; two writers on one
