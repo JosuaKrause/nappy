@@ -16,7 +16,7 @@
 
 ## Numbers
 
-Day 2, 450 walks (the #2076 gates' seeds and method): the crash's *not that way* 419 of 450 before and after; 22 walks' thoughts differ, all by declaration (the cafe tables' and the market stall's *fine, with room* gone on 20, the pigeons' *cross* now *keep away* on 2); no other thought line of any walk differs. The windowed burst of day 2 seed 1 says the crash's thought at 6.9 s as before. Evidence: `docs/evidence/olive-yak-every-row-declares-2026-12-10/` and `docs/evidence/olive-yak-thought-sheet-2026-12-10/`. Day 1 is not counted (its baseline run was stopped); its changes follow the same rules and are tested.
+Day 2, 450 walks (the #2076 gates' seeds and method): the crash's *not that way* 419 of 450 before and after; 22 walks' thoughts differ, all by declaration (the cafe tables' and the market stall's *fine, with room* gone on 20, the pigeons' *cross* now *keep away* on 2); no other thought line of any walk differs. The windowed burst of day 2 seed 1 says the crash's thought at 6.9 s as before. Evidence: `docs/evidence/olive-yak-every-row-declares-2026-12-10/` and `docs/evidence/olive-yak-thought-sheet-2026-12-10/`. Day 1, the same gates for the line, crossing and his walkers (mid place, instant reader): every counted number is identical before and after, and the 14, 27 and 26 walks that change are the cafe tables' and market stall's *fine, with room* gone and the pigeons' *cross* now *keep away*, with the next thought coming up to 4 s earlier where one was lost.
 
 ## Picks, open to the player's overturn
 
