@@ -253,8 +253,8 @@ static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 ##
 ## **The place the events read is the windowed game's, not a headless one's**: the camera's tick place there
 ## is one the drawn frames' smoothing leaves, against the interpolated place of the stroller, which stands a
-## tick behind her, and it depends on the frames' own deltas, so a stroller walked on headless frames leads
-## her 39 px at a steady walk and the windowed game's 28. `DRAWN_PLACE_LAG_TICKS` is what the tick-wise
+## tick behind her, and it depends on the frames' own deltas, so a stroller walked on headless frames led
+## her 39 px at a steady walk (read once, by a suite not kept) and the windowed game's 28. `DRAWN_PLACE_LAG_TICKS` is what the tick-wise
 ## smoothing alone (a lead of 34 px) falls short of that by, measured on a windowed run (`tests/test_follow_camera.gd`
 ## holds the lead). It is a fit on steady stretches of a straight walk at a 60 Hz display: starts and turns are not measured.
 class FollowCamera:
