@@ -14,7 +14,7 @@ priority: now
 **The item.**
 - `her-words-name-what-she-sees.md`: each row says what she calls it; every thought line is rewritten as her own words about it.
 
-**Order.** The entry has no `after:`: the words item builds on olive-yak's built "Every row declares its thought" (every row declares its thought in the catalogue, and the sheet of every cloud shows today's words); it takes over the words of olive-yak's former "Pictures and words", now "Pictures".
+**Order.** The entry has no `after:`: the words item builds on the declarations: every row declares its thought in the catalogue (`ThoughtSpec`), and the sheet of every cloud shows today's words; it takes over the words of olive-yak's former "Pictures and words", now "Pictures".
 
 **Until the words item lands.** No text says what a rim means (inbox #2073 in striped-hare) and her words do not yet name the noise, so the halo is untaught in words: the rim alone draws the glow, and the cues skill's rule that everything told reaches the player through two channels (inbox #1976 in dotted-heron) is met for the glow by the rim alone (the orchestrator's pick, open to overturn; the record leafy-goose-minty-llama).
 

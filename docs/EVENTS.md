@@ -3851,7 +3851,9 @@ thoughts, refuses a stretch a thing in her sight is loud on (a thing whose field
 decay on the lane of that stretch farthest from it shuts it), so the sidewalk-is-blocked thought never points back over the
 street she crossed for the dog walker. The dog walker's own *cross*, "That's loud. Let's cross at the crosswalk.", goes up
 as the stall's comes down, 73 or 137 px before the corner his street begins at, and teaches a player who holds her heading or
-reads for a second the true move.
+reads for a second the true move. **False lesson today:** a player who follows the drawn line while she reads for 1.5 s walks
+into his noise on every walk the probe's reader walks, and one who stands for 2 s on 225 of 447 (the reader at 1 s is over the
+walking decay on 8 of 450); the entry feathery-sparrow, "His thought gives a player who follows the line time to act", alters it.
 
 ## Keeping a day winnable
 

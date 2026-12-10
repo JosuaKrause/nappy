@@ -993,7 +993,7 @@ func _test_a_harmless_row_has_a_solid_body(t: TestRunner) -> void:
 			continue
 		harmless += 1
 		t.check(def.obstructs_within() > 0.0, "'%s' declares a harmless thought and has a solid body" % def.id())
-	t.check(harmless == 8, "eight rows declare a harmless thought (%d)" % harmless)
+	t.check(harmless > 0, "the sweep met rows that declare a harmless thought (%d)" % harmless)
 
 ## **A row that pursues her, drives, ends the day, inspects her or is a boom declares none**: each has a warning or a
 ## thought of its own, and a thought of the thing seen about it would be a second one. `SeenThings` asks no

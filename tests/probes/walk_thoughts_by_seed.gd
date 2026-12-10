@@ -1,9 +1,11 @@
-class_name DottedHareGlowCross
+class_name WalkThoughtsBySeed
 extends RefCounted
-## dotted-hare's measurement of what a walk's thought bubbles say, by game seed, day 1 or day 2 (`GLOW_DAY`). The name is its
-## first use: how often the glow line's cross half was heard. The glow line is gone, and what this prints about it
-## (`RIM`, the `glow` answers) is what the halo's own rim selection still gives; the thoughts' lines (`SHOWS`, `PICTURES`,
-## `NOTTHATWAY`, `TEXT`, `SAID`) are what a change to the sorting of things into cases is measured by.
+## What a walk's thought bubbles say, by game seed, day 1 or day 2 (`GLOW_DAY`): the per-seed thought walk, the instrument every
+## change to how things are sorted into thought cases is measured by (the gates of the entries olive-yak and feathery-sparrow).
+## It was written for the glow line (the file was `dotted_hare_glow_cross.gd`), which is gone, and the environment flags keep
+## their `GLOW_` names so that every command in the evidence folders that ran it still reads. What it prints is the thoughts'
+## lines (`SHOWS`, `PICTURES`, `NOTTHATWAY`, `TEXT`, `SAID`, `BLOCKED`, `FIRSTASK`, `DOGSENT`, `REACH`) and each thing's
+## rim as the halo's own selection draws it (`RIM`).
 ##
 ## `sunny_tapir_sight_two.gd` rebuilt on the game's own seeding: the city of the run seed
 ## (`RunCity.started_run()`), the day's closures and events on `hash("<seed>:1:<stream>")` as
@@ -19,12 +21,12 @@ extends RefCounted
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, where the runner never discovers
 ## it, and runs only by name, one Godot at a time:
 ##
-##     tools/test.sh probes/dotted_hare_glow_cross.gd
+##     tools/test.sh probes/walk_thoughts_by_seed.gd
 ##
 ## The seeds are a named list (run seeds 1 to 150, 4400, and ten seeds the earlier samples found lost or near lost,
 ## 161 in all, about a quarter of an hour bare). `GLOW_SEEDS` gives another list ("a,b,c") or a range ("a:b", both
 ## ends in), `GLOW_CROWD=1` steps the crowd and its cars beside the events, and `GLOW_VERBOSE=1` prints each walk's
-## per-tick lines (what goes up and comes down, the sights, the vans, the glow's line and what wanted it).
+## per-tick lines (what goes up and comes down, the sights, the vans and what the watchers asked).
 ##
 ## Per walk it prints:
 ##
@@ -351,7 +353,7 @@ class Walk:
 	var _seed: int
 	var _day: int
 	var _crowd_on: bool
-	var _mode: DottedHareGlowCross.Mode
+	var _mode: WalkThoughtsBySeed.Mode
 	var _clock := 0.0
 	var _lines: Array[String] = []
 	var _shows: Array[String] = []
@@ -442,7 +444,7 @@ class Walk:
 	var _trail: Array[Vector2] = []
 	var _trail_every := 0.0
 
-	func _init(t: TestRunner, seed_value: int, day: int, crowd: bool, mode: DottedHareGlowCross.Mode) -> void:
+	func _init(t: TestRunner, seed_value: int, day: int, crowd: bool, mode: WalkThoughtsBySeed.Mode) -> void:
 		_t = t
 		_seed = seed_value
 		_day = day
@@ -451,13 +453,13 @@ class Walk:
 
 	func _tag() -> String:
 		return "day %d seed %d [%s%s] %s" % [_day, _seed, "crowd" if _crowd_on else "bare", "",
-				DottedHareGlowCross.Mode.keys()[_mode]]
+				WalkThoughtsBySeed.Mode.keys()[_mode]]
 
-	## Walks and answers what the amendment's checks read: `glow`, `glow_case`, `glow_rim` (seconds of rim drawn
-	## under the line) and `two_texts`.
+	## Walks, and answers what the gates read: the seed, `two_texts`, what was said, the sidewalk-is-blocked and first-ask
+	## records, and the sent dog walker's timing.
 	func walk() -> Dictionary:
 		var run := RunCity.started_run(_seed)
-		var city: City = RunCity.new_city(DottedHareGlowCross.CITY_SCENE)
+		var city: City = RunCity.new_city(WalkThoughtsBySeed.CITY_SCENE)
 		_t.add_child(city)
 		var map := CityGenerator.generate(_seed)
 		RunCity.build(city, run, map)
@@ -474,17 +476,17 @@ class Walk:
 		city.use_tutorial_walks(walks)
 		var state := CityState.new()
 		state.begin_day(city.map().plans_by_block(), _day)
-		city.start_day(state, _day, DottedHareGlowCross._rng(_seed, _day, "closures"))
+		city.start_day(state, _day, WalkThoughtsBySeed._rng(_seed, _day, "closures"))
 		var consumed: Array[String] = []
 		_events = RunCity.events(city)
-		_events.start_day(DaySpec.for_day(_day), DottedHareGlowCross._rng(_seed, _day, "events"), consumed,
+		_events.start_day(DaySpec.for_day(_day), WalkThoughtsBySeed._rng(_seed, _day, "events"), consumed,
 				city.map().doorstep_world_position())
 		var at_dawn := _events.plans().size()
 		_crowd = RunCity.crowd(city)
-		_path = DottedHareGlowCross.Rig._to_the_park(city, route)
+		_path = WalkThoughtsBySeed.Rig._to_the_park(city, route)
 		_line = _path.duplicate()
 		if _day == 1:
-			_path = DottedHareGlowCross.Rig.placed_aside(_path, route, city.map(), _aside)
+			_path = WalkThoughtsBySeed.Rig.placed_aside(_path, route, city.map(), _aside)
 		if _path.size() < 2:
 			print("BUBBLES %s: no path" % _tag())
 			city.free()
@@ -514,8 +516,8 @@ class Walk:
 		watch.name = "HintWatch"
 		watch.use_bus(EventBus)
 		watch.equip(RunTrace.new(_on_trace))
-		watch.setup(_ledger, builder._hint_watchers(city.map(), _events), DottedHareGlowCross._Pictures.new(),
-				DottedHareGlowCross._Signs.new(), DottedHareGlowCross._Bubble.new())
+		watch.setup(_ledger, builder._hint_watchers(city.map(), _events), WalkThoughtsBySeed._Pictures.new(),
+				WalkThoughtsBySeed._Signs.new(), WalkThoughtsBySeed._Bubble.new())
 		_t.add_child(watch)
 		watch.set_physics_process(false)
 		watch.use_player(_player)
@@ -531,27 +533,27 @@ class Walk:
 		EventBus.thought_put_up.connect(up)
 		EventBus.thought_taken_down.connect(down)
 		EventBus.thought_leaving.connect(leaving)
-		var follow := DottedHareGlowCross.Rig.FollowCamera.new(camera, DottedHareGlowCross.Rig.AS_IN_PLAY,
-				DottedHareGlowCross.Rig._smoothing_speed())
+		var follow := WalkThoughtsBySeed.Rig.FollowCamera.new(camera, WalkThoughtsBySeed.Rig.AS_IN_PLAY,
+				WalkThoughtsBySeed.Rig._smoothing_speed())
 		var last_centre := [Vector2.INF]
 		var last_travel := [0.0]
 		var tick := func() -> void:
 			var looked_from := Stroller.view_centre_of(_player)
 			var travel: float = 0.0 if last_centre[0] == Vector2.INF else looked_from.distance_to(last_centre[0])
 			last_centre[0] = looked_from
-			var per_tick: float = travel / (DottedHareGlowCross.STEP * float(Engine.physics_ticks_per_second))
+			var per_tick: float = travel / (WalkThoughtsBySeed.STEP * float(Engine.physics_ticks_per_second))
 			focus.move_to(looked_from, VisibleView.margin_after(per_tick, per_tick - float(last_travel[0])))
 			last_travel[0] = per_tick
 			# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
 			# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
-			_events.step_the_repeats(DottedHareGlowCross.STEP)
-			_events.step_what_is_ahead(DottedHareGlowCross.STEP)
-			_events.step_the_encounters(DottedHareGlowCross.STEP)
+			_events.step_the_repeats(WalkThoughtsBySeed.STEP)
+			_events.step_what_is_ahead(WalkThoughtsBySeed.STEP)
+			_events.step_the_encounters(WalkThoughtsBySeed.STEP)
 			if _crowd_on:
-				_crowd.step(DottedHareGlowCross.STEP)
-			_clock += DottedHareGlowCross.STEP
-			watch._physics_process(DottedHareGlowCross.STEP)
-			_trail_every += DottedHareGlowCross.STEP
+				_crowd.step(WalkThoughtsBySeed.STEP)
+			_clock += WalkThoughtsBySeed.STEP
+			watch._physics_process(WalkThoughtsBySeed.STEP)
+			_trail_every += WalkThoughtsBySeed.STEP
 			if _trail_every >= 0.5:
 				_trail_every = 0.0
 				_trail.append(_player.global_position)
@@ -591,12 +593,12 @@ class Walk:
 				_index += 1
 				continue
 			var toward := point - _player.global_position
-			var stride := minf(toward.length(), Tuning.WALK_SPEED * DottedHareGlowCross.STEP)
+			var stride := minf(toward.length(), Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP)
 			_player.velocity = toward.normalized() * Tuning.WALK_SPEED
 			tick.call()
 			if _stands_to_read and _react_at >= 0.0:
 				continue
-			carry.call(_player, toward.normalized(), stride, DottedHareGlowCross.STEP)
+			carry.call(_player, toward.normalized(), stride, WalkThoughtsBySeed.STEP)
 
 	## The walk of `path` from `from` as a `--walk` script (`README.md`'s dev flags): a leg is its seconds at
 	## the bearing it runs, degrees clockwise from north, so a still of a first sight can be taken in the game
@@ -711,10 +713,10 @@ class Walk:
 		var along := (points[leg + 1] - points[leg]).normalized()
 		var axis := Vector2(signf(along.x), 0.0) if absf(along.x) > absf(along.y) else Vector2(0.0, signf(along.y))
 		var first := leg
-		while first > 0 and DottedHareGlowCross.Walk._runs_along(points[first - 1], points[first], axis):
+		while first > 0 and WalkThoughtsBySeed.Walk._runs_along(points[first - 1], points[first], axis):
 			first -= 1
 		var last := leg + 1
-		while last < points.size() - 1 and DottedHareGlowCross.Walk._runs_along(points[last], points[last + 1], axis):
+		while last < points.size() - 1 and WalkThoughtsBySeed.Walk._runs_along(points[last], points[last + 1], axis):
 			last += 1
 		if first == 0:
 			print("HISCROSS %s: at %.1f he walks the street she is on (%.0f px off her line): her own street's crossing" % [
@@ -780,7 +782,7 @@ class Walk:
 		_events.excitement_sources().every_source(candidates)
 		if _crowd_on:
 			_crowd.sources().every_source(candidates)
-		var step := DottedHareGlowCross.STEP
+		var step := WalkThoughtsBySeed.STEP
 		var total := 0.0
 		for source: ExcitementSource in candidates:
 			var contribution := source.contribution_at(here)
@@ -816,12 +818,11 @@ class Walk:
 
 	# ------------------------------------------------------------------ the hud ---
 
-	## One frame of the lines, and the text the player would read in it: never two, how long it runs unbroken, and the
-	## glow's line's coming and going.
+	## One frame of the lines, and the text the player would read in it: never two, and how long it runs unbroken.
 	func _step_the_hud() -> void:
 		if _hud.words_line() != "":
-			_words_on_the_line_for += DottedHareGlowCross.STEP
-		_hud.step(DottedHareGlowCross.STEP)
+			_words_on_the_line_for += WalkThoughtsBySeed.STEP
+		_hud.step(WalkThoughtsBySeed.STEP)
 		var teaching := _hud.teaching_line()
 		var words := _hud.words_line()
 		if teaching != "" and words != "":
@@ -851,9 +852,9 @@ class Walk:
 			var row: String = _rows.get(id, "?")
 			if row == "crowd":
 				continue
-			var on_a_crosswalk := float(_rim_on_a_crosswalk.get(id, 0)) * DottedHareGlowCross.STEP
+			var on_a_crosswalk := float(_rim_on_a_crosswalk.get(id, 0)) * WalkThoughtsBySeed.STEP
 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
-					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * DottedHareGlowCross.STEP,
+					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
 					on_a_crosswalk])
 		print("TEXT %s: longest unbroken stretch %.1f s from %.1f; frames holding two texts %d" % [
 				_tag(), _longest, _longest_from, _two_texts])
@@ -910,7 +911,7 @@ class Walk:
 		var cases: Array[SeenCase.Kind] = []
 		cases.append_array(SeenCase.to_avoid())
 		cases.append_array(SeenCase.harmless())
-		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true))
+		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true))
 		while true:
 			var thing := _sights.nearest(cases)
 			if thing == null:
@@ -935,7 +936,7 @@ class Walk:
 		if nearest == null:
 			return
 		var here := _player.global_position
-		var asks := _cross.asks(HintFrame.new(here, _player.facing_direction(), DottedHareGlowCross.STEP, true))
+		var asks := _cross.asks(HintFrame.new(here, _player.facing_direction(), WalkThoughtsBySeed.STEP, true))
 		var inward := map.pavement_inward(map.world_to_tile(here))
 		var state := "%s tile %s inward %s in view %s asks %s" % [nearest.row_id(), map.world_to_tile(here), inward,
 				_events.sees(nearest.global_position), asks]
@@ -950,7 +951,7 @@ class Walk:
 		var gap := _player.global_position.distance_to(instance.body_position()) if instance != null else 0.0
 		_thoughts_said.append({"id": thing, "hint": hint, "case": about, "at": _clock})
 		_standing = "%s/%s/%s" % [hint, about if about != &"" else "-", row]
-		_pictures.append("%s [%s]" % [_standing, DottedHareGlowCross._Pictures.last_subject.get(hint, "")])
+		_pictures.append("%s [%s]" % [_standing, WalkThoughtsBySeed._Pictures.last_subject.get(hint, "")])
 		_standing_from = _clock
 		_lines.append("%5.1f UP %s dir %s, %.0f px away, thing at %s, her at %s" % [_clock, _standing, direction, gap,
 				_map.world_to_tile(instance.body_position()) if instance != null else Vector2i.ZERO,
@@ -984,7 +985,7 @@ class Walk:
 					_tag(), about, _clock, gap, _map.world_to_tile(_player.global_position), nearest_stall, absf(stall_along),
 					"ahead" if stall_along > 0.0 else "behind"])
 		if hint == &"walk_wide" and about == &"cross" and row == "dog_walker" and not _crossed_at_the_dog_walker \
-				and _mode != DottedHareGlowCross.Mode.LINE:
+				and _mode != WalkThoughtsBySeed.Mode.LINE:
 			_crossed_at_the_dog_walker = true
 			_dog_id = thing
 			_thought_at = _clock
@@ -1001,7 +1002,7 @@ class Walk:
 			return
 		_stripes_at = Vector2.INF
 		_landing_at = Vector2.INF
-		if _mode == DottedHareGlowCross.Mode.HIS:
+		if _mode == WalkThoughtsBySeed.Mode.HIS:
 			_cross_his_street(dog)
 		else:
 			_cross_the_street(true)
@@ -1066,10 +1067,10 @@ class Walk:
 			return
 		if _dogs_noise_on_her() and not _reach.has("field_first"):
 			_reach["field_first"] = _clock - float(_reach["from"])
-		if not _reach.has("stripes") and gap_to(_stripes_at) <= Tuning.WALK_SPEED * DottedHareGlowCross.STEP:
+		if not _reach.has("stripes") and gap_to(_stripes_at) <= Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP:
 			_reach["stripes"] = _clock - float(_reach["from"])
 			_reach["field_at_stripes"] = _dogs_noise_on_her()
-		if gap_to(_landing_at) <= Tuning.WALK_SPEED * DottedHareGlowCross.STEP:
+		if gap_to(_landing_at) <= Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP:
 			_reach["landed"] = _clock - float(_reach["from"])
 			_reach["field_on_landing"] = _dogs_noise_on_her()
 			print("REACHPEAK %s: his loudest on her from the thought to the landing %.1f a second (the walking decay is %.1f)" % [_tag(), _peak, Tuning.EXCITEMENT_DECAY_WALKING])
@@ -1082,7 +1083,7 @@ class Walk:
 	## What asks for the `cross_street` thought that just went up, as `CrossStreetWatcher._is_shut_by_a_body()` finds it,
 	## and whether its way across goes back over the street she crossed at the dog walker.
 	func _note_the_blocked(direction: Vector2i) -> void:
-		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true)
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true)
 		var askers := _askers(frame)
 		var way_on := "NOCROSS"
 		if _crossed_by != Vector2i.ZERO:
@@ -1128,7 +1129,7 @@ class Walk:
 	func _note_the_first_ask() -> void:
 		if _crossed_by == Vector2i.ZERO or not _first_ask.is_empty():
 			return
-		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), DottedHareGlowCross.STEP, true)
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true)
 		if not _cross.asks(frame):
 			return
 		var askers := _askers(frame)
