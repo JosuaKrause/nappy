@@ -266,8 +266,9 @@ func _dress_the_city(today: int) -> void:
 
 ## The walk's events planned, around where she starts (`EventManager.start_day()`, one call for every
 ## kind of walk), on the world's own stream or the spec's stream of the run, spending the run's
-## one-shots where the spec does; then, in a city, the second half of the street trees' refresh and,
-## where the walk is handed in rather than grown, its kerb tint.
+## one-shots where the spec does; then, in a city, the second half of the street trees' refresh, the
+## parks' people (none in the ground the dawn spoiled, and none on a walk with nobody on its streets)
+## and, where the walk is handed in rather than grown, its kerb tint.
 ##
 ## **Events and the contact are placed before her**, so `--spawn` has something to find and so
 ## nothing spawns on top of her. The plan is the whole walk and the *world* is only what is within

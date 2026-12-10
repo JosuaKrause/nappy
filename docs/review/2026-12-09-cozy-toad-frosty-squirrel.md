@@ -1,0 +1,9 @@
+# cozy-toad — Look at the park's people on day 1 and day 2 · 2026-12-10
+
+**What to do.** Start a new run from the title and watch the opening shot's first second on the tutorial park, then play on to the park on day 1. Then start day 2 and walk past or into a park. On a run that reaches day 12, watch the park being closed once she has reached its swing.
+
+**Where to look.** The people in each park: elders seated on benches, someone standing with a paper cup, children with their arms up on the playground's sand by the swing frame. They are there from the shot's first frame and stay through play; they do not move and make no sound. On day 12 the ones she can see get up one by one and walk out through the last gap ahead of the tape, and their benches stay. The evidence folder `docs/evidence/cozy-toad-park-people-2026-12-10/` holds the figures beside the crowd's walker and frames of both days.
+
+**The question a run answers.** Do the figures read as the city's ordinary people resting in a park, not as something to avoid or an event to read? Does the bench read as a bench, and are three poses enough? Is the number right (three grown-ups a block of park, half of them seated, and two or three children)? On the tutorial park of the evidence's seed all three grown-ups happen to be seated; does a park with no one standing read well?
+
+**The picks a run can overturn** (the record cozy-toad-busy-elk): parks only, not squares, forests or courtyards; the number; the three poses; nobody in a park the day's spoilers stand in, nor on the escape's walk; a bench stays when its sitter leaves; on day 12 they walk as the crowd's walker in their own coat, so the cup is gone once they walk. The other reading of the player's words, people who walk around the park as part of the crowd, is a question for the board, not this run.

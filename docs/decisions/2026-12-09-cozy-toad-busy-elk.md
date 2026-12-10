@@ -1,0 +1,44 @@
+# cozy-toad — The park has people, from the opening shot on · 2026-12-10
+
+## The player's words
+
+- When starting, the park should have people around as anywhere else; it was just empty (inbox #2077 in dappled-otter). Read as by the filer, and still open to overturn: the people are part of every park's picture, on every day and in every park, as silent scenery, still figures with no body, no noise and no crowd agent, so the quiet-park rule holds. The other reading, people who walk the park in play as crowd agents, would undo the park half of the noise floor and is the board's question if the player means it.
+
+## What was measured first
+
+The park was empty because the crowd never enters one and nothing else stood there: the crowd lives on the street lattice (`docs/CITY.md`, "Nobody walks through a park"), and the props a park dressed were trees and the playground's swing frame. Read from the code, and seen in the windowed burst of the opening shot taken before the figures existed on this branch's base.
+
+## What was built
+
+- **Where they stand** (`ParkPeople`, `src/city/park_people.gd`, a pure function of the map, a block and its layout): `ADULTS_PER_BLOCK` (3) grown-ups for each block's worth of a park's open ground (open tiles over 64, at least one), `SITTING_SHARE` (a half) of them on benches and the rest standing, and `CHILDREN` (2), or one more on half the parks, on the playground's sand. Each is drawn from a stream seeded by the city seed and the block, as a park's trees are, so a park holds the same people every morning and on a retry. A figure's feet are on an open park tile, its whole picture inside the park, and the picture clear of the park's trees and swing frame (the pictures `City._dress_block()` records as it stands them), of the people placed before it and, for a grown-up, of the playground; a spot that fails is drawn again (`TRIES`, 12) rather than thinned out afterwards.
+- **What one is** (`ParkFigure`, `src/city/park_figure.gd`, a `ScenerySprite`): a still picture in the crowd walker's idiom, a near-white coat tinted from `Palette.COATS` under an untinted trim, mirrored at random, with a shadow from the shadow page (a seated person's bench casts one oval under each pair of legs). It is registered with the scenery residency, so it is drawn when its ground is prepared, with the park, and never pops in at the view's edge. It has no body, no field, no noise and is no crowd agent.
+- **The pictures** (`art/crowd/park_{sitter,stander,child}_{body,trim}.svg`, `art/crowd/park_bench.svg`, on the crowd's atlas page): an elder seated on a bench, a person standing with a paper cup, a child with both arms up, each facing the viewer. The bench is a picture of its own drawn under the coat, so it stays when its sitter gets up. They went on the crowd's page rather than the decoration page: they are people in the walkers' body-and-trim idiom, and on the decoration page they left that page packed under its fill floor (`tests/test_atlas_library.gd`, 67.3% against 67.9%).
+- **When they stand** (`City.people_the_parks()`, a `CityDressing` method): `DayDirector._plan_the_walk()` asks it once the day's plan is made, after the street trees and before she is put down, so they are there before the first frame of the day and of the opening shot. None stand in a park the dawn spoiled: the plan carries the spoiled calm ground (`DayPlanner.Plan.spoiled()`, from `DayEvents.is_spoiled()`; `EventManager.spoiled_ground()`), since a spoiled park is the one the day's spoilers stand in. None stand in the park this run fences (`CityMap.fenced_park_block()`), and none on a walk with nobody on its streets (`DaySpec.crowd_share()` of 0, the escape). The previous day's figures are freed with the props when the city is dressed again. `City.park_people_within()` (a `WorldContext` method) hands the cordon the ones standing in an area.
+- **Day 12's cordon** (`ParkCordon`): as the officers set out, the swing park's people she cannot see are gone at once (`ParkFigure.step_away()`, which leaves a bench standing); the ones she can see get up in turn, `PARK_PEOPLE_STAGGER` (0.5 s) apart, nearest the last gap first, each as a walker in their own coat (`ParkLeaver`, `src/resistance/park_leaver.gd`: the crowd's own walker pictures and gait; a child is their own picture walking with a bob) stood where they sat in the same tick, and walk out down the way out at `PARK_CLOSING_LEAVE_SPEED` (50 px/s), laid round the day's bodies, gone once she cannot see them. The tape counts them among the walkers it waits for, and the last gap does not close while one is at the line.
+- Tests: `tests/test_park_people.gd` (every park and playground peopled, the same people on every ask, each on its own ground, clear of the others, clear of a standing rect, on three seeds); `tests/test_city_park_people.gd` (a real city: clear of the trees and swing frames it stood, drawn only when its ground is prepared, the same people on a second dressing with the first freed, nobody in a spoiled park nor on an unpeopled day, and with them the crowd's count and the noise at park centres and at their feet unchanged); `tests/test_day_director.gd` (asked after the street trees with the spoiled ground, never on the escape); `tests/test_park_cordon.gd` (they get up and walk out through the last gap, nobody vanishes in her view, nobody crosses tape that is up); `tests/test_main.gd` (every figure in the opening shot's first view is drawn, and the same people stand after it). `tests/crowd_rig.gd`'s park assertion is unchanged and passes: its city is never dressed, so the check that the park stays quiet with them is the city suite's.
+- Mutations, each failing a suite: the spoiled park not skipped; the figures not kept clear of each other and of the trees; not registered with the residency; peopled on the escape; the spoiled ground not handed; placed from a fresh random stream; the seen people vanishing instead of getting up; a walker freed while she can see it. One did not fail: the last gap closing without waiting for the park's people. On the suite's park every one of them is out by about 3 s and the tape closes at 12 s, so the guard is not reached there; it is kept for a large park, whose last person gets up and walks out later.
+- Evidence: `docs/evidence/cozy-toad-park-people-2026-12-10/`, the source preview of the figures beside the crowd's walker, and windowed bursts with `--player-view` of the opening shot's first seconds and of a day-2 park.
+- Docs: `docs/CITY.md` ("Life on the streets"), `docs/MECHANICS.md` (the noise floor; "The opening shot"), `docs/GRAPHICS.md`, `docs/ARCHITECTURE.md`, `docs/NARRATIVE.md` (day 12).
+
+## Picks open to the player's overturn
+
+Each where the player's words (inbox #2077 in dappled-otter) and the item say nothing:
+
+- **Parks only**: the `PARK` blocks, not the forests, quiet squares or courtyards, which are calm ground too. The alternative is a few people on a square's benches as well.
+- **How many**: three grown-ups a block of open ground, half seated, and two or three children on a playground. The alternative is more, which reads as busier and starts to look like a crowd the park does not have.
+- **Who**: three poses (seated elder, standing with a cup, child playing), facing the viewer, in the crowd's coats. The alternative is more poses or facings.
+- **None in a spoiled park**, so a park busy with the day's spoilers is not also full of people sitting calmly beside them. The alternative is people there too, who would have to leave in step with the spoilers' arrival.
+- **None on the escape's walk**, which has nobody on its streets.
+- **A bench stays when its sitter leaves**: it is the park's furniture.
+- **On day 12 the walkers are the crowd's walker in the figure's coat**, so the stander's cup is gone once they walk (the walker picture has none); a child walks as their own picture with a bob.
+
+## Rejected
+
+- **Crowd agents walking the park**: the other reading, which undoes the quiet park and is the board's question if the player means it.
+- **People stood at the opening shot only**: the words say "as anywhere else", and a park that empties after the shot would be the pop-in the item rules out.
+- **Thinning out the figures after placing them**: a figure is drawn again on a clear spot instead, so the count does not depend on which ones happened to collide.
+- **The pictures on the decoration page**: it then fell under its fill floor.
+
+## What a person has to judge
+
+By eye, in play: whether the figures read as the city's people resting in a park and not as something to avoid or an event, whether the bench reads as a bench, whether three poses are enough, and whether the count is right for a park. The review item cozy-toad-frosty-squirrel (`docs/review/2026-12-09-cozy-toad-frosty-squirrel.md`) asks it.
