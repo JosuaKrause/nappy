@@ -38,7 +38,7 @@ frame by the test.
 
 - Before: game code at `bb32aa747` (the branch's base; only `tests/test_main.gd` differed). After:
   `0a801db7f`, this branch's first commit, with a clean tree. The after revision is on this pull
-  request's branch: from a fresh clone, `git fetch origin refs/pull/<this PR>/head`, then check out
+  request's branch: from a fresh clone, `git fetch origin refs/pull/2090/head`, then check out
   `0a801db7f`.
 - The bursts came from the run folders `rig-222935-seed4242-v0.30.0-rc.11-227-gbb32aa747-dirty`
   (before) and `rig-224626-seed4242-v0.30.0-rc.11-228-g0a801db7f` (after), each under `asked/burst-*`;
