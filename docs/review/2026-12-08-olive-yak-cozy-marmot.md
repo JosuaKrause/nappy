@@ -4,8 +4,8 @@ Open `docs/evidence/leafy-goose-her-words-sheet-2026-12-10/sheet.png` (or the pu
 
 The questions a look answers:
 
-- **Does each cloud say one true thing?** A cloud whose picture or words says something false of its thing is named by its title line (the row, then the case), and its fix is the words item (leafy-goose) or a picture.
+- **Does each cloud say one true thing?** A cloud whose picture or words says something false of its thing is named by its title line (the row, then the case), and its fix is its words or a picture.
 - **Is a cloud missing that you would want** (a row that raises none and should), or one there that should go? The bottom list gives each row's reason; a reason that does not convince is the thing to say.
-- **The picks, each open to overturn** (the record olive-yak-velvet-beaver has them in full): the loud cafe tables and the market stall are no longer told as "I can get by", only the food cart is; "That guy is yelling. I'd better hurry past." is said only of the man shouting, the loudspeaker mast and the basement steam, no longer of the night raid, the street musician, the ice cream van and the others; the loose dog, the schoolchildren and the street chase are never "cross"; the chatting mother and the neighbor raise nothing; harmless clouds carry no sign.
+- **The picks, each open to overturn** (the record olive-yak-velvet-beaver has them in full): the loud cafe tables and the market stall are no longer told as "I can get by", only the food cart is; the man shouting, the loudspeaker mast and the basement steam are told by the plain cases like every other thing to avoid ("That guy is yelling. I'll cross the street." where the far sidewalk is free of him, "That loudspeaker is blaring. I'd better keep away." for the mast), their bursts no part of it; the loose dog, the schoolchildren and the street chase are never "cross"; the chatting mother and the neighbor raise nothing; harmless clouds carry no sign.
 
-The words themselves are today's and are not asked about here: they are rewritten by the entry leafy-goose.
+The words are her own, first person and to herself, naming each thing by what it does (the entry leafy-goose's her-words item); say whether each line reads as her own thought, and whether any reads wrongly of its thing.

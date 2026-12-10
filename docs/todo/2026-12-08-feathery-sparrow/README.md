@@ -2,7 +2,7 @@ priority: next
 
 # feathery-sparrow — His thought gives a player who follows the line time to act · filed 2026-12-08
 
-**The player's words it serves.** Inbox #2066 in velvet-kestrel asks that a thought bubble that teaches nothing, or something wrong, not appear or be altered; inbox #2040 in dappled-hawk asks that she not be given too much information at once. **Read as** (open to overturn; the record `docs/decisions/2026-12-08-feathery-sparrow.md` states it): the dog walker's *cross*, "That's loud. Let's cross at the crosswalk.", is **altered, not left and not removed**, because removing it drops lesson (3) (gentle-owl #1253).
+**The player's words it serves.** Inbox #2066 in velvet-kestrel asks that a thought bubble that teaches nothing, or something wrong, not appear or be altered; inbox #2040 in dappled-hawk asks that she not be given too much information at once. **Read as** (open to overturn; the record `docs/decisions/2026-12-08-feathery-sparrow.md` states it): the dog walker's *cross*, "That dog is barking. I'll cross the street.", is **altered, not left and not removed**, because removing it drops lesson (3) (gentle-owl #1253).
 
 **What is wrong.** The thought goes up as the stall's comes down, with the crosswalk over his street straight ahead 73 or 137 px on. A player who holds her heading or reads for a second crosses in time. A player who follows the drawn line while she reads for 1.5 s walks into his noise on every probe walk, and a player who stands for 2 s on 225 of 447: the thought has taught her that obeying did not help. The numbers are the files under `gates/` of the evidence folder `docs/evidence/feathery-sparrow-dog-walker-crossing-2026-12-08/`.
 
