@@ -31,11 +31,14 @@ frame by the test.
   door's open beat (frames 14 to 19, she not yet shown), her stepping out with the door open (frame
   20) and the door shut behind her (frame 28). The door strip is a full-size crop of her door and
   doorstep from each frame.
-- `skip-burst-frames-4-19.png`, `skip-burst-door-frames-4-19.png`, `skip-burst-shift.txt`: a windowed
-  burst of a skipped shot on this branch (rev `2d5f46438`). Frames 2 to 6 are the shot travelling
-  (68 screen px a frame); the skip lands between frames 6 and 7, and frame 7 is her view, whole, with
-  the door open and the HUD up; every later frame moves 0 px, and the door has shut by frame 15. The
-  pause button joins the HUD one frame after the rest of it (frame 8).
+- `skip-burst-frames-4-19.png`, `skip-burst-door-frames-4-19.png`, `skip-burst-frame-7.png`,
+  `skip-burst-shift.txt`: a windowed burst of a skipped shot on this branch (rev `1fc575a28`). The
+  machine was loaded, so this burst holds 23 frames about 0.13 s apart rather than 36. Frames 2 to 6
+  are the shot travelling; the skip lands between frames 6 and 7, and frame 7 (kept at full size) is
+  her view, whole, with the door open and the whole HUD up, the pause button included; every later
+  frame moves 0 px, and the door has shut by frame 10.
+- `skip-pause-late-burst-frames-4-19.png`: the same skip at rev `2d5f46438`, before the pause button
+  was shown with the HUD: frame 7 has the HUD up without the pause button, which joins it on frame 8.
 - `skip-unfixed-burst-door-frames-4-19.png`, `skip-unfixed-burst-shift.txt`: the same skip one commit
   earlier (rev `d7279e0f5`), before the hand-back prepared her scenery: frame 7 has the right part
   of her view black, her door's right half included, and frame 8 is whole. This is the failed trial
@@ -48,7 +51,8 @@ frame by the test.
   review asked to see fail: the shot's line ended on where her camera stands (a 46 px move at the
   hand-back, which fails both suites), `Stroller.settle_the_view()` taken out (0 px at the hand-back,
   then a 41 px slide, which fails), and a skip without her scenery prepared (12 chunks of her view
-  unprepared, which fails).
+  unprepared, which fails), and a skip whose pause button waits for its own step (the HUD up, the
+  button not, which fails).
 - `measure_burst_shift.py`, `make_sheets.py`: the two scripts that made the text and the pictures
   (`make_sheets.py --skip <burst dir> <out dir>` makes the two skip sheets).
 
@@ -62,8 +66,9 @@ frame by the test.
   (before) and `rig-224626-seed4242-v0.30.0-rc.11-228-g0a801db7f` (after), each under `asked/burst-*`;
   only the frames the sheets show are kept, drawn into the sheets. The skip bursts came from
   `rig-003448-seed4242-v0.30.0-rc.11-234-gd7279e0f5` (unfixed, clean) and
-  `rig-003705-seed4242-v0.30.0-rc.11-235-g2d5f46438-dirty` (fixed; dirty only in this folder's
-  `make_sheets.py`, no game code), each under `asked/burst-*`.
+  `rig-003705-seed4242-v0.30.0-rc.11-235-g2d5f46438-dirty` (ground fixed, pause button late; dirty
+  only in this folder's `make_sheets.py`, no game code) and
+  `rig-010754-seed4242-v0.30.0-rc.11-237-g1fc575a28` (both fixed, clean), each under `asked/burst-*`.
 - The skip bursts: `tools/shot.sh <scratch>/skip.png 9 --seed 4242 --title --press ui_accept 1
   --press key:space 4.5 --press snapshot_burst 4 --player-view` (the shot skipped by a space press
   at 4.5 s, mid-way back; the burst runs from 4 s to 7 s).

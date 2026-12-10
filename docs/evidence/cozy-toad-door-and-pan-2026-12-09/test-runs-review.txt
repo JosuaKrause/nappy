@@ -1,4 +1,4 @@
-# Test runs for the review of pull request 2090, on this branch at d7279e0f5 and 2d5f46438
+# Test runs for the review of pull request 2090, on this branch at d7279e0f5, 2d5f46438 and 1fc575a28
 # (tools/test.sh, headless). Each block is the runner's summary and the lines it printed for the
 # checks named; a mutation is applied to the source for its run and reverted after.
 
@@ -27,3 +27,10 @@ FAIL  the ground her view shows is prepared when the shot is skipped (12 chunks 
 
 ## test_camera_start.gd as committed
 26 checks, 0 failures
+
+## Main._engage_the_day() not running TouchControls.match_the_pause(): test_camera_start.gd
+FAIL  the pause button shows with the HUD the moment the shot is skipped (HUD true, button false)
+27 checks, 1 failures
+
+## As committed at 1fc575a28: test_camera_start.gd test_touch.gd test_main.gd
+592 checks, 0 failures
