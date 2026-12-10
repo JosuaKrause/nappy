@@ -45,22 +45,22 @@ child's hair (the park tree's trunk, `#5b4433`) and the standing person's trouse
 through its rest on the park and the start of its travel back, and on day 2 a park holds its people
 while she walks past it, nothing added or removed between frames. `opening-shot-burst-frame-1.png`
 is the burst's first frame at full size (the first drawn frame of the shot, on the tutorial park:
-three seated elders on their benches and two children on the playground's sand by the swing frame);
-`opening-shot-burst-frames-1-33.png` is every fourth frame of the three seconds from it, the second
-on the park and the travel setting off. `day-2-park-burst-frame-1.png` and
-`day-2-park-burst-frames-1-33.png` are the same for day 2, her walking east along the park's north
-side (a person standing with a cup, elders on benches, a child) until the bollards hold her.
+two people standing with a cup, an elder on a bench and two children on the playground's sand by
+the swing frame); `opening-shot-burst-frames-1-19.png` is every second frame of the three seconds
+from it, the second on the park and the travel setting off. `day-2-park-burst-frame-1.png` and
+`day-2-park-burst-frames-1-11.png` are the same for day 2, every frame, her walking east along the
+park's north side until the bollards hold her.
 
-**Limits.** A burst is twelve frames a second, so it shows that nothing changes between its frames,
-not a single drawn frame. The windows were covered, so every frame was drawn on demand
-(`DrawnFrame.wait()`), which draws the same moment an uncovered window would. The sheets are scaled
-to 0.3 and reduced to 256 colours to keep the folder small; the two single frames are full size,
-reduced to 256 colours. One seed (4242). On this seed the tutorial park's three grown-ups all rolled
-seated, which the placement allows (`ParkPeople.SITTING_SHARE`, a half, rolled per person).
+**Limits.** A burst aims at twelve frames a second, so it shows that nothing changes between its
+frames, not a single drawn frame. The machine was loaded by a test run, so these bursts hold 20 and
+11 frames over their three seconds rather than 36. The opening shot's window was covered, so its
+frames were drawn on demand (`DrawnFrame.wait()`), which draws the same moment an uncovered window
+would. The sheets are scaled to 0.3 and reduced to 256 colours to keep the folder small; the two
+single frames are full size, reduced to 256 colours. One seed (4242).
 
-**Source.** Game code at `cdfaf89ac`, this pull request's second commit, with a clean tree; the run
-folders `rig-024437-seed4242-v0.30.0-rc.11-231-gcdfaf89ac` (the opening shot) and
-`rig-024449-seed4242-v0.30.0-rc.11-231-gcdfaf89ac` (day 2), each under `asked/burst-*`; only the
+**Source.** Game code at `5b3c85319` with a clean tree; the run folders
+`rig-030437-seed4242-v0.30.0-rc.11-233-g5b3c85319` (the opening shot) and
+`rig-030456-seed4242-v0.30.0-rc.11-233-g5b3c85319` (day 2), each under `asked/burst-*`; only the
 frames the sheets show are kept.
 
 **Commands**, from the repository root, `--player-view` for the player's own window:
@@ -70,7 +70,7 @@ tools/shot.sh "$SCRATCH/open.png" 5 --seed 4242 --title --press ui_accept 1 \
     --press snapshot_burst 1.05 --player-view
 tools/shot.sh "$SCRATCH/day2.png" 5.5 --seed 4242 --day 2 --spawn zone:0 --walk east \
     --invincible --press snapshot_burst 1 --player-view
-python3 -I docs/evidence/cozy-toad-park-people-2026-12-10/make_burst_sheets.py <burst dir> 1 36 4 <out.png>
+python3 -I docs/evidence/cozy-toad-park-people-2026-12-10/make_burst_sheets.py <burst dir> <first> <last> <step> <out.png>
 ```
 
 The title is held up and started by the accept action at 1 s, so the shot plays and the burst
