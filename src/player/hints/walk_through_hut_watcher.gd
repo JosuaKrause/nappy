@@ -7,7 +7,8 @@ extends HintWatcher
 ## up are all met; the next door she sees asks again, within the lesson's few shows.
 
 ## What she calls a district door (`called()`): a checkpoint hut, which she walks through, and an alley's post, a guard
-## alone, who lets her pass. `HintWords` says each its own line.
+## alone, who lets her pass. The door's row says which it is (`ThoughtSpec.called()` on its `checkpoint_hut` and
+## `checkpoint_post`; `EventDef.validate()` refuses a door that does not), and `HintWords` says each its own line.
 const HUT := &"hut"
 const POST := &"post"
 
@@ -49,7 +50,7 @@ func asks(_frame: HintFrame) -> bool:
 	for door in _events.doors_in_sight():
 		if not _met.has(door.get_instance_id()) and not door.silhouette().is_empty():
 			_subject = door.silhouette()
-			_called = HUT if _subject == EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT) else POST
+			_called = door.thought().called_as()
 			return true
 	return false
 

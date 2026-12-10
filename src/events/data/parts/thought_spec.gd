@@ -78,9 +78,10 @@ func fine_across() -> ThoughtSpec:
 	return spec
 
 ## The same thought, with her name for the thing under `key` (`Texts.THING_NAMES`; its sound, where the thing
-## is loud, under the same key in `Texts.THING_SOUNDS`). Only a row that raises a thought is called anything.
+## is loud, under the same key in `Texts.THING_SOUNDS`). A district door's row is called too (`&"hut"`,
+## `&"post"`, the keys `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
 func called(key: StringName) -> ThoughtSpec:
-	assert(raises(), "only a row that raises a thought has a name for the thing")
+	assert(is_declared(), "a name goes on a thought the row has declared")
 	var spec := _copy()
 	spec._called = key
 	return spec

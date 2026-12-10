@@ -1233,6 +1233,11 @@ func validate() -> bool:
 	if _thought.raises() and _thought.called_as() == &"":
 		push_error("event '%s' raises a thought but does not say what she calls the thing (`ThoughtSpec....called(key)`)" % _id)
 		return false
+	# **A door's row says which door it is** (`ThoughtSpec.called()`: `&"hut"` or `&"post"`), which is what the hint that she may
+	# walk through it reads to say the right line.
+	if _hold != null and _hold.detains_again() and _thought.called_as() == &"":
+		push_error("event '%s' is a door she may walk through but does not say which (`ThoughtSpec.none().called(key)`)" % _id)
+		return false
 	# **A row that comes again comes from a plan**: a repeat is kept on its plan's clock, and only a
 	# `MAP` row has a plan.
 	# `MAP` row has a plan to keep it on.

@@ -962,6 +962,14 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 	t.check(unnamed.is_empty(), "every row that raises a thought is called something she has a name for (not: %s)"
 			% ", ".join(unnamed))
 	t.check(voiceless.is_empty(), "and exactly the loud ones have a sound she says (not: %s)" % ", ".join(voiceless))
+	# A door she may walk through says which it is, the key its hint's line is chosen by.
+	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT
+			and Shipped.rows().by_id("checkpoint_post").thought().called_as() == WalkThroughHutWatcher.POST,
+			"the checkpoint's hut and the alley's post say which door they are")
+	var nameless_door := EventDraft.new("nameless_door")
+	nameless_door.thought(ThoughtSpec.none())
+	nameless_door.hold(HoldSpec.for_seconds(1.0).from(10.0).again())
+	t.check(not nameless_door.build().validate(), "a door she may walk through that does not say which is refused")
 	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().fine_across().called_as() == &"dog",
 			"a refinement of a named thought keeps the name")
 	var bare := EventDraft.new("bare_row").build()

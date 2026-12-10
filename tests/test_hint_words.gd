@@ -20,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_every_line_about_a_thing_names_it(t)
 	_test_no_thought_speaks_to_a_listener_or_says_a_timing(t)
 	_test_each_door_she_may_walk_through_has_its_own_line(t)
+	_test_every_name_and_sound_agree_in_number(t)
 
 ## Whether the hint's line is said about something she calls by a name (a thing seen, a door), so it has no line
 ## without one.
@@ -41,6 +42,22 @@ func _test_each_door_she_may_walk_through_has_its_own_line(t: TestRunner) -> voi
 	t.check(words.every_line().has(hut) and words.every_line().has(post), "and both are listed")
 	t.check(words.line_for(through, Vector2i.ZERO) == "" and words.line_for(through, Vector2i.ZERO, &"", &"no_such_door") == "",
 			"a door she has no name for says nothing")
+
+## **A name and its sound agree in number**: "those diners are chattering", "that guy is yelling", never "that robber
+## are shouting". Every line a loud thing can say is built from its name and sound, so a name that is plural ("those ...")
+## has a sound that is ("are ..."), a singular one ("that ...") a sound that is ("is ..."), and the built line holds the
+## pair as it stands.
+func _test_every_name_and_sound_agree_in_number(t: TestRunner) -> void:
+	var words := HintWords.new()
+	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
+	for called: StringName in Texts.THING_SOUNDS.keys():
+		var thing_name: String = Texts.THING_NAMES[called]
+		var sound: String = Texts.THING_SOUNDS[called]
+		var plural := thing_name.begins_with("those ")
+		t.check(plural == sound.begins_with("are "), "'%s %s' agree in number" % [thing_name, sound])
+		t.check(plural or thing_name.begins_with("that "), "'%s' is a singular name or a plural 'those'" % thing_name)
+		var line := words.line_for(avoid, Vector2i.ZERO, SeenCase.id_of(SeenCase.Kind.KEEP_AWAY), called)
+		t.check(line.to_lower().begins_with("%s %s" % [thing_name, sound]), "and the line says them together (%s)" % line)
 
 ## The phrases a line says a direction with, one per screen direction.
 func _phrases() -> Array[String]:

@@ -147,9 +147,9 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 ## then never sends her onto a sidewalk a thing she can see is loud on, whichever thing it is. **Each thing is judged
 ## alone**, not summed: the walking decay is the rate her excitement falls at, and the line between *fine, far* and a
 ## noise to avoid is drawn per thing (`SeenThings`), so two things each under it on one lane do not make the lane
-## loud here. **Another thing's field is allowed up to that decay**, where `SeenThings._crossing_answers()` refuses
-## *cross* for a thing whose *own* field reaches the far lane at all: a crossing is no answer to the noise it is the
-## way from, and is one past a quiet thing.
+## loud here. **Every thing's field is allowed up to that decay, its own too**: `SeenThings._crossing_answers()` draws
+## the same line for the thing the thought is about, since on a far sidewalk where its noise is no more than what
+## walking recovers she still calms, which is what crossing is for.
 func _is_loud_on_the_far_stretch(thing: EventInstance, from_px: float, to_px: float) -> bool:
 	var at := thing.body_position()
 	var along := clampf(along_of(at), from_px, to_px)

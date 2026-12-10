@@ -176,7 +176,7 @@ const THING_SOUNDS := {
 	&"cafe": "are chattering",
 	&"musician": "is playing loud",
 	&"kids": "are shouting",
-	&"chase": "are shouting",
+	&"chase": "is shouting",
 	&"market_stall": "is calling out",
 	&"leaf_blower": "is roaring",
 	&"pigeons": "are flapping",

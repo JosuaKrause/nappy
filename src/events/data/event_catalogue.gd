@@ -3176,7 +3176,7 @@ func _checkpoint_hut() -> EventDef:
 			.again())
 	# **Thought**: a district door has its own thought and its own warning (inbox #2066 in
 	# velvet-kestrel).
-	row.thought(ThoughtSpec.none())
+	row.thought(ThoughtSpec.none().called(&"hut"))
 	return row.build()
 
 ## The lowered boom's body is the arm: a capsule laid across the street (`BodySpec.across_its_street()`),
@@ -3239,7 +3239,7 @@ func _checkpoint_post() -> EventDef:
 			.again())
 	# **Thought**: a district door has its own thought and its own warning (inbox #2066 in
 	# velvet-kestrel).
-	row.thought(ThoughtSpec.none())
+	row.thought(ThoughtSpec.none().called(&"post"))
 	return row.build()
 
 ## The guard a door sets on her when she walks across its line and stays. Not

@@ -287,7 +287,8 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 	return SeenCase.Kind.NONE
 
 ## **What a thing to avoid whose noise reaches her way is to her**: *cross* where its row says crossing the street is an
-## answer to it and the crossing answers (`_crossing_answers()`), *keep away* otherwise. A row that does not declare an
+## answer to it and the crossing answers (`_crossing_answers()`: the far sidewalk is open and what is heard on it falls faster
+## than she walks), *keep away* otherwise. A row that does not declare an
 ## answer is never told by it: a thing that comes at her faster than she walks is never *cross*. How the noise beats is no
 ## part of the answer: bursts do not matter to the player's thought (inbox #2080 in dappled-otter).
 func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpec,
@@ -319,13 +320,14 @@ func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight
 func _is_on_the_street_of(at: Vector2, straight: HerWay) -> bool:
 	return _map.street_runs_along(_map.world_to_tile(at)) == straight.street_runs()
 
-## Whether crossing the street is the answer to `event`: its field does not reach the far sidewalk, which
-## is open abreast of the noise (the stretch of the thing's own street, across from it, that she would walk beside
+## Whether crossing the street is the answer to `event`: its field on the far sidewalk is no more than what walking
+## recovers (`Tuning.EXCITEMENT_DECAY_WALKING`, the line the far-sidewalk check `FarSidewalk.is_a_way_across()` draws per thing),
+## so that she still calms there, and the far sidewalk is open abreast of the noise (the stretch of the thing's own street, across from it, that she would walk beside
 ## it: where it is heard, its position plus or minus `heard_within()`), with a crosswalk within ten tiles.
 func _crossing_answers(event: EventInstance, street: FarSidewalk) -> bool:
 	if not street.has_a_far_side():
 		return false
-	if event.loudest_at(street.farthest_far_lane_from(event.body_position())) > 0.0:
+	if event.loudest_at(street.farthest_far_lane_from(event.body_position())) > Tuning.EXCITEMENT_DECAY_WALKING:
 		return false
 	var along := street.along_of(event.body_position())
 	return street.is_a_way_across(_events, _crossings, maxf(along - event.heard_within(), 0.0),
