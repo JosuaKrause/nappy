@@ -5,7 +5,7 @@ priority: now
 **The player's words it serves** (inbox #2073 in striped-hare, one statement; the voice of its examples is the singular "I" of inbox #2079 in dappled-otter): text on screen shall not explain things such as "a glow means...", which is non-diegetic; text is to be used only as the verbalization of the thoughts, as in "oh, a dog, let's cross the street" and "this guy seems to be mumbling and yelling...."; and the text needs improvement. The playtest file is `docs/playtests/2026-12-09-striped-hare.md`.
 
 **Read as** (the filer's, open to the player's overturn):
-- The glow's line (`Texts.GLOW_LESSON`, "A glow means its noise is reaching her.", and `Texts.GLOW_LESSON_CROSS`, the same with "That's why we cross.", said by `HudLines` on the HUD's teaching line) is the example the player names. It goes; the glow itself, the rim round a thing that costs her, stays as a cue.
+- No text explains a cue, the glow's meaning being the example the player names: the glow itself, the rim round a thing that costs her, is a cue with no line beside it.
 - Text in play is her thought put into words, in her voice, about the thing she sees, and it names the thing. Today's lines in `src/ui/texts.gd`'s "her thought" section are one sentence per case, the same for every thing of the case ("That's loud. Let's keep our distance."), which is the "needs improvement".
 - Where the note does not say, it is not wider than a cue or a rule explained on screen: the control lessons, the day briefs, the chalk marks' words, the task line and the endings are kept, and a lost day's reason is said as her thought (the readings below, from the player's earlier words).
 
@@ -14,9 +14,9 @@ priority: now
 **The item.**
 - `her-words-name-what-she-sees.md`: each row says what she calls it; every thought line is rewritten as her own words about it.
 
-**Order.** The entry has no `after:`: the item names its own wait. The glow line item has run, after olive-yak's step "Not that way only where that way is open"; the words item waits for olive-yak's "Every row declares its thought", since both grow `ThoughtSpec` and the catalogue's rows and the declaration comes first; it takes over the words of olive-yak's former "Pictures and words", now "Pictures".
+**Order.** The entry has no `after:`: the words item waits for olive-yak's "Every row declares its thought", since both grow `ThoughtSpec` and the catalogue's rows and the declaration comes first; it takes over the words of olive-yak's former "Pictures and words", now "Pictures".
 
-**The gap before the words item, the orchestrator's pick, open to overturn.** The glow's line is gone, run before the words item since the player names it as wrong (inbox #2073 in striped-hare). Until her words name the noise, the halo is untaught in words: the rim alone draws the glow, and the cues skill's rule that everything told reaches the player through two channels (inbox #1976 in dotted-heron) is met for the glow by the rim alone. The alternative, running the glow line item after the words item, would have kept on screen a text that the player has called non-diegetic for as long as the words wait on olive-yak's step 4.
+**Until the words item lands.** No text says what a rim means (inbox #2073 in striped-hare) and her words do not yet name the noise, so the halo is untaught in words: the rim alone draws the glow, and the cues skill's rule that everything told reaches the player through two channels (inbox #1976 in dotted-heron) is met for the glow by the rim alone (the orchestrator's pick, open to overturn; the record leafy-goose-minty-llama).
 
 **Proposed, not asked for** (the filer's, with the plainer alternative):
 - That a row declares the name she calls it (and the sound it makes) beside its thought, rather than a table of names in `HintWords` keyed by row id. The plainer alternative is that table; it keeps the events layer free of words but splits what a row says from the row.

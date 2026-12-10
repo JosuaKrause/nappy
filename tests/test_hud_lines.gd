@@ -13,7 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_the_run_lesson_takes_the_line_from_her_words(t)
 	_test_her_words_fade_with_the_cloud(t)
 	_test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t)
-	_test_no_two_texts_stand_in_one_frame_whatever_comes_in_whatever_order(t)
+	_test_no_two_texts_stand_in_any_frame_of_a_lesson_a_thought_and_the_run_lesson(t)
 	_test_a_new_day_clears_both_lines(t)
 
 func _lines() -> HudLines:
@@ -99,7 +99,7 @@ func _test_a_thought_about_another_thing_of_the_same_kind_is_a_new_thought(t: Te
 ## **One line of text at a time, in the order the run lesson, her words, the teaching line**: in every frame of a
 ## sequence that raises each in turn and takes each away, at most one of the two labels is set, and the one that is
 ## set is the highest that stands. A text never pops in beside or over another.
-func _test_no_two_texts_stand_in_one_frame_whatever_comes_in_whatever_order(t: TestRunner) -> void:
+func _test_no_two_texts_stand_in_any_frame_of_a_lesson_a_thought_and_the_run_lesson(t: TestRunner) -> void:
 	var lines := _lines()
 	var both := 0
 	var frames := 0
