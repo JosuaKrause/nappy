@@ -1238,8 +1238,19 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 		await t.get_tree().physics_frame
 	t.check(_squirrels_in(events, park).is_empty(),
 			"a few frames after the hand-over the group is out of the world, as streaming has it by her")
-	for _frame in ceili((OpeningShot.DOOR_CLOSE_SECONDS + 0.5) * float(Engine.physics_ticks_per_second)):
+	# Play on past the door's shutting and a few seconds more, her first picture watched every frame:
+	# the car-free start holds from the hand-over on, so no car, the pan's own least of all, drives into it.
+	var in_her_picture := 0
+	var her_picture := Rect2(Boot.player(main).camera().get_screen_center_position()
+			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
+	for _frame in ceili((OpeningShot.DOOR_CLOSE_SECONDS + 3.0) * float(Engine.physics_ticks_per_second)):
 		await t.get_tree().physics_frame
+		for agent in crowd.agents():
+			if agent.lane().kind() == CrowdAgent.Kind.CAR and her_picture.has_point(agent.position):
+				in_her_picture += 1
+	t.check(in_her_picture == 0,
+			"no car drives into her first picture from the hand-over to a few seconds after the door shuts (%d car-frames)"
+			% in_her_picture)
 	t.check(main.get_node_or_null("OpeningVeil") == null, "the veil is gone once the door has shut")
 	booted.free_all()
 	seat.end()

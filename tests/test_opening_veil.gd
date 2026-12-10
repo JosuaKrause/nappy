@@ -10,7 +10,7 @@ const FakeHomeDoor := preload("res://tests/fake_home_door.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_the_veil_rises_to_the_hand_over_and_is_below_its_peak_on_the_first_play_frame(t)
-	await _test_a_skipped_shot_makes_no_veil_at_any_frame(t)
+	await _test_a_skipped_shot_lets_the_veil_fall_from_where_it_stood(t)
 
 func _her_camera(t: TestRunner) -> Camera2D:
 	var camera := Camera2D.new()
@@ -102,10 +102,11 @@ func _test_the_veil_rises_to_the_hand_over_and_is_below_its_peak_on_the_first_pl
 			"it is gone with the door's closing time (%.2f s after the hand-over)" % door_shut_after)
 	_free(made)
 
-## **A skipped shot makes no veil**: a press at the first frame, in the rise and in the door's beat
-## each leaves the very call that hands the view back with no veil at all, so the first frame of
-## play has none.
-func _test_a_skipped_shot_makes_no_veil_at_any_frame(t: TestRunner) -> void:
+## **A skipped shot makes no veil of its own, and ends none in one frame**: a press at the first frame
+## leaves the very call that hands the view back with no veil at all; a press in the rise and in the
+## door's beat lets the veil fall from the strength it stood at, never above it, evenly, to nothing in
+## no more than the door's closing time.
+func _test_a_skipped_shot_lets_the_veil_fall_from_where_it_stood(t: TestRunner) -> void:
 	var press_at: Array[float] = [0.0, OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
 			- OpeningVeil.RISE_SECONDS * 0.5, OpeningShot.REST_SECONDS
 			+ OpeningShot.TRAVEL_SECONDS + OpeningShot.DOOR_OPEN_SECONDS * 0.5]
@@ -115,15 +116,37 @@ func _test_a_skipped_shot_makes_no_veil_at_any_frame(t: TestRunner) -> void:
 		var veil: OpeningVeil = made[3]
 		for _tick in ceili(seconds * float(Engine.physics_ticks_per_second)):
 			await t.get_tree().physics_frame
+		var before := _alpha(veil)
 		var key := InputEventKey.new()
 		key.keycode = KEY_SPACE
 		key.pressed = true
 		t.get_viewport().push_input(key)
-		var cover_alpha := _alpha(veil) if is_instance_valid(veil) else 0.0
 		t.check(shot.was_skipped() and not shot.is_running(),
 				"a press at %.2f s skips the shot" % seconds)
-		t.check(cover_alpha == 0.0,
-				"and the frame after it has no veil (cover %.3f)" % cover_alpha)
-		await t.get_tree().process_frame
-		t.check(not is_instance_valid(veil), "which is freed after it")
+		if before <= 0.0:
+			t.check(not is_instance_valid(veil) or _alpha(veil) == 0.0,
+					"a press before the rise leaves no veil (cover %.3f)" % before)
+			await t.get_tree().process_frame
+			t.check(not is_instance_valid(veil), "which is freed after it")
+			_free(made)
+			continue
+		var previous := before
+		var never_above := true
+		var strictly_falling := true
+		var ticks := 0
+		while is_instance_valid(veil) and ticks < 60:
+			await t.get_tree().physics_frame
+			ticks += 1
+			if not is_instance_valid(veil):
+				break
+			var now := _alpha(veil)
+			never_above = never_above and now <= before + 0.0001
+			strictly_falling = strictly_falling and now < previous
+			previous = now
+		t.check(never_above and strictly_falling,
+				"a press at %.2f s (cover %.3f) lets it fall from there, never above, every frame lower"
+				% [seconds, before])
+		var gone_after := float(ticks) / float(Engine.physics_ticks_per_second)
+		t.check(not is_instance_valid(veil) and gone_after <= OpeningShot.DOOR_CLOSE_SECONDS + 0.1
+				and ticks > 1, "and it is gone within the door's closing time, not at once (%.2f s)" % gone_after)
 		_free(made)

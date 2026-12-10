@@ -581,6 +581,8 @@ func clear() -> void:
 	_walkers.clear()
 	_shot_cars.clear()
 	_shot_suits = Callable()
+	_shot_aim = Callable()
+	_shot_rng = null
 	# Nobody is standing at a checkpoint any more, and a hut that is still holding a freed walker
 	# never lets anybody in again — see `WalkerDoorHold.empty()`.
 	for hold in _door_holds:
@@ -1630,8 +1632,9 @@ func hold_new_cars_in(patch: Rect2) -> void:
 ## draws, so none appears in view. They are the shot's alone, **and kept coming**: a seated car that
 ## nobody sees and that will not be in view within two seconds is let go and another seated out of sight
 ## where it will (`_reseat_the_shot_cars()`), so the pan has cars to meet all the way along. A hold
-## lets go of any of them it would park (`_park()`), so they are gone, out of sight, once the shot
-## is, and the day's crowd keeps its own count.
+## lets go of any of them it would park (`_park()`), and `let_go_of_the_shot_cars()` lets go of every
+## one left, at the hand-over, which is also the last the seating is asked; the day's crowd keeps its
+## own count.
 func seat_cars_for_the_shot(count: int, rng: RandomNumberGenerator, suits: Callable,
 		aim: Callable, span: float) -> void:
 	_shot_suits = suits
@@ -1641,6 +1644,17 @@ func seat_cars_for_the_shot(count: int, rng: RandomNumberGenerator, suits: Calla
 		var lead := (float(i) + 0.5) / float(count) * span
 		_seat_a_shot_car(lead, false)
 	_resolve_and_settle()
+
+## **Ends the opening shot's seating**: every car seated for it is let go, in sight or not (the shot's
+## picture is clear of them, and the view is hers again, so none is drawn), and the crowd holds no
+## callable into the shot past this call (`_reseat_the_shot_cars()` has nothing to ask). A shot car left
+## in sight at the hand-over would drive into her first picture during the car-free start.
+func let_go_of_the_shot_cars() -> void:
+	_shot_suits = Callable()
+	_shot_aim = Callable()
+	_shot_rng = null
+	for agent: CrowdAgent in _shot_cars.duplicate():
+		_park(agent)
 
 ## One car seated to be in view `lead` seconds from now: placed, rolled again while `_shot_suits`
 ## refuses the spot (and, with `unseen`, while it is on the screen). Null for none seated.
@@ -1679,7 +1693,7 @@ func _has_room_in_its_lane(agent: CrowdAgent) -> bool:
 ## Lets go of the seated cars that nobody sees and that will not be in view in the next two seconds, and
 ## seats others in their place out of sight, where they will be: a few a tick.
 func _reseat_the_shot_cars() -> void:
-	if _shot_cars.is_empty() or not _shot_suits.is_valid():
+	if _shot_cars.is_empty() or not _shot_suits.is_valid() or not _shot_aim.is_valid():
 		return
 	var reseated := 0
 	for agent: CrowdAgent in _shot_cars.duplicate():
@@ -1729,13 +1743,14 @@ func _park_every_car() -> void:
 		if agent.lane().kind() == CrowdAgent.Kind.CAR:
 			_park(agent)
 
-## Parks the cars that met the hold when they would have been recycled, after the agents' step.
+## Parks the cars standing out of sight inside the held patch, at once and after every tick's step.
 func _park_the_cars_in_the_patch() -> void:
 	for agent: CrowdAgent in _agents.duplicate():
 		if agent.lane().kind() == CrowdAgent.Kind.CAR and _entry_hold.covers(agent.position) \
 				and agent.is_out_of_sight():
 			_park(agent)
 
+## Parks the cars that met the hold when they would have been recycled, after the agents' step.
 func _park_the_held_cars() -> void:
 	for agent: CrowdAgent in _agents.duplicate():
 		if agent.is_held_back():

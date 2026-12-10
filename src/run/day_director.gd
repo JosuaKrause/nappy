@@ -294,7 +294,7 @@ func _plan_the_walk(world: DayWorld, today: int) -> void:
 	# so nothing in a park is added while she looks. A walk with nobody on its streets (the escape)
 	# has nobody in its parks either; yesterday's went with yesterday's props in the repaint.
 	if _spec.crowd_share() > 0.0:
-		_dressing.people_the_parks(_events.spoiled_ground(), _events.ambient_ground())
+		_dressing.people_the_parks(_events.spoiled_ground(), _shot_park_ambient_ground())
 	if _spec.closes_the_streets():
 		return
 	# **The kerb tint follows the plan's walk.** A day's tree is tinted as it is grown
@@ -404,6 +404,18 @@ func _start_the_hints() -> void:
 	if _hints == null:
 		return
 	_hints.begin_walk(_the_walks_tutorial_route())
+
+## **The ground the park the opening shot shows keeps for its ambient animals**, the one park whose
+## people stand clear of the squirrels: on a day that opens on a shot, the world rect of the calm ground
+## of the tutorial route's park, and what the events manager says stands in it. Nothing on any other
+## day, and no other park's people yield to a group.
+func _shot_park_ambient_ground() -> Array[Rect2]:
+	var route := _the_walks_tutorial_route()
+	var none: Array[Rect2] = []
+	if not _spec.opens_on_a_shot() or route == null or _city_map == null:
+		return none
+	return _events.ambient_ground(_city_map.tile_rect_to_world(
+			ClosurePlanner.calm_area_rect(_city_map, route.park_block())))
 
 ## Today's tutorial route when the spec walks one (`DayStreets.tutorial_route()`, read once the city is
 ## dressed), and none on every other walk.

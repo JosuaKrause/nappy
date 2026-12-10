@@ -1568,6 +1568,9 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		# The view is cut to hers, so what stands in her picture, a skip's cars, is taken out with it:
 		# the cut is what hides it. A shot that ran its length has none there.
 		crowd.park_cars_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
+		# The pan's own cars go with the shot, the ones just off her screen too: left in sight (the
+		# crowd's radius reaches past the screen) they would drive into her first picture.
+		crowd.let_go_of_the_shot_cars()
 		crowd.hold_new_cars()
 	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
 	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's

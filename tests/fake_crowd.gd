@@ -70,6 +70,10 @@ func hold_new_cars_in(patch: Rect2) -> void:
 	_fake_asked.append("crowd hold_new_cars_in")
 	_fake_patches.append(patch)
 
+## Overrides Crowd.let_go_of_the_shot_cars.
+func let_go_of_the_shot_cars() -> void:
+	_fake_asked.append("crowd let_go_of_the_shot_cars")
+
 ## Overrides Crowd.park_cars_in.
 func park_cars_in(_area: Rect2) -> void:
 	_fake_asked.append("crowd park_cars_in")

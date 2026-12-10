@@ -974,15 +974,19 @@ door's swing with its open picture, with no flag).
   (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
   of sight of the box's own centre, so the box moves first): the patch shrinks to the picture as the
   hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
-  it is parked, a seated car being let go of rather than parked for later (`_park()`), so none is
-  left once the shot is. A car in view is left driving, so nothing appears or vanishes in view.
+  it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
+  view is left driving, so nothing appears or vanishes in view.
   **What it does not promise**: the view is on the picture for the shot's last second or so, when no
   car can be in it, and a seated car's road is predicted as a straight line, so a car that turns is
-  not where it was placed for. At the hand-over the whole city's hold takes over
-  (`Crowd.hold_new_cars()`, which replaces the patch's) and the cars standing in her first picture
-  are parked first (`Crowd.park_cars_in()`), so a skip, which reaches the hand-over from the middle of
-  the pan, leaves none at her door; the ones in view elsewhere drive on and leave, and the car-free
-  start above goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
+  not where it was placed for. **At the hand-over every car seated for the shot goes**
+  (`Crowd.let_go_of_the_shot_cars()`: in sight or not, since the crowd's radius reaches past her
+  screen and one left just off it would drive into her first picture while the door stands open), and
+  with it the crowd's questions to the shot, which is freed a moment later (`_reseat_the_shot_cars()`
+  has nothing to ask). The cars standing in her first picture are parked first
+  (`Crowd.park_cars_in()`), so a skip, which reaches the hand-over from the middle of the pan,
+  leaves none at her door. Then the whole city's hold takes over (`Crowd.hold_new_cars()`, which
+  replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
+  goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
   play's start (`WorldSimulation.meet_her()`).
 - **The park's squirrels sit in it from the first frame** (inbox #2088 in freckled-owl). The group
   the `squirrels` row plans on the tutorial park's lawn (`docs/EVENTS.md`, "Ambient rows") is in the
@@ -995,17 +999,22 @@ door's swing with its open picture, with no flag).
   play: they sit and forage, and bolt if she comes within their notice, which she does not. The tutorial park has its group on every
   city: where it has no open grass tile three tiles in, `DawnAmbient` stands the group two tiles in
   (`SQUIRRELS_LEAST_INSET_TILES`, the nearest that still leaves the group's own ground inside the
-  calm ground), which every tutorial park has. The park's people stand clear of the group
-  (`EventManager.ambient_ground()`, handed to `City.people_the_parks()`): the people yield, since
-  the animals' place is the day's and theirs is the city's.
+  calm ground), which every tutorial park has, on the days the shot plays (`DaySpec.opens_on_a_shot()`)
+  and in that park only: every other park keeps the inset of three, and its group. That park's people
+  stand clear of the group (`EventManager.ambient_ground()`, asked of that park's ground and handed to
+  `City.people_the_parks()`): the people yield, since the animals' place is the day's and theirs is
+  the city's, and every other park's people stand where they stood before.
 - **A morning fade eases the pan into play** (inbox #2088 in freckled-owl). `OpeningVeil`
   (`src/day/opening_veil.gd`) is a warm pale cover over the world and under the HUD that is nothing until
   `RISE_SECONDS` (0.8 s) before the hand-over, rises evenly to `PEAK` (0.4 of the cover's opacity) on
   the shot's last frame, her door open and she not yet shown, and falls evenly to nothing over
   `OpeningShot.DOOR_CLOSE_SECONDS`, so it is gone as the door has shut. The fall counts from the tick
   the hand-over happens in, so the first frame of play is below the peak and never the strongest. It
-  holds no input and no clock: play begins on the frame it would without it. A skip makes none,
-  nor does a retry, a checkpoint or any later day, which open on no shot.
+  holds no input and no clock: play begins on the frame it would without it. A press before the rise makes
+  none; a press once it has begun lets it fall from the strength it stood at, in the time that
+  strength takes to fall at the curve's pace (never more than the door's closing time), so a still
+  picture is not cleared in one frame. A retry, a checkpoint or any later day opens on no shot and has
+  none.
 - **The day does not run during it.** She is handed to the day as she steps out, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.

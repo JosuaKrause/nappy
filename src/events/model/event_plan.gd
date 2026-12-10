@@ -241,6 +241,13 @@ func stand_as_a_seal() -> void:
 func stands_still() -> bool:
 	return _path.size() < 2
 
+## **The ground a flock of this plan stands on**, a world rect round its middle: the flock's spread
+## and `room` for its animals' own pictures. An empty rect for a plan that is no flock.
+func flock_ground(room: float) -> Rect2:
+	if _def.flock().count() <= 1:
+		return Rect2()
+	return Rect2(_position, Vector2.ZERO).grow(_def.flock().spread() + room)
+
 ## The row this plan places: what its pictures are, asked of her view before day 13's task takes
 ## its section (`ResistanceDirector._place_the_roadblock_near()`), and whether it spans the street
 ## (`DayLocations.assign()`).

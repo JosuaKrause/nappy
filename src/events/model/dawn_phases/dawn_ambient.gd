@@ -27,15 +27,17 @@ const SALT := 9
 ## refuses any candidate within `EventScheduler.EVENT_SPACING_ANY` (64px) of a plan it is judged
 ## among, and a group's middle three tiles in (112px from the edge at the tile's centre) puts that
 ## whole disc inside the calm ground the unused-calm rule already refuses to every row, so a
-## group refuses nothing that was not refused. **A park whose lawn is all inside the deeper tiles
-## taken (a small park's middle is its playground) takes the least inset that still keeps the
-## disc inside**, `SQUIRRELS_LEAST_INSET_TILES`: a group two tiles in stands 80px from the edge at
-## the tile's centre, the disc's 64px inside it, so the guarantee holds and every park with any
-## open grass two tiles in has its group. A park too small for even that has none.
+## group refuses nothing that was not refused. **The park the opening shot shows, on the days it plays
+## one (`DaySpec.opens_on_a_shot()`), takes the least inset that still keeps the disc inside when its
+## lawn is all inside the deeper tiles** (a small park's middle is its playground),
+## `SQUIRRELS_LEAST_INSET_TILES`: a group two tiles in stands 80px from the edge at the tile's
+## centre, the disc's 64px inside it, so the guarantee of the calm ground holds, and the park the
+## player is shown has its group *(inbox #2088 in freckled-owl)*. Every other park keeps the inset of
+## three, and has none where it has no lawn that far in.
 const SQUIRRELS_INSET_TILES := 3
-## The least inset a group stands at: the smallest whole number of tiles that keeps its 64px disc
-## inside the calm ground (two tiles and half of one, 80px, is more than 64px; one and a half,
-## 48px, is not).
+## The least inset a group stands at in the park the opening shot shows: the smallest whole number of
+## tiles that keeps its 64px disc inside the calm ground (two tiles and half of one, 80px, is more
+## than 64px; one and a half, 48px, is not).
 const SQUIRRELS_LEAST_INSET_TILES := 2
 
 ## Overrides DawnPhase.run.
@@ -67,7 +69,8 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 	return clear
 
 ## **One plan of `def` on the lawn of each park she has not settled in this act**, at the middle of
-## a tile drawn from the park's lawn (`_lawn_of()`). **One draw for every calm area, in the order
+## a tile drawn from the park's lawn (`_lawn_of()`; the park the opening shot shows reaches deeper for
+## it, `SQUIRRELS_LEAST_INSET_TILES`). **One draw for every calm area, in the order
 ## the areas come, used or not and lawn or not**, so where a park's group stands depends on the day
 ## and the park and never on which other parks she has settled in. A park with no lawn tile has
 ## none; a courtyard, a forest or a quiet square has no park grass, so none either.
@@ -77,11 +80,14 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 	var used := calm.used()
 	var rng := context.stream(SALT)
 	var planned: Array[EventPlan] = []
+	var shown := context.tutorial_route() if context.spec().opens_on_a_shot() else null
 	for block in calm.blocks():
 		var roll := rng.randf()
 		if used.has(block):
 			continue
-		var lawn := _lawn_of(map, calm.rect_of(block))
+		var least := SQUIRRELS_LEAST_INSET_TILES if shown != null and shown.park_block() == block \
+				else SQUIRRELS_INSET_TILES
+		var lawn := _lawn_of(map, calm.rect_of(block), least)
 		if lawn.is_empty():
 			continue
 		var tile := lawn[mini(int(roll * lawn.size()), lawn.size() - 1)]
@@ -92,10 +98,11 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 ## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
 ## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so neither a
 ## playground nor a path, `SQUIRRELS_INSET_TILES` inside every edge of the calm ground, or where
-## that leaves no grass, one tile less at a time down to `SQUIRRELS_LEAST_INSET_TILES`.
-static func _lawn_of(map: CityMap, calm_ground: Rect2i) -> Array[Vector2i]:
+## that leaves no grass, one tile less at a time down to `least` (the inset itself for a park with no
+## fallback).
+static func _lawn_of(map: CityMap, calm_ground: Rect2i, least: int) -> Array[Vector2i]:
 	var inset_tiles := SQUIRRELS_INSET_TILES
-	while inset_tiles >= SQUIRRELS_LEAST_INSET_TILES:
+	while inset_tiles >= least:
 		var lawn := _lawn_inside(map, calm_ground, inset_tiles)
 		if not lawn.is_empty():
 			return lawn

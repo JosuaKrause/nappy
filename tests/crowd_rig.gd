@@ -91,6 +91,7 @@ const PARTS := {
 		"_test_held_cars_are_parked_and_let_back_in",
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
+		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
 		"_test_a_morning_started_held_has_its_cars_parked",
 		"_test_a_car_can_honour_the_headway_it_keeps",
 		"_test_a_car_looks_before_it_turns",
@@ -1854,6 +1855,50 @@ func _test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_
 	crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
 	t.check(_cars_on_the_road() == 0, "parking the cars in a picture takes every car in it off the road (%d left)"
 			% _cars_on_the_road())
+	crowd.hold_new_cars()
+
+## **Ending the shot's seating lets go of every car seated for it and the crowd asks the shot nothing
+## more**: the shot is freed a moment after the hand-over, and a question put to it then is a call on
+## a freed node. The seated cars are counted and the questions asked of the callables handed in; after
+## the call, with the crowd stepped on for ten seconds (the cars that stood out of sight drive off, the
+## reseating that kept the pan supplied has nothing to do), neither a car of the shot nor one more
+## question is left.
+func _test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more(
+		t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	var before: Array[CrowdAgent] = []
+	for agent in crowd.agents():
+		before.append(agent)
+	var ahead := Rect2(at - Vector2(900.0, 900.0), Vector2(1800.0, 1800.0))
+	var asked: Array[int] = [0, 0]
+	var suits := func(position: Vector2, velocity: Vector2, lead: float, _unseen: bool) -> bool:
+		asked[0] += 1
+		return ahead.has_point(position + velocity * lead)
+	var aim := func(_lead: float) -> Vector2:
+		asked[1] += 1
+		return at
+	crowd.seat_cars_for_the_shot(8, _rng(2), suits, aim, 5.0)
+	_advance(5.0)
+	var seated := 0
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and not before.has(agent):
+			seated += 1
+	t.check(seated >= 4 and asked[0] > 8,
+			"the shot's cars are seated and kept coming while the seating runs (%d cars, %d questions)"
+			% [seated, asked[0]])
+	crowd.let_go_of_the_shot_cars()
+	var left := 0
+	for agent in crowd.agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and not before.has(agent):
+			left += 1
+	var questions := asked.duplicate()
+	_advance(10.0)
+	t.check(left == 0, "ending it lets go of every car seated for the shot (%d left)" % left)
+	t.check(asked == questions, "and nothing is asked of the shot after it (%s, then %s)" % [questions, asked])
 	crowd.hold_new_cars()
 
 func _cars_out_of_sight_in(patch: Rect2) -> int:

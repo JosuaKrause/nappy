@@ -11,9 +11,10 @@ extends CanvasLayer
 ## to `PEAK` at the hand-over (the shot's last frame, her door open and she not yet shown), then
 ## falling evenly to `0` over `OpeningShot.DOOR_CLOSE_SECONDS` (to the frame her door has shut). The
 ## fall's seconds count from the tick the hand-over happens in, so the first frame of play is already
-## below the peak and never the strongest. **A skipped shot makes none** (`OpeningShot.was_skipped()`):
-## the cut is the player's own, and a veil that began at a strength the pan never rose to would be a
-## flash.
+## below the peak and never the strongest. **A skipped shot makes none of its own** (`OpeningShot.was_skipped()`):
+## a press before the rise leaves no veil, and a press once it has begun lets the veil fall from the
+## strength it stood at, evenly, in the time that strength takes to fall at the curve's own pace, so
+## nothing is ended in one frame over a picture that holds still (the door's beat) or cut under it.
 ##
 ## Lives under `Main`, runs while the tree is paused as the shot does, and frees itself once it has
 ## fallen to nothing.
@@ -30,6 +31,8 @@ var _cover: ColorRect = null
 ## Seconds since the tick the hand-over happened in, counted from this node's own ticks.
 var _since := 0.0
 var _strength := 0.0
+## The strength a skip found the veil at, which it falls from; negative while the shot is not skipped.
+var _fall_from := -1.0
 
 func _init() -> void:
 	name = "OpeningVeil"
@@ -60,15 +63,27 @@ func watch(shot: OpeningShot) -> void:
 	_shot.finished.connect(_on_the_shot_finished)
 	set_physics_process(true)
 
-## A press that skips the shot ends the veil in the call that hands the view back, before the frame
-## draws, so the first frame of play has none (the physics tick would end it a frame late).
+## A press that skips the shot before the rise has begun ends the veil in the call that hands the view
+## back, before the frame draws, so the first frame of play has none (the physics tick would end it a
+## frame late); one after it lets the veil fall from where it stands (`_fall_from`).
 func _on_the_shot_finished() -> void:
-	if _shot.was_skipped():
-		_strength = 0.0
+	if not _shot.was_skipped():
+		return
+	if _strength <= 0.0:
 		_cover.color.a = 0.0
 		queue_free()
+		return
+	_fall_from = _strength
+	_since = 0.0
 
 func _physics_process(delta: float) -> void:
+	if _fall_from >= 0.0:
+		_since += delta
+		_strength = _fall_from * _falling(_since * PEAK / _fall_from) / PEAK
+		_cover.color.a = _strength
+		if _strength <= 0.0:
+			queue_free()
+		return
 	if not is_instance_valid(_shot) or _shot.was_skipped():
 		queue_free()
 		return

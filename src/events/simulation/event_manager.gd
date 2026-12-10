@@ -900,18 +900,21 @@ func planned_count() -> int:
 func spoiled_ground() -> Array[Rect2i]:
 	return _spoiled_ground
 
-## **The ground the day's ambient animals stand on**, a world rect round each ambient group's middle
-## (the squirrels): its spread and `AMBIENT_ROOM` for the animals' own pictures. The city stands the
-## park's people clear of it (`City.people_the_parks()`).
-func ambient_ground() -> Array[Rect2]:
+## **The ground the day's ambient groups standing in `within` stand on**, each plan's own answer
+## (`EventPlan.flock_ground()`: its flock's spread and `AMBIENT_ROOM` for the animals' own pictures).
+## The city stands the park's people clear of it (`City.people_the_parks()`), for the one park the
+## opening shot shows.
+func ambient_ground(within: Rect2) -> Array[Rect2]:
 	var ground: Array[Rect2] = []
-	for plan in plans():
-		var row := plan.row()
-		if row.is_ambient() and row.flock().count() > 1:
-			ground.append(Rect2(plan.placed_at(), Vector2.ZERO).grow(row.flock().spread() + AMBIENT_ROOM))
+	for plan in _walk_events.plans():
+		if plan.row().is_ambient() and within.has_point(plan.placed_at()):
+			var stands_on := plan.flock_ground(AMBIENT_ROOM)
+			if stands_on.has_area():
+				ground.append(stands_on)
 	return ground
 
-## The day's plan, for the readouts and the telemetry. Not for anything that acts on it.
+## The day's plan, for the readouts and the telemetry. Not for anything that acts on it but
+## `ambient_ground()`, which asks where a plan stands.
 func plans() -> Array[EventPlan]:
 	return _walk_events.plans()
 
