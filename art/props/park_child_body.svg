@@ -1,0 +1,8 @@
+<!-- A child at the park's playground, standing with both arms up at play, facing the viewer: the
+     coat alone, near-white so the child's own colour can be multiplied over it. The head, the hands,
+     the legs and the shoes live in the trim overlay. Feet anchor (7, 26). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="26" viewBox="0 0 14 26" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4.5 9 Q7 7.8 9.5 9 L11 11 L11 19 Q7 20.5 3 19 L3 11 Z" fill="#ffffff"/>
+  <path d="M3 16.5 Q7 18 11 16.5 L11 19.3 Q7 20.5 3 19.3 Z" fill="#e0e0e0"/>
+  <path d="M3 11.5 L1.2 5.6 L3 5 L4.8 10.4 Z M11 11.5 L12.8 5.6 L11 5 L9.2 10.4 Z" fill="#f2f2f2"/>
+</svg>
