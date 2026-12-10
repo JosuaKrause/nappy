@@ -11,5 +11,6 @@ priority: now
 
 The pan ending on her and the door opening, she stepping out and the door shutting are built: the record cozy-toad says what was built, with its measurements and the picks open to the player's overturn. The entry has no `after:`.
 
-**Band.** `now`: a note from playing is filed `now` unless the player names `bug`, and they did not (docs/TODO.md). 
-**Proposed, not asked for** (the filer's, with the plainer alternative): what each item names under that heading.
+**Band.** `now`: a note from playing is filed `now` unless the player names `bug`, and they did not (docs/TODO.md).
+
+**Proposed, not asked for** (the filer's, with the plainer alternative): what the item names under that heading.

@@ -10,7 +10,7 @@ after: 2026-12-09-cozy-toad
 **The items.**
 - `cars-drive-the-pan-and-none-meet-the-home-block.md`: cars drive along the pan, and none is in the home block's picture from the moment it comes into view to the hand-over.
 - `squirrels-sit-in-the-park-when-the-shot-begins.md`: the tutorial park's squirrel group is pinned live from the shot's first frame and released at the hand-over, by one narrow call and not a streaming focus.
-- `a-morning-fade-into-play.md`: a warm veil that rises over the door's open beat at the pan's end and falls to nothing by the time the door has closed, never strongest on the first play frame, on the shot's days only.
+- `a-morning-fade-into-play.md`: a warm veil that rises over the pan's last 0.8 s, through the door's open beat, and falls to nothing by the time the door has closed, never strongest on the first play frame, on the shot's days only.
 
 **How it sits beside cozy-toad (`after:` it).** cozy-toad's items change the same shot's end and the same park, so none of these is built before it merges. Its pan and door work (record `cozy-toad`, pull request #2090) makes the last shot frame her camera's first frame and decides where the sequence ends and she spawns; the fade item here sits on that end, at `OpeningShot._hand_back()` (see its file), and is built against the finished sequence. Its people item (`people-in-the-park.md`) lays silent figures in the park's scenery; the squirrel item here puts live animals on the park's lawn, and its pick keeps the two off the same ground. The car item changes `Main`'s hold and the car-free start's wiring, which cozy-toad does not touch; it waits only because both change the shot's last seconds.
 
