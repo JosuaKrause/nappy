@@ -34,10 +34,15 @@ extends RefCounted
 ## above the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`). Under the decay, walking past nets
 ## recovery, which is the catalogue's own reason a food cart is no wall.
 ##
+## **A row says which cases may name it** (`EventInstance.thought()`, a `ThoughtSpec`): *keep away* and *not that
+## way* are open to every row declared to avoid, *cross*, *between* and *fine, far* only to a row that declares that answer,
+## *fine, with room* and *fine, quiet* only to a row declared harmless that way, and a row that declares none is named by no
+## case. A row that ends the day, chases her, drives, inspects her or is a boom declares none, since each has a warning or
+## a thought of its own, and nothing here asks what it is.
+##
 ## *Proposed, not asked for*, open to the player's overturn: every case and rule above are the planners'
-## picks (the plan's section 12); **a thing that ends the day, one that chases her, a driving car, a
-## checkpoint's hut, post or boom and a row that declares no thought (`ThoughtSpec.none()`) are named by
-## no case**, since each has a warning or a thought of its own, or is neither to avoid nor to point at.
+## picks (the plan's section 12), and so is that a row declares its thought instead of a rule deriving it from solid
+## bodies and figures (inbox #2066 in velvet-kestrel).
 
 ## Where the thing a watcher asks about stands.
 enum Where { ANYWHERE, HER_SIDEWALK, ELSEWHERE }
@@ -219,8 +224,7 @@ func _her_way(frame: HintFrame) -> HerWay:
 	return HerWay.straight_on(_map, frame.position(), frame.heading())
 
 func _is_a_thing(event: EventInstance) -> bool:
-	return event.has_a_thought() and not (event.inspects_her() or event.is_a_boom() or event.pursues()
-			or event.drives() or event.ends_the_day())
+	return event.has_a_thought()
 
 ## **Whether `event` is ahead of her**: within `AHEAD_COSINE` of her facing, or, on a walk with a route line, on the
 ## sidewalk that line leads along (within `ON_HER_SIDEWALK_PX` of it) and more than a tile on along it. A thing round the
@@ -251,25 +255,20 @@ func _sort(event: EventInstance, way: HerWay, straight: HerWay) -> SeenThing:
 
 func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSidewalk, hers: bool) -> SeenCase.Kind:
 	var at := event.body_position()
+	var thought := event.thought()
 	var loud := event.peak() > 0.0
 	if loud and event.loudest_at(street.farthest_lane_from(at)) > Tuning.EXCITEMENT_DECAY_WALKING:
-		if _crossing_answers(event, street):
-			return SeenCase.Kind.CROSS
-		# A thing that paces a beat and beats is told by its beat, wherever in its pace it stands, and is never read as
-		# walking her way: which way he happens to face would otherwise decide his thought.
-		if event.paces_a_beat() and event.beats():
-			return SeenCase.Kind.BETWEEN
-		var overtaken := event.moves() and not event.paces_a_beat() \
-				and event.travel_velocity().dot(way.direction_at(at)) > 0.0
-		var reaches_the_far_side := street.has_a_far_side() \
-				and event.loudest_at(street.farthest_far_lane_from(at)) > 0.0
-		return SeenCase.Kind.BETWEEN if event.beats() and reaches_the_far_side and not overtaken \
-				else SeenCase.Kind.KEEP_AWAY
+		# A thing whose noise reaches her way is a thing to avoid, or it is named by no case.
+		if not thought.is_to_avoid():
+			return SeenCase.Kind.NONE
+		return _answer_to_noise_that_reaches_her(event, thought, way, street)
 	if hers and event.is_solid() and street.room_beside(at, event.solid_reach()) < ROOM:
 		return SeenCase.Kind.NONE
 	if hers:
-		return SeenCase.Kind.FINE_ROOM if loud else SeenCase.Kind.FINE_QUIET
-	if not loud:
+		if loud:
+			return SeenCase.Kind.FINE_ROOM if thought.is_harmless_with_room() else SeenCase.Kind.NONE
+		return SeenCase.Kind.FINE_QUIET if thought.is_harmless_quiet() else SeenCase.Kind.NONE
+	if not loud or not thought.is_to_avoid():
 		return SeenCase.Kind.NONE
 	if way.is_the_routes() and straight.covers(at) and straight.distance_to(at) <= ON_HER_STREET_PX \
 			and event.loudest_at(FarSidewalk.new(_map, straight.nearest_to(at),
@@ -283,7 +282,31 @@ func _case_of(event: EventInstance, way: HerWay, straight: HerWay, street: FarSi
 				and _is_quiet_where_her_route_turns(event, way, straight):
 			return SeenCase.Kind.NOT_THAT_WAY
 		return SeenCase.Kind.NONE
-	return SeenCase.Kind.FINE_FAR if street.stands_across(at) else SeenCase.Kind.NONE
+	if thought.may_be_called_fine_across() and street.stands_across(at):
+		return SeenCase.Kind.FINE_FAR
+	return SeenCase.Kind.NONE
+
+## **What a thing to avoid whose noise reaches her way is to her**: *cross* where its row says crossing the street is an
+## answer to it and the crossing answers (`_crossing_answers()`), *between* where its row says a pass between its beats is
+## one and it beats, *keep away* otherwise. A row that does not declare an answer is never told by it: a thing that comes
+## at her faster than she walks is never *cross*, a thing that is no beat to wait out is never *between*.
+func _answer_to_noise_that_reaches_her(event: EventInstance, thought: ThoughtSpec, way: HerWay,
+		street: FarSidewalk) -> SeenCase.Kind:
+	var at := event.body_position()
+	if thought.may_be_crossed_for() and _crossing_answers(event, street):
+		return SeenCase.Kind.CROSS
+	if not thought.may_be_timed():
+		return SeenCase.Kind.KEEP_AWAY
+	# A thing that paces a beat and beats is told by its beat, wherever in its pace it stands, and is never read as
+	# walking her way: which way he happens to face would otherwise decide his thought.
+	if event.paces_a_beat() and event.beats():
+		return SeenCase.Kind.BETWEEN
+	var overtaken := event.moves() and not event.paces_a_beat() \
+			and event.travel_velocity().dot(way.direction_at(at)) > 0.0
+	var reaches_the_far_side := street.has_a_far_side() \
+			and event.loudest_at(street.farthest_far_lane_from(at)) > 0.0
+	return SeenCase.Kind.BETWEEN if event.beats() and reaches_the_far_side and not overtaken \
+			else SeenCase.Kind.KEEP_AWAY
 
 ## **Whether `event`'s noise, at the top of its beat, is no more than the walking decay everywhere on the junction box where her
 ## route's line turns off the street straight on** (`Tuning.EXCITEMENT_DECAY_WALKING`). "That's loud. Let's not go that way." is

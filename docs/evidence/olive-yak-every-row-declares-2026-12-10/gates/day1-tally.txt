@@ -1,0 +1,160 @@
+# tally.js (the olive-yak step 2 counts) on the day 1 mid-place instant-reader runs, before | after
+
+## LINE
+before:
+{"walks":450,"cross":445,"keepAway":5,"kaAfterCross":0,"kaInPlace":5,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":26,"back":0,"firstAsk":0,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":415,"cross":5},"ntwNext":"0/0/0"}after:
+{"walks":450,"cross":445,"keepAway":5,"kaAfterCross":0,"kaInPlace":5,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":26,"back":0,"firstAsk":0,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":415,"cross":5},"ntwNext":"0/0/0"}
+## CROSSING before
+{"walks":450,"cross":445,"keepAway":5,"kaAfterCross":0,"kaInPlace":5,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":0,"back":0,"firstAsk":219,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":416,"cross":4},"ntwNext":"0/0/0"}
+## CROSSING after
+{"walks":450,"cross":445,"keepAway":5,"kaAfterCross":0,"kaInPlace":5,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":0,"back":0,"firstAsk":219,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":416,"cross":4},"ntwNext":"0/0/0"}
+## HIS before
+{"walks":450,"cross":445,"keepAway":5,"kaAfterCross":0,"kaInPlace":5,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":0,"back":0,"firstAsk":219,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":413,"cross":8},"ntwNext":"0/0/0"}
+## HIS after
+{"walks":450,"cross":445,"keepAway":5,"kaAfterCross":0,"kaInPlace":5,"blockedBefore":0,"stallNTWnext":0,"fineFarStall":430,"nextUnderHalf":0,"back":0,"firstAsk":219,"twoTexts":0}
+{"ntwRows":{},"yeller":{"between":413,"cross":8},"ntwNext":"0/0/0"}
+# recount.js on the crossing and his walkers
+## CROSSINGbefore
+{
+ "walks": 450,
+ "ntw": "",
+ "ntwUnder1": "",
+ "ntwUnder2": "",
+ "stall": 430,
+ "stall38": 423,
+ "notFirst": "7:cross/dog_walker@6.6,44:between/homeless_yeller@0.4,46:cross/dog_walker@5.3,94:cross/dog_walker@6.6,117:cross/dog_walker@6.6,1023:between/homeless_yeller@1,1043:cross/dog_walker@5.3,1061:cross/dog_walker@5.3,1090:between/homeless_yeller@1,1120:between/homeless_yeller@0.4,1173:between/homeless_yeller@0.4,1195:cross/dog_walker@5.3,1242:between/homeless_yeller@1.4,1264:between/homeless_yeller@1.8,1266:between/homeless_yeller@0.9,1269:cross/dog_walker@5.3,1279:keep_away/leaf_blower@0.9,1280:between/homeless_yeller@1.4,1287:cross/dog_walker@5.3,1298:cross/dog_walker@5.3",
+ "cross": 445,
+ "keepAway": "27,1129,1133,1266,1279",
+ "kaAfterCross": "",
+ "blockedBefore": "",
+ "leafCross": 39,
+ "vanQuiet": "46,1108",
+ "yellerBetween": 416,
+ "yellerCross": "58,82,140,1172",
+ "crashNtw": 0,
+ "back": 0,
+ "stallFirstAsk": "",
+ "twoTexts": 0,
+ "reachOver6": "1110,1114,1118,1163"
+}
+## CROSSINGafter
+{
+ "walks": 450,
+ "ntw": "",
+ "ntwUnder1": "",
+ "ntwUnder2": "",
+ "stall": 430,
+ "stall38": 423,
+ "notFirst": "7:cross/dog_walker@6.6,44:between/homeless_yeller@0.4,46:cross/dog_walker@5.3,94:cross/dog_walker@6.6,117:cross/dog_walker@6.6,1023:between/homeless_yeller@1,1043:cross/dog_walker@5.3,1061:cross/dog_walker@5.3,1090:between/homeless_yeller@1,1120:between/homeless_yeller@0.4,1173:between/homeless_yeller@0.4,1195:cross/dog_walker@5.3,1242:between/homeless_yeller@1.4,1264:between/homeless_yeller@1.8,1266:between/homeless_yeller@0.9,1269:cross/dog_walker@5.3,1279:keep_away/leaf_blower@0.9,1280:between/homeless_yeller@1.4,1287:cross/dog_walker@5.3,1298:cross/dog_walker@5.3",
+ "cross": 445,
+ "keepAway": "27,1129,1133,1266,1279",
+ "kaAfterCross": "",
+ "blockedBefore": "",
+ "leafCross": 39,
+ "vanQuiet": "46,1108",
+ "yellerBetween": 416,
+ "yellerCross": "58,82,140,1172",
+ "crashNtw": 0,
+ "back": 0,
+ "stallFirstAsk": "",
+ "twoTexts": 0,
+ "reachOver6": "1110,1114,1118,1163"
+}
+## HISbefore
+{
+ "walks": 450,
+ "ntw": "",
+ "ntwUnder1": "",
+ "ntwUnder2": "",
+ "stall": 430,
+ "stall38": 423,
+ "notFirst": "7:cross/dog_walker@6.6,44:between/homeless_yeller@0.4,46:cross/dog_walker@5.3,94:cross/dog_walker@6.6,117:cross/dog_walker@6.6,1023:between/homeless_yeller@1,1043:cross/dog_walker@5.3,1061:cross/dog_walker@5.3,1090:between/homeless_yeller@1,1120:between/homeless_yeller@0.4,1173:between/homeless_yeller@0.4,1195:cross/dog_walker@5.3,1242:between/homeless_yeller@1.4,1264:between/homeless_yeller@1.8,1266:between/homeless_yeller@0.9,1269:cross/dog_walker@5.3,1279:keep_away/leaf_blower@0.9,1280:between/homeless_yeller@1.4,1287:cross/dog_walker@5.3,1298:cross/dog_walker@5.3",
+ "cross": 445,
+ "keepAway": "27,1129,1133,1266,1279",
+ "kaAfterCross": "",
+ "blockedBefore": "",
+ "leafCross": 63,
+ "vanQuiet": "46,138,1108",
+ "yellerBetween": 413,
+ "yellerCross": "58,67,84,119,129,140,1111,1172",
+ "crashNtw": 0,
+ "back": 0,
+ "stallFirstAsk": "",
+ "twoTexts": 0,
+ "reachOver6": ""
+}
+## HISafter
+{
+ "walks": 450,
+ "ntw": "",
+ "ntwUnder1": "",
+ "ntwUnder2": "",
+ "stall": 430,
+ "stall38": 423,
+ "notFirst": "7:cross/dog_walker@6.6,44:between/homeless_yeller@0.4,46:cross/dog_walker@5.3,94:cross/dog_walker@6.6,117:cross/dog_walker@6.6,1023:between/homeless_yeller@1,1043:cross/dog_walker@5.3,1061:cross/dog_walker@5.3,1090:between/homeless_yeller@1,1120:between/homeless_yeller@0.4,1173:between/homeless_yeller@0.4,1195:cross/dog_walker@5.3,1242:between/homeless_yeller@1.4,1264:between/homeless_yeller@1.8,1266:between/homeless_yeller@0.9,1269:cross/dog_walker@5.3,1279:keep_away/leaf_blower@0.9,1280:between/homeless_yeller@1.4,1287:cross/dog_walker@5.3,1298:cross/dog_walker@5.3",
+ "cross": 445,
+ "keepAway": "27,1129,1133,1266,1279",
+ "kaAfterCross": "",
+ "blockedBefore": "",
+ "leafCross": 63,
+ "vanQuiet": "46,138,1108",
+ "yellerBetween": 413,
+ "yellerCross": "58,67,84,119,129,140,1111,1172",
+ "crashNtw": 0,
+ "back": 0,
+ "stallFirstAsk": "",
+ "twoTexts": 0,
+ "reachOver6": ""
+}
+# recount.js LINE
+before:
+{
+ "walks": 450,
+ "ntw": "",
+ "ntwUnder1": "",
+ "ntwUnder2": "",
+ "stall": 430,
+ "stall38": 423,
+ "notFirst": "7:cross/dog_walker@6.6,44:between/homeless_yeller@0.4,46:cross/dog_walker@5.3,94:cross/dog_walker@6.6,117:cross/dog_walker@6.6,1023:between/homeless_yeller@1,1043:cross/dog_walker@5.3,1061:cross/dog_walker@5.3,1090:between/homeless_yeller@1,1120:between/homeless_yeller@0.4,1173:between/homeless_yeller@0.4,1195:cross/dog_walker@5.3,1242:between/homeless_yeller@1.4,1264:between/homeless_yeller@1.8,1266:between/homeless_yeller@0.9,1269:cross/dog_walker@5.3,1279:keep_away/leaf_blower@0.9,1280:between/homeless_yeller@1.4,1287:cross/dog_walker@5.3,1298:cross/dog_walker@5.3",
+ "cross": 445,
+ "keepAway": "27,1129,1133,1266,1279",
+ "kaAfterCross": "",
+ "blockedBefore": "",
+ "leafCross": 33,
+ "vanQuiet": "46,138,1108",
+ "yellerBetween": 415,
+ "yellerCross": "58,119,129,140,1111",
+ "crashNtw": 0,
+ "back": 0,
+ "stallFirstAsk": "",
+ "twoTexts": 0,
+ "reachOver6": ""
+}[]
+after:
+{
+ "walks": 450,
+ "ntw": "",
+ "ntwUnder1": "",
+ "ntwUnder2": "",
+ "stall": 430,
+ "stall38": 423,
+ "notFirst": "7:cross/dog_walker@6.6,44:between/homeless_yeller@0.4,46:cross/dog_walker@5.3,94:cross/dog_walker@6.6,117:cross/dog_walker@6.6,1023:between/homeless_yeller@1,1043:cross/dog_walker@5.3,1061:cross/dog_walker@5.3,1090:between/homeless_yeller@1,1120:between/homeless_yeller@0.4,1173:between/homeless_yeller@0.4,1195:cross/dog_walker@5.3,1242:between/homeless_yeller@1.4,1264:between/homeless_yeller@1.8,1266:between/homeless_yeller@0.9,1269:cross/dog_walker@5.3,1279:keep_away/leaf_blower@0.9,1280:between/homeless_yeller@1.4,1287:cross/dog_walker@5.3,1298:cross/dog_walker@5.3",
+ "cross": 445,
+ "keepAway": "27,1129,1133,1266,1279",
+ "kaAfterCross": "",
+ "blockedBefore": "",
+ "leafCross": 33,
+ "vanQuiet": "46,138,1108",
+ "yellerBetween": 415,
+ "yellerCross": "58,119,129,140,1111",
+ "crashNtw": 0,
+ "back": 0,
+ "stallFirstAsk": "",
+ "twoTexts": 0,
+ "reachOver6": ""
+}[]

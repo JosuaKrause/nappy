@@ -86,9 +86,10 @@ var beating := false
 var pacing := false
 var solid := false
 var row_name := ""
-## Whether its row declares no thought about a thing seen (`has_a_thought()` answers the opposite), and
-## the pictures its badge (`silhouette()`) and a thought about it (`thought_picture()`) show.
-var no_thought := false
+## The thought its row declares about a thing seen (`thought()`): a thing to avoid with every answer
+## declared, unless a test says otherwise, and the pictures its badge (`silhouette()`) and a thought about it
+## (`thought_picture()`) show.
+var thought_spec := ThoughtSpec.to_avoid().crossed_for().timed().fine_across()
 var badge_names: Array[StringName] = []
 var thought_names: Array[StringName] = []
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
@@ -214,7 +215,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.beating = instance.beats()
 	fake.solid = instance.is_solid()
 	fake.row_name = instance.row_id()
-	fake.no_thought = not instance.has_a_thought()
+	fake.thought_spec = instance.thought()
 	fake.badge_names = instance.silhouette()
 	fake.thought_names = instance.thought_picture()
 	fake.excitement.caret = instance.source().caret_strength()
@@ -406,9 +407,9 @@ func is_solid() -> bool:
 func row_id() -> String:
 	return row_name
 
-## Overrides EventInstance.has_a_thought.
-func has_a_thought() -> bool:
-	return not no_thought
+## Overrides EventInstance.thought.
+func thought() -> ThoughtSpec:
+	return thought_spec
 
 ## Overrides EventInstance.silhouette.
 func silhouette() -> Array[StringName]:

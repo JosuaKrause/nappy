@@ -12,7 +12,6 @@ func run(t: TestRunner) -> void:
 	for group in GROUPS:
 		atlas.acquire(group)
 	_test_a_subject_wins_and_lays_its_layers_over_one_canvas(t, atlas)
-	_test_a_subject_is_laid_in_the_colours_it_is_given(t, atlas)
 	_test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t, atlas)
 	_test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t, atlas)
 	_test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t, atlas)
@@ -37,18 +36,6 @@ func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atl
 			"on one canvas, as the badge lays them")
 	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, lorry)
 	t.check(over_a_fixed.layer_count() == 2, "a subject wins over the hint's own picture")
-
-## **A crowd body is laid in the colour the street draws it in**: the tints handed with the subject, one
-## to a layer back to front, white for a layer with none.
-func _test_a_subject_is_laid_in_the_colours_it_is_given(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var lorry := EventPictures.silhouette_of(EventDef.Look.LORRY)
-	var tints: Array[Color] = [Color.CRIMSON]
-	var picture := _pictures(atlas).of(HintKind.Kind.WALK_WIDE, lorry, tints)
-	t.check(picture.tint(0) == Color.CRIMSON and picture.tint(1) == Color.WHITE,
-			"the first layer in its colour, the layer above it in white")
-	var untinted := _pictures(atlas).of(HintKind.Kind.WALK_WIDE, lorry)
-	t.check(untinted.tint(0) == Color.WHITE and untinted.tint(1) == Color.WHITE,
-			"a subject with no tints is laid as it is")
 
 func _test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var tree := atlas.region(TreePictures.region(0))
@@ -94,7 +81,7 @@ func _test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t: TestRunner
 func _check_the_glyph(t: TestRunner, atlas: AtlasLibrary, way: Vector2i, region: StringName,
 		what: String) -> void:
 	var glyph := atlas.region(region)
-	var picture := _pictures(atlas).of(HintKind.Kind.CROSS_STREET, NO_SUBJECT, [], way)
+	var picture := _pictures(atlas).of(HintKind.Kind.CROSS_STREET, NO_SUBJECT, way)
 	t.check(picture != null and glyph != null and picture.layer_count() == 1
 			and picture.texture(0) == glyph and picture.size() == glyph.get_size()
 			and picture.rect(0) == Rect2(Vector2.ZERO, glyph.get_size()), what)
@@ -106,7 +93,7 @@ func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector
 		pram: StringName, foot: float, what: String) -> void:
 	var ground := atlas.region(band)
 	var body := atlas.region(pram)
-	var picture := _pictures(atlas).of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, [], way)
+	var picture := _pictures(atlas).of(HintKind.Kind.USE_ZEBRA, NO_SUBJECT, way)
 	t.check(picture != null and ground != null and body != null and picture.layer_count() == 2
 			and picture.size() == ground.get_size(), what + ": the band and the pram")
 	if picture == null or picture.layer_count() != 2:

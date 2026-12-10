@@ -1132,15 +1132,15 @@ func loss_named_as() -> String:
 ## **The rows this one brings after it** — see `Aftermath`; empty for a row that brings none.
 var _aftermath: Aftermath
 
-## **Whether a thought about a thing she has seen may be about this row** (`ThoughtSpec`): every row
-## but the ones that declare none, whom no case names, whatever their field and their place. Written
-## by the draft (`EventDraft.thought()`).
+## **Which thought about a thing she has seen the row may raise** (`ThoughtSpec`): to avoid, with the
+## answers true of it, harmless with room, harmless and quiet, or none. Every row declares one
+## (`validate()` refuses a row that does not), and `SeenThings` names only the cases a row declares.
+## Written by the draft (`EventDraft.thought()`).
 var _thought: ThoughtSpec
 
-## Whether a thought about a thing seen may be about this row (`ThoughtSpec.raises()`): false for a
-## figure who is neither to avoid nor to point at, the neighbor and the chatting mother.
-func raises_a_thought() -> bool:
-	return _thought.raises()
+## The thought the row declares (`ThoughtSpec`).
+func thought() -> ThoughtSpec:
+	return _thought
 
 ## Which act a **scripted** row belongs to, narratively (`EventDraft.scripted_on()` writes it): the
 ## one thing it is read for is `own_first_day()`, the first day of its act. A row of any other kind
@@ -1222,6 +1222,12 @@ func available_on(day: int) -> bool:
 ## AMBIENT events are exempt: each stands from dawn where its ambient source puts it, never drawn
 ## from a bag, so there is no moment it appears and nothing to warn about.
 func validate() -> bool:
+	# **A row says which thought a thing she has seen may raise, or that it raises none**: a row that
+	# does not is sorted by no one, and a new row owes the line in docs/EVENTS.md, "What each thought
+	# teaches" (inbox #2066 in velvet-kestrel).
+	if not _thought.is_declared():
+		push_error("event '%s' does not declare its thought (`row.thought(ThoughtSpec....)`): a to-avoid, a harmless one or none" % _id)
+		return false
 	# **A row that comes again comes from a plan**: a repeat is kept on its plan's clock, and only a
 	# `MAP` row has a plan.
 	# `MAP` row has a plan to keep it on.

@@ -150,7 +150,7 @@ func _test_a_picture_too_wide_is_cut_to_its_middle(t: TestRunner, bubble: Though
 	t.check(recorder.laid().size() == 2, "a layer outside the middle is not laid (%d)" % recorder.laid().size())
 
 ## **A layer is laid in the colour its picture gives it**, the frame and an untinted layer in white: a
-## crowd body's coat is white in its art and the street draws it in the walker's own colour.
+## chalk mark is off-white in its art and the bubble lays it in ink.
 func _test_a_layer_is_laid_in_its_tint(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder) -> void:
 	var coat := _texture(Vector2(18.0, 38.0))
 	var trim := _texture(Vector2(18.0, 38.0))

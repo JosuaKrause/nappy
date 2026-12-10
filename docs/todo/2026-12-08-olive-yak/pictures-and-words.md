@@ -4,4 +4,4 @@
 
 **The design** is step 5 of the joint plan, `docs/evidence/olive-yak-thought-bubble-audit-2026-12-08/plan.md`, with the tests (each picture, reverted, fails), the captures in play and the record. **A probe of the man shouting, passed timed against untimed, comes first**: if a timed pass costs no less, a timed pass teaches nothing true about the lesson of the man shouting, and that question goes to the board and nothing is built on a pick; the probe's answer is handed to leafy-goose's words item, which words the lesson.
 
-**Order.** It waits for "Every row declares its thought".
+**Order.** It builds on the declarations: every row declares its thought, and the sheet of every cloud (`tests/probes/olive_yak_thought_sheet.gd`) lays today's clouds.
