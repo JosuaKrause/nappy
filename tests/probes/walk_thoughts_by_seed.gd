@@ -1,22 +1,21 @@
 class_name WalkThoughtsBySeed
 extends RefCounted
-## What a walk's thought bubbles say, by game seed, day 1 or day 2 (`GLOW_DAY`): the per-seed thought walk, the instrument every
+## What a walk's thought bubbles say, by game seed, day 1 or day 2 (`WALK_DAY`): the per-seed thought walk, the instrument every
 ## change to how things are sorted into thought cases is measured by (the gates of the entries olive-yak and feathery-sparrow).
-## It was written for the glow line (the file was `dotted_hare_glow_cross.gd`), which is gone, and the environment flags keep
-## their `GLOW_` names so that every command in the evidence folders that ran it still reads. What it prints is the thoughts'
-## lines (`SHOWS`, `PICTURES`, `NOTTHATWAY`, `TEXT`, `SAID`, `BLOCKED`, `FIRSTASK`, `DOGSENT`, `REACH`) and each thing's
+## What it prints is the thoughts' lines (`SHOWS`, `PICTURES`, `NOTTHATWAY`, `TEXT`, `SAID`, `BLOCKED`, `FIRSTASK`, `DOGSENT`, `REACH`) and each thing's
 ## rim as the halo's own selection draws it (`RIM`).
 ##
-## `sunny_tapir_sight_two.gd` rebuilt on the game's own seeding: the city of the run seed
+## It is built on the game's own seeding: the city of the run seed
 ## (`RunCity.started_run()`), the day's closures and events on `hash("<seed>:1:<stream>")` as
 ## `RunCalendar.day_rng()` draws them, and her doorstep handed to `EventManager.start_day()` as its focus, as
-## `DayDirector._plan_the_walk()` does. Day 1 is walked two ways a seed, with the real thought-bubble watchers
+## `DayDirector._plan_the_walk()` does. A day is walked three ways a seed, with the real thought-bubble watchers
 ## driven by the real `HintWatch`, the real `HudLines` over the run's own `HintLedger`, and the halo's own rim
 ## selection (`ExcitementHalo._select_sources()`, each source handed what lands on her as the baby hands it):
 ##
 ## - `LINE`: the route's line all the way, which walks at the dog walker (the man whose thought says to cross).
 ## - `CROSSING`: she crosses at the crosswalk when the dog walker's thought goes up, walks the far sidewalk of his
 ##   street and rejoins the line.
+## - `HIS`: she crosses likewise and walks the far side of the street he is on, not hers (the `HISCROSS` lines say where).
 ##
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, where the runner never discovers
 ## it, and runs only by name, one Godot at a time:
@@ -24,8 +23,8 @@ extends RefCounted
 ##     tools/test.sh probes/walk_thoughts_by_seed.gd
 ##
 ## The seeds are a named list (run seeds 1 to 150, 4400, and ten seeds the earlier samples found lost or near lost,
-## 161 in all, about a quarter of an hour bare). `GLOW_SEEDS` gives another list ("a,b,c") or a range ("a:b", both
-## ends in), `GLOW_CROWD=1` steps the crowd and its cars beside the events, and `GLOW_VERBOSE=1` prints each walk's
+## 161 in all, about a quarter of an hour bare). `WALK_SEEDS` gives another list ("a,b,c") or a range ("a:b", both
+## ends in), `WALK_CROWD=1` steps the crowd and its cars beside the events, and `WALK_VERBOSE=1` prints each walk's
 ## per-tick lines (what goes up and comes down, the sights, the vans and what the watchers asked).
 ##
 ## Per walk it prints:
@@ -42,13 +41,13 @@ extends RefCounted
 ##   and whether that one's thought was said. A walk is `lost` when a *not that way* thought was said and another thing
 ##   of its row was passed with no thought.
 ##
-## `GLOW_ASIDE=<px>` puts her place across her sidewalk on lesson (2)'s street that many px from its middle toward lesson (3)'s
+## `WALK_ASIDE=<px>` puts her place across her sidewalk on lesson (2)'s street that many px from its middle toward lesson (3)'s
 ## street (never a screen direction; negative is away from it; 18 either way is the room she has), as
 ## `tests/tutorial_walk_rig.gd`'s `placed_aside()` moves it. `DOGSENT` ends with the second of the send's mark, the seconds
 ## he was sent after it, how many px past the far end of his street he was created and her place aside; `DOGSENTSUMMARY`
 ## names every walk sent more than 0.3 s after the mark.
 ##
-## `GLOW_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
+## `WALK_DAY=2` walks day 2's route in place of day 1's, as `sunny_tapir_sight_two.gd` walks it: a fresh city state and
 ## a fresh ledger, day 1's park settled. A played day 2 has day 1's thoughts spent, and this walk has not.
 ##
 ## `BLOCKED` (striped-newt): each time the "The sidewalk is blocked. Let's cross the street." thought (`cross_street`)
@@ -137,7 +136,7 @@ class _Signs extends HintSigns:
 
 func run(t: TestRunner) -> void:
 	var seeds: Array[int] = []
-	var spec := OS.get_environment("GLOW_SEEDS")
+	var spec := OS.get_environment("WALK_SEEDS")
 	if spec.contains(":"):
 		var ends := spec.split(":")
 		for value in range(int(ends[0]), int(ends[1]) + 1):
@@ -149,10 +148,10 @@ func run(t: TestRunner) -> void:
 		for value in range(1, 151):
 			seeds.append(value)
 		seeds.append_array(MORE_SEEDS)
-	var crowd := OS.get_environment("GLOW_CROWD") != ""
-	var day := 2 if OS.get_environment("GLOW_DAY") == "2" else 1
+	var crowd := OS.get_environment("WALK_CROWD") != ""
+	var day := 2 if OS.get_environment("WALK_DAY") == "2" else 1
 	var modes: Array[Mode] = [Mode.LINE, Mode.CROSSING]
-	var wanted := OS.get_environment("GLOW_MODES")
+	var wanted := OS.get_environment("WALK_MODES")
 	if wanted != "":
 		modes = []
 		for part in wanted.split(","):
@@ -370,7 +369,7 @@ class Walk:
 	var _van_state := ""
 	## Her way: the waypoints left to walk and the one she walks to.
 	var _path: Array[Vector2] = []
-	## The route's own line, before her place across the sidewalk (`GLOW_ASIDE`) moves it: the game hands a `FarSidewalk`
+	## The route's own line, before her place across the sidewalk (`WALK_ASIDE`) moves it: the game hands a `FarSidewalk`
 	## a point on that line (`HerWay.start()`, `nearest_to()`), never her body's, so the probe does as well.
 	var _line: Array[Vector2] = []
 	var _index := 0
@@ -384,16 +383,16 @@ class Walk:
 	## reaches her.
 	var _dog_id := 0
 	var _dog_thought_told := false
-	## The second his thought went up, the second she begins the crossing (`GLOW_REACT` seconds later; -1 for none
+	## The second his thought went up, the second she begins the crossing (`WALK_REACT` seconds later; -1 for none
 	## pending), and his loudest on her from the thought to the landing.
 	var _thought_at := 0.0
 	var _react_at := -1.0
-	var _react := float(OS.get_environment("GLOW_REACT")) if OS.get_environment("GLOW_REACT") != "" else 0.0
-	## EXPERIMENT: the reading walker stands where his thought found her (`GLOW_STAND=1`) rather than walking on.
-	var _stands_to_read := OS.get_environment("GLOW_STAND") != ""
-	## Her place across her sidewalk on lesson (2)'s street, in px from its middle toward lesson (3)'s street (`GLOW_ASIDE`;
+	var _react := float(OS.get_environment("WALK_REACT")) if OS.get_environment("WALK_REACT") != "" else 0.0
+	## EXPERIMENT: the reading walker stands where his thought found her (`WALK_STAND=1`) rather than walking on.
+	var _stands_to_read := OS.get_environment("WALK_STAND") != ""
+	## Her place across her sidewalk on lesson (2)'s street, in px from its middle toward lesson (3)'s street (`WALK_ASIDE`;
 	## negative is away from it).
-	var _aside := float(OS.get_environment("GLOW_ASIDE")) if OS.get_environment("GLOW_ASIDE") != "" else 0.0
+	var _aside := float(OS.get_environment("WALK_ASIDE")) if OS.get_environment("WALK_ASIDE") != "" else 0.0
 	## The second she first stood within `EventDirector.LESSON_WALKER_SEND_TILES` of the end of lesson (2)'s street, the
 	## send's mark; -1 before it.
 	var _mark := -1.0
@@ -410,7 +409,7 @@ class Walk:
 	## whether its text's show is back in the ledger as it ends.
 	var _said: Array[Dictionary] = []
 	var _route: TutorialRoute
-	var _verbose := OS.get_environment("GLOW_VERBOSE") != ""
+	var _verbose := OS.get_environment("WALK_VERBOSE") != ""
 	var _ledger: HintLedger
 	## The rims: which bodies' rims are drawn (instance id), each one's share of full strength, and the ticks it has
 	## been drawn, the first and last second it was drawn.
@@ -994,7 +993,7 @@ class Walk:
 				_react_at = -1.0
 				_begin_the_crossing()
 
-	## Begins the crossing his thought asked for, `GLOW_REACT` seconds after it went up (she walks on along her way until
+	## Begins the crossing his thought asked for, `WALK_REACT` seconds after it went up (she walks on along her way until
 	## then, as a player who reads the thought does).
 	func _begin_the_crossing() -> void:
 		var dog := instance_from_id(_dog_id) as EventInstance
